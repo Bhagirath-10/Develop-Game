@@ -25,10 +25,18 @@ export function flameTexture() {
 
 // a flame that stands on a thing: h metres high, its foot at the sprite's place.  Not added to the light behind it (as the
 // great fire of the opening is, at night): on sunlit ground that would be a pale sheet.  It licks up and down by itself.
+// so near to the camera a flame fades away and lets see what is behind it: gone at x metres, whole at y.  In a scene from further off
+// (game.js): a camera beside the great camp fire saw the speakers through its flames
+export const FLAME_NEAR = { play: [0.5, 1.5], scene: [2, 4.5] }, flameNear = { value: new THREE.Vector2(...FLAME_NEAR.play) };
+const nearFades = (s) => {
+  s.uniforms.uFlameNear = flameNear;
+  s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec2 uFlameNear; varying float vFlameNear;\nvoid main() {').replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition; vFlameNear = smoothstep(uFlameNear.x, uFlameNear.y, -mvPosition.z);');
+  s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vFlameNear;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a *= vFlameNear;\n#include <opaque_fragment>');
+};
 const mats = [null, null];
 export function makeFlame(h, wide = 0.62) {
   const k = Math.random() < 0.5 ? 0 : 1;
-  const m = mats[k] || (mats[k] = new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'flame' }));
+  const m = mats[k] || (mats[k] = new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'flame' })); m.onBeforeCompile = nearFades;
   const s = new THREE.Sprite(m), ph = Math.random() * 9, w = h * wide * 1.25; s.center.set(0.5, 0.03); s.scale.set(w, h * 1.25, 1); s.name = 'flame';
   s.onBeforeRender = () => { const t = performance.now() / 1000 + ph; s.scale.set(w * (1 + 0.07 * Math.sin(t * 9.1)), h * 1.25 * (1 + 0.1 * Math.sin(t * 7.3) + 0.06 * Math.sin(t * 17.7)), 1); };
   return s;

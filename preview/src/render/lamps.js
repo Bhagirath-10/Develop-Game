@@ -77,9 +77,11 @@ export class LampField {
       // (the fire adds its light to the picture, alpha 0; the stand covers it, alpha 1)
       transparent: true, depthWrite: false, blending: THREE.NormalBlending, premultipliedAlpha: true, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
       vertexShader: /* glsl */ `
-        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
+        uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG; varying vec2 vN;
         void main() {
           vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0); vT = time * 6.0 + kind.z; vG = 1.0;
+          // (a camera in the glow of a fire saw nothing but the glow: of a camp fire it fades from 6 m on, of a door's lamp from 2; the tongue at arm's length)
+          vN = vec2(smoothstep(0.35, 1.4, d / max(kind.y, 0.1)), smoothstep(0.4, 1.3, d));
           if (position.z > 0.5) {
             float H = kind.w, W = H > 1.5 ? 0.27 : 0.17, a = 1.0 - smoothstep(${(STAND * 0.8).toFixed(1)}, ${STAND.toFixed(1)}, d);
             if (H <= 0.0 || a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vQ = vec2(0.0); vK = vec4(0.0, 1.0, 0.0, 1.0); return; }
@@ -96,7 +98,7 @@ export class LampField {
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
+        uniform float level; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG; varying vec2 vN;
         ${PH_SHADER}
         void main() {
           if (vS.x > 0.0) {
@@ -109,11 +111,11 @@ export class LampField {
             gl_FragColor = vec4(col * a, a);
           } else {
             float r = length(vQ) / vK.y; if (r >= 1.0) discard;
-            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0)) * smoothstep(0.0, 0.95, vG);
+            float g = 1.0 - r; vec3 c = vec3(1.0, 0.46, 0.14) * (0.16 * g * g + 0.42 * pow(g, 7.0)) * smoothstep(0.0, 0.95, vG) * vN.x;
             // the tongue: wide at the foot, drawn out to a point that leans in the air
             if (vK.x > 0.0) { vec2 p = vQ / vK.x; p.y = p.y / vK.w + 0.35; p.x += 0.10 * sin(vT) * max(p.y, 0.0);
               float w = 0.34 * sqrt(max(p.y + 0.28, 0.0)) * (1.0 - smoothstep(0.0, 1.25, p.y)); float e = 1.0 - smoothstep(w * 0.45, w, abs(p.x));
-              c += mix(vec3(3.4, 1.9, 0.62), vec3(2.6, 0.85, 0.16), smoothstep(0.0, 0.9, p.y)) * e * step(-0.28, p.y) * step(p.y, 1.25); }
+              c += mix(vec3(3.4, 1.9, 0.62), vec3(2.6, 0.85, 0.16), smoothstep(0.0, 0.9, p.y)) * e * step(-0.28, p.y) * step(p.y, 1.25) * vN.y; }
             gl_FragColor = vec4(c * vK.z * level, 0.0);
           }
           #include <tonemapping_fragment>
