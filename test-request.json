@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "multi_ui-1",
+   "file": "test_multi_ui.mjs",
+   "env": {
+    "X": "1"
+   }
+  }
+ ]
+}
