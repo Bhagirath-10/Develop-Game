@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch04_deed_tunnel_scout-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_tunnel_scout:0:chapter=4/ch04_deed_the_tunnel:0:chapter=4/ch04_prep_hide_the_boat:0:chapter=4/ch04_ashes_of_varanavata:0:chapter=4/ch05_word_of_the_bride:0:chapter=5",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
