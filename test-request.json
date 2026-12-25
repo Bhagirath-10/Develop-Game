@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-ch18_the_caravan_from_",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "SCENES": "ch18_the_caravan_from_dwaraka:the_departure:loc_hastinapura_west_gate:c_departure/ch17_the_jewel_p:the_queen:loc_oghavati_bank:c_vow/ch06_a_bride_comes_to_hastinapura:arrival:loc_hastinapura_palace_gate:c_arrival"
+   }
+  }
+ ]
+}
