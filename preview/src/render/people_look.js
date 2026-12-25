@@ -169,14 +169,15 @@ if ( plNear > 0.0 ) {
 // White cloth, turbans and beards in full sun, near and far: a wall of light without a fold (Gandhari in the evening sun was
 // plaster).  What is brighter than WHITE_M on the screen's scale grows only with its root: the lit side stays under pure white,
 // the shaded side is as it was, and the folds keep their whole depth.  So does a yellow coat.
-// Gold sooner (GOLD_M): in a bright hall crowns were cream; now they keep their colour and the spot of light on them.  (No horse; phones, whose materials do their own exposure)
+// Gold sooner (GOLD_M): in a bright hall crowns were cream; now they keep their colour and the spot of light on them.  (No horse, and no
+// skin: on the simple body skin is what has more than half as much red again as green; phones, whose materials do their own exposure)
 const WHITE_M = 0.32, GOLD_M = 0.2;
 THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('if ( any( isnan( outgoingLight ) ) )', `#if defined( RIM_LIGHT ) && defined( TONE_MAPPING ) && defined( STANDARD )
 if ( plOn.x > 0.5 ) {
-  float gold = metalnessFactor, white = max( gold, smoothstep( 0.16, 0.34, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ) ), wt = mix( ${WHITE_M}, ${GOLD_M}, gold );
+  float gold = metalnessFactor, white = max( gold, smoothstep( 0.16, 0.34, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ) * ( 1.0 - smoothstep( 1.5, 1.7, diffuseColor.r / max( diffuseColor.g, 0.01 ) ) ) ), wt = mix( ${WHITE_M}, ${GOLD_M}, gold );
   #ifdef PEOPLE_LOOK
     float wf = plFold;
-    #if PEOPLE_LOOK == 5
+    #if PEOPLE_LOOK == 5 || PEOPLE_LOOK == 1
       white = 0.0;
     #endif
   #else
