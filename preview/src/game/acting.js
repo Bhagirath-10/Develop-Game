@@ -149,7 +149,7 @@ export class Acting {
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
       if (pf && !pf.loop && pf.left <= 0) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
-      a.pf = pf && (pf.loop || pf.left > 0) ? pf : null;
+      a.pf = pf && (pf.loop || pf.left > 0) && !(LIES_ON_ARROWS.test(n.model || '') && !(ACTS[pf.act] || {}).ground) ? pf : null;          // (what he was told to do on his car does not raise him from the arrows)
       const moving = n.speed > 0.05;
       // his own act now: a perform, a fight or a flight, his task, his part
       let want, why;
@@ -187,6 +187,7 @@ export class Acting {
   setup(n, role) {
     const rig = n.rig;
     n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y - (n.raceLift ? CHARIOT.deck : 0), baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
+    rig.named = !!n.npcId && !role.crowd && !/^npc_s_/.test(n.npcId);      // (render/crowd.js: whose face stays whole in the middle of a heavy scene)
     // a child played by a grown body is made small (one with a child's own body is not: game/characters/bodies.json)
     if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
     if (role.animal) { this.becomeAnimal(n, role); return; }
