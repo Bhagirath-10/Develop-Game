@@ -19,10 +19,14 @@ for (const [n, c] of LIST.entries()) {
   try {
     const ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', c.m + '.json'), 'utf8')).chapter;
     await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${c.step}&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
-    await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); for (const s of c.stage.split(/[+*]/)) { W.game.card.enterStage(s); if (/[+*]/.test(c.stage)) for (let i = 0; i < 20; i++) G.step(0.05); }
+    await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); const all = c.stage.split(/[+*]/), nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      // (a stage that begins with a fade puts its people down only after it, and the fade goes by pictures: the next stage waits until this one runs and it is light)
+      const begun = async (last) => { const R = G.runner, D = R.dialogue; let light = 0; for (const T = Date.now(); Date.now() - T < 120000 && light < 8;) { if (!last && D.current) G.bus.emit('SkipConversation', {}); const ok = (R.phase === 'running' || (last && D.current)) && !G.sys.inDark; light = ok ? light + 1 : 0; await nap(200); } return light >= 8; };
+      window.__begun = []; for (const [i, s] of all.entries()) { W.game.card.enterStage(s); if (all.length > 1 || c.conv) window.__begun.push([s, await begun(i === all.length - 1)]); }
       // (a stage may begin by setting him down elsewhere, params.start_at: the scene was then played there, without the people of its place)
-      if (c.conv) { await new Promise((r) => setTimeout(r, 4000)); W.game.teleport(c.at, 1); G.step(0.05); }
+      if (c.conv) { W.game.teleport(c.at, 1); G.step(0.05); }
       window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : null; }; }, [c, ch]);
+    for (const [s, ok] of await E(() => window.__begun)) if (!ok) { failed++; console.log(`FAIL stage ${s} did not begin within 120 s: its people are missing`); }
     if (c.look) {
       const t = await E(() => window.__preview.game._game.simT); for (const at of [6, 16, 30]) {
         for (const T0 = Date.now(); Date.now() - T0 < 120000;) { if (await E((x) => window.__preview.game._game.simT >= x, t + at)) break; await sleep(200); }
