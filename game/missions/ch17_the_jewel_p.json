@@ -163,7 +163,8 @@
           "radius_m": 15,
           "params": {
             "seconds": 40,
-            "crowd_control": true
+            "crowd_control": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
           }
         },
         {
@@ -495,7 +496,7 @@
             "hi": "धरती काँपती है। अपना घोड़ा थामो और पैर जमाए रखो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "screen_glare": true
           }
         }

@@ -235,7 +235,8 @@
             "targets": [
               "npc_s_hunter"
             ],
-            "nonlethal": true
+            "nonlethal": true,
+            "press": {"who": "npc_s_hunter", "model": "hunters_nets", "n": 3, "at": "npc_horse_ashvamedha", "from_m": 34, "words": "nets"}
           }
         }
       ],
