@@ -4,7 +4,7 @@
 //             through set the flag (the stage's fail).  count_in: each who gets through counts there (a medal, a fail).  own: true: `who` are people of the mission who are there already (one man who
 //             tries again from another side).  at: whom they go for (else what he guards).  from_m: how far off they begin (13).
 //             from: a place, they come from its side only (the door of a hall: nobody comes out of the hall).  Nobody sets out before he is there.
-//             words: what the player is told ('gate', 'lamps', 'nets', else 'press').
+//             words: what the player is told ('gate', 'lamps', 'nets', else 'press'); on a horse or a car he is told to get down.
 //   stampede  a crowd runs over the way: { "who": "npc_a_townsman", "n": 4 }.  Whoever is run into is hurt and thrown back.
 //   shadow    somebody walks after him: { "who": "kanaka", "gap_m": 15, "lose_m": 34, "seen_flag": "x" }.  More than
 //             lose_m away for three seconds and he has lost him; at the end of the way with him behind sets the flag.
@@ -16,6 +16,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v
 const WORDS = {
   press: { en: 'They push forward! Stand in their way.', hi: 'लोग आगे धकेल रहे हैं! बीच में खड़े हो जाओ।' }, gate: { en: 'He tries for the gate. Step into his way!', hi: 'वह द्वार की ओर जा रहा है। उसका रास्ता रोको!' },
   lamps: { en: 'The guard comes with his lamp. Step into his way!', hi: 'पहरेदार दीया लेकर आ रहा है। उसका रास्ता रोको!' }, nets: { en: 'Hunters with nets! Stand in their way.', hi: 'जाल लिए शिकारी! बीच में खड़े हो जाओ।' },
+  down: { en: 'Get down and stand in their way.', hi: 'नीचे उतरो और उनका रास्ता रोको।' },
   through: { en: 'One got through!', hi: 'एक निकल गया!' },
   beasts: { en: 'Deer flee the fire! Keep out of their way.', hi: 'हिरन आग से भाग रहे हैं! रास्ता छोड़ो।' }, run: { en: 'The crowd runs! Keep out of its way.', hi: 'भीड़ भाग रही है! उससे बचो।' }, behind: { en: 'He walks behind you. Run, lose him!', hi: 'वह पीछे है। भागो, उसे छकाओ!' }, lost: { en: 'You lost him. Go on.', hi: 'वह छूट गया। आगे बढ़ो।' }, still: { en: 'He is still behind you!', hi: 'वह अब भी पीछे है!' },
 };
@@ -45,7 +46,9 @@ export class Press {
     if (d > (S.c.gap_m || 15)) this.sys.step(n, hero, dt, S.c.speed || 2.9, S.c.gap_m || 15); else { n.speed = 0; n.faceTarget = hero.clone(); } return true;
   }
   // is he at the place they press at?  then they set out, and he is told
-  near(hero) { const O = this.on; if (O.told) return true; const at = this.guarded(); if (!at || flat(at).distanceTo(flat(hero)) > 40) return false; O.told = true; this.say(WORDS[O.c.words] ? O.c.words : 'press', 3); return true; }
+  near(hero) { const O = this.on; if (O.told) return true; const at = this.guarded(); if (!at || flat(at).distanceTo(flat(hero)) > 40) return false; O.told = true; this.say(this.seated() ? 'down' : WORDS[O.c.words] ? O.c.words : 'press', 3); return true; }
+  // on a horse or a car he cannot stand in anybody's way
+  seated() { const c = this.g.c, m = c && c.heroControls && c.heroControls.mount; return !!(m && (m.driving || m.riding)); }
   guarded() { const O = this.on, L = O.c.at && /^loc_/.test(O.c.at) && this.sys.ctx.resolveLocation(O.c.at); if (L) return this.g.kmToF0(L); const x = O.c.at ? this.sys.entities(O.c.at)[0] : O.d.target && this.sys.entities(O.d.target)[0]; const km = !x && O.d.location && this.sys.ctx.resolveLocation(O.d.location); return x ? x.pos : km ? this.g.kmToF0(km) : null; }
   fill() {
     const O = this.on, g = this.g, n = Math.min(O.c.n || 4, RQ.phone || O.kind === 'press' ? 3 : 6);         // (those who press: three on every machine, one every 3 s)
@@ -72,7 +75,7 @@ export class Press {
     if (q.back > 0) { q.back -= dt; x.faceTarget = null; const away = flat(x.pos).sub(flat(at)).normalize(); this.sys.step(x, x.pos.clone().addScaledVector(away, 5), dt, 2.2, 0); if (q.back <= 0) q.wait = 0.8 + Math.random() * 2; return true; }
     if (d < 1.55) { q.back = O.c.own ? 9 : 2.6; O.turned = (O.turned || 0) + 1; audio.ui('tick'); return true; }                       // the hero stands in his way
     this.sys.step(x, at, dt, O.c.speed || 1.25, 0);
-    if (flat(x.pos).distanceTo(flat(at)) < 1.7) { O.got++; if (O.c.count_in) this.sys.ctx.addCounter(O.c.count_in, 1); q.back = O.c.own ? 9 : 4; this.say('through', 1.4); if (O.got >= (O.c.limit || 4) && O.c.lost_flag) this.sys.ctx.setFlag(O.c.lost_flag, true); } return true;
+    if (flat(x.pos).distanceTo(flat(at)) < 1.7) { O.got++; if (O.c.count_in) this.sys.ctx.addCounter(O.c.count_in, 1); q.back = O.c.own ? 9 : 4; this.say(this.seated() ? 'down' : 'through', this.seated() ? 2.6 : 1.4); if (O.got >= (O.c.limit || 4) && O.c.lost_flag) this.sys.ctx.setFlag(O.c.lost_flag, true); } return true;
   }
   // for the autopilot: where a player would go now, or null
   goal(hero) {

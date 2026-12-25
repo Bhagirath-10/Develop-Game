@@ -257,7 +257,7 @@ export class Look {
     scene.add(this.bounce);
 
     this.sunDir = new THREE.Vector3(0, 1, 0);
-    this.lightDir = new THREE.Vector3(0, 1, 0); this.sunLow = SUN_LOW;      // (the phone: where its light comes from, below)
+    this.lightDir = new THREE.Vector3(0, 1, 0); this.sunLow = SUN_LOW; this.roomNight = ROOM_NIGHT;      // (the phone: where its light comes from, below)
     this.time = TIMES[0];
     this.mood = null;          // a mood over the time of day (setMood: after the war, src/game/endcards.js)
     this.pmrem = new THREE.PMREMGenerator(renderer);
@@ -464,8 +464,14 @@ export class Look {
 
   // ------------------------------------------------------------ time of day
   // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
-  // a scene in a room: the floor throws more light into the faces (they were almost black under a roof by day; by night the lamps do it).  1: as ever
-  fillFaces(k) { this.filled = k; if (this.bounceOf !== undefined) this.bounce.intensity = this.bounceOf * (1 + (k - 1) * this.byDay); }
+  // a scene in a room (k > 1): the floor throws more light into the faces (they were almost black under a roof by day); by night the light of its
+  // lamps comes back from the walls, and less of the blue sky comes in (who had the lamp behind her, Gandhari, stood blue in a warm room).  1: as ever
+  fillFaces(k) {
+    this.filled = k; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
+    B.intensity = this.bounceOf * (1 + (k - 1) * this.byDay) + ROOM_NIGHT.fill * night;
+    B.color.setRGB(0.25, 0.3, 0.38).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
+    this.scene.environmentIntensity = this.envLit * (1 - (1 - ROOM_NIGHT.sky) * night);
+  }
   setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
   // the air a mission asks for (weather.js), or null: clear; now: at once, else it rises and falls softly
   setAir(name, now) { if (!this.air) { if (!name) return; this.air = new Air(); } if (this.air.set(name, now) && this.time) this.setTime(this.time); }
@@ -503,14 +509,13 @@ export class Look {
       this.csm.lightDirection.copy(this.sunDir).negate();
       for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = sunI; }
     }
-    this.bounce.color.setRGB(0.25, 0.3, 0.38); this.bounce.groundColor.setRGB(0.55, 0.42, 0.3).multiply(sc);
-    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1);
     const A = m ? m.a : t0, B = m && m.k > 0 && m.k < 1 ? m.b : A;
     const ea = this.envOf(A), eb = B === A ? ea : this.envOf(B);
     for (const [k, rt] of this.envs) if (k !== A && k !== B) { rt.dispose(); this.envs.delete(k); }
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
-    this.scene.environmentIntensity = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
+    this.envLit = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
+    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1);
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);
@@ -609,6 +614,7 @@ export class Look {
 function fitBias(sh) { const c = sh.camera; sh.bias = -1.2 * ((c.right - c.left) / sh.mapSize.x) / (c.far - c.near); }
 // The phone's light (every step the same): it comes from where the sun is, but not from lower than SUN_LOW[0] degrees.  The sun of the morning
 // and the evening is 7 to 11 degrees high: flat ground took next to nothing of it and lay almost black under bright people.
+const ROOM_NIGHT = { fill: 1.05, sky: 0.25, warm: [1, 0.6, 0.34] };      // a scene in a room by night: what comes back from the walls, what is left of the sky's light
 const SUN_LOW = [22, 33];             // a sun on the horizon lights from the first; from the second on it is as it is
 const litEl = (el, L) => (el >= L[1] ? el : L[0] + (Math.max(0, el) / L[1]) * (L[1] - L[0]));
 const _sc = new THREE.Color();
