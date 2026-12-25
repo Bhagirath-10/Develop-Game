@@ -19,7 +19,7 @@ const WORDS = {
   comes: { en: 'He is coming. Out of his sight!', hi: 'वह आ रहा है। छिप जाओ!' }, gone: { en: 'He is gone. Go back.', hi: 'वह चला गया। लौट आओ।' },
   hot: { en: 'Too hot! Keep back.', hi: 'बहुत आँच है! पीछे हटो।' }, front: { en: 'The fire comes behind you. Run!', hi: 'आग पीछे आ रही है। भागो!' }, beam: { en: 'Burning wood falls. Watch the red rings!', hi: 'जलती लकड़ी गिर रही है। लाल घेरे से हटो!' },
 };
-const WITH_M = 40, BEHIND_M = 8 + 3.5, CLEAR_M = 6, OFF_M = 3.2;          // metres: so near he goes with him; the fire's middle behind the last one (its flames reach 3.5 m before it); no flames round a man; no burning branch at him
+const WITH_M = 40, BEHIND_M = 8 + 3.5, CLEAR_M = 6, OFF_M = 4.5;          // metres: so near he goes with him; the fire's middle behind the last one (its flames reach 3.5 m before it); no flames round a man; no burning branch at him
 export class Dangers {
   constructor(sys) {
     this.sys = sys; this.g = sys.g; this.rounds = new Map(); this.falls = null; this.front = null; this.hotT = 0;
@@ -109,8 +109,9 @@ export class Dangers {
   // the lines of fire lie on the land under them; the ground there may come later, and the one that comes after him moves
   lay(dt) {
     this.layT = (this.layT || 0) - dt; if (this.layT > 0) return; this.layT = 0.5; const g = this.g, hero = g.heroF0(), list = this.front ? [this.front.o] : [];
-    // (burning grass 4 m high is not seen over half a kilometre, but drawn it was: 2 draws for each line)
-    for (const x of g.props.values()) if (x.look && x.look.userData.long && /_low/.test(x.model || '')) { const near = flat(x.look.position).distanceTo(flat(hero)) < 450; for (const m of x.look.children) m.visible = near; }
+    // (burning grass 4 m high is not seen over half a kilometre, nor a wood's 7 m behind three lines that burn close by; drawn they were: 2 draws for each line)
+    const lines = [...g.props.values()].filter((x) => x.look && x.look.userData.long).map((x) => [x, flat(x.look.position).distanceTo(flat(hero))]), close = lines.filter((q) => q[1] < 200).length > 2;
+    for (const [x, m] of lines) { const near = m < 420 || !(/_low/.test(x.model || '') || (close && !/_high/.test(x.model || ''))); for (const o of x.look.children) o.visible = near; }
     for (const x of g.props.values()) if (x.look && x.look.userData.long && (this.laid || (this.laid = new WeakMap())).get(x.look) !== true && flat(x.look.position).distanceTo(flat(hero)) < 450) list.push(x.look);
     for (const o of list) {
       const moving = this.front && o === this.front.o, s = Math.sin(o.rotation.y), c = Math.cos(o.rotation.y); let there = true, men = false;
