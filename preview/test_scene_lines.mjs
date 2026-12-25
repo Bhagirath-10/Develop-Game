@@ -1,11 +1,12 @@
 // A scene of a mission line by line as the player sees it: one picture for each spoken line, how many pieces and triangles it costs, and
 // who stands near.  A line of a scene must have a speaker in the picture's neighbourhood; the look of it is for the eyes.
+//   STEP=0,2: the phone's steps.  <stage>: a+b enters a before b, so that whoever a put down stands there too (without it the numbers are too kind)
 //   SCENES=<mission>:<stage>:<place to stand>[:<scene>[:<whom he looks at>]][;...] node test_scene_lines.mjs      pictures in out/scene_lines/      ('/' works like ';')
 // With whom he looks at: first pictures 6, 16 and 30 s into the stage as the player stands there; then the scene, if one is named (else the stage's own).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_lines'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
-const LIST = (process.env.SCENES || '').split(/[;/]/).filter(Boolean).map((s) => { const [m, stage, at, conv, look] = s.split(':'); return { m, stage, at, conv, look }; }), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const LIST = (process.env.SCENES || '').split(/[;/]/).filter(Boolean).flatMap((s) => { const [m, stage, at, conv, look] = s.split(':'); return (process.env.STEP || '0').split(',').map((step) => ({ m, stage, at, conv, look, step })); }), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = LIST.length ? 0 : 1; const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 // one picture's pieces by whom they belong to: the persons with what they hold and ride, the rest by the thing under the scene's root
 const whoMakes = () => new Promise((ok) => { const P = window.__preview, G = P.game._game, R = P.three.renderer, was = R.renderBufferDirect, own = new Map(); for (const x of G.npcs.values()) own.set(x.obj, x.localId || x.npcId || x.id); own.set(G.c.hero.obj, 'hero'); const n = new Map();
@@ -16,7 +17,7 @@ for (const [n, c] of LIST.entries()) {
   const E = (f, a) => page.evaluate(f, a), shot = async (t) => { const f = await E(() => window.__preview.frames); await page.waitForFunction((x) => window.__preview.frames >= x, f + 5, { timeout: 120000 }); await page.screenshot({ path: path.join(OUT, `${n}_${c.stage}_${t}.jpg`), type: 'jpeg', quality: 80 }); const q = await E(() => { const q = window.__preview.quality(); return [q.calls, Math.round(q.triangles / 1000)]; }); console.log(`      ${t}: ${q[0]} pieces, ${q[1]},000 triangles`); if (q[0] > 99 || q[1] > 495 || process.env.WHO) console.log('        who makes it (pieces, thousands of triangles; the sun\'s map apart): ' + await E(whoMakes)); return q; };
   try {
     const ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', c.m + '.json'), 'utf8')).chapter;
-    await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=0&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
+    await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${c.step}&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
     await E(async ([c, ch]) => { const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(c.at, 1); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 30000).catch(() => {}); G.triggers.accept(c.m); G.step(0.05); W.game.teleport(c.at, 1); G.step(0.05); for (const s of c.stage.split('+')) { W.game.card.enterStage(s); if (c.stage.includes('+')) for (let i = 0; i < 20; i++) G.step(0.05); }
       window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : null; }; }, [c, ch]);
     if (c.look) {
@@ -33,7 +34,7 @@ for (const [n, c] of LIST.entries()) {
       was = x.text; quiet = Date.now(); await sleep(1500); lines++; console.log(`      line ${lines}: ${x.text.slice(0, 120)}`); await shot('line_' + String(lines).padStart(2, '0'));
     }
     const who = await E(() => { const G = window.__preview.game._game, h = G.heroF0(); return [...G.npcs.values()].filter((x) => !x.gone && x.pos && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < 60).map((x) => `${x.localId || x.npcId || x.id} ${Math.round(Math.hypot(x.pos.x - h.x, x.pos.z - h.z))} m`); });
-    const none = !lines && !(c.look && !c.conv); if (none) failed++; console.log(`${none ? 'FAIL' : 'PASS'} ${c.m}/${c.stage}: ${lines} lines; near: ${who.join(', ')}`); await sleep(1500); await shot('after');
+    const none = !lines && !(c.look && !c.conv); if (none) failed++; console.log(`${none ? 'FAIL' : 'PASS'} ${c.m}/${c.stage}, step ${c.step}: ${lines} lines; near: ${who.join(', ')}`); await sleep(1500); await shot('after');
     for (const [k, a] of [1.6, 3.14, 4.7].entries()) { await E((a) => { const s = window.__preview.game._game.state; s.camYaw += 1.57; void a; }, a); await sleep(500); await shot('round_' + (k + 1)); }
   } catch (e) { failed++; console.log(`FAIL ${c.m}: ${String(e).slice(0, 300)}`); }
   await ctx.close().catch(() => {});
