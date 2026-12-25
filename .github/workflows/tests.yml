@@ -125,10 +125,15 @@ jobs:
           node test_chase.mjs
           node test_carried.mjs
           node test_at_once.mjs
+          node test_crowds.mjs
           node test_talk_there.mjs
+          node test_foes_come.mjs
+          node test_comes_goes.mjs
+          node test_raw_names.mjs
           node test_press.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
+          node test_by_reading.mjs
           node test_apart.mjs
           node test_asides.mjs
           node test_carry_cut.mjs
