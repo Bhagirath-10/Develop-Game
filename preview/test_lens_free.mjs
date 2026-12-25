@@ -192,7 +192,7 @@ function EAVE(M, tell, few = false) {
       for (const d of [0.8, 1.6, 2.4]) for (const off of [0, 0.5, -0.5, 1.5, -1.5]) {
         const [ax, ay] = at(-b.hw - 7, b.hd + d), [zx, zy] = at(b.hw + 7, b.hd + d), L = Math.hypot(zx - ax, zy - ay); let ok = true; for (let m = 0; m <= L; m += 0.5) if (!free(ax + (zx - ax) * m / L, ay + (zy - ay) * m / L, 0.3)) { ok = false; break; } if (!ok) continue; walks++;
         const yaw = Math.atan2(zx - ax, -(zy - ay)), E = eye(X, put(ax, ay), yaw + off, -0.28, 4.2, 'foot', () => [town]), rel = V(); E.s.yaw = yaw; for (let f = 0; f < 40; f++) E.frame(); rel.copy(E.camera.position).sub(E.s.pos); run = 0;
-        for (let m = 0; m <= L; m += 3 / 30) { E.s.pos.copy(put(ax + (zx - ax) * m / L, ay + (zy - ay) * m / L)); E.s.speed = 3; E.frame(1 / 30); pics++; const now = E.camera.position.clone().sub(E.s.pos), j = now.distanceTo(rel); rel.copy(now); if (j > STEP_M) { jump++; jumps.push([+j.toFixed(2), s.id, k, i, d, off, +m.toFixed(1)]); } const r = E.ask(); if (r) { run += 1 / 30; if (run > 0.4 && run < 0.44) { long++; ex.push([s.id, k, 'walk ' + r, i, d, off, +m.toFixed(1)]); } } else run = 0; }
+        let v = 0; for (let m = 0; m <= L; m += v / 30) { v = Math.min(3, v + 8 / 30); E.s.pos.copy(put(ax + (zx - ax) * m / L, ay + (zy - ay) * m / L)); E.s.speed = v; E.frame(1 / 30); pics++; const now = E.camera.position.clone().sub(E.s.pos), j = now.distanceTo(rel); rel.copy(now); if (j > STEP_M) { jump++; jumps.push([+j.toFixed(2), s.id, k, i, d, off, +m.toFixed(1)]); } const r = E.ask(); if (r) { run += 1 / 30; if (run > 0.4 && run < 0.44) { long++; ex.push([s.id, k, 'walk ' + r, i, d, off, +m.toFixed(1)]); } } else run = 0; }
       }
     } }
     town.geometry.dispose();
