@@ -3801,6 +3801,48 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_supply_cart_ghee",
+   "name": {
+    "en": "Cart with the ghee",
+    "hi": "घी की गाड़ी"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [93, -150],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "7 m west of the middle of the field; the goods lie between the two carts. [DESIGN]"
+  },
+  {
+   "id": "loc_supply_cart_wood",
+   "name": {
+    "en": "Cart with the sandalwood",
+    "hi": "चंदन की गाड़ी"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [107, -148],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "7 m east of the middle of the field. [DESIGN]"
+  },
+  {
+   "id": "loc_supply_jars",
+   "name": {
+    "en": "Ghee jars by the carts",
+    "hi": "गाड़ियों के पास घी के घड़े"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [100, -145.5],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "The jars taken off the cart, beside the way in. [DESIGN]"
+  },
+  {
    "id": "loc_pyre_rows",
    "name": {
     "en": "Rows of the pyres",

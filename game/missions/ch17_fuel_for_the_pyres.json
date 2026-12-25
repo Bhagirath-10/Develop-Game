@@ -112,9 +112,9 @@
       "id": "carts",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_supply_cart_a", "model": "ox_cart_ghee", "location": "loc_field_middle" },
-        { "do": "spawn_prop", "id": "obj_supply_cart_b", "model": "ox_cart_wood", "location": "loc_field_middle" },
-        { "do": "spawn_prop", "id": "obj_supply_jars", "model": "ghee_jars_x5", "location": "loc_field_middle" },
+        { "do": "spawn_prop", "id": "obj_supply_cart_a", "model": "ox_cart_ghee", "location": "loc_supply_cart_ghee" },
+        { "do": "spawn_prop", "id": "obj_supply_cart_b", "model": "ox_cart_wood", "location": "loc_supply_cart_wood" },
+        { "do": "spawn_prop", "id": "obj_supply_jars", "model": "ghee_jars_x5", "location": "loc_supply_jars" },
         {
           "do": "spawn_prop",
           "id": "obj_fuel",
