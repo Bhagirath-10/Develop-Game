@@ -106,7 +106,7 @@ function landMaterial(far = false) {
         float ph = texture2D(landPhoto, vLandAbs / 7.0).r;
         diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
         // the ground just over the water is wet and dark, its upper line uneven; under it the bed goes on as wet as that
-        if (vLandH < WET_TOP) { float un = shoreUneven(vLandAbs + 40.0); diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-0.05, 0.12 + 0.4 * un, vLandH - WET_LINE + (ph - 0.4) * 0.12)); }
+        if (vLandH < WET_TOP) { float un = shoreUneven(vLandAbs + 40.0), wh = vLandH - WET_LINE + (ph - 0.4) * 0.12; diffuseColor.rgb *= mix(0.55, 1.0, 0.7 * smoothstep(-0.05, 0.12 + 0.4 * un, wh) + 0.3 * smoothstep(0.1, 0.45 + 0.3 * un, wh)); }
         // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
         float farm = vAux.x;
         // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)

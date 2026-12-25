@@ -1,0 +1,116 @@
+// Where the ground is worn: footpaths and cart tracks that wander over the open land, the bare trodden earth round houses, wells,
+// tents and the places people come to, and the dead leaves and small stones that gather at the foot of walls and trees.  A picture of
+// 192 m round him (512 x 512), read by the ground's shader (terrain.js): r worn hard (a path, a rut), g trodden, b litter.
+// It is made again when he has gone 22 m, in slices of about a millisecond a frame; the same place always has the same paths
+// (their net is seeded), so the new picture is the old one, moved.  The plants keep off the paths too (green_place.js, groundlife.js).
+import * as THREE from 'three';
+import { hash2, vnoise } from '../land/noise.js';
+import { WATER_Y } from '../land/spec.js';
+
+export const SIZE = 192, N = 512, STEP = 24;          // metres a side, points a side, the steps it moves in (m)
+const NET = 58;                            // m between the knots of the net of paths
+const AWAY = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]];
+
+// ---------------------------------------------------------------- the net of paths (absolute metres: x east, y north)
+const knot = (i, j) => [(i + 0.15 + 0.7 * hash2(i, j, 301)) * NET, (j + 0.15 + 0.7 * hash2(i, j, 302)) * NET];
+export class Paths {
+  constructor(land) { this.land = land; this.kept = new Map(); }
+  // how likely two knots are joined: people walk near villages, places and roads, seldom in the open
+  often(x, y) { const c = this.land && this.land.fn.cell(x / 1000, y / 1000); return !c ? 0.3 : c.sett.length || c.spot.length ? 0.44 : c.road.length ? 0.3 : 0.17; }
+  joined(i, j, d) {
+    if (d > 2) { i += AWAY[d][0]; j += AWAY[d][1]; d -= 3; }
+    const a = knot(i, j), b = knot(i + AWAY[d][0], j + AWAY[d][1]); return hash2(i * 3 + d, j, 303) < this.often((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  }
+  // the way from knot i, j in direction d (0..2), or null: { p: [x, y, ...] every 3 m or so, w: half its width in m, cart, a0, a1: how strong at its ends }
+  way(i, j, d) {
+    const key = `${i},${j},${d}`; if (this.kept.has(key)) return this.kept.get(key); let out = null;
+    if (this.joined(i, j, d)) {
+      const a = knot(i, j), i2 = i + AWAY[d][0], j2 = j + AWAY[d][1], b = knot(i2, j2), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(4, Math.round(L / 3)), bow = (hash2(i, j * 3 + d, 304) - 0.5) * 0.5 * L, p = [];
+      // (it bows to one side, and wanders a little as feet do; nothing at its ends, where the next one goes on)
+      for (let k = 0; k <= n; k++) { const t = k / n, s = 4 * t * (1 - t), x = a[0] + dx * t, y = a[1] + dy * t, o = bow * s + (vnoise(x / 11, y / 11, 305) - 0.5) * 5 * Math.min(1, s * 2); p.push(x - dy / L * o, y + dx / L * o); }
+      const ends = (q, r, but) => AWAY.some((_, e) => e !== but && this.joined(q, r, e)) ? 1 : 0;
+      const cart = hash2(i, j, 306) < 0.4; out = { p, cart, w: cart ? 1.0 : 0.26 + 0.2 * hash2(i, j * 3 + d, 307), a0: ends(i, j, d), a1: ends(i2, j2, d + 3) };
+    }
+    if (this.kept.size > 900) this.kept.clear(); this.kept.set(key, out); return out;
+  }
+  // all that touch a box
+  in(x0, y0, x1, y1) {
+    const out = []; for (let j = Math.floor(y0 / NET) - 2; j <= Math.floor(y1 / NET) + 1; j++) for (let i = Math.floor(x0 / NET) - 2; i <= Math.floor(x1 / NET) + 1; i++) for (let d = 0; d < 3; d++) {
+      const W = this.way(i, j, d); if (!W) continue; const a = knot(i, j), b = knot(i + AWAY[d][0], j + AWAY[d][1]), m = 16;
+      if (Math.max(a[0], b[0]) + m < x0 || Math.min(a[0], b[0]) - m > x1 || Math.max(a[1], b[1]) + m < y0 || Math.min(a[1], b[1]) - m > y1) continue; out.push(W);
+    } return out;
+  }
+}
+
+// ---------------------------------------------------------------- the picture
+const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK.needsUpdate = true;
+export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Vector3(0, 0, 0) } };          // its south-west corner (m), its size (0: none)
+
+export class Wear {
+  constructor() { this.at = null; this.job = null; this.px = null; this.stats = { made: 0, ms: 0, max: 0 }; }
+  // world: the World (its built tiles, world.land); c: him, in the scene
+  update(world, c) {
+    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now();
+    const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].filter((e) => e.groundLife).length}`;
+    const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
+    if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
+    if (!this.job) return; const end = t0 + (far > 90 ? 6 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; break; }
+    const ms = performance.now() - t0; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
+  }
+  net(land) { return this.paths && this.paths.land === land ? this.paths : (this.paths = new Paths(land)); }
+  * make(world, X, Y) {
+    const M = SIZE, solid = new Uint8Array(M * M), trod = new Float32Array(M * M), lit = new Float32Array(M * M), L = world.land;          // (squares of 1 m; row 0 the south)
+    // round a point: strength k in the middle, none at r
+    const disc = (A, x, y, r, k) => { const i0 = Math.max(0, Math.floor(x - r)), i1 = Math.min(M - 1, Math.ceil(x + r)), j0 = Math.max(0, Math.floor(y - r)), j1 = Math.min(M - 1, Math.ceil(y + r)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = 1 - Math.hypot(i + 0.5 - x, j + 0.5 - y) / r; if (d > 0) A[j * M + i] = Math.max(A[j * M + i], k * Math.min(1, d * 1.8)); } };
+    // the built tiles: their own 1 m map of houses, walls and roads (groundlife.js), their trees
+    for (const e of world.tiles.values()) {
+      const G = e.groundLife, ox = e.tile.x * 1000 - X, oy = e.tile.y * 1000 - Y; if (!G || ox > M || oy > M || ox + G.N < 0 || oy + G.N < 0) continue;
+      for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.4; }
+      yield; for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.85); }
+    }
+    yield;
+    if (L) {
+      const cells = new Set(); for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const c = L.fn.cell((X + i * M / 4) / 1000, (Y + j * M / 4) / 1000); if (c) cells.add(c); }
+      const setts = new Set(), spots = new Set(); for (const c of cells) { for (const q of c.sett) if (q.s) setts.add(q.s); for (const q of c.spot) spots.add(q); }
+      for (const s of setts) {
+        const sx = s.x * 1000 - X, sy = s.y * 1000 - Y, r = s.size * 500 + 60; if (sx + r < 0 || sy + r < 0 || sx - r > M || sy - r > M || L.towns.builtSquare(s.x, s.y) || (s.kind === 'war_camp' && L.o.chapter && L.o.chapter() < 13)) continue;
+        for (const b of L.towns.lay(s).solids) {
+          const x = sx + b.x, y = sy + b.y, w = b.ring || Math.hypot(b.hw, b.hd); if (x + w < -4 || y + w < -4 || x - w > M + 4 || y - w > M + 4) continue; const C = b.ring ? 1 : Math.cos(b.rot), S = b.ring ? 0 : Math.sin(b.rot);
+          for (let j = Math.max(0, Math.floor(y - w)); j <= Math.min(M - 1, Math.ceil(y + w)); j++) for (let i = Math.max(0, Math.floor(x - w)); i <= Math.min(M - 1, Math.ceil(x + w)); i++) { const dx = i + 0.5 - x, dy = j + 0.5 - y; if (b.ring ? Math.abs(Math.hypot(dx, dy) - w) < 0.8 : Math.abs(dx * C + dy * S) < b.hw + 0.3 && Math.abs(-dx * S + dy * C) < b.hd + 0.3) solid[j * M + i] = 1; }
+        } yield;
+      }
+      for (const q of spots) { const x = q.ax * 1000 - X, y = q.ay * 1000 - Y; if (x > -12 && y > -12 && x < M + 12 && y < M + 12) disc(trod, x, y, Math.max(6, (q.trod || 0) + 3), 0.75); }
+      yield;
+      for (const ch of L.flora.chunks.values()) { const l = ch.list; if (!l || !l.length || ch.x === undefined || world.tileAt(ch.x + 0.5, ch.y + 0.5)) continue; const ox = ch.x * 1000 - X, oy = ch.y * 1000 - Y; if (ox > M || oy > M || ox < -1000 || oy < -1000) continue; for (let k = 0; k < l.length; k += 6) { const x = ox + l[k], y = oy - l[k + 2]; if (x > -5 && y > -5 && x < M + 5 && y < M + 5) disc(lit, x, y, 4.6 * Math.min(1.2, l[k + 3]), 0.8); } yield; }
+    }
+    // round what stands: litter close to its foot, trodden earth for some metres (the squares about it, softened twice)
+    const soft = (r) => { const A = Float32Array.from(solid), B = new Float32Array(M * M); for (let pass = 0; pass < 2; pass++) for (const [I, O, a, b] of [[A, B, 1, M], [B, A, M, 1]]) for (let q = 0; q < M; q++) { let sum = 0; const o = q * b; for (let k = -r; k < M; k++) { if (k + r < M) sum += I[o + (k + r) * a]; if (k - r - 1 >= 0) sum -= I[o + (k - r - 1) * a]; if (k >= 0) O[o + k * a] = sum / (2 * r + 1); } } return A; };
+    const wide = soft(4); yield; const foot = soft(1); yield;
+    const small = document.createElement('canvas'); small.width = small.height = M; const sg = small.getContext('2d', { willReadFrequently: true }), im = sg.createImageData(M, M);
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const s = j * M + i, o = ((M - 1 - j) * M + i) * 4, near = Math.min(1, wide[s] * 2.6); im.data[o + 1] = 255 * Math.max(trod[s], near * 0.9); im.data[o + 2] = 255 * Math.max(lit[s], Math.min(0.9, foot[s] * 1.7)); im.data[o + 3] = 255; }
+    sg.putImageData(im, 0, 0); yield;
+    const cv = this.cv || (this.cv = document.createElement('canvas')); cv.width = cv.height = N; const g = this.cg || (this.cg = cv.getContext('2d', { willReadFrequently: true })), k = N / SIZE;
+    g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, N, N); yield;
+    // the paths and the tracks: soft at the sides, two ruts for a cart, with a strip of grass between
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round'; const paths = this.net(L), high = (x, y) => (L ? L.fn.height(x / 1000, y / 1000) : 9);
+    for (const W of paths.in(X, Y, X + SIZE, Y + SIZE)) {
+      const P = W.p, n = P.length / 2;
+      for (const side of W.cart ? [-0.76, 0.76] : [0]) for (let a = 0; a < n - 1; a++) {
+        const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3], l = Math.hypot(u - x, v - y) || 1, t = (a + 0.5) / n, ends = Math.min(1, (W.a0 ? 1 : t * 3), (W.a1 ? 1 : (1 - t) * 3)); if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
+        const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (high(x, y) < WATER_Y + 0.25) continue;
+        // (some stretches are walked less: grass comes over them)
+        const s = ends * (0.45 + 0.55 * vnoise(x / 23, y / 23, 308)), ox = -(v - y) / l * side, oy = (u - x) / l * side, line = (w, r, gg) => { g.strokeStyle = `rgb(${Math.round(255 * r * s)},${Math.round(255 * gg * s)},0)`; g.lineWidth = w * k; g.beginPath(); g.moveTo((x + ox - X) * k, (Y + SIZE - y - oy) * k); g.lineTo((u + ox - X) * k, (Y + SIZE - v - oy) * k); g.stroke(); };
+        g.lineCap = 'butt'; line(W.cart ? 0.95 : W.w * 4.6, 0.16, 0.22); line(W.cart ? 0.5 : W.w * 2.6, 0.32, 0.1); line(W.cart ? 0.3 : W.w * 1.3, 0.4, 0);
+      }
+      yield;
+    }
+    const D = g.getImageData(0, 0, N, N).data; yield;
+    // (row 0 of the picture is its north side, row 0 of the texture its south)
+    const out = this.spare || new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) out.set(D.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4); yield;
+    let T = this.tex; if (!T) { T = this.tex = new THREE.DataTexture(out, N, N, THREE.RGBAFormat); T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = 2; T.name = 'wear'; }
+    this.spare = this.px; this.px = out; this.X = X; this.Y = Y; T.image = { data: out, width: N, height: N }; T.needsUpdate = true; WEAR_U.uWear.value = T; WEAR_U.uWearBox.value.set(X, Y, SIZE);
+  }
+  // how worn it is at a point (absolute metres east, north), 0..1: for what grows there
+  wornAt(x, y) { const P = this.px; if (!P) return 0; const i = Math.floor((x - this.X) / SIZE * N), j = Math.floor((y - this.Y) / SIZE * N); if (i < 0 || j < 0 || i >= N || j >= N) return 0; const o = (j * N + i) * 4; return Math.min(1, P[o] / 150 + P[o + 1] / 600); }
+}
+export const wear = new Wear();

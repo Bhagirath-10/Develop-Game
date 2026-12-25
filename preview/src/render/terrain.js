@@ -4,8 +4,11 @@
 //   - slow noise over tens of metres makes lighter dusty and darker or redder patches, and some damp darker spots
 //   - a painted map of one place (the school of arms, src/school.js) adds footpaths, worn and damp patches and the
 //     packed clay of the wrestling ring; on the grass layer it also takes the grass away there
+//   - what is worn everywhere else (wear.js): footpaths, cart ruts, bare earth round houses, leaves at the foot of trees and walls
+//   - near the camera its small unevenness catches a low sun (made from the grain, no picture of its own)
 // Positions are absolute metres (east, north), so the pattern stays put when the floating origin moves.
 import * as THREE from 'three';
+import { WEAR_U } from './wear.js';
 
 // shared by every ground material: the floating origin and the painted map
 export const GROUND_U = {
@@ -52,6 +55,7 @@ export function fbmTexture(N = 256, cells = [4, 4, 4, 4], octaves = 5, seed = 12
   return t;
 }
 // over 240 m: r ~60 m patches, g ~15 m, b ~10 m, a ~30 m (read again over 31 m for the small speckle)
+Object.assign(GROUND_U, WEAR_U);
 GROUND_U.uNoise = { value: fbmTexture(256, [4, 16, 24, 8], 4, 77) };
 
 // the full detail (photo layers read twice for colour and relief, two noise scales) above the low tier; low (and phone) reads
@@ -75,18 +79,40 @@ function relief(m) {
   }
 }
 
+// The colour of the earth in large soft patches (dry and pale, sandy, damp, reddish), as a factor on what the ground is there; the plants'
+// feet take the same (groundlife.js).  a: the noise over 240 m, b: over 67 m, turned: the two never come together the same way twice
+export const SOIL = /* glsl */ `
+vec3 gSoil(vec4 a, vec4 b) {
+  float dry = smoothstep(0.42, 0.66, a.r * 0.55 + b.g * 0.45), damp = smoothstep(0.52, 0.74, a.b * 0.5 + b.r * 0.5) * (1.0 - 0.7 * dry), red = smoothstep(0.48, 0.72, a.a * 0.6 + b.a * 0.4);
+  vec3 c = mix(vec3(0.86, 0.87, 0.86), vec3(1.24, 1.19, 1.08), dry);
+  c *= mix(vec3(1.0), vec3(0.66, 0.67, 0.66), damp);
+  return c * mix(vec3(0.98, 1.0, 1.03), vec3(1.09, 0.97, 0.87), red);
+}
+const mat2 G_TURN = mat2(0.788, -0.616, 0.616, 0.788);`;
+
 const NOISE = /* glsl */ `
 uniform vec2 uOrigin;
 uniform sampler2D uPaint;
 uniform vec4 uPaintBox;
 uniform sampler2D uNoise;
+uniform sampler2D uWear;
+uniform vec3 uWearBox;
 varying vec2 vGAbs;
+float gBump = 0.0, gBumpK = 0.0;
 vec3 gPaint() {
   if (uPaintBox.z <= 0.0) return vec3(0.0);
   vec2 q = (vGAbs - uPaintBox.xy) / uPaintBox.zw;
   if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return vec3(0.0);
   return texture2D(uPaint, q).rgb;
-}`;
+}
+// worn hard, trodden, litter (wear.js); gone 74 m from the camera, before the picture ends
+vec3 gWear(float far) {
+  if (uWearBox.z <= 0.0 || far > 74.0) return vec3(0.0);
+  vec2 q = (vGAbs - uWearBox.xy) / uWearBox.z;
+  if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return vec3(0.0);
+  return texture2D(uWear, q).rgb * (1.0 - smoothstep(50.0, 74.0, far));
+}
+${SOIL}`;
 
 export function addGroundDetail(mat, opts = {}) {
   if (new URLSearchParams(location.search).get('gdetail') === '0') return mat;   // ?gdetail=0: the photos alone
@@ -109,12 +135,12 @@ export function addGroundDetail(mat, opts = {}) {
         float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.16, 1.0, 0.84) * 1.16, pt.r * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.86, 0.7) * 0.85, pt.b);
-        ${layer === 'grass' ? 'diffuseColor.a *= 1.0 - max(pt.r, pt.b);' : ''}`;
+        ${layer === 'grass' ? 'diffuseColor.a *= 1.0 - max(max(pt.r, pt.b), max(wr.r, wr.g * 0.6));' : ''}`;
     if (GROUND_Q.min && layer === 'over') { sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
     if (!full && layer !== 'base') {          // low: the layers blended over the base get the slow patches and the painted place only
       sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0);
-        diffuseColor.rgb *= mix(0.8, 1.12, nA.r * 0.6 + nA.a * 0.4) * mix(vec3(0.97, 1.0, 1.04), vec3(1.05, 0.98, 0.92), smoothstep(0.3, 0.75, nA.a));
+      { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0); vec3 wr = gWear(length(vViewPosition)); wr.r = smoothstep(0.12, 0.7, wr.r);
+        diffuseColor.rgb *= gSoil(nA, nS);
         ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
     }
@@ -132,28 +158,43 @@ export function addGroundDetail(mat, opts = {}) {
     fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 pt = gPaint();
-        float n1 = nA.a, n2 = nA.r, n3 = nB.r;
-        // lighter dust and darker earth over tens of metres, a little speckle at a few metres
-        diffuseColor.rgb *= mix(0.74, 1.16, n2 * 0.6 + n1 * 0.4) * mix(0.9, 1.06, n3);
-        // redder earth in some places, greyer in others
-        diffuseColor.rgb *= mix(vec3(0.96, 1.0, 1.05), vec3(1.07, 0.98, 0.9), smoothstep(0.3, 0.75, n1));
-        // dry grass cover in patches: olive and straw tints over the bare earth (not on the painted paths)
-        float gp = nA.g * 0.65 + nB.g * 0.35;
-        float grassy = smoothstep(0.45, 0.7, gp) * (1.0 - max(pt.r, pt.b));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.86, 0.98, 0.5), vec3(1.12, 1.04, 0.62), n3), grassy * 0.7);
-        // damp darker spots
-        diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.7, 0.88, nA.b);
-        // the fine grain of dry earth (a few decimetres: clods, crumbs, small pale stones), which the soft ground
-        // photos lack; it fades into their average with distance through the mipmaps
+        float n1 = nA.a, n3 = nB.r, far = length(vViewPosition);
+        vec4 nS = ${GROUND_Q.min ? 'nA.brag' : 'texture2D(uNoise, G_TURN * vGAbs / 67.0)'};
+        // the fine grain of dry earth (a few decimetres: clods, crumbs, small pale stones), which the soft ground photos lack; read at two
+        // sizes and turns, now this one now that one (one alone showed the same specks every 6 m), and gone into its mean with distance
         vec4 nC = texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13));
-        diffuseColor.rgb *= mix(0.8, 1.12, nC.b * 0.55 + nC.g * 0.45) * mix(0.86, 1.1, nC.r * 0.6 + nC.a * 0.4);
-        float pebble = smoothstep(0.86, 0.9, nC.b) * (1.0 - grassy) * (1.0 - pt.b);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.15, pebble * 0.45);
+        ${GROUND_Q.min ? '' : 'nC = mix(nC, texture2D(uNoise, G_TURN * vGAbs / 9.1 + vec2(0.17, 0.59)), smoothstep(0.35, 0.65, nS.b));'}
+        nC = mix(nC, vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);
+        // where it is worn; its edge is uneven, as the grain is
+        vec3 wr = gWear(far); wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
+        float bare = max(max(pt.r, pt.b), max(wr.r, wr.g));
+        diffuseColor.rgb *= gSoil(nA, nS) * mix(0.93, 1.05, n3);
+        // dry grass cover in patches: olive and straw tints over the bare earth (not where it is worn)
+        float gp = nA.g * 0.5 + nS.r * 0.25 + nB.g * 0.25;
+        float grassy = smoothstep(0.43, 0.62, gp) * (1.0 - bare);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3), grassy * 0.75);
+        float clods = nC.b * 0.55 + nC.g * 0.45, crumb = nC.r * 0.6 + nC.a * 0.4;
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(wr.r, wr.g * 0.5));
+        float pebble = smoothstep(0.84, 0.9, nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.2, pebble * 0.5);
+        // trodden earth: paler, greyer, its grain pressed flat; a path more so.  Under trees and at the foot of walls: dark mould and dead leaves
+        float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * vec3(1.2, 1.02, 0.8) * 1.14, max(wr.g * 0.45, wr.r * 0.7));
+        float leafy = wr.b * smoothstep(0.35, 0.65, nC.a * 0.6 + nS.g * 0.4 + 0.18 * wr.b);
+        diffuseColor.rgb *= 1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6);
+        diffuseColor.rgb = mix(diffuseColor.rgb, gl * mix(vec3(1.25, 0.86, 0.5), vec3(1.7, 1.2, 0.66), crumb), leafy * 0.5);
         // sun-baked dust is a little greyer than the photos
         diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
+        // its height, for the light (below): clods and crumbs, a rut and a path a little lower
+        gBump = (clods * 0.05 + crumb * 0.02) * (1.0 - 0.65 * max(wr.r, wr.g * 0.6)) - 0.05 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
         ${paint}
       }`);
-    fs = fs.replace('#include <roughnessmap_fragment>', matte);
+    fs = fs.replace('#include <roughnessmap_fragment>', matte).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (gBumpK > 0.01) {          // (as three.js does a bump map: the surface tilted by the slope of gBump, a height in metres)
+        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), rx = cross(sy, normal), ry = cross(normal, sx); float det = dot(sx, rx);
+        vec3 g = sign(det) * (clamp(dFdx(gBump), -0.03, 0.03) * rx + clamp(dFdy(gBump), -0.03, 0.03) * ry) * gBumpK;
+        normal = normalize(abs(det) * normal - g * ${GROUND_Q.min ? '0.8' : '1.0'});
+      }`);
     sh.fragmentShader = fs;
   };
   mat.customProgramCacheKey = () => (ownKey ? ownKey() : '') + `|ground-${layer}-${retile ? 1 : 0}-${GROUND_Q.full ? 1 : 0}${GROUND_Q.min ? 'm' : ''}`;
@@ -161,4 +202,21 @@ export function addGroundDetail(mat, opts = {}) {
   relief(mat);
   MATS.add(mat); mat.addEventListener('dispose', () => MATS.delete(mat));
   return mat;
+}
+
+// The strips of the land's roads (land/roads.js: a colour and how much shows at each corner) as packed earth: the grain and the patches
+// of the ground beside them, their edges eaten by it, ruts and dust instead of one flat beige band
+export function roadLook(mat) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, GROUND_U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, length(vViewPosition)) * 0.75);
+        float a = diffuseColor.a, eat = nC.g * 0.6 + nS.g * 0.4 - 0.5;
+        diffuseColor.a = a * smoothstep(0.0, 0.55, a + eat * 1.1 * (1.0 - a * a));
+        diffuseColor.rgb *= mix(vec3(1.0), gSoil(nA, nS), 0.6) * mix(0.82, 1.14, nC.b * 0.5 + nC.a * 0.5) * mix(0.9, 1.08, nS.a);
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'land-road'; return mat;
 }
