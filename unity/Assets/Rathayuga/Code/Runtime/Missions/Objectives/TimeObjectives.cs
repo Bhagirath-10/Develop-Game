@@ -60,7 +60,8 @@ namespace Rathayuga.Missions
     /// true: 5 m) around where he stood when it started (defend: around its location, if it has
     /// one): time only counts inside, and being outside sets params.moved_flag / fail_flag. With no
     /// stay radius but a location and one of those flags: leaving the location's radius_m (default
-    /// 5 m) after being inside sets the flag, and time counts everywhere.
+    /// 5 m) after being inside sets the flag, and time counts everywhere. params.left_after_s: the
+    /// flag is set only when he was out for so long in one go.
     /// A post with no named place has no mark, so nobody can be sent back to it: moved out of it (a
     /// scene, a talk, a push of the crowd), the player has a new one where he then stands still for
     /// StillS, and the time goes on from where it was (the flag stays set). A named place stays.
@@ -75,7 +76,9 @@ namespace Rathayuga.Missions
         private readonly bool _moves;
         private WorldPos _centre;
         private WorldPos _last;
+        private readonly double _after;
         private double _still;
+        private double _out;
         private bool _was;
 
         private const double StillS = 1.5;
@@ -84,6 +87,7 @@ namespace Rathayuga.Missions
         {
             _ctx = ctx;
             _flag = def.PFirst("moved_flag", "fail_flag");
+            _after = def.PNum("left_after_s", 0);
             _r = def.PNum("stay_in_radius_m", 0);
             if (_r <= 0 && def.PBool("stay_in_radius")) _r = def.Location != null && def.RadiusM > 0 ? def.RadiusM : 5;
             bool hasLoc = def.Location != null && ctx.TryResolveLocation(def.Location, out _centre);
@@ -117,7 +121,8 @@ namespace Rathayuga.Missions
             }
             if (inR) _was = true;
             bool outside = !inR && (_counts || _was);
-            if (outside && _flag != null) _ctx.SetFlag(_flag, true);
+            _out = outside ? _out + dt : 0;
+            if (outside && _flag != null && _out > _after) _ctx.SetFlag(_flag, true);
             return _counts ? inR : true;
         }
     }
