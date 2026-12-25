@@ -465,6 +465,15 @@
    "sound_bank": "amb_wx_fire_smoke",
    "about": "forest fire smoke and falling ash (Khandava, ch6; house of lac, ch4)"
   },
+  "forest_fire": {
+   "base": "hazy",
+   "visibility_m": 300,
+   "ai_sight": 0.6,
+   "sun_light": 0.5,
+   "tint": "grey",
+   "sound_bank": "amb_wx_fire_smoke",
+   "about": "dark smoke of a forest on fire near by, by day (Gangadvara, ch18)"
+  },
   "storm_far": {
    "base": "cloudy",
    "visibility_m": 2500,
