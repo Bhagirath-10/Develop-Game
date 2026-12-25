@@ -7,7 +7,7 @@ import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit, solidHit } from './game/player/mountcollide.js';
+import { crownLimit, bumpSolid } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
@@ -390,7 +390,7 @@ async function boot() {
   }
   if (P.get('controls') !== '0') {
     ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs.filter((n) => !n.away),
-      floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
+      floorAt, wallAhead, bumpInto, solidStep, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
   solid = new Solid({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
@@ -730,12 +730,10 @@ function bumpInto(p, from) {
     if (n.away || (from && (n.down || n.dead))) continue; const q = n.obj.position; const d2 = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
     if (d2 < 0.55 ** 2 && !(from && d2 >= (q.x - from.x) ** 2 + (q.z - from.z) ** 2)) return n.c.short;
   }
-  if (!from || !solid || !solid.on) return treeAt(p);
-  const t = solidHit(world, p, 0, -0.45); if (!t) return treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
-  // already in its circle (put there, or pushed): the steps that lead out of it are free
-  if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2) return null;
-  return t.kind;
+  return !from || !solid || !solid.on ? treeAt(p) : bumpSolid(world, treeAt, p, from);
 }
+// the same without the people: the solid things only (game/player/closed_in.js)
+const solidStep = (p, from) => (game && game.bumpSet(p, from)) || (from ? bumpSolid(world, treeAt, p, from) : treeAt(p));
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return land ? land.treeAt(p, pad) : null;

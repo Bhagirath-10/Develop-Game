@@ -71,6 +71,14 @@ export function solidHit(world, p, pad = 0, propPad = -0.45) {
   return null;
 }
 
+// a step of a man on foot from `from` to p into a trunk, a post, a hut or a cart.  Already in one (put there, pushed, or a set that
+// came in round him): the steps out of it are free, and where several stand into each other every step is, else he could not leave
+export function bumpSolid(world, treeAt, p, from) {
+  const t = solidHit(world, p, 0, -0.45), hit = t ? t.kind : treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
+  if (!hit || (t && (t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2)) return null;
+  const f = solidHit(world, from, 0, -0.45); return (f ? !t || f.x !== t.x || f.z !== t.z : !t && treeAt(from)) ? null : hit;
+}
+
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 // the body of a mount moving `step` metres along fwd from x.pos: blocked by a trunk, a prop or a fence?  (null: free)
 // Each point is only tested where it is going, and a point already touching (a turn on the spot beside a tree) does
