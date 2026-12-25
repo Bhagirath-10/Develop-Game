@@ -3817,6 +3817,49 @@
    "note": "[DESIGN] where carts stand and unload; the house itself lies north of it."
   },
   {
+   "id": "loc_lac_feast",
+   "name": {
+    "en": "The feast before the house of lac",
+    "hi": "लाक्षागृह के आँगन का भोज"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "set": "lac_feast",
+   "offset_m": [4, -1.5],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] Kunti feeds the brahmins of the town on the last night. That they sit in the yard before the porch: [DESIGN]."
+  },
+  {
+   "id": "loc_lac_feast_door",
+   "name": {
+    "en": "Before the door of the house of lac",
+    "hi": "लाक्षागृह के द्वार के आगे"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [7.6, -1.2],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[DESIGN] where Purochana stands and looks on."
+  },
+  {
+   "id": "loc_lac_feast_end",
+   "name": {
+    "en": "The far end of the feast",
+    "hi": "भोज का दूर वाला छोर"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [-5, -8.1],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] the Nishada woman and her five sons eat here, apart from the others; the place in the yard is ours. [DESIGN]"
+  },
+  {
    "id": "loc_lac_house_inner",
    "name": {
     "en": "Inner room of the house of lac",

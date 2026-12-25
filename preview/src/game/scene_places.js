@@ -86,7 +86,7 @@ export class Maker {
     const n = this.P.length, at = (this.bins.lists.get('timber') || []).length; f();
     for (const [l, i0] of [[this.P, n], [this.bins.lists.get('timber') || [], at]]) for (let i = i0; i < l.length; i++) { l[i].computeBoundingBox(); if (l[i].boundingBox.max.y > 0.35) l[i].userData.open = true; }
   }
-  seat(x, z, yaw, act = 'sit', y = this.y(x, z), s = 1) { this.seats.push({ x, y, z, yaw, act, s }); }
+  seat(x, z, yaw, act = 'sit', y = this.y(x, z), s = 1, woman) { this.seats.push({ x, y, z, yaw, act, s, woman }); }
   // one who looks at (tx, tz)
   watch(x, z, tx, tz, act = 'sit', y = this.y(x, z)) { this.seat(x, z, Math.atan2(tx - x, tz - z), act, y); }
   beast(kind, x, z, yaw, t = 0) { this.beasts.push({ kind, x, y: this.y(x, z), z, yaw, t }); this.solids.push([x, z, 0.7]); }

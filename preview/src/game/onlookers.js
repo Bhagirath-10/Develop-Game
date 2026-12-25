@@ -85,7 +85,7 @@ function crowdFigure(act, k, near) {
   const f = { p: [...g.attributes.position.array], n: g.attributes.normal.array, c: [...g.attributes.color.array], i: [...g.index.array] }; plain.set(key, f); return f;
 }
 
-// seats: [{ x, y, z, yaw, act, s }] (metres of the group); o: { tris a person, bodies (how many different ones), hop (they cheer) }
+// seats: [{ x, y, z, yaw, act, s, woman }] (metres of the group; woman: a woman's body, false: a man's, else as it comes); o: { tris a person, bodies (how many different ones), hop (they cheer) }
 // plain: a great crowd, of our own shapes (crowdFigure)
 // Fills the group when the figures are there.  mat: the plain painted material (prop_plain.js)
 export { crowdFigure };
@@ -95,6 +95,7 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   // (spread over the list: men and women, old and young, not the first five)
   const step = Math.max(1, here.length / many), who = []; for (let i = 0; i < here.length && who.length < many; i += step) who.push(here[Math.floor(i)]);
   if (!who.length) return 0;
+  const kin = (w) => { const l = w === undefined ? who : here.filter((c) => (c.sex === 'female') === w).slice(0, 3); return l.length ? l : who; };
   // (a great crowd: a mesh for every side of the field, so that those behind the player are not drawn; each side cheers in its own time)
   const N = o.sides || (o.hop ? 2 : 1), side = (s, j) => (o.sides ? Math.floor((Math.atan2(s.x, s.z) / (Math.PI * 2) + 1) * N) % N : j % N);
   const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));
@@ -102,7 +103,7 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
     if (o.plain) f = crowdFigure(s.act, Math.floor(r * 997) % 24, !!(s.near || o.near));
-    else try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
+    else try { const l = kin(s.woman); f = await figure(g, l[Math.floor(r * 997) % l.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
     const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));
