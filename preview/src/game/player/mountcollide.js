@@ -71,6 +71,14 @@ export function solidHit(world, p, pad = 0, propPad = -0.45) {
   return null;
 }
 
+// a step of a man on foot from `from` to p into a trunk, a post, a hut or a cart.  Already in one (put there, pushed, or a set that
+// came in round him): the steps out of it are free, and where several stand into each other every step is, else he could not leave
+export function bumpSolid(world, treeAt, p, from) {
+  const t = solidHit(world, p, 0, -0.45), hit = t ? t.kind : treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
+  if (!hit || (t && (t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2)) return null;
+  const f = solidHit(world, from, 0, -0.45); return (f ? !t || f.x !== t.x || f.z !== t.z : !t && treeAt(from)) ? null : hit;
+}
+
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 // the body of a mount moving `step` metres along fwd from x.pos: blocked by a trunk, a prop or a fence?  (null: free)
 // Each point is only tested where it is going, and a point already touching (a turn on the spot beside a tree) does
@@ -104,6 +112,16 @@ export function turnBlocked(h, x, yaw0, yaw1, isHorse, len) {
     if (wall(yaw1, s, side, pad) && !wall(yaw0, s, side, pad)) return true;
   }
   return false;
+}
+
+// the crowns of the built tile round a scene point (render/sightcut.js leafCut): { x, y, z (scene), rh, rv, X, Z (map, m) }
+export function crownsNear(world, p, out = []) {
+  const km = world.toWorldKm(p), e = world.tileAt(km.x, km.y); if (!e) return out;
+  const g = gridOf(e), o = e.group.position, lx = p.x - o.x, ly = -(p.z - o.z), seen = new Set(), n = Math.ceil(12 / CELL);
+  for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) for (const c of g.crowns.get((Math.floor(lx / CELL) + dx) * 4096 + Math.floor(ly / CELL) + dy) || []) {
+    if (seen.has(c)) continue; seen.add(c); out.push({ x: o.x + c.x, y: o.y + c.z, z: o.z - c.y, rh: c.rh, rv: c.rv, X: e.tile.x * 1000 + c.x, Z: e.tile.y * 1000 + c.y });
+  }
+  return out;
 }
 
 // the farthest the camera may hang behind the pivot along `back` (unit) without sitting in a tree crown: d, or less

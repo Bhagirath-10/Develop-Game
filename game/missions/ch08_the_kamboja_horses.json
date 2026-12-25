@@ -271,6 +271,13 @@
         },
         {
           "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_x_horse_boy",
           "model": "groom",
@@ -299,18 +306,33 @@
           "location": "loc_royal_stables",
           "radius_m": 10,
           "params": { "fast_travel_after_km": 2, "cut_to_m": 150 }
-        },
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "calm_walk"
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        { "do": "set_npc_task", "id": "horses", "task": "idle" }
+      ],
+      "objectives": [
         {
           "id": "to_prince",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_kamboja_horses.o.to_prince",
             "en": "Report to Duryodhana.",
             "hi": "दुर्योधन को सूचना दो।"
           },
-          "params": { "cut_to_m": 60 },
-          "location": "loc_raja_nivesana",
-          "radius_m": 6
+          "target": "npc_duryodhana",
+          "location": "loc_royal_stables",
+          "radius_m": 4
         },
         {
           "id": "watch_end",
@@ -324,12 +346,6 @@
           "params": {
             "conversation": "c_end"
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "calm_walk"
         }
       ],
       "next": "pass"

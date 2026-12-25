@@ -103,7 +103,7 @@ export function failTip(def, failId, lang, text) {
   const t = def && def.fail_tips && (def.fail_tips[failId] || def.fail_tips.any);
   if (t) return text(t);
   const id = String(failId || '');
-  const k = id === 'died' ? 't_died' : /seen|caught/.test(id) ? 't_seen' : /slow|time|gone|escape/.test(id) ? 't_time'
+  const k = id === 'died' ? 't_died' : /seen|caught/.test(id) ? 't_seen' : /slow|time|gone|away|escape/.test(id) ? 't_time'
     : /left|lost|behind|wander|fled|desert|far|post/.test(id) ? 't_far' : /hurt|struck|killed|ran_down/.test(id) ? 't_hurt' : 't_any';
   return sw(lang, k);
 }

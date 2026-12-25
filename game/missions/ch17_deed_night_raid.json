@@ -318,6 +318,7 @@
       "id": "p_gate_watch",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gate_fire", "model": "campfire_small", "location": "loc_pandava_gate_fire" },
         {
           "do": "spawn_npc",
           "id": "watch",
@@ -360,7 +361,7 @@
           "radius_m": 12,
           "params": {
             "cut_to_m": 129,
-            "seconds": 60,
+            "seconds": 18,
             "time_skip_to": 0
           }
         },
@@ -469,6 +470,9 @@
       "id": "p_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_four", "model": "wood_on_fire_40", "location": "loc_camp_fire_four" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -623,15 +627,18 @@
         },
         {
           "id": "bind",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.bind",
             "en": "Bind his wounds.",
             "hi": "उसके घाव बाँधो।"
           },
-          "target": "npc_x_dd_charioteer",
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 5,
           "params": {
-            "item": "item_bandage"
+            "after": "find",
+            "seconds": 8,
+            "activity": "salve_horse"
           }
         },
         {
@@ -806,6 +813,9 @@
       "id": "k_gate_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_time",
           "hour": 0
@@ -880,7 +890,8 @@
           "radius_m": 20,
           "params": {
             "cut_to_m": 129,
-            "seconds": 150,
+            "seconds": 40,
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
             "pass_counter": "saved",
@@ -906,6 +917,9 @@
       "id": "k_ditch_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -935,7 +949,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },
@@ -962,7 +976,9 @@
           "location": "loc_ditch_drain",
           "radius_m": 15,
           "params": {
-            "seconds": 120,
+            "seconds": 40,
+            "after": "the_drain",
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 3,
             "only_if_flag": "ch17.gap_open",
             "strike_counter": "struck_fleeing",
@@ -976,6 +992,9 @@
       "id": "k_ditch_staked",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -1005,7 +1024,7 @@
           "radius_m": 8,
           "params": {
             "cut_to_m": 129,
-            "seconds": 40,
+            "seconds": 15,
             "time_skip_to": 0
           }
         },

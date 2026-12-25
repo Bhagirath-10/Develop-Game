@@ -76,7 +76,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     const up = h.update.bind(h); h.update = (dt, real) => { c.frame(dt); up(dt, real); };
     const sh = h.shift.bind(h); h.shift = (d) => { sh(d); c.shift(d); };
     const w = h.c.walkers; h.c.walkers = () => c.join(w());
-    const b = h.bumpInto; h.bumpInto = (p) => b(p) || c.bump(p);
+    const b = h.bumpInto; h.bumpInto = (p, from) => b(p, from) || c.bump(p, from);          // (from: his own step; without it no step out of a post or away from a man was free)
     // the Talk button: not for everyone who walks past, only for one who stands, or when the hero stands before him
     const near = h.social.nearest.bind(h.social); h.social.nearest = (r) => { c.shy = true; try { return near(r); } finally { c.shy = false; } };
   }
@@ -86,10 +86,11 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     for (const n of this.live) { if (this.shy && n.tl.walking && !(s.speed < 0.4 && flat(n.obj.position, s.pos) < 1.9)) continue; out.push(n); }
     return out;
   }
-  bump(p) {
-    for (const n of this.live) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
-    for (const a of this.beasts) if ((a.pos.x - p.x) ** 2 + (a.pos.z - p.z) ** 2 < (a.r + 0.3) ** 2) return a.id;
-    return this.folk.bump(p);
+  bump(p, from) {
+    const off = (x, z) => !!from && (x - p.x) ** 2 + (z - p.z) ** 2 >= (x - from.x) ** 2 + (z - from.z) ** 2;          // (a step away from him is free, as in main.js bumpInto)
+    for (const n of this.live) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2 && !off(q.x, q.z)) return n.c.short; }
+    for (const a of this.beasts) if ((a.pos.x - p.x) ** 2 + (a.pos.z - p.z) ** 2 < (a.r + 0.3) ** 2 && !off(a.pos.x, a.pos.z)) return a.id;
+    return from && this.folk.bump(from) ? null : this.folk.bump(p);
   }
 
   // ---------------------------------------------------------------- the land: tiles near the hero read in small pieces

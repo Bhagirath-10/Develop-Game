@@ -343,7 +343,7 @@ export function spawn(a, c) {
   if (!pos) pos = c.playerPosition();
   const isNpc = a.do === 'spawn_npc';
   const entityId = isNpc
-    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task })
+    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task, faces: a.faces })
     : c.hub.world.spawnProp(a.model, pos, { localId: a.id, location: a.location });
   if (!entityId) { c.info('spawn of ' + a.id + ' failed'); return null; }
   const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, lastTaskAction: null };
@@ -394,7 +394,7 @@ function leftToGoal(conv, c) {
 }
 // A talk of the stage's start whose speaker stands at its goal, far ahead of him ("Look at it! Forty horses in our well"): it
 // was paused, and dropped when the road was cut.  It is kept until he is there (DialoguePlayer.atGoal).
-const FAR_AHEAD_M = 150, AT_GOAL_M = 60, CALL_M = 40, HOLD_S = 20;
+const VOICE_M = 60, FAR_AHEAD_M = 150, AT_GOAL_M = 60, CALL_M = 40, HOLD_S = 20;
 const nobody = (sp) => !sp || sp === 'hero' || sp === 'narrator';
 const openGoal = (c) => c.stage && (c.stage.objectives || []).find((o) => !o.optional && !c.doneObjectives.has(o.id));
 // who comes to his side in a moment (follow_player), who rides with him
@@ -405,15 +405,18 @@ function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 
 // from which line on the talk belongs to the goal, or -1: to nobody there (then it plays at once, as ever)
 function waitsAtGoal(conv, c) {
   const o = openGoal(c); if (!o || conv.kind !== 'scripted' || (c.stage.objectives || []).some((x) => isTalkOf(x, conv.id))) return -1;
-  const goal = o.location ? c.resolveLocation(o.location) : null; let first = true;          // (the hero's own words before the first of them belong to the place too: "Pillars like a forest of white trees")
+  // (params.start_at: he is set down there in a moment; there, and where he has to come unseen, a line that waits for him to go
+  // closer sends him past the eyes: ch18, the old king's servants)
+  const goal = o.location ? c.resolveLocation(o.location) : null, set = P(o, 'start_at') ? c.resolveLocation(P(o, 'start_at')) : null, reach = conv.max_distance_m ?? 25, far = set || o.type === 'reach_unseen' ? reach : Math.max(FAR_AHEAD_M, reach); let first = true;          // (the hero's own words before the first of them belong to the place too: "Pillars like a forest of white trees")
   for (let i = 0; i < conv.lines.length; i++) {
     const sp = conv.lines[i].speaker; if (nobody(sp) || sp === c.heroId) continue; const n = c.nearest(sp) || comes(sp, c); if (!n) continue;
-    const e = c.cleanup.find((x) => x.entityId === n.id) || c.findSpawned(sp); if (n.d <= Math.max(FAR_AHEAD_M, conv.max_distance_m ?? 25) || rides(e, sp, c) || follows(e, sp, c)) { first = false; continue; }
+    const e = c.cleanup.find((x) => x.entityId === n.id) || c.findSpawned(sp); if ((set ? flatM(n.pos, set) : n.d) <= far || rides(e, sp, c) || follows(e, sp, c)) { first = false; continue; }
     if ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && c.matches(o.target, n.id, sp, null))) return first ? 0 : i;
     return -1;
   }
   return -1;
 }
+const FIGHTS = new Set(['survive', 'defend', 'defeat']);
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; this.heard = new Set(); }
   begin() {
@@ -453,6 +456,9 @@ class Objective {
   fail() { if (this.state === 'active') this.state = 'failed'; }
   checkDone() {
     if (this.state !== 'active' || !this.ruleMet) return;
+    // he lies at 0 prana: the mission fails in 2 s (tactics.js getUp).  The clock of a goal ran out in them, or a friend felled the last
+    // foe, and it was "won" (ch12 the Trigarta riders, ch14 the banner)
+    if (this.ctx.lying && FIGHTS.has(this.def.type)) return;
     if (this.def.done_when && !this.ctx.eval(this.def.done_when)) return;
     this.state = 'done'; this.ctx.doneObjectives.add(this.def.id);
     for (const p of DONE_FLAGS) this.setFlagParam(p, true);
@@ -496,14 +502,19 @@ const PFirst = (def, ...keys) => { for (const k of keys) { const v = P(def, k); 
 const PNumFirst = (def, keys, fb) => { for (const k of keys) { const v = P(def, k); if (typeof v === 'number') return v; } return fb; };
 // a chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase (a thing) or, for
 // follow / escort, of the target
+// Who stands within reach as the chase begins has a start: he is not caught before he was once out of reach, or before
+// CHASE_START_S are over ("Catch it!" was done in the moment it was said).  The C# engine: Objective.Caught.
+const CHASE_START_S = 5;
 function caught(o) {
   const fu = o.def.type === 'follow' || o.def.type === 'escort';
   const m = PNum(o.def, 'catch_m', fu ? 3 : 0); if (m <= 0) return false;
   const ch = P(o.def, 'chase');
   const who = typeof ch === 'string' ? ch : o.def.type === 'follow' || o.def.type === 'escort' ? o.def.target : null;
   if (!who) return false;
-  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null && d <= m) return true; }
-  return false;
+  let near = false, seen = false;
+  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null) { seen = true; if (d <= m) near = true; } }
+  if (seen && !near) o.gotAway = true;
+  return near && (o.gotAway || o.elapsed >= CHASE_START_S);
 }
 
 class GoTo extends Objective {
@@ -514,8 +525,10 @@ class Deliver extends Objective {
   // what he is to bring is still to be gathered (a collect goal before this one in the stage): standing at the place does
   // not count yet.  The fuel for the pyres was "brought" as the stage began, he stood at the pyres; then a widow fainted
   // there while he was at the carts, 1 km off (ch17_fuel_for_the_pyres/smoke, lost three times)
-  unfetched() { const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
-  whom() { const d = this.def; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
+  unfetched() { const b = this.body(); if (b && !b.on) return true; const t = this.ctx.runner && this.ctx.runner.tracker; for (const o of (t && t.active) || []) { if (o === this) return false; if (o.def.type === 'collect' && !o.def.optional && (o.state === 'active' || o.state === 'waiting')) return true; } return false; }
+  // who is carried there over the shoulder (bearing.js): until he has him the mark is at him, and nothing counts
+  body() { const w = this.ctx.hub.world; return P(this.def, 'carry') && w.bears ? w.bears(this.def.id) : null; }
+  whom() { const d = this.def, b = this.body(); if (b) return b.on ? null : b.who; return !this.placeId && P(d, 'deliver_to') == null && String(d.target).startsWith('npc_') ? this.nextOf(d.target) : null; }
   onTick() {
     const d = this.def; const isItem = (id) => id && id.startsWith('item_');
     let place = this.placeId ?? P(d, 'deliver_to');
@@ -552,6 +565,8 @@ class Unseen {
     this.seenCounter = this.seenFlag ? null : stageFail(c.stage, 'counter');
     this.halfFlag = PFirst(d, ...HALF) ?? (this.seenFlag ? this.seenFlag.split('.')[0] + '.half_seen' : null);
     const named = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : null);
+    // (they went home before: whoever told Kanaka's man that the ford is drowned meets nobody there)
+    const gone = P(d, 'watchers_skipped_if_flag'); if (gone && c.getFlag(gone)) for (const t of named(P(d, 'watchers')) ?? []) if (c.entitiesFor(t).length) ACTIONS.despawn({ do: 'despawn', id: t }, c);
     const w = named(P(d, 'watchers')) ?? named(P(d, 'patrols')) ?? (d.type === 'follow' && d.target ? [d.target] : null);
     if (w) { this.watchers = new Set(); for (const t of w) { for (const e of c.entitiesFor(t)) this.watchers.add(e.entityId); const id = c.entityIdOf(t); if (id) this.watchers.add(id); } }
     // PREVIEW: tell the page who watches and how fast the meter fills (the C# stealth lane owns this)
@@ -670,21 +685,25 @@ class Wait extends Objective {
 // The place a wait or defend keeps the player at (StayPost): params.stay_in_radius_m (stay_in_radius = true: 5 m)
 // around its location, if it has one, else where he stood when it started: time only counts inside, and
 // being outside sets moved_flag / fail_flag. With no stay radius but a location and one of those flags: leaving the
-// location's radius_m after being inside sets the flag, and time counts everywhere.
+// location's radius_m after being inside sets the flag, and time counts everywhere.  params.left_after_s: only when he was
+// out so long in one go (where leaving fails the stage: one step too far after a man who presses lost the door at once).
 // A post with no named place has no mark, so nobody can be sent back to it: moved out of it (a scene, a talk, a push of
 // the crowd), he has a new one where he then stands still for STILL_S, and the time goes on from where it was (the flag
 // stays set).  A named place stays the post: its mark is on the map and in the world while the goal is open.
 const STILL_S = 1.5;
-class Post {
+const BACK = { en: 'Back to your place!', hi: 'अपनी जगह लौटो!' };
+export class Post {
   constructor(o, atLocation) {
     const d = o.def; this.o = o; this.was = false;
-    this.flag = PFirst(d, 'moved_flag', 'fail_flag');
+    this.flag = PFirst(d, 'moved_flag', 'fail_flag'); this.after = PNum(d, 'left_after_s', 0);
     this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = d.location && d.radius_m > 0 ? d.radius_m : 5;
     const loc = d.location ? o.ctx.resolveLocation(d.location) : null;
     if (this.r > 0) { const named = atLocation && loc; this.centre = named || { ...o.ctx.playerPosition() }; this.counts = true; this.moves = !named; }
     else if (loc && this.flag) { this.centre = loc; this.r = d.radius_m > 0 ? d.radius_m : 5; this.counts = false; }
   }
-  // true while the time counts; sets the flag when the player is out
+  // (he is told at once that he is out, and again every 3 s)
+  callBack(dt) { const h = this.o.ctx.hub.hud; this.toldS = this.outS <= dt ? 0 : (this.toldS || 0) - dt; if (this.toldS <= 0) { this.toldS = 3; if (h && h.toast) h.toast(BACK[h.lang] || BACK.en, 2.2); } }
+  // true while the time counts; sets the flag when the player is out (longer than params.left_after_s, if given)
   inside(dt = 0) {
     if (!this.centre) return true;
     const p = this.o.ctx.playerPosition(), inR = flatM(p, this.centre) <= this.r;
@@ -693,8 +712,8 @@ class Post {
       if (this.still >= STILL_S) { this.centre = { ...p }; this.still = 0; }
     }
     if (inR) this.was = true;
-    const out = !inR && (this.counts || this.was);
-    if (out && this.flag) this.o.ctx.setFlag(this.flag, true);
+    const out = !inR && (this.counts || this.was); this.outS = out ? (this.outS || 0) + dt : 0;
+    if (out && this.flag && this.outS > this.after) this.o.ctx.setFlag(this.flag, true); else if (out && this.after > 0) this.callBack(dt);
     return this.counts ? inR : true;
   }
 }
@@ -704,7 +723,7 @@ class Post {
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
   onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
-  onTick(dt) { if (this.post.inside(dt)) this.held += dt; this.check(); }
+  onTick(dt) { if (this.post.inside(dt) && !this.ctx.lying) this.held += dt; this.check(); }
   check() {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
@@ -717,17 +736,18 @@ class Defend extends Objective {
 // survive: the time ran out and the target (if any) is alive.
 class Survive extends Objective {
   onStart() { this.check(); }
-  onTick() { this.check(); }
+  onTick(dt) { if (this.ctx.lying) this.elapsed -= dt; this.check(); }
   check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
 }
-// defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).
+// defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
+// caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
 class Defeat extends Objective {
   onStart() {
     this.n = 0;
     this.listen('NpcDown', (d) => {
       const g = P(this.def, 'group');
       const ok = this.ctx.matches(this.def.target, d.entityId, d.npcId, d.tag) || (Array.isArray(g) && g.some((t) => this.ctx.matches(t, d.entityId, d.npcId, d.tag)));
-      if (!ok) return;
+      if (!ok || (d.fled && P(this.def, 'must_catch') === true)) return;
       this.n++; this.countInto(1, 'count_in');
       if (d.killed) { this.countInto(1, 'kill_counter', 'count_kills_in'); this.setFlagParam('on_kill_flag', true); }
       if (this.n >= this.count()) this.met();
@@ -817,9 +837,22 @@ class TargetReachesPlace extends Objective {
 class Follow extends TargetReachesPlace {}
 class Escort extends TargetReachesPlace {}
 // drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase (params.catch_m and
-// params.chase), came within catch_m of the chased thing while on a vehicle.
+// params.chase), came within catch_m of the chased thing while on a vehicle.  With params.seconds it is a battle from the
+// chariot: he drives that long, counted while he is in range: the nearest of params.range_of (one spawned foe, or a list) no
+// farther than range_m[1] (120 m), else inside the place; done, too, when none of them stands any more.  (Before, the seconds
+// were read by nobody: he stood in the place, or on the very chariot that was the target, and the battle was over at once.)
 class DriveChariot extends Objective {
-  onTick() { if (!this.ctx.playerVehicle) return; if (caught(this) || this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met(); }
+  onStart() { this.held = 0; this.seen = false; this.far = false; }
+  onTick(dt) {
+    if (PNum(this.def, 'seconds', 0) > 0) { this.battle([P(this.def, 'range_of') || []].flat(), dt); return; }
+    const has = caught(this); if (!this.ctx.playerVehicle) return; if (has || this.playerNear(this.placeId ?? (P(this.def, 'chase') ? null : this.def.target), this.radius(10))) this.met();          // (a chase: near the runner is not caught yet)
+  }
+  battle(ids, dt) {
+    const c = this.ctx, up = [...new Set(ids.flatMap((id) => c.entitiesFor(id)))].filter((e) => !c.isGoneOrDead(e.entityId) && !c.isOut(e.entityId)), d = up.map((e) => c.playerDistanceTo(e.entityId)).filter((x) => x !== null);
+    if (up.length) this.seen = true; const near = ids.length ? d.length > 0 && Math.min(...d) <= (P(this.def, 'range_m') || [0, 120])[1] : this.playerNear(this.placeId ?? this.def.target, this.radius(10));
+    this.far = !near && (d.length > 0 || !ids.length); if (c.playerVehicle && near) this.held += dt;
+    if (this.held >= this.durationS || (this.seen && !up.length)) this.met();
+  }
 }
 // race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else lost_flag / lose_flag;
 // params.place_flag gets the place number. params.place: the place the player must make: finishing behind it sets
@@ -1000,7 +1033,8 @@ class Tracker {
   // walks (with several: the nearest not talked to yet).  A goal with a place keeps that for one who comes along anyway.
   toWhom(show) {
     const hud = this.ctx.hub.hud, o = show && show.def.show_blip !== false ? show : null, id = o && 'obj:' + o.def.id, t = this.talk;
-    if (t && (!o || t.id !== id)) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
+    const has = o && o.body && o.body();          // (he has him on his shoulder: the mark goes on to the place)
+    if (t && (!o || t.id !== id || (has && has.on))) { hud.clearBlip(t.id); this.blips.delete(t.id); this.talk = null; }
     if (!o || (this.turned && this.turned.id === id) || (t && t.id === id && t.n === o.n && !o.started && !this.ctx.isOut(t.who) && this.ctx.positionOf(t.who))) return;
     const who = o.whom(), pos = who && this.ctx.positionOf(who); if (!who && t && t.id === id) { hud.clearBlip(id); this.blips.delete(id); this.talk = null; } if (!pos || (o.placeId && follows(this.ctx.cleanup.find((e) => e.entityId === who), o.def.target, this.ctx))) return;
     const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);          // (the first of them is the one whose metres are read: game.js)
@@ -1010,7 +1044,7 @@ class Tracker {
   // to be taken, and with full arms at the place it goes to (systems.js markOf; "Carry river water to the herds" had no mark on an empty plain)
   toThing(show) {
     if (this.turned) return; if (this.talk && this.thing && this.thing.id === this.talk.id) this.thing = null;
-    const w = this.ctx.hub.world, hud = this.ctx.hub.hud, o = show && w.markOf && !this.talk && show.def.show_blip !== false && (!show.placeId || P(show.def, 'carry_to') || show.def.type === 'deliver') ? show : null;
+    const w = this.ctx.hub.world, hud = this.ctx.hub.hud, o = show && w.markOf && !this.talk && show.def.show_blip !== false && (!show.placeId || P(show.def, 'carry_to') || P(show.def, 'apart_m') || P(show.def, 'apart_at') || P(show.def, 'fetch_m') || show.def.type === 'deliver') ? show : null;
     const m = o && w.markOf(o.def, !!o.placeId), id = o && 'obj:' + o.def.id, key = m ? id + ' ' + m.key : null; if (key === (this.thing ? this.thing.key : null)) return;
     if (this.thing) { const t = this.thing; hud.clearBlip(t.id); this.blips.delete(t.id); this.thing = null; const b = !m && t.o.placeId && t.o.state === 'active' && this.blipOf(t.o); if (b) { hud.setBlip(t.id, b); this.blips.add(t.id); } }
     if (!m) return; const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);
@@ -1022,11 +1056,12 @@ class Tracker {
   turnTo(who) {
     const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
     if (this.thing) this.thing.key = '';
-    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); }
+    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
     const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
-    if (!o || !this.blips.has(id) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
+    if (!o || o.def.show_blip === false || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
     const pos = this.ctx.positionOf(who); if (!pos) return;
-    this.turned = { id, who, o }; hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
+    // (a question has no mark of its own: "Too far. Go closer.", and no word where he stands)
+    const own = !this.blips.has(id); this.turned = { id, who, o, own }; this.blips.add(id); hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
   }
 }
 
@@ -1098,7 +1133,18 @@ export class DialoguePlayer {
     let d = c.ctx.playerDistanceTo(sp); if (d === null) return false;
     // one role spawned at two places (the farmers at the banyan, the farmers at the forest): the nearest one speaks
     for (const e of c.ctx.cleanup) if (e.npcId === sp) { const m = c.ctx.playerDistanceTo(e.entityId); if (m !== null && m < d) d = m; }
-    return d > (c.reach ?? c.conv.max_distance_m ?? 25);
+    return d > (c.reach ?? c.conv.max_distance_m ?? 25) && !this.asVoice(c, sp, d);
+  }
+  // a remark beside a goal from somebody far away, not where the player is going: it is heard as a voice and goes on.  It stood
+  // still, "Too far. Go closer.", and the mark of the goal went to him: to a foot soldier 4.6 km off (ch12, the ford).  A talk the
+  // game waits for (a goal's, a question, one kept for the goal) waits for the player as before, and so does one he has just left
+  asVoice(c, sp, d) {
+    if (c.voice && c.voice.has(sp)) return true; const x = c.ctx, s = x.stage; if (c.conv.kind !== 'scripted' || c.rest || c.held != null || (c.conv.choices || []).length || !s) return false;
+    // (while he has to come somewhere unseen nobody goes back to hear a line out, least of all to the one who looks for him)
+    const o = openGoal(x), sneaks = o && o.type === 'reach_unseen'; if (d <= VOICE_M && !sneaks) return false;
+    if ((s.objectives || []).some((o) => isTalkOf(o, c.conv.id) || P(o, 'conversation') === c.conv.id)) return false;
+    const n = x.nearest(sp), goal = o && o.location ? x.resolveLocation(o.location) : null; if (n && o && !sneaks && ((goal && flatM(n.pos, goal) <= AT_GOAL_M) || (o.target && x.matches(o.target, n.id, sp, null)))) return false;
+    (c.voice = c.voice || new Set()).add(sp); return true;
   }
   // who waits for the player to come back and hear him out (an entity id), or null: his line has stood still for a second; it is
   // over when the player is 2.5 m inside his reach (no flicker at the edge).  Not one who comes after the player himself.
@@ -1117,7 +1163,7 @@ export class DialoguePlayer {
   waits() {
     const e = this.queue[0], there = this.hub.npcs && this.hub.npcs.bodyThere; if (!there || !e.conv || e.conv.kind !== 'cutscene') return false;
     e.since = e.since || performance.now(); if (performance.now() - e.since > 15000) return false;
-    return e.conv.lines.some((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id); });          // (whom the storyteller tells of, too)
+    const first = e.conv.lines[0]; return e.conv.lines.map((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id, l === first ? e.since : -1); }).includes(true);          // (since when: his whole body is asked for with him, and waited for if he speaks first)  // (whom the storyteller tells of, too)
   }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
   waitsForBody() {
@@ -1226,8 +1272,9 @@ export class MissionRunner {
   }
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
+  // Nor does it run under the black bars of any other scene (barsOn, game.js), where it is not shown either.
   get inScene() {
-    if (this.ending) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
+    if (this.ending || (this.barsOn && this.barsOn())) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
   beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }

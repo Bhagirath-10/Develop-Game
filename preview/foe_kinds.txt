@@ -1,5 +1,9 @@
 archer: hunters
+archer: npc_s_archer field_archers_1 manipura_archer
+archer: npc_s_archer field_archers_2 manipura_archer
+archer: npc_s_archer field_archers_3 manipura_archer
 archer: npc_s_archer kaurava_archers kaurava_archers_x10
+archer: npc_s_archer manipuris manipura_archers_x16
 archer: npc_s_archer panchala_archers panchala_archer
 archer: npc_s_archer panchala_archers panchala_archers_x8
 archer: npc_s_archer pandava_archers pandava_archers_x10
@@ -12,6 +16,9 @@ archer: npc_s_hunter hunters forest_tracker
 archer: npc_x_archer_old roof_1 panchala_archer
 archer: npc_x_archer_red roof_3 panchala_archer
 archer: npc_x_archer_young roof_2 panchala_archer
+archer: npc_x_gandharva_archer_old tree_archers_2 gandharva
+archer: npc_x_gandharva_archer_tall tree_archers_1 gandharva
+archer: npc_x_gandharva_archer_young tree_archers_3 gandharva
 archer: npc_x_panchala_archer early_1 panchala_scout
 archer: obj_wall_archers
 archer: tree_archers

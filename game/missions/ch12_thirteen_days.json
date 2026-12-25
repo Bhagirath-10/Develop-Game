@@ -324,14 +324,13 @@
       "objectives": [
         {
           "id": "to_queen",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch12_thirteen_days.o.to_queen",
             "en": "Take the answer back to the queen.",
             "hi": "उत्तर रानी तक ले जाओ।"
           },
-          "location": "loc_sudeshna_quarters",
-          "radius_m": 6
+          "target": "npc_sudeshna"
         },
         {
           "id": "tell_queen",

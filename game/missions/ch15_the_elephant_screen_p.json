@@ -316,6 +316,7 @@
             "en": "Light torches from the fire pots behind the line (3).",
             "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ (3)।"
           },
+          "params": { "from": "obj_fire_pots" },
           "target": "item_torch",
           "count": 3
         },

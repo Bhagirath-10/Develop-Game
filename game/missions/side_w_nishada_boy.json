@@ -422,17 +422,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_nishada_boy.o.fists",
-            "en": "Fists and staves only. Put the three huntsmen on the ground.",
-            "hi": "केवल मुक्के और लाठी। तीनों शिकारियों को ज़मीन पर गिराओ।"
+            "en": "Fists only. Put the three huntsmen on the ground.",
+            "hi": "केवल मुक्के। तीनों शिकारियों को ज़मीन पर गिराओ।"
           },
           "target": "npc_s_hunter",
           "count": 3,
           "params": {
             "nonlethal": true,
-            "weapons_allowed": [
-              "unarmed",
-              "staff"
-            ]
+            "fists": "all"
           }
         },
         {

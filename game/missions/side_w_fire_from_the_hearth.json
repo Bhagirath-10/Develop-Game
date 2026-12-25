@@ -366,9 +366,10 @@
           "id": "hearth"
         },
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "old_mother",
-          "model": "suta_wounded",
+          "npc": "npc_x_potter_mother",
+          "model": "grandmother_old_lying",
           "location": "loc_kshetra_grain_bin"
         }
       ],

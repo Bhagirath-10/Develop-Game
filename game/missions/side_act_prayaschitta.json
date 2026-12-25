@@ -98,7 +98,7 @@
     "allowed": false
   },
   "retry": {
-    "from": "start",
+    "from": "checkpoint",
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
@@ -197,7 +197,7 @@
             "hi": "कमर तक नदी में खड़े होकर उनके नाम लो जिनके साथ तुमने अन्याय किया।"
           },
           "params": {
-            "seconds": 40,
+            "seconds": 18,
             "stay_in_radius_m": 5,
             "moved_flag": "act.pr.moved"
           }
@@ -214,7 +214,7 @@
           "id": "slipping_boy",
           "npc": "npc_x_slipping_boy",
           "model": "boy_small",
-          "location": "loc_hastina_ghat"
+          "location": "loc_hastina_ghat_current"
         },
         {
           "do": "start_timer",
@@ -346,7 +346,8 @@
             "hi": "नगर के बाहर ब्राह्मणों की गोशाला जाओ।"
           },
           "location": "loc_kuru_goshtha",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "meet_keeper",
@@ -378,7 +379,10 @@
           "target": "obj_fodder",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,
-          "count": 4
+          "count": 4,
+          "params": {
+            "carry_to": "loc_kuru_goshtha"
+          }
         },
         {
           "id": "water",
@@ -391,7 +395,12 @@
           "target": "obj_water_pot",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,
-          "count": 3
+          "count": 3,
+          "params": {
+            "after": "fodder",
+            "carry_to": "loc_kuru_goshtha",
+            "walk_only": true
+          }
         }
       ],
       "next": "cow_loose"
@@ -484,7 +493,8 @@
             "key": "m.side_act_prayaschitta.o.cow_back",
             "en": "Lead the old cow back to the pen.",
             "hi": "बूढ़ी गाय को वापस गोशाला ले जाओ।"
-          }
+          },
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "clean",
@@ -497,7 +507,8 @@
             "hi": "थान साफ़ करो और बूढ़ी गाय के घाव धोओ।"
           },
           "params": {
-            "seconds": 40,
+            "activity": "arrange",
+            "seconds": 18,
             "stay_in_radius_m": 8,
             "moved_flag": "act.pr.moved"
           }

@@ -218,6 +218,7 @@
           "do": "fade_out",
           "seconds": 1.5
         },
+        { "do": "spawn_prop", "id": "obj_sacred_fire", "model": "fire_altar", "location": "loc_hermitage_altar" },
         {
           "do": "set_npc_task",
           "id": "bhima",
@@ -303,7 +304,9 @@
           "location": "loc_gangadvara_forest",
           "radius_m": 200,
           "params": {
-            "cut_to_m": 78
+            "start_at": "loc_elders_hermitage",
+            "cut_to_m": 78,
+            "apart_m": 16
           }
         },
         {
@@ -314,9 +317,13 @@
             "en": "Keep the sacred fire through the night.",
             "hi": "रात भर पवित्र अग्नि जलाए रखो।"
           },
+          "location": "loc_hermitage_altar",
+          "radius_m": 8,
           "params": {
-            "seconds": 45,
+            "seconds": 11,
             "tend_fire": true,
+            "after": "roots",
+            "cut_to_m": 78,
             "time_skip_to": 6
           }
         }
@@ -327,6 +334,8 @@
       "id": "vidura_walks",
       "checkpoint": true,
       "on_enter": [
+        {"do": "fade_out", "seconds": 1},
+        {"do": "set_time", "hour": 6},
         {"do": "set_npc_task", "id": "gandhari2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {"do": "set_npc_task", "id": "kunti2", "task": "walk_to", "location": "loc_elders_hermitage"},
         {
@@ -342,7 +351,8 @@
           "npc": "npc_yudhishthira",
           "model": "king_older",
           "location": "loc_vidura_tree"
-        }
+        },
+        {"do": "fade_in", "seconds": 1}
       ],
       "objectives": [
         {
@@ -413,13 +423,46 @@
         },
         {
           "do": "set_weather",
-          "value": "smoke"
+          "value": "forest_fire"
         },
         {
           "do": "spawn_prop",
           "id": "obj_fire_line",
-          "model": "forest_fire_front",
+          "model": "wood_on_fire_110",
           "location": "loc_gangadvara_forest"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire_west",
+          "model": "wood_on_fire_50_high_t90",
+          "location": "loc_hermitage_fire_west"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire_north",
+          "model": "wood_on_fire_60_high",
+          "location": "loc_hermitage_fire_north"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire_east",
+          "model": "wood_on_fire_50_high_t90",
+          "location": "loc_hermitage_fire_east"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhritarashtra2",
+          "task": "sit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandhari2",
+          "task": "sit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kunti2",
+          "task": "sit"
         },
         {
           "do": "fade_in",
@@ -443,7 +486,7 @@
           "radius_m": 10,
           "params": {
             "on_foot": true,
-            "cut_to_m": 183
+            "start_at": "loc_hermitage_smoke_view"
           }
         },
         {
@@ -487,6 +530,24 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "spawn_prop",
+          "id": "fire_hill",
+          "model": "wood_on_fire_30_low_t143",
+          "location": "loc_ghat_fire_hill"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire_slope",
+          "model": "wood_on_fire_30_low_t143",
+          "location": "loc_ghat_fire_slope"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire_ghat",
+          "model": "wood_on_fire_30_low_t143",
+          "location": "loc_ghat_fire_bank"
+        },
+        {
           "do": "spawn_npc",
           "id": "cow",
           "npc": "npc_cow",
@@ -524,6 +585,14 @@
           "params": {
             "fire_spread": true,
             "smoke_breath": true,
+            "fire_front": {
+              "model": "wood_on_fire_70",
+              "speed": 1.4,
+              "behind_m": 42
+            },
+            "falling_branches": {
+              "every_s": 7
+            },
             "cut_to_m": 183
           }
         },
@@ -592,6 +661,34 @@
       ],
       "next": "farewell",
       "on_exit": [
+        {
+          "do": "despawn",
+          "id": "obj_fire_line"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_west"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_north"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_east"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_hill"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_slope"
+        },
+        {
+          "do": "despawn",
+          "id": "fire_ghat"
+        },
         {
           "do": "stop_timer",
           "timer": "t_fire"
@@ -884,6 +981,8 @@
         },
         {
           "speaker": "npc_gandhari",
+          "to": "p_vasanti",
+          "shot": "two",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.3",
@@ -893,6 +992,7 @@
         },
         {
           "speaker": "npc_kunti",
+          "shot": "close",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.4",
@@ -902,6 +1002,7 @@
         },
         {
           "speaker": "npc_kunti",
+          "shot": "close",
           "mood": "calm",
           "text": {
             "key": "d.ch18_the_forest_fire.c_stay.5",

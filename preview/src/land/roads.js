@@ -43,7 +43,7 @@ export class LandRoads {
     this.again = this.phone ? 0.25 : 0.6; this.near2 = (this.phone ? 0.45 : 0.9) ** 2;
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     this.mat.name = 'land_road';
-    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.name = 'land_roads'; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = 1;
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.name = 'land_roads'; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = -5;          // (before the waters, terrain.js)
     o.group.add(this.mesh);
     // each road as cross sections every 8 m (km x, y; the height comes when drawn)
     this.lines = this.spec.roads.map((r) => {

@@ -83,6 +83,8 @@ export function wireUnder(root) {
     // (the two sides of one shin do not go back by the same: seen from both sides one would look into the leg)
     if (/^Human\.body/i.test(m.name || '')) { m.side = THREE.FrontSide; m.shadowSide = THREE.DoubleSide; }
     m.customProgramCacheKey = () => key() + UNDER_KEY; o.userData.underNow = mine;
-    o.onBeforeRender = () => { mine.value = onFeet(leg); };
+    // (joined.js has its own to do then, the colours of the parts and what is put away: without it he stood there all in white, with the spear that was taken off him)
+    const was = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender') ? o.onBeforeRender : null;
+    o.onBeforeRender = function (...a) { if (was) was.apply(this, a); mine.value = onFeet(leg); };
   });
 }

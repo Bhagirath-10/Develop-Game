@@ -23,7 +23,10 @@ export const ACT_IDS = [
 // An animal the mission spawned as a "person": the animal's own model in place of a body (animals/*.glb, played by
 // acting_animals.js).  stand: a near animal stands in for one the preview has no model of (look: its size and shade).
 const ANIMALS = [
-  [/(^|_)(chariot_two_horse|horse_chariot|chariot_horse)/, { animal: 'chariot' }],
+  [/(^|_)chariot_two_horse/, { animal: 'chariot' }],
+  // (the horses of a car, not a car with its horses: those that wait to be yoked were drawn as a second chariot in the first)
+  [/(^|_)(horse_chariot|chariot_horse).*white/, { animal: 'horse', look: { white: true }, row: true }],
+  [/(^|_)(horse_chariot|chariot_horse|horse_pair)/, { animal: 'horse', row: true }],
   [/(^|_)horse_white/, { animal: 'horse', look: { white: true } }],          // (the horse of the sacrifice: the model has a bay coat)
   [/(^|_)(horse|horses|pony|mare|stallion|pair_bay|pair_grey)(_|$)|spare_horse|horse_string|horse_white|horse_bay/, { animal: 'horse' }],
   [/(^|_)(bull|bullock|ox|oxen)(_|$)|bull_zebu|ox_cart/, { animal: 'bullock' }],
@@ -70,7 +73,8 @@ const MOUNTS = [
 // ground before him)
 const ROLES = [
   [/(^|_)dead(_|$)|corpse|_covered|king_dead/, { act: 'dead' }],
-  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher/, { act: 'lie' }],
+  [/((^|_)boy|(^|_)girl|(^|_)child).*_lying(_|$)/, { act: 'lie', child: true }],
+  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher(?!_pair)/, { act: 'lie' }],
   [/asleep|sleeping|sleepy|(^|_)sleep(_|$)/, { act: 'sleep' }],
   [/wounded|(^|_)hurt(_|$)|injured|burned/, { act: 'wounded' }],
   [/(^|_)bound(_|$)|captive|prisoner|chained/, { act: 'bound' }],
@@ -81,11 +85,11 @@ const ROLES = [
   [/conch/, { act: 'conch', R: 'conch' }],
   [/dancer|dancing/, { act: 'dance' }],
   [/wrestler|(^|_)malla(_|$)/, { act: 'wrestle' }],
-  [/crowd|festive|(^|_)fair_|citizens|spectator|watching_ring|villagers|pilgrims_following/, { act: 'cheer' }],
+  [/crowd|festive|(^|_)fair_|citizens|spectator|watching_ring|villagers|pilgrims_following/, { act: 'idle', crowd: true }],          // (what they do there: crowdAct below)
   [/bathing/, { act: 'pray' }],
   [/(^|_)priest|purohit|(^|_)sage|ascetic|rishi|hermit|pilgrim|vyasa|sages/, { act: 'pray' }],
   [/guru|acharya|teacher/, { act: 'teach' }],
-  [/archer|archers|bowman|levy_archer|hunter|nishada_tracker|forest_tracker/, { act: 'hold_bow', L: 'bow' }],
+  [/(^|[^e])archer|bowman|levy_archer|hunter|nishada_tracker|forest_tracker/, { act: 'hold_bow', L: 'bow' }],
   [/torch/, { act: 'hold_torch', R: 'torch' }],
   [/watchman/, { act: 'idle' }],
   [/guard|spearman|sentry|(^|_)watch(_|$)|doorkeeper|gatekeeper|keykeeper|jailer|picket|pickets/, { act: 'spear_guard', R: 'spear' }],
@@ -96,6 +100,7 @@ const ROLES = [
   [/arena_master/, { act: 'proclaim' }],
   [/brihannala/, { act: 'teach' }],
   [/(^|_)(kanka|sairandhri|suta|sutas)(_|$)/, { act: 'attend' }],
+  [/(^|_)(queen|princess)(_|$)/, { act: 'attend' }],          // hands folded before her: 'stately' holds them behind the back (Kunti before Karna seemed to stand the wrong way round)
   [/(^|_)king|prince|queen|princess|noble|minister|chamberlain|royal|(^|_)(karna|krishna|balarama|bhishma|arjuna|bhima|ballava|granthika|tantipala)(_|$)|exile|gandharva|_chief|_lord(_|$)|(^|_)rakshasa/, { act: 'stately' }],
   [/smith|wheelwright|builder|carpenter|artisan|apprentice/, { act: 'hammer', R: 'hammer', front: 'anvil' }],
   [/potter/, { act: 'cook', front: 'pots' }],
@@ -122,18 +127,19 @@ export function roleOf(model, localId, npcId) {
   const m = String(model || '').toLowerCase(), s = `${m}_${localId || ''}_${String(npcId || '').replace(/^npc_/, '')}`.toLowerCase();
   r = { act: 'idle', mount: null, animal: null, stand: null, child: false, noModel: false, props: {} };
   // an animal: the spawn's model says it (its ids may name a person who keeps it: "karna_spare_horse")
-  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.look = a.look || null; r.mates = a.mates || null; Object.assign(r, groupOf(m, String(localId || '').toLowerCase())); r.act = 'idle'; break; }
+  if (!PERSON.test(m)) for (const [re, a] of ANIMALS) if (re.test(m)) { r.animal = a.animal; r.stand = a.stand || null; r.look = a.look || null; r.mates = a.mates || null; Object.assign(r, groupOf(m, String(localId || '').toLowerCase())); if (a.row) { r.row = true; if (/(^|_)pair(_|$)/.test(m)) r.count = 2; } r.act = 'idle'; break; }
   if (!r.animal && NO_MODEL.test(m) && !/mahout|old_king|king_old|rider|on_elephant/.test(m)) r.noModel = true;
   if (!r.animal) {
     for (const [re, mt] of MOUNTS) if (re.test(m)) { r.mount = mt; break; }
     for (const [re, a] of ROLES) if (re.test(s)) {
-      r.act = a.act; r.child = !!a.child;
+      r.act = a.act; r.child = !!a.child; r.crowd = !!a.crowd;
       for (const k of ['R', 'L', 'head', 'front']) if (a[k]) r.props[k] = a[k];
       break;
     }
     // a chariot warrior holds his bow in the car (the archers of the epic fight from chariots)
     if (r.mount === 'chariot' && !/driver|charioteer|suta/.test(m)) { r.act = 'hold_bow'; r.props = { L: 'bow' }; }
     if (r.mount === 'chariot' && /driver|charioteer|suta/.test(m)) { r.act = 'drive'; r.props = {}; }
+    if (r.mount === 'chariot' && /_aboard$/.test(m)) r.aboard = true;          // on another's car, behind its driver (acting.js onCar)
     if (r.mount === 'horse' && r.act === 'idle') { r.act = 'hold_weapon'; r.props = { R: 'spear' }; }
     // an armoured king or prince carries his sword
     if (r.act === 'stately' && /armour|armor|_war(_|$)/.test(s)) { r.act = 'hold_weapon'; r.props = { R: 'sword' }; }
@@ -141,6 +147,27 @@ export function roleOf(model, localId, npcId) {
   cache.set(key, r);
   return r;
 }
+
+// Whom the page puts there itself, because a goal names him and the mission has not (systems.js ensureEntity): an ordinary person, and
+// a beast where the name is a beast's ("npc_cow": a man in a turban stood at the ford and was called Cow)
+export function worldModel(target) { const m = String(target).replace(/^npc_/, ''), own = /^[osxap]_/.test(m) ? m.split('_').pop() : m, a = roleOf(own).animal; return a && a !== 'chariot' ? own : 'world'; }          // (npc_x_old_cow: her last word; npc_x_calf_thief: a thief)
+
+// ---------------------------------------------------------------- what a crowd does, from what happens there
+// (They all threw their arms up: a soldier beside the grandsire's bed of arrows, the whole evening, night and dawn.)
+//   feast, race, contest, wedding, welcome, victory: cheer      song: listen      deathbed, exile: sad      duel, bad news: quiet
+//   a danger: afraid      pushing at a door: urgent      all else: look on and talk a little (idle, acting.js crowd)
+// what: the crowd's model, id and place; texts: what the stage's goals say (English) and the mission's title
+const CROWD = [
+  [/ruru sings/, 'listen'],
+  [/bed_of_arrows|to exile|(^|_)pyre|funeral/, 'sad'],
+  [/last duel|armies are standing back|news at night/, 'listen'],
+  [/has bolted|frightened/, 'afraid'],
+  [/from pushing|push from outside/, 'urgent'],
+  [/festiv|(^|_|\s)(fair|race|arena|wrestling|coronation|wedding)(_|\s|$)|garlands.*hang |hang .*garlands|to greet them|columns at the moat/, 'cheer'],
+];
+export function crowdAct(what, texts) { const s = `${what} ${texts}`.toLowerCase(); for (const [re, act] of CROWD) if (re.test(s)) return act; return 'idle'; }
+// the words of a stage of a mission, for crowdAct
+export const stageWords = (def, stageId) => { const s = def && (def.stages || []).find((x) => x.id === stageId); return [def && def.title && def.title.en, ...((s && s.objectives) || []).map((o) => o.hud && o.hud.en)].filter(Boolean).join(' '); };
 
 // ---------------------------------------------------------------- what a set_npc_task makes him do
 const WORK = new Set(['hammer', 'sweep', 'draw_water', 'sell', 'herd', 'wash', 'row', 'cook', 'carry', 'carry_pot', 'tend', 'drum']);
@@ -157,6 +184,12 @@ export function taskAct(task, role) {
     default: return null;       // idle, walk_to, follow_player: his role's act
   }
 }
+
+// Is he on a way with somebody: led, escorted, one who follows or goes along?  Then he does not sit down, kneel or cook at
+// each halt as his part has it (the blind king sat on the road at every step the player stood still).  Who is hurt or lies
+// may; so may one who still waits to be fetched, and one in a car.  A task or a perform that says so sets anybody down.
+const RESTS = new Set(['wounded', 'lie', 'dead']);
+export const underWay = (n, act, aboard = false) => !RESTS.has(act) && !aboard && !n.fetch && !!(n.escort || n.lead || n.pace || n.task === 'follow_player' || n.task === 'walk_with_player');
 
 // ---------------------------------------------------------------- the speaker's gesture for a line
 const MOOD = { calm: 'talk', neutral: 'talk', stern: 'stern', angry: 'angry', sad: 'sad', afraid: 'afraid', proud: 'proud', amused: 'laugh', urgent: 'urgent' };

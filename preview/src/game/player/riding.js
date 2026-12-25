@@ -406,7 +406,7 @@ function garmentOf(rig) {
 // put the clothes on for riding (sd: saddleOf) or back as they were (null); cheap to call every frame
 const LAID = new WeakMap();                          // geometry as it was made -> Map(key -> laid geometry)
 const keyOf = (rig, sd, legs) => `${sd.S.key} ${(rig.root.scale.y || 1).toFixed(2)} ${legs.join(',')}`;
-export function wearRiding(rig, sd, legs) { const c = wear(rig, sd, legs); if (sd && legs) squareHips(rig); return c; }
+export function wearRiding(rig, sd, legs) { rig.mounted = !!sd; const c = wear(rig, sd, legs); if (sd && legs) squareHips(rig); return c; }
 // Astride, the hips look where the animal does, whatever the clip: an archer standing side-on turned them by 60 degrees,
 // and on a horse one thigh was bare and the cloth of the other lay in the horse.  The back takes the turn instead.
 function squareHips(rig) {

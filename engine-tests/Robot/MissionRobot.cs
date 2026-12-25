@@ -702,6 +702,9 @@ namespace Rathayuga.Tests.Robot
                         {
                             Hub.Bus.Publish(new PlayerVehicleChanged { Vehicle = d.P("vehicle") ?? "chariot" });
                         }
+                        // (a battle from the chariot: near one of those he has to keep in bowshot)
+                        string foe = d.Params["range_of"] is JArray band && band.Count > 0 ? (string)band[0] : d.P("range_of");
+                        if (foe != null) return GoNear(o, b, ctx, foe, 80);
                         return GoNear(o, b, ctx, PlaceOf(d) ?? d.Target, Radius(d, 10));
                     case "deliver":
                         return Deliver(o, b, ctx);

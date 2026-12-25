@@ -284,14 +284,16 @@
             "hi": "द्वारपाल की नज़र से बचकर पर्दे तक पहुँचो।"
           },
           "location": "loc_gandhari_quarters",
-          "radius_m": 8,
+          "radius_m": 4,
           "params": {
             "half_seen_flag": "ch17.curtain_noticed",
             "watchers": [
               "obj_door_keeper"
             ],
             "detect_meter_s": 2.0,
-            "seen_flag": "ch17.curtain_seen"
+            "seen_flag": "ch17.curtain_seen",
+            "start_at": "loc_guest_women_quarters",
+            "start_near_m": 10
           }
         }
       ],

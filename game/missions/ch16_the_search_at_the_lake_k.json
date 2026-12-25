@@ -271,11 +271,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_foes",
-            "en": "Unhorse the riders (4).",
-            "hi": "सवारों को गिराओ (4)।"
+            "en": "Unhorse the riders (3).",
+            "hi": "सवारों को गिराओ (3)।"
           },
           "target": "obj_pandava_riders",
-          "count": 4
+          "count": 3,
+          "params": {
+            "charge_every_s": 12
+          }
         }
       ],
       "fail": [
@@ -377,7 +380,7 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
-          "location": "loc_dvaipayana_lake"
+          "location": "loc_dvaipayana_water"
         },
         {
           "do": "spawn_npc",
@@ -487,6 +490,7 @@
           "count": 2,
           "optional": true,
           "params": {
+            "must_catch": true,
             "nonlethal_if_flag": "ch16.sl_hunters=caught"
           }
         }
@@ -551,7 +555,10 @@
           "npc": "npc_s_camp_follower",
           "model": "camp_followers_x12",
           "location": "loc_dvaipayana_lake"
-        }
+        },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "flee" },
+        { "do": "set_npc_task", "id": "kripa", "task": "flee" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "flee" }
       ],
       "objectives": [
         {
@@ -666,6 +673,30 @@
           "value": "clear_no_moon"
         },
         {
+          "do": "despawn",
+          "id": "yudhishthira"
+        },
+        {
+          "do": "despawn",
+          "id": "bhima"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "despawn",
+          "id": "balarama"
+        },
+        {
+          "do": "despawn",
+          "id": "followers"
+        },
+        {
           "do": "spawn_npc",
           "id": "bhanu",
           "npc": "npc_p_bhanu",
@@ -709,7 +740,7 @@
           "location": "loc_samantapanchaka",
           "radius_m": 60,
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "stay_unseen": true
           }
         }
@@ -1049,6 +1080,9 @@
       "lines": [
         {
           "speaker": "npc_ashvatthama",
+          "shot": "two",
+          "view": "npc_duryodhana",
+          "view_m": 5.5,
           "mood": "urgent",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.1",
@@ -1067,6 +1101,8 @@
         },
         {
           "speaker": "npc_kripa",
+          "view": "duryodhana",
+          "shot": "two",
           "mood": "calm",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.3",

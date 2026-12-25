@@ -268,19 +268,22 @@
       "id": "banyan_night",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_night_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",
           "hour": 18
-        },
-        {
-          "do": "give_item",
-          "item": "item_water_jar"
         },
         {
           "do": "spawn_prop",
           "id": "obj_dry_wood",
           "model": "deadwood_pile_x6",
           "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bilva_tree",
+          "model": "bilva_tree",
+          "location": "loc_pramana_bilva"
         },
         {
           "do": "show_hint",
@@ -303,7 +306,8 @@
           "target": "obj_dry_wood",
           "count": 6,
           "location": "loc_pramana_banyan",
-          "radius_m": 150
+          "radius_m": 150,
+          "params": { "apart_m": 16 }
         },
         {
           "id": "water",
@@ -315,7 +319,10 @@
           },
           "target": "item_water_jar",
           "location": "loc_pramana_banyan",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "fill_at": "loc_pramana_bank"
+          }
         },
         {
           "id": "fruit",
@@ -325,6 +332,7 @@
             "en": "Optional: shake down bilva fruit for the hungry followers (5).",
             "hi": "वैकल्पिक: भूखे साथियों के लिए बेल के फल तोड़ो (5)।"
           },
+          "params": { "from": "obj_bilva_tree" },
           "target": "item_fruit_bilva",
           "count": 5,
           "optional": true
@@ -1053,11 +1061,33 @@
       "lines": [
         {
           "speaker": "narrator",
-          "mood": "sad",
+          "mood": "stern",
+          "view": "kirmira",
+          "view_m": 6,
+          "shake": true,
+          "acts": [
+            {"id": "bhima", "act": "wrestle", "target": "kirmira", "near": 1.1, "hold": "tree"},
+            {"id": "kirmira", "act": "wrestle", "target": "bhima"}
+          ],
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_end.1",
-            "en": "Bhima and Kirmira break young trees as they fight. Kirmira does not rise again.",
-            "hi": "भीम और किर्मीर की लड़ाई में नए पेड़ टूट जाते हैं। किर्मीर फिर नहीं उठता।"
+            "en": "Bhima tears up a young tree. The two fight chest to chest.",
+            "hi": "भीम एक नया पेड़ उखाड़ लेते हैं। दोनों छाती से छाती भिड़ते हैं।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "view": "kirmira",
+          "view_m": 5,
+          "acts": [
+            {"id": "kirmira", "act": "dead"},
+            {"id": "bhima", "act": "proud"}
+          ],
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.1b",
+            "en": "Kirmira does not rise again.",
+            "hi": "किर्मीर फिर नहीं उठता।"
           }
         },
         {

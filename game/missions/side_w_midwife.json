@@ -384,10 +384,11 @@
           "location": "loc_hastina_ghat",
           "radius_m": 8,
           "params": {
-            "seconds": 40,
+            "seconds": 18,
             "stay_in_radius_m": 8,
             "moved_flag": "wan.midwife.left_door",
-            "activity": "keep_door"
+            "left_after_s": 10,
+            "press": {"who": "npc_a_townsman", "n": 3}
           }
         },
         {

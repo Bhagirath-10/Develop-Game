@@ -4,6 +4,7 @@
 //   node test_set_ways_land.mjs       SET_ONLY=loc_kampilya,...    SET_ALL=1 every way    PROVE=0 without the second part
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { code, worldOf } from './doc21_world.mjs';
+import { raceStarts, sayStarts } from './race_starts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
 const only = process.env.SET_ONLY ? process.env.SET_ONLY.split(',') : null, BUILT = [[8, 9], [9, 9], [8, 10], [9, 10], [6, 9], [7, 8], [7, 9], [8, 8], [9, 8]];
@@ -37,13 +38,15 @@ async function look(cut) {
     }
     if (wrong) bad.push([l.id, l.set, `${wrong} of ${n}`, [...(used.get(l.id) || [])].slice(0, 3).join(' '), why[0]]); SP.drop(l.id); SP.plans();
   }
-  times.sort((a, b) => a - b); return { longer, bad, none, ways, sets, ms: Math.round(times[Math.floor(times.length * 0.95)] || 0) };
+  const starts = cut ? [] : raceStarts({ M, g, SP, W, w, list, spot, only });
+  times.sort((a, b) => a - b); return { starts, longer, bad, none, ways, sets, ms: Math.round(times[Math.floor(times.length * 0.95)] || 0) };
 }
 const ONE_GATE = new Set(['loc_captive_kings']);          // a prison: a walled yard with one gate, from behind it is a way round the whole wall
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 const r = await look(null); for (const b of r.bad) console.log('  ', ...b); for (const b of r.none) console.log('   no way:', b);
 say('the way to a place of the story on the open land goes round what stands there and in where it is open', !r.bad.length && r.sets > (only ? 0 : 20), { sets: r.sets, ways: r.ways, places_wrong: r.bad.length, ms_95: r.ms });
 say('to every one of them a way is found', !r.none.length, { none: r.none.length });
+sayStarts(r.starts, say, only ? -1 : 5);
 if (process.env.PROVE !== '0' && !only) {
   const c = await look([['game/scene_places.js', 'for (const [, L] of stand) out.push(L.wall);', '']]), was = new Map(c.longer.map(([d, id, a]) => [id + a, d])); say('without the repair the way goes through what stands there', c.bad.length >= 5, { places: c.bad.length });
   // (against the way without them, not the straight line: a town's own wall makes some long)

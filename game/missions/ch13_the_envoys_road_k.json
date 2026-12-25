@@ -175,7 +175,7 @@
           "location": "loc_ip_ferry",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "escort_side": "left",
             "fast_travel_after_km": 3,
             "max_gap_m": 80,
@@ -367,7 +367,7 @@
           "location": "loc_upaplavya_gate",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "fast_travel_after_km": 3,
             "cut_to_m": 265
           }
@@ -393,7 +393,7 @@
             "hi": "जब तक संजय सभा में हैं, घोड़ों के साथ द्वार पर प्रतीक्षा करो।"
           },
           "params": {
-            "seconds": 90,
+            "seconds": 20,
             "stay_in_radius_m": 25,
             "moved_flag": "ch13.sk_left_gate"
           }
@@ -408,7 +408,7 @@
           },
           "params": {
             "conversation": "c_jeers",
-            "during": 20
+            "during": 6
           }
         }
       ],

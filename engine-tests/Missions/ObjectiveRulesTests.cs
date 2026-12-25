@@ -118,6 +118,55 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void Defeat_WhoMustBeCaught_DoesNotCountWhenHeGetsAway()
+        {
+            foreach (bool must in new[] { false, true })
+            {
+                string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                    "{ 'id': 'run_down', 'type': 'defeat', 'hud': { 'en': 'Catch him.' }, 'target': 'npc_x_thief'" + (must ? ", 'params': { 'must_catch': true }" : "") + " } ], 'next': 'pass' }";
+                using (var r = new Run(stage))
+                {
+                    r.Start();
+                    r.W.Publish(new NpcDown { EntityId = r.Entity("thief"), Fled = true });
+                    r.Tick(0.5);
+                    Assert.Equal(!must, r.Passed);          // driven off is enough, unless he is to be caught
+                    if (!must) continue;
+                    r.W.Publish(new NpcDown { EntityId = r.Entity("thief") });
+                    r.Tick(0.5);
+                    Assert.True(r.Passed);
+                }
+            }
+        }
+
+        [Fact]
+        public void FollowChase_WhoIsWithinReachAtFirst_HasAStart()
+        {
+            string stage = "{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
+                "{ 'id': 'run_down', 'type': 'follow', 'hud': { 'en': 'Catch him.' }, 'target': 'npc_x_thief', 'params': { 'chase': true, 'catch_m': 4 } } ], 'next': 'pass' }";
+            using (var r = new Run(stage))          // he stays beside him: not done at once, but he cannot stay uncaught for ever
+            {
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Start();
+                r.Tick(2);
+                Assert.False(r.Done("run_down"));
+                r.Tick(4);
+                Assert.True(r.Passed);
+            }
+            using (var r = new Run(stage))          // once out of reach, he may be caught at any moment
+            {
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Start();
+                r.Tick(0.5);
+                r.W.MovePlayerTo("loc_a", 10, 0);
+                r.Tick(0.5);
+                Assert.False(r.Done("run_down"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
+        [Fact]
         public void FollowChase_DefaultCatchM_IsThreeMetres()
         {
             using (var r = new Run("{ 'id': 's', 'on_enter': [ " + Thief + " ], 'objectives': [ " +
@@ -164,11 +213,56 @@ namespace Rathayuga.Tests.Missions
                 "{ 'id': 'catch_cart', 'type': 'drive_chariot', 'hud': { 'en': 'Catch the cart.' }, 'location': 'loc_b', 'params': { 'chase': 'cart', 'catch_m': 6 } } ], 'next': 'pass' }"))
             {
                 r.Start();
+                r.W.MovePlayerTo("loc_a", 20, 0);
+                r.Tick(0.5); // (once out of reach: the start of who is within reach at first is over)
                 r.W.MovePlayerTo("loc_a", 5, 0);
                 r.Tick(0.5);
                 Assert.False(r.Done("catch_cart")); // on foot
                 r.W.Publish(new PlayerVehicleChanged { Vehicle = "veh_chariot" });
                 r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
+        [Fact]
+        public void DriveChariotWithSeconds_CountsOnlyInRange_AndIsNotOverAtOnce()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'band_1', 'npc': 'npc_a_gandharva', 'model': 'gandharva', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'fight', 'type': 'drive_chariot', 'hud': { 'en': 'Keep him in bowshot.' }, 'target': 'obj_chariot', 'params': { 'seconds': 10, 'range_of': ['band'], 'range_m': [0, 60] } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Place("band_1", "loc_a");
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight")); // on foot
+                r.W.Publish(new PlayerVehicleChanged { Vehicle = "veh_chariot" });
+                r.Tick(5);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 300, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight")); // out of range
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(6);
+                Assert.True(r.Passed);
+            }
+        }
+
+        [Fact]
+        public void DriveChariotWithSeconds_InAPlace_CountsOnlyInside()
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ " +
+                "{ 'id': 'fight', 'type': 'drive_chariot', 'hud': { 'en': 'Keep to the flank.' }, 'location': 'loc_a', 'radius_m': 60, 'params': { 'seconds': 10 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.W.Publish(new PlayerVehicleChanged { Vehicle = "veh_chariot" });
+                r.Tick(5);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 300, 0);
+                r.Tick(12);
+                Assert.False(r.Done("fight"));
+                r.W.MovePlayerTo("loc_a", 5, 0);
+                r.Tick(6);
                 Assert.True(r.Passed);
             }
         }
@@ -580,6 +674,29 @@ namespace Rathayuga.Tests.Missions
                 r.W.MovePlayerTo("loc_a", 2, 0);
                 r.Tick(4.5);
                 Assert.True(r.Passed);
+            }
+        }
+
+        // where leaving the post fails the stage, one step out is not the end: params.left_after_s
+        [Fact]
+        public void Wait_LeftAfterS_OnlySoManySecondsAwayInOneGoSetTheFlag()
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ " +
+                "{ 'id': 'door', 'type': 'wait', 'hud': { 'en': 'Stand.' }, 'location': 'loc_a', 'params': { 'seconds': 60, 'stay_in_radius_m': 8, 'moved_flag': 'test.left', 'left_after_s': 10 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                r.W.MovePlayerTo("loc_a", 12, 0);
+                r.Tick(8);
+                Assert.False(r.W.Flags.IsTrue("test.left"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                r.W.MovePlayerTo("loc_a", 12, 0);
+                r.Tick(8);
+                Assert.False(r.W.Flags.IsTrue("test.left")); // back in between: it counts from the start
+                r.Tick(3);
+                Assert.True(r.W.Flags.IsTrue("test.left"));
             }
         }
 

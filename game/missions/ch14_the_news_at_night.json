@@ -346,6 +346,12 @@
         {
           "do": "play_dialogue",
           "conversation": "c_door"
+        },
+        {"do": "despawn", "id": "sharada"}, {"do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "head_maid", "location": "loc_raja_nivesana"}, {
+          "do": "set_npc_task",
+          "id": "sharada",
+          "task": "walk_to",
+          "location": "loc_kings_chamber"
         }
       ],
       "objectives": [
@@ -373,7 +379,7 @@
           "location": "loc_kings_chamber",
           "radius_m": 6,
           "params": {
-            "seconds": 60,
+            "seconds": 26,
             "fail_flag": "ch14.nn_left_door"
           }
         },

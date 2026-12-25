@@ -86,6 +86,10 @@ function posts({ gates, turns }) {
   return out.length ? mergeGeometries(out, false) : null;
 }
 
+// Only a race for sport is dressed like one: laps, a turning post or a field of drivers.  A run in earnest (spare arrows to the
+// front in the war, a queen's flight, a messenger's road) had bright cloths over the way on the battlefield: it has the gold mark.
+export const forSport = (def) => { const P = def.params || {}; return !!(P.laps || P.turning_post || P.rival_count); };
+
 // draws it; returns the group (give it to removeCourse)
 export function drawCourse(g, r) {
   const M = materials(), grp = new THREE.Group(), S = courseSpots(g, r); grp.name = 'race-course';

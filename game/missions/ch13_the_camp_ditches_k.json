@@ -98,21 +98,21 @@
           "id": "kshema",
           "npc": "npc_o_kshema",
           "model": "soldier",
-          "location": "loc_kaurava_camp"
+          "location": "loc_kaurava_camp_road"
         },
         {
           "do": "spawn_npc",
           "id": "patti",
           "npc": "npc_s_padati",
           "model": "soldier",
-          "location": "loc_kaurava_camp"
+          "location": "loc_kaurava_camp_road"
         },
         {
           "do": "spawn_npc",
           "id": "patti_horse",
           "npc": "npc_s_cavalry",
           "model": "horseman_group",
-          "location": "loc_kaurava_camp"
+          "location": "loc_kaurava_camp_road"
         },
         {
           "do": "spawn_npc",
@@ -127,6 +127,21 @@
           "npc": "npc_elephant_war",
           "model": "war_elephant_group",
           "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti_horse",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -146,7 +161,9 @@
           "radius_m": 30,
           "params": {
             "lead_unit": "patti",
-            "fast_travel_after_km": 3
+            "fast_travel_after_km": 3,
+            "start_at": "loc_kaurava_camp_road",
+            "start_near_m": 15
           }
         },
         {
@@ -183,6 +200,7 @@
         },
         { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_camp_ditch" },
         { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_camp_ditch" },
+        {"do": "set_npc_task", "id": "patti_horse", "task": "idle"},
         {
           "do": "play_dialogue",
           "conversation": "c_logs"
@@ -209,16 +227,19 @@
         },
         {
           "id": "posts",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.posts",
-            "en": "Set the posts with your foot soldiers (8).",
-            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो (8)।"
+            "en": "Set the posts with your foot soldiers.",
+            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो।"
           },
-          "target": "obj_sal_logs",
-          "count": 8,
           "location": "loc_kaurava_camp_ditch",
-          "radius_m": 25
+          "radius_m": 8,
+          "params": {
+            "after": "logs",
+            "seconds": 16,
+            "activity": "fit_wheel"
+          }
         }
       ],
       "next": "stampede"
@@ -469,7 +490,7 @@
             "hi": "जब तक उलूक भीतर हैं, खाई पर प्रतीक्षा करो। किनारे के आदमियों को उत्तर मत दो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 18,
             "stay_in_radius_m": 20,
             "taunt_counter": "answered_taunts"
           }

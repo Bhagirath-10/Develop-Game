@@ -274,14 +274,13 @@
               "servants"
             ],
             "detect_meter_s": 2.0,
-            "cover_story": "comb",
             "half_seen_flag": "ch04.vasanti_half_seen",
             "after": "switch",
             "start_at": "loc_lac_house",
             "seconds": 12,
             "activity": "test_floor",
             "sight_m": 11,
-            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 16, "gone_s": 9, "stay_s": 4}
+            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 22, "gone_s": 9, "stay_s": 4}
           }
         },
         {

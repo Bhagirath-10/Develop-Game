@@ -141,8 +141,9 @@
           "radius_m": 40,
           "params": {
             "hurt_counter": "crowd_struck",
-            "seconds": 120,
-            "crowd_control": true
+            "seconds": 40,
+            "crowd_control": true,
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3}
           }
         },
         {
@@ -333,6 +334,12 @@
           "location": "loc_bed_of_arrows"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_water_jars",
+          "model": "water_jar_x5",
+          "location": "loc_bed_of_arrows"
+        },
+        {
           "do": "fade_in",
           "seconds": 1.5
         },
@@ -354,7 +361,8 @@
           "radius_m": 30,
           "params": {
             "hurt_counter": "crowd_struck",
-            "seconds": 150,
+            "seconds": 50,
+            "press": {"who": "npc_a_pilgrim", "model": "pilgrim", "n": 3},
             "allow": [
               "npc_a_ascetic",
               "npc_vyasa"
@@ -368,16 +376,16 @@
         },
         {
           "id": "water",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.water",
             "en": "Bring water for the princes who sit all day listening (5).",
             "hi": "दिन भर सुनते बैठे राजकुमारों के लिए जल लाओ (5)।"
           },
-          "target": "obj_listeners",
+          "target": "obj_water_jars",
           "count": 5,
           "params": {
-            "item": "item_water_jar"
+            "carry_to": "obj_listeners"
           }
         },
         {
@@ -454,7 +462,7 @@
           "location": "loc_bed_of_arrows",
           "radius_m": 20,
           "params": {
-            "seconds": 60,
+            "seconds": 18,
             "time_skip_to": 6
           }
         },

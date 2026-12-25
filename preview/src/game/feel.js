@@ -27,7 +27,7 @@ import { sweepFrom, sweepSide } from './camclear.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const _a = V(), _b = V(), _c = V(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _o = new THREE.PerspectiveCamera();      // (a camera: lookAt turns its -z to the point)
+const _ray = new THREE.Raycaster(), _d = V(), _e = V(), _f = V(), _a = V(), _b = V(), _c = V(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _o = new THREE.PerspectiveCamera();      // (a camera: lookAt turns its -z to the point)
 const JOB_KINDS = ['courier', 'malla', 'archery', 'race', 'bounty'];
 const CHEER_KINDS = new Set(['malla', 'archery', 'race', 'bounty']);
 const SWEEP_S = 2.4, BARS_S = 2.6, STAMP_M = 150;          // the name of a place is shown so near it
@@ -99,7 +99,7 @@ export class Feel {
     // before: what the purse, Dharma and Kirti were (the passed band counts what was earned since)
     this.at0 = { money: g.money || 0, dharma: g.progress.dharma || 0, kirti: this.kirti() };
     const story = def.chapter != null;
-    const side = this.playing() && this.motion() > 0 ? sweepSide(g, this.c.camera.position, this.c.state.yaw) : 0; if (side) this.sweep = { t: 0, side };
+    const side = this.playing() && this.motion() > 0 ? this.sweepWay() : 0; if (side) this.sweep = { t: 0, side };
     this.barsT = BARS_S; this.bars.classList.add('on');
     document.body.classList.add('fx-intro'); clearTimeout(this._introT);
     this._introT = setTimeout(() => document.body.classList.remove('fx-intro'), 2600);
@@ -455,6 +455,17 @@ export class Feel {
     this.blk = out; return out;
   }
 
+  sweepWay() { return sweepSide(this.g, this.c.camera.position, this.c.state.yaw, (a, b) => this.freeWay(a, b)); }
+  // nothing between the hero's head and that place of the camera: no wall, no roof, and no cloth, cart or stall either (those
+  // the follow camera looks through or keeps out of: it knows them, the sweep and the step up for the answers did not)
+  freeWay(head, to) {
+    if (!this.g.lineOfSight(head, to)) return false;
+    const w = this.c.world, objs = this.camBlockers().concat((w && w.props && w.props.blockers) || [], w && w.dressBlockers ? w.dressBlockers() : []); if (!objs.length) return true;
+    _d.copy(to).sub(head); const len = _d.length(); if (len < 0.3) return true;
+    for (const [o, d, far] of [[head, _d.divideScalar(len), len + 0.3], [to, _e.copy(_d).negate(), len - 0.3]]) { _ray.set(o, d); _ray.far = far; if (_ray.intersectObjects(objs, false).length) return false; }          // (from both ends: a cloth has one side)
+    return true;
+  }
+
   // ------------------------------------------------------------ the camera (main.js: after the follow camera was placed)
   camera(dt) {
     const cam = this.c.camera, S = this.c.state;
@@ -464,13 +475,19 @@ export class Feel {
       const k = ease(this.sweep.t / SWEEP_S);
       const head = _a.set(S.pos.x, S.pos.y + 1.5, S.pos.z);
       const p0 = sweepFrom(cam.position, head, S.yaw, this.sweep.side, this.c.world, _c);
+      // (what the mission itself has put there comes only after its start: then no sweep)
+      if (k < 0.9 && !this.freeWay(head, _f.lerpVectors(p0, cam.position, k))) this.sweep = null; else {
       _o.position.copy(p0); _o.lookAt(head); _q0.copy(_o.quaternion);
       _q1.copy(cam.quaternion);
-      cam.position.lerpVectors(p0, cam.position, k); cam.quaternion.slerpQuaternions(_q0, _q1, k);
+      cam.position.lerpVectors(p0, cam.position, k); cam.quaternion.slerpQuaternions(_q0, _q1, k); }
     }
     // answers on the screen (not a great choice, which has its own close shot): the camera rises and looks down a
     // little, so the hero and the one who asks stand in the upper half, above the answers (doc 20 #14)
-    const want = this.g.choice && !this.g.bigChoice && !this.g.cine ? 1 : 0;
+    let want = this.g.choice && !this.g.bigChoice && !this.g.cine ? 1 : 0;
+    if (want) {          // (no step up into a cloth or under a roof: looked at three times a second)
+      if ((this.riseT = (this.riseT || 0) - dt) <= 0) { this.riseT = 0.33; _f.copy(cam.position).add(_e.set(1, 0, 0).applyQuaternion(cam.quaternion).multiplyScalar(0.35)); _f.y += 0.75; this.riseOk = this.freeWay(_a.set(S.pos.x, S.pos.y + 1.5, S.pos.z), _f); }
+      if (!this.riseOk) want = 0;
+    } else this.riseT = 0;
     this.choiceK = (this.choiceK || 0) + (want - (this.choiceK || 0)) * Math.min(1, dt * 4);
     if (this.choiceK > 0.01) {
       const k = this.choiceK; cam.position.y += 0.75 * k;

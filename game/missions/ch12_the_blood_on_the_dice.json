@@ -125,7 +125,12 @@
           "params": {
             "late_after_s": 90,
             "before_event": "king_chariot_passes",
-            "late_flag": "ch12.garlands_late"
+            "late_flag": "ch12.garlands_late",
+            "apart_m": 18,
+            "apart_from": "loc_virata_palace_gate",
+            "apart_to": "loc_viratanagara",
+            "apart_look": "post",
+            "apart_done": "garland_post"
           }
         },
         {
@@ -431,11 +436,13 @@
             "en": "Keep Kanaka from the palace gate.",
             "hi": "कनक को महल के द्वार से दूर रखो।"
           },
-          "location": "loc_viratanagara",
-          "radius_m": 400,
-          "time_limit_s": 150,
+          "location": "loc_virata_palace_gate",
+          "radius_m": 12,
+          "time_limit_s": 60,
           "params": {
             "time_scale": "two_days",
+            "start_at": "loc_virata_palace_gate",
+            "press": {"who": "npc_o_kanaka", "own": true, "words": "gate", "limit": 3, "lost_flag": "ch12.kanaka_at_gate"},
             "keep_npc_from": {
               "npc": "npc_o_kanaka",
               "location": "loc_virata_palace_gate",
@@ -479,7 +486,8 @@
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": { "cut_to_m": 120 }
         },
         {
           "id": "not_yet",

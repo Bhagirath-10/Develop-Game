@@ -215,7 +215,8 @@
         {
           "do": "play_dialogue",
           "conversation": "c_field"
-        }
+        },
+        { "do": "spawn_prop", "id": "obj_faint_jars", "model": "water_jars_x4", "location": "loc_field_middle" }
       ],
       "objectives": [
         {
@@ -259,21 +260,22 @@
         },
         {
           "id": "water",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.water",
             "en": "Bring water to women who have fainted (4).",
             "hi": "मूर्छित स्त्रियों को जल दो (4)।"
           },
-          "target": "npc_a_widow",
+          "target": "obj_faint_jars",
           "count": 4,
           "params": {
-            "item": "item_water_jar"
+            "after": "beasts",
+            "carry_to": "loc_field_middle"
           }
         },
         {
           "id": "cover",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.cover",
             "en": "Cover the faces of the dead where the women will pass (5).",
@@ -281,10 +283,13 @@
           },
           "target": "obj_field_dead",
           "count": 5,
+          "optional": true,
           "params": {
-            "item": "item_cl_uttariya_plain"
-          },
-          "optional": true
+            "after": "water",
+            "apart_m": 15,
+            "apart_to": "loc_mare_spot",
+            "apart_done": "field_dead_covered"
+          }
         }
       ],
       "next": "loose_horse"
@@ -466,7 +471,7 @@
             "hi": "जब वे शोक करें, थोड़ा अलग खड़ी रहो।"
           },
           "params": {
-            "seconds": 30,
+            "seconds": 26,
             "keep_distance_m": 8
           }
         }

@@ -249,7 +249,10 @@
           "target": "obj_follower_group",
           "count": 3,
           "params": {
-            "by": "look_and_mark"
+            "by": "look_and_mark",
+            "apart_m": 20,
+            "spot_by": "look",
+            "see_m": 8
           }
         }
       ],
@@ -274,6 +277,7 @@
       "id": "banyan_listen",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_big_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",
           "hour": 21
@@ -295,7 +299,9 @@
               "rear_guard"
             ],
             "detect_meter_s": 2.0,
-            "cover": "reeds"
+            "cover": "reeds",
+            "start_at": "loc_pramana_reeds",
+            "start_near_m": 30
           }
         },
         {
@@ -332,12 +338,13 @@
     {
       "id": "hungry_guest",
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_little_fire", "model": "campfire_small", "location": "loc_pramana_reeds" },
         {
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_x_hungry_brahmin_boy",
           "model": "brahmin",
-          "location": "loc_pramana_banyan"
+          "location": "loc_pramana_reeds"
         },
         {
           "do": "play_dialogue",
@@ -354,7 +361,7 @@
             "hi": "टोली का एक ब्राह्मण बालक तुम्हारी छोटी आग तक आ पहुँचा।"
           },
           "params": {
-            "conversation": "c_guest"
+            "conversation": "c_guest", "start_at": "loc_pramana_reeds", "start_near_m": 12
           }
         }
       ],
@@ -954,6 +961,7 @@
             "hi": "भाला नीचे करो और उसे जाने दो।"
           },
           "effects": [
+            { "do": "set_npc_task", "id": "clansman", "task": "flee" },
             {
               "do": "add_dharma",
               "amount": 3

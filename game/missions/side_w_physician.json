@@ -122,7 +122,7 @@
           "id": "bear",
           "npc": "npc_sloth_bear",
           "model": "sloth_bear",
-          "location": "loc_forest_edge_herbs"
+          "location": "loc_forest_edge_bear"
         },
         {
           "do": "set_blip",
@@ -133,6 +133,18 @@
           "id": "set_herbs",
           "model": "herb_bush_x6",
           "location": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_herbs_far",
+          "model": "herb_bush_x2",
+          "location": "loc_forest_edge_bear"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_neem_tree",
+          "model": "neem_tree",
+          "location": "loc_forest_edge_neem"
         },
         {
           "do": "set_npc_task",
@@ -152,7 +164,10 @@
           "target": "item_forest_herbs",
           "count": 5,
           "location": "loc_forest_edge_herbs",
-          "radius_m": 60
+          "radius_m": 60,
+          "params": {
+            "cut_to_m": 150
+          }
         },
         {
           "id": "neem",
@@ -162,6 +177,7 @@
             "en": "Optional: take neem leaves from the tree.",
             "hi": "चाहो तो: पुराने पेड़ से नीम की पत्तियाँ लो।"
           },
+          "params": { "from": "obj_neem_tree" },
           "target": "item_neem_leaves",
           "count": 1,
           "optional": true
@@ -174,7 +190,7 @@
             "en": "Optional: the last bunch, past the bear.",
             "hi": "चाहो तो: भालू को छेड़े बिना आख़िरी गुच्छा ले लो।"
           },
-          "location": "loc_forest_edge_herbs",
+          "location": "loc_forest_edge_bear",
           "radius_m": 8,
           "optional": true,
           "params": {
@@ -427,7 +443,8 @@
           "target": "npc_x_retainer_thug",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_w_physician.o.beat_thugs",
@@ -488,7 +505,8 @@
             "hi": "रंगभूमि के पास वाले सुरा-घर में उस सारथी को खोजो।"
           },
           "location": "loc_hastinapura_sura_house",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": { "cut_to_m": 150 }
         },
         {
           "id": "make_pay",

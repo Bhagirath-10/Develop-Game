@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { carWay } from './autopilot_car.js';
 import { groundOf } from './nav.js';
-import { lane } from './set_down.js';
+import { lane, parkAt } from './set_down.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -61,7 +61,10 @@ export class Feet {
     const r = this.reach(p); if (!r.pts) { this.refuse(p, r.why, 'long road'); return 0; } const W = this.ways, pts = [this.g.heroF0(), ...r.pts]; let m = left, i = pts.length - 1;
     while (i > 0 && d2(pts[i], pts[i - 1]) < m) { m -= d2(pts[i], pts[i - 1]); i--; } let q = null;
     for (; i > 0; i--, m = 0) { const d = d2(pts[i], pts[i - 1]); for (; m <= d && d > 0; m += 10, left += 10) { q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); const k = W.km(q); if (!W.walls.wet(k.x, k.y)) break; q = null; } if (q) break; }
-    if (!q || r.len - left < 50) return 0; this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
+    if (!q || r.len - left < 50) return 0; const M = this.ctl && this.ctl.mount;
+    // (a team stands where the whole of it has room, its noses along the way)
+    if (M && M.driving && M.chariot) { const b = pts[i] && d2(pts[i], q) > 1 ? pts[i] : pts[i + 1], s = this.g.state, S = b && parkAt(this.g, this.g.onGround(q), Math.atan2(b.x - q.x, b.z - q.z), 'team', 9); if (S) { q = S.at; M.chariot.yaw = s.yaw = s.camYaw = S.yaw; } }
+    this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
   }
   // is the straight line free for what he has under him: a man, or a team a metre and more to each side (a gate's tower stood 0.9 m into its way)
   sees(a, b, pad) {
@@ -115,12 +118,13 @@ export class Feet {
   // the wheels, was eased along it and back, and a mark at the wheel on the other side was never reached.)
   // side: held on the way round (a man stands there), he takes the other side for a while
   roundCar(h, c) {
-    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone && p.obj.visible !== false).map((p) => ({ at: p.pos, yaw: p.look.rotation.y, end: /chariot/.test(p.model || '') ? 3.7 : 2.8 })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw, end: 3.7 });
+    const g = this.g, M = this.ctl && this.ctl.mount, teams = g.sys.teams, cars = [...g.props.values()].filter((p) => p.look && !p.gone && p.obj.visible !== false && (p.car || (teams && teams.of(p)))).flatMap((p) => (teams && teams.of(p) && !/chariot/.test(p.model) ? teams.bodies(p).map((u) => ({ at: u.at, yaw: u.yaw, end: u.ox.length ? 4.1 : 2.8 })) : [{ at: p.pos, yaw: p.look.rotation.y, end: /chariot/.test(p.model || '') ? 3.7 : 2.8 }])); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw, end: 3.7 });
     for (const q of cars) {
       if (d2(q.at, h) > 9) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), own = (p) => { const x = p.x - q.at.x, z = p.z - q.at.z; return [x * S + z * C, x * C - z * S]; }, A = own(h), B = own(c);          // ([along it, to its side])
       // how much of the straight way a->b lies in its body
       const inside = (a, b) => { let t0 = 0, t1 = 1; for (const [k, lo, hi] of [[0, -1.2, q.end], [1, -1, 1]]) { const d = b[k] - a[k]; if (Math.abs(d) < 1e-6) { if (a[k] <= lo || a[k] >= hi) return 0; continue; } const u = (lo - a[k]) / d, v = (hi - a[k]) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 > t0 ? (t1 - t0) * Math.hypot(b[0] - a[0], b[1] - a[1]) : 0; };
-      const body = (p) => p[0] > -1.2 && p[0] < q.end && Math.abs(p[1]) < 1; if (inside(A, B) < 0.25 || body(B)) continue;
+      const body = (p) => p[0] > -1.2 && p[0] < q.end && Math.abs(p[1]) < 0.96;          // (narrower than settled.js inCar: a pin put down 3 cm beside the wheel was taken for one under the car, and he pushed at the wheel from the other side)
+      if (inside(A, B) < 0.25 || body(B)) continue;
       const near = Math.sign(A[1]) || 1, far = Math.sign(B[1]) || -near, W = 1.55, len = (l) => l.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
       const ways = [-1.75, q.end + 0.55].map((a) => { const l = [A, [a, near * W], [a, far * W], B]; for (let i = 1; i + 1 < l.length;) { if (inside(l[i - 1], l[i + 1]) < 0.05) l.splice(i, 1); else i++; } return l; }).sort((a, b) => len(a) - len(b));
       const o = this.other && this.other.till > this.t ? 1 : 0, to = ways[o].find((p, i) => i && Math.hypot(p[0] - A[0], p[1] - A[1]) > 0.35) || B; this.rounds = this.t;
@@ -178,7 +182,7 @@ export class Feet {
   ride(dir, len, speed, dt) {
     const m = this.ctl.mount, x = this.seat, s = this.g.state; if (x.pos.distanceTo(s.pos) > 0.5) x.pos.copy(s.pos);
     let O = this.out; if (O) { dir = O.dir; len = Math.max(1, O.far - O.m); O.t += dt; if (O.m >= O.far || O.t > 16) { O = this.out = null; if (this.way) { this.way.again = true; this.way.look = 0; } } }
-    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : O || len < 7 || off > 0.5 ? 1 : len < 22 ? 2 : top;
+    const off = Math.abs(wrap(Math.atan2(dir.x, dir.z) - x.yaw)), top = speed > 8 ? 4 : 3, hunt = this.hunt && !O, gait = off > 0.9 || (off > 0.35 && len < 12) ? 0 : O || (len < 7 && !hunt) || off > 0.5 ? 1 : len < 22 && !hunt ? 2 : top; this.hunt = false;
     m.gait = Math.min(gait, m.gait + (this.t - (this.gaitT || 0) > 0.4 ? (this.gaitT = this.t, 1) : 0)); s.blocked = ''; const px = x.pos.x, pz = x.pos.z; m.drive(dt, { dir, mag: 1, hold: gait > 0 }); s.camYaw = x.yaw;
     const gone = Math.hypot(x.pos.x - px, x.pos.z - pz); if (O) O.m += gone;
     if (s.blocked && gone < 1e-3 && gait > 0) { this.blocked[s.blocked] = (this.blocked[s.blocked] || 0) + 1; if ((this.offs = (this.offs || 0) + 1) % 3 === 0) { this.wantCar = true; if (this.way) { this.way.look = 0; this.way.car = false; } } this.turnOff(dir, (O ? O.n : 0) + 1); }

@@ -113,9 +113,19 @@
           "params": { "non_lethal_allowed": true, "count_kills_in": "guards_killed" }
         },
         {
-          "id": "open_gate", "type": "go_to",
-          "hud": { "key": "m.ch08_the_western_march.o.gate", "en": "Lift the bar of the side gate.", "hi": "बगल के द्वार की अर्गला उठाओ।" },
-          "target": "obj_side_gate", "location": "loc_prasthala_side_gate", "radius_m": 2
+          "id": "open_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_western_march.o.gate",
+            "en": "Lift the bar of the side gate.",
+            "hi": "बगल के द्वार की अर्गला उठाओ।"
+          },
+          "target": "obj_side_gate",
+          "location": "loc_prasthala_side_gate",
+          "radius_m": 2,
+          "params": {
+            "after": "down_guards"
+          }
         }
       ],
       "fail": [

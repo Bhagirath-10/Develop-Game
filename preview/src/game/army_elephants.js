@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { gltfLoader } from '../gltf.js';
+import { trackHorse } from '../render/crowd.js';
 import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -63,8 +64,8 @@ export class ArmyElephants {
   // called when the army's meshes are made: once the model is in, the box elephant mesh is given the real one
   async want() {
     if (this.wanted) return; this.wanted = true;
-    const s = await loadModel(this.g);
-    if (!s || !s.scene) return;
+    const s = await loadModel(this.g).catch(() => null);
+    if (!s || !s.scene) { SOURCE = null; this.wanted = false; return; }          // (a bad line: the army asks again, army.js askAgain)
     const r = rankGeometry(s.scene); if (!r) return;
     let full = 0; s.scene.traverse((c) => { if (c.isMesh && !/_LOD[1-9]/.test(c.name)) full++; });
     this.model = { scene: s.scene, clips: s.animations || [], full, ...r };
@@ -116,6 +117,7 @@ export class ArmyElephants {
     const g = this.g, src = this.model.scene;
     const o = cloneSkinned(src);
     o.traverse((c) => { if (c.isMesh) { c.visible = !/_LOD[1-9]/.test(c.name); c.castShadow = false; c.frustumCulled = false; } });
+    if (RQ.phone) trackHorse(o, 20, 5);      // (whole within 20 m of the camera; it was that at 60 m and behind it too)
     // the same size as the ranks: 3 m at the shoulder
     const b = new THREE.Box3().setFromObject(o); const sz = b.getSize(V()); const k = 3.0 / Math.max(0.1, sz.y * 0.82); o.scale.setScalar(k);
     const holder = new THREE.Group(); holder.add(o); holder.name = 'army_elephant_near';

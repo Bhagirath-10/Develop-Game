@@ -86,35 +86,33 @@
           "do": "spawn_npc",
           "id": "karna",
           "npc": "npc_karna",
-          "model": "karna",
-          "location": "loc_karna_arjuna_ground"
+          "model": "archer_chariot_aboard",
+          "faces": "arjuna",
+          "location": "loc_last_duel_karna"
         },
         {
           "do": "spawn_npc",
           "id": "shalya",
           "npc": "npc_shalya",
-          "model": "king_warrior",
-          "location": "loc_karna_arjuna_ground"
+          "model": "charioteer_white_horses",
+          "faces": "arjuna",
+          "location": "loc_last_duel_karna"
         },
         {
           "do": "spawn_npc",
           "id": "arjuna",
           "npc": "npc_arjuna",
-          "model": "warrior_prince",
-          "location": "loc_karna_arjuna_ground"
+          "model": "archer_chariot_aboard",
+          "faces": "karna",
+          "location": "loc_last_duel_arjuna"
         },
         {
           "do": "spawn_npc",
           "id": "krishna",
           "npc": "npc_krishna",
-          "model": "krishna",
-          "location": "loc_karna_arjuna_ground"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_karna_chariot",
-          "model": "chariot_four_horse_white",
-          "location": "loc_karna_arjuna_ground"
+          "model": "charioteer_white_horses",
+          "faces": "karna",
+          "location": "loc_last_duel_arjuna"
         },
         {
           "do": "spawn_prop",
@@ -136,16 +134,6 @@
         {
           "do": "give_item",
           "item": "item_spare_wheel"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "karna",
-          "task": "follow_player"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "shalya",
-          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -192,7 +180,7 @@
             "hi": "कर्ण हाथ उठाते हैं: गट्ठर लेकर भीतर दौड़ो और फिर बाहर।"
           },
           "target": "item_arrow_bundles_6",
-          "location": "loc_karna_arjuna_ground",
+          "location": "loc_last_duel_karna",
           "radius_m": 6,
           "params": {
             "late_after_s": 45,
@@ -209,7 +197,7 @@
             "hi": "वैकल्पिक: दूसरा गट्ठर भी पहुँचाओ।"
           },
           "target": "item_arrow_bundles_6",
-          "location": "loc_karna_arjuna_ground",
+          "location": "loc_last_duel_karna",
           "count": 2,
           "optional": true,
           "params": {"after": "signal", "pick_up_at": "loc_sunken_wheel_ground"}
@@ -250,7 +238,8 @@
           },
           "params": {
             "seconds": 20,
-            "horses_panic": true
+            "horses_panic": true,
+            "calm_animals": true
           }
         }
       ],
@@ -261,13 +250,13 @@
       "checkpoint": true,
       "on_enter": [
         {"do": "despawn", "id": "karna"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_karna"},
         {"do": "despawn", "id": "shalya"},
-        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_shalya"},
         {"do": "despawn", "id": "arjuna"},
-        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_arjuna"},
         {"do": "despawn", "id": "krishna"},
-        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_krishna"},
         {
           "do": "set_time",
           "hour": 17
@@ -279,7 +268,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_sunk_wheel",
-          "model": "chariot_wheel_sunk",
+          "model": "chariot_white_sunk_left",
           "location": "loc_sunken_wheel_ground"
         }
       ],
@@ -366,7 +355,7 @@
           "do": "spawn_prop",
           "id": "obj_karna_bow",
           "model": "bow_vijaya",
-          "location": "loc_sunken_wheel_ground"
+          "location": "loc_sunken_wheel_karna"
         },
         {
           "do": "spawn_npc",
@@ -463,7 +452,7 @@
           "params": {
             "hurt_counter": "blows_after_sunset",
             "walk_pace": true,
-            "cut_to_m": 30
+            "cut_to_m": 90
           }
         }
       ],
@@ -478,14 +467,14 @@
           "id": "sainik_k",
           "npc": "npc_p_sainik",
           "model": "p_sainik_war",
-          "location": "loc_field_kaurava_front"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
           "id": "sainik_patti",
           "npc": "npc_s_padati",
           "model": "soldier",
-          "location": "loc_field_kaurava_front"
+          "location": "loc_field_middle"
         },
         {
           "do": "set_npc_task",
@@ -511,7 +500,8 @@
           "radius_m": 25,
           "params": {
             "hurt_counter": "blows_after_sunset",
-            "walk_pace": true
+            "walk_pace": true,
+            "cut_to_m": 90
           }
         }
       ],
@@ -562,10 +552,11 @@
             "en": "A looter grabbed Karna's sword. Get it back!",
             "hi": "एक लुटेरा कर्ण की तलवार ले भागा। उसे वापस लाओ!"
           },
-          "target": "npc_x_pandava_looter",
+          "target": "obj_sword_looter",
           "params": {
             "catch_m": 3,
-            "chase": true
+            "chase": true,
+            "on_foot": true
           }
         }
       ],
@@ -774,6 +765,9 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "urgent",
+          "view": "karna",
+          "view_m": 8,
+          "acts": [{ "id": "karna", "act": "aim_bow", "target": "arjuna", "seconds": 20 }],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_crown.1",
             "en": "O king, both armies stood back and lowered their weapons to watch, as men watch a storm on the hills.",
@@ -783,6 +777,8 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "calm",
+          "view": "arjuna",
+          "view_m": 7,
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_crown.2",
             "en": "Karna loosed his best arrow at Arjuna's head. Keshava pressed the chariot down into the earth with his foot, and the arrow took only Arjuna's crown.",
@@ -807,6 +803,8 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "obj_sunk_wheel",
+          "view_m": 6.5,
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.1",
             "en": "Then, O king, the left wheel of Karna's chariot sank into the earth, as if the ground itself had taken hold of it. And the great weapon he had learned from Parashurama would not come back to his mind.",
@@ -834,6 +832,7 @@
         {
           "speaker": "narrator",
           "view": "karna",
+          "acts": [{"id": "karna", "act": "kneel", "seconds": 25}],
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.4",
@@ -853,6 +852,9 @@
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "arjuna",
+          "view_m": 3.4,
+          "acts": [{"id": "arjuna", "act": "aim_bow", "target": "karna", "seconds": 25}],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.6",
             "en": "But a reserve chariot twenty paces away is twenty paces away, O king. Arjuna drew the Anjalika arrow, and the sun was low, and Karna fell.",
@@ -1235,7 +1237,10 @@
         "fall": 0.2
       },
       "crown": "hold",
-      "wheel": "hold",
+      "wheel": {
+        "state": "hold",
+        "volleys": "hero"
+      },
       "take_home": {
         "state": "withdraw"
       }

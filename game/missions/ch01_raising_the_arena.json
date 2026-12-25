@@ -73,7 +73,7 @@
         { "do": "set_npc_task", "id": "workers", "task": "work" },
         { "do": "spawn_prop", "id": "obj_arena_stones", "model": "field_stone_group_12", "location": "loc_arena" },
         { "do": "spawn_prop", "id": "obj_thorn_bushes", "model": "thorn_bush_group_4", "location": "loc_arena" },
-        { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Carry small stones two at once", "hi": "छोटे पत्थर दो-दो उठाइए" } }
+        { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Pick up every stone. Leave none behind.", "hi": "हर पत्थर उठाइए। एक भी न छूटे।" } }
       ],
       "objectives": [
         {
@@ -86,6 +86,10 @@
           "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull the thorn bushes (4)", "hi": "वैकल्पिक: काँटेदार झाड़ियाँ उखाड़िए (4)" },
           "target": "obj_thorn_bushes", "count": 4
         }
+      ],
+      "on_exit": [
+        { "do": "despawn", "id": "obj_arena_stones" },
+        { "do": "despawn", "id": "obj_thorn_bushes" }
       ],
       "next": "measure"
     },
@@ -117,7 +121,7 @@
         { "do": "spawn_npc", "id": "priests", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_fire" },
         { "do": "spawn_prop", "id": "obj_arena_fire", "model": "fire_altar_square", "location": "loc_arena_fire" },
         { "do": "spawn_prop", "id": "obj_timber_cart", "model": "ox_cart_two_oxen", "location": "loc_hastina_ghat" },
-        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_arena_fire" },
         { "do": "set_npc_task", "id": "priests", "task": "pray_at_fire" },
         { "do": "set_npc_task", "id": "workers", "task": "idle" },
         { "do": "show_hint", "text": { "key": "hint.ch01a.rite", "en": "Stand still. Keep silent.", "hi": "स्थिर खड़े रहिए। चुप रहिए।" } }
@@ -126,7 +130,7 @@
         {
           "id": "stand_silent", "type": "wait",
           "hud": { "key": "m.ch01a.o.rite", "en": "Stand in silence during the offering.", "hi": "आहुति के समय शांत खड़े रहो।" },
-          "location": "loc_arena_fire", "radius_m": 25, "time_limit_s": 30
+          "location": "loc_arena_fire_stand", "radius_m": 3, "time_limit_s": 18, "params": { "stay_in_radius": true }
         }
       ],
       "fail": [
@@ -177,7 +181,7 @@
         {
           "id": "grab_ropes", "type": "collect",
           "hud": { "key": "m.ch01a.o.ropes", "en": "The post slips! Grab a rope", "hi": "खंभा फिसल रहा है! रस्सी पकड़िए" },
-          "target": "obj_pole_rope", "count": 1, "params": { "on_foot": true }
+          "target": "obj_pole_rope", "count": 1, "params": { "from": "obj_pavilion_post", "on_foot": true }
         },
         {
           "id": "hold_post", "type": "defend",
@@ -236,11 +240,10 @@
       "on_enter": [
         { "do": "despawn", "id": "vidura" },
         { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
-        { "do": "play_dialogue", "conversation": "c_seats" }
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" }
       ],
       "objectives": [
-        { "id": "answer_retainer", "type": "choose", "hud": { "key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।" }, "params": { "conversation": "c_seats" } }
+        { "id": "answer_retainer", "type": "choose", "target": "npc_x_kaurava_retainer", "hud": {"key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।"}, "location": "loc_arena_stands", "params": {"conversation": "c_seats"} }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch01_arena.fetched_vidura", "equals": true }, "goto": "fetch_vidura" },
@@ -263,11 +266,15 @@
     },
     {
       "id": "move_benches",
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_pandava_benches", "model": "bench_x4", "location": "loc_arena_stands" }
+      ],
       "objectives": [
         {
           "id": "carry_benches", "type": "collect",
           "hud": { "key": "m.ch01a.o.benches", "en": "Move the benches (4)", "hi": "बेंचें हटाइए (4)" },
-          "target": "obj_pandava_benches", "count": 4
+          "target": "obj_pandava_benches", "count": 4,
+          "params": { "carry_to": "loc_arena_stands" }
         }
       ],
       "next": "proclaim"

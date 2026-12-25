@@ -183,7 +183,7 @@
           "id": "obj_kings_servants",
           "npc": "npc_x_kings_servant",
           "model": "servant",
-          "location": "loc_hastina_steps"
+          "location": "loc_raja_nivesana"
         },
         {
           "do": "set_npc_task",
@@ -207,6 +207,15 @@
           "location": "loc_raja_nivesana",
           "radius_m": 8,
           "params": {
+            "start_at": "loc_kuru_levy_hall",
+            "sight_m": 17,
+            "comes_and_goes": {
+              "who": "obj_kings_servants",
+              "at": "loc_raja_nivesana",
+              "away_m": 30,
+              "gone_s": 13,
+              "stay_s": 5
+            },
             "watchers": [
               "obj_kings_servants"
             ],

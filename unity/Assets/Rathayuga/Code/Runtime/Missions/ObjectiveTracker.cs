@@ -225,8 +225,13 @@ namespace Rathayuga.Missions
 
         /// <summary>
         /// A chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase
-        /// (a thing) or, for follow and escort, of the target.
+        /// (a thing) or, for follow and escort, of the target. Who stands within reach as the chase
+        /// begins has a start: he is not caught before he was once out of reach, or before
+        /// ChaseStartSeconds are over ("Catch it!" was done in the moment it was said).
         /// </summary>
+        protected const double ChaseStartSeconds = 5;
+        private bool _gotAway;
+
         protected bool Caught()
         {
             bool followOrEscort = Def.Type == "follow" || Def.Type == "escort";
@@ -234,12 +239,14 @@ namespace Rathayuga.Missions
             if (m <= 0) return false;
             string who = Def.P("chase") ?? (followOrEscort ? Def.Target : null);
             if (who == null) return false;
-            if (Ctx.TryPlayerDistanceTo(who, out double d) && d <= m) return true;
+            bool near = false, seen = false;
+            if (Ctx.TryPlayerDistanceTo(who, out double d)) { seen = true; near = d <= m; }
             foreach (SpawnedEntity e in Ctx.EntitiesFor(who))
             {
-                if (Ctx.TryPlayerDistanceTo(e.EntityId, out d) && d <= m) return true;
+                if (Ctx.TryPlayerDistanceTo(e.EntityId, out d)) { seen = true; near |= d <= m; }
             }
-            return false;
+            if (seen && !near) _gotAway = true;
+            return near && (_gotAway || Elapsed >= ChaseStartSeconds);
         }
 
         /// <summary>Is this minigame result for this objective?</summary>

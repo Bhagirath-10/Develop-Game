@@ -233,15 +233,17 @@
           "id": "axemen",
           "type": "defeat",
           "params": {
+            "wave_of": 2,
+            "strikes_at_once": 1,
             "hit_counter": "axe_blows"
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
-            "en": "Stop the Pandava footmen trying to reach the legs (10).",
-            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (10)।"
+            "en": "Stop the Pandava footmen trying to reach the legs (4).",
+            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (4)।"
           },
           "target": "obj_pandava_axes",
-          "count": 10
+          "count": 4
         },
         {
           "id": "satyajit",
@@ -266,7 +268,11 @@
           },
           "target": "obj_axe_captain",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 3,
+            "comes_side_m": 18
+          }
         }
       ],
       "on_exit": [
@@ -367,9 +373,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_mahout_boy",
-          "model": "suta_wounded",
+          "npc": "npc_x_mahout_boy",
+          "model": "mahout_boy_lying",
           "location": "loc_chakravyuha_mouth"
         },
         {
@@ -567,11 +574,11 @@
           "type": "survive",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.cover",
-            "en": "Arrows fall around the dying elephant. Get your men behind the shields.",
-            "hi": "मरते हाथी के चारों ओर बाण गिरते हैं। अपने आदमियों को ढालों के पीछे करो।"
+            "en": "The elephant dies. Keep your men behind the shields.",
+            "hi": "हाथी मर रहा है। अपने आदमियों को ढालों के पीछे रखो।"
           },
           "params": {
-            "seconds": 45
+            "seconds": 20
           }
         },
         {

@@ -1,13 +1,15 @@
 // The hero rows a boat himself (params.boat_ride of any objective that ends at a place on the water; the C# runtime needs
-// none of it):  { "boat": "<id of a spawned boat>", "with": ["nila"], "logs": 4, "burning": true }
+// none of it):  { "boat": "<id of a spawned boat>", "with": ["nila"], "logs": 4, "burning": true, "load": { "kind": "pots", "count": 9, "from": "set_pots" } }
 // He is put into the boat on the nearest water, the stick steers it as it steers his feet, and it runs against the bank
 // where the river ends.  logs: that many trunks drift down on him (burning: the forest burns above); one that hits the
-// boat hurts him and throws it aside.  At the goal he steps ashore.  Cost: a trunk is 1 draw call, a burning one 2.
+// boat hurts him and throws it aside.  with: they sit in it; load: boat_load.js, 1 draw call.  At the goal he steps ashore.  Cost: a trunk is 1 draw call, a burning one 2.
 import * as THREE from 'three';
 import { WATER_Y } from './player/moves.js';
 import { audio } from '../audio/audio.js';
 import { makeFire } from './big_scenes.js';
 import { stepAshore, walksOn } from './shore.js';
+import { makeLoad, SEATS, SEAT_Y } from './boat_load.js';
+import { RQ } from '../render/quality.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), DEEP = 0.3, DECK = WATER_Y + 0.12;
 const WORDS = { land: { en: 'Step ashore. Go on along the bank.', hi: 'किनारे उतरो। किनारे-किनारे आगे चलो।' }, go: { en: 'You row. Keep to the open water.', hi: 'तुम नाव खे रहे हो। खुले पानी में रहो।' }, logs: { en: 'Tree trunks in the river! Steer round them.', hi: 'नदी में पेड़ के तने! उनसे बचकर निकलो।' }, fire: { en: 'Burning trunks! Steer round them.', hi: 'जलते हुए तने! उनसे बचकर निकलो।' }, hit: { en: 'A trunk hit the boat!', hi: 'तना नाव से टकराया!' } };
 export class BoatRide {
@@ -30,11 +32,20 @@ export class BoatRide {
     const m = hc.moves, depth = m.waterDepth, floor = hc.floorAt; O.undo = () => { m.waterDepth = depth; hc.floorAt = floor; };
     m.waterDepth = () => 0;                      // he stands in the boat, he does not swim; the bank stops the boat
     hc.floorAt = (p) => { const h = hc.world.heightAt(p, false); return h !== null && h < WATER_Y - DEEP ? DECK : null; };
-    O.crew = [].concat(O.c.with || []).map((id) => this.sys.entities(id)[0]).filter((n) => n && !this.sys.isProp(n)); O.crew.forEach((n) => { n.path = null; n.ai = () => { n.speed = 0; return true; }; });
+    O.crew = [].concat(O.c.with || []).map((id) => this.sys.entities(id)[0]).filter((n) => n && !this.sys.isProp(n)); O.crew.forEach((n) => { n.path = null; n.ai = () => { n.speed = 0; return true; }; n.inBoat = { task: n.task }; n.task = 'sit'; }); if (RQ.phone) for (const n of O.crew.slice(1)) if (n.rig) n.rig.plain = true;          // (the second and third in the simple body: 5 draws less each)
+    if (O.c.load && !O.load) this.load(O);
     this.say('go', 3); if (O.c.logs) O.told = 5;
   }
+  // what the goal says is in it: pots, goats
+  load(O) {
+    const L = O.load = { it: null }, l = O.c.load, from = l.from && this.sys.entities(l.from)[0], had = from && (from.look || from.obj); if (had) had.visible = false;          // (no longer on the bank)
+    makeLoad(l.kind, l.count, this.g.c.heroControls, RQ.phone).then((it) => { if (!it) return; if (O.load !== L) { it.dispose(); return; } L.it = it; (O.boat.look || O.boat.obj).add(it.mesh); }).catch(() => {});
+  }
+  unload(O) { const L = O.load; if (!L) return; O.load = null; if (L.it) L.it.dispose(); }
+  // they are no longer in the boat: their own mind and task again
+  off(O) { for (const n of O.crew || []) { n.ai = null; if (n.inBoat) { if (n.task === 'sit') n.task = n.inBoat.task; n.inBoat = null; } if (n.rig) n.rig.plain = false; } this.unload(O); }
   end(ashore) {
-    const O = this.on; if (!O) return; this.on = null; if (O.undo) O.undo(); if (O.oarLook && O.oarLook.parent) O.oarLook.parent.remove(O.oarLook); for (const n of O.crew || []) n.ai = null; for (const l of O.logs) this.g.root.remove(l.o);
+    const O = this.on; if (!O) return; this.on = null; if (O.undo) O.undo(); if (O.oarLook && O.oarLook.parent) O.oarLook.parent.remove(O.oarLook); this.off(O); for (const l of O.logs) this.g.root.remove(l.o);
     if (O.aboard && ashore) { this.on = O; const goal = this.goalAt(); this.on = null; const g = this.g, hero = g.heroF0(); if (goal && flat(goal).distanceTo(flat(hero)) < 90) { const up = (p) => g.ground(p), way = flat(goal).sub(flat(hero)).normalize(); let at = g.free(goal.clone(), 8, 0.6); if (!walksOn(up, at, way) && !walksOn(up, at, way.clone().negate())) at = stepAshore(up, hero, way); if (at) { g.onGround(at); g.placeHero(at, g.state.yaw); this.ashore(O.crew || [], at, way); } } }
   }
   // who sat in the boat steps ashore with him, to both sides of him, on dry ground (they stayed where the boat was, standing on the water)
@@ -58,15 +69,16 @@ export class BoatRide {
     if (!this.wet(hero)) { O.dry = (O.dry || 0) + dt; if (O.dry > 1) { O.undo(); O.aboard = false; O.dry = 0; this.board(); return; } } else O.dry = 0;      // brought to another place: again to the water
     // the bank before the goal: he steps ashore there and walks the rest
     if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 100 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
-      O.undo(); O.aboard = false; O.landed = true; for (const n of O.crew) n.ai = null; for (const l of O.logs) l.o.visible = false; const at = stepAshore((p) => g.ground(p), hero, to);
+      O.undo(); O.aboard = false; O.landed = true; this.off(O); for (const l of O.logs) l.o.visible = false; const at = stepAshore((p) => g.ground(p), hero, to);
       if (at) { g.placeHero(g.onGround(at), Math.atan2(to.x, to.z)); this.ashore(O.crew, at, to); } this.say('land', 2.2); return; } }
     if (S.pos.y < DECK - 0.02) S.pos.y = DECK;      // placed or thrown aside: never on the river's bed
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }
     if (O.oarLook) { const w = O.oar === undefined ? 0 : (1.1 - O.oar) / 1.1 * Math.PI * 2; O.oarLook.position.set(-0.42, 1.12, 0.42 + Math.cos(w) * 0.22); O.oarLook.rotation.set(-0.35 * Math.cos(w), 0, -0.42 + Math.sin(w) * 0.12); }
-    O.crew.forEach((n, i) => { const p = at.clone().add(V(-Math.sin(O.yaw), 0, -Math.cos(O.yaw)).multiplyScalar(O.crew.length > 2 ? 1 + (i >> 1) * 0.8 : 1.1 + i * 0.9)); if (O.crew.length > 2 && (i % 2 || i + 1 < O.crew.length)) p.add(V(Math.cos(O.yaw), 0, -Math.sin(O.yaw)).multiplyScalar(i % 2 ? 0.27 : -0.27));          // (three and more sit two by two: the boat is short)
-      p.y = DECK; n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
+    const sn = Math.sin(O.yaw), cs = Math.cos(O.yaw);
+    O.crew.forEach((n, i) => { const [x, z] = SEATS[Math.min(i, SEATS.length - 1)], p = at.clone().add(V(x * cs + z * sn, SEAT_Y, z * cs - x * sn)); n.pos.copy(p); n.obj.position.copy(p); n.yaw = O.yaw; n.obj.rotation.y = O.yaw; n.speed = 0; });
+    if (O.load && O.load.it && O.d.params.fragile_counter && this.sys.ctx) O.load.it.left(O.load.it.n - this.sys.ctx.getCounter(O.d.params.fragile_counter));          // (a broken pot is gone)
     if (!O.c.logs || !goal) return; const dir = flat(goal).sub(flat(hero)); if (dir.length() < 24) { for (const l of O.logs) l.o.visible = false; return; } dir.normalize();
     if (O.told !== undefined) { O.told -= dt; if (O.told > 0) return; O.told = undefined; this.say(O.c.burning ? 'fire' : 'logs', 3); }
     while (O.logs.length < Math.min(5, O.c.logs)) { const l = { o: this.trunk(), pos: V(), first: true, turn: 0, hit: false }; g.root.add(l.o); O.logs.push(l); this.drift(l, hero, dir, true); }

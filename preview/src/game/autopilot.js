@@ -139,7 +139,9 @@ export class Autopilot {
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
     const req = act.filter((o) => !o.def.optional);
-    let o = req[0] || null;
+    // opts.optional: like a curious player he first fetches what is only offered (90 s at most each), so that it is seen to be possible
+    const offered = this.opts.optional && act.find((x) => x.def.optional && x.def.type === 'collect' && (x.apTried = (x.apTried || 0) + dt) < 90);
+    let o = offered || req[0] || null;
     if (!o) { this.why = act.length ? 'only optional objectives open' : 'waiting for the stage to end'; return; }
     // an objective whose rule is met but done_when is not: try to help its condition, else wait; after 20 game
     // seconds work on another open objective meanwhile (a stage that ends on "any" objective has alternatives)
@@ -287,7 +289,10 @@ export class Autopilot {
     this.jump(q); this.look(p);
     return false;
   }
-  face(p) { const g = this.g; const h = g.heroF0(); g.state.yaw = g.state.camYaw = Math.atan2(p.x - h.x, p.z - h.z); }
+  // (with the reins in his hands he turns his head, not the team: a standing team that swung round by 40 degrees in a step, as no player
+  // can turn it, had its corner in the man who lay beside it)
+  driving() { const m = this.g.c.heroControls && this.g.c.heroControls.mount; return m && m.driving && m.chariot ? m : null; }
+  face(p) { const g = this.g; const h = g.heroF0(), a = Math.atan2(p.x - h.x, p.z - h.z); g.state.camYaw = a; if (!this.driving()) g.state.yaw = a; }
   // the same on the way there: one who drives or rides himself turns his team himself (faced to the place at every look, it stood at a
   // corner for 200 seconds and never got round)
   look(p) { if (!(this.opts.honest && this.feet.seat)) this.face(p); }
@@ -340,7 +345,11 @@ export class Autopilot {
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     const r = Math.min(o.radius(5), String(id).startsWith('loc_') && this.g.wadeRing ? this.g.wadeRing(this.g.f0ToKm(p), o.radius(5)) : 1e9) * 0.5;          // (out of the water first: game.js wadeRing)
     if (this.watched(p)) { this.sneakTo(p, o.radius(5), dt, o.def.id); return; }      // someone must not see the player now
-    if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) { this.near(id, r, o.def.id); return; }      // to the place in one jump
+    if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) {      // to the place in one jump
+      // on wheels to the last metres before it, and those he drives (put down beside the man he goes to, the team stood in a post at the palace)
+      const m = this.driving(); if (m && this.feet.skip(p, 45) > 0) { this.teleports++; this.why = `${o.def.id}: the last metres with the team`; return; }
+      this.near(id, r, o.def.id); return;
+    }
     this.travel(p, this.speedFor(o), dt, r, o.def.id);
   }
   // a stealth objective runs and someone looks out near here or near p
@@ -552,6 +561,11 @@ export class Autopilot {
       if (coll) { this.do_collect(coll, dt); return; }
       this.why = `${d.id}: ${item} is not in hand and nothing in the mission gives it`; return;
     }
+    // (who is to be carried is lifted first: bearing.js)
+    // (this.lifts: how long from 4 m away until he has him on his shoulder; more than 5 s is a fault: test_review1.mjs, test_side_late.mjs)
+    const L = this.lifts = this.lifts || {}, b0 = o.body && o.body(); if (b0) { const x = g.npcs.get(b0.who) || g.props.get(b0.who); if (!L[d.id] && x && flat(x.pos).distanceTo(flat(g.heroF0())) < 4) L[d.id] = { from: this.simT }; if (L[d.id] && L[d.id].s === undefined && b0.on) L[d.id].s = +(this.simT - L[d.id].from).toFixed(1); }
+    const b = o.body && o.body(), n = b && !b.on && (g.npcs.get(b.who) || g.props.get(b.who)); if (n) { const m = g.c.heroControls && g.c.heroControls.mount; if (m && (m.riding || m.driving) && flat(n.pos).distanceTo(flat(g.heroF0())) < 3) { this.note('on-foot', 'got off beside the one he is to carry'); if (m.riding) m.dismount(); else m.leaveChariot(); }          // (as a player does: from the saddle nobody is lifted)
+      this.travel(n.pos, SPEED.run, dt, 1.2, d.id); const B = g.c.heroControls && g.c.heroControls.bear; if (B && B.on) { B.on.t += dt; this.why = `${d.id}: lifting him`; return; }          /* (the quick clock of the tests steps the game and not the hero's picture: he stood there with her for 30 s) */ this.why = `${d.id}: to him who is to be carried, ${flat(n.pos).distanceTo(flat(g.heroF0())).toFixed(1)} m${B && B.why() ? ', cannot lift: ' + B.why() : ''}`; return; }
     this.do_go_to(o, dt);
   }
   do_talk_to(o) {
@@ -656,7 +670,7 @@ export class Autopilot {
   do_survive(o, dt) { this.guard(o, dt); }
   fight(foe) {
     const g = this.g; const h = g.heroF0();
-    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 4) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him
+    if (this.opts.honest && foe.task === 'flee' && flat(foe.pos).distanceTo(flat(h)) > 2.2) { this.travel(foe.pos, SPRINT, this.opts.step, 1.5, 'after ' + (foe.npcId || foe.id)); return; }      // a player sprints after him till his blow reaches (from 4 m on he ran as fast as the other and stayed behind him)
     if (flat(foe.pos).distanceTo(flat(h)) > 2.0) { const dir = flat(h).sub(flat(foe.pos)); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); this.jump(foe.pos.clone().addScaledVector(dir.normalize(), 1.3)); }
     this.face(foe.pos);
     // to kill only when the objective needs him dead (its done_when asks npc_dead / entity_destroyed), else he goes down
@@ -698,7 +712,10 @@ export class Autopilot {
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     const lane = g.sys.chase && g.sys.chase.n === tgt ? g.sys.chase : null; if (lane) { this.travel(lane.next(g.heroF0()), SPRINT * 0.85, dt, 0.3, d.id); this.why = `${d.id}: after ${d.target} through the lanes`; return; }
-    if (this.opts.honest) this.travel(want, g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
+    // (a player who hunts somebody by chariot lets the team gallop until he has him; at a canter, and a trot for the last 22 m, he
+    // stayed 27 m behind for good: ch16_shalya_takes_the_reins, lost three times)
+    this.feet.hunt = !!(catchM && this.feet.seat);
+    if (this.opts.honest) this.travel(want, this.feet.hunt ? 11 : g.sys.vehicle ? SPEED.chariot : catchM ? SPRINT : SPEED.run, dt, 0.3, d.id);
     else if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
     // long roads: the led one is skipped along too (the engine's skip journey takes the followed target)
     if (goal && !this.opts.honest && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
@@ -713,9 +730,20 @@ export class Autopilot {
   }
   do_drive_chariot(o, dt) {
     if (!this.g.runner.ctx.playerVehicle) this.g.sys.mount(o.def);
+    if (Number(P(o.def, 'seconds')) > 0) { this.weave(o, dt); return; }
     // (a player drives after the ones he is to catch, where the marker is; not to the place they are going to)
     const run = P(o.def, 'chase'), p = this.opts.honest && isChase(o.def) && typeof run === 'string' && this.posOf(run); if (p) { this.travel(p, this.speedFor(o), dt, 5, `${o.def.id}: after ${run}`); return; }
     this.do_go_to(o, dt);
+  }
+  // a battle from the chariot: round the foes in bowshot, a new point every few seconds, now nearer, now farther, sometimes back
+  weave(o, dt) {
+    const g = this.g, L = [P(o.def, 'range_of') || []].flat().flatMap((id) => g.sys.entities(id)).filter((x) => !x.down && !x.gone).map((x) => x.pos), at = this.posOf(this.placeOf(o)); if (!L.length && at) L.push(at); if (!L.length) { this.why = `${o.def.id}: nobody there`; return; }
+    const R = L[0] === at ? o.radius(10) : (P(o.def, 'range_m') || [0, 120])[1], c = V(); for (const x of L) c.add(flat(x)); c.divideScalar(L.length); const h = flat(g.heroF0()), W = this.weaving && this.weaving.o === o ? this.weaving : (this.weaving = { o, side: 1, t: -9, q: null });
+    if (!W.q || this.simT - W.t > 6 || flat(W.q).distanceTo(h) < 7) {
+      W.t = this.simT; if (Math.random() < 0.3) W.side = -W.side; const a = Math.atan2(h.x - c.x, h.z - c.z);
+      for (let k = 0; k < 10; k++) { const b = a + W.side * (0.35 + Math.random() * 0.5 + k * 0.12), r = R * (0.3 + Math.random() * 0.25), q = g.onGround(c.clone().add(V(Math.sin(b) * r, 0, Math.cos(b) * r))); W.q = q; if (this.feet.reach(q).pts) break; if (k === 5) W.side = -W.side; }
+    }
+    this.travel(W.q, this.speedFor(o), dt, 5, `${o.def.id}: weaving, ${Math.round(o.held)} of ${o.durationS} s`);
   }
   do_race(o, dt) {
     const g = this.g; const r = g.sys.race;

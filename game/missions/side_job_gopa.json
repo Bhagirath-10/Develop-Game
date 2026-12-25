@@ -170,7 +170,7 @@
             "en": "Watch the herd through the hot hours. Sit under the tree if you like.",
             "hi": "गर्म घंटों में झुंड पर नज़र रखो। चाहो तो पेड़ के नीचे बैठो।"
           },
-          "time_limit_s": 60,
+          "time_limit_s": 20,
           "show_blip": false,
           "params": {
             "time_skip_to_hour": 17
@@ -183,6 +183,8 @@
       "id": "dusk",
       "checkpoint": true,
       "on_enter": [
+        {"do": "fade_out", "seconds": 1},
+        {"do": "set_time", "hour": 17},
         {
           "do": "spawn_npc",
           "id": "wolves",
@@ -194,6 +196,7 @@
           "do": "give_item",
           "item": "item_torch"
         },
+        {"do": "fade_in", "seconds": 1},
         {
           "do": "play_dialogue",
           "conversation": "c_wolves"

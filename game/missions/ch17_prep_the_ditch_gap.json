@@ -132,15 +132,22 @@
       "id": "p_dig",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_drain_lamp", "model": "oil_lamp_clay", "location": "loc_ditch_drain_lamp" },
         {
           "do": "spawn_prop",
           "id": "obj_drain_earth",
-          "model": "earth_heap_x8",
+          "model": "earth_basket_x8",
           "location": "loc_ditch_drain"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_p_dig"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_drain_planks",
+          "model": "sal_plank_x3",
+          "location": "loc_ditch_drain"
         }
       ],
       "objectives": [
@@ -157,20 +164,23 @@
           "params": {
             "noise_counter": "noise_full",
             "item": "item_spade_bundle",
-            "stamina": true
+            "stamina": true,
+            "carry_to": "loc_ditch_drain_spoil"
           }
         },
         {
           "id": "planks",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.planks",
             "en": "Lay planks over the soft mud.",
             "hi": "नरम कीचड़ पर तख़्ते बिछाओ।"
           },
-          "target": "obj_drain",
+          "target": "obj_drain_planks",
+          "count": 3,
           "params": {
-            "item": "item_timber_load"
+            "after": "dig",
+            "carry_to": "loc_ditch_drain"
           }
         },
         {
@@ -194,6 +204,7 @@
       "id": "p_looter",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_field_dead", "model": "dead_covered_x3", "location": "loc_field_middle" },
         {
           "do": "spawn_npc",
           "id": "looter",
@@ -314,6 +325,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 4,
           "params": {
+            "start_at": "loc_pandava_gate_reeds",
             "noise_counter": "noise_full",
             "crawl": true,
             "noise_meter": true,

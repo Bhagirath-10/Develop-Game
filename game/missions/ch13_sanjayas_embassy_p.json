@@ -213,7 +213,7 @@
           "location": "loc_upaplavya_gate",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "fast_travel_after_km": 2,
             "cut_to_m": 160
           }
@@ -541,7 +541,7 @@
           "location": "loc_envoy_road_thicket",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "ride_ahead_m": 60,
             "cut_to_m": 160
           }
@@ -615,7 +615,7 @@
           "location": "loc_matsya_border_stone",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "sanjaya", "mount": "obj_riding_horse",
             "cut_to_m": 160
           }
         },

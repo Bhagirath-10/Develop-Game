@@ -76,19 +76,19 @@ export function tickQuietSave(u, dt) {
 
 // the loading screen: after LOAD_STUCK_S seconds with no step a line and Back to title
 export function watchLoading(u, t0) {
-  let last = performance.now(), lastF = -1, btn = null;
+  let last = performance.now(), lastF = -1, btn = null; const off = () => { if (btn) btn.remove(); if (u.loadEl) u.loadEl.classList.remove('stuck'); };
   const id = setInterval(() => {
-    if (u.mode !== 'loading') { clearInterval(id); if (btn) btn.remove(); return; }
+    if (u.mode !== 'loading') { clearInterval(id); off(); return; }
     const f = u.loadFrac ?? 0; if (f !== lastF) { lastF = f; last = performance.now(); }
     if (!btn && performance.now() - last > (u.loadStuckS ?? LOAD_STUCK_S) * 1000 && u.loadEl) {
       btn = document.createElement('div'); btn.className = 'ls-stuck'; btn.dataset.ui = 'load_stuck';
       btn.innerHTML = `<span></span><button type="button" data-ui="load_back"></button>`;
       btn.querySelector('span').textContent = sw(u.lang, 'still_loading'); btn.querySelector('button').textContent = sw(u.lang, 'back_title');
-      btn.querySelector('button').addEventListener('click', () => { clearInterval(id); btn.remove(); u.loadAborted = true; u.noAutosave = true; u.quitToTitle(); });
-      u.loadEl.appendChild(btn);
+      btn.querySelector('button').addEventListener('click', () => { clearInterval(id); off(); u.loadAborted = true; u.noAutosave = true; u.quitToTitle(); });
+      u.loadEl.appendChild(btn); u.loadEl.classList.add('stuck');          // (the hint gives way: the two lay on each other)
     }
   }, 1000);
-  return () => { clearInterval(id); if (btn) btn.remove(); };
+  return () => { clearInterval(id); off(); };
 }
 
 let cssDone = false;
@@ -98,6 +98,7 @@ export function savesCss() {
   s.textContent = `.ui-saving.bad span { color: #ffb4a0; } .ui-saving.bad svg { display: none; }
   .ls-stuck { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; color: #f2e6cc; font: 15px var(--sans, sans-serif); }
   .sv-file { display: flex; gap: 10px; margin: 18px 0 0; } .sv-note + .sv-file { justify-content: center; }
+  .stuck > .ls-tip { visibility: hidden; }
   .ls-stuck button { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(217,164,65,.7); background: rgba(20,14,8,.85); color: #f2e6cc; font: inherit; pointer-events: auto; cursor: pointer; }`;
   document.head.appendChild(s);
 }

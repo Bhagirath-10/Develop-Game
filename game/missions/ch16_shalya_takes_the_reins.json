@@ -108,20 +108,13 @@
         {
           "do": "spawn_prop",
           "id": "obj_karna_chariot",
-          "model": "chariot_four_horse_white",
+          "model": "chariot_four_horse_white_unyoked",
           "location": "loc_karna_tent"
         },
         {
           "do": "spawn_prop",
           "id": "obj_reserve_chariot",
           "model": "chariot_two_horse_light_anga",
-          "location": "loc_karna_tent"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "white_horses",
-          "npc": "npc_horse_chariot",
-          "model": "horse_chariot_white_x4",
           "location": "loc_karna_tent"
         },
         {
@@ -145,7 +138,10 @@
           "id": "yoke",
           "type": "collect",
           "params": {
-            "spook_counter": "horses_scared"
+            "spook_counter": "horses_scared",
+            "apart_m": 4,
+            "apart_look": "horse_white",
+            "apart_done": "horse_white"
           },
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.yoke",
@@ -213,7 +209,7 @@
               20,
               70
             ],
-            "by_chariot": true,
+            "driver": "shalya", "by_chariot": true, "vehicle": "obj_reserve_chariot",
             "cut_to_m": 160
           }
         },
@@ -309,7 +305,8 @@
             "hi": "तुम्हारे अपने सैनिक डर से तुम्हारे पास से भाग रहे हैं। घोड़ों को उनके साथ भागने से रोको।"
           },
           "params": {
-            "seconds": 45,
+            "seconds": 30,
+            "stampede": {"who": "npc_s_padati", "model": "soldier", "n": 4},
             "horses_panic": true
           }
         }
@@ -454,6 +451,7 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
+        { "do": "perform", "id": "vrishasena", "act": "lie", "loop": true },
         {"do": "despawn", "id": "karna"},
         {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
         {
@@ -466,7 +464,7 @@
         {
           "do": "start_timer",
           "timer": "t_cut_off",
-          "seconds": 50
+          "seconds": 75
         },
         {
           "do": "play_dialogue",
@@ -488,7 +486,7 @@
             "lost_flag": "ch16.cut_off_escaped",
             "by_chariot": true
           },
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_field_pandava_front"
         }
       ],
       "fail": [
@@ -534,14 +532,19 @@
     {
       "id": "bring_home",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 0.6 },
+        { "do": "despawn", "id": "vrishasena" },
+        { "do": "fade_in", "seconds": 0.6 }
+      ],
       "objectives": [
         {
           "id": "bring_home",
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.bring_home",
-            "en": "Lay Vrishasena on the reserve chariot and drive him slowly to the Kaurava tents.",
-            "hi": "वृषसेन को सुरक्षित रथ पर लिटाओ और धीरे-धीरे कौरव तंबुओं तक ले चलो।"
+            "en": "Vrishasena lies on your chariot. Drive him slowly to the Kaurava tents.",
+            "hi": "वृषसेन तुम्हारे रथ पर हैं। उन्हें धीरे-धीरे कौरव तंबुओं तक ले चलो।"
           },
           "location": "loc_karna_tent",
           "radius_m": 15,
@@ -551,12 +554,6 @@
             "cargo": "vrishasena_body",
             "cut_to_m": 370
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_vrishasena"
         }
       ],
       "next": "charge"
@@ -1205,12 +1202,12 @@
   ],
   "fail_tips": {
     "cut_off_escaped": {
-      "en": "Cut across their line.",
-      "hi": "उनका रास्ता काटो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "cut_off_escaped_late": {
-      "en": "Cut across their line.",
-      "hi": "उनका रास्ता काटो।"
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
     },
     "lost": {
       "en": "Keep behind the great chariot.",

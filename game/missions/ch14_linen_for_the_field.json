@@ -386,18 +386,6 @@
       ],
       "objectives": [
         {
-          "id": "to_maids",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch14_linen_for_the_field.o.to_maids",
-            "en": "Bring the linen to the maids' hall.",
-            "hi": "कपड़ा सेविकाओं के कक्ष तक लाओ।"
-          },
-          "target": "obj_cloth",
-          "location": "loc_maids_hall",
-          "radius_m": 5
-        },
-        {
           "id": "tear_strips",
           "type": "wait",
           "hud": {

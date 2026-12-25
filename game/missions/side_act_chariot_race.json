@@ -279,7 +279,8 @@
             "hi": "आशु के साईस तुम्हारी थैली चाहते हैं। उन्हें गिराओ।"
           },
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           }
         }
       ],

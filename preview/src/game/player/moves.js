@@ -4,6 +4,7 @@
 // (the same floor, wall, people and tree tests, given by main.js) and keeps its rule: a step up of at most 0.65 m
 // without jumping; deep water no longer stops him, he swims (no weapons in the water).
 import * as THREE from 'three';
+import { ClosedIn } from './closed_in.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const WATER_Y = 0.65;         // river surface (tile_build.py, main.js)
@@ -26,7 +27,7 @@ export class Moves {
     this.action = null;            // { kind: 'vault' | 'climb', t, dur, from, to, top }
     this.swim = false; this.wade = false; this.mode = 'stand';      // stand | walk | run | sprint | sneak | swim | air
     this.noise = 0; this.sprintTaps = []; this.sprinting = false; this.fences = [];
-    this.lastLanding = 0;
+    this.lastLanding = 0; this.closedIn = new ClosedIn(this);
   }
   get state() { return this.h.state; }
 
@@ -216,7 +217,11 @@ export class Moves {
   // pass through a man or a trunk between two frames.
   stepMove(dir, stepLen, dash) {
     const s = this.state;
-    if (s.fast || stepLen <= 0.3) return this.stepOne(dir, stepLen, dash);
+    if (s.fast || stepLen <= 0.3) this.stepOne(dir, stepLen, dash); else this.stepLong(dir, stepLen, dash);
+    if (this.closedIn) this.closedIn.tried(stepLen);          // (solid things closed round him: out)
+  }
+  stepLong(dir, stepLen, dash) {
+    const s = this.state;
     const n = Math.ceil(stepLen / 0.3);
     for (let i = 0; i < n; i++) { const x = s.pos.x, z = s.pos.z; this.stepOne(dir.clone(), stepLen / n, dash); if (s.pos.x === x && s.pos.z === z) break; }
   }

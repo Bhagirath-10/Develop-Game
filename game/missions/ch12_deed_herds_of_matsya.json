@@ -484,11 +484,11 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.riders",
-            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (9).",
-            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (9)।"
+            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (8).",
+            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (8)।"
           },
           "target": "npc_s_samshaptaka",
-          "count": 9,
+          "count": 8,
           "location": "loc_matsya_ghosha_1",
           "radius_m": 300,
           "params": {
@@ -496,7 +496,8 @@
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing",
             "avoid_herd": true,
-            "charge_every_s": 9
+            "charge_every_s": 9,
+            "strikes_at_once": 2
           }
         },
         {
@@ -574,7 +575,7 @@
             "hi": "एक लंबा स्वर: सब शांत। झुंड के नीचे आने की प्रतीक्षा करो।"
           },
           "params": {
-            "seconds": 30,
+            "seconds": 15,
             "conch": "long"
           }
         }
@@ -746,15 +747,16 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.flank",
-            "en": "They were warned and came round the side. Fight off the flanking riders (8).",
-            "hi": "उन्हें चेतावनी मिल चुकी थी और वे बगल से आए। बगल से आते सवारों को खदेड़ो (8)।"
+            "en": "They were warned and came round the side. Fight off the flanking riders (6).",
+            "hi": "उन्हें चेतावनी मिल चुकी थी और वे बगल से आए। बगल से आते सवारों को खदेड़ो (6)।"
           },
           "target": "npc_s_samshaptaka",
-          "count": 8,
+          "count": 6,
           "params": {
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing",
-            "charge_every_s": 9
+            "charge_every_s": 9,
+            "strikes_at_once": 2
           }
         }
       ],
@@ -851,11 +853,22 @@
           "task": "follow_player"
         },
         {
+          "do": "despawn",
+          "id": "herd"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herd",
+          "npc": "npc_cow",
+          "model": "herd_x80",
+          "location": "loc_banganga_herd"
+        },
+        {
           "do": "spawn_npc",
           "id": "raiders_ford",
           "npc": "npc_s_samshaptaka",
           "model": "trigarta_riders_x16",
-          "location": "loc_banganga_ford"
+          "location": "loc_banganga_far_bank"
         },
         {
           "do": "play_dialogue",
@@ -880,17 +893,18 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.hold",
-            "en": "Hold the ford until the moon rises (count 120).",
-            "hi": "चाँद निकलने तक घाट थामे रखो (120 तक गिनो)।"
+            "en": "Hold the ford until the moon rises (count 90).",
+            "hi": "चाँद निकलने तक घाट थामे रखो (90 तक गिनो)।"
           },
           "target": "npc_cow",
           "location": "loc_banganga_ford",
           "radius_m": 40,
-          "time_limit_s": 120,
+          "time_limit_s": 90,
           "params": {
             "max_lost": 15,
             "lost_counter": "cows_lost",
-            "waves": 3
+            "waves": 3,
+            "attackers": "raiders_ford"
           }
         }
       ],

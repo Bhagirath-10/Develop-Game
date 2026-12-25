@@ -152,8 +152,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.ford",
-            "en": "Take the chariot through the deep ford without losing a wheel.",
-            "hi": "बिना पहिया खोए रथ को गहरे घाट से पार करो।"
+            "en": "Drive on to the gate of Manipura.",
+            "hi": "मणिपुर के द्वार तक रथ चलाओ।"
           },
           "location": "loc_manipura_gate",
           "radius_m": 40,
@@ -278,6 +278,10 @@
       "id": "the_battle",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_1", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_2", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "field_archers_3", "npc": "npc_s_archer", "model": "manipura_archer", "location": "loc_manipura_field", "task": "fight_player" },
         {
           "do": "spawn_npc",
           "id": "escort",
@@ -319,6 +323,9 @@
             "passenger": "vrishaketu",
             "combat_driving": true,
             "seconds": 120,
+            "range_of": ["manipuris", "field_archers"],
+            "range_m": [0, 60],
+            "band": 40,
             "arrow_cover": true
           }
         },
@@ -390,11 +397,13 @@
       "id": "the_horses",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "manipuris", "task": "stand_guard" },
+        { "do": "despawn", "id": "field_archers" },
         {
           "do": "spawn_prop",
           "id": "obj_runaway_chariot",
           "model": "chariot_arjuna_runaway",
-          "location": "loc_manipura_field"
+          "location": "loc_manipura_river_ford"
         },
         {
           "do": "start_timer",
@@ -408,8 +417,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.chase",
-            "en": "Arjuna's horses bolt with the empty chariot. Run them down before they reach the river.",
-            "hi": "अर्जुन के घोड़े खाली रथ के साथ भागते हैं। नदी तक पहुँचने से पहले उन्हें पकड़ो।"
+            "en": "Arjuna's horses ran off with the empty chariot. Drive after it.",
+            "hi": "अर्जुन के घोड़े खाली रथ लेकर भाग गए। उसके पीछे चलो।"
           },
           "location": "loc_manipura_river_ford",
           "radius_m": 25,
@@ -422,8 +431,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.catch",
-            "en": "Jump across and take the reins.",
-            "hi": "कूदकर लगाम पकड़ो।"
+            "en": "Take the reins of the empty chariot.",
+            "hi": "खाली रथ की लगाम थामो।"
           },
           "target": "obj_runaway_chariot",
           "count": 1,

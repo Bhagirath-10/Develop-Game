@@ -23,6 +23,13 @@ const poseOf = (act, k) => {
   const a = ACTS[act] || ACTS.idle, p = a.pose, keys = p && p.keys;
   return { clip: a.clip || 'idle', pose: keys ? keys[k % keys.length][1] : p || null, t: 0.4 + k * 0.9 };
 };
+// The head is a small part of a body, so the few triangles went to the cloth and the head shrank to a needle: for the count alone it is three times as big
+function bigHead(rig, P) {
+  let b = null; rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') b = o; }); if (!b) return P;
+  const c = b.getWorldPosition(V()), Q = P.slice(); c.y += 0.08;
+  for (let i = 0; i < Q.length; i += 3) { const x = P[i] - c.x, y = P[i + 1] - c.y, z = P[i + 2] - c.z; if (x * x + y * y + z * z < 0.05) { Q[i] += x * 2; Q[i + 1] += y * 2; Q[i + 2] += z * 2; } }
+  return Q;
+}
 async function figure(g, ch, act, k, tris) {
   const key = `${ch.id}|${act}|${k}|${tris}`; if (kept.has(key)) return kept.get(key);
   const made = (async () => {
@@ -37,7 +44,7 @@ async function figure(g, ch, act, k, tris) {
     const pos = mesh.geometry.attributes.position, n = pos.count, P = new Float32Array(n * 3), v = V();
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(mesh.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
     let ix = new Uint32Array(mesh.geometry.index.array);
-    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, P, 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
+    if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, bigHead(rig, P), 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
     // only the corners that are left, and their colours
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
@@ -85,7 +92,7 @@ function crowdFigure(act, k, near) {
   const f = { p: [...g.attributes.position.array], n: g.attributes.normal.array, c: [...g.attributes.color.array], i: [...g.index.array] }; plain.set(key, f); return f;
 }
 
-// seats: [{ x, y, z, yaw, act, s }] (metres of the group); o: { tris a person, bodies (how many different ones), hop (they cheer) }
+// seats: [{ x, y, z, yaw, act, s, woman }] (metres of the group; woman: a woman's body, false: a man's, else as it comes); o: { tris a person, bodies (how many different ones), hop (they cheer) }
 // plain: a great crowd, of our own shapes (crowdFigure)
 // Fills the group when the figures are there.  mat: the plain painted material (prop_plain.js)
 export { crowdFigure };
@@ -95,6 +102,8 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   // (spread over the list: men and women, old and young, not the first five)
   const step = Math.max(1, here.length / many), who = []; for (let i = 0; i < here.length && who.length < many; i += step) who.push(here[Math.floor(i)]);
   if (!who.length) return 0;
+  // (woman may also be a pattern: only bodies whose name fits, the brahmins at the feast had a guard's spear and quiver)
+  const kin = (w) => { if (w instanceof RegExp) { const l = g.manifest.characters.filter((c) => w.test(c.id) && c.id !== g.c.hero.c.id && (!g.c.bodyHere || g.c.bodyHere(c.id))).slice(0, 3); if (l.length) return l; w = false; } const l = w === undefined ? who : here.filter((c) => (c.sex === 'female') === w).slice(0, 3); return l.length ? l : who; };
   // (a great crowd: a mesh for every side of the field, so that those behind the player are not drawn; each side cheers in its own time)
   const N = o.sides || (o.hop ? 2 : 1), side = (s, j) => (o.sides ? Math.floor((Math.atan2(s.x, s.z) / (Math.PI * 2) + 1) * N) % N : j % N);
   const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));
@@ -102,7 +111,7 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
     if (o.plain) f = crowdFigure(s.act, Math.floor(r * 997) % 24, !!(s.near || o.near));
-    else try { f = await figure(g, who[Math.floor(r * 997) % who.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
+    else try { const l = kin(s.woman); f = await figure(g, l[Math.floor(r * 997) % l.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
     const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));

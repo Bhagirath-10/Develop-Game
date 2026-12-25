@@ -311,7 +311,7 @@
           },
           "location": "loc_hastina_steps",
           "radius_m": 12,
-          "time_limit_s": 20
+          "time_limit_s": 15
         }
       ],
       "next": "share"

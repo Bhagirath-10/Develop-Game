@@ -3,10 +3,13 @@
 // light again when nobody wants it dark any more; before, the first one done lit it for all.
 //   darken(g, who, on)     who: a name, or any object of one's own for a moment that may come twice
 //   isDark(g)              does anybody want it dark?
+//   darkUntil(g, promise)  dark until it is done (heroes.js: the other hero's body)
 //   new StageFade(g)       fade(dark, seconds) for the missions' actions (hub.fade); on; tick(dt)
 const wants = new WeakMap(), of = (g) => { let s = wants.get(g); if (!s) wants.set(g, s = new Set()); return s; };
 export function darken(g, who, on) { const s = of(g); if (on) s.add(who); else s.delete(who); if (g.fadeEl) g.fadeEl.classList.toggle('on', s.size > 0); }
 export const isDark = (g) => of(g).size > 0;
+// dark until p is done, `most` milliseconds of the clock at most
+export function darkUntil(g, p, most = 3000) { const who = {}, off = () => { clearTimeout(t); darken(g, who, false); }, t = setTimeout(off, most); darken(g, who, true); p.then(off, off); return p; }
 
 const LEAST_S = 0.3, MOST_S = 0.6;        // the way into the dark: long enough to be black at its end (the picture takes 0.25 s), never a wait
 const SET_S = 0.2, COME_S = 1.5;          // black a moment for what is set down in it; until who was put there has his body, at most so long

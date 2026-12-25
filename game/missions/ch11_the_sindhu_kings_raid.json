@@ -361,7 +361,9 @@
           "params": {
             "faction": "sindhu",
             "spare_fleeing": true,
-            "spared_counter": "fleeing_spared"
+            "spared_counter": "fleeing_spared",
+            "strikes_at_once": 1,
+            "wave_of": 5
           }
         },
         {
@@ -647,6 +649,7 @@
       "id": "k_help_priest",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "kotikasya", "task": "idle" },
         {
           "do": "spawn_prop",
           "id": "obj_trail_fork",
@@ -681,7 +684,8 @@
             "hi": "मोड़ों पर टहनियाँ तोड़ो (3)।"
           },
           "target": "obj_trail_fork",
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 30, "apart_to": "loc_exile_ashrama", "apart_done": "neem_branch" }
         }
       ],
       "next": "k_meet_bhima"
@@ -722,7 +726,7 @@
             "hi": "स्थिर खड़े रहो। भाला नीचे।"
           },
           "params": {
-            "seconds": 10,
+            "seconds": 8,
             "pose": "spear_down"
           }
         },
@@ -767,10 +771,10 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.survive",
-            "en": "Get out alive. Do not fight them (60 s).",
-            "hi": "जीवित निकलो। उनसे मत लड़ो (60 से)।"
+            "en": "Get out alive. Do not fight them (20 s).",
+            "hi": "जीवित निकलो। उनसे मत लड़ो (20 से)।"
           },
-          "time_limit_s": 60,
+          "time_limit_s": 20,
           "params": {
             "no_attack_on": [
               "npc_bhima",

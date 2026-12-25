@@ -224,7 +224,7 @@
             "en": "Wait for the minister.",
             "hi": "मंत्री की प्रतीक्षा करो।"
           },
-          "time_limit_s": 40,
+          "time_limit_s": 20,
           "show_blip": false
         }
       ],

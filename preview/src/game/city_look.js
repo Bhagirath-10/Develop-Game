@@ -120,7 +120,7 @@ export function dyeFar(rig, dye) {
   const far = rig.far && rig.far.mesh, runs = farRuns(rig); if (!far || !runs) return false;
   const s = far.geometry, n = s.attributes.position.count, g = new THREE.BufferGeometry(), keep = [], of = new Uint8Array(n); const col = new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true);
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, s.attributes[k]);
-  runs.forEach((r, i) => { const d = dye(r.mat, r.name); keep[i] = d !== false; paintRun(col, r, d || r.c); of.fill(i, r.v0, r.v1); }); g.setAttribute('color', col);
+  runs.forEach((r, i) => { const d = dye(r.mat, r.name); keep[i] = d !== false; if (r.mat === 'far_eyes') { const w = s.attributes.color; for (let v = r.v0; v < r.v1; v++) for (let c = 0; c < 3; c++) col.array[v * 3 + c] = Math.min(255, Math.round(w.getComponent(v, c) * 255)); } else paintRun(col, r, d || r.c); of.fill(i, r.v0, r.v1); }); g.setAttribute('color', col);
   const ix = s.index.array, out = []; for (let t = 0; t < ix.length; t += 3) if (keep[of[ix[t]]]) out.push(ix[t], ix[t + 1], ix[t + 2]);
   g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; far.geometry = g; return true;
 }

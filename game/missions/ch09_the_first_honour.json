@@ -90,8 +90,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_the_first_honour.shield",
-            "en": "Shield up and push. A staff to the legs puts a man down without blood. No blades at the sacrifice.",
-            "hi": "ढाल उठाओ और धकेलो। टाँगों पर लाठी आदमी को बिना रक्त गिरा देती है। यज्ञ में कोई धार नहीं।"
+            "en": "Stand in their way and push them back. No blades at the sacrifice.",
+            "hi": "उनके रास्ते में खड़े रहो और उन्हें पीछे धकेलो। यज्ञ में कोई धार नहीं।"
           }
         }
       ],
@@ -107,8 +107,9 @@
           "target": "loc_sadas_door",
           "location": "loc_sadas_door",
           "radius_m": 6,
-          "time_limit_s": 90,
-          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
+          "time_limit_s": 60,
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true,
+            "press": {"who": "npc_s_padati", "model": "soldier_chedi", "n": 3, "from": "loc_rajasuya_gate", "count_in": "door_left"}, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
         },
         {
           "id": "calm_captain",
@@ -208,6 +209,7 @@
       "id": "the_groom",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "cook_fires", "model": "camp_fire_x3", "location": "loc_cook_row_ip" },
         {"do": "spawn_npc", "id": "pandava_soldier", "npc": "npc_x_pandava_soldier", "model": "s_padati", "location": "loc_cook_lines_ip"},
         {"do": "spawn_npc", "id": "chedi_groom", "npc": "npc_x_chedi_groom", "model": "s_ashvapala", "location": "loc_cook_lines_ip"},
         {"do": "set_npc_task", "id": "pandava_soldier", "task": "fight_player"}
@@ -258,7 +260,8 @@
           },
           "target": "obj_cook_fires",
           "location": "loc_cook_lines_ip",
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 18, "apart_look": "tent_fire" }
         }
       ],
       "fail": [
@@ -281,7 +284,7 @@
       "id": "arsonist",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "fire_setter", "npc": "npc_x_chedi_arsonist", "model": "soldier_chedi", "location": "loc_cook_lines_ip" },
+        { "do": "spawn_npc", "id": "fire_setter", "npc": "npc_x_chedi_arsonist", "model": "soldier_chedi_torch", "location": "loc_cook_lines_ip" },
         { "do": "set_npc_task", "id": "fire_setter", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_arsonist" }
       ],

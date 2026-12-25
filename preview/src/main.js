@@ -1,14 +1,15 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { goOn } from './game/go_on.js';          // a fault in one part of a step does not stop the loop
 import { storyChapter } from './game/story_chapter.js';
-import { NearHide, WallSwing, EaveDrop, camFloor, keepSide, sideRoom, twoFaced } from './game/camclear.js';
+import { NearHide, WallSwing, EaveDrop, UnderEaves, camFloor, keepSide, sideRoom, headRoom, twoFaced, ON_FOOT, ON_CAR } from './game/camclear.js';
 import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit, solidHit } from './game/player/mountcollide.js';
+import { crownLimit, crownsNear, bumpSolid } from './game/player/mountcollide.js';
 import * as THREE from 'three';
-import { setSight, SIGHT } from './render/sightcut.js';
+import { setSight, SIGHT, leafCut, LEAF, CROWNS } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
 import { Green } from './render/green.js';
@@ -24,7 +25,9 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
+import { TownHidden } from './render/town_hidden.js';
+import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bodiesReady } from './render/crowd.js';
+import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
@@ -110,12 +113,13 @@ const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
 const thermal = new Thermal({ floor: RQ.phone ? stepPick.step : 0, maxStep: MAX_STEP });
 // the Graphics setting (Settings > Display): auto | high | balanced | battery (setQualityMode below)
 let qmode = 'auto';
-const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined, nearGoods: T0.nearGoods };
 
 const scene = new THREE.Scene();
 const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, LAND ? 48000 : 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
+const townHidden = new TownHidden(renderer);
 const governor = new FpsGovernor((tier, fps, dir) => {
   if (!tierPick.auto) return;
   setQuality(tier); tierPick.autoTier = tier;
@@ -145,11 +149,11 @@ function applyCounts(T) {
   if (world) {
     world.applyTier(T);
     if (world.near) world.near.near = T.nearTrees;
-    if (world.props) world.props.far = T.nearProps;
+    if (world.props) { world.props.far = T.nearProps; world.props.ends = T.nearGoods || 0; }
     if (world.animals) world.animals.max = T.nearAnimals;
     world.nearAt = null;
   }
-  OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
+  OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals; OPT.nearGoods = T.nearGoods;
   setCrowdStep(T.phone ? T.crowd : null);
 }
 setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows); setCrowdStep(looks.T.crowd);
@@ -388,7 +392,7 @@ async function boot() {
   }
   if (P.get('controls') !== '0') {
     ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs.filter((n) => !n.away),
-      floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
+      floorAt, wallAhead, bumpInto, solidStep, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
   solid = new Solid({ state, hero, world, camera, game: () => game, ctl: () => ctl, npcs: () => npcs, floorAt, frame: () => api.frames });
@@ -728,12 +732,10 @@ function bumpInto(p, from) {
     if (n.away || (from && (n.down || n.dead))) continue; const q = n.obj.position; const d2 = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
     if (d2 < 0.55 ** 2 && !(from && d2 >= (q.x - from.x) ** 2 + (q.z - from.z) ** 2)) return n.c.short;
   }
-  if (!from || !solid || !solid.on) return treeAt(p);
-  const t = solidHit(world, p, 0, -0.45); if (!t) return treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
-  // already in its circle (put there, or pushed): the steps that lead out of it are free
-  if ((t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2) return null;
-  return t.kind;
+  return !from || !solid || !solid.on ? treeAt(p) : bumpSolid(world, treeAt, p, from);
 }
+// the same without the people: the solid things only (game/player/closed_in.js)
+const solidStep = (p, from) => (game && game.bumpSet(p, from)) || (from ? bumpSolid(world, treeAt, p, from) : treeAt(p));
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
 function treeAt(p, pad = 0) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return land ? land.treeAt(p, pad) : null;
@@ -809,7 +811,7 @@ function updateHero(dt) {
 // pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
-const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing(), eave: new EaveDrop() };
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false, swing: new WallSwing(), eaves: new UnderEaves(), eave: new EaveDrop() };
 // critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
 function spring(x, v, to, omega, dt) {
   const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
@@ -818,7 +820,9 @@ function spring(x, v, to, omega, dt) {
     v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
   }
 }
-const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const _cv = new THREE.Vector3(), _him = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cl = new THREE.Vector3(), _ce = new THREE.Vector3(), _ro = new THREE.Vector3(), _ch = new THREE.Vector3(), _cp = new THREE.Vector3(), _cu = new THREE.Vector3(0, 1, 0);
+const AHEAD = { s: 0.6, n: 6, in: 7 };          // the look ahead along his way: so many seconds, in so many steps; the lens comes in so fast at most (m/s)
+const UNDER_ROOF = 0.9, TIGHT_M = 1.8;           // on a chariot: the air over the driver's head point under a roof; nearer than this to a wall the camera leaves his shoulder (m)
 function updateCamera(dt) {
   setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
@@ -856,6 +860,18 @@ function updateCamera(dt) {
   if (ctl && ctl.view.camera(camera)) { cam.inited = false; return; }     // through the hero's eyes (src/game/player/view.js)
   // the pivot (the hero's head) follows on a spring: quick sideways, softer up and down
   const want = _cp.set(state.pos.x, state.pos.y + 1.55 + (state.camLift || 0), state.pos.z);     // camLift, camFar: higher and further on a horse (src/game/player)
+  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
+  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
+  const car = !!(ctl && ctl.mount.driving && !(ctl.elephants && ctl.elephants.on)) && !state.fast;
+  const solid = objs.length > 0 || !!land;          // (in a town of the land the houses and walls are in no mesh list: land/towns.js)
+  const cast = (from, dir, far) => {
+    let d1 = Infinity; if (objs.length) { ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; if (h) d1 = h.distance; }
+    if (land) d1 = Math.min(d1, land.towns.rayDist(from, dir, far) / Math.max(0.05, Math.hypot(dir.x, dir.z)));
+    return d1 <= far ? d1 : null;
+  };
+  // (a driver under a low eave: his head point lay a hand's breadth under the thatch, every look from there ended in it, and the
+  // lens was pushed into his neck with the house wall as the whole picture.  It sinks until there is air over it)
+  if (car) { const up = cast(_ce.set(want.x, state.pos.y + 1.2, want.z), _cu, UNDER_ROOF + 1.2); if (up !== null) want.y = Math.min(want.y, state.pos.y + Math.max(1.5, 1.2 + up - UNDER_ROOF)); }
   if (!cam.inited || camTarget.distanceTo(want) > 6) { camTarget.copy(want); cam.vel.set(0, 0, 0); cam.inited = true; }
   else {
     const y0 = camTarget.y, vy0 = cam.vel.y;
@@ -868,16 +884,18 @@ function updateCamera(dt) {
   const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run) * (state.camFar || 1);
   const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
+  if (land && land.towns.eaves && !state.fast && !car) cam.eaves.update((p, b, m) => land.towns.eaves(p, b, m), want, back, dist, dt);          // (in under the eaves of the land's houses: camclear.js; a driver sits as high as an eave)
   // over the right shoulder (less when close, none in fast travel)
-  const shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
+  let shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
+  // (on a chariot beside a house: half a metre to the right was in its thatch, and no look from there went anywhere)
+  if (car) { let by = TIGHT_M; for (const k of [0, 0.8, -0.8]) by = Math.min(by, cast(camTarget, _cl.copy(right).applyAxisAngle(_cu, k), TIGHT_M) ?? TIGHT_M); shoulder *= THREE.MathUtils.clamp((by - 0.9) / (TIGHT_M - 0.9), 0, 1); }
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = twoFaced(solidsNear(state.pos)).concat(world.props ? world.props.blockers : [], world.dressBlockers(), game && game.places ? game.places.blockers : []);   // walls, roofs, close props (stall awnings, carts), huts
-  if (feel) for (const o of feel.camBlockers()) objs.push(o);          // the mission's own huts, tents and carts (feel.js)
-  const cast = (from, dir, far) => { if (!objs.length) return null; ray.set(from, dir); ray.far = far; const h = ray.intersectObjects(objs, false)[0]; return h ? h.distance : null; };
   // (the spring is still on the other side of a corner he went round: the camera belongs on his side)
   if (!state.fast && camTarget.distanceToSquared(want) > 0.04 && keepSide(cast, want, _cl.copy(camTarget))) { camTarget.copy(want); cam.vel.set(0, 0, 0); }
-  const pivot = camTarget.clone().addScaledVector(right, shoulder);
+  // (he stands with his shoulder at the post of a door: every look from there began in the post, and the lens was pushed up over him.  It looks from a hand's breadth beside it)
+  const head = _ch.copy(camTarget); if (solid && !state.fast && !car) headRoom(cast, head, back);
+  const pivot = head.clone().addScaledVector(right, shoulder);
   // how far back the way `b` is open from the head
   const room = (b) => {
     let r = dist;
@@ -887,20 +905,40 @@ function updateCamera(dt) {
       // (not nearer than 0.6 m to his head, unless the wall itself is nearer: then just before the wall, never in it)
       if (hit) r = Math.min(r, Math.max(Math.min(0.6, hit.distance - 0.12), hit.distance - 0.3));
     }
+    // (on a chariot the man and the car have to be seen, not his head over the eaves alone)
+    if (car) { const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), l = _ce.copy(pivot).addScaledVector(b, r).sub(low).length(), hit = cast(low, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     // (and seen from his head: the shoulder may reach round the end of a wall)
-    if (objs.length && r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(camTarget).length(), hit = cast(camTarget, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
+    if (solid) for (const from of head.distanceToSquared(camTarget) > 1e-4 ? [head, camTarget] : [head]) if (r > 0.6) { const l = _ce.copy(pivot).addScaledVector(b, r).sub(from).length(), hit = cast(from, _ce.divideScalar(l), l); if (hit !== null) r = Math.max(0.3, (r * hit) / l - 0.3); }
     if (land) { const t = land.towns.rayDist(pivot, b, r + 0.3); if (t < Infinity) r = Math.min(r, Math.max(0.6, (t - 0.3) / Math.max(0.3, Math.hypot(b.x, b.z)))); }      // the land's walls and houses (src/land/towns.js)
+    if (land && land.towns.eaves && !state.fast && !car && b.y > back.y + 0.05) { const e = land.towns.eaves(head, b, r + 0.2), up = b.y / Math.max(1e-4, Math.hypot(b.x, b.z)); if (up > e.rise) r = 0.3; }          // (no look from high above through a roof)
     return r;
   };
-  if (objs.length && !state.fast) {
-    ray.set(camTarget, right); ray.far = shoulder + 0.25;
-    const hs = ray.intersectObjects(objs, false)[0];
-    if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
+  if (solid && !state.fast) {
+    const hs = cast(head, right, shoulder + 0.25); let sh = hs !== null ? Math.max(0, hs - 0.25) : shoulder;
+    // (at the end of a wall close at his right hand the shoulder swung out at once, and the lens stood behind that wall: it goes out in a glide, and only where the look back from there is as free)
+    if (cam.sh !== undefined && sh > cam.sh) { const to = Math.min(sh, cam.sh + dt * 1.5), look = (m) => cast(_ro.copy(head).addScaledVector(right, m), back, dist) ?? dist; sh = look(to) >= look(cam.sh) - 0.3 ? to : cam.sh; }
+    cam.sh = sh; pivot.copy(head).addScaledVector(right, sh);
   }
-  if (!state.fast) d = cam.swing.update(room, back, dist, dt);          // (pressed against a wall it comes round to the open side: camclear.js)
+  if (!state.fast) d = cam.swing.update(room, back, dist, dt, car ? ON_CAR : ON_FOOT);          // (pressed against a wall it comes round to the open side: camclear.js)
   if (!state.fast) { d = crownLimit(world, pivot, back, d); if (land) d = land.flora.crownLimit(pivot, back, d); }      // (and the land's trees: src/land/flora.js)          // out of the tree crowns (src/game/player/mountcollide.js)
-  // on a horse or a chariot in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
-  if (objs.length && !state.fast && ctl && (ctl.mount.riding || ctl.mount.driving) && !(ctl.elephants && ctl.elephants.on)) {
+  if (!car) d = cam.eaves.near(d, dist);
+  // (he walks past a house of the land: what will stand between him and the lens in half a second draws it in now, in a glide, not at the corner in one jump)
+  if (land && !state.fast && (state.speed > 0.3 || cam.swing.a)) {
+    const him = _him.set(state.pos.x + head.x - camTarget.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z + head.z - camTarget.z), k = Math.max(0.3, Math.hypot(back.x, back.z)), at = (t) => {
+      const x = Math.sin(state.yaw) * state.speed * t, z = Math.cos(state.yaw) * state.speed * t, b = _cl.copy(back).applyAxisAngle(_cu, cam.swing.soon(t)); let r = Infinity;
+      r = land.towns.rayDist(_ce.set(pivot.x + x, pivot.y, pivot.z + z), b, dist + 0.3) / k;
+      const eye = _cf.copy(pivot).addScaledVector(b, dist).sub(him), l = eye.length(), h = land.towns.rayDist(_ce.set(him.x + x, him.y, him.z + z), eye.divideScalar(l), l) / Math.max(0.3, Math.hypot(eye.x, eye.z)); return Math.min(r, (h * dist) / l);          // (from the shoulder, and from himself to the lens: the pivot follows him half a metre behind)
+    };
+    let was = dist + 1, to = d;
+    for (let i = 1; i <= AHEAD.n; i++) {
+      let hit = at((i / AHEAD.n) * AHEAD.s), a = ((i - 1) / AHEAD.n) * AHEAD.s, b = a + AHEAD.s / AHEAD.n; const now = hit;
+      if (hit < was - 0.4) for (let j = 0; j < 4; j++) { const t = (a + b) / 2, h = at(t); if (h < was - 0.4) { b = t; hit = Math.min(hit, h); } else a = t; }          // (when it comes, to 6 ms)
+      if (hit < Infinity) to = Math.min(to, Math.max(car ? 1.6 : 0.6, hit - 0.3) + b * AHEAD.in); was = now;
+    }
+    d = Math.min(d, Math.max(to, cam.d - AHEAD.in * dt));
+  }
+  // on a horse in a lane the camera hung over the eaves and saw thatch: near enough to see horse and man
+  if (objs.length && !state.fast && !car && ctl && ctl.mount.riding && !(ctl.elephants && ctl.elephants.on)) {
     const low = _cl.set(state.pos.x, state.pos.y + 1.15, state.pos.z), eye = _ce.copy(pivot).addScaledVector(back, d).sub(low), far = eye.length();
     ray.set(low, eye.divideScalar(far)); ray.far = far; const hit = ray.intersectObjects(objs, false)[0]; if (hit) d = Math.min(d, Math.max(1.9, (d * hit.distance) / far - 0.3));
   }
@@ -912,7 +950,7 @@ function updateCamera(dt) {
     if (land) { const t = land.towns.rayDist(pivot, back, hard + 0.3); if (t < Infinity) hard = Math.min(hard, Math.max(0.9, (t - 0.3) / Math.max(0.3, Math.hypot(back.x, back.z)))); }
     d = Math.max(d, hard);
   }
-  cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
+  cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * (car && cam.d < ON_CAR.near ? 7 : 2.5));          // (off the driver's head quickly)
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // pulled in close by a wall: up over his head, looking down past it (not on his neck; doc 20 #5)
   if (cam.d < 1.6 && !state.fast) camera.position.y += (1.6 - cam.d) * 0.6 * (1 - Math.max(0, back.y));
@@ -921,22 +959,23 @@ function updateCamera(dt) {
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
-  if (objs.length && !state.fast) {
-    ray.set(camera.position, _cu); ray.far = 1; const hit = ray.intersectObjects(objs, false)[0];
+  if (solid && !state.fast) {
+    ray.set(camera.position, _cu); ray.far = 1; const hit = objs.length ? ray.intersectObjects(objs, false)[0] : null, over = Math.min(hit ? hit.distance : Infinity, land && land.towns.eaveOver ? land.towns.eaveOver(camera.position) : Infinity);
     // (close over his shoulder it does not sink into his head: 1.2 m off at least)
     const up = camera.position.y - camTarget.y, near = Math.hypot(camera.position.x - camTarget.x, camera.position.z - camTarget.z);
-    camera.position.y -= cam.eave.update(hit ? hit.distance : Infinity, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
+    camera.position.y -= cam.eave.update(over, near < 1.2 ? Math.max(0, up - Math.sqrt(1.44 - near * near)) : up + 0.45, dt);          // (out from under an eave's dark underside: camclear.js)
   }
   const g = world.heightAt(camera.position, false);
   camera.position.y = Math.max(camera.position.y, camFloor(g, 0.35));          // over the ground, and over the water when he swims
   // never on the far side of a wall from him (the shoulder's side of a post, the step up over his head under a roof)
-  if (!state.fast && objs.length) sideRoom(cast, camera.position, back);
-  if (!state.fast) keepSide(cast, _cl.set(state.pos.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z), camera.position);
+  if (!state.fast && solid) sideRoom(cast, camera.position, back);
+  if (!state.fast) keepSide(cast, _cl.set(state.pos.x + head.x - camTarget.x, state.pos.y + 1.5 + Math.min(0, state.camLift || 0), state.pos.z + head.z - camTarget.z), camera.position);
   // (close to him it looks at him, further off past him)
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5 * (state.fast ? 1 : THREE.MathUtils.clamp((camera.position.distanceTo(want) - 0.9) / 0.9, 0.05, 1)));
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
+  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt, car || !!(ctl && ctl.mount.riding));      // and the near side of a crown right beside the lens
   // a wider view when running and in fast travel
   // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
   const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
@@ -944,6 +983,8 @@ function updateCamera(dt) {
 }
 // who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
 function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
+// the tree crowns round a scene point, on the built tile and on the open land
+function crownsBy(p) { const L = crownsNear(world, p); return land ? land.flora.crownsNear(p, world.toWorldKm(p), L) : L; }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
   if (Math.abs(nf - camera.fov) > 0.01) { cam.fov = nf; camera.fov = nf; camera.updateProjectionMatrix(); }
@@ -1074,30 +1115,39 @@ function frame(now) {
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
-  crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
-  crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
-  crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
-  crowd.keep = keepInLine;
-  updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
+  const people = () => {
+    crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
+    crowd.scene = !!(game && (game.cine || game.bigChoice || game.endingRunning) && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
+    crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
+    crowd.aims = !!(game && (game.arch || game.aiming));
+    crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
+    crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
+    speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
+    crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
+    updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
+  };
+  people();
   if (!frozen) {
-    updateHero(dt);
-    if (game) game.update(dt);
-    if (town) town.update(dt);
-    updatePeople(dt);
-    if (town) town.pose();
-    for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
-    if (ctl) ctl.update(dt, realDt);
-    if (feel) feel.update(realDt);
-    if (solid) solid.step(dt);          // last: bodies out of each other, out of walls (game/solid.js)
+    // (each for itself: a fault in one of them leaves the others, the camera and the menu going: game/go_on.js)
+    goOn(() => updateHero(dt));
+    if (game) goOn(() => game.update(dt));
+    if (town) goOn(() => town.update(dt));
+    goOn(() => { updatePeople(dt); if (town) town.pose(); for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n)); });     // their work (townsfolk.js)
+    if (ctl) goOn(() => ctl.update(dt, realDt));
+    if (feel) goOn(() => feel.update(realDt));
+    if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
+  if (looks.T.phone && cameraCut(camera)) { people(); if (crowd.scene) people(); }          // (a new shot: who is in this picture, not in the last one; and in a scene once more, for who is whole is chosen among those who were seen: the speaker stood in the first picture of his shot with the light body)
+  if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
   nearHide.update(hero.obj, _nh.copy(hero.obj.position).setY(hero.obj.position.y + 1.55), camera, !!(ctl && ctl.view.first) || ui.mode !== 'play' || !!(game && (game.bigChoice || game.camOverride)));
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
-  world.cull(camera.position);
+  world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
@@ -1132,7 +1182,7 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
-  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (game && P.get('ahead') !== '0') for (const n of game.npcs.values()) if (n.rig && n.rig.far && (n.rig.soon || crowd.scene && n.pos.distanceTo(camera.position) < 40)) warmer.ahead(n.rig); } bodiesReady(warmer.holding || 0);
   if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
@@ -1214,7 +1264,7 @@ Object.assign(api, {
   // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
   qualityMode: (m) => setQualityMode(m),
   look,
-  three: { scene, camera, renderer, look: looks, dynres },
+  three: { scene, camera, renderer, look: looks, townHidden, dynres, crowd, updateCrowd, inView },
   underCloth, bodyPose: applyPose, MOVES,       // (for the tests: test_cast part legsby)
   setTime, setHour, setMoon,
   // the time of day as it is shown now (test_night.mjs)
@@ -1231,6 +1281,7 @@ Object.assign(api, {
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
   // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
   sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
+  leafCut: (on) => { if (on !== undefined) LEAF.on = on; return { on: LEAF.on, k: CROWNS.k.value.toArray(), at: CROWNS.at.value.map((v) => v.toArray()) }; },          // (0: without the rule for the crown beside the lens, for the check)
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });

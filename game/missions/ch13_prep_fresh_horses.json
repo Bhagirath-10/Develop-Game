@@ -147,6 +147,7 @@
           "target": "obj_sound_horse",
           "count": 6,
           "params": {
+            "from": "obj_horse_line",
             "inspect": true,
             "horses_in_line": 9,
             "lame_hidden": 2,
@@ -164,8 +165,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch13_prep_fresh_horses.string",
-            "en": "Drive gently. Each knock can lose you a horse.",
-            "hi": "धीरे हाँको। हर टक्कर पर एक घोड़ा छूट सकता है।"
+            "en": "Drive gently. The road is dark, and the horses are the king's.",
+            "hi": "धीरे हाँको। रास्ता अँधेरा है, और घोड़े राजा के हैं।"
           }
         },
         {
@@ -210,8 +211,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.drive",
-            "en": "Drive with the string of six tied behind to the relay station on the Kampilya road.",
-            "hi": "छह घोड़ों की कतार पीछे बाँधकर कांपिल्य मार्ग के पड़ाव तक रथ चलाओ।"
+            "en": "Drive to the relay station on the Kampilya road.",
+            "hi": "कांपिल्य मार्ग के पड़ाव तक रथ चलाओ।"
           },
           "location": "loc_doab_relay",
           "radius_m": 12,
@@ -226,8 +227,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.riders",
-            "en": "Riders out of the dark try to scatter the string. Drive them off (3).",
-            "hi": "अँधेरे से आए घुड़सवार कतार को तितर-बितर करना चाहते हैं। उन्हें भगाओ (3)।"
+            "en": "Riders out of the dark want the horses. Drive them off (3).",
+            "hi": "अँधेरे से घुड़सवार घोड़े छीनने आए हैं। उन्हें भगाओ (3)।"
           },
           "target": "npc_x_ashu_rider",
           "count": 3,
@@ -241,8 +242,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.keep_string",
-            "en": "Keep the string together.",
-            "hi": "कतार को एक साथ रखो।"
+            "en": "Keep the horses safe.",
+            "hi": "घोड़ों को सुरक्षित रखो।"
           },
           "target": "obj_horse_string",
           "params": {
@@ -307,15 +308,19 @@
         },
         {
           "id": "rub",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.rub",
             "en": "Salve the leg of the mare who kicked the rider.",
             "hi": "उस घोड़ी के पैर पर मरहम लगाओ जिसने सवार को लात मारी।"
           },
-          "target": "item_horse_salve",
           "location": "loc_doab_relay",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "after": "deliver_fodder",
+            "seconds": 8,
+            "activity": "salve_horse"
+          }
         },
         {
           "id": "tell",

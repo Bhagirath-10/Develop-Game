@@ -189,8 +189,15 @@
         {
           "id": "listen",
           "type": "wait",
-          "hud": {"key": "m.ch09_whispers_in_the_camps.o.listen", "en": "Listen at the tent wall.", "hi": "तंबू की दीवार से कान लगाकर सुनो।"},
-          "params": {"seconds": 50, "stay_in_radius_m": 3}
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.listen",
+            "en": "Listen at the tent wall.",
+            "hi": "तंबू की दीवार से कान लगाकर सुनो।"
+          },
+          "params": {
+            "seconds": 42,
+            "stay_in_radius_m": 3
+          }
         }
       ],
       "next": "the_search"

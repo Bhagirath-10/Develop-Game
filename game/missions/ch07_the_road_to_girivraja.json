@@ -204,7 +204,7 @@
           },
           "target": "obj_magadha_scouts",
           "count": 3,
-          "params": { "count_kills_in": "scouts_killed" }
+          "params": { "must_catch": true, "count_kills_in": "scouts_killed" }
         }
       ],
       "next": "pass"

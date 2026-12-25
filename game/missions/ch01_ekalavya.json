@@ -317,6 +317,7 @@
         {
           "id": "pick_neem", "type": "collect",
           "hud": { "key": "m.ch01e.o.neem", "en": "Pick neem leaves (3).", "hi": "नीम की पत्तियाँ तोड़ो (3)।" },
+          "params": { "from": "obj_neem_trees" },
           "target": "item_neem_leaves", "count": 3
         }
       ],

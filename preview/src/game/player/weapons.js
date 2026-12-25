@@ -4,6 +4,7 @@
 // weapons are small made meshes (one draw each, one shared material with vertex colours): no new asset files.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { holdMesh } from '../../render/held.js';
 import { RQ } from '../../render/quality.js';
 import { MOVES } from './body.js';
 
@@ -42,7 +43,7 @@ function material() {
   return MAT;
 }
 // (the phone tier: no sun shadow of these small things, each would be one more draw in the shadow map)
-function mesh(parts, name) { const m = new THREE.Mesh(mergeGeometries(parts, false), material()); m.name = name; m.castShadow = !RQ.phone; m.frustumCulled = false; return m; }
+function mesh(parts, name) { const m = new THREE.Mesh(mergeGeometries(parts, false), material()); m.name = name; m.castShadow = !RQ.phone; m.frustumCulled = false; return holdMesh(m); }
 
 const COPPER = 0xa0643a, WOOD = 0x5a3b22, GRIP = 0x2e1c10, IRON = 0x55524e, HIDE = 0x8a6a45, CANE = 0x9c7d4d, BAMBOO = 0x9b8452;
 export function makeWeaponMesh(id) {

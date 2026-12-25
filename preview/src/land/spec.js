@@ -11,6 +11,7 @@
 // their towns stand where regions.json puts them, x 18..22, east of the heartland (a stand-in: not the real direction);
 // the great roads leave the heartland at its gates and go on to the edge of the drawn land.
 import { hash2, clamp, vnoise } from './noise.js';
+import { TILE_RIVERS, TILES, HOLD, REACH } from './tile_rivers.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
@@ -22,6 +23,14 @@ export const bedAt = (h) => { const t = Math.min(1, Math.max(0, (WATER_Y - 0.5 -
 // the kinds of land only the far realms have, drawn as the nearest of the land's own
 const FAR_BIOME = { rocky_hills_valley: 'aravalli_scrub', coast: 'dry_grassland', sea_coast: 'dry_grassland', northwest_upland: 'dry_grassland' };
 
+// The lakes of the story: water that stands, cut into the land as a river's bed is (height.js), [x, y, width m] along their middle.  Each lies
+// beside its places of locations.json, whose people stand on the bank.  [EPIC] Dvaipayana, where Duryodhana hid in the water, and Dvaita; the
+// pool in the Kamyaka forest and all their shapes are ours.
+export const LAKES = [
+  { id: 'dvaipayana_lake', pts: [[4.485, 13.37, 80], [4.56, 13.388, 150], [4.67, 13.393, 160], [4.76, 13.44, 90]] },
+  { id: 'dvaita_lake', pts: [[3.641, 8.856, 116], [3.745, 8.916, 170], [3.865, 8.94, 110]] },
+  { id: 'kamyaka_pool', pts: [[0.768, 9.012, 38], [0.738, 9.03, 46]] },
+];
 // the rivers past the heartland's edge: upstream (before the first point) and downstream (after the last), [x, y, width m]
 const RIVER_EXT = {
   ganga: { up: [[16.0, 40.0, 120], [15.0, 34.5, 140], [14.0, 30.0, 160], [12.8, 26.0, 180], [11.6, 23.0, 200], [10.9, 20.5, 220], [10.6, 18.0, 240]],
@@ -74,6 +83,23 @@ function chaikin(pts, n = 2) {
   return pts;
 }
 // a gentle meander across the line (km), none at the two ends
+// A river near the built towns' tiles: the tiles have it on a line of their own (tile_rivers.js), up to 359 m beside this one, and
+// it broke off at their edge.  There it lies on the tiles' line; from HOLD to REACH past them it slides over to the land's own.
+const TILE_AT = TILES.map((t) => [Number(t.slice(2, 4)), Number(t.slice(5, 7))]), pastTiles = (x, y) => Math.min(...TILE_AT.map(([a, b]) => Math.hypot(Math.max(0, a - x, x - a - 1), Math.max(0, b - y, y - b - 1))));
+function onTileLine(id, pts) {
+  for (const run of TILE_RIVERS[id] || []) {
+    const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const at = (s) => { let i = 1; while (i < pts.length - 1 && S[i] < s) i++; const t = clamp((s - S[i - 1]) / (S[i] - S[i - 1] || 1), 0, 1); return pts[i - 1].map((v, j) => v + (pts[i][j] - v) * t); };
+    const near = (x, y) => { let bd = 1e9, bs = 0; for (let i = 1; i < pts.length; i++) { const [d, t] = segDist(x, y, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); if (d < bd) { bd = d; bs = S[i - 1] + (S[i] - S[i - 1]) * t; } } return bs; };
+    const Q = []; for (let i = 1; i < run.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]) / 0.03)); for (let k = 0; k < n; k++) Q.push(run[i - 1].map((v, j) => v + (run[i][j] - v) * k / n)); } Q.push(run[run.length - 1]);
+    const share = (q) => { const t = clamp((REACH - pastTiles(q[0], q[1])) / (REACH - HOLD), 0, 1); return t * t * (3 - 2 * t); };
+    let last = -1; const mid = []; let s0 = null;
+    for (const q of Q) { const k = share(q), s = Math.max(last, near(q[0], q[1])); if (k < 0.002) { if (s0 === null || !mid.length) s0 = s; last = s; if (mid.length) mid.push(at(s)); continue; } if (s0 === null) s0 = s; last = s; const p = at(s); mid.push(p.map((v, j) => v + (q[j] - v) * k)); }
+    // (one that ends there, the Krishni in the Hindon, ends as the tiles have it)
+    const ends = share(Q[Q.length - 1]) > 0.5; pts = [...pts.filter((_, i) => S[i] < s0 - 0.01), ...mid, ...(ends ? [] : pts.filter((_, i) => S[i] > last + 0.01))];
+  }
+  return pts;
+}
 function meander(pts, amp, seed) {
   let L = 0; const cum = [0];
   for (let i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(L); }
@@ -149,6 +175,7 @@ export function makeSpec(regions, locs) {
   rivList.forEach((r, k) => {
     let pts = chaikin(r.pts, 2);
     pts = meander(pts, Math.min(0.09, 0.025 + (pts[0][2] || 40) / 6000), k * 1.7 + 0.3);
+    pts = onTileLine(r.id, pts);
     if (r.sink) { const L = lenOf(pts); let s = 0; pts = pts.map((p, i) => { if (i) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); const f = clamp((L - s) / (L * 0.33), 0.12, 1); return [p[0], p[1], p[2] * f]; }); }
     spec.rivers.push({ id: r.id, name: r.name, pts, outer: !!r.outer });
   });
@@ -319,7 +346,7 @@ export function makeSpec(regions, locs) {
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
     // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id)]); }
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water, l.trodden_m || 0]); }      // (the seventh: it lies in the water, height.js; the eighth: so far round it no plant stands, green_place.js)
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
@@ -338,7 +365,7 @@ export function makeSpec(regions, locs) {
     for (const p of spec.pois) spec.spots.push([p.x, p.y]);
     for (const l of locs.locations) if (l.kind === 'ford') {
       const p = pos(l); if (!p) continue; const [d, w] = riverDist(p[0], p[1]);
-      if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });
+      if (d < 0.2 && w * 2000 < 300 && !spec.fords.some((f) => Math.hypot(f.x - p[0], f.y - p[1]) < 0.1)) spec.fords.push({ x: p[0], y: p[1], r: w * 1.35 + 0.03, river: null, road: null, loc: l.id, w: w * 2000 });
     }
   }
   for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }

@@ -2,11 +2,16 @@
 // placements (place.life). Only props within `far` metres are drawn, as instanced copies of each prop model:
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
 // (every 8 m of movement). Animals are NearAnimals below.
+// On phones each kind is a draw, a second one for its light model, and thirty kinds stand in every street: a thing ends
+// there where it is too small to be missed (`ends`: metres for every metre of its size; quality.js nearGoods), not nearer
+// than 20 m, and comes 3 m before it goes; carts, stalls, wells and sheds stay as far as before.  In a scene and through
+// a lens all of them stand: its eye may be far from the hero.  And a kind of which no copy is in the picture is not drawn.
 import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
-import { gltfLoader } from './gltf.js';
+import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
+import { beastsDrawn } from './render/beasts_drawn.js';
 import { sightCut } from './render/sightcut.js';
 import { content } from './ui/content.js';
 
@@ -18,7 +23,7 @@ export class NearProps {
   // manifest.life.props = { dir, catalogue: [{ id, ... }] }; opts: { shadows, far, lod0 }
   constructor(manifest, base, opts = {}) {
     this.group = new THREE.Group(); this.group.name = 'near_props';
-    this.far = opts.far ?? 120; this.lod0 = opts.lod0 ?? 35; this.shadows = !!opts.shadows;
+    this.far = opts.far ?? 120; this.ends = opts.ends || 0; this.whole = false; this.had = new Set(); this.lod0 = opts.lod0 ?? 35; this.shadows = !!opts.shadows;
     this.models = new Map();          // id -> { lod: [[{ im, local }], [{ im, local }]] }
     this.ready = false; this.shown = 0; this.blockers = [];
     const lib = manifest.life && manifest.life.props;
@@ -26,8 +31,9 @@ export class NearProps {
     // (a model still to come in the phone app's download is added when it is in: onLate, World.startLife)
     this.loading = Promise.all(lib.catalogue.map((p) => {
       const url = base + lib.dir + p.id + '.glb', here = content.has(url);
-      const one = loadGLB(url).then((g) => { this.add(p.id, g); if (!here && this.onLate) this.onLate(); }).catch(() => null);
-      return here ? one : null;
+      // (lost with the line: every half minute again, ten times; the jars and baskets of that kind were missing in every street)
+      const get = (n) => loadGLB(url).then((g) => { this.add(p.id, g); if ((!here || n) && this.onLate) this.onLate(); }).catch((e) => { if (lineLost(e) && n < 10) setTimeout(() => get(n + 1), 30000); return null; });
+      const one = get(0); return here ? one : null;
     })).then(() => { this.ready = true; });
   }
 
@@ -44,12 +50,14 @@ export class NearProps {
         const im = new THREE.InstancedMesh(o.geometry, m, CAP);
         // the bounds are made again with every update(), so a model whose copies are all behind the camera is not drawn
         im.count = 0; im.frustumCulled = true; im.receiveShadow = true; im.castShadow = this.shadows && n === 0;
-        im.name = `${id}_LOD${n}`; this.group.add(im); parts.push({ im, local: o.matrixWorld.clone() });
+        im.name = `${id}_LOD${n}`; const b = o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere); im.userData.round = (b.radius + b.center.length()) * o.matrixWorld.getMaxScaleOnAxis() + 0.5; this.group.add(im); parts.push({ im, local: o.matrixWorld.clone() });
       });
       return parts;
     });
     if (!lod[1].length) lod[1] = lod[0];
-    this.models.set(id, { lod });
+    // its size as the eye has it: the side of a square as large as its face (a pot 0.4 m, a cot 1.1, a stall 3.1)
+    const b = new THREE.Box3(); for (const { im, local } of lod[0]) { im.geometry.computeBoundingBox(); b.union(im.geometry.boundingBox.clone().applyMatrix4(local)); }
+    const d = b.getSize(new THREE.Vector3()); this.models.set(id, { lod, size: Math.sqrt(d.y * Math.max(d.x, d.z)) || 0 });
   }
 
   // world: the World (tiles, each with group and place); centre: walker position (three.js, relative to the origin)
@@ -57,31 +65,47 @@ export class NearProps {
     if (!this.ready) return;
     const counts = new Map(); const pm = new THREE.Matrix4(), wm = new THREE.Matrix4(), q = new THREE.Quaternion();
     const p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
-    const far2 = this.far * this.far, near2 = this.lod0 * this.lod0; let shown = 0;
+    const near2 = this.lod0 * this.lod0, had = this.had, now = new Set(), short = this.ends > 0 && !this.whole; let shown = 0; this.at = centre.clone();
+    for (const md of this.models.values()) md.end = short && md.size < 1.6 ? Math.min(this.far, Math.max(20, md.size * this.ends)) : this.far;
     for (const e of world.tiles.values()) {
       const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
       for (const t of life) {
         if (t.type !== 'prop') continue;
         const dx = ox + t.pos[0] - centre.x, dz = oz - t.pos[1] - centre.z, d2 = dx * dx + dz * dz;
-        if (d2 > far2) continue;
+        if (d2 > this.far * this.far) continue;
         const md = this.models.get(t.id); if (!md) continue;
+        if (md.end < this.far && d2 > (had.has(t) ? md.end + 3 : md.end) ** 2) continue;
         const n = d2 < near2 || md.lod[1] === md.lod[0] ? 0 : 1; const key = t.id + n; const c = counts.get(key) || 0;
         if (c >= CAP) continue;
         p.set(t.pos[0], t.z ?? 0, -t.pos[1]); q.setFromAxisAngle(up, t.rot || 0);
         pm.copy(e.group.matrixWorld).multiply(wm.compose(p, q, one));
         for (const { im, local } of md.lod[n]) im.setMatrixAt(c, wm.multiplyMatrices(pm, local));
-        counts.set(key, c + 1); shown++;
+        counts.set(key, c + 1); shown++; now.add(t);
       }
     }
+    this.had = now;
     for (const [id, md] of this.models) md.lod.forEach((parts, n) => {
       if (n === 1 && parts === md.lod[0]) return;              // no LOD1: LOD0 serves every distance
-      for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; if (im.count) im.computeBoundingSphere(); }
+      for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.visible = im.count > 0; if (!im.count) continue; im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, im.count * 16); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }
     });
     this.blockers = [];               // the close props (full models) the follow camera keeps out of
     for (const md of this.models.values()) for (const { im } of md.lod[0]) if (im.count) this.blockers.push(im);
     this.shown = shown;
   }
+
+  // every picture on a phone: the light models of a kind are drawn only while one of them is in the picture (three.js asks for
+  // the ball round all of them, and that one lies round the hero).  The full ones, near him, stay: they throw shadows.
+  look(camera) {
+    if (!this.ready) return; camera.updateMatrixWorld(); this.group.updateWorldMatrix(true, false);
+    _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.group.matrixWorld));
+    for (const md of this.models.values()) if (md.lod[1] !== md.lod[0]) for (const { im } of md.lod[1]) {
+      if (!im.count) continue; const e = im.instanceMatrix.array; let any = false; _s.radius = im.userData.round;
+      for (let i = 0; i < im.count && !any; i++) { _s.center.fromArray(e, i * 16 + 12); any = _f.intersectsSphere(_s); }
+      im.visible = any;
+    }
+  }
 }
+const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere();
 
 // Animals near the walker (pipeline/animals.py): the closest `max` animals in place.life within `far` metres are
 // skinned copies playing their clip (idle, graze, peck, sniff; a walker paces up and down a few metres). Copies are
@@ -116,7 +140,7 @@ export class NearAnimals {
       this.src.set(id, { g, clips: a.clips || {} });
       if (late && this.onLate) this.onLate();
       return this.src.get(id);
-    }).catch(() => null));
+    }).catch(() => { setTimeout(() => this.asked.delete(id), 20000); return null; }));          // (it did not come: the next who wants one after a while asks again)
     return this.asked.get(id);
   }
 
@@ -148,7 +172,7 @@ export class NearAnimals {
         if (d2 < this.far * this.far) near.push({ key: t, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
       }
     }
-    near.sort((a, b) => a.d2 - b.d2); const keep = new Map(near.slice(0, this.max).map((n) => [n.key, n]));
+    near.sort((a, b) => a.d2 - b.d2); const keep = beastsDrawn(near, this.live, this.max, (n) => animalView(this.live.get(n.key).o.position).seen);          // (never one that he sees: render/beasts_drawn.js)
     for (const [key, a] of this.live) if (!keep.has(key)) {                // gone out of range: back to the pool
       this.group.remove(a.o); a.mixer.stopAllAction(); this.live.delete(key);
       if (!this.free.has(a.id)) this.free.set(a.id, []); this.free.get(a.id).push(a);

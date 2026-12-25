@@ -99,6 +99,7 @@
           "model": "queen_mourning",
           "location": "loc_oghavati_bank"
         },
+        { "do": "perform", "id": "draupadi", "act": "sit", "loop": true },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
@@ -118,7 +119,7 @@
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "warrior_prince_driver",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_car"
         },
         {
           "do": "spawn_npc",
@@ -147,7 +148,7 @@
           "id": "soldiers",
           "npc": "npc_s_padati",
           "model": "survivors_burned_x8",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_soldiers"
         }
       ],
       "objectives": [
@@ -163,7 +164,8 @@
           "radius_m": 15,
           "params": {
             "seconds": 40,
-            "crowd_control": true
+            "crowd_control": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3, "at": "draupadi"}
           }
         },
         {
@@ -271,7 +273,7 @@
           "target": "npc_bhima",
           "location": "loc_ganga_hermitage_ford",
           "params": {
-            "on_horse": true,
+            "driver": "nakula", "on_horse": true,
             "max_distance_m": 300,
             "cut_to_m": 265
           }
@@ -495,7 +497,7 @@
             "hi": "धरती काँपती है। अपना घोड़ा थामो और पैर जमाए रखो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "screen_glare": true
           }
         }
@@ -516,6 +518,7 @@
           "model": "ashvatthama_jewel",
           "location": "loc_vyasa_ganga_hermitage"
         },
+        { "do": "set_npc_task", "id": "bhima", "task": "idle" },
         { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_oghavati_bank" },

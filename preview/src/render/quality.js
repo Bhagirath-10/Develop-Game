@@ -20,7 +20,7 @@ export const TIERS = {
   phone: {
     name: 'phone', phone: true, pixelRatio: 1.5, targetWidth: 1120, minScale: 0.72, fpsCap: 30, cascades: 0, sunShadow: { map: 1024, box: 26, every: 2 },
     shadowMap: 1024, shadowFar: 0, ao: false, aoHalf: true, bloom: false, smaa: false, dof: false,
-    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearAnimals: 5,
+    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearGoods: 60, nearAnimals: 5,
     viewDist: 520,
   },
   low: {
@@ -54,11 +54,11 @@ export const PHONE_STEPS = [
   { step: 0, stepName: 'phone' },
   {
     step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearAnimals: 3, crowd: 'low',
+    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearGoods: 60, nearAnimals: 3, crowd: 'low',
   },
   {
     step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, targetWidth: 860, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearAnimals: 1, crowd: 'lite',
+    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearGoods: 60, nearAnimals: 1, crowd: 'lite',
   },
 ];
 export const MAX_STEP = PHONE_STEPS.length - 1;

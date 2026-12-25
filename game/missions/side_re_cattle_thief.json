@@ -79,8 +79,8 @@
         {
           "do": "spawn_prop",
           "id": "obj_calf",
-          "model": "calf",
-          "location": "loc_kuru_goshtha"
+          "model": "calf_white",
+          "location": "loc_dhanaka_pen"
         },
         {
           "do": "set_npc_task",
@@ -225,7 +225,8 @@
           "target": "npc_x_thief_brother",
           "count": 1,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "mine"
           },
           "hud": {
             "key": "m.side_re_cattle_thief.o.stop_brother",
@@ -258,14 +259,14 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_cattle_thief.o.calf",
-            "en": "Lead the calf back to its mother in the pens.",
-            "hi": "बछड़े को बाड़े में उसकी माँ के पास ले चलो।"
+            "en": "The calf stands by Dhanaka's pen. Lead it to its mother.",
+            "hi": "बछड़ा धनक के बाड़े के पास है। उसे माँ के पास ले चलो।"
           },
           "target": "obj_calf",
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
           "params": {
-            "cut_to_m": 150
+            "fetch_m": 50, "cut_to_m": 150
           }
         }
       ],
@@ -281,6 +282,7 @@
       ],
       "next": "pass",
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_calfs_mother", "model": "cow_white", "location": "loc_kuru_goshtha" },
         {
           "do": "set_npc_task",
           "id": "headman",

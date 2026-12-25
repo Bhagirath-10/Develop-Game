@@ -124,7 +124,11 @@
             "en": "Watch the gold being weighed.",
             "hi": "सोने की तौल देखो।"
           },
-          "params": { "seconds": 40, "stay_in_radius_m": 5, "moved_flag": "ch11.gp_moved" }
+          "params": {
+            "seconds": 20,
+            "stay_in_radius_m": 5,
+            "moved_flag": "ch11.gp_moved"
+          }
         }
       ],
       "next": "follow_boy"

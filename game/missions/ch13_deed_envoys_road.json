@@ -459,6 +459,7 @@
           "count": 1,
           "optional": true,
           "params": {
+            "must_catch": true,
             "only_if_flag": "ch13.spy_in_escort",
             "nonlethal": true
           }
@@ -528,8 +529,35 @@
           "do": "spawn_npc",
           "id": "ford_watchers",
           "npc": "npc_x_kanaka_watcher",
-          "model": "townsman_rough",
-          "location": "loc_khandava_far_bank"
+          "model": "townsman_rough_torch",
+          "location": "loc_khandava_ford_watch"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_krishna_chariot",
+          "model": "chariot_four_horse_royal",
+          "location": "loc_khandava_reed_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_khandava_reed_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta",
+          "location": "loc_khandava_reed_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_khandava_reed_ford"
         },
         {
           "do": "spawn_npc",
@@ -568,13 +596,13 @@
             "hi": "रात। खूँटों के साथ-साथ रथों को सरकंडा घाट के पार ले चलो।"
           },
           "target": "obj_krishna_chariot",
-          "location": "loc_khandava_far_bank",
+          "location": "loc_khandava_ford_landing",
           "radius_m": 15,
           "params": {
-            "follow_stakes": true,
+            "driver": "daruka", "riders": ["krishna"], "follow_stakes": true,
             "boatman_role": true,
             "deep_counter": "off_line",
-            "cut_to_m": 30
+            "start_at": "loc_khandava_reed_ford"
           }
         },
         {
@@ -585,14 +613,17 @@
             "en": "Kanaka's last watchers are on the high bank. Cross the ford with the torches shuttered.",
             "hi": "कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं। मशालें ढककर घाट पार करो।"
           },
-          "location": "loc_khandava_far_bank",
-          "radius_m": 15,
+          "location": "loc_khandava_ford_landing",
+          "radius_m": 5,
           "params": {
             "watchers": [
               "ford_watchers"
             ],
             "fail_flag": "ch13.deed_ford_seen",
             "half_flag": "ch13.deed_half_seen",
+            "sight_m": 30,
+            "detect_meter_s": 2.0,
+            "comes_and_goes": {"who": "ford_watchers", "at": "loc_khandava_ford_watch", "to": "loc_khandava_far_bank", "away_m": 26, "gone_s": 16, "stay_s": 6},
             "watchers_skipped_if_flag": "ch13.kanaka_thinks_ford_drowned"
           }
         }
@@ -649,7 +680,7 @@
           "location": "loc_hindon_ford",
           "radius_m": 20,
           "params": {
-            "road": [
+            "driver": "daruka", "riders": ["krishna"], "road": [
               "khandava_forest_track"
             ],
             "fast_travel_after_km": 2,
@@ -701,6 +732,11 @@
           "npc": "npc_x_firesetter",
           "model": "townsman_rough",
           "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "firesetter",
+          "task": "flee"
         },
         {
           "do": "spawn_npc",
@@ -755,13 +791,14 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.firesetter",
-            "en": "A man runs from the fire with an empty oil flask. Chase him with the chariot.",
-            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। रथ से उसका पीछा करो।"
+            "en": "A man runs from the fire with an empty oil flask. Run after him!",
+            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। उसके पीछे भागो!"
           },
           "target": "npc_x_firesetter",
           "params": {
             "chase": true,
-            "catch_m": 4
+            "catch_m": 4,
+            "after": "fire"
           }
         },
         {
@@ -933,7 +970,7 @@
           "location": "loc_hastinapura_west_gate",
           "radius_m": 20,
           "params": {
-            "mount": "obj_riding_horse",
+            "driver": "daruka", "riders": ["krishna"], "mount": "obj_riding_horse",
             "crowd_on_road": true,
             "fast_travel_after_km": 2,
             "cut_to_m": 160
@@ -1730,7 +1767,7 @@
     },
     {
       "kind": "design",
-      "note": "Places: loc_upaplavya_gate (settlement upaplavya); loc_ip_ferry and loc_ip_ghat (pois of Indraprastha); loc_khandava_reed_ford and loc_khandava_far_bank (see ch13_prep_check_fords); loc_hindon_ford = poi hindon_ford; loc_vrikasthala and loc_vrikasthala_pavilions (see ch13_deed_envoys_road_scout); loc_hastinapura_west_gate (existing)."
+      "note": "Places: loc_upaplavya_gate (settlement upaplavya); loc_ip_ferry and loc_ip_ghat (pois of Indraprastha); loc_khandava_reed_ford (see ch13_prep_check_fords), loc_khandava_ford_landing straight across it and loc_khandava_ford_watch beside the landing; loc_hindon_ford = poi hindon_ford; loc_vrikasthala and loc_vrikasthala_pavilions (see ch13_deed_envoys_road_scout); loc_hastinapura_west_gate (existing)."
     },
     {
       "kind": "design",

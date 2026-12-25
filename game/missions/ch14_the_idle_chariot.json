@@ -165,6 +165,7 @@
       "id": "the_field",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_field_torch", "model": "torch_post", "location": "loc_kurukshetra_middle" },
         {
           "do": "set_time",
           "hour": 19
@@ -225,7 +226,8 @@
           "target": "obj_prince_body",
           "location": "loc_kurukshetra_middle",
           "radius_m": 40,
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 25 }
         },
         {
           "id": "looters",

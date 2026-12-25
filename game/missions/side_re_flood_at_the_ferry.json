@@ -316,8 +316,8 @@
           },
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.pull_boy",
-            "en": "Pull him into the boat.",
-            "hi": "उसे नाव में खींच लो।"
+            "en": "Pull him ashore.",
+            "hi": "उसे किनारे पर खींच लो।"
           }
         }
       ],

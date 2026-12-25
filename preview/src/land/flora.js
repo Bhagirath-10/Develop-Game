@@ -205,6 +205,11 @@ export class LandFlora {
     }
     return best < d ? Math.max(0.6, best - 0.3) : d;
   }
+  // the crowns round a scene point, as mountcollide.js crownsNear gives those of a built tile (for the leaves beside the lens)
+  crownsNear(p, km, out = []) {
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) for (const c of this.crowns.get((Math.floor(p.x / 8) + i) * 4096 + Math.floor(p.z / 8) + j) || []) out.push({ ...c, X: km.x * 1000 + c.x - p.x, Z: km.y * 1000 - c.z + p.z });
+    return out;
+  }
   // every frame: the bushes and low crowns near him that stand within 4 m of him or across the line from the camera to
   // him are hidden (scaled to nothing), the others shown; only the few within 40 m are looked at
   hideNear(hero, cam) {
@@ -221,6 +226,13 @@ export class LandFlora {
     }
   }
   // a trunk at a scene point (widened by pad m), or null
+  // the trunks within w metres of the line a -> b (scene), also far from the hero: [x, z, radius]
+  trunksAlong(a, b, w) {
+    const O = this.world.origin, L = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, out = [];
+    for (const c of this.chunks.values()) { if (this.world.tileAt(c.x + 0.5, c.y + 0.5)) continue; const ox = (c.x - O.x) * 1000 - a.x, oz = -(c.y - O.y) * 1000 - a.z, l = c.list;
+      for (let i = 0; i < l.length; i += 6) { const x = ox + l[i], z = oz + l[i + 2], t = x * ux + z * uz; if (t > -w && t < L + w && Math.abs(x * uz - z * ux) < w) out.push([x + a.x, z + a.z, TRUNK_R[l[i + 5] | 0] * l[i + 3]]); } }
+    return out;
+  }
   treeAt(p, pad = 0) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const a = this.solid.get((Math.floor(p.x / 4) + i) + ',' + (Math.floor(p.z / 4) + j)); if (!a) continue;

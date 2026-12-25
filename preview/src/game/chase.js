@@ -13,6 +13,14 @@ const len2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const JARS = 4, JAR_S = 0.7;
 const SAY = { tired: { en: 'He is out of breath! Now!', hi: 'उसकी साँस फूल गई! अब!' } };
 
+// How fast one runs who is chased with no place to go to.  Whoever stands nearer than NEAR_M as it begins gets away with a burst
+// (he is never moved before the player's eyes), then away fast, then out of breath: a sprint has him in 10 to 20 s, a plain run in 20 to 40
+export const NEAR_M = 18, BURST = 8.6, BURST_S = 4.5, RUN = 3.6;
+export function runSpeed(c, gap, dt) {
+  c.t += dt; if (c.burst === undefined) c.burst = gap < NEAR_M ? BURST_S : 0;
+  if (c.burst > 0) { c.burst = gap >= NEAR_M ? 0 : c.burst - dt; if (c.burst > 0) return BURST; }
+  return RUN * (1.35 - 0.75 * Math.min(1, c.t / 25));
+}
 export class LaneChase {
   constructor(sys, n, d) {
     const g = sys.g, p = d.params || {}; Object.assign(this, { sys, g, n, d, ctx: g.runner.ctx, t: 0, v: 0, tired: false, s: 0, sh: 0, was: null, people: p.people || [], hops: new Map(), jars: [] });

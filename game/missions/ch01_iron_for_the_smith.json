@@ -92,6 +92,7 @@
         {
           "id": "load_bars", "type": "collect",
           "hud": { "key": "m.ch01i.o.load", "en": "Load the iron bars (8)", "hi": "लोहे की छड़ें लादिए (8)" },
+          "params": { "from": "obj_iron_boat" },
           "target": "item_iron_bar", "count": 8
         }
       ],
@@ -121,7 +122,7 @@
           "target": "obj_cart_boy",
           "count": 1,
           "optional": true,
-          "params": { "non_lethal": true }
+          "params": { "must_catch": true, "non_lethal": true }
         }
       ],
       "next": "ambush"
@@ -144,12 +145,14 @@
         {
           "id": "beat_thieves", "type": "defeat",
           "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves (3)", "hi": "चोरों को भगाइए (3)" },
-          "target": "npc_x_iron_thief", "count": 3
+          "target": "npc_x_iron_thief", "count": 3,
+          "params": { "fists": "all" }
         },
         {
           "id": "catch_runner", "type": "defeat",
           "hud": { "key": "m.ch01i.o.runner", "en": "Catch the running thief", "hi": "भागते चोर को पकड़िए" },
-          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75
+          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75,
+          "params": {"must_catch": true, "fists": "all"}
         }
       ],
       "fail": [

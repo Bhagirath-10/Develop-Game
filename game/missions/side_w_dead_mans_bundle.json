@@ -171,7 +171,8 @@
             "hi": "पहली पोटली: गली का कुआँ।"
           },
           "location": "loc_lodging_lane_well",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": { "cut_to_m": 120 }
         },
         {
           "id": "well_talk",

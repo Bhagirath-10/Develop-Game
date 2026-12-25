@@ -51,14 +51,13 @@
       "objectives": [
         {
           "id": "take_post",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.take_post",
-            "en": "Take the door of the new hall with the old doorkeeper.",
-            "hi": "बूढ़े द्वारपाल के साथ नई सभा का द्वार संभालो।"
+            "en": "Take over the door of the new hall from the old doorkeeper.",
+            "hi": "बूढ़े द्वारपाल से नए सभा-भवन का द्वार सँभालो।"
           },
-          "location": "loc_sabha_hall_door",
-          "radius_m": 3
+          "target": "npc_s_doorkeeper"
         },
         {
           "id": "watch_begin",
@@ -96,8 +95,9 @@
           "target": "loc_sabha_hall_door",
           "location": "loc_sabha_hall_door",
           "radius_m": 8,
-          "time_limit_s": 120,
-          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
+          "time_limit_s": 70,
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true,
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "from": "loc_hastinapura_palace_gate", "count_in": "door_left"}, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
         }
       ],
       "next": "the_brothers"
@@ -171,7 +171,10 @@
             "en": "The usher goes out to the women's quarters. Keep the door.",
             "hi": "प्रातिकामी स्त्रियों के महल की ओर जाता है। द्वार संभाले रहो।"
           },
-          "params": {"seconds": 40, "stay_in_radius_m": 6}
+          "params": {
+            "seconds": 12,
+            "stay_in_radius_m": 6
+          }
         },
         {
           "id": "watch_usher",

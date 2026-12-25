@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
+import { seenOnly, unseen } from '../render/in_view.js';
 import { photoTexture, staticMaterial } from '../materials.js';
 import { WATER_Y } from './spec.js';
 
@@ -44,6 +45,11 @@ function prism(col, ridge = 1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
   return paint(g, col);
 }
+// a bank along x, 1 long: half its depth at the top and at the foot, its height
+const bank = (top, foot, h) => { const g = new THREE.BoxGeometry(1, h, 2 * foot).translate(0, h / 2, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > h / 2) p.setZ(i, Math.sign(p.getZ(i)) * top); g.computeVertexNormals(); return g; };
+// half the ground a wall and a tower take, of their width and depth: the wall's sloping bank of earth and the tower's slope are
+// as solid as they look (he walked a metre and a half into the bank, and the camera saw it from the inside)
+const TAKES = { wall: [0.5, 0.78], tower: [0.72, 0.72] };
 export const PIECES = {
   // a flat-roofed house of mud: walls, a roof of beams and earth with a low parapet, a dark door
   flat: () => merge([box(1, 1, 1, 0, 0, 0, MUD), box(1.06, 0.08, 1.06, 0, 1, 0, MUD_D), box(0.18, 0.55, 0.02, 0, 0, 0.51, WOOD)]),
@@ -56,10 +62,11 @@ export const PIECES = {
   // a leaf hut of the hermitages (parnashala): a low A-frame of leaves and grass
   leaf: () => merge([prism(LEAF), box(0.3, 0.55, 0.02, 0, 0, 0.5, WOOD)]),
   // a tent: a ridge tent of cloth
-  tent: () => merge([prism(CLOTH), box(0.04, 1.08, 0.04, 0, 0, 0.5, WOOD), box(0.04, 1.08, 0.04, 0, 0, -0.5, WOOD)]),
+  tent: () => merge([prism(CLOTH), ...[0.5, -0.5].map((z) => paint(new THREE.CylinderGeometry(0.026, 0.026, 1.08, 3, 1, true).translate(0, 0.54, z), WOOD))]),
   tentR: () => merge([paint(new THREE.ConeGeometry(0.6, 1, 8, 1).translate(0, 0.5, 0), CLOTH_R), paint(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 4).translate(0, 1.15, 0), WOOD)]),
   // a length of wall on its earth bank (the bank wider at the foot), a walk on top
-  wall: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.78, 0.4, 4, 1, false).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.2, 0), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
+  // (its bank of earth slopes to both sides and ends where the run ends: it was stretched with the run, and lay 3.6 m high across every gate)
+  wall: () => merge([paint(bank(0.62, 0.78, 0.4), EARTH), box(1, 0.6, 0.55, 0, 0.4, 0, BRICK), box(1, 0.08, 0.6, 0, 1, 0, MUD_D)]),
   // a tower: wider at the foot, a parapet
   tower: () => merge([paint(new THREE.CylinderGeometry(0.62, 0.72, 1, 4, 1).rotateY(Math.PI / 4).scale(1.41, 1, 1.41).translate(0, 0.5, 0), BRICK), box(1.05, 0.12, 1.05, 0, 1, 0, MUD_D)]),
   // a stall of the market: posts and a cloth awning
@@ -88,8 +95,8 @@ export const PIECES = {
   canopy: () => merge([...[[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, z]) => box(0.04, 0.85, 0.04, x, 0, z, WOOD)), hip(1.05, 1.05, 0.2, 0.84, CLOTH_R, 0.1), box(1, 0.08, 1, 0, 0, 0, C(190, 160, 120))]),
   rope: () => merge([box(1, 0.045, 0.045, 0, 0.9, 0, C(200, 180, 140)), box(0.05, 1, 0.05, -0.49, 0, 0, WOOD), box(0.05, 1, 0.05, 0.49, 0, 0, WOOD)]),
   guard: () => merge([box(1, 0.15, 1, 0, 0, 0, STONE), ...[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([x, z]) => box(0.07, 0.8, 0.07, x, 0.15, z, WOOD)), hip(1.15, 1.15, 0.25, 0.92, THATCH, 0.15), box(0.5, 0.3, 0.3, 0, 0.15, -0.3, WOOD)]),
-  // a fence of sharpened stakes (a palisade run, 1 m long)
-  stakes: () => merge([-0.4, -0.2, 0, 0.2, 0.4].map((x, i) => paint(new THREE.ConeGeometry(0.07, 1, 5).translate(x, 0.5 + (i % 2) * 0.05, 0), WOOD))),
+  // a fence of sharpened stakes (a palisade run, 1 m long; a camp has over a thousand runs: four sides and no foot, or they alone are 60,000 triangles)
+  stakes: () => merge([-0.4, -0.2, 0, 0.2, 0.4].map((x, i) => paint(new THREE.ConeGeometry(0.07, 1, 4, 1, true).translate(x, 0.5 + (i % 2) * 0.05, 0), WOOD))),
   // a landing on a river bank: stone steps going down into the water (1 m units: scaled to 6 x 1.4 x 5)
   ghat: () => merge([0, 1, 2, 3].map((k) => box(1, 0.25 + k * 0.25, 0.25, 0, -0.25, -0.375 + k * 0.25, STONE))),
   // a merlon of the battlements; the gatehouse (walls, small windows, a tiled roof); a gate's door leaf of planks
@@ -108,9 +115,9 @@ export const PIECES = {
 // windows, a band of red earth round the foot of the wall, thatch with a thick dark eave and a tied ridge.
 const DARK = C(34, 26, 20), GERU = C(150, 104, 76), STRAW = C(150, 124, 84), STRAW_D = C(98, 80, 52);
 SURF.set(STRAW, 2); SURF.set(STRAW_D, 2);
-// a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, a leaf half open
+// a door (z: the wall's face; w, h of the opening): the dark of the room, two posts, the lintel, the leaf swung back to the wall (it stood out across the way, and hid one who stood beside it)
 const door = (z, w, h, y0) => [box(w, h, 0.01, 0, y0, z, DARK), box(0.03, h + 0.03, 0.035, -w / 2 - 0.012, y0, z, WOOD), box(0.03, h + 0.03, 0.035, w / 2 + 0.012, y0, z, WOOD), box(w + 0.09, 0.035, 0.04, 0, y0 + h, z, WOOD),
-  paint(new THREE.BoxGeometry(w * 0.92, h * 0.97, 0.012).translate(w * 0.46, 0, 0).rotateY(-1.9).translate(w / 2, y0 + h * 0.485, z + 0.02), WOOD)];
+  paint(new THREE.BoxGeometry(w * 0.92, h * 0.97, 0.012).translate(w * 0.46, 0, 0).rotateY(-0.06).translate(w / 2, y0 + h * 0.485, z + 0.02), WOOD)];
 // a window in a side wall (sx: -1 / 1): dark, a sill and two bars
 const sideWindow = (sx, z, x = 0.5) => [box(0.01, 0.13, 0.13, sx * (x + 0.003), 0.4, z, DARK), box(0.03, 0.02, 0.17, sx * (x + 0.008), 0.38, z, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z - 0.025, WOOD), box(0.016, 0.13, 0.012, sx * (x + 0.01), 0.4, z + 0.025, WOOD)];
 const VILLAGE = {
@@ -187,9 +194,15 @@ function townMaterial() {
 
 let GEO = null;
 // what the camera looks through (open stalls and awnings, tents' open fronts, thin posts and poles)
+// the small things of a camp: farther off than 230 times their height (a fire 230 m, a cart 370 m) they are two points high on a phone and not drawn there
+const SMALL = new Set(['fire', 'rack', 'cart', 'stakes']);
 const SEE_THROUGH = new Set(['stall', 'post', 'banner', 'stand', 'well', 'logs', 'fire', 'rope', 'rack', 'stakes', 'canopy', 'horse', 'guard']);
 // (the cloth or thatch over the open ones, as a part of their height: a scene's camera does not look through that)
 const ROOF_AT = { stall: 0.85, canopy: 0.9, guard: 1 };
+// the roofs that reach out over their walls, as the follow camera meets them (main.js, EAVE_M below): half their width as a part of the
+// house's, the eave's underside and the top as parts of its height, half the width at the top; round: a cone.  (Both forms, near and far.)
+const HIPS = { thatch: [0.71, 0.69, 1.37, 0.19], round: [0.72, 0.7, 1.55, 0.02, true], flat: [0.58, 0.84, 1.08, 0.53], tall: [0.625, 1, 1.35, 0.09], guard: [0.575, 0.92, 1.17, 0.09], canopy: [0.525, 0.84, 1.04, 0.05], stall: [0.5, 0.82, 0.88, 0.5] };
+const EAVE_M = { side: 0.35, under: 0.28, over: 0.35 };          // the air the lens keeps to a roof: beside it, below the eave, above the slope
 const geo = (k) => { if (!GEO) GEO = {}; return GEO[k] || (GEO[k] = PIECES[k]()); };
 const nearGeo = (k) => { if (!GEO) GEO = {}; return GEO['v_' + k] || (GEO['v_' + k] = VILLAGE[k]()); };
 // one village house, put in its place: no two walls and roofs quite the same colour (sun, rain and age)
@@ -233,7 +246,9 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   const add = (k, x, y, rot, w, h, d, solid = true) => {
     if (!dry(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
-    items.push({ k, x, y, rot, w, h, d }); if (solid) solids.push({ x, y, hw: w / 2 + 0.15, hd: d / 2 + 0.15, rot, h, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
+    // (the door stands out by 0.02 of the depth: at the king's house a block of nearly a metre)
+    items.push({ k, x, y, rot, w, h, d }); if (!solid) return; const [a, b] = TAKES[k] || [0.5, 0.5];
+    solids.push({ k, x, y, hw: a * w + (TAKES[k] ? 0 : 0.15), hd: b * d + (TAKES[k] ? 0 : Math.max(0.15, d * 0.021)), rot, h, w, d, see: SEE_THROUGH.has(k) || Math.min(w, d) < 0.8, roof: ROOF_AT[k] * h || 0 });
   };
   // the middle's well, altar or fire: about 6 m aside where a mission's place lies within 3 m of it (nobody set
   // there stands in the well), on the side away from the places
@@ -504,8 +519,7 @@ export class LandTowns {
     const base = s.h ?? this.fn.height(s.x, s.y);
     const at = (it) => {
       // each piece on the ground under it (the place is levelled; its edge may not be)
-      const inner = s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12;      // (inside the walls the ground is level)
-      const y = it.lift ? 0 : inner ? base - 0.05 : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000) - 0.05;
+      const y = it.lift ? 0 : this.foot(s, it);
       _p.set(it.x, (it.lift ? base + it.lift : y), -it.y); _q.setFromAxisAngle(_up, it.rot); _s.set(it.w, it.h, it.d);
       return _m.compose(_p, _q, _s);
     };
@@ -518,13 +532,15 @@ export class LandTowns {
       list.forEach((it, i) => m.setMatrixAt(i, at(it)));
       m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_' + k;
       m.computeBoundingSphere(); g.add(m);
+      // (a war camp's 4,000 tents, stakes and fires were 124,000 triangles in every picture, wherever the camera looked)
+      if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6, far: SMALL.has(k) ? 230 * Math.max(...list.map((it) => it.h)) : 0 }); }
     }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
   }
   place(p) { const O = this.world.origin; p.group.position.set((p.s.x - O.x) * 1000, 0, -(p.s.y - O.y) * 1000); }
-  remove(p) { this.group.remove(p.group); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
+  remove(p) { this.group.remove(p.group); const all = []; p.group.traverse((o) => all.push(o)); for (const o of all) unseen(o); p.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); }); }
   // the things by the roads near him (spec.roadside): one instanced mesh a kind, made again after 150 m
   updateRoadside(km) {
     if (this.rsAt && Math.hypot(this.rsAt.x - km.x, this.rsAt.y - km.y) < 0.15 && this.rsO === this.O) return;
@@ -655,6 +671,13 @@ export class LandTowns {
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         const rx = (lx - b.x) * c + (ly - b.y) * s, ry = -(lx - b.x) * s + (ly - b.y) * c;
         const ux = dx * c + dy * s, uy = -dx * s + dy * c;
+        // he stands nearer than his own width already, or in it (a push of the crowd, a cut road, a house that came in round him): out he
+        // may, by the nearest side, and along it; only further in he may not.  (Every way was shut, also the one straight off the wall)
+        const ox = b.hw + 0.3 - Math.abs(rx), oy = b.hd + 0.3 - Math.abs(ry);
+        if (ox > 0 && oy > 0) {
+          const nxL = ox < oy ? Math.sign(rx) || 1 : 0, nyL = nxL ? 0 : Math.sign(ry) || 1; if (ux * nxL + uy * nyL >= -1e-4) continue;
+          bt = 0; best = new THREE.Vector3(nxL * c - nyL * s, 0, -(nxL * s + nyL * c)); continue;
+        }
         const t = slab(rx, ry, ux, uy, b.hw + 0.3, b.hd + 0.3);
         if (t !== null && t < bt) {
           bt = t;
@@ -679,12 +702,12 @@ export class LandTowns {
     for (const pl of this.places.values()) {
       const sx = (pl.s.x - O.x) * 1000, sz = -(pl.s.y - O.y) * 1000, lx = p.x - sx, ly = -(p.z - sz);
       if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
-      const base = pl.s.h ?? 0;
       for (const b of pl.lay.solids) {
         if (b.ring || (b.see && !(cloth && b.roof)) || Math.abs(b.x - lx) > b.hw + b.hd + dist || Math.abs(b.y - ly) > b.hw + b.hd + dist) continue;
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         let t = slab((lx - b.x) * c + (ly - b.y) * s, -(lx - b.x) * s + (ly - b.y) * c, dx * c + dy * s, -dx * s + dy * c, b.hw, b.hd);
         if (t === null || t > flat || t >= best) continue;
+        const base = b.y0 ?? (b.y0 = this.foot(pl.s, b));          // (each house on its own ground: on a slope the walls asked here lay metres above or under the drawn ones)
         const top = base + (b.see ? b.roof : (b.h || 4) + 0.3);
         if (b.see || p.y + rise * t > top) {          // over its roof: only what comes down (or up) through it within its four sides
           if (!b.see && rise >= 0) continue; const tr = (top - p.y) / rise; if (!(tr >= t) || tr > flat || tr >= best || Math.abs(rise) < 1e-6) continue;
@@ -695,8 +718,36 @@ export class LandTowns {
     }
     return best;
   }
+  // the ground a piece of the place s stands on (inside the walls it is level)
+  foot(s, it) { return (s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12 ? s.h ?? this.fn.height(s.x, s.y) : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000)) - 0.05; }
+  // the roofs near p: f(roof, x, y): p in the house's own directions; w, d half its roof, lo and hi the heights of the eave's underside and the top (scene)
+  roofsNear(p, dist, f) {
+    const O = this.world.origin; for (const pl of this.places.values()) {
+      const lx = p.x - (pl.s.x - O.x) * 1000, ly = -(p.z + (pl.s.y - O.y) * 1000); if (Math.abs(lx) > pl.lay.R + dist || Math.abs(ly) > pl.lay.R + dist) continue;
+      for (const b of pl.lay.solids) {
+        const H = b.k && HIPS[b.k]; if (!H) continue; const x = lx - b.x, y = ly - b.y, far = (b.hw + b.hd) * 1.5 + dist; if (Math.abs(x) > far || Math.abs(y) > far) continue; const c = Math.cos(b.rot), s = Math.sin(b.rot), base = b.y0 ?? (b.y0 = this.foot(pl.s, b));
+        f({ w: b.w * H[0], d: b.d * H[0], lo: base + b.h * H[1], hi: base + b.h * H[2], k: H[3] / H[0], round: !!H[4], c, s }, x * c + y * s, -x * s + y * c);
+      }
+    }
+  }
+  // The lens under the eaves (25 Dec: beside a hut the camera hung in its thatch, which filled the picture).  p: his head; dir: from there to the
+  // lens, dist m off.  -> { rise: the steepest way (dy a metre along) that goes in under every roof on it, or Infinity; hit: how far it is along
+  // dir to the first roof it cannot get under (he sits as high as the eave), or Infinity }
+  eaves(p, dir, dist) {
+    const hl = Math.max(1e-4, Math.hypot(dir.x, dir.z)), dx = dir.x / hl, dy = -dir.z / hl, up = dir.y / hl, flat = dist * hl, out = { rise: Infinity, hit: Infinity };
+    this.roofsNear(p, dist, (R, x, y) => {
+      const u = dx * R.c + dy * R.s, v = -dx * R.s + dy * R.c, t = hipRay(R, x, y, p.y, u, v, up, EAVE_M); if (!t || t[0] > flat) return;
+      const rise = (R.lo - EAVE_M.under - p.y) / Math.max(0.3, Math.min(flat, t[2])); if (rise >= 0) out.rise = Math.min(out.rise, rise); else if (t[0] > 0) out.hit = Math.min(out.hit, t[0] / hl);
+    });
+    return out;
+  }
+  // how far it is from p up to the underside of an eave over it (less than 0: p is in the roof), or Infinity
+  eaveOver(p) {
+    let best = Infinity; this.roofsNear(p, 1, (R, x, y) => { if (Math.abs(x) > R.w + 0.2 || Math.abs(y) > R.d + 0.2 || (R.round && Math.hypot(x, y) > R.w + 0.2)) return; const f = R.round ? Math.hypot(x, y) / R.w : Math.max(Math.abs(x) / R.w, Math.abs(y) / R.d), top = R.hi - (R.hi - R.lo) * Math.max(0, (f - R.k) / (1 - R.k)); if (p.y < top + EAVE_M.over) best = Math.min(best, R.lo - p.y); });
+    return best;
+  }
   // the places made now (the test)
-  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { inst += o.count; draws++; } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
+  testApi() { let inst = 0, draws = 0; for (const p of this.places.values()) p.group.traverse((o) => { if (o.isInstancedMesh) { if (!o.name.endsWith('_seen')) { inst += o.count; draws++; } } else if (o.isMesh) { inst += o.geometry.attributes.position.count / 36 | 0; draws++; } }); return { places: [...this.places.keys()], pieces: inst, draws, boats: this.boats ? this.boats.count : 0 }; }
 }
 // a ray from (x, y) along (u, v) against the box |x| < hw, |y| < hd: the distance to its face, or null (0 when inside)
 function slab(x, y, u, v, hw, hd) {
@@ -708,4 +759,15 @@ function slab(x, y, u, v, hw, hd) {
     t0 = Math.max(t0, a); t1 = Math.min(t1, b);
   }
   return t1 >= t0 && t0 >= 0 ? t0 : null;
+}
+// a ray from (x, y, z) along (u, v), rising by `up` a metre, through a hip or cone roof with the air E round it: [where it goes in (0: he is in
+// it), where it comes out, where it leaves the roof's four sides], in metres along the ground, or null
+function hipRay(R, x, y, z, u, v, up, E) {
+  const lo = R.lo - E.under, h = R.hi - R.lo, n = [], w = R.w + E.side, d = R.d + E.side; let a = 0, b = Infinity, side = Infinity;
+  const cut = (at, by, flat) => { if (Math.abs(by) < 1e-9) { if (at > 0) b = -1; return; } const t = -at / by; if (by > 0) { b = Math.min(b, t); if (flat) side = Math.min(side, t); } else a = Math.max(a, t); };
+  cut(lo - z, -up); cut(z - R.hi - E.over, up);
+  // the slopes: |x| / w + (1 - k) (z - z0) / h < 1 and so on; and the sides themselves
+  const q = (1 - R.k) / h, z0 = R.lo + E.over; if (R.round) { for (let i = 0; i < 8; i++) { const e = i * Math.PI / 4, c = Math.cos(e), s = Math.sin(e); n.push([c, s, w]); } } else n.push([1, 0, w], [-1, 0, w], [0, 1, d], [0, -1, d]);
+  for (const [i, j, m] of n) { const o = i * x + j * y, k = i * u + j * v; cut(o - m, k, true); cut(o / m + q * (z - z0) - 1, k / m + q * up); }
+  return b > a ? [a, b, side] : null;
 }

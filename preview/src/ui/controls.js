@@ -91,6 +91,7 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 .hc-prompt.on { display: block; } .hc-prompt kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 6px; margin-right: 8px; border-radius: 4px; background: var(--hud-ink); color: #1b140d; font: 700 12px/1.4 system-ui; }
 .g-right .hc-prompt { position: static; }
 .hc-ring { position: fixed; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid #ff7a52; border-radius: 50%; box-shadow: 0 0 6px #000; display: none; }
+body:has(#game-ui.cine) .hc-ring { visibility: hidden; }          /* (no aim ring over a scene) */
 .hc-ring.on { display: block; } .hc-ring::after { content: ""; position: absolute; left: 50%; top: -9px; border: 6px solid transparent; border-top-color: #ff7a52; transform: translateX(-50%); }
 .hc-mark { position: fixed; width: 18px; height: 18px; margin: -9px 0 0 -9px; transform: rotate(45deg); border: 2px solid #ff3b2a; background: rgba(255,59,42,0.35); box-shadow: 0 0 6px #000; }
 .hc-focus { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(60,70,90,0.08) 30%, rgba(15,22,40,0.62)); box-shadow: inset 0 0 0 3px rgba(143,195,255,0.35); display: none; }
@@ -140,6 +141,7 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { color: rgba(246,238,221,0.15); background: rgba(14,11,8,0.1); } }
 .hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
+.hc-btn.one > span:not(.q):not(.pt-badge) { max-width: none; overflow: visible; white-space: nowrap; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
 .hc-btn > span:not(.q):not(.pt-badge) { max-width: 90%; overflow: hidden; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
@@ -629,6 +631,8 @@ export class Controls {
       // swimming: no weapons (the stick swims; at its edge he swims harder)
     } else if (arch) {
       // the mission's archery round has its own AIM and DRAW buttons
+    } else if (c === 'bear') {
+      delete L.weapon; delete L.quick; delete L.satchel; delete L.whistle; L.second = ['drop', 'down', this.t('put_down')];          // somebody on his shoulder (bearing.js)
     } else if (c === 'carry') {
       Object.assign(L, { attack: ['attack', 'throw', this.t('throw')], second: ['drop', 'down', this.t('drop')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     } else if (c === 'bow') {
@@ -651,9 +655,10 @@ export class Controls {
     else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
     if (g && g.choice) delete L.context;           // answers are up: no Talk, Trade or Use button beside or under them
     const small = !!(g && g.sys && g.sys.mg && !g.sys.mgHidden);           // a small game ("Say it back" too) has its own buttons: nothing else but Pause
+    if (c === 'bear') delete L.context;
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
-    if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
+    if (qid && c !== 'bear') L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
     else delete L.quick;
     if (h.acts) h.acts.layout(L, ctxAct, this);          // the view button, the gesture wheel, the silent kill (acts.js)
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
@@ -685,6 +690,7 @@ export class Controls {
     for (const [name, b] of Object.entries(this.btn)) {
       const v = L[name];
       b.classList.toggle('on', !!v);
+      b.classList.toggle('one', !!v && v[0] === 'drop');          // (two words on one line: "Put down" ran out of the picture)
       if (!v) continue;
       const html = (v[1] ? svg(v[1]) : '') + (name === 'quick' ? v[2] : `<span>${esc(v[2])}</span>`) + (name === 'more' ? '<i class="dot"></i>' : '');
       if (b._html !== html) { b.innerHTML = html; b._html = html; }

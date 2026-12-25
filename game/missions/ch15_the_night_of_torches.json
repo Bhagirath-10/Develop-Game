@@ -69,6 +69,8 @@
       "id": "torches",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_line_torch", "model": "torch_post", "location": "loc_jayadratha_rear" },
+        {"do": "spawn_npc", "id": "karna_driver", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_jayadratha_rear"},
         {
           "do": "spawn_npc",
           "id": "karna",
@@ -125,6 +127,7 @@
             "en": "Fix torches and oil on the reserve chariot (4 torches).",
             "hi": "सुरक्षित रथ पर मशालें और तेल लगाओ (4 मशालें)।"
           },
+          "params": { "from": "obj_reserve_chariot" },
           "target": "item_torch",
           "count": 4
         },
@@ -140,7 +143,7 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
-            "left_m": 90,
+            "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
             "left_counter": "karna_lost",
             "keep_distance_m": [
               20,
@@ -162,7 +165,7 @@
             "seconds": 120
           }
         }
-      ],
+      ], "on_exit": [{"do": "despawn", "id": "karna_driver"}],
       "fail": [
         {
           "id": "lost_karna",
@@ -191,9 +194,10 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
+          "do": "spawn_npc",
           "id": "obj_torch_bearer",
-          "model": "suta_wounded",
+          "npc": "npc_x_torch_bearer",
+          "model": "torch_bearer_lying",
           "location": "loc_kurukshetra_middle"
         },
         {

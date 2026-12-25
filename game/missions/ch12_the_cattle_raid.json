@@ -91,7 +91,7 @@
             "hi": "अंकुश से झुंड मोड़ो (4)।"
           },
           "target": "obj_herd_group", "count": 4, "location": "loc_matsya_north_pastures", "radius_m": 300,
-          "params": { "herding": true, "hurt_herder_flag": "ch12.bhanu_hurt_gopa" }
+          "params": { "herding": true, "hurt_herder_flag": "ch12.bhanu_hurt_gopa", "apart_m": 50, "apart_look": "herd_group_x3", "apart_done": "herd_group_x3", "spot_by": "drive_round", "see_m": 12 }
         },
         {
           "id": "cowherds_run", "type": "watch_cutscene",
@@ -138,7 +138,8 @@
         { "do": "set_npc_task", "id": "slingers_1", "task": "flee" },
         { "do": "set_npc_task", "id": "slingers_2", "task": "flee" },
         { "do": "set_npc_task", "id": "slingers_3", "task": "flee" },
-        { "do": "play_cutscene", "conversation": "c_one_chariot" }
+        { "do": "play_cutscene", "conversation": "c_one_chariot" },
+        { "do": "set_npc_task", "id": "karna", "task": "idle" }
       ],
       "objectives": [
         {
@@ -155,7 +156,7 @@
             "hi": "दूरी से रथ का पीछा करो।"
           },
           "target": "npc_uttara", "location": "loc_shami_tree", "radius_m": 50,
-          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
+          "params": { "driver": "brihannala", "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
         }
       ],
       "fail": [

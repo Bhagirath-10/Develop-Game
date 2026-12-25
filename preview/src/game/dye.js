@@ -20,6 +20,9 @@ const WOMEN = [woman('madder', 'turmeric', 'cotton', 'indigo'), woman('indigo', 
 const MEN = [man('cotton', 'madder', 'turmeric'), man('ochre', 'indigo', 'cotton'), man('sky', 'bark', 'saffron'), man('cotton', 'leaf', 'rose'), man('slate', 'ochre', 'cotton'), man('turmeric', 'lac', 'slate'), man('bark', 'saffron', 'sky'), man('cotton', 'teal', 'madder'), man('rose', 'slate', 'cotton'), man('leaf', 'cotton', 'ochre')];
 // (a soldier keeps the colours of his house on the head and at the waist; his dhoti is older or newer)
 const SOLDIERS = [{ Dhoti: D.cotton }, { Dhoti: D.ochre }, { Dhoti: [0.5, 0.42, 0.28] }, { Dhoti: [0.3, 0.25, 0.18] }, { Dhoti: [0.58, 0.5, 0.42] }];
+// (the men of the woods and hills, and the Rakshasas: bark, ochre and leaf.  In the common list three dhotis of ten are undyed cotton,
+// and by night a band in the wood stood there in white: 7.6 times as bright as the ground, 1.1 times by day)
+const WILD = /forest|rakshasa|naga|nishada|kirata|hill_(warrior|archer)/, WOODS = [man('bark', 'ochre', 'slate'), man('ochre', 'bark', 'leaf'), man('slate', 'ochre', 'bark'), man('leaf', 'bark', 'ochre'), man('bark', 'leaf', 'ochre')];
 const SKINS = [1, 0.86, 1.08, 0.78, 0.94, 1.02];
 const FIXED = /widow|ascetic|brahmin|priest|vassal|noble|prince|bandit/;                   // white, ochre and gold are what they are
 const TROOP = /padati|guard|archer|horseman/;
@@ -29,6 +32,19 @@ const TROOP = /padati|guard|archer|horseman/;
 export function underPicture(m, c) {
   m.color.setRGB(1, 1, 1); const a = averageColour(m); m.color.setRGB(...['r', 'g', 'b'].map((k, i) => Math.min(9, c[i] / Math.max(0.02, a[k]))));
 }
+// the picture of a cloth without its dyes: its weave and its folds in grey, the stripes and the border only a shade (cloth of bark is of one colour)
+const _grey = new WeakMap();
+function undyed(t) {
+  if (!t || !t.image) return t; let o = _grey.get(t); if (o) return o; o = t;
+  try {
+    const S = Math.min(256, t.image.width || 256), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, S, S); const e = g.getImageData(0, 0, S, S), D = e.data; let sum = 0, n = 0;
+    const l = (i) => 0.3 * D[i] + 0.55 * D[i + 1] + 0.15 * D[i + 2]; for (let i = 0; i < D.length; i += 4) if (l(i) > 10) { sum += l(i); n++; } const mean = n ? sum / n : 128;
+    for (let i = 0; i < D.length; i += 4) { const v = l(i) > 10 ? 190 + Math.max(-34, Math.min(34, (l(i) - mean) * 0.22)) : 190; D[i] = D[i + 1] = D[i + 2] = v; D[i + 3] = 255; }
+    g.putImageData(e, 0, 0); o = new THREE.CanvasTexture(cv); for (const k of ['flipY', 'wrapS', 'wrapT', 'colorSpace', 'channel', 'anisotropy', 'minFilter', 'magFilter']) o[k] = t[k]; o.repeat.copy(t.repeat); o.offset.copy(t.offset);
+  } catch { /* a picture that cannot be read stays */ }
+  _grey.set(t, o); return o;
+}
+// (dye.plain: cloth of one colour, whatever its picture shows)
 export function dyeRig(rig, dye, skin = 1) {
   if (!rig || !rig.root || (!dye && skin === 1)) return rig;
   const far = [];
@@ -40,6 +56,7 @@ export function dyeRig(rig, dye, skin = 1) {
       if (SKIN.test(n)) { if (skin !== 1) m.color.multiplyScalar(skin); continue; }
       if (!c) continue;
       m.color.setRGB(c[0], c[1], c[2]);
+      if (dye.plain && m.map) m.map = undyed(m.map);
       if (m.map) underPicture(m, c);
       if (m.sheenColor) m.sheenColor.setRGB(c[0], c[1], c[2]).lerp(_white, 0.35);
     }
@@ -54,6 +71,8 @@ export function dyeRig(rig, dye, skin = 1) {
       const c = dye && dye[r.mat], f = SKIN.test(r.mat) ? skin : 1; if (!c && f === 1) continue; any = true;
       for (let v = r.v0; v < r.v1; v++) for (let k = 0; k < 3; k++) col[v * 3 + k] = c ? c[k] : col[v * 3 + k] * f;
     }
+    // (a cloth of one colour: its corners without a place in the picture of the patterns, people.js farPicture; black and crimson stripes came back as he was drawn simply)
+    const u = s.attributes.uv; if (dye && dye.plain && u) { const q = u.clone(); for (const r of runs) if (dye[r.mat]) for (let v = r.v0; v < r.v1; v++) q.setXY(v, 0, 0); g.setAttribute('uv', q); any = true; }
     if (any) { g.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.geometry = g; }
   }
   return rig;
@@ -64,14 +83,14 @@ const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.
 // worn: the people about; key: his name, so he looks the same when he comes back.  The look is kept on him (n.look)
 export function dressOne(n, rig, body, key, worn) {
   n.look = null; const same = worn.filter((x) => x !== n && !x.gone).map((x) => ({ look: x.look || (x.rig && x.rig.look) })).filter((x) => x.look && x.look.body === body.id);
-  n.look = rig.look = { body: body.id, ...choose(body.id, body.sex, key, same) };
+  n.look = rig.look = { body: body.id, ...choose(body.id, body.sex, key, same, n.model) };
   return dyeRig(rig, n.look.dye, n.look.skin);
 }
-export function choose(id, sex, key, worn) {
+export function choose(id, sex, key, worn, model = '') {
   if (id.startsWith('town_')) return { i: 0, dye: null, skin: 1 };             // (made for one person)
   if (FIXED.test(id)) return { i: 0, dye: null, skin: SKINS[(hash(key) >>> 4) % 2 ? 0 : 4] };
-  const list = TROOP.test(id) ? SOLDIERS : sex === 'female' ? WOMEN : MEN; const h = hash(key), n = list.length + 1;      // 0: as he was made
+  const wild = sex !== 'female' && WILD.test(model), list = wild ? WOODS : TROOP.test(id) ? SOLDIERS : sex === 'female' ? WOMEN : MEN; const h = hash(key), n = list.length + 1;      // 0: as he was made
   const use = new Array(n).fill(0); for (const w of worn) if (w.look) use[w.look.i % n]++;
-  let best = 0, bs = 1e9; for (let j = 0; j < n; j++) { const i = (h + j) % n; if (use[i] < bs) { bs = use[i]; best = i; } }
+  let best = 0, bs = 1e9; for (let j = 0; j < n; j++) { const i = (h + j) % n; if (wild && !i) continue; if (use[i] < bs) { bs = use[i]; best = i; } }
   return { i: best, dye: best ? list[best - 1] : null, skin: SKINS[(h >>> 7) % SKINS.length] };
 }
