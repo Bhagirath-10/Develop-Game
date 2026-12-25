@@ -55,9 +55,11 @@ if (PARTS.includes('talks')) {
     await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
     await page.waitForTimeout(2500);
     const face = () => page.evaluate(() => {
-      const g = window.G, w = g.cine && g.cine.who, x = window.WHO || (w && w.speaker); if (!x) return null; const c = g.camera, f = g.face(x); c.updateMatrixWorld(); const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);
+      const g = window.G, w = g.cine && g.cine.who, x = window.WHO || (w && w.speaker); if (!x) return null; const c = g.camera, f = g.face(x).clone(); c.updateMatrixWorld();
+      // (seen from his side the middle of his head is his temple and his hair: Arjuna against the sun, 25 Dec, half of the dots were black hair and the number 45, his cheek beside it 83.  There the middle goes 7 cm to the front, into his face)
+      const ahead = x.rig ? x.rig.root.getWorldDirection(f.clone()) : null, turned = ahead ? Math.abs(((Math.atan2(c.position.x - f.x, c.position.z - f.z) - Math.atan2(ahead.x, ahead.z)) * 180 / Math.PI + 540) % 360 - 180) : 0; if (turned > 60) { f.x += ahead.x * 0.07; f.z += ahead.z * 0.07; } const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);
       let U = null; const M = window.__preview.three.renderer.properties; if (x.rig) x.rig.root.traverse((o) => { const u = o.material && !U && M.get(o.material).uniforms; if (u && u.phFaceAt) U = u.phFaceAt.value; }); window.FACE_AT = U;
-      return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (0.5 - q.y * 0.5) * innerHeight, r: Math.max(3, (r.x - q.x) * 0.5 * innerWidth), d: +c.position.distanceTo(f).toFixed(2), who: x.npcId, w: U && U.w, dir: U && [g.c.looks.byDay, g.hour] };
+      return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (0.5 - q.y * 0.5) * innerHeight, r: Math.max(3, (r.x - q.x) * 0.5 * innerWidth), d: +c.position.distanceTo(f).toFixed(2), who: x.npcId, seen_from: `${Math.round(turned)} degrees from the front`, w: U && U.w, dir: U && [g.c.looks.byDay, g.hour] };
     });
     // The camera is held where the scene has it, and the picture with the light and the one without it are of the same moment (the scene went on between two
     // screenshots: another line, another camera).  By night he is looked at from two more sides: under the moon a face is dark from one and bright from the other
