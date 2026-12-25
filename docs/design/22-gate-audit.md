@@ -51,17 +51,18 @@ Every row was asked three things: is the check it names a file of today, does an
 - A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
   second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
 
-## The five touches (25 December)
+## The touches (25 December)
 
 What the check for bodies in bodies still found in whole missions, one by one:
 
 | mission | who | how deep, how long | cause |
 |---|---|---|---|
-| ch02_race_for_anga | his chariot and a rival's | 96 cm, 0.5 s | the game: a team that stood beside his turned into it. Repaired (`race_lane.js`, `mount.js`); 300 tries in `test_drive_chase.mjs`, 0 cm |
-| ch06_race_of_the_new_city | two chariots | 73 cm, 0.5 s | the test's player set the team down in another one. Repaired in the player |
+| ch02_race_for_anga | his chariot and a rival's | 96 cm, 0.5 s; after the first repair 142 cm, 1.6 s | the game, two causes: his team turned into the car beside it (`fix/cars-apart`), and he turned round at the post with a rival's nose before him: neither could move, and after 2.5 s the rival drove through him. Repaired in the node check: a rival keeps clear of one who turns and backs off when he holds his turn (`test_drive_chase.mjs`: 576 turns at the post before five rivals, 439 with a car in his before, 0 now, his turn held 1.7 s at most). The race in the browser is played again |
+| ch06_race_of_the_new_city | two chariots | 73 cm, 0.5 s | the test's player set the team down in another one. Repaired in the player (`fix/cars-apart`) |
 | ch12, the slinger | a man under the team | 22 cm, 0.4 s | the test's player, and a fallen man more than 4.5 m from the middle of a team was not asked. Repaired. Left: a turn of more than 90 degrees over a man, 0.3 s |
 | ch13_deed_envoys_road | Dridha | 16 cm, 0.3 s | not seen again; the trace stays on in the big run |
 | ch03_march_of_the_levy | Kshema in a fallen man | 41 cm, 0.1 s | one moment of a fall; open |
+| ch03_march_of_the_levy | Kshema walks past the ox cart | 12 cm, 0.3 s | a walker and a cart pass each other, and he is moved aside at once; after the APK |
 
 ## Doc 20: what the pictures showed
 
@@ -115,7 +116,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 
 | id | problem | state | check | picture | note |
 |---|---|---|---|---|---|
-| A1 | People stand inside each other, or walk through the player | red | solid (24 Dec, red) **x** | – | what is left has a name and a number: see "The five touches" above |
+| A1 | People stand inside each other, or walk through the player | red | solid (24 Dec, red) **x** | – | what is left has a name and a number: see "The touches" above |
 | A2 | The fallen lie through walls, through feet, stiff or half in the ground | fixed and checked | solid_rules (24 Dec) **x**, solid (23 Dec, red) | – | the lying rule is in the node check; the brawls in the browser |
 | A3 | The player is stuck: he cannot walk away from a thing or person he touches | fixed and checked | solid, part hero (24 Dec) | – |  |
 | A4 | Falling through the world | safe, with a check | by_reading (25 Dec) | – | the floor under him is never lower than the ground, from 40 m under it to 60 m over it (25,970 looks) |
