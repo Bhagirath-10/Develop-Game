@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-0-ch05_the_bow_contest",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "STEP": "0",
+    "SCENES": "ch05_the_bow_contest:the_contest*peace:loc_svayamvara_field:c_peace/ch11_kirmiras_road_p:with_the_exiles*the_vessel:loc_hastinapura_west_gate:c_vessel/ch09_gates_of_the_rajasuya:the_elephants*the_quarrel*ekalavya*report:loc_rajasuya_gate:c_kurus/ch15_the_elephant_screen_p:mercy*arjuna*dusk:loc_field_pandava_front:c_dusk/ch10_the_doorkeeper:the_door*the_brothers*the_usher*the_barred*the_question:loc_dice_board_sabha:c_question/ch10_the_jackal_in_the_fire_house:the_howl*the_fire_house*the_queen_mother*the_boons:loc_sabha_hall:c_boons/ch06_a_bride_comes_to_hastinapura:garlands*arrival:loc_hastinapura_palace_gate:c_arrival"
+   }
+  }
+ ]
+}
