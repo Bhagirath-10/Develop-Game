@@ -545,6 +545,12 @@ export const SETS_MID = {
   // Where Karna prays at the river, before dawn (ch13): an old wall of the ghat, broken; boats drawn up; reeds along the water.
   prayer_bank: { see: 130, keep: 180, state: only('ch13_kuntis_message'), make(T) { for (const [x, z] of [[-10.4, 3], [-19, -5.4], [-17, 13], [-30, 3.4]]) cover(T, 'wall', x, z); for (const [x, z] of [[9.5, -13], [11, 14.6]]) cover(T, 'boat', x, z); for (const [x, z] of [[-3, -18], [4, 23], [22, -21], [21, 27], [-12, 27], [-11, -28]]) cover(T, 'reeds', x, z); } },
 
+  // The reed ford by night (ch13), the watchers' post in the middle: the stakes from bank to bank, and clumps of reeds in the shallows
+  // to stop behind while the men look
+  khandava_ford: { see: 200, keep: 250, state: only('ch13_deed_envoys_road'), make(T) {
+    for (const [x, z] of [[-26, -9], [-18, -8], [-37, -10], [-49, -11], [-24, -25], [-41, -27], [-13, 8], [-20, 14]]) cover(T, 'reeds', x, z);
+    for (let i = 0; i < 16; i++) { const x = -135 + i * 8, z = -35 + i * 1.12, y = T.y(x, z), top = Math.max(y, T.sea ?? y) + 0.95 + 0.12 * (i % 3); T.stick(C.wood, [x, y - 0.3, z], [x + 0.05 * (i % 3 - 1), top, z], 0.06, 0.045, 6); if (i % 2) T.box(C.linen, 0.16, 0.2, 0.14, x, top - 0.24, z); }
+  } },
   // The reeds before the Pramana banyan (ch11, the Kaurava's way): from where he leaves the road to where he hears the fire.
   // Kumbhaka's stacks of pyre wood by the ferry hamlet, on the side the player comes from (test_cover.mjs)
   kumbhaka_wood: { see: 130, keep: 180, state: only('side_w_snake_catcher'), make(T) { for (const [r, k] of [[8.2, 0], [13.5, 2.4], [14, -3], [19.5, 0.4], [25, 3.6], [25.5, -3]]) cover(T, 'woodpile', -0.78 * r + 0.63 * k, 0.63 * r + 0.78 * k); } },
