@@ -93,14 +93,20 @@ android {
 }
 
 // only for the tests above: nothing of it goes into the app
-configurations { robolectricAndroid { canBeConsumed = false; transitive = false } }
+// (two images of one library: each in a configuration of its own, in one Gradle would keep only the newer)
+configurations {
+    robolectricRuns { canBeConsumed = false; transitive = false }
+    robolectricNewest { canBeConsumed = false; transitive = false }
+}
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
     testImplementation 'androidx.test:monitor:1.7.2'               // Robolectric's own version of it, from google()
-    robolectricAndroid 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'   // Android 14 (sdk = 34 in the tests) as Robolectric 4.14 asks for it
+    // Android's images as Robolectric 4.14.1 names them (a newer Robolectric wants others: its DefaultSdkProvider)
+    robolectricRuns 'org.robolectric:android-all-instrumented:14-robolectric-10818077-i7'       // what the tests run on (sdk = 34)
+    robolectricNewest 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7'     // the newest one it knows: it always looks into that too
 }
 tasks.register('robolectricJars', Sync) {
-    from configurations.robolectricAndroid
+    from configurations.robolectricRuns, configurations.robolectricNewest
     into layout.buildDirectory.dir('robolectric')
 }

@@ -168,13 +168,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
         with:
           gradle-version: "8.14.3"
-          cache-read-only: false      # Android's image is 150 MB and more: fetched once, then from this cache on every branch
-      - name: Android's image for the tests (Maven Central answers 429, too many requests, now and then - five tries)
+          cache-read-only: false      # Android's two images are some 150 MB each: fetched once, then from this cache on every branch
+      - name: Android's images for the tests (Maven Central answers 429, too many requests, now and then - five tries)
         working-directory: android
         run: |
           for i in 1 2 3 4 5; do
             gradle --no-daemon robolectricJars && exit 0
-            echo "::warning::try $i: Android's image did not come"; [ "$i" = 5 ] || sleep $((i * 60))
+            echo "::warning::try $i: Android's images did not come"; [ "$i" = 5 ] || sleep $((i * 60))
           done
           exit 1
       - name: gradle testDebugUnitTest (android/test/unit)
