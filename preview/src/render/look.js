@@ -34,28 +34,28 @@ import { drawShade } from './ground_shade.js';
 // contrast: the strength of the S-curve; warm / cool: added to the highlights / shadows; gain per channel).
 export const TIMES = [
   {
-    name: 'afternoon', el: 38, az: 225, exposure: 0.82,
+    name: 'afternoon', el: 38, az: 225, exposure: 0.74,
     sun: [1.0, 0.93, 0.82], sunI: 4.8, env: 1.15, turbidity: 2.6, rayleigh: 2.0, mie: 0.004, mieG: 0.8,
     fog: [0.62, 0.70, 0.80], fogD: 0.0006, glow: 0.3, skyHaze: 0.42, motes: 0.3,
-    grade: { sat: 1.06, vib: 0.1, contrast: 1.1, warm: [0.008, 0.004, -0.006], cool: [-0.006, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
+    grade: { sat: 1.12, vib: 0.12, contrast: 1.26, warm: [0.015, 0.006, -0.009], cool: [-0.006, 0.0, 0.012], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'morning', el: 11, az: 100, exposure: 1.05,
+    name: 'morning', el: 11, az: 100, exposure: 1.01,
     sun: [1.0, 0.76, 0.50], sunI: 4.6, env: 1.05, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
     fog: [0.66, 0.72, 0.82], fogD: 0.00055, glow: 0.7, skyHaze: 0.5, motes: 0.7,
-    grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.012, 0.005, -0.008], cool: [-0.008, 0.0, 0.012], gain: [1.0, 1.0, 0.99] },
+    grade: { sat: 1.14, vib: 0.12, contrast: 1.24, warm: [0.028, 0.009, -0.018], cool: [-0.008, 0.0, 0.014], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'noon', el: 72, az: 180, exposure: 0.72,
+    name: 'noon', el: 72, az: 180, exposure: 0.60,
     sun: [1.0, 0.98, 0.94], sunI: 5.0, env: 1.1, turbidity: 3.0, rayleigh: 1.5, mie: 0.004, mieG: 0.8,
     fog: [0.64, 0.72, 0.82], fogD: 0.00045, glow: 0.15, skyHaze: 0.45, motes: 0.1,
-    grade: { sat: 1.04, vib: 0.08, contrast: 1.12, warm: [0.004, 0.002, -0.003], cool: [-0.006, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
+    grade: { sat: 1.1, vib: 0.12, contrast: 1.28, warm: [0.008, 0.004, -0.006], cool: [-0.006, 0.0, 0.012], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'evening', el: 7, az: 268, exposure: 1.3,
+    name: 'evening', el: 7, az: 268, exposure: 1.22,
     sun: [1.0, 0.62, 0.34], sunI: 4.0, env: 1.0, turbidity: 4.5, rayleigh: 2.4, mie: 0.007, mieG: 0.86,
     fog: [0.66, 0.66, 0.74], fogD: 0.0006, glow: 1.3, skyHaze: 0.55, motes: 0.8,
-    grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.018, 0.006, -0.01], cool: [-0.01, 0.0, 0.016], gain: [1.01, 1.0, 0.98] },
+    grade: { sat: 1.18, vib: 0.12, contrast: 1.23, warm: [0.042, 0.013, -0.026], cool: [-0.012, 0.0, 0.02], gain: [1.0, 1.0, 1.0] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];
