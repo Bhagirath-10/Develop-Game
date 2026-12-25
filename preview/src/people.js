@@ -8,12 +8,18 @@
 //
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
+import { lapCloth } from './render/lap.js';
+import { markBody, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
+import { rimLight } from './render/feel_look.js';
+import { markPeople, peopleLook } from './render/people_look.js';          // (skin, cloth, hair and metal near the camera)
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
+import { plain } from './render/plain.js';
+import { joinParts, wireJoined } from './render/joined.js';
 import { RQ } from './render/quality.js';
-import { track, skip, crowd } from './render/crowd.js';
+import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
 
 const gltf = gltfLoader();
@@ -26,8 +32,10 @@ const HANG_BONES = ['DEF-spine.006', 'DEF-spine.004', 'DEF-spine.003', 'DEF-spin
 const CLOTH = /^(dhoti|sash|uttariya|choli|turban|yajnopavita|blouse|kamarband|cloth|shawl|dupatta|lungi|angavastra|veil|sari|skirt|wool|cotton|silk|braid_tie)/i;
 const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
 const HAIR = /^(hair|haircap|beard|brow|lash)/i;
-const SKIN = /^human\.body/i;
+const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
+// (for render/people_look.js; the eyes, lashes and brows, and the simple far body, stay as they are)
+const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial || m.transparent || EYE.test(n) || /far_body|lash|brow|cornea|eye/i.test(n) ? null : SKIN.test(n) ? 'skin' : METAL.test(n) ? 'metal' : CLOTH.test(n) ? 'cloth' : HAIR.test(n) ? 'hair' : 'other'; };
 
 // Skin: light wraps a little round the terminator and the wrapped part turns red (light scattered under the skin),
 // so faces and arms are soft instead of plastic.
@@ -50,7 +58,7 @@ function skinShading(m) {
 // cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
 // The phone tier (RQ.phone) keeps the plain standard material: the sheen is a second light model in every pixel.
 function toCloth(m, sheen) {
-  if (RQ.phone) {
+  if (RQ.light || !sheen) {
     const c = new THREE.MeshStandardMaterial({
       name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
       roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
@@ -70,40 +78,34 @@ function toCloth(m, sheen) {
   return c;
 }
 
-// The phone tier (RQ.phone): the glTF's physical materials (KHR_materials_specular, sheen) as standard ones (the same
-// look at a phone's size: their specular is the standard one), and see-through two-sided parts (hair cards, the eyes'
-// cornea) drawn in one pass: each kind of material a shader less to make at load, and less work in every pixel.
-const phonePlain = new WeakMap();
-function forPhone(m) {
-  if (!RQ.phone) return m;
-  if (m.isMeshPhysicalMaterial) {
-    let c = phonePlain.get(m);
-    if (!c) { c = new THREE.MeshStandardMaterial().copy(m); phonePlain.set(m, c); }
-    m = c;
-  }
-  if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;
-  return m;
-}
-
 function paint(root, colours) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const list = (Array.isArray(o.material) ? o.material : [o.material]).map(forPhone);
+    const list = (Array.isArray(o.material) ? o.material : [o.material]).map(plain);
     const out = list.map((m) => {
       const key = (m.name || '').replace(/\.\d+$/, '');
       const name = baseName(m);
       const c = colours[key] || colours[name];
-      if (c && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);   // only paint the ones that came white
+      // only paint the ones that came white and have no picture: the baked skin, eyes and woven cloth already have their
+      // colour in the picture (painted once more, faces were near black and the eyes had no white)
+      if (c && !m.map && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);
       m.envMapIntensity = 1.0;
       // skin: rough enough that the sky's reflection is a soft sheen, not a plastic gloss; cloth dull (cotton reflects little sky)
-      if (SKIN.test(name)) { m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m; }
+      if (SKIN.test(name)) {
+        // the skin picture is baked at half the roster's colour (lib_scene.real_skin_mpfb k: Blender's studio lights are
+        // strong): brought back here, or everybody is twice as dark as he was made
+        if (m.map && m.color) m.color.setScalar(SKIN_GAIN);
+        m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m;
+      }
+      // the eyes: nothing here darkens the ball under the lids, so the white is taken down, or they stare
+      if (EYE.test(name)) { if (m.map && m.color) m.color.setScalar(0.62); m.roughness = Math.max(0.2, m.roughness ?? 0.2); m.envMapIntensity = 0.6; return m; }
       if (METAL.test(name)) {                               // jewellery and weapons: real metal, shining with the sky
         m.metalness = 1; m.roughness = /gold|brass|bronze|copper/i.test(name) ? 0.26 : 0.34; m.envMapIntensity = 1.4;
         if (/gold/i.test(name) && m.color.r > 0.6) m.color.setRGB(1.0, 0.74, 0.34);
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.55, Math.min(0.75, m.roughness ?? 0.7)); return toCloth(m, 0.35); }
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0); h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;
@@ -124,7 +126,9 @@ function mergeSkinned(root) {
     if (!o.isSkinnedMesh || Array.isArray(o.material) || o.morphTargetInfluences || !o.geometry.index || !o.parent) return;
     const g = o.geometry; if (Object.keys(g.morphAttributes).length) return;
     const sig = Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}:${a.gpuType}`; }).join('|');
-    const key = [o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
+    // (the bow on its own: player/weapons.js hides it when the spear is on his back.  Merged with the arrows' shafts, the
+    // same wood, it took them with it, and the feathers hung in the air over the quiver)
+    const key = [/^bow/.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
     let list = groups.get(key); if (!list) groups.set(key, (list = []));
     list.push(o);
   });
@@ -151,27 +155,126 @@ function mergeSkinned(root) {
 // them, so the skin weights stay right) and the colour of its material and picture as a vertex colour; hair cards,
 // lashes, brows, eyes and other bits under 16 cm are left out (a pixel or two at that size).
 const _avg = new Map();
-function averageColour(m) {
+export function averageColour(m) {
   const c = (m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
   const t = m.map; if (!t || !t.image) return c;
   let a = _avg.get(t.uuid);
   if (!a) {
     a = new THREE.Color(1, 1, 1);
     try {
-      const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d', { willReadFrequently: true });
-      g.drawImage(t.image, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(t.image, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data;
+      // the empty places between the pieces of the picture are black: left out, or a man far away looks nearly black
+      // (a picture that is black all over keeps its black).  64 points a side: at 8 the black runs into the pieces
       let r = 0, gg = 0, b = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      for (const floor of [24, -1]) {
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128 || d[i] + d[i + 1] + d[i + 2] <= floor) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+        if (n > d.length / 80) break;      // (a twentieth of the picture)
+        r = gg = b = n = 0;
+      }
       if (n) a.setRGB(r / n / 255, gg / n / 255, b / n / 255, t.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace);
     } catch { /* a picture that cannot be read: the material's colour alone */ }
     _avg.set(t.uuid, a);
   }
   return c.multiply(a);
 }
-async function farBody(root) {
+// The phone and the low tier: no part with more triangles than it needs there.  A moustache, beard or hair made of
+// hundreds of loose strands (11 000 triangles, as many as a whole body) keeps about a fifth of them; and a computer's
+// unpacked models (a skirt of 213 000, a person of 330 000) come down to about what the packed models of a phone have.
+// The simplifier drops corners only, so the shape, the pictures and the skin weights stay.
+const PART_MOST = { cloth: 7000, body: 12000, strands: 3500 };
+async function lighterParts(root) {
+  try { await MeshoptSimplifier.ready; } catch { return; }
+  const list = []; root.traverse((o) => { if (o.isSkinnedMesh && !Array.isArray(o.material) && o.geometry.index && !Object.keys(o.geometry.morphAttributes).length) list.push(o); });
+  for (const o of list) {
+    const g = o.geometry, n = g.index.count / 3, strands = !o.material.map && /^(moustache|beard|hair)/i.test(o.name) && n > 3000;
+    const most = strands ? Math.min(PART_MOST.strands, n * (/^moustache/i.test(o.name) ? 0.18 : 0.35)) : /human\.body/i.test(o.material.name || '') ? PART_MOST.body : PART_MOST.cloth;
+    if (n <= most * 1.3) continue;
+    const p = g.attributes.position, F = new Float32Array(p.count * 3), want = Math.floor(most) * 3;
+    for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
+    try {
+      const idx = new Uint32Array(g.index.array); let [x] = MeshoptSimplifier.simplify(idx, F, 3, want, strands ? 0.04 : 0.01, []);
+      if (strands && x.length > want * 2) { const [b] = MeshoptSimplifier.simplifySloppy(idx, F, 3, null, want, 0.05); if (b && b.length >= 3 && b.length < x.length) x = b; }      // (many loose pieces: the careful way cannot join them)
+      if (x && x.length >= 3 && x.length < idx.length) keepCorners(g, x);
+    } catch { /* as it is */ }
+    if (n > 40000) await new Promise((ok) => setTimeout(ok, 0));      // (a big one takes a while: a break for the frame)
+  }
+}
+// a geometry with these triangles and only their corners
+function keepCorners(g, idx) {
+  const at = new Int32Array(g.attributes.position.count).fill(-1), from = []; const out = new Uint32Array(idx.length);
+  for (let i = 0; i < idx.length; i++) { const v = idx[i]; if (at[v] < 0) { at[v] = from.length; from.push(v); } out[i] = at[v]; }
+  for (const [k, a] of Object.entries(g.attributes)) {
+    if (a.isInterleavedBufferAttribute) { g.setAttribute(k, a.clone()); }
+    const b = g.attributes[k], z = b.itemSize, d = new b.array.constructor(from.length * z);
+    for (let i = 0; i < from.length; i++) for (let c = 0; c < z; c++) d[i * z + c] = b.array[from[i] * z + c];
+    const q = new THREE.BufferAttribute(d, z, b.normalized); q.gpuType = b.gpuType; g.setAttribute(k, q);
+  }
+  g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
+}
+const FAR_MOST = 7000;
+// The patterns of the clothes (stripes, borders) on the far body: one small picture a body, 256 x 128, the skirt in its upper
+// half and up to three other cloths under it.  It holds how far each place is from the garment's mean colour (a quarter
+// stands for the mean itself, the material's colour is 4), so the corners' colours, and the dyes put on them, count as
+// before, and a corner without a place in it (0, 0) is plain.  -> { map, cells: Map(material -> [u0, v0, wide, high, turns, from]) }
+const SKIRTS = /^(dhoti|sari|antariya|lungi)/i, WRAPS = /^(uttariya|choli|kavacha|sash)/i;
+const TO = new Float32Array(256).map((_, i) => { const x = i / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+const BACK = new Uint8ClampedArray(4097).map((_, i) => { const x = i / 4096; return 255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055); });
+function farPicture(parts) {
+  const W = 256, H = 128, cells = new Map(), rows = [[0, 4, 256, 58, SKIRTS], [0, 66, 84, 60, WRAPS], [86, 66, 84, 60, WRAPS], [172, 66, 84, 60, WRAPS]];
+  let px = null, g = null, cv = null;
+  for (const o of parts) {
+    const m = o.material, U = o.geometry.attributes.uv, t = m.map; if (!t || !t.image || !U || cells.has(m)) continue; const i = rows.findIndex((r) => r && r[4].test(m.name || '')); if (i < 0) continue;
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let k = 0; k < U.count; k++) { const u = U.getX(k), v = U.getY(k); if (u < a) a = u; if (u > b) b = u; if (v < c) c = v; if (v > d) d = v; }
+    a = Math.floor(a + 0.02); c = Math.floor(c + 0.02); const nu = Math.max(1, Math.ceil(b - a - 0.02)), nv = Math.max(1, Math.ceil(d - c - 0.02)); if (nu > 10 || nv > 6) continue;
+    const [x, y, w, h] = rows[i]; rows[i] = null;
+    try {
+      if (!g) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; }
+      for (let q = 0; q < nu; q++) for (let r = 0; r < nv; r++) g.drawImage(t.image, x + (q * w) / nu, y + (r * h) / nv, w / nu, h / nv);
+      const e = g.getImageData(x, y, w, h), avg = averageColour({ map: t }), D = e.data; for (let k = 0; k < D.length; k += 4) { const f = [avg.r, avg.g, avg.b]; for (let z = 0; z < 3; z++) D[k + z] = BACK[Math.min(4096, Math.round((TO[D[k + z]] / Math.max(0.004, f[z])) * 1024))]; D[k + 3] = 255; }
+      (px || (px = [])).push([e, x, y]); cells.set(m, [(x + 1) / W, (y + 1) / H, (w - 2) / W, (h - 2) / H, nu, a, nv, c]);
+    } catch { /* a picture that cannot be read: its mean colour alone */ }
+  }
+  if (!px) return null; const q = BACK[1024]; g.fillStyle = `rgb(${q},${q},${q})`; g.fillRect(0, 0, W, H); for (const [e, x, y] of px) g.putImageData(e, x, y);
+  const map = new THREE.CanvasTexture(cv); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 2; return { map, cells };
+}
+// The clothes are made with a thickness: an outside and a lining a few millimetres under it.  Thinned each by itself, the
+// two came through each other (a blouse in patches of light and dark, a shawl in shreds).  The far body has the outside
+// only: a triangle that looks toward the bone it hangs on is lining.
+const LINED = /^(choli|kavacha|uttariya|dhoti|sari|sash|antariya|lungi)/i;
+function noLining(o, idx) {
+  const g = o.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, B = o.skeleton.bones, inv = o.skeleton.boneInverses, m = new THREE.Matrix4();
+  const at = inv.map((q) => new THREE.Vector3().setFromMatrixPosition(m.copy(q).invert())), nameOf = (b) => (b.userData && b.userData.name) || b.name;
+  const pair = (n) => B.findIndex((b) => nameOf(b) === n), hips = pair('DEF-spine'), low = hips < 0 ? null : at[hips].clone().setY(at[hips].y - 1.2);
+  const to = B.map((b, i) => { if (/^skirt|^DEF-(thigh|shin|pelvis)/.test(nameOf(b)) && low) return low; const c = b.children.map((x) => B.indexOf(x)).find((k) => k >= 0); return c === undefined ? at[i] : at[c]; });
+  const from = B.map((b, i) => (to[i] === low && low ? at[hips] : at[i])), seg = new THREE.Line3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), mid = new THREE.Vector3(), q = new THREE.Vector3();
+  const out = []; let bi = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const i = idx[t]; a.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); b.fromBufferAttribute(P, idx[t + 1]).applyMatrix4(o.bindMatrix); c.fromBufferAttribute(P, idx[t + 2]).applyMatrix4(o.bindMatrix);
+    mid.copy(a).add(b).add(c).divideScalar(3); n.copy(b).sub(a).cross(c.sub(a)).normalize(); let w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); bi = I.getComponent(i, k); }
+    seg.set(from[bi], to[bi]).closestPointToPoint(mid, true, q); if (n.dot(mid.sub(q).normalize()) > -0.15) out.push(i, idx[t + 1], idx[t + 2]);
+  }
+  return out.length > idx.length * 0.35 && out.length < idx.length * 0.8 ? new Uint32Array(out) : idx;           // (a garment of one layer keeps all)
+}
+// The eyes on the far body: each corner has the colour its picture has there (white, iris, pupil), and they are thinned so that the edge of the iris stays
+const EYES = /high-?poly/i, eyesOf = new WeakMap();
+function eyeColours(o) {
+  const U = o.geometry.attributes.uv, t = o.material.map, n = o.geometry.attributes.position.count, out = new Float32Array(n * 3).fill(0.3); if (!U || !t || !t.image) return out;
+  try {
+    let d = eyesOf.get(t); if (!d) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, 128, 128); d = g.getImageData(0, 0, 128, 128).data; eyesOf.set(t, d); }
+    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]] * 0.62; }          // (in the shade of the lid and the lashes, which this body has not)
+  } catch { /* a picture that cannot be read: plain */ }
+  return out;
+}
+function thinEyes(g, colours, most) {
+  const p = g.attributes.position, F = new Float32Array(p.count * 3), idx = new Uint32Array(g.index.array); for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
+  try { const [x] = MeshoptSimplifier.simplifyWithAttributes(idx, F, 3, colours, 3, [3, 3, 3], null, most * 3, 0.2); if (x && x.length >= 3) return x; } catch { /* as they are */ } return idx;
+}
+// fine: the same body for a figure that is looked at from a few metres (game/onlookers.js), on every quality step
+export async function farBody(root, fine = false) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
   root.updateMatrixWorld(true);
-  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
+  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.name !== 'far_body' && !o.userData.joined && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
   if (skinned.length < 2) return null;
   const keyOf = (o) => o.skeleton.uuid + '#' + o.bindMatrix.elements.map((v) => v.toFixed(4)).join(',') + '#' + o.matrixWorld.elements.map((v) => v.toFixed(4)).join(',');
   const tally = new Map(); for (const o of skinned) tally.set(keyOf(o), (tally.get(keyOf(o)) || 0) + 1);
@@ -185,39 +288,53 @@ async function farBody(root) {
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
   if (!parts.length) return null;
-  const P = [], N = [], SI = [], SW = [], C = [], I = [];
+  // his own bow and spear come last: they can be put away while he holds something else (acting.js), and are left off then (render/crowd.js awayFar)
+  const rank = (o) => (/^Spear(Wood|Steel)/.test(baseName(o.material)) ? 2 : /^bow$/.test(o.name) ? 1 : 0), loose = [];
+  parts.sort((a, b) => rank(a) - rank(b));
+  const eyes = skinned.find((o) => keyOf(o) === main && EYES.test(o.material.name || '')); if (eyes) parts.unshift(eyes);          // (the simple face had two holes: beside a speaker it is seen from two metres)
+  const P = [], N = [], SI = [], SW = [], C = [], T = [], U = [], I = [], runs = [], pic = farPicture(parts);
   let base = 0;
+  // about a quarter of the triangles (the phone tier's low step, RQ.low: an eighth), and never more than FAR_MOST in all:
+  // the unpacked models of a computer have ten times those of a phone, and nine people far off were 249 000 triangles
+  const all = parts.reduce((n, o) => n + o.geometry.index.count / 3, 0), rough = RQ.low && !fine, share = Math.min(rough ? 0.12 : 0.25, FAR_MOST / all);
   for (const o of parts) {
     const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
     if (!nor || !si || !sw) continue;
-    const n = g.index.count;
-    let idx = new Uint32Array(g.index.array);
-    if (n / 3 > 400) {
+    const n = g.index.count, seeing = o === eyes ? eyeColours(o) : null;
+    let idx = seeing ? thinEyes(g, seeing, rough ? 110 : 220) : new Uint32Array(g.index.array); if (LINED.test(o.material.name || '')) idx = noLining(o, idx);
+    if (n / 3 > 400 && !seeing) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
-      // (the phone tier's low step, RQ.low: about an eighth)
-      const keep = RQ.low ? 0.12 : 0.25, least = RQ.low ? 150 : 300;
-      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, RQ.low ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
+      const want = Math.max(rough ? 150 : 300, Math.floor((n * share) / 3)) * 3;
+      try {
+        let [lod] = MeshoptSimplifier.simplify(idx, F, 3, want, rough ? 0.04 : 0.02, []);
+        if (lod.length > want * 2) { const [b] = MeshoptSimplifier.simplifySloppy(idx, F, 3, null, want, 0.05); if (b && b.length >= 3 && b.length < lod.length) lod = b; }      // (many loose pieces: the careful way cannot join them)
+        if (lod && lod.length >= 3) idx = lod;
+      } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
+    const v0 = base, cell = (pic && pic.cells.get(o.material)) || null, uv = cell && g.attributes.uv;
     for (const v of idx) {
       if (!remap.has(v)) {
         remap.set(v, base + remap.size);
         P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
         SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
-        C.push(col.r, col.g, col.b);
+        U.push(g.attributes.under ? g.attributes.under.array[v] : 0); if (seeing) C.push(seeing[v * 3], seeing[v * 3 + 1], seeing[v * 3 + 2]); else C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
       }
       I.push(remap.get(v));
     }
     base += remap.size;
+    if (base > v0 && rank(o)) { o.userData.farLoose = loose.length; loose.push({ v0, v1: base }); }
+    if (base > v0) runs.push({ v0, v1: base, mat: seeing ? 'far_eyes' : baseName(o.material), name: seeing ? 'far_eyes' : (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry();
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; if (loose.length) geo.userData.loose = loose;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
+  if (U.some((u) => u !== 0)) geo.setAttribute('under', new THREE.BufferAttribute(new Int8Array(U), 1, true));
   const a = parts[0];
-  const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body' }));
+  const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body', ...(pic ? { map: pic.map, color: new THREE.Color(4, 4, 4) } : {}) }));
   mesh.name = 'far_body'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.position.copy(a.position); mesh.quaternion.copy(a.quaternion); mesh.scale.copy(a.scale);
   mesh.bind(a.skeleton, a.bindMatrix);
@@ -236,9 +353,9 @@ function contactShadow(rig) {
     g.fillStyle = r; g.fillRect(0, 0, S, S); blobTex = new THREE.CanvasTexture(cv);
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
-    map: blobTex, transparent: true, depthWrite: false, opacity: 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    map: blobTex, transparent: true, depthWrite: false, opacity: RQ.light ? 0.85 : 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   }));
-  m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = 1;
+  m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = -3;
   rig.root.add(m); rig.contact = m;
 }
 
@@ -338,16 +455,101 @@ function bodyHeight(root, bones, box) {
   return y > 0.8 ? Math.min(h, y + 0.3) : h;
 }
 
-export async function loadCharacter(url, colours) {
+// A built character is read, merged and painted once and kept; every person who wears it is a copy that shares its
+// meshes, pictures and clips (a crowd of eight guards was eight times the same 10 MB of pictures on the graphics card,
+// and none was ever let go).  Each copy has its own bones and its own materials, so one can be dyed, hurt or undressed
+// without the others.  The bodies nobody has worn for a while are let go (KEEP), so a long game does not fill the memory.
+const store = new Map();               // url -> { ready, url, copies: Set<WeakRef>, used }
+const KEEP = () => (RQ.low ? 8 : RQ.phone ? 14 : 40);
+export const bodies = { loads: 0, copies: 0, dropped: 0, get kept() { return store.size; }, get list() { return [...store.values()].map((e) => ({ url: e.url, worn: worn(e) })); } };
+const inWorld = (o) => { let p = o; while (p.parent) p = p.parent; return p.isScene === true; };
+function worn(e) { let n = 0; for (const w of e.copies) { const r = w.deref(); if (!r) e.copies.delete(w); else if (inWorld(r.root)) n++; } return n; }
+function tidy() {
+  if (store.size <= KEEP()) return;
+  const now = performance.now();
+  for (const e of [...store.values()].sort((a, b) => a.used - b.used)) {
+    if (store.size <= KEEP()) break;
+    if (!e.body || now - e.used < 20000 || worn(e)) continue;
+    store.delete(e.url); bodies.dropped++;
+    // (a copy still kept somewhere, a guard sent home, comes back: its meshes and pictures are sent to the card again)
+    const tex = new Set();
+    e.body.root.traverse((o) => {
+      if (!o.isMesh) return; o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const v of Object.values(m)) if (v && v.isTexture) tex.add(v);
+    });
+    for (const t of tex) t.dispose();
+  }
+}
+async function readBody(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
+  if (RQ.light) await lighterParts(root);
+  timed('char_under', () => markBody(root));          // (which skin lies under his dhoti: render/under_cloth.js)
+  const tf = performance.now();
+  const far = RQ.light ? await farBody(root) : null;
+  span('char_far_body', performance.now() - tf);
+  if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
+  await markPeople(root, kindOf);
+  if (RQ.light) joinParts(root);
+  root.updateMatrixWorld(true);
+  const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
+  return { root, clips, far: !!far };
+}
+// a copy: its own nodes, bones (one skeleton for the parts that shared one) and materials; the same meshes and pictures
+function copyBody(src) {
+  const pair = new Map();
+  const twin = (o) => { const c = o.clone(false); pair.set(o, c); for (const k of o.children) c.add(twin(k)); return c; };
+  const root = twin(src.root); const skel = new Map(), mats = new Map();
+  const mat = (m) => {
+    let c = mats.get(m); if (c) return c;
+    c = m.clone(); if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) c.onBeforeCompile = m.onBeforeCompile;
+    if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;
+    if (m.forceSinglePass) c.forceSinglePass = true;
+    mats.set(m, c); return c;
+  };
+  let far = null; const hide = [], join = [];
+  for (const [o, c] of pair) {
+    if (o.isMesh && !o.userData.joined) c.material = Array.isArray(o.material) ? o.material.map(mat) : mat(o.material);
+    if (o.isSkinnedMesh) {
+      let s = skel.get(o.skeleton);
+      if (!s) { s = new THREE.Skeleton(o.skeleton.bones.map((b) => pair.get(b) || b), o.skeleton.boneInverses); skel.set(o.skeleton, s); }
+      c.bind(s, o.bindMatrix);
+    }
+    if (o.userData.joined) join.push([o, c]);
+    if (o.userData.far) far = c; if (o.userData.farHide) hide.push(c);
+  }
+  for (const [o, c] of join) wireJoined(c, o.parts.map((p) => pair.get(p)));
+  wireUnder(root);
+  return { root, far: far ? { mesh: far, hide } : null };
+}
+
+// a person taken out of the world: his bones' picture on the graphics card goes (made again if he comes back)
+export function releaseBody(rig) { if (rig && rig.root) rig.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
+
+// read a character in without anybody wearing it yet (src/game/preload.js)
+export async function prepareCharacter(url, colours) { const e = entryOf(url, colours); await e.ready; e.used = performance.now(); }
+export const bodiesKept = () => KEEP();
+function entryOf(url, colours) {
+  let e = store.get(url);
+  if (!e) {
+    e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
+    e.ready = readBody(url, colours).then((b) => { e.body = b; return b; });
+    e.ready.catch(() => store.delete(url));
+  }
+  return e;
+}
+export async function loadCharacter(url, colours) {
+  const e = entryOf(url, colours);
+  const src = await e.ready; e.used = performance.now(); bodies.copies++;
+  const { root, far } = copyBody(src); const clips = src.clips;
+  peopleLook(root, kindOf); rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
+  const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
+  return rig;
+}
+function dressRig(root, far, clips) {
   const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
-  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
-  const tf = performance.now();
-  const far = RQ.phone ? await farBody(root) : null;
-  span('char_far_body', performance.now() - tf);
-  const clips = (g.animations || []).filter((c) => c.tracks.length);
   if (clips.length) {
     hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
     const box = new THREE.Box3().setFromObject(root);
@@ -478,6 +680,7 @@ function turn(rig, name, axis, angle) {
 // fallback walk cycle made in code.
 export function pose(rig, phase, amount, breath = 0) {
   if (skip(rig)) return;                 // the phone tier: out of view or far, not this frame (src/render/crowd.js)
+  unpose(rig);
   if (rig.anim) { updateAnimator(rig, amount > 0 ? amount * (rig.anim.loco[0] ? rig.anim.loco[0].v : 1.4) : 0); return; }
   const s = Math.sin(phase), k = Math.min(1.6, amount);
   const legSwing = 0.38 * k, kneeBend = 0.55 * k, armSwing = 0.32 * k;
@@ -509,7 +712,7 @@ export class Labels {
       const far = it.cls.includes('poi') ? (this.poiFar || 600) : 60;
       const show = this.visible && (!this.filter || this.filter(it)) && (this.poi !== false || !it.cls.includes('poi')) && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dist < far;
       it.d.style.display = show ? 'block' : 'none';
-      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`, it.d._dist = dist;
     }
   }
 }
@@ -526,6 +729,7 @@ export function turnHead(rig, yaw, pitch = 0) {
       .map(([n, k]) => [rig.bones[n], k]).filter(([b]) => b && b.parent && driven.has(b.name));
   }
   for (const [b, k] of rig.headBones) {
+    holdBone(rig, b);
     b.parent.getWorldQuaternion(_pq);
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(rig.root.getWorldQuaternion(_hq));
     _wq.setFromAxisAngle(_up, yaw * k).multiply(_hq.setFromAxisAngle(right, pitch * k));
