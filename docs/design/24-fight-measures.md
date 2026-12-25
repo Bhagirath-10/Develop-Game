@@ -125,7 +125,7 @@ Steps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 
 | ch14_the_eighth_day_p/break_horse | men | 4 | 3 | 3 | 31 | 56 | in the goal (3 tries) |
 | ch14_the_eighth_day_p/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/clash | men | 7 | 3 | 3 | 25 | 38 | in the goal (3 tries) |
-| ch14_the_first_morning_k/the_banner | men (optional) | 4 | 1 | 0 | 100 | 100 | too hard (1 try) |
+| ch14_the_first_morning_k/the_banner | men (optional) | 4 | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_line | men | 4 | 3 | 3 | 27 | 29 | in the goal (3 tries) |
 | ch14_the_first_morning_k/the_turn | hold | - | 0 | 0 | - | - | never |
 | ch14_the_first_morning_k/the_walk | duel | 1 | 0 | 0 | - | - | not measured: it begins after another goal, only the honest play tells |
@@ -314,7 +314,6 @@ Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; 
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 2 | 0 17 32 | 17 | 57 | 8bea5c4 | gt_1 | 3931c9f4 | 12-24 16:02 |
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 2 | 0 11 57 | 11 | 64 | 4b27854 | gt_3 | 85ede03c | 12-24 17:14 |
 | ch14_the_first_morning_k/clash | men | 7 | normal | 3 | 3 | 25 38 44 | 38 | 46 | 76a62a4 | gt_6 | 3ad51cd0 | 12-24 17:41 |
-| ch14_the_first_morning_k/the_banner | men | 4 | normal | 1 | 0 | 100 | 100 | 15 | c3cf3bf | b-bs03 | e8d7fb9b | 12-25 02:02 |
 | ch14_the_first_morning_k/the_line | men | 4 | normal | 3 | 3 | 27 29 54 | 29 | 26 | 4b27854 | gt_4 | 51e7bea2 | 12-24 17:14 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 4 | 1 | 0 0 0 21 | 0 | 18 | b814312~ | bal_14h? | other player | 12-23 10:30 |
 | ch14_the_first_morning_p/breach | men | 4 | hard | 5 | 0 | 0 0 0 0 0 | 0 | 9 | d09b437~ | bal_14i | other player | 12-23 11:20 |

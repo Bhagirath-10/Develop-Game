@@ -57,7 +57,7 @@ for d in DIRS:
         for ch, diff, js in re.findall(r'balance ch(\S+) (easy|normal|hard) try \d+: (\{.*\})', t):
             try:
                 j = json.loads(js)          # (won in the first moment without a blow: the goal was over before the player stood there, no measure)
-                if j.get('empty') or (j.get('kind') in ('men', 'duel') and not j.get('win') and j.get('men') == 0 and j.get('low') == 100): continue          # (the test itself says that this try measured nothing; or nobody ever stood against him)
+                if j.get('empty') or (j.get('kind') in ('men', 'duel') and not j.get('win') and not j.get('men') and not j.get('who') and j.get('low') == 100): continue          # (the test itself says that this try measured nothing; or nobody ever stood against him)
                 if j.get('t', 9) >= 3 or j.get('swings') or j.get('shots'): got.setdefault((OLD.get(ch, ch), diff), []).append(j)
             except ValueError: pass
         for (fight, diff), L in got.items():
