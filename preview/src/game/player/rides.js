@@ -37,6 +37,7 @@ const OWNER = {
   rider: { body: 'npc_x_ride_horseman', name: 'npc_o_sadi', cloth: { Dhoti: [0.5, 0.44, 0.32], Uttariya: [0.36, 0.03, 0.02], Sash: [0.36, 0.03, 0.02] } },
   cart: { body: 'npc_x_ride_carter', name: 'npc_o_shakatika', cloth: { Dhoti: [0.62, 0.58, 0.48], Uttariya: [0.1, 0.16, 0.2], Sash: [0.1, 0.16, 0.2] } },
 };
+const STAY = 120;                // s: so long one of them stays when another kind has no room beside him (a phone)
 const FAR = 170;                 // further than this from the hero (and not his now): taken away
 const TAKE_HORSE = 2.6, TAKE_CART = 3.4;
 const RIDER_SPEED = 1.7, CART_SPEED = 1.0;
@@ -55,7 +56,7 @@ export class Rides {
     this.list = [];               // { id, kind, role, x (the horse or cart record mount.js drives), owner, os, ... }
     this.taken = null; this.stash = undefined; this.stashC = undefined;   // the hero's own horse / chariot while he is on another's
     this.max = RQ.phone ? 2 : 3; this.next = 0; this.t = 0; this.spawnT = 1.5; this.busy = false; this.seq = 0; this.lines = 0;
-    this.roles = ['tether', 'cart', 'rider'];
+    this.roles = ['tether', 'cart', 'rider']; this.turn = Math.floor(Math.random() * 3);
     this.log = []; this.crimes = [];
     this.off = typeof location !== 'undefined' && new URLSearchParams(location.search).get('rides') === '0';
   }
@@ -190,7 +191,7 @@ export class Rides {
         if (role === 'tether') { R.os = 'hold'; const side = V(Math.cos(yaw), 0, -Math.sin(yaw)); g.placeNpc(n, h.freeSpot(pos.clone().addScaledVector(side, 1.3), 2, 0.4).sub(g.root.position)); }
         else R.os = role === 'rider' ? 'ride' : 'drive';
       }
-      this.list.push(R);
+      R.born = this.t; this.list.push(R);
       this.log.push(`spawned ${R.id} ${role} ${Math.round(flatDist(pos, s.pos))} m`);
       return R;
     } catch (e) { this.log.push('spawn failed: ' + (e && e.message)); return null; } finally { this.busy = false; }
@@ -298,10 +299,13 @@ export class Rides {
       this.spawnT = 2;
       // (only out of the picture: doc 21 G6, looking back at 175 m they are still there)
       for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR && !inPicture(h.camera, R.x.pos, 2, FAR * 1.6)) this.despawn(R);
+      // (and where one kind has to wait: who has been there two minutes goes when he is well out of sight, and the next kind comes)
+      if (this.list.length >= this.max && this.max < this.roles.length) { const R = this.list.find((X) => !X.taken && !X.left && this.t - (X.born ?? this.t) > STAY && flatDist(X.x.pos, h.state.pos) > 45 && !inPicture(h.camera, X.x.pos, 2, FAR * 1.6)); if (R && !this.busy) this.despawn(R); }
       const quiet = !g || (!g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked());
       if (!this.busy && quiet && this.list.length < this.max && h.world.tiles.size) {
         const have = new Set(this.list.map((R) => R.role));
-        const role = this.roles.find((r) => !have.has(r)) || this.roles[this.next % this.roles.length];
+        // (the kinds take turns: with two at a time on a phone it was always the tied horse and the cart, and nobody ever saw a horseman)
+        const n = this.roles.length, k = [...this.roles.keys()].map((i) => (this.turn + i) % n).find((i) => !have.has(this.roles[i])) ?? this.turn % n, role = this.roles[k]; this.turn = k + 1;
         this.spawn(role).then((R) => { if (!R) this.spawnT = 8; });     // no place for it here: try again later
       }
     }

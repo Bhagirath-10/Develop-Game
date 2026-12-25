@@ -44,19 +44,21 @@ async function walk(cx, cy, r, roomy, seedNow, max) {
   const R = new M.Rides({ ...h, state: st, camera: cam, mount: {}, game: null, freeSpot: near.freeSpot }); R.max = max; if (!roomy) { R.roomy = () => true; }
   R.make = async (X, pos, yaw) => { const o = new T.Group(); X.x = { pos, yaw, speed: 0, wheelA: 0, grazeT: 0, H: { o }, C: { g: o, wheels: o }, horses: [] }; X.os = X.role === 'tether' ? 'hold' : X.role === 'rider' ? 'ride' : 'drive'; }; Object.defineProperty(R, 'scene', { value: { add() {}, remove() {} } }); Object.defineProperty(R, 'game', { value: null });
   R.step = (X, dt) => { if (X.os === 'ride' || X.os === 'drive') R.travel(X, dt); };
-  const sum = { cart: 0, rider: 0 }, met = { cart: new Set(), rider: new Set() }, dt = 0.1; let inIt = 0, n = 0;
+  const sum = { cart: 0, rider: 0 }, met = { cart: new Set(), rider: new Set() }, seen = new Set(), dt = 0.1; let most = 0;
   for (let t = 0; t < 300; t += dt) {
     const A = t * 2 / r; st.pos.set(C.x + Math.cos(A) * r, 0, C.z + Math.sin(A) * r); st.pos.y = w.heightAt(st.pos, false) ?? 0; st.camYaw = Math.atan2(-Math.sin(A), Math.cos(A)); cam.position.copy(st.pos).add(V(0, 2, 0)); cam.lookAt(cam.position.x + Math.sin(st.camYaw), cam.position.y, cam.position.z + Math.cos(st.camYaw)); cam.updateMatrixWorld(true);
     R.update(dt); while (R.busy) await new Promise((ok) => setTimeout(ok, 1));
-    for (const X of R.list) if (X.role !== 'tether') { n++; const d = Math.hypot(X.x.pos.x - st.pos.x, X.x.pos.z - st.pos.z); if (d < 100) sum[X.role] += dt; if (d < 30) met[X.role].add(X.id); }
+    for (const X of R.list) seen.add(X.role); most = Math.max(most, R.list.length);
+    for (const X of R.list) if (X.role !== 'tether') { const d = Math.hypot(X.x.pos.x - st.pos.x, X.x.pos.z - st.pos.z); if (d < 100) sum[X.role] += dt; if (d < 30) met[X.role].add(X.id); }
   }
-  Math.random = keep; return { carts_near: +(sum.cart / 300).toFixed(2), riders_near: +(sum.rider / 300).toFixed(2), met: met.cart.size + met.rider.size };
+  Math.random = keep; return { carts_near: +(sum.cart / 300).toFixed(2), riders_near: +(sum.rider / 300).toFixed(2), met: met.cart.size + met.rider.size, kinds: seen.size, rider: seen.has('rider'), most };
 }
 // (thirty: by eight of them the figure goes up and down by a fifth)
 const SEEDS = Array.from({ length: Number(process.env.WALKS || 30) }, (_, i) => 3 + 14 * i);
 for (const max of [2, 3]) for (const [town, x, y, r] of [['Hastinapura', 9.15, 9.35, 110], ["the potters' village", 8.5, 10.3, 60]]) {          // (2 on a phone, 3 on a computer: rides.js max)
   const add = (L) => ({ carts: +(L.reduce((a, q) => a + q.carts_near, 0) / L.length).toFixed(2), riders: +(L.reduce((a, q) => a + q.riders_near, 0) / L.length).toFixed(2), met: L.reduce((a, q) => a + q.met, 0) / L.length });
   const a = [], b = []; for (const s of SEEDS) { a.push(await walk(x, y, r, false, s, max)); b.push(await walk(x, y, r, true, s, max)); }
-  const was = add(a), is = add(b); check(`${town}, ${max === 2 ? 'phone' : 'computer'}: as many of them near him as before the repair (at least 80 in 100), ${SEEDS.length} walks of five minutes`, is.carts + is.riders >= 0.8 * (was.carts + was.riders), { before: was, now: is });
+  const was = add(a), is = add(b); if (max === 2) check(`${town}, phone: two at a time, and all three kinds were there in most walks`, b.every((q) => q.most <= 2) && b.filter((q) => q.kinds === 3).length > b.length / 2, { walks: b.length, all_three: b.filter((q) => q.kinds === 3).length, with_a_horseman: b.filter((q) => q.rider).length, most_at_once: Math.max(...b.map((q) => q.most)) });
+  check(`${town}, ${max === 2 ? 'phone' : 'computer'}: as many of them near him as before the repair (at least 80 in 100), ${SEEDS.length} walks of five minutes`, is.carts + is.riders >= 0.8 * (was.carts + was.riders), { before: was, now: is });
 }
 console.log(fail ? `FAILED: ${fail}` : 'PASSED'); process.exit(fail ? 1 : 0);
