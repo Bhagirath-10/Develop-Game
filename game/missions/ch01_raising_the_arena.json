@@ -87,6 +87,10 @@
           "target": "obj_thorn_bushes", "count": 4
         }
       ],
+      "on_exit": [
+        { "do": "despawn", "id": "obj_arena_stones" },
+        { "do": "despawn", "id": "obj_thorn_bushes" }
+      ],
       "next": "measure"
     },
     {
