@@ -32,7 +32,7 @@ export class SeenSpeaker {
     if (this.back && me && cur && cur.conv.id === e.conversation && this.calm() && cur.conv.lines.slice(e.index + 1).some((l) => l.speaker === this.with.npcId) && this.show('hero', e)) return;
     // (the next line is his too, or of another who is as hidden from where the player stands: the picture does not go to and fro)
     if (this.back) { if (ok && n.loaded && this.calm() && !this.sees(n, this.back.cam) && this.show(n, e)) return; this.stop(); }
-    if (ok) this.line = { e, n, t: 0, next: 0, wait: 2 };
+    if (ok) this.line = { e, n, at: performance.now(), next: 0, wait: 2 };
   }
   // no fight, no chase, no small game, nobody hunts him, and he stands
   calm() {
@@ -50,9 +50,9 @@ export class SeenSpeaker {
     if (!g.runner.dialogue.cur || g.runner.dialogue.cur.conv.id !== L.e.conversation || L.n.gone) { this.line = null; return; }
     if (g.runner.dialogue.paused || !L.n.loaded) return;
     if (L.wait-- > 0) return;          // (the first pictures of a line may still be another camera's: a cut, a flight)
-    L.t += dt; L.next -= dt; if (L.next > 0) return; L.next = EVERY_S;
+    L.next -= dt; if (L.next > 0) return; L.next = EVERY_S;
     if (this.sees(L.n, g.camera)) { this.line = null; return; }
-    if (L.t >= LOOK_S && this.calm()) { if (!this.show(L.n, L.e)) this.line = null; }
+    if (performance.now() - L.at >= LOOK_S * 1000 && this.calm()) { if (!this.show(L.n, L.e)) this.line = null; }
   }
   // the scene's camera for this line; false: from no side is he seen (then the picture stays the player's)
   show(n, e) {
