@@ -1236,7 +1236,7 @@ export class Game {
     const about = aboutOf(this, lines[e.index]); this.cine.who = { speaker, listener, e, about, tale: !speaker && tellerOf(e.speaker), told: speaker ? null : about || toldOf(this, lines, e.index, ent) }; lineActs(this, lines[e.index]);
   }
   // for the play tests: what is wrong with the picture of the one who speaks now (null: his face is well seen)
-  sceneFault(planned) { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener) : null; }
+  sceneFault(planned, nice = false) { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? shotFault(this, planned ? shotCamera(this) : this.camera, w.speaker, w.listener, nice) : null; }
   // how much of the picture's height the head of the one who speaks takes (preview/face_check.mjs)
   sceneHead() { const w = this.cine && this.cine.who; return w && w.speaker && !showsThing(this, w) ? headPart(this, shotCamera(this), w.speaker) : null; }
   // where the face of one in a scene really is: by the head bone, so one who sits, kneels, lies or stands on a chariot is
