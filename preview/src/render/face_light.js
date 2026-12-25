@@ -7,7 +7,7 @@ import { FACE } from './feel_look.js';
 const FIRE_M = 26;                       // how near a fire must be to be the one he is lit by
 const LEAST = 0.6, MOST = 1.05;          // how far from the camera's side the light comes (radians): never from the lens itself, never from behind him
 const UP = 0.3;                          // a fire's light comes from a little above the eyes, or it would draw a ghost's face
-const WARM = [1.0, 0.62, 0.34], MOON = [0.62, 0.76, 1.0], HOW = 1.0;
+const WARM = [1.0, 0.62, 0.34], MOON = [0.62, 0.76, 1.0], HOW = 1.0, HOW_MOON = 0.55;          // (the moon's is half a fire's: with a fire's strength bare shoulders at the muster of Matsya shone as if by a lamp on the camera)
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // from where the light comes: the bearing (x east, z south) of the fire seen from the face, brought round to the side of
@@ -19,7 +19,7 @@ export function lightFace(at, eye, night, fire, moon) {
   if (!at || night <= 0.01) { FACE.at.w = 0; return; }
   const a0 = Math.atan2(eye.x - at.x, eye.z - at.z), near = fire ? 1 - Math.min(1, Math.max(0, (fire.d - FIRE_M * 0.6) / (FIRE_M * 0.4))) : 0, from = near > 0 ? Math.atan2(fire.x - at.x, fire.z - at.z) : Math.atan2(moon.x, moon.z);
   const a = sideOf(a0, from), l = Math.hypot(1, UP), c = (i) => MOON[i] + (WARM[i] - MOON[i]) * near;
-  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: HOW * night }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: c(0), y: c(1), z: c(2) });
+  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: (HOW_MOON + (HOW - HOW_MOON) * near) * night }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: c(0), y: c(1), z: c(2) });
 }
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
