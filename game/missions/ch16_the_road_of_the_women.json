@@ -470,7 +470,10 @@
             "hi": "डाकुओं को भगाओ (3)।"
           },
           "target": "obj_road_bandits",
-          "count": 3
+          "count": 3,
+          "params": {
+            "strikes_at_once": 1
+          }
         }
       ],
       "fail": [

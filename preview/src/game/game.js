@@ -1619,7 +1619,7 @@ export class Game {
       if (!m) { m = this.makeMarker(mk); this.markers.set(id, m); this.root.add(m); }
       const p = this.blipPos(b); if (!p) continue;
       const v = this.onGround(this.kmToF0(p));
-      if (b.kind === 'npc') { const n = this.npcByMission(b.follow); if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
+      const n = b.kind === 'npc' ? this.npcByMission(b.follow) : null; if (b.kind === 'npc') { if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
       m.position.copy(v); m.visible = true;
       const dist = flat(v).distanceTo(flat(this.heroF0()));
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
@@ -1627,7 +1627,7 @@ export class Game {
       // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
-      m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > (b.follow ? 4.5 : GEM_M);          // (near a place its ring is enough: the gem stood man-high beside the people there)
+      m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
