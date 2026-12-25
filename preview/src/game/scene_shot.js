@@ -108,6 +108,7 @@ function meets(a, c, d, pad) {
   return best;
 }
 let cartN = 0;
+const TREED = new WeakSet();
 const GRID = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75], ray0 = new THREE.Raycaster(), CARTS = /cart|chariot|wagon|_car(_|$)/;
 const rayAt = (cam, x, y, far) => { const e = V(x, y, 0.5).unproject(cam).sub(cam.position); return e.multiplyScalar(far / e.length()); };
 // the beast in which the lens stands; or the one that fills the picture before him (`nice`), or null
@@ -123,6 +124,7 @@ function bodyFault(g, cam, who, f, name, nice, streets) {
 // it (of 24 points; before his chest counts for 8)
 function cartBefore(g, cam, f) {
   const c = cam.position, L = [...g.props.values()].filter((q) => q.obj && (q.car || CARTS.test(q.model || ''))).map((q) => q.obj); if (!L.length) return 0;
+  for (const o of L) if (!TREED.has(o)) { TREED.add(o); o.traverse((m) => { const q = m.isMesh && !m.isSkinnedMesh && m.geometry; if (q && !q.boundsTree && q.computeBoundsTree && q.attributes.position && q.attributes.position.count > 200) q.computeBoundsTree({ indirect: true }); }); }      // (25 rays a place, up to 60 places: 280 ms without)
   const far = f.distanceTo(c), hit = (d, m) => { ray0.set(c, d.clone().normalize()); ray0.camera = cam; ray0.near = 0; ray0.far = m; return ray0.intersectObjects(L, true).some((h) => !h.object.isSprite); };
   let n = hit(f.clone().add(V(0, -0.4, 0)).sub(c), far - 0.35) ? 8 : 0;
   for (const y of [-0.6, -0.35, -0.1, 0.3]) for (const x of [-0.8, -0.5, -0.17, 0.17, 0.5, 0.8]) if (hit(rayAt(cam, x, y, 1), far * 0.8)) n++;
