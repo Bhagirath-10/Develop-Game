@@ -28,7 +28,11 @@ const yawOf = (g, x) => (x === 'hero' ? g.state.yaw : x.yaw);
 export const liesThere = (x) => !!(x && x !== 'hero' && x.rig && x.rig.root && x.rig.root.rotation.x < -1.2);
 
 // what somebody carries or wears stiffly (a spear, a bundle of bows, a shield), not his skinned body
-function carried(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
+// while the picture of one line is chosen nobody moves: who stands near and what they carry is looked up once for all its places
+let memo = null;
+const once = (key, make) => { if (!memo) return make(); if (!memo.has(key)) memo.set(key, make()); return memo.get(key); };
+function carried(o) { return once(o, () => carriedBy(o)); }
+function carriedBy(o) { const out = []; if (o) o.traverse((m) => { if (m.isMesh && !m.isSkinnedMesh && m.visible) out.push(m); }); return out; }
 
 // how far somebody stands from the line between the camera and a face: a spear in his hand may cross it (a guard's spear
 // stood before Yudhishthira's face, and the guard was neither the speaker nor the listener)
@@ -84,8 +88,9 @@ function bigBefore(g, c, f, who, skip, lens) {
 const CAR = [-0.8, 0.5, 0.95, 0, 1.25], NAG = [[-1.1, 0.65, 0.25, 0, 1.6], [0.5, 1.3, 0.12, 1, 2.03]], OX = [[-1, 1.3, 0.31, 0, 1.65]];
 const BODY = { elephant: [[-1.5, 1.25, 0.83, 0, 3], [1.25, 1.75, 0.5, 1.4, 2.95], [1.75, 2.7, 0.3, 0.1, 2.45]], horse: NAG, bullock: OX, cow: OX }, LENS_IN = 0.2, FILLS = 0.1;       // (FILLS: so much of the picture, no more, may a beast before him cover)
 // every beast and car near a face: { x, y, z, yaw, B: its boxes, id, own: the speaker sits on it, big: an elephant }
-function bodiesNear(g, f, who, streets) {
-  const out = [], add = (x, y, z, yaw, kind, id, own) => { if (BODY[kind] && Math.hypot(x - f.x, z - f.z) < FAR + 9) out.push({ x, y, z, yaw, B: BODY[kind], id, own, big: kind === 'elephant' }); };
+function bodiesNear(g, f, who, streets) { return once(streets ? 'all beasts' : 'beasts', () => bodiesOf(g, f, who, streets)); }
+function bodiesOf(g, f, who, streets) {
+  const out = [], add = (x, y, z, yaw, kind, id, own, thing) => { if (BODY[kind] && Math.hypot(x - f.x, z - f.z) < FAR + 9) out.push({ x, y, z, yaw, B: BODY[kind], id, own, big: thing || kind === 'elephant' }); };
   const team = (x, y, z, yaw, id, own) => { if (Math.hypot(x - f.x, z - f.z) > FAR + 9) return; const s = Math.sin(yaw), k = Math.cos(yaw); out.push({ x, y, z, yaw, B: [CAR], id, own }); for (const [lx, lz] of TEAM) add(x + lx * k + lz * s, y, z - lx * s + lz * k, yaw, 'horse', id, own); };
   for (const n of g.npcs.values()) {
     if (n.gone || !n.pos || n.rideOn || (n.obj && n.obj.visible === false)) continue; const kind = n.animalObj ? n.animalId : n.mountObj && n.role ? n.role.mount : ''; if (!kind) continue;
@@ -95,9 +100,9 @@ function bodiesNear(g, f, who, streets) {
   }
   const M = mount(g), H = M.horse, on = who === 'hero'; if (M.chariot && M.chariot.pos) team(M.chariot.pos.x, M.chariot.pos.y, M.chariot.pos.z, M.chariot.yaw || 0, 'the hero', on && !!M.driving); if (H && H.pos) add(H.pos.x, H.pos.y, H.pos.z, H.yaw || 0, H.elephant ? 'elephant' : 'horse', 'the hero', on && !!M.riding);
   // (and the beasts that stand there as a thing of the mission: a string of six horses, a goat)
-  for (const q of g.props ? g.props.values() : []) { const H = !q.gone && q.look && q.obj && q.obj.visible !== false && q.look.userData.herd; if (H) for (const b of H) { const o = b.o.getWorldPosition(V()), z = b.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), b.kind, `a string (${q.id || q.model})`, false); } }
+  for (const q of g.props ? g.props.values() : []) { const H = !q.gone && q.look && q.obj && q.obj.visible !== false && q.look.userData.herd; if (H) for (const b of H) { const o = b.o.getWorldPosition(V()), z = b.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), b.kind, `a string (${q.id || q.model})`, false, true); } }
   for (const q of g.props ? g.props.values() : []) if (isCart(q)) { let car = null; q.obj.traverse((m) => { car = car || (m.userData.car && m.userData.car.horses && m.userData.car.horses.length ? m : null); }); if (!car) continue;
-    for (const h of car.userData.car.horses) { const o = h.o.getWorldPosition(V()), z = h.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), 'horse', `a car (${q.id || q.model})`, false); } }
+    for (const h of car.userData.car.horses) { const o = h.o.getWorldPosition(V()), z = h.o.getWorldDirection(V()); add(o.x, o.y, o.z, Math.atan2(z.x, z.z), 'horse', `a car (${q.id || q.model})`, false, true); } }
   const herd = streets && g.world.animals && g.world.animals.live; if (herd) for (const { o, id } of herd.values()) if (BEAST[id] && o.visible) add(o.position.x, o.position.y, o.position.z, o.rotation.y, id, `the street (${id})`, false);
   return out;
 }
@@ -116,17 +121,18 @@ const CARTS_AT = 40;        // so many places are looked at for one without a ca
 // the wood of the carts and cars that stand there, each mesh with a tree of its triangles (without: 280 ms a line); their teams are
 // bodies (bodiesNear): a ray through the skin of a horse moves every one of its triangles first (35 s for one line beside a car)
 const isCart = (q) => q.obj && !q.gone && q.obj.visible !== false && (q.car || CARTS.test(q.model || ''));
-function cartMeshes(g) {
-  const out = []; for (const q of g.props.values()) if (isCart(q)) q.obj.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh || !m.visible || !m.geometry.attributes.position) return; const G = m.geometry; if (!G.boundsTree && G.computeBoundsTree && G.attributes.position.count > 200) G.computeBoundsTree({ indirect: true }); out.push(m); });
-  return out;
-}
+const wood = (m) => m.isMesh && !m.isSkinnedMesh && m.geometry.attributes.position;
+const woodOf = (g, key, which) => once(key, () => { const out = []; for (const q of g.props.values()) if (which(q)) q.obj.traverse((m) => { if (wood(m) && m.visible) out.push(m); }); return out; });
+// (a cart gets its trees as it is stood there, not in the picture a line begins with: game.js spawnProp)
+export function cartReady(q) { if (isCart(q)) q.obj.traverse((m) => { const G = wood(m) && m.geometry; if (G && !G.boundsTree && G.computeBoundsTree && G.attributes.position.count > 200) G.computeBoundsTree({ indirect: true }); }); }
+const cartMeshes = (g) => woodOf(g, 'carts', isCart), thingMeshes = (g) => woodOf(g, 'things', (q) => q.obj);
 const GRID = [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75], ray0 = new THREE.Raycaster(), CARTS = /cart|chariot|wagon|_car(_|$)/;
 const rayAt = (cam, x, y, far) => { const e = V(x, y, 0.5).unproject(cam).sub(cam.position); return e.multiplyScalar(far / e.length()); };
 // the beast in which the lens stands; or the one that fills the picture before him (`nice`), or null
 function bodyFault(g, cam, who, f, name, nice, streets) {
   const c = cam.position, all = bodiesNear(g, f, who, streets), d = f.clone().sub(c), len = d.length();
-  for (const a of all) if (meets(a, c, V(0, 0, 0), LENS_IN) !== null) return `the camera stands in the beast of ${a.id}`;
-  for (const a of all) if (a.big && !a.own) { const t = meets(a, c, d, 0.08); if (t !== null && t * len < len - 0.35) return `the beast of ${a.id} covers ${name}`; }
+  if (nice !== 'only') for (const a of all) if (meets(a, c, V(0, 0, 0), LENS_IN) !== null) return `the camera stands in the beast of ${a.id}`;
+  if (nice !== 'only') for (const a of all) if (a.big && !a.own) { const t = meets(a, c, d, 0.08); if (t !== null && t * len < len - 0.35) return `the beast of ${a.id} covers ${name}`; }
   if (!nice) return null;
   const others = all.filter((a) => !a.own); if (others.length) { let n = 0, id; for (const x of GRID) for (const y of GRID) { const r = rayAt(cam, x, y, len * 0.85), a = others.find((b) => meets(b, c, r, 0) !== null); if (a) { n++; id = a.id; } } if (n > FILLS * GRID.length ** 2) { coverN = n; return `the beast of ${id} fills the picture before ${name}`; } }
   return null;
@@ -192,25 +198,28 @@ export function shotFault(g, cam, who, listener, nice, beasts = true) {
   const name = who === 'hero' ? 'the hero' : who.npcId || who.id;
   if (who !== 'hero' && !who.loaded) return `${name} has no body yet`;
   const f = g.face(who), c = cam.position, p = f.clone().project(cam);
-  if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
-  if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
-  if (!liesThere(who) && Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
-  const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
-  // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
-  if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
-  for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  const hard = nice !== 'only';       // ('only': this place has been looked at without `nice` just now)
+  if (hard) {
+    if (p.z > 1 || Math.abs(p.x) > 0.8 || p.y > 0.72 || p.y < -0.42) return `the face of ${name} is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
+    if (f.distanceTo(c) > FAR) return `${name} is ${f.distanceTo(c).toFixed(0)} m away`;
+    if (!liesThere(who) && Math.abs(wrap(Math.atan2(c.x - f.x, c.z - f.z) - yawOf(g, who))) > 1.75) return `${name} has turned away`;
+    const at = headAt(g, c, who); if (at) return `the camera stands in the face of ${at === 'hero' ? 'the hero' : at.npcId || at.id}`;
+    // (the hero has a shield and a bow on his back, the listener stands sideways to the picture)
+    if (who !== 'hero' && covers(g.face('hero'), c, f, heroSits(g), listener === 'hero' ? 0 : 0.18)) return `the hero covers ${name}`;
+    for (const n of g.npcs.values()) if (n !== who && !n.gone && n.loaded && n.pos && covers(g.face(n), c, f, false, n === listener ? 0 : 0.06)) return `${n.npcId || n.id} covers ${name}`;
+  }
   const body = bodyFault(g, cam, who, f, name, nice, beasts); if (body) return body;
   const big = bigBefore(g, c, f, who, null, nice); if (big) return `the beast of ${big.npcId || big.id} covers ${name}`;
-  if (beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
+  if (hard && beasts) { const b = beastBefore(g, c, f); if (b) return `a ${b} covers ${name}`; }
   const ray = new THREE.Raycaster(), d = f.clone().sub(c), len = d.length(); ray.set(c, d.divideScalar(len)); ray.camera = cam; ray.near = 0; ray.far = Math.max(0.1, len - 0.35);
-  for (const q of g.props.values()) if (q.obj && ray.intersectObject(q.obj, true).some((h) => !h.object.isSprite)) return `${q.model} covers ${name}`;
+  if (hard) { ray.firstHitOnly = true; const T = ray.intersectObjects(thingMeshes(g), false); ray.firstHitOnly = false; if (T.length) { let o = T[0].object; const q = [...g.props.values()].find((x) => { for (let m = o; m; m = m.parent) if (m === x.obj) return true; return false; }); return `${q ? q.model : 'a thing'} covers ${name}`; } }
   const obj = (x) => (x === 'hero' ? g.c.hero.obj : x && x.obj), near = [...new Set([who, listener, ...[...g.npcs.values()].filter((n) => !n.gone && n.loaded && n.pos && n.obj && besides(g.face(n), c, f) < 1.1)])].filter(Boolean);
   // (a long thing, a spear or a bow in his own hand, also close before his face; there a crown or an earring is no fault)
   const held = (x) => { const l = carried(obj(x)); if (!l.length) return false; ray.far = Math.max(0.1, len - 0.1); return ray.intersectObjects(l, false).some((h) => h.distance < len - 0.35 || longOne(h.object)); };
-  for (const x of near) if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
+  if (hard) for (const x of near) if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries covers ${name}`;
   if (nice && (coverN = cartBefore(g, cam, f)) > 1) return `a cart stands before ${name}`;
-  const ground = g.world.heightAt(c, false); if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
-  if (!g.lineOfSight(c, f) || !g.lineOfSight(f, c)) return `a wall covers ${name}`;
+  const ground = hard ? g.world.heightAt(c, false) : null; if (ground !== null && ground !== undefined && c.y < ground + 0.15) return 'the camera is in the ground';
+  if (hard && (!g.lineOfSight(c, f) || !g.lineOfSight(f, c))) return `a wall covers ${name}`;
   // (a spear held before the face: thin, so also a little to the left and right of the line)
   if (nice) for (const x of near) { const parts = carried(obj(x)); if (parts.length) for (const s of [-0.07, 0.07, -0.14, 0.14]) { const q = d.clone().multiplyScalar(len).add(V(-d.z, 0, d.x).multiplyScalar(s)); ray.set(c, q.normalize()); if (held(x)) return `what ${x === 'hero' ? 'the hero' : x.npcId || x.id} carries stands before the face of ${name}`; } }
   if (nice) for (const n of ['hero', ...g.npcs.values()]) {
@@ -300,13 +309,14 @@ const beastNear = (g, who) => { const L = g.world.animals && g.world.animals.liv
 // (is no side good, then not the one where the lens stands in a head or in a beast)
 const WORST = /^the camera stands in/;
 // the best way to show a line: { way, fault }
-function choose(g, w, speaker, listener, beasts) {
+function choose(g, w, speaker, listener, beasts) { memo = new Map(); try { return best(g, w, speaker, listener, beasts); } finally { memo = null; } }
+function best(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind, tried = 0;
   for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
     const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !(plain.carts > 4)) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first || (fault && WORST.test(first.fault) && !WORST.test(fault))) first = { way, fault }; if (fault) continue;
-    const less = shotFault(g, eye, speaker, listener, true, beasts), carts = /^a cart stands|fills the picture/.test(less || '') ? coverN : 0;
+    const less = shotFault(g, eye, speaker, listener, 'only', beasts), carts = /^a cart stands|fills the picture/.test(less || '') ? coverN : 0;
     if (!less) { plain = { way, fault }; break; } if (carts && ++tried > CARTS_AT) break; if (!plain || (carts && plain.carts > carts)) plain = { way, fault, carts };       // (carts on every side: where the least of them is seen)
   }
   return plain || first;
@@ -324,6 +334,7 @@ export function sceneShot(g, w) {
     let first = choose(g, w, speaker, listener, true); w.beasts = true; if (first.fault && beastNear(g, speaker)) { first = choose(g, w, speaker, listener, false); w.beasts = false; }
     for (let i = 0; i < 2 && !first.fault && !w.way && w.speaker; i++) { see(g, eye, place(g, first.way, speaker, listener, false)); if (!stepsBack(g, eye, speaker, listener)) break; const next = choose(g, w, speaker, listener, w.beasts); if (!next.fault) first = next; }
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
+    const ms = performance.now() - now; if (!g.shotWorst || ms > g.shotWorst.ms) g.shotWorst = { ms: Math.round(ms * 10) / 10, line: w.e ? `${w.e.conversation} ${w.e.index}` : '' };          // (the longest choice so far: the checks read it)
   }
   const p = place(g, w.way, speaker, listener, !w.speaker);
   // (he turned round to the other after the picture was chosen, or another stepped before him: his back spoke, or a skirt.

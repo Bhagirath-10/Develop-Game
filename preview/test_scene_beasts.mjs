@@ -6,7 +6,7 @@
 //   node preview/test_scene_beasts.mjs        (no browser)
 import * as THREE from 'three';
 import { TalkRoom } from './src/game/talk_room.js';
-import { sceneShot, shotCamera, shotFault, carBack } from './src/game/scene_shot.js';
+import { sceneShot, shotCamera, shotFault, carBack, cartReady } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -78,6 +78,14 @@ for (const [name, mount] of [['the horses of his own car', { driving: true, char
 { const L = d.clone().normalize(), o = new THREE.Object3D(); o.position.set(p0[0] - L.x * 1.05 + L.z * 0.75, 0, p0[2] - L.z * 1.05 - L.x * 0.75); o.rotation.y = across[2]; const herd = () => ({ model: 'horse_string_x6', obj: new THREE.Object3D(), look: { userData: { herd: [{ o, kind: 'horse' }] } } });
   const was = world([]); at(was); was.g.props.set('s', herd()); const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), m = world([]); m.g.props.set('s', herd()); at(m); const f2 = shotFault(m.g, shotCamera(m.g), m.who, 'hero', true);
   check('a string of horses before the lens: seen, another side is taken', /string/.test(f || '') && !f2 && m.w.fault === null, [f, f2]); }
+// how long a picture may take: a yard with 30 things, three carts and a car with its pair on every side of him, no free place.  No ray goes
+// through a horse's skin (each moves all its triangles first: 35 s for one line beside a car), and the choice stays under 50 ms
+{ const { computeBoundsTree, acceleratedRaycast } = await import('three-mesh-bvh'); THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
+  let skins = 0; const skin = () => { const o = new THREE.SkinnedMesh(new THREE.SphereGeometry(0.6, 80, 60), new THREE.MeshBasicMaterial()); o.raycast = () => { skins++; }; return o; };
+  const yard = () => { const m = world([]); for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 1.2 + (i % 5) * 0.8, o = new THREE.Group(), look = new THREE.Group(); look.position.set(Math.sin(a) * r, 0.4, Math.cos(a) * r); look.add(new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.06, 24, 90))); o.add(look); let model = 'jar';
+      if (i < 4) { model = i < 3 ? 'ox_cart' : 'chariot_two_horse'; const h = skin(); h.position.set(0, 0, 2); look.add(h); look.userData.car = { horses: [{ o: h }] }; look.scale.setScalar(1.6); } o.updateMatrixWorld(true); m.g.props.set('p' + i, { id: 'p' + i, model, car: i < 4, obj: o, look }); cartReady(m.g.props.get('p' + i)); } return m; };
+  at(yard()); const T = []; for (let k = 0; k < 9; k++) { const m = yard(), t = performance.now(); at(m); T.push(performance.now() - t); } T.sort((a, b) => a - b);
+  check('a yard full of things and cars: no ray through a skin, the picture is chosen in less than 50 ms', skins === 0 && T[4] < 50, [skins, T.map((x) => +x.toFixed(1))]); }
 { const m = world([[...across, 'goat']]); check('a goat hides nobody', same(at(m), p0)); }
 // the street's beasts round a person of the story who stands at (0, 0), the player `away` metres from him
 const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2, 0], [2.9, 0], [5, 0]].map(([x, z], i) => { const o = new THREE.Object3D(); o.position.set(x + 100, 0, z); return ['c' + i, { id: 'cow', o }]; }));
