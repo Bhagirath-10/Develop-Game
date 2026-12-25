@@ -1,0 +1,228 @@
+{
+ "started": "2026-12-25T01:18:54.606Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch10_the_doorkeeper/courier_chase, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_doorkeeper",
+      "stage": "courier_chase",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       55
+      ],
+      "median": 55
+     }
+    },
+    {
+     "name": "balance ch11_the_gandharva_grove/k_looters, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_the_gandharva_grove",
+      "stage": "k_looters",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       71
+      ],
+      "median": 71
+     }
+    },
+    {
+     "name": "balance ch12_the_festival_of_brahma/the_cutpurse, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch12_the_festival_of_brahma",
+      "stage": "the_cutpurse",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch13_deed_envoys_road/ferry_bank, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_deed_envoys_road",
+      "stage": "ferry_bank",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       87
+      ],
+      "median": 87
+     }
+    },
+    {
+     "name": "balance ch13_prep_check_fords/watcher_runs, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch13_prep_check_fords",
+      "stage": "watcher_runs",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch13_the_camp_ditches_p/bank_slip, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_the_camp_ditches_p",
+      "stage": "bank_slip",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       94
+      ],
+      "median": 94
+     }
+    },
+    {
+     "name": "balance ch13_the_camp_ditches_p/boy_runs, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch13_the_camp_ditches_p",
+      "stage": "boy_runs",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch13_the_envoys_road_k/river_toughs, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch13_the_envoys_road_k",
+      "stage": "river_toughs",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       95
+      ],
+      "median": 95
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch10_the_doorkeeper/courier_chase": {
+     "mission": "ch10_the_doorkeeper",
+     "stage": "courier_chase",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      55
+     ],
+     "median": 55
+    },
+    "ch11_the_gandharva_grove/k_looters": {
+     "mission": "ch11_the_gandharva_grove",
+     "stage": "k_looters",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      71
+     ],
+     "median": 71
+    },
+    "ch12_the_festival_of_brahma/the_cutpurse": {
+     "mission": "ch12_the_festival_of_brahma",
+     "stage": "the_cutpurse",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch13_deed_envoys_road/ferry_bank": {
+     "mission": "ch13_deed_envoys_road",
+     "stage": "ferry_bank",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      87
+     ],
+     "median": 87
+    },
+    "ch13_prep_check_fords/watcher_runs": {
+     "mission": "ch13_prep_check_fords",
+     "stage": "watcher_runs",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch13_the_camp_ditches_p/bank_slip": {
+     "mission": "ch13_the_camp_ditches_p",
+     "stage": "bank_slip",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      94
+     ],
+     "median": 94
+    },
+    "ch13_the_camp_ditches_p/boy_runs": {
+     "mission": "ch13_the_camp_ditches_p",
+     "stage": "boy_runs",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch13_the_envoys_road_k/river_toughs": {
+     "mission": "ch13_the_envoys_road_k",
+     "stage": "river_toughs",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      95
+     ],
+     "median": 95
+    }
+   }
+  }
+ },
+ "passed": false
+}
