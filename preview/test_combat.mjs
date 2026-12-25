@@ -61,13 +61,13 @@ async function balance(R, check) {
     const [m, st] = f.split('/'), def = JSON.parse(fs.readFileSync(new URL(`../game/missions/${m}.json`, import.meta.url), 'utf8')), stage = def.stages.find((x) => x.id === st); const kinds = [(x) => x.type === 'defeat' && (x.count || 1) > 1, (x) => x.type === 'drive_chariot' && (x.params || {}).seconds, (x) => x.type === 'defeat', (x) => x.type === 'defend' || x.type === 'survive'], o = stage && kinds.map((k) => stage.objectives.find(k)).find(Boolean);      // (a group; a battle from the chariot: he drives, below; one man; only to stand or outlast: fight_measures.py lists them the same way)
     if (!o) throw new Error(`BALANCE_FIGHTS: ${f} has no fight`); // (where he is when it begins: the fight's own place, else another goal's of the stage, else where the stage before ended)
     const way = wayTo(def, st), at = [stage, ...way.slice().reverse().map((id) => def.stages.find((x) => x.id === id))].map((x) => (x.objectives || []).filter((q) => !q.optional).map((q) => q.location).filter(Boolean)), place = o.location || at[0][0] || (at.slice(1).find((l) => l.length) || []).pop() || null;
-    FIGHTS[f] = [m, st, place, way, o.id, ['men', 'drive', 'duel', 'hold'][kinds.findIndex((k) => k(o))]];
+    FIGHTS[f] = [m, st, place, way, o.id, ['men', 'drive', 'duel', 'hold'][kinds.findIndex((k) => k(o))], !o.location && stage.objectives.some((q) => q !== o && !q.optional && q.type === 'go_to' && q.location === place) ? 45 : 0];      // (last: is the stage over when he comes to that place, he starts so many metres short of it: set down on the banner of ch14, the_banner was done in the same second and nobody was fought)
   }
   const chs = (process.env.BALANCE || process.env.BALANCE_FIGHTS || Object.keys(FIGHTS).join(',')).split(','); const tries = Number(process.env.BALANCE_TRIES || 5);
   const diff = process.env.BALANCE_DIFF || 'normal'; const dset = { easy: 'katha', normal: 'yoddha', hard: 'maharathi' }[diff];
   R.balance = {};
   for (const ch of chs) {
-    const [mid, stage, place, before, goal] = FIGHTS[ch];
+    const [mid, stage, place, before, goal, , short] = FIGHTS[ch];
     const ctx = await browser.newContext({ ...playwright.devices['Pixel 7 landscape'] }); const page = await ctx.newPage(); page.setDefaultTimeout(240000);
     page.on('pageerror', (e) => R.errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${mid}`, { waitUntil: 'load' });
@@ -75,7 +75,7 @@ async function balance(R, check) {
     const E = (fn, a) => page.evaluate(fn, a);
     const rows = [];
     for (let k = 0; k < tries; k++) {
-      await E(async ([m, st, pl, ds, bf, goal, wp, human]) => {
+      await E(async ([m, st, pl, ds, bf, goal, wp, human, short]) => {
         const W = window.__preview, g = W.game._game, h = W.hero._h; document.body.dataset.difficulty = ds;
         if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit();
         g.sys.heroHp = 100; h.moves.bala = 100; for (const n of [...g.npcs.values()]) if (n.tac) g.despawnNpc(n.id);
@@ -85,9 +85,9 @@ async function balance(R, check) {
         g.sys.hpFloor = 60; try {
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
-        if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); }
+        if (!at(st)) { if (pl) W.game.teleport(pl, 1.2, short); W.game.army().jump(st); if (short) W.game.teleport(pl, 1.2, short); }
         // (the stage before asks him which way he goes: left without an answer it went on by itself, the other way: the banner stage was never seen, he stood in the_line)
-        for (let i = 0; i < 6 && ((g.runner.ctx.def.stages.find((x) => x.id === [].concat(bf || []).at(-1)) || {}).next || []) instanceof Array; i++) { await new Promise((r) => setTimeout(r, 700)); if (!at(st)) W.game.army().jump(st); }
+        for (let i = 0; i < 6 && ((g.runner.ctx.def.stages.find((x) => x.id === [].concat(bf || []).at(-1)) || {}).next || []) instanceof Array; i++) { await new Promise((r) => setTimeout(r, 700)); if (!at(st)) { W.game.army().jump(st); if (short) W.game.teleport(pl, 1.2, short); } }
         } finally { g.sys.hpFloor = 0; } g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, hand: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw'); if (wp === 'bow') h.weapons.arrows = 24;
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
@@ -167,7 +167,7 @@ async function balance(R, check) {
           if (tgt.tac.d > 1.6) { const p = g.sceneOf(tgt.pos); const to = p.clone().sub(h.state.pos).setY(0); const L = to.length(); if (L > 1.5) h.state.pos.addScaledVector(to.normalize(), Math.min(L - 1.4, 3.6 * dt)); return; }
           if (!h.melee.attack && h.melee.canAct()) { h.melee.lock = h.actorFor('mission', tgt); h.melee.light(); }
         };
-      }, [mid, stage, place, dset, before || null, goal || null, process.env.BALANCE_WEAPON || null, HUMAN]);
+      }, [mid, stage, place, dset, before || null, goal || null, process.env.BALANCE_WEAPON || null, HUMAN, short]);
       const end = Date.now() + 1500000;          // (the whole battle of ch12 takes over 200 s of the game's time)
       if (process.env.BALANCE_SHOT) { await E(() => { window.__bot.shot = 'yes'; }); await page.waitForFunction(() => window.__bot.looks > 0.3 || window.__bot.end, null, { timeout: 300000 }); for (let i = 0; i < 6; i++) { await page.screenshot({ path: path.join(OUT, `waits_${mid}_${k}_${i}.png`) }); console.log('    waits ' + JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, me = g.heroF0(), b = [...document.querySelectorAll('.fws')].filter((e) => e.style.display === 'block').map((e) => `${e.textContent} ${e.style.left} ${e.style.top}`); return { t: +window.__bot.t.toFixed(1), says: b, men: [...g.npcs.values()].filter((n) => n.waits).map((n) => [n.id, +n.pos.distanceTo(me).toFixed(1), !!n.rig, !!(n.obj && n.obj.visible), !!(n.tac && n.tac.mounted), +(n.speed || 0).toFixed(1)]) }; }))); await sleep(1200); } await E(() => { window.__bot.shot = 'done'; }); }
       let b; for (;;) { await sleep(2000); b = await E(() => { const B = window.__bot; return { end: B.end, low: Math.round(Math.min(100, ...B.hp)), t: Math.round(B.t), most: B.most, who: [...B.who], n: B.n, held: B.held === undefined ? undefined : Math.round(B.held), good: window.__preview.game._game.sys.rathin.felled, shot: window.__preview.game._game.sys.rathin.shots, by: B.by, far: B.far, atk: Object.fromEntries(Object.entries(B.atk).map(([k, v]) => [k, Math.round(v)])), took: B.kinds, rolls: B.own.rolls, blocked: B.own.blocked || 0, parried: B.own.parry || 0, hurt: B.own.hurt || 0, swings: B.own.swings, shots: B.own.shots, hits: B.own.hits, hand: Object.fromEntries(Object.entries(B.hand).map(([k, v]) => [k, Math.round(v)])), fists_why: B.why, seat: Object.fromEntries(Object.entries(B.seat).map(([k, v]) => [k, Math.round(v)])), charges: B.ch.length, gap_s: B.ch.slice(1).map((t, i) => Math.round((t - B.ch[i]) * 10) / 10).sort((a, b) => a - b), sign_s: B.signs.map((x) => Math.round(x * 10) / 10).sort((a, b) => a - b), unseen_s: Math.round(B.unseen * 10) / 10, block_s: Math.round(B.own.block_s || 0), blows: (window.__preview.hero._h.melee.log || []).length }; }); if (b.end || Date.now() > end) break; }
