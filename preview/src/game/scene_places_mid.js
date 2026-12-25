@@ -243,7 +243,7 @@ export const SETS_MID = {
   // between them up to the porch, those who serve, the great pots on the hearth, lamps and strings of cloth over them; and apart from
   // them all, at the far end, the Nishada woman and her five sons round one mat.  Only in that stage: the house burns after it.
   lac_feast: {
-    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
+    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
     make(T) {
       const plate = (x, z) => { const y = T.y(x, z) + 0.035; part(T.P, new THREE.CylinderGeometry(0.25, 0.22, 0.02, 9), C.leaf, x, y, z); part(T.P, new THREE.SphereGeometry(0.11, 7, 4, 0, PI * 2, 0, PI / 2), C.linen, x, y + 0.01, z); part(T.P, new THREE.CylinderGeometry(0.05, 0.035, 0.05, 7), C.ochre, x + 0.13, y + 0.03, z + 0.08); part(T.P, new THREE.CylinderGeometry(0.055, 0.035, 0.09, 7), C.clay, x - 0.2, y + 0.04, z + 0.2); };
       for (const s of [-1, 1]) {
@@ -476,14 +476,21 @@ export const SETS_MID = {
   // over the road, flags.  The wall of the town stands behind it in the east.
   gate_ground: {
     see: 150, keep: 210, crowd: { bodies: 5, tris: 420 },
-    make(T) {
-      stall(T, -11.6, 4.6, 2.1, C.linen, GOODS.fruit); stall(T, -12.4, -1.6, 1.5, C.ochre, GOODS.grain); stall(T, -10.4, -7.6, 1.0, C.blue, GOODS.pots); stall(T, 9.4, -11.4, -0.5, C.red, GOODS.flowers);
-      tree(T, 3.4, -15, 5.2, 9.8, 81); part(T.P, new THREE.CylinderGeometry(2.1, 2.3, 0.45, 14), 0xb09070, 3.4, T.y(3.4, -15) + 0.18, -15); T.thing('jar', 6, -13); T.thing('jar', 6.5, -13.4, 0, null, C.dark); T.thing('bench', -1.8, -12.8, 0.1);
-      T.chariot(12.6, 3.4, 2.4, true); T.beast('bullock', 14.8, 6, 2.2, 0); for (const [x, z, n] of [[12.4, -2.6, 0], [13.1, -2.2, 1], [12.7, -3.3, 2]]) T.thing('sack', x, z, n); T.thing('chest', 11.4, -3.6, 0.5); T.thing('rolls', 12, -4.4, 0.2); T.box('timber', 2.2, 0.45, 0.7, 14.2, T.y(14.2, 9), 9, 0.4);
-      sub(T, -1, 14.6, 0.35, (Q) => { for (const k of [-1, 1]) { Q.pillar(k * 3.4, 0, Q.y(k * 3.4, 0) + 5, 0.2); Q.flag(k * 4.8, 0, 7.4, k < 0 ? C.red : C.ochre, 2.2); } Q.box('timber', 8.2, 0.28, 0.32, 0, Q.y(0, 0) + 4.95, 0); for (let i = 0; i < 17; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(PI), i % 2 ? C.leaf : C.ochre, -3.2 + i * 0.4, Q.y(0, 0) + 4.72 - 0.1 * Math.sin(i * 0.4), 0.1); });
-      pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
+    crowdIn: { farewell: { bodies: 6, tris: 1400 } },
+    // the sons of Pandu leave for good (ch18): no market, no bunting; the people of the city stand still on the side of the walls, the way to the road is free
+    state: (g) => (g.def && g.def.id === 'ch18_the_caravan_from_dwaraka' && g.runner && g.runner.state !== 'idle' ? 'farewell' : 'on'),
+    make(T, state) {
+      const bye = state === 'farewell';
+      if (!bye) { stall(T, -11.6, 4.6, 2.1, C.linen, GOODS.fruit); stall(T, -12.4, -1.6, 1.5, C.ochre, GOODS.grain); stall(T, -10.4, -7.6, 1.0, C.blue, GOODS.pots); stall(T, 9.4, -11.4, -0.5, C.red, GOODS.flowers); }
+      tree(T, 3.4, -15, 5.2, 9.8, 81); part(T.P, new THREE.CylinderGeometry(2.1, 2.3, 0.45, 14), 0xb09070, 3.4, T.y(3.4, -15) + 0.18, -15); T.thing('bench', -1.8, -12.8, 0.1);
+      if (!bye) { T.thing('jar', 6, -13); T.thing('jar', 6.5, -13.4, 0, null, C.dark);
+      T.chariot(12.6, 3.4, 2.4, true); T.beast('bullock', 14.8, 6, 2.2, 0); for (const [x, z, n] of [[12.4, -2.6, 0], [13.1, -2.2, 1], [12.7, -3.3, 2]]) T.thing('sack', x, z, n); T.thing('chest', 11.4, -3.6, 0.5); T.thing('rolls', 12, -4.4, 0.2); T.box('timber', 2.2, 0.45, 0.7, 14.2, T.y(14.2, 9), 9, 0.4); }
+      sub(T, -1, 14.6, 0.35, (Q) => { for (const k of [-1, 1]) { Q.pillar(k * 3.4, 0, Q.y(k * 3.4, 0) + 5, 0.2); if (!bye) Q.flag(k * 4.8, 0, 7.4, k < 0 ? C.red : C.ochre, 2.2); } Q.box('timber', 8.2, 0.28, 0.32, 0, Q.y(0, 0) + 4.95, 0); if (!bye) for (let i = 0; i < 17; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(PI), i % 2 ? C.leaf : C.ochre, -3.2 + i * 0.4, Q.y(0, 0) + 4.72 - 0.1 * Math.sin(i * 0.4), 0.1); });
+      if (!bye) pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: day,
+    people(T, state) {
+      if (state === 'farewell') { for (let q = 0; q < 6; q++) for (let i = 0; i < 3; i++) { const a = -0.42 + q * 0.31 + i * 0.068 + (q % 2) * 0.03, R = 14.4 + (q * 5 % 3) * 0.7 + (i === 1 ? 0.9 : 0); T.watch(Math.cos(a) * R, Math.sin(a) * R, 0, 0, (i + q) % 4 === 2 ? 'attend' : 'idle'); } return; }
+      for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: (h, state) => state === 'farewell' || day(h),
   },
   // The resting place at the ford of the Hindon (ch04, ch06): a shed for travellers, a tree, a cart, stakes that show the way through the water.
   ford_rest: {
@@ -545,6 +552,13 @@ export const SETS_MID = {
   // Where Karna prays at the river, before dawn (ch13): an old wall of the ghat, broken; boats drawn up; reeds along the water.
   prayer_bank: { see: 130, keep: 180, state: only('ch13_kuntis_message'), make(T) { for (const [x, z] of [[-10.4, 3], [-19, -5.4], [-17, 13], [-30, 3.4]]) cover(T, 'wall', x, z); for (const [x, z] of [[9.5, -13], [11, 14.6]]) cover(T, 'boat', x, z); for (const [x, z] of [[-3, -18], [4, 23], [22, -21], [21, 27], [-12, 27], [-11, -28]]) cover(T, 'reeds', x, z); } },
 
+  // The reed ford by night (ch13), the watchers' post in the middle: the stakes from bank to bank, clumps of reeds in the shallows
+  // to stop behind while the men look, and their fire up the bank
+  khandava_ford: { see: 200, keep: 250, state: only('ch13_deed_envoys_road'), make(T) {
+    for (const [x, z] of [[-26, -9], [-18, -8], [-37, -10], [-49, -11], [-24, -25], [-41, -27], [-13, 8], [-20, 14]]) cover(T, 'reeds', x, z);
+    for (let i = 0; i < 16; i++) { const x = -135 + i * 8, z = -35 + i * 1.12, y = T.y(x, z), top = Math.max(y, T.sea ?? y) + 1.35 + 0.15 * (i % 3); T.stick(C.wood, [x, y - 0.3, z], [x + 0.08 * (i % 3 - 1), top, z], 0.085, 0.07, 6); T.box(C.linen, 0.2, 0.34, 0.2, x + 0.07 * (i % 3 - 1), top - 0.3, z); }          // (pale rags on them: they are to be found at night)
+    T.fire(5.5, 23, 0.7); for (const [x, z, a] of [[7.6, 23.6, 1.2], [4.6, 25, 0.2]]) T.thing('logs', x, z, a);          // (the watchers' fire, where they go back to: seen from the far bank)
+  } },
   // The reeds before the Pramana banyan (ch11, the Kaurava's way): from where he leaves the road to where he hears the fire.
   // Kumbhaka's stacks of pyre wood by the ferry hamlet, on the side the player comes from (test_cover.mjs)
   kumbhaka_wood: { see: 130, keep: 180, state: only('side_w_snake_catcher'), make(T) { for (const [r, k] of [[8.2, 0], [13.5, 2.4], [14, -3], [19.5, 0.4], [25, 3.6], [25.5, -3]]) cover(T, 'woodpile', -0.78 * r + 0.63 * k, 0.63 * r + 0.78 * k); } },

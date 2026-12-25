@@ -361,7 +361,9 @@
           "params": {
             "faction": "sindhu",
             "spare_fleeing": true,
-            "spared_counter": "fleeing_spared"
+            "spared_counter": "fleeing_spared",
+            "strikes_at_once": 1,
+            "wave_of": 5
           }
         },
         {

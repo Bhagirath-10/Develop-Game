@@ -1,10 +1,11 @@
 // The air a mission asks for (set_weather): a nearer haze and its light, nothing else; no particles, no new shader, no
-// more draws.  dust_storm is yellow and near, storm_far is grey.  Every other name is clear air: the plain 'dust' of the
-// battles of chapters 15 and 16 too, their fights were tuned with a clear view.
+// more draws.  dust_storm is yellow and near, storm_far is grey, forest_fire brown.  Every other name is clear air: the
+// plain 'dust' of the battles of chapters 15 and 16 too, their fights were tuned with a clear view.
 // col: the haze's colour by day; near: how much of a thing at 60 m the haze hides (0..1); sky: how much of the sky at the
 // horizon; glow, sun: what is left of the glow toward the sun and of the sunlight
 export const AIR = {
   dust_storm: { col: [0.80, 0.60, 0.34], near: 0.62, sky: 1.6, glow: 0.12, sun: 0.5 },
+  forest_fire: { col: [0.43, 0.32, 0.22], near: 0.17, sky: 1.5, glow: 0.35, sun: 0.5 },
   storm_far: { col: [0.40, 0.44, 0.50], near: 0.06, sky: 0.95, glow: 0.35, sun: 0.7 },
 };
 export const airOf = (name) => (Object.hasOwn(AIR, name || '') ? name : null);

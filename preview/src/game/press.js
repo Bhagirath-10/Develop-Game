@@ -62,8 +62,9 @@ export class Press {
     const O = this.on, g = this.g, km = O.d.location && this.sys.ctx.resolveLocation(O.d.location), to = km ? flat(g.kmToF0(km)).sub(flat(hero)) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); if (to.lengthSq() < 0.25) to.set(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); to.normalize(); const side = V(to.z, 0, -to.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
     const from = hero.clone().addScaledVector(to, ahead).addScaledVector(side, 11 + Math.random() * 5); x.path = null; this.sys.moveThing(x, g.onGround(from)); x.pr.dir = side.clone().multiplyScalar(-1).addScaledVector(to, -0.35).normalize(); x.pr.left = 26; x.pr.hit = false;
   }
+  // (while a scene of the story runs nobody presses on, nobody is counted, nobody runs into him: he cannot answer it)
   move(x, hero, dt) {
-    const O = this.on, g = this.g; if (!O) { x.speed = 0; return true; } const q = x.pr, d = flat(x.pos).distanceTo(flat(hero));
+    const O = this.on, g = this.g; if (!O || g.cine) { x.speed = 0; return true; } const q = x.pr, d = flat(x.pos).distanceTo(flat(hero));
     if (O.kind === 'run') {
       if (!x.loaded || q.left <= 0 || d > 45) { this.lane(x, hero, 7 + Math.random() * 14); return true; }
       const sp = 4.6; q.left -= sp * dt; this.sys.step(x, x.pos.clone().addScaledVector(q.dir, 4), dt, sp, 0);
