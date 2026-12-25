@@ -3,19 +3,30 @@
 // times slower).  The scenes are put on one after the other: the stages before are entered, their people stood there, the scene
 // begun.  Only the pictures with a fault are drawn, into out/scene_count.
 //   node test_scene_count.mjs       (after: npm run build)   COUNT_PART=1/20 (this part of all scenes)
-//        COUNT=mission:stage:conversation/mission:stage:conversation   COUNT_DRAW=1 (every picture)   COUNT_MS=50
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
+//        COUNT_LIST=1 (only the names)   COUNT=mission:stage:conversation/mission:stage:conversation   COUNT_DRAW=1 (every picture)   COUNT_MS=150 (on a shared machine; the made-up yard of test_scene_beasts.mjs keeps to 50)
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs'; import { roleOf, taskAct } from './src/game/acting_rules.js';
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_count'), E = process.env, MS = Number(E.COUNT_MS || 50); fs.mkdirSync(OUT, { recursive: true });
+const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_count'), E = process.env, MS = Number(E.COUNT_MS || 150); fs.mkdirSync(OUT, { recursive: true });
 // all scenes: [mission, stage, conversation], those a stage begins with, ends with or an objective plays
-const DIR = path.join(HERE, '..', 'game', 'missions'), every = [];
+// COUNT_SET: busy = somebody there rides, stands on a car, sits or lies, or a beast or a cart stands within 10 m; plain = the rest
+const DIR = path.join(HERE, '..', 'game', 'missions'), every = [], PLACE = new Map(JSON.parse(fs.readFileSync(path.join(HERE, '..', 'game', 'world', 'locations.json'), 'utf8')).locations.map((l) => [l.id, l]));
+const near = (a, b) => { if (a === b) return true; const A = PLACE.get(a), B = PLACE.get(b); return !!(A && B && JSON.stringify(A.at) === JSON.stringify(B.at) && A.offset_m && B.offset_m && Math.hypot(A.offset_m[0] - B.offset_m[0], A.offset_m[1] - B.offset_m[1]) < 10); };
+const LOW = /^(sit|lie|sleep|kneel|dead|wounded|bound|pray_fire|cook|mourn)/, BEAST = /elephant|horse|bullock|cow|cattle|herd|mule|(^|_)ox(_|$)|cart|chariot|wagon|caravan/;
+const HERO_UP = ['ch07_deed_captive_kings:c_freedom', 'ch05_word_of_the_bride:c_potters_house'];          // (seen in a play: he stood on his car behind a king who sat; Bhima sat down later)
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
-  const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), scenes = new Set((d.dialogue || []).filter((c) => c.kind === 'cutscene').map((c) => c.id));
-  for (const s of d.stages || []) { const text = JSON.stringify([s.on_enter, s.on_exit, s.objectives]); for (const c of scenes) if (text.includes(`"${c}"`)) { every.push([d.id, s.id, c]); scenes.delete(c); } }
+  const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), open = new Map((d.dialogue || []).filter((c) => c.kind === 'cutscene').map((c) => [c.id, c])), st = new Map((d.stages || []).map((s) => [s.id, s])), there = new Map(), seen = new Set(), q = [d.start_stage]; let where = (d.giver || {}).location;
+  const play = (c, s) => { const conv = open.get(c); if (!conv) return; open.delete(c); const at = conv.hero_at || where, L = conv.lines, who = new Set(L.map((l) => l.speaker));
+    const busy = HERO_UP.includes(`${d.id}:${c}`) || L.some((l) => LOW.test(l.anim || '') || (l.acts || []).some((a) => LOW.test(a.act))) || [...there.values()].some((n) => (who.has(n.npc) || near(n.at, at)) && (n.big || LOW.test(n.act || ''))); every.push([d.id, s.id, c, busy]); };
+  const run = (A, s) => { for (const a of A || []) {
+    if (a.do === 'spawn_npc') { const r = roleOf(a.model || '', a.id, a.npc) || {}; there.set(a.id, { npc: a.npc, model: a.model, at: a.location, act: r.act, big: !!(r.mount || r.animal || r.animals) || BEAST.test(a.model || '') }); } else if (a.do === 'spawn_prop') there.set(a.id, { at: a.location, big: BEAST.test(a.model || '') && !/wheel|harness|dead/.test(a.model) });
+    else if (a.do === 'despawn') there.delete(a.id); else if (a.do === 'set_npc_task' && there.has(a.id)) { const n = there.get(a.id), r = roleOf(n.model || '', a.id, n.npc) || {}; n.act = taskAct(a.task, r) || r.act; } if (a.conversation) play(a.conversation, s); } };
+  while (q.length) { const s = st.get(q.shift()); if (!s || seen.has(s.id)) continue; seen.add(s.id); run(s.on_enter, s); for (const o of s.objectives || []) { if (o.location) where = o.location; if (o.target) play(o.target, s); if (o.params && o.params.conversation) play(o.params.conversation, s); } run(s.on_exit, s); JSON.stringify([s.next, s.branches, s.objectives], (k, v) => { if (typeof v === 'string' && st.has(v)) q.push(v); return v; }); }
+  for (const s of st.values()) { const text = JSON.stringify([s.on_enter, s.on_exit, s.objectives]); for (const c of [...open.keys()]) if (text.includes(`"${c}"`)) play(c, s); }          // (reached another way: a failed stage, a choice)
 }
-const [part, of] = (E.COUNT_PART || '1/1').split('/').map(Number), LIST = E.COUNT ? E.COUNT.split('/').map((x) => x.split(':')) : every.filter((x, i) => i % of === part - 1);
-console.log(`${LIST.length} scenes of ${every.length}`);
-const server = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), R = [], open = [];
+const SET = E.COUNT_SET, mine = every.filter((x) => !SET || x[3] === (SET === 'busy'));
+const [part, of] = (E.COUNT_PART || '1/1').split('/').map(Number), LIST = E.COUNT ? E.COUNT.split('/').map((x) => x.split(':')) : mine.filter((x, i) => i % of === part - 1);
+console.log(`${LIST.length} scenes of ${every.length}, ${every.filter((x) => x[3]).length} of them busy`); if (E.COUNT_LIST) { console.log(LIST.map((x) => x.slice(0, 3).join(':')).join('\n')); process.exit(0); }
+const T0 = Date.now(), server = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), R = [], open = [];
 for (const [id, stage, conv] of LIST) {
   const page = await (await b.newContext({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true })).newPage(); page.setDefaultTimeout(200000); let seen = 0;
   try {
@@ -57,5 +68,5 @@ for (const [id, stage, conv] of LIST) {
 }
 await b.close(); server.close?.(); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ lines: R, open }, null, 1));
 const n = (f) => R.filter(f).length, slow = [...R].sort((a, c) => c.ms - a.ms)[0], beast = (x) => /beast|cart|horse|cow|bullock/.test(x.ill || ''), name = (x) => `${x.id} ${x.conv} ${x.i}`;
-console.log(`COUNT ${R.length} lines, ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; the speaker not seen ${n((x) => x.fault)}; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
+console.log(`COUNT ${R.length} lines, ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
 const bad = R.filter((x) => x.cut.length || x.fault || x.ms >= MS || beast(x)); console.log(bad.length || !R.length ? `SCENE COUNT: ${bad.length} FAILED` : 'SCENE COUNT: PASSED'); process.exit(bad.length || !R.length ? 1 : 0);
