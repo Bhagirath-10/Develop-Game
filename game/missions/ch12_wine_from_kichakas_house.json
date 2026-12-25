@@ -382,6 +382,8 @@
           "radius_m": 25,
           "time_limit_s": 60,
           "params": {
+            "after": "lure",
+            "stay_in_radius_m": 25,
             "lamps": [
               "night_guards"
             ],

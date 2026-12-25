@@ -857,7 +857,7 @@
           "id": "raiders_ford",
           "npc": "npc_s_samshaptaka",
           "model": "trigarta_riders_x16",
-          "location": "loc_banganga_ford"
+          "location": "loc_banganga_far_bank"
         },
         {
           "do": "play_dialogue",
