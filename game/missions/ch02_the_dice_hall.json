@@ -65,13 +65,18 @@
     {
       "id": "go_hall",
       "on_enter": [
-        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "minister", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
-        { "do": "spawn_npc", "id": "players", "npc": "npc_a_dice_player", "model": "townsman", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_hall_back" },
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_loser_seat" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat" },
+        { "do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1" },
+        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat" },
         { "do": "set_npc_task", "id": "kshema", "task": "sit" },
-        { "do": "set_npc_task", "id": "shakuni", "task": "sit" }
+        { "do": "set_npc_task", "id": "shakuni", "task": "sit" },
+        { "do": "perform", "id": "cheat", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "krita", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "player_1", "act": "sit", "target": "loc_dice_table", "loop": true },
+        { "do": "perform", "id": "shakuni", "act": "sit", "target": "loc_dice_table", "loop": true }
       ],
       "objectives": [
         {
@@ -92,7 +97,6 @@
       "id": "play",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
         { "do": "show_hint", "text": { "key": "hint.ch02d.dice", "en": "Watch the hands, not the heap", "hi": "ढेर नहीं, हाथ देखिए" } }
       ],
       "objectives": [
@@ -106,7 +110,7 @@
           "id": "play_dice", "type": "minigame",
           "hud": { "key": "m.ch02d.o.play", "en": "Win the spear (best of three)", "hi": "भाला जीतिए (तीन में दो)" },
           "target": "npc_x_dice_cheat", "minigame": "dice",
-          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "opponent_cheats": true }
+          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "lost_flag": "ch02_dice.lost_game", "opponent_cheats": true }
         }
       ],
       "next": [
@@ -129,21 +133,79 @@
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch02d.o.hand", "en": "You have lost. What now?", "hi": "तुम हार गए। अब क्या?" }, "params": { "conversation": "c_hand" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_school_spear" } ],
-      "next": [
-        { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "outside" },
-        { "goto": "shakuni" }
-      ]
+      "next": [ { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "the_fist" }, { "goto": "shakuni" } ]
+    },
+    {
+      "id": "the_fist",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_exposed" } ],
+      "objectives": [
+        { "id": "watch_fist", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.fist", "en": "The keeper opens his hand", "hi": "रक्षक उसका हाथ खोलता है" }, "params": { "conversation": "c_exposed" }, "show_blip": false }
+      ],
+      "next": "cheat_runs"
+    },
+    {
+      "id": "cheat_runs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "passer_1", "npc": "npc_a_townswoman", "model": "townswoman", "location": "loc_dice_run_passer_1" },
+        { "do": "spawn_npc", "id": "passer_2", "npc": "npc_a_porter", "model": "porter", "location": "loc_dice_run_passer_2" },
+        { "do": "spawn_npc", "id": "passer_3", "npc": "npc_a_water_carrier", "model": "water_carrier", "location": "loc_dice_run_passer_3" },
+        { "do": "spawn_prop", "id": "obj_lane_cart", "model": "ox_cart", "location": "loc_dice_run_cart" },
+        { "do": "perform", "id": "passer_2", "act": "hold_torch", "loop": true },
+        { "do": "set_npc_task", "id": "cheat", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_runs" }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cheat",
+          "type": "follow",
+          "hud": { "key": "m.ch02d.o.runs", "en": "The cheat runs to friends! Catch him", "hi": "ठग साथियों की ओर भागा! पकड़िए" },
+          "target": "obj_cheat",
+          "location": "loc_dice_friends_lane",
+          "radius_m": 6,
+          "params": {
+            "head_start_m": 8, "catch_m": 3, "lost_flag": "ch02_dice.cheat_ran", "lose_distance_m": 48, "lost_after_s": 6,
+            "route": [ "loc_dice_run_1", "loc_dice_run_2", "loc_dice_run_3", "loc_dice_run_4", "loc_dice_run_5", "loc_dice_run_6", "loc_dice_run_7", "loc_dice_run_8", "loc_dice_friends_lane" ],
+            "jars": [ "loc_dice_run_jars_1", "loc_dice_run_jars_2", "loc_dice_run_jars_3" ],
+            "people": [ "passer_1", "passer_2", "passer_3" ], "tire_s": 26, "tire_m": 152
+          }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "cheat", "task": "idle" }, { "do": "perform", "id": "cheat", "act": "afraid", "loop": true } ],
+      "next": [ { "if": { "type": "flag", "flag": "ch02_dice.cheat_ran", "equals": true }, "goto": "the_lane" }, { "goto": "caught" } ]
+    },
+    {
+      "id": "caught",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_caught" } ],
+      "objectives": [
+        { "id": "hold_cheat", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.caught", "en": "You have him by the arm", "hi": "उसकी बाँह तुम्हारे हाथ में है" }, "params": { "conversation": "c_caught" }, "show_blip": false }
+      ],
+      "next": "the_lane"
+    },
+    {
+      "id": "the_lane",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "cheat" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_lane_cheat" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_lane_kshema" },
+        { "do": "spawn_npc", "id": "friend_1", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_lane_friend_1" },
+        { "do": "spawn_npc", "id": "friend_2", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_lane_friend_2" },
+        { "do": "play_cutscene", "conversation": "c_lane" }
+      ],
+      "objectives": [
+        { "id": "watch_lane", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.blocked", "en": "Two men block the lane", "hi": "दो आदमी गली रोके खड़े हैं" }, "params": { "conversation": "c_lane" }, "show_blip": false }
+      ],
+      "next": "outside"
     },
     {
       "id": "outside",
-      "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "friend_1", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
-        { "do": "spawn_npc", "id": "friend_2", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
         { "do": "set_npc_task", "id": "friend_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "friend_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_lane" }
+        { "do": "perform", "id": "cheat", "act": "afraid", "loop": true }
       ],
       "objectives": [
         {
@@ -182,8 +244,16 @@
     {
       "id": "return_spear",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 140 }, { "do": "play_dialogue", "conversation": "c_kshema" } ],
+      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 150 }, { "do": "play_dialogue", "conversation": "c_kshema" }, { "do": "spawn_npc", "id": "watchman", "npc": "npc_x_night_watchman", "model": "guard_night_torch", "location": "loc_school_armoury" }, { "do": "set_npc_task", "id": "watchman", "task": "stand_guard" }, { "do": "show_hint", "text": { "key": "hint.ch02d.watch", "en": "A watchman. Crouch and wait.", "hi": "पहरेदार। झुकिए और रुकिए।" } } ],
       "objectives": [
+        {
+          "id": "slip_in",
+          "type": "reach_unseen",
+          "hud": { "key": "m.ch02d.o.slip", "en": "Slip past the night watchman", "hi": "रात के पहरेदार से बचकर निकलिए" },
+          "location": "loc_school_armoury",
+          "radius_m": 4,
+          "params": { "watchers": ["watchman"], "detect_meter_s": 2.0, "seen_flag": "ch02_dice.watch_saw", "half_seen_flag": "ch02_dice.watch_half" }
+        },
         {
           "id": "spear_back", "type": "deliver",
           "hud": { "key": "m.ch02d.o.return", "en": "Put the spear back by dawn", "hi": "भोर से पहले भाला रखिए" },
@@ -191,6 +261,19 @@
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "count_fast" }, { "do": "take_item", "item": "item_school_spear" } ],
+      "next": [ { "if": { "type": "flag", "flag": "ch02_dice.watch_saw", "equals": true }, "goto": "the_watchman" }, { "goto": "news" } ]
+    },
+    {
+      "id": "the_watchman",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "answer_watch",
+          "type": "choose",
+          "hud": { "key": "m.ch02d.o.watch", "en": "The watchman holds up his torch", "hi": "पहरेदार ने मशाल उठाई" },
+          "params": { "conversation": "c_watchman" }
+        }
+      ],
       "next": "news"
     },
     {
@@ -313,9 +396,20 @@
     },
     {
       "id": "c_exposed",
-      "kind": "scripted",
+      "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.1", "en": "Open your hand. A nut not from my heap. In the king's hall!", "hi": "हाथ खोलो। मेरे ढेर की नहीं। राजा की शाला में!" } },
+        {
+          "speaker": "narrator", "text": { "key": "d.ch02d.exp.quiet", "en": "The hall goes quiet.", "hi": "शाला में सन्नाटा छा जाता है।" },
+          "view": "cheat", "view_m": 3.4, "acts": [ { "id": "cheat", "act": "fist" }, { "id": "krita", "act": "tend", "target": "cheat", "near": 0.95 }, { "id": "player_1", "act": "listen" } ]
+        },
+        {
+          "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.open", "en": "Open your hand.", "hi": "हाथ खोलो।" },
+          "hand": "cheat", "anim": "tend", "acts": [ { "id": "cheat", "act": "fist" } ]
+        },
+        {
+          "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.1", "en": "A nut not from my heap. In the king's hall!", "hi": "यह गुठली मेरे ढेर की नहीं। राजा की शाला में!" },
+          "hand": "cheat", "anim": "stern", "acts": [ { "id": "cheat", "act": "palm" } ]
+        },
         { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.2", "en": "His winnings go back. The spear to the boy. You, out!", "hi": "उसकी जीत लौटाओ। भाला लड़के को। तुम, बाहर!" } },
         { "speaker": "npc_x_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.exp.3", "en": "Outside, armoury boy. My friends would like to meet you.", "hi": "बाहर मिलना, शस्त्रागार वाले। मेरे दोस्त तुमसे मिलना चाहेंगे।" } }
       ]
@@ -343,23 +437,24 @@
     },
     {
       "id": "c_lane",
-      "kind": "scripted",
-      "interrupt": "drop",
+      "kind": "cutscene",
+      "hero_at": "loc_dice_lane_hero",
       "lines": [
-        { "speaker": "npc_x_dice_cheat_friend", "mood": "angry", "text": { "key": "d.ch02d.lane.1", "en": "There he is, sharp eyes. Let us dull them.", "hi": "वह रहा, तेज़ आँखों वाला। इन्हें धुँधला करें।" } },
-        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02d.lane.2", "en": "I have your back! This time I have your back!", "hi": "मैं तुम्हारे साथ हूँ! इस बार मैं तुम्हारे साथ हूँ!" } }
+        { "speaker": "npc_x_dice_cheat_friend", "to": "hero", "mood": "angry", "acts": [ { "id": "friend_2", "act": "proud", "target": "hero" }, { "id": "cheat", "act": "afraid" } ], "text": { "key": "d.ch02d.lane.1", "en": "There he is, sharp eyes. Let us dull them.", "hi": "वह रहा, तेज़ आँखों वाला। इन्हें धुँधला करें।" } },
+        { "speaker": "npc_o_kshema", "to": "hero", "mood": "urgent", "text": { "key": "d.ch02d.lane.2", "en": "I have your back! This time I have your back!", "hi": "मैं तुम्हारे साथ हूँ! इस बार मैं तुम्हारे साथ हूँ!" } }
       ]
     },
     {
       "id": "c_shakuni",
       "kind": "cutscene",
+      "hero_at": "loc_dice_before_guest",
       "lines": [
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
-        { "speaker": "npc_o_krita", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here. Do not bow so low. I am only a guest.", "hi": "लड़के। इधर आओ। इतना मत झुको। मैं बस अतिथि हूँ।" } },
+        { "speaker": "npc_o_krita", "to": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "Most men watch the heap. You watched the hands. Rare.", "hi": "ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। दुर्लभ।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.4", "en": "I only wanted my friend's spear back, lord.", "hi": "मुझे बस अपने दोस्त का भाला वापस चाहिए था, स्वामी।" } },
-        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
-        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone here wants one thing back. That keeps the hall full.", "hi": "यहाँ हर कोई कुछ वापस चाहता है। इसीलिए शाला भरी रहती है।" } },
+        { "speaker": "npc_shakuni", "to": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "One day the stakes will be higher than a spear. Remember me.", "hi": "एक दिन दाँव भाले से बड़ा होगा। मुझे याद रखना।" } }
       ]
     },
     {
@@ -385,6 +480,53 @@
         { "speaker": "p_sainik", "mood": "proud", "text": { "key": "d.ch02d.news.6", "en": "We march?", "hi": "हम कूच करेंगे?" } },
         { "speaker": "npc_o_armoury_master", "mood": "sad", "text": { "key": "d.ch02d.news.7", "en": "You march, boy. Tell your mother before the sun is high.", "hi": "तुम कूच करोगे, लड़के। सूरज चढ़ने से पहले अपनी माँ को बता देना।" } }
       ]
+    },
+    {
+      "id": "c_caught",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_dice_cheat", "to": "hero", "mood": "afraid", "shot": "two", "anim": "held",
+          "text": { "key": "d.ch02d.caught.1", "en": "Let go! My arm! Let go!", "hi": "छोड़ो! मेरी बाँह! छोड़ो!" },
+          "acts": [ { "id": "cheat", "act": "held", "target": "hero", "near": 1.12, "side": true, "seconds": 20 }, { "id": "hero", "act": "grip", "seconds": 20 } ]
+        },
+        { "speaker": "p_sainik", "to": "npc_x_dice_cheat", "mood": "angry", "anim": "grip", "text": { "key": "d.ch02d.caught.2", "en": "How many boys have you robbed with that nut?", "hi": "उस गुठली से कितने लड़कों को लूटा है?" } },
+        { "speaker": "npc_x_dice_cheat", "to": "hero", "mood": "angry", "anim": "held", "text": { "key": "d.ch02d.caught.3", "en": "Ask my friends. They stand behind you.", "hi": "मेरे दोस्तों से पूछो। वे तुम्हारे पीछे खड़े हैं।" } }
+      ]
+    },
+    {
+      "id": "c_runs",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_dice_cheat",
+          "mood": "angry",
+          "text": { "key": "d.ch02d.runs.1", "en": "Brothers! The armoury boy wants a beating!", "hi": "भाइयो! शस्त्रागार वाले को पिटाई चाहिए!" }
+        }
+      ]
+    },
+    {
+      "id": "c_watchman",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_night_watchman",
+          "mood": "stern",
+          "text": { "key": "d.ch02d.watch.1", "en": "Who goes to the armoury before the conch?", "hi": "शंख से पहले शस्त्रागार कौन जाता है?" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": { "key": "d.ch02d.watch.truth", "en": "A friend's spear. I bring it home.", "hi": "मित्र का भाला। मैं उसे लौटा रहा हूँ।" },
+          "effects": [ { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch02_dice.told_watch", "value": true } ]
+        },
+        {
+          "id": "nuts",
+          "text": { "key": "d.ch02d.watch.nuts", "en": "Take these dice nuts, and forget my face.", "hi": "ये गोटियाँ लो, और मेरा चेहरा भूल जाओ।" },
+          "effects": [ { "do": "add_dharma", "amount": -2 }, { "do": "set_flag", "flag": "ch02_dice.bribed_watch", "value": true } ]
+        }
+      ]
     }
   ],
 
@@ -401,8 +543,30 @@
     },
     {
       "id": "before_light",
-      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 100 seconds", "hi": "100 सेकंड में भाला लौटाइए" },
+      "text": { "key": "m.ch02d.medal.light", "en": "Return the spear in 2½ minutes", "hi": "ढाई मिनट में भाला लौटाइए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "count_fast" } ] }
+    },
+    {
+      "id": "caught_cheat",
+      "text": { "key": "m.ch02d.medal.cheat", "en": "Catch the cheat before the lane", "hi": "गली से पहले ठग को पकड़िए" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_cheat" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch02_dice.cheat_ran", "equals": true } ] }
+        ]
+      }
+    },
+    {
+      "id": "night_shadow",
+      "text": { "key": "m.ch02d.medal.watch", "en": "Pass the watchman unseen", "hi": "पहरेदार से अनदेखे निकलिए" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "slip_in" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch02_dice.watch_saw", "equals": true } ] }
+        ]
+      }
     }
   ],
 
@@ -459,6 +623,8 @@
     { "kind": "fact", "note": "Dice are played with vibhitaka nuts; the throws krita (win) and kali (loss) are old names; the gambler's lament is Rigveda 10.34. The exact rules of the epic game are uncertain (doc 02, B4.3); our counting in fours is a reconstruction." },
     { "kind": "fact", "note": "The akshavapa (keeper of the dice) is a real court office of the later Vedic royal household (the ratnins). Shakuni, brother of Gandhari, is the master dice player of the epic." },
     { "kind": "fact", "note": "After the princes' training, Drona asks as his fee that they capture King Drupada of Panchala alive and bring him to him (Adi Parva, Ganguli section 138). This leads into chapter 3." },
-    { "kind": "design", "note": "Kshema's lost spear, the cheat and his friends, Krita (o_krita), Shakuni's words to the Sainik and the levy calling the boys are our invention. Shakuni is shown as sly and patient, not as a cartoon villain; nothing he says here claims an epic event." }
+    { "kind": "design", "note": "Kshema's lost spear, the cheat and his friends, Krita (o_krita), Shakuni's words to the Sainik and the levy calling the boys are our invention. Shakuni is shown as sly and patient, not as a cartoon villain; nothing he says here claims an epic event." },
+    { "kind": "design", "note": "The look of the hall is ours: an open pillared hall with a dice board on a mat, vibhitaka nuts, oil lamps, players, stakes (cloth, a pot, a spear) and onlookers. The epic plays with nuts, but describes no common gaming house." },
+    { "kind": "design", "note": "The nut found in the cheat's fist, his run through the lanes, the jars he turns over, the people who jump aside, the cart, his friends in the lane and what he says when he is caught are our invention." }
   ]
 }

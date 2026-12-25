@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-ch18_the_white_horse-r",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0",
+    "SCENES": "ch18_the_white_horse:release:loc_ashvamedha_ground:c_release/ch06_measuring_the_city:arrive:loc_indraprastha:c_arrive/ch14_the_eighth_day_p:dawn:loc_pandava_camp:c_dawn/ch13_the_plot_in_the_hall:the_vision:loc_sabha_hall_door:c_vision"
+   }
+  }
+ ]
+}
