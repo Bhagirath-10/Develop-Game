@@ -1,0 +1,863 @@
+{
+ "started": "2026-12-25T15:59:37.170Z",
+ "quality": "medium",
+ "checks": [
+  {
+   "name": "webgl available",
+   "ok": true,
+   "detail": "WebGL 2.0 (OpenGL ES 3.0 Chromium) / ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  {
+   "name": "page loaded without errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "quality tier medium in use",
+   "ok": true,
+   "detail": {
+    "tier": "medium",
+    "auto": false,
+    "why": "url",
+    "log": [
+     "start medium (url)"
+    ],
+    "shadows": true,
+    "fps": 0.1065757220505169,
+    "ground": {
+     "grass": 443,
+     "stone": 311,
+     "leaf": 97,
+     "flower": 44
+    },
+    "pixelRatio": 1,
+    "buffer": [
+     1280,
+     720
+    ],
+    "dynScale": 1,
+    "antialias": false,
+    "cap": 0,
+    "mode": "auto",
+    "battery": false,
+    "warm": false,
+    "label": "balanced",
+    "thermal": {
+     "level": 0,
+     "floor": 0,
+     "heatLevel": 0,
+     "slowLevel": 0,
+     "heat": null,
+     "source": "none",
+     "hot": false,
+     "saver": false,
+     "upHold": 20,
+     "noted": false,
+     "device": null,
+     "web": {
+      "level": 1,
+      "charging": true
+     },
+     "log": [],
+     "updates": 7,
+     "t": 45.9,
+     "saverNow": false,
+     "saverT": null
+    },
+    "texShrunk": 0,
+    "js": 2352.7,
+    "jsMax": 9383.7,
+    "jsLast": [
+     662,
+     235,
+     247,
+     219,
+     5680,
+     9384,
+     43
+    ],
+    "probeFps": null,
+    "precompileMs": 20683,
+    "crowd": null,
+    "calls": 854,
+    "triangles": 12794035,
+    "step": null,
+    "stepName": null,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "frameMs": 6486,
+    "frameMax": 26603,
+    "frameMed": 2233.2,
+    "load": {
+     "script": 275,
+     "manifest": 542,
+     "start_tiles": 6013,
+     "land": 6087,
+     "hero": 6118,
+     "mission": 6211,
+     "compiled": 27075,
+     "booted": 27077,
+     "all": 27077,
+     "play": 27718
+    },
+    "streaming": false,
+    "memory": {
+     "geometries": 322,
+     "textures": 347,
+     "heapMB": 527,
+     "tiles": 8,
+     "dropped": 0
+    }
+   }
+  },
+  {
+   "name": "hero stands on the ground or a floor at the start",
+   "ok": true,
+   "detail": {
+    "y": 4.6335649490356445,
+    "floor": 4.6335649490356445,
+    "ground": 4.6335649490356445
+   }
+  },
+  {
+   "name": "people placed",
+   "ok": true,
+   "detail": [
+    "Champa",
+    "Ganga",
+    "Vira",
+    "Bhola",
+    "Gopu",
+    "Agnidatta",
+    "Kamla"
+   ]
+  },
+  {
+   "name": "Champa stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.636294928083089,
+    "ground": 4.636294928083089
+   }
+  },
+  {
+   "name": "Ganga stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.646698358138508,
+    "ground": 4.646698358138508
+   }
+  },
+  {
+   "name": "Vira stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.643612208197226,
+    "ground": 4.643612208197226
+   }
+  },
+  {
+   "name": "Bhola stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.604604617057362,
+    "ground": 4.604604617057362
+   }
+  },
+  {
+   "name": "Gopu stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.603069594496105,
+    "ground": 4.603069594496105
+   }
+  },
+  {
+   "name": "Agnidatta stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.619597377777097,
+    "ground": 4.619597377777097
+   }
+  },
+  {
+   "name": "Kamla stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.66238663196566,
+    "ground": 4.66238663196566
+   }
+  },
+  {
+   "name": "hero moved forward while W was held",
+   "ok": true,
+   "detail": {
+    "metres": 6.38,
+    "fps": 0.1,
+    "blocked": ""
+   }
+  },
+  {
+   "name": "hero still on the ground after walking",
+   "ok": true,
+   "detail": {
+    "y": 4.630924954367478,
+    "floor": 4.630924954367478,
+    "ground": 4.630924954367515
+   }
+  },
+  {
+   "name": "sound: the audio context runs after the first key press",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "sound: footsteps played while walking",
+   "ok": true,
+   "detail": {
+    "context": "running",
+    "step": "grass",
+    "counts": {
+     "step_hero": 8,
+     "crow": 1,
+     "music_soft": 17,
+     "music_pulse": 2,
+     "music_drive": 2,
+     "music_battle": 3,
+     "music_vina": 17,
+     "crowd": 1,
+     "ui_pickup": 1,
+     "call_trader": 1
+    },
+    "bed": "town:afternoon",
+    "cpu_ms_per_frame": 0.386
+   }
+  },
+  {
+   "name": "tiles t_08_09 and t_09_09 meet (ground height step at x = 9 km)",
+   "ok": true,
+   "detail": {
+    "worst_m": 0.004
+   }
+  },
+  {
+   "name": "street life: village props drawn round the walker in a market street",
+   "ok": true,
+   "detail": {
+    "props": 410,
+    "propModels": 39,
+    "animals": 16,
+    "animalModels": 17,
+    "x_km": 8.9885,
+    "y_km": 9.335
+   }
+  },
+  {
+   "name": "street life: village animals (cattle, goats, dogs, hens) near the walker, playing their clips",
+   "ok": true,
+   "detail": {
+    "props": 410,
+    "propModels": 39,
+    "animals": 16,
+    "animalModels": 17,
+    "x_km": 8.9885,
+    "y_km": 9.335
+   }
+  },
+  {
+   "name": "sound: an ambience bed for the place and hour (a town murmur in the market street)",
+   "ok": true,
+   "detail": {
+    "bed": "town:afternoon",
+    "beds": {
+     "wind": 0.35,
+     "leaves": 0,
+     "river": 0,
+     "town": 1,
+     "crickets": 0,
+     "cicadas": 0.05
+    },
+    "voices": 4,
+    "counts": {
+     "step_hero": 8,
+     "crow": 2,
+     "music_soft": 18,
+     "music_pulse": 4,
+     "music_drive": 3,
+     "music_battle": 5,
+     "music_vina": 18,
+     "crowd": 1,
+     "ui_pickup": 1,
+     "call_trader": 1,
+     "music_bell": 4,
+     "bleat": 1,
+     "well": 1,
+     "chatter": 3,
+     "cart": 1
+    }
+   }
+  },
+  {
+   "name": "sound: voices stay within the limit",
+   "ok": true,
+   "detail": {
+    "voices": 4,
+    "max": 22
+   }
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [
+  "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "screenshots": [
+  {
+   "file": "out/aerial.png",
+   "note": "low flight over the start, from the south-west"
+  },
+  {
+   "file": "out/overview.png",
+   "note": "both tiles from above, looking north"
+  },
+  {
+   "file": "out/hero.png",
+   "note": "third person, behind the hero at the start"
+  },
+  {
+   "file": "out/npc.png",
+   "note": "close-up of Champa"
+  },
+  {
+   "file": "out/npc2.png",
+   "note": "close-up of Ganga"
+  },
+  {
+   "file": "out/walking.png",
+   "note": "mid-walk, third person"
+  },
+  {
+   "file": "out/walk_side.png",
+   "note": "mid-walk, seen from the side (legs and arms swing)"
+  },
+  {
+   "file": "out/after_walk.png",
+   "note": "after 3 s of walking"
+  },
+  {
+   "file": "out/morning.png",
+   "note": "morning: low gold sun from the east, dust in the air"
+  },
+  {
+   "file": "out/evening.png",
+   "note": "evening: low orange sun from the west, long shadows"
+  },
+  {
+   "file": "out/seam.png",
+   "note": "standing at the border of the two tiles, looking east"
+  },
+  {
+   "file": "out/street.png",
+   "note": "a market street of Hastinapura: stalls, pots, carts, sacks and animals near the walker"
+  }
+ ],
+ "steps": [
+  {
+   "t": 283,
+   "shot": "aerial.png"
+  },
+  {
+   "t": 423,
+   "shot": "overview.png"
+  },
+  {
+   "t": 580,
+   "shot": "hero.png"
+  },
+  {
+   "t": 752,
+   "shot": "npc.png"
+  },
+  {
+   "t": 907,
+   "shot": "npc2.png"
+  },
+  {
+   "t": 1128,
+   "shot": "walking.png"
+  },
+  {
+   "t": 1277,
+   "shot": "walk_side.png"
+  },
+  {
+   "t": 1504,
+   "shot": "after_walk.png"
+  },
+  {
+   "t": 1678,
+   "shot": "morning.png"
+  },
+  {
+   "t": 1852,
+   "shot": "evening.png"
+  },
+  {
+   "t": 2065,
+   "shot": "seam.png"
+  },
+  {
+   "t": 2315,
+   "shot": "street.png"
+  }
+ ],
+ "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium) / ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "load_seconds": 27.764,
+ "render": {
+  "tier": "medium",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start medium (url)"
+  ],
+  "shadows": true,
+  "fps": 0.09351008818001288,
+  "ground": {
+   "grass": 27,
+   "stone": 224,
+   "leaf": 72,
+   "flower": 0
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "mode": "auto",
+  "battery": false,
+  "warm": false,
+  "label": "balanced",
+  "thermal": {
+   "level": 0,
+   "floor": 0,
+   "heatLevel": 0,
+   "slowLevel": 0,
+   "heat": null,
+   "source": "none",
+   "hot": false,
+   "saver": false,
+   "upHold": 20,
+   "noted": false,
+   "device": null,
+   "web": {
+    "level": 1,
+    "charging": true
+   },
+   "log": [],
+   "updates": 250,
+   "t": 2314.9,
+   "saverNow": false,
+   "saverT": null
+  },
+  "texShrunk": 0,
+  "js": 60.35,
+  "jsMax": 461.3,
+  "jsLast": [
+   52,
+   121,
+   34,
+   37,
+   32,
+   41,
+   43,
+   138,
+   45,
+   79,
+   241,
+   42
+  ],
+  "probeFps": null,
+  "precompileMs": 20683,
+  "crowd": null,
+  "calls": 1279,
+  "triangles": 16948999,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 10121.8,
+  "frameMax": 32399,
+  "frameMed": 116.7,
+  "load": {
+   "script": 275,
+   "manifest": 542,
+   "start_tiles": 6013,
+   "land": 6087,
+   "hero": 6118,
+   "mission": 6211,
+   "compiled": 27075,
+   "booted": 27077,
+   "all": 27077,
+   "play": 27718
+  },
+  "streaming": false,
+  "memory": {
+   "geometries": 612,
+   "textures": 490,
+   "heapMB": 527,
+   "tiles": 8,
+   "dropped": 0
+  }
+ },
+ "start": {
+  "x_km": 8.68,
+  "y_km": 9.28,
+  "y": 4.6335649490356445,
+  "ground": 4.6335649490356445,
+  "floor": 4.6335649490356445,
+  "speed": 0,
+  "camYaw": 3.141592653589793,
+  "fps": 0.10922754281719688,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_09_10",
+   "t_07_08",
+   "t_08_10",
+   "t_08_08",
+   "t_09_08",
+   "t_08_09",
+   "t_07_09",
+   "t_09_09"
+  ],
+  "props": 44,
+  "animals": 0,
+  "propModels": 39,
+  "animalModels": 17,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "town_vendor_champa",
+    "name": "Champa",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "town_water_ganga",
+    "name": "Ganga",
+    "x": 676.0382480101086,
+    "y": 4.646698358138508,
+    "z": -286.6219574021997,
+    "ground": 4.646698358138508
+   },
+   {
+    "id": "town_chowki_veeru",
+    "name": "Vira",
+    "x": 677.0227742792763,
+    "y": 4.643612208197226,
+    "z": -288.9265701841431,
+    "ground": 4.643612208197226
+   },
+   {
+    "id": "town_smith_bhola",
+    "name": "Bhola",
+    "x": 683.6897420357325,
+    "y": 4.604604617057362,
+    "z": -288.234509867218,
+    "ground": 4.604604617057362
+   },
+   {
+    "id": "town_cowherd_gopu",
+    "name": "Gopu",
+    "x": 683.5133356543085,
+    "y": 4.603069594496105,
+    "z": -290.72209033303886,
+    "ground": 4.603069594496105
+   },
+   {
+    "id": "town_priest_haridas",
+    "name": "Agnidatta",
+    "x": 680.3999999999997,
+    "y": 4.619597377777097,
+    "z": -293.9999999999994,
+    "ground": 4.619597377777097
+   },
+   {
+    "id": "town_sweeper_kamla",
+    "name": "Kamla",
+    "x": 672.9999999999998,
+    "y": 4.66238663196566,
+    "z": -291.4999999999994,
+    "ground": 4.66238663196566
+   }
+  ],
+  "renderer": {
+   "calls": 1113,
+   "triangles": 16269657
+  },
+  "blocked": ""
+ },
+ "after_walk": {
+  "x_km": 8.68,
+  "y_km": 9.2863769524284,
+  "y": 4.630924954367478,
+  "ground": 4.630924954367515,
+  "floor": 4.630924954367478,
+  "speed": 0,
+  "camYaw": 3.141592653589793,
+  "fps": 0.10369069756188623,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_09_10",
+   "t_07_08",
+   "t_08_10",
+   "t_08_08",
+   "t_09_08",
+   "t_08_09",
+   "t_07_09",
+   "t_09_09"
+  ],
+  "props": 44,
+  "animals": 0,
+  "propModels": 39,
+  "animalModels": 17,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "town_vendor_champa",
+    "name": "Champa",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "town_water_ganga",
+    "name": "Ganga",
+    "x": 668.5593309073008,
+    "y": 4.677503381457138,
+    "z": -283.8801648094137,
+    "ground": 4.677565456626326
+   },
+   {
+    "id": "town_chowki_veeru",
+    "name": "Vira",
+    "x": 679.7719133107621,
+    "y": 4.630682089062944,
+    "z": -289.8577368456425,
+    "ground": 4.630462507380514
+   },
+   {
+    "id": "town_smith_bhola",
+    "name": "Bhola",
+    "x": 681.3780761542039,
+    "y": 4.620184307385295,
+    "z": -288.56859046621236,
+    "ground": 4.6204745117152015
+   },
+   {
+    "id": "town_cowherd_gopu",
+    "name": "Gopu",
+    "x": 679.0076897417808,
+    "y": 4.63387338592571,
+    "z": -288.4225772176628,
+    "ground": 4.63387338592571
+   },
+   {
+    "id": "town_priest_haridas",
+    "name": "Agnidatta",
+    "x": 674.3618806852962,
+    "y": 4.6547340654204845,
+    "z": -291.96009482611305,
+    "ground": 4.6547340654204845
+   },
+   {
+    "id": "town_sweeper_kamla",
+    "name": "Kamla",
+    "x": 672.9999999999998,
+    "y": 4.66238663196566,
+    "z": -291.4999999999994,
+    "ground": 4.66238663196566
+   }
+  ],
+  "renderer": {
+   "calls": 1115,
+   "triangles": 16275165
+  },
+  "blocked": ""
+ },
+ "fps": 0.1,
+ "walked_m": 6.38,
+ "audio_walk": {
+  "context": "running",
+  "step": "grass",
+  "counts": {
+   "step_hero": 8,
+   "crow": 1,
+   "music_soft": 17,
+   "music_pulse": 2,
+   "music_drive": 2,
+   "music_battle": 3,
+   "music_vina": 17,
+   "crowd": 1,
+   "ui_pickup": 1,
+   "call_trader": 1
+  },
+  "bed": "town:afternoon",
+  "cpu_ms_per_frame": 0.386
+ },
+ "seam": {
+  "x_km": 8.988,
+  "y_km": 9.17,
+  "y": 4.630866718292235,
+  "ground": 4.630866718292225,
+  "floor": 4.630866718292235,
+  "speed": 0,
+  "camYaw": 1.5707963267948966,
+  "fps": 0.10067519497429411,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_09_10",
+   "t_07_08",
+   "t_08_10",
+   "t_08_08",
+   "t_09_08",
+   "t_08_09",
+   "t_07_09",
+   "t_09_09"
+  ],
+  "props": 318,
+  "animals": 16,
+  "propModels": 39,
+  "animalModels": 17,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "town_vendor_champa",
+    "name": "Champa",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "town_water_ganga",
+    "name": "Ganga",
+    "x": 657.9436692228746,
+    "y": 4.690830381021101,
+    "z": -279.98843260088955,
+    "ground": 4.690830381021101
+   },
+   {
+    "id": "town_chowki_veeru",
+    "name": "Vira",
+    "x": 682.1679323239541,
+    "y": 4.6146708808582275,
+    "z": -289.37514640083197,
+    "ground": 4.6146708808582275
+   },
+   {
+    "id": "town_smith_bhola",
+    "name": "Bhola",
+    "x": 676.9560359286711,
+    "y": 4.644181495580199,
+    "z": -289.2076611291174,
+    "ground": 4.644181495580199
+   },
+   {
+    "id": "town_cowherd_gopu",
+    "name": "Gopu",
+    "x": 679.0076897417808,
+    "y": 4.63387338592571,
+    "z": -288.4225772176628,
+    "ground": 4.63387338592571
+   },
+   {
+    "id": "town_priest_haridas",
+    "name": "Agnidatta",
+    "x": 674.3618806852962,
+    "y": 4.6547340654204845,
+    "z": -291.96009482611305,
+    "ground": 4.6547340654204845
+   },
+   {
+    "id": "town_sweeper_kamla",
+    "name": "Kamla",
+    "x": 672.9999999999998,
+    "y": 4.66238663196566,
+    "z": -291.4999999999994,
+    "ground": 4.66238663196566
+   }
+  ],
+  "renderer": {
+   "calls": 881,
+   "triangles": 12494181
+  },
+  "blocked": ""
+ },
+ "street": {
+  "props": 410,
+  "propModels": 39,
+  "animals": 16,
+  "animalModels": 17,
+  "x_km": 8.9885,
+  "y_km": 9.335
+ },
+ "audio_street": {
+  "bed": "town:afternoon",
+  "beds": {
+   "wind": 0.35,
+   "leaves": 0,
+   "river": 0,
+   "town": 1,
+   "crickets": 0,
+   "cicadas": 0.05
+  },
+  "voices": 4,
+  "counts": {
+   "step_hero": 8,
+   "crow": 2,
+   "music_soft": 18,
+   "music_pulse": 4,
+   "music_drive": 3,
+   "music_battle": 5,
+   "music_vina": 18,
+   "crowd": 1,
+   "ui_pickup": 1,
+   "call_trader": 1,
+   "music_bell": 4,
+   "bleat": 1,
+   "well": 1,
+   "chatter": 3,
+   "cart": 1
+  }
+ },
+ "console_errors": [],
+ "renderer": {
+  "calls": 1115,
+  "triangles": 16275165
+ },
+ "ok": true,
+ "finished": "2026-12-25T16:38:45.812Z"
+}
