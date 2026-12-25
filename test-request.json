@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_count-busy-2-4",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "busy",
+    "COUNT_PART": "2/4"
+   }
+  }
+ ]
+}
