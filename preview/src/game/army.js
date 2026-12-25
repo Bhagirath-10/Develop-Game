@@ -49,6 +49,7 @@ function lying(m4, u) {
 // goes before his eyes (`sees`): whose place goes into the water there halts on the bank (`halted`), whose place comes
 // out of it waits until he looks away.
 const DRY = WATER_Y + 0.5;
+const ASK = { every: 30, most: 4 };      // askAgain: seconds between, times in a battle
 const BEAST = 4;      // half the length of an elephant or a war cart, and a step (m)
 const HAND_FAR = { x: -0.27, y: 1.3, z: 0.22 };      // the far figure's spear hand (army_look.js soldierGeometry)
 const STATES = new Set(['none', 'camp', 'form', 'advance', 'clash', 'push', 'hold', 'fall_back', 'rout', 'withdraw', 'night', 'fallen']);
@@ -160,7 +161,7 @@ export class Army {
     // the ring where a volley will fall (only while it is coming): red dots on the ground, drawn with the dust (no draw of its own)
     this.ring = { visible: false, position: V() };
     this.makeFx();
-    this.wantMen();
+    this.wantMen(); this.asks = { t: ASK.every, n: ASK.most };
     this.layout();
     this.bar();
     if (this.meshes.elephant) { if (this.eleph.model) this.eleph.apply(); else this.eleph.want(); }
@@ -365,6 +366,7 @@ export class Army {
     if (M && M.horse && !M.riding) free.push(M.horse.pos.clone().sub(this.g.root.position));
     for (const pos of free) { const d = flat(pos).distanceTo(flat(hero)); if (d < 90) near.push([d, { pos }, 2]); }
     near.sort((a, b) => a[0] - b[0]);
+    this.askAgain(dt);
     for (const q of this.eleph.tick(dt)) if (k < BUBBLES) B[k++].set(q.x, q.y, q.z, 2.6);        // the near elephant is the full model
     for (const [, n, r] of near) { if (k >= BUBBLES) break; B[k++].set(n.pos.x, n.pos.y, n.pos.z, r || 1.5); }
     while (k < BUBBLES) B[k++].set(0, -999, 0, 0);
@@ -398,6 +400,12 @@ export class Army {
       } });
   }
   // ------------------------------------------------------------ the near men (army_men.js): the real body within ~30 m
+  // a model that did not come (a bad line): the elephants stayed boxes, the men near him small figures, for the rest
+  // of the battle.  Whatever is still missing is asked for again, a few times
+  askAgain(dt) {
+    const A = this.asks, M = this.meshes; if (!A || A.n <= 0 || (A.t -= dt) > 0) return; A.t = ASK.every; A.n--;
+    if (M.foot && !M.near) this.wantMen(); if (M.elephant && !this.eleph.model) this.eleph.want();
+  }
   wantMen() {
     const B = nearBudget(); if (!B.n || !this.meshes.foot) return;
     const want = this.def && this.def.id;
