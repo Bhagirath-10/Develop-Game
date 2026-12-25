@@ -11,6 +11,7 @@ const MOST = 8, WATCH = 20, STAND_S = 4;
 const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he hides and may not stir', prays = 'a prayer or an offering, in silence', pause = 'a pause before what comes';
 const QUIET = {
   'ch17_the_owl_and_the_crows/the_watch/watch': watch,
+  'ch18_the_forest_fire/hermitage/fire': 'she keeps the sacred fire through the night, and that is the scene',
   'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
   'ch03_the_new_border/crossing/cross': 'the raft crosses the river',
   'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,

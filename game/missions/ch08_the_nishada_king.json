@@ -93,7 +93,7 @@
         { "do": "set_time", "hour": 18 },
         { "do": "despawn", "id": "obj_south_carts" },
         { "do": "spawn_prop", "id": "obj_south_carts", "model": "ox_cart_column_x6", "location": "loc_ravine_ruts" },
-        { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_ravine_ruts" },
+        { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_torch_group", "location": "loc_ravine_ruts" },
         { "do": "set_npc_task", "id": "robbers", "task": "fight_player" },
         { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
         { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
@@ -182,6 +182,7 @@
       "id": "quiet_way",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_fort_fire", "model": "campfire_large", "location": "loc_robber_fort" },
         { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
         { "do": "set_npc_task", "id": "fort_robbers", "task": "sit" },
         { "do": "spawn_prop", "id": "obj_bound_drivers", "model": "carter_bound_x3", "location": "loc_robber_fort_pens" },
@@ -276,6 +277,7 @@
       "id": "the_contest",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_hunters_fire", "model": "campfire_large", "location": "loc_nishada_fire_side" },
         { "do": "set_time", "hour": 22 },
         { "do": "spawn_prop", "id": "obj_fire_targets", "model": "gourd_targets_x5", "location": "loc_nishada_fire" },
         { "do": "play_cutscene", "conversation": "c_fire" }

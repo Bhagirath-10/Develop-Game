@@ -189,6 +189,7 @@
     {
       "id": "lift_key",
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_keeper_lamp", "model": "oil_lamp_clay", "location": "loc_virata_palace_gate" },
         {
           "do": "spawn_npc",
           "id": "guards",

@@ -666,6 +666,7 @@
       "id": "dusk",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_tent_fire", "model": "campfire_large", "location": "loc_karna_tent_fire" },
         {
           "do": "set_time",
           "hour": 18

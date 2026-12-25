@@ -237,6 +237,7 @@
       "id": "cart_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_cart_flames", "model": "tent_fire", "location": "loc_arrow_carts_flame" },
         {
           "do": "spawn_npc",
           "id": "obj_cart_raiders",
