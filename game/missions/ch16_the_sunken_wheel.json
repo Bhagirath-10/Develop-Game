@@ -257,13 +257,13 @@
       "checkpoint": true,
       "on_enter": [
         {"do": "despawn", "id": "karna"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_karna"},
         {"do": "despawn", "id": "shalya"},
-        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_shalya"},
         {"do": "despawn", "id": "arjuna"},
-        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_arjuna"},
         {"do": "despawn", "id": "krishna"},
-        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_ground"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_krishna"},
         {
           "do": "set_time",
           "hour": 17
@@ -834,6 +834,7 @@
         {
           "speaker": "narrator",
           "view": "karna",
+          "acts": [{"id": "karna", "act": "kneel", "seconds": 25}],
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.4",
