@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch04_prep_hide_the_boat.summary",
-    "en": "Prep for The Tunnel (by the river). Meet Vidura's boatman on the Ganga, row his boat up the side water past Purochana's men, and hide it in the reeds by the Hindon ford.",
-    "hi": "सुरंग की तैयारी (नदी के रास्ते)। गंगा पर विदुर के नाविक से मिलो, पुरोचन के आदमियों से बचकर उसकी नाव बगल के पानी से ऊपर खेओ, और हिंडन घाट के पास सरकंडों में छिपा दो।"
+    "en": "Prep for The Tunnel (by the river). Meet Vidura's boatman on the Ganga, pull his boat up the side water by its rope past Purochana's men, and hide it in the reeds by the Hindon ford.",
+    "hi": "सुरंग की तैयारी (नदी के रास्ते)। गंगा पर विदुर के नाविक से मिलो, पुरोचन के आदमियों से बचकर उसकी नाव रस्सी से खींचकर बगल के पानी में ऊपर ले जाओ, और हिंडन घाट के पास सरकंडों में छिपा दो।"
   },
   "chapter": 4,
   "kingdom": "kuru",
@@ -110,11 +110,12 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.reach_landing",
-            "en": "Go to the Ganga bank, where Vidura's boatman waits.",
-            "hi": "गंगा के किनारे जाओ, जहाँ विदुर का नाविक प्रतीक्षा कर रहा है।"
+            "en": "Go to the bank of the Ganga. Vidura's boatman waits.",
+            "hi": "गंगा के किनारे जाओ। विदुर का नाविक वहाँ है।"
           },
           "location": "loc_vidura_boat_landing",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"cut_to_m": 70}
         },
         {
           "id": "meet",
@@ -126,7 +127,8 @@
           },
           "target": "npc_x_vidura_boatman",
           "location": "loc_vidura_boat_landing",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "reach_landing"}
         }
       ],
       "on_exit": [
@@ -146,19 +148,14 @@
           "id": "river_watch",
           "npc": "npc_s_padati",
           "model": "guard_night",
-          "location": "loc_hindon_ford"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "river_watch",
-          "task": "stand_guard"
+          "location": "loc_hindon_river_watch"
         },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_prep_hide_the_boat.oars",
-            "en": "Row slowly near the watch: splashing carries over water. Keep the sail down.",
-            "hi": "पहरे के पास धीरे खेओ: छपाक की आवाज़ पानी पर दूर जाती है। पाल नीचे रखो।"
+            "en": "The river runs against you: pull the boat by its rope. Stay out of the lamplight.",
+            "hi": "धारा उलटी है: नाव को रस्सी से खींचो। दीये की रोशनी से दूर रहो।"
           }
         }
       ],
@@ -168,19 +165,22 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.row_up",
-            "en": "Row up the side water to the reed bed by the Hindon ford, past the river watch.",
-            "hi": "नदी के पहरे से बचकर बगल के पानी से हिंडन घाट के पास सरकंडों तक खेओ।"
+            "en": "Pull the boat to the reeds. Hide from the watch!",
+            "hi": "नाव को रस्सी से सरकंडों तक खींचो। पहरे से छिपो!"
           },
           "location": "loc_reed_bed_hindon",
           "radius_m": 8,
           "params": {
-            "vehicle": "obj_vidura_boat",
             "watchers": [
               "river_watch"
             ],
             "noise_meter": true,
             "detect_meter_s": 2.0,
-            "half_seen_flag": "ch04.boat_half_heard"
+            "half_seen_flag": "ch04.boat_half_heard",
+            "tow": "obj_vidura_boat",
+            "start_at": "loc_hindon_tow_start",
+            "sight_m": 17,
+            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 27, "stay_s": 6}
           }
         }
       ],
@@ -218,11 +218,12 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.cut_reeds",
-            "en": "Cut reeds and cover the boat (6 bundles).",
-            "hi": "सरकंडे काटकर नाव ढको (6 गट्ठर)।"
+            "en": "Cover the boat with reeds (4).",
+            "hi": "नाव को सरकंडों से ढको (4)।"
           },
           "target": "obj_reeds",
-          "count": 6
+          "count": 4,
+          "params": {"carry_to": "obj_vidura_boat"}
         }
       ],
       "next": "fisher"
@@ -266,7 +267,8 @@
             "hi": "पहरा बदलने से पहले घर पर अपनी जगह लौटो।"
           },
           "location": "loc_lac_house",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"cut_to_m": 130}
         }
       ],
       "next": "pass",
@@ -275,7 +277,7 @@
         {
           "do": "start_timer",
           "timer": "watch_change",
-          "seconds": 300
+          "seconds": 90
         }
       ],
       "fail": [
@@ -287,8 +289,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_hide_the_boat.f.post_empty",
-            "en": "The watch changed and your post at the house was empty. Purochana's captain wants to know where a guard goes at night.",
-            "hi": "पहरा बदल गया और घर पर तुम्हारी चौकी ख़ाली थी। पुरोचन का नायक जानना चाहता है कि रात में एक रक्षक कहाँ जाता है।"
+            "en": "Your post was empty when the watch changed.",
+            "hi": "पहरा बदला, और तुम्हारी चौकी खाली मिली।"
           }
         }
       ],
@@ -404,8 +406,8 @@
           "speaker": "npc_x_reed_fisher",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_fisher.2",
-            "en": "The builder pays well, I know. My cousin and her five sons carry lac for him. They say there will be a feast at the new house, and they are all invited.",
-            "hi": "निर्माता अच्छा देता है, मैं जानता हूँ। मेरी चचेरी बहन और उसके पाँच बेटे उसके लिए लाख ढोते हैं। कहते हैं नए घर में भोज होगा, और सब बुलाए गए हैं।"
+            "en": "My cousin and her five sons carry his lac, and join his feast.",
+            "hi": "मेरी बहन और उसके पाँच बेटे निर्माता की लाख ढोते हैं। भोज में सब बुलाए गए हैं।"
           },
           "mood": "calm"
         }
@@ -476,8 +478,8 @@
       "id": "silent_oars",
       "text": {
         "key": "m.ch04_prep_hide_the_boat.medal.silent",
-        "en": "Pass the river watch without the noise meter going above half.",
-        "hi": "आहट का मीटर आधे से ऊपर गए बिना नदी-पहरे के पास से निकलो।"
+        "en": "Row past the river watch without splashing.",
+        "hi": "पानी छपकाए बिना नदी के पहरे से निकलो।"
       },
       "check": {
         "type": "not",
