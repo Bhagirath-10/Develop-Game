@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { inPicture } from './comings.js';
 import { darken } from './dark.js';
-import { byCars, roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
+import { byCars, stepBeside, roomFor, lane, standAt, turnAt, dry, noteCar } from './set_down.js';
+import { roleOf } from './acting_rules.js';
 
 export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the player to look away; the short dark)
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
@@ -18,7 +19,18 @@ const _w = new THREE.Vector3();
 export class Settled {
   constructor(g) { this.g = g; this.list = new Map(); this.counts = { early: 0, fitted: 0, moved: 0, dark: 0, aside: 0 }; }
   // put down just now: a person, a thing (kind 'npc', 'prop') or a pickup; room: the metres it needs round it
-  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos) || (x.car && this.away(x.pos))) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } return x; }
+  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos) || (x.car && this.away(x.pos))) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } this.beside(x, kind); return x; }
+  // who is put down on the place of a mission's chariot or cart steps beside it, and so do those who stand where one is put down;
+  // not who rides, drives or is carried
+  beside(x, kind) {
+    const g = this.g; if (kind !== 'npc' && !x.car) return;
+    for (const n of kind === 'npc' ? [x] : g.npcs.values()) {
+      if (n.gone || n.dead || n.down || n.path || n.raceCar || n.reins || n.mounted || n.rideOn || n.borne || n.heldDown || (g.sys && g.sys.passengerOf && g.sys.passengerOf(n))) continue;
+      n.beast = !!roleOf(n.model, n.localId, n.npcId).animal; const s = stepBeside(g, n, n.beast); if (!s) continue;
+      if (n.home && flatD(n.home, n.pos) < 1) n.home.copy(s.at); n.pos.copy(s.at); if (n.obj) n.obj.position.copy(s.at); if (s.yaw !== null) { n.yaw = s.yaw; n.rowSide = s.side; if (n.obj) n.obj.rotation.y = s.yaw; } this.counts.beside = (this.counts.beside || 0) + 1;
+      const L = this.list.get(n); if (L) L.was.copy(s.at);
+    }
+  }
   // is the town's own ground there not in yet?  (a car stood on nothing then: every turn had room, and the stables came in
   // round it; seen when he was brought there from far and the mission began at once)
   away(p) { const g = this.g, k = g.f0ToKm(p); return !!(g.sys && g.sys.builtTile && g.sys.builtTile(k) && !g.world.tileAt(k.x, k.y)); }
@@ -68,7 +80,7 @@ export class Settled {
     const busy = !!(g.cine || g.choice || g.failInfo || (g.runner.dialogue && g.runner.dialogue.current));
     for (const [x, L] of this.list) {
       if (this.gone(x, L)) { this.list.delete(x); continue; } if (g.beingCleared(x.pos) || (x.car && this.away(x.pos))) continue; if (x.car && g.places) g.places.ensure(g.f0ToKm(x.pos), 90);
-      if (!L.asked) { L.asked = true; if (x.car) noteCar(g, 'looked at', x.pos, x.look.rotation.y); if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); continue; } }
+      if (!L.asked) { L.asked = true; if (x.car) noteCar(g, 'looked at', x.pos, x.look.rotation.y); if (this.fits(x, L)) { this.counts.fitted++; this.list.delete(x); this.beside(x, L.kind); continue; } }
       if (this.seen(x)) { L.t += dt; if (L.t > LOOK_S && !busy && !sys.dark && !sys.cutsNow.length) { sys.dark = { t: 0, km: null, snap: false, least: DARK_S }; darken(g, 'road', true); this.counts.dark++; } continue; }
       this.list.delete(x); this.counts.moved++; this.move(x, L);
     }
@@ -80,5 +92,6 @@ export class Settled {
     if (x.car) noteCar(g, car ? 'moved to' : 'moved, no place found', to, car ? car.yaw : x.look.rotation.y);
     if (car) x.look.rotation.y = car.yaw; g.sys.moveThing(x, to); if (x.home && flatD(x.home, L.was) < 1) x.home.copy(to);
     for (const p of g.sys.pickups || []) if ((p.on ? p.on === x.id : p.entityId === x.id) && !p.taken) { p.pos.add(by); g.onGround(p.pos); p.mesh.position.add(by); const M = this.list.get(p); if (M) M.was.copy(p.pos); }          // (what lies by it goes along)
+    this.beside(x, L.kind);
   }
 }

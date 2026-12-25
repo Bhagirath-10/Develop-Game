@@ -210,7 +210,7 @@ export class Acting {
       const c = propLook('chariot', g.c.heroControls); if (c) n.animalObj.add(c); n.height = 1.6; return;
     }
     n.animalObj.visible = false;
-    const H = new Herd(g, n, n.animalObj, { id, count: role.count, line: role.line, mates: role.mates, ...(role.look || {}) });
+    const H = new Herd(g, n, n.animalObj, { id, count: role.count, line: role.line, row: role.row, mates: role.mates, ...(role.look || {}) });
     const back = () => { if (n.gone) return; n.obj.remove(n.animalObj); n.animalObj = null; n.obj.add(n.rig.root); n.rig.root.visible = true; };     // none in this build: the man stays
     H.load().then((ok) => { if (!ok) { back(); return; } n.animal = H; n.animalObj.visible = true; n.height = Math.max(0.5, H.height); }).catch(back);
   }

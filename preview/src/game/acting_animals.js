@@ -107,10 +107,11 @@ export class Herd {
     const L = size.z * k; const at = V(0, 0, this.big ? -(L * 0.5 - 0.7) : 0);
     if (this.o.seat) at.set(0, 0, 0);
     if (i && line) at.z -= i * (L + 1.6);
+    else if (i && this.o.row) { at.x = (this.n.rowSide || 1) * i * (size.x * k + 0.75); at.z = (rnd - 0.5) * 0.3; }          // (side by side with a man's width between, away from the car they stand by: settled.js beside)
     else if (i && this.big) { const side = Math.ceil(i / 2) * (i % 2 ? 1 : -1); at.x = side * (size.x * k + 2.2); at.z -= Math.abs(side) * 1.6; }
     else if (i) { const gap = GAP[s.id] || 2.3, a = i * 2.39996 + rnd; at.set(Math.cos(a) * gap * Math.sqrt(i) * 1.15, 0, Math.sin(a) * gap * Math.sqrt(i) * 1.15); }
     o.position.copy(at); this.group.add(o);
-    const m = { o, i, mixer, acts, src: s, lod, at, y: 0, h: size.y * k, w: size.x * k, k, clip: null, turn: i && !line && !this.big ? (rnd - 0.5) * 2.4 : 0, rnd, rest: rnd * 6, off: V(), air: 0, tip: 0, acc: 0, wait: i % 4 };
+    const m = { o, i, mixer, acts, src: s, lod, at, y: 0, h: size.y * k, w: size.x * k, k, clip: null, turn: i && !line && !this.o.row && !this.big ? (rnd - 0.5) * 2.4 : 0, rnd, rest: rnd * 6, off: V(), air: 0, tip: 0, acc: 0, wait: i % 4 };
     return m;
   }
   speedOf(m, clip) { const c = m.src.clips[clip]; return ((c && c.speed) || SPEED[clip] || 1) * m.k; }
