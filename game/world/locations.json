@@ -154,10 +154,10 @@
    "at": {
     "poi": "arena"
    },
-   "offset_m": [9, 8],
+   "offset_m": [9, 6],
    "kind": "arena",
    "chapters": [1, 1],
-   "note": "9 m from the consecration fire, on the side he comes from: he sees the priest and Drona before him. [DESIGN]"
+   "note": "9 m from the consecration fire, on the side he comes from, a little to one side: he sees the priest and the fire past himself. [DESIGN]"
   },
   {
    "id": "loc_arena_gate",
