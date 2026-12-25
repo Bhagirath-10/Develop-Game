@@ -92,6 +92,7 @@
         {
           "id": "load_bars", "type": "collect",
           "hud": { "key": "m.ch01i.o.load", "en": "Load the iron bars (8)", "hi": "लोहे की छड़ें लादिए (8)" },
+          "params": { "from": "obj_iron_boat" },
           "target": "item_iron_bar", "count": 8
         }
       ],
