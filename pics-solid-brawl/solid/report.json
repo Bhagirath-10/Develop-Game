@@ -1,0 +1,173 @@
+{
+ "started": "2026-12-25T03:49:49.257Z",
+ "fix": true,
+ "parts": {
+  "brawl_wall": {
+   "total": 0,
+   "seconds": 17.9,
+   "samples": 324,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 4,
+   "lies": {
+    "counts": {
+     "eased": 21,
+     "placed": 0,
+     "laid": 3,
+     "wall": 0
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  },
+  "brawl_lane": {
+   "total": 0,
+   "seconds": 18.2,
+   "samples": 310,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 2,
+   "lies": {
+    "counts": {
+     "eased": 34,
+     "placed": 3,
+     "laid": 2,
+     "wall": 2,
+     "beast": 12
+    },
+    "lies": [
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.09,
+      "boneLen": 1.6,
+      "len": 1.74
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 4,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 17.9,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 2,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 18.2,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_wall_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  },
+  {
+   "file": "out/solid/after_brawl_lane_eye.png",
+   "note": "the same at eye height"
+  }
+ ],
+ "errors": [],
+ "seconds": 217,
+ "passes": 9,
+ "failed": false
+}
