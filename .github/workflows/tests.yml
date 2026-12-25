@@ -41,10 +41,10 @@ jobs:
     if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Fast checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
       - name: Fast checks
@@ -55,8 +55,85 @@ jobs:
         run: |
           pip install -q jsonschema==4.26.0
           python tests/test_game_data.py
+          python tests/test_texts.py
+          python tests/test_speech.py
+      - name: The Unreal project's files (no engine; its own workflow is started by hand only)
+        run: |
+          pip install -q "$(grep -i '^numpy' requirements.txt)"
+          python tests/test_unreal.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+          for t in char_export items life locations medals_true mounts population save ui weather; do python tests/test_$t.py; done      # (they ran in no job: a place of chapter 12 stood as chapter 13's)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+      - name: The Sabha server (playing together; no dependencies)
+        working-directory: server/sabha
+        run: node --test test/*.test.mjs
+      - name: The gold line on the big land goes through gates, not walls; what the medals count (no browser)
+        working-directory: preview
+        env:
+          NO_TOWNS: "1"      # no built page here: what needs the towns' real tiles (reach, cut_roads, put_down, set_ways, line_ends) runs in systems.yml
+        run: |
+          npm ci --silent
+          node test_gps_land.mjs
+          node test_ways.mjs
+          node test_doc21.mjs
+          AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
+          node test_scene_cast.mjs
+          node test_mappaint.mjs
+          node test_roads_ground.mjs
+          node test_whole_houses.mjs
+          node test_wall_feet.mjs
+          node test_street_lanes.mjs
+          node test_solid_rules.mjs
+          node test_heroes_rules.mjs
+          node test_elephant_rules.mjs
+          node test_wild_mind.mjs
+          node test_room_ways.mjs
+          node test_eyes.mjs
+          node test_set_ways_land.mjs
+          node test_flames.mjs
+          node test_turns.mjs
+          node test_places.mjs
+          node test_beside.mjs
+          node test_army_dry.mjs
+          node test_river_edges.mjs
+          node test_shore.mjs
+          node test_scene_beasts.mjs
+          node test_scene_near.mjs
+          node test_edge_colour.mjs
+          node test_tallies.mjs
+          node test_order.mjs
+          node test_goal_talks.mjs
+          node test_saddle_talk.mjs
+          node test_foe_car.mjs
+          node test_wade.mjs
+          node test_island.mjs
+          node test_goal_marks.mjs
+          node test_scene_speakers.mjs
+          node test_last_scene.mjs
+          node test_countdown.mjs
+          node test_weather.mjs
+          node test_lookout.mjs
+          node test_old_meadow.mjs
+          node test_aboard.mjs
+          node test_teams.mjs
+          node test_woods_dye.mjs
+          node test_place_name.mjs
+          node test_marker.mjs
+          node test_chase.mjs
+          node test_carried.mjs
+          node test_at_once.mjs
+          node test_talk_there.mjs
+          node test_comes_goes.mjs
+          node test_raw_names.mjs
+          node test_press.mjs
+          node test_drive_chase.mjs
+          node test_waits.mjs
+          node test_apart.mjs
+          node test_asides.mjs
+          node test_carry_cut.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
@@ -65,8 +142,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9  # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: Build and test the game code (net8.0 + netstandard2.1 check)
@@ -83,8 +160,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -95,7 +172,7 @@ jobs:
           pip install -q -r requirements.txt
       - name: Build the city and render three small pictures
         run: python tests/test_smoke.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
           name: smoke-pictures
@@ -111,8 +188,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -141,7 +218,7 @@ jobs:
           assert all(len(v) == len(e['south']) for v in e.values()), 'edge lists differ'
           print('tile ok')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
           name: tile-smoke
