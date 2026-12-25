@@ -5,14 +5,17 @@ import { span } from './perf.js';
 import { marks, nameOf } from './people_marks.js';
 import WORKER_SRC from '../workers/marks.worker.gen.txt';
 
-let worker = null, failed = false, nextId = 1; const jobs = new Map();
+let worker = null, failed = false, nextId = 1, heard = 0; const jobs = new Map();
+// (it failed, or has not answered anybody for SILENT ms, as when a phone short of memory stopped it: everybody who waits, and who comes later, is marked here)
+const SILENT = 10000;
+function giveUp() { failed = true; if (worker) worker.terminate(); worker = null; const L = [...jobs.values()]; jobs.clear(); for (const ok of L) ok({ error: true }); }
 function getWorker() {
   if (worker || failed) return worker;
   if (typeof Worker === 'undefined' || new URLSearchParams(location.search).get('meshworkers') === '0') { failed = true; return null; }
   try {
     worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
-    worker.onmessage = ({ data }) => { const j = jobs.get(data.id); if (j) { jobs.delete(data.id); j(data); } };
-    worker.onerror = () => { failed = true; worker = null; for (const [id, j] of jobs) { jobs.delete(id); j({ error: true }); } };
+    worker.onmessage = ({ data }) => { heard = performance.now(); const j = jobs.get(data.id); if (j) { jobs.delete(data.id); j(data); } };
+    worker.onerror = giveUp;
   } catch { failed = true; worker = null; }
   return worker;
 }
@@ -40,10 +43,12 @@ export async function markPeople(root, kindOf) {
     const parts = list.map(({ o, k, middle, light, pic }) => ({ k, middle, light, pic, geo: at(geos, o.geometry), skel: o.isSkinnedMesh ? at(skels, o.skeleton) : -1, bind: o.isSkinnedMesh ? o.bindMatrix.elements.slice() : null }));
     const G = geos.map((g) => { const r = { position: plain(g.attributes.position), normal: g.attributes.normal ? plain(g.attributes.normal) : null, index: g.index.array.slice(0, g.index.count) }; send.push(r.position.array.buffer, r.index.buffer); if (r.normal) send.push(r.normal.array.buffer); return r; });
     const S = skels.map((s) => ({ names: s.bones.map(nameOf), inverses: s.boneInverses.map((m) => m.elements.slice()) })), id = nextId++;
-    const got = new Promise((ok) => { jobs.set(id, ok); setTimeout(() => { if (jobs.delete(id)) ok({ error: true }); }, 10000); });          // (no answer: a phone short of memory may have stopped it)
+    const got = new Promise((ok) => jobs.set(id, ok)), since = performance.now(), look = () => { if (!jobs.has(id)) return; if (performance.now() - Math.max(heard, since) > SILENT) giveUp(); else setTimeout(look, 1000); }; setTimeout(look, 1000);
     w.postMessage({ id, parts, geos: G, skels: S, woman }, send); span('people_marks', performance.now() - t);
     const { error, pl } = await got; if (!error) { geos.forEach((g, i) => { if (pl[i]) g.setAttribute('pl', new THREE.BufferAttribute(pl[i], 4, true)); }); return; }
   }
-  const it = marks(list, woman); let from = performance.now();
-  while (!it.next().done) if (performance.now() - from > 4) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); }
+  // (one body after the other, 12 ms at a time: a scene's speaker stands there within some pictures)
+  const mine = turn.then(async () => { const it = marks(list, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); } });
+  turn = mine.catch((e) => { const E = window.__preview && window.__preview.errors; if (E) E.push(`the marks of a body: ${e.message || e}`); }); await turn;          // (nobody stays away for that: he has the plain look)
 }
+let turn = Promise.resolve();
