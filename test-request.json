@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch15_the_elephant_s",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch15_the_elephant_screen_p/hold_gap,ch14_the_grandsires_secret_k/day9,ch03_the_second_assault/hold_the_line"
+   }
+  }
+ ]
+}
