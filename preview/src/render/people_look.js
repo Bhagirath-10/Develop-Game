@@ -17,6 +17,8 @@ import './feel_look.js';          // (first: its lines and the haze's, phone.js,
 
 export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.35 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust; w: how much night it is (main.js)
+// (A phone gets warm or slow with a speaker close by?  Turn first the reach at `float plNear` below: 6.5 to 9.5 m down to 2.5 to 4 m on step 1.  LOOK.x = 0 is the old look and its cost;
+// both without a new program.  A pixel of cloth or hair takes 5 reads of the noise, skin and metal 2)
 const N = 256;
 // value noise that repeats: cx by cy cells over the picture
 function noise(cx, cy, seed) {
