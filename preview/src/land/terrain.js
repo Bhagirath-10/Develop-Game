@@ -85,6 +85,8 @@ function landMaterial(far = false) {
         varying vec4 vAux;
         varying vec2 vLandAbs;
         varying float vLandH;
+        const float WET_LINE = ${WATER_Y.toFixed(2)}, WET_TOP = WET_LINE + 0.8;
+        ${UNEVEN}
         float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float iH(ivec2 p, int s) { uint x = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(s) * 2798796415u; x = (x ^ (x >> 16u)) * 2246822519u; x ^= x >> 13u; return float(x & 16777215u) / 16777216.0; }
         vec2 landPlotSize(vec2 P) { ivec2 b = ivec2(floor(P / 240.0)); return vec2(46.0 + iH(b, 2) * 44.0, 30.0 + iH(b, 3) * 30.0); }
@@ -103,6 +105,8 @@ function landMaterial(far = false) {
         // the sand photo, read by the absolute position (no seam between chunks)
         float ph = texture2D(landPhoto, vLandAbs / 7.0).r;
         diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
+        // the ground just over the water is wet and dark, its upper line uneven; under it the bed goes on as wet as that
+        if (vLandH < WET_TOP) { float un = shoreUneven(vLandAbs + 40.0); diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-0.05, 0.12 + 0.4 * un, vLandH - WET_LINE + (ph - 0.4) * 0.12)); }
         // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
         float farm = vAux.x;
         // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)
@@ -136,7 +140,26 @@ function landMaterial(far = false) {
 }
 
 // m from the camera: where the sheet of water has its corners
-const WATER_LINES = [30, 90, 250, 700, 2000, 6000, 20000, 70000]; WATER_LINES.unshift(...WATER_LINES.map((v) => -v).reverse(), 0);
+// (every 5 m close by: there each corner knows how deep the water is, and the shore is soft; laid in steps of 10 m, so it reads the same points again)
+const WATER_LINES = [5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 80, 110, 250, 700, 2000, 6000, 20000, 70000], DEEP = 9; WATER_LINES.unshift(...WATER_LINES.map((v) => -v).reverse(), 0);
+// The shore.  The ground's squares are 15.6 m, so the line where the flat sheet cut them ran in straight pieces with corners, water against dry earth.  Near him the
+// water now thins out in its last 40 cm of depth and ends on an uneven line a little inside the cut (what lies between is wet ground), with a pale edge that breathes.
+const SHORE_T = { value: 0 }, UNEVEN = `float shoreUneven(vec2 p) { p += 1.7 * sin(p.yx * 0.31 + vec2(0.4, 2.1)); return 0.5 + 0.22 * sin(dot(p, vec2(0.61, 0.33))) + 0.16 * sin(dot(p, vec2(-0.52, 1.13)) + 1.3) + 0.12 * sin(dot(p, vec2(2.3, 1.1)) + 0.7); }`;
+function softShore(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uShoreT = SHORE_T; sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float depth;\nvarying float vDepth;\nvarying vec2 vShoreP;\nuniform vec2 uLandOrigin;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vShoreP = vec2(lw.x, -lw.z) + uLandOrigin; vDepth = depth; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uShoreT;\nvarying float vDepth;\nvarying vec2 vShoreP;\n${UNEVEN}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      if (vDepth < 0.75) {
+        float on = vDepth - 0.24 * shoreUneven(vShoreP) + 0.015 * sin(uShoreT * 0.9 + vShoreP.x * 0.35), foam = smoothstep(0.0, 0.03, on) * (1.0 - smoothstep(0.04, 0.1, on));
+        diffuseColor.a *= smoothstep(0.0, 0.42, on); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.52), foam * 0.7); diffuseColor.a = max(diffuseColor.a, foam * 0.3);
+      }`);
+  };
+  m.customProgramCacheKey = () => 'land-water-shore';
+  return m;
+}
 
 const SKIRT = (segs) => 4 + (1000 / segs) * 0.35;
 
@@ -159,7 +182,7 @@ export class LandTerrain {
     this.waterMat = new THREE.MeshStandardMaterial({ color: 0x2e4a44, roughness: 0.07, metalness: 0, envMapIntensity: 1.1, transparent: true, opacity: 0.9,
       depthWrite: false });          // (the built tiles have water of their own at the same height, drawn after it: so it always lies over this sheet.  An offset by the slope
     // did that before and sank the sheet 2 m for every 250 m away, under the bed of a shallow river: the Hindon ended 100 m before him)
-    this.waterMat.name = 'land_water';
+    this.waterMat.name = 'land_water'; softShore(this.waterMat); wg.setAttribute('depth', new THREE.BufferAttribute(new Float32Array(N * N).fill(DEEP), 1));
     this.water = new THREE.Mesh(wg, this.waterMat); this.water.name = 'land_water'; this.water.renderOrder = -1; this.water.receiveShadow = true;
     // (the order of what is see-through: a tile's upper layers of earth and grass (-19 and on), the roads (-5, their edges -4), the soft shadows at the feet (-3), this sheet (-1), the
     // tiles' own water (0), then all that is in the air.  What is on the ground and comes after the water is painted over it: dry mud lay in the river)
@@ -170,10 +193,18 @@ export class LandTerrain {
   }
   // the sheet of water round the camera (scene metres), again when it is 15 m from where that was done; it ends where the land ends
   layWater(cam) {
-    const w = this.waterAt; if (Math.abs(cam.x - w.x) < 15 && Math.abs(cam.z - w.z) < 15) return;
+    SHORE_T.value = performance.now() / 1000 % 6283; const w = this.waterAt; if (Math.abs(cam.x - w.x) < 15 && Math.abs(cam.z - w.z) < 15) return;
     const O = this.world.origin, D = DOMAIN, N = WATER_LINES.length, p = this.water.geometry.attributes.position, mid = (v, a, b) => Math.min(b, Math.max(a, v)); w.set(Math.round(cam.x / 10) * 10, 0, Math.round(cam.z / 10) * 10);          // (in whole steps of 10 m)
     const x0 = (D.x0 - O.x) * 1000 - w.x, x1 = (D.x1 - O.x) * 1000 - w.x, z0 = -(D.y1 - O.y) * 1000 - w.z, z1 = -(D.y0 - O.y) * 1000 - w.z;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) p.setXYZ(j * N + i, mid(WATER_LINES[i], x0, x1), 0, mid(WATER_LINES[j], z0, z1));
+    // how deep it is at each corner within 110 m, on the ground as it is drawn; further off, and on the built tiles (their own water), as deep as ever
+    const d = this.water.geometry.attributes.depth, near = (v) => Math.abs(v) < 100;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const a = WATER_LINES[i], b = WATER_LINES[j]; let deep = DEEP;
+      if (near(a) && near(b)) { const x = O.x + (w.x + a) / 1000, y = O.y - (w.z + b) / 1000; if (!this.world.tileAt(x, y)) deep = Math.min(DEEP, Math.max(-DEEP, WATER_Y - this.drawnHeightKm(x, y))); }
+      d.setX(j * N + i, deep);
+    }
+    d.needsUpdate = true;
     p.needsUpdate = true; this.water.position.set(w.x, WATER_Y, w.z);
   }
   // the low mesh of the whole land (made once, again after the first tiles came in)
@@ -266,7 +297,7 @@ export class LandTerrain {
     if (c.mesh) { this.group.remove(c.mesh); c.mesh.geometry.dispose(); }
     const m = new THREE.Mesh(g, this.mat); m.name = 'land_chunk'; m.receiveShadow = true; m.castShadow = false;
     m.userData.land = c;
-    c.mesh = m; c.segs = segs; c.data = r.chunk;
+    c.mesh = m; c.segs = segs; c.data = r.chunk; this.waterAt.x = NaN;
     if (r.trees) { c.treeList = r.trees; if (this.onTrees) this.onTrees(c); }
     this.group.add(m); this.place(); m.visible = !this.hasTile(c.x, c.y);
     this.stats.built++; this.stats.ms += performance.now() - t0; this.farDirty = true;
