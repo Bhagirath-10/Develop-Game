@@ -1,0 +1,202 @@
+{
+ "started": "2026-12-25T05:55:26.344Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch17_the_blind_kings_road_k/road_bandits, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch17_the_blind_kings_road_k",
+      "stage": "road_bandits",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       51
+      ],
+      "median": 51
+     }
+    },
+    {
+     "name": "balance ch17_the_last_chariot/strippers, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch17_the_last_chariot",
+      "stage": "strippers",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch17_the_last_chariot/to_lake, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch17_the_last_chariot",
+      "stage": "to_lake",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       85
+      ],
+      "median": 85
+     }
+    },
+    {
+     "name": "balance ch17_water_for_karna/wood_thieves, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch17_water_for_karna",
+      "stage": "wood_thieves",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       98
+      ],
+      "median": 98
+     }
+    },
+    {
+     "name": "balance ch18_the_caravan_from_dwaraka/abhiras, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_the_caravan_from_dwaraka",
+      "stage": "abhiras",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       60
+      ],
+      "median": 60
+     }
+    },
+    {
+     "name": "balance ch18_the_old_kings_gifts/grabbers, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "grabbers",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch18_the_son_at_manipura/the_battle, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_the_son_at_manipura",
+      "stage": "the_battle",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       78
+      ],
+      "median": 78
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch17_the_blind_kings_road_k/road_bandits": {
+     "mission": "ch17_the_blind_kings_road_k",
+     "stage": "road_bandits",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      51
+     ],
+     "median": 51
+    },
+    "ch17_the_last_chariot/strippers": {
+     "mission": "ch17_the_last_chariot",
+     "stage": "strippers",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      0
+     ],
+     "median": 0
+    },
+    "ch17_the_last_chariot/to_lake": {
+     "mission": "ch17_the_last_chariot",
+     "stage": "to_lake",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      85
+     ],
+     "median": 85
+    },
+    "ch17_water_for_karna/wood_thieves": {
+     "mission": "ch17_water_for_karna",
+     "stage": "wood_thieves",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      98
+     ],
+     "median": 98
+    },
+    "ch18_the_caravan_from_dwaraka/abhiras": {
+     "mission": "ch18_the_caravan_from_dwaraka",
+     "stage": "abhiras",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      60
+     ],
+     "median": 60
+    },
+    "ch18_the_old_kings_gifts/grabbers": {
+     "mission": "ch18_the_old_kings_gifts",
+     "stage": "grabbers",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch18_the_son_at_manipura/the_battle": {
+     "mission": "ch18_the_son_at_manipura",
+     "stage": "the_battle",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      78
+     ],
+     "median": 78
+    }
+   }
+  }
+ },
+ "passed": false
+}
