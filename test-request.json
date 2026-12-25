@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzface-0-1",
+   "file": "test_zzface.mjs",
+   "env": {
+    "STEPS": "0,1"
+   }
+  }
+ ]
+}
