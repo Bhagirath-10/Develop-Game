@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "town_seen-0-ch10_the_doorkeeper-the_",
+   "file": "test_town_seen.mjs",
+   "env": {
+    "STEP": "0",
+    "SCENES": "ch10_the_doorkeeper:the_question:loc_dice_board_sabha:c_question/ch06_a_bride_comes_to_hastinapura:arrival:loc_hastinapura_palace_gate:c_arrival"
+   }
+  }
+ ]
+}
