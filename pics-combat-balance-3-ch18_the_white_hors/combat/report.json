@@ -1,0 +1,50 @@
+{
+ "started": "2026-12-25T05:31:44.987Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_the_white_horse/trigarta, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_the_white_horse",
+      "stage": "trigarta",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       14,
+       30,
+       35
+      ],
+      "median": 30
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_the_white_horse/trigarta": {
+     "mission": "ch18_the_white_horse",
+     "stage": "trigarta",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      14,
+      30,
+      35
+     ],
+     "median": 30
+    }
+   }
+  }
+ },
+ "passed": true
+}
