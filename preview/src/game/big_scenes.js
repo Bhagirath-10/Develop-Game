@@ -225,7 +225,7 @@ export function bigProp(model) {
   g.name = 'big:' + model; g.userData.big = true; g.userData.mid = house ? [CX, 0, CZ] : dev ? [0, 0, -9] : [0, 0, 0]; return g;
 }
 // how far such a thing keeps the cutscene's camera away (line.view of a mission file): [m back, m up, m up of the point looked at, from which side (x, z; else the hero's)]
-export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : model === 'owl_and_crows_roost' ? [5.8, -2.6, -0.6, [-0.64, 0.77]] : /under_banyan/.test(model) ? [8, 2.2, 0, [0.35, 1]] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
+export function viewOf(model) { return /^lac_house_burning/.test(model) ? [30, 4.5, 4.5] : /^lac_house/.test(model) ? [24, 4, 2.5] : /^wood_on_fire/.test(model) ? [26, 5, 5] : /wheel_sunk/.test(model) ? [4.6, 1.5, 0.75] : model === 'owl_and_crows_roost' ? [5.8, -2.6, -0.6, [-0.64, 0.77]] : /under_banyan/.test(model) ? [8, 2.2, 0, [0.35, 1]] : model === 'baka_lair' ? [11, 2.3, 2] : /^drupada_device/.test(model) ? [17, 2.2, 5.6] : [9, 2.6, 1.2]; }
 
 // ---------------------------------------------------------------- a cutscene's line that shows a thing, not a face
 // line.view: the id of a prop, a person or a place; the camera stands back from it on the hero's side (view_m metres),

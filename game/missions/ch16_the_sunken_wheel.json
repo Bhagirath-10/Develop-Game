@@ -806,7 +806,7 @@
           "speaker": "npc_sanjaya",
           "mood": "sad",
           "view": "obj_sunk_wheel",
-          "view_m": 3.4,
+          "view_m": 4.6,
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.1",
             "en": "Then, O king, the left wheel of Karna's chariot sank into the earth, as if the ground itself had taken hold of it. And the great weapon he had learned from Parashurama would not come back to his mind.",
