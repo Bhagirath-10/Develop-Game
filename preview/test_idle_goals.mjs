@@ -61,7 +61,7 @@ async function pageFor(m, chapter, side) {
       if (S.heroHp < J.hp - 0.5) { say('blow'); J.blows++; if (S.heroHp <= 1.5 && !J.dead) J.dead = Math.round(J.t - J.since); } if (S.heroHp <= 1.5) S.heroHp = 100; J.hp = S.heroHp;
       // PICS=foe: he looks at the one who comes; a picture as he is on his way, as he is there, and as he turns back.   DODGE=1: he only steps aside
       const mine = [...g.npcs.values()].filter((n) => n.cameFor === J.stage && !n.gone && !n.down).sort((a, b) => flat(a.pos, me) - flat(b.pos, me))[0];
-      if (mine && J.pics) { const d = flat(mine.pos, me), C = mine.comes, k = C && C.back ? 'turned' : C && C.t > 2 ? 'on_the_way' : d < 5 ? 'there' : null; if (k && !(k === 'turned' && C.t < 2)) J.moment = k; g.state.camYaw = Math.atan2(mine.pos.x - me.x, mine.pos.z - me.z); if (!J.dodge) g.state.yaw = g.state.camYaw; }
+      if (mine && J.pics) { const d = flat(mine.pos, me), C = mine.comes, n = mine.charges ? `${mine.charges.left}_more_` : '', k = C && C.back ? (C.t > 1.6 && 'turned') : d < 5.5 ? 'there' : C && d < 16 ? '15_m' : C && d < 31 ? '30_m' : C && C.t > 1.5 && d < 75 ? 'on_the_way' : null; J.tried = J.tried || {}; if (k && !J.tried[n + k]) { J.tried[n + k] = 1; J.moment = n + k; J.beast = /elephant/.test(mine.model || ''); ap.paused = true; } g.state.camYaw = Math.atan2(mine.pos.x - me.x, mine.pos.z - me.z); if (!J.dodge) g.state.yaw = g.state.camYaw; }
       if (J.dodge) { const near = S.foes().filter((n) => n.tac && !(n.comes && n.comes.back)).sort((a, b) => flat(a.pos, me) - flat(b.pos, me))[0], d = near ? flat(near.pos, me) : 99; if (d < 7) { const a = Math.atan2(me.x - near.pos.x, me.z - near.pos.z) + (J.side = J.side || 1) * 1.2, p = me.clone(); p.x += Math.sin(a) * 5; p.z += Math.cos(a) * 5; ap.travel(p, 3.6, dt, 0.5, 'he steps aside'); } }
       if ((J.look = (J.look || 0) + dt) < 0.3) return; const step = J.look; J.look = 0;
       const wards = o.def.target ? S.entities(o.def.target) : [];
@@ -74,8 +74,16 @@ async function pageFor(m, chapter, side) {
     }; ap.paused = false;
   }, { chapter, side }); open = m;
 }
+async function picture(name) {
+  await page.waitForFunction(() => { const G = window.__preview.game._game, k = G.f0ToKm(G.heroF0()); return !G.sys.builtTile(k) || G.world.tileAt(k.x, k.y); }, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 95)), null, { timeout: 30000 }).catch(() => {});
+  const draw = async (n) => { await page.evaluate((n) => window.__preview.game.autopilot().render(n), n); const f = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f + n, { timeout: 60000 }); };
+  try { await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { g.state.camDist = 6; g.state.camPitch = -0.12; })); await sleep(700); await draw(4); await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 80 }); console.log(`      picture ${name}: ${JSON.stringify(await page.evaluate(() => { const g = window.__preview.game._game, me = g.heroF0(), w = [...g.npcs.values()].filter((n) => !n.gone && n.pos && Math.hypot(n.pos.x - me.x, n.pos.z - me.z) < 100).map((n) => `${n.localId || n.id} ${Math.round(Math.hypot(n.pos.x - me.x, n.pos.z - me.z))} m ${n.obj && n.obj.visible ? 'seen' : 'not drawn'}`); return w; }))}`); }
+  catch (e) { console.log('      picture failed: ' + String(e).slice(0, 160)); }
+  await page.evaluate(() => { window.__idle.on.moment = null; window.__preview.game.autopilot().pause(false); }).catch(() => {});
+}
 for (const x of list) {
-  const t0 = Date.now(); let R = null, shot = 0; const taken = new Set();
+  const t0 = Date.now(); let R = null, shot = 0;
   try {
     await pageFor(x.m, x.chapter, x.side);
     await page.evaluate(async ({ x }) => {
@@ -87,7 +95,8 @@ for (const x of list) {
       window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9, pics: x.pics, dodge: x.dodge }; g.autopilot.paused = false;
     }, { x: { ...x, pics: FOE, dodge: !!x.dodge || process.env.DODGE === '1' } });
     for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, moment: J.moment, sent: (window.__preview.game._game.sys.foesCome || { log: [] }).log.slice(-6), foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); while (R && R.since && PICS.length > shot && R.t - R.since >= PICS[shot]) await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${PICS[shot++]}.jpg`), type: 'jpeg', quality: 75 });
-      if (FOE && R && R.moment && !taken.has(R.moment)) { taken.add(R.moment); await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${x.dodge || process.env.DODGE === '1' ? 'dodge_' : ''}${taken.size}_${R.moment}.jpg`), type: 'jpeg', quality: 80 }); }
+      // (the robot stops himself for the picture: the place is there, nobody is still loading, the camera is on the one who comes, and the picture is drawn after that)
+      if (FOE && R && R.moment) { await picture(`${x.at.replace(/\//g, '-')}_${x.dodge || process.env.DODGE === '1' ? 'dodge_' : ''}${String(++shot).padStart(2, '0')}_${R.moment}`); }
       if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
   } catch (e) { R = { end: 'error: ' + String(e && e.message || e).slice(0, 160) }; open = null; }
   const n = (v) => (typeof v === 'number' ? Math.round(v) : v), ran = R && R.len !== undefined; if (!ran) bad++;

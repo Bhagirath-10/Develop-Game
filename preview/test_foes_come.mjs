@@ -62,9 +62,9 @@ function stage(d, st, at, line) {
 // the charges, by the clock: she runs, strikes at once, goes back, comes again.  The same code as in the game, her steps made here
 function charges(r) {
   const x = r.own.find((y) => y.charges); if (!x) return null; const d = r.timed.find((o) => Number((o.params || {}).waves) > 1), S = d.time_limit_s || (d.params || {}).seconds, tacs = { init: (n) => (n.tac = { state: 'idle', t: 0 }), release() {} }; g.c.heroControls = { tactics: tacs, moves: {} };
-  s.step = (n, goal, dt, v, stop) => { const to = flat(goal).sub(flat(n.pos)), L = to.length(); if (L > stop) n.pos.addScaledVector(to.normalize(), Math.min(L - stop, v * dt)); }; const at = []; let fight = false;
-  for (let t = 0; t < S; t += 0.1) { if (r.F.walk(x, r.hero, 0.1)) { fight = false; continue; } const L = d2(x.pos, r.hero); if (!fight) { fight = true; at.push(Math.round(t)); } if (L > 2) s.step(x, r.hero, 0.1, 4.2, 1.5); else x.tac.state = 'recover'; }
-  delete s.step; g.c.heroControls = null; return { asked: Number(d.params.waves), S, at };
+  s.step = (n, goal, dt, v, stop) => { const to = flat(goal).sub(flat(n.pos)), L = to.length(); if (L > stop) n.pos.addScaledVector(to.normalize(), Math.min(L - stop, v * dt)); }; const at = [], o = g.runner.ctx.runner.tracker.active.find((a) => a.def === d); let fight = false, held = null; if (o) o.met = () => { o.ruleMet = true; };
+  for (let t = 0; t < S && held === null; t += 0.1) { if (o && o.ruleMet) held = Math.round(t); if (r.F.walk(x, r.hero, 0.1)) { fight = false; continue; } const L = d2(x.pos, r.hero); if (!fight) { fight = true; at.push(Math.round(t)); } if (L > 2) s.step(x, r.hero, 0.1, 4.2, 1.5); else x.tac.state = 'recover'; }
+  delete s.step; g.c.heroControls = null; return { asked: Number(d.params.waves), S, at, held };
 }
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 function all(line) {
@@ -77,7 +77,7 @@ say('a goal that lasts and has attackers: the first is there within 20 s', !late
 const wrong = sent.filter((x) => x.wet || x.m < 45 || x.m > 125 || !(x.way < 130)); say('who is sent comes from 60 to 90 m, over dry ground, by a way that is there', !wrong.length, wrong);
 const open = sent.filter((x) => x.seen && !x.big && !x.ahead); say('nobody appears before the player\'s eyes on foot', !open.length, open);
 say('who belongs to a defeat goal of the stage stays where that goal has him', !now.some((r) => r.moved.length), now.filter((r) => r.moved.length).map((r) => [r.at, r.moved]));
-const ch = now.filter((r) => r.charges); say('the charges come one after the other, all of them, inside the time', ch.every((r) => r.charges.at.length === r.charges.asked && r.charges.at.every((t, i, a) => !i || t - a[i - 1] >= 12)) && (ONLY || ch.length > 0), ch.map((r) => [r.at, r.charges]));
+const ch = now.filter((r) => r.charges); say('the charges come one after the other, all of them, inside the time, and with the last one turned the line is held', ch.every((r) => r.charges.at.length === r.charges.asked && r.charges.at.every((t, i, a) => !i || t - a[i - 1] >= 12) && r.charges.held > r.charges.at.at(-1) && r.charges.held < r.charges.at.at(-1) + 25) && (ONLY || ch.length > 0), ch.map((r) => [r.at, r.charges]));
 // a Retry, a saved game: the stage begins anew with new men, he may stand elsewhere: they are sent once, and to him
 { const twice = [], gone = []; for (const r of now.filter((x) => x.sent.length)) { const [id, sid] = r.at.split('/'), d = read(`missions/${id}.json`), st = d.stages.find((x) => x.id === sid), at = places(d).get(sid), one = stage(d, st, at, true), F = one.F, was = one.own.map((x) => x.pos.clone()); for (let i = 0; i < 40; i++) F.update(1); if (one.own.some((x, i) => d2(x.pos, was[i]) > 0.01) || F.log.length !== one.sent.length) twice.push(r.at);
     const km = { x: at.x + 0.03, y: at.y + 0.012 }, two = stage(d, st, km, true); if (!two || !(two.first <= 20) || two.sent.length !== one.sent.length) gone.push([r.at, two && two.first]); }

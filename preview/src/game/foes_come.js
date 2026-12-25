@@ -78,12 +78,12 @@ export class FoesCome {
     if (x.path) x.path = null; this.s.moveThing(x, at); x.way = null; const w = flat(to).sub(flat(at)); if (x.yaw !== undefined) { x.yaw = Math.atan2(w.x, w.z); if (x.obj) x.obj.rotation.y = x.yaw; }
     this.go(d, x, how); this.log.push(`${d.id}: ${x.localId || x.id} was ${Math.round(was)} m off, comes from ${Math.round(w.length())} m`); return true;
   }
-  go(d, x, how) { x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (how.big && !x.charges && Number(P(d, 'waves')) > 1) x.charges = { left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
+  go(d, x, how) { x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (how.big && !x.charges && Number(P(d, 'waves')) > 1) x.charges = { goal: d.id, left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
   update(dt) {
     const s = this.s, g = this.g; if (!s.ctx || !g.runner || g.runner.state !== 'stage' || g.cine || s.dark || s.cutsNow.length) return;
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = 0.5;
     for (const d of this.goals()) {
-      const to = this.guarded(d); if (!to) continue; let i = 0; this.hire(d);
+      const to = this.guarded(d); if (!to) continue; let i = 0; this.hire(d); for (const x of g.npcs.values()) if (x.down && x.charges && x.charges.goal === d.id) this.last(d.id);
       for (const x of [...g.npcs.values()]) {
         if (x.cameFor === s.ctx.stageId || !this.owns(d, x)) continue; const D = Math.min(flat(x.pos).distanceTo(flat(to)), flat(x.pos).distanceTo(flat(g.heroF0()))); x.cameFor = s.ctx.stageId;          // (once a stage: two goals that last side by side had sent the same men again and again)
        
@@ -91,12 +91,14 @@ export class FoesCome {
       }
     }
   }
+  // the last charge is turned (or she lies there): the line is held, he need not wait for the clock
+  last(id) { const c = this.s.ctx, o = c && c.runner.tracker.active.find((x) => x.def.id === id && x.state === 'active'); if (o && o.met && !o.ruleMet) { this.log.push(`${id}: the last charge is turned, held after ${Math.round(o.elapsed || 0)} s`); o.met(); } }
   sneaks() { const h = this.g.c && this.g.c.heroControls; return !!(h && h.moves && h.moves.crouch); }
   // one step of one who comes (systems.npcTask).  false: he fights now, by tactics.js
   walk(x, hero, dt) {
     const C = x.comes, s = this.s; if (!C) return x.charges ? this.charge(x, hero, dt) : false;
     C.t += dt; const d = flat(x.pos).distanceTo(flat(hero)), to = !C.back && this.guarded(C.d); const end = () => { x.comes = null; if (x.charges) x.charges.t = 0; const T = this.tac; if (T) (x.tac || T.init(x)).alerted = true; };
-    if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges || x.charges.left <= 0) return true; if (C.t < C.rest) return true; x.charges.left--; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
+    if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges) return true; if (x.charges.left <= 0) { this.last(C.id); return true; } if (C.t < C.rest) return true; x.charges.left--; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
     if (onCar(x) || x.hurt || C.t > 60 || d < (C.big ? 12 : HAND_M) || !this.goals().some((o) => o.id === C.id)) { end(); return false; }
     x.faceTarget = null; s.step(x, to && flat(to).distanceTo(flat(x.pos)) > 6 ? to : hero, dt, C.v, 0); return true;
   }
