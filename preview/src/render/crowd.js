@@ -167,7 +167,7 @@ const speaker = () => (!lineOf ? null : lineOf.hero ? 'hero' : lineOf.n && lineO
 // has the camera jumped since this was asked last (a cut, not a glide)
 const jumped = () => { const cut = crowd.cam.distanceTo(lastCam) > 0.6 || lastDir.dot(_dir) < 0.94; lastCam.copy(crowd.cam); lastDir.copy(_dir); return cut; };
 function wholeInScene(I) {
-  const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), face = (x) => HEAD / (2 * x[2] * tan) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
+  const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), face = (x) => x[3] && HEAD / (2 * x[2] * tan) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
   let t = Math.max(I.triangles, lastI[0]), n = Math.max(I.calls, lastI[1]); lastI[0] = I.triangles; lastI[1] = I.calls;          // (of two pictures the heavier: the sun's map is drawn in every second one)
   if (jumped() || first || talkOf && talkOf !== convOf) { convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = false; shade = []; }
   if (first) rest = null;
@@ -272,6 +272,8 @@ function atLens(rig, p, cam) {
   return rig.lens;
 }
 
+// is this head in the picture, or cut by its edge?  (Who stands beside the camera with no more than an elbow in it, or nothing at all, is large by his distance and took the room of those who are seen)
+const headIn = (x, y, z, camera) => { const q = _head.set(x, y, z).project(camera); return q.z < 1 && Math.abs(q.x) < 1.12 && Math.abs(q.y) < 1.12; }, _head = new THREE.Vector3();
 // in the picture's middle third, from side to side
 const middle = (rig, camera) => Math.abs(_s.center.clone().project(camera).x) < 0.36;
 // has the camera jumped since the people were looked at?  Then they are looked at once more before the picture is made: who had stood beside the old picture was missing in the first one of the new shot
@@ -321,7 +323,7 @@ export function updateCrowd(camera) {
     const act = crowd.scene && does(rig), near = LITE ? 6.5 : LOW ? 8 : 11.5, all = act || crowd.scene && spoke.includes(rig) ? near * 1.75 : near, plain = rig.plain && rig.far;      // (plain: always the simple body, passengers in the hero's boat, boat.js)
     const inIt = !rig.isHero || crowd.scene && !!rig.far, says = (rig.isHero ? inIt && heroSaid > 0 : spoke.includes(rig)) && crowd.force !== 'all', whole = sceneWhole && inIt ? (sceneWhole.has(rig) ? Infinity : 0) : says ? Infinity : fullCut;
     setDetail(rig, rig.isHero && !(sceneWhole && inIt) || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
-    if (seen && !lens && inIt && !plain && rig.far && d < all) { if (!rig.isHero) _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) sceneNow.push([h / d * (act ? 3 : (rig.named || rig.isHero) && middle(rig, camera) ? 1.5 : 1), rig, d]); }
+    if (seen && !lens && inIt && !plain && rig.far && d < all) { if (!rig.isHero) _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) { const head = headIn(_p.x, _p.y + (rig.footY || 0) + h * 0.9, _p.z, camera); sceneNow.push([h / d * (act ? 3 : !head ? 0.2 : (rig.named || rig.isHero) && middle(rig, camera) ? 1.5 : 1), rig, d, head]); } }
     if (seen && !lens && crowd.scene && rig.named && !rig.isHero && rig.far && d < SHADE[1]) shadeNow.push([d, rig]);
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
