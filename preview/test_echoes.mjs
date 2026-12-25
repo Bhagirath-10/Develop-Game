@@ -149,7 +149,7 @@ await home();
 const refuse = await talk(0, 'm_talk');
 check(`the man he struck (${victim.name}) will not talk to him`, /will not speak|Go away|turns away/.test(refuse.line || ''), refuse);
 const greetF = await talk(3, 'm_greet', victim && victim.id);
-check('namaskara is answered with fear', /meant no offence|only leave us be|please, go your way/.test(greetF.line || ''), greetF);
+check('namaskara is answered with fear', /done no wrong|only leave us be|please, go your way/.test(greetF.line || ''), greetF);
 await shot('04_feared_greet');
 // people he passes say something (a bubble), by the town's mood
 await E(() => { const e = window.__preview.game._game.echoes; e.barked.clear(); e.barkT = 0; e.lastBark = null; window.__preview.hero.goToWalker(4, 2.2); });
