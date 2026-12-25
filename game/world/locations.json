@@ -3058,6 +3058,7 @@
   },
   {
    "id": "loc_karna_prayer_place",
+   "set": "prayer_bank",
    "name": {
     "en": "Karna's place of prayer",
     "hi": "कर्ण का पूजा-स्थल"
@@ -4434,6 +4435,7 @@
   },
   {
    "id": "loc_pramana_banyan",
+   "set": "banyan_reeds",
    "name": {
     "en": "Pramana, the great banyan on the Ganga",
     "hi": "प्रमाण वटवृक्ष"
@@ -5449,6 +5451,7 @@
   },
   {
    "id": "loc_vaihara_lookout",
+   "set": "hill_lookout",
    "name": {
     "en": "Rocks of Vaihara hill",
     "hi": "वैहार पहाड़ी की चट्टानें"

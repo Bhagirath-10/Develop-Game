@@ -58,7 +58,8 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : plain(id, this.lang) || (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  // (an id that is no person's, "obj_market_gossips", and stands in no table of names: no name at all, never the id in words)
+  name(id) { const n = NAMES[id], p = n ? n[this.lang] ?? n.en : plain(id, this.lang); return p || !/^(?:npc|p)_/.test(id || '') ? p || '' : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
   item(id) { const n = ITEMS[id] || ITEM_NAMES[id] || ITEM[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
