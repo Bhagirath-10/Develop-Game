@@ -6,7 +6,7 @@
 //   node preview/test_scene_beasts.mjs        (no browser)
 import * as THREE from 'three';
 import { TalkRoom } from './src/game/talk_room.js';
-import { sceneShot, shotCamera, shotFault, carBack, cartReady } from './src/game/scene_shot.js';
+import { sceneShot, shotCamera, shotFault, carBack, cartReady, hiddenOf } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -81,6 +81,11 @@ for (const [name, mount] of [['the horses of his own car', { driving: true, char
 // (and the two bullocks in the yoke of a cart of the mission, which are drawn by teams.js and no beast of their own)
 { const L = d.clone().normalize(), yoked = (m) => { const q = { id: 'c', model: 'ox_cart', obj: new THREE.Object3D() }; m.g.sys.teams = { list: new Map([[q, { units: [{ room: true, at: V(d.x * 0.45 + L.z * 0.56, 0, d.z * 0.45 - L.x * 0.56), yaw: across[2], ox: [-0.56, 0.56].map((x) => new THREE.Matrix4().makeTranslation(x, 0, 0)) }] }]]) }; return m; };
   const was = world([]); at(was); yoked(was); const f = shotFault(was.g, shotCamera(was.g), was.who, 'hero', true), m = yoked(world([])); at(m); const f2 = shotFault(m.g, shotCamera(m.g), m.who, 'hero', true); check('the bullocks of a cart before the speaker: seen, and another picture is taken', /cart|bullock/.test(f || '') && !f2, [f, f2]); }
+// (a healer with his arm across the face of the one he binds; and people all round him: the place from which the most of him is seen)
+{ const m = world([]); at(m); const bone = (x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.updateMatrixWorld(true); return o; }, c = V(0, 1.55, -2.2), f = m.g.face(m.who), man = (x, z, arm) => ({ npcId: 'npc_h', loaded: true, pos: V(x, 0, z), yaw: 0, obj: new THREE.Object3D(), rig: { root: new THREE.Object3D(), bones: arm ? { 'DEF-forearm.L': bone(-0.28, 1.56, -0.35), 'DEF-hand.L': bone(0.02, 1.56, -0.35) } : {} } });
+  const face0 = m.g.face; m.g.face = (x) => (x.npcId === 'npc_h' ? V(x.pos.x, 1.6, x.pos.z) : face0(x)); const h = (n) => { m.g.npcs.set('h', n); return hiddenOf(m.g, c, f, m.who); }, beside = h(man(-0.6, -0.35)), arm = h(man(-0.6, -0.35, true)), before = h(man(0, -0.9));
+  check('one beside him hides nothing, his arm hides the face, one before him face and breast', beside.join() === '0,0' && arm[0] >= 3 && before[0] >= 8 && before[1] >= 8, [beside, arm, before]);
+  const w = world([]), f0 = w.g.face; w.g.face = (x) => (/^npc_h/.test(x.npcId || '') ? V(x.pos.x, 1.6, x.pos.z) : f0(x)); for (let i = 0; i < 9; i++) if (i !== 3) w.g.npcs.set('h' + i, { ...man(Math.sin(i * 0.698) * 0.8, Math.cos(i * 0.698) * 0.8), npcId: 'npc_h' + i }); at(w); const seen = hiddenOf(w.g, shotCamera(w.g).position, f0(w.who), w.who); check('people all round him: his face is seen all the same', seen[0] <= 3, seen); }
 // how long a picture may take: a yard with 30 things, three carts and a car with its pair on every side of him, no free place.  No ray goes
 // through a horse's skin (each moves all its triangles first: 35 s for one line beside a car), and the choice stays under 50 ms
 { const { computeBoundsTree, acceleratedRaycast } = await import('three-mesh-bvh'); THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
