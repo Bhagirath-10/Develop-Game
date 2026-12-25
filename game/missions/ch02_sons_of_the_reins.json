@@ -295,6 +295,7 @@
     },
     {
       "id": "c_after_race",
+      "show_speaker": true,
       "kind": "choice",
       "lines": [
         { "speaker": "npc_adhiratha", "mood": "angry", "text": { "key": "d.ch02r.after.1", "en": "Racing the king's horses before the show? Whose idea was it?", "hi": "प्रदर्शन से पहले राजा के घोड़े दौड़ाए? किसका विचार था?" } }
