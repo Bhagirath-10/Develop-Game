@@ -17,12 +17,15 @@ import { dull } from './burning.js';      // (the smoke's flat colour follows th
 
 // ---------------------------------------------------------------- the rim on people
 export const RIM = { dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 0, y: 0, z: 0, w: 1 } };
+// the light on the face of who speaks by night (face_light.js): where his face is and how strong, from where, its colour
+export const FACE = { at: { x: 0, y: 0, z: 0, w: 0 }, dir: { x: 0, y: 1, z: 0 }, col: { x: 1, y: 1, z: 1 } };
 for (const k of ['standard', 'physical']) {
   const u = THREE.ShaderLib[k].uniforms; u.phRimDir = { value: RIM.dir }; u.phRimCol = { value: RIM.col };
+  u.phFaceAt = { value: FACE.at }; u.phFaceDir = { value: FACE.dir }; u.phFaceCol = { value: FACE.col };
 }
 {
   const C = THREE.ShaderChunk;
-  C.lights_pars_begin = '#ifdef RIM_LIGHT\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n' + C.lights_pars_begin;
+  C.lights_pars_begin = '#if defined( RIM_LIGHT ) || defined( LEAF_LIGHT )\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n#ifdef RIM_LIGHT\nuniform vec4 phFaceAt;\nuniform vec3 phFaceDir;\nuniform vec3 phFaceCol;\n#endif\n' + C.lights_pars_begin;
   // after the lights, before the haze: a fresnel edge, brighter on the side toward the sun (a low sun behind him draws
   // his outline), a little of his own colour in it
   C.opaque_fragment = `#ifdef RIM_LIGHT
@@ -30,11 +33,26 @@ for (const k of ['standard', 'physical']) {
   vec3 rimV = normalize( vViewPosition );
   float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
   vec3 rimS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
-  float rimSide = 0.3 + 0.7 * clamp( dot( normal, rimS ) * 0.5 + 0.5, 0.0, 1.0 );
-  outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.4 + 0.6 * diffuseColor.rgb );
+  // only with the sun behind him, and only where it can graze him: with a line all round he looked cut out and pasted on
+  float rimSide = smoothstep( 0.1, 0.9, - dot( rimV, rimS ) ) * clamp( dot( normal, rimS ) * 0.6 + 0.4, 0.0, 1.0 );
+  outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.15 + 0.85 * diffuseColor.rgb );
   // a soft fill on people (faces with the sun behind them were nearly black: doc 20 #28)
-  // (mostly on the side away from the sun: the warm light thrown back by the ground; a face against a low sun reads)
-  outgoingLight += diffuseColor.rgb * mix( phRimCol.rgb, vec3( dot( phRimCol.rgb, vec3( 0.3333 ) ) ), 0.55 ) * phRimDir.w * ( 1.0 - 0.65 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+  // (mostly on the side away from the sun: the light thrown back by the ground; a face against a low sun reads)
+  outgoingLight += diffuseColor.rgb * mix( phRimCol.rgb, vec3( dot( phRimCol.rgb, vec3( 0.3333 ) ) ), 0.75 ) * phRimDir.w * ( 1.0 - 0.65 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+  if ( phFaceAt.w > 0.0 ) {
+    float faceD = 1.0 - smoothstep( 0.6, 2.5, length( ( viewMatrix * vec4( phFaceAt.xyz, 1.0 ) ).xyz + vViewPosition ) );
+    float faceN = clamp( dot( normal, normalize( ( viewMatrix * vec4( phFaceDir, 0.0 ) ).xyz ) ) * 0.8 + 0.2, 0.0, 1.0 );
+    outgoingLight += diffuseColor.rgb * phFaceCol * ( faceD * faceN * phFaceAt.w );
+  }
+}
+#endif
+#ifdef LEAF_LIGHT
+{
+  // the sun through the leaves, and the sky's light among them: a crown against the light is green, not black
+  vec3 leafV = normalize( vViewPosition ), leafS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
+  float leafT = 0.35 * clamp( - dot( normal, leafS ), 0.0, 1.0 ) + 0.65 * pow( clamp( - dot( leafV, leafS ), 0.0, 1.0 ), 3.0 );
+  float leafG = step( diffuseColor.r, diffuseColor.g * 1.02 );
+  outgoingLight += leafG * diffuseColor.rgb * ( vec3( 1.15, 1.3, 0.55 ) * phRimCol.rgb * ( leafT * 0.8 ) + vec3( 0.5, 0.6, 0.7 ) * phRimDir.w );
 }
 #endif
 ` + C.opaque_fragment;
@@ -49,12 +67,14 @@ export function rimLight(root) {
     }
   });
 }
+// leaves let the light through (render/crowns.js, world.js)
+export function leafLight(m) { m.defines = { ...(m.defines || {}), LEAF_LIGHT: '' }; m.needsUpdate = true; return m; }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
 export function setRim(sunDir, sunColor, el, night = 0) {
   Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.08 + 0.17 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.5 * night) });      // (people looked painted orange at dusk with more)
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
   const k = (0.6 + 1.3 * low) * (1 - 0.6 * night);      // (by the moon: a faint cool edge)
-  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });
+  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 0.06 + 0.5 * low * low });          // (w: the rim alone; the colour is the fill's and the leaves' too)
 }
 
 // ---------------------------------------------------------------- the water

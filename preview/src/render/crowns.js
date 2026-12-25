@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sightCut } from './sightcut.js';
+import { leafLight } from './feel_look.js';
 
 const TAU = Math.PI * 2;
 function rand(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -208,7 +209,7 @@ TREE_MAT.onBeforeCompile = (sh) => {
       }`);
 };
 TREE_MAT.customProgramCacheKey = () => 'trees';
-sightCut(TREE_MAT);                          // the follow camera sees through a crown between it and the hero
+sightCut(leafLight(TREE_MAT));                          // the follow camera sees through a crown between it and the hero
 // their shadow: the sprays turned to the sun
 const TREE_SHADOW = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: SHEET && SHEET.t, alphaTest: CUT });
 TREE_SHADOW.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 leaf;').replace('#include <project_vertex>', corner(false)); };

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 // The phone tier (quality.js) has no image chain: the haze is laid on in every material (before tone mapping, as the
-// image chain does), and the exposure, ACES tone mapping, colour grade and vignette are three.js's "custom" tone
+// image chain does), and the exposure, the film's curve, colour grade and vignette are three.js's "custom" tone
 // mapping at the end of every material.  Their values are shared by every material: plain {x, y, z, w} objects, which
 // three.js does not copy when it makes a material's uniforms (a Vector4 it would), so setting them here changes them
 // everywhere at once.  The haze is on where the scene has fog (USE_FOG: only the phone tier sets scene.fog), the
@@ -91,11 +91,11 @@ C.fog_fragment = '';       // the haze is laid on before tone mapping (opaque_fr
 C.opaque_fragment = C.opaque_fragment.replace(
   'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
   'if ( any( isnan( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );\n#ifdef USE_FOG\noutgoingLight = phHazeApply( outgoingLight, vFogDir );\n#endif\ngl_FragColor = vec4( min( outgoingLight, vec3( 2000.0 ) ), diffuseColor.a );');
-// exposure (toneMappingExposure) and ACES as the image chain's, then its colour grade and vignette (GRADE below)
+// exposure (toneMappingExposure) and the film's curve as the image chain's, then its colour grade and vignette (GRADE below)
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `${PH_NAMES.filter((n) => /Grade/.test(n)).map((n) => `uniform vec4 ${n};`).join('\n')}
 ${GRADE_CORE.replace(/gradeCore/g, 'phGradeCore')}
 vec3 CustomToneMapping( vec3 color ) {
-  vec3 c = ACESFilmicToneMapping( color );
+  vec3 c = AgXToneMapping( color );          // (a film's soft curve: a bright cloth keeps its folds, a shade its colour; ACES made both hard and gaudy)
   if ( phGrade0.z < 0.5 ) return c;
   c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
   c = phGradeCore( c, phGrade0.x, phGrade3.w, phGrade0.y, phGrade1.xyz, phGrade2.xyz, phGrade3.xyz );

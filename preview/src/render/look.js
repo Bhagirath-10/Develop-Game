@@ -33,33 +33,34 @@ import { drawHeld } from './held.js';
 // contrast: the strength of the S-curve; warm / cool: added to the highlights / shadows; gain per channel).
 export const TIMES = [
   {
-    name: 'afternoon', el: 38, az: 225, exposure: 0.8,
-    sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
-    fog: [0.72, 0.70, 0.66], fogD: 0.0006, glow: 0.6, skyHaze: 0.3, motes: 0.45,
-    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.018, -0.003, 0.03], gain: [1.04, 1.0, 0.93] },
+    name: 'afternoon', el: 38, az: 225, exposure: 0.82,
+    sun: [1.0, 0.93, 0.82], sunI: 4.8, env: 1.15, turbidity: 2.6, rayleigh: 2.0, mie: 0.004, mieG: 0.8,
+    fog: [0.62, 0.70, 0.80], fogD: 0.0006, glow: 0.3, skyHaze: 0.42, motes: 0.3,
+    grade: { sat: 1.06, vib: 0.1, contrast: 1.1, warm: [0.008, 0.004, -0.006], cool: [-0.006, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'morning', el: 11, az: 100, exposure: 1.08,
-    sun: [1.0, 0.7, 0.42], sunI: 3.9, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
-    fog: [0.86, 0.72, 0.58], fogD: 0.00055, glow: 0.95, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.015, 0.0, 0.028], gain: [1.06, 1.0, 0.9] },
+    name: 'morning', el: 11, az: 100, exposure: 1.05,
+    sun: [1.0, 0.82, 0.60], sunI: 3.9, env: 1.2, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
+    fog: [0.70, 0.74, 0.80], fogD: 0.00075, glow: 0.55, skyHaze: 0.5, motes: 0.7,
+    grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.012, 0.005, -0.008], cool: [-0.008, 0.0, 0.012], gain: [1.0, 1.0, 0.99] },
   },
   {
-    name: 'noon', el: 72, az: 180, exposure: 0.7,
-    sun: [1.0, 0.96, 0.9], sunI: 5.2, env: 0.75, turbidity: 5.5, rayleigh: 1.3, mie: 0.005, mieG: 0.8,
-    fog: [0.82, 0.8, 0.74], fogD: 0.00035, glow: 0.25, skyHaze: 0.48, motes: 0.15,
-    grade: { sat: 0.98, vib: 0.26, contrast: 1.18, warm: [0.03, 0.015, -0.02], cool: [-0.022, 0.0, 0.03], gain: [1.03, 1.0, 0.96] },
+    name: 'noon', el: 72, az: 180, exposure: 0.72,
+    sun: [1.0, 0.98, 0.94], sunI: 5.0, env: 1.1, turbidity: 3.0, rayleigh: 1.5, mie: 0.004, mieG: 0.8,
+    fog: [0.64, 0.72, 0.82], fogD: 0.00045, glow: 0.15, skyHaze: 0.45, motes: 0.1,
+    grade: { sat: 1.04, vib: 0.08, contrast: 1.12, warm: [0.004, 0.002, -0.003], cool: [-0.006, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'evening', el: 7, az: 268, exposure: 1.38,
-    sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
-    fog: [0.84, 0.6, 0.44], fogD: 0.00065, glow: 1.9, skyHaze: 0.68, motes: 1.0,
-    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.012, -0.004, 0.028], gain: [1.08, 0.97, 0.86] },
+    name: 'evening', el: 7, az: 268, exposure: 1.3,
+    sun: [1.0, 0.68, 0.42], sunI: 3.1, env: 1.2, turbidity: 4.5, rayleigh: 2.4, mie: 0.007, mieG: 0.86,
+    fog: [0.72, 0.68, 0.70], fogD: 0.0008, glow: 0.95, skyHaze: 0.55, motes: 0.8,
+    grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.018, 0.006, -0.01], cool: [-0.01, 0.0, 0.016], gain: [1.01, 1.0, 0.98] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];
-// (Dec 22, the owner: "it does not look good yet": a stronger, warmer, painted grade per time of day: deeper contrast,
-// richer dull colours (vibrance), warm light and cool shade split further; a lower dawn sun for long shadows)
+// (Dec 25, the owner: "it still looks like a cartoon": the light of a photograph of the north Indian plain in the dry season.  The grade
+// hardly paints any more; the sun is a warm white, the shade takes the blue light of the sky, the haze is the air's own
+// blue-grey, and the film's curve is softer: phone.js filmTone)
 
 const SKY_DIM = 0.4;
 // a time's grade under a mood (factors): duller, flatter, cooler for a sad world
@@ -343,7 +344,7 @@ export class Look {
     this.grade = new GradeEffect();
     this.dofPass = null; this.ao = null;
     if (!T.phone) {
-      this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
+      this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
       this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 2.6, luminanceSmoothing: 0.6, intensity: 0.35, radius: 0.7, levels: 7 });
       this.dof = new DepthOfFieldEffect(cam, { worldFocusDistance: 3, worldFocusRange: 2.2, bokehScale: 2.4, resolutionScale: 0.5 });
       this.dof.target = new THREE.Vector3();
@@ -472,7 +473,7 @@ export class Look {
   fillFaces(k, open = false, back = 0) {
     this.filled = k; this.openScene = open; this.backLit = back; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
     B.intensity = this.bounceOf * (1 + (k - 1) * this.byDay) + ROOM_NIGHT.fill * night;
-    B.color.setRGB(0.25, 0.3, 0.38).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
+    B.color.setRGB(0.3, 0.38, 0.5).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
     const more = (n, c) => { if (n <= 0) return; const was = B.intensity; B.intensity += n; const o = was / B.intensity; B.color.multiplyScalar(o); B.groundColor.multiplyScalar(o).add(_sc.setRGB(...c).multiplyScalar(1 - o)); };
     if (open && k <= 1) { more((1 - this.byDay) * OPEN_NIGHT.fill, OPEN_NIGHT.moon); more(this.byDay * back * OPEN_DAY.fill, OPEN_DAY.sun); }
     this.scene.environmentIntensity = this.envLit * (1 - (1 - ROOM_NIGHT.sky) * night);
@@ -492,7 +493,7 @@ export class Look {
   envOf(base) {
     let rt = this.envs.get(base); if (rt) return rt;
     const t = whole(base), t0 = performance.now(); this.setSky(this.envSky.material.uniforms, t);
-    this.envGround.material.color.setRGB(0.36, 0.28, 0.2).multiplyScalar(0.35 + 0.65 * t.lit).multiply(_sc.setRGB(...t.sun)).multiplyScalar(1 - 0.72 * t.night);
+    this.envGround.material.color.setRGB(0.34, 0.29, 0.23).multiplyScalar(0.35 + 0.65 * t.lit).multiply(_sc.setRGB(...t.sun)).multiplyScalar(1 - 0.72 * t.night);
     rt = this.pmrem.fromScene(this.envScene, 0, 1, 20000); this.envs.set(base, rt);
     span('environment', performance.now() - t0);
     return rt;
