@@ -1,0 +1,268 @@
+{
+ "parts": [
+  "wheel",
+  "inside",
+  "far"
+ ],
+ "size": [
+  800,
+  360
+ ],
+ "lang": "en",
+ "checks": [
+  {
+   "what": "a new game: the Sainik, alone",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "body": "p_sainik",
+    "unlocked": [
+     "p_sainik"
+    ]
+   }
+  },
+  {
+   "what": "Bhanu stands there as a person",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc11",
+     "npc": "npc_p_bhanu",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": false,
+     "d": 3938.5
+    }
+   ]
+  },
+  {
+   "what": "the prompt asks for him",
+   "ok": true,
+   "detail": "Play: Bhanu"
+  },
+  {
+   "what": "now he is Bhanu, and Bhanu does not stand there twice",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc11",
+     "npc": "npc_p_bhanu",
+     "asHero": true,
+     "gone": true,
+     "shown": false,
+     "rig": true,
+     "d": 0
+    },
+    {
+     "id": "hero_other_p_sainik",
+     "npc": "npc_p_sainik",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": true,
+     "d": 3938.6
+    }
+   ]
+  },
+  {
+   "what": "Retry goes back to the checkpoint's hero",
+   "ok": true,
+   "detail": {
+    "cp": {
+     "active": "p_bhanu",
+     "ids": [
+      "p_sainik",
+      "p_bhanu"
+     ]
+    },
+    "active": "p_bhanu"
+   }
+  },
+  {
+   "what": "never two of him, never none",
+   "ok": true,
+   "detail": {
+    "frames": 286,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "the hero button is there",
+   "ok": true
+  },
+  {
+   "what": "three heroes on it, each with a place",
+   "ok": true,
+   "detail": [
+    "Sainik: Now",
+    "Bhanu: At the royal stables",
+    "Vasanti: On the river steps"
+   ]
+  },
+  {
+   "what": "Bhanu, at his place",
+   "ok": true,
+   "detail": {
+    "km": 4.407,
+    "times": {
+     "id": "p_bhanu",
+     "ms": 6206,
+     "top": 2512,
+     "ready": 3359,
+     "down": 5003,
+     "read": 13,
+     "km": 4.407
+    },
+    "jump": 0.5
+   }
+  },
+  {
+   "what": "the Sainik again: where he was left, with his purse and wounds",
+   "ok": true,
+   "detail": {
+    "money": 3.25,
+    "hp": 70.41319999999996,
+    "m": 0
+   }
+  },
+  {
+   "what": "the time runs at a fifth under the wheel",
+   "ok": true,
+   "detail": 0.2
+  },
+  {
+   "what": "not while wanted, on a horse, in a room, before she is met",
+   "ok": true,
+   "detail": {
+    "heat": "danger",
+    "went": false,
+    "horse": "get_off",
+    "early": "not_met",
+    "room": "not_in_room"
+   }
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 1126,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "a change of hero, a house close behind him",
+   "ok": true,
+   "detail": {
+    "dark": false,
+    "clear": true,
+    "m": 3.7
+   }
+  },
+  {
+   "what": "a change of hero, under the thatch of its veranda",
+   "ok": true,
+   "detail": {
+    "dark": true,
+    "clear": true,
+    "m": 0.6
+   }
+  },
+  {
+   "what": "chapter 12: the Sainik is in Viratanagara",
+   "ok": true,
+   "detail": "Sainik: Viratanagara"
+  },
+  {
+   "what": "the ground is there before the camera comes down",
+   "ok": true,
+   "detail": {
+    "x": 1.8,
+    "y": 1.6059999999999999,
+    "off": 0,
+    "ground": "land 64",
+    "height": 3.5
+   }
+  },
+  {
+   "what": "he stands on it",
+   "ok": true,
+   "detail": {
+    "q": {
+     "x": 1.8,
+     "y": 1.6059999999999999,
+     "off": 0,
+     "ground": "land 64",
+     "height": 3.5
+    },
+    "times": {
+     "id": "p_sainik",
+     "ms": 6954,
+     "top": 1216,
+     "ready": 3138,
+     "down": 5736,
+     "read": 17,
+     "km": 10.674
+    }
+   }
+  },
+  {
+   "what": "Vasanti in the city again",
+   "ok": true,
+   "detail": {
+    "x": 9.724,
+    "y": 9.3,
+    "off": 0,
+    "ground": "tile",
+    "height": 0.7
+   }
+  },
+  {
+   "what": "the save out on the land: he stands there again",
+   "ok": true,
+   "detail": {
+    "x": 1.7999999999999998,
+    "y": 1.6059999999999999,
+    "off": 0,
+    "ground": "land 64",
+    "height": 3.5
+   }
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 1925,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "wheel_change": {
+   "id": "p_bhanu",
+   "ms": 6206,
+   "top": 2512,
+   "ready": 3359,
+   "down": 5003,
+   "read": 13,
+   "km": 4.407
+  },
+  "far_change": {
+   "id": "p_sainik",
+   "ms": 6954,
+   "top": 1216,
+   "ready": 3138,
+   "down": 5736,
+   "read": 17,
+   "km": 10.674
+  }
+ },
+ "ok": true
+}
