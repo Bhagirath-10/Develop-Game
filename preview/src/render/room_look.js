@@ -70,7 +70,7 @@ if ( vStuff.x > 0.5 ) {
     // a net of lozenges over the whole field, a small one in the middle of each
     float w1 = 0.02 + px * 1.6, l1 = abs( fract( ( st.x + st.y * 0.72 ) * 1.7 ) - 0.5 ), l2 = abs( fract( ( st.x - st.y * 0.72 ) * 1.7 ) - 0.5 );
     float net = 1.0 - smoothstep( 0.035, 0.035 + w1 * 2.0, min( l1, l2 ) ), dot1 = smoothstep( 0.36, 0.36 + w1 * 2.0, min( l1, l2 ) );
-    sc *= 1.0 + ( 0.34 * dot1 - 0.2 * net ) * ( 1.0 - smoothstep( 0.03, 0.09, px ) ) * smoothstep( 0.2, 0.22, d );          // (from about 8 m on it goes out into the plain cloth: there it could only shimmer)
+    sc *= 1.0 + ( 0.2 * dot1 - 0.12 * net ) * ( 1.0 - smoothstep( 0.03, 0.09, px ) ) * smoothstep( 0.2, 0.22, d );          // (from about 8 m on it goes out into the plain cloth: there it could only shimmer)
     float g = smoothstep( 0.1, 0.11 + px, d ) * ( 1.0 - smoothstep( 0.17, 0.18 + px, d ) ); sc *= 1.0 - 0.45 * g;
     if ( fine > 0.0 ) { float n = stNear( px, 45.0 ); if ( n > 0.0 ) sc *= 1.0 + n * ( 0.13 * sin( st.y * 283.0 ) * sin( st.x * 140.0 ) + 0.16 * ( stNoise( st * vec2( 24.0, 70.0 ) ) - 0.5 ) ); }
   } else if ( stK == 3 ) {
