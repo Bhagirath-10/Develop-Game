@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch13_the_mother_at_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch13_the_mother_at_the_river:0:chapter=13/side_w_horse_trader:0:chapter=12"
+   }
+  }
+ ]
+}
