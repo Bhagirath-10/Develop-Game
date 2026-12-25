@@ -150,6 +150,7 @@ jobs:
           node test_asides.mjs
           node test_carry_cut.mjs
           node test_arrow_bed.mjs
+          node test_war_camps.mjs
           node test_boat_loads.mjs
           node test_disguise.mjs
           node test_labels.mjs
