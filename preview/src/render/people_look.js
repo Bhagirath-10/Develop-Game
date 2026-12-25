@@ -195,8 +195,9 @@ if ( any( isnan( outgoingLight ) ) )`);
 // pl, 4 bytes a corner: x skin: how red; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
 // near the hair's edge; z: in a hollow (skin: over a half; under it, how much it shines); w: what it is; skin: how light the
 // hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
-// All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
-const STEP_MS = 2, SOME = 64;
+// All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once); while
+// the loading picture stands, in long ones
+const STEP_MS = 2, LOAD_MS = 24, stepMs = () => (typeof window !== 'undefined' && window.__preview && !window.__preview.live ? LOAD_MS : STEP_MS), SOME = 64;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
 // Four bodies at a time (with ten, ten pieces came between two pictures), each in a room that is kept from body to body: asking for
 // two new megabytes each time made the browser clean up its memory in the middle of a picture (halts of 10 to 30 ms).
@@ -327,7 +328,7 @@ export async function markPeople(root, kindOf) {
 }
 async function markOne(room, root, kindOf) {
   const it = marks(room, root, kindOf); let t = performance.now(); const done = () => { const d = performance.now() - t; span('people_marks', d); peak.ms = Math.max(peak.ms, d); };
-  while (!it.next().done) if (performance.now() - t > STEP_MS) { done(); await rest(); t = performance.now(); }
+  while (!it.next().done) if (performance.now() - t > stepMs()) { done(); await rest(); t = performance.now(); }
   done();
 }
 export const peak = { ms: 0 };          // (the longest step so far)
