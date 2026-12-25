@@ -123,6 +123,7 @@ jobs:
           node test_carried.mjs
           node test_at_once.mjs
           node test_talk_there.mjs
+          node test_comes_goes.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_apart.mjs

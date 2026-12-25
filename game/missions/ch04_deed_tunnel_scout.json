@@ -281,7 +281,7 @@
             "seconds": 12,
             "activity": "test_floor",
             "sight_m": 11,
-            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 16, "gone_s": 9, "stay_s": 4}
+            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 22, "gone_s": 9, "stay_s": 4}
           }
         },
         {
