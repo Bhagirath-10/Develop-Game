@@ -298,7 +298,7 @@
         { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
         { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
         { "do": "start_timer", "timer": "raid_fast", "seconds": 110 },
-        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Hold the action button to smother fire.", "hi": "आग बुझाने को क्रिया बटन दबाए रखिए।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Stay close to the carts. The scouts want to burn them.", "hi": "गाड़ियों के पास रहिए। गुप्तचर इन्हें जलाना चाहते हैं।" } }
       ],
       "objectives": [
         {
