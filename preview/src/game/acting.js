@@ -573,9 +573,11 @@ export function onHead(mesh, obj, rig, k = 1) {
   bone.updateWorldMatrix(true, false); bone.worldToLocal(_h); mesh.position.copy(_h);
 }
 
-// a cobra (a tube along a spiral; encounters.js has the same on a well's rim)
-function makeSnake() {
-  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const ang = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(ang) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(ang) * r)); }
-  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false), new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 }));
-  m.castShadow = true; return m;
+// a cobra, the hood up (a tube along a spiral; encounters.js lays her on a well's rim)
+export function makeSnake() {
+  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const a = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(a) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(a) * r)); }
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 })); m.castShadow = true;
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1.3, 1, 0.5), m.material); hood.position.copy(pts[pts.length - 1]).add(V(0, 0.02, 0)); m.add(hood);
+  return m;
 }

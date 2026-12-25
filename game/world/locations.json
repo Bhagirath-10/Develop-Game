@@ -5901,10 +5901,52 @@
   "at": {
    "poi": "hastina_shmashana"
   },
-  "offset_m": [-65, 33],
+  "offset_m": [-74, 37],
   "kind": "field",
   "chapters": [1, 13],
-  "note": "Scenery of side_w_snake_catcher, 6 m from its people: on their spot the logs hid the snake catcher. [DESIGN]"
+  "note": "Scenery of side_w_snake_catcher, 15 m from its people: the cobra lies before it. [DESIGN]"
+ },
+ {
+  "id": "loc_shmashana_cobra",
+  "name": {
+   "en": "Cobra by the pyre wood",
+   "hi": "चिता की लकड़ी के पास नागिन"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [-71, 34],
+  "kind": "field",
+  "chapters": [1, 13],
+  "note": "side_w_snake_catcher: 12 m from Nagadatta, room all round her [DESIGN]"
+ },
+ {
+  "id": "loc_hastina_ghat_current",
+  "name": {
+   "en": "Current below the bathing ghat",
+   "hi": "स्नान-घाट के नीचे की धारा"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [27, -20],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "Knee-deep, 34 m downstream of the ghat: the boy of side_act_prayaschitta [DESIGN]"
+ },
+ {
+  "id": "loc_kaurava_horse_lines",
+  "name": {
+   "en": "Horse lines of the Kaurava camp",
+   "hi": "कौरव शिविर की अश्व-पंक्ति"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [126, 11],
+  "kind": "other",
+  "chapters": [13, 17],
+  "note": "ch17_the_last_chariot: the horses stray 40 m from the chariot, by the road [DESIGN]"
  },
  {
   "id": "loc_shmashana_woodpile",

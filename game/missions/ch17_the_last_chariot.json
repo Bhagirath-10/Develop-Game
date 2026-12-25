@@ -107,7 +107,7 @@
           "id": "obj_horses",
           "npc": "npc_horse_chariot",
           "model": "horse_pair_grey",
-          "location": "loc_kaurava_camp"
+          "location": "loc_kaurava_horse_lines"
         },
         {
           "do": "spawn_prop",
@@ -129,8 +129,8 @@
             "en": "Find Karna's last horses in the broken Kaurava camp.",
             "hi": "टूटे कौरव शिविर में कर्ण के अंतिम घोड़े खोजो।"
           },
-          "location": "loc_kaurava_camp",
-          "radius_m": 12
+          "location": "loc_kaurava_horse_lines",
+          "radius_m": 10
         },
         {
           "id": "calm",

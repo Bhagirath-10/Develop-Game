@@ -5,7 +5,7 @@
 // (A win does not show it: the robot wins such a mission all the same.)  Reads the map only: walls, crowds and what
 // systems.js moves are not here.  Real exceptions stand in FINE by name with their reason.
 //   node preview/test_at_once.mjs            LIST=1: only the list, for the eye
-import fs from 'node:fs'; import path from 'node:path'; import { code } from './doc21_world.mjs'; import { HERE, Bus, OBJECTIVES, place, walk } from './stage_walk.mjs'; const GAME = path.join(HERE, '..', 'game');
+import fs from 'node:fs'; import path from 'node:path'; import { code } from './doc21_world.mjs'; import { HERE, Bus, OBJECTIVES, metres, place, walk } from './stage_walk.mjs'; const GAME = path.join(HERE, '..', 'game');
 // two rules (the coordinator's, 24 Dec): "Go to X" as the first goal of the first stage, given at X itself; and a "Go to X" at
 // which he stands already while the stage goes on with its next goal.  Neither for a goal that names an action.
 const ACTION = /\b(bring|pour|mount|carry|lift|catch|give|feed|cut|unbar|harness|load|fetch|lead|take (the|back|up))\b/i;
@@ -27,13 +27,39 @@ const WAY = /^(go_to|drive_chariot|escort|deliver|reach_unseen)$/, ring = (o) =>
 const byRing = (a, o) => (WAY.test(a.type) && /^(go_to|deliver)$/.test(o.type) && ring(a) > ring(o)) || (o.type === 'reach_unseen' && a.type !== 'reach_unseen') || /^(choose|watch_cutscene|follow)$/.test(o.type);
 const TURN = { 'ch01_ekalavya/dog_runs/reach_dog': 'the hunt for the dog is the small game before it, which ends where the dog is' };
 const turns = [];
-const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onStage: ({ m, s, id, T, hero, isDone }) => { for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }, onTurn: ({ m, s, after, done }) => { for (const o of done) if (!o.optional && !byRing(after, o)) turns.push({ at: `${m.id}/${s.id}/${o.id}`, o, after }); } });
+// and at his feet: the thing to take, the one to find or the place to go to is nearer than its ring and five metres to where he stands as
+// the stage begins ("Pin the cobra behind her hood", and she lay before his toes: the goal was over before he had read it).  Not asked: things
+// that stand apart, are carried over or lie along a trail (he walks for each), and a talk that only goes on with who stands before him.
+// What stays has its reason here
+const SPREAD = ['apart_m', 'apart_at', 'carry_to', 'trail_to', 'spot_by', 'inspect', 'observe', 'comes_and_goes'], LOOKS = /\b(find|search|pull|catch|chase|run)\b/i, feet = [];
+const kit = 'he takes his kit in hand, the work of the stage comes after it', hand = 'they stand together: one after the other by his hand, that is the work', near = 'the scene before it ends with it before him, and the next goal leads away';
+const named = (why, l) => Object.fromEntries(l.split(' ').map((k) => [k, why]));
+const FEET = {
+  ...named(kit, `ch01_ekalavya/bind_wound/pick_neem ch02_sons_of_the_reins/harness/get_parts ch13_prep_check_fords/stakes/collect_stakes ch13_the_camp_ditches_p/dig/tools ch13_the_plot_in_the_hall/follow/tray ch14_the_first_morning_k/dawn/arm ch14_the_first_morning_p/dawn/arm ch15_the_elephant_screen_p/elephant/torches ch15_the_night_of_torches/torches/light ch16_the_arrow_carrier_k/carry/load ch16_the_arrow_carrier_p/carry/load side_job_water_after_sunset/pots_fill/fill side_job_wheels_before_dawn/wheel/spare side_job_wheels_before_dawn/two_wheels/spares side_tale_churning_rope/rope/coils side_w_dead_mans_bundle/take/bundles`),
+  ...named(hand, `ch04_the_buyers_of_lac/storehouse/count_jars ch08_the_nishada_king/free_drivers/cut_ropes ch11_the_gandharva_grove/k_bound/free_others ch11_the_gandharva_grove/p_creep/cut_unseen ch15_word_for_the_house_of_vidura/chamber/lamps ch16_shalya_takes_the_reins/harness/yoke ch16_the_road_of_the_women/gather/carts ch17_the_guest_by_night/lamps/light side_w_horse_trader/string/tie`),
+  ...named(near, `ch07_gifts_for_the_hall/the_wonders/see_floor ch11_the_womens_carts/camp/find_women ch12_the_spies_return/the_relay/greet_spies ch16_the_sunken_wheel/take_home/lift side_job_gate_steward/jar/lift`),
+  'ch01_iron_for_the_smith/load_iron/load_bars': 'he comes with the cart, 15 m off, and the bars lie round the boat',
+  'ch01_raising_the_arena/raise_pavilion/grab_ropes': 'the post slips: the rope is beside him, the work is to hold it',
+  'ch04_words_in_a_strange_tongue/find_kanaka/spot': 'the work is to know him among the sellers of the crowd, in 55 s',
+  'ch12_deed_herds_scout/count/sentries': 'seen from the ridge, not walked to',
+  'ch12_deed_herds_scout/count/pen': 'seen from the ridge, not walked to',
+  'ch18_the_son_at_manipura/the_battle/wounded': 'riders who move, in the middle of the battle',
+};
+const atFeet = ({ m, id, T, hero, W, ctx }) => { for (const { def: d } of T) {
+  const p = d.params || {}; if (d.optional || p.after || !(d.type === 'collect' ? !SPREAD.some((k) => p[k] !== undefined) : (d.type === 'talk_to' && LOOKS.test((d.hud || {}).en || '')) || d.type === 'go_to')) continue;
+  const at = d.type !== 'go_to' && d.target ? (ctx.entitiesFor(d.target) || []).map((e) => W.things.get(e.entityId)).filter((t) => t && t.pos).map((t) => t.pos) : [], L = [d.location, p.from, p.search, p.start_at].find((k) => typeof k === 'string' && k.startsWith('loc_')); if (!at.length && L && place(L)) at.push(place(L));
+  if (!at.length && d.type !== 'collect') continue; const l = at.length ? Math.min(...at.map((q) => metres(q, hero))) : 0, r = d.radius_m || { go_to: 8, talk_to: 3, collect: 1.5 }[d.type];          // (a thing with no place is laid before him)
+  if (d.type === 'go_to' && l <= r) continue;          // (done at once: the two rules above)
+  if (l < Math.min(r, 20) + 5) feet.push({ at: `${m.id}/${id}/${d.id}`, l, en: (d.hud || {}).en }); } };
+const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onStage: ({ m, s, id, T, hero, isDone, W, ctx }) => { atFeet({ m, id, T, hero, W, ctx }); for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }, onTurn: ({ m, s, after, done }) => { for (const o of done) if (!o.optional && !byRing(after, o)) turns.push({ at: `${m.id}/${s.id}/${o.id}`, o, after }); } });
 const left = found.filter((x) => !rule(x)), names = new Set(found.map((x) => x.at)); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 if (process.env.LIST) for (const x of left) { const o = x.o, p = (o.location && place(o.location)); console.log([x.at, o.type, x.all ? 'STAGE' : 'goal', (o.hud || {}).en, JSON.stringify(o.params || {})].join(' | ')); }
 console.log(`${missions} missions, ${stages} stages, ${goals} goals; done at once: ${found.length}; stages no way leads to: ${unseen.length}; not played through: ${broken.length}; places unknown: ${[...noPlace].length}`); for (const b of broken.slice(0, 15)) console.log('  stuck ' + b); if (noPlace.size) console.log('  ' + [...noPlace].slice(0, 12)); if (unseen.length) console.log('  ' + unseen.slice(0, 12));
 for (const x of left) if (!FINE[x.at] && !OPEN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done in the moment it begins`);
 // a stage of optional goals only is over as it begins: nobody can do what it offers (the harness and its medal in side_w_old_charioteer)
 for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); for (const st of m.stages || []) { const O = st.objectives || []; if (O.length && O.every((o) => o.optional)) fail(`${m.id}/${st.id}: only optional goals, it is over in the moment it begins`); } }
+for (const x of feet) if (!FEET[x.at]) fail(`${x.at}: "${x.en}" is ${x.l.toFixed(0)} m from where he stands as the stage begins`);
+for (const k of Object.keys(FEET)) if (!feet.some((x) => x.at === k)) fail(`${k} is no longer at his feet: take it off the list`);
 for (const x of turns) if (!TURN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done by itself right after "${x.after.id}"`);
 for (const k of Object.keys(TURN)) if (!turns.some((x) => x.at === k)) fail(`${k} is no longer done by itself: take it off the list`);
 for (const k of [...Object.keys(FINE), ...Object.keys(OPEN)]) if (!names.has(k)) fail(`${k} is no longer done at once: take it off the list`);

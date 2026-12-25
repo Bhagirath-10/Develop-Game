@@ -99,7 +99,11 @@
           },
           "target": "obj_fallen_rocks",
           "location": "loc_ridge_quarry_camp",
-          "count": 4
+          "count": 4,
+          "params": {
+            "apart_m": 9,
+            "apart_look": "stone_block"
+          }
         }
       ],
       "fail": [

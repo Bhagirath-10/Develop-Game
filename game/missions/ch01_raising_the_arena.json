@@ -262,11 +262,15 @@
     },
     {
       "id": "move_benches",
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_pandava_benches", "model": "bench_x4", "location": "loc_arena_stands" }
+      ],
       "objectives": [
         {
           "id": "carry_benches", "type": "collect",
           "hud": { "key": "m.ch01a.o.benches", "en": "Move the benches (4)", "hi": "बेंचें हटाइए (4)" },
-          "target": "obj_pandava_benches", "count": 4
+          "target": "obj_pandava_benches", "count": 4,
+          "params": { "carry_to": "loc_arena_stands" }
         }
       ],
       "next": "proclaim"
