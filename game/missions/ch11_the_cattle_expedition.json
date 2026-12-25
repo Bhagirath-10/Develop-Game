@@ -325,6 +325,7 @@
             "passenger": "karna",
             "mode": "battle_weave",
             "seconds": 120,
+            "strikes_at_once": 1,
             "range_of": [
               "gandharvas",
               "grove_men",
