@@ -18,7 +18,7 @@ import { PH, PH_SHADER, phoneUniforms, GRADE_CORE } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
 import { span } from './perf.js';
-import { ShaftsEffect, setRim } from './feel_look.js';     // rays toward a low sun, the rim on people (the special look)
+import { ShaftsEffect, setRim, SHADE } from './feel_look.js';     // rays toward a low sun, the rim on people (the special look)
 import { NIGHT, NIGHT_SKY, nightSkyUniforms, setNightSky, whole, EnvMix } from './night.js';
 import { makeStars } from './stars.js';
 import { Air, airOver } from './weather.js';
@@ -35,25 +35,25 @@ import { drawShade } from './ground_shade.js';
 export const TIMES = [
   {
     name: 'afternoon', el: 38, az: 225, exposure: 0.74,
-    sun: [1.0, 0.93, 0.82], sunI: 4.8, env: 1.15, turbidity: 2.6, rayleigh: 2.0, mie: 0.004, mieG: 0.8,
+    sun: [1.0, 0.93, 0.82], sunI: 4.8, env: 1.15, fill: 0.2, turbidity: 2.6, rayleigh: 2.0, mie: 0.004, mieG: 0.8,
     fog: [0.62, 0.70, 0.80], fogD: 0.0006, glow: 0.3, skyHaze: 0.42, motes: 0.3,
     grade: { sat: 1.12, vib: 0.12, contrast: 1.26, warm: [0.015, 0.006, -0.009], cool: [-0.006, 0.0, 0.012], gain: [1.0, 1.0, 1.0] },
   },
   {
     name: 'morning', el: 11, az: 100, exposure: 1.01,
-    sun: [1.0, 0.74, 0.46], sunI: 4.6, env: 1.05, turbidity: 4.2, rayleigh: 2.3, mie: 0.0065, mieG: 0.84,
+    sun: [1.0, 0.74, 0.46], sunI: 4.6, env: 1.05, fill: 0.36, turbidity: 4.2, rayleigh: 2.3, mie: 0.0065, mieG: 0.84,
     fog: [0.75, 0.70, 0.68], fogD: 0.00055, glow: 1.7, skyHaze: 0.5, motes: 0.7,
     grade: { sat: 1.14, vib: 0.12, contrast: 1.24, warm: [0.038, 0.014, -0.024], cool: [-0.008, 0.0, 0.014], gain: [1.02, 1.0, 0.96] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.60,
-    sun: [1.0, 0.98, 0.94], sunI: 5.0, env: 1.1, turbidity: 3.0, rayleigh: 1.5, mie: 0.004, mieG: 0.8,
+    sun: [1.0, 0.98, 0.94], sunI: 5.0, env: 1.1, fill: 0.2, turbidity: 3.0, rayleigh: 1.5, mie: 0.004, mieG: 0.8,
     fog: [0.64, 0.72, 0.82], fogD: 0.00045, glow: 0.15, skyHaze: 0.45, motes: 0.1,
     grade: { sat: 1.1, vib: 0.12, contrast: 1.28, warm: [0.008, 0.004, -0.006], cool: [-0.006, 0.0, 0.012], gain: [1.0, 1.0, 1.0] },
   },
   {
     name: 'evening', el: 7, az: 268, exposure: 1.27,
-    sun: [1.0, 0.58, 0.30], sunI: 3.8, env: 0.95, turbidity: 5.5, rayleigh: 2.6, mie: 0.009, mieG: 0.87,
+    sun: [1.0, 0.58, 0.30], sunI: 3.8, env: 0.95, fill: 0.28, turbidity: 5.5, rayleigh: 2.6, mie: 0.009, mieG: 0.87,
     fog: [0.74, 0.62, 0.58], fogD: 0.0006, glow: 2.0, skyHaze: 0.6, motes: 0.9,
     grade: { sat: 1.15, vib: 0.16, contrast: 1.21, warm: [0.058, 0.019, -0.034], cool: [-0.012, 0.0, 0.022], gain: [1.03, 0.99, 0.95] },
   },
@@ -473,6 +473,7 @@ export class Look {
   // By day (back: how far he has the sun behind him, 0 to 1): the bright ground before him lights his face, as the moon's does (the smith in his lane, black against it)
   fillFaces(k, open = false, back = 0) {
     this.filled = k; this.openScene = open; this.backLit = back; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
+    SHADE.w = k > 1 ? 0 : this.fillOf * (this.shadeK ?? 1);          // (the shade under the open sky: feel_look.js)
     B.intensity = this.bounceOf * (1 + (k - 1) * this.byDay) + ROOM_NIGHT.fill * night;
     B.color.setRGB(0.3, 0.38, 0.5).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
     const more = (n, c) => { if (n <= 0) return; const was = B.intensity; B.intensity += n; const o = was / B.intensity; B.color.multiplyScalar(o); B.groundColor.multiplyScalar(o).add(_sc.setRGB(...c).multiplyScalar(1 - o)); };
@@ -522,7 +523,7 @@ export class Look {
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
     this.envLit = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
-    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1, this.openScene, this.backLit || 0);
+    this.bounceOf = t.bounce; this.fillOf = t.fill || 0; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1, this.openScene, this.backLit || 0);
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);
