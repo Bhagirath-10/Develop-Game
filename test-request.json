@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-ch13_the_plot_in_the_h",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0",
+    "SCENES": "ch13_the_plot_in_the_hall:the_hall:loc_sabha_hall:c_hall"
+   }
+  }
+ ]
+}
