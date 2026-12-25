@@ -46,7 +46,7 @@ import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
 import { setSight } from '../render/sightcut.js';
-import { faceLight } from '../render/face_light.js';
+import { faceLight } from '../render/face_light.js'; import { shadeUnder } from '../render/ground_shade.js';
 import { cartReady, sceneShot, cameraAt, freeBack, roomFill, sunBehind, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
@@ -518,7 +518,7 @@ export class Game {
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.root.add(p.obj); this.props.set(id, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)

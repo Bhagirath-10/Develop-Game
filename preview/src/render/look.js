@@ -25,6 +25,7 @@ import { Air, airOver } from './weather.js';
 import { stepInView } from './in_view.js';
 import { castSimple, drawFeet } from './crowd.js';
 import { drawHeld } from './held.js';
+import { drawShade } from './ground_shade.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -238,7 +239,7 @@ export class Look {
 
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
-    scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
+    scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawShade(s, cam); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
     // (the renderer counts its pictures between the picture's own list and the shadow map: whoever was drawn into the map counted as posed for the NEXT picture
     // too, and stood in it as he was one picture before: a rider's body 0.2 m behind his horse at the gallop, 1.8 m on a slow phone.  Counted on once more here)
     scene.onAfterRender = (r) => { castSimple(false); r.info.render.frame++; };
@@ -546,8 +547,8 @@ export class Look {
     // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun
     const CU = this.clouds.material.uniforms, lit = t.cloud;
     CU.sunDir.value.copy(this.sunDir);
-    CU.litCol.value.copy(sc).multiplyScalar(1.25 * lit);
-    CU.shadeCol.value.setRGB(0.52, 0.55, 0.62).lerp(sc, 0.25).multiplyScalar(0.85 * lit);
+    CU.litCol.value.copy(sc).lerp(_sc.setRGB(0.94, 0.95, 0.97), 0.75 * Math.min(1, Math.max(0, t.el - 8) / 25)).multiplyScalar(1.25 * lit);          // (white by day: the sun's own colour made them beige)
+    CU.shadeCol.value.setRGB(0.52, 0.56, 0.64).lerp(sc, 0.1).multiplyScalar(0.85 * lit);
     if (this.T.phone) this.renderer.shadowMap.needsUpdate = true;
   }
 

@@ -26,19 +26,20 @@ for (const k of ['standard', 'physical']) {
 {
   const C = THREE.ShaderChunk;
   C.lights_pars_begin = '#if defined( RIM_LIGHT ) || defined( LEAF_LIGHT )\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n#ifdef RIM_LIGHT\nuniform vec4 phFaceAt;\nuniform vec3 phFaceDir;\nuniform vec3 phFaceCol;\n#endif\n' + C.lights_pars_begin;
-  // after the lights, before the haze: a fresnel edge, brighter on the side toward the sun (a low sun behind him draws
-  // his outline), a little of his own colour in it
+  // after the lights, before the haze
   C.opaque_fragment = `#ifdef RIM_LIGHT
 {
   vec3 rimV = normalize( vViewPosition );
-  float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
   vec3 rimS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
-  // only with the sun behind him, and only where it can graze him: with a line all round he looked cut out and pasted on
-  float rimSide = smoothstep( 0.1, 0.9, - dot( rimV, rimS ) ) * clamp( dot( normal, rimS ) * 0.6 + 0.4, 0.0, 1.0 );
-  outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.15 + 0.85 * diffuseColor.rgb );
-  // a soft fill on people (faces with the sun behind them were nearly black: doc 20 #28)
-  // (mostly on the side away from the sun: the light thrown back by the ground; a face against a low sun reads)
-  outgoingLight += diffuseColor.rgb * mix( phRimCol.rgb, vec3( dot( phRimCol.rgb, vec3( 0.3333 ) ) ), 0.75 ) * phRimDir.w * ( 1.0 - 0.65 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+  // by day none at all: a line of light round people drew them like stickers.  Only with a really low sun behind him, on the side the sun is on
+  if ( phRimCol.w > 0.0 ) {
+    float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
+    outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * smoothstep( 0.1, 0.9, - dot( rimV, rimS ) ) * clamp( dot( normal, rimS ), 0.0, 1.0 ) * phRimCol.w ) * ( 0.15 + 0.85 * diffuseColor.rgb );
+  }
+  // what a person gets from all round (faces with the sun behind them were nearly black: doc 20 #28): the blue of the sky from above, the
+  // warm light the bright ground throws back from below, less where the sun itself falls on him
+  float allUp = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) * 0.5 + 0.5;
+  outgoingLight += diffuseColor.rgb * mix( vec3( 1.12, 0.9, 0.68 ), vec3( 0.78, 0.92, 1.16 ), allUp ) * dot( phRimCol.rgb, vec3( 0.3333 ) ) * phRimDir.w * ( 1.0 - 0.6 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
   if ( phFaceAt.w > 0.0 ) {
     float faceD = 1.0 - smoothstep( 0.6, 2.5, length( ( viewMatrix * vec4( phFaceAt.xyz, 1.0 ) ).xyz + vViewPosition ) );
     float faceN = clamp( dot( normal, normalize( ( viewMatrix * vec4( phFaceDir, 0.0 ) ).xyz ) ) * 0.8 + 0.2, 0.0, 1.0 );
@@ -71,10 +72,10 @@ export function rimLight(root) {
 export function leafLight(m) { m.defines = { ...(m.defines || {}), LEAF_LIGHT: '' }; m.needsUpdate = true; return m; }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
 export function setRim(sunDir, sunColor, el, night = 0) {
-  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.08 + 0.17 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.5 * night) });      // (people looked painted orange at dusk with more)
+  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.2 + 0.1 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.65 * night) });      // (people looked painted orange at dusk with more)
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
   const k = (0.6 + 1.3 * low) * (1 - 0.6 * night);      // (by the moon: a faint cool edge)
-  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 0.06 + 0.5 * low * low });          // (w: the rim alone; the colour is the fill's and the leaves' too)
+  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 0.1 * Math.max(0, 1 - Math.max(0, el) / 14) * (1 - night) });          // (w: the rim alone; the colour is the fill's and the leaves' too)
 }
 
 // ---------------------------------------------------------------- the water
