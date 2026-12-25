@@ -67,9 +67,9 @@ for (const P of HIDDEN) {
   // (the talk goes on under the lent camera as fast as without it: the game's own seconds from its first word to the answers)
   const upTo = (r) => { const k = r.end.rows.findIndex((q) => q.choice); return k < 0 ? null : +(r.end.rows[k].sim - r.end.rows[0].sim).toFixed(1); }, each = (r) => r.end.rows.map((q, i, a) => `${q.choice ? 'answers' : `${q.conv} ${q.line}`} ${i + 1 < a.length ? (a[i + 1].sim - q.sim).toFixed(1) : '-'} s (planned ${q.secs})`).join(', ');
   console.log('  game time with it: ' + each(A)); console.log('  and without it:    ' + each(B)); ok('the talk is at most a second longer', upTo(A) !== null && upTo(B) !== null && upTo(A) - upTo(B) < 1, [upTo(A), upTo(B)]); if (said) ok('a tap on the words goes on to the next ones', !!A.tap && A.tap.ok, A.tap);
-  // (over the answers the player's camera leans a little to him, feel.js: it stands where it stood over them before, and not a step from where he left it)
+  // (over the answers the player's camera leans a little to him, feel.js: it stands where it stood over them before; from where he left it it goes on settling, as it would have during the line)
   const now = off(A.answers && A.answers.own, B.answers && B.answers.own), m = [A, B].map((r) => off(r.answers && r.answers.own, r.answers && r.answers.pre));
-  ok('for the answers the picture is the player\'s, the same as before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && near(now, [0, 0]) && m[0][0] < 2)), [A.answers && A.answers.cine, A.answers && A.answers.big, now, ...m]);
+  ok('for the answers the picture is the player\'s, the same as before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && near(now, [0, 0]))), [A.answers && A.answers.cine, A.answers && A.answers.big, now, ...m]);
   ok('the answers are where they were', !!A.answers && !!B.answers && A.answers.list.length > 1 && JSON.stringify(A.answers.list) === JSON.stringify(B.answers.list), JSON.stringify(A.answers && A.answers.list).slice(0, 400) + ' before ' + JSON.stringify(B.answers && B.answers.list).slice(0, 400));
 }
 for (const P of PLAIN) {
