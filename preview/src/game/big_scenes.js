@@ -257,14 +257,19 @@ function before(g, w, n) {
   }
   const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
 }
+// the sides of the picture (angles from his front, the best first) with the sun taken into account: s points to it; pure, for the test.  At night and at high noon as they are
+export function lit(sides, front, s) {
+  const h = s ? Math.hypot(s.x, s.z) : 0; if (!s || s.y < -0.05 || s.y > 0.92 || h < 1e-3) return sides; const all = [...sides, 1.9, -1.9];
+  return all.map((a, i) => [a, i * 0.22 + 3 * Math.max(0, -0.15 - (s.x * Math.sin(front + a) + s.z * Math.cos(front + a)) / h)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+}
 // one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
 function aboardView(g, n, m) {
   const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
   // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
   const H = g.heroF0().sub(F), past = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
-  // (but not against a low sun when the other side has it beside or behind the lens: Arjuna and Krishna stood there dark, and the white horses were black)
-  const s = g.c && g.c.looks && g.c.looks.sunDir, sun = (k) => (s.x * Math.sin(a0 + 0.8 * k) + s.z * Math.cos(a0 + 0.8 * k)) / (Math.hypot(s.x, s.z) || 1), side = s && s.y > -0.05 && s.y < 0.92 && sun(past) < -0.3 && sun(-past) > sun(past) + 0.6 ? -past : past;
-  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
+  // (but not against the sun when another side has it beside or behind the lens: Arjuna and Krishna stood there dark, and the white horses were black)
+  const s = g.c && g.c.looks && g.c.looks.sunDir;
+  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of lit([0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * past), a0, s)) {
     const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
     if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
   return first;
