@@ -123,6 +123,13 @@
           "npc": "npc_s_cavalry",
           "model": "horse_escort_x12",
           "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_your_horse",
+          "npc": "npc_horse_riding",
+          "model": "riding_horse_bay",
+          "location": "loc_ashvamedha_ground"
         }
       ],
       "objectives": [
@@ -152,16 +159,16 @@
         },
         {
           "id": "mount",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.mount",
-            "en": "Whistle for your horse and mount up.",
-            "hi": "सीटी से घोड़ा बुलाओ और चढ़ जाओ।"
+            "en": "Go to your horse and mount.",
+            "hi": "अपने घोड़े के पास जाओ और चढ़ो।"
           },
-          "location": "loc_ashvamedha_ground",
-          "radius_m": 20,
+          "target": "obj_your_horse",
           "params": {
-            "mount": "horse_riding"
+            "verb": "mount",
+            "after": "loose"
           }
         }
       ],
@@ -231,11 +238,13 @@
           "location": "loc_kurujangala_marsh",
           "radius_m": 40,
           "params": {
-            "seconds": 60,
+            "seconds": 50,
+            "after": "follow",
             "targets": [
               "npc_s_hunter"
             ],
-            "nonlethal": true
+            "nonlethal": true,
+            "press": {"who": "npc_s_hunter", "model": "hunters_nets", "n": 3, "at": "npc_horse_ashvamedha", "from_m": 34, "words": "nets"}
           }
         }
       ],

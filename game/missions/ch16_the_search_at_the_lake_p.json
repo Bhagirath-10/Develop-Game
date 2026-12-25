@@ -483,8 +483,10 @@
           "location": "loc_samantapanchaka",
           "radius_m": 25,
           "params": {
-            "seconds": 90,
-            "crowd_push": true
+            "seconds": 40,
+            "after": "walk",
+            "crowd_push": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
           }
         },
         {
