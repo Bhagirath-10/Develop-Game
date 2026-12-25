@@ -1004,7 +1004,14 @@ export class Game {
     const ray = new THREE.Raycaster(); ray.firstHitOnly = true; const d = b.clone().sub(a); const len = d.length();
     ray.set(a, d.normalize()); ray.far = len - 0.3;
     const T = this.world.land && this.world.land.towns; if (T && len > 0.3 && T.rayDist(a, d, len - 0.3, true) < Infinity) return false;          // a wall or a house of the big land between them
-    return ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length === 0;      // (and the walls of the story's halls: scene_places.js)
+    if (ray.intersectObjects(this.solidsAt(a).concat((this.places && this.places.blockers) || []).filter((o) => o.name !== 'set_veil' && o.name !== 'set_front'), false).length) return false;      // (and the walls of the story's halls: scene_places.js)
+    return !this.hillBetween(a, b, len);
+  }
+  // the hills of the big land between two points: they are in no list of walls, and a guard on the ridge saw through it.  Asked last, every 4 m
+  hillBetween(a, b, len) {
+    const W = this.world, T = W.land && W.land.heightKm && W.land; if (!T || len < 5) return false; const p = W.toWorldKm(a), q = W.toWorldKm(b); if (W.tileAt(p.x, p.y) && W.tileAt(q.x, q.y)) return false;
+    const n = Math.ceil(len / 4); for (let i = 1; i < n; i++) { const k = i / n, x = p.x + (q.x - p.x) * k, y = p.y + (q.y - p.y) * k; if (!W.tileAt(x, y) && T.heightKm(x, y) > a.y + (b.y - a.y) * k) return true; }
+    return false;
   }
   solidsAt(p) {
     const out = [];
