@@ -12,7 +12,8 @@ import { lapCloth } from './render/lap.js';
 import { markBody, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
 import { rimLight } from './render/feel_look.js';
-import { markPeople, peopleLook } from './render/people_look.js';          // (skin, cloth, hair and metal near the camera)
+import { peopleLook } from './render/people_look.js';          // (skin, cloth, hair and metal near the camera)
+import { markPeople } from './render/people_work.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
