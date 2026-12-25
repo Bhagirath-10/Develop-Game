@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**87 of 172 count.** 85 are won but too old or changed since, 0 were never won in the logs we have.
+**92 of 172 count.** 80 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -13,19 +13,19 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 |---|---|---|---|---|---|---|---|---|
 | 1 | ch01_ekalavya | - | 2026-12-24 14:03 | 3369656 | 473 | ? | c4e157f9 | mission changed since |
 | 1 | ch01_iron_for_the_smith | - | 2026-12-25 06:20 | db73b26 | 424 | ? | 6b6ca5ee | counts |
-| 1 | ch01_raising_the_arena | - | 2026-12-25 06:20 | db73b26 | 371 | ? | 92850d4b | mission changed since |
+| 1 | ch01_raising_the_arena | - | 2026-12-25 06:34 | 0b5769a | 371 | ? | b33ba7a6 | counts |
 | 1 | ch01_school_of_arms | - | 2026-12-24 20:26 | 89c9d79 | 152 | ? | f3583d97 | counts |
 | 1 | ch01_teacher_in_the_river | - | 2026-12-25 02:13 | b955f9a | 334 | ? | 5e50acbf | mission changed since |
-| 2 | ch02_crowd_guard | - | 2026-12-24 23:17 | 8b08879 | 395 | ? | f2a2d553 | mission changed since |
-| 2 | ch02_karnas_challenge | - | 2026-12-24 22:11 | 8ca2e59 | 566 | ? | d19bcd91 | counts |
-| 2 | ch02_race_for_anga | - | 2026-12-25 03:01 | 4969e43 | 501 | ? | dbe6b659 | mission changed since |
-| 2 | ch02_sons_of_the_reins | - | 2026-12-25 03:50 | c4751cd | 717 | ? | e44989a0 | counts |
-| 2 | ch02_the_dice_hall | - | 2026-12-24 20:13 | d0a9775 | 329 | ? | 5eb47d6f | mission changed since |
+| 2 | ch02_crowd_guard | - | 2026-12-25 06:39 | 8feccc7 | 363 | ? | 6ff9d963 | counts |
+| 2 | ch02_karnas_challenge | - | 2026-12-25 06:38 | 8feccc7 | 574 | ? | d19bcd91 | counts |
+| 2 | ch02_race_for_anga | - | 2026-12-25 06:38 | 8feccc7 | 473 | ? | 9c3ee462 | counts |
+| 2 | ch02_sons_of_the_reins | - | 2026-12-25 06:39 | 8feccc7 | 602 | ? | e44989a0 | mission changed since |
+| 2 | ch02_the_dice_hall | - | 2026-12-25 07:01 | 8feccc7 | 327 | ? | 4375fbdf | counts |
 | 3 | ch03_karnas_charge | - | 2026-12-25 05:50 | 15af028 | 578 | ? | eb342d44 | counts |
 | 3 | ch03_march_of_the_levy | - | 2026-12-24 23:22 | 8b08879 | 480 | ? | 0dcc27f8 | counts |
 | 3 | ch03_the_new_border | - | 2026-12-25 05:09 | 5053b5c | 409 | ? | e4fdc72e | counts |
 | 3 | ch03_the_second_assault | - | 2026-12-24 22:14 | dc9d709 | 430 | ? | 495d3f6f | mission changed since |
-| 3 | ch03_wheels_for_the_levy | - | 2026-12-24 20:56 | 0b5cd05 | 221 | ? | d125225a | counts |
+| 3 | ch03_wheels_for_the_levy | - | 2026-12-25 07:01 | 8feccc7 | 222 | ? | d125225a | counts |
 | 3 | ch03_word_to_hastinapura | - | 2026-12-24 21:13 | 0b5cd05 | 339 | ? | d6e6414d | counts |
 | 4 | ch04_ashes_of_varanavata | - | 2026-12-25 00:54 | f466984 | 222 | ? | 264fcd2f | counts |
 | 4 | ch04_deed_the_tunnel | - | 2026-12-25 00:54 | f466984 | 411 | ? | 6ffe196c | mission changed since |
@@ -44,7 +44,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 5 | ch05_karna_at_the_bow | - | 2026-12-24 21:49 | 8ca2e59 | 565 | ? | 0f9fc895 | mission changed since |
 | 5 | ch05_the_bow_contest | - | 2026-12-24 10:46 | 9fbc1ce | 482 | ? | ea6dc2b6 | mission changed since |
 | 5 | ch05_the_kings_camp | - | 2026-12-25 05:30 | fda0311 | 309 | ? | e0fea40e | counts |
-| 5 | ch05_the_potters_guests | - | 2026-12-25 00:39 | f466984 | 335 | ? | a1c3964f | counts |
+| 5 | ch05_the_potters_guests | - | 2026-12-25 00:39 | f466984 | 335 | ? | a1c3964f | mission changed since |
 | 5 | ch05_word_of_the_bride | - | 2026-12-25 00:54 | f466984 | 540 | ? | 91d0f9f6 | counts |
 | 6 | ch06_a_bride_comes_to_hastinapura | - | 2026-12-25 02:49 | 3252a36 | 209 | ? | 61dd5d85 | counts |
 | 6 | ch06_colts_for_the_race | - | 2026-12-24 21:02 | dd6adb7 | 396 | ? | b88f8076 | mission changed since |
@@ -88,21 +88,21 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 10 | ch10_the_jackal_in_the_fire_house | - | 2026-12-24 20:13 | d0a9775 | 604 | ? | d839579b | counts |
 | 10 | ch10_the_pale_prince | - | 2026-12-25 03:29 | cde3f1f | 474 | ? | af0e1fa1 | counts |
 | 10 | ch10_the_road_to_exile | - | 2026-12-24 20:43 | 0b5cd05 | 550 | ? | 37efcc70 | mission changed since |
-| 10 | ch10_the_second_summons | - | 2026-12-25 05:29 | 14311b7 | 490 | ? | a2f71dbd | counts |
+| 10 | ch10_the_second_summons | - | 2026-12-25 05:29 | 14311b7 | 490 | ? | a2f71dbd | mission changed since |
 | 11 | ch11_karnas_conquest | Kaurava | 2026-12-24 11:31 | b2674e5 | 395 | ? | db054e5c | mission changed since |
 | 11 | ch11_kirmiras_road_p | Pandava | 2026-12-25 00:53 | e95446d | 560 | ? | 03fab435 | mission changed since |
-| 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-25 04:45 | 14311b7 | 497 | ? | b72224a7 | mission changed since |
+| 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-25 06:52 | 096f9e6 | 496 | ? | 4f3c9414 | mission changed since |
 | 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 10:36 | ac3bbbc* | 625 | 0 | 1f2eb6cf | mission changed since |
 | 11 | ch11_the_cattle_expedition | - | 2026-12-24 11:34 | da695b3 | 593 (0 s: battle) | ? | 08c7a405 | a stage took 0 s, it was not played |
 | 11 | ch11_the_gandharva_grove | Pandava | 2026-12-25 05:10 | b819ca6 | 330 | ? | 480733d0 | mission changed since |
 | 11 | ch11_the_golden_plough | - | 2026-12-25 03:35 | cde3f1f | 353 | ? | c05b0c87 | counts |
 | 11 | ch11_the_kings_regret | - | 2026-12-24 08:34 | 5ee5060 | 440 | ? | 87d77013 | counts |
 | 11 | ch11_the_sindhu_kings_raid | - | 2026-12-24 21:26 | 8ef7144 | 323 | ? | cd573471 | mission changed since |
-| 11 | ch11_the_womens_carts | Pandava | 2026-12-24 14:25 | 77eabcb | 269 | ? | eadac107 | mission changed since |
+| 11 | ch11_the_womens_carts | - | 2026-12-25 06:21 | 15af028 | 280 | ? | 7e7ae07c | counts |
 | 11 | ch11_vidura_sent_away | - | 2026-12-24 07:36 | 17068b7 | 288 | ? | e37387f9 | counts |
 | 12 | ch12_deed_herds_of_matsya | - | 2026-12-24 21:39 | 8ef7144 | 829 | ? | 79d920d1 | mission changed since |
 | 12 | ch12_deed_herds_scout | - | 2026-12-24 11:34 | da695b3 | 328 | ? | d08aa584 | mission changed since |
-| 12 | ch12_prep_chariot_wheels | Kaurava | 2026-12-24 02:30 | 7be37b1 | 412 | 0 | d2b5d6c6 | counts |
+| 12 | ch12_prep_chariot_wheels | - | 2026-12-25 07:35 | 43f6ab6 | 423 | ? | d2b5d6c6 | counts |
 | 12 | ch12_prep_drums_and_torches | - | 2026-12-25 04:35 | cbd5263 | 256 | ? | f9110f76 | mission changed since |
 | 12 | ch12_prep_the_stable_gate | - | 2026-12-25 03:44 | cde3f1f | 276 | ? | 7cea65be | mission changed since |
 | 12 | ch12_the_blood_on_the_dice | - | 2026-12-24 21:55 | 8ca2e59 | 685 | ? | 7190f802 | mission changed since |
@@ -112,7 +112,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 12 | ch12_the_night_watch | - | 2026-12-24 23:10 | 8b08879 | 466 | ? | 00978b86 | mission changed since |
 | 12 | ch12_the_northern_raid | - | 2026-12-25 03:44 | cde3f1f | 284 | ? | 70c817c1 | mission changed since |
 | 12 | ch12_the_queens_brother | Pandava | 2026-12-24 13:30 | 91841b1 | 256 | ? | 12484714 | counts |
-| 12 | ch12_the_spies_return | - | 2026-12-24 10:54 | 9fbc1ce | 380 | ? | 03e8d330 | counts |
+| 12 | ch12_the_spies_return | - | 2026-12-24 10:54 | 9fbc1ce | 380 | ? | 03e8d330 | mission changed since |
 | 12 | ch12_thirteen_days | - | 2026-12-24 22:19 | 93ab356 | 221 | ? | 8098db2d | counts |
 | 12 | ch12_wine_from_kichakas_house | Pandava | 2026-12-24 13:30 | 91841b1 | 495 | ? | d705e9d7 | mission changed since |
 | 13 | ch13_deed_envoys_road | - | 2026-12-25 06:08 | 9aef723 | 408 | ? | c23c593b | mission changed since |
@@ -126,7 +126,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 13 | ch13_the_camp_ditches_k | Kaurava | 2026-12-25 00:34 | e95446d | 352 | ? | aa5c5eab | counts |
 | 13 | ch13_the_camp_ditches_p | Pandava | 2026-12-24 11:51 | c3a80b8 | 479 | ? | 0f139f5c | mission changed since; lost since (2026-12-25 00:34) |
 | 13 | ch13_the_envoys_road_k | Kaurava | 2026-12-25 06:12 | 15af028 | 411 | ? | 25f52f9c | counts |
-| 13 | ch13_the_mother_at_the_river | - | 2026-12-24 21:52 | 6f085d6 | 481 | ? | eb9beefb | mission changed since |
+| 13 | ch13_the_mother_at_the_river | - | 2026-12-25 07:36 | 43f6ab6 | 450 | ? | 4c7c962f | mission changed since |
 | 13 | ch13_the_plot_in_the_hall | - | 2026-12-25 00:10 | 75d32ac | 436 | ? | 8412f411 | counts |
 | 13 | ch13_the_two_guests_at_dwaraka | - | 2026-12-24 22:38 | 93ab356 | 723 | ? | 79cd4c98 | counts |
 | 13 | ch13_the_wedding_at_upaplavya | - | 2026-12-24 20:43 | 0b5cd05 | 166 | ? | 26475880 | mission changed since |
@@ -150,36 +150,36 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-24 19:52 | d03a6a5 | 543 | 0 | a664a5ca | mission changed since |
 | 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-24 19:52 | d03a6a5 | 445 | 0 | b349b86d | mission changed since |
 | 15 | ch15_the_horse_lines_at_night | - | 2026-12-24 21:39 | 8ef7144 | 200 | ? | b486de09 | counts |
-| 15 | ch15_the_needles_eye | - | 2026-12-24 21:55 | 8ca2e59 | 368 | ? | 9462e5fa | counts |
+| 15 | ch15_the_needles_eye | - | 2026-12-25 07:14 | 43f6ab6 | 432 | ? | 9462e5fa | counts |
 | 15 | ch15_the_night_of_torches | - | 2026-12-25 00:21 | 8b4a27b | 445 | ? | d4416aa7 | mission changed since |
 | 15 | ch15_word_for_the_house_of_vidura | Kaurava | 2026-12-25 00:53 | e95446d | 463 | ? | af726cc7 | mission changed since |
 | 16 | ch16_kripas_counsel | Kaurava | 2026-12-24 08:51 | ec2c773 | 247 | ? | 064f8fd3 | counts |
 | 16 | ch16_shalya_takes_the_reins | Kaurava | 2026-12-25 03:50 | c4751cd | 487 | ? | 08f6f426 | mission changed since |
 | 16 | ch16_the_arrow_carrier_k | Kaurava | 2026-12-24 19:52 | d03a6a5 | 387 | 0 | ea45a010 | mission changed since |
 | 16 | ch16_the_arrow_carrier_p | Pandava | 2026-12-24 23:28 | 8b08879 | 579 | ? | b4415e20 | counts |
-| 16 | ch16_the_road_of_the_women | - | 2026-12-25 05:29 | 14311b7 | 501 | ? | 432653ce | counts |
+| 16 | ch16_the_road_of_the_women | - | 2026-12-25 05:29 | 14311b7 | 501 | ? | 432653ce | mission changed since |
 | 16 | ch16_the_search_at_the_lake_k | Kaurava | 2026-12-24 12:56 | bebf718 | 587 | ? | e1bfc858 | mission changed since |
 | 16 | ch16_the_search_at_the_lake_p | Pandava | 2026-12-24 18:42 | b5a2174 | 656 | ? | 1f104e7c | mission changed since |
-| 16 | ch16_the_sunken_wheel | - | 2026-12-25 01:59 | 4d3ef49 | 409 | ? | 1973d446 | mission changed since |
+| 16 | ch16_the_sunken_wheel | - | 2026-12-25 07:46 | 56cf9ea | 468 | ? | 765bd030 | counts |
 | 16 | ch16_water_for_the_womens_tents | - | 2026-12-24 19:26 | 2c4943c | 219 | ? | 7ff2bfc5 | counts |
 | 17 | ch17_deed_night_raid | - | 2026-12-25 05:27 | d47bfd1 | 334 | ? | 28a7a646 | mission changed since |
 | 17 | ch17_deed_night_raid_scout | - | 2026-12-24 19:52 | d03a6a5 | 2133 | 0 | 0acdea33 | mission changed since |
 | 17 | ch17_fuel_for_the_pyres | - | 2026-12-25 05:30 | fda0311 | 357 | ? | caf0929c | counts |
 | 17 | ch17_prep_the_ditch_gap | - | 2026-12-25 05:27 | d47bfd1 | 127 | ? | 788e5600 | mission changed since |
 | 17 | ch17_prep_the_sleeping_watch | - | 2026-12-24 19:52 | d03a6a5 | 131 | 0 | 746f4c3a | mission changed since |
-| 17 | ch17_the_blind_kings_road_k | Kaurava | 2026-12-24 08:50 | 0553a4b | 660 | ? | 7741db03 | mission changed since |
+| 17 | ch17_the_blind_kings_road_k | Kaurava | 2026-12-25 06:52 | 096f9e6 | 715 | ? | 9f81e48f | counts |
 | 17 | ch17_the_guest_by_night | - | 2026-12-24 20:56 | 0b5cd05 | 417 | ? | 91d37912 | counts |
-| 17 | ch17_the_jewel_p | Pandava | 2026-12-24 08:05 | 56bcf63 | 582 | ? | 7b92c688 | mission changed since |
+| 17 | ch17_the_jewel_p | Pandava | 2026-12-25 06:29 | 335f3af | 564 | ? | e2f9d958 | counts |
 | 17 | ch17_the_last_chariot | Kaurava | 2026-12-25 05:03 | b819ca6 | 289 | ? | 75829444 | counts |
 | 17 | ch17_the_owl_and_the_crows | - | 2026-12-24 21:13 | 0b5cd05 | 612 | ? | 62eb829e | mission changed since |
 | 17 | ch17_the_women_on_the_field | Pandava | 2026-12-24 20:47 | 2429a9c | 300 | ? | a26bd79b | mission changed since |
 | 17 | ch17_water_for_karna | - | 2026-12-25 05:27 | d47bfd1 | 438 | ? | a45ad815 | counts |
 | 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 17:10 | af873c8 | 416 | 0 | b3bc9a0f | counts |
-| 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-24 18:33 | 37c7e96 | 768 | ? | 4af3cbc8 | mission changed since |
-| 18 | ch18_the_forest_fire | - | 2026-12-25 04:35 | d4a86c6 | 573 | ? | fdeceef3 | mission changed since |
+| 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-25 06:52 | 096f9e6 | 776 | ? | 0e3932bd | counts |
+| 18 | ch18_the_forest_fire | - | 2026-12-25 08:51 | 16854c3 | 590 | ? | 94b3495c | counts |
 | 18 | ch18_the_old_kings_gifts | - | 2026-12-25 02:49 | 3252a36 | 286 | ? | 72c5757d | counts |
 | 18 | ch18_the_old_kings_vow | - | 2026-12-25 00:39 | f466984 | 235 | ? | 4e8c67ab | counts |
-| 18 | ch18_the_son_at_manipura | - | 2026-12-24 21:39 | 8ef7144 | 640 | ? | 248ca326 | counts |
+| 18 | ch18_the_son_at_manipura | - | 2026-12-25 07:35 | 43f6ab6 | 584 | ? | 248ca326 | counts |
 | 18 | ch18_the_song_for_karna | - | 2026-12-24 18:36 | 9004851 | 120 | ? | 100267b6 | counts |
 | 18 | ch18_the_turning_of_the_sun | - | 2026-12-24 16:36 | f07cb8b | 603 | ? | abaa4713 | mission changed since |
 | 18 | ch18_the_white_horse | - | 2026-12-25 01:29 | 2dcbdc4 | 435 | ? | d398a464 | mission changed since |

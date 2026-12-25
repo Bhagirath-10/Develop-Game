@@ -7,9 +7,9 @@ import { collidersNear } from './game/near_walls.js';
 import { SolidProbe } from './game/solid_probe.js';
 import { Solid } from './game/solid.js';
 import { declutter } from './ui/label_declutter.js';
-import { crownLimit, bumpSolid } from './game/player/mountcollide.js';
+import { crownLimit, crownsNear, bumpSolid } from './game/player/mountcollide.js';
 import * as THREE from 'three';
-import { setSight, SIGHT } from './render/sightcut.js';
+import { setSight, SIGHT, leafCut, LEAF, CROWNS } from './render/sightcut.js';
 import { World } from './world.js';
 import { Land } from './land/land.js';
 import { Green } from './render/green.js';
@@ -975,6 +975,7 @@ function updateCamera(dt) {
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
+  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt);      // and the near side of a crown right beside the lens
   // a wider view when running and in fast travel
   // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
   const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
@@ -982,6 +983,8 @@ function updateCamera(dt) {
 }
 // who is drawn though he stands between the camera and the hero: a foe, one who lies on the ground (render/crowd.js)
 function keepInLine(rig) { const a = ctl.actorsNear(state.pos, 9).find((x) => x.rig === rig); return !!a && (a.down || ctl.melee.isFoe(a)); }
+// the tree crowns round a scene point, on the built tile and on the open land
+function crownsBy(p) { const L = crownsNear(world, p); return land ? land.flora.crownsNear(p, world.toWorldKm(p), L) : L; }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
   if (Math.abs(nf - camera.fov) > 0.01) { cam.fov = nf; camera.fov = nf; camera.updateProjectionMatrix(); }
@@ -1277,6 +1280,7 @@ Object.assign(api, {
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
   // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
   sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
+  leafCut: (on) => { if (on !== undefined) LEAF.on = on; return { on: LEAF.on, k: CROWNS.k.value.toArray(), at: CROWNS.at.value.map((v) => v.toArray()) }; },          // (0: without the rule for the crown beside the lens, for the check)
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });

@@ -205,6 +205,11 @@ export class LandFlora {
     }
     return best < d ? Math.max(0.6, best - 0.3) : d;
   }
+  // the crowns round a scene point, as mountcollide.js crownsNear gives those of a built tile (for the leaves beside the lens)
+  crownsNear(p, km, out = []) {
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) for (const c of this.crowns.get((Math.floor(p.x / 8) + i) * 4096 + Math.floor(p.z / 8) + j) || []) out.push({ ...c, X: km.x * 1000 + c.x - p.x, Z: km.y * 1000 - c.z + p.z });
+    return out;
+  }
   // every frame: the bushes and low crowns near him that stand within 4 m of him or across the line from the camera to
   // him are hidden (scaled to nothing), the others shown; only the few within 40 m are looked at
   hideNear(hero, cam) {

@@ -123,7 +123,8 @@ export class Feet {
       if (d2(q.at, h) > 9) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), own = (p) => { const x = p.x - q.at.x, z = p.z - q.at.z; return [x * S + z * C, x * C - z * S]; }, A = own(h), B = own(c);          // ([along it, to its side])
       // how much of the straight way a->b lies in its body
       const inside = (a, b) => { let t0 = 0, t1 = 1; for (const [k, lo, hi] of [[0, -1.2, q.end], [1, -1, 1]]) { const d = b[k] - a[k]; if (Math.abs(d) < 1e-6) { if (a[k] <= lo || a[k] >= hi) return 0; continue; } const u = (lo - a[k]) / d, v = (hi - a[k]) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 > t0 ? (t1 - t0) * Math.hypot(b[0] - a[0], b[1] - a[1]) : 0; };
-      const body = (p) => p[0] > -1.2 && p[0] < q.end && Math.abs(p[1]) < 1; if (inside(A, B) < 0.25 || body(B)) continue;
+      const body = (p) => p[0] > -1.2 && p[0] < q.end && Math.abs(p[1]) < 0.96;          // (narrower than settled.js inCar: a pin put down 3 cm beside the wheel was taken for one under the car, and he pushed at the wheel from the other side)
+      if (inside(A, B) < 0.25 || body(B)) continue;
       const near = Math.sign(A[1]) || 1, far = Math.sign(B[1]) || -near, W = 1.55, len = (l) => l.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
       const ways = [-1.75, q.end + 0.55].map((a) => { const l = [A, [a, near * W], [a, far * W], B]; for (let i = 1; i + 1 < l.length;) { if (inside(l[i - 1], l[i + 1]) < 0.05) l.splice(i, 1); else i++; } return l; }).sort((a, b) => len(a) - len(b));
       const o = this.other && this.other.till > this.t ? 1 : 0, to = ways[o].find((p, i) => i && Math.hypot(p[0] - A[0], p[1] - A[1]) > 0.35) || B; this.rounds = this.t;

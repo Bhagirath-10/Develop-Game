@@ -28,7 +28,7 @@ import { plainProp } from './prop_plain.js';                // every other thing
 import { Opening } from './opening.js';
 import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
-import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { Campaign, CampaignTriggers, CHAIN, bandOf, greatTalk } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
 import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
@@ -245,6 +245,7 @@ export class Game {
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
     const start0 = this.runner.start.bind(this.runner);
     this.runner.start = (id) => { if (this.runner.state === 'idle' && this.runner.missions[id]) this.def = this.runner.missions[id]; return start0(id); };
+    greatTalk(mission);          // (a great choice is a scene: campaign.js; also for one mission alone)
     if (this.campaignMode) {
       const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (data) {
@@ -393,7 +394,7 @@ export class Game {
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
-    const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
+    const spec = req.char ? { char: req.char } : castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, faces: req.faces || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -445,7 +446,7 @@ export class Game {
         if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
       }
     }
-    if (rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); this.wear(n, rig); }
+    if (rig) this.wear(n, rig);
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
@@ -463,7 +464,8 @@ export class Game {
     else dyeRig(rig, n.dye);
     return rig;
   }
-  wear(n, rig) { const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
+  // (his gold and crown go here, not where he is first loaded: they came back with his own body, when its download was in)
+  wear(n, rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   // one just laid down at the goal (bearing.js), whom the next stage sets there anew: he lies where he was laid
   laidHere(req) { const L = this.wasLaid; if (!L || L.npc !== req.npcId || performance.now() - L.t > 1500 || !req.location) return null; const at = this.locF0(req.location); this.wasLaid = null; return at && Math.hypot(at.x - L.pos.x, at.z - L.pos.z) < 25 ? L.pos : null; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; if (n.laid) this.wasLaid = { npc: n.npcId, pos: n.pos.clone(), t: performance.now() }; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
@@ -1483,7 +1485,7 @@ export class Game {
   cameraUpdate(dt) {
     if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine, this.cine ? sunBehind(this) : 0);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
-    if (this.bigChoice && this.bigChoice.ang != null) {
+    if (this.bigChoice && this.bigChoice.ang != null && !(this.cine && this.friends && this.friends.cine === this.cine)) {          // (the last words: the three friends stay in the picture, walk_away.js)
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
       const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
       const head = this.face('hero'); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));

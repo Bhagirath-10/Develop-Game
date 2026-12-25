@@ -11,6 +11,11 @@ check('10 to 14 on a phone, fewer on slow ones, more on a desktop', R.budget({ p
 const PACK = ['arjuna', 'bhima', 'bhishma', 'drona', 'duryodhana', 'kripa', 'o_armoury_master', 'o_bahu', 'p_bhanu', 'p_sainik', 'p_vasanti', 'yudhishthira'];
 const ps = Array.from({ length: 20 }, (_, i) => R.bodyFor(i, (b) => PACK.includes(b), { hero: 'p_sainik' }));
 check('the first pack gives a body for each of 20, none of the epic or the hero', ps.every((p) => p && /^[op]_/.test(p.body) && p.body !== 'p_sainik'), ps.map((p) => p.body));
+// (while their own bodies are downloaded: Kunti and Gandhari were two men in chapter 18, because the only woman of the pack was the hero)
+{ globalThis.window = {}; globalThis.location = { href: 'http://x/index.html', origin: 'http://x' }; const { content } = await import('./src/ui/content.js'), men = PACK.filter((x) => x !== 'p_vasanti'), all = [...PACK, 'kunti', 'gandhari', 'vidura'].map((id) => ({ id, glb: id + '.glb', sex: ['p_vasanti', 'kunti', 'gandhari'].includes(id) ? 'female' : 'male' }));
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ packs: [{ id: 'p' }], rest: { 'assets/kunti.glb': 'p', 'assets/gandhari.glb': 'p', 'assets/vidura.glb': 'p' } }) }); await content.init('assets/', { content: 'content.json' });
+  const by = (id, hero) => content.bodyUrl('assets/' + id + '.glb', { hero, characters: all }).slice(7, -4), got = ['kunti', 'gandhari'].flatMap((id) => [by(id, 'p_vasanti'), by(id, 'p_sainik')]), man = by('vidura', 'p_sainik');
+  check('while her own body is to come a woman is played by a woman, a man by a man who is not the hero', got.every((b) => b === 'p_vasanti') && men.includes(man) && man !== 'p_sainik', [...got, man]); }
 for (const l of Object.values(R.BODIES)) for (const b of l) if (!/^(b_|o_|p_bhanu|p_vasanti|town_)/.test(b)) check('an ordinary body: ' + b, false);
 
 // the looks: 14 people of 4 bodies, no two alike, many times
