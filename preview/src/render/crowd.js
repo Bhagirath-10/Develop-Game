@@ -224,7 +224,8 @@ export function drawFeet(scene) {
 // ready (he was gone, and only the shadow and the soft patch lay on the ground), and who has none yet has no shadow and no patch either.  holding: does anything wait now
 let waited = false;
 export function bodiesReady(holding) {
-  if (!holding && !waited) return; waited = false;
+  // (what he is drawn with is written down also while nothing is being made: else the hero, long in the picture, was taken for one who has just come, and was gone for a picture when his brows were asked for)
+  if (!holding && !waited) { for (const w of items) { const rig = w.deref(); if (rig && rig.far && rig.root && rig.root.visible) rig.stood = rig.detailOn !== false; } return; } waited = false;
   for (const w of items) {
     const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps) continue;
     const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
