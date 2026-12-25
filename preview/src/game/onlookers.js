@@ -95,7 +95,8 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   // (spread over the list: men and women, old and young, not the first five)
   const step = Math.max(1, here.length / many), who = []; for (let i = 0; i < here.length && who.length < many; i += step) who.push(here[Math.floor(i)]);
   if (!who.length) return 0;
-  const kin = (w) => { const l = w === undefined ? who : here.filter((c) => (c.sex === 'female') === w).slice(0, 3); return l.length ? l : who; };
+  // (woman may also be a pattern: only bodies whose name fits, the brahmins at the feast had a guard's spear and quiver)
+  const kin = (w) => { if (w instanceof RegExp) { const l = g.manifest.characters.filter((c) => w.test(c.id) && c.id !== g.c.hero.c.id && (!g.c.bodyHere || g.c.bodyHere(c.id))).slice(0, 3); if (l.length) return l; w = false; } const l = w === undefined ? who : here.filter((c) => (c.sex === 'female') === w).slice(0, 3); return l.length ? l : who; };
   // (a great crowd: a mesh for every side of the field, so that those behind the player are not drawn; each side cheers in its own time)
   const N = o.sides || (o.hop ? 2 : 1), side = (s, j) => (o.sides ? Math.floor((Math.atan2(s.x, s.z) / (Math.PI * 2) + 1) * N) % N : j % N);
   const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));

@@ -3826,6 +3826,7 @@
     "poi": "lac_house"
    },
    "set": "lac_feast",
+   "trodden_m": 13,
    "offset_m": [4, -1.5],
    "kind": "field",
    "chapters": [4, 4],
