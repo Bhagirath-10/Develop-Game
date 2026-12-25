@@ -139,6 +139,7 @@ export function roleOf(model, localId, npcId) {
     // a chariot warrior holds his bow in the car (the archers of the epic fight from chariots)
     if (r.mount === 'chariot' && !/driver|charioteer|suta/.test(m)) { r.act = 'hold_bow'; r.props = { L: 'bow' }; }
     if (r.mount === 'chariot' && /driver|charioteer|suta/.test(m)) { r.act = 'drive'; r.props = {}; }
+    if (r.mount === 'chariot' && /_aboard$/.test(m)) r.aboard = true;          // on another's car, behind its driver (acting.js onCar)
     if (r.mount === 'horse' && r.act === 'idle') { r.act = 'hold_weapon'; r.props = { R: 'spear' }; }
     // an armoured king or prince carries his sword
     if (r.act === 'stately' && /armour|armor|_war(_|$)/.test(s)) { r.act = 'hold_weapon'; r.props = { R: 'sword' }; }
@@ -146,6 +147,10 @@ export function roleOf(model, localId, npcId) {
   cache.set(key, r);
   return r;
 }
+
+// Whom the page puts there itself, because a goal names him and the mission has not (systems.js ensureEntity): an ordinary person, and
+// a beast where the name is a beast's ("npc_cow": a man in a turban stood at the ford and was called Cow)
+export function worldModel(target) { const m = String(target).replace(/^npc_/, ''), own = /^[osxap]_/.test(m) ? m.split('_').pop() : m, a = roleOf(own).animal; return a && a !== 'chariot' ? own : 'world'; }          // (npc_x_old_cow: her last word; npc_x_calf_thief: a thief)
 
 // ---------------------------------------------------------------- what a crowd does, from what happens there
 // (They all threw their arms up: a soldier beside the grandsire's bed of arrows, the whole evening, night and dawn.)

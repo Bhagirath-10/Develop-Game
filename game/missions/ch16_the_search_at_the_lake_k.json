@@ -1077,6 +1077,8 @@
       "lines": [
         {
           "speaker": "npc_ashvatthama",
+          "view": "duryodhana",
+          "shot": "two",
           "view": "npc_duryodhana",
           "view_m": 5.5,
           "mood": "urgent",
@@ -1097,6 +1099,8 @@
         },
         {
           "speaker": "npc_kripa",
+          "view": "duryodhana",
+          "shot": "two",
           "mood": "calm",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.3",

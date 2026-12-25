@@ -542,7 +542,7 @@
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
               "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." },
               "view": { "type": "string", "description": "In a cutscene: the camera shows this instead of the speaker's face: the id of a prop or a person the mission spawned, or a place (the burning house, the whole fight). In a line of the narrator a person is shown by his face (with view_m: from that far back)." },
-              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener." },
+              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener. With view: the speaker in front, the person of view small behind him." },
               "hand": { "type": "string", "description": "In a cutscene: the camera shows the right hand of this person, not a face." },
               "view_m": { "type": "number", "exclusiveMinimum": 0, "description": "How far back the camera stands from the thing of view." },
               "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
