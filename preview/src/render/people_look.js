@@ -94,7 +94,7 @@ if ( plNear > 0.0 ) {
   #else
     const int plK = PEOPLE_LOOK;
   #endif
-  float plDay = plNear * ( 1.0 - plOn.w );          // (skin and metal by night as they were: under the moon the new ones were 5 to 15 of 255 darker; the hairline stays)
+  float plDay = plNear * ( 1.0 - plOn.w );          // (skin and metal by night as they were: under the moon the new ones were 5 to 15 of 255 darker; the hairline stays, half as strong)
   vec3 P = vPLp, bn = abs( normalize( vPLn ) ), plV = normalize( vViewPosition ); float side = smoothstep( 0.35, 0.65, bn.x / max( 1e-4, bn.x + bn.z ) ), edge = vPL.y, hollow = vPL.z;
   vec3 dx = dFdx( P ), dy = dFdy( P );
   vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * ( plK == 1 ? 1.1 : 2.3 ) );
@@ -105,7 +105,7 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plDay );
     diffuseColor.rgb *= 1.0 - hollow * plDay * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear * ( 1.0 - 0.5 * plOn.w ) ); fine *= 1.0 - hr; }
     #endif
     roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
     normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
