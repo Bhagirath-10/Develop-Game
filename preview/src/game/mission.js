@@ -416,6 +416,7 @@ function waitsAtGoal(conv, c) {
   }
   return -1;
 }
+const FIGHTS = new Set(['survive', 'defend', 'defeat']);
 class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; this.heard = new Set(); }
   begin() {
@@ -455,6 +456,9 @@ class Objective {
   fail() { if (this.state === 'active') this.state = 'failed'; }
   checkDone() {
     if (this.state !== 'active' || !this.ruleMet) return;
+    // he lies at 0 prana: the mission fails in 2 s (tactics.js getUp).  The clock of a goal ran out in them, or a friend felled the last
+    // foe, and it was "won" (ch12 the Trigarta riders, ch14 the banner)
+    if (this.ctx.lying && FIGHTS.has(this.def.type)) return;
     if (this.def.done_when && !this.ctx.eval(this.def.done_when)) return;
     this.state = 'done'; this.ctx.doneObjectives.add(this.def.id);
     for (const p of DONE_FLAGS) this.setFlagParam(p, true);
@@ -719,22 +723,21 @@ export class Post {
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
   onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
-  onTick(dt) { if (this.post.inside(dt)) this.held += dt; this.check(); }
+  onTick(dt) { if (this.post.inside(dt) && !this.ctx.lying) this.held += dt; this.check(); }
   check() {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
     const timeOver = need > 0 && this.held >= need;
     const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
     const untilMet = (uo && c.doneObjectives.has(uo)) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
-    if (c.lying) return;           // (he lies at 0: the mission fails in a moment, tactics.js getUp)
     if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
   }
 }
 // survive: the time ran out and the target (if any) is alive.
 class Survive extends Objective {
   onStart() { this.check(); }
-  onTick() { this.check(); }
-  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS && !this.ctx.lying) this.met(); }      // (45 s were over while he lay at 0 prana: "won", ch12 the Trigarta riders)
+  onTick(dt) { if (this.ctx.lying) this.elapsed -= dt; this.check(); }
+  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
 // caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
