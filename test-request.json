@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "idle_goals-6-16-30-ch02_crowd_guard-",
+   "file": "test_idle_goals.mjs",
+   "env": {
+    "PICS": "6,16,30",
+    "GOALS": "ch02_crowd_guard/gate_watch,ch09_the_first_honour/hold_the_door,ch10_the_doorkeeper/the_crowd,ch11_the_armour_and_the_earrings/noon,ch12_the_blood_on_the_dice/watch_him,ch12_wine_from_kichakas_house/night_kitchen,ch14_the_grandsires_secret_p/day10,ch14_the_grandsires_secret_k/day10"
+   }
+  }
+ ]
+}
