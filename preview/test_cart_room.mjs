@@ -52,7 +52,8 @@ async function walk(cx, cy, r, roomy, seedNow, max) {
   }
   Math.random = keep; return { carts_near: +(sum.cart / 300).toFixed(2), riders_near: +(sum.rider / 300).toFixed(2), met: met.cart.size + met.rider.size };
 }
-const SEEDS = Array.from({ length: Number(process.env.WALKS || 8) }, (_, i) => 3 + 14 * i);
+// (thirty: by eight of them the figure goes up and down by a fifth)
+const SEEDS = Array.from({ length: Number(process.env.WALKS || 30) }, (_, i) => 3 + 14 * i);
 for (const max of [2, 3]) for (const [town, x, y, r] of [['Hastinapura', 9.15, 9.35, 110], ["the potters' village", 8.5, 10.3, 60]]) {          // (2 on a phone, 3 on a computer: rides.js max)
   const add = (L) => ({ carts: +(L.reduce((a, q) => a + q.carts_near, 0) / L.length).toFixed(2), riders: +(L.reduce((a, q) => a + q.riders_near, 0) / L.length).toFixed(2), met: L.reduce((a, q) => a + q.met, 0) / L.length });
   const a = [], b = []; for (const s of SEEDS) { a.push(await walk(x, y, r, false, s, max)); b.push(await walk(x, y, r, true, s, max)); }
