@@ -1078,7 +1078,7 @@
         {
           "speaker": "npc_ashvatthama",
           "view": "npc_duryodhana",
-          "view_m": 9,
+          "view_m": 5.5,
           "mood": "urgent",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.1",
