@@ -1,0 +1,475 @@
+{
+ "started": "2026-12-25T13:16:30.118Z",
+ "checks": [
+  {
+   "name": "mount: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in the ch01 cutscene no talk prompt is shown (desktop)",
+   "ok": true,
+   "detail": {
+    "cine": true,
+    "prompt": null,
+    "shown": null,
+    "conversation": "c_intro"
+   }
+  },
+  {
+   "name": "ch01: \"Take the bows to the range\", the bows in hand",
+   "ok": true,
+   "detail": {
+    "stage": "carry_bows",
+    "items": {
+     "item_meal_odana": 2,
+     "item_apupa": 2,
+     "item_saktu": 1,
+     "item_fruit_jujube": 3,
+     "item_water_skin": 1,
+     "item_herb_paste": 1,
+     "item_honey": 1,
+     "item_bow_bundle": 1
+    }
+   }
+  },
+  {
+   "name": "by his horse with the armoury master within 3 m: the context is Mount, the prompt says Mount (not \"Talk\")",
+   "ok": true,
+   "detail": {
+    "master": 1,
+    "horse": 2,
+    "talkable": "npc_o_armoury_master",
+    "context": "mount",
+    "prompt": "Mount"
+   }
+  },
+  {
+   "name": "desktop: E mounts the horse (no talk with the master)",
+   "ok": true,
+   "detail": {
+    "riding": true,
+    "menu": null,
+    "talkLog": []
+   }
+  },
+  {
+   "name": "desktop: F on the horse gets off",
+   "ok": true,
+   "detail": {
+    "riding": false,
+    "menu": null
+   }
+  },
+  {
+   "name": "desktop: E mounts again",
+   "ok": true,
+   "detail": {
+    "riding": true,
+    "driving": false,
+    "gait": 0,
+    "horse": {
+     "state": "ridden",
+     "dist": 0,
+     "speed": 0,
+     "stamina": 100
+    },
+    "chariot": null
+   }
+  },
+  {
+   "name": "ch01: the bows ridden in from the west are delivered on horseback (the stage finishes)",
+   "ok": true,
+   "detail": {
+    "last": {
+     "stage": "set_target",
+     "d": 6.5,
+     "err": 0,
+     "gait": 2,
+     "riding": true,
+     "fromWest": true,
+     "blocked": ""
+    },
+    "minD": 6.5,
+    "s": 94
+   }
+  },
+  {
+   "name": "banner: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in the game the review walker's \"Preview, not the game\" label is hidden",
+   "ok": true,
+   "detail": {
+    "game": true,
+    "shown": false,
+    "text": "Preview, not the gameRathayuga review walker: pipeline tiles and characters as built"
+   }
+  },
+  {
+   "name": "echo: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the crier quotes the hero's answer without a stop doubled after the closing mark (\".”.\" in English, \"।”।\" in Hindi)",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "lines": [
+     "At “The School of Arms” the Sainik said: “I carry bows, not words”. Well done.",
+     "At “The School of Arms” the Sainik chose: “I carry bows, not words”. A good answer.",
+     "At “The School of Arms” the Sainik chose: “I carry bows, not words”. The old ones frown.",
+     "At “The School of Arms” the Sainik said: “I carry bows, not words”. Not all approve."
+    ]
+   }
+  },
+  {
+   "name": "the echoes name every landmark plainly (no brackets, no quotes) and say \"near the <place>\" in a short line (about 12 words)",
+   "ok": true,
+   "detail": {
+    "names": [
+     "royal palace",
+     "assembly hall",
+     "school of arms",
+     "arena",
+     "arena road",
+     "river steps",
+     "ferry",
+     "cremation ground",
+     "festival ground",
+     "great banyan",
+     "house of lac",
+     "tunnel mouth",
+     "festival ground",
+     "Hindon ford"
+    ],
+    "warn": [
+     "You spared me. Men wait for you near the royal palace. Go armed.",
+     "You were kind to my house. Men with clubs wait near the royal palace."
+    ],
+    "words": [
+     13,
+     14
+    ]
+   }
+  },
+  {
+   "name": "market: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the keepers' name tags carry no build word (\"stand-in\")",
+   "ok": true,
+   "detail": {
+    "tags": [
+     "Food seller",
+     "Horse-keeper"
+    ],
+    "standIns": 0
+   }
+  },
+  {
+   "name": "the talk menu at a stall (Trade in it) hides the stall's prompt",
+   "ok": true,
+   "detail": {
+    "menu": [
+     "m_shop",
+     "m_talk",
+     "m_greet",
+     "m_more"
+    ],
+    "prompt": null,
+    "shown": null
+   }
+  },
+  {
+   "name": "at a stall on horseback no \"Trade\" prompt (the context button gets off there)",
+   "ok": true,
+   "detail": {
+    "onFoot": "Trade: Food seller · Seen",
+    "riding": true,
+    "context": "dismount",
+    "prompt": "Talk: Food seller",
+    "near": "food"
+   }
+  },
+  {
+   "name": "flee: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "wanted, a watchman at his side and his horse by him: the context button gets on the horse (not Yield)",
+   "ok": true,
+   "detail": {
+    "level": 1,
+    "context": "mount",
+    "guards": [
+     1.6,
+     15.4
+    ],
+    "horse": {
+     "state": "waiting",
+     "dist": 1.6,
+     "speed": 0,
+     "stamina": 100
+    }
+   }
+  },
+  {
+   "name": "E gets him on the horse with the watch at hand (a flight is possible)",
+   "ok": true,
+   "detail": {
+    "riding": true,
+    "parley": null
+   }
+  },
+  {
+   "name": "the yield box closes when he gets on the horse",
+   "ok": true,
+   "detail": {
+    "opened": [
+     "fine",
+     "run"
+    ],
+    "parley": null,
+    "choices": false
+   }
+  },
+  {
+   "name": "away from the horse a watchman at hand offers the yield",
+   "ok": true,
+   "detail": {
+    "context": "yield",
+    "horse": {
+     "state": "waiting",
+     "dist": 7.1,
+     "speed": 0,
+     "stamina": 100
+    }
+   }
+  },
+  {
+   "name": "labels: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: no name over the world (place, side job, person) is drawn over the objective column at the top",
+   "ok": true,
+   "detail": {
+    "bad": null,
+    "seen": [
+     {
+      "p": 0.1,
+      "labs": [
+       "Armoury master@195"
+      ],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.1,
+      "labs": [
+       "Armoury master@167"
+      ],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.25,
+      "labs": [
+       "Armoury master@146"
+      ],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.4,
+      "labs": [
+       "Armoury master@125"
+      ],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.55,
+      "labs": [],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.7,
+      "labs": [],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     },
+     {
+      "p": -0.85,
+      "labs": [],
+      "top": [
+       [
+        68,
+        92
+       ]
+      ]
+     }
+    ],
+    "spot": [
+     "npc_o_armoury_master"
+    ]
+   }
+  },
+  {
+   "name": "phone: the gestures wheel has a close button (the pause button is hidden under it); a tap closes it, no gesture made",
+   "ok": true,
+   "detail": {
+    "w0": {
+     "open": true,
+     "pauseShown": false,
+     "x": true
+    },
+    "w1": {
+     "open": false,
+     "gesture": null
+    }
+   }
+  },
+  {
+   "name": "minigame: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the palace courier: the words to say back are the chamberlain's message (not placeholder words), shown plainly",
+   "ok": true,
+   "detail": {
+    "started": true,
+    "mg": {
+     "words": [
+      "the_chamberlain_asks",
+      "twenty_boats",
+      "at_the_eastern_steps",
+      "before_dawn",
+      "the_king's_herds_cross"
+     ],
+     "options": [
+      "the_king's_herds_cross",
+      "twenty_boats",
+      "the_chamberlain_asks"
+     ],
+     "text": "Say it back Round 1 / 5 …1. The king's herds cross2. Twenty boats3. The chamberlain asks"
+    },
+    "gaps": []
+   }
+  },
+  {
+   "name": "a roster name without its group letter (\"Old chamberlain\", not \"S old chamberlain\")",
+   "ok": true,
+   "detail": "Old chamberlain"
+  },
+  {
+   "name": "the small game's title in Hindi when Hindi is chosen",
+   "ok": true,
+   "detail": "दोहराएँ दौर 1 / 5 …1. राजा के झुंड पार जाएँगे2. बीस नावें3. कंचुकी माँगते हैं"
+  },
+  {
+   "name": "the Patra over the small game hides the game's box",
+   "ok": true,
+   "detail": {
+    "modal": true,
+    "shown": false
+   }
+  },
+  {
+   "name": "the journal of a side mission says \"Side work\" (not \"Chapter undefined\")",
+   "ok": true,
+   "detail": {
+    "screen": "journal",
+    "ch": "Side work"
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/roamqa/mount_cutscene.png",
+   "note": "the master's first lines: letterbox, no prompt"
+  },
+  {
+   "file": "out/roamqa/mount_mount_prompt.png",
+   "note": "the bows in hand, the horse and the master at hand: E Mount"
+  },
+  {
+   "file": "out/roamqa/mount_bows_west.png",
+   "note": "the bows delivered on horseback from the west"
+  },
+  {
+   "file": "out/roamqa/banner_play.png",
+   "note": "desktop in play: no preview label at the top"
+  },
+  {
+   "file": "out/roamqa/market_stall.png",
+   "note": "at a stall: the keeper's name, the Trade prompt"
+  },
+  {
+   "file": "out/roamqa/market_stall_menu.png",
+   "note": "E at a stall: the talk menu, no prompt under it"
+  },
+  {
+   "file": "out/roamqa/market_stall_horse.png",
+   "note": "at a stall on horseback: no Trade prompt"
+  },
+  {
+   "file": "out/roamqa/flee_flee.png",
+   "note": "on the horse with the watch at his side"
+  },
+  {
+   "file": "out/roamqa/labels_gestures.png",
+   "note": "the gestures wheel on a phone: a close button"
+  },
+  {
+   "file": "out/roamqa/minigame_recite.png",
+   "note": "say the message back: the real words, a short title"
+  },
+  {
+   "file": "out/roamqa/minigame_journal.png",
+   "note": "the journal over the palace courier"
+  }
+ ],
+ "errors": [],
+ "passes": 32,
+ "failed": false
+}
