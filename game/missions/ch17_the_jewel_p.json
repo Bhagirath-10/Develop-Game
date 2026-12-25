@@ -75,7 +75,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_queen",
   "stages": [
     {
@@ -97,6 +99,7 @@
           "model": "queen_mourning",
           "location": "loc_oghavati_bank"
         },
+        { "do": "perform", "id": "draupadi", "act": "sit", "loop": true },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
@@ -116,7 +119,7 @@
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "warrior_prince_driver",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_car"
         },
         {
           "do": "spawn_npc",
@@ -145,7 +148,7 @@
           "id": "soldiers",
           "npc": "npc_s_padati",
           "model": "survivors_burned_x8",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_soldiers"
         }
       ],
       "objectives": [
@@ -161,7 +164,8 @@
           "radius_m": 15,
           "params": {
             "seconds": 40,
-            "crowd_control": true
+            "crowd_control": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3, "at": "draupadi"}
           }
         },
         {
@@ -205,7 +209,10 @@
             "hi": "पंक्तियों से घोड़ा लो और भीम के पीछे चलो।"
           },
           "location": "loc_pandava_horse_lines",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "track",
@@ -213,13 +220,15 @@
           "hud": {
             "key": "m.ch17_the_jewel_p.o.track",
             "en": "Nila reads the trail of a lone man on foot toward the Ganga.",
-            "hi": "नील गंगा की ओर अकेले पैदल आदमी के पदचिह्न पढ़ता है।"
+            "hi": "नीला गंगा की ओर अकेले पैदल आदमी के पदचिह्न पढ़ती है।"
           },
           "minigame": "tracking",
           "params": {
+            "mistakes_counter": "trail_lost",
             "trail": "ashvatthama_footprints",
             "helper": "npc_o_nila",
-            "difficulty": 3
+            "difficulty": 3,
+            "lost_flag": "ch17.the_jewel_p_track_lost"
           }
         }
       ],
@@ -249,6 +258,9 @@
     {
       "id": "the_ride",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_ganga_hermitage_ford" }
+      ],
       "objectives": [
         {
           "id": "keep_up",
@@ -261,8 +273,9 @@
           "target": "npc_bhima",
           "location": "loc_ganga_hermitage_ford",
           "params": {
-            "on_horse": true,
-            "max_distance_m": 300
+            "driver": "nakula", "on_horse": true,
+            "max_distance_m": 300,
+            "cut_to_m": 265
           }
         }
       ],
@@ -336,6 +349,19 @@
           },
           "target": "npc_x_ford_headman",
           "optional": true
+        },
+        {
+          "id": "horse_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_the_jewel_p.o.horse_water",
+            "en": "Optional: water your horse at the ford.",
+            "hi": "वैकल्पिक: घाट पर घोड़े को पानी पिलाओ।"
+          },
+          "target": "item_water_skin",
+          "location": "loc_ganga_hermitage_ford",
+          "count": 1,
+          "optional": true
         }
       ],
       "next": "the_river"
@@ -376,7 +402,17 @@
         {
           "do": "play_cutscene",
           "conversation": "c_weapons"
-        }
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_ford",
+          "seconds": 150
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_vyasa_ganga_hermitage" }
       ],
       "objectives": [
         {
@@ -390,7 +426,8 @@
           "location": "loc_vyasa_ganga_hermitage",
           "radius_m": 40,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 370
           }
         },
         {
@@ -407,7 +444,27 @@
           }
         }
       ],
-      "next": "the_bank"
+      "next": "the_bank",
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_ford"
+          },
+          "reason": {
+            "key": "m.ch17_the_jewel_p.f.too_late",
+            "en": "Drona's son reached the hermitage first.",
+            "hi": "द्रोणपुत्र पहले आश्रम पहुँच गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_ford"
+        }
+      ]
     },
     {
       "id": "the_bank",
@@ -426,7 +483,9 @@
           "location": "loc_ganga_hermitage_ford",
           "radius_m": 25,
           "params": {
-            "counter": "saved"
+            "late_after_s": 80,
+            "late_flag": "ch17.jp_students_late",
+            "cut_to_m": 183
           }
         },
         {
@@ -438,7 +497,7 @@
             "hi": "धरती काँपती है। अपना घोड़ा थामो और पैर जमाए रखो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "screen_glare": true
           }
         }
@@ -458,7 +517,12 @@
           "id": "obj_jewel",
           "model": "ashvatthama_jewel",
           "location": "loc_vyasa_ganga_hermitage"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_oghavati_bank" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_oghavati_bank" }
       ],
       "objectives": [
         {
@@ -486,7 +550,8 @@
           "location": "loc_oghavati_bank",
           "radius_m": 20,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -498,7 +563,8 @@
             "hi": "रास्ते में भीम बोलते हैं।"
           },
           "params": {
-            "conversation": "c_road"
+            "conversation": "c_road",
+            "during": true
           }
         },
         {
@@ -562,9 +628,18 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_nila"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_brahmin_student" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" },
-          { "type": "npc_hurt_by_player", "npc": "npc_cow" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_brahmin_student"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_farmer"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_cow"
+          }
         ]
       },
       "reason": {
@@ -650,7 +725,7 @@
           "text": {
             "key": "d.ch17_the_jewel_p.c_vow.6",
             "en": "(to the Sainik) A man on foot, in the dark, heading for water. I can follow that. Get a horse.",
-            "hi": "(सैनिक से) अँधेरे में पैदल एक आदमी, पानी की ओर। मैं उसका पीछा कर सकता हूँ। घोड़ा लो।"
+            "hi": "(सैनिक से) अँधेरे में पैदल एक आदमी, पानी की ओर। मैं उसका पीछा कर सकती हूँ। घोड़ा लो।"
           }
         }
       ]
@@ -939,13 +1014,18 @@
       "id": "all_students",
       "text": {
         "key": "m.ch17_the_jewel_p.medal.all_students",
-        "en": "Bring every student and every cow off the bank.",
-        "hi": "हर विद्यार्थी और हर गाय को किनारे से हटाओ।"
+        "en": "Lead the students off the bank within 80 seconds.",
+        "hi": "80 सेकंड में विद्यार्थियों को किनारे से हटाओ।"
       },
       "check": {
-        "type": "counter_at_least",
-        "counter": "saved",
-        "value": 6
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.jp_students_late",
+            "equals": true
+          }
+        ]
       }
     },
     {
@@ -964,6 +1044,18 @@
             "value": 1
           }
         ]
+      }
+    },
+    {
+      "id": "horse_kind",
+      "text": {
+        "key": "m.ch17_the_jewel_p.medal.horse_kind",
+        "en": "Watered the horse",
+        "hi": "घोड़े को पानी पिलाया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "horse_water"
       }
     }
   ],
@@ -1023,5 +1115,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "too_late": {
+      "en": "Ride hard. Do not stop at the ford.",
+      "hi": "तेज़ चलो। घाट पर मत रुको।"
+    },
+    "lost_bhima": {
+      "en": "Keep Bhima's chariot in sight.",
+      "hi": "भीम का रथ नज़र में रखो।"
+    }
+  },
+  "est_minutes": 12
 }
