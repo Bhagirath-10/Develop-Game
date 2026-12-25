@@ -1161,6 +1161,21 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_dvaipayana_water",
+   "name": {
+    "en": "In the water of the lake",
+    "hi": "सरोवर के जल में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [2, 27],
+   "in_water": true,
+   "kind": "river",
+   "chapters": [16, 16],
+   "note": "[EPIC] Duryodhana in the lake, 27 m before those who call him out; the water is 0.75 m deep, to the chest of a bent, wounded man. No dry spot is made for it."
+  },
+  {
    "id": "loc_dvaipayana_reeds",
    "name": {
     "en": "Reed bank of the lake",

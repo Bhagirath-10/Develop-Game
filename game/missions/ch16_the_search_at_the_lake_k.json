@@ -380,7 +380,7 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
-          "location": "loc_dvaipayana_lake"
+          "location": "loc_dvaipayana_water"
         },
         {
           "do": "spawn_npc",
@@ -1077,6 +1077,8 @@
       "lines": [
         {
           "speaker": "npc_ashvatthama",
+          "view": "npc_duryodhana",
+          "view_m": 9,
           "mood": "urgent",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.1",
