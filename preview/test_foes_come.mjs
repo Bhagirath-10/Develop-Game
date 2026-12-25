@@ -4,6 +4,7 @@
 // every such stage of every mission is set up as its file says, the player at the goal, the attackers in their places.
 //   where they come from: 60 to 90 m off by the way they walk, on dry open ground, out of the player's sight where there is such a place
 //   the charges (params.waves): so many, one after the other, never two at once, all inside the goal's time
+//   attackers a goal only names (params.attackers: the wolves at the herd had no task and stood there) attack as well
 //   who waits for his time, and who belongs to a defeat goal, is not moved
 // PROVE=0 without the second part (the same without the line: the stages must be red).   ONLY=ch08_...  one mission, printed
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -49,13 +50,14 @@ function stage(d, st, at, line) {
   for (const a of st.on_enter || []) act(a);
   const active = st.objectives.filter((o) => !(o.after)).map((def) => ({ def, state: 'active' })); ctx.runner = { tracker: { active }, dialogue: { queue: [], current: null } }; g.runner = { state: 'stage', ctx };
   for (const o of active) if (o.def.type === 'defeat') for (const x of s.defeatEntities(o.def)) x.hostileFor = o.def.id;
-  const F = new M.FoesCome(s), foes = [...g.npcs.values()].filter((x) => x.task === 'fight_player' && !x.kept), timed = active.map((o) => o.def).filter((o) => TIMED.test(o.type) && !o.optional);
-  const own = foes.filter((x) => timed.some((o) => F.owns(o, x))), was = new Map(foes.map((x) => [x, x.pos.clone()])); if (!own.length) return null;
+  const F = new M.FoesCome(s); if (line) for (const o of active) if (TIMED.test(o.def.type)) F.hire(o.def);
+  const named = new Set(active.flatMap((o) => (TIMED.test(o.def.type) && typeof (o.def.params || {}).attackers === 'string' ? s.entities(o.def.params.attackers) : []))), foes = [...g.npcs.values()].filter((x) => (x.task === 'fight_player' || named.has(x)) && !x.kept), timed = active.map((o) => o.def).filter((o) => TIMED.test(o.type) && !o.optional);
+  const own = foes.filter((x) => named.has(x) || timed.some((o) => F.owns(o, x))), was = new Map(foes.map((x) => [x, x.pos.clone()])); if (!own.length) return null;
   const from = Math.min(...own.map((x) => d2(x.pos, hero))); if (line) F.update(1);
   // the camera looks the way he faces: where he was sent from is asked by the game itself (Ways.seen)
-  const time = (x) => { const L = d2(x.pos, hero); if (x.comes) return long(x.pos, hero) / x.comes.v; return (L <= SIGHT ? 0 : L <= 150 ? WAIT : Infinity) + Math.max(0, L - 2) / OWN; };
+  const time = (x) => { if (x.task !== 'fight_player') return Infinity; const L = d2(x.pos, hero); if (x.comes) return long(x.pos, hero) / x.comes.v; return (L <= SIGHT ? 0 : L <= 150 ? WAIT : Infinity) + Math.max(0, L - 2) / OWN; };
   const first = Math.min(...own.map(time)), sent = own.filter((x) => d2(x.pos, was.get(x)) > 5), ahead = F.ahead(hero);
-  return { at: `${d.id}/${st.id}`, foes: own.length, stood: Math.round(from), first: Math.round(first * 10) / 10, sent: sent.map((x) => ({ who: x.localId, m: Math.round(d2(x.pos, hero)), way: Math.round(long(x.pos, hero)), wet: s.ways.inWater(x.pos), seen: s.ways.seen(x.pos) && s.ways.clear(hero, x.pos, 0.1, true), big: !!(x.comes && x.comes.big) })), ahead: !!ahead, moved: foes.filter((x) => !own.includes(x) && d2(x.pos, was.get(x)) > 1).map((x) => x.localId), hero, F, own, timed };
+  return { at: `${d.id}/${st.id}`, ...(named.size ? { named: named.size } : {}), foes: own.length, stood: Math.round(from), first: Math.round(first * 10) / 10, sent: sent.map((x) => ({ who: x.localId, m: Math.round(d2(x.pos, hero)), way: Math.round(long(x.pos, hero)), wet: s.ways.inWater(x.pos), seen: s.ways.seen(x.pos) && s.ways.clear(hero, x.pos, 0.1, true), big: !!(x.comes && x.comes.big) })), ahead: !!ahead, moved: foes.filter((x) => !own.includes(x) && d2(x.pos, was.get(x)) > 1).map((x) => x.localId), hero, F, own, timed };
 }
 // the charges, by the clock: she runs, strikes at once, goes back, comes again.  The same code as in the game, her steps made here
 function charges(r) {
@@ -70,7 +72,7 @@ function all(line) {
   return out;
 }
 const now = all(true), late = now.filter((r) => !(r.first <= 20)), sent = now.flatMap((r) => r.sent.map((x) => ({ at: r.at, ahead: r.ahead, ...x })));
-for (const r of now) if (ONLY || r.sent.length || late.includes(r)) console.log('  ', JSON.stringify(r));
+for (const r of now) if (ONLY || r.sent.length || r.named || late.includes(r)) console.log('  ', JSON.stringify(r));
 say('a goal that lasts and has attackers: the first is there within 20 s', !late.length && (ONLY || now.length > 25), { stages: now.length, sent: sent.length, late: late.map((r) => r.at) });
 const wrong = sent.filter((x) => x.wet || x.m < 45 || x.m > 125 || !(x.way < 130)); say('who is sent comes from 60 to 90 m, over dry ground, by a way that is there', !wrong.length, wrong);
 const open = sent.filter((x) => x.seen && !x.big && !x.ahead); say('nobody appears before the player\'s eyes on foot', !open.length, open);

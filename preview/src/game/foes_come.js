@@ -5,7 +5,9 @@
 //              where he stood, on dry open ground with a way to it, out of the player's sight if there is such a place;
 //              elephants 90 m off, where they are seen and heard; from there he comes by himself, on foot or on his mount
 //   on a road  (another goal leads the player to a place) they come from ahead: nobody on foot overtakes a chariot
-//   params.waves  so many charges, one after the other: she comes, strikes or is turned, goes back, and comes again
+//   params.attackers  he names them and the file gave them nothing to do (the wolves at the herd stood at the edge of the grass for
+//              45 s): they attack; a beast is driven off by a few blows, comes again, and runs when the time is over
+//   params.waves  (elephants) so many charges, one after the other: she comes, strikes or is turned, goes back, and comes again
 // Who belongs to a defeat goal of the stage that must be won, who waits (holdBack) or has another task now, is left alone.
 import * as THREE from 'three';
 import { foeKind } from './player/foe_kind.js';
@@ -13,7 +15,7 @@ import { onCar } from './player/foe_car.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z), P = (d, k) => (d && d.params ? d.params[k] : undefined);
 export const FAR_M = 50, HAND_M = 20;          // nearer than FAR_M he is left where he is; from HAND_M on he fights (tactics.js)
-const TIMED = /^(defend|survive)$/, WAYS = /^(go_to|follow|escort|drive_chariot|deliver)$/;
+const BEAST = /wolf|dog|jackal|leopard|boar|tiger|bear/, TIMED = /^(defend|survive)$/, WAYS = /^(go_to|follow|escort|drive_chariot|deliver)$/;
 // how far off and how fast he comes: on foot 60 m at a run, a beast, an elephant, on horseback
 export function comes(x) {
   const m = String(x.model || ''), big = /elephant/.test(m) && !/(foot|guard|driver|mahout)/.test(m);
@@ -22,7 +24,17 @@ export function comes(x) {
 }
 
 export class FoesCome {
-  constructor(sys) { this.s = sys; this.log = []; for (const k of ['MissionRetry', 'MissionEnded', 'ObjectiveEnded', 'ObjectiveCompleted']) sys.g.bus.on(k, () => { this.first = null; }); }          // (after a Retry they come to where he stands then)
+  constructor(sys) {
+    this.s = sys; this.log = []; const on = (k, f) => sys.g.bus.on(k, f), anew = () => { this.first = null; }; on('MissionRetry', anew); on('MissionEnded', anew);          // (after a Retry they come to where he stands then)
+    for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) on(k, (e) => { anew(); this.over(e.objectiveId); });
+  }
+  get tac() { const h = this.g.c && this.g.c.heroControls; return (h && h.tactics) || null; }
+  // the attackers his file only named: they attack while the goal lasts, and run when it is over
+  hire(d) {
+    const s = this.s, who = P(d, 'attackers'); if (typeof who !== 'string') return;
+    for (const x of s.entities(who)) if (!s.isProp(x) && !x.task && !x.hired && !x.gone && !x.down) { x.hired = d.id; x.task = 'fight_player'; if (BEAST.test(`${x.npcId} ${x.model}`)) x.den = x.pos.clone(); }
+  }
+  over(id) { for (const x of this.g.npcs.values()) if (id && x.hired === id && !x.gone) { x.hired = x.den = x.comes = null; x.offT = 0; if (x.down) continue; if (x.tac && this.tac) this.tac.release(x); x.task = 'flee'; } }
   get g() { return this.s.g; }
   // the goals that last, now
   goals() { const c = this.s.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && TIMED.test(o.def.type)).map((o) => o.def) : []; }
@@ -66,12 +78,12 @@ export class FoesCome {
     if (x.path) x.path = null; this.s.moveThing(x, at); x.way = null; const w = flat(to).sub(flat(at)); if (x.yaw !== undefined) { x.yaw = Math.atan2(w.x, w.z); if (x.obj) x.obj.rotation.y = x.yaw; }
     this.go(d, x, how); this.log.push(`${d.id}: ${x.localId || x.id} was ${Math.round(was)} m off, comes from ${Math.round(w.length())} m`); return true;
   }
-  go(d, x, how) { x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (!x.charges && Number(P(d, 'waves')) > 1) x.charges = { left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
+  go(d, x, how) { x.comes = { id: d.id, d, v: how.v, big: !!how.big, t: 0 }; if (how.big && !x.charges && Number(P(d, 'waves')) > 1) x.charges = { left: Number(P(d, 'waves')) - 1, from: x.pos.clone(), t: 0, v: how.v }; }
   update(dt) {
     const s = this.s, g = this.g; if (!s.ctx || !g.runner || g.runner.state !== 'stage' || g.cine || s.dark || s.cutsNow.length) return;
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = 0.5;
     for (const d of this.goals()) {
-      const to = this.guarded(d); if (!to) continue; let i = 0;
+      const to = this.guarded(d); if (!to) continue; let i = 0; this.hire(d);
       for (const x of [...g.npcs.values()]) {
         if (x.cameFor === s.ctx.stageId || !this.owns(d, x)) continue; const D = Math.min(flat(x.pos).distanceTo(flat(to)), flat(x.pos).distanceTo(flat(g.heroF0()))); x.cameFor = s.ctx.stageId;          // (once a stage: two goals that last side by side had sent the same men again and again)
        
@@ -83,7 +95,7 @@ export class FoesCome {
   // one step of one who comes (systems.npcTask).  false: he fights now, by tactics.js
   walk(x, hero, dt) {
     const C = x.comes, s = this.s; if (!C) return x.charges ? this.charge(x, hero, dt) : false;
-    C.t += dt; const d = flat(x.pos).distanceTo(flat(hero)), to = !C.back && this.guarded(C.d); const end = () => { x.comes = null; if (x.charges) x.charges.t = 0; const T = this.g.c.heroControls && this.g.c.heroControls.tactics; if (T) (x.tac || T.init(x)).alerted = true; };
+    C.t += dt; const d = flat(x.pos).distanceTo(flat(hero)), to = !C.back && this.guarded(C.d); const end = () => { x.comes = null; if (x.charges) x.charges.t = 0; const T = this.tac; if (T) (x.tac || T.init(x)).alerted = true; };
     if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges || x.charges.left <= 0) return true; if (C.t < C.rest) return true; x.charges.left--; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
     if (onCar(x) || x.hurt || C.t > 60 || d < (C.big ? 12 : HAND_M) || !this.goals().some((o) => o.id === C.id)) { end(); return false; }
     x.faceTarget = null; s.step(x, to && flat(to).distanceTo(flat(x.pos)) > 6 ? to : hero, dt, C.v, 0); return true;
@@ -94,7 +106,7 @@ export class FoesCome {
     if (c.t < 9 && !(c.hit > 0.3)) return false; this.turn(x); return true;
   }
   turn(x) {
-    const c = x.charges, T = this.g.c.heroControls && this.g.c.heroControls.tactics; c.hit = 0; c.t = 0; x.hurt = false; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = x.tac.alerted = false; }
+    const c = x.charges, T = this.tac; c.hit = 0; c.t = 0; x.hurt = false; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = x.tac.alerted = false; }
     const d = this.goals()[0], at = c.from, w = flat(at).sub(flat(x.pos)), L = w.length(), to = L > 62 ? flat(x.pos).addScaledVector(w, 62 / L) : flat(at); x.faceTarget = null;
     x.comes = { id: d ? d.id : '', d: d || {}, v: c.v, big: true, t: 0, back: this.g.onGround(to), rest: 14 }; this.log.push(`${x.localId || x.id}: turned, ${c.left} more`);
   }
