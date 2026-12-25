@@ -71,6 +71,8 @@ export function dyeRig(rig, dye, skin = 1) {
       const c = dye && dye[r.mat], f = SKIN.test(r.mat) ? skin : 1; if (!c && f === 1) continue; any = true;
       for (let v = r.v0; v < r.v1; v++) for (let k = 0; k < 3; k++) col[v * 3 + k] = c ? c[k] : col[v * 3 + k] * f;
     }
+    // (a cloth of one colour: its corners without a place in the picture of the patterns, people.js farPicture; black and crimson stripes came back as he was drawn simply)
+    const u = s.attributes.uv; if (dye && dye.plain && u) { const q = u.clone(); for (const r of runs) if (dye[r.mat]) for (let v = r.v0; v < r.v1; v++) q.setXY(v, 0, 0); g.setAttribute('uv', q); any = true; }
     if (any) { g.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.geometry = g; }
   }
   return rig;

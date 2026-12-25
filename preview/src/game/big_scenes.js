@@ -29,14 +29,15 @@ function puffTexture() {           // a soft uneven ball
 }
 const VERT = `
 attribute vec3 at; attribute vec4 how; attribute vec3 more;   // how: phase, seconds, size, kind; more: rise, sway, turn
-uniform float t; varying vec2 u; varying float life, kind, seed;
+uniform float t; varying vec2 u, m; varying float life, kind, seed;
 void main() {
-  kind = how.w; seed = how.x; life = fract(t / how.y + how.x); u = uv; vec3 p = at; float s = how.z;
+  kind = how.w; seed = how.x; life = fract(t / how.y + how.x); u = m = uv; vec3 p = at; float s = how.z;
   if (kind > 2.5) {                                            // the light on the ground, lying flat
     s *= 0.93 + 0.07 * sin(t * 9.0 + how.x * 40.0) * sin(t * 5.3); life = 0.0;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p + vec3(position.x * s, 0.0, -position.y * s), 1.0); return;
   }
-  float w = kind < 0.5 ? 1.0 - 0.75 * life : kind < 1.5 ? 0.8 + 2.1 * life : 1.0;
+  float w = kind < 0.5 ? 1.0 - 0.75 * life : kind < 1.5 ? 0.6 + 1.5 * life : 1.0;
+  if (kind > 0.5 && kind < 1.5) m = uv * 0.55 + vec2(0.2 + 0.25 * fract(how.x * 7.3), 0.2 + 0.25 * fract(how.x * 3.1));      // (each puff another torn part of the picture)
   p.y += more.x * (kind < 0.5 ? life : sqrt(life) * 0.6 + life * 0.4);
   float a = how.x * 31.0 + t * (kind < 0.5 ? 2.3 : 0.35);
   p.x += sin(a) * more.y * life; p.z += cos(a * 0.8 + 1.0) * more.y * life;
@@ -47,14 +48,14 @@ void main() {
   vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
-precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u; varying float life, kind, seed;
+precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u, m; varying float life, kind, seed;
 void main() {
-  float a = texture2D(map, u).a;
+  float a = texture2D(map, m).a;
   if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.42, 0.14, 0.03) * g * g * power, 0.0); }
   else if (kind > 1.5) { float r = length(u * 2.0 - 1.0); gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * max(0.0, 1.0 - r) * (1.0 - life) * 1.6 * power, 0.0); }
-  else if (kind > 0.5) {          // smoke: wide thin veils without an edge, torn by a second reading of the picture; they lie over each other and make one cloud, darkest over the fire
-    vec2 q = u * 2.0 - 1.0; float r = dot(q, q), torn = texture2D(map, u * 0.55 + vec2(0.2 + 0.25 * fract(seed * 7.3), 0.2 + 0.25 * fract(seed * 3.1))).a, soft = max(0.0, 1.0 - r); soft *= soft * (0.35 + 0.65 * torn);
-    float k = soft * smoothstep(0.0, 0.18, life) * pow(1.0 - life, 1.25) * 0.46 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.3, 0.13, 0.06), mix(vec3(0.07, 0.064, 0.062), vec3(0.2, 0.185, 0.17), life), smoothstep(0.0, 0.25, life)); gl_FragColor = vec4(c * k, k); }
+  else if (kind > 0.5) {          // smoke: thin veils without an edge, each a torn part of the picture; they lie over each other and make one cloud, darkest over the fire
+    vec2 q = u * 2.0 - 1.0; float soft = max(0.0, 1.0 - dot(q, q)); soft *= soft * (0.35 + 0.65 * a);
+    float k = soft * smoothstep(0.0, 0.18, life) * (1.0 - life) * 0.6 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.3, 0.13, 0.06), mix(vec3(0.07, 0.064, 0.062), vec3(0.2, 0.185, 0.17), life), smoothstep(0.0, 0.25, life)); gl_FragColor = vec4(c * k, k); }
   else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * 0.55); }
 }`;
 // spots: [x, y, z, half width, half depth, height of the flames, share]; o: { flames, smoke, sparks, rise (m of smoke), glow: [[x, z, m]], power }
@@ -63,8 +64,9 @@ export function makeFire(spots, o = {}) {
   const pick = () => { let k = R() * sum; for (const q of spots) { k -= q[6] || 1; if (k <= 0) return q; } return spots[0]; };
   const put = (q, y, s) => { at.push(q[0] + (R() * 2 - 1) * q[3], q[1] + y, q[2] + (R() * 2 - 1) * q[4]); how.push(...s); };
   for (const [x, z, m] of o.glow || []) { at.push(x, 0.12, z); how.push(R(), 1, m, 3); more.push(0, 0, 0); }
-  for (let i = 0; i < (o.smoke ?? 20); i++) { const q = pick(), h = q[5]; put(q, h * 0.7, [R(), 7 + R() * 4, 2.2 + h * (0.5 + R() * 0.4), 1]); more.push(o.rise ?? 16, 2.5, R() * 6.3); }
-  if (o.pillar) for (let i = 0; i < o.pillar[0]; i++) { const q = pick(); put(q, q[5] * 0.8, [(i + R()) / o.pillar[0], 17 + R() * 3, 9 + R() * 5, 1]); more.push(o.pillar[1], 5, R() * 6.3); }
+  for (let i = 0; i < Math.round((o.smoke ?? 20) * 0.8); i++) { const q = pick(), h = q[5];          // (a fifth fewer than when they were small balls: as many dots drawn)
+    put(q, h * 0.7, [R(), 7 + R() * 4, 2.2 + h * (0.5 + R() * 0.4), 1]); more.push(o.rise ?? 16, 2.5, R() * 6.3); }
+  if (o.pillar) for (let i = 0, n = Math.round(o.pillar[0] * 0.8); i < n; i++) { const q = pick(); put(q, q[5] * 0.8, [(i + R()) / n, 17 + R() * 3, 9 + R() * 5, 1]); more.push(o.pillar[1], 5, R() * 6.3); }
   for (let i = 0; i < (o.flames ?? 70); i++) { const q = pick(), h = q[5] * (0.6 + R() * 0.6); put(q, 0, [R(), 0.7 + R() * 0.7, 0.5 + h * 0.32, 0]); more.push(h, 0.25 + h * 0.06, (R() - 0.5) * 0.7); }
   for (let i = 0; i < (o.sparks ?? 24); i++) { const q = pick(); put(q, q[5] * 0.5, [R(), 2 + R() * 2.5, 0.07 + R() * 0.06, 2]); more.push(q[5] * 2.2, 1.6, 0); }
   const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2); g.index = c.index; g.attributes.position = c.attributes.position; g.attributes.uv = c.attributes.uv;
