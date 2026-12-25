@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "idle_goals-foe-both-ch08_the_elephan",
+   "file": "test_idle_goals.mjs",
+   "env": {
+    "PICS": "foe",
+    "DODGE": "both",
+    "GOALS": "ch08_the_elephant_king/hold_the_line,ch03_march_of_the_levy/signal_seen,side_tale_banyan_vow/wolves"
+   }
+  }
+ ]
+}
