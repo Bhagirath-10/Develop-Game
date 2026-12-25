@@ -85,8 +85,6 @@ function landMaterial(far = false) {
         varying vec4 vAux;
         varying vec2 vLandAbs;
         varying float vLandH;
-        const float WET_LINE = ${WATER_Y.toFixed(2)}, WET_TOP = WET_LINE + 0.8;
-        ${UNEVEN}
         float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float iH(ivec2 p, int s) { uint x = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(s) * 2798796415u; x = (x ^ (x >> 16u)) * 2246822519u; x ^= x >> 13u; return float(x & 16777215u) / 16777216.0; }
         vec2 landPlotSize(vec2 P) { ivec2 b = ivec2(floor(P / 240.0)); return vec2(46.0 + iH(b, 2) * 44.0, 30.0 + iH(b, 3) * 30.0); }
@@ -105,8 +103,6 @@ function landMaterial(far = false) {
         // the sand photo, read by the absolute position (no seam between chunks)
         float ph = texture2D(landPhoto, vLandAbs / 7.0).r;
         diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
-        // the ground just over the water is wet and dark, its upper line uneven; under it the bed goes on as wet as that
-        if (vLandH < WET_TOP) { float un = shoreUneven(vLandAbs + 40.0); diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-0.05, 0.12 + 0.4 * un, vLandH - WET_LINE + (ph - 0.4) * 0.12)); }
         // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
         float farm = vAux.x;
         // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)
@@ -128,6 +124,9 @@ function landMaterial(far = false) {
           vec2 f = fract(q / sz); vec2 e = min(f, 1.0 - f) * sz;
           float bund = 1.0 - smoothstep(0.5, 1.2 + dd * 3.0, min(e.x, e.y));
           vec3 fieldC = crop * rows * (1.0 + 0.12 * (hs - 0.5)) * mix(0.9, 1.08, texture2D(landPhoto, vLandAbs / 13.0).r);
+          // (no field stands evenly: thicker here, thin and dry there)
+          vec4 nf = texture2D(uNoise, G_TURN * vLandAbs / 83.0); float thin = smoothstep(0.42, 0.7, nf.r * 0.55 + nf.g * 0.45);
+          fieldC *= mix(0.8, 1.12, nf.b * 0.6 + nf.a * 0.4); fieldC = mix(fieldC, dot(fieldC, vec3(0.3, 0.55, 0.15)) * vec3(1.45, 1.16, 0.62), thin * 0.6);
           fieldC = mix(fieldC, vec3(0.27, 0.23, 0.15), bund * 0.65);
           diffuseColor.rgb = mix(diffuseColor.rgb, fieldC * 1.12, smoothstep(0.05, 0.45, farm) * 0.85);
         }

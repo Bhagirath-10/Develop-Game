@@ -20,20 +20,20 @@ export function cropPlot(L, x, y, fn) {
 
 // ---------------------------------------------------------------- the plots (the same numbers as terrain.js landPlot)
 // ---------------------------------------------------------------- the shapes (1 m units)
-function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0) {
+function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0, wide = 0.16) {
   const pos = [], col = [], nrm = []; let s = seed;
   const R = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
   for (let i = 0; i < n; i++) {
-    const a = R() * Math.PI * 2, r = R() * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const a = R() * Math.PI * 2, r = Math.sqrt(R()) * wide, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const hh = h * (0.75 + R() * 0.4), ln = lean * (0.5 + R()), ta = R() * Math.PI * 2;
     const tx = x + Math.cos(ta) * ln, tz = z + Math.sin(ta) * ln;
     const px = -Math.sin(ta) * w, pz = Math.cos(ta) * w;
     pos.push(x - px, 0, z - pz, x + px, 0, z + pz, tx, hh, tz);
     col.push(...baseCol, ...baseCol, ...tipCol);
     for (let k = 0; k < 3; k++) nrm.push(Math.cos(ta) * 0.3, 0.9, Math.sin(ta) * 0.3);
-    if (head) {               // an ear of grain at the tip
+    if (head && i % 3 === 0) {               // an ear of grain at the tip
       const hy = hh - head, hx = x + (tx - x) * (hy / hh), hz = z + (tz - z) * (hy / hh);
-      pos.push(hx - px * 1.15, hy, hz - pz * 1.15, hx + px * 1.15, hy, hz + pz * 1.15, tx, hh + 0.06, tz);
+      pos.push(hx - px * 1.6, hy, hz - pz * 1.6, hx + px * 1.6, hy, hz + pz * 1.6, tx, hh + 0.06, tz);
       col.push(...tipCol, ...tipCol, ...tipCol.map((c) => c * 1.15));
       for (let k = 0; k < 3; k++) nrm.push(0, 1, 0);
     }
@@ -42,9 +42,11 @@ function blades(n, h, w, lean, seed, tipCol, baseCol, head = 0) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
-// one plain material (vertex and instance colours; no shader of its own: a new shader costs a pause at the first picture)
+// one plain material (vertex and instance colours)
 let MAT = null;
-const coverMaterial = () => MAT || (MAT = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }));
+const coverMaterial = () => { if (MAT) return MAT; MAT = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 });
+  // (both sides of a stalk lit alike: turned away from him it was black, a field of dark stakes)
+  MAT.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  if (!gl_FrontFacing) normal = -normal;'); }; MAT.customProgramCacheKey = () => 'land-cover'; return MAT; };
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 // crop tints (multiplied on the clump's own greens): barley, wheat, -, -, mustard
@@ -57,10 +59,11 @@ export class LandCover {
     this.group = new THREE.Group(); this.group.name = 'land_cover'; o.group.add(this.group);
     this.Rc = this.phone ? 15 : 30; this.Rg = this.phone ? 18 : 38;
     this.cc = this.phone ? 0.75 : 0.55; this.cg = this.phone ? 1.4 : 0.95;
+    // (thin stalks spread over the clump's own ground: ten of 3 cm in one bundle stood there like dark stakes)
     // (the grass, flowers and low growth of the open ground are the green life's: src/life; here the sown fields)
     const max = this.phone ? { crop: 1400 } : { crop: 9000 };
     const make = (name, geo, n) => { const im = new THREE.InstancedMesh(geo, coverMaterial(), n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
-    this.m = { crop: make('crop', blades(10, 0.8, 0.016, 0.1, 3, [0.3, 0.33, 0.14], [0.1, 0.13, 0.05], 0.16), max.crop) };
+    this.m = { crop: make('crop', blades(15, 0.8, 0.0125, 0.17, 3, [0.29, 0.29, 0.115], [0.11, 0.135, 0.045], 0.13, 0.4), max.crop) };
     this.max = max; this.at = null; this.counts = {};
   }
   // the chunk numbers at a km point: { h, farm, forest, road, town } (0..1), or null where no finest chunk is
