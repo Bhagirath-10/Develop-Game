@@ -587,7 +587,8 @@
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "calm",
-          "view": "low_fire",
+          "view": "ashvatthama",
+          "view_m": 5.5,
           "text": {
             "key": "d.ch17_the_owl_and_the_crows.c_owl.1",
             "en": "Under a great banyan the two old warriors slept. Drona's son did not. Neither did the suta, who had the horses to watch.",
