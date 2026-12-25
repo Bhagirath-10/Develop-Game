@@ -39,6 +39,7 @@ for (const [id, stage, at, chapter, list] of PLAYS) for (const step of STEPS) {
   const d = { moments: rows.length, worst: [most((r) => r.with[0]), most((r) => r.with[1])], worst_without: [most((r) => r.without[0]), most((r) => r.without[1])], usual, usual_without: bare, they_add: [most((r) => r.with[0] - r.without[0]), most((r) => r.with[1] - r.without[1])] };
   check(`${id}: at step ${step} there were moments with them in the picture`, rows.length > 2 && rows.some((r) => r.with[0] > r.without[0] && r.things === things.length), d);
   check(`${id}: at step ${step} nothing goes over ${WORST[0]} draws and ${WORST[1]},000 triangles because of them`, !rows.some((r) => over(r.with, WORST) && !over(r.without, WORST)), rows.filter((r) => over(r.with, WORST)).map((r) => ({ with: r.with, without: r.without })));
+  check(`${id}: at step ${step} the whole picture is never over ${WORST[0]} draws and ${WORST[1]},000 triangles, whoever causes it`, !rows.some((r) => over(r.with, WORST)), d.worst);
   check(`${id}: at step ${step} the usual picture has at most ${USUAL[0]} draws and ${USUAL[1]},000 triangles with them, or has not without them either`, !over(usual, USUAL) || over(bare, USUAL), { usual, bare });
   check(`${id}: no error on the page`, !errs.length, errs.length ? errs : undefined); if (rows.length < VIEWS) console.log(`INFO ${id}: ${rows.length} moments; between them ${JSON.stringify([...new Set(notes)])}`); await page.close();
 }

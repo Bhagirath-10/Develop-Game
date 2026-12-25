@@ -132,9 +132,9 @@ export function castSimple(on) {
     const o = w.deref(); if (!o || !inScene(o)) continue; const [heavy, light] = o.horseStep.lods; if (!heavy[0].castShadow && !light[0].castShadow) continue;
     const near = o.getWorldPosition(_p).distanceTo(crowd.cam) < SHADOW_M; for (const c of heavy) put(c, c.visible, false); light.forEach((c, i) => put(c, i === 0 && near || c.visible, i === 0 && near));
   }
-  for (const rig of shade) if (rig.root.visible && inScene(rig.root)) put(rig.far.mesh, true, true);
+  for (const rig of shade) if (rig.root.visible && !rig.bare && inScene(rig.root)) put(rig.far.mesh, true, true);
   for (const w of items) {
-    const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
+    const rig = w.deref(); if (!rig || !rig.isHero || !rig.far || rig.bare || !rig.root.visible || !inScene(rig.root)) continue; const all = [];
     rig.root.traverse((o) => { if (o.isSkinnedMesh && o.castShadow && o.visible && o !== rig.far.mesh) all.push(o); }); if (!all.length && !rig.far.mesh.visible) continue;
     for (const o of all) put(o, o.visible, false); put(rig.far.mesh, true, true);
   }
@@ -197,11 +197,25 @@ export function drawFeet(scene) {
   const on = crowd.on && !crowd.plain; let n = 0;
   for (const w of items) {
     const rig = w.deref(), c = rig && rig.contact; if (!c || c.userData.city) continue; if (!on) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
-    let up = c, shown = true; while (up && !up.isScene) { if (!up.visible) shown = false; up = up.parent; } if (up !== scene) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
+    let up = c, shown = !rig.bare; while (up && !up.isScene) { if (!up.visible) shown = false; up = up.parent; } if (up !== scene) { if (c.userData.listed) { c.userData.listed = false; c.layers.mask = 1; } continue; }
     if (!feet) { feet = new THREE.InstancedMesh(c.geometry.clone(), c.material.clone(), FEET); feet.name = 'feet_patches'; feet.frustumCulled = false; feet.renderOrder = c.renderOrder; feet.raycast = () => {}; feet.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
     const room = n < FEET; c.userData.listed = room; c.layers.mask = room ? 0 : 1; if (room && shown) feet.setMatrixAt(n++, c.matrixWorld);
   }
   if (!feet) return; if (feet.parent !== scene) { scene.add(feet); feet.updateMatrixWorld(true); } feet.count = n; feet.visible = n > 0; feet.instanceMatrix.needsUpdate = n > 0;
+}
+
+// After warmup.js hold: a body whose shaders are not made yet is left out of the picture for some frames.  Who changes his body in that moment keeps the one he had until the other is
+// ready (he was gone, and only the shadow and the soft patch lay on the ground), and who has none yet has no shadow and no patch either.  holding: does anything wait now
+let waited = false;
+export function bodiesReady(holding) {
+  if (!holding && !waited) return; waited = false;
+  for (const w of items) {
+    const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps) continue;
+    const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
+    if (wait) waited = true; else rig.stood = whole;
+    const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
+    rig.keeps = keep ? whole : undefined; rig.bare = wait && !had;
+  }
 }
 
 // shadows: the metres within which a person throws a sun shadow (the low tier of slow computers); without it only the hero
@@ -244,6 +258,9 @@ function atLens(rig, p, cam) {
 
 // in the picture's middle third, from side to side
 const middle = (rig, camera) => Math.abs(_s.center.clone().project(camera).x) < 0.36;
+// has the camera jumped since the people were looked at?  Then they are looked at once more before the picture is made: who had stood beside the old picture was missing in the first one of the new shot
+const _dir = new THREE.Vector3(), _at = new THREE.Vector3();
+export function cameraCut(camera) { camera.updateMatrixWorld(); return crowd.on && (camera.getWorldPosition(_at).distanceTo(crowd.cam) > 0.6 || camera.getWorldDirection(_at).dot(_dir) < 0.94); }
 export function updateCrowd(camera) {
   crowd.frame++;
   camera.updateMatrixWorld();
@@ -258,7 +275,7 @@ export function updateCrowd(camera) {
     return;
   }
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  camera.getWorldPosition(crowd.cam);
+  camera.getWorldPosition(crowd.cam); camera.getWorldDirection(_dir);
   fullOf(); stepHorses(!!crowd.info && !crowd.plain); const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
   // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
   // people, a frame late: cheap, and nobody pops for more than a frame)
