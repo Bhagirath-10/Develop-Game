@@ -39,6 +39,13 @@ export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) {
 export function reachedChapter() { try { return Math.max(1, Number(localStorage.getItem(scopeKey(REACHED_KEY))) || 1); } catch { return 1; } }
 export function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
 
+// A great choice (the side in ch10, the last words in ch18: great_choice at the goal) is a scene: the camera on those who speak, no
+// sticks, no map, no name plates; then the answers, close on his face.  It was said in ordinary play before.  Pure, for the test.
+export function greatTalk(def) {
+  for (const s of def.stages || []) for (const o of s.objectives || []) { const c = o.type === 'choose' && o.params && o.params.great_choice && (def.dialogue || []).find((d) => d.id === (o.params.conversation || o.conversation)); if (c && c.kind === 'choice') c.kind = 'cutscene'; }
+  return def;
+}
+
 // The trigger manager of the campaign: the same offer / accept as mission.js TriggerManager, for the missions the
 // campaign shows.  PREVIEW: every trigger type starts at its place (a runner's message, "talk to", "after the last
 // mission" are a blip at the giver's place); a story mission outside its hours starts at the start of its hours
@@ -178,12 +185,12 @@ export class Campaign {
     if (this.defs.has(id)) return this.defs.get(id);
     if (this.loading.has(id)) return this.loading.get(id);
     const p = fetch(`assets/game/missions/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((def) => {
-      this.loading.delete(id); if (!def) return null;
+      this.loading.delete(id); if (!def) return null; greatTalk(def);
       this.defs.set(id, def); this.runner.missions[id] = def; return def;
     });
     this.loading.set(id, p); return p;
   }
-  register(def) { this.defs.set(def.id, def); this.runner.missions[def.id] = def; }
+  register(def) { greatTalk(def); this.defs.set(def.id, def); this.runner.missions[def.id] = def; }
   // the story missions of this chapter and the next, and the side work: fetched ahead, so a blip comes at once
   prefetch() {
     const ch = this.chapterNow();

@@ -28,4 +28,15 @@ const s = M.awayShot(g), c = s.pos.clone().sub(places[line.file.from]).dot(D); c
 run(12); const a1 = who.map(along); check('all go on together, the dog too', a1.every((v, i) => v - a0[i] > 10 && v - a0[i] < 14), a1.map((v, i) => v - a0[i]));
 const b = npcs.get('bhima'); M.walkAway(g, lines.find((l) => l.speaker === 'npc_bhima')); check('Bhima is beside the old man for his words', b.pos.distanceTo(hero) < 2.5); const p = b.pos.clone(); run(3); check('he stands while he speaks, the others go on', b.pos.distanceTo(p) < 1e-6 && along(who[0]) > a1[0] + 2);
 g.cine = null; run(3); check('after the scene he goes after them', b.pos.distanceTo(p) > 2); run(400); check('they stop at the end of the way', who.every((n) => (n.animalObj ? n.racePace === 0 : n.speed === 0)));
+// the last words: the three friends side by side, looking after those who go, the player's old soldier in the middle; a great choice is a scene
+{ const C = await (async () => { const o = path.join(tmpdir(), `camp_${process.pid}.mjs`); await build({ entryPoints: [path.join(HERE, 'src/game/campaign.js')], bundle: true, format: 'esm', platform: 'node', outfile: o, logLevel: 'error' }); const m = await import(pathToFileURL(o)); unlinkSync(o); return m; })();
+  const d2 = C.greatTalk(structuredClone(def)), talk = d2.dialogue.find((d) => d.id === M.LAST); check('the last words are a scene with its answers after it', talk.kind === 'cutscene' && talk.choices.length === 3);
+  const other = JSON.parse(readFileSync(path.join(HERE, '../game/missions/ch10_the_road_to_exile.json'), 'utf8')); check('the side chosen in ch10 is one too', C.greatTalk(other).dialogue.find((d) => d.id === 'c_choice').kind === 'cutscene');
+  for (const skipped of [false, true]) {
+    if (skipped) { g.walking = null; who.forEach((n, i) => { n.ai = null; n.pos.set(2 + i * 0.4, 0, 1); }); } hero = V(0, 0, 0); g.def = d2; g.state = { yaw: 0 }; g.c = { looks: { sunDir: V(-1, 0.12, 0.1) } }; g.free = (p) => p; g.placeHero = (p) => { hero = p.clone(); }; g.npcByMission = (id) => npcs.get(id) || [...npcs.values()].find((n) => n.npcId === id || n.npcId === 'npc_' + id);
+    g.cine = { conv: M.LAST }; const line3 = talk.lines[0]; M.walkAway(g, line3); const T = g.friends, [b2, v2] = T.who, s2 = M.awayShot(g);
+    check(`${skipped ? 'scene skipped: ' : ''}the three stand together`, b2 && v2 && b2.pos.distanceTo(hero) < 1.3 && v2.pos.distanceTo(hero) < 1.3 && b2.pos.distanceTo(v2.pos) > 1.6);
+    check(`${skipped ? 'scene skipped: ' : ''}the camera before them, nobody between`, s2.pos.clone().sub(hero).dot(T.dir) > 2.5 && [...npcs.values()].every((n) => T.who.includes(n) || n.gone || n.pos.distanceTo(hero) > 1.5));
+    check(`${skipped ? 'scene skipped: ' : ''}the others are on their way`, who.every((n) => n.pos.distanceTo(V(-50, 0, 2)) > 25), who.map((n) => +n.pos.distanceTo(V(-50, 0, 2)).toFixed(1)));
+    const p = b2.pos.clone(); M.walkAway(g, talk.lines[1]); check(`${skipped ? 'scene skipped: ' : ''}nobody jumps at the next line`, b2.pos.distanceTo(p) < 1e-6); } }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
