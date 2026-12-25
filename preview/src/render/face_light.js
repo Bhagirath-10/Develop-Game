@@ -24,7 +24,7 @@ export function lightFace(at, eye, night, fire, moon) {
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
 // hall, soft and nearly white; is there none, of the nearest lamp, warm.  In a room of the story the walls give back light already (room > 1): less.
-const DAY = { hall: 1.15, room: 0.35, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24 };
+const DAY = { hall: 1.15, room: 0.35, back: 0.6, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 24 };
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
   // (no roof: asked again after a second, the hall may only just have come in; in the open field that is all it ever costs)
@@ -42,12 +42,20 @@ export function lightHall(at, eye, open, lamp, w) {
   Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: c[0], y: c[1], z: c[2] });
 }
 
+// In the open by day with the sun behind him: what the bright land before him throws back, from the side the sun is on (Arjuna at the release of the
+// white horse was a black shape before the morning sky).  back: how far the sun is behind him, 0 to 1 (scene_shot.js sunBehind)
+export function lightBack(at, eye, sun, back) {
+  if (!(back > 0.02)) { FACE.at.w = 0; return; }
+  const a = sideOf(Math.atan2(eye.x - at.x, eye.z - at.z), Math.atan2(sun.x, sun.z)), l = Math.hypot(1, UP);
+  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: DAY.back * Math.min(1, back) }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: 1, y: 0.92, z: 0.82 });
+}
+
 // once a picture (game.js cameraUpdate): room: more than 1 under a roof, where the walls throw the light back (look.js fillFaces)
 let who = null, fire = null, asked = 0;
 export function faceLight(g, room) {
   const L = g.c.looks, w = g.cine && g.cine.who, x = w && (w.speaker || w.told); if (!x || !L || L.byDay === undefined) { FACE.at.w = 0; who = null; return; }
   const at = g.face(x), now = performance.now(), night = 1 - L.byDay; if (x !== who || now - asked > 1000) { who = x; asked = now; fire = L.fireNear ? L.fireNear(at, FIRE_M) : null; }
-  if (night < 0.5) { const R = room > 1 ? null : roofAt(g, at); if (R && !R.on) FACE.at.w = 0; else lightHall(at, g.camera.position, R ? R.open : [], fire, (R ? DAY.hall : DAY.room) * L.byDay); return; }
+  if (night < 0.5) { const R = room > 1 ? null : roofAt(g, at); if (R && !R.on) lightBack(at, g.camera.position, L.sunDir, L.backLit || 0); else lightHall(at, g.camera.position, R ? R.open : [], fire, R ? DAY.hall : DAY.room * L.byDay); return; }
   if (room > 1) { FACE.at.w = 0; return; }
   lightFace(at, g.camera.position, night, fire, L.sunDir);
 }

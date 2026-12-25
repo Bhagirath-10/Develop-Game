@@ -10,13 +10,13 @@ import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const sharp = require('sharp'), HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'face_light'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch15_the_night_of_torches,ch10_the_doorkeeper/the_question/draupadi').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
+const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch15_the_night_of_torches,ch10_the_doorkeeper/the_question/draupadi,ch13_the_plot_in_the_hall/the_vision/krishna,ch18_the_white_horse/release/arjuna').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
 let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
 
 if (PARTS.includes('rules')) {
   // the rule itself, read out of the file (its imports need a page)
   const src = fs.readFileSync(path.join(HERE, 'src/render/face_light.js'), 'utf8').replace(/^import .*$/gm, '').replace(/export /g, ''), FACE = { at: {}, dir: {}, col: {} };
-  const M = new Function('FACE', `${src}; return { sideOf, lightFace, lightHall, roofAt, LEAST, MOST };`)(FACE), off = [];
+  const M = new Function('FACE', `${src}; return { sideOf, lightFace, lightHall, lightBack, roofAt, LEAST, MOST };`)(FACE), off = [];
   for (let e = -3; e <= 3; e += 0.5) for (let l = -3.1; l <= 3.1; l += 0.2) { const d = Math.abs(Math.atan2(Math.sin(M.sideOf(e, l) - e), Math.cos(M.sideOf(e, l) - e))); if (d < M.LEAST - 1e-6 || d > M.MOST + 1e-6) off.push([e, l, d]); }
   check('rules: the light never comes from the lens nor from behind him', !off.length, off.slice(0, 3));
   const at = { x: 0, y: 1.6, z: 0 }, eye = { x: 0, z: 3 }, moon = { x: 1, z: -1 };
@@ -28,6 +28,7 @@ if (PARTS.includes('rules')) {
     for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(i % 2 ? 0 : 12, 0)); } check('rules: in the open field the roof is asked for at most once a second', asks <= 6, asks);
     roof = true; t += 1100; const R = M.roofAt(g, P(0, 0)); asks = 0; for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(0, 0)); } check('rules: a hall that came in later is found, and then not asked for again', R.on && asks === 0, [R.on, asks]);
     walls = false; const T = M.roofAt(g, P(40, 0)); check('rules: under a tree or an awning, open round about, it is no hall', T.found && !T.on, [T.found, T.open.length]); performance.now = real; }
+  M.lightBack(at, eye, { x: 0.3, z: -1 }, 1); check('rules: by day against the sun the light of the land lies on his face, from the side the sun is on', FACE.at.w > 0.4 && FACE.dir.x > 0.3 && FACE.dir.z > 0, FACE); M.lightBack(at, eye, { x: 0.3, z: 1 }, 0); check('rules: with the sun before him none', FACE.at.w === 0, FACE.at.w);
   M.lightFace(at, eye, 0, null, moon); check('rules: by day nothing of it', FACE.at.w === 0, FACE.at);
 }
 if (PARTS.includes('talks')) {
@@ -39,7 +40,7 @@ if (PARTS.includes('talks')) {
       const P = window.__preview, g = window.G = P.game._game, wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = g.runner, d = R.missions[id]; if (P.ui && P.ui.skipToPlay) P.ui.skipToPlay();
       const s = document.createElement('style'); s.textContent = 'body > *:not(canvas):not(#view) { opacity: 0 !important; }'; document.head.append(s);
       if (R.state === 'idle') { const at = g.locF0((d.giver || {}).location); if (at) g.placeHero(g.onGround(at)); await wait(500); if (R.state === 'idle') R.start(id); }
-      if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); }
+      if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); const o = d.stages.find((x) => x.id === stage).objectives[0]; if (o && o.type === 'go_to') { await wait(5000); g.placeHero(g.onGround(g.locF0(o.location))); } }          // (a scene that begins when he comes)
     }, [id, stage]);
     await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
     await page.waitForTimeout(2500);
@@ -51,7 +52,7 @@ if (PARTS.includes('talks')) {
     const lum = async (name) => { const f = await face(); if (!f) return null; const b = await page.screenshot({ path: path.join(OUT, `${id}_${name}.png`), timeout: 300000 }), { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let s = 0, n = 0;
       for (let y = Math.round(f.y - f.r); y <= f.y + f.r; y++) for (let x = Math.round(f.x - f.r); x <= f.x + f.r; x++) { if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue; const o = (y * info.width + x) * 3; s += 0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]; n++; } return { ...f, lum: +(s / Math.max(1, n)).toFixed(1) }; };
     const lit = await lum('with'); await page.evaluate(() => { if (window.FACE_AT) Object.defineProperty(window.FACE_AT, 'w', { get: () => 0, set() {} }); }); await page.waitForTimeout(1500); const bare = await lum('without');
-    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: ${stage ? 'under this roof by day' : 'by night'} the light on his face is on`, lit.w > 0.2, lit.w); check(`${id}: his face can be read`, lit.lum >= LEAST, [lit.lum, LEAST]); check(`${id}: without the light the check fails`, bare.lum < LEAST, bare.lum); }
+    check(`${id}: somebody speaks`, !!(lit && bare), lit); if (lit && bare) { check(`${id}: ${stage ? 'by day under this roof or against the sun' : 'by night'} the light on his face is on`, lit.w > 0.2, lit.w); check(`${id}: his face can be read`, lit.lum >= LEAST, [lit.lum, LEAST]); check(`${id}: without the light the check fails`, bare.lum < LEAST, bare.lum); }
     check(`${id}: no error in the page`, !errors.length, errors); await page.context().close();
   }
   await browser.close(); server.close();
