@@ -10,6 +10,7 @@ import { gridHeight } from './build.js';
 import { WATER_Y } from './spec.js';
 import { TRUNK_MAT, LEAF_COLOURS } from '../world.js';
 import { landTree, treeBatch, farSheet, LAND_KINDS, WIDE, FAR_CELLS, FAR_SIZE } from '../render/crowns.js';
+import { farCalm } from '../render/feel_look.js';
 
 // the kinds of build.js buildTrees: 0 big neem, 1 banyan, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal, 7 fan palm, 8 thorn
 const SCALE = [1.0, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
@@ -57,6 +58,8 @@ export class LandFlora {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float atlas;')
         .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((uv.x + atlas) / ${FAR_CELLS}.0, uv.y);\n#endif`);
+      // (both sides of the crossed pictures have the light from above: every plane seen from behind had it from below, and was nearly black)
+      farCalm(sh, { normal: 'normal = normalize( vNormal * mix( faceDirection, 1.0, uFarDay ) + vec3( 0.0, 0.0, 0.35 * uFarDay ) );' });
     };
     mat.customProgramCacheKey = () => 'land-far-trees';
     this.farMesh = new THREE.InstancedMesh(crossGeometry(), mat, this.maxFar);
