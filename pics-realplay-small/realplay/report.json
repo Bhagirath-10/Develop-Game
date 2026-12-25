@@ -1,0 +1,765 @@
+{
+  "started": "2026-12-25T08:59:54.306Z",
+  "checks": [
+    {
+      "name": "small: the play HUD on a 640 x 360 phone has no text over other text or cut",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "name": "small: a 12-word subtitle takes three lines at most and sits clear of the buttons",
+      "ok": true,
+      "detail": {
+        "sub": {
+          "w": 288,
+          "h": 71,
+          "lines": 3
+        },
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the context button at a stall opens the stall (Trade)",
+      "ok": true,
+      "detail": {
+        "word": "Trade",
+        "menu": null,
+        "near": "food"
+      }
+    },
+    {
+      "name": "small: the stall's panel fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: a tap buys a meal (money down, the meal in the satchel)",
+      "ok": true,
+      "detail": {
+        "bought": "Rice mealhealth +40, stamina +30 · you have 25 krishnalaBuy",
+        "items0": 2,
+        "items1": 3,
+        "m0": 1,
+        "m1": 0.95
+      }
+    },
+    {
+      "name": "small: the stall's panel closes",
+      "ok": true
+    },
+    {
+      "name": "small: the context button at a job spot offers the job",
+      "ok": true,
+      "detail": {
+        "word": "Accept",
+        "menu": [
+          "go:0",
+          "leave"
+        ],
+        "run": null,
+        "offered": "courier"
+      }
+    },
+    {
+      "name": "small: a side job starts: an objective and a short status",
+      "ok": true,
+      "detail": {
+        "objective": "Take the message to the race stand",
+        "status": null
+      }
+    },
+    {
+      "name": "small: the whistle button calls the horse",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "small: a crime seen raises the wanted level",
+      "ok": true,
+      "detail": {
+        "level": 1
+      }
+    },
+    {
+      "name": "small: away from the watch, the wanted level goes back to 0",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "seen": false,
+        "unseenT": 0,
+        "lose": 12
+      }
+    },
+    {
+      "name": "small: the Patra button opens the letters",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "open": true,
+        "unread": 1
+      }
+    },
+    {
+      "name": "small: a letter fits the phone (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "long": [
+          "19 words: Boy. The bows are by the armoury door. Take them to the range before the princes come. — S"
+        ]
+      }
+    },
+    {
+      "name": "small: the pause button opens the pause menu, all of it on the screen",
+      "ok": true,
+      "detail": {
+        "off": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "small: the map opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the map's buttons say what they do (Names, Legend), not \"Aa\"",
+      "ok": true,
+      "detail": [
+        "Names",
+        "Legend"
+      ]
+    },
+    {
+      "name": "small: on a 640 px phone the map's Legend button shows the legend over the map, all of it on the screen",
+      "ok": true,
+      "detail": {
+        "leg": {
+          "w": 218,
+          "h": 293,
+          "items": 21
+        },
+        "off": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "small: a second tap hides the legend",
+      "ok": true
+    },
+    {
+      "name": "small: the Journey opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the Chronicle opens and fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "small: the settings opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the journal opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the controls page opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "small: the controls page on a phone shows the touch buttons, no key letters",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "small: a sprint on the stick costs no bala (running is free)",
+      "ok": true,
+      "detail": {
+        "mode": "sprint",
+        "bala": 100,
+        "speed": 5.9
+      }
+    },
+    {
+      "name": "small: bala fills again at rest after a sprint on the stick",
+      "ok": true,
+      "detail": {
+        "sprint": "sprint",
+        "b0": 40,
+        "b1": 50
+      }
+    },
+    {
+      "name": "small: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/realplay/small_01_play.png",
+      "note": "free roam on a 640 x 360 phone: the HUD and the buttons",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay/small_02_subtitle.png",
+      "note": "a 12-word subtitle on a 640 x 360 phone",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/small_03_market.png",
+      "note": "at the food stall: the context button, the keeper",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/small_04_shop.png",
+      "note": "the stall's panel: goods, prices, Buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 40
+      }
+    },
+    {
+      "file": "out/realplay/small_05_shop_bought.png",
+      "note": "after a buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 40
+      }
+    },
+    {
+      "file": "out/realplay/small_06_before_talk.png",
+      "note": "by a person",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/small_07_job_spot.png",
+      "note": "side work: at the courier spot",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/small_08_job_offer.png",
+      "note": "side work: the offer",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/small_09_job_run.png",
+      "note": "side work under way: Take the message to the race stand",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/realplay/small_10_whistle.png",
+      "note": "the whistled horse waits by him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/realplay/small_11_wanted.png",
+      "note": "wanted: the drums, the watch comes",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/realplay/small_12_wanted_lost.png",
+      "note": "out of sight: the drums fade, the search circle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/realplay/small_13_patra.png",
+      "note": "the Patra: letters",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/realplay/small_14_patra_letter.png",
+      "note": "a letter read",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "19 words: Boy. The bows are by the armoury door. Take them to the range before the princes come. — S"
+        ],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/realplay/small_15_pause.png",
+      "note": "the pause menu",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/realplay/small_16_pause_map.png",
+      "note": "the map",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/realplay/small_17_pause_map_legend.png",
+      "note": "the small phone's map legend, shown by its button",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 50
+      }
+    },
+    {
+      "file": "out/realplay/small_18_pause_journey.png",
+      "note": "the Journey",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 85
+      }
+    },
+    {
+      "file": "out/realplay/small_19_chronicle.png",
+      "note": "the Chronicle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 63
+      }
+    },
+    {
+      "file": "out/realplay/small_20_pause_settings.png",
+      "note": "the settings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 89
+      }
+    },
+    {
+      "file": "out/realplay/small_21_pause_journal.png",
+      "note": "the journal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 97
+      }
+    },
+    {
+      "file": "out/realplay/small_22_pause_controls.png",
+      "note": "the controls page",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 122
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "small_01_play.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "small_02_subtitle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "small_03_market.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "small_04_shop.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 40
+    },
+    {
+      "file": "small_05_shop_bought.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 40
+    },
+    {
+      "file": "small_06_before_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "small_07_job_spot.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "small_08_job_offer.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "small_09_job_run.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "small_10_whistle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "small_11_wanted.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "small_12_wanted_lost.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "small_13_patra.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "small_14_patra_letter.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "19 words: Boy. The bows are by the armoury door. Take them to the range before the princes come. — S"
+      ],
+      "n": 14
+    },
+    {
+      "file": "small_15_pause.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "small_16_pause_map.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "small_17_pause_map_legend.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 50
+    },
+    {
+      "file": "small_18_pause_journey.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 85
+    },
+    {
+      "file": "small_19_chronicle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 63
+    },
+    {
+      "file": "small_20_pause_settings.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 89
+    },
+    {
+      "file": "small_21_pause_journal.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 97
+    },
+    {
+      "file": "small_22_pause_controls.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 122
+    }
+  ],
+  "small_jobs": {
+    "blips": [
+      {
+        "id": "job:courier",
+        "kind": "side",
+        "letter": "C",
+        "label": "Palace courier"
+      },
+      {
+        "id": "job:malla",
+        "kind": "side",
+        "letter": "W",
+        "label": "Wrestling bout"
+      },
+      {
+        "id": "job:archery",
+        "kind": "side",
+        "letter": "A",
+        "label": "Archery contest"
+      },
+      {
+        "id": "job:race",
+        "kind": "side",
+        "letter": "R",
+        "label": "Horse race"
+      },
+      {
+        "id": "job:bounty",
+        "kind": "side",
+        "letter": "B",
+        "label": "Bandit bounty"
+      }
+    ],
+    "offered": null
+  },
+  "passed": true,
+  "passes": 27,
+  "fails": 0,
+  "seconds": 1283
+}
