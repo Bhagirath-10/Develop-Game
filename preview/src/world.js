@@ -5,7 +5,7 @@
 //   tile-local pos[0] east, pos[1] north in metres from the tile's south-west corner; rot = radians counter-clockwise
 //   here       three.js x = east, y = up, z = -north (the same as glTF), relative to the floating origin O (whole km)
 import * as THREE from 'three';
-import { gltfLoader } from './gltf.js';
+import { gltfLoader, lineLost } from './gltf.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
@@ -165,7 +165,7 @@ const NEAR_MAX = 120;               // most real trees of one model drawn at onc
 const SHADOW_NEAR = 34;             // the phone tier: the near trees drawn into the sun shadow map (m)
 function shadowCountOn() { this.userData.drawCount = this.count; this.count = Math.min(this.count, this.userData.nShadow ?? this.count); }
 function shadowCountOff() { if (this.userData.drawCount !== undefined) this.count = this.userData.drawCount; }
-class NearTrees {
+export class NearTrees {
   constructor(manifest, base, castShadow, near = 110) {
     this.near = near;                 // metres around the walker drawn with the real models
     this.group = new THREE.Group(); this.group.name = 'near_trees';
@@ -183,7 +183,7 @@ class NearTrees {
     for (const m of Object.values(mats)) sightCut(m);          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
-    const loading = loadGLB(url).then(async (g) => {
+    const get = (n) => loadGLB(url).then(async (g) => {
       const parts = {};
       g.scene.traverse((o) => { if (o.isMesh) parts[o.userData.name || o.name] = o; });
       for (let k = 0; k < TREE_MODELS.length; k++) {
@@ -207,8 +207,9 @@ class NearTrees {
         this.meshes.push(row);
       }
       this.ready = true;
-      if (!here && this.onLate) this.onLate();
-    });
+      if ((!here || n) && this.onLate) this.onLate();
+    }, (e) => { if (!lineLost(e) || n >= 10) throw e; setTimeout(() => get(n + 1).catch(() => {}), 30000); });      // (lost with the line: the far trees stand in and it is asked for again; the whole start failed with it)
+    const loading = get(0);
     this.loading = here ? loading : (loading.catch(() => {}), Promise.resolve());
   }
   // world: the World; centre: walker position (three.js, relative to the origin)
