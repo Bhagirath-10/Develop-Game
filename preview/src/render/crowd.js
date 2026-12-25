@@ -227,7 +227,7 @@ export function bodiesReady(holding) {
   // (what he is drawn with is written down also while nothing is being made: else the hero, long in the picture, was taken for one who has just come, and was gone for a picture when his brows were asked for)
   if (!holding && !waited) { for (const w of items) { const rig = w.deref(); if (rig && rig.far && rig.root && rig.root.visible) rig.stood = rig.detailOn !== false; } return; } waited = false;
   for (const w of items) {
-    const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps) continue;
+    const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps && !rig.left && !rig.bare) continue;      // (who was left out and is behind the camera when his body gets ready is given it back there too: nobody asks again later, and a man who lay wounded spoke from an empty meadow)
     const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
     if (wait) waited = true; else rig.stood = whole;
     const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
