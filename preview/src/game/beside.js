@@ -36,14 +36,14 @@ export function companions(ctx) {
 
 export const BACK_M = 15;          // (nearer to where he comes back anyway: left alone)
 const WORTH_M = 11, OFF_M = 4;          // so far from where he came in is worth writing down; so far from his place a free spot may be
-// where the places count: null everywhere, or a Set of '<mission>/<checkpoint>'.  These five first: there the player had kilometres to go
+// where the places count: null everywhere, or a Set of '<mission>/<checkpoint>'.  These four first: there the player had kilometres to go
 // back, or his scene lay on empty white ground
-export const PLACES = { only: new Set(['ch17_the_jewel_p/the_jewel', 'side_re_cattle_thief/judge', 'ch18_the_caravan_from_dwaraka/indraprastha', 'ch18_the_forest_fire/farewell', 'ch12_the_cattle_raid/the_shami']) };
+export const PLACES = { only: new Set(['ch17_the_jewel_p/the_jewel', 'side_re_cattle_thief/judge', 'ch18_the_caravan_from_dwaraka/indraprastha', 'ch18_the_forest_fire/farewell']) };
 const counts = (ctx, id) => !PLACES.only || PLACES.only.has(`${ctx.def.id}/${id}`);
 
 // does he stand quietly, one whose place is worth keeping?
 export function quiet(x, g) {
-  if (!x || !x.pos || x.gone || x.retired || x.down || x.dead || x.fled || x.flight || x.borne || x.heldDown || x.arrowBed || x.inBoat || x.round || x.leftPost || x.lent && !x.lent.from) return false;
+  if (!x || !x.pos || x.gone || x.retired || x.down || x.dead || x.fled || x.flight || x.borne || x.heldDown || x.arrowBed || x.inBoat || x.round || x.leftPost) return false;
   if (x.mountObj || x.rideOn || x.raceCar || x.carFor || x.racePace != null || x.reins || x.mounted || x.animalObj || x.folk || x.hostileFor || LYING.test(x.model || '')) return false;
   if (/^(flee|fight_player|follow_player|sleep|lie|go_home)/.test(x.task || '')) return false;
   const R = roleOf(x.model, x.localId, x.npcId); if (R.animal || R.mount || R.aboard) return false;
@@ -62,14 +62,15 @@ export class Beside {
     // (before the stage's own actions: they have the last word)
     g.bus.on('StageStarted', () => { const cp = this.back; this.back = null; if (cp) this.places(cp); if (this.next) { this.next = false; this.gather(); } this.note(cp); });
   }
-  // the checkpoint just taken: where they stand (km, height, turn; the last number: he was walking to a place, and walks on from here).  After
+  // the checkpoint just taken: where they stand now, also one who was fetched for a scene (he had gone on with the caravan since, and
+  // the place he was fetched from lay 21 km back) (km, height, turn; the last number: he was walking to a place, and walks on from here).  After
   // Retry it is the same checkpoint: the same places
   note(from) {
     const g = this.g, R = g.runner, ctx = R.ctx, cp = R.cp; if (!ctx || !cp || cp.stageId !== ctx.stageId || !counts(ctx, cp.stageId)) return;
     if (from) { const old = new Map(from.entities.filter((e) => e.place).map((e) => [e.spawnAction, e.place])); for (const e of cp.entities) if (old.has(e.spawnAction)) e.place = old.get(e.spawnAction); return; }
     const now = ctx.cleanup.filter((e) => !e.past); cp.entities.forEach((e, i) => {
       const x = e.kind === 'npc' && now[i] && now[i].spawnAction === e.spawnAction ? g.npcs.get(now[i].entityId) : null; if (!quiet(x, g)) return;
-      const at = x.lent ? x.lent.from : x.pos, k = g.f0ToKm(at), first = e.spawnAction.location && ctx.resolveLocation(e.spawnAction.location), m = (p) => Math.hypot(p.x - k.x, p.y - k.y) * 1000;
+      const at = x.pos, k = g.f0ToKm(at), first = e.spawnAction.location && ctx.resolveLocation(e.spawnAction.location), m = (p) => Math.hypot(p.x - k.x, p.y - k.y) * 1000;
       if (first && m(first) < WORTH_M) return; const walks = x.task === 'walk_to';
       e.place = [+k.x.toFixed(5), +k.y.toFixed(5), +(at.y || 0).toFixed(2), +(x.yaw || 0).toFixed(2), ...(walks ? [1] : [])];
     });

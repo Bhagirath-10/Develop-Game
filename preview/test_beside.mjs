@@ -83,7 +83,7 @@ say('in a run without a fail nobody is moved', r.free === 0, r.free);
   say('after Skip as well, and the guard stays at his post', R.ctx.stageId === 'b' && k.pos.distanceTo(W.hero) < 5 && guard.pos.distanceTo(guard.home) < 0.01, { stage: R.ctx.stageId, his: +k.pos.distanceTo(W.hero).toFixed(1) });
 }
 // Who stood quietly somewhere else at the checkpoint (led there, walked there) stands there again after Retry or a loaded save.  At every
-// checkpoint of every mission everybody was set 120 m off before it was taken (a runner who was caught stands, as in systems.js); foes, who follows, animals and things come back as ever
+// checkpoint of every mission everybody was set 120 m off before it was taken (a runner who was caught stands, as in systems.js), and every third had been fetched for a scene from 5 km off; foes, who follows, animals and things come back as ever
 const stood = (how) => {
   const D = path.join(HERE, '../game/missions'), r = { checkpoints: 0, back: 0, walks: 0, led: [], at: new Set(), written: new Set(), away: [], foes: [], things: [], free: [], bytes: 0, most: '' };
   for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
@@ -91,7 +91,7 @@ const stood = (how) => {
     for (const st of m.stages) {
       if (!st.checkpoint || st.id === m.start_stage || (m.retry || {}).from === 'start') continue; const way = wayTo(def, st.id); if (!way) continue; r.checkpoints++; const W = world(def, true), R = W.runner, at = `${m.id}/${st.id}`, hold = def.stages.find((s) => s.id === st.id), own = hold.on_enter; hold.on_enter = [];
       R.start(m.id); let prev = null; for (const id of way.slice(1)) { const s = def.stages.find((x) => x.id === (prev || m.start_stage)); R.tracker.stop(); for (const a of s.on_exit) R.queue.start([a], R.ctx); prev = id;
-        if (id === st.id) { const h = place(st.objectives.map((o) => o.location).find((l) => l && place(l))); if (h) W.hero.copy(V(h)); let k = 0; for (const x of [...W.npcs.values(), ...W.props.values()]) { x.pos.copy(x.home).add(new THREE.Vector3(120, 0, 3 * k++)); x.was = x.pos.clone(); x.walks = x.task === 'walk_to' && k % 2 === 0; if (x.task === 'walk_to' && !x.walks) x.task = null; if (x.task === 'flee' && (s.objectives || []).some((o) => o.type === 'follow' && R.ctx.matches(o.target, x.id, x.npcId, null))) x.task = null; } }
+        if (id === st.id) { const h = place(st.objectives.map((o) => o.location).find((l) => l && place(l))); if (h) W.hero.copy(V(h)); let k = 0; for (const x of [...W.npcs.values(), ...W.props.values()]) { x.pos.copy(x.home).add(new THREE.Vector3(120, 0, 3 * k++)); x.was = x.pos.clone(); if (k % 3 === 0) x.lent = { from: x.home.clone().add(new THREE.Vector3(5000, 0, 0)), home: x.home.clone(), task: null }; x.walks = x.task === 'walk_to' && k % 2 === 0; if (x.task === 'walk_to' && !x.walks) x.task = null; if (x.task === 'flee' && (s.objectives || []).some((o) => o.type === 'follow' && R.ctx.matches(o.target, x.id, x.npcId, null))) x.task = null; } }
         R.enterStage(id); }
       for (const x of W.npcs.values()) if (x.was && x.pos.distanceTo(x.was) > 0.01) r.free.push(`${at}: ${x.localId}`);          // (without a fail nobody is moved)
       const cp = R.cp; if (cp.entities.some((e) => 'place' in e)) r.written.add(at); const was = new Map(R.ctx.cleanup.filter((e) => !e.past).map((e) => [e.spawnAction, W.npcs.get(e.entityId) || W.props.get(e.entityId)])), text = JSON.stringify(M.cpToJson(cp)), less = JSON.stringify(M.cpToJson({ ...cp, entities: cp.entities.map(({ place: _, ...e }) => e) })); if (text.length - less.length > r.bytes) { r.bytes = text.length - less.length; r.most = `${at}, ${cp.entities.length} people and things`; }
@@ -108,7 +108,7 @@ const stood = (how) => {
 {
   const list = M.PLACES.only, l = stood('retry'); M.PLACES.only = null; const a = stood('retry'), b = stood('saved'), o = stood('old'), x = stood('broken'); M.PLACES.only = new Set(); const n = stood('retry'); M.PLACES.only = list;
   const others = l.away.filter((x) => ![...list].some((k) => x.startsWith(k + ':')));
-  say('only at the checkpoints of the list, and at each of them; everywhere else as before', list.size === 5 && [...list].every((k) => l.at.has(k)) && others.length === l.away.length && l.at.size === list.size && [...l.written].every((k) => list.has(k)), { back: l.back, at: [...l.at], as_before: l.away.length });
+  say('only at the checkpoints of the list, and at each of them; everywhere else as before', list.size === 4 && [...list].every((k) => l.at.has(k)) && others.length === l.away.length && l.at.size === list.size && [...l.written].every((k) => list.has(k)), { back: l.back, at: [...l.at], as_before: l.away.length });
   say('who stood quietly elsewhere stands there again after Retry, at every checkpoint', a.back > 1000 && !a.away.length && a.walks > 50 && !a.led.length, { checkpoints: a.checkpoints, back: a.back, walking_on: a.walks, led_off: few(a.led), away: few(a.away) });
   say('foes, animals and things come back where the mission puts them', !a.foes.length && !a.things.length, { foes: few(a.foes), things: few(a.things) });
   say('as the places are written down nobody is moved', !a.free.length, few(a.free));
