@@ -1,0 +1,50 @@
+{
+ "started": "2026-12-25T11:36:46.152Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance side_act_wrestling_bout/tunnel, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_act_wrestling_bout",
+      "stage": "tunnel",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       34,
+       57,
+       67
+      ],
+      "median": 57
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "side_act_wrestling_bout/tunnel": {
+     "mission": "side_act_wrestling_bout",
+     "stage": "tunnel",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      34,
+      57,
+      67
+     ],
+     "median": 57
+    }
+   }
+  }
+ },
+ "passed": true
+}
