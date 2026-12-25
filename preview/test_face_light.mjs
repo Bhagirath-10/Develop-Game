@@ -24,9 +24,10 @@ if (PARTS.includes('rules')) {
   M.lightFace(at, eye, 1, null, moon); check('rules: with no fire the moon, from its side, cool', FACE.dir.x > 0.4 && FACE.dir.z > 0 && FACE.col.z > FACE.col.x, FACE);
   M.lightHall(at, eye, [Math.PI * 0.9, -2.2], null, 1); check('rules: in a hall by day the light comes from the open door, nearly white', FACE.dir.x < -0.4 && FACE.dir.z > 0 && FACE.col.z > 0.85, FACE);
   M.lightHall(at, eye, [], { x: 4, z: 1 }, 1); check('rules: with no door open, from the lamp, warm', FACE.dir.x > 0.4 && FACE.col.x > FACE.col.z * 1.5, FACE);
-  { let asks = 0, roof = false; const P = (x, z) => ({ x, y: 1.6, z, clone() { return P(this.x, this.z); } }), g = { lineOfSight: (a, b) => { asks++; return !(roof && a.y > b.y + 10); } }, real = performance.now.bind(performance); let t = real(); performance.now = () => t;
+  { let asks = 0, roof = false, walls = true; const P = (x, z) => ({ x, y: 1.6, z, clone() { return P(this.x, this.z); } }), g = { lineOfSight: (a, b) => { asks++; return a.y > b.y + 10 ? !roof : !walls || Math.abs(a.x - b.x) < 1; } }, real = performance.now.bind(performance); let t = real(); performance.now = () => t;
     for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(i % 2 ? 0 : 12, 0)); } check('rules: in the open field the roof is asked for at most once a second', asks <= 6, asks);
-    roof = true; t += 1100; const R = M.roofAt(g, P(0, 0)); asks = 0; for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(0, 0)); } check('rules: a hall that came in later is found, and then not asked for again', R.on && asks === 0, [R.on, asks]); performance.now = real; }
+    roof = true; t += 1100; const R = M.roofAt(g, P(0, 0)); asks = 0; for (let i = 0; i < 300; i++) { t += 1000 / 60; M.roofAt(g, P(0, 0)); } check('rules: a hall that came in later is found, and then not asked for again', R.on && asks === 0, [R.on, asks]);
+    walls = false; const T = M.roofAt(g, P(40, 0)); check('rules: under a tree or an awning, open round about, it is no hall', T.found && !T.on, [T.found, T.open.length]); performance.now = real; }
   M.lightFace(at, eye, 0, null, moon); check('rules: by day nothing of it', FACE.at.w === 0, FACE.at);
 }
 if (PARTS.includes('talks')) {

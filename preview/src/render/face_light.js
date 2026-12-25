@@ -28,9 +28,11 @@ const DAY = { hall: 1.15, room: 0.35, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 
 let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
 function roofAt(g, at) {
   // (no roof: asked again after a second, the hall may only just have come in; in the open field that is all it ever costs)
-  const now = performance.now(), d = roofed ? Math.hypot(at.x - roofed.x, at.z - roofed.z) : 0; if (roofed && (roofed.on ? d < 3 && Math.abs(at.y - roofed.y) < 2 : d < 30 && now - roofed.t < 1000)) return roofed;
-  const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { t: now, x: at.x, y: at.y, z: at.z, on: !g.lineOfSight(to(0, 40, 0), at), open: [] };          // (looked for from above: a palace's ceiling is hollow from below; and in all the tiles, the hall of the dice lies on the line between two)
-  if (R.on) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, q = to(Math.sin(a) * DAY.far, 0.3, Math.cos(a) * DAY.far); if (g.lineOfSight(at, q) && g.lineOfSight(q, at)) R.open.push(a); }          // (both ways: these walls too are hollow from within)
+  const now = performance.now(), d = roofed ? Math.hypot(at.x - roofed.x, at.z - roofed.z) : 0; if (roofed && (roofed.found ? d < 3 && Math.abs(at.y - roofed.y) < 2 : d < 30 && now - roofed.t < 1000)) return roofed;
+  // (looked for from above: a palace's ceiling is hollow from below; and in all the tiles, the hall of the dice lies on the line between two)
+  const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { t: now, x: at.x, y: at.y, z: at.z, found: !g.lineOfSight(to(0, 40, 0), at), on: false, open: [] };
+  if (R.found) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, q = to(Math.sin(a) * DAY.far, 0.3, Math.cos(a) * DAY.far); if (g.lineOfSight(at, q) && g.lineOfSight(q, at)) R.open.push(a); }          // (both ways: these walls too are hollow from within)
+  R.on = R.found && R.open.length <= 6;          // (a hall has walls: under an awning or a great tree it is the light of outside)
   return R;
 }
 export const roofNow = () => roofed;
