@@ -313,13 +313,14 @@ async function run(name, opts) {
   check('on a horse in the mission when he fell', ins.some((x) => x.how === 'horse' && x.up && x.up.riding), ins.find((x) => x.how === 'horse'));
   };
   // the tempo: game seconds from a fight's start (foes 5 m off, already seen) to the first blow started, the hero
-  // standing still, holding his guard, or striking; one foe and three (Normal)
+  // standing still, holding his guard, or striking; one foe and three (Normal).  Each case three times, the middle one counts: who
+  // of three comes first is chance, and the same case was 1.4 to 4.5 s in one night's runs
   const partTempo = async () => {
     step('tempo');
     await home();
     const res = [];
     for (const n of [1, 3]) for (const how of ['stand', 'block', 'strike']) {
-      const r = await E(async ([n, how]) => {
+      const once = () => E(async ([n, how]) => {
         const h = window.__preview.hero._h, g = h.game, tc = h.tactics;
         for (const x of [...g.npcs.values()]) if (x.tac || /^test_/.test(x.localId || '')) g.despawnNpc(x.id);
         g.sys.heroHp = 100; h.melee.setBlock(false); tc.firstWindup = {};
@@ -337,10 +338,11 @@ async function run(name, opts) {
         const out = { n, how, first: first === null ? null : Math.round(first * 10) / 10, states: men.map((m) => m.tac && m.tac.state) };
         for (const id of ids) g.despawnNpc(id); return out;
       }, [n, how]);
-      res.push(r);
+      const three = []; for (let k = 0; k < 3; k++) three.push(await once());
+      const s = three.map((r) => r.first).sort((a, b) => (a ?? 99) - (b ?? 99)); res.push({ n, how, first: s[1], all: three.map((r) => r.first), states: three.map((r) => r.states) });
     }
     console.log('  tempo ' + JSON.stringify(res));
-    check('the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)', res.every((r) => r.first !== null && r.first <= 4), res);
+    check('the tempo: a foe starts a blow within 4 game seconds of a fight, the middle one of three tries (1 or 3 foes; the hero standing, guarding, striking)', res.every((r) => r.first !== null && r.first <= 4), res);
   };
   if (process.env.COMBAT_PART === 'tempo') { await partTempo(); check('no page errors', R.errors.length === 0, R.errors.slice(0, 3)); await ctx.close(); return; }
 

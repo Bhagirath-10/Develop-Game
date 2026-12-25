@@ -63,9 +63,15 @@ try {
   await until(() => { const m = window.__preview.game._game.c.heroControls.mount; if (!m.driving && !m.asked) { m.asked = true; m.missionVehicle('obj_mule_car'); } return m.driving; }, 30000);
   s = await E(() => { const m = window.__preview.game._game.c.heroControls.mount; return { driving: m.driving, car: !!m.chariot }; }); check('ch04: he drives the car', s.driving, s);
   await E(() => { const g = window.__preview.game._game; window.__bumps = []; g.bus.on('MountBump', (e) => window.__bumps.push([e.what, Math.round(e.speed * 10) / 10])); });
+  // (the way is cut to its last 650 m, over open land, and the team goes round a tree by itself: nothing stands before the car there.
+  // Here the road is not cut and a wall is put across the way, 16 m off: the drive, the knock, the jar and the word are the game's own)
+  const wall = await E(() => { const g = window.__preview.game._game, h = g.c.heroControls, c = h.mount.chariot, real = h.wallAhead.bind(h), V = c.pos.constructor; g.sys.cuts.length = 0;
+    const at = c.pos.clone(), f = new V(Math.sin(c.yaw), 0, Math.cos(c.yaw)); window.__wallGone = () => { h.wallAhead = real; };
+    h.wallAhead = (p, d, len, ...a) => { const left = 16 - p.clone().sub(at).dot(f), on = d.x * f.x + d.z * f.z; return left > 0 && on > 0.2 && left / on < len ? f.clone().negate() : real(p, d, len, ...a); }; return h.wallAhead(at, f, 17) !== null && h.wallAhead(at, f, 5) === real(at, f, 5); });
+  check('ch04: a wall stands across the way', wall); await frames(2);
   for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyW'); await frames(2); }
   await page.waitForFunction(() => (window.__preview.game._game.runner.ctx?.counters.get('jars_broken') || 0) > 0, null, { timeout: 90000 * SLOW }).catch(() => {});
-  s = await look(); const hit = await E(() => window.__bumps); check('ch04: the car runs into something at speed: a jar is broken, told on the screen', s.jars > 0 && hit.some((x) => x[1] >= 2.5) && s.said.includes('Something cracked!'), { ...s, hit }); await shot('ch04_jar');
+  s = await look(); const hit = await E(() => window.__bumps); check('ch04: the car runs into something at speed: a jar is broken, told on the screen', s.jars > 0 && hit.some((x) => x[1] >= 2.5) && s.said.includes('Something cracked!'), { ...s, hit }); await shot('ch04_jar'); await E(() => window.__wallGone());
   await E(() => { const g = window.__preview.game._game; g.runner.failMission('test', 'test', false); }); await frames(3);
   await E(() => { const g = window.__preview.game._game; g.hud.failScreen(null); g.failInfo = null; g.runner.retry(); }); await frames(4);
   s = await look(); check('ch04: tried again from the checkpoint: the jars are whole', s.jars === 0 && s.state === 'stage', s);
