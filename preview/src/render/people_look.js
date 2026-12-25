@@ -85,6 +85,9 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plNear );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.42, 0.56, 0.6 );
+    #if PEOPLE_LOOK == 1
+      if ( vPL.y > 0.02 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.22, 0.72, vPL.y + st * 0.8 ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vec3( 1.05, 0.98, 0.92 ) + 0.012 + max( 0.0, st ) * 0.08, 0.92 * hr * plNear ); fine *= 1.0 - hr; }
+    #endif
     roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.13 - 0.05 * vPL.x ), 0.46, 1.0 );
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
@@ -131,7 +134,7 @@ if ( plNear > 0.0 ) {
 // pl: x skin: how red; hair: how light his skin is; y: at an open edge of the piece; z: in a hollow; w: what it is
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
 function cornersOf(geo, bind, kind, red, tone) {
-  if (geo.attributes.pl || !geo.index) return;
+  if (geo.attributes.pl || !geo.index) return null;
   const P = geo.attributes.position, Q = geo.attributes.normal, I = geo.index.array, n = P.count, out = new Uint8Array(n * 4), v = new THREE.Vector3(), w = new THREE.Vector3();
   // (corners at one place are one: a seam of the picture is no edge)
   const at = new Map(), id = new Uint32Array(n), X = new Float32Array(n * 3); let m = 0;
@@ -143,13 +146,29 @@ function cornersOf(geo, bind, kind, red, tone) {
   }
   for (const [k, c] of E) if (c === 1) { open[Math.floor(k / m)] = 1; open[k % m] = 1; }
   // (a long beard is all strands, each corner on an edge: it is not cut again)
+  const line = []; if (kind === KIND.hair) { const got = new Uint8Array(m); for (let i = 0; i < n; i++) if (open[id[i]] && !got[id[i]]) { got[id[i]] = 1; line.push(new THREE.Vector3(X[i * 3], X[i * 3 + 1], X[i * 3 + 2])); } }
   if (kind === KIND.hair) { let c = 0; for (let a = 0; a < m; a++) c += open[a]; if (c > m * 0.3) open.fill(0); }
   const nm = new THREE.Matrix3().getNormalMatrix(bind);
   for (let i = 0; i < n; i++) {
     const a = id[i]; let h = 0; if (Q && C[a] && !open[a]) { w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
     v.set(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); out[i * 4] = 255 * Math.min(1, kind === KIND.skin && red ? red(v) : tone); out[i * 4 + 1] = open[a] ? 255 : 0; out[i * 4 + 2] = 255 * Math.min(1, Math.max(0, h * 2.6 - 0.08)); out[i * 4 + 3] = kind;
   }
-  geo.setAttribute('pl', new THREE.BufferAttribute(out, 4, true));
+  geo.setAttribute('pl', new THREE.BufferAttribute(out, 4, true)); return line;
+}
+// The hair and the beard are caps cut out of the head's own corners: their edge ran in hard steps over the skin.  So the skin
+// itself is hairy round that edge, for 2.5 cm: y: how much, w: how light his hair is (a skin has its own picture and is
+// never joined, w is free there).  Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm): what
+// hangs free, a long beard over the chest, leaves no shadow of hair there
+const LINE_M = 0.025, ON_M = 0.008;
+function hairline(skin, lines) {
+  const P = skin.geometry.attributes.position, A = skin.geometry.attributes.pl, v = new THREE.Vector3(), cell = (x) => Math.floor(x / LINE_M), key = (x, y, z) => (x + 500) * 1e6 + (y + 500) * 1e3 + z + 500, grid = new Map(), X = []; let low = Infinity;
+  for (const l of lines) for (const p of l.at) low = Math.min(low, p.y); low -= LINE_M; if (!(low < Infinity)) return;
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
+  for (const l of lines) for (const p of l.at) {
+    const near = []; let on = Infinity; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); if (d < q.d) near.push([q, d]); }
+    if (on < ON_M * 1.5) for (const [q, d] of near) { q.d = d; q.t = l.tone; }
+  }
+  for (const q of X) if (q.d < LINE_M) { A.array[q.i * 4 + 1] = 255 * (1 - q.d / LINE_M) * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, q.t); }
 }
 // where his skin is redder: round the elbows, knees, knuckles and heels, the nose and the ears
 function redOf(o) {
@@ -162,9 +181,11 @@ function redOf(o) {
   return (p) => { let r = 0; for (const [c, d, k] of spots) { const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
 }
 // a body that was just read in (before its copies): kindOf says what a material is, tone how light his skin is (0 to 1)
-export function markPeople(root, kindOf, tone) {
-  root.updateMatrixWorld(true);
-  root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index) return; const k = kindOf(o.material); if (!k) return; cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : new THREE.Matrix4(), KIND[k], k === 'skin' && o.isSkinnedMesh ? redOf(o) : null, tone); });
+export function markPeople(root, kindOf, tone, colourOf) {
+  root.updateMatrixWorld(true); const lines = []; let skin = null;
+  root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index) return; const k = kindOf(o.material); if (!k) return; const at = cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : new THREE.Matrix4(), KIND[k], k === 'skin' && o.isSkinnedMesh ? redOf(o) : null, tone); if (!at) return;
+    if (k === 'skin' && o.isSkinnedMesh && o.material.map) skin = o; if (k === 'hair' && o.isSkinnedMesh && at.length) { const c = colourOf(o.material); lines.push({ at, tone: 0.3 * c.r + 0.6 * c.g + 0.1 * c.b }); } });
+  if (skin) for (let i = 0, A = skin.geometry.attributes.pl.array; i < A.length; i += 4) A[i + 3] = 0; if (skin && lines.length) hairline(skin, lines);
 }
 // their materials (a copy of a material loses its defines: again for every copy)
 export function peopleLook(root, kindOf) {
