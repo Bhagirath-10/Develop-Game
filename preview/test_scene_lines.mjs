@@ -2,6 +2,7 @@
 // who stands near.  A line of a scene must have a speaker in the picture's neighbourhood; the look of it is for the eyes.
 //   STEP=0,2: the phone's steps.  <stage>: a*b (or a+b, not on the GitHub line) enters a before b, so that whoever a put down stands there too (without it the numbers are too kind)
 //   SCENES=<mission>:<stage>:<place to stand>[:<scene>[:<whom he looks at>]][;...] node test_scene_lines.mjs      pictures in out/scene_lines/      ('/' works like ';')
+// (the first line may take two minutes to come where the pictures are slow: the fade before it goes by pictures)
 // With whom he looks at: first pictures 6, 16 and 30 s into the stage as the player stands there; then the scene, if one is named (else the stage's own).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_lines'); fs.mkdirSync(OUT, { recursive: true });
@@ -14,7 +15,7 @@ const whoMakes = () => new Promise((ok) => { const P = window.__preview, G = P.g
   const f = P.frames, look = () => { if (P.frames < f + 2) { setTimeout(look, 20); return; } R.renderBufferDirect = was; const l = [...n].sort((x, y) => y[1][0] - x[1][0]), d = P.frames - f; ok(`(${d} pictures) ` + l.slice(0, 70).map(([k, [c, t]]) => `${k} ${(c / d).toFixed(1)}/${Math.round(t / d / 1000)}`).join(' · ') + ` · all ${(l.reduce((s, x) => s + x[1][0], 0) / d).toFixed(0)}`); }; look(); });
 for (const [n, c] of LIST.entries()) {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), page = await ctx.newPage(); page.setDefaultTimeout(240000); page.on('pageerror', (e) => { failed++; console.log('PAGE ERROR ' + String(e).slice(0, 200)); });
-  const E = (f, a) => page.evaluate(f, a), shot = async (t) => { const f = await E(() => window.__preview.frames); await page.waitForFunction((x) => window.__preview.frames >= x, f + 5, { timeout: 120000 }); await page.screenshot({ path: path.join(OUT, `${n}_${c.stage}_${t}.jpg`), type: 'jpeg', quality: 80 }); const q = await E(() => { const q = window.__preview.quality(); return [q.calls, Math.round(q.triangles / 1000)]; }); console.log(`      ${t}: ${q[0]} pieces, ${q[1]},000 triangles`); if (q[0] > 99 || q[1] > 495 || process.env.WHO) console.log('        who makes it (pieces, thousands of triangles; the sun\'s map apart): ' + await E(whoMakes)); return q; };
+  const E = (f, a) => page.evaluate(f, a), shot = async (t) => { const f = await E(() => window.__preview.frames); await page.waitForFunction((x) => window.__preview.frames >= x, f + 5, { timeout: 120000 }); await page.screenshot({ path: path.join(OUT, `${n}_${c.stage.replace(/[^\w-]+/g, '-')}_${t}.jpg`), type: 'jpeg', quality: 80 }); const q = await E(() => { const q = window.__preview.quality(); return [q.calls, Math.round(q.triangles / 1000)]; }); console.log(`      ${t}: ${q[0]} pieces, ${q[1]},000 triangles`); if (q[0] > 99 || q[1] > 495 || process.env.WHO) console.log('        who makes it (pieces, thousands of triangles; the sun\'s map apart): ' + await E(whoMakes)); return q; };
   try {
     const ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', c.m + '.json'), 'utf8')).chapter;
     await page.goto(`http://127.0.0.1:${server.address().port}/?q=phone&step=${c.step}&mission=${c.m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
@@ -29,7 +30,7 @@ for (const [n, c] of LIST.entries()) {
     }
     if (c.conv) await E((id) => { const G = window.__preview.game._game, q = G.runner.dialogue; if (q.current && q.current !== id) G.bus.emit('SkipConversation', {}); if (!q.isQueuedOrPlaying(id)) window.__preview.game.card.play ? window.__preview.game.card.play(id) : G.runner.dialogue.play(G.runner.ctx.conversation(id), G.runner.ctx); }, c.conv);
     let was = '', lines = 0; const t0 = Date.now(); let quiet = Date.now();
-    while (Date.now() - t0 < 200000 && lines < 14 && Date.now() - quiet < 25000) {
+    while (Date.now() - t0 < 200000 && lines < 14 && Date.now() - quiet < (lines ? 25000 : 150000)) {
       const x = await E(() => window.__at()); if (!x || !x.text || x.text === was) { if (x) quiet = Date.now(); await sleep(250); if (x && x.text === was && lines) await E(() => { const G = window.__preview.game._game; G.runner.dialogue.nextLine(); }); continue; }
       was = x.text; quiet = Date.now(); await sleep(1500); lines++; console.log(`      line ${lines}: ${x.text.slice(0, 120)}`); await shot('line_' + String(lines).padStart(2, '0'));
     }
