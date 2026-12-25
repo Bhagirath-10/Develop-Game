@@ -25,11 +25,19 @@ export class PlanCard {
     return (c.def.approaches || []).map((a, i) => {
       const preps = (a.prep_missions || []).map((id) => ({ id, title: this.prepTitle(id), done: c.log.isPassed(id) }));
       const ok = (a.requires || []).every((r) => c.eval(r));
-      return { id: a.id, n: i + 1, title: c.text(a.title), change: c.text(a.change || a.description || ''), dharma: typeof a.dharma === 'number' ? a.dharma : 0, ok, preps };
+      // a way for him: what is asked besides the prep holds (the plan he made on the scouting, his side); a prep he can do: it is open now
+      const his = (a.requires || []).every((r) => r.type === 'mission_passed' || c.eval(r));
+      for (const p of preps) p.open = !p.done && his && this.prepOpen(p.id);
+      return { his, id: a.id, n: i + 1, title: c.text(a.title), change: c.text(a.change || a.description || ''), dharma: typeof a.dharma === 'number' ? a.dharma : 0, ok, preps };
     });
   }
+  prepDef(id) { const g = this.g; return (g.runner.missions && g.runner.missions[id]) || (g.campaign && g.campaign.meta && g.campaign.meta(id)) || null; }
+  // is its P on the map now (campaign.js openChain)
+  prepOpen(id) { const c = this.g.runner.ctx, d = this.prepDef(id); return !!d && ((d.availability && d.availability.requires) || []).every((r) => c.eval(r)); }
+  // what he can do first: the card named the prep of the plan he had not made, and there was no P for it on the map
+  needs() { return this.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => p.open)); }
   prepTitle(id) {
-    const g = this.g; const def = (g.runner.missions && g.runner.missions[id]) || (g.campaign && g.campaign.meta && g.campaign.meta(id));
+    const def = this.prepDef(id), g = this.g;
     return def && def.title ? shortTitle(g.text(def.title)) : '';
   }
 
@@ -50,8 +58,7 @@ export class PlanCard {
     const g = this.g, lang = this.lang, c = g.runner.ctx;
     const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     const wrap = document.createElement('div'); wrap.className = 'pc-wrap on'; wrap.dataset.ui = 'plan_card';
-    const locked = this.list.filter((w) => !w.ok);
-    const need = locked.flatMap((w) => w.preps.filter((p) => !p.done));
+    const need = this.needs();
     wrap.innerHTML = `<div class="pc" role="dialog"><small class="pc-k">${esc(aw(lang, 'head'))}</small><h2>${esc(c ? g.text(c.def.title) : '')}</h2>` +
       `<div class="pc-row n${this.list.length}">${this.list.map((w, i) => this.wayHtml(w, i, touch)).join('')}</div>` +
       (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span>${need[0].title ? `<b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'}` : `<b>${esc(aw(lang, 'prep_do'))}</b>`} ${esc(aw(lang, 'find'))}</span>` +
@@ -78,7 +85,7 @@ export class PlanCard {
     if (!w.ok) {
       const b = this.el.querySelector(`.pc-way[data-way="${id}"]`); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
       const f = this.el.querySelector('.pc-foot'); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
-      this.g.hud.toast(aw(this.lang, 'prep_do'), 2);
+      this.g.hud.toast(aw(this.lang, w.preps.some((p) => p.open) ? 'prep_do' : 'not_yours'), 2);
       return false;
     }
     this.close();
@@ -89,7 +96,7 @@ export class PlanCard {
   prepFirst() {
     const g = this.g, r = g.runner; if (!r.ctx) return false;
     // the Next line, the Next card and the gold marker go to the prep the card named (campaign.js next)
-    const need = this.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => !p.done)); if (g.campaign && need[0]) g.campaign.prefer = need[0].id;
+    const need = this.needs(); if (g.campaign && need[0]) g.campaign.prefer = need[0].id;
     this.close();
     r.dialogue.stopAll(); r.quit();
     g.hud.toast(aw(this.lang, 'find'), 4);
