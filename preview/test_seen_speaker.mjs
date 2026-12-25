@@ -22,7 +22,7 @@ async function play({ m, stages, at, conv }, rule) {
   await E(async ([m, stages, at, ch, conv, rule]) => {
     const W = window.__preview, G = W.game._game; G.progress.chapter = ch; W.game.teleport(at, 2); if (G.world.land) await G.world.land.ready(G.f0ToKm(G.heroF0()), 20000).catch(() => {}); G.triggers.accept(m); W.game.teleport(at, 2);
     if (!rule) G.speakerSeen = () => {};
-    window.__hit = null; G.bus.on('DialogueStarted', (e) => { if (e.conversation === conv && !window.__hit) { window.__hit = true; const A = G.autopilot; if (A) { A.paused = true; A.renderLeft = 1e9; } } });
+    window.__hit = null; G.bus.on('DialogueLine', () => { window.__said = performance.now(); }); G.bus.on('DialogueStarted', (e) => { if (e.conversation === conv && !window.__hit) { window.__hit = true; const A = G.autopilot; if (A) { A.paused = true; A.renderLeft = 1e9; } } });
     const nap = (x) => new Promise((r) => setTimeout(r, x)); for (const st of stages) { W.game.card.enterStage(st); for (let i = 0; i < 20 && !window.__hit; i++) { G.step(0.05); if (st !== stages.at(-1)) G.bus.emit('SkipConversation', {}); } await nap(400); }
     if (!window.__hit) W.game.autopilot({ simPerFrame: 2, realMsPerFrame: 250, honest: true, choice: 0, retries: 2 });
   }, [m, stages, at, ch, conv, rule]);
@@ -30,9 +30,9 @@ async function play({ m, stages, at, conv }, rule) {
   // from here on the game runs by itself, as in a hand that has let go of the reins; each picture is noted
   await E(() => {
     const G = window.__preview.game._game, W = window.__preview, A = G.autopilot; if (A) A.on = false; const M = G.c.heroControls.mount; for (const x of [M.driving && M.chariot, M.riding && M.horse]) if (x) x.speed = 0; M.gait = 0; G.state.speed = 0;
-    window.__rows = []; let last = null, said = 0; G.bus.on('DialogueLine', () => { said = performance.now(); }); const cam = () => [...G.camera.position.toArray(), ...G.camera.quaternion.toArray()].map((x) => +x.toFixed(4)), lent = () => !!(G.cine && G.cine.lent);
+    window.__rows = []; let last = null; const cam = () => [...G.camera.position.toArray(), ...G.camera.quaternion.toArray()].map((x) => +x.toFixed(4)), lent = () => !!(G.cine && G.cine.lent);
     const tick = () => { requestAnimationFrame(tick); const d = G.runner.dialogue, k = `${d.current} ${d.line} ${!!G.choice}`; if (k !== last) { last = k; if (G.choice) window.__pre = window.__own; window.__rows.push({ conv: d.current, line: d.line, choice: !!G.choice, t: performance.now(), sim: G.simT, secs: d.cur ? +d.lineLeft.toFixed(1) : 0, lent: 0, n: 0, start: [0, 0], worst: [0, 0], sp: d.cur && !G.choice ? (d.cur.conv.lines[d.line] || {}).speaker : null }); }
-      const r = window.__rows.at(-1); if (lent()) { r.lent = r.lent || Math.max(1, Math.round(performance.now() - (said || r.t))); const i = W.three.renderer.info.render, w = ++r.n > 12 ? r.worst : r.start; w[0] = Math.max(w[0], i.calls); w[1] = Math.max(w[1], i.triangles); } else if (!G.cine && !G.bigChoice) { window.__own = cam(); if (window.__was) window.__first = window.__own; } window.__was = lent(); if (lent()) window.__kept = window.__own; };
+      const r = window.__rows.at(-1); if (lent()) { r.lent = r.lent || Math.max(1, Math.round(performance.now() - (window.__said || r.t))); const i = W.three.renderer.info.render, w = ++r.n > 12 ? r.worst : r.start; w[0] = Math.max(w[0], i.calls); w[1] = Math.max(w[1], i.triangles); } else if (!G.cine && !G.bigChoice) { window.__own = cam(); if (window.__was) window.__first = window.__own; } window.__was = lent(); if (lent()) window.__kept = window.__own; };
     tick();
   });
   const rows = [], pic = async (n) => page.screenshot({ path: `${OUT}/${m}_step${STEP}_${n}_${tag}.jpg`, type: 'jpeg', quality: 80 }); let was = -1, thumb = false, answers = null, tap = null, quiet = 0; const T = Date.now();
@@ -67,8 +67,9 @@ for (const P of HIDDEN) {
   // (the talk goes on under the lent camera as fast as without it: the game's own seconds from its first word to the answers)
   const upTo = (r) => { const k = r.end.rows.findIndex((q) => q.choice); return k < 0 ? null : +(r.end.rows[k].sim - r.end.rows[0].sim).toFixed(1); }, each = (r) => r.end.rows.map((q, i, a) => `${q.choice ? 'answers' : `${q.conv} ${q.line}`} ${i + 1 < a.length ? (a[i + 1].sim - q.sim).toFixed(1) : '-'} s (planned ${q.secs})`).join(', ');
   console.log('  game time with it: ' + each(A)); console.log('  and without it:    ' + each(B)); ok('the talk is at most a second longer', upTo(A) !== null && upTo(B) !== null && upTo(A) - upTo(B) < 1, [upTo(A), upTo(B)]); if (said) ok('a tap on the words goes on to the next ones', !!A.tap && A.tap.ok, A.tap);
-  // (over the answers the player's camera leans a little to him, feel.js: as far as it always did, from where he left it)
-  const m = [A, B].map((r) => off(r.answers && r.answers.own, r.answers && r.answers.pre)); ok('for the answers the picture is the player\'s, as he left it, and leans as it did before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && near(m[0], m[1]))), [A.answers && A.answers.cine, A.answers && A.answers.big, ...m]);
+  // (over the answers the player's camera leans a little to him, feel.js: it stands where it stood over them before, and not a step from where he left it)
+  const now = off(A.answers && A.answers.own, B.answers && B.answers.own), m = [A, B].map((r) => off(r.answers && r.answers.own, r.answers && r.answers.pre));
+  ok('for the answers the picture is the player\'s, the same as before', !!A.answers && !A.answers.cine && (A.answers.big || (!A.answers.bars && near(now, [0, 0]) && m[0][0] < 2)), [A.answers && A.answers.cine, A.answers && A.answers.big, now, ...m]);
   ok('the answers are where they were', !!A.answers && !!B.answers && A.answers.list.length > 1 && JSON.stringify(A.answers.list) === JSON.stringify(B.answers.list), JSON.stringify(A.answers && A.answers.list).slice(0, 400) + ' before ' + JSON.stringify(B.answers && B.answers.list).slice(0, 400));
 }
 for (const P of PLAIN) {
