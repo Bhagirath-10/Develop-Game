@@ -51,7 +51,7 @@ export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.6
 export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
-const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
+const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim', 'sad']);                          // those this near the speaker turn to him
 
 // who drives whom, where the driver is a person of the mission (model `charioteer`)
 const DRIVES = { npc_krishna: 'npc_arjuna' };
@@ -141,6 +141,7 @@ export class Acting {
       if (foeRides && n.horse) this.endHorse(n);
       if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
+      if (n.mountObj && role.aboard) this.onCar(n);
       if (n.drives) this.withLord(n);
       if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
       if (n.down || n.dead || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
@@ -191,6 +192,7 @@ export class Acting {
     if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
+    if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
     if (role.mount === 'chariot' && /charioteer/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
@@ -301,10 +303,20 @@ export class Acting {
   }
   // a chariot under the warrior or the driver (prop_looks.js: the hero's chariot with its two horses)
   mountChariot(n) {
-    const c = propLook('chariot', this.g.c.heroControls); if (!c) return;
+    const c = propLook(/white/.test(n.model || '') ? 'chariot_pair_white' : 'chariot', this.g.c.heroControls); if (!c) return;
     this.mounted.chariot.add(n.id); this.counts.chariots++;
     n.mountObj = c; c.position.z = -0.05; n.obj.add(c);
     n.act.lift = CHARIOT.deck + 0.04; n.height = n.act.baseH + n.act.lift;
+  }
+
+  // who rides on another's chariot (a model "..._aboard": Arjuna behind Krishna): on its floor, behind the driver and to one side;
+  // while there is no such car (not come yet, a phone that shows fewer) he stands beside its driver's place
+  onCar(n) {
+    const a = n.act, S = n.rideOn && !n.rideOn.gone && n.rideOn.mountObj ? n.rideOn : [...this.g.npcs.values()].find((m) => m !== n && !m.gone && m.mountObj && m.role && m.role.mount === 'chariot' && !m.role.aboard && m.pos.distanceTo(n.pos) < 14); if (!a) return;
+    n.rideOn = S || null; if (!S) { a.lift = a.seatX = a.seatZ = 0; n.height = a.baseH; return; }
+    n.pos.copy(S.pos); n.yaw = S.yaw; n.speed = S.speed; n.obj.position.copy(S.obj.position); n.obj.rotation.y = S.obj.rotation.y; a.lift = CHARIOT.deck + 0.04; a.seatX = -0.3; a.seatZ = -0.36; n.height = a.baseH + a.lift;
+    // (the driver, while he speaks to him, stands turned round to him)
+    if (S.act && S.rig) { S.act.seatX = 0.16; S.act.seatZ = 0.08; S.rig.root.rotation.y = S.act.pf && S.act.pf.act === 'talk' ? -2.2 : 0; }
   }
 
   // ---------------------------------------------------------------- an act begins
@@ -479,7 +491,7 @@ export class Acting {
       rig.root.position.set(0, (on ? BED_Y + 0.08 : 0.13) * scale, -a.base + (a.baseH * 0.5));
     } else {
       if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;
-      rig.root.position.set(0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
+      rig.root.position.set((n.mountObj && a.seatX) || 0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
     }
     if (def.hop) rig.root.position.y += Math.max(0, Math.sin(a.t * 6)) * 0.08;
     if (n.horse) {

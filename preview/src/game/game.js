@@ -41,6 +41,7 @@ import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { toldShot, voiced } from './told_shot.js';
 import { setSight } from '../render/sightcut.js';
 import { cartReady, sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
@@ -1254,6 +1255,7 @@ export class Game {
   shot() {
     const w = this.cine && this.cine.who; if (!w) return null;
     const seen = viewShot(this, w) || handShot(this, w); if (seen) return seen;       // the line shows a thing (big_scenes.js) or a hand
+    if (voiced(this, w)) { const far = toldShot(this, w); if (far) return far; }       // a voice that is not there in body: wide and calm, not whoever stands near (told_shot.js)
     const { speaker, e } = w;
     if (e.conversation === 'c_the_test' && this.staged && (e.key === 'd.ch01.test.9' || e.key === 'd.ch01.test.10' || e.speaker === 'narrator')) {
       const st = this.staged; const bird = this.sceneOf(st.bird);

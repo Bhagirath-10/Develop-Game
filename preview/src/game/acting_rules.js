@@ -136,6 +136,7 @@ export function roleOf(model, localId, npcId) {
     // a chariot warrior holds his bow in the car (the archers of the epic fight from chariots)
     if (r.mount === 'chariot' && !/driver|charioteer|suta/.test(m)) { r.act = 'hold_bow'; r.props = { L: 'bow' }; }
     if (r.mount === 'chariot' && /driver|charioteer|suta/.test(m)) { r.act = 'drive'; r.props = {}; }
+    if (r.mount === 'chariot' && /_aboard$/.test(m)) r.aboard = true;          // on another's car, behind its driver (acting.js onCar)
     if (r.mount === 'horse' && r.act === 'idle') { r.act = 'hold_weapon'; r.props = { R: 'spear' }; }
     // an armoured king or prince carries his sword
     if (r.act === 'stately' && /armour|armor|_war(_|$)/.test(s)) { r.act = 'hold_weapon'; r.props = { R: 'sword' }; }
