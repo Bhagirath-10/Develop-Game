@@ -1141,7 +1141,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [16, 16],
    "note": "[EPIC] Duryodhana hides in the lake."
@@ -1169,7 +1169,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-150, 0],
+   "offset_m": [-150, 0], "set": "lake_reeds",
    "kind": "river",
    "chapters": [16, 16],
    "note": "West side. [DESIGN]"
@@ -1197,7 +1197,7 @@
    "at": {
     "poi": "dvaita_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [11, 11],
    "note": "[EPIC]"
@@ -2910,7 +2910,7 @@
    "at": {
     "poi": "kamyaka_pool"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_pool",
    "kind": "river",
    "chapters": [11, 11]
   },
