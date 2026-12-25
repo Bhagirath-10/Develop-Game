@@ -148,7 +148,7 @@ export class Acting {
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
       if (pf && !pf.loop && pf.left <= 0) { for (const k of [n.id, n.localId, n.npcId]) if (this.performs.get(k) === pf) this.performs.delete(k); }
-      a.pf = pf && (pf.loop || pf.left > 0) ? pf : null;
+      a.pf = pf && (pf.loop || pf.left > 0) && !(LIES_ON_ARROWS.test(n.model || '') && !(ACTS[pf.act] || {}).ground) ? pf : null;          // (what he was told to do on his car does not raise him from the arrows)
       const moving = n.speed > 0.05;
       // his own act now: a perform, a fight or a flight, his task, his part
       let want, why;
