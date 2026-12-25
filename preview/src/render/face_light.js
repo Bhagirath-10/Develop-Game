@@ -1,4 +1,4 @@
-// The light on the face of who speaks under the open sky by night.  A fire behind him was brighter than he was, and three
+// The light on the face of who speaks, under the open sky by night and under a roof by day.  A fire behind him was brighter than he was, and three
 // metres from the camera his face could not be told from the back of his head.  So he gets what a film gives: the light of
 // the nearest fire on his cheek, warm, from the side the fire is on; with no fire near, the moon's, cool.  It is no light
 // of its own: one sum in the people's own shader (feel_look.js, RIM_LIGHT), within two and a half metres of his face.
@@ -22,10 +22,28 @@ export function lightFace(at, eye, night, fire, moon) {
   Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: HOW * night }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: c(0), y: c(1), z: c(2) });
 }
 
+// By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
+// hall, soft and nearly white; is there none, of the nearest lamp, warm.  In a room of the story the walls give back light already (room > 1): less.
+const DAY = { hall: 0.95, room: 0.3, col: [1.0, 0.97, 0.92], lamp: [1.0, 0.76, 0.5], far: 30, high: 9 };
+let roofed = null;                       // { x, y, z, on, open: bearings }: asked once where somebody speaks, kept for all who speak near there
+function roofAt(g, at) {
+  if (roofed && Math.hypot(at.x - roofed.x, at.z - roofed.z) < 3 && Math.abs(at.y - roofed.y) < 2) return roofed;
+  const to = (x, y, z) => { const q = at.clone(); q.x += x; q.y += y; q.z += z; return q; }, R = roofed = { x: at.x, y: at.y, z: at.z, on: !g.lineOfSight(at, to(0, DAY.high, 0)), open: [] };
+  if (R.on) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (g.lineOfSight(at, to(Math.sin(a) * DAY.far, 0.3, Math.cos(a) * DAY.far))) R.open.push(a); }
+  return R;
+}
+export function lightHall(at, eye, open, lamp, w) {
+  const a0 = Math.atan2(eye.x - at.x, eye.z - at.z), side = open.slice().sort((p, q) => Math.abs(turn(p - a0)) - Math.abs(turn(q - a0)))[0], from = side !== undefined ? side : lamp ? Math.atan2(lamp.x - at.x, lamp.z - at.z) : a0 + 0.8;
+  const a = sideOf(a0, from), l = Math.hypot(1, UP), c = side === undefined && lamp ? DAY.lamp : DAY.col;
+  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l }); Object.assign(FACE.col, { x: c[0], y: c[1], z: c[2] });
+}
+
 // once a picture (game.js cameraUpdate): room: more than 1 under a roof, where the walls throw the light back (look.js fillFaces)
 let who = null, fire = null, asked = 0;
 export function faceLight(g, room) {
-  const L = g.c.looks, w = g.cine && g.cine.who, x = w && (w.speaker || w.told); if (!x || room > 1 || !L || L.byDay === undefined || L.byDay >= 1) { FACE.at.w = 0; who = null; return; }
-  const at = g.face(x), now = performance.now(); if (x !== who || now - asked > 1000) { who = x; asked = now; fire = L.fireNear ? L.fireNear(at, FIRE_M) : null; }
-  lightFace(at, g.camera.position, 1 - L.byDay, fire, L.sunDir);
+  const L = g.c.looks, w = g.cine && g.cine.who, x = w && (w.speaker || w.told); if (!x || !L || L.byDay === undefined) { FACE.at.w = 0; who = null; return; }
+  const at = g.face(x), now = performance.now(), night = 1 - L.byDay; if (x !== who || now - asked > 1000) { who = x; asked = now; fire = L.fireNear ? L.fireNear(at, FIRE_M) : null; }
+  if (night < 0.5) { const R = room > 1 ? null : roofAt(g, at); if (R && !R.on) FACE.at.w = 0; else lightHall(at, g.camera.position, R ? R.open : [], fire, (R ? DAY.hall : DAY.room) * L.byDay); return; }
+  if (room > 1) { FACE.at.w = 0; return; }
+  lightFace(at, g.camera.position, night, fire, L.sunDir);
 }

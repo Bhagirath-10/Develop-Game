@@ -41,8 +41,8 @@ export const TIMES = [
   },
   {
     name: 'morning', el: 11, az: 100, exposure: 1.05,
-    sun: [1.0, 0.82, 0.60], sunI: 3.9, env: 1.2, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
-    fog: [0.70, 0.74, 0.80], fogD: 0.00075, glow: 0.55, skyHaze: 0.5, motes: 0.7,
+    sun: [1.0, 0.76, 0.50], sunI: 4.6, env: 1.05, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
+    fog: [0.66, 0.72, 0.82], fogD: 0.00055, glow: 0.7, skyHaze: 0.5, motes: 0.7,
     grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.012, 0.005, -0.008], cool: [-0.008, 0.0, 0.012], gain: [1.0, 1.0, 0.99] },
   },
   {
@@ -53,15 +53,15 @@ export const TIMES = [
   },
   {
     name: 'evening', el: 7, az: 268, exposure: 1.3,
-    sun: [1.0, 0.68, 0.42], sunI: 3.1, env: 1.2, turbidity: 4.5, rayleigh: 2.4, mie: 0.007, mieG: 0.86,
-    fog: [0.72, 0.68, 0.70], fogD: 0.0008, glow: 0.95, skyHaze: 0.55, motes: 0.8,
+    sun: [1.0, 0.62, 0.34], sunI: 4.0, env: 1.0, turbidity: 4.5, rayleigh: 2.4, mie: 0.007, mieG: 0.86,
+    fog: [0.66, 0.66, 0.74], fogD: 0.0006, glow: 1.3, skyHaze: 0.55, motes: 0.8,
     grade: { sat: 1.05, vib: 0.1, contrast: 1.08, warm: [0.018, 0.006, -0.01], cool: [-0.01, 0.0, 0.016], gain: [1.01, 1.0, 0.98] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];
 // (Dec 25, the owner: "it still looks like a cartoon": the light of a photograph of the north Indian plain in the dry season.  The grade
 // hardly paints any more; the sun is a warm white, the shade takes the blue light of the sky, the haze is the air's own
-// blue-grey, and the film's curve is softer: phone.js filmTone)
+// blue-grey.  The film's curve is the old one, ACES: a softer one made cloth pale and black wood grey)
 
 const SKY_DIM = 0.4;
 // a time's grade under a mood (factors): duller, flatter, cooler for a sad world
@@ -345,7 +345,7 @@ export class Look {
     this.grade = new GradeEffect();
     this.dofPass = null; this.ao = null;
     if (!T.phone) {
-      this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
+      this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
       this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 2.6, luminanceSmoothing: 0.6, intensity: 0.35, radius: 0.7, levels: 7 });
       this.dof = new DepthOfFieldEffect(cam, { worldFocusDistance: 3, worldFocusRange: 2.2, bokehScale: 2.4, resolutionScale: 0.5 });
       this.dof.target = new THREE.Vector3();
@@ -538,7 +538,7 @@ export class Look {
     Object.assign(PH.haze0, { x: fc.r, y: fc.g, z: fc.b, w: t.fogD });
     Object.assign(PH.haze1, { x: gc.r, y: gc.g, z: gc.b, w: t.glow });
     Object.assign(PH.haze2, { x: this.sunDir.x, y: this.sunDir.y, z: this.sunDir.z, w: t.skyHaze });
-    Object.assign(PH.grade0, { x: g.sat, y: g.contrast });
+    Object.assign(PH.grade0, { x: g.sat, y: g.contrast, w: 0.14 + 0.14 * t.night });          // (w: the dark corners, half by day: they made a bright picture look dirty)
     Object.assign(PH.grade1, { x: g.warm[0], y: g.warm[1], z: g.warm[2] });
     Object.assign(PH.grade2, { x: g.cool[0], y: g.cool[1], z: g.cool[2] });
     Object.assign(PH.grade3, { x: g.gain[0], y: g.gain[1], z: g.gain[2], w: g.vib || 0 });
