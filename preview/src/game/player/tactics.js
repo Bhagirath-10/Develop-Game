@@ -552,7 +552,7 @@ export class Tactics {
     T.state = 'gone'; this.release(n);
     // he stands for as many men as he would have gone down for: they all run (systems.damage's count)
     const times = sys.standsFor(n);
-    n.down = true; n.fled = true; n.task = null; this.counts.fled++;
+    n.down = true; n.fled = true; n.task = 'flee'; n.flight = n.flight || { near: true, unseen: 0, ran: 0 }; n.tac.warn = null; this.counts.fled++;          // (he runs on till nobody sees him: systems.npcTask)
     for (let i = 0; i < times; i++) g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
     this.log.push(`fled ${n.id} x${times}`);
   }

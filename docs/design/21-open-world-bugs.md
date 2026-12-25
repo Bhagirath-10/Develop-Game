@@ -558,6 +558,7 @@ Later on the same branch, from pictures of the full page:
 - The standing copy of a chariot the hero has driven stays away for the rest of the mission (`game/prop_looks.js` hideDriven): it came back on the spot of his own chariot, two in one.
 - A race rival's chariot is a body of its own for the detector (`game/solid_bodies.js`). They keep lanes of their own since (`game/race_lane.js`).
 - The rider sits 6 cm higher (`game/player/mount.js` seat).
+- Who runs away and gets away counts as beaten (`down` and `fled`). He was laid flat for it in the middle of his run, 16 to 40 m from the hero: the "fallen man in the ground" of the runs sol_base and wg_solid (24 December: one and three men, 11.6 to 13.1 cm under the ground, all at 14.6 s, 14 s after they had turned to run). Now he runs on and goes when nobody sees him (`game/player/tactics.js` fled, `game/solid_bodies.js`, `game/acting.js`); check: `test_solid_rules.mjs`, "who got away", red before.
 - An act of touch that the story asks for (`n.contact` of `game/acting.js`) is on the list of deliberate contact (`EXEMPT.touch`).
 - **Still open:** a townsman's cart that stands with its pole in a wall; a follower of the test robot, which walks through houses.
 - A man knocked back does not end at a wall's face (`game/player/melee.js` knock asks `solid.clearAt`); a fallen man's feet come off the wall before he is laid, and both his sides are checked along him (`game/solid.js` offWall, lieClear). The lane case is 0 now, with no allowance for the fall.
