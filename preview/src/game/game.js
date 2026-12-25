@@ -30,7 +30,7 @@ import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
-import { lineActs, viewShot, tallness } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
+import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
 import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
@@ -393,7 +393,7 @@ export class Game {
     const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
     const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
-      obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
+      obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, faces: req.faces || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else n.yaw = yawTo(pos, this.heroF0());
@@ -512,7 +512,7 @@ export class Game {
       p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
-      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look);
+      p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look); layOn(p.look, model, (x, z) => { const y = this.ground(p.pos.clone().add(V(x, 0, z))); return y == null ? 0 : y - p.pos.y; });
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
@@ -841,7 +841,9 @@ export class Game {
       if (dHero < 60 && !n.vehicle && !n.down && !n.gone && (n.floorT = (n.floorT || 0) - dt) <= 0) { n.floorT = 2; if ((n.floorN = (n.floorN || 0) + 1) < 5) this.floorNew(n.pos); const y = this.ground(n.pos); if (y !== null && y - n.pos.y > (this.places.lift(n.pos, y) ? 0.03 : 0.3) && y - n.pos.y < 2.1) this.sys.moveThing(n, V(n.pos.x, y, n.pos.z)); }
       // where he looks
       let face = null;
+      const foe = n.faces && !(n.speed > 0.05) && this.npcByMission(n.faces);          // (spawn_npc "faces": two who fight from their chariots look at each other, not at who comes near)
       if (n.faceTarget) face = yawTo(n.pos, n.faceTarget);
+      else if (foe && !foe.gone) face = yawTo(n.pos, foe.pos);
       else if (n.speed > 0.05 && n.walkDir) face = Math.atan2(n.walkDir.x, n.walkDir.z);
       else if (n.model === 'prince' && n.task === 'train_archery' && !this.cine) {
         face = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -1045,12 +1047,13 @@ export class Game {
       if (!T.length) { a.look = null; return; }
       const c = T.reduce((v, t) => v.add(flat(t.centre).sub(flat(h))), V()).divideScalar(T.length); const yaw = Math.atan2(c.x, c.z);
       const off = Math.abs(Math.atan2(Math.sin(yaw - S.camYaw), Math.cos(yaw - S.camYaw)));
-      a.look = off > 0.35 && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
+      const up = Math.atan2(T.reduce((v, t) => v + t.centre.y, 0) / T.length - h.y - 2.2, c.length() + 4); a.up = up > 0.12 ? Math.min(0.4, up) : -0.08;          // (a mark high over him)
+      a.look = (off > 0.35 || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > 0.35 && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
     }
     const L = a.look; L.left -= dt;
     if (a.drawing || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
     S.camYaw = lerpAngle(S.camYaw, L.yaw, 1 - Math.exp(-dt * 7)); L.last = S.camYaw; if (S.speed < 0.1) S.yaw = S.camYaw;
-    if (S.camPitch < -0.08) S.camPitch += (-0.08 - S.camPitch) * (1 - Math.exp(-dt * 7));       // and up a little: the targets stand in the middle, not under the counter of arrows
+    if (S.camPitch < a.up) S.camPitch += (a.up - S.camPitch) * (1 - Math.exp(-dt * 7));       // and up a little: the targets stand in the middle, not under the counter of arrows
   }
   stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }

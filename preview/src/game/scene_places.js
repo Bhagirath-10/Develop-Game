@@ -9,7 +9,7 @@
 // Metres round the place: x east, z south (as in the scene), y up from the ground there.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Bins, kitMaterials, shed, roundHut, rng } from '../render/kit.js';
+import { Bins, kitMaterials, shed, roundHut, peepal, bush, rng } from '../render/kit.js';
 import { burns } from '../render/burning.js';
 import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
@@ -376,6 +376,13 @@ export const SETS = {
       T.awning(-13, -2, 4.4, 2.6, 2.5, C.ochre); T.awning(13, 5, 4.4, 2.6, 2.5, C.blue); T.arms(11.8, -9, -0.6, 5); T.fire(12.4, 15, 0.7); T.fire(-12.6, 13, 0.5);
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
+  // The shami tree of the hidden weapons (ch12): a great tree standing alone near the burning ground, as the critical edition has it;
+  // the bundle was in its branches.  "Climb, prince", and there was only grass.  Beside the place, so that a car has room at it
+  shami_tree: {
+    see: 760, keep: 860,          // (seen from the pastures, when the conch sounds there)
+    make(T) { const x = 5.5, z = 1, y = T.y(x, z); for (const s of peepal(T.bins, { x, y, z, r: 6, h: 13, seed: 12 })) T.solids.push([s.p.x, s.p.z, s.r]); for (const [bx, bz, s] of [[11, -10, 1.3], [12.5, -4, 1.1], [4, -13, 1.2]]) bush(T.bins, { x: bx, y: T.y(bx, bz), z: bz, s, seed: 60 + bx }); },
+    open: () => true,
+  },
 };
 Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, SETS_LATE, rooms());
 // a low hip roof with a thick edge, its eaves at y = 0
@@ -526,7 +533,7 @@ export class ScenePlaces {
   life(L, S, d, hour) {
     if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
     if (!on) { L.group.remove(L.who); L.who.userData.gone = true; L.who.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); L.who = null; return; }
-    L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, S.crowd || {}).catch(() => {});
+    L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, { ...S.crowd, ...(S.crowdIn && S.crowdIn[L.state]) }).catch(() => {});
   }
   // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
   // mission's frame) on the floor at y stands that much higher

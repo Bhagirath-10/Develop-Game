@@ -318,6 +318,7 @@
       "id": "p_gate_watch",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gate_fire", "model": "campfire_small", "location": "loc_pandava_gate_fire" },
         {
           "do": "spawn_npc",
           "id": "watch",
@@ -469,6 +470,9 @@
       "id": "p_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_four", "model": "wood_on_fire_40", "location": "loc_camp_fire_four" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -809,6 +813,9 @@
       "id": "k_gate_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_time",
           "hour": 0
@@ -910,6 +917,9 @@
       "id": "k_ditch_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -982,6 +992,9 @@
       "id": "k_ditch_staked",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"

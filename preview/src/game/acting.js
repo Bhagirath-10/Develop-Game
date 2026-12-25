@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
-import { roleOf, taskAct, lineAct, listenAct, crowdAct, stageWords, ACT_IDS } from './acting_rules.js';
+import { roleOf, taskAct, lineAct, listenAct, crowdAct, stageWords, underWay, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
 import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
@@ -157,7 +157,7 @@ export class Acting {
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
-      else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; }
+      else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; if (ACTS[want] && ACTS[want].ground && underWay(n, want, !!(g.sys && g.sys.aboard && g.sys.aboard.on.has(n)))) want = 'idle'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
       if (want === 'shoot_bow' && why === 'task' && n.model === 'prince' && g.rangeDir && (n.headTurn || Math.abs(wrap(Math.atan2(g.rangeDir.x, g.rangeDir.z) - n.yaw)) > 0.3)) want = 'hold_bow';
       if (want === 'spear_guard' && n.tac && n.tac.blade && n.tac.K.weapon !== 'spear') want = 'hold_weapon';      // (on guard after a fight: he has a sword, no spear to lean on)

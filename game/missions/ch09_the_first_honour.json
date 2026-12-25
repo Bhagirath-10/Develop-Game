@@ -209,6 +209,7 @@
       "id": "the_groom",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "cook_fires", "model": "camp_fire_x3", "location": "loc_cook_row_ip" },
         {"do": "spawn_npc", "id": "pandava_soldier", "npc": "npc_x_pandava_soldier", "model": "s_padati", "location": "loc_cook_lines_ip"},
         {"do": "spawn_npc", "id": "chedi_groom", "npc": "npc_x_chedi_groom", "model": "s_ashvapala", "location": "loc_cook_lines_ip"},
         {"do": "set_npc_task", "id": "pandava_soldier", "task": "fight_player"}
@@ -283,7 +284,7 @@
       "id": "arsonist",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "fire_setter", "npc": "npc_x_chedi_arsonist", "model": "soldier_chedi", "location": "loc_cook_lines_ip" },
+        { "do": "spawn_npc", "id": "fire_setter", "npc": "npc_x_chedi_arsonist", "model": "soldier_chedi_torch", "location": "loc_cook_lines_ip" },
         { "do": "set_npc_task", "id": "fire_setter", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_arsonist" }
       ],

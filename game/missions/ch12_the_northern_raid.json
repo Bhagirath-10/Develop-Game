@@ -59,6 +59,20 @@
       "on_enter": [
         {
           "do": "spawn_npc",
+          "id": "partha",
+          "npc": "npc_arjuna",
+          "model": "arjuna_war_white_horses",
+          "location": "loc_shami_tree"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttara_driver",
+          "npc": "npc_uttara",
+          "model": "prince_charioteer",
+          "location": "loc_shami_tree"
+        },
+        {
+          "do": "spawn_npc",
           "id": "karna",
           "npc": "npc_karna",
           "model": "karna_war",
@@ -152,20 +166,6 @@
       "id": "karna_fight",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "partha",
-          "npc": "npc_arjuna",
-          "model": "arjuna_war_white_horses",
-          "location": "loc_shami_tree"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "uttara_driver",
-          "npc": "npc_uttara",
-          "model": "prince_charioteer",
-          "location": "loc_shami_tree"
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_duel"
@@ -412,9 +412,12 @@
     {
       "id": "c_conch",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
           "speaker": "narrator",
+          "view": "partha",
+          "view_m": 11,
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_conch.1",
@@ -496,9 +499,13 @@
     {
       "id": "c_sleep",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
           "speaker": "narrator",
+          "view": "partha",
+          "view_m": 7,
+          "acts": [ { "id": "partha", "act": "aim_bow", "seconds": 20 } ],
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_northern_raid.c_sleep.1",
@@ -684,6 +691,11 @@
     "despawn_mission_entities": true,
     "keep": []
   },
+  "army": {
+    "own": { "side": "kuru", "at": "loc_matsya_north_pastures_host", "ahead_m": 0, "formation": "line", "size": 100000, "morale": 60, "chariots": 14, "horse": 16, "elephants": 4, "banners": 10 },
+    "foe": { "side": "matsya", "at": "loc_shami_tree", "formation": "line", "size": 10, "morale": 60, "chariots": 0, "horse": 0, "elephants": 0, "banners": 0 },
+    "stages": { "the_conch": "form", "karna_fight": "form", "get_out": "form", "the_wheel_off": "none", "the_sleep": "none", "drive_home": "none" }
+  },
   "sources": [
     {
       "kind": "fact",
@@ -697,6 +709,7 @@
       "kind": "design",
       "note": "Places: loc_kuru_camp_matsya = new: the Kuru army camp on the northern border of Matsya, a few kos north of Viratanagara (settlement viratanagara, region Matsya); loc_matsya_north_pastures = new: the grazing of the north herds between the camp and the city; loc_shami_tree = poi shami_tree."
     },
-    { "kind": "design", "note": "Wave 8: the wheel that comes off as Bhanu drives Karna off the field is our invention." }
+    { "kind": "design", "note": "Wave 8: the wheel that comes off as Bhanu drives Karna off the field is our invention." },
+    { "kind": "design", "note": "The Kuru host stands in ranks behind its lords in the pastures (the army block; the other side is Arjuna's car alone, no ranks), and Arjuna waits on his car at the shami tree from the first stage on, so that the conch is seen where it is blown. The size of the host is a look, not a number of the book." }
   ]
 }
