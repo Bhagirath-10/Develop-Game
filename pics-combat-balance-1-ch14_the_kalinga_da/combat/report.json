@@ -1,0 +1,150 @@
+{
+ "started": "2026-12-25T05:43:00.856Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch14_the_kalinga_day/clash, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_kalinga_day",
+      "stage": "clash",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch16_the_arrow_carrier_k/carry, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch16_the_arrow_carrier_k",
+      "stage": "carry",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       69
+      ],
+      "median": 69
+     }
+    },
+    {
+     "name": "balance ch16_the_road_of_the_women/raid, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch16_the_road_of_the_women",
+      "stage": "raid",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       13
+      ],
+      "median": 13
+     }
+    },
+    {
+     "name": "balance ch16_water_for_the_womens_tents/jars, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch16_water_for_the_womens_tents",
+      "stage": "jars",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       99
+      ],
+      "median": 99
+     }
+    },
+    {
+     "name": "balance ch17_prep_the_ditch_gap/p_looter, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch17_prep_the_ditch_gap",
+      "stage": "p_looter",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch14_the_kalinga_day/clash": {
+     "mission": "ch14_the_kalinga_day",
+     "stage": "clash",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch16_the_arrow_carrier_k/carry": {
+     "mission": "ch16_the_arrow_carrier_k",
+     "stage": "carry",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      69
+     ],
+     "median": 69
+    },
+    "ch16_the_road_of_the_women/raid": {
+     "mission": "ch16_the_road_of_the_women",
+     "stage": "raid",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      13
+     ],
+     "median": 13
+    },
+    "ch16_water_for_the_womens_tents/jars": {
+     "mission": "ch16_water_for_the_womens_tents",
+     "stage": "jars",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      99
+     ],
+     "median": 99
+    },
+    "ch17_prep_the_ditch_gap/p_looter": {
+     "mission": "ch17_prep_the_ditch_gap",
+     "stage": "p_looter",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    }
+   }
+  }
+ },
+ "passed": false
+}
