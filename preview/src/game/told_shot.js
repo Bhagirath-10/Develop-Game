@@ -45,7 +45,7 @@ function sideOf(g, s) {
 // the shot of the line spoken now, or null (then as before: scene_shot.js)
 export function toldShot(g, w) {
   if (w.wide === undefined) {
-    const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index], K = g.cine; w.wide = null; if (!line || line.view || line.hand) return null;
+    const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index], K = g.cine; w.wide = null; if (!line || line.view || line.hand || line.file) return null;
     const s = subjectOf(g, (line.text && line.text.en) || ''), old = K && K.wide; if (old && old.key === s.key && old.at.distanceTo(s.at) < 3) w.wide = old;          // (still about the same: the picture stands)
     else { const p = sideOf(g, s); if (p) { w.wide = { key: s.key, at: s.at.clone(), cam: p.c, look: p.eye, t: performance.now() }; if (K) K.wide = w.wide; } }
   }

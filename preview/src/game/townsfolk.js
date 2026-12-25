@@ -154,6 +154,9 @@ function orient(mesh, obj, [up, fwd], twist) {
 // a stand-in of the missions in plain clothes (doc 20 #12, #22: a groom with a crown, a wrestler with a spear): the
 // crowns, the gold and gems, the bows, quivers, spears and maces of the epic's people put away for good
 const EPIC_THINGS = /^(spear|cone|sphere|bow|bow_string|prop_bow|prop_bow_string|prop_arrow|arrow|arrow_glb|quiver.*|kirita.*|mukuta.*|crown.*|peacock.*|earring.*|necklace\d*|pendant|mace.*|forest_feather.*)$/i;
+// one of the epic who has left the world for the forest or the last road ("ascetic" in his mission's model): cloth of bark, brown and undyed
+export const inBark = (n) => /(^|_)ascetic(_|$)/.test(n.model || '') && /^npc_[a-z]+$/.test(n.npcId || '');
+export const BARK_CLOTHES = { Dhoti: [0.3, 0.19, 0.1], Uttariya: [0.36, 0.23, 0.12], Sash: [0.2, 0.12, 0.06], Choli: [0.24, 0.15, 0.08], Veil: [0.36, 0.23, 0.12], Turban: [0.3, 0.19, 0.1] };
 export function plainClothes(rig) {
   if (!rig) return 0;
   const away = [], epic = (name, mat) => EPIC_THINGS.test(String(name || '').replace(/\.\d+$/, '')) || JEWELS.test(String(mat || '').replace(/_glb/g, '').replace(/\.\d+$/, ''));
