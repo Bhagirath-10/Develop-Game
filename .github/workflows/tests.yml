@@ -87,6 +87,7 @@ jobs:
           node test_wall_feet.mjs
           node test_street_lanes.mjs
           node test_solid_rules.mjs
+          node test_hand_reach.mjs
           node test_runs_on.mjs
           node test_heroes_rules.mjs
           node test_elephant_rules.mjs
@@ -102,6 +103,7 @@ jobs:
           node test_river_edges.mjs
           node test_shore.mjs
           node test_scene_beasts.mjs
+          node test_told.mjs
           node test_owl.mjs
           node test_scene_near.mjs
           node test_edge_colour.mjs
@@ -113,6 +115,8 @@ jobs:
           node test_wade.mjs
           node test_island.mjs
           node test_goal_marks.mjs
+          node test_dry.mjs
+          node test_dry_people.mjs
           node test_scene_speakers.mjs
           node test_last_scene.mjs
           node test_countdown.mjs
@@ -134,12 +138,19 @@ jobs:
           node test_raw_names.mjs
           node test_press.mjs
           node test_chase_start.mjs
+          node test_world_people.mjs
+          node test_scene_load.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_by_reading.mjs
           node test_apart.mjs
           node test_asides.mjs
           node test_carry_cut.mjs
+          node test_arrow_bed.mjs
+          node test_boat_loads.mjs
+          node test_disguise.mjs
+          node test_labels.mjs
+          node test_rings.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

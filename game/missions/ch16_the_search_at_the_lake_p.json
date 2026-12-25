@@ -897,6 +897,8 @@
       "lines": [
         {
           "speaker": "npc_yudhishthira",
+          "view": "duryodhana",
+          "shot": "two",
           "view": "npc_duryodhana",
           "view_m": 5.5,
           "mood": "stern",
@@ -917,6 +919,8 @@
         },
         {
           "speaker": "npc_yudhishthira",
+          "view": "duryodhana",
+          "shot": "two",
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_water.3",

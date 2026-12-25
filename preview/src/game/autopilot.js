@@ -289,7 +289,10 @@ export class Autopilot {
     this.jump(q); this.look(p);
     return false;
   }
-  face(p) { const g = this.g; const h = g.heroF0(); g.state.yaw = g.state.camYaw = Math.atan2(p.x - h.x, p.z - h.z); }
+  // (with the reins in his hands he turns his head, not the team: a standing team that swung round by 40 degrees in a step, as no player
+  // can turn it, had its corner in the man who lay beside it)
+  driving() { const m = this.g.c.heroControls && this.g.c.heroControls.mount; return m && m.driving && m.chariot ? m : null; }
+  face(p) { const g = this.g; const h = g.heroF0(), a = Math.atan2(p.x - h.x, p.z - h.z); g.state.camYaw = a; if (!this.driving()) g.state.yaw = a; }
   // the same on the way there: one who drives or rides himself turns his team himself (faced to the place at every look, it stood at a
   // corner for 200 seconds and never got round)
   look(p) { if (!(this.opts.honest && this.feet.seat)) this.face(p); }
@@ -342,7 +345,11 @@ export class Autopilot {
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     const r = Math.min(o.radius(5), String(id).startsWith('loc_') && this.g.wadeRing ? this.g.wadeRing(this.g.f0ToKm(p), o.radius(5)) : 1e9) * 0.5;          // (out of the water first: game.js wadeRing)
     if (this.watched(p)) { this.sneakTo(p, o.radius(5), dt, o.def.id); return; }      // someone must not see the player now
-    if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) { this.near(id, r, o.def.id); return; }      // to the place in one jump
+    if (!this.opts.honest && flat(p).distanceTo(flat(this.g.heroF0())) > 60) {      // to the place in one jump
+      // on wheels to the last metres before it, and those he drives (put down beside the man he goes to, the team stood in a post at the palace)
+      const m = this.driving(); if (m && this.feet.skip(p, 45) > 0) { this.teleports++; this.why = `${o.def.id}: the last metres with the team`; return; }
+      this.near(id, r, o.def.id); return;
+    }
     this.travel(p, this.speedFor(o), dt, r, o.def.id);
   }
   // a stealth objective runs and someone looks out near here or near p

@@ -4,6 +4,7 @@
 // When the mission puts the hero on that vehicle (PlayerVehicleChanged), the standing copy is hidden: he drives his.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { whiten } from './acting_animals.js';
 import { makeChariot, makeHorse, loadHorse, CHARIOT } from './player/mount.js';
 
 // whole vehicles only (not a wheel, a wreck, a column of six or a caravan, which stay what they were)
@@ -28,6 +29,7 @@ export function propLook(model, hc) {
     loadHorse(hc.base, hc.world).then((g) => {
       const hs = [makeHorse(g), makeHorse(g)];
       hs[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ - hs[0].minZ); hs[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ - hs[1].minZ);
+      if (/white/.test(model)) for (const x of hs) x.o.traverse((c) => { if (c.isMesh) whiten(c); });          // (Arjuna's horses)
       for (const x of hs) C.g.add(x.o); C.g.userData.car.horses = hs;
     }).catch(() => {});
   }
