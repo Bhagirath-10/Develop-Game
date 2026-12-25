@@ -162,7 +162,7 @@ let sceneF = -9;
 const mustBe = (L) => Math.max(SCENE[0], Math.min(SCENE[1], L.filter((x) => x[0] <= -150).length));
 function wholeInScene(I) {
   if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, first = crowd.frame - sceneF > 1, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length; sceneF = crowd.frame;
-  if (since === 2 || first) {
+  if (since === 2 || first || crowd.again && since < 12) {          // (again: the houses behind the walls have just gone out of the picture, town_hidden.js: there is more room)
     const W = L.map((x) => weigh(x[1])); let t = I.triangles, n = I.calls; L.forEach((x, i) => { if (x[1].detailOn !== false) { t -= W[i][0]; n -= W[i][1]; } });
     const must = mustBe(L); for (sceneN = 0; sceneN < Math.min(SCENE[1], L.length); sceneN++) { t += W[sceneN][0]; n += W[sceneN][1]; if (sceneN >= must && (t > ROOM[0] || n > ROOM[1])) break; }
     sceneN = Math.max(must, sceneN);
