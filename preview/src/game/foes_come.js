@@ -22,7 +22,7 @@ export function comes(x) {
 }
 
 export class FoesCome {
-  constructor(sys) { this.s = sys; this.log = []; }
+  constructor(sys) { this.s = sys; this.log = []; for (const k of ['MissionRetry', 'MissionEnded', 'ObjectiveEnded', 'ObjectiveCompleted']) sys.g.bus.on(k, () => { this.first = null; }); }          // (after a Retry they come to where he stands then)
   get g() { return this.s.g; }
   // the goals that last, now
   goals() { const c = this.s.ctx; return c ? c.runner.tracker.active.filter((o) => o.state === 'active' && TIMED.test(o.def.type)).map((o) => o.def) : []; }
@@ -73,7 +73,8 @@ export class FoesCome {
     for (const d of this.goals()) {
       const to = this.guarded(d); if (!to) continue; let i = 0;
       for (const x of [...g.npcs.values()]) {
-        if (x.cameFor === d.id || !this.owns(d, x)) continue; const D = Math.min(flat(x.pos).distanceTo(flat(to)), flat(x.pos).distanceTo(flat(g.heroF0()))); x.cameFor = d.id;
+        if (x.cameFor === s.ctx.stageId || !this.owns(d, x)) continue; const D = Math.min(flat(x.pos).distanceTo(flat(to)), flat(x.pos).distanceTo(flat(g.heroF0()))); x.cameFor = s.ctx.stageId;          // (once a stage: two goals that last side by side had sent the same men again and again)
+       
         if (D > FAR_M) this.send(d, x, to, i++); else if (D > 30 && !this.sneaks()) this.go(d, x, comes(x));
       }
     }

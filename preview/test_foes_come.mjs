@@ -76,5 +76,9 @@ const wrong = sent.filter((x) => x.wet || x.m < 45 || x.m > 125 || !(x.way < 130
 const open = sent.filter((x) => x.seen && !x.big && !x.ahead); say('nobody appears before the player\'s eyes on foot', !open.length, open);
 say('who belongs to a defeat goal of the stage stays where that goal has him', !now.some((r) => r.moved.length), now.filter((r) => r.moved.length).map((r) => [r.at, r.moved]));
 const ch = now.filter((r) => r.charges); say('the charges come one after the other, all of them, inside the time', ch.every((r) => r.charges.at.length === r.charges.asked && r.charges.at.every((t, i, a) => !i || t - a[i - 1] >= 12)) && (ONLY || ch.length > 0), ch.map((r) => [r.at, r.charges]));
+// a Retry, a saved game: the stage begins anew with new men, he may stand elsewhere: they are sent once, and to him
+{ const twice = [], gone = []; for (const r of now.filter((x) => x.sent.length)) { const [id, sid] = r.at.split('/'), d = read(`missions/${id}.json`), st = d.stages.find((x) => x.id === sid), at = places(d).get(sid), one = stage(d, st, at, true), F = one.F, was = one.own.map((x) => x.pos.clone()); for (let i = 0; i < 40; i++) F.update(1); if (one.own.some((x, i) => d2(x.pos, was[i]) > 0.01) || F.log.length !== one.sent.length) twice.push(r.at);
+    const km = { x: at.x + 0.03, y: at.y + 0.012 }, two = stage(d, st, km, true); if (!two || !(two.first <= 20) || two.sent.length !== one.sent.length) gone.push([r.at, two && two.first]); }
+  say('nobody is sent twice', !twice.length, twice); say('after a Retry from another spot they come again, to where he stands', !gone.length, gone); }
 if (process.env.PROVE !== '0') { const old = all(false).filter((r) => !(r.first <= 20)); say('PROOF: without the line these stood where the file has them', old.length >= (ONLY ? 0 : 8), old.map((r) => `${r.at} ${r.stood} m`)); }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

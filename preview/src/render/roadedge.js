@@ -92,6 +92,6 @@ export async function roadEdge(road, ground, group, { step = 10, size = 1000, lo
   // the road's own material, see-through; from above only (from below, over a far edge, it was a dark sliver)
   const mat = road.material.clone(); mat.transparent = true; mat.depthWrite = false; mat.vertexColors = true; mat.side = THREE.FrontSide; mat.name = 'road_edge';
   mat.onBeforeCompile = road.material.onBeforeCompile; mat.customProgramCacheKey = road.material.customProgramCacheKey;
-  const mesh = new THREE.Mesh(f, mat); mesh.name = 'road_edge'; mesh.receiveShadow = true; mesh.renderOrder = 4; mesh.raycast = () => {}; mesh.userData.at = at; mesh.userData.ends = ends; mesh.userData.bank = bank; mesh.userData.tris = idx.length / 3;
+  const mesh = new THREE.Mesh(f, mat); mesh.name = 'road_edge'; mesh.receiveShadow = true; mesh.renderOrder = -4; mesh.raycast = () => {}; mesh.userData.at = at; mesh.userData.ends = ends; mesh.userData.bank = bank; mesh.userData.tris = idx.length / 3;
   return mesh;
 }

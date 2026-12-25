@@ -6,7 +6,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), TYPES = (process.env.TYPES || 'defend,survive').split(','), ONLY = (process.env.GOALS || '').split(/[;,]/).filter(Boolean);
-const PICS = (process.env.PICS || '').split(',').filter(Boolean).map(Number), OUT = path.join(HERE, 'out/idle_goals'); if (PICS.length) fs.mkdirSync(OUT, { recursive: true });          // (PICS=10,20,40: a picture so many seconds after the goal began)
+const PICS = (process.env.PICS === 'foe' ? '' : process.env.PICS || '').split(',').filter(Boolean).map(Number), FOE = process.env.PICS === 'foe', OUT = path.join(HERE, 'out/idle_goals'); if (PICS.length || FOE) fs.mkdirSync(OUT, { recursive: true });          // (PICS=10,20,40: a picture so many seconds after the goal began)
 const next = (S, n) => (Array.isArray(n) ? n : [n]).map((x) => (x && x.goto) || x).filter((x) => S.has(x));
 const wayTo = (m, st) => { const S = new Map(m.stages.map((x) => [x.id, x])), from = new Map([[m.start_stage || m.stages[0].id, null]]); for (const id of from.keys()) for (const t of next(S, S.get(id).next)) if (!from.has(t)) from.set(t, id); const way = []; for (let id = from.get(st); id; id = from.get(id)) way.unshift(id); return way; };
 if (!process.env.PART && !ONLY.length && !process.env.LIST) { console.log('a measurement, not a check: PASSED without looking (give PART=1/4 or GOALS=...)'); process.exit(0); }
@@ -27,7 +27,7 @@ if (process.env.LIST) { for (const x of list) console.log(`${x.at} ${x.sec} s`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), server = await serve(0), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let page = null, ctx = null, open = null, bad = 0; const t00 = Date.now();
 async function pageFor(m, chapter, side) {
-  if (open === m) return; if (ctx) await ctx.close().catch(() => {}); ctx = await browser.newContext({ viewport: PICS.length ? { width: 960, height: 440 } : { width: 640, height: 300 }, hasTouch: true }); page = await ctx.newPage(); page.setDefaultTimeout(120000);
+  if (open === m) return; if (ctx) await ctx.close().catch(() => {}); ctx = await browser.newContext({ viewport: PICS.length || FOE ? { width: 844, height: 390 } : { width: 640, height: 300 }, hasTouch: true }); page = await ctx.newPage(); page.setDefaultTimeout(120000);
   await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
   await page.evaluate(({ chapter, side }) => { const W = window.__preview, g = W.game._game; g.progress.chapter = Number(chapter) || g.progress.chapter; if (side) g.flags.set('dharma.side', side);
     W.game.autopilot({ simPerFrame: 2, realMsPerFrame: 220, stuckSimS: 1e9, retries: 0 });
@@ -58,6 +58,10 @@ async function pageFor(m, chapter, side) {
       const S = g.sys, me = g.heroF0();
       if (S.mg && !S.mgHidden) say('small game'); if (S.rings.on && S.rings.on.list.length) say('ring', S.rings.on.kind); if (S.crowdPress.on) say('crowd', S.crowdPress.on.kind); if (S.dangers.front) say('fire front'); if (S.dangers.falls && S.dangers.falls.list && S.dangers.falls.list.length) say('falling beam');
       if (S.heroHp < J.hp - 0.5) { say('blow'); J.blows++; if (S.heroHp <= 1.5 && !J.dead) J.dead = Math.round(J.t - J.since); } if (S.heroHp <= 1.5) S.heroHp = 100; J.hp = S.heroHp;
+      // PICS=foe: he looks at the one who comes; a picture as he is on his way, as he is there, and as he turns back.   DODGE=1: he only steps aside
+      const mine = [...g.npcs.values()].filter((n) => n.cameFor === J.stage && !n.gone && !n.down).sort((a, b) => flat(a.pos, me) - flat(b.pos, me))[0];
+      if (mine && J.pics) { const d = flat(mine.pos, me), C = mine.comes, k = C && C.back ? 'turned' : C && C.t > 2 ? 'on_the_way' : d < 5 ? 'there' : null; if (k && !(k === 'turned' && C.t < 2)) J.moment = k; g.state.camYaw = Math.atan2(mine.pos.x - me.x, mine.pos.z - me.z); if (!J.dodge) g.state.yaw = g.state.camYaw; }
+      if (J.dodge) { const near = S.foes().filter((n) => n.tac && !(n.comes && n.comes.back)).sort((a, b) => flat(a.pos, me) - flat(b.pos, me))[0], d = near ? flat(near.pos, me) : 99; if (d < 7) { const a = Math.atan2(me.x - near.pos.x, me.z - near.pos.z) + (J.side = J.side || 1) * 1.2, p = me.clone(); p.x += Math.sin(a) * 5; p.z += Math.cos(a) * 5; ap.travel(p, 3.6, dt, 0.5, 'he steps aside'); } }
       if ((J.look = (J.look || 0) + dt) < 0.3) return; const step = J.look; J.look = 0;
       const wards = o.def.target ? S.entities(o.def.target) : [];
       for (const n of g.npcs.values()) { if (n.gone || !n.pos) continue; const was = J.pos.get(n.id); J.pos.set(n.id, { x: n.pos.x, z: n.pos.z, hp: n.hp }); if (n.down || n.dead) continue; const d = flat(n.pos, me), v = was ? flat(n.pos, was) / step : 0, name = n.localId || n.npcId || n.id;
@@ -70,7 +74,7 @@ async function pageFor(m, chapter, side) {
   }, { chapter, side }); open = m;
 }
 for (const x of list) {
-  const t0 = Date.now(); let R = null, shot = 0;
+  const t0 = Date.now(); let R = null, shot = 0; const taken = new Set();
   try {
     await pageFor(x.m, x.chapter, x.side);
     await page.evaluate(async ({ x }) => {
@@ -79,9 +83,11 @@ for (const x of list) {
       const quiet = async () => { for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded && !n.gone); i++) await wait(500); };
       for (const id of x.way) { if (at(x.stage)) break; if (!at(id)) W.game.army().jump(id); await wait(900); await quiet(); for (let i = 0; i < 20 && g.choice; i++) { const c = document.querySelector('.g-choice'); if (c) c.click(); await wait(100); } }
       if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); g.autopilot.paused = true; await wait(600); await quiet();          // (his clock stands till everybody is loaded: the goal is looked at from its first second)
-      window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9 }; g.autopilot.paused = false;
-    }, { x });
-    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, sent: (window.__preview.game._game.sys.foesCome || { log: [] }).log.slice(-6), foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); while (R && R.since && PICS.length > shot && R.t - R.since >= PICS[shot]) await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${PICS[shot++]}.jpg`), type: 'jpeg', quality: 75 }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
+      window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9, pics: x.pics, dodge: x.dodge }; g.autopilot.paused = false;
+    }, { x: { ...x, pics: FOE, dodge: !!process.env.DODGE } });
+    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, moment: J.moment, sent: (window.__preview.game._game.sys.foesCome || { log: [] }).log.slice(-6), foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); while (R && R.since && PICS.length > shot && R.t - R.since >= PICS[shot]) await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${PICS[shot++]}.jpg`), type: 'jpeg', quality: 75 });
+      if (FOE && R && R.moment && !taken.has(R.moment)) { taken.add(R.moment); await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${process.env.DODGE ? 'dodge_' : ''}${taken.size}_${R.moment}.jpg`), type: 'jpeg', quality: 80 }); }
+      if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
   } catch (e) { R = { end: 'error: ' + String(e && e.message || e).slice(0, 160) }; open = null; }
   const n = (v) => (typeof v === 'number' ? Math.round(v) : v), ran = R && R.len !== undefined; if (!ran) bad++;
   console.log('idle ' + JSON.stringify({ at: x.at, type: x.type, sec: x.sec, ran: ran ? n(R.len) : null, first: ran ? (R.first === undefined ? 'never' : n(R.first)) : null, nothing: ran ? n(R.gap) : null, from_to: ran ? R.gapAt.map(n) : null, end: R && R.end, dead_at: R && R.dead, blows: R && R.blows, nearest_foe_m: R && R.foe, sent: R && R.sent, seat: R && R.seat, beside: R && R.beside, ward: R && R.ward, round: R && R.round, what: R && R.what && Object.fromEntries(Object.entries(R.what).map(([k, v]) => [k, Math.round(v * 10) / 10])), params: x.params, stage_fails: x.fails, flags: x.flags, text: x.text, real_s: Math.round((Date.now() - t0) / 1000) }));
