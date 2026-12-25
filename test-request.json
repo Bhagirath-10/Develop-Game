@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "crowns-phone",
+   "file": "test_crowns.mjs",
+   "env": {
+    "CROWN_Q": "phone"
+   }
+  }
+ ]
+}
