@@ -1085,7 +1085,7 @@ export class MissionWorld {
     const c = this.ctx; if (!c) return;
     const p = e.params || {};
     const mg = { minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
-    let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i));
+    let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i), `${this.g.def && this.g.def.id}/${e.objectiveId}`);
     if (!R) {
       R = { words: ['word', 'for', 'word', 'as', 'it', 'was', 'given'] };
       this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / verses / message_text / message_flag): placeholder words`);
@@ -1141,7 +1141,7 @@ export class MissionWorld {
     const title = `${mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
     const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
     const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
-    const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
+    const head = mg.learn ? mg.words.map((w, i) => (mg.asks ? mg.asks[i] + ' ' : '') + say(w)).join(long || mg.asks ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
     // (for a thumb: 44 px high and 8 px apart, short words side by side; a slip counts as a wrong word, and the third can cost the mission)
     const under = long && !mg.learn, size = touch ? `min-width:72px;min-height:44px;padding:4px 14px;${under ? 'text-align:left' : 'flex:1 1 0'}` : `margin:3px;padding:5px 12px${under ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}`;
     const btn = (t, k) => `<button type="button" data-w="${k}" style="${size};font:15px/1.25 system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${t}</button>`;
