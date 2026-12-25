@@ -262,7 +262,8 @@ function* before(tight) { for (const a of [0.45, -0.45, 0.85, -0.85, 0, 1.25, -1
 // the pictures to choose from, the best first
 function* ways(g, speaker, listener, told, kind) {
   // who lies there (a dying king, Bhishma on the arrows): low beside his head, never along his legs, where one saw his cloth and a hand
-  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95]]) for (const a of [1.75, -1.75, 2.2, -2.2, 1.3, -1.3, 2.8]) yield { a, r: d, rise, lies: true, close: !!kind };
+  if (liesThere(speaker)) for (const [d, rise] of told ? [[2.4, 0.9], [1.6, 0.9]] : kind ? [[1.3, 0.55], [1.1, 0.95], [1.2, 1.4]] : [[1.9, 0.75], [1.3, 0.55], [1.1, 0.95], [1.2, 1.4]]) for (const a of [1.75, -1.75, 2.2, -2.2, 2.8, -2.8, 1.6, -1.6])          // (never from his feet: the grandsire's last words were spoken by his cloth and his soles)
+      yield { a, r: d, rise, lies: true, close: !!kind };
   if (told) { for (const r of [3.2, 2.4]) for (const a of [0.6, -0.6, 1.05, -1.05, 0.2, 1.5, -1.5]) yield { a, r }; return; }
   if (kind === 'low') {
     // from the side where the sun stands behind him, as near to it as his face is still seen
