@@ -184,6 +184,11 @@
         {
           "do": "fade_out"
         },
+        {"do": "spawn_prop", "id": "drupada_device", "model": "drupada_device_turning", "location": "loc_svayamvara_field"},
+        {"do": "despawn", "id": "dirghabahu"},
+        {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kosala_seat"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kosala_seat"},
         {
           "do": "set_time",
           "hour": 9
@@ -216,7 +221,8 @@
           },
           "target": "obj_kosala_seat",
           "location": "loc_kosala_seat",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"start_at": "loc_field_east_gate"}
         }
       ],
       "next": "hold_the_crowd"
@@ -229,18 +235,21 @@
           "type": "defend",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.hold",
-            "en": "Keep the crowd off the king's seat. Push, do not strike.",
-            "hi": "भीड़ को राजा के आसन से दूर रखो। धकेलो, मारो मत।"
+            "en": "Guard the king's seat. Stand in the crowd's way!",
+            "hi": "राजा का आसन बचाओ। भीड़ के बीच में खड़े हो!"
           },
           "target": "obj_kosala_seat",
-          "time_limit_s": 90,
+          "time_limit_s": 60,
           "params": {
             "push_only": true,
-            "strike_flag": "ch05.struck_crowd"
+            "strike_flag": "ch05.struck_crowd",
+            "press": {"who": "npc_a_townsman", "n": 4, "limit": 4, "lost_flag": "ch05.seat_lost"}
           }
         }
       ],
-      "next": "the_contest"
+      "next": "the_contest",
+      "checkpoint": true,
+      "fail": [{ "id": "seat_lost", "when": { "type": "flag", "flag": "ch05.seat_lost", "equals": true }, "reason": { "key": "m.ch05_the_bow_contest.f.seat_lost", "en": "The crowd pushed the king of Kosala off his seat.", "hi": "भीड़ ने कोसल नरेश को आसन से गिरा दिया।" } }]
     },
     {
       "id": "the_contest",
@@ -308,6 +317,8 @@
           "model": "suta",
           "location": "loc_svayamvara_field"
         },
+        {"do": "spawn_npc", "id": "priest", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_svayamvara_field"},
+        {"do": "spawn_npc", "id": "student", "npc": "npc_a_brahmin_student", "model": "brahmin", "location": "loc_svayamvara_field"},
         {
           "do": "play_cutscene",
           "conversation": "c_contest"
@@ -334,6 +345,8 @@
       "id": "the_brawl",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "drupada_device"},
+        {"do": "spawn_prop", "id": "drupada_device", "model": "drupada_device_hit", "location": "loc_svayamvara_field"},
         {
           "do": "play_dialogue",
           "conversation": "c_order"
@@ -390,7 +403,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.break_line",
             "en": "Fight through Drupada's guards with the butt of your spear (4). No one dies today.",
-            "hi": "भाले के पिछले सिरे से द्रुपद के रक्षकों से लड़ते हुए आगे बढ़ो (4)। आज कोई नहीं मरेगा।"
+            "hi": "आज कोई नहीं मरेगा। भाले के पिछले सिरे से द्रुपद के रक्षकों को हटाओ (4)।"
           },
           "target": "obj_panchala_guards",
           "count": 4,
@@ -400,7 +413,7 @@
           }
         }
       ],
-      "next": "peace"
+      "next": "the_stampede"
     },
     {
       "id": "shield_brahmins",
@@ -462,6 +475,40 @@
           }
         }
       ],
+      "next": "the_stampede"
+    },
+    {
+      "id": "the_stampede",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "lost_boy", "npc": "npc_x_trampled_boy", "model": "townsman", "location": "loc_svayamvara_field" },
+        { "do": "start_timer", "timer": "crush", "seconds": 120 },
+        { "do": "start_timer", "timer": "crush_fast", "seconds": 80 },
+        { "do": "play_dialogue", "conversation": "c_stampede" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch05b.stampede", "en": "Get him out. The crowd runs east.", "hi": "उसे निकालो। भीड़ पूरब भाग रही है।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "save_boy",
+          "type": "escort",
+          "hud": { "key": "m.ch05b.o.boy", "en": "Get the boy to the east gate, through the crowd!", "hi": "लड़के को भागती भीड़ से बचाकर पूर्वी द्वार तक ले जाओ!" },
+          "target": "obj_lost_boy",
+          "location": "loc_field_east_gate",
+          "radius_m": 8,
+          "params": { "max_gap_m": 15, "start_at": "loc_svayamvara_field", "stampede": {"who": "npc_a_townsman", "n": 4} }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_trampled",
+          "when": { "type": "timer_expired", "timer": "crush" },
+          "reason": { "key": "m.ch05b.f.boy", "en": "You lost the boy in the crowd.", "hi": "भीड़ में लड़का खो गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "crush" }, { "do": "stop_timer", "timer": "crush_fast" } ],
       "next": "peace"
     },
     {
@@ -484,7 +531,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_peace"
+            "conversation": "c_peace",
+            "start_at": "loc_svayamvara_field"
           }
         }
       ],
@@ -493,13 +541,13 @@
     {
       "id": "aftermath",
       "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"},
+        {"do": "despawn", "id": "dirghabahu"},
+        {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"},
         {
           "do": "set_blip",
           "id": "npc_o_dirghabahu"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_aftermath"
         }
       ],
       "objectives": [
@@ -513,9 +561,11 @@
           },
           "target": "npc_o_dirghabahu",
           "location": "loc_kings_camp_kampilya",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"cut_to_m": 80, "settle_s": 6}
         }
       ],
+      "on_exit": [{"do": "play_dialogue", "conversation": "c_aftermath"}],
       "next": "pass"
     }
   ],
@@ -605,8 +655,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_the_bow_contest.c_wager.1",
-            "en": "Fifteen days the kings have feasted, and fifteen days their men have argued who is the best shot. Today we settle it.",
-            "hi": "पंद्रह दिन राजाओं ने भोज किया, और पंद्रह दिन उनके लोग बहस करते रहे कि सबसे अच्छा निशानेबाज़ कौन है। आज फ़ैसला होगा।"
+            "en": "Fifteen days we argued: who is the best shot? Today we settle it.",
+            "hi": "पंद्रह दिन सब बहस करते रहे कि सबसे अच्छा निशानेबाज़ कौन है। आज निर्णय होगा।"
           }
         },
         {
@@ -667,7 +717,8 @@
             "key": "d.ch05_the_bow_contest.c_contest.1",
             "en": "Hear me, kings assembled! Here is the bow, here are the arrows, and there is the target. Strike it through the opening of the device with five sharp arrows.",
             "hi": "सुनो, एकत्र राजाओ! यह धनुष है, ये बाण हैं, और वह लक्ष्य है। यंत्र के छिद्र में से पाँच तीखे बाणों से उसे भेदो।"
-          }
+          },
+          "view": "drupada_device"
         },
         {
           "speaker": "npc_dhrishtadyumna",
@@ -676,16 +727,21 @@
             "key": "d.ch05_the_bow_contest.c_contest.2",
             "en": "Whoever does this, of good birth, strong and handsome, my sister Krishnaa will be his wife. I do not speak falsely.",
             "hi": "जो यह करेगा, उत्तम कुल का, बलवान और सुदर्शन, मेरी बहन कृष्णा उसकी पत्नी होगी। मैं असत्य नहीं कहता।"
-          }
+          },
+          "view": "draupadi",
+          "view_m": 4,
+          "acts": [{"id": "draupadi", "act": "stately"}]
         },
         {
           "speaker": "npc_a_bard",
           "mood": "calm",
           "text": {
             "key": "d.ch05_the_bow_contest.c_contest.3",
-            "en": "One by one the kings came down to the bow. Many could not even bring it to the string. The bow threw them, and their crowns rolled in the dust.",
-            "hi": "एक-एक कर राजा धनुष तक आए। बहुत-से तो उस पर प्रत्यंचा तक न ला सके। धनुष ने उन्हें पटक दिया, और उनके मुकुट धूल में लुढ़क गए।"
-          }
+            "en": "One by one the kings failed. The bow threw them into the dust.",
+            "hi": "एक-एक कर राजा आए। बहुत-से प्रत्यंचा भी न चढ़ा सके। धनुष ने उन्हें धूल में पटक दिया।"
+          },
+          "view": "drupada_device",
+          "view_m": 12
         },
         {
           "speaker": "npc_o_kshema",
@@ -712,7 +768,10 @@
             "key": "d.ch05_the_bow_contest.c_contest.6",
             "en": "Then Karna of Anga came down to the bow. The bards of later days tell what happened next in two ways. All of them agree on this: he set the bow down, and walked back to his seat with his head high.",
             "hi": "फिर अंग के कर्ण धनुष के पास आए। बाद के भाट आगे की बात दो तरह से सुनाते हैं। एक बात पर सब सहमत हैं: उन्होंने धनुष रख दिया, और सिर ऊँचा किए अपने आसन पर लौट गए।"
-          }
+          },
+          "view": "karna",
+          "view_m": 6,
+          "acts": [{"id": "karna", "act": "hold_bow"}]
         },
         {
           "speaker": "p_sainik",
@@ -721,7 +780,9 @@
             "key": "d.ch05_the_bow_contest.c_contest.7",
             "en": "Among the brahmins. Look. One of them is standing up.",
             "hi": "ब्राह्मणों के बीच। देखो। उनमें से एक खड़ा हो रहा है।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 7
         },
         {
           "speaker": "npc_a_priest",
@@ -748,7 +809,10 @@
             "key": "d.ch05_the_bow_contest.c_contest.10",
             "en": "He walked round the bow, bowed his head, and strung it in the blink of an eye. He took up the five arrows.",
             "hi": "उसने धनुष की परिक्रमा की, सिर झुकाया, और पलक झपकते प्रत्यंचा चढ़ा दी। उसने पाँचों बाण उठाए।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 5,
+          "acts": [{"id": "arjuna", "act": "aim_bow"}]
         },
         {
           "speaker": "npc_a_bard",
@@ -757,7 +821,10 @@
             "key": "d.ch05_the_bow_contest.c_contest.11",
             "en": "The target fell through the opening of the device to the ground. Drums and conches filled the sky, and the brahmins waved their upper cloths.",
             "hi": "लक्ष्य यंत्र के छिद्र से होकर धरती पर आ गिरा। आकाश नगाड़ों और शंखों से भर गया, और ब्राह्मणों ने अपने उत्तरीय लहराए।"
-          }
+          },
+          "view": "drupada_device",
+          "view_m": 15,
+          "acts": [{"id": "arjuna", "act": "shoot_bow"}]
         },
         {
           "speaker": "npc_a_bard",
@@ -766,7 +833,10 @@
             "key": "d.ch05_the_bow_contest.c_contest.12",
             "en": "The daughter of Drupada came down with a white garland, placed it on the brahmin, and stood beside him.",
             "hi": "द्रुपद की पुत्री श्वेत माला लेकर उतरीं, उसे ब्राह्मण के गले में डाला, और उसके पास खड़ी हो गईं।"
-          }
+          },
+          "view": "draupadi",
+          "view_m": 4,
+          "acts": [{"id": "draupadi", "act": "give", "target": "arjuna"}]
         },
         {
           "speaker": "p_sainik",
@@ -851,7 +921,7 @@
           "text": {
             "key": "d.ch05_the_bow_contest.c_order.choice.shield",
             "en": "Let the kings fight their own quarrel. I go to the brahmins.",
-            "hi": "राजा अपना झगड़ा खुद लड़ें। मैं ब्राह्मणों के पास जाता हूँ।"
+            "hi": "राजा अपना झगड़ा ख़ुद लड़ें। मैं ब्राह्मणों के पास जाता हूँ।"
           },
           "effects": [
             {
@@ -871,7 +941,8 @@
           ],
           "then": "c_shield"
         }
-      ]
+      ],
+      "max_distance_m": 150
     },
     {
       "id": "c_follow",
@@ -914,7 +985,10 @@
             "key": "d.ch05_the_bow_contest.c_peace.1",
             "en": "Two brahmins stood before Drupada. The big one tore up a tree and held it like a mace. The archer stood beside him, the bow still in his hand.",
             "hi": "दो ब्राह्मण द्रुपद के आगे खड़े हो गए। बड़े वाले ने एक पेड़ उखाड़ लिया और उसे गदा की तरह थाम लिया। धनुर्धर धनुष हाथ में लिए उसके पास खड़ा रहा।"
-          }
+          },
+          "view": "bhima",
+          "view_m": 6,
+          "acts": [{"id": "bhima", "act": "fight"}, {"id": "arjuna", "act": "hold_bow"}]
         },
         {
           "speaker": "npc_a_bard",
@@ -923,7 +997,10 @@
             "key": "d.ch05_the_bow_contest.c_peace.2",
             "en": "Karna fought the archer, and Shalya fought the big one. Karna asked the brahmin who he was, and drew back from the fight. Shalya was thrown to the ground.",
             "hi": "कर्ण धनुर्धर से भिड़े, और शल्य बड़े वाले से। कर्ण ने ब्राह्मण से पूछा कि वह कौन है, और युद्ध से पीछे हट गए। शल्य धरती पर पटक दिए गए।"
-          }
+          },
+          "view": "arjuna",
+          "view_m": 7,
+          "acts": [{"id": "arjuna", "act": "shoot_bow"}, {"id": "karna", "act": "aim_bow"}]
         },
         {
           "speaker": "npc_balarama",
@@ -1011,7 +1088,7 @@
           "text": {
             "key": "d.ch05_the_bow_contest.c_aftermath.3",
             "en": "Here. Your pay, as promised.",
-            "hi": "लो। तुम्हारा वेतन, जैसा वादा था।"
+            "hi": "लो। तुम्हारा वेतन, जैसा कहा था।"
           }
         },
         {
@@ -1033,6 +1110,27 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stampede",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch05b.stampede.1",
+            "en": "The big brahmin tore up a tree! They are running!",
+            "hi": "उस बड़े ब्राह्मण ने पेड़ उखाड़ लिया! सब भाग रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_x_trampled_boy",
+          "mood": "afraid",
+          "text": { "key": "d.ch05b.stampede.2", "en": "Mother! Mother, where are you?", "hi": "माँ! माँ, तुम कहाँ हो?" }
+        }
+      ],
+      "max_distance_m": 150
     }
   ],
   "medals": [
@@ -1053,19 +1151,10 @@
       "id": "gentle_hands",
       "text": {
         "key": "m.ch05_the_bow_contest.medal.gentle_hands",
-        "en": "Hold the crowd without anyone falling.",
-        "hi": "बिना किसी को गिराए भीड़ को रोको।"
+        "en": "Hold the crowd without striking anyone.",
+        "hi": "किसी को मारे बिना भीड़ रोको।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch05.crowd_fell",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch05.struck_crowd", "equals": true}]}
     },
     {
       "id": "pulled_out",
@@ -1077,6 +1166,14 @@
       "check": {
         "type": "objective_done",
         "objective": "pull_fallen"
+      }
+    },
+    {
+      "id": "quick_boy",
+      "text": { "key": "m.ch05b.medal.boy", "en": "Get the boy out in 80 seconds", "hi": "80 सेकंड में लड़के को निकालो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "save_boy" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "crush_fast" } ] } ]
       }
     }
   ],
@@ -1174,5 +1271,8 @@
       "kind": "design",
       "note": "The retainers' copy of the device, the wager, the Kosala king and captain, the crowd and the choice between the captain and the brahmins are our own invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "boy_trampled": { "key": "m.ch05_the_bow_contest.tip.boy_trampled", "en": "Go now. Keep him close behind you.", "hi": "अभी चलो। उसे अपने पीछे पास रखो।" }
+  }
 }
