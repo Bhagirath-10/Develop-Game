@@ -45,10 +45,11 @@ for (const [name, q, viewport] of [['phone', 'phone', { width: 760, height: 340 
   const a = await lens(false);
   check(`[${name}] a walker right before the lens is not drawn, and is himself again when he has gone by`, a.at_lens === false && !a.lens_after, a);
   // one at the hero's back, in the line from the camera to him: not drawn; a foe and a fallen one are; beside the line he is
-  const line = await E(async () => {
-    const g = window.__preview.game._game, ctl = g.c.heroControls, cam = g.c.camera, w = g.c.walkers().find((n) => n.rig && !n.gone), home = w.obj.position.clone(), out = {}, isFoe = ctl.melee.isFoe;
+  const line = await E(async () => {      // (a tall one: over the head of a short one the camera looks at the hero, she covers his shins only; which walker comes first depends on the page's people)
+    const g = window.__preview.game._game, ctl = g.c.heroControls, cam = g.c.camera, all = g.c.walkers().filter((n) => n.rig && !n.gone), tall = (n) => n.rig.height || 1.8, w = all.reduce((a, b) => (tall(b) > tall(a) ? b : a)), home = w.obj.position.clone(), out = {}, isFoe = ctl.melee.isFoe;
     const at = async (t, side) => { let seen = null; const end = window.__preview.frames + 4; while (window.__preview.frames < end) {
       const h = g.c.state.pos, dx = h.x - cam.position.x, dz = h.z - cam.position.z, l = Math.hypot(dx, dz), p = cam.position.clone(); p.x += dx * t - dz / l * side; p.z += dz * t + dx / l * side; p.y = h.y; w.obj.parent.worldToLocal(p); w.obj.position.copy(p); await new Promise((r) => setTimeout(r, 0)); seen = w.rig.root.visible; } return seen; };
+    const C0 = window.__preview.three.crowd; out.first = [all[0].id || all[0].cid || null, tall(all[0]), !!all[0].down]; out.who = [w.id || w.cid || null, tall(w), !!w.down]; out.on = { between: C0.between, staged: C0.staged, eyes: C0.eyes };
     out.m = Math.hypot(g.c.state.pos.x - cam.position.x, g.c.state.pos.z - cam.position.z).toFixed(1);
     out.behind = await at(0.5, 0.3); out.beside = await at(0.5, 1.3); out.before = await at(1.4, 0);
     // a step beside the line: he stands there, but not while the hero aims a bow (crowd.aims, main.js says it every frame)
