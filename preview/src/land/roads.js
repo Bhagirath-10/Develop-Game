@@ -5,6 +5,7 @@
 // radar and the map).  No strip on a loaded built tile: the tile has its own streets.
 import * as THREE from 'three';
 import { WATER_Y, ROAD_HALF } from './spec.js';
+import { roadLook } from '../render/terrain.js';
 
 const COL = { kings_road: [0.34, 0.27, 0.18], village_track: [0.31, 0.25, 0.17], pilgrim_path: [0.3, 0.25, 0.17], track: [0.3, 0.24, 0.16] };
 const STEP = 0.008;                       // km between the strip's cross sections
@@ -42,7 +43,7 @@ export class LandRoads {
     // `again`, or he comes to a stretch that was not: it lay under the grass)
     this.again = this.phone ? 0.25 : 0.6; this.near2 = (this.phone ? 0.45 : 0.9) ** 2;
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-    this.mat.name = 'land_road';
+    this.mat.name = 'land_road'; roadLook(this.mat);
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.mesh.name = 'land_roads'; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = -5;          // (before the waters, terrain.js)
     o.group.add(this.mesh);
     // each road as cross sections every 8 m (km x, y; the height comes when drawn)
@@ -85,9 +86,9 @@ export class LandRoads {
     for (const L of this.lines) {
       const b = L.box; if (km.x < b[0] - R || km.x > b[2] + R || km.y < b[1] - R || km.y > b[3] + R) continue;
       const hw = (ROAD_HALF[L.r.cls] || 1.5), c = COL[L.r.cls] || COL.track, kings = L.r.cls === 'kings_road';
-      // across: edge (clear), shoulder, rut, middle, rut, shoulder, edge (the king's road); a track without ruts
-      const across = kings ? [[-1.25, 0], [-0.85, 0.85], [-0.45, 1], [0, 0.95], [0.45, 1], [0.85, 0.85], [1.25, 0]] : [[-1.35, 0], [-0.6, 0.9], [0, 1], [0.6, 0.9], [1.35, 0]];
-      const shade = kings ? [1, 1, 0.82, 1.08, 0.82, 1, 1] : [1, 1, 1.05, 1, 1];
+      // across: edge (clear), shoulder, rut, middle, rut, shoulder, edge (the king's road); a track with grass between its ruts; a pilgrims' path
+      const across = kings ? [[-1.25, 0], [-0.85, 0.85], [-0.45, 1], [0, 0.95], [0.45, 1], [0.85, 0.85], [1.25, 0]] : L.r.cls === 'pilgrim_path' ? [[-1.35, 0], [-0.6, 0.9], [0, 1], [0.6, 0.9], [1.35, 0]] : [[-1.35, 0], [-0.7, 0.75], [-0.42, 1], [0, 0.7], [0.42, 1], [0.7, 0.75], [1.35, 0]];
+      const shade = kings ? [1, 1, 0.82, 1.08, 0.82, 1, 1] : across.length === 5 ? [1, 1, 1.05, 1, 1] : [1, 1, 0.84, 1.08, 0.84, 1, 1];
       if (!L.H) { L.H = new Float32Array(L.P.length / 2); for (let i = 0; i < L.H.length; i++) L.H[i] = NaN; }
       let prev = -1, old = null;
       for (let i = 0; i < L.P.length; i += 2) {

@@ -269,6 +269,8 @@
         {
           "speaker": "narrator",
           "mood": "calm",
+          "hand": "cheat",
+          "acts": [ { "id": "cheat", "act": "palm", "seconds": 14 } ],
           "text": {
             "key": "d.side_re_dice_cheat.c_see.1",
             "en": "The trader grabs a handful from the heap of vibhitaka nuts. The smiling man counts them out in fours, and as he counts, his thumb drops one more onto the board.",
