@@ -245,6 +245,7 @@
     {
       "id": "message",
       "on_enter": [
+        { "do": "set_npc_task", "id": "courier", "task": "sleep" },
         {
           "do": "set_npc_task",
           "id": "robber_1",
