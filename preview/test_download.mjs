@@ -15,6 +15,8 @@
 //       screen shows how far; then the big tiles, the tree models, every prop and animal come into the world.
 //    C  offline afterwards, a new launch: everything is there from the start, the release is never asked.
 // Pictures: preview/out/download/*.png; report: preview/out/download/report.json. Exits 1 on a failed check.
+// Env: PHONE_SITE; DOWNLOAD_Q=low (the default).  Not DOWNLOAD_Q=phone: the phone's tier reads a tile only when he is nearer to it than it draws and
+// 150 m more (tileNeeded, main.js), so the two checks of the big tiles near him, which count the whole square round him, fail there without a fault.
 // Needs java and javac (the downloader is the app's own Java code) and Playwright's Chromium.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -115,7 +117,7 @@ const classes = path.join(WORK, 'classes');
 const jc = spawnSync('javac', ['-nowarn', '-d', classes, path.join(REPO, 'android/app/src/main/java/com/rathayuga/preview/ContentPacks.java'), path.join(REPO, 'android/test/ContentPacksRun.java')], { encoding: 'utf8' });
 if (jc.status) { console.error(jc.stderr); check('the app\'s downloader compiles (javac)', false, jc.stderr.slice(0, 400)); process.exit(1); }
 const FILES = path.join(WORK, 'files'), FLAG = path.join(WORK, 'online');
-let java = null; const jst = { state: '{"online":false,"packs":[]}', done: false, lines: [] };
+let java = null; const jst = { fake: null, state: '{"online":false,"packs":[]}', done: false, lines: [] };
 function startJava() {
   jst.done = false;
   java = spawn('java', ['-cp', classes, 'ContentPacksRun', path.join(BASE, 'assets/content.txt'), FILES, FLAG], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -137,7 +139,7 @@ const appReq = [];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const appServer = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (p === '/__bridge/content') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(jst.state); return; }
+  if (p === '/__bridge/content') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(jst.fake ? jst.fake(JSON.parse(jst.state)) : jst.state); return; }
   const rel = p === '/' ? 'index.html' : p.slice(1);
   if (rel.includes('..')) { res.writeHead(403); res.end(); return; }
   let f = path.join(BASE, rel), from = 'apk';
@@ -269,8 +271,14 @@ try {
       await sleep(900);
       const chip = await E(() => { const b = document.querySelector('.ct-chip'); return b && { on: b.classList.contains('on'), text: b.textContent }; });
       report.b_chip = chip;
-      check('B: the pause screen shows the chip with how far the download is', chip && chip.on && /\d+%/.test(chip.text), chip);
+      check('B: the pause screen shows the chip with how far the download is and how big it is', chip && chip.on && /\d+% of \d+ MB/.test(chip.text), chip);
       await P.shot('04_pause_downloading', 'the network came: the pause screen\'s chip shows the download', true);
+      // the phone is full (Android's words, as ContentPacks.stateJson lets them through): the chip says so, and stops saying it when it goes on
+      jst.fake = (s) => { for (const p of s.packs) if (p.state !== 'ready') { p.state = 'waiting'; p.error = 'write failed: ENOSPC No space left on device'; } return JSON.stringify(s); };
+      const chipSays = (re) => page.waitForFunction((r) => { const b = document.querySelector('.ct-chip'); return b && b.classList.contains('on') && new RegExp(r).test(b.textContent) ? b.textContent : null; }, re, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+      const full = await chipSays('No space on the phone'); if (full) await P.shot('04b_pause_no_space', 'no room on the phone: the chip says so', true);
+      jst.fake = null; const on = await chipSays('% of|World ready');
+      check('B: a phone without room is told, and no longer when the download goes on', full && on, { full, on });
       await page.keyboard.press('Escape'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 }).catch(() => {});
       last = await E(() => window.__preview.state());
       await page.keyboard.down(held);

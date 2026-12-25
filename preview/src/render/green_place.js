@@ -9,6 +9,7 @@ import { vnoise, smooth, clamp, hash2, fbm } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
 import { landPlot } from '../land/plots.js';
+import { wear } from './wear.js';
 
 export const F_IN = 0.68;              // a plant begins to sink at this part of its distance
 const SPREAD = 0.24, POW = 0.86;       // a quarter of the grass goes on to the full reach, the rest ends sooner
@@ -43,7 +44,7 @@ export class GreenPlace {
     this.world = world; this.land = world.land; this.fn = this.land.fn; this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
     this.now = () => performance.now(); this.bare = 1e9; this.askTile = false; this.logs = new Float64Array(96); this.logN = 0; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
-    this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(3 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
+    this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 128); this.legN = 0; this.sp = new Float32Array(3 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
   }
   setLevel(L) {
     this.L = L;
@@ -153,6 +154,8 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       const ax = it.ax * 1000, az = -it.ay * 1000, bx = it.bx * 1000, bz = -it.by * 1000, w = it.hw * 1000 + 3; if (Math.min(ax, bx) > x1 + w || Math.max(ax, bx) < x0 - w || Math.min(az, bz) > z1 + w || Math.max(az, bz) < z0 - w || this.legN >= 48) continue;
       const o = this.legN++ * 5; this.legs[o] = ax; this.legs[o + 1] = az; this.legs[o + 2] = bx - ax; this.legs[o + 3] = bz - az; this.legs[o + 4] = it.hw * 1000;
     }
+    // the footpaths and cart tracks (wear.js)
+    for (const W of wear.net(this.land).in(x0 - P, -z1 - P, x1 + P, -z0 + P)) { const p = W.p, w = W.w + 3; for (let k = 0; k + 3 < p.length && this.legN < 128; k += 2) { const ax = p[k], az = -p[k + 1], bx = p[k + 2], bz = -p[k + 3]; if (Math.min(ax, bx) > x1 + w || Math.max(ax, bx) < x0 - w || Math.min(az, bz) > z1 + w || Math.max(az, bz) < z0 - w) continue; const o = this.legN++ * 5; this.legs[o] = ax; this.legs[o + 1] = az; this.legs[o + 2] = bx - ax; this.legs[o + 3] = bz - az; this.legs[o + 4] = W.w; } }
     const mx = x0 + size / 2, mz = z0 + size / 2;
     for (const it of c.spot) { const x = it.ax * 1000, z = -it.ay * 1000; if (Math.abs(x - mx) < 45 && Math.abs(z - mz) < 45 && this.spN < 24) { this.sp[this.spN * 3] = x; this.sp[this.spN * 3 + 1] = z; this.sp[this.spN++ * 3 + 2] = it.trod || 0; } }
     for (const it of c.sett) if (it.s) { const s = it.s, r = s.size * 500 + 115 + size; if (Math.abs(s.x * 1000 - mx) > r || Math.abs(s.y * 1000 + mz) > r || (s.kind === 'war_camp' && this.land.o.chapter && this.land.o.chapter() < 13)) continue; this.places.push(s);
@@ -259,7 +262,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       } else if (dune > 0.4) {                    // the desert: tussocks of sewan
         this.tint(0.46 + 0.1 * r2, 0.36 + 0.07 * r2, 0.17, 0.2); this.put(G_, x, z, y, (0.6 + 0.45 * r3) * (r1 < 0.7 ? 1 : 0.6), r1 < 0.7 ? 0.32 + 0.26 * r2 : 0.2, fade);
       } else if (wood > 0.45 && (this.shade > 0.1 || r1 < wood * 0.55)) {          // the forest's floor: low leafy things and thin grass
-        if (r2 < 0.2 + 0.12 * smooth(0.45, 0.65, n2)) this.tint(0.17 + 0.06 * r3, 0.25 + 0.06 * r3, 0.07, 0.15), this.put(B_, x, z, y, 0.95 * s, -(0.4 + 0.35 * r1) * s, fade * 0.8);
+        if (r2 < 0.2 + 0.12 * smooth(0.45, 0.65, n2)) this.tint(0.24 + 0.14 * r3, 0.33 + 0.08 * r3, 0.1 + 0.03 * r1, 0.3), this.put(B_, x, z, y, 0.95 * s, -(0.4 + 0.35 * r1) * s, fade * 0.8);
         else if (r2 < 0.55) this.tint(0.18 + 0.05 * r3, 0.26 + 0.05 * r3, 0.07, 0.2), this.put(G_, x, z, y, 0.85 * s, 0.38 * s, fade);
         else this.tint(0.27 + 0.1 * r3, 0.29 + 0.05 * r3, 0.1, 0.25), this.put(G_, x, z, y, 0.66 * s, (0.4 + 0.3 * n2) * s, fade);
       } else if (r1 < grazed) {                  // cropped short by the herds, with a few flowers they leave
@@ -291,7 +294,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       if (!this.open(G, x, z)) continue; const up = g.h - WATER_Y;
       if (up < 0.4 || !G.col) continue; const f = this.field(x, z, e, 0.7); if (r0 > f) continue;
       const wood = smooth(0.3, 0.7, e[FOREST]), leafy = Math.max(this.shade, wood * 0.42 * vnoise(x / 9, z / 9, 222));
-      if (r1 < leafy * 1.6) { const k = 0.6 + 0.5 * r2, c = rnd(); this.r = k * (0.42 + 0.2 * c); this.gg = k * (0.27 - 0.07 * c); this.b = k * 0.09; this.put(L_, x, z, g.h + 0.01, 0.17 + 0.1 * c, 0.6, fade, false, 1.4); }
+      if (r1 < leafy * 1.6) { const k = 0.55 + 0.55 * r2, c = rnd(); this.r = k * (0.21 + 0.09 * c); this.gg = k * (0.15 + 0.03 * c); this.b = k * (0.085 - 0.02 * c); this.put(L_, x, z, g.h + 0.01, 0.1 + 0.07 * c, 0.6, fade, false, 1.4); }
     }
     for (let q = 0; q < L.stone; q++) {
       seed = this.base + Math.imul(q + 9000, 0x9e3779b1); const x = x0 + rnd() * 8, z = z0 + rnd() * 8, r0 = rnd(), r1 = rnd(), r2 = rnd(), free = this.open(G, x, z); if (!free) continue; const g = this.g, e = this.in8((x - x0) / 8, (z - z0) / 8); if (g.h < WATER_Y + 0.05 || this.field(x, z, e, 0.9) < 1) continue; if (e[FOREST] > 0.5 && this.pole(x, z)) continue;

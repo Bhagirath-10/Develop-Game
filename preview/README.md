@@ -602,7 +602,7 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
   standing keeps the borrowed body until they come again. The app answers `window.RathayugaContent.state()`
   (`{ online, packs: [{ id, state, got, bytes }] }`, read once a second until every pack is in).
 - **The chip** (`src/ui/content_chip.js`): a small pill at the bottom left of the title, the menus and the pause
-  screen: "Downloading world 42%" with a thin bar, or "More world when online"; "World ready" for a few seconds when
+  screen: "Downloading world 42% of 94 MB" with a thin bar, "More world when online" or "No space on the phone"; "World ready" for a few seconds when
   it is done, and once as a toast in play. Nothing in play while it downloads; it never blocks anything.
 - **CI** (`.github/workflows/android.yml`): the APK job splits the phone pack after packing it and uploads the packs
   as the artifact `rathayuga-content`; the phone job turns the emulator's network off (the first run is played

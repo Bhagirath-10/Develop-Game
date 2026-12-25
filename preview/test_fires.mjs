@@ -39,6 +39,9 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
 }
 ok(n > 0 && worst < 0.7, `the trees of ${n} lines of fire stand on the ground, on up to ${steep.toFixed(0)} m from end to end (worst: ${worst.toFixed(2)} m off)`);
 { const x = line('wood_on_fire_40', { x: 11240, y: 14640 }); g.props = new Map([['a', x]]); const at = (m) => D.hot(x.look.position.clone().add(new T.Vector3(m, 0, 0))); ok(at(0) && at(20) && !at(26) && !at(-26), 'it burns as far as its flames go, not beside them'); }
+for (const [model, on] of [['burning_pyre', [[0, 0]]], ['burning_pyre_smoky', [[0, 0]]], ['pyre_field_burning', [[0, 0], [-8, 5], [-16.5, -8.5]]]]) { const x = line(model, { x: 11240, y: 14640 }); g.props = new Map([['a', x]]); const at = (a, b) => D.hot(x.look.position.clone().add(new T.Vector3(a, 0, b)));
+  ok(on.every(([a, b]) => at(a, b) && at(a + 1.5, b) && at(a, b + 2.1) && !at(a + 2.6, b) && !at(a, b - 2.6)) && !at(4, -11) && !D.hot(x.look.position.clone(), 0, true), `${model}: too hot on its logs and a step beside them, not 2.6 m away, nor on the far side of the ground, nor for one whom a scene holds`); }
+{ const x = line('lac_house_burning', { x: 11240, y: 14640 }); g.props = new Map([['a', x]]); const at = (a, b) => D.hot(x.look.position.clone().add(new T.Vector3(a, 0, b))); ok(at(4, -11) && !at(4, 2), 'the burning house of lac: in it, not before it'); }
 ok(!inIt.length, `nobody stands in the fire, and none of ${ways} ways leads through it${inIt.length ? ': ' + inIt.join('; ') : ''}`);
 ok(!fast.length, `a fire behind somebody who is led comes at a walk${fast.length ? ': ' + fast.join('; ') : ''}`);
 // (the cow he need not bring has a long way too, which is cut only when he sets out for it: nothing burnt and nothing fell while she stood tied)
