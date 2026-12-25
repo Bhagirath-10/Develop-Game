@@ -52,6 +52,7 @@ if os.path.exists(DOC):
 for d in DIRS:
     for f in sorted(glob.glob(d + '/*/*.log')):
         t = open(f, encoding='utf-8', errors='replace').read()
+        if re.search(r'^\s*he fell at ', t, re.M): continue          # (BALANCE_FALL: he was made to fall, no measure)
         if ' try 1: {' not in t: continue
         name = os.path.basename(os.path.dirname(f)); com = commit_of(f, name, t); got = {}
         for ch, diff, js in re.findall(r'balance ch(\S+) (easy|normal|hard) try \d+: (\{.*\})', t):
@@ -78,14 +79,14 @@ def verdict(fight):          # (the newest run counts, and what ran on the same 
     R = [c for c in R if not c[10].endswith('?')]
     if R: new = max(R, key=lambda c: c[12]); R = [c for c in R if c[9] == new[9]]
     if not R: return ('never' if not any(f == fight for f, _, _ in rows) else 'only an older state'), 0, 0, []
-    tries, won, lows = sum(int(c[4]) for c in R), sum(int(c[5]) for c in R), sorted(int(x) for c in R for x in c[6].split()); lo, hi = goal(ch, fight); med = statistics.median(lows)
+    tries, won, lows = sum(int(c[4]) for c in R), sum(int(c[5]) for c in R), sorted(float(x) for c in R for x in c[6].split()); lo, hi = goal(ch, fight); med = statistics.median(lows)
     return ('too hard' if won < 0.8 * tries or med < lo - 10 else 'easier than wanted' if med > hi + 10 else 'in the goal') + ('' if tries >= 10 else f" ({tries} {'try' if tries == 1 else 'tries'})"), tries, won, lows
 out = ['# Fights and their measures', '', 'Written by `preview/fight_measures.py` from the logs of the balance runs; do not edit by hand.', '',
        'The balance player is a middling human: he reacts after 0.35 to 0.75 s and lets 3 of 10 blows through. A measure counts for the stage as it is now; only the newest run counts; the older ones stay in the second table.',
        'Wanted, lowest prana on Normal: chapters 1 to 3 70 to 85, 4 to 9 50 to 70, 10 to 18 30 to 55, and 8 of 10 won.\n\nSteps taken so far: break_horse 6 to 4 riders, 12 s between charges; last_stand 4 to 3 riders, 12 s; gap 4 to 3 riders, 12 s; the axes 5 to 4 men, two at a time; the cattle battle (ch11_the_cattle_expedition/battle) one blow and one arrow at a time. The cattle battle is the hardest of all measured (1 of 3 won, lowest 0 0 58): it was won, so it stays as it is until after the first release.', '', '## Where each fight stands', '', '| Fight | Kind | Men | Tries | Won | Lowest | Median | State |', '|---|---|---|---|---|---|---|---|']
 S = {}
 for f, (ch, kind, men, opt, p) in sorted(NOW.items(), key=lambda x: (x[1][0], x[0])):
-    v, tries, won, lows = verdict(f); S[f] = v; out.append(f"| {f} | {kind}{' (optional)' if opt else ''} | {men or '-'} | {tries} | {won} | {lows[0] if lows else '-'} | {format(statistics.median(lows), 'g') if lows else '-'} | {v} |")
+    v, tries, won, lows = verdict(f); S[f] = v; out.append(f"| {f} | {kind}{' (optional)' if opt else ''} | {men or '-'} | {tries} | {won} | {format(lows[0], 'g') if lows else '-'} | {format(statistics.median(lows), 'g') if lows else '-'} | {v} |")
 out += ['', 'Kind: men = a group to fell; drive = a battle from the chariot; duel = one man; hold = only to stand or outlast.', '', '## Every run', '', HEAD, '|' + '---|' * 13]
 out += ['| ' + ' | '.join(map(str, c)) + ' |' for _, c in sorted(rows.items(), key=lambda x: (x[0][0], x[0][1], x[0][2]))]
 open(DOC, 'w', encoding='utf-8').write('\n'.join(out) + '\n')

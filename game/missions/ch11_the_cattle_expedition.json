@@ -317,14 +317,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.keep_in_range",
-            "en": "Keep Karna in bowshot (120 s).",
-            "hi": "कर्ण को बाण की दूरी में रखो (120 से)।"
+            "en": "Keep Karna in bowshot (90 s).",
+            "hi": "कर्ण को बाण की दूरी में रखो (90 से)।"
           },
           "target": "obj_karna_chariot",
           "params": {
             "passenger": "karna",
             "mode": "battle_weave",
-            "seconds": 120,
+            "seconds": 90,
             "strikes_at_once": 1,
             "range_of": [
               "gandharvas",

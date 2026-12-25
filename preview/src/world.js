@@ -182,7 +182,7 @@ export class NearTrees {
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
     leafLight(mats.leaf_neem); leafLight(mats.leaf_fig);
-    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : null);          // the follow camera sees through a crown it is in (render/sightcut.js)
+    for (const [k, m] of Object.entries(mats)) sightCut(m, /^leaf/.test(k) ? 'true' : 'false');          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const get = (n) => loadGLB(url).then(async (g) => {
@@ -318,6 +318,7 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   // (the ground's pieces say so: land.js clearTile takes the houses off a story place's open ground, and took the earth
   // with them, so that the water and the sky were seen through it; test_ground.mjs)
   c.userData.isGround = mesh.userData.isGround || undefined;
+  c.userData.layer = !c.userData.isGround && inLayers(mesh);          // (of the ground: grass, sand, paths)
   c.userData.cast0 = mesh.castShadow; c.userData.boxes = boxes;
   mesh.parent.add(c);
   span('tile_pieces', performance.now() - t0);
@@ -444,7 +445,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       if (!o.isMesh || o === collider || o.userData.chunk) return;
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       // the town (every material, so they share one shader) and the ground with its layers; the water stays whole
-      if (isStatic(o, st.scene) ? !WATERS.has(o.material.name) : tris > PIECE_MIN && (o.userData.isGround || (o.parent && o.parent.name === 'ground_layers'))) { big.push(o); if (tile.static_pbr) sameShader(o.material); }
+      if (isStatic(o, st.scene) ? !WATERS.has(o.material.name) : tris > PIECE_MIN && (o.userData.isGround || inLayers(o))) { big.push(o); if (tile.static_pbr) sameShader(o.material); }
       // a ground layer or the water, seen from above only: one pass (a two-sided see-through material is otherwise
       // drawn twice, with two shaders)
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
@@ -471,6 +472,9 @@ function sameShader(m) {
   m.map = m.map || PLAIN.map; m.normalMap = m.normalMap || PLAIN.normalMap;
   for (const k of ['roughnessMap', 'metalnessMap', 'aoMap']) m[k] = m[k] || PLAIN.orm;
 }
+// (the layers of a tile are the parts of one mesh: they lie in a group of their own under 'ground_layers'.  Only that group's direct children were asked for, so the layers were never cut in pieces, and all of
+// every tile's grass, sand and paths was drawn in every picture, behind the camera too; test_ground_pieces.mjs)
+const inLayers = (o) => { for (let p = o.parent; p; p = p.parent) if (p.name === 'ground_layers') return true; return false; };
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 
 // ---------------------------------------------------------------- the whole loaded world
@@ -527,13 +531,20 @@ export class World {
   // the real trees, props and animals round the walker: their models start loading
   startLife(opts) {
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
-    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0, ends: opts.nearGoods }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
     // a model that comes in later (the phone app's download): placed at the next update
     for (const x of [this.near, this.props, this.animals]) x.onLate = () => { this.nearAt = null; };
   }
   async lifeLoading() {
     for (const x of [this.near, this.props, this.animals]) if (x && x.loading) await x.loading;
+  }
+
+  // the goods of the streets on a phone (life.js): laid out anew every 4 m, their ends lie near; whole in a scene and through a lens
+  lookProps(camera, phone, centre, scene) {
+    const p = this.props; if (!p || !p.ready || !phone || !p.ends) return;
+    const whole = !!scene || camera.projectionMatrix.elements[5] > 3; if (p.whole !== whole || (p.at && p.at.distanceToSquared(centre) > 16)) { p.whole = whole; p.update(this, centre); }
+    p.look(camera);
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
@@ -572,8 +583,9 @@ export class World {
       e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
+        // (the layers of the ground as far as the tile goes, as before they were cut: past the view they are the haze on the horizon, and without them a line of the sky behind showed there)
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity || c.userData.layer ? Infinity : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
           any = any || v; }
         c.visible = any;
       }
