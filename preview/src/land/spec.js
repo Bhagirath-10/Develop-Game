@@ -27,7 +27,7 @@ const FAR_BIOME = { rocky_hills_valley: 'aravalli_scrub', coast: 'dry_grassland'
 // beside its places of locations.json, whose people stand on the bank.  [EPIC] Dvaipayana, where Duryodhana hid in the water, and Dvaita; the
 // pool in the Kamyaka forest and all their shapes are ours.
 export const LAKES = [
-  { id: 'dvaipayana_lake', pts: [[4.485, 13.366, 80], [4.56, 13.385, 150], [4.67, 13.393, 160], [4.76, 13.44, 90]] },
+  { id: 'dvaipayana_lake', pts: [[4.485, 13.37, 80], [4.56, 13.388, 150], [4.67, 13.393, 160], [4.76, 13.44, 90]] },
   { id: 'dvaita_lake', pts: [[3.641, 8.856, 116], [3.745, 8.916, 170], [3.865, 8.94, 110]] },
   { id: 'kamyaka_pool', pts: [[0.768, 9.012, 38], [0.738, 9.03, 46]] },
 ];
