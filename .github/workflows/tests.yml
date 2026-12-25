@@ -114,6 +114,8 @@ jobs:
           node test_wade.mjs
           node test_island.mjs
           node test_goal_marks.mjs
+          node test_dry.mjs
+          node test_dry_people.mjs
           node test_scene_speakers.mjs
           node test_last_scene.mjs
           node test_countdown.mjs
