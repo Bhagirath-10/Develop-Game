@@ -17,24 +17,63 @@ import { dull } from './burning.js';      // (the smoke's flat colour follows th
 
 // ---------------------------------------------------------------- the rim on people
 export const RIM = { dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 0, y: 0, z: 0, w: 1 } };
+// the light on the face of who speaks by night (face_light.js): where his face is and how strong, from where, its colour
+export const FACE = { at: { x: 0, y: 0, z: 0, w: 0 }, dir: { x: 0, y: 1, z: 0, w: 0 }, col: { x: 1, y: 1, z: 1, w: 2.5 } };          // (dir.w: how bright a skin may get by it, 0: no end; col.w: how far down his body it reaches, m)
 for (const k of ['standard', 'physical']) {
   const u = THREE.ShaderLib[k].uniforms; u.phRimDir = { value: RIM.dir }; u.phRimCol = { value: RIM.col };
+  u.phFaceAt = { value: FACE.at }; u.phFaceDir = { value: FACE.dir }; u.phFaceCol = { value: FACE.col };
 }
+// The shade under an open sky is never a hole.  A low sun left the ground, the walls and the horses in a shadow at 3 to 5 of 255, only faces and
+// cloth were seen: the sky picture is dark overhead at that hour.  So whatever has less light than `w` gets the cool light of the whole sky, the less
+// it has the more, nothing where the sun reaches (from half as much again): it fills up and does not add, the bright side stays as golden as it was and noon as it was.
+// xyz: its colour, w: how much light there is at least (a time's `fill`, look.js, night.js; none by night and in a room)
+export const SHADE = { x: 0.74, y: 0.97, z: 1.3, w: 0 };
+for (const k of ['standard', 'physical', 'lambert']) THREE.ShaderLib[k].uniforms.phShade = { value: SHADE };
 {
-  const C = THREE.ShaderChunk;
-  C.lights_pars_begin = '#ifdef RIM_LIGHT\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n' + C.lights_pars_begin;
-  // after the lights, before the haze: a fresnel edge, brighter on the side toward the sun (a low sun behind him draws
-  // his outline), a little of his own colour in it
+  const C = THREE.ShaderChunk, LIT = '#if defined( STANDARD ) || defined( LAMBERT )\n';
+  C.lights_pars_begin = LIT + 'uniform vec4 phShade;\n#endif\n' + C.lights_pars_begin;
+  C.opaque_fragment = LIT + `if ( phShade.w > 0.0 ) {
+  const vec3 shL = vec3( 0.2126, 0.7152, 0.0722 ); vec3 shA = diffuseColor.rgb * 0.97 + 0.005; float shB = dot( shA, shL );
+  float shK = max( 0.0, 1.0 - dot( outgoingLight, shL ) / ( shB * phShade.w * 1.5 ) ); shA *= pow( max( 1.0, 0.16 / shB ), 0.4 );          // (dark brick, thatch and brown hides more: the film's curve swallows them)
+  outgoingLight += shA * phShade.rgb * ( phShade.w * shK * sqrt( shK ) * ( 0.8 + 0.2 * dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ) );
+}
+#endif
+` + C.opaque_fragment;
+  C.lights_pars_begin = '#if defined( RIM_LIGHT ) || defined( LEAF_LIGHT )\nuniform vec4 phRimDir;\nuniform vec4 phRimCol;\n#endif\n#ifdef RIM_LIGHT\nuniform vec4 phFaceAt;\nuniform vec4 phFaceDir;\nuniform vec4 phFaceCol;\n#endif\n' + C.lights_pars_begin;
+  // after the lights, before the haze
   C.opaque_fragment = `#ifdef RIM_LIGHT
 {
   vec3 rimV = normalize( vViewPosition );
-  float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
   vec3 rimS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
-  float rimSide = 0.3 + 0.7 * clamp( dot( normal, rimS ) * 0.5 + 0.5, 0.0, 1.0 );
-  outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * rimSide * phRimCol.w ) * ( 0.4 + 0.6 * diffuseColor.rgb );
-  // a soft fill on people (faces with the sun behind them were nearly black: doc 20 #28)
-  // (mostly on the side away from the sun: the warm light thrown back by the ground; a face against a low sun reads)
-  outgoingLight += diffuseColor.rgb * mix( phRimCol.rgb, vec3( dot( phRimCol.rgb, vec3( 0.3333 ) ) ), 0.55 ) * phRimDir.w * ( 1.0 - 0.65 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+  // by day none at all: a line of light round people drew them like stickers.  Only with a really low sun behind him, on the side the sun is on
+  if ( phRimCol.w > 0.0 ) {
+    float rimF = 1.0 - clamp( dot( normal, rimV ), 0.0, 1.0 );
+    outgoingLight += phRimCol.rgb * ( rimF * rimF * rimF * smoothstep( 0.1, 0.9, - dot( rimV, rimS ) ) * clamp( dot( normal, rimS ), 0.0, 1.0 ) * phRimCol.w ) * ( 0.15 + 0.85 * diffuseColor.rgb );
+  }
+  // what a person gets from all round (faces with the sun behind them were nearly black: doc 20 #28): the blue of the sky from above, the
+  // warm light the bright ground throws back from below, less where the sun itself falls on him
+  float allUp = dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) * 0.5 + 0.5;
+  outgoingLight += diffuseColor.rgb * mix( vec3( 1.12, 0.9, 0.68 ), vec3( 0.78, 0.92, 1.16 ), allUp ) * dot( phRimCol.rgb, vec3( 0.3333 ) ) * phRimDir.w * ( 1.0 - 0.6 * clamp( dot( normal, rimS ), 0.0, 1.0 ) );
+  if ( phFaceAt.w > 0.0 ) {
+    float faceD = 1.0 - smoothstep( phFaceCol.w * 0.24, phFaceCol.w, length( ( viewMatrix * vec4( phFaceAt.xyz, 1.0 ) ).xyz + vViewPosition ) );
+    float faceN = clamp( dot( normal, normalize( ( viewMatrix * vec4( phFaceDir.xyz, 0.0 ) ).xyz ) ) * 0.8 + 0.2, 0.0, 1.0 );
+    vec3 faceL = diffuseColor.rgb * phFaceCol.rgb * ( faceD * faceN * phFaceAt.w );
+    if ( phFaceDir.w > 0.0 ) {          // only what is missing: a light skin or a white cloth that can be seen already gets little or none of it
+      faceL = mix( vec3( dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * phFaceCol.rgb / max( dot( phFaceCol.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-3 ), faceL, 0.55 );          // (its own colour, the moon's or the fire's, before the skin's: a brown skin turned orange under the moon)
+      float faceA = dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ), faceR = max( 0.0, phFaceDir.w * ( 0.25 + 0.75 * faceN ) * clamp( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 7.0, 0.25, 1.4 ) - dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) );          // (less on the side away from it and on a black beard: with one brightness for all of him he was a man of clay)
+      faceL *= faceR / ( faceA + faceR + 1e-5 );
+    }
+    outgoingLight += faceL;
+  }
+}
+#endif
+#ifdef LEAF_LIGHT
+{
+  // the sun through the leaves, and the sky's light among them: a crown against the light is green, not black
+  vec3 leafV = normalize( vViewPosition ), leafS = normalize( ( viewMatrix * vec4( phRimDir.xyz, 0.0 ) ).xyz );
+  float leafT = 0.35 * clamp( - dot( normal, leafS ), 0.0, 1.0 ) + 0.65 * pow( clamp( - dot( leafV, leafS ), 0.0, 1.0 ), 3.0 );
+  float leafG = step( diffuseColor.r, diffuseColor.g * 1.02 );
+  outgoingLight += leafG * diffuseColor.rgb * ( vec3( 1.15, 1.3, 0.55 ) * phRimCol.rgb * ( leafT * 0.8 ) + vec3( 0.5, 0.6, 0.7 ) * phRimDir.w );
 }
 #endif
 ` + C.opaque_fragment;
@@ -49,12 +88,14 @@ export function rimLight(root) {
     }
   });
 }
+// leaves let the light through (render/crowns.js, world.js)
+export function leafLight(m) { m.defines = { ...(m.defines || {}), LEAF_LIGHT: '' }; m.needsUpdate = true; return m; }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
 export function setRim(sunDir, sunColor, el, night = 0) {
-  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.08 + 0.17 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.5 * night) });      // (people looked painted orange at dusk with more)
+  Object.assign(RIM.dir, { x: sunDir.x, y: sunDir.y, z: sunDir.z, w: (0.2 + 0.1 * (1 - Math.min(1, Math.max(0, el) / 60))) * (1 - 0.65 * night) });      // (people looked painted orange at dusk with more)
   const low = 1 - Math.min(1, Math.max(0, el) / 60);           // a low sun draws a stronger rim
   const k = (0.6 + 1.3 * low) * (1 - 0.6 * night);      // (by the moon: a faint cool edge)
-  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 1 });
+  Object.assign(RIM.col, { x: sunColor.r * k, y: sunColor.g * k, z: sunColor.b * k, w: 0.1 * Math.max(0, 1 - Math.max(0, el) / 14) * (1 - night) });          // (w: the rim alone; the colour is the fill's and the leaves' too)
 }
 
 // ---------------------------------------------------------------- the water

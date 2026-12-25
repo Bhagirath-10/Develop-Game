@@ -1,5 +1,5 @@
-// The marker of a place to go in the world (game.js updateMarkers): a tall light beam that fades upward, seen from
-// far off over the roofs and trees, a turning gem over the spot, and on the ground a thin ring the size of the place
+// The marker of a place to go in the world (game.js updateMarkers): a faint light that fades upward, eighteen metres high (it was a
+// hard white pole through the whole sky), a turning gem over the spot, and on the ground a thin ring the size of the place
 // (the objective's radius: walk or ride into it and it is done) with a faint shine inside and a slow pulse running out.
 // Gold for the objective and a story giver, blue for side work and people who need help, red for trouble.
 // Four draws each (the gem, the beam, the ring with its fill, the pulse), no textures; the shared geometries are made once.
@@ -29,7 +29,7 @@ function geoms() {
   // (the fill has rings of corners inside: it bends with the ground)
   const fill = (n, k) => new THREE.RingGeometry(0.001, 1, n, k).rotateX(-Math.PI / 2);
   shared = {
-    beam: mergeGeometries([beam(0.95, 70, 0.3), beam(0.2, 70, 0.75)]),
+    beam: mergeGeometries([beam(0.95, 18, 0.1), beam(0.55, 18, 0.1), beam(0.2, 18, 0.13)]),
     area: mergeGeometries([flat(fill(48, 2), FILL), flat(ring(0.93), 1), wall(0.02, 64)]),
     ring: ring(0.95),
     // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold).  A line
@@ -53,7 +53,7 @@ export function makeMarker(kind) {
     const both = { side: THREE.DoubleSide, forceSinglePass: true };
     const beam = new THREE.Mesh(G.beam, mat(1, { vertexColors: true, blending: THREE.AdditiveBlending, ...both }));
     const area = new THREE.Group(); area.position.y = 0.07;
-    const place = new THREE.Mesh(G.area, mat(1, { vertexColors: true, ...both })); place.renderOrder = 1;
+    const place = new THREE.Mesh(G.area, mat(1, { vertexColors: true, ...both })); place.renderOrder = 1; place.material.color.multiplyScalar(1.5);          // (the ring stays clear at noon)
     const pulse = new THREE.Mesh(G.ring, mat(0.6, both)); pulse.renderOrder = 2;
     area.add(place, pulse);
     g.add(beam, area); g.userData.beam = beam; g.userData.area = area; g.userData.pulse = pulse;

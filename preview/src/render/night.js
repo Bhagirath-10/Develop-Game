@@ -26,16 +26,16 @@ export const NIGHT = {
 // the same without a moon (a mission's weather clear_no_moon: amavasya, or the moon is not up yet): a black-blue sky full of
 // stars; the light has no side, it comes from nearly overhead and throws hardly a shadow
 export const DARK = {
-  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.75, env: 1.9,
+  ...NIGHT, el: 76, az: 20, exposure: 1.22, sun: [0.36, 0.58, 1.0], sunI: 1.08, env: 2.2,          // (sunI: from overhead it lies flat on the ground, the moon's from 33 degrees: with the moon's number the ground was a third brighter than under the moon)
   fog: [0.029, 0.060, 0.124], glow: 0, bounce: 0.24, cloud: 0.05, top: [0.005, 0.015, 0.054], low: [0.034, 0.074, 0.158], moon: 0, stars: 3, shade: 0.3, desk: 0.7,
 };
 // the sun on the horizon, red; the first lamps
 const DUSK = {
   name: 'evening', el: 1.6, az: 272, exposure: 1.45,
-  sun: [1.0, 0.4, 0.2], sunI: 1.1, env: 0.85, turbidity: 7, rayleigh: 3.0, mie: 0.011, mieG: 0.86,
-  fog: [0.52, 0.36, 0.36], fogD: 0.00078, glow: 1.5, skyHaze: 0.7, motes: 0.6,
+  sun: [1.0, 0.48, 0.26], sunI: 1.1, env: 1.0, fill: 0.2, turbidity: 7, rayleigh: 3.0, mie: 0.011, mieG: 0.86,
+  fog: [0.49, 0.385, 0.41], fogD: 0.00078, glow: 1.6, skyHaze: 0.7, motes: 0.6,
   lit: 0.1, bounce: 0.36, cloud: 0.62, night: 0.35, top: [0.05, 0.075, 0.17], low: [0.24, 0.17, 0.22], band: [0.30, 0.10, 0.03], moon: 0.1, lamps: 0.45,
-  grade: { sat: 1.02, vib: 0.2, contrast: 1.08, warm: [0.05, 0.014, -0.03], cool: [-0.022, 0.0, 0.05], gain: [1.02, 0.98, 0.95] },
+  grade: { sat: 1.02, vib: 0.2, contrast: 1.07, warm: [0.036, 0.010, -0.021], cool: [-0.016, 0.0, 0.03], gain: [1.02, 0.985, 0.965] },
 };
 // the blue hour: no light but the sky's; here the sun's light has gone and the moon's has not come yet
 const BLUE = {
@@ -48,9 +48,9 @@ const BLUE = {
 // the same before sunrise, in the east: cooler, and paler at the horizon
 const FIRST = { ...BLUE, az: 96, sunAz: 92, fog: [0.14, 0.16, 0.22], low: [0.16, 0.18, 0.26], band: [0.26, 0.14, 0.08], moon: 0.4, lamps: 0.6 };
 const DAWN = {
-  ...DUSK, name: 'night', el: 3.5, az: 97, exposure: 1.28, sun: [1.0, 0.55, 0.32], sunI: 1.6, fog: [0.62, 0.48, 0.42], glow: 1.1, skyHaze: 0.6, motes: 0.7,
+  ...DUSK, name: 'night', el: 3.5, az: 97, exposure: 1.28, sun: [1.0, 0.64, 0.42], sunI: 1.6, fill: 0.26, fog: [0.59, 0.51, 0.50], glow: 1.5, skyHaze: 0.6, motes: 0.7,
   cloud: 0.6, night: 0.25, band: [0.22, 0.11, 0.05], moon: 0, lamps: 0.25,
-  grade: { sat: 1.02, vib: 0.22, contrast: 1.1, warm: [0.045, 0.018, -0.03], cool: [-0.022, 0.0, 0.044], gain: [1.03, 0.99, 0.93] },
+  grade: { sat: 1.02, vib: 0.22, contrast: 1.07, warm: [0.032, 0.013, -0.02], cool: [-0.016, 0.0, 0.03], gain: [1.02, 0.995, 0.955] },
 };
 
 // the same two on a night without a moon
@@ -60,15 +60,15 @@ export const nameAt = (h) => (h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 13 ? '
 
 const lerp = (a, b, k) => a + (b - a) * k, mixA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 const RAD = Math.PI / 180;
-const DEF = { desk: 1, night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
+const DEF = { desk: 1, fill: 0, night: 0, moon: 0, lamps: 0, cloud: null, bounce: null, lit: null };
 const field = (t, f) => {
   if (t[f] !== undefined) return t[f];
   if (f === 'sunEl') return t.el; if (f === 'sunAz') return t.az;
   const s = Math.sin(t.el * RAD);
   return f === 'lit' ? s : f === 'cloud' ? 0.45 + 0.55 * s : f === 'bounce' ? 0.45 + 0.35 * s : f === 'top' ? [0.05, 0.075, 0.17] : f === 'low' ? [0.24, 0.17, 0.22] : f === 'band' ? [0, 0, 0] : f === 'stars' ? 0.3 + 0.7 * Math.min(1, (t.moon || 0) * 1.2) : f === 'shade' ? 1 - 0.35 * (t.night || 0) : DEF[f] ?? 0;
 };
-export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk']) o[f] = field(t, f); return o; };
-const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
+export const whole = (t) => { const o = { ...t }; for (const f of ['sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'top', 'low', 'band', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk', 'fill']) o[f] = field(t, f); return o; };
+const NUM = ['exposure', 'sunI', 'env', 'turbidity', 'rayleigh', 'mie', 'mieG', 'fogD', 'glow', 'skyHaze', 'motes', 'sunEl', 'sunAz', 'lit', 'cloud', 'bounce', 'night', 'moon', 'lamps', 'stars', 'shade', 'desk', 'fill'], ARR = ['sun', 'fog', 'top', 'low', 'band'];
 // between two times, k 0..1.  The light's place is never moved across the sky: where one side has no light it is the
 // other's; between two times of the day (the clock runs over 9, 13 or 17 o'clock) it changes in the middle, while the
 // light is dimmed as by a passing cloud, so no shadow swings round.

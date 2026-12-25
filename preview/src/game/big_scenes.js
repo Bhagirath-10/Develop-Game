@@ -8,6 +8,7 @@ import { burns } from '../render/burning.js';
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { acts } from '../render/crowd.js';
+import { PH } from '../render/phone.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { crowdFigure } from './onlookers.js';
@@ -49,7 +50,7 @@ void main() {
   vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
-precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u, m; varying float life, kind, seed;
+precision mediump float; uniform sampler2D map; uniform float power, cover; varying vec2 u, m; varying float life, kind, seed;
 void main() {
   float a = texture2D(map, m).a;
   if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.42, 0.14, 0.03) * g * g * power, 0.0); }
@@ -57,8 +58,10 @@ void main() {
   else if (kind > 0.5) {          // smoke: thin veils without an edge, each a torn part of the picture; they lie over each other and make one cloud, darkest over the fire
     vec2 q = u * 2.0 - 1.0; float soft = max(0.0, 1.0 - dot(q, q)); soft *= soft * (0.35 + 0.65 * a);
     float k = soft * smoothstep(0.0, 0.18, life) * (1.0 - life) * 0.6 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.3, 0.13, 0.06), mix(vec3(0.07, 0.064, 0.062), vec3(0.2, 0.185, 0.17), life), smoothstep(0.0, 0.25, life)); gl_FragColor = vec4(c * k, k); }
-  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * 0.55); }
+  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * cover); }
 }`;
+// how much a flame hides of what is behind it: before a bright haze by day nearly all (it was pale cream there), by night as ever
+export const coverOf = (haze) => 0.55 + 0.4 * Math.min(1, Math.max(0, (Math.max(haze.x, haze.y, haze.z) - 0.2) / 0.2));
 // spots: [x, y, z, half width, half depth, height of the flames, share]; o: { flames, smoke, sparks, rise (m of smoke), glow: [[x, z, m]], power }
 export function makeFire(spots, o = {}) {
   const R = rnd(o.seed || 7), at = [], how = [], more = []; const sum = spots.reduce((s, q) => s + (q[6] || 1), 0);
@@ -72,9 +75,9 @@ export function makeFire(spots, o = {}) {
   for (let i = 0; i < (o.sparks ?? 24); i++) { const q = pick(); put(q, q[5] * 0.5, [R(), 2 + R() * 2.5, 0.07 + R() * 0.06, 2]); more.push(q[5] * 2.2, 1.6, 0); }
   const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2); g.index = c.index; g.attributes.position = c.attributes.position; g.attributes.uv = c.attributes.uv;
   g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 3)); g.setAttribute('how', new THREE.InstancedBufferAttribute(new Float32Array(how), 4)); g.setAttribute('more', new THREE.InstancedBufferAttribute(new Float32Array(more), 3)); g.instanceCount = at.length / 3;
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { t: { value: 0 }, map: { value: puffTexture() }, power: { value: o.power ?? 1 } }, transparent: true, depthWrite: false,
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { t: { value: 0 }, map: { value: puffTexture() }, power: { value: o.power ?? 1 }, cover: { value: 0.55 } }, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, name: 'big_fire' });
-  const f = new THREE.Mesh(g, m); f.name = 'big_fire'; f.frustumCulled = false; f.renderOrder = 5; f.onBeforeRender = () => { m.uniforms.t.value = (performance.now() / 1000) % 5000; }; return f;
+  const f = new THREE.Mesh(g, m); f.name = 'big_fire'; f.frustumCulled = false; f.renderOrder = 5; f.onBeforeRender = () => { m.uniforms.t.value = (performance.now() / 1000) % 5000; m.uniforms.cover.value = coverOf(PH.haze0); }; return f;
 }
 
 // ---------------------------------------------------------------- the house
