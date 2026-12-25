@@ -16,7 +16,7 @@ import { bakedMan, nearBudget, menNote, pause, pieceStart } from './army_men.js'
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), KEYS = ['position', 'normal', 'color', 'aPart', 'aCloth'];
 const SEAT_Z = -0.2;      // where on its back he sits (m before the middle of the horse)
 export const riderNote = { why: null, ms: 0, worst: 0 };
-export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620, hair: 110, man: 330 } : { horse: 20, chariot: 8, body: 1500, hair: 260, man: 700 });
+export const riderBudget = () => (RQ.phone ? { horse: 10, chariot: 4, body: 620, hair: 110, man: 500 } : { horse: 20, chariot: 8, body: 1500, hair: 260, man: 700 });
 
 // On a phone the picture itself says how many of them there is room for (load): its triangles without them, a mean of each second, and up to ROOM.most
 // is theirs.  Less room at once when it is too much; more only when the last ten seconds all had ROOM.gap to spare; never two changes within ROOM.every s
