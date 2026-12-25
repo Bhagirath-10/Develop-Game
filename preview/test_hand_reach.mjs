@@ -3,7 +3,8 @@
 // systems.js setupCollect), on flat land with nothing else on it, eight times with the carts turned another way.  Then a man walks
 // in from 20 m on every side, a quarter of a metre at a time, round the standing carts and chariots: each piece must come within
 // the reach of the hand (1.3 m, systems.js updatePickups), each go_to and deliver place within its radius; and no two carts stand
-// in each other.  Found by a play: the ghee of chapter 17 lay under two carts on one spot, and the mission stood still.
+// in each other.  Found by a play: the ghee of chapter 17 lay under two carts on one spot, and the mission stood still; and
+// the last harness part of chapter 2 in the side of Bhanu's chariot.
 //   node test_hand_reach.mjs        ONLY=ch17,...   these missions
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { code, worldOf } from './doc21_world.mjs';
@@ -44,7 +45,7 @@ async function look(cut, only) {
         const comes = (p, r) => { if (!walked) { walked = true; const add = (i, j) => { const k = i * 1000 + j; if (Math.abs(i) > n || Math.abs(j) > n || put.has(k) || !open(i, j)) return; put.add(k); todo.push([i, j]); }; add(n, n); while (todo.length) { const [i, j] = todo.pop(); add(i + 1, j); add(i - 1, j); add(i, j + 1); add(i, j - 1); } }
           const ci = Math.round((p.x - 500) / S), cj = Math.round((p.z + 500) / S), m = Math.min(n, Math.ceil(r / S)); if (Math.abs(ci) > n || Math.abs(cj) > n) return true; for (let i = ci - m; i <= ci + m; i++) for (let j = cj - m; j <= cj + m; j++) if (put.has(i * 1000 + j) && Math.hypot(500 + i * S - p.x, -500 + j * S - p.z) < r - 0.1) return true; return false; };
         for (const o of asked) {
-          if (o.type === 'collect') { s.pickups = []; s.loads.reset(); s.setupCollect(o); const P = s.pickups.filter((p) => p.objectiveId === o.id); if (!turn) count.pieces += P.length; P.forEach((p, i) => { if (C.some((c) => gap(c, p.pos.x, p.pos.z) < -0.25)) say(`${id}/${o.id}`, `piece ${i + 1} of ${P.length} lies under a cart`); else if (!comes(p.pos, HAND)) say(`${id}/${o.id}`, `piece ${i + 1} of ${P.length} is out of the hand's reach`); }); }
+          if (o.type === 'collect') { s.pickups = []; s.loads.reset(); s.setupCollect(o); const P = s.pickups.filter((p) => p.objectiveId === o.id); if (!turn) count.pieces += P.length; P.forEach((p, i) => { if (C.some((c) => gap(c, p.pos.x, p.pos.z) < -0.2)) say(`${id}/${o.id}`, `piece ${i + 1} of ${P.length} lies under a cart or its team`); else if (!comes(p.pos, HAND)) say(`${id}/${o.id}`, `piece ${i + 1} of ${P.length} is out of the hand's reach`); }); }
           else if (here(o.location)) { if (!turn) count.places++; if (!comes(g.kmToF0(here(o.location)), Math.max(1, o.radius_m || 3))) say(`${id}/${o.id}`, 'nobody comes to the place'); }
         }
       }

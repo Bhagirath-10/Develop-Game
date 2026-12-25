@@ -13,7 +13,7 @@ export const LOOK_S = 8, DARK_S = 0.45;          // (so long he waits for the pl
 const PICK_M = 0.6, OUT_M = 7, CELL = 0.5, ASIDE_M = 6.5;          // (a piece is taken from 1.3 m, he shall come close to it from any side he likes; so far out the ground is open; the step of the look)
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // is a man at q (scene) in the mission's standing chariot or cart p, or in its team?
-const inCar = (p, q) => { if (p.look) p.look.getWorldPosition(_w); else _w.copy(p.pos); const y = p.look ? p.look.rotation.y : p.yaw, dx = q.x - _w.x, dz = q.z - _w.z, a = dx * Math.sin(y) + dz * Math.cos(y), b = dx * Math.cos(y) - dz * Math.sin(y); return a > -1.1 && a < (!p.look || /chariot|^ox_cart/.test(p.model) ? 3.7 : 2.7) && Math.abs(b) < 0.97; };
+const inCar = (p, q) => { if (p.look) p.look.getWorldPosition(_w); else _w.copy(p.pos); const y = p.look ? p.look.rotation.y : p.yaw, dx = q.x - _w.x, dz = q.z - _w.z, a = dx * Math.sin(y) + dz * Math.cos(y), b = dx * Math.cos(y) - dz * Math.sin(y); return a > -1.34 && a < (!p.look || /chariot|^ox_cart/.test(p.model) ? 4.1 : 3.2) && Math.abs(b) < 0.97; };
 const _w = new THREE.Vector3();
 export class Settled {
   constructor(g) { this.g = g; this.list = new Map(); this.counts = { early: 0, fitted: 0, moved: 0, dark: 0, aside: 0 }; }
