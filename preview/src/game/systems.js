@@ -119,7 +119,7 @@ export class MissionWorld {
     this.beside = new Beside(game);          // after Retry, Skip or a load his companions stand beside him (beside.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
-    Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true });
+    Object.defineProperty(game.hub.clock, 'day', { get: () => self.day, configurable: true }); game.hub.clock.restDay = () => self.restDay();
   }
   async init() {
     const base = 'assets/game/';
@@ -1085,7 +1085,7 @@ export class MissionWorld {
     const c = this.ctx; if (!c) return;
     const p = e.params || {};
     const mg = { minigame: e.minigame, objectiveId: e.objectiveId, params: p, round: 0, wins: 0, mistakes: 0, t: 0 };
-    let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i));
+    let R = reciteParts(p, this.g.hud.lang, p.message_text ? c.text(p.message_text) : '', p.message_flag ? c.getFlag(p.message_flag) : null, (i) => hash(e.objectiveId + ':' + i), `${this.g.def && this.g.def.id}/${e.objectiveId}`);
     if (!R) {
       R = { words: ['word', 'for', 'word', 'as', 'it', 'was', 'given'] };
       this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / verses / message_text / message_flag): placeholder words`);
@@ -1114,7 +1114,7 @@ export class MissionWorld {
     if (mg.round >= mg.rounds) this.finishMinigame(mg.mistakes <= mg.allowed); else this.nextRound();
   }
   finishMinigame(success) {
-    const mg = this.mg; if (!mg) return;
+    const mg = this.mg; if (!mg) return; this.lostGame = success ? null : { id: mg.objectiveId, game: mg.lostAt || (mg.kind === 'recite' ? 'recite' : '') };        // (fail_tips.js)
     // the counters and flags of the result (wins, lost bout) are the runner's (mission.js Minigame): only the result here
     this.g.hub.log(`minigame ${mg.minigame}: ${success ? 'won' : 'lost'} (${mg.wins} wins, ${mg.mistakes} mistakes)`);
     this.closeMinigame();
@@ -1141,10 +1141,14 @@ export class MissionWorld {
     const title = `${mgTitle(lang, mg.minigame, this.g.def && this.g.def.id, mg.objectiveId)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
     const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
     const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
-    const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
-    const btn = (t, k) => `<button type="button" data-w="${k}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px${long && !mg.learn ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}">${t}</button>`;
+    const head = mg.learn ? mg.words.map((w, i) => (mg.asks ? mg.asks[i] + ' ' : '') + say(w)).join(long || mg.asks ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
+    // (for a thumb: 44 px high and 8 px apart, short words side by side; a slip counts as a wrong word, and the third can cost the mission)
+    const under = long && !mg.learn, size = touch ? `min-width:72px;min-height:44px;padding:4px 14px;${under ? 'text-align:left' : 'flex:1 1 0'}` : `margin:3px;padding:5px 12px${under ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}`;
+    const btn = (t, k) => `<button type="button" data-w="${k}" style="${size};font:15px/1.25 system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${t}</button>`;
+    if (touch) { el.style.width = 'max-content'; el.style.maxWidth = 'min(100vw - 134px, 560px)'; el.style.boxSizing = 'border-box'; }          // (the pause button's corner stays free; at left:50% it was never wider than half the screen)
+    const row = (h) => (touch ? `<div style="display:flex;gap:8px;flex-direction:${under ? 'column' : 'row'}">${h}</div>` : h);
     el.innerHTML = `<div>${mg.learn ? mgw(lang, 'learn') : title}</div><div style="margin:6px 0;color:${mg.learn || mg.asks ? '#fff' : '#c9b896'};white-space:${mg.opts ? 'pre-wrap' : 'normal'}">${head}</div>` +
-      (mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
+      row(mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
     el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
     el.style.marginTop = '0'; const over = el.getBoundingClientRect().bottom - innerHeight + 8; if (over > 0) el.style.marginTop = `${-over}px`;       // a long one on a small phone goes up
   }
