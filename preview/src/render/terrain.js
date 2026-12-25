@@ -149,7 +149,9 @@ export function addGroundDetail(mat, opts = {}) {
     // round a well and the dirt at the foot of a wall too, and have the base's grain (one read of the wear, one of the grain): else a tile's border shows
     const town = layer === 'town', worn = full || layer === 'grass' ? '' : `{ float far = length(vViewPosition); vec4 wr = gWear(far), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);${town ? ' wr.g = max(wr.g, 1.0 - gWearHere);' : ''}
         nC = mix(nC, vec4(0.5), bk.x * (0.5 + 0.5 * smoothstep(5.0, 17.0, far)));
-        wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g)); float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+        wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
+        ${town ? '' : 'diffuseColor.rgb *= mix(0.93, 1.05, nA.g); diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), nA.g), smoothstep(0.43, 0.62, (nA.g + nA.b) * 0.5) * (1.0 - max(wr.r, wr.g)) * (1.0 - bk.x) * 0.75);'}
+        float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(${town ? '0.86, 1.1' : '0.78, 1.14'}, nC.b * 0.55 + nC.g * 0.45)${town ? '' : ' * mix(0.85, 1.11, nC.r * 0.6 + nC.a * 0.4)'}), 1.0 - 0.6 * max(max(wr.r, wr.g * 0.5), bk.x));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gl) * ${town ? 'mix(vec3(1.36, 1.1, 0.8), vec3(1.78, 1.46, 1.06), wr.r), max(wr.g * 0.25, wr.r * 0.85)' : 'vec3(1.32, 1.03, 0.7) * mix(1.12, 1.34, wr.r), max(wr.g * 0.6, wr.r * 0.88)'});
         diffuseColor.rgb *= (1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6)) * (1.0 - 0.42 * smoothstep(0.62, 0.92, wr.b)) * (1.0 - 0.36 * smoothstep(0.15, 0.7, wr.a + (nC.a - 0.5) * 0.4 * step(0.02, wr.a)));

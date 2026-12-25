@@ -85,8 +85,6 @@ function landMaterial(far = false) {
         varying vec4 vAux;
         varying vec2 vLandAbs;
         varying float vLandH;
-        const float WET_LINE = ${WATER_Y.toFixed(2)}, WET_TOP = WET_LINE + 0.8;
-        ${UNEVEN}
         float lHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float iH(ivec2 p, int s) { uint x = uint(p.x) * 1597334677u ^ uint(p.y) * 3812015801u ^ uint(s) * 2798796415u; x = (x ^ (x >> 16u)) * 2246822519u; x ^= x >> 13u; return float(x & 16777215u) / 16777216.0; }
         vec2 landPlotSize(vec2 P) { ivec2 b = ivec2(floor(P / 240.0)); return vec2(46.0 + iH(b, 2) * 44.0, 30.0 + iH(b, 3) * 30.0); }
@@ -105,8 +103,6 @@ function landMaterial(far = false) {
         // the sand photo, read by the absolute position (no seam between chunks)
         float ph = texture2D(landPhoto, vLandAbs / 7.0).r;
         diffuseColor.rgb *= mix(1.0, ph * 1.4, 0.85);
-        // the ground just over the water is wet and dark, its upper line uneven (most of it by render/terrain.js gBank, for a built tile and the land alike)
-        if (vLandH < WET_TOP) { float un = shoreUneven(vLandAbs + 40.0); diffuseColor.rgb *= mix(0.9, 1.0, smoothstep(-0.05, 0.12 + 0.4 * un, vLandH - WET_LINE + (ph - 0.4) * 0.12)); }
         // fields: blocks of 240 m each at its own slant, cut into plots of 40-90 m; each plot its own crop
         float farm = vAux.x;
         // close by, a finer grain of the same photo (the 7 m one alone looks smeared at the hero's feet)

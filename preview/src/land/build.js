@@ -54,7 +54,7 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     r = lerp(r, SAND[0], L.sand * 0.85); g = lerp(g, SAND[1], L.sand * 0.85); b = lerp(b, SAND[2], L.sand * 0.85);
     // (wet sand darker toward the water, its line uneven: no straight cut)
     const wl = WATER_Y + 0.5 + (vnoise(x * 60, y * 60, 73) - 0.5) * 0.7;
-    const wetDark = Math.min(1 - 0.2 * L.wet * (1 - L.sand), 0.58 + 0.42 * smooth(WATER_Y - 0.1, wl, h));
+    const wetDark = lerp(Math.min(1 - 0.2 * L.wet * (1 - L.sand), 0.58 + 0.42 * smooth(WATER_Y - 0.1, wl, h)), 1, L.tile);          // (beside a built tile its colour has the wet edge in it already)
     r *= wetDark; g *= wetDark; b *= wetDark;
     // packed earth of roads, yards and streets
     const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3);
