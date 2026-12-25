@@ -101,6 +101,7 @@ jobs:
           node test_river_edges.mjs
           node test_shore.mjs
           node test_scene_beasts.mjs
+          node test_owl.mjs
           node test_scene_near.mjs
           node test_edge_colour.mjs
           node test_tallies.mjs
