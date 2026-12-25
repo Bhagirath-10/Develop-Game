@@ -35,6 +35,10 @@ export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22
 const WOODS = new Set([C.wood, C.dark, C.pale, 0x9c7a56, 0x74502f, 0x9c7450]), grown = (c, w, h, d) => WOODS.has(c) || [w, h, d].sort((a, b) => a - b)[1] < 0.45;          // (a slim piece in a dye is painted wood, a broad one a cushion)
 const grain = (g, w, h, d, y0) => stuff(g, IS.WOOD, (x, y, z) => { const up = y0 + y + h / 2; return h >= w && h >= d ? [y, x + z, up] : [w >= d ? x : z, (w >= d ? z : x) + y, h > 0.5 ? up : 9]; });
 
+// dark patches (Maker.dark): round or long under a thing at (x, z), and beside an edge from a to b, out by (dx, dz)
+export const round = (x, z, rx, rz, n = 12) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; return [[x, z, 1], [x + Math.cos(b) * rx, z + Math.sin(b) * rz, 0], [x + Math.cos(a) * rx, z + Math.sin(a) * rz, 0]]; }).flat();
+export const beside = (ax, az, bx, bz, dx, dz) => { const q = [[ax, az, 1], [bx, bz, 1], [bx + dx, bz + dz, 0], [ax + dx, az + dz, 0]], up = (bx - ax) * dz - (bz - az) * dx < 0; return (up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((i) => q[i]); };
+
 // ---------------------------------------------------------------- the maker of one set
 export class Maker {
   // y(x, z): the ground there, measured from the ground of the set's middle
@@ -59,20 +63,27 @@ export class Maker {
     for (const f of Q.flames) { const v = V(f[0], f[1], f[2]).applyMatrix4(m); this.P.flames.push([v.x, v.y, v.z, f[3]]); }
   }
   // a cloth or a mat that lies on the ground and follows it
-  lay(colour, w, d, x, z, ry = 0, lift = 0.02, cell = 1.5) {          // (a woven rug, or when it is narrow the border of one)
+  lay(colour, w, d, x, z, ry = 0, lift = 0.02, cell = 1.5, under = []) {          // (a woven rug, or when it is narrow the border of one)
     const g = new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / cell)), Math.max(1, Math.ceil(d / cell))).rotateX(-Math.PI / 2), p = g.attributes.position, slim = Math.min(w, d), long = d >= w;
     stuff(g, slim < 0.3 ? IS.BAND : IS.RUG, (a, b, c) => (long ? [a, c, w / 2] : [c, a, d / 2])); g.rotateY(ry).translate(x, 0, z);
-    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); part(this.town ? this.flat : this.P, g, colour);
+    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); const list = this.town ? this.flat : this.P; part(list, g, colour); this.dark(list, colour, IS.RUG, lift + 0.004, under, (a, c) => (long ? [a - x, c - z, w / 2] : [c - z, a - x, d / 2]));
   }
+  // where something stands on a floor or a rug it takes the light: a piece of the same floor just over it, dark there and going out into it.
+  // T: triangles of corners [x, z, dark], fn: what the floor is at (x, z), so that the patch cannot be told from it
+  dark(list, colour, is, lift, T, fn) {
+    if (!T.length) return; const g = new THREE.BufferGeometry(), P = new Float32Array(T.length * 3); T.forEach(([x, z], i) => { P[i * 3] = x; P[i * 3 + 1] = this.y(x, z) + lift; P[i * 3 + 2] = z; });
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); stuff(g, is, (x, y, z, i) => { const s = fn(x, z); return [s[0], s[1], s[2], T[i][2]]; }); g.computeVertexNormals(); part(list, g, colour);
+  }
+  // the same on the floor of a room (base: scene_rooms.js shell)
+  under(x, z, rx, rz = rx) { if (this.base) this.dark(this.P, this.base.colour, IS.FLOOR, this.base.lift + 0.004, round(x, z, rx, rz), this.base.fn); }
   // a beaten floor from (x0, z0) to (x1, z1), dark along the walls it meets (dark: [west, east, north, south]), lighter where people walk
   // (worn(x, z), 0 to 1); feet: the round feet of pillars on it [x, z, radius], a soft dark ring round each in the same floor
-  floor(colour, x0, x1, z0, z1, lift, { dark = [1, 1, 1, 1], worn = () => 0, feet = [], list = this.town ? this.flat : this.P } = {}) {
+  floor(colour, x0, x1, z0, z1, lift, { dark = [1, 1, 1, 1], worn = () => 0, feet = [], more = [], list = this.town ? this.flat : this.P } = {}) {
     const E = 0.5, cuts = (a, b, p, q) => { const o = [a], i = a + (p ? E : 0), j = b - (q ? E : 0), n = Math.max(1, Math.round((j - i) / 1.8)); if (p) o.push(i); for (let k = 1; k <= n; k++) o.push(i + (j - i) * k / n); if (q) o.push(b); return o; };
     const X = cuts(x0, x1, dark[0], dark[1]), Z = cuts(z0, z1, dark[2], dark[3]), g = new THREE.PlaneGeometry(1, 1, X.length - 1, Z.length - 1).rotateX(-Math.PI / 2), p = g.attributes.position;
     const edge = (x, z) => (dark[0] && x === x0) || (dark[1] && x === x1) || (dark[2] && z === z0) || (dark[3] && z === z1);
     stuff(g, IS.FLOOR, (a, b, c, i) => { const x = X[i % X.length], z = Z[Math.floor(i / X.length)]; p.setXYZ(i, x, this.y(x, z) + lift, z); return [x, z, edge(x, z) ? -1 : worn(x, z)]; }); g.computeVertexNormals(); part(list, g, colour);
-    for (const [fx, fz, r] of feet) { if (fx < x0 || fx > x1 || fz < z0 || fz > z1) continue; const q = new THREE.RingGeometry(r * 0.8, r + 0.5, 12).rotateX(-Math.PI / 2).translate(fx, 0, fz), a = q.attributes.position;
-      stuff(q, IS.FLOOR, (x, y, z) => [x, z, Math.hypot(x - fx, z - fz) < r + 0.2 ? -0.9 : worn(x, z)]); for (let i = 0; i < a.count; i++) a.setY(i, this.y(a.getX(i), a.getZ(i)) + lift + 0.005); q.computeVertexNormals(); part(list, q, colour); }
+    const fn = (x, z) => [x, z, worn(x, z)], on = feet.filter(([fx, fz]) => fx > x0 && fx < x1 && fz > z0 && fz < z1); this.dark(list, colour, IS.FLOOR, lift + 0.005, [...on.flatMap(([fx, fz, r]) => round(fx, fz, r + 0.5, r + 0.5)), ...more], fn);
   }
   disc(colour, r, x, z, lift = 0.02) {
     const g = new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2).translate(x, 0, z), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); part(this.P, g, colour);

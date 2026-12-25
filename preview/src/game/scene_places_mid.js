@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { well, peepal, datePalm } from '../render/kit.js';
 import { part, SHAPES } from './prop_plain.js';
 import { Maker, C } from './scene_places.js';
-import { court } from './scene_rooms.js';
+import { court, paint } from './scene_rooms.js';
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const K = { white: 0xeae2d0, red: 0x9c2f22, ochre: 0xb8862f, blue: 0x2f4a6e, green: 0x4f6b3a, plum: 0x6a3550, brick: 0xa0603e };
@@ -437,8 +437,8 @@ export const SETS_MID = {
       // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
       // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
       // 12 cm over the stone, all feet were in the carpet)
-      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
-      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold);
+      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); paint(T, { w: 43.4, d: 21.4, z0: -1, H: 5.45, dim: 0.64, door: { x: 0, w: 2.8 } }, T.P.flames);
     },
     people(T) {
       T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
