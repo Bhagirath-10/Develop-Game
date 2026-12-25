@@ -29,9 +29,9 @@ function puffTexture() {           // a soft uneven ball
 }
 const VERT = `
 attribute vec3 at; attribute vec4 how; attribute vec3 more;   // how: phase, seconds, size, kind; more: rise, sway, turn
-uniform float t; varying vec2 u; varying float life, kind, seed, near;
+uniform float t; varying vec2 u; varying float life, kind, seed;
 void main() {
-  near = 1.0; kind = how.w; seed = how.x; life = fract(t / how.y + how.x); u = uv; vec3 p = at; float s = how.z;
+  kind = how.w; seed = how.x; life = fract(t / how.y + how.x); u = uv; vec3 p = at; float s = how.z;
   if (kind > 2.5) {                                            // the light on the ground, lying flat
     s *= 0.93 + 0.07 * sin(t * 9.0 + how.x * 40.0) * sin(t * 5.3); life = 0.0;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p + vec3(position.x * s, 0.0, -position.y * s), 1.0); return;
@@ -44,12 +44,12 @@ void main() {
   float r = more.z + t * (kind < 0.5 ? 0.0 : 0.15) * (how.x - 0.5); vec2 q = position.xy * s * w; q.y *= kind < 0.5 ? 1.7 : 1.0;
   q = vec2(q.x * cos(r) - q.y * sin(r), q.x * sin(r) + q.y * cos(r));
   if (kind < 0.5) p.y += s * w * 0.95;                        // a flame stands on the ground, it is not cut by it
-  vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; near = smoothstep(0.7, 3.5, -v.z); gl_Position = projectionMatrix * v;      // (a flame or its smoke right before the camera is no longer a picture of a fire)
+  vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
-precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u; varying float life, kind, seed, near;
+precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u; varying float life, kind, seed;
 void main() {
-  float a = texture2D(map, u).a * near;
+  float a = texture2D(map, u).a;
   if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.42, 0.14, 0.03) * g * g * power, 0.0); }
   else if (kind > 1.5) { float r = length(u * 2.0 - 1.0); gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * max(0.0, 1.0 - r) * (1.0 - life) * 1.6 * power, 0.0); }
   else if (kind > 0.5) { float k = a * smoothstep(0.0, 0.12, life) * (1.0 - life) * 0.5 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.34, 0.13, 0.05), vec3(0.07, 0.065, 0.065), smoothstep(0.0, 0.3, life)); gl_FragColor = vec4(c * k, k); }
