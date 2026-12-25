@@ -18,11 +18,11 @@ const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touch
 const frames = async (k) => { const f = await E(() => window.__preview.frames); await page.waitForFunction((x) => window.__preview.frames >= x, f + k); };
 // (drawn only when a picture is taken: a page that needs half a second for a frame feels no thumb of every 150 ms)
 await page.goto(`http://127.0.0.1:${port}/?q=phone&encounters=0&events=0&title=0&draw=demand`); await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length));
-// in the page: when the answers were first to be seen, and when one was taken (which way ever)
+// in the page: when each list of answers was first to be seen, and when one was taken (which way ever)
 await E(() => {
-  const g = window.__preview.game._game, D = window.__deaf = { seen: null, taken: null, id: null, was: g.choose.bind(g) };
-  g.choose = (id) => { if (g.choice && D.taken === null) { D.taken = performance.now(); D.id = id; } return D.was(id); };
-  setInterval(() => { const c = document.querySelector('#game-ui .g-choices.on'); if (g.choice && c && c.getClientRects().length && Number(getComputedStyle(c).opacity) >= 0.5) D.seen ??= performance.now(); }, 10);
+  const g = window.__preview.game._game, D = window.__deaf = { lists: new WeakMap(), seen: null, taken: null, id: null, was: g.choose.bind(g) };
+  g.choose = (id) => { if (g.choice && D.taken === null) { D.taken = performance.now(); D.id = id; D.seen = D.lists.get(document.querySelector('#game-ui .g-choices .g-choice')) ?? null; } return D.was(id); };
+  setInterval(() => { const c = document.querySelector('#game-ui .g-choices.on'); const b = c && c.querySelector('.g-choice'); if (b && c.getClientRects().length && Number(getComputedStyle(c).opacity) >= 0.5 && !D.lists.has(b)) D.lists.set(b, performance.now()); }, 10);
 });
 const TALKS = [['ch09_the_first_honour', 'the_groom', 'c_groom', 'a great choice'], ['ch01_school_of_arms', 'report', 'c_retainer', 'an answer list']];
 const begin = async ([id, stage, conv]) => {
@@ -33,8 +33,10 @@ const begin = async ([id, stage, conv]) => {
   await page.waitForFunction((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; return c.conversation(conv).lines.some((l) => { const n = g.npcByMission(l.speaker); return n && !n.gone && n.loaded; }); }, conv, { timeout: 60000 }).catch(() => {});
   const by = await E((conv) => { const W = window.__preview, g = W.game._game, c = g.runner.ctx, n = c.conversation(conv).lines.map((l) => g.npcByMission(l.speaker)).find((x) => x && !x.gone); g.runner.dialogue.stopAll(); g.endCine(true); if (!n) return null; W.game.teleport(n.localId, 1.8); W.game.face(n.localId); return n.localId; }, conv);
   if (!by) throw new Error(`${id}/${stage}: nobody of ${conv} is there`);
-  await frames(6); await E((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; g.runner.dialogue.stopAll(); g.endCine(true); Object.assign(window.__deaf, { seen: null, taken: null, id: null }); g.runner.dialogue.play(c.conversation(conv), c); }, conv);
+  // (the stage has begun this talk by itself, and its answers may be on the screen already: away with them, or an old list, long awake, is answered)
+  await frames(6); await E((conv) => { const g = window.__preview.game._game, c = g.runner.ctx; g.runner.dialogue.stopAll(); g.endCine(true); g.choice = null; g.bigChoice = null; g.hud.letterboxOn(false); g.hud.choices(null); Object.assign(window.__deaf, { seen: null, taken: null, id: null }); g.runner.dialogue.play(c.conversation(conv), c); }, conv);
   await page.waitForSelector('.g-sub.on', { timeout: 60000 }).catch(() => { throw new Error(`${id}/${conv}: his words are not on the screen`); }); await frames(2);
+  if ((await state()).choice) throw new Error(`${id}/${conv}: the answers are there before the words`);
 };
 const state = () => E(() => { const D = window.__deaf, g = window.__preview.game._game, r = document.querySelector('.g-sub.on')?.getBoundingClientRect(); return { choice: !!g.choice, after_ms: D.seen !== null && D.taken !== null ? Math.round(D.taken - D.seen) : null, taken: D.taken !== null, unseen: D.taken !== null && D.seen === null, id: D.id, sub: r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null }; });
 // presses every 150 ms until an answer is taken (at the latest 6 s after the answers are there)
