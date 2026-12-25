@@ -180,7 +180,8 @@
           "target": "brawlers",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           }
         }
       ],
@@ -219,7 +220,8 @@
           "target": "npc_x_knife_drinker",
           "count": 1,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "mine"
           },
           "hud": {
             "key": "m.side_re_sura_brawl.o.disarm",

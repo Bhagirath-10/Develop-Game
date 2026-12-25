@@ -391,7 +391,8 @@
             "hi": "महाकाय के आदमी सुरंग में खड़े हैं। केवल मुक्के।"
           },
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           }
         }
       ],
