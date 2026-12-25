@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-menus-screens-hud-near_rider",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "menus:screens:hud:near_riders"
+   }
+  }
+ ]
+}
