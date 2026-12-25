@@ -367,20 +367,23 @@ function aboardView(g, n, m) {
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (line && (line.file || w.e.conversation === LAST)) return awayShot(g); if (!line || !line.view) return null;
-  if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
+  const told = line.speaker === 'narrator' && line.shot === 'two';          // (the storyteller's line with "two": the person of view and the beast beside him, both in one picture: the mare over her rider)
+  if (line.shot === 'two' && !told && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.onGround(g.kmToF0(km)) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
-    const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    const far = (x) => Math.hypot(x.pos.x - at.x, x.pos.z - at.z), o = told && n ? [...g.npcs.values()].filter((x) => x !== n && x.animalObj && !x.gone && x.pos && far(x) < 6).sort((x, y) => far(x) - far(y))[0] : null;
+    const to = o && o.pos.clone().sub(at).setY(0); if (to) { c.addScaledVector(to, 0.5); c.y = at.y; }          // (from the side, with the player beyond them, not before them)
+    const d = g.heroF0().sub(c).setY(0); if (to && to.length() > 0.5) { const past = d.x * to.z - d.z * to.x > 0 ? -1 : 1; d.set(to.z * past, 0, -to.x * past); } else if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
     // from higher up; a person not from behind.  Is no side free, the first that is open, as before
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
-    const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
+    const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice) && !(o && viewFault(g, g.sceneOf(from(a, high)), o, nice)));
     // a thing: from the hero's side (or its own); does somebody or a beast stand before it there, from the first side where nobody does
     const clear = ([a, high]) => { const C = g.sceneOf(from(a, high)), E = g.sceneOf(eye), L = E.clone().sub(C), len = L.length(); L.divideScalar(len); return openTo(g, C, E, 0.45) && !beastFills(g, C, E) && !['hero', ...g.npcs.values()].some((x) => { if (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) return false;
       const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
