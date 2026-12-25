@@ -75,5 +75,61 @@ if yaml:
                                 for i, st in enumerate(job.get('steps') or []) for k in ('with', 'env') if k in st and not st[k]]
         check(not empty, 'workflow %s: no empty with:/env: in a step%s' % (f, ': ' + ', '.join(empty) if empty else ''))
 
+# 7. actions from outside are pinned to a full commit id, with the version behind it as a comment (a tag can be moved by others)
+for f in sorted(os.listdir(W)):
+    if not f.endswith('.yml'): continue
+    uses = re.findall(r'^\s*(?:- )?uses:\s*(.+?)\s*$', open(os.path.join(W, f)).read(), re.M)
+    loose = [u for u in uses if not u.startswith('./') and not re.fullmatch(r'[\w.-]+/[\w./-]+@[0-9a-f]{40}  # v\d+(\.\d+)+', u)]
+    check(not loose, 'workflow %s: outside actions pinned to a commit%s' % (f, ': ' + ', '.join(loose) if loose else ''))
+
+# 7b. who may write to the repository. The APK players download (a release) is replaced by one job only, on the branch game-pipeline
+# only; by default a job may only read; a job that may write runs no action of others and installs nothing with npm.
+if yaml:
+    MAIN = "github.ref == 'refs/heads/game-pipeline'"; writers = []
+    for f in sorted(os.listdir(W)):
+        if not f.endswith('.yml'): continue
+        doc = yaml.safe_load(open(os.path.join(W, f))) or {}
+        check(doc.get('permissions') == {'contents': 'read'}, 'workflow %s: read only unless a job says otherwise' % f)
+        for j, job in (doc.get('jobs') or {}).items():
+            runs = '\n'.join(str(st.get('run', '')) for st in job.get('steps') or [])
+            if re.search(r'gh release (create|upload|edit|delete)|refs/tags/|/releases\b(?!/download/)', runs):
+                writers.append('%s %s' % (f, j))
+                check(re.search(r"\) && \(%s && [^|]*\) \}\}$" % re.escape(MAIN), str(job.get('if'))) is not None, 'workflow %s job %s: a release is written on the branch game-pipeline only' % (f, j))
+            if job.get('steps') and (job.get('permissions') or {}).get('contents') == 'write':
+                bad = [st['uses'] for st in job['steps'] if not st.get('uses', 'actions/').startswith('actions/')] + re.findall(r'\bnp[mx] \w+', runs)
+                check(not bad, 'workflow %s job %s: may write, so it runs no outside action and no npm%s' % (f, j, ': ' + ', '.join(bad) if bad else ''))
+    check(writers == ['android.yml publish'], 'workflows: one job writes a release (%s)' % ', '.join(writers))
+
+# 8. the app's pack list (ContentPacks.java, run on this machine's Java): addresses over https only, plain http only from this machine itself
+JAVA = [os.path.join(REPO, 'android', f) for f in ('app/src/main/java/com/rathayuga/preview/ContentPacks.java', 'test/ContentPacksRun.java')]
+urls = {'https': 'https://github.com/o/r/releases/download/x/a.zip', 'local': 'http://127.0.0.1:8080/a.zip',                  # taken
+        'plain': 'http://github.com/a.zip', 'looks1': 'http://127.0.0.1.example.com/a.zip', 'looks2': 'http://127.0.0.1@example.com/a.zip',
+        'looks3': 'http://127.0.0.1:80@example.com/a.zip', 'noslash': 'httpsx.example.com/a.zip', 'ftp': 'ftp://example.com/a.zip', 'file': 'file:///a.zip'}
+with tempfile.TemporaryDirectory() as tmp:
+    try:
+        r = subprocess.run(['javac', '-nowarn', '-d', tmp] + JAVA, capture_output=True, text=True); err = r.stderr[-400:] if r.returncode else ''
+    except FileNotFoundError: err = 'javac not found (needs a JDK 17)'
+    check(not err, 'pack list: the downloader compiles' + (': ' + err if err else ''))
+    if not err:
+        with open(os.path.join(tmp, 'content.txt'), 'w') as f:
+            f.write('# id\tbytes\tsha256\turl\n' + ''.join('%s\t1\t%s\t%s\n' % (k, 'a' * 64, u) for k, u in urls.items()))
+        # no "online" file, so it asks no address: the first line it prints is the list it took
+        p = subprocess.Popen(['java', '-cp', tmp, 'ContentPacksRun', os.path.join(tmp, 'content.txt'), os.path.join(tmp, 'files'), os.path.join(tmp, 'online')],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        line = p.stdout.readline(); p.kill(); p.wait()
+        took = re.findall(r'"id":"(\w+)"', line)
+        check(took == ['https', 'local'], 'pack list: plain http is refused (taken: %s)' % (', '.join(took) or 'none: ' + line[:200]))
+
+# 6. no name twice in one object of a game file: the last one silently takes the place of the first (a merge of two
+# branches that each gave an objective its "params" lost a medal's flag, a mission lost two of its three tips)
+import glob, json
+for f in sorted(glob.glob(os.path.join(REPO, 'game', '**', '*.json'), recursive=True)):
+    twice = []
+    def once(pairs):
+        names = [k for k, _ in pairs]; twice.extend(sorted({k for k in names if names.count(k) > 1})); return dict(pairs)
+    json.load(open(f, encoding='utf-8'), object_pairs_hook=once)
+    if twice: check(False, '%s: %s stands twice in one object' % (os.path.relpath(f, REPO), ', '.join(twice)))
+check(True, 'game files: every name once in its object')
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
