@@ -42,7 +42,7 @@ export const TIMES = [
   {
     name: 'morning', el: 11, az: 100, exposure: 1.01,
     sun: [1.0, 0.76, 0.50], sunI: 4.6, env: 1.05, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
-    fog: [0.66, 0.72, 0.82], fogD: 0.00055, glow: 0.7, skyHaze: 0.5, motes: 0.7,
+    fog: [0.67, 0.70, 0.78], fogD: 0.00055, glow: 1.25, skyHaze: 0.5, motes: 0.7,
     grade: { sat: 1.14, vib: 0.12, contrast: 1.24, warm: [0.028, 0.009, -0.018], cool: [-0.008, 0.0, 0.014], gain: [1.0, 1.0, 1.0] },
   },
   {
@@ -54,7 +54,7 @@ export const TIMES = [
   {
     name: 'evening', el: 7, az: 268, exposure: 1.27,
     sun: [1.0, 0.58, 0.30], sunI: 3.8, env: 0.95, turbidity: 5.5, rayleigh: 2.6, mie: 0.009, mieG: 0.87,
-    fog: [0.72, 0.64, 0.64], fogD: 0.0006, glow: 1.6, skyHaze: 0.6, motes: 0.9,
+    fog: [0.74, 0.62, 0.58], fogD: 0.0006, glow: 2.0, skyHaze: 0.6, motes: 0.9,
     grade: { sat: 1.15, vib: 0.16, contrast: 1.21, warm: [0.058, 0.019, -0.034], cool: [-0.012, 0.0, 0.022], gain: [1.03, 0.99, 0.95] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
