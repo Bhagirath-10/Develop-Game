@@ -135,13 +135,13 @@ async function balance(R, check) {
           // instead; his hand follows what he sees 0.35 to 0.75 s late, as on foot
           const drive = g.runner.tracker.active.find((x) => x.def.type === 'drive_chariot' && x.def.id === B.goal && x.state === 'active');
           // a goal that lasts, on the chariot (ch15: "Keep moving", Karna drives before him): he drives round him he follows, else round where he began.  He
-          // had sat still there among sixteen men and fallen after 36 s
+          // had sat still there among sixteen men and fallen after 36 s.  Round one who drives on he keeps within 30 m: at 54 m he lost Karna (90 m) while his point stood still
           const seat = !drive && h.mount.driving && g.runner.tracker.active.some((x) => x.def.id === B.goal && x.def.type === 'survive');
           if (drive || seat) {
             const p = (drive && drive.def.params) || {}, S = B.stick ||= { next: 0, look: 0, side: 1, to: null }, inp = h.input; if (h.mount.driving) B.fought = true; B.held = drive ? drive.held : undefined;
             const L = [p.range_of || []].flat().flatMap((id) => g.sys.entities(id)).filter((x) => !x.gone), c = h.state.pos.clone().set(0, 0, 0); if (L.length) { for (const x of L) c.add(g.sceneOf(x.pos)); c.divideScalar(L.length); } else if (drive) c.copy(g.sceneOf(g.kmToF0(g.runner.ctx.resolveLocation(drive.def.location))));
-            else { const f = g.runner.tracker.active.find((x) => x.def.type === 'follow' && x.state === 'active'), who = f && g.sys.entities(f.def.target)[0]; B.from0 ||= g.heroF0().clone(); c.copy(g.sceneOf(who ? who.pos : B.from0)); }
-            if (B.t >= S.next) { S.next = B.t + 4 + Math.random() * 3; if (Math.random() < 0.3) S.side = -S.side; const R = L.length ? (p.range_m || [0, 120])[1] : drive ? drive.def.radius_m : 90, a = Math.atan2(h.state.pos.x - c.x, h.state.pos.z - c.z) + S.side * (0.5 + Math.random() * 0.6), r = R * (0.25 + Math.random() * 0.35);
+            else { const f = g.runner.tracker.active.find((x) => x.def.type === 'follow' && x.state === 'active'), who = f && g.sys.entities(f.def.target)[0]; B.from0 ||= g.heroF0().clone(); c.copy(g.sceneOf(who ? who.pos : B.from0)); B.ring = who ? 50 : 90; }
+            if (B.t >= S.next) { S.next = B.t + 4 + Math.random() * 3; if (Math.random() < 0.3) S.side = -S.side; const R = L.length ? (p.range_m || [0, 120])[1] : drive ? drive.def.radius_m : B.ring, a = Math.atan2(h.state.pos.x - c.x, h.state.pos.z - c.z) + S.side * (0.5 + Math.random() * 0.6), r = R * (0.25 + Math.random() * 0.35);
               S.to = Math.random() < human.misses ? null : c.clone().add(c.clone().set(Math.sin(a) * r, 0, Math.cos(a) * r)); }
             if (B.t >= S.look) { S.look = B.t + human.react[0] + Math.random() * (human.react[1] - human.react[0]); const yaw = h.mount.chariot ? h.mount.chariot.yaw : h.state.yaw, w = S.to ? Math.atan2(S.to.x - h.state.pos.x, S.to.z - h.state.pos.z) : yaw, k = w - h.state.camYaw; inp.stick.on = true; inp.stick.x = -Math.sin(k); inp.stick.y = -Math.cos(k); if (h.mount.gait < 3) inp.tap('t:faster'); }
             return;
