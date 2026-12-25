@@ -42,7 +42,7 @@ export class LandNav {
     return out;
   }
   *grid(pl) {
-    const id = pl.s.id + ':' + pl.L.solids.length + (this.world.rooms ? ':' + this.world.roomsAt : ''), had = this.grids.get(id); if (had) { this.grids.delete(id); this.grids.set(id, had); return had; }
+    const id = pl.s.id + ':' + pl.L.solids.length + (this.world.rooms ? ':' + this.world.roomsAt : '') + (this.deepY === undefined ? '' : ':y' + this.deepY), had = this.grids.get(id); if (had) { this.grids.delete(id); this.grids.set(id, had); return had; }
     const H = Math.ceil((pl.r * 1000 + 12) / CELL_M), N = 2 * H + 1, c = new Uint8Array(N * N).fill(ASK), S = pl.s.walled ? pl.s.wallS * 1000 - 12 : 0, solids = this.solids(pl); let n = 0;
     if (S) { const k = Math.floor(S / CELL_M); for (let j = H - k; j <= H + k; j++) c.fill(FREE, j * N + H - k, j * N + H + k + 1); }      // (level and dry inside the walls)
     for (const b of solids) {
@@ -62,7 +62,7 @@ export class LandNav {
   open(g, k) {
     const v = g.c[k]; if (v !== ASK) return v === FREE;
     const i = k % g.N, j = (k - i) / g.N, x = g.s.x + (i - g.H) * CELL_M / 1000, y = g.s.y + (j - g.H) * CELL_M / 1000;
-    const wet = this.world.land.fn.height(x, y) < DEEP_Y; g.c[k] = wet ? WALL : FREE; return !wet;
+    const wet = this.world.land.fn.height(x, y) < (this.deepY ?? DEEP_Y); g.c[k] = wet ? WALL : FREE; return !wet;
   }
   cell(g, p) { const f = (v) => Math.max(0, Math.min(g.N - 1, Math.round(v * 1000 / CELL_M) + g.H)); return f(p.y - g.s.y) * g.N + f(p.x - g.s.x); }
   km(g, k) { const i = k % g.N; return { x: g.s.x + (i - g.H) * CELL_M / 1000, y: g.s.y + ((k - i) / g.N - g.H) * CELL_M / 1000 }; }
