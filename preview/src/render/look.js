@@ -52,10 +52,10 @@ export const TIMES = [
     grade: { sat: 1.1, vib: 0.12, contrast: 1.28, warm: [0.008, 0.004, -0.006], cool: [-0.006, 0.0, 0.012], gain: [1.0, 1.0, 1.0] },
   },
   {
-    name: 'evening', el: 7, az: 268, exposure: 1.22,
-    sun: [1.0, 0.62, 0.34], sunI: 4.0, env: 1.0, turbidity: 4.5, rayleigh: 2.4, mie: 0.007, mieG: 0.86,
-    fog: [0.66, 0.66, 0.74], fogD: 0.0006, glow: 1.3, skyHaze: 0.55, motes: 0.8,
-    grade: { sat: 1.18, vib: 0.12, contrast: 1.23, warm: [0.042, 0.013, -0.026], cool: [-0.012, 0.0, 0.02], gain: [1.0, 1.0, 1.0] },
+    name: 'evening', el: 7, az: 268, exposure: 1.27,
+    sun: [1.0, 0.58, 0.30], sunI: 3.8, env: 0.95, turbidity: 5.5, rayleigh: 2.6, mie: 0.009, mieG: 0.87,
+    fog: [0.72, 0.64, 0.64], fogD: 0.0006, glow: 1.6, skyHaze: 0.6, motes: 0.9,
+    grade: { sat: 1.15, vib: 0.16, contrast: 1.21, warm: [0.058, 0.019, -0.034], cool: [-0.012, 0.0, 0.022], gain: [1.03, 0.99, 0.95] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];

@@ -53,7 +53,7 @@ export function makeMarker(kind) {
     const both = { side: THREE.DoubleSide, forceSinglePass: true };
     const beam = new THREE.Mesh(G.beam, mat(1, { vertexColors: true, blending: THREE.AdditiveBlending, ...both }));
     const area = new THREE.Group(); area.position.y = 0.07;
-    const place = new THREE.Mesh(G.area, mat(1, { vertexColors: true, ...both })); place.renderOrder = 1;
+    const place = new THREE.Mesh(G.area, mat(1, { vertexColors: true, ...both })); place.renderOrder = 1; place.material.color.multiplyScalar(1.5);          // (the ring stays clear at noon)
     const pulse = new THREE.Mesh(G.ring, mat(0.6, both)); pulse.renderOrder = 2;
     area.add(place, pulse);
     g.add(beam, area); g.userData.beam = beam; g.userData.area = area; g.userData.pulse = pulse;
