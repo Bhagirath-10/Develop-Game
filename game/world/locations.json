@@ -438,6 +438,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_herd",
+   "name": {
+    "en": "The herd at the Banganga ford",
+    "hi": "बाणगंगा घाट पर झुंड"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [11, -20],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the cattle stand behind him who holds the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banganga_far_bank",
    "name": {
     "en": "Beyond the Banganga ford",
@@ -3928,6 +3942,34 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_fallen",
+   "name": {
+    "en": "Where Bhishma falls, tenth day",
+    "hi": "जहाँ भीष्म गिरे, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-105.3, -144.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Beside the place of his chariot: he lies on the arrows there while it is told, before the evening at the bed. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_fallen",
+   "name": {
+    "en": "Where Bhishma falls, tenth day",
+    "hi": "जहाँ भीष्म गिरे, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-79.5, -127.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Beside the place of his chariot: he lies on the arrows there while it is told, before the evening at the bed. [DESIGN]"
   },
   {
    "id": "loc_day10_k_wheel",
