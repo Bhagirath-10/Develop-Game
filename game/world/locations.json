@@ -807,6 +807,21 @@
    "note": "[EPIC] Kichaka is killed here."
   },
   {
+   "id": "loc_dance_hall_body",
+   "name": {
+    "en": "Dancing hall, where Kichaka lies",
+    "hi": "नृत्यशाला, जहाँ कीचक पड़ा है"
+   },
+   "at": {
+    "poi": "dance_hall"
+   },
+   "offset_m": [4, 1],
+   "spot": true,
+   "kind": "hall",
+   "chapters": [12, 12],
+   "note": "Some steps from where Draupadi stands with the torch. [DESIGN]"
+  },
+  {
    "id": "loc_deer_meadow",
    "name": {
     "en": "Deer meadow",

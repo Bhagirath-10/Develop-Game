@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { open as openTo, viewFault, beastFills } from './scene_shot.js';
+import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { owlRoost } from './owl_tree.js';
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
@@ -259,7 +259,9 @@ function before(g, w, n) {
 function aboardView(g, n, m) {
   const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
   // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
-  const H = g.heroF0().sub(F), side = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
+  const H = g.heroF0().sub(F), past = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
+  // (but not against a low sun when the other side has it beside or behind the lens: Arjuna and Krishna stood there dark, and the white horses were black)
+  const s = g.c && g.c.looks && g.c.looks.sunDir, sun = (k) => (s.x * Math.sin(a0 + 0.8 * k) + s.z * Math.cos(a0 + 0.8 * k)) / (Math.hypot(s.x, s.z) || 1), side = s && s.y > -0.05 && s.y < 0.7 && sun(past) < -0.3 && sun(-past) > sun(past) + 0.6 ? -past : past;
   for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
     const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
     if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
@@ -274,7 +276,7 @@ export function viewShot(g, w) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
-    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
+    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
