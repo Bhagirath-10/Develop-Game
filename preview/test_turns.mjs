@@ -39,7 +39,7 @@ async function look(cut) {
   // foot).  Until its turn such a road holds nobody up: the dangers of the place go on, foes come to him, a talk far off is not waited for
   const back = (km, optional) => {
     const a = { id: 'a', type: 'go_to', location: 'loc_out' }, b = { id: 'b', type: 'escort', location: 'loc_home', optional, params: { cut_to_m: 100 } }; HERO.set(0, 0, 0);
-    const { s, g, runner, tracker } = world({ objectives: [a, b] }, (id) => ({ x: id === 'loc_out' ? km : 0, y: 0 })), D = Object.create(globalThis.DANGERS.prototype); let burnt = 0; runner.state = 'stage'; Object.assign(D, { g, sys: s, hot: () => true, burn: () => { burnt++; }, front: null, falls: null });
+    const { s, g, runner, tracker } = world({ objectives: [a, b] }, (id) => ({ x: id === 'loc_out' ? km : 0, y: 0 })), D = Object.create(globalThis.DANGERS.prototype); let burnt = 0; g.props = g.props || new Map(); runner.state = 'stage'; Object.assign(D, { g, sys: s, hot: () => true, burn: () => { burnt++; }, front: null, falls: null });
     const run = () => { for (let t = 0; t < 12; t += 0.25) s.updateCut(0.25); }, held = () => { const n = burnt; D.update(0.1); return s.cutsNow.length > 0 && burnt === n ? 1 : s.cutsNow.length || burnt === n ? 'odd' : 0; };
     s.planCut(b); const h = [held()]; run(); const early = s.went.length; HERO.set(km * 1000, 0, 0); run(); const out = s.went.length; h.push(held()); tracker.active[0].state = 'done'; s.updateCut(0.25); h.push(held()); run(); return [early, out, s.went.length, 'held', ...h].join(' ');
   };
