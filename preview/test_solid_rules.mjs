@@ -243,6 +243,19 @@ for (const lane of [false, true]) {
   check('a cart parked with its pole through a wall is backed until the pole is clear (doc 21 S5)', moved && x.pos.z - 2.6 > -119.75 && !sol.crossWall(x.pos.x, x.pos.z, x.pos.x, x.pos.z - 2.6, 0.6), { moved, z: x.pos.z });
   const y = { pos: V(100, 0, -112), yaw: Math.PI }; check('a cart that stands clear is left alone', !sol.parkClear({ id: 'ride:2', state: 'mount', pos: y.pos.clone(), yaw: y.yaw, shape: B.shape, ref: y }) && y.pos.z === -112);
 }
+// ================================================================ the hero's chariot driven at a man who fights him (ch12: a slinger 20 cm in it for 0.3 s)
+{ // he stands where he cannot give way straight: before a trunk, before a wall, before the next man; the driver does not stop
+  const bad = {}, n = {}; let beside = 0, far = 0;
+  const drive = (kind, S, from, dir, foe, v, dt) => { const ch = { pos: from.clone(), yaw: Math.atan2(dir.x, dir.z), C: { g: new THREE.Group() } }, h = { mount: { driving: true, riding: false, chariot: ch }, acts: {}, moves: {}, rides: { list: [] } }; S.c.ctl = () => h; let run = 0, most = 0, was = foe.pos.clone();
+    for (let t = 0; t < 24 / v; t += dt) { ch.pos.addScaledVector(dir, v * dt); S.state.pos.copy(ch.pos); S.step(dt); run = S.cm('person/mount') > 8 ? run + dt : 0; most = Math.max(most, run); far = Math.max(far, foe.pos.distanceTo(was) - v * dt); was = foe.pos.clone(); }
+    n[kind] = (n[kind] || 0) + 1; if (most > 0.12) bad[kind] = (bad[kind] || 0) + 1; beside += S.solid.counts.beside || 0; if (S.faults(/person\/(wall|tree)/).some((f) => f.cm > 8)) bad[kind + ', left in it'] = 1; };
+  for (const dt of [1 / 30, 0.1, 0.25]) for (const v of [3, 6, 9]) for (const off of [-0.5, -0.3, 0, 0.3]) {
+    for (const gap of [0.75, 1.05]) for (const dz of [-0.45, 0.45]) { const S = scene(); drive('trunk', S, V(60 - gap, 0, -72), V(0, 0, 1), S.npc(V(60 + off, 0, -60 + dz), { task: 'fight_player' }), v, dt); }
+    { const S = scene(); drive('wall', S, V(88, 0, -118.6 + off), V(1, 0, 0), S.npc(V(100, 0, -119.35), { task: 'fight_player' }), v, dt); }
+    { const S = scene(), foe = S.npc(V(60 + off, 0, -40), { task: 'fight_player' }); S.npc(V(60.8 + off, 0, -40), { task: 'fight_player' }); drive('next man', S, V(60, 0, -52), V(0, 0, 1), foe, v, dt); } }
+  check('the chariot drives at a man who fights him and cannot step back (a trunk, a wall, the next man): he is beside it, not in it', n.trunk + n.wall + n['next man'] === 216 && !Object.keys(bad).length && beside > 0 && far < 3, { n, bad, beside, moved_at_once: +far.toFixed(1) });
+}
+
 // ================================================================ a horse or chariot ridden at people (keepout.js)
 {
   const { clearWay, standsAhead } = await import('./src/game/player/keepout.js');

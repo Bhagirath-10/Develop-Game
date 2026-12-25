@@ -677,6 +677,29 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        // where leaving the post fails the stage, one step out is not the end: params.left_after_s
+        [Fact]
+        public void Wait_LeftAfterS_OnlySoManySecondsAwayInOneGoSetTheFlag()
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ " +
+                "{ 'id': 'door', 'type': 'wait', 'hud': { 'en': 'Stand.' }, 'location': 'loc_a', 'params': { 'seconds': 60, 'stay_in_radius_m': 8, 'moved_flag': 'test.left', 'left_after_s': 10 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                r.W.MovePlayerTo("loc_a", 12, 0);
+                r.Tick(8);
+                Assert.False(r.W.Flags.IsTrue("test.left"));
+                r.W.MovePlayerTo("loc_a", 3, 0);
+                r.Tick(1);
+                r.W.MovePlayerTo("loc_a", 12, 0);
+                r.Tick(8);
+                Assert.False(r.W.Flags.IsTrue("test.left")); // back in between: it counts from the start
+                r.Tick(3);
+                Assert.True(r.W.Flags.IsTrue("test.left"));
+            }
+        }
+
         // no mark shows a post with no named place: moved out of it, he has a new one where he stands still
         [Theory]
         [InlineData("wait")]

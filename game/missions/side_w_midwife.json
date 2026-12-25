@@ -387,6 +387,7 @@
             "seconds": 18,
             "stay_in_radius_m": 8,
             "moved_flag": "wan.midwife.left_door",
+            "left_after_s": 10,
             "press": {"who": "npc_a_townsman", "n": 3}
           }
         },

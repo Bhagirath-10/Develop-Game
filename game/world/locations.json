@@ -3058,6 +3058,7 @@
   },
   {
    "id": "loc_karna_prayer_place",
+   "set": "prayer_bank",
    "name": {
     "en": "Karna's place of prayer",
     "hi": "कर्ण का पूजा-स्थल"
@@ -3443,6 +3444,21 @@
    "kind": "forest",
    "chapters": [11, 11],
    "note": "[EPIC]"
+  },
+  {
+   "id": "loc_varanavata_road",
+   "name": {
+     "en": "King's road before Varanavata",
+     "hi": "वारणावत से पहले राजमार्ग"
+   },
+   "at": {
+     "settlement": "varanavata"
+   },
+   "offset_m": [450, 24],
+   "kind": "road",
+   "chapters": [4, 4],
+   "clear_radius_m": 8,
+   "note": "On road_hastina_indraprastha, 200 m before the east gate: Kunti's wheel breaks here. [DESIGN]"
   },
   {
    "id": "loc_kj_road_tamarisk",
@@ -4449,6 +4465,7 @@
   },
   {
    "id": "loc_pramana_banyan",
+   "set": "banyan_reeds",
    "name": {
     "en": "Pramana, the great banyan on the Ganga",
     "hi": "प्रमाण वटवृक्ष"
@@ -4688,7 +4705,7 @@
    },
    "set": "fisher_bank",
    "clear_radius_m": 14,
-   "offset_m": [-130, -60],
+   "offset_m": [-62, 106],
    "kind": "river",
    "chapters": [4, 11],
    "note": "Side water where the boat is hidden. [DESIGN]"
@@ -4754,10 +4771,10 @@
    "at": {
     "poi": "relay_station_kj"
    },
-   "offset_m": [900, -400],
+   "offset_m": [840, -360],
    "kind": "road",
    "chapters": [16, 16],
-   "note": "Where the road runs through the trees at the edge of the hunting forest. [DESIGN]"
+   "note": "Where the road runs through the trees at the edge of the hunting forest, 75 m before the ford of the Krishni. [DESIGN]"
   },
   {
    "id": "loc_robber_fort",
@@ -5464,6 +5481,7 @@
   },
   {
    "id": "loc_vaihara_lookout",
+   "set": "hill_lookout",
    "name": {
     "en": "Rocks of Vaihara hill",
     "hi": "वैहार पहाड़ी की चट्टानें"
@@ -5774,7 +5792,7 @@
    "at": {
     "settlement": "doab_grama_1"
    },
-   "offset_m": [-620, 760],
+   "offset_m": [-590, 690],
    "kind": "hall",
    "chapters": [13, 13],
    "note": "[EPIC] Duryodhana builds rest halls for Krishna; place [DESIGN]"
@@ -6347,7 +6365,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [32, 6],
+  "offset_m": [15, -31],
   "kind": "ford",
   "chapters": [4, 13],
   "clear_radius_m": 8,
@@ -6362,7 +6380,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-30, -8],
+  "offset_m": [-20, 30],
   "kind": "ford",
   "chapters": [4, 13],
   "clear_radius_m": 8,
@@ -6377,11 +6395,11 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-132, 115],
+  "offset_m": [-50, 252],
   "kind": "river",
   "chapters": [4, 4],
   "clear_radius_m": 8,
-  "note": "Where the boat is pulled from: 175 m of bank to the reed bed. [DESIGN]"
+  "note": "Where the boat is pulled from: 170 m of bank to the reed bed, on the river as the built tiles have it. [DESIGN]"
  },
  {
   "id": "loc_hindon_river_watch",
@@ -6392,7 +6410,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-122, 25],
+  "offset_m": [-60, 174],
   "kind": "river",
   "chapters": [4, 4],
   "clear_radius_m": 8,
@@ -6407,7 +6425,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-98, -54],
+  "offset_m": [-32, 112],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,
@@ -6422,7 +6440,7 @@
   "at": {
    "poi": "hindon_ford"
   },
-  "offset_m": [-120, -68],
+  "offset_m": [-53, 92],
   "kind": "river",
   "chapters": [4, 11],
   "clear_radius_m": 8,

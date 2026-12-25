@@ -248,7 +248,7 @@ export class Blobs {
     r.addColorStop(0, 'rgba(0,0,0,0.8)'); r.addColorStop(0.4, 'rgba(0,0,0,0.5)'); r.addColorStop(0.75, 'rgba(0,0,0,0.13)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, S, S);
     this.tex = new THREE.CanvasTexture(cv); this.cap = cap; this.n = 0;
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, opacity: 0.6, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), cap);
-    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.visible = false; this.mesh.renderOrder = 1; this.mesh.name = 'wild_blobs';
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.visible = false; this.mesh.renderOrder = -3; this.mesh.name = 'wild_blobs';
   }
   begin() { this.n = 0; }
   put(m) { if (this.n < this.cap) m.toArray(this.mesh.instanceMatrix.array, this.n++ * 16); }
