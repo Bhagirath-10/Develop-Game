@@ -16,7 +16,7 @@ const GROUPS = [
   [/^torch_bearers_line/, same(4, 'torch_bearer')], [/^listeners_mats/, same(5, 'listener_prince_seated')],
   [/^wounded_soldier_group/, same(4, 'soldier_wounded', 'soldier_wounded', 'soldier_lying')],          // (they were four covered dead)
   [/^funeral_people/, [[null, 'priest'], [null, 'widow_mourner'], [null, 'priest_old'], [null, 'mourner'], [null, 'widow_mourner_old']]],          // (round a pyre: two priests, those who mourn)
-  [/^street_front/, same(10, 'townsman_crowd', 'townswoman_crowd', 'townsman_crowd_young', 'townswoman_crowd_old', 'townsman_crowd_old')],          // (the first row of a street full of people: big_scenes.js draws the ones far behind)
+  [/^street_front/, same(6, 'townsman_crowd', 'townswoman_crowd', 'townsman_crowd_young', 'townswoman_crowd_old', 'townsman_crowd_old')],          // (the first row of a street full of people: big_scenes.js draws the ones far behind)
   [/^gift_crowd/, same(5, 'townsman_crowd', 'townswoman_crowd_old', 'townswoman_crowd', 'townsman_crowd_young')],          // (they only reach for the gifts, from behind the cart; sent on, they stand in a line)
 ];
 export function folkOf(model) { for (const [re, who] of GROUPS) if (re.test(model || '')) return who; return null; }
@@ -35,7 +35,7 @@ export class Folk {
       n.folk = { G, i }; n.task = null; if (!npcId) n.retired = true;          // (nobody of the story: no name over him, no talk)
       this.sys.moveThing(n, g.onGround(g.free(p.pos.clone().add(slot(i, G.yaw)), 3, 0.5))); G.who.push(n);
     });
-    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (/^gift/.test(p.model) ? Math.PI : 0) + (i - (G.who.length - 1) / 2) * (wide ? 0.628 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
+    if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (/^gift/.test(p.model) ? Math.PI : 0) + (i - (G.who.length - 1) / 2) * (wide ? 1.05 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
     if (!who.length) for (const n of g.npcs.values()) if (!n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); }
   }
   // the boat they lie low in: put down beside them in the same stage
@@ -51,7 +51,7 @@ export class Folk {
     const { G, i } = n.folk, g = this.sys.g, p = G.p, was = n.pos; n.speed = 0;
     if (n.freed) { n.freed += dt; if (n.freed > 1.5) this.sys.step(n, n.freedTo, dt, G.hurt ? 1.1 : 2.4, 0.5); return true; }          // (a wounded man limps)
     if (G.boat) { this.seat(n); return true; }
-    if (n.rig && /^street_front/.test(p.model)) n.rig.plain = true;          // (ten together, 6 to 10 m from the ones they greet: the light body each, or they cost 400,000 triangles)
+    if (n.rig && /^street_front/.test(p.model)) n.rig.plain = true;          // (six together, 10 m from the ones they greet: the light body each, or they cost 400,000 triangles)
     if (G.ring) { if (far(was, G.ring[i]) > 0.5) this.sys.moveThing(n, G.ring[i].clone()); n.yaw = Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z); n.obj.rotation.y = n.yaw; return true; }
     const mark = G.marks && G.marks[i], to = mark ? mark.pos.clone().add(V(Math.cos(i * 2.1) * 0.7, 0, Math.sin(i * 2.1) * 0.7)) : p.pos.clone().add(G.line ? inLine(i, G.yaw) : slot(i, G.yaw)), d = far(was, to);
     if (G.hurt) { if (d > 0.6) this.sys.moveThing(n, g.onGround(to)); return true; }          // (they lie and sit where they fell)

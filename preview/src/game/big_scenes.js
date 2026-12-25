@@ -251,7 +251,7 @@ function streetCrowd() {
     for (const i of f.i) I.push(i + b);
   }
   const geo = new THREE.BufferGeometry(); for (const [n, x, k] of [['position', P, 3], ['normal', N3, 3], ['color', C3, 3], ['ph', PH, 1]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(x, k)); geo.setIndex(I);
-  const t = { value: 0 }, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'street_crowd' });
+  const t = { value: 0 }, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, name: 'street_crowd' });          // (it takes the sky's light too: a plain one had only the sun, and whoever stood against it was black)
   mat.onBeforeCompile = (sh) => { sh.uniforms.uT = t; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float ph; uniform float uT;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       transformed.y += 0.09 * max(0.0, sin(uT * (4.0 + ph * 2.0) + ph * 20.0)) * step(0.35, ph); transformed.x += sin(uT * (0.6 + ph) + ph * 30.0) * 0.035 * transformed.y;`); };
