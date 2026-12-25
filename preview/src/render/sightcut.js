@@ -21,7 +21,7 @@ export const SIGHT_R = { near: 1.5, cam: 0.7, hero: 1.35 };       // metres: rou
 // leaves: only a crown at the height of the lens stands in the way); reach: how far from the lens its leaves are out of the way,
 // the more of the picture it takes the further (metres when it takes full[1] of it), all there again at soft times that.  What
 // lies behind stays, so a tree on his way is never bare, with single leaves hanging in the air.
-export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, on: 1 };
+export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, near: 2.5, on: 1 };
 export const CROWNS = { at: { value: [new THREE.Vector4(), new THREE.Vector4()] }, k: { value: new THREE.Vector2() } };
 const LEAF_AT = /* glsl */ `
   float leafAt( vec3 p ) { vec3 c = floor( ( p * mat3( viewMatrix ) + cameraPosition ) * 4.5 ); c = fract( c * vec3( 0.1031, 0.1030, 0.0973 ) ); c += dot( c, c.yzx + 33.33 ); return fract( ( c.x + c.y ) * c.z ); }`;
@@ -99,9 +99,9 @@ function edgeOf(camera, c) {
   const e = camera.matrixWorld.elements, l = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z), m = Math.hypot((e[12] - c.x) / (c.rh * WIDER), (e[13] - c.y) / (c.rv * LOWER), (e[14] - c.z) / (c.rh * WIDER));
   return m > 1 ? l * (1 - 1 / m) : 0;
 }
-// the part of the picture it takes, as leafCut counts it: a spray within a metre of the lens is large, however little of the
-// crown is in the picture (a third of it was leaves beside the lens where the ellipsoid took a fourteenth)
-function shareOf(camera, c) { const f = fillOf(camera, c); return Math.max(f, LEAF.full[1] * Math.max(0, 1 - edgeOf(camera, c)) * Math.min(1, f / 0.06)); }
+// the part of the picture it takes, as leafCut counts it: a spray within LEAF.near metres of the lens is
+// large, however little of the crown is in the picture (a third of it was leaves where the ellipsoid took a fourteenth)
+function shareOf(camera, c) { const f = fillOf(camera, c); return Math.max(f, LEAF.full[1] * Math.max(0, 1 - edgeOf(camera, c) / LEAF.near) * Math.min(1, f / 0.06)); }
 const wish = (f) => Math.max(0, Math.min(1, (f - LEAF.full[0]) / (LEAF.full[1] - LEAF.full[0])));
 // every frame, after setSight: `crowns` near the lens (each with X, Z: its place on the map in metres, by which it is known again)
 // (the share is counted in 91 looks and goes up and down by one or two as the camera swings: a change smaller than STEADY is none, so the edge does not go to and fro)
