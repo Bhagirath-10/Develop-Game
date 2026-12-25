@@ -1,15 +1,15 @@
 // In a scene of the story, while the picture is too heavy for a phone: the parts of the town that stand behind other parts of it are not drawn.
 // Before the palace of Hastinapura 104,000 to 144,000 of the town's 144,000 to 225,000 triangles in the picture were behind the walls, in every shot.
-// The town lies in pieces (world.js chunkMesh).  In the first pictures of a shot, and never later, the solid ones are drawn once, small and each in a colour
+// The town lies in pieces (world.js chunkMesh).  Early in a shot, or when it has grown too heavy, the solid ones are drawn once, small and each in a colour
 // of its own, from the camera and from half a metre to its left and its right and a step before it, a little wider than the shot; a piece without a single dot in the
-// four is left out while the camera stays between them.  If it goes farther, or turns, all is drawn again for the rest of the shot.  The answer is
-// read when the graphics card has it (nothing waits), one to three pictures later.  Outside scenes, where the player turns the camera, nothing of this is done.
+// four is left out while the camera stays between them.  If it goes farther, or turns, all is drawn again at once, and it is looked at anew a little later.  The answer is
+// read when the graphics card has it (nothing waits), one to three pictures later.  It is never the first picture of a shot: that one hands the shapes to the graphics card, and the shaders of the look are made long before (prepare).  Outside scenes, where the player turns the camera, nothing of this is done.
 // The earth is looked at in the same way, with all its layers: a third of the picture in a closed hall, 18 pieces and 142,000 triangles under a floor.  So is the furniture of a dressed place and
 // each kind of goods in the market: a draw each, for a few pots behind three walls.
 // One look took 7.5 to 12.4 ms in the middle and 41.3 ms at the worst, once at a cut (the processor's part, on a computer without a graphics card; not measured on a phone).  After the APK: spread it over two pictures.
 import * as THREE from 'three';
 const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0], [0.5, 0], [-0.5, 0], [0, 1.4]];          // (dots of each of the four; how much wider; metres to the right and forward)
-const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], BEGIN = 4, CALM = 4;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; pictures in which a shot may begin to be looked at; a camera that jumps in every picture runs: not looked at before it has stood so many)
+const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], CALM = 4, TRIES = 4, REST = 12;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; a camera that jumps in every picture runs: not looked at before it has stood so many pictures; how often one shot is looked at, at the most, and how many pictures lie between)
 const FLAT = /^(road|street|river|water|moat|yard|crop|sand)/;
 // a piece that may stand before others and be left out itself: solid, closed, and without a shadow of its own in the picture
 const full = (m) => m && !Array.isArray(m) && !m.transparent && !m.alphaTest && !m.alphaMap;
@@ -42,6 +42,7 @@ void main() {
   #include <project_vertex>
 }`, FRAG = 'flat varying vec3 vId; void main() { gl_FragColor = vec4( vId, 1.0 ); }';
 
+const material = (side) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { base: { value: 0 } }, side });
 // for the test: of the dots that are missing, how many of the largest spot touch each other; a line that is one dot high or wide is no spot (the edge of a far roof): it has no four dots in a square
 export function holeOf(w, h, at) {
   const seen = new Uint8Array(w * h); let most = 0;
@@ -62,15 +63,25 @@ export class TownHidden {
   // every picture, after world.cull.  heavy: the picture weighs too much; once so, every shot of the scene is looked at (or it would come and go with the weight).
   // Returns true once for each shot, in the second picture after the houses have gone: the crowd may count again who has room to be whole (render/crowd.js)
   update(world, camera, scene, heavy) {
-    if (this.stats.off) return false;
+    if (this.stats.off) return false; this.prepare(camera); if (this.made === 1.5) { this.draw([this.first.pop()], [1], camera, [[0, 0]], 1); if (!this.first.length) this.made = 2; }
     if (!scene) { if (this.on || this.any) this.show(world, camera); this.on = false; this.age = 1e9; return false; }
     camera.getWorldDirection(this.d); camera.getWorldPosition(this.now); const cut = this.now.distanceTo(this.pos0) > CUT[0] || this.d.angleTo(this.dir0) > CUT[1] || this.age > 1e8; this.pos0.copy(this.now); this.dir0.copy(this.d);
-    if (cut) { this.show(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = false; } else this.age++;
+    if (cut) { this.show(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = false; this.tries = 0; this.next = 1; } else this.age++;
     this.on = this.on || !!heavy;
-    if (this.on && !this.seen && !this.runs && this.age <= BEGIN) { this.seen = true; this.look(world, camera); }
-    if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); }
+    if (this.on && this.made === 2 && !this.seen && !(this.runs && this.age < CALM) && this.age >= this.next && this.tries < TRIES) { this.seen = true; this.tries++; this.look(world, camera); }
+    if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); this.seen = false; this.next = this.age + REST; }
     return this.fresh > 0 && --this.fresh === 0;
   }
+  // the shaders of the look, before any scene needs them: three kinds of things, seen from one side or from both.  Made inside the first look they held the picture for 3.7 s on a slow computer.
+  // 0 nothing yet, 1 they are being made, 2 ready.  (made for the target they are drawn into, else the graphics library makes them once more)
+  prepare(camera) {
+    if (this.made) return; this.made = 1; const r = this.r, g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), L = [];
+    for (const side of [THREE.FrontSide, THREE.DoubleSide]) { const m = () => material(side), b = new THREE.BatchedMesh(1, 3, 3, m()); b.addInstance(b.addGeometry(g)); L.push(b, new THREE.InstancedMesh(g, m(), 1), new THREE.Mesh(g, m())); } for (const o of L) o.frustumCulled = false;
+    const s = new THREE.Scene(); s.add(...L); const target = r.getRenderTarget(), rt = this.target(), done = () => { this.made = 2; }; let wait = null;
+    try { r.setRenderTarget(rt); wait = r.compileAsync ? r.compileAsync(s, camera) : null; } catch (e) { wait = null; } finally { r.setRenderTarget(target); }
+    this.kept = L; if (!wait) { done(); return; } wait.then(() => { this.first = L; this.made = 1.5; }, done);
+  }
+  target() { return this.rt || (this.rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false })); }
   // the camera is where nobody has looked from, or a house has been taken off the ground since
   beyond(world, camera) {
     const v = this.v.copy(this.now).sub(this.pos), ahead = v.dot(this.dir), side = Math.sqrt(Math.max(0, v.lengthSq() - ahead * ahead));
@@ -101,15 +112,15 @@ export class TownHidden {
     const back = this.whole(world, camera), list = this.all(world), base = [], gone1 = new Set(this.gone); let n = 1, dots = 0, pieces = 0; for (const c of list) { base.push(n); n += parts(c); }
     if (list.length) this.draw(list, base, camera, [[0, 0]], 1); back(); if (!list.length) return { dots, pieces, hole: 0, seen: 0, hidden: 0 };
     const px = new Uint8Array(W * H * 16), count = new Uint32Array(n); this.r.readRenderTargetPixels(this.rt, 0, 0, W * 2, H * 2, px); for (let i = 0; i < px.length; i += 4) { const id = px[i] + px[i + 1] * 256 + px[i + 2] * 65536; if (id < n) count[id]++; }
-    const gone = new Set(); list.forEach((c, k) => { const h = c.isBatchedMesh ? c.userData.hid : gone1.has(c) ? [1] : null; if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); } }); });
-    return { dots, pieces, hole: gone.size ? holeOf(W * 2, H * 2, (i) => gone.has(px[i * 4] + px[i * 4 + 1] * 256 + px[i * 4 + 2] * 65536)) : 0, seen: count.filter((x) => x).length, hidden: this.stats.hidden };
+    const gone = new Set(), what = []; list.forEach((c, k) => { const h = c.isBatchedMesh ? c.userData.hid : gone1.has(c) ? [1] : null; if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); what.push(`${c.name || (c.material && c.material.name)} ${i}: ${count[base[k] + i]}`); } }); });
+    return { dots, pieces, hole: gone.size ? holeOf(W * 2, H * 2, (i) => gone.has(px[i * 4] + px[i * 4 + 1] * 256 + px[i * 4 + 2] * 65536)) : 0, seen: count.filter((x) => x).length, hidden: this.stats.hidden, what };
   }
   fault(e, world, camera) { this.stats.off = String(e).slice(0, 120); this.on = false; this.any = true; this.show(world, camera); console.warn('town_hidden: off', e); }
   draw(list, base, camera, at = AT, wide = WIDE) {
     const r = this.r, cam = this.cam, R = r.info.render, was = [R.calls, R.triangles, R.points, R.lines], auto = r.info.autoReset, target = r.getRenderTarget(), back = r.getClearColor(this.col || (this.col = new THREE.Color())).clone(), alpha = r.getClearAlpha(), clear = r.autoClear, mats = list.map((c) => c.material);
-    if (!this.rt) this.rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+    this.target();
     camera.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix); cam.projectionMatrix.elements[0] /= wide; cam.projectionMatrix.elements[5] /= wide; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    list.forEach((c, k) => { const s = c.material.side, key = s + (c.isBatchedMesh ? ' ' : c.isInstancedMesh ? ' many ' : ' one ') + k, m = this.mats[key] || (this.mats[key] = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { base: { value: 0 } }, side: s })); m.uniforms.base.value = base[k]; c.updateWorldMatrix(true, false); c.material = m; });
+    list.forEach((c, k) => { const s = c.material.side, key = s + (c.isBatchedMesh ? ' ' : c.isInstancedMesh ? ' many ' : ' one ') + k, m = this.mats[key] || (this.mats[key] = material(s)); m.uniforms.base.value = base[k]; c.updateWorldMatrix(true, false); c.material = m; });
     this.scene.children = list;          // (they stay the town's: only this one picture is taken of them)
     try {
       r.info.autoReset = false; r.setClearColor(0xffffff, 1);
