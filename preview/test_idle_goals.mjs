@@ -92,7 +92,7 @@ for (const x of list) {
       const W = window.__preview, g = W.game._game, A = W.game.army(), wait = (ms) => new Promise((r) => setTimeout(r, ms)); window.__idle.on = null; g.autopilot.paused = false; if (g.failInfo) { g.hud.failScreen(null); g.failInfo = null; } if (g.runner.ctx) g.runner.quit(); await wait(300);
       if (x.place) W.game.teleport(x.place, 2); await A.start(x.m); g.sys.hpFloor = 1; const at = (id) => g.runner.ctx && g.runner.ctx.stageId === id;
       const quiet = async () => { for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded && !n.gone); i++) await wait(500); };
-      for (const id of x.way) { if (at(x.stage)) break; if (!at(id)) W.game.army().jump(id); await wait(900); await quiet(); for (let i = 0; i < 20 && g.choice; i++) { const c = document.querySelector('.g-choice'); if (c) c.click(); await wait(100); } }
+      for (const id of x.way) { if (at(x.stage)) break; if (!at(id)) W.game.army().jump(id); await wait(900); await quiet(); for (let i = 0; i < 60 && g.choice; i++) { const c = document.querySelector('.g-choice'); if (c) c.click(); await wait(100); } }
       if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); g.autopilot.paused = true; await wait(600); await quiet();          // (his clock stands till everybody is loaded: the goal is looked at from its first second)
       window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9, pics: x.pics, secs: x.secs, dodge: x.dodge }; g.autopilot.paused = false;
     }, { x: { ...x, pics: FOE, secs: PICS, dodge: !!x.dodge || process.env.DODGE === '1' } });

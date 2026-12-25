@@ -3,7 +3,7 @@
 // page is only read, to know which answer is right and when the beat comes).  Each is won once; then it is lost once, and the way
 // on must be there: "Try again" on the fail card, tapped, and won after it, or the story that goes on by itself.
 //   FINGER_ONLY=say,dice,forge,horses,prints    FINGER_VP=800,640 (800 x 360 in English, 640 x 360 in Hindi)    pictures: out/finger_games
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs'; import { knownParts } from './part_names.mjs';
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs'; import { awake, RETRY } from './awake.mjs'; import { knownParts } from './part_names.mjs';
 const GAMES = { say: ['side_courier_palace', 'learn_message', 'hear', 'npc_s_old_chamberlain'], dice: ['side_w_gambler', 'play', 'throws', 'npc_x_dhanaka_winner', 'bargain'], forge: ['ch01_iron_for_the_smith', 'forge', 'beat_heads', 'npc_s_karmara'],
   horses: ['ch12_the_northern_raid', 'the_conch', 'hold_horses', '', 'next'], prints: ['ch01_ekalavya', 'dog_runs', 'track_dog', ''] };
 knownParts('FINGER_ONLY', Object.keys(GAMES)); knownParts('FINGER_VP', ['800', '640']); const ONLY = (process.env.FINGER_ONLY || Object.keys(GAMES).join(',')).split(','), SIZES = (process.env.FINGER_VP || '800,640').split(',').map(Number), SLOW = process.env.CI ? 3 : 1;
@@ -69,7 +69,7 @@ for (const w of SIZES) {
       if (after) { await sleep(1500); await talkOff(); const s = await E(() => { const g = window.__preview.game._game, R = g.runner; return { state: R.state, stage: R.ctx && R.ctx.stageId, goal: g.hud.obj ? g.hud.obj.textContent : '', fail: !!g.failInfo }; }); check(`${where}: the story goes on after it`, s.state === 'stage' && s.stage !== stage && !s.fail && (after === 'next' || s.stage === after), s); await shot(`${k}_3_lost`); }
       else {
         const card = await page.waitForSelector('.g-screen.on.sf [data-action="retry"]', { timeout: 30000 * SLOW }).then(() => true, () => false); await sleep(900); await shot(`${k}_3_lost`); const words = await E(() => { const s = document.querySelector('.g-screen.on.sf'); return s ? s.innerText.replace(/\s+/g, ' ').trim() : ''; });
-        check(`${where}: the fail card says why and offers Try again`, card && words.length > 12 && !/Try a new way|Follow the mark|दूसरा उपाय/.test(words), words); await tap('.g-screen.on.sf [data-action="retry"]'); await sleep(600); if (npc) await E((npc) => window.__preview.game.teleport(npc), npc); const a = await talkOff(); check(`${where}: Try again opens it again`, a.open && a.stage === stage, a);
+        check(`${where}: the fail card says why and offers Try again`, card && words.length > 12 && !/Try a new way|Follow the mark|दूसरा उपाय/.test(words), words); await awake(page, RETRY); await tap(RETRY); await sleep(600); if (npc) await E((npc) => window.__preview.game.teleport(npc), npc); const a = await talkOff(); check(`${where}: Try again opens it again`, a.open && a.stage === stage, a);
         const r2 = await play(false); check(`${where}: and won after it`, r2.success && r2.id === obj, r2);
       }
     } catch (e) { check(`${where}: ${String(e.message).slice(0, 200)}`, false); await shot(`${k}_error`).catch(() => {}); }

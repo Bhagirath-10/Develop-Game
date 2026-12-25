@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs'; knownParts('REALPLAY_PARTS', ['first', 'small', 'later']);
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -598,6 +599,7 @@ async function playLater(P, n, id, look) {
       choices.push({ ...ch, audit: { cut: a.cut, overlap: a.overlap, long: a.long, off: a.off } });
       // a tap on the answer: the first (the second at the great choice, the other side)
       const k = look.big && ch.big ? 1 : 0;
+      await awake(page);
       const p = await P.centre(`#game-ui .g-choice:nth-of-type(${k + 1})`) || await P.centre('#game-ui .g-choice');
       if (p) await tapAt(p);
       for (let i = 0; i < 30 && (await G_(P)).choice; i++) await frames(2);
