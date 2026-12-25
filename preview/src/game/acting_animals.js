@@ -32,7 +32,7 @@ async function source(g, id) {
     const have = A && ((A.src && A.src.get(k)) || (A.need && await A.need(k)));
     if (have) return { id: k, g: have.g, clips: have.clips || {} };
     if (A && A.list && A.list.size) continue;                                   // the build has a list and this one is not on it
-    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => null));
+    if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => { other.delete(k); return null; }));
     const s = await other.get(k); if (s) return s;
   }
   return null;
