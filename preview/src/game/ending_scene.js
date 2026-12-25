@@ -20,8 +20,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rad = Math.PI / 1
 const HE = ['npc_x_end_sainik', 'p_sainik'];          // (by another id: whom the player plays stands nowhere else, heroes.js doubles)
 export const SCENES = {
   dharma: { at: ['loc_school_yard', 0, 0], look: 20, cam: [[4.9, -1.2, 2.3], [3.5, 0.5, 1.95]], aim: 0.55, people: [
-    ['master', HE, 'sainik_old_master', 'teach', 0.75, 1.5, -40], ['boy1', 'npc_x_end_boy_a', 'boy_student', 'aim_bow', -1.4, 2, -105, 1], ['boy2', 'npc_x_end_boy_b', 'boy_student_2', 'listen', -2.3, 0.9, 100, 1],
-    ['boy3', 'npc_x_end_boy_c', 'boy_student_3', 'hold_bow', -0.75, 0.3, 140], ['boy4', 'npc_x_end_boy_d', 'boy_student_4', 'listen', 2.2, 0.7, -120, 1]] },
+    ['master', HE, 'sainik_old_master', 'teach', 0.75, 1.5, -40, 1], ['boy1', 'npc_x_end_boy_a', 'boy_student', 'aim_bow', -1.4, 2, -105, 1], ['boy2', 'npc_x_end_boy_b', 'boy_student_2', 'listen', -2.3, 0.9, 100, 1],
+    ['boy3', 'npc_x_end_boy_c', 'boy_student_3', 'hold_bow', -0.75, 0.3, 140, 1], ['boy4', 'npc_x_end_boy_d', 'boy_student_4', 'listen', 2.2, 0.7, -120, 1]] },
   kuru: { at: ['loc_hastinapura_palace_gate', 0, 0], look: 0, cam: [[5.6, 1.6, 2.3], [3.9, 0.5, 1.95]], aim: 0.82, people: [
     ['king', 'npc_parikshit', 'king_young', 'stately', 0.1, 1.5, 10], ['guard', HE, 'sainik_old_guard', 'spear_guard', 1.35, 1.3, -8], ['guard2', 'npc_x_end_guard', 'palace_guard', 'spear_guard', -2.6, 2.4, 0, 1], ['kripa', 'npc_kripa', 'acharya_old', 'listen', -1.2, 1.1, 35, 1]] },
   soldier: { at: ['loc_potter_house', -5.6, 4.2], look: -12, cam: [[5, 1.4, 2.4], [3.6, 0.3, 2]], aim: 0.05, home: true, people: [
