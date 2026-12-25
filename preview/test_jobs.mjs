@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { answer } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -45,7 +46,10 @@ try {
   };
   const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
-  const key = async (k) => { await page.keyboard.press(k); await frames(2); };
+  const key = async (k) => { if (/^Digit/.test(k)) await answer(page, k.slice(5)); else await page.keyboard.press(k); await frames(2); };
+  // JOBS_BUSY=4500: every frame holds the page for so long from the first menu's opening to its answer (a machine that is busy with
+  // its first pictures); the test ends when that answer is taken
+  const BUSY = Number(process.env.JOBS_BUSY || 0);
   const money = () => E(() => window.__preview.game._game.money);
 
   // the rest of the world streams in after the start: on a slow runner its frames take many seconds each, and the people
@@ -63,10 +67,12 @@ try {
   await jobs('goTo', 'courier');
   s = await until('courier offered at its spot', (x) => x.offered === 'courier' && /Courier|courier/.test(x.prompt || ''));
   await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 120000);
+  if (BUSY) await E((ms) => { window.__busy = true; const f = () => { const e = performance.now() + ms; while (performance.now() < e); if (window.__busy) requestAnimationFrame(f); }; requestAnimationFrame(f); }, BUSY);
   await key('KeyE');
   s = await until('the board opens on E', (x) => x.menu && x.menu[0] === 'go:0');
   await key('Digit1');
   s = await until('courier run started with a timer', (x) => x.run && x.run.kind === 'courier' && x.timer > 0 && x.objective);
+  if (BUSY) { check(`held for ${BUSY} ms in every frame: the menu's button wakes and takes the 1`, !!s.run, s.run); await E(() => { window.__busy = false; }); await browser.close(); server.close(); console.log(failed ? 'FAILED' : 'PASSED: the busy menu'); process.exit(failed ? 1 : 0); }
   check('courier: a named place and a time limit', !!s.run.to && s.run.left > 30, s.run);
   await shot('1_courier_run', 'courier: the HUD timer and the place to go');
   const m0 = await money();
