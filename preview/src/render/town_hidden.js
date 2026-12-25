@@ -72,6 +72,8 @@ export class TownHidden {
     if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); this.seen = false; this.next = this.age + REST; }
     return this.fresh > 0 && --this.fresh === 0;
   }
+  // is this shot's look still to come, or have the houses gone in this very moment?  The crowd waits for it before it counts who has room to be whole
+  get asks() { return this.on && this.made === 2 && !this.stats.off && !this.runs && this.tries < 2 && (!this.seen || this.asking || this.fresh > 0); }
   // the shaders of the look, before any scene needs them: three kinds of things, seen from one side or from both.  Made inside the first look they held the picture for 3.7 s on a slow computer.
   // 0 nothing yet, 1 they are being made, 2 ready.  (made for the target they are drawn into, else the graphics library makes them once more)
   prepare(camera) {
@@ -99,7 +101,8 @@ export class TownHidden {
     this.pos.copy(this.now); this.dir.copy(this.d); this.zoom = camera.projectionMatrix.elements[0]; const t = 1 / camera.projectionMatrix.elements[5]; this.bend = STAY[2] * (Math.atan(t * WIDE) - Math.atan(t)); this.form = this.formOf(world); const turn = ++this.turn, S = this.stats; S.looks++;
     try {
       this.draw(list, base, camera); const px = new Uint8Array(W * H * 4 * AT.length), wait = this.r.readRenderTargetPixelsAsync(this.rt, 0, 0, W * 2, H * 2, px); S.ms.push(performance.now() - t0); if (S.ms.length > 40) S.ms.shift();
-      wait.then(() => {
+      this.asking = turn; wait.then(() => {
+        if (this.asking === turn) this.asking = 0;
         if (turn !== this.turn || !this.on) return;          // (another shot by now, or the camera has gone on)
         const t1 = performance.now(), see = new Uint8Array(n), q = new Uint32Array(px.buffer); let last = -1; for (let i = 0; i < q.length; i++) if (q[i] !== last) { last = q[i]; const id = last & 0xffffff; if (id < n) see[id] = 1; }
         let hid = 0; list.forEach((c, k) => { if (c.castShadow) return; if (!c.isBatchedMesh) { if (!see[base[k]] && c.layers.mask === 1) { c.layers.mask = 0; this.gone.push(c); hid++; } return; } const m = c.userData.boxes.length, h = new Uint8Array(m); for (let i = 0; i < m; i++) if (!see[base[k] + i]) { h[i] = 1; hid++; } c.userData.hid = h; });          // (one whose shadow is drawn stays: it may fall into the picture)
@@ -115,7 +118,7 @@ export class TownHidden {
     const gone = new Set(), what = []; list.forEach((c, k) => { const h = c.isBatchedMesh ? c.userData.hid : gone1.has(c) ? [1] : null; if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); what.push(`${c.name || (c.material && c.material.name)} ${i}: ${count[base[k] + i]}`); } }); });
     return { dots, pieces, hole: gone.size ? holeOf(W * 2, H * 2, (i) => gone.has(px[i * 4] + px[i * 4 + 1] * 256 + px[i * 4 + 2] * 65536)) : 0, seen: count.filter((x) => x).length, hidden: this.stats.hidden, what };
   }
-  fault(e, world, camera) { this.stats.off = String(e).slice(0, 120); this.on = false; this.any = true; this.show(world, camera); console.warn('town_hidden: off', e); }
+  fault(e, world, camera) { this.asking = 0; this.stats.off = String(e).slice(0, 120); this.on = false; this.any = true; this.show(world, camera); console.warn('town_hidden: off', e); }
   draw(list, base, camera, at = AT, wide = WIDE) {
     const r = this.r, cam = this.cam, R = r.info.render, was = [R.calls, R.triangles, R.points, R.lines], auto = r.info.autoReset, target = r.getRenderTarget(), back = r.getClearColor(this.col || (this.col = new THREE.Color())).clone(), alpha = r.getClearAlpha(), clear = r.autoClear, mats = list.map((c) => c.material);
     this.target();

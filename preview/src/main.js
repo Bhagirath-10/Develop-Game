@@ -1135,7 +1135,7 @@ function frame(now) {
     if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
-  if (looks.T.phone && cameraCut(camera)) people();          // (a new shot: who is in this picture, not in the last one)
+  if (looks.T.phone && cameraCut(camera)) { people(); if (crowd.scene) people(); }          // (a new shot: who is in this picture, not in the last one; and in a scene once more, for who is whole is chosen among those who were seen: the speaker stood in the first picture of his shot with the light body)
   if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
@@ -1143,7 +1143,7 @@ function frame(now) {
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy);          // (what stands behind the walls in a heavy scene)
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {

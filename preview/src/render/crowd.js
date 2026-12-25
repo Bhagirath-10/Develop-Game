@@ -155,9 +155,9 @@ export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
 // (the hero too: in a scene he is one of them.  Outside the picture he is not drawn; he was 68,000 triangles behind the camera)
 // The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, the one who is largest in the picture and every face higher than 45 dots of a phone's 390 have their whole
-// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is known two pictures later: then it is put right once.  Then nobody changes any more before one's eyes: only who begins to speak in the same shot gets his (if there is room up to MOST), and a face that comes that near.
+// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the shot before, and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out): then it is put right once, if it must be.  Then nobody changes any more before one's eyes: only who begins to speak in the same shot gets his (if there is room up to MOST), and a face that comes that near.
 // Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve).  Who does something of his own in the line (weeps, falls) counts as three times as large, who has a name and stands in the middle third half as large again
-const PLAN = [480000, 96], MOST = [495000, 99], FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, saidLine = null, convOf = null, planned = false, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
+const PLAN = [480000, 96], MOST = [495000, 99], FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
 const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
 function weigh(rig) {
   let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && (o.layers.mask || o.userData.coming)) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
@@ -170,19 +170,19 @@ function wholeInScene(I) {
   const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), face = (x) => x[3] && HEAD / (2 * x[2] * tan) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
   let t = Math.max(I.triangles, lastI[0]), n = Math.max(I.calls, lastI[1]); lastI[0] = I.triangles; lastI[1] = I.calls;          // (of two pictures the heavier: the sun's map is drawn in every second one)
   if (jumped() || first || talkOf && talkOf !== convOf) { convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = false; shade = []; }
-  if (first) rest = null;
+  // (a scene begins: nothing is known of the place but the picture before, people and all)
+  if (first) rest = [Math.min(260000, Math.max(120000, t)), Math.min(70, Math.max(40, n))];
   const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, set = fresh ? new Set(L.filter((x, i) => !i || says(x) || face(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
   const less = () => { for (const x of L.filter((y, i) => i && set.has(y[1]) && !says(y) && !face(y)).reverse()) { if (t <= PLAN[0] && n <= PLAN[1]) break; const w = weigh(x[1]); t -= w[0]; n -= w[1]; set.delete(x[1]); } };
   if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break; }          // (until this shot is weighed the place is taken to weigh what it did in the shot before)
-  for (const x of L) if (!set.has(x[1])) { if (face(x)) set.add(x[1]); else if (planned && says(x) && lineOf !== saidLine) add(x, MOST); }
-  if (planned) saidLine = lineOf;
+  for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); } }
   // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on: there may be more room, and nobody loses his body by it)
   if (planned && planF < crowd.frame && (crowd.again && since < FIRST || crowd.cam.distanceTo(planCam) > 3)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
-  if (crowd.frame === planF) {
-    planned = true; saidLine = lineOf; planCam.copy(crowd.cam);
+  if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
+    planned = true; planCam.copy(crowd.cam);
     if (crowd.frame - castF < 5) for (const [, rig] of shadeNow.sort((a, b) => a[0] - b[0])) if (shade.length < SHADE[0] && !shade.includes(rig) && t + SHADE[2] <= PLAN[0] && n < PLAN[1]) { shade.push(rig); t += SHADE[2]; n++; }
-    if (t > PLAN[0] || n > PLAN[1]) { if (since < FIRST) less(); } else for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break;
+    if (t > MOST[0] || n > MOST[1]) { if (since < FIRST) less(); } else if (t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break;
     rest = [t, n]; for (const x of L) if (set.has(x[1])) { const w = weigh(x[1]); rest[0] -= w[0]; rest[1] -= w[1]; }
   } else if (planned && since < FIRST && since % 3 === 0 && (t > MOST[0] || n > MOST[1])) less();          // (bodies that came while the shot began)
   return set;

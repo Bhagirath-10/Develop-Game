@@ -166,6 +166,8 @@ export class ShaderWarmer {
   // of the picture until it is (a frame or a few, one second at most), instead of the picture standing still for it.
   hold(root) {
     const visit = (o) => {
+      // (the light body of a person, hidden while the whole one is drawn: its shader is asked for as soon as he is there, or he stays whole for the first pictures of a scene and changes before one's eyes)
+      if (!o.visible && o.name === 'far_body' && !this.known.has(o)) { this.known.add(o); if (!this.done.has(ShaderWarmer.key(o, o.material))) this.run({ traverse: (f) => f(o) }).catch(() => null); }
       if (!o.visible || o.isBone) return;
       if (o.material && o.layers.mask && !this.known.has(o)) {
         this.known.add(o);
