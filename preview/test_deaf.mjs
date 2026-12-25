@@ -22,7 +22,8 @@ await page.goto(`http://127.0.0.1:${port}/?q=phone&encounters=0&events=0&title=0
 await E(() => {
   const g = window.__preview.game._game, D = window.__deaf = { lists: new WeakMap(), seen: null, taken: null, id: null, was: g.choose.bind(g) };
   g.choose = (id) => { if (g.choice && D.taken === null) { D.taken = performance.now(); D.id = id; D.seen = D.lists.get(document.querySelector('#game-ui .g-choices .g-choice')) ?? null; } return D.was(id); };
-  setInterval(() => { const c = document.querySelector('#game-ui .g-choices.on'); const b = c && c.querySelector('.g-choice'); if (b && c.getClientRects().length && Number(getComputedStyle(c).opacity) >= 0.5 && !D.lists.has(b)) D.lists.set(b, performance.now()); }, 10);
+  const watch = () => { const c = document.querySelector('#game-ui .g-choices.on'); const b = c && c.querySelector('.g-choice'); if (b && c.getClientRects().length && Number(getComputedStyle(c).opacity) >= 0.5 && !D.lists.has(b)) D.lists.set(b, performance.now()); };
+  setInterval(watch, 10); const frame = () => { requestAnimationFrame(frame); watch(); }; requestAnimationFrame(frame);          // (in every frame too: a page that stands still lets no clock ring)
 });
 const TALKS = [['ch09_the_first_honour', 'the_groom', 'c_groom', 'a great choice'], ['ch01_school_of_arms', 'report', 'c_retainer', 'an answer list']];
 const begin = async ([id, stage, conv]) => {
@@ -108,6 +109,6 @@ if (only.includes('busy')) for (const ms of [800, 3500]) {
     requestAnimationFrame(() => { g.jobs.openMenu('courier'); requestAnimationFrame(() => setTimeout(() => { const e = performance.now() + hold; while (performance.now() < e); const t = performance.now();
       const id = setInterval(() => { const n = performance.now() - t; if (!asleep() || n > 20000) { clearInterval(id); g.jobs.closeMenu(); done(Math.round(n)); } }, 5); }, 20)); });
   }), ms);
-  check(`the page stands still for ${ms} ms as the answers come up: they still sleep for a moment after it`, r >= 280 && r < 1500, r);
+  check(`the page stands still for ${ms} ms as the answers come up: they still sleep for half a second after it`, r >= 480 && r < 1500, r);
 }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks`); await b.close(); server.close(); process.exit(bad ? 1 : 0);
