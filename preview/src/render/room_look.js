@@ -76,7 +76,7 @@ if ( vStuff.x > 0.5 ) {
   } else if ( stK == 3 ) {
     float e = abs( st.x ) / max( sw, 0.01 ), t = abs( fract( st.y / 0.11 ) - 0.5 ) * 2.0;
     sc = stDye( sc ) * 0.8 * ( 0.8 + 0.3 * stNoise( st * vec2( 9.0, 5.0 ) ) ); float k = smoothstep( 0.0, 0.12 + px * 8.0, e - 0.28 - 0.62 * t );
-    sc = mix( sc, sc * vec3( 0.34, 0.2, 0.2 ), k * ( 1.0 - smoothstep( 0.05, 0.12, px ) * 0.5 ) );
+    sc = mix( sc, sc * vec3( 0.34, 0.2, 0.2 ), k * ( 0.6 - 0.3 * smoothstep( 0.02, 0.07, px ) ) );          // (dark teeth on gold, eleven to the metre, ran past a walker like a flicker: a soft dye, softer still far off)
   } else if ( stK == 4 || stK == 5 ) {
     float sway = ( stNoise( vec2( st.x * 1.3, st.y * 0.8 ) ) - 0.5 ) * 0.9, f = 0.5 - 0.5 * cos( 18.85 * st.x / max( sw, 0.05 ) + 2.6 * sway * min( st.y, 1.5 ) + 2.0 * stNoise( vec2( st.x * 1.7, 3.0 ) ) );
     float f2 = stNoise( vec2( st.x * 9.0 + sway, st.y * 0.7 ) ); sc = stDye( sc ); sc = mix( sc, stBath( sc, st ), 0.5 ) * ( 1.0 + 0.26 * f * f * ( 3.0 - 2.0 * f ) + 0.24 * f2 ); sc *= 0.9 + 0.2 * stNoise( st * vec2( 1.2, 4.0 ) );
