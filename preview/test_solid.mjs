@@ -317,18 +317,25 @@ async function partFollow() {
   const r = await probe.stop(); keep('follow', r); console.log('  follow', JSON.stringify(brief(r)));
   check('follow: no body in a body, a wall, a tree or a prop', bodyFaults(r) === 0, brief(r));
   // doc 21 A9: left 30 m behind in plain sight, he runs and is not set down while he is in the picture
-  await face([1, 0]); await frames(20);          // he looks along the wall; the companion is set 30 m ahead, in the middle of the picture
+  // (he stood at the wall, where the camera swings round to the open side: the companion was 105 degrees beside the picture, and the
+  // check asked nothing.  So: from the wall into the open, the first place and direction where the companion is seen 30 m ahead)
+  let sees = null;
+  for (const [out, k] of [[4, 1], [4, -1], [7, 1], [7, -1], [10, 1], [10, -1]]) {
+    await E(([out, k]) => { const S = window.S, { side, n } = S.fw; S.a9at = S.a9at || S.c.state.pos.clone(); S.a9k = k; S.hero(S.a9at.clone().addScaledVector(n, out), Math.atan2(side.x * k, side.z * k)); S.putNpc(S.fol[0], S.c.state.pos.clone().addScaledVector(side, 30 * k)); S.fol[0].task = null; }, [out, k]); await frames(20);
+    if (await E(() => { const S = window.S, n = S.fol[0]; return S.g.sys.ways.seen(n.pos) && S.g.sys.headway.seen(n.pos); })) { sees = [out, k]; break; }
+  }
+  await E(() => { window.S.fol[0].task = 'follow_player'; }); check('follow: a place from where the companion is seen 30 m ahead', !!sees, sees, true);
   const a9 = await E(async () => {
-    const S = window.S, g = S.g, n = S.fol[0], { side, n: wn } = S.fw; const hw = g.sys.headway;
-    g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30).addScaledVector(wn, 1.5)));
-    let last = n.pos.clone(), maxSeen = 0, r0 = performance.now(), t0 = g.simT * 1000, back = null, frames = 0, seen = 0;          // (15 s of the game's time: a busy machine runs slower than the clock)
+    const S = window.S, g = S.g, n = S.fol[0], { side } = S.fw; const hw = g.sys.headway;
+    g.placeNpc(n, g.onGround(g.heroF0().clone().addScaledVector(side, 30 * S.a9k)));
+    let last = n.pos.clone(), maxSeen = 0, r0 = performance.now(), t0 = g.simT * 1000, back = null, frames = 0, seen = 0, inPic = 0;          // (15 s of the game's time: a busy machine runs slower than the clock)
     while (g.simT * 1000 - t0 < 15000 && performance.now() - r0 < 120000) { await new Promise((r) => requestAnimationFrame(r)); frames++;
-      const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } last.copy(n.pos);
+      const step = Math.hypot(n.pos.x - last.x, n.pos.z - last.z); if (hw && (hw.seen(n.pos) || hw.seen(last))) { seen++; maxSeen = Math.max(maxSeen, step); } if (g.sys.ways.seen(n.pos)) inPic++; last.copy(n.pos);
       const d = Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z); if (d < 5) { back = +(g.simT - t0 / 1000).toFixed(1); break; } }
-    return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
+    return { maxSeen: +maxSeen.toFixed(2), back, frames, seenFrames: seen, inPicture: inPic, left: +Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z).toFixed(1) };
   });
   console.log('  follow a9', JSON.stringify(a9));
-  check('follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)', a9.maxSeen <= 2 && a9.back !== null && a9.seenFrames > 10, a9);
+  check('follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)', a9.maxSeen <= 2 && a9.back !== null && a9.seenFrames > 10 && a9.inPicture > 10, a9);
   check('follow: no companion stays between the camera and the hero', ((r.by['camera/person in the way'] || {}).seconds || 0) < 3, brief(r).by);
   await P.ctx.close();
 }
