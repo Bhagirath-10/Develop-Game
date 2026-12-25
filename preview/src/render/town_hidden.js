@@ -22,7 +22,7 @@ const over = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0.5 && Math
 export function layersOut(pieces) {
   let n = 0; const earth = pieces.filter((c) => c.userData.isGround && c.isBatchedMesh); if (!earth.some((c) => c.userData.hid)) return n;
   for (const c of pieces) {
-    if (!c.isBatchedMesh || c.userData.isGround || c.userData.hid || !c.parent || c.parent.name !== 'ground_layers') continue; const B = c.userData.boxes, h = new Uint8Array(B.length);
+    if (!c.isBatchedMesh || !c.userData.layer || c.userData.hid) continue; const B = c.userData.boxes, h = new Uint8Array(B.length);
     B.forEach((b, i) => { let under = 0, seen = 0; for (const g of earth) g.userData.boxes.forEach((q, k) => { if (over(b, q)) { under++; if (!g.userData.hid || !g.userData.hid[k]) seen++; } }); if (under && !seen) { h[i] = 1; n++; } });
     c.userData.hid = h;
   }
