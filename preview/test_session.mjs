@@ -147,7 +147,7 @@ async function run(name, opts) {
   check('Skip goes on to the next stage', (await S()).stage === 'the_test', (await S()).stage);
 
   // the card takes nothing before he has seen it: every 20 ms a press on Retry (the button, Enter, R) from the moment he fails
-  await C('enterStage', ['set_target']); await until('stage set_target for the hammering', 'x.stage === "set_target"');
+  await C('enterStage', ['carry_bows']); await until('stage carry_bows for the hammering', 'x.stage === "carry_bows"');
   const hammer = await E(() => new Promise((done) => {
     const P = window.__preview, g = P.game._game, h = { seen: null, gone: null, tries: 0 }, t0 = performance.now();
     P.game.card.failNow();
@@ -161,7 +161,7 @@ async function run(name, opts) {
   }));
   check('fail card: hammered from the first moment, it goes only after he has seen it for 0.4 s', hammer.seen !== null && hammer.gone - hammer.seen >= 330 && hammer.gone < 60000, hammer);
   // it never stays deaf: with its fade stopped (feel.hold) the buttons work 3 s after the fail
-  await C('enterStage', ['set_target']); await until('stage set_target for the stopped fade', 'x.stage === "set_target"');
+  await C('enterStage', ['carry_bows']); await until('stage carry_bows for the stopped fade', 'x.stage === "carry_bows"');
   const still = await E(() => new Promise((done) => {
     const P = window.__preview; P.feel.hold(true); const t0 = performance.now(); P.game.card.failNow();
     const id = setInterval(() => { const card = document.querySelector('.g-screen.on.sf .sfc'), b = card && card.querySelector('[data-action="retry"]'), now = Math.round(performance.now() - t0);
@@ -170,14 +170,16 @@ async function run(name, opts) {
   check('fail card: with the fade stopped its buttons wake 3 s after the fail all the same', still.opacity < 0.5 && still.awake_ms >= 2900 && still.awake_ms < 5000, still);
   await E(() => window.__preview.feel.hold(false));
   // a controller: A hammered while the card is deaf does nothing; as it wakes the ring stands on Retry by itself, and one A takes it
-  await C('enterStage', ['set_target']); await until('stage set_target for the pad', 'x.stage === "set_target"');
+  await C('enterStage', ['carry_bows']); await until('stage carry_bows for the pad', 'x.stage === "carry_bows"');
   const pad = await E(async () => {
     const g = window.__preview.game._game, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), own = navigator.getGamepads;
     const p = { id: 'Test pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] };
     navigator.getGamepads = () => [p, null, null, null]; const inp = window.__preview.hero._h.input, b = p.buttons[0];
     const A = async () => { b.pressed = true; b.value = 1; p.timestamp++; for (let k = 0; k < 200 && !inp.down0.has('p:0'); k++) await wait(10); b.pressed = false; b.value = 0; p.timestamp++; for (let k = 0; k < 200 && inp.down0.has('p:0'); k++) await wait(10); };
     await A(); window.__preview.game.card.failNow(); const btn = () => document.querySelector('.g-screen.on.sf [data-action="retry"]'), o = { deafPresses: 0 };
-    while (btn() && btn().disabled) { await A(); if (btn() && btn().disabled) o.deafPresses++; }
+    // (to a quarter of a second after it is to be seen: a press that began before it woke and ended after would be a true one)
+    let seen = null; const card = () => document.querySelector('.g-screen.on.sf .sfc'); while (btn() && btn().disabled && (seen === null || performance.now() - seen < 250)) { if (Number(getComputedStyle(card()).opacity) >= 0.5) seen ??= performance.now(); await A(); if (btn() && btn().disabled) o.deafPresses++; }
+    for (let k = 0; k < 500 && btn() && btn().disabled; k++) await wait(10);
     o.there = !!g.failInfo; for (let k = 0; k < 100 && !document.querySelector('.pn-focus'); k++) await wait(20);
     const f = document.querySelector('.pn-focus'); o.ring = f && f.dataset.action; await A(); await wait(200); o.gone = !g.failInfo; navigator.getGamepads = own; return o;
   });
