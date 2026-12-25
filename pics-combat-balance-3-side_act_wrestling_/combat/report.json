@@ -1,0 +1,140 @@
+{
+ "started": "2026-12-25T04:37:17.549Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance side_act_wrestling_bout/tunnel, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_act_wrestling_bout",
+      "stage": "tunnel",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       16,
+       33,
+       45
+      ],
+      "median": 33
+     }
+    },
+    {
+     "name": "balance side_re_sura_brawl/fight, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_sura_brawl",
+      "stage": "fight",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       82,
+       100,
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance side_re_sura_brawl/knife, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_re_sura_brawl",
+      "stage": "knife",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       94,
+       94,
+       100
+      ],
+      "median": 94
+     }
+    },
+    {
+     "name": "balance side_job_gudhapurusha/trap, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "side_job_gudhapurusha",
+      "stage": "trap",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       60,
+       87,
+       91
+      ],
+      "median": 87
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "side_act_wrestling_bout/tunnel": {
+     "mission": "side_act_wrestling_bout",
+     "stage": "tunnel",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      16,
+      33,
+      45
+     ],
+     "median": 33
+    },
+    "side_re_sura_brawl/fight": {
+     "mission": "side_re_sura_brawl",
+     "stage": "fight",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      82,
+      100,
+      100
+     ],
+     "median": 100
+    },
+    "side_re_sura_brawl/knife": {
+     "mission": "side_re_sura_brawl",
+     "stage": "knife",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      94,
+      94,
+      100
+     ],
+     "median": 94
+    },
+    "side_job_gudhapurusha/trap": {
+     "mission": "side_job_gudhapurusha",
+     "stage": "trap",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      60,
+      87,
+      91
+     ],
+     "median": 87
+    }
+   }
+  }
+ },
+ "passed": true
+}
