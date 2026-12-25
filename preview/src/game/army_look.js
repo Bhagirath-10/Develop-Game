@@ -57,7 +57,7 @@ function cyl(r, len, x, y, z, rgb, seg = 8) {
 }
 // (what he wears is what the real foot soldier wears who takes his place near by, army_men.js: a coat and a turban in the side's colour, his dhoti, the lance in the
 // right hand.  SKIN and DHOTI only stand for the real body's own colours: dressAs puts those in when it is loaded)
-const SKIN = [0.27, 0.12, 0.066], DHOTI = [0.5, 0.42, 0.28], COAT = [0.78, 0.78, 0.78], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.4, 0.28, 0.18], GREY = [0.36, 0.34, 0.33];
+const SKIN = [0.27, 0.12, 0.066], DHOTI = [0.5, 0.42, 0.28], COAT = [0.78, 0.78, 0.78], WOOD = [0.36, 0.25, 0.15], BRONZE = [0.62, 0.46, 0.22], HIDE = [0.48, 0.35, 0.2], WHITE = [1, 1, 1], HORSE = [0.15, 0.062, 0.032], GREY = [0.36, 0.34, 0.33];
 
 // any shape with its part, colour and cloth share (non-indexed, no uv)
 function prim(g, rgb, part = 0, cloth = 0) {
@@ -94,34 +94,50 @@ export function soldierGeometry(light = false) {
   ]);
 }
 // a horse facing +z (legs 1 front pair / 2 back pair), used by the chariot and the horseman: a rounded barrel, a neck that tapers
-// to the jaw, a mane, tapering legs, a tail.  (These are the only ones of the ranks with no near body of their own, so
-// they are seen from five metres too: of plain boxes, one of them beside the camera was a brown crate taller than a man, ch15.)
-const MANE = [0.13, 0.09, 0.06];
+// to the jaw, a mane, tapering legs, a tail.  (Near the hero army_riders.js
+// draws real ones; these are seen from some 28 m on, and nearer only until those are made: light, but no plain boxes, ch15.)
+const MANE = [0.03, 0.022, 0.016];      // (HORSE and MANE: the mean of the real horse's pictures, so that he keeps his colour where army_riders.js takes over)
 const limb = (rTop, rBot, h, seg, x, y, z, rx = 0) => new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, true).rotateX(rx).translate(x, y, z);
 function horse(x, z) {
-  const legs = []; for (const [dx, dz, part] of [[-0.13, 0.5, 1], [0.13, 0.5, 2], [-0.13, -0.5, 2], [0.13, -0.5, 1]]) legs.push(prim(limb(0.095, 0.045, 1.0, 4, x + dx, 0.5, z + dz), HORSE, part));
-  return [prim(new THREE.SphereGeometry(0.27, 6, 3).scale(0.92, 1.05, 1).translate(x, 1.2, z + 0.42), HORSE), prim(new THREE.SphereGeometry(0.29, 6, 3).scale(0.95, 1.05, 1).translate(x, 1.22, z - 0.42), HORSE), prim(limb(0.265, 0.27, 0.86, 6, x, 1.2, z, Math.PI / 2), HORSE),
-    prim(limb(0.11, 0.2, 0.72, 5, x, 1.62, z + 0.74, 0.62), HORSE), prim(new THREE.BoxGeometry(0.05, 0.66, 0.12).rotateX(0.62).translate(x, 1.72, z + 0.62), MANE), prim(new THREE.CylinderGeometry(0.115, 0.065, 0.5, 4).rotateX(-0.95).translate(x, 1.8, z + 1.1), HORSE),
-    prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 4, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
+  const legs = []; for (const [dx, dz, part] of [[-0.13, 0.5, 1], [0.13, 0.5, 2], [-0.13, -0.5, 2], [0.13, -0.5, 1]]) legs.push(prim(limb(0.095, 0.045, 1.0, 3, x + dx, 0.5, z + dz), HORSE, part));
+  return [prim(new THREE.SphereGeometry(0.27, 5, 2).scale(0.92, 1.05, 1).translate(x, 1.2, z + 0.42), HORSE), prim(new THREE.SphereGeometry(0.29, 5, 2).scale(0.95, 1.05, 1).translate(x, 1.22, z - 0.42), HORSE), prim(limb(0.265, 0.27, 0.86, 5, x, 1.2, z, Math.PI / 2), HORSE),
+    prim(limb(0.11, 0.2, 0.72, 4, x, 1.62, z + 0.74, 0.62), HORSE), prim(new THREE.BoxGeometry(0.05, 0.66, 0.12).rotateX(0.62).translate(x, 1.72, z + 0.62), MANE), prim(new THREE.CylinderGeometry(0.115, 0.065, 0.5, 4, 1, true).rotateX(-0.95).translate(x, 1.8, z + 1.1), HORSE),
+    prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x - 0.06, 2.0, z + 0.93), HORSE), prim(new THREE.ConeGeometry(0.035, 0.13, 3).translate(x + 0.06, 2.0, z + 0.93), HORSE), prim(limb(0.05, 0.02, 0.75, 3, x, 1.02, z - 0.76, 0.2), MANE), ...legs];
 }
 // a man from the hips up (in a car, on a saddle), his coat in the side's colour: chest, hips, head with a cap, an arm to the front
-const upper = (x, y, z, arm = 1) => [prim(tube(0.19, 0.15, 0.46, 5, x, y + 0.36, z), WHITE, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), WHITE, 0, 0.8), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), BRONZE),
-  prim(limb(0.05, 0.04, 0.46, 4, x - 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0), ...(arm ? [prim(limb(0.05, 0.04, 0.46, 4, x + 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0)] : [])];
+const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15, 0.46, 5, 1, true).translate(x, y + 0.36, z), COAT, 0, 1), prim(limb(0.16, 0.2, 0.22, 5, x, y + 0.06, z), DHOTI), prim(new THREE.IcosahedronGeometry(0.115, 0).translate(x, y + 0.75, z), SKIN), prim(new THREE.ConeGeometry(0.13, 0.15, 5).translate(x, y + 0.88, z), WHITE, 0, 1),      // (his turban in the side's colour, as the near ones wear it)
+ 
+  prim(limb(0.05, 0.04, 0.46, 3, x - 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0), ...(arm ? [prim(limb(0.05, 0.04, 0.46, 3, x + 0.2, y + 0.42, z + 0.16, -1.0), SKIN, 0)] : [])];
 // a war chariot: an open car (floor, woven front and sides, a rail) on two spoked wheels, a pair of horses under the yoke, the driver, the
 // warrior with his bow, the standard
-export function chariotGeometry() {
-  const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.055, 3, 9).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 4).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
+// bare: the car, the pole, the bow and the standard alone (army_riders.js puts real horses and men to it)
+export const HIP = 0.95;      // the height a horse's legs swing from
+export const CREW = [[-0.24, 0.2], [0.24, -0.2]];      // where driver and warrior stand in the car (x, z), on its floor at 0.8, the small figures as tall as the real men (they grew by a head when he came near)
+export function chariotGeometry(bare = false) {
+  const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.055, bare ? 4 : 3, bare ? 14 : 8).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), ...(bare ? [prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 4).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE)] : []), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
   return mergeGeometries([
-    box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE),
-    ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...horse(-0.36, 2.2), ...horse(0.36, 2.2),
-    ...upper(-0.1, 1.2, 0.25), prim(limb(0.12, 0.12, 0.5, 5, -0.1, 1.02, 0.25), WHITE, 0, 0.7), ...upper(0.2, 1.3, -0.22, 0), prim(limb(0.13, 0.12, 0.55, 5, 0.2, 1.06, -0.22), WHITE, 0, 0.7), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
+    box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), ...(bare ? [box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE)] : []),      // (the rail and the hubs: only near by)
+   
+    ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...(bare ? [] : [...horse(-0.36, 2.2), ...horse(0.36, 2.2),
+    ...CREW.flatMap(([x, z], i) => [...upper(x, 1.62, z, 1 - i), prim(limb(0.13, 0.12, 0.72, 5, x, 1.2, z), DHOTI)])]), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
     box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
+// a saddle cloth over a back of height y, in the side's colour, bent round both flanks.  Laid on the horse itself (horse: its geometry): a plain half tube went
+// into its body, and one patch on the rump was all that was seen of it
+export function saddleGeometry(y, z, horse = null) {
+  const g = new THREE.CylinderGeometry(0.285, 0.275, 0.62, 8, 2, true, -1.75, 3.5).rotateX(-Math.PI / 2).scale(1, 1.05, 1).translate(0, y - 0.275, z), P = g.attributes.position;
+  if (horse) {
+    const m = new THREE.Mesh(horse, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), mid = new THREE.Vector3(), out = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { mid.set(0, y - 0.3, P.getZ(i)); out.set(P.getX(i), P.getY(i) - mid.y, 0).normalize(); ray.set(mid.clone().addScaledVector(out, 1), out.clone().negate()); ray.far = 1; const hit = ray.intersectObject(m, false)[0]; if (hit) { mid.addScaledVector(out, 1 - hit.distance + 0.025); P.setXYZ(i, mid.x, mid.y, mid.z); } }
+    m.material.dispose(); g.computeVertexNormals();
+  }
+  return mergeGeometries([prim(g, COAT, 0, 1)]);
+}
 // a horseman: a horse, a saddle cloth in the side's colour, a rider with a spear, his legs down its flanks
 export function horsemanGeometry() {
-  return mergeGeometries([...horse(0, 0), box(0.6, 0.06, 0.56, 0, 1.46, -0.08, WHITE, 0, 0.8), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 5, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 5, 0.3, 1.2, 0.02, -0.25), SKIN),
-    prim(limb(0.016, 0.016, 2.4, 3, 0.32, 2.05, 0.3, 0.5), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(0.5).translate(0.32, 3.18, 0.92), BRONZE, 3)]);
+  return mergeGeometries([...horse(0, 0), saddleGeometry(1.52, -0.1), ...upper(0, 1.52, -0.08), prim(limb(0.09, 0.05, 0.72, 3, -0.3, 1.2, 0.02, -0.25), SKIN), prim(limb(0.09, 0.05, 0.72, 3, 0.3, 1.2, 0.02, -0.25), SKIN),
+    prim(limb(0.016, 0.016, 2.4, 3, -0.3, 2.3, 0.35, -0.06), WOOD, 3), prim(new THREE.ConeGeometry(0.035, 0.2, 3).rotateX(-0.06).translate(-0.3, 3.55, 0.27), BRONZE, 3)]);
 }
 // a war elephant: body, head, trunk (part 3), four legs, the howdah in the side's colour with a rider
 export function elephantGeometry() {
@@ -141,7 +157,7 @@ export function bannerGeometry() {
 // legs, the weapon arm and the flag by the side's mode, adds the side's offset, lays the fallen down (army.js writes
 // their matrices) and hides the living inside a bubble.  hip: the height the legs swing from.
 // far: 1 for the far figures of the foot (an instance the near men draw, aB.y 1, is hidden here)
-// eye: 1 for the kinds that have no real body near by (horseman, chariot): none is drawn nearer to the camera than U.uEyeM (army.js: 10 m in
+// eye: 1 for horsemen and chariots, far and near (army_riders.js): none is drawn nearer to the camera than U.uEyeM (army.js: 10 m in
 // play, 14 m in a scene), and over the next 2.5 m it comes in as a grain while he walks (eyeStep); a part of it for the others
 // (a standard material, not a Lambert one: only that one gets the light of the sky; without it the side away from the sun was black)
 export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 0.1) {
@@ -153,8 +169,7 @@ export function armyMaterial(U, hip = 0.8, near = 0, far = 0, eye = 0.1) {
       .replace('#include <common>', `#include <common>
 attribute float aPart; attribute float aCloth; attribute vec4 aA; attribute vec4 aB;
 uniform float uTime; uniform vec3 uOff0; uniform vec3 uOff1; uniform float uMode0; uniform float uMode1; uniform float uTurn0; uniform float uTurn1;
-uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;
-vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }`)
+uniform float uHideAlive; uniform vec4 uBub[${BUBBLES}]; uniform float uHip; uniform float uNear; uniform float uFar; uniform float uEye; uniform float uEyeM; uniform float uGrain; uniform vec3 uEyeP; uniform vec3 uSee0; uniform vec3 uSee1; varying float vIn;`)
       .replace('#include <color_vertex>', `vColor = vec3(1.0);
 #ifdef USE_COLOR
 vColor = color;
@@ -168,7 +183,7 @@ float mode = mix(uMode0, uMode1, side); float turn = mix(uTurn0, uTurn1, side);
 float pace = mode < 0.5 ? 0.0 : mode < 1.5 ? 1.0 : mode < 2.5 ? 1.9 : mode > 4.5 ? 2.0 : 0.0;
 float ph = aA.x; float t = uTime * (2.4 + 0.5 * aA.w) * max(pace, 0.7) + ph;
 float sw = sin(t) * 0.5 * min(pace, 1.0) * alive;
-if (aPart > 0.5 && aPart < 2.5) { float a = aPart < 1.5 ? sw : -sw; vec2 yz = rot2(vec2(transformed.y - uHip, transformed.z), a); transformed.y = yz.x + uHip; transformed.z = yz.y; }
+if (aPart > 0.5 && aPart < 2.5) { float a = aPart < 1.5 ? sw : -sw; float dy = transformed.y - uHip; transformed.y = uHip + dy * cos(a); transformed.z += dy * sin(a); }      // (each leg swings at its own place: turned round the figure's middle, the legs of a chariot's horses, 2 m before it, flew over their backs)
 float fight = (mode > 2.5 && mode < 3.5) ? alive : 0.0;
 float front = 1.0 - smoothstep(0.15, 0.45, aA.z);
 if (aPart > 2.5 && aPart < 3.5) {
