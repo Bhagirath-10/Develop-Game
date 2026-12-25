@@ -650,6 +650,7 @@
     },
     {
       "id": "c_report",
+      "show_speaker": true,
       "kind": "choice",
       "lines": [
         {

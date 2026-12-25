@@ -543,6 +543,7 @@
     },
     {
       "id": "c_vasanti",
+      "show_speaker": true,
       "kind": "choice",
       "lines": [
         {

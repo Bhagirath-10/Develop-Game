@@ -18,7 +18,9 @@ async function walk([name, id, deg, far], who, cut) {
   await E(([id, deg, far, who, cut]) => {
     const P = window.__preview, g = P.game._game, at = g.rawLocation(id, 0) ?? g.sys.rawPlace(id), a = deg * Math.PI / 180, k = { x: at.x + Math.sin(a) * far / 1000, y: at.y + Math.cos(a) * far / 1000 }, L = g.places.live.get(id), goal = g.onGround(g.kmToF0(at)), from = g.onGround(g.kmToF0(k));
     if (window.__w) { window.__w.off = true; if (window.__w.n) window.__w.n.gone = true; } P.drawOnDemand = true;
-    if (window.__rooms) { g.world.rooms = window.__rooms; g.world.roomsAt++; window.__rooms = null; } if (cut) { window.__rooms = g.world.rooms; g.world.rooms = g.world.rooms.filter((r) => !/^set_/.test(r.id)); g.world.roomsAt++; }
+    if (window.__rooms) { window.__rooms = null; g.places.planned = null; g.places.plans(); }          // (told anew: the list kept at the last place has not the walls of this one)
+    window.__told = g.world.rooms.some((r) => r.id === 'set_' + id);
+    if (cut) { window.__rooms = g.world.rooms; g.world.rooms = g.world.rooms.filter((r) => !/^set_/.test(r.id)); g.world.roomsAt++; }
     const w = (window.__w = { id, goal, who, solids: L.solids.map((o) => ({ x: o.x, z: o.z, r: o.r })), m: 0, inside: 0, near: 1e9, jump: 0, frames: 0, pts: [], moved0: g.sys.ways.counts.moved, held0: g.sys.ways.counts.held, d: 1e9 });
     g.placeHero(who === 'player' ? from : g.onGround(from.clone().addScaledVector(goal.clone().sub(from).normalize(), -5))); g.state.yaw = g.state.camYaw = Math.atan2(goal.x - from.x, goal.z - from.z);
     P.radar.setWaypoint(who === 'player' ? { x: at.x, y: at.y } : null);
@@ -32,6 +34,7 @@ async function walk([name, id, deg, far], who, cut) {
       requestAnimationFrame(look);
     }; look();
   }, [id, deg, far, who, cut]);
+  const told = await E(() => window.__told); if (!told) check(`${name}: the ways know the walls of this place`, false, id);
   if (who === 'player') { await page.waitForFunction(() => window.__w.ready); await sleep(500); await page.keyboard.down('KeyW'); }
   const t0 = Date.now(); let r = null; while (Date.now() - t0 < 150000 * SLOW) { await sleep(500); r = await E(() => { const w = window.__w; return { left: +w.d.toFixed(1), metres: +w.m.toFixed(1), inside: +w.inside.toFixed(2), nearest: +w.near.toFixed(2), longest_step: +w.jump.toFixed(2), frames: w.frames }; }); if (r.left < 2.5) break; } r.s = Math.round((Date.now() - t0) / 1000);
   if (who === 'player') await page.keyboard.up('KeyW');
