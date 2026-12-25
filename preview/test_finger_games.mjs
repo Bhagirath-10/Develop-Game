@@ -43,17 +43,19 @@ for (const w of SIZES) {
   }, lose);
   // one game to its end by touches; wrong: how many wrong answers a good player makes in "Say it back"
   const play = async (lose, wrong = 0) => {
-    let taps = 0, last = '', t0 = Date.now(), misses = wrong; await E(() => { window.__res = null; });
+    let taps = 0, last = '', t0 = Date.now(), misses = wrong; await E(() => { window.__res = null; window.__fail = null; });
     while (Date.now() - t0 < 120000 * SLOW) {
-      const s = await see(lose || misses > 0); if (s.gone) { await send('touchEnd').catch(() => {}); return { taps, ...s.res }; } if (s.unknown) return { taps, unknown: s.unknown };
+      const s = await see(lose || misses > 0); if (s.gone) { await send('touchEnd').catch(() => {}); return { taps, ...s.res, ...(s.res ? {} : { fail: await E(() => window.__fail) }) }; } if (s.unknown) return { taps, unknown: s.unknown };
       if (s.up) await send('touchEnd'); else if (s.down) { const p = await at(s.sel); if (p) { await send('touchStart', p.x, p.y); taps++; } }
-      else if (s.tap && !(s.key && s.key === last)) { if (await tap(s.tap)) { taps++; if (s.key && misses > 0) misses--; last = s.key || ''; } if (!s.key) await sleep(120); }
+      else if (s.tap && !(s.key && s.key === last)) { if (await tap(s.tap)) { taps++; if (s.key && misses > 0) misses--; last = s.key || ''; } if (!s.key) await sleep(120);
+        // (he looks what came of his answer first: the third wrong word brings the fail card, and a fourth tap sent in the same moment fell on its Try again)
+        else if (/^\d/.test(s.key)) { const f = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f + 3, f, { polling: 20 }).catch(() => {}); } }
       await sleep(8);
     }
     return { taps, stuck: true };
   };
   const talkOff = () => E(async () => { const g = window.__preview.game._game, heard = []; for (let i = 0; i < 300; i++) { if (document.body.classList.contains('hs-fly')) { await new Promise((r) => setTimeout(r, 100)); continue; }          /* (from one hero to the other: nothing can be pressed in the flight) */ const D = g.runner.dialogue, c = D.current || D.cur; if (g.sys.mg && !g.sys.mgHidden) break; if (g.failInfo) break; if (D.current) { const id = c.id || String(c); if (!heard.includes(id)) heard.push(id); g.bus.emit('SkipConversation', { conversation: D.current }); } else if (g.cine) g.endCine(true); await new Promise((r) => setTimeout(r, 100)); } return { heard, open: !!(g.sys.mg && !g.sys.mgHidden), stage: g.runner.ctx && g.runner.ctx.stageId }; });
-  const begin = async (id, stage, npc) => { await E(async ([id, stage, npc]) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); g.failInfo = null; if (!window.__on) { window.__on = true; g.bus.on('MinigameResult', (e) => { window.__res = { success: e.success, id: e.objectiveId }; }); }
+  const begin = async (id, stage, npc) => { await E(async ([id, stage, npc]) => { const W = window.__preview, g = W.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); g.failInfo = null; if (!window.__on) { window.__on = true; g.bus.on('MinigameResult', (e) => { window.__res = { success: e.success, id: e.objectiveId }; }); g.bus.on('MissionFailed', (e) => { window.__fail = { id: e.failId, at: Math.round(performance.now()) }; }); g.bus.on('MissionRetry', () => { if (window.__fail) window.__fail.retried_after_ms = Math.round(performance.now()) - window.__fail.at; }); }
     g.choice = null; g.hud.choices(null); W.game.campaign().jumpToMission(id, {}); await g.campaign.load(id); g.def = g.campaign.defs.get(id); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport((g.def.trigger && g.def.trigger.location) || g.def.giver.location, 2); g.triggers.accept(id); if (g.runner.ctx.stageId !== stage) W.game.card.enterStage(stage); if (npc) W.game.teleport(npc); g.hud.card.click(); }, [id, stage, npc]); return talkOff(); };
   const fps = await E(async () => { const f = window.__preview.frames, t = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return Math.round((window.__preview.frames - f) * 1000 / (performance.now() - t)); }), pace = fps > 25 ? 1 : fps > 12 ? 0.6 : 0.35;
   await E((k) => window.__preview.game.slow(k), pace); console.log(`${name}: ${fps} pictures of the page a second; the games run at ${pace} of their time`);
