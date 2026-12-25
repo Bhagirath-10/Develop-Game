@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "ground_pieces-0",
+   "file": "test_ground_pieces.mjs",
+   "env": {
+    "STEP": "0"
+   }
+  }
+ ]
+}
