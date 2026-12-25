@@ -609,7 +609,7 @@ export class Look {
 function fitBias(sh) { const c = sh.camera; sh.bias = -1.2 * ((c.right - c.left) / sh.mapSize.x) / (c.far - c.near); }
 // The phone's light (every step the same): it comes from where the sun is, but not from lower than SUN_LOW[0] degrees.  The sun of the morning
 // and the evening is 7 to 11 degrees high: flat ground took next to nothing of it and lay almost black under bright people.
-const SUN_LOW = [18, 30];             // a sun on the horizon lights from the first; from the second on it is as it is
+const SUN_LOW = [22, 33];             // a sun on the horizon lights from the first; from the second on it is as it is
 const litEl = (el, L) => (el >= L[1] ? el : L[0] + (Math.max(0, el) / L[1]) * (L[1] - L[0]));
 const _sc = new THREE.Color();
 const _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3();

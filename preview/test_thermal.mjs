@@ -134,6 +134,9 @@ if (part('heat')) {
       await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes
+  // where the light comes from: the sun's side of the sky on every step (on the steps without a shadow map it stood straight above him, at every hour)
+  const sunCheck = async (n) => { const r = await E(() => { const L = window.__preview.game._game.c.looks, d = L.sun.position.clone().sub(L.sun.target.position).normalize(), az = (v) => Math.atan2(v.x, v.z) * 180 / Math.PI, up = (v) => +(Math.asin(v.y) * 180 / Math.PI).toFixed(1); let off = Math.abs(az(d) - az(L.sunDir)); off = Math.min(off, 360 - off); return { off: +off.toFixed(1), light: up(d), sun: up(L.sunDir) }; });
+    check(`step ${n}: the light comes from where the sun is (a low sun's from a little higher)`, r.off < 1 && r.light >= r.sun - 1 && (r.sun >= 38 ? Math.abs(r.light - r.sun) < 1 : r.light < 39), r); };
   const steps = []; let lastStep = null;
   const watch = async (secs, feed) => {
     const a = Date.now(); let i = 0;
@@ -146,6 +149,7 @@ if (part('heat')) {
   let q = await Q();
   lastStep = q.step;
   check('starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay', q.tier === 'phone' && q.step === 0 && q.mode === 'auto' && q.cap === 30 && !q.battery, { tier: q.tier, step: q.step, mode: q.mode, cap: q.cap });
+  await sunCheck(0);
   // the rest of the world streams in after the start (minutes on a slow runner): the draws are counted once it is all there
   await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 600000, polling: 1000 });
   const before = await sample(o, 4);
@@ -157,10 +161,12 @@ if (part('heat')) {
   let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6 * SLOW);
   let gap = await gapMax();
   if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
+  if (r) await sunCheck(1);
   await gapStart(); await sim({ heat: 0.88 });
   r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6 * SLOW);
   gap = await gapMax();
   if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
+  if (r) await sunCheck(2);
   await sim({ heat: 0.93 });
   r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6 * SLOW);
   if (r) {
