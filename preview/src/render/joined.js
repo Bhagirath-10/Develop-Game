@@ -26,7 +26,7 @@ export function joinParts(root) {
   if (!parts || parts.length < 2) return null;
   parts.length = Math.min(parts.length, MOST);
   let nv = 0, ni = 0; for (const o of parts) { nv += o.geometry.attributes.position.count; ni += o.geometry.index.count; }
-  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3).fill(1), W = new Float32Array(nv * 4), S = new Uint16Array(nv * 4), K = new Uint8Array(nv), U = new Int8Array(nv), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3).fill(1), W = new Float32Array(nv * 4), S = new Uint16Array(nv * 4), K = new Uint8Array(nv), L = parts.every((o) => o.geometry.attributes.pl) ? new Uint8Array(nv * 4) : null, U = new Int8Array(nv), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
   let v = 0, i = 0;
   parts.forEach((o, k) => {
     const g = o.geometry, { position: p, normal: n, skinIndex: s, skinWeight: w, color: c } = g.attributes, x = g.index.array;
@@ -36,12 +36,14 @@ export function joinParts(root) {
       S[v * 4] = s.getX(j); S[v * 4 + 1] = s.getY(j); S[v * 4 + 2] = s.getZ(j); S[v * 4 + 3] = s.getW(j);
       W[v * 4] = w.getX(j); W[v * 4 + 1] = w.getY(j); W[v * 4 + 2] = w.getZ(j); W[v * 4 + 3] = w.getW(j);
       if (c && o.material.vertexColors) { C[v * 3] = c.getX(j); C[v * 3 + 1] = c.getY(j); C[v * 3 + 2] = c.getZ(j); }
+      if (L) L.set(g.attributes.pl.array.subarray(j * 4, j * 4 + 4), v * 4);       // (what it is and where its edges are: people_look.js)
       K[v] = k; if (g.attributes.under) U[v] = g.attributes.under.array[j];       // (the cloth over the legs: under_cloth.js)
     }
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(S, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); geo.setAttribute('part', new THREE.BufferAttribute(K, 1)); if (parts.some((o) => o.geometry.attributes.under)) geo.setAttribute('under', new THREE.BufferAttribute(U, 1, true));
+  if (L) geo.setAttribute('pl', new THREE.BufferAttribute(L, 4, true));
   geo.setIndex(new THREE.BufferAttribute(I, 1));
   const a = parts[0];
   const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial());
@@ -51,6 +53,12 @@ export function joinParts(root) {
   for (const o of parts) { o.layers.mask = 0; o.userData.inJoined = true; }
   wireJoined(mesh, parts);
   return mesh;
+}
+
+// the marks of its parts came later than they were joined (people_work.js)
+export function joinMarks(mesh) {
+  const A = mesh.geometry.attributes.pl; if (!A) return; let v = 0;
+  for (const o of mesh.parts) { const a = o.geometry.attributes.pl.array; A.array.set(a, v); v += a.length; } A.needsUpdate = true;
 }
 
 // this copy's material and its own list of parts

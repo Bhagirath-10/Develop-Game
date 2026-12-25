@@ -12,6 +12,8 @@ import { lapCloth } from './render/lap.js';
 import { markBody, wireUnder } from './render/under_cloth.js';       // (the legs stay under the dhoti and the sari)
 import * as THREE from 'three';
 import { rimLight } from './render/feel_look.js';
+import { peopleLook } from './render/people_look.js';          // (skin, cloth, hair and metal near the camera)
+import { markPeople } from './render/people_work.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
@@ -32,13 +34,19 @@ const CLOTH = /^(dhoti|sash|uttariya|choli|turban|yajnopavita|blouse|kamarband|c
 const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
 const HAIR = /^(hair|haircap|beard|brow|lash)/i;
 const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
+// Everybody's skin had the same strong red-brown.  c: his own colour in the roster; -> what his picture is multiplied by: a third of
+// the way to a plainer brown, and the dark ones a little darker, the fair ones fairer than the plain middle (0.168)
+const BROWN = [1.3, 0.92, 0.62];
+function skinTone(c) { const l = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2], t = 1.08 * Math.min(1.18, Math.max(0.86, (l / 0.168) ** 0.45)); return c.slice(0, 3).map((x, i) => SKIN_GAIN * t * (0.7 + (0.3 * BROWN[i] * l) / Math.max(0.01, x))); }
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
+// (for render/people_look.js; the eyes, lashes and brows, and the simple far body, stay as they are)
+const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial || m.transparent || EYE.test(n) || /far_body|lash|brow|cornea|eye/i.test(n) ? null : SKIN.test(n) ? 'skin' : METAL.test(n) ? 'metal' : CLOTH.test(n) ? 'cloth' : HAIR.test(n) ? 'hair' : 'other'; };
 
 // Skin: light wraps a little round the terminator and the wrapped part turns red (light scattered under the skin),
 // so faces and arms are soft instead of plastic.
 const WRAP = /* glsl */ `
   float wrapNL = dot( geometryNormal, directLight.direction );
-  vec3 wrapW = vec3( 0.42, 0.22, 0.16 );
+  vec3 wrapW = vec3( 0.34, 0.22, 0.18 );
   vec3 wrapI = clamp( ( vec3( wrapNL ) + wrapW ) / ( 1.0 + wrapW ), 0.0, 1.0 );
   reflectedLight.directDiffuse += wrapI * wrapI * directLight.color * BRDF_Lambert( material.diffuseColor ) * 1.05;`;
 function skinShading(m) {
@@ -91,8 +99,8 @@ function paint(root, colours) {
       if (SKIN.test(name)) {
         // the skin picture is baked at half the roster's colour (lib_scene.real_skin_mpfb k: Blender's studio lights are
         // strong): brought back here, or everybody is twice as dark as he was made
-        if (m.map && m.color) m.color.setScalar(SKIN_GAIN);
-        m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m;
+        if (m.map && m.color) { if (c) m.color.setRGB(...skinTone(c)); else m.color.setScalar(SKIN_GAIN); }
+        m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.6; skinShading(m); return m;
       }
       // the eyes: nothing here darkens the ball under the lids, so the white is taken down, or they stare
       if (EYE.test(name)) { if (m.map && m.color) m.color.setScalar(0.62); m.roughness = Math.max(0.2, m.roughness ?? 0.2); m.envMapIntensity = 0.6; return m; }
@@ -298,7 +306,7 @@ export async function farBody(root, fine = false) {
   const parts = skinned.filter((o) => {
     if (keyOf(o) !== main) return false;
     const m = o.material, name = (m.name || '') + ' ' + o.name;
-    if (m.transparent || /card|lash|brow|cornea|eye/i.test(name)) return false;
+    if (m.transparent || /card|lash|brow|cornea|eye|^peacock/i.test(name)) return false;
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(size);
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
@@ -497,7 +505,7 @@ function tidy() {
     for (const t of tex) t.dispose();
   }
 }
-async function readBody(url, colours) {
+async function readBody(url, colours, copies) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); rimLight(root); });     // (the rim: render/feel_look.js; the copies keep it)
@@ -507,7 +515,9 @@ async function readBody(url, colours) {
   const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
+  const bringMarks = markPeople(root, kindOf);
   if (RQ.light) joinParts(root);
+  bringMarks(copies);
   root.updateMatrixWorld(true);
   const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
   return { root, clips, far: !!far };
@@ -550,7 +560,7 @@ function entryOf(url, colours) {
   let e = store.get(url);
   if (!e) {
     e = { url, copies: new Set(), used: performance.now(), body: null, ready: null }; store.set(url, e); bodies.loads++;
-    e.ready = readBody(url, colours).then((b) => { e.body = b; return b; });
+    e.ready = readBody(url, colours, e.copies).then((b) => { e.body = b; return b; });
     e.ready.catch(() => store.delete(url));
   }
   return e;
@@ -559,7 +569,7 @@ export async function loadCharacter(url, colours) {
   const e = entryOf(url, colours);
   const src = await e.ready; e.used = performance.now(); bodies.copies++;
   const { root, far } = copyBody(src); const clips = src.clips;
-  rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
+  peopleLook(root, kindOf); rimLight(root);                 // (a material's copy loses its defines: the rim again, render/feel_look.js)
   const rig = dressRig(root, far, clips); e.copies.add(new WeakRef(rig)); tidy();
   return rig;
 }

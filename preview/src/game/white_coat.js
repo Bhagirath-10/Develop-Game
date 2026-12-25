@@ -1,5 +1,6 @@
 // The white horses of the epic: Arjuna's team, whatever a mission calls a white team, the horse of the sacrifice.  The model has a bay
 // coat; here it gets a white one, near and simple form alike.  Every white horse of the game shares these two pictures and materials.
+import { coatLook } from '../render/people_look.js';
 import * as THREE from 'three';
 
 // is this team white?  model: the model's name in the mission; who: his ids (Arjuna's car is white under every name)
@@ -48,5 +49,5 @@ export function whiten(o, on = true) {
     const skin = !/hair/.test([].concat(c.material)[0].name); c.userData.brown = [c.geometry, c.material];
     if (skin) c.geometry = whiteShades(c.geometry); c.material = Array.isArray(c.material) ? c.material.map((m) => whiteMat(m, skin)) : whiteMat(c.material, skin);
   });
-  return o;
+  coatLook(o); return o;
 }

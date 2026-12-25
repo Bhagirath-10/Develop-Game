@@ -20,6 +20,7 @@ import { DYES, realChild } from './city_rules.js';
 import { folkBody, folkReady, cutCloths, tuck } from './city_cloth.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
+import { skinWith } from '../render/people_look.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const nameOf = (o) => (o.userData && o.userData.name) || o.name || '';
@@ -104,7 +105,7 @@ export function runDress(r, look, { up, lo, hd, woman, beard, grey }, rgb) {
   else if (HAIR.test(mn)) { d = grey ? GREY : c; k = beard === 'dark' || beard === 'grey' || woman ? 1 : 2; if (woman && hd && /cards/i.test(mn)) k = 0; }        // (a woman's braid lies under her veil)
   const q = d || c, s = r.shade || 1, t = d && r.tint; for (let e = 0; e < 3; e++) rgb[e] = q[e] * s * (t ? t[e] : 1); return k;        // (shade: the folds of a skirt)
 }
-const GREY = [0.2, 0.2, 0.21];
+const GREY = [0.2, 0.2, 0.21], GREYER = 10;          // (the simple body's grey; and how much lighter that makes the black hair's picture: at 3.6 an old man's hair was still black)
 // what a look wears, in the wardrobe's words
 // a woman under a veil wears a blouse of its cloth, a little darker: her arm moves and the wide veil hangs still, and where
 // the sleeve came through it stood in ragged patches of another colour (doc 20, row 31)
@@ -180,14 +181,17 @@ export class Wardrobe {
     for (const e of P.turban) { this.show(e, !!hd && !woman); if (hd) this.dye(e.m, e.base, hd); }
     for (const e of P.wrap) { const on = /veil/i.test(e.mn) ? !!hd : woman || look.shawl; this.show(e, on); this.dye(e.m, e.base, /veil/i.test(e.mn) || (woman && hd) ? hd : up); }
     for (const e of P.skin) e.m.color.copy(e.base).multiplyScalar(look.skin);
-    const beard = woman ? 'dark' : look.beard, grey = look.beard === 'grey' || (look.cls === 'old' && woman);
+    const beard = woman ? 'dark' : look.beard, grey = look.beard === 'grey' || (look.cls === 'old' && woman), all = beard === 'dark' || beard === 'grey';
+    // (the hair's soft edge is in the skin's own colour: none where the beard was, light where the hair is)
+    for (const e of P.skin) e.o.geometry = all && !grey ? e.geo : skinWith(e.geo, (all ? 'all' : beard) + (grey ? '_grey' : ''), all ? null : (y, z) => isBeard(y, z, this.head.y, this.head.z) && (beard === 'none' || isChin(y, this.head.y)), grey ? GREYER : 1);
     for (const e of P.hair) {
       const cards = /cards/i.test(e.mn);
       // (the moustache is loose cards of its own; a woman's cards are her hair: under a veil only the braid's cap stays)
       if (cards && !woman) this.show(e, beard === 'dark' || beard === 'grey' || beard === 'moustache');
       else if (cards) this.show(e, !hd || !this.canVeil());
       else e.o.geometry = beard === 'dark' || beard === 'grey' || woman ? e.geo : hairVariant(e.geo, this.head.y, this.head.z, beard);
-      if (grey) e.m.color.setRGB(3.6, 3.6, 3.8); else e.m.color.copy(e.base);
+      if (grey) e.m.color.setRGB(...(e.m.map ? [GREYER, GREYER, GREYER * 1.02] : [0.2, 0.172, 0.145]));          // (a cap without a picture was chalk white)
+      else e.m.color.copy(e.base);
     }
     // the made cloth
     const veiled = woman && !!hd && !P.wrap.some((e) => /veil/i.test(e.mn));
