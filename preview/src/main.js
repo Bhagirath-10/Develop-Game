@@ -1148,7 +1148,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks; crowd.sure = townHidden.sure;          // (what stands behind the walls in a heavy scene)
   if (ground && ground.s && !ground.s.off) { const R = crowd.scene && looks.T.phone && roofNow(); ground.group.visible = !(R && R.on && Math.hypot(R.x - camera.position.x, R.z - camera.position.z) < 15); }          // (a scene in a hall: no tufts and stones for four draws, the few seen through the door are dots)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);

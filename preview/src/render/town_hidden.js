@@ -74,6 +74,8 @@ export class TownHidden {
   }
   // is this shot's look still to come, or have the houses gone in this very moment?  The crowd waits for it before it counts who has room to be whole
   get asks() { return this.on && this.made === 2 && !this.stats.off && !this.runs && this.tries < 2 && (!this.seen || this.asking || this.fresh > 0); }
+  // this shot's town has been looked at, and what stands behind the walls is out: what is drawn now is what the place weighs
+  get sure() { return !!this.stats.off || !!this.seen && !this.asking && !this.fresh; }
   // the shaders of the look, before any scene needs them: three kinds of things, seen from one side or from both.  Made inside the first look they held the picture for 3.7 s on a slow computer.
   // 0 nothing yet, 1 they are being made, 2 ready.  (made for the target they are drawn into, else the graphics library makes them once more)
   prepare(camera) {
