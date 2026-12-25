@@ -223,7 +223,7 @@ export class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
-        bodyThere: (id, since) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded && firstShown(n, this.npcs.values()) && (!since || wholeSoon(n, since)); },      // (a scene waits for the bodies of its speakers, and half a second at the most for their first picture)
+        bodyThere: (id, since) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded && firstShown(n, this.npcs.values()) && (!since || wholeSoon(n, since)); },      // (a scene waits for the bodies of its speakers, half a second at the most for their first picture, and half a second or ten pictures, whichever is later, for the whole body of who speaks first)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
