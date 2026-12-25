@@ -187,6 +187,16 @@ export function viewFault(g, c, n, nice) {
   for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
   return null;
 }
+// is he to be seen by the player's own camera at all: his head or his breast in the picture, and no wall, house, hill, thing of the
+// mission or beast before both (another person before him is no matter: he is seen beside him with the next step)
+export function seenFrom(g, cam, who) {
+  const f = g.face(who), c = cam.position; cam.updateMatrixWorld(true);
+  return [f, f.clone().add(V(0, -0.45, 0))].some((q) => {
+    const p = q.clone().project(cam); if (p.z > 1 || Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.94) return false;
+    if (!g.lineOfSight(c, q) || bigBefore(g, c, q, who)) return false;
+    const L = thingMeshes(g); if (!L.length) return true; const d = q.clone().sub(c), len = d.length(); ray0.set(c, d.divideScalar(len)); ray0.camera = cam; ray0.near = 0; ray0.far = Math.max(0.1, len - 0.35); ray0.firstHitOnly = true; return !ray0.intersectObjects(L, false).length;
+  });
+}
 // everybody in the picture is in it up to the crown, or not at all.  One sits and speaks, the lens is as low as he; another stands
 // beside him (f: the face of him who speaks), and only an arm and a hip are to be seen, or a man up to his eyes, his head above
 // the picture or under the dark bar over it; the listener as well

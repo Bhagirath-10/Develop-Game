@@ -46,6 +46,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
+import { SeenSpeaker } from './seen_speaker.js';
 import { setSight } from '../render/sightcut.js';
 import { faceLight } from '../render/face_light.js'; import { shadeUnder } from '../render/ground_shade.js';
 import { cartReady, sceneShot, cameraAt, freeBack, roomFill, sunBehind, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
@@ -241,7 +242,7 @@ export class Game {
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
-    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine; this.seen = new SeenSpeaker(this);
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
@@ -1161,6 +1162,7 @@ export class Game {
 
   // ------------------------------------------------------------ cutscenes: camera shots, staging Drona's test
   startCine(conv) {
+    this.seen.stop();
     this.sys.aboard.leave();          // who rides with him steps down: the camera needs people who stand apart
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
@@ -1173,6 +1175,7 @@ export class Game {
       const x = mt && [mt.chariot, mt.horse].find((q) => q && q.pos && q.pos.distanceTo(this.sceneOf(at)) < 14); if (x && n) { const b = at.clone().sub(n.pos).setY(0).normalize(); x.pos.copy(this.sceneOf(this.onGround(at.clone().addScaledVector(b, 9).add(V(b.z * 5, 0, -b.x * 5))))); const f = def.car_away ? 1 : -1; x.yaw = Math.atan2(f * b.x, f * b.z); mt.beforeDoor(x); } }
   }
   endCine(silent) {
+    if (this.cine && this.cine.lent) { this.seen.stop(); return; }
     if (!this.cine) return;
     const conv = this.cine.conv; this.cine = null; this.hud.letterboxOn(false);
     const hero = this.c.heroControls; if (hero && hero.gesture) hero.gesture.t = Math.max(hero.gesture.t, hero.gesture.dur * 0.96);       // what he did with his arms in the scene ends with it
@@ -1239,11 +1242,11 @@ export class Game {
     const me = {}; darken(this, me, true); setTimeout(() => { try { fn(); } finally { darken(this, me, false); } }, 260);
   }
   onLine(e) {
-    if (!this.cine || this.cine.conv !== e.conversation) {
+    if (!this.cine || this.cine.lent || this.cine.conv !== e.conversation) {
       // scripted talk: the speaker looks at the player
       const n = e.speaker && e.speaker !== 'hero' && e.speaker !== 'narrator' ? this.npcByMission(e.speaker) : null;
       if (n) n.lookUntil = performance.now() + 4000;
-      return;
+      this.seen.begin(e); return;
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
@@ -1501,6 +1504,7 @@ export class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
+    this.seen.tick(dt);
     if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine, this.cine ? sunBehind(this) : 0); faceLight(this, this.cine ? roomFill(this) : 1);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null && !(this.cine && this.friends && this.friends.cine === this.cine)) {          // (the last words: the three friends stay in the picture, walk_away.js)

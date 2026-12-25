@@ -413,7 +413,7 @@ export class Mount {
   }
   update(dt) {
     const h = this.h, s = h.state;
-    const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
+    const cine = !!(h.game && h.game.cine && !h.game.cine.lent); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
     if (this.saddleUp) this.takeSaddle();
     const x = this.horse;
     if (x) {
