@@ -1,0 +1,2234 @@
+{
+ "started": "2026-12-25T02:22:23.156Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Settings > Difficulty is Normal by default (yoddha), the fights read it",
+     "ok": true,
+     "detail": {
+      "body": "yoddha",
+      "diff": "normal",
+      "setting": "yoddha"
+     }
+    },
+    {
+     "name": "each kind is what its name says",
+     "ok": true,
+     "detail": {
+      "bandit": "bandit",
+      "soldier": "soldier",
+      "champion": "champion",
+      "archer": "archer",
+      "rider": "rider"
+     }
+    },
+    {
+     "name": "Normal: a bandit falls to 4 sword cuts or 6-7 blows of the fist (no more 32 blows for nothing)",
+     "ok": true,
+     "detail": {
+      "kind": "bandit",
+      "hp": 70,
+      "sword": 4,
+      "sword_heavy": 3,
+      "fists": 6,
+      "spear": 3
+     }
+    },
+    {
+     "name": "Normal: a soldier 5 cuts, a champion 9-11, a heavy blow about half as many",
+     "ok": true,
+     "detail": {
+      "soldier": {
+       "kind": "soldier",
+       "hp": 90,
+       "sword": 5,
+       "sword_heavy": 3,
+       "fists": 8,
+       "spear": 4
+      },
+      "champion": {
+       "kind": "champion",
+       "hp": 200,
+       "sword": 10,
+       "sword_heavy": 6,
+       "fists": 17,
+       "spear": 8
+      }
+     }
+    },
+    {
+     "name": "every foe on every difficulty falls in 2 to 18 blows (fists: up to 20)",
+     "ok": true,
+     "detail": {
+      "easy": {
+       "bandit": {
+        "kind": "bandit",
+        "hp": 60,
+        "sword": 3,
+        "sword_heavy": 2,
+        "fists": 5,
+        "spear": 3
+       },
+       "soldier": {
+        "kind": "soldier",
+        "hp": 77,
+        "sword": 4,
+        "sword_heavy": 3,
+        "fists": 7,
+        "spear": 3
+       },
+       "champion": {
+        "kind": "champion",
+        "hp": 170,
+        "sword": 9,
+        "sword_heavy": 5,
+        "fists": 15,
+        "spear": 7
+       },
+       "archer": {
+        "kind": "archer",
+        "hp": 51,
+        "sword": 3,
+        "sword_heavy": 2,
+        "fists": 5,
+        "spear": 2
+       },
+       "rider": {
+        "kind": "rider",
+        "hp": 77,
+        "sword": 4,
+        "sword_heavy": 3,
+        "fists": 7,
+        "spear": 3
+       }
+      },
+      "normal": {
+       "bandit": {
+        "kind": "bandit",
+        "hp": 70,
+        "sword": 4,
+        "sword_heavy": 3,
+        "fists": 6,
+        "spear": 3
+       },
+       "soldier": {
+        "kind": "soldier",
+        "hp": 90,
+        "sword": 5,
+        "sword_heavy": 3,
+        "fists": 8,
+        "spear": 4
+       },
+       "champion": {
+        "kind": "champion",
+        "hp": 200,
+        "sword": 10,
+        "sword_heavy": 6,
+        "fists": 17,
+        "spear": 8
+       },
+       "archer": {
+        "kind": "archer",
+        "hp": 60,
+        "sword": 3,
+        "sword_heavy": 2,
+        "fists": 5,
+        "spear": 3
+       },
+       "rider": {
+        "kind": "rider",
+        "hp": 90,
+        "sword": 5,
+        "sword_heavy": 3,
+        "fists": 8,
+        "spear": 4
+       }
+      },
+      "hard": {
+       "bandit": {
+        "kind": "bandit",
+        "hp": 81,
+        "sword": 5,
+        "sword_heavy": 3,
+        "fists": 7,
+        "spear": 4
+       },
+       "soldier": {
+        "kind": "soldier",
+        "hp": 103,
+        "sword": 6,
+        "sword_heavy": 4,
+        "fists": 9,
+        "spear": 4
+       },
+       "champion": {
+        "kind": "champion",
+        "hp": 230,
+        "sword": 12,
+        "sword_heavy": 7,
+        "fists": 20,
+        "spear": 9
+       },
+       "archer": {
+        "kind": "archer",
+        "hp": 69,
+        "sword": 4,
+        "sword_heavy": 3,
+        "fists": 6,
+        "spear": 3
+       },
+       "rider": {
+        "kind": "rider",
+        "hp": 103,
+        "sword": 6,
+        "sword_heavy": 4,
+        "fists": 9,
+        "spear": 4
+       }
+      }
+     }
+    },
+    {
+     "name": "Hard needs more blows than Easy (a little: Hard is about how they fight)",
+     "ok": true,
+     "detail": {
+      "easy": {
+       "kind": "soldier",
+       "hp": 77,
+       "sword": 4,
+       "sword_heavy": 3,
+       "fists": 7,
+       "spear": 3
+      },
+      "hard": {
+       "kind": "soldier",
+       "hp": 103,
+       "sword": 6,
+       "sword_heavy": 4,
+       "fists": 9,
+       "spear": 4
+      }
+     }
+    },
+    {
+     "name": "Easy / Normal / Hard change turns, wind-up, reaction, numbers and damage, not just health",
+     "ok": true,
+     "detail": {
+      "easy": {
+       "attackers": 1,
+       "windup": 1,
+       "react": 0.42,
+       "dmg": 0.6,
+       "maxEngaged": 3,
+       "hp": 0.85
+      },
+      "normal": {
+       "attackers": 2,
+       "windup": 0.72,
+       "react": 0.24,
+       "dmg": 1,
+       "maxEngaged": 5,
+       "hp": 1
+      },
+      "hard": {
+       "attackers": 3,
+       "windup": 0.5,
+       "react": 0.12,
+       "dmg": 1.45,
+       "maxEngaged": 8,
+       "hp": 1.15
+      }
+     }
+    },
+    {
+     "name": "the first who sees the hero calls the others (a shout, then all four come)",
+     "ok": true,
+     "detail": {
+      "calls": 1,
+      "foes": [
+       [
+        "soldier",
+        "circle",
+        true
+       ],
+       [
+        "soldier",
+        "approach",
+        true
+       ],
+       [
+        "bandit",
+        "approach",
+        true
+       ],
+       [
+        "archer",
+        "aim",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "name": "the band has a leader (the first soldier of three or more), with a flag on his back",
+     "ok": true,
+     "detail": {
+      "id": "test_band_soldier_62",
+      "kind": "soldier",
+      "state": "approach",
+      "hp": 113,
+      "maxHp": 113,
+      "down": false,
+      "fled": false,
+      "engaged": true,
+      "alerted": true,
+      "token": true,
+      "leader": true,
+      "mounted": false,
+      "d": 5,
+      "warn": null,
+      "poise": 70,
+      "ang": 178
+     }
+    },
+    {
+     "name": "turns: never more men striking at once than Normal allows (2, 3 when he reels)",
+     "ok": true,
+     "detail": {
+      "maxStrikers": 3,
+      "maxTokens": 3
+     }
+    },
+    {
+     "name": "the waiting men spread round him (flanks): 60 degrees or more apart",
+     "ok": true,
+     "detail": {
+      "flank": 172
+     }
+    },
+    {
+     "name": "a man striking stands at blow range, not on top of him (0.9 m or more)",
+     "ok": true,
+     "detail": {
+      "minD": 1.5
+     }
+    },
+    {
+     "name": "a sign over a man about to strike (gold: light, red: heavy)",
+     "ok": true,
+     "detail": [
+      "lead",
+      "light",
+      "arrow"
+     ]
+    },
+    {
+     "name": "the archer keeps off and looses real arrows",
+     "ok": true,
+     "detail": {
+      "arrows": 2,
+      "hits": 2,
+      "archer": {
+       "id": "test_band_archer_64",
+       "kind": "archer",
+       "state": "circle",
+       "hp": 60,
+       "maxHp": 60,
+       "down": false,
+       "fled": false,
+       "engaged": true,
+       "alerted": false,
+       "token": false,
+       "leader": false,
+       "mounted": false,
+       "d": 14.5,
+       "warn": null,
+       "poise": 30,
+       "ang": -178
+      }
+     }
+    },
+    {
+     "name": "the blows of the band land on him (prana down) and are written down",
+     "ok": true,
+     "detail": [
+      "blow test_band_archer_64 arrow 9",
+      "blow test_band_soldier_61 light 8",
+      "blow test_band_bandit_63 light 6",
+      "blow test_band_bandit_63 light 6"
+     ]
+    },
+    {
+     "name": "a click strikes a foe (or he guards it)",
+     "ok": true,
+     "detail": [
+      "hurt",
+      "hit test_band_bandit_63 20 hp 50"
+     ]
+    },
+    {
+     "name": "a blow that lands holds the world a moment (hit-stop)",
+     "ok": true,
+     "detail": {
+      "stops": [
+       334,
+       335
+      ],
+      "log": [
+       "hurt",
+       "hit test_band_bandit_63 20 hp 50"
+      ]
+     }
+    },
+    {
+     "name": "parry: the guard raised just before the blow takes nothing, a gold flash, the foe reels open",
+     "ok": true,
+     "detail": {
+      "took": 0,
+      "state": "stagger",
+      "open": true,
+      "flash": true,
+      "log": [
+       "hit test_band_bandit_63 20 hp 50",
+       "parry"
+      ]
+     }
+    },
+    {
+     "name": "a heavy blow on a held guard: a part of it gets through and costs much breath (roll instead)",
+     "ok": true,
+     "detail": {
+      "took": 6.3,
+      "bala": 22,
+      "log": [
+       "guard_shaken",
+       "blocked"
+      ]
+     }
+    },
+    {
+     "name": "an arrow on the raised shield does nothing",
+     "ok": true,
+     "detail": {
+      "took": 0
+     }
+    },
+    {
+     "name": "a soldier on guard blocks a light cut; a heavy blow breaks his guard",
+     "ok": true,
+     "detail": {
+      "guard": {
+       "lost": 0,
+       "log": "foe_blocked"
+      },
+      "br": {
+       "lost": 27,
+       "log": [
+        "foe_blocked",
+        "guard_break",
+        "hit test_band_soldier_61 27 hp 63",
+        "foe_open"
+       ],
+       "state": "stagger"
+      }
+     }
+    },
+    {
+     "name": "a wounded bandit falls back for a while (\"Fall back!\")",
+     "ok": true,
+     "detail": {
+      "state": "retreat",
+      "say": "Fall back!"
+     }
+    },
+    {
+     "name": "the leader falls: \"Their leader fell. They lose heart.\"",
+     "ok": true,
+     "detail": {
+      "down": true,
+      "toast": "Their leader fell. They lose heart.",
+      "others": [
+       "waver",
+       "flee",
+       "flee"
+      ]
+     }
+    },
+    {
+     "name": "the rest waver or run when their leader falls",
+     "ok": true,
+     "detail": [
+      [
+       "soldier",
+       "waver",
+       false
+      ],
+      [
+       "soldier",
+       "gone",
+       false
+      ],
+      [
+       "bandit",
+       "flee",
+       false
+      ],
+      [
+       "archer",
+       "flee",
+       false
+      ]
+     ]
+    },
+    {
+     "name": "a man who runs away counts as beaten (NpcDown, fled)",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "down": true,
+      "fled": true
+     }
+    },
+    {
+     "name": "sneaking, the camp does not see him at 14 m; at 6 m one sees him, shouts, and the other comes",
+     "ok": true,
+     "detail": {
+      "unseen": true,
+      "near": true,
+      "called": 2,
+      "farAlerted": true,
+      "farEngaged": true
+     }
+    },
+    {
+     "name": "a rider comes on a horse, charges through and turns wide (open while he turns)",
+     "ok": true,
+     "detail": {
+      "mounted": true,
+      "charged": true,
+      "turned": true,
+      "took": 14,
+      "horse": true
+     }
+    },
+    {
+     "name": "a townsman between and one beside the hero and his foe: ten clicks never strike a townsman",
+     "ok": true,
+     "detail": {
+      "onFoe": 12,
+      "onTown": 0,
+      "log": [
+       "hit test_by_bandit_68 20 hp 9979",
+       "foe_open",
+       "hit test_by_bandit_68 20 hp 9979",
+       "hit test_by_bandit_68 20 hp 9979",
+       "foe_open",
+       "hit test_by_bandit_68 20 hp 9979",
+       "hit test_by_bandit_68 20 hp 9979",
+       "foe_open"
+      ],
+      "why": {
+       "locked": false,
+       "ui": "play",
+       "at": "view",
+       "ctx": "melee",
+       "weapon": "sword",
+       "strikes": 0,
+       "bala": 100,
+       "mission": null,
+       "cine": false,
+       "choice": false,
+       "fail": false
+      },
+      "trace": [
+       {
+        "saw": true,
+        "hits": 1,
+        "last": "hit test_by_bandit_68 20 hp 9979",
+        "foe": 1.83,
+        "yaw": 3.14,
+        "bala": 97,
+        "dt": 0.25
+       },
+       {
+        "saw": true,
+        "hits": 3,
+        "last": "foe_open",
+        "foe": 1.78,
+        "yaw": 3.14,
+        "bala": 97,
+        "dt": 0.25
+       },
+       {
+        "saw": true,
+        "hits": 4,
+        "last": "hit test_by_bandit_68 20 hp 9979",
+        "foe": 1.85,
+        "yaw": 3.14,
+        "bala": 98,
+        "dt": 0.03330000000004656
+       },
+       {
+        "saw": true,
+        "hits": 4,
+        "last": "hit test_by_bandit_68 20 hp 9979",
+        "foe": 3.2,
+        "yaw": 3.14,
+        "bala": 100,
+        "dt": 0.25
+       },
+       {
+        "saw": true,
+        "hits": 6,
+        "last": "foe_open",
+        "foe": 1.81,
+        "yaw": 3.14,
+        "bala": 98,
+        "dt": 0.033399999999906865
+       },
+       {
+        "saw": true,
+        "hits": 7,
+        "last": "hit test_by_bandit_68 20 hp 9979",
+        "foe": 1.78,
+        "yaw": 3.14,
+        "bala": 98,
+        "dt": 0.033400000000023286
+       },
+       {
+        "saw": true,
+        "hits": 9,
+        "last": "foe_open",
+        "foe": 1.78,
+        "yaw": 3.14,
+        "bala": 98,
+        "dt": 0.01670000000006985
+       },
+       {
+        "saw": true,
+        "hits": 9,
+        "last": "foe_open",
+        "foe": 3.14,
+        "yaw": 3.14,
+        "bala": 99,
+        "dt": 0.016599999999976717
+       },
+       {
+        "saw": true,
+        "hits": 10,
+        "last": "hit test_by_bandit_68 20 hp 9979",
+        "foe": 1.73,
+        "yaw": 3.14,
+        "bala": 100,
+        "dt": 0.25
+       },
+       {
+        "saw": true,
+        "hits": 12,
+        "last": "foe_open",
+        "foe": 1.77,
+        "yaw": 3.14,
+        "bala": 100,
+        "dt": 0.25
+       }
+      ]
+     }
+    },
+    {
+     "name": "with no foe near, a blow at a townsman still lands on him and is a crime",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "log": [
+       "innocent "
+      ],
+      "tr": [
+       {
+        "d": 0.87,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": false,
+        "bala": 100,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       },
+       {
+        "d": 0.87,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": true,
+        "bala": 92,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       },
+       {
+        "d": 1.22,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": false,
+        "bala": 92,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "Settings: Difficulty: Normal",
+     "ok": true,
+     "detail": {
+      "label": "Difficulty",
+      "value": "Normal",
+      "right": 1020,
+      "w": 1280
+     }
+    },
+    {
+     "name": "Settings: the arrow turns it to Hard, and the foes fight on Hard",
+     "ok": true,
+     "detail": {
+      "row": {
+       "label": "Difficulty",
+       "value": "Hard",
+       "right": 1020,
+       "w": 1280
+      },
+      "hardNow": {
+       "body": "maharathi",
+       "diff": "hard"
+      }
+     }
+    },
+    {
+     "name": "Settings: the note is short and says what it does",
+     "ok": true,
+     "detail": "How foes fight: their turns, speed, numbers and blows."
+    },
+    {
+     "name": "Settings in Hindi: कठिनाई: कठिन",
+     "ok": true,
+     "detail": {
+      "label": "कठिनाई",
+      "value": "कठिन",
+      "right": 1020,
+      "w": 1280
+     }
+    },
+    {
+     "name": "keyboard: a bandit within 12 m: the sword is drawn by itself (a mission fight never starts with bare fists)",
+     "ok": true,
+     "detail": {
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "keyboard: the fight over, the sword goes back by itself",
+     "ok": true,
+     "detail": {
+      "drawn": false,
+      "log": [
+       "auto_draw sword",
+       "auto_sheathe"
+      ],
+      "calm": 4.0500000000002325
+     }
+    },
+    {
+     "name": "a house wall found near the start for the wall checks",
+     "ok": true,
+     "detail": {
+      "a": 3.141592653589793,
+      "wd": 4.349999999999993,
+      "r0": 150,
+      "ok": true,
+      "at": {
+       "km": [
+        8.8099,
+        9.20885
+       ],
+       "home": {
+        "x": 8.68,
+        "y": 9.28
+       }
+      }
+     }
+    },
+    {
+     "name": "doc 21 C3: 30 blows each way through a wall: no hit",
+     "ok": true,
+     "detail": {
+      "foeLost": 0,
+      "heroLost": 0,
+      "wall": true
+     }
+    },
+    {
+     "name": "doc 21 C3: 30 arrows at a wall: none gets through, they stop at it",
+     "ok": true,
+     "detail": {
+      "hits": 0,
+      "stopped": 30
+     }
+    },
+    {
+     "name": "doc 21 C2: the lock takes the open foe at 9 m, not the one behind the wall at 5 m",
+     "ok": true,
+     "detail": {
+      "first": "test_open_bandit_72",
+      "open": "test_open_bandit_72",
+      "behindLock": false,
+      "tried": [
+       [
+        3.1,
+        false
+       ]
+      ],
+      "foes": [
+       [
+        "watch_1",
+        103.7,
+        false
+       ],
+       [
+        "test_wall_bandit_70",
+        5,
+        false
+       ],
+       [
+        "test_open_bandit_72",
+        9,
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "name": "doc 21 C4: a foe behind the house at 10 m stays idle for 20 s (his sight asked, and blocked)",
+     "ok": true,
+     "detail": {
+      "engaged": false,
+      "seesLine": false
+     }
+    },
+    {
+     "name": "doc 21 C5: a watchman 1.5 m away through a wall does not see him",
+     "ok": true,
+     "detail": {
+      "sees": false
+     }
+    },
+    {
+     "name": "doc 21 C1: a foe at 1.3 m and a townsman at 0.9 m: the foe takes 50 of 50 blows",
+     "ok": true,
+     "detail": {
+      "foe": 50,
+      "innocent": 0
+     }
+    },
+    {
+     "name": "doc 21 C8: struck while holding a man: both are free at once",
+     "ok": true,
+     "detail": {
+      "held": true,
+      "busyAfter": false,
+      "heldDown": false
+     }
+    },
+    {
+     "name": "doc 21 C6: one body for several men falls (lying), and the next comes from 6 m or more",
+     "ok": true,
+     "detail": {
+      "state": "relieve",
+      "lying": true,
+      "after": "approach",
+      "dist": 6.2,
+      "standing": true
+     }
+    },
+    {
+     "name": "doc 21 B3: five charges at a man with a wall behind him: the horse never goes through it",
+     "ok": true,
+     "detail": {
+      "mounted": true,
+      "charges": 5,
+      "steps": 600,
+      "crossed": 0,
+      "blocked": 0
+     }
+    },
+    {
+     "name": "a rider who cannot ride off (walls on both sides) gets down and fights on foot",
+     "ok": true,
+     "detail": {
+      "mounted": true,
+      "down_after_s": 5,
+      "on_foot": true,
+      "state": "windup",
+      "held": true
+     }
+    },
+    {
+     "name": "doc 21 A7: 200 blows by a wall and in a crowd: no body knocked into a wall, a trunk or another body",
+     "ok": true,
+     "detail": {
+      "blows": 200,
+      "bad": 0,
+      "why": []
+     }
+    },
+    {
+     "name": "the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)",
+     "ok": true,
+     "detail": [
+      {
+       "n": 1,
+       "how": "stand",
+       "first": 1.2,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "block",
+       "first": 2.2,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "strike",
+       "first": 1.8,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "stand",
+       "first": 1.9,
+       "states": [
+        "circle",
+        "approach",
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "block",
+       "first": 1.5,
+       "states": [
+        "circle",
+        "approach",
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "strike",
+       "first": 1.9,
+       "states": [
+        "approach",
+        "windup",
+        "circle"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "doc 21 B5: the fight's foes 100 m away, the hero waiting: one comes to him within 45 game seconds",
+     "ok": true,
+     "detail": {
+      "came": 39,
+      "start": 100,
+      "log": [
+       "come_on npc9"
+      ]
+     }
+    },
+    {
+     "name": "outside a story mission, down to 0 by a blow, by hurt or set to 0: each time he gets up with about 30",
+     "ok": true,
+     "detail": {
+      "before": {
+       "mission": null,
+       "state": "idle",
+       "fail": null,
+       "hp": 100
+      },
+      "ups": [
+       {
+        "way": "blow",
+        "hp": 31,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       },
+       {
+        "way": "hurt",
+        "hp": 30.266399999999443,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       },
+       {
+        "way": "set",
+        "hp": 30.133200000000183,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       }
+      ]
+     }
+    },
+    {
+     "name": "in a story mission, 0 by a blow: the fail screen within 10 game seconds (after a scene, in a talk on the way, on foot, on a horse; with and without a \"player_dead\" rule)",
+     "ok": true,
+     "detail": [
+      {
+       "id": "ch01_school_of_arms",
+       "how": "scene",
+       "up": {
+        "card": false,
+        "talk": true,
+        "riding": false,
+        "state": "stage",
+        "watching": true,
+        "hpInScene": 30,
+        "stage": "carry_bows",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You died.",
+       "hp": 0,
+       "t": 0.5,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "ch04_the_cart_for_baka",
+       "how": "talk",
+       "up": {
+        "card": false,
+        "talk": true,
+        "riding": false,
+        "state": "stage",
+        "stage": "the_word",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You died.",
+       "hp": 0,
+       "t": 0.2,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "side_re_sura_brawl",
+       "how": "foot",
+       "up": {
+        "card": false,
+        "talk": false,
+        "riding": false,
+        "state": "stage",
+        "stage": "shouting",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You fell.",
+       "hp": 0,
+       "t": 2.2,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "side_re_sura_brawl",
+       "how": "horse",
+       "up": {
+        "card": false,
+        "talk": false,
+        "riding": true,
+        "state": "stage",
+        "stage": "shouting",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You fell.",
+       "hp": 0,
+       "t": 2.1,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "while he watches a scene no blow counts",
+     "ok": true,
+     "detail": {
+      "card": false,
+      "talk": true,
+      "riding": false,
+      "state": "stage",
+      "watching": true,
+      "hpInScene": 30,
+      "stage": "carry_bows",
+      "still": false
+     }
+    },
+    {
+     "name": "Retry after it: the mission again, prana full",
+     "ok": true,
+     "detail": [
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      }
+     ]
+    },
+    {
+     "name": "on a horse in the mission when he fell",
+     "ok": true,
+     "detail": {
+      "id": "side_re_sura_brawl",
+      "how": "horse",
+      "up": {
+       "card": false,
+       "talk": false,
+       "riding": true,
+       "state": "stage",
+       "stage": "shouting",
+       "still": false
+      },
+      "fail": true,
+      "reason": "You fell.",
+      "hp": 0,
+      "t": 2.1,
+      "state": "failed",
+      "retry": {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      }
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/combat/desktop_band.png",
+     "note": "a band: the leader's flag, the sign over the next striker, the archer at range"
+    },
+    {
+     "file": "out/combat/desktop_parry.png",
+     "note": "after a parry: the foe open (the gold star)"
+    },
+    {
+     "file": "out/combat/desktop_settings.png",
+     "note": "Settings > Difficulty"
+    },
+    {
+     "file": "out/combat/desktop_auto_draw.png",
+     "note": "the sword drawn by itself"
+    }
+   ],
+   "time": 1846
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Settings > Difficulty is Normal by default (yoddha), the fights read it",
+     "ok": true,
+     "detail": {
+      "body": "yoddha",
+      "diff": "normal",
+      "setting": "yoddha"
+     }
+    },
+    {
+     "name": "Easy / Normal / Hard change turns, wind-up, reaction, numbers and damage, not just health",
+     "ok": true,
+     "detail": {
+      "easy": {
+       "attackers": 1,
+       "windup": 1,
+       "react": 0.42,
+       "dmg": 0.6,
+       "maxEngaged": 3,
+       "hp": 0.85
+      },
+      "normal": {
+       "attackers": 2,
+       "windup": 0.72,
+       "react": 0.24,
+       "dmg": 1,
+       "maxEngaged": 5,
+       "hp": 1
+      },
+      "hard": {
+       "attackers": 3,
+       "windup": 0.5,
+       "react": 0.12,
+       "dmg": 1.45,
+       "maxEngaged": 8,
+       "hp": 1.15
+      }
+     }
+    },
+    {
+     "name": "the first who sees the hero calls the others (a shout, then all four come)",
+     "ok": true,
+     "detail": {
+      "calls": 1,
+      "foes": [
+       [
+        "soldier",
+        "approach",
+        true
+       ],
+       [
+        "soldier",
+        "circle",
+        true
+       ],
+       [
+        "bandit",
+        "approach",
+        true
+       ],
+       [
+        "archer",
+        "circle",
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "name": "the band has a leader (the first soldier of three or more), with a flag on his back",
+     "ok": true,
+     "detail": {
+      "id": "test_band_soldier_2",
+      "kind": "soldier",
+      "state": "circle",
+      "hp": 113,
+      "maxHp": 113,
+      "down": false,
+      "fled": false,
+      "engaged": true,
+      "alerted": false,
+      "token": false,
+      "leader": true,
+      "mounted": false,
+      "d": 10,
+      "warn": null,
+      "poise": 70,
+      "ang": 163
+     }
+    },
+    {
+     "name": "phone: the sword comes out by itself when the fight starts (owner's decision a)",
+     "ok": true,
+     "detail": {
+      "before": false,
+      "after": true,
+      "weapon": "sword",
+      "autoDrawn": "sword"
+     }
+    },
+    {
+     "name": "phone: no \"Tap the fist: draw your sword\" hint",
+     "ok": true,
+     "detail": "The man with the flag leads them."
+    },
+    {
+     "name": "turns: never more men striking at once than Normal allows (2, 3 when he reels)",
+     "ok": true,
+     "detail": {
+      "maxStrikers": 3,
+      "maxTokens": 3
+     }
+    },
+    {
+     "name": "the waiting men spread round him (flanks): 60 degrees or more apart",
+     "ok": true,
+     "detail": {
+      "flank": 169
+     }
+    },
+    {
+     "name": "a man striking stands at blow range, not on top of him (0.9 m or more)",
+     "ok": true,
+     "detail": {
+      "minD": 1.7
+     }
+    },
+    {
+     "name": "a sign over a man about to strike (gold: light, red: heavy)",
+     "ok": true,
+     "detail": [
+      "lead",
+      "arrow",
+      "light"
+     ]
+    },
+    {
+     "name": "the archer keeps off and looses real arrows",
+     "ok": true,
+     "detail": {
+      "arrows": 1,
+      "hits": 1,
+      "archer": {
+       "id": "test_band_archer_4",
+       "kind": "archer",
+       "state": "aim",
+       "hp": 60,
+       "maxHp": 60,
+       "down": false,
+       "fled": false,
+       "engaged": true,
+       "alerted": true,
+       "token": true,
+       "leader": false,
+       "mounted": false,
+       "d": 14.5,
+       "warn": "arrow",
+       "poise": 30,
+       "ang": 177
+      }
+     }
+    },
+    {
+     "name": "the blows of the band land on him (prana down) and are written down",
+     "ok": true,
+     "detail": [
+      "blow test_band_soldier_1 light 8",
+      "blow test_band_bandit_3 light 6",
+      "blow test_band_soldier_1 light 8",
+      "blow test_band_bandit_3 light 6"
+     ]
+    },
+    {
+     "name": "phone: a tap of Strike lands on a foe (or he guards it)",
+     "ok": true,
+     "detail": [
+      "hit test_band_soldier_2 20 hp 93"
+     ]
+    },
+    {
+     "name": "a blow that lands holds the world a moment (hit-stop)",
+     "ok": true,
+     "detail": {
+      "stops": [
+       0,
+       1
+      ],
+      "log": [
+       "hit test_band_soldier_2 20 hp 93"
+      ]
+     }
+    },
+    {
+     "name": "parry: the guard raised just before the blow takes nothing, a gold flash, the foe reels open",
+     "ok": true,
+     "detail": {
+      "took": 0,
+      "state": "stagger",
+      "open": true,
+      "flash": true,
+      "log": [
+       "hit test_band_soldier_2 20 hp 93",
+       "parry"
+      ]
+     }
+    },
+    {
+     "name": "a heavy blow on a held guard: a part of it gets through and costs much breath (roll instead)",
+     "ok": true,
+     "detail": {
+      "took": 6.3,
+      "bala": 22,
+      "log": [
+       "guard_shaken",
+       "blocked"
+      ]
+     }
+    },
+    {
+     "name": "an arrow on the raised shield does nothing",
+     "ok": true,
+     "detail": {
+      "took": 0
+     }
+    },
+    {
+     "name": "a soldier on guard blocks a light cut; a heavy blow breaks his guard",
+     "ok": true,
+     "detail": {
+      "guard": {
+       "lost": 0,
+       "log": "foe_blocked"
+      },
+      "br": {
+       "lost": 27,
+       "log": [
+        "foe_blocked",
+        "guard_break",
+        "hit test_band_soldier_1 27 hp 63",
+        "foe_open"
+       ],
+       "state": "stagger"
+      }
+     }
+    },
+    {
+     "name": "a wounded bandit falls back for a while (\"Fall back!\")",
+     "ok": true,
+     "detail": {
+      "state": "retreat",
+      "say": "Back, back!"
+     }
+    },
+    {
+     "name": "the leader falls: \"Their leader fell. They lose heart.\"",
+     "ok": true,
+     "detail": {
+      "down": true,
+      "toast": "Their leader fell. They lose heart.",
+      "others": [
+       "flee",
+       "flee",
+       "waver"
+      ]
+     }
+    },
+    {
+     "name": "the rest waver or run when their leader falls",
+     "ok": true,
+     "detail": [
+      [
+       "soldier",
+       "flee",
+       false
+      ],
+      [
+       "soldier",
+       "gone",
+       false
+      ],
+      [
+       "bandit",
+       "flee",
+       false
+      ],
+      [
+       "archer",
+       "waver",
+       false
+      ]
+     ]
+    },
+    {
+     "name": "a man who runs away counts as beaten (NpcDown, fled)",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "down": true,
+      "fled": true
+     }
+    },
+    {
+     "name": "sneaking, the camp does not see him at 14 m; at 6 m one sees him, shouts, and the other comes",
+     "ok": true,
+     "detail": {
+      "unseen": true,
+      "near": true,
+      "called": 2,
+      "farAlerted": true,
+      "farEngaged": true
+     }
+    },
+    {
+     "name": "a townsman between and one beside the hero and his foe: ten taps of Strike never strike a townsman",
+     "ok": true,
+     "detail": {
+      "onFoe": 13,
+      "onTown": 0,
+      "log": [
+       "hit test_by_bandit_7 20 hp 9979",
+       "foe_open",
+       "foe_dodged",
+       "foe_dodged",
+       "hit test_by_bandit_7 20 hp 9979",
+       "hit test_by_bandit_7 20 hp 9979",
+       "foe_open",
+       "foe_dodged"
+      ],
+      "why": {
+       "locked": false,
+       "ui": "play",
+       "at": null,
+       "ctx": "melee",
+       "weapon": "sword",
+       "strikes": 0,
+       "bala": 52,
+       "mission": null,
+       "cine": false,
+       "choice": false,
+       "fail": false
+      },
+      "trace": [
+       {
+        "saw": true,
+        "hits": 1,
+        "last": "hit test_by_bandit_7 20 hp 9979",
+        "foe": 1.56,
+        "yaw": 2.72,
+        "bala": 92,
+        "dt": 0.03330000000001746
+       },
+       {
+        "saw": true,
+        "hits": 2,
+        "last": "foe_dodged",
+        "foe": 2.65,
+        "yaw": 3.36,
+        "bala": 84,
+        "dt": 0.033400000000023286
+       },
+       {
+        "saw": true,
+        "hits": 4,
+        "last": "foe_open",
+        "foe": 1.52,
+        "yaw": 2.85,
+        "bala": 76,
+        "dt": 0.033400000000023286
+       },
+       {
+        "saw": true,
+        "hits": 5,
+        "last": "hit test_by_bandit_7 26 hp 9973",
+        "foe": 1.52,
+        "yaw": 2.85,
+        "bala": 68,
+        "dt": 0.033399999999965076
+       },
+       {
+        "saw": true,
+        "hits": 7,
+        "last": "foe_open",
+        "foe": 1.52,
+        "yaw": 2.85,
+        "bala": 60,
+        "dt": 0.033400000000023286
+       },
+       {
+        "saw": true,
+        "hits": 8,
+        "last": "foe_dodged",
+        "foe": 2.66,
+        "yaw": 2.41,
+        "bala": 52,
+        "dt": 0.033400000000023286
+       },
+       {
+        "saw": true,
+        "hits": 9,
+        "last": "foe_dodged",
+        "foe": 2.59,
+        "yaw": 3.27,
+        "bala": 52,
+        "dt": 0.25
+       },
+       {
+        "saw": true,
+        "hits": 10,
+        "last": "hit test_by_bandit_7 20 hp 9979",
+        "foe": 1.53,
+        "yaw": 2.84,
+        "bala": 52,
+        "dt": 0.03330000000004656
+       },
+       {
+        "saw": true,
+        "hits": 12,
+        "last": "foe_open",
+        "foe": 1.53,
+        "yaw": 2.83,
+        "bala": 52,
+        "dt": 0.03329999999998836
+       },
+       {
+        "saw": true,
+        "hits": 13,
+        "last": "foe_dodged",
+        "foe": 2.6,
+        "yaw": 2.45,
+        "bala": 52,
+        "dt": 0.25
+       }
+      ]
+     }
+    },
+    {
+     "name": "with no foe near, a blow at a townsman still lands on him and is a crime",
+     "ok": true,
+     "detail": {
+      "seen": 1,
+      "log": [
+       "innocent "
+      ],
+      "tr": [
+       {
+        "d": 0.87,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": false,
+        "bala": 52,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       },
+       {
+        "d": 0.87,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": true,
+        "bala": 44,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       },
+       {
+        "d": 1.22,
+        "dy": 0,
+        "gone": false,
+        "down": false,
+        "dodge": false,
+        "act": null,
+        "queued": false,
+        "att": false,
+        "bala": 44,
+        "lock": null,
+        "foes": [],
+        "yaw": 0
+       }
+      ]
+     }
+    },
+    {
+     "name": "phone: sneaking up behind a calm guard to 3 m: no weapon comes out, the Sneak button stays (Stand)",
+     "ok": true,
+     "detail": {
+      "d": 3,
+      "drawn": false,
+      "crouch": true,
+      "engaged": false,
+      "second": "crouch",
+      "ctx": "foot",
+      "tac": true,
+      "log": [
+       "call test_camp_bandit_5",
+       "sees test_camp_bandit_6 called 16.1 m sneaking",
+       "init test_by_bandit_7 bandit hp 70",
+       "sees test_by_bandit_7 seen 1.4 m",
+       "no_stall test_by_bandit_7",
+       "no_stall test_by_bandit_7",
+       "no_stall test_by_bandit_7",
+       "init test_guard_soldier_8 soldier hp 90"
+      ],
+      "melee": [
+       "innocent "
+      ]
+     }
+    },
+    {
+     "name": "phone: then he sees him and comes on: the weapon comes out by itself",
+     "ok": true,
+     "detail": {
+      "engaged": true,
+      "state": "approach",
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "phone: with the weapon out, Sneak is still there under \"more\"",
+     "ok": true,
+     "detail": {
+      "on": true,
+      "text": "Stand",
+      "second": "block"
+     }
+    },
+    {
+     "name": "Settings: Difficulty: Normal",
+     "ok": true,
+     "detail": {
+      "label": "Difficulty",
+      "value": "Normal",
+      "right": 812,
+      "w": 863
+     }
+    },
+    {
+     "name": "Settings: the arrow turns it to Hard, and the foes fight on Hard",
+     "ok": true,
+     "detail": {
+      "row": {
+       "label": "Difficulty",
+       "value": "Hard",
+       "right": 812,
+       "w": 863
+      },
+      "hardNow": {
+       "body": "maharathi",
+       "diff": "hard"
+      }
+     }
+    },
+    {
+     "name": "Settings: the note is short and says what it does",
+     "ok": true,
+     "detail": "How foes fight: their turns, speed, numbers and blows."
+    },
+    {
+     "name": "Settings in Hindi: कठिनाई: कठिन",
+     "ok": true,
+     "detail": {
+      "label": "कठिनाई",
+      "value": "कठिन",
+      "right": 812,
+      "w": 863
+     }
+    },
+    {
+     "name": "phone: a bandit within 12 m: the sword is drawn by itself (a mission fight never starts with bare fists)",
+     "ok": true,
+     "detail": {
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "phone: the fight over, the sword goes back by itself",
+     "ok": true,
+     "detail": {
+      "drawn": false,
+      "log": [
+       "auto_draw sword",
+       "auto_draw sword",
+       "auto_sheathe"
+      ],
+      "calm": 4.133400000000027
+     }
+    },
+    {
+     "name": "the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)",
+     "ok": true,
+     "detail": [
+      {
+       "n": 1,
+       "how": "stand",
+       "first": 1.3,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "block",
+       "first": 1.8,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "strike",
+       "first": 1.3,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "stand",
+       "first": 1,
+       "states": [
+        "windup",
+        "approach",
+        "circle"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "block",
+       "first": 1.6,
+       "states": [
+        "circle",
+        "approach",
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "strike",
+       "first": 3.4,
+       "states": [
+        "circle",
+        "circle",
+        "windup"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "doc 21 B5: the fight's foes 100 m away, the hero waiting: one comes to him within 45 game seconds",
+     "ok": true,
+     "detail": {
+      "came": 39,
+      "start": 100,
+      "log": [
+       "come_on obj_shrine_bandits_more2"
+      ]
+     }
+    },
+    {
+     "name": "outside a story mission, down to 0 by a blow, by hurt or set to 0: each time he gets up with about 30",
+     "ok": true,
+     "detail": {
+      "before": {
+       "mission": null,
+       "state": "idle",
+       "fail": null,
+       "hp": 100
+      },
+      "ups": [
+       {
+        "way": "blow",
+        "hp": 30,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       },
+       {
+        "way": "hurt",
+        "hp": 30,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       },
+       {
+        "way": "set",
+        "hp": 30.133600000000094,
+        "mission": null,
+        "state": "idle",
+        "fail": false
+       }
+      ]
+     }
+    },
+    {
+     "name": "in a story mission, 0 by a blow: the fail screen within 10 game seconds (after a scene, in a talk on the way, on foot, on a horse; with and without a \"player_dead\" rule)",
+     "ok": true,
+     "detail": [
+      {
+       "id": "ch01_school_of_arms",
+       "how": "scene",
+       "up": {
+        "card": false,
+        "talk": true,
+        "riding": false,
+        "state": "stage",
+        "watching": true,
+        "hpInScene": 30,
+        "stage": "carry_bows",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You died.",
+       "hp": 0,
+       "t": 0.5,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "ch04_the_cart_for_baka",
+       "how": "talk",
+       "up": {
+        "card": false,
+        "talk": true,
+        "riding": false,
+        "state": "stage",
+        "stage": "the_word",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You died.",
+       "hp": 0,
+       "t": 0.1,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "side_re_sura_brawl",
+       "how": "foot",
+       "up": {
+        "card": false,
+        "talk": false,
+        "riding": false,
+        "state": "stage",
+        "stage": "shouting",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You fell.",
+       "hp": 0,
+       "t": 2.1,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      },
+      {
+       "id": "side_re_sura_brawl",
+       "how": "horse",
+       "up": {
+        "card": false,
+        "talk": false,
+        "riding": true,
+        "state": "stage",
+        "stage": "shouting",
+        "still": false
+       },
+       "fail": true,
+       "reason": "You fell.",
+       "hp": 0,
+       "t": 2,
+       "state": "failed",
+       "retry": {
+        "hp": 100,
+        "state": "stage",
+        "fail": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "while he watches a scene no blow counts",
+     "ok": true,
+     "detail": {
+      "card": false,
+      "talk": true,
+      "riding": false,
+      "state": "stage",
+      "watching": true,
+      "hpInScene": 30,
+      "stage": "carry_bows",
+      "still": false
+     }
+    },
+    {
+     "name": "Retry after it: the mission again, prana full",
+     "ok": true,
+     "detail": [
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      },
+      {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      }
+     ]
+    },
+    {
+     "name": "on a horse in the mission when he fell",
+     "ok": true,
+     "detail": {
+      "id": "side_re_sura_brawl",
+      "how": "horse",
+      "up": {
+       "card": false,
+       "talk": false,
+       "riding": true,
+       "state": "stage",
+       "stage": "shouting",
+       "still": false
+      },
+      "fail": true,
+      "reason": "You fell.",
+      "hp": 0,
+      "t": 2,
+      "state": "failed",
+      "retry": {
+       "hp": 100,
+       "state": "stage",
+       "fail": false
+      }
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/combat/phone_band.png",
+     "note": "a band: the leader's flag, the sign over the next striker, the archer at range"
+    },
+    {
+     "file": "out/combat/phone_parry.png",
+     "note": "after a parry: the foe open (the gold star)"
+    },
+    {
+     "file": "out/combat/phone_sneak_guard.png",
+     "note": "phone: sneaking behind a calm guard, no weapon, Stand / Sneak in its place"
+    },
+    {
+     "file": "out/combat/phone_sneak_more.png",
+     "note": "phone: in a fight, Sneak under \"more\""
+    },
+    {
+     "file": "out/combat/phone_settings.png",
+     "note": "Settings > Difficulty"
+    },
+    {
+     "file": "out/combat/phone_auto_draw.png",
+     "note": "phone: the sword drawn by itself, the fight buttons (Strike, Block, Kick, Roll)"
+    }
+   ],
+   "time": 711
+  }
+ },
+ "hitsToDown": {
+  "easy": {
+   "bandit": {
+    "kind": "bandit",
+    "hp": 60,
+    "sword": 3,
+    "sword_heavy": 2,
+    "fists": 5,
+    "spear": 3
+   },
+   "soldier": {
+    "kind": "soldier",
+    "hp": 77,
+    "sword": 4,
+    "sword_heavy": 3,
+    "fists": 7,
+    "spear": 3
+   },
+   "champion": {
+    "kind": "champion",
+    "hp": 170,
+    "sword": 9,
+    "sword_heavy": 5,
+    "fists": 15,
+    "spear": 7
+   },
+   "archer": {
+    "kind": "archer",
+    "hp": 51,
+    "sword": 3,
+    "sword_heavy": 2,
+    "fists": 5,
+    "spear": 2
+   },
+   "rider": {
+    "kind": "rider",
+    "hp": 77,
+    "sword": 4,
+    "sword_heavy": 3,
+    "fists": 7,
+    "spear": 3
+   }
+  },
+  "normal": {
+   "bandit": {
+    "kind": "bandit",
+    "hp": 70,
+    "sword": 4,
+    "sword_heavy": 3,
+    "fists": 6,
+    "spear": 3
+   },
+   "soldier": {
+    "kind": "soldier",
+    "hp": 90,
+    "sword": 5,
+    "sword_heavy": 3,
+    "fists": 8,
+    "spear": 4
+   },
+   "champion": {
+    "kind": "champion",
+    "hp": 200,
+    "sword": 10,
+    "sword_heavy": 6,
+    "fists": 17,
+    "spear": 8
+   },
+   "archer": {
+    "kind": "archer",
+    "hp": 60,
+    "sword": 3,
+    "sword_heavy": 2,
+    "fists": 5,
+    "spear": 3
+   },
+   "rider": {
+    "kind": "rider",
+    "hp": 90,
+    "sword": 5,
+    "sword_heavy": 3,
+    "fists": 8,
+    "spear": 4
+   }
+  },
+  "hard": {
+   "bandit": {
+    "kind": "bandit",
+    "hp": 81,
+    "sword": 5,
+    "sword_heavy": 3,
+    "fists": 7,
+    "spear": 4
+   },
+   "soldier": {
+    "kind": "soldier",
+    "hp": 103,
+    "sword": 6,
+    "sword_heavy": 4,
+    "fists": 9,
+    "spear": 4
+   },
+   "champion": {
+    "kind": "champion",
+    "hp": 230,
+    "sword": 12,
+    "sword_heavy": 7,
+    "fists": 20,
+    "spear": 9
+   },
+   "archer": {
+    "kind": "archer",
+    "hp": 69,
+    "sword": 4,
+    "sword_heavy": 3,
+    "fists": 6,
+    "spear": 3
+   },
+   "rider": {
+    "kind": "rider",
+    "hp": 103,
+    "sword": 6,
+    "sword_heavy": 4,
+    "fists": 9,
+    "spear": 4
+   }
+  }
+ },
+ "passed": true
+}
