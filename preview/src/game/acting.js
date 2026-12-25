@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
-import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
+import { roleOf, taskAct, lineAct, listenAct, crowdAct, stageWords, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
 import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
@@ -102,6 +102,19 @@ export class Acting {
     if (n && conv.kind !== 'cutscene') n.lookUntil = performance.now() + secs * 1000;
   }
   endLine() { this.line = null; }
+  // one of a crowd: what they do was read once from the stage that brought them (acting_rules.js crowdAct).  Those who only look
+  // on say a word to each other now and then, each in his own time
+  crowd(n) {
+    if (!n.crowdAct) { const c = this.g.runner && this.g.runner.ctx, e = c && c.cleanup.find((x) => x.entityId === n.id), a = (e && e.spawnAction) || {}; n.crowdAct = crowdAct(`${n.model} ${n.localId || ''} ${a.location || ''}`, stageWords(c && c.def, c && c.stageId)); n.crowdT = Math.random() * 9; }
+    if (n.crowdAct !== 'idle') return n.crowdAct; const t = (this.g.simT + n.crowdT) % 9; return t < 2.4 ? 'talk' : 'idle';
+  }
+  // what a crowd looks at: who lies or stands in the middle of it, else the place of the goal
+  middle(n) {
+    if (n.midT > this.g.simT) return n.mid; n.midT = this.g.simT + 1.5; const g = this.g; let best = null, bd = 14;
+    for (const m of g.npcs.values()) { if (m === n || m.gone || (m.role && m.role.crowd) || (m.speed > 1 && !m.down)) continue; const d = Math.hypot(m.pos.x - n.pos.x, m.pos.z - n.pos.z) - (m.role && m.role.act === 'lie' ? 8 : 0); if (d < bd) { bd = d; best = m.pos; } }
+    if (!best) { const o = g.runner && g.runner.tracker.active.find((x) => x.state === 'active' && x.def.location), km = o && g.location(o.def.location), p = km && g.kmToF0(km); if (p && Math.hypot(p.x - n.pos.x, p.z - n.pos.z) < 60) best = p; }
+    return (n.mid = best && Math.hypot(best.x - n.pos.x, best.z - n.pos.z) > 1 ? best : null);
+  }
   // where the speaker is (F0), or null
   speakerPos() {
     const L = this.line; if (!L || L.left <= 0) return null;
@@ -139,7 +152,7 @@ export class Acting {
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
-      else { want = role.act; why = 'role'; }
+      else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
       if (want === 'shoot_bow' && why === 'task' && n.model === 'prince' && g.rangeDir && (n.headTurn || Math.abs(wrap(Math.atan2(g.rangeDir.x, g.rangeDir.z) - n.yaw)) > 0.3)) want = 'hold_bow';
       if (want === 'spear_guard' && n.tac && n.tac.blade && n.tac.K.weapon !== 'spear') want = 'hold_weapon';      // (on guard after a fight: he has a sword, no spear to lean on)
@@ -412,6 +425,7 @@ export class Acting {
       } else if (Math.hypot(sp.x - n.pos.x, sp.z - n.pos.z) < LISTEN_R) at = sp;
     }
     if (!at && n.lookUntil && now < n.lookUntil) at = hero;
+    if (!at && n.role.crowd && n.crowdAct && n.crowdAct !== 'cheer' && !n.task && !(n.speed > 0.05)) at = this.middle(n);
     // the body turns (unless he walks, sits, lies or rides); the head turns the rest of the way
     const ground = a.def && a.def.ground;
     if (at && !(n.speed > 0.05) && !ground && n.task !== 'fight_player' && n.task !== 'flee' && !n.mountObj && !a.props.front) {

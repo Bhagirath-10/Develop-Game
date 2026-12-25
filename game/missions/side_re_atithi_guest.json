@@ -69,7 +69,7 @@
     "max_level": 0
   },
   "retry": {
-    "from": "start",
+    "from": "checkpoint",
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },

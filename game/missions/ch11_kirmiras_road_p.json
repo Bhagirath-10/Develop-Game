@@ -279,6 +279,12 @@
           "location": "loc_pramana_banyan"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_bilva_tree",
+          "model": "bilva_tree",
+          "location": "loc_pramana_bilva"
+        },
+        {
           "do": "show_hint",
           "text": {
             "key": "hint.ch11_kirmiras_road_p.banyan",
@@ -325,6 +331,7 @@
             "en": "Optional: shake down bilva fruit for the hungry followers (5).",
             "hi": "वैकल्पिक: भूखे साथियों के लिए बेल के फल तोड़ो (5)।"
           },
+          "params": { "from": "obj_bilva_tree" },
           "target": "item_fruit_bilva",
           "count": 5,
           "optional": true
