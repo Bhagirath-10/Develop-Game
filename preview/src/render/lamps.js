@@ -238,6 +238,12 @@ export class LampField {
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
   }
+  // the fire that burns nearest to a place, within so many metres: { x, z, d } or null (face_light.js)
+  fireNear(p, most) {
+    let best = null; const take = (x, z) => { const d = Math.hypot(x - p.x, z - p.z); if (d > 0.7 && d < most && (!best || d < best.d)) best = { x, z, d }; }, late = !!(this.at && this.at.late);
+    for (const x of this.near) if (this.burns(x.s, this.level, late)) take(x.x, x.z); for (const x of this.live) if (x.o.parent) { x.o.getWorldPosition(_v); take(_v.x, _v.z); }
+    return best;
+  }
   state() { return { ...this.counts, ms: +this.ms.toFixed(3), todo: !!this.todo }; }
 }
 const _v = new THREE.Vector3();

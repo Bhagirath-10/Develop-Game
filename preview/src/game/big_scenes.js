@@ -8,6 +8,7 @@ import { burns } from '../render/burning.js';
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { acts } from '../render/crowd.js';
+import { PH } from '../render/phone.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { crowdFigure } from './onlookers.js';
@@ -49,7 +50,7 @@ void main() {
   vec4 v = modelViewMatrix * vec4(p, 1.0); v.xy += q; gl_Position = projectionMatrix * v;
 }`;
 const FRAG = `
-precision mediump float; uniform sampler2D map; uniform float power; varying vec2 u, m; varying float life, kind, seed;
+precision mediump float; uniform sampler2D map; uniform float power, cover; varying vec2 u, m; varying float life, kind, seed;
 void main() {
   float a = texture2D(map, m).a;
   if (kind > 2.5) { float r = length(u * 2.0 - 1.0); float g = max(0.0, 1.0 - r); gl_FragColor = vec4(vec3(0.42, 0.14, 0.03) * g * g * power, 0.0); }
@@ -57,8 +58,10 @@ void main() {
   else if (kind > 0.5) {          // smoke: thin veils without an edge, each a torn part of the picture; they lie over each other and make one cloud, darkest over the fire
     vec2 q = u * 2.0 - 1.0; float soft = max(0.0, 1.0 - dot(q, q)); soft *= soft * (0.35 + 0.65 * a);
     float k = soft * smoothstep(0.0, 0.18, life) * (1.0 - life) * 0.6 * min(1.0, power + 0.4); vec3 c = mix(vec3(0.3, 0.13, 0.06), mix(vec3(0.07, 0.064, 0.062), vec3(0.2, 0.185, 0.17), life), smoothstep(0.0, 0.25, life)); gl_FragColor = vec4(c * k, k); }
-  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * 0.55); }
+  else { float k = a * smoothstep(0.0, 0.1, life) * (1.0 - life * life) * power; vec3 c = mix(vec3(1.0, 0.58, 0.16), vec3(0.86, 0.15, 0.02), smoothstep(0.0, 0.6, life + (1.0 - a) * 0.4)); gl_FragColor = vec4(c * k * 0.9, k * cover); }
 }`;
+// how much a flame hides of what is behind it: before a bright haze by day nearly all (it was pale cream there), by night as ever
+export const coverOf = (haze) => 0.55 + 0.4 * Math.min(1, Math.max(0, (Math.max(haze.x, haze.y, haze.z) - 0.2) / 0.2));
 // spots: [x, y, z, half width, half depth, height of the flames, share]; o: { flames, smoke, sparks, rise (m of smoke), glow: [[x, z, m]], power }
 export function makeFire(spots, o = {}) {
   const R = rnd(o.seed || 7), at = [], how = [], more = []; const sum = spots.reduce((s, q) => s + (q[6] || 1), 0);
@@ -72,9 +75,9 @@ export function makeFire(spots, o = {}) {
   for (let i = 0; i < (o.sparks ?? 24); i++) { const q = pick(); put(q, q[5] * 0.5, [R(), 2 + R() * 2.5, 0.07 + R() * 0.06, 2]); more.push(q[5] * 2.2, 1.6, 0); }
   const g = new THREE.InstancedBufferGeometry(), c = new THREE.PlaneGeometry(2, 2); g.index = c.index; g.attributes.position = c.attributes.position; g.attributes.uv = c.attributes.uv;
   g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 3)); g.setAttribute('how', new THREE.InstancedBufferAttribute(new Float32Array(how), 4)); g.setAttribute('more', new THREE.InstancedBufferAttribute(new Float32Array(more), 3)); g.instanceCount = at.length / 3;
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { t: { value: 0 }, map: { value: puffTexture() }, power: { value: o.power ?? 1 } }, transparent: true, depthWrite: false,
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { t: { value: 0 }, map: { value: puffTexture() }, power: { value: o.power ?? 1 }, cover: { value: 0.55 } }, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, name: 'big_fire' });
-  const f = new THREE.Mesh(g, m); f.name = 'big_fire'; f.frustumCulled = false; f.renderOrder = 5; f.onBeforeRender = () => { m.uniforms.t.value = (performance.now() / 1000) % 5000; }; return f;
+  const f = new THREE.Mesh(g, m); f.name = 'big_fire'; f.frustumCulled = false; f.renderOrder = 5; f.onBeforeRender = () => { m.uniforms.t.value = (performance.now() / 1000) % 5000; m.uniforms.cover.value = coverOf(PH.haze0); }; return f;
 }
 
 // ---------------------------------------------------------------- the house
@@ -364,20 +367,23 @@ function aboardView(g, n, m) {
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
   const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (line && (line.file || w.e.conversation === LAST)) return awayShot(g); if (!line || !line.view) return null;
-  if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
+  const told = line.speaker === 'narrator' && line.shot === 'two';          // (the storyteller's line with "two": the person of view and the beast beside him, both in one picture: the mare over her rider)
+  if (line.shot === 'two' && !told && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.onGround(g.kmToF0(km)) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
     const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
-    const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    const far = (x) => Math.hypot(x.pos.x - at.x, x.pos.z - at.z), o = told && n ? [...g.npcs.values()].filter((x) => x !== n && x.animalObj && !x.gone && x.pos && far(x) < 6).sort((x, y) => far(x) - far(y))[0] : null;
+    const to = o && o.pos.clone().sub(at).setY(0); if (to) { c.addScaledVector(to, 0.5); c.y = at.y; }          // (from the side, with the player beyond them, not before them)
+    const d = g.heroF0().sub(c).setY(0); if (to && to.length() > 0.5) { const past = d.x * to.z - d.z * to.x > 0 ? -1 : 1; d.set(to.z * past, 0, -to.x * past); } else if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
     // from higher up; a person not from behind.  Is no side free, the first that is open, as before
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
-    const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
+    const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice) && !(o && viewFault(g, g.sceneOf(from(a, high)), o, nice)));
     // a thing: from the hero's side (or its own); does somebody or a beast stand before it there, from the first side where nobody does
     const clear = ([a, high]) => { const C = g.sceneOf(from(a, high)), E = g.sceneOf(eye), L = E.clone().sub(C), len = L.length(); L.divideScalar(len); return openTo(g, C, E, 0.45) && !beastFills(g, C, E) && !['hero', ...g.npcs.values()].some((x) => { if (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) return false;
       const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
