@@ -306,7 +306,7 @@ export async function farBody(root, fine = false) {
   const parts = skinned.filter((o) => {
     if (keyOf(o) !== main) return false;
     const m = o.material, name = (m.name || '') + ' ' + o.name;
-    if (m.transparent || /card|lash|brow|cornea|eye/i.test(name)) return false;
+    if (m.transparent || /card|lash|brow|cornea|eye|^peacock/i.test(name)) return false;
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(size);
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
