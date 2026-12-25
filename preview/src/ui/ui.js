@@ -9,6 +9,9 @@ import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';
 import { SabhaUi } from '../net/sabha_ui.js';               // "Play together": rooms, bouts, races (docs/design/19-multiplayer.md)                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
+import { EndingScene } from '../game/ending_scene.js';          // what the four endings show
+import { darkUntil } from '../game/dark.js';
+import { variant } from '../game/endings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
@@ -928,10 +931,12 @@ class Ui {
     g.hud.failScreen(null); g.hud.letterboxOn(false);
     this.c.setTimeName(E.time);
     const c = this.c;
-    this.endingCam = new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
+    // (what the ending names, with its people, near and at eye height: ending_scene.js; if it cannot be set, the old flight over the town)
+    if (this.endingCam && this.endingCam.back) this.endingCam.back(); const scene = new EndingScene(g, c.camera, c.looks); let there = false; try { there = await scene.set(end.id); } catch (e) { console.warn('ending scene', e); scene.back(); }
+    this.endingCam = there ? scene : new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
     this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags, g), t: 0 };
     makeEve();                          // the eve of the last day: other choices, other endings (eve.js)
-    this.stack = []; this.setMode('ending'); this.fadeIn();
+    this.stack = []; this.setMode('ending'); if (there) await sleep(700); this.fadeIn();          // (drawn once in the dark: a body stood there as a shadow only)
     audio.ui('passed');
   }
   tickEnding(dt) {
@@ -942,9 +947,11 @@ class Ui {
   endingNext() {
     const E = this.ending; if (!E || E.step >= E.cards.length) return;
     E.step++; E.t = 0; audio.ui('move'); this.render();
+    // the last morning, whatever the hour of the ending
+    if (E.step === E.cards.length - 1 && this.endingCam && this.endingCam.morning) { const S = this.endingCam; darkUntil(this.game, sleep(320).then(() => { this.c.setTimeName('morning'); return S.morning(variant(this.game, E.id).bird); }).then(() => sleep(250)), 6000); }
   }
   async endingDone(keep) {
-    const g = this.game; this.ending = null; this.endingCam = null;
+    const g = this.game, S = this.endingCam; if (S && S.back) { await this.fadeOut(); S.back(); } this.ending = null; this.endingCam = null;
     if (g) { g.endingRunning = false; g.passShown = false; g.passResult = null; g.hud.failScreen(null); }
     if (keep === 'eve') { await this.loadSlot(EVE); return; }
     if (keep) { await this.fadeOut(); this.stack = []; this.setMode('play'); this.fadeIn(); this.autosave(); }
