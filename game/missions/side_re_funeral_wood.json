@@ -271,6 +271,12 @@
     },
     {
       "id": "rites",
+      "on_enter": [
+        { "do": "despawn", "id": "set_half_pyre" },
+        { "do": "despawn", "id": "set_father" },
+        { "do": "spawn_prop", "id": "set_pyre_fire", "model": "burning_pyre", "location": "loc_potters_pyre" },
+        { "do": "set_npc_task", "id": "son", "task": "walk_to", "location": "loc_potters_pyre_side" }
+      ],
       "objectives": [
         {
           "id": "fire",
@@ -282,7 +288,7 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_rites"
+            "conversation": "c_rites", "start_at": "loc_hastina_shmashana", "start_near_m": 4
           }
         }
       ],
@@ -341,6 +347,8 @@
         {
           "speaker": "narrator",
           "mood": "calm",
+          "view": "set_pyre_fire",
+          "view_m": 7,
           "text": {
             "key": "d.side_re_funeral_wood.c_rites.1",
             "en": "The son walks round the pyre with the fire, as a son must, and the dry wood takes it at once.",

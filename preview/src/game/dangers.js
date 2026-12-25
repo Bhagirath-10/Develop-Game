@@ -19,6 +19,7 @@ const WORDS = {
   comes: { en: 'He is coming. Out of his sight!', hi: 'वह आ रहा है। छिप जाओ!' }, gone: { en: 'He is gone. Go back.', hi: 'वह चला गया। लौट आओ।' },
   hot: { en: 'Too hot! Keep back.', hi: 'बहुत आँच है! पीछे हटो।' }, front: { en: 'The fire comes behind you. Run!', hi: 'आग पीछे आ रही है। भागो!' }, beam: { en: 'Burning wood falls. Watch the red rings!', hi: 'जलती लकड़ी गिर रही है। लाल घेरे से हटो!' },
 };
+const PYRE_M = 2.25;          // metres from the middle of a pyre: its logs and flames reach 1.25
 const WITH_M = 40, BEHIND_M = 8 + 3.5, CLEAR_M = 6, OFF_M = 4.5;          // metres: so near he goes with him; the fire's middle behind the last one (its flames reach 3.5 m before it); no flames round a man; no burning branch at him
 export class Dangers {
   constructor(sys) {
@@ -98,10 +99,13 @@ export class Dangers {
   }
   burn(dt, hp, k) { this.sys.hurtHero(hp * dt); this.hotT -= dt; if (this.hotT <= 0) { this.hotT = 3; this.say(k, 1.8); } }
   // is it too hot here (inside a burning house, in a burning wood)?  more: so many metres round it as well
-  hot(p, more = 0) {
+  hot(p, more = 0, still = false) {
     for (const x of this.g.props.values()) {
       if (!x.look || !x.look.userData.big) continue; const house = /burning/.test(x.model); if (!house && !/^wood_on_fire/.test(x.model)) continue;
       x.look.updateWorldMatrix(true, false); const q = x.look.worldToLocal(this.g.sceneOf(p).clone());
+      // (a pyre is hot round its logs; it had the ground of the burning house of lac, 22 by 16 m on one side of it, and he was burnt 15 m off.  And one is lit where he stands: nobody is
+      // burnt while a scene or a song holds him there, still)
+      const at = x.look.userData.hotAt; if (at) { if (!still && at.some(([a, b]) => Math.hypot(q.x - a, q.z - b) < PYRE_M + more)) return true; continue; }
       if (house ? Math.abs(q.x - 4) < 11.2 + more && Math.abs(q.z + 11.2) < 8.2 + more : Math.abs(q.x) < x.look.userData.long / 2 + 2 + more && Math.abs(q.z) < 4 + more) return true;
     }
     return false;
@@ -121,7 +125,7 @@ export class Dangers {
   }
   update(dt) {
     this.lay(dt); const g = this.g; if (!g.runner || g.runner.state !== 'stage' || this.sys.cutsNow.some((k) => !k.d.optional || k.due)) return; const hero = g.heroF0();
-    if (this.hot(hero)) this.burn(dt, 14, 'hot');
+    if (this.hot(hero, 0, !!(g.cine || this.sys.mg))) this.burn(dt, 14, 'hot');
     const f = this.front; if (f) {
       // (a cut, a Retry: he was set down elsewhere after the line began.  It lay 700 m from him: it begins again behind him)
       if (f.last && flat(f.last).distanceTo(flat(hero)) > 15 && flat(f.goal).distanceTo(flat(hero)) >= 5) { f.dir.copy(flat(f.goal).sub(flat(hero)).normalize()); f.pos.copy(flat(hero)).addScaledVector(f.dir, -f.behind); f.o.rotation.y = Math.atan2(f.dir.x, f.dir.z); } f.last = hero.clone();

@@ -9067,6 +9067,20 @@
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  },
  {
+  "id": "loc_potters_pyre_side",
+  "name": {
+   "en": "Beside the pyre of the potter",
+   "hi": "कुम्हार की चिता के पास"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [3.2, -1.6],
+  "kind": "other",
+  "chapters": [1, 18],
+  "note": "The son stands here as he lights the pyre, 3 m from it. [DESIGN]"
+ },
+ {
   "id": "loc_lodging_door_mat",
   "name": {
    "en": "Mat at the lodging door",
