@@ -39,7 +39,7 @@ bad = 3; const world = {}, two = async (ask) => { const a = await ask().then(() 
   const a = await file().loadTexture(0); await rest(); const b = await file().loadTexture(0), c = await file().loadTexture(0); check('a picture of the town that did not come for one file comes for the next, and is then read once', a === null && !!b && c === b && tries === 4, { first: a, second: !!b, tries }); }
 // LINE_PAGE=1: the real page of a phone, on which the first request of every model and every picture is cut off.  It starts, and a minute later everything
 // has been asked for again; what has not is told by name
-if (process.env.LINE_PAGE) {
+if (process.env.LINE_PAGE) { globalThis.setTimeout = real;
   const { serve } = await import('./serve.mjs'), { createRequire } = await import('node:module'), require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
   const OUT = path.join(HERE, 'out', 'bad_line'); fs.mkdirSync(OUT, { recursive: true }); const server = await serve(0), browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(900000); const cut = new Map(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
