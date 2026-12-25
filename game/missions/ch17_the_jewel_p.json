@@ -99,6 +99,7 @@
           "model": "queen_mourning",
           "location": "loc_oghavati_bank"
         },
+        { "do": "perform", "id": "draupadi", "act": "sit", "loop": true },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
@@ -118,7 +119,7 @@
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "warrior_prince_driver",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_car"
         },
         {
           "do": "spawn_npc",
@@ -147,7 +148,7 @@
           "id": "soldiers",
           "npc": "npc_s_padati",
           "model": "survivors_burned_x8",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_soldiers"
         }
       ],
       "objectives": [
@@ -517,6 +518,7 @@
           "model": "ashvatthama_jewel",
           "location": "loc_vyasa_ganga_hermitage"
         },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_oghavati_bank" },
