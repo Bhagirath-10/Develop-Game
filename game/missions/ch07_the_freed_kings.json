@@ -39,6 +39,8 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "too_rough": { "key": "m.ch07_the_freed_kings.tip.too_rough", "en": "Slow down at bends. Keep off walls and trees.", "hi": "मोड़ पर धीमे चलो। दीवारों और पेड़ों से बचो।" }, "king_taken": { "key": "m.ch07_the_freed_kings.tip.king_taken", "en": "Fight close to the king.", "hi": "राजा के पास रहकर लड़ो।" } },
 
   "replay": { "allowed": true},
   "start_stage": "the_charge",
@@ -64,13 +66,13 @@
       "id": "valley_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "show_hint", "text": { "key": "hint.ch07_the_freed_kings.gentle", "en": "Your passenger's strength is shown above the reins. Jolts and long gallops drain it; slow stretches let him rest.", "hi": "तुम्हारे सवार का बल लगाम के ऊपर दिखता है। झटके और लंबी सरपट दौड़ उसे घटाते हैं; धीमे हिस्से उसे आराम देते हैं।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_freed_kings.gentle", "en": "Drive gently. Too many jolts and the old king faints.", "hi": "धीरे हाँको। बहुत झटके लगे तो बूढ़े राजा बेहोश हो जाएँगे।" } }
       ],
       "objectives": [
-        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley road and out by the east road.", "hi": "बूढ़े राजा को घाटी की सड़क से नीचे और पूर्वी राह से बाहर ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland" } }
+        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley.", "hi": "बूढ़े राजा को घाटी से नीचे ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "passenger": "old_king", "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland", "cut_to_m": 300 } }
       ],
       "fail": [
-        { "id": "too_rough", "when": { "type": "counter_at_least", "counter": "jolts", "value": 8 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
+        { "id": "too_rough", "when": { "type": "counter_at_least", "counter": "jolts", "value": 12 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
       ],
       "next": "the_ferry"
     },
@@ -80,13 +82,13 @@
       "on_enter": [
         { "do": "fade_out" },
         { "do": "set_time", "hour": 15 },
-        { "do": "fade_in" },
         { "do": "spawn_npc", "id": "ferrymen", "npc": "npc_s_navika", "model": "ferryman", "location": "loc_kampilya_ferry" },
+        { "do": "fade_in" },
         { "do": "play_dialogue", "conversation": "c_ferry" }
       ],
       "objectives": [
-        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "road": "road_east" } },
-        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The near horse panics on the ferry boat. Hold its head and talk it calm until the far bank.", "hi": "नाव पर पास वाला घोड़ा घबरा गया है। दूसरे किनारे तक उसका सिर थामे रहो और उसे शांत करते रहो।" }, "time_limit_s": 70, "params": { "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips" } }
+        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "passenger": "old_king", "road": "road_east", "cut_to_m": 300 } },
+        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The horse panics on the ferry. Calm it.", "hi": "नाव पर घोड़ा घबराया। उसे शांत करो।" }, "time_limit_s": 20, "params": { "after": "reach_ferry", "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips", "horses_spook": ["obj_kings_chariot"] } }
       ],
       "next": "fever_night"
     },
@@ -95,11 +97,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 21 },
-        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" }
+        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_station_well" }
       ],
       "objectives": [
-        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
-        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
+        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "params": { "passenger": "old_king", "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
+        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem and cool water (3).", "hi": "नीम और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_fire" } ],
@@ -110,6 +112,52 @@
       "objectives": [
         { "id": "ring_choice", "type": "choose", "hud": { "key": "m.ch07_the_freed_kings.o.ring", "en": "The king offers you his ring.", "hi": "राजा तुम्हें अपनी अँगूठी देते हैं।" }, "target": "npc_x_captive_king", "params": { "conversation": "c_ring" } }
       ],
+      "next": "loyalists"
+    },
+    {
+      "id": "loyalists",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "loyalists_1", "npc": "npc_x_magadha_loyalist_tall", "model": "magadha_soldier", "location": "loc_doab_waystation" },
+        {
+          "do": "spawn_npc",
+          "id": "loyalists_2",
+          "npc": "npc_x_magadha_loyalist_old",
+          "model": "magadha_soldier",
+          "location": "loc_doab_waystation_east"
+        },
+        { "do": "set_npc_task", "id": "loyalists", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "old_king", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_loyalists" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_loyalists",
+          "type": "defeat",
+          "hud": { "key": "m.ch07_the_freed_kings.o.stop_loyalists", "en": "Stop Jarasandha's men (2).", "hi": "जरासंध के आदमियों को रोको (2)।" },
+          "target": "obj_loyalists",
+          "count": 2,
+          "params": { "count_kills_in": "loyalists_killed" }
+        },
+        {
+          "id": "guard_king",
+          "type": "defend",
+          "hud": { "key": "m.ch07_the_freed_kings.o.guard_king", "en": "Keep them from the old king.", "hi": "उन्हें बूढ़े राजा से दूर रखो।" },
+          "target": "npc_x_captive_king",
+          "params": { "seconds": 45, "until_objective": "stop_loyalists" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "king_taken",
+          "when": { "type": "npc_dead", "npc": "npc_x_captive_king" },
+          "reason": {
+            "key": "m.ch07_the_freed_kings.f.king_taken",
+            "en": "The old king is dead. His word dies with him.",
+            "hi": "बूढ़ा राजा मर गया। उसका वचन भी।"
+          }
+        }
+      ],
       "next": "to_indraprastha"
     },
     {
@@ -117,10 +165,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 6 },
+        { "do": "set_npc_task", "id": "old_king", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_morning" }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "count_jolts_in": "jolts" } }
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 32, "params": { "passenger": "old_king", "count_jolts_in": "jolts", "cut_to_m": 300 } }
       ],
       "next": "the_hall"
     },
@@ -220,12 +269,42 @@
         { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.5", "en": "Then tell Karna that his house did a kindness to mine. Give the suta food for the road, and grain for his horses.", "hi": "तो कर्ण से कहना कि उसके घर ने मेरे घर पर उपकार किया। सूत को राह के लिए भोजन दो, और उसके घोड़ों के लिए अनाज।" } },
         { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.6", "en": "It will be done. The kitchens are told.", "hi": "हो जाएगा। रसोई को कह दिया गया है।" } }
       ]
+    },
+    {
+      "id": "c_loyalists",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_magadha_loyalist_tall",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_loyalists.1",
+            "en": "Jarasandha is dead. His prisoner is not free.",
+            "hi": "जरासंध मरा है। उसका बंदी आज़ाद नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_loyalists.2",
+            "en": "Driver! They want me back in the pit!",
+            "hi": "सारथी! ये मुझे फिर गड्ढे में चाहते हैं!"
+          }
+        }
+      ]
     }
   ],
 
   "medals": [
     { "id": "soft_hands", "text": { "key": "m.ch07_the_freed_kings.medal.soft", "en": "Bring the king to Indraprastha with fewer than three jolts.", "hi": "तीन से कम झटकों में राजा को इंद्रप्रस्थ पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "jolts", "value": 3 } ] } },
-    { "id": "calm_waters", "text": { "key": "m.ch07_the_freed_kings.medal.calm", "en": "Cross the Ganga without the horse slipping once.", "hi": "घोड़े के एक बार भी फिसले बिना गंगा पार करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_slips", "value": 1 } ] } }
+    { "id": "calm_waters", "text": { "key": "m.ch07_the_freed_kings.medal.calm", "en": "Calm the horse: stay close and quiet.", "hi": "घोड़े को शांत रखो: पास और चुप रहो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_slips", "value": 1 } ] } },
+    {
+      "id": "no_kill",
+      "text": { "key": "m.ch07_the_freed_kings.medal.no_kill", "en": "Stop the loyalists without killing.", "hi": "बिना मारे वफ़ादारों को रोको।" },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "loyalists_killed", "value": 1 }] }
+    }
   ],
 
   "rewards": {
@@ -263,6 +342,7 @@
     { "kind": "fact", "note": "Karna, a charioteer's son raised by Adhiratha, is made king of Anga by Duryodhana at the display of arms (Adi Parva; docs/research/story.txt, event 3)." },
     { "kind": "fact", "note": "Draupadi knows the income and stores of the Pandava household (Vana Parva, her talk with Satyabhama; from memory). Her short line follows that." },
     { "kind": "guess", "note": "Neem as a fever remedy is old in Indian medicine; its use this early is a guess." },
-    { "kind": "design", "note": "The old freed king is unnamed on purpose. His ride with Bhanu, his visit to Indraprastha, the ferry, the fever and the ring are our invention; the epic says the kings went home." }
+    { "kind": "design", "note": "The old freed king is unnamed on purpose. His ride with Bhanu, his visit to Indraprastha, the ferry, the fever and the ring are our invention; the epic says the kings went home." },
+    { "kind": "design", "note": "Wave 8: Magadha loyalists who try to take the freed king back at the road station are our invention." }
   ]
 }
