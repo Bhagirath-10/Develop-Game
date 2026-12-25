@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch18_the_old_kings_vow-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_the_old_kings_vow:0:chapter=18/ch06_the_half_kingdom:0:chapter=6/ch05_a_stall_in_the_market:0:chapter=5/ch05_the_potters_guests:0:chapter=5",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
