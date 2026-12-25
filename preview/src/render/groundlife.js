@@ -380,7 +380,10 @@ export class GroundLife {
     if (this.t < (this.soilT || 0)) return; this.soilT = this.t + 0.5; const km = world.toWorldKm(centre), e = world.tileAt(km.x, km.y), C = SOIL_AT.value;
     if (e) { if (!e.soil && e.ground) { e.soil = averageColour([].concat(e.ground.material)[0]); if (![].concat(e.ground.material)[0].map) e.soil.setRGB(0.17, 0.14, 0.085); } if (e.soil) C.copy(e.soil).multiplyScalar(0.85); return; }
     const c = world.land && world.land.terrain.chunks.get(Math.floor(km.x) + ',' + Math.floor(km.y)), D = c && c.data; if (!D || !D.col) return;
-    const n = D.segs, o = (Math.min(n, Math.round((km.y - c.y) * n)) * (n + 1) + Math.min(n, Math.round((km.x - c.x) * n))) * 3; C.setRGB(D.col[o] * 0.85, D.col[o + 1] * 0.85, D.col[o + 2] * 0.85);
+    // (the mean of the ground 30 m round him where grass can stand, not the road he walks on: the feet of every tuft in the wood were as pale as the road)
+    const n = D.segs, r = Math.max(1, Math.round(0.03 * n)), i0 = Math.round((km.x - c.x) * n), j0 = Math.round((km.y - c.y) * n); let w = 0, a = 0, b = 0, d = 0;
+    for (let j = Math.max(0, j0 - r); j <= Math.min(n, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(n, i0 + r); i++) { const k = j * (n + 1) + i, q = Math.max(0, 1 - D.aux[k * 4 + 2] / 90); w += q; a += D.col[k * 3] * q; b += D.col[k * 3 + 1] * q; d += D.col[k * 3 + 2] * q; }
+    if (w > 0.5) C.setRGB(a / w * 0.85, b / w * 0.85, d / w * 0.85);
   }
   place(world, centre) {
     const s = this.s, R = s.radius, C = s.cell;
