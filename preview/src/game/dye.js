@@ -32,6 +32,19 @@ const TROOP = /padati|guard|archer|horseman/;
 export function underPicture(m, c) {
   m.color.setRGB(1, 1, 1); const a = averageColour(m); m.color.setRGB(...['r', 'g', 'b'].map((k, i) => Math.min(9, c[i] / Math.max(0.02, a[k]))));
 }
+// the picture of a cloth without its dyes: its weave and its folds in grey, the stripes and the border only a shade (cloth of bark is of one colour)
+const _grey = new WeakMap();
+function undyed(t) {
+  if (!t || !t.image) return t; let o = _grey.get(t); if (o) return o; o = t;
+  try {
+    const S = Math.min(256, t.image.width || 256), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, S, S); const e = g.getImageData(0, 0, S, S), D = e.data; let sum = 0, n = 0;
+    const l = (i) => 0.3 * D[i] + 0.55 * D[i + 1] + 0.15 * D[i + 2]; for (let i = 0; i < D.length; i += 4) if (l(i) > 10) { sum += l(i); n++; } const mean = n ? sum / n : 128;
+    for (let i = 0; i < D.length; i += 4) { const v = l(i) > 10 ? 190 + Math.max(-60, Math.min(50, (l(i) - mean) * 0.4)) : 190; D[i] = D[i + 1] = D[i + 2] = v; D[i + 3] = 255; }
+    g.putImageData(e, 0, 0); o = new THREE.CanvasTexture(cv); for (const k of ['flipY', 'wrapS', 'wrapT', 'colorSpace', 'channel', 'anisotropy', 'minFilter', 'magFilter']) o[k] = t[k]; o.repeat.copy(t.repeat); o.offset.copy(t.offset);
+  } catch { /* a picture that cannot be read stays */ }
+  _grey.set(t, o); return o;
+}
+// (dye.plain: cloth of one colour, whatever its picture shows)
 export function dyeRig(rig, dye, skin = 1) {
   if (!rig || !rig.root || (!dye && skin === 1)) return rig;
   const far = [];
@@ -43,6 +56,7 @@ export function dyeRig(rig, dye, skin = 1) {
       if (SKIN.test(n)) { if (skin !== 1) m.color.multiplyScalar(skin); continue; }
       if (!c) continue;
       m.color.setRGB(c[0], c[1], c[2]);
+      if (dye.plain && m.map) m.map = undyed(m.map);
       if (m.map) underPicture(m, c);
       if (m.sheenColor) m.sheenColor.setRGB(c[0], c[1], c[2]).lerp(_white, 0.35);
     }
