@@ -61,7 +61,7 @@ GROUND_U.uNoise = { value: fbmTexture(256, [4, 16, 24, 8], 4, 77) };
 // the full detail (photo layers read twice for colour and relief, two noise scales) above the low tier; low (and phone) reads
 // each photo once and the noise once, on the base layer only (the layers blended over it get the painted place only);
 // min (the phone tier's low step, quality.js PHONE_STEPS): no relief (normal and roughness maps), and the layers blended over the
-// base get nothing (the grass layer still gives way to the painted paths)
+// base get the slow patches and a river's sand only (the grass layer still gives way to the painted paths, a town's earth is worn)
 const GROUND_Q = { full: true, min: false }, MATS = new Set();
 export function setGroundTier(name, min = false) {
   const full = name !== 'low' && name !== 'phone';
@@ -89,6 +89,9 @@ vec3 gSoil(vec4 a, vec4 b) {
   return c * mix(vec3(0.97, 1.0, 1.04), vec3(1.14, 0.95, 0.8), red);
 }
 const float WATER_LINE = 0.65;          // (the rivers' surface: land/spec.js WATER_Y)
+// the bank of a river: pale sand down to the water.  x: how much sand, y: soaked dark at the water's edge; both lines uneven
+vec2 gBank(float h, vec4 nS) { float up = h - WATER_LINE + (nS.r - 0.5) * 1.1 + (nS.g - 0.5) * 0.5; return vec2(1.0 - smoothstep(0.7, 2.2, up), 1.0 - smoothstep(0.1, 0.55, up)); }
+vec3 gSand(vec3 c, float bank) { return mix(c, dot(c, vec3(0.3, 0.55, 0.15)) * vec3(1.62, 1.4, 1.02), bank * 0.75); }
 const mat2 G_TURN = mat2(0.788, -0.616, 0.616, 0.788);`;
 
 const NOISE = /* glsl */ `
@@ -146,11 +149,13 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb *= (1.0 - 0.3 * wr.b * (1.0 - wr.r * 0.6)) * (1.0 - 0.42 * smoothstep(0.62, 0.92, wr.b)) * (1.0 - 0.36 * smoothstep(0.15, 0.7, wr.a + (nC.a - 0.5) * 0.4 * step(0.02, wr.a)));
         diffuseColor.rgb = mix(diffuseColor.rgb, gl * mix(vec3(1.25, 0.86, 0.5), vec3(1.7, 1.2, 0.66), nC.r), wr.b * smoothstep(0.4, 0.7, nC.a + 0.15 * wr.b) * 0.5);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.98, 0.52), smoothstep(0.35, 0.7, wr.b) * smoothstep(0.55, 0.66, nC.r) * 0.7); }`;
-    if (GROUND_Q.min && (layer === 'over' || layer === 'town')) { if (worn) fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\n' + worn); sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
+    if (GROUND_Q.min && (layer === 'over' || layer === 'town')) { fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = nA.brag; vec2 bk = gBank(vGH, nS); diffuseColor.rgb = gSand(diffuseColor.rgb * gSoil(nA, nS), bk.x) * (1.0 - 0.42 * bk.y);          // (the same patches and the same sand as the base has: else a tile's border shows)
+        ${worn} }`); sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
     if (!full && layer !== 'base') {          // low: the layers blended over the base get the slow patches and the painted place only
       sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0), nS = texture2D(uNoise, G_TURN * vGAbs / 67.0); vec4 wr = gWear(length(vViewPosition)); wr.r = smoothstep(0.12, 0.7, wr.r);
-        diffuseColor.rgb *= gSoil(nA, nS);
+        diffuseColor.rgb *= gSoil(nA, nS); { vec2 bk = gBank(vGH, nS); diffuseColor.rgb = gSand(diffuseColor.rgb, bk.x) * (1.0 - 0.42 * bk.y); }
         ${worn}
         ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
@@ -182,16 +187,17 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb *= gSoil(nA, nS) * mix(0.93, 1.05, n3);
         // dry grass cover in patches: olive and straw tints over the bare earth (not where it is worn)
         float gp = nA.g * 0.5 + nS.r * 0.25 + nB.g * 0.25;
-        // the bank of a river: pale sand down to the water, with small stones; it ends in a dark wet edge, uneven
-        float up = vGH - WATER_LINE + (nC.g - 0.5) * 0.25 + (nS.r - 0.5) * 1.1, bank = 1.0 - smoothstep(0.7, 2.2, up), soaked = 1.0 - smoothstep(0.1, 0.55, up);
-        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(1.62, 1.4, 1.02), bank * 0.75);
+        // the bank of a river: pale sand down to the water, with a few small stones; it ends in a dark wet edge, uneven
+        vec2 bk = gBank(vGH, nS); float bank = bk.x, soaked = bk.y; diffuseColor.rgb = gSand(diffuseColor.rgb, bank);
+        // (sand is even: half the grain of the earth, and none from 17 m on, where it ran into streaks)
+        nC = mix(nC, vec4(0.5), bank * (0.5 + 0.5 * smoothstep(5.0, 17.0, far)));
         // (at the foot of walls and in corners, where nobody treads, some weeds come up)
         float weed = smoothstep(0.35, 0.7, wr.b) * smoothstep(0.5, 0.62, nS.a * 0.5 + nC.r * 0.5);
         float grassy = max(smoothstep(0.43, 0.62, gp) * (1.0 - bare) * (1.0 - bank), weed * 0.8);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3), grassy * 0.75);
         float clods = nC.b * 0.55 + nC.g * 0.45, crumb = nC.r * 0.6 + nC.a * 0.4;
         diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(max(wr.r, wr.g * 0.5), bank));
-        float pebble = smoothstep(mix(0.84, 0.72, bank), mix(0.9, 0.78, bank), nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
+        float pebble = smoothstep(mix(0.84, 0.66, bank), mix(0.9, 0.7, bank), nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.2, pebble * 0.5);
         // trodden earth: paler, greyer, its grain pressed flat; a path more so.  Under trees and at the foot of walls: dark mould and dead leaves
         float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
@@ -203,7 +209,7 @@ export function addGroundDetail(mat, opts = {}) {
         // sun-baked dust is a little greyer than the photos
         diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
         // its height, for the light (below): clods and crumbs, a rut and a path a little lower
-        gBump = (clods * 0.11 + crumb * 0.045 + nS.g * 0.12) * (1.0 - 0.6 * max(wr.r, wr.g * 0.5)) - 0.05 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
+        gBump = (clods * 0.11 + crumb * 0.045 + nS.g * 0.12) * (1.0 - 0.6 * max(wr.r, wr.g * 0.5)) - 0.05 * wr.r; gBumpK = (1.0 - smoothstep(5.0, mix(26.0, 15.0, bank), far)) * (1.0 - 0.55 * bank);
         ${paint}
       }`);
     fs = fs.replace('#include <roughnessmap_fragment>', matte).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
