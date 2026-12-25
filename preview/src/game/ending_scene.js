@@ -16,14 +16,14 @@ import { plainClothes } from './townsfolk.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rad = Math.PI / 180, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // at: a place and metres east / north of it; look: the way the camera looks (0 north, 90 east); cam: [metres back, to the right, up] at the
 // first card and at the last but one; aim: the height looked at; people: [id, npc, model, act, metres to the right, metres on, the way he
-// looks: 0 to the camera, 90 to the right of the picture ...]
+// looks: 0 to the camera, 90 to the right of the picture ..., 1: his simple body on a phone (five whole ones were 132 draws)]
 const HE = ['npc_x_end_sainik', 'p_sainik'];          // (by another id: whom the player plays stands nowhere else, heroes.js doubles)
 export const SCENES = {
   dharma: { at: ['loc_school_yard', 0, 0], look: 20, cam: [[4.9, -1.2, 2.3], [3.5, 0.5, 1.95]], aim: 0.55, people: [
-    ['master', HE, 'sainik_old_master', 'teach', 0.75, 1.5, -40], ['boy1', 'npc_x_end_boy_a', 'boy_student', 'aim_bow', -1.4, 2, -105], ['boy2', 'npc_x_end_boy_b', 'boy_student_2', 'listen', -2.3, 0.9, 100],
-    ['boy3', 'npc_x_end_boy_c', 'boy_student_3', 'hold_bow', -0.75, 0.3, 140], ['boy4', 'npc_x_end_boy_d', 'boy_student_4', 'listen', 2.2, 0.7, -120]] },
+    ['master', HE, 'sainik_old_master', 'teach', 0.75, 1.5, -40], ['boy1', 'npc_x_end_boy_a', 'boy_student', 'aim_bow', -1.4, 2, -105, 1], ['boy2', 'npc_x_end_boy_b', 'boy_student_2', 'listen', -2.3, 0.9, 100, 1],
+    ['boy3', 'npc_x_end_boy_c', 'boy_student_3', 'hold_bow', -0.75, 0.3, 140], ['boy4', 'npc_x_end_boy_d', 'boy_student_4', 'listen', 2.2, 0.7, -120, 1]] },
   kuru: { at: ['loc_hastinapura_palace_gate', 0, 0], look: 0, cam: [[5.6, 1.6, 2.3], [3.9, 0.5, 1.95]], aim: 0.82, people: [
-    ['king', 'npc_parikshit', 'king_young', 'stately', 0.1, 1.5, 10], ['guard', HE, 'sainik_old_guard', 'spear_guard', 1.35, 1.3, -8], ['guard2', 'npc_x_end_guard', 'palace_guard', 'spear_guard', -2.6, 2.4, 0], ['kripa', 'npc_kripa', 'acharya_old', 'listen', -1.2, 1.1, 35]] },
+    ['king', 'npc_parikshit', 'king_young', 'stately', 0.1, 1.5, 10], ['guard', HE, 'sainik_old_guard', 'spear_guard', 1.35, 1.3, -8], ['guard2', 'npc_x_end_guard', 'palace_guard', 'spear_guard', -2.6, 2.4, 0, 1], ['kripa', 'npc_kripa', 'acharya_old', 'listen', -1.2, 1.1, 35, 1]] },
   soldier: { at: ['loc_potter_house', -5.6, 4.2], look: -12, cam: [[5, 1.4, 2.4], [3.6, 0.3, 2]], aim: 0.05, home: true, people: [
     ['potter', HE, 'sainik_old_potter', 'cook', 1.05, 0.1, -70], ['gauri', 'npc_o_gauri', 'potter_woman_old', 'sit', 2.5, 1.2, -20], ['child1', 'npc_x_end_child_a', 'child_boy', 'sit', -1.4, -0.4, 125], ['child2', 'npc_x_end_child_b', 'child_girl', 'sit', -0.5, -1.2, 160],
     ['child3', 'npc_x_end_child_c', 'child_boy_2', 'sit', -1.8, 0.8, 95]] },
@@ -54,7 +54,7 @@ export class EndingScene {
       g.placeNpc(n, p); n.home = p.clone(); n.yaw = yawOf(this.A, turn); n.obj.rotation.y = n.yaw; n.faceTarget = p.clone().add(V(Math.sin(n.yaw) * 8, 0, Math.cos(n.yaw) * 8)); g.acting.perform(eid, act, {});
     }
     const t0 = performance.now(); while (performance.now() - t0 < most && this.ids.some((i) => { const n = g.npcs.get(i); return n && !n.loaded; })) await wait(120);
-    const here = this.ids.map((i) => g.npcs.get(i)).filter((n) => n && n.rig); if (S.home) for (const n of here) plainClothes(n.rig, true);          // (no bow, no spear, no gold at the wheel)
+    const here = this.ids.map((i) => g.npcs.get(i)).filter((n) => n && n.rig); if (S.home) for (const n of here) plainClothes(n.rig, true); for (const [name, , , , , , , far] of S.people) { const n = far && g.npcs.get('end_' + name); if (n && n.rig) n.rig.plain = true; }          // (no bow, no spear, no gold at the wheel)
     this.shots = [S]; return true;
   }
   put(eid, npc, model, char) { try { this.g.hub.npcs.spawn({ entityId: eid, npcId: npc, localId: eid, model, char, location: null }); } catch { return null; } const n = this.g.npcs.get(eid); if (n) this.ids.push(eid); return n; }
