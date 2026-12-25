@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-2-side_re_pot_thief-f",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "2",
+    "BALANCE_FIGHTS": "side_re_pot_thief/friends,side_re_sura_brawl/fight,side_re_sura_brawl/knife,side_w_nishada_boy/brawl,side_act_wrestling_bout/tunnel,side_job_gudhapurusha/trap,ch03_the_second_assault/stop_looters,ch05_karna_at_the_bow/the_wheel_men,ch01_iron_for_the_smith/ambush"
+   }
+  }
+ ]
+}
