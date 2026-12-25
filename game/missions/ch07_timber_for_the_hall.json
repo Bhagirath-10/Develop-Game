@@ -72,7 +72,7 @@
         { "do": "spawn_prop", "id": "obj_stone_blocks", "model": "dressed_stone_block_x6", "location": "loc_ridge_quarry_camp" },
         { "do": "spawn_prop", "id": "obj_stone_cart", "model": "ox_cart_heavy", "location": "loc_ridge_quarry_camp" },
         { "do": "start_timer", "timer": "load_fast", "seconds": 180 },
-        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "Lift with your legs. Heavy loads drain strength (bala); rest a moment when the bar is low.", "hi": "पैरों के ज़ोर से उठाओ। भारी बोझ से बल घटता है; पट्टी कम हो तो पल भर रुको।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "The stones are heavy. Walk with them; if you run, they slip.", "hi": "पत्थर भारी हैं। इन्हें लेकर धीरे चलो; दौड़ोगे तो फिसल जाएँगे।" } }
       ],
       "objectives": [
         { "id": "load_stone", "type": "collect", "hud": { "key": "m.ch07_timber_for_the_hall.o.load_stone", "en": "Load the dressed stones onto the cart (6).", "hi": "गढ़े हुए पत्थर गाड़ी पर लादो (6)।" }, "target": "obj_stone_blocks", "count": 6, "params": { "carry_to": "obj_stone_cart", "walk_only": true } }

@@ -17,7 +17,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   const put = (L) => { for (const a of L || []) { if (a.do === 'spawn_npc' && !roleOf(a.model || '', a.id, a.npc).animal && !BEAST.test(a.model || '')) live.set(a.id, a); else if (a.do === 'despawn') live.delete(a.id); else if (a.do === 'play_cutscene') show(a.conversation); } };
   const show = (id) => {
     const c = conv.get(id); if (!c || !live.size) return; scenes++; const cast = [...live.values()]; for (const r of pool) { r.root.visible = false; r.root.position.set(0, -900, 0); r.named = false; }
-    const at = new Map(cast.map((a, i) => [a.id, man(i)])); cast.forEach((a, i) => { const r = man(i); r.named = !!a.npc && !roleOf(a.model || '', a.id, a.npc).crowd && !/^npc_s_/.test(a.npc); });
+    const at = new Map(cast.map((a, i) => [a.id, man(i)])); cast.forEach((a, i) => { const r = man(i); r.named = !!a.npc && !roleOf(a.model || '', a.id, a.npc).crowd && !/^npc_s_/.test(a.npc); r.great = r.named && !/^npc_[a-z]_/.test(a.npc); });
     for (const heavy of [true, false]) for (const away of [0, 250]) for (const step of ['', 'low']) {
       setCrowdStep(step); cam.position.set(0, 1.6, 0); cam.lookAt(0, 1.4, 10); cam.fov = away ? 12 : 55; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
       cast.forEach((a, i) => { const r = man(i), k = i % 7 - 3; r.root.position.set(away ? k * 1.2 : k * 0.62 * (1 + Math.floor(i / 7) * 0.2), 0, away + 4 + Math.floor(i / 7) * 2 + (i % 3) * 0.7); }); cam.fov = away ? 55 : 55;
