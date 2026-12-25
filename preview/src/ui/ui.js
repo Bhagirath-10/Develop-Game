@@ -935,7 +935,7 @@ class Ui {
     this.endingCam = there ? scene : new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
     this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags, g), t: 0 };
     makeEve();                          // the eve of the last day: other choices, other endings (eve.js)
-    this.stack = []; this.setMode('ending'); this.fadeIn();
+    this.stack = []; this.setMode('ending'); if (there) await sleep(700); this.fadeIn();          // (drawn once in the dark: a body stood there as a shadow only)
     audio.ui('passed');
   }
   tickEnding(dt) {
