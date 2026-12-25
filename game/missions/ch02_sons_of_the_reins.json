@@ -69,7 +69,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_harness_parts", "model": "harness_parts_4", "location": "loc_royal_stables" },
-        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Tap to loosen, hold to slow", "hi": "छूकर ढील दें, दबाकर धीमा करें" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Speak to the horses. Quiet horses take the yoke.", "hi": "घोड़ों से बात कीजिए। शांत घोड़े ही जुए में आते हैं।" } }
       ],
       "objectives": [
         {
