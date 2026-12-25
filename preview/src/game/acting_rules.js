@@ -143,6 +143,10 @@ export function roleOf(model, localId, npcId) {
   return r;
 }
 
+// Whom the page puts there itself, because a goal names him and the mission has not (systems.js ensureEntity): an ordinary person, and
+// a beast where the name is a beast's ("npc_cow": a man in a turban stood at the ford and was called Cow)
+export function worldModel(target) { const m = String(target).replace(/^npc_/, ''), own = /^[osxap]_/.test(m) ? m.split('_').pop() : m, a = roleOf(own).animal; return a && a !== 'chariot' ? own : 'world'; }          // (npc_x_old_cow: her last word; npc_x_calf_thief: a thief)
+
 // ---------------------------------------------------------------- what a crowd does, from what happens there
 // (They all threw their arms up: a soldier beside the grandsire's bed of arrows, the whole evening, night and dawn.)
 //   feast, race, contest, wedding, welcome, victory: cheer      song: listen      deathbed, exile: sad      duel, bad news: quiet

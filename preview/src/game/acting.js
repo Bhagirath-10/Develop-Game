@@ -53,6 +53,8 @@ export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
 const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim']);                          // those this near the speaker turn to him
 
+// who drives whom, where the driver is a person of the mission (model `charioteer`)
+const DRIVES = { npc_krishna: 'npc_arjuna' };
 export class Acting {
   constructor(g) {
     this.g = g;
@@ -139,6 +141,7 @@ export class Acting {
       if (foeRides && n.horse) this.endHorse(n);
       if ((n.down || n.dead) && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
+      if (n.drives) this.withLord(n);
       if (n.fall && (!(n.down || n.dead) || !falling(n.fall, n.obj, dt))) n.fall = null;
       if (n.down || n.dead || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
       const a = n.act; a.t += dt;
@@ -188,12 +191,22 @@ export class Acting {
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
+    if (role.mount === 'chariot' && /charioteer/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
     else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
   }
+  // Krishna drives Arjuna: he stands in front of him on the same car, wherever it goes (each of them had a car of his own, and on a
+  // phone Bhishma had none).  Beside it, where the mission put him, while Arjuna has no car
+  withLord(n) {
+    const g = this.g, a = n.act, L = [...g.npcs.values()].find((m) => m.npcId === n.drives && !m.gone && !m.dead && !m.down && !m.retired && m.act && m.mountObj);
+    if (!L || L.obj.position.distanceTo(n.obj.position) > 60) {
+      if (n.rideOn) { const w = n.rideOn; if (w.act) w.act.seatZ = 0; n.rideOn = null; n.obj.remove(n.mountObj); n.mountObj = null; a.lift = 0; n.height = a.baseH; n.pos.add(_a.set(2.2, 0, 0)); g.onGround(n.pos); n.obj.position.copy(n.pos); } return; }
+    if (n.rideOn !== L) { n.rideOn = L; if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } n.path = null; a.lift = CHARIOT.deck + 0.04; n.height = a.baseH + a.lift; L.act.seatZ = -0.24; }
+    n.yaw = L.yaw; n.speed = 0; n.pos.copy(L.pos).add(_a.set(Math.sin(L.yaw) * 0.3, 0, Math.cos(L.yaw) * 0.3)); n.obj.position.copy(L.obj.position).add(_a); n.obj.rotation.y = L.obj.rotation.y;
+  }
   // may one more be mounted?  Who is gone or stands on foot now does not count (nobody took them off the list when they went: on a
   // phone the first chariot of the day was the last one, and Bhishma stood on foot in the middle of the battle)
-  room(kind) { const S = this.mounted[kind]; for (const id of [...S]) { const n = this.g.npcs.get(id); if (!n || n.gone || !(n.mountObj || (n.tac && n.tac.mounted))) S.delete(id); } return S.size < this.caps[kind]; }
+  room(kind) { const S = this.mounted[kind]; for (const id of [...S]) { const n = this.g.npcs.get(id); if (!n || n.gone || n.retired || !(n.mountObj || (n.tac && n.tac.mounted))) S.delete(id); } return S.size < this.caps[kind]; }
   // the animal's own model in place of the body, alone or as a herd (acting_animals.js).  The body is taken out of the
   // scene, not only hidden (the crowd's own switch showed it again), and nothing is shown (nor named) until it is in
   becomeAnimal(n, role) {
@@ -452,6 +465,9 @@ export class Acting {
     if (n.mountObj && n.role.mount === 'elephant') want = def.clip || 'idle';
     else if (n.mountObj) want = want && !moving ? want : 'idle';
     else if (moving && !WALK_CLIPS.has(want)) want = null;
+    // (who lies has the quiet clip and no gait, also where he is turned or carried: Bhishma on his arrows was turned to each speaker and
+    // back, that was taken for a walk, and his leg kicked up into the air)
+    if (def.ground === 'lie') want = 'idle';
     this.clip(n, want);
     // on the ground: kneeling, on his heels, lying; on a horse or a chariot
     const scale = (n.height || 1.75) / 1.75;
