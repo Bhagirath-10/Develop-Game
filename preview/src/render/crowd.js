@@ -169,22 +169,24 @@ const jumped = () => { const cut = crowd.cam.distanceTo(lastCam) > 0.6 || lastDi
 // What the place weighed without its people when the camera stood nearly so before: a talk goes to and fro between the same few pictures.  A picture nobody has seen yet is taken to be a heavy one, so that somebody may become whole when it has been weighed, but nobody light before one's eyes
 const views = []; const heldView = (p, d) => { let best = null, b = 1; for (const v of views) { const q = Math.max(v.pos.distanceTo(p) / 2.5, v.dir.angleTo(d) / 0.35); if (q < b) { b = q; best = v; } } return best; };
 const recall = () => { const v = heldView(crowd.cam, _dir); return v ? v.rest.slice() : [250000, 84]; };
-const keepView = (r) => { let v = views.find((x) => x.pos.distanceTo(crowd.cam) < 0.8 && x.dir.angleTo(_dir) < 0.12); if (!v) { v = { pos: new THREE.Vector3(), dir: new THREE.Vector3() }; views.push(v); if (views.length > 24) views.shift(); } v.pos.copy(crowd.cam); v.dir.copy(_dir); v.rest = r.slice(); };
+// (the heaviest it was in this shot: the houses that the look had left out come back when the camera glides on.  From an earlier visit a heavier one counts half)
+const keepView = (r) => { let v = views.find((x) => x.pos.distanceTo(crowd.cam) < 0.8 && x.dir.angleTo(_dir) < 0.12); if (!v) { v = { pos: new THREE.Vector3(), dir: new THREE.Vector3() }; views.push(v); if (views.length > 24) views.shift(); } v.pos.copy(crowd.cam); v.dir.copy(_dir); const o = v.rest || r, k = v.shot === shotF ? 1 : 0.5; v.shot = shotF; v.rest = [0, 1].map((i) => Math.max(r[i], r[i] + (o[i] - r[i]) * k)); return v.rest; };
 function wholeInScene(I) {
   const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), part = (x) => HEAD / (2 * x[2] * tan), face = (x) => x[3] && part(x) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
   let t = Math.max(I.triangles, lastI[0]), n = Math.max(I.calls, lastI[1]); lastI[0] = I.triangles; lastI[1] = I.calls;          // (of two pictures the heavier: the sun's map is drawn in every second one)
-  if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; shotT = performance.now(); shade = []; rest = recall(); }
+  if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; crowd.plan = null; shotT = performance.now(); shade = []; rest = recall(); }
   const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, spoken = L.some(says), set = fresh ? new Set(L.filter((x, i) => !i && (!spoken || part(x) >= FIRST_PART) || says(x) || face(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
   if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break; }          // (until this shot is weighed)
-  for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); } }
+  for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
   // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on, or a second has gone: the place is weighed anew, for the next time it is seen)
-  if (planned && planF < crowd.frame && (crowd.again && since < FIRST || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
+  if (planned && planF < crowd.frame && (crowd.again || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
   if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
-    rest = [t, n]; for (const x of L) if (set.has(x[1])) { const w = weigh(x[1]); rest[0] -= w[0]; rest[1] -= w[1]; } keepView(rest);
+    rest = [t, n]; for (const x of L) if (set.has(x[1])) { const w = weigh(x[1]); rest[0] -= w[0]; rest[1] -= w[1]; }
     if (since < 2 * FIRST && crowd.frame - castF < 5) for (const [, rig] of shadeNow.sort((a, b) => a[0] - b[0])) if (shade.length < SHADE[0] && !shade.includes(rig) && t + SHADE[2] <= PLAN[0] && n < PLAN[1]) { shade.push(rig); t += SHADE[2]; n++; }
+    const kept = keepView(rest); t += kept[0] - rest[0]; n += kept[1] - rest[1]; rest = kept;
     if (!grown && (since <= GROW_N || performance.now() - shotT < GROW_MS) && t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1])) { if (!add(x, PLAN)) break; grown = true; }
-    planned = true; planCam.copy(crowd.cam);
+    if (!planned) crowd.plan = [t, n]; planned = true; planCam.copy(crowd.cam);
   }
   return set;
 }

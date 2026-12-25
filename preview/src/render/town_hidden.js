@@ -9,7 +9,7 @@
 // One look took 7.5 to 12.4 ms in the middle and 41.3 ms at the worst, once at a cut (the processor's part, on a computer without a graphics card; not measured on a phone).  After the APK: spread it over two pictures.
 import * as THREE from 'three';
 const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0, 0, 0], [0.5, 0, 0.5, 0.5], [-0.5, 0, 0, 0.5], [0, 1.4, 0.5, 0]];          // (dots of each of the four; how much wider; metres to the right and forward, and parts of a dot to the side and up: the four lie between each other, or a far strip of ground two dots high, seen through a door, falls between the rows of all four)
-const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], CALM = 4, TRIES = 4, REST = 12;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; a camera that jumps in every picture runs: not looked at before it has stood so many pictures; how often one shot is looked at, at the most, and how many pictures lie between)
+const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], CALM = 4, TRIES = 4, REST = 12, REST_MS = 400;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; a camera that jumps in every picture runs: not looked at before it has stood so many pictures; how often one shot is looked at, at the most, and how many pictures lie between, or how much time where a picture takes long)
 const FLAT = /^(road|street|river|water|moat|yard|crop|sand)/;
 // a piece that may stand before others and be left out itself: solid, closed, and without a shadow of its own in the picture
 const full = (m) => m && !Array.isArray(m) && !m.transparent && !m.alphaTest && !m.alphaMap;
@@ -61,16 +61,16 @@ export class TownHidden {
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(); this.cam.matrixAutoUpdate = this.cam.matrixWorldAutoUpdate = false;
   }
   // every picture, after world.cull.  heavy: the picture weighs too much; once so, every shot of the scene is looked at (or it would come and go with the weight).
-  // Returns true once for each shot, in the second picture after the houses have gone: the crowd may count again who has room to be whole (render/crowd.js)
+  // Returns true in the second picture after the houses have gone, and when they come back because the camera went on: the crowd may count again who has room to be whole (render/crowd.js)
   update(world, camera, scene, heavy) {
     if (this.stats.off) return false; this.prepare(camera); if (this.made === 1.5) { this.draw([this.first.pop()], [1], camera, [[0, 0]], 1); if (!this.first.length) this.made = 2; }
     if (!scene || this.talk !== this.talkWas) { this.views.length = 0; this.talkWas = this.talk; }          // (what it remembers is for this talk only)
     if (!scene) { if (this.on || this.any) this.show(world, camera); this.on = false; this.age = 1e9; return false; }
     camera.getWorldDirection(this.d); camera.getWorldPosition(this.now); const cut = this.now.distanceTo(this.pos0) > CUT[0] || this.d.angleTo(this.dir0) > CUT[1] || this.age > 1e8; this.pos0.copy(this.now); this.dir0.copy(this.d);
-    if (cut) { this.show(world, camera); const back = this.recall(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = back; this.tries = back ? 1 : 0; this.next = 1; } else this.age++;
+    if (cut) { this.show(world, camera); const back = this.recall(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = back; this.tries = back ? 1 : 0; this.next = 1; this.nextT = Infinity; } else this.age++;
     this.on = this.on || !!heavy;
-    if (this.on && this.made === 2 && !this.seen && !(this.runs && this.age < CALM) && this.age >= this.next && this.tries < TRIES) { this.seen = true; this.tries++; this.look(world, camera); }
-    if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); this.seen = false; this.next = this.age + REST; }
+    if (this.on && this.made === 2 && !this.seen && !(this.runs && this.age < CALM) && (this.age >= this.next || performance.now() >= this.nextT) && this.tries < TRIES) { this.seen = true; this.tries++; this.look(world, camera); }
+    if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); this.seen = false; this.next = this.age + REST; this.nextT = performance.now() + REST_MS; return true; }
     return this.fresh > 0 && --this.fresh === 0;
   }
   // A talk goes to and fro between the same few pictures: what was left out when the camera stood there before (as near as a camera may glide, and nothing has changed since) is left out from the first picture on
