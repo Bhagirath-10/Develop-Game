@@ -69,7 +69,7 @@ export class LandWalls {
     return best === null ? null : { t: best, x: a.x + (b.x - a.x) * best, y: a.y + (b.y - a.y) * best };
   }
   // too deep to stand in (off the built tiles)
-  wet(x, y) { const l = this.land; return !!l && !this.world.tileAt(x, y) && l.fn.height(x, y) < DEEP_Y; }
+  wet(x, y) { const l = this.land; return !!l && !this.world.tileAt(x, y) && l.fn.height(x, y) < (this.deepY ?? DEEP_Y); }
   // the first deep water on the straight way, looked at every 4 m; one who is in it already may come out of it
   river(a, b) {
     if (!this.land) return null; const n = Math.max(1, Math.ceil(hyp(a, b) * 250)); let out = !this.wet(a.x, a.y);

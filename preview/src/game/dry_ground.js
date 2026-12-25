@@ -23,3 +23,8 @@ export function onDry(g, p, deep = KNEE) {
   const v = new THREE.Vector3(), b = bankNear((x, z) => g.world.heightAt(g.sceneOf(v.set(x, 0, z)), false), p.x, p.z); if (!b) return p;
   const at = new THREE.Vector3(b.x, p.y, b.z), free = g.onGround(g.free(at.clone(), 3, 0.5)); return tooDeep(g, free, deep) ? g.onGround(at) : free;
 }
+// the deepest water on a way (corners in km), in metres
+export function fordDeep(g, path) {
+  let most = 0; for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 500)); for (let k = 0; k <= n; k++) { const h = g.world.heightAt(g.sceneOf(g.kmToF0({ x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n })), false); if (h !== null && h !== undefined && WATER_Y - h > most) most = WATER_Y - h; } }
+  return most;
+}
