@@ -11,16 +11,17 @@ export function deafAtFirst(root, seenMs, keys) {
   const there = () => all.some((b) => b.isConnected);
   const key = (e) => { if (there() && keys.test(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); } };
   const wake = () => { awake = true; removeEventListener('keydown', key, true); for (const b of all) b.disabled = false; };
-  // (one clock for all of it: a page that is busy in every frame gives a turn to one clock a frame, or none)
   const look = () => {
-    if (awake) return; setTimeout(look, 40); if (!there()) { wake(); return; }
+    if (awake) return; if (!there()) { wake(); return; }
     const now = performance.now(), d = now - last; last = now; if (d > HELD_MS) held = now;
     const seen = root.getClientRects().length > 0 && Number(getComputedStyle(root).opacity) >= 0.5;
     sum = !seen ? -1 : sum < 0 ? 0 : sum + Math.min(d, GAP_MS);           // (-1: not seen yet)
     if (now - t0 >= MOST_MS) late ||= now;
     if (sum >= seenMs || (late && (now - held >= HELD_MS || now - late >= HELD_MS))) wake();
   };
-  addEventListener('keydown', key, true); setTimeout(look, 20); css();
+  // (looked at in every frame, and by a clock too, for a page that draws none; a page busy in every frame lets a clock ring only in every second one)
+  const frame = () => { if (awake) return; requestAnimationFrame(frame); look(); }, clock = () => { if (awake) return; setTimeout(clock, 40); look(); };
+  addEventListener('keydown', key, true); requestAnimationFrame(frame); setTimeout(clock, 40); css();
 }
 let done = false;
 function css() {
