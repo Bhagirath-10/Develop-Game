@@ -69,6 +69,8 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).sort()) {
         // the rest of the stage as if he had done it: he stands where it was done
         for (const o of T) { if (R.state !== 'stage' || R.ctx.stageId !== id || R.phase !== 'running') break; const goal = o.def.location && place(o.def.location), who = o.def.target && R.ctx.positionOf(o.def.target), chase = o.def.type === 'follow' && (P(o.def, 'catch') || P(o.def, 'chase')) || (o.def.type === 'defeat' && P(o.def, 'chase'));
           let p = goal || (who && !(o.def.type === 'defeat' && metres(who, W.hero) > 150) ? who : null);
+          // a scene that names his place (hero_at) sets him down there, and there he stands when it is over
+          { const c = /^(watch_cutscene|choose|talk_to)$/.test(o.def.type) && (m.dialogue || []).find((x) => x.id === (P(o.def, 'conversation') ?? o.def.target)), h = c && c.hero_at && place(c.hero_at); if (h) p = h; }
           // whom he runs after he catches on the way, not at the place the man wants to reach (reached, he is lost): half way there, or at the first turn of his road
           if (chase) { const run = (Array.isArray(P(o.def, 'route')) && place(P(o.def, 'route')[0])) || (goal && who && { x: (who.x + goal.x) / 2, y: (who.y + goal.y) / 2 }); if (run) p = run; }
           // (no place named: behind him, where he has gone)

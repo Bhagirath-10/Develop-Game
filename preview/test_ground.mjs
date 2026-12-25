@@ -79,7 +79,8 @@ for (const Q0 of (process.env.GROUND_Q || 'phone,low').split(',')) for (let turn
     delete r.follow; delete r.came;
     // S16 (doc 21), known, after the APK: on the low tier only, on the open ground 13 to 20 m from this one place, up to 8 points; the cause is not known,
     // five fresh loads out of eight show none.  A ninth point, another place or the phone's tier is red
-    const known = Q === 'low' && name === 'open_ground_25' && r.holes > 0 && r.holes <= 8; if (known) console.log('KNOWN S16, after the APK: ' + JSON.stringify(r));
+    const known = Q === 'low' && r.holes > 0 && r.holes <= 8 && Math.hypot(r.first.km[0] - 7.095, r.first.km[1] - 9.909) < 0.012;          // (by its place: its number moved when places came before it in the list)
+    if (known) console.log('KNOWN S16, after the APK: ' + JSON.stringify(r));
     check(`${Q}: ${name}: no sky and no water through the ground`, r.looked > 1000 && (r.holes === 0 || known), r);
   }
   const lists = await page.evaluate(() => { const res = []; window.__preview.three.scene.traverse((o) => { if (!o.isMesh || !o.userData.isGround || !o.userData.chunked) return; const c = o.parent.children.find((x) => x.isBatchedMesh && x.name === o.name + '_piece'); let t = o; while (t && !/^t_\d/.test(t.name)) t = t.parent;

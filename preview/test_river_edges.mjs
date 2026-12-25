@@ -5,7 +5,7 @@
 //                                                   on dry land still dry (test_dry.mjs asks it of every place more closely)
 //   RIVER_PICS=1 (after npm run build)              and a picture of each break from 90 m up without the haze and from the bank (out/river_edges)
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { code } from './doc21_world.mjs'; import { TILE_RIVERS, TILES } from './src/land/tile_rivers.js';
+import { code } from './doc21_world.mjs'; import { TILE_RIVERS, TILES } from './src/land/tile_rivers.js'; import { LAKES, WATER_Y } from './src/land/spec.js'; import { buildChunk, gridHeight } from './src/land/build.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game', f), 'utf8')), OUT = path.join(HERE, 'out/river_edges');
 let failed = 0; const check = (what, ok, more = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${typeof more === 'string' ? more : JSON.stringify(more)}`); if (!ok) failed++; };
 const M = await code(), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), on = (x, y) => TILES.includes(`t_${String(Math.floor(x)).padStart(2, '0')}_${String(Math.floor(y)).padStart(2, '0')}`);
@@ -35,6 +35,20 @@ for (const r of spec.rivers.filter((r) => TILE_RIVERS[r.id])) {
   const pt = (s) => { let i = 1; while (i < P.length - 1 && S[i] < s) i++; const k = (s - S[i - 1]) / (S[i] - S[i - 1] || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k, P[i][2] / 1000]; };
   for (let s = 0.2; s < S[S.length - 1] - 0.2; s += 0.02) { const m = pt(s), w = Math.max(0.03, m[2] * 0.5), a = pt(s - w), b = pt(s + w); let d = Math.abs(Math.atan2(b[1] - m[1], b[0] - m[0]) - Math.atan2(m[1] - a[1], m[0] - a[0])); if (d > Math.PI) d = 2 * Math.PI - d; if (d > worst) { worst = d; at = [m[0].toFixed(2), m[1].toFixed(2)]; } }
   check(`${r.id}: no sharp corner`, worst < 1.25, { degrees: Math.round(worst * 57.3), at });
+}
+// the lakes of the story (land/spec.js LAKES): each lies whole on the open land, its place stands dry on the bank with the water in sight, and the coarser squares
+// further off (31 and 62 m; a phone has no more than the 31 m ones) show the water in the same place
+{
+  const land = new M.LandFn(spec), PLACE = { dvaipayana_lake: 'loc_dvaipayana_lake', dvaita_lake: 'loc_dvaita_lake', kamyaka_pool: 'loc_kamyaka_pool' };
+  for (const L of LAKES) {
+    const xs = L.pts.map((p) => p[0]), ys = L.pts.map((p) => p[1]), S = 0.004, C = new Map(), n = { water: 0, on_tiles: 0 }, both = { 64: 0, 32: 0, 16: 0 }, any = { 64: 0, 32: 0, 16: 0 }, home = spec.spots.find((p) => p[3] === PLACE[L.id]); let near = 1e9;
+    for (let x = Math.min(...xs) - 0.12; x < Math.max(...xs) + 0.12; x += S) for (let y = Math.min(...ys) - 0.12; y < Math.max(...ys) + 0.12; y += S) {
+      const wet = land.height(x, y) < WATER_Y; if (wet) { n.water++; if (on(x, y)) n.on_tiles++; near = Math.min(near, Math.hypot(x - home[0], y - home[1]) * 1000); }
+      for (const q of [64, 32, 16]) { const k = [Math.floor(x), Math.floor(y), q].join(); if (!C.has(k)) C.set(k, buildChunk(land, Math.floor(x), Math.floor(y), 1, q, 0, q === 64)); const drawn = gridHeight(C.get(k), x, y) < WATER_Y; if (wet && drawn) both[q]++; if (wet || drawn) any[q]++; }
+    }
+    const same = Object.fromEntries([64, 32, 16].map((q) => [q, +(both[q] / any[q]).toFixed(2)])), small = L.id === 'kamyaka_pool';          // (the pool is 40 m wide: 2 km off, in its forest, nobody sees it)
+    check(`${L.id}: whole on the open land, its place dry beside it, drawn in the same place from far`, n.water > 200 && !n.on_tiles && land.height(home[0], home[1]) > WATER_Y + 0.3 && near < 30 && same[64] > 0.85 && same[32] > (small ? 0.7 : 0.85) && (small || same[16] > 0.75), { water_m2: Math.round(n.water * S * S * 1e6), water_from_the_place_m: Math.round(near), drawn_alike: same });
+  }
 }
 if (process.env.RIVER_PICS) {
   fs.mkdirSync(OUT, { recursive: true }); const { serve } = await import('./serve.mjs'), require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }

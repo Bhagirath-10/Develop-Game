@@ -42,7 +42,7 @@ const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?a
 // tubes laid about his body, ring by ring.  (With a share by size for all of his twenty-five parts, hair layers, straps and rings among them, some thirty triangles
 // were left for the body: a turban floated over a chest that ended at the dhoti's hem.  Made light as a whole he was ragged at the coat and thin at the ankles)
 const HAIR = [0.03, 0.022, 0.018], BODY = /mb_|human\.body/i, NOT = /eyes|hair|moustache|rope|beard/i, NECK = /neck|spine\.00[45]$/i, HEAD = /head|face|jaw|chin|lip|nose|cheek|temple|\bear\b|brow|teeth|tongue|spine\.00[6-9]/i;
-const WEAR = [[/turban_0|turban(?!_rope)|cap\b|helm/i, 0.22], [/dhoti|antariya|lungi/i, 0.3]], HEAD_SHARE = 0.38, HELD_SHARE = 0.1, TUBES = 460;      // (TUBES: triangles of all the tubes and the shield; the shares are of the rest)
+const WEAR = [[/turban_0|turban(?!_rope)|cap\b|helm/i, 0.22], [/dhoti|antariya|lungi/i, 0.3]], HEAD_SHARE = 0.38, HELD_SHARE = 0.1, TUBES = 460, THIN = 270;      // (triangles of all the tubes and the shield, THIN for the men on horses and cars, who are never nearer than 10 m; the shares are of the rest)
 // a tube about the points of a body: at each ring's place (at: centre, dir: the way the limb runs there) as wide as the points near it, in each of its corners
 function tube(points, rings, sides, { grow = 0, reach = 0.05, ends = true } = {}) {
   const P = [], I = [], u = V(), v = V(), q = V();
@@ -91,11 +91,11 @@ function limbs(o, by, bones, spearSide, how, skin, head, piece) {
   for (const s of ['L', 'R']) {
     const a = [at(/^(DEF-)?upper_?arm/i, s), at(/^(DEF-)?fore_?arm/i, s), at(/^(DEF-)?hand/i, s)]; if (a.every(Boolean)) {
       a.push(a[2].clone().add(a[2].clone().sub(a[1]).setLength(0.17)));
-      piece(tube(all.arm[s], along(a, [[0, 0.1], [0, 0.65], [1, 0.05], [1, 0.45], [1, 0.95], [2, 0.5, { reach: 0.04 }], [2, 0.95, { reach: 0.05, scale: 0.8 }]]), 4), skin, s === spearSide ? 3 : 0);
+      piece(tube(all.arm[s], along(a, [[0, 0.1], [0, 0.65], [1, 0.05], [1, 0.45], [1, 0.95], [2, 0.5, { reach: 0.04 }], [2, 0.95, { reach: 0.05, scale: 0.8 }]].filter((_, i) => !how || ![0, 3, 5].includes(i))), how ? 3 : 4), skin, s === spearSide ? 3 : 0);
     }
     const l = [at(/^(DEF-)?thigh/i, s), at(/^(DEF-)?shin/i, s), at(/^(DEF-)?foot/i, s), at(/^(DEF-)?toe/i, s)]; if (l.every(Boolean)) {
       l[3].add(l[3].clone().sub(l[2]).setY(0).setLength(0.07)); const foot = all.leg[s].filter((q) => q.y < l[2].y + 0.02), part = how ? 0 : s === 'L' ? 1 : 2;
-      piece(tube(all.leg[s], along(l, [[0, 0.7], [1, 0.02], [1, 0.3], [1, 0.62], [1, 0.9], [1, 1.02]]), 5, { reach: 0.03 }), skin, part);
+      piece(tube(all.leg[s], along(l, [[0, 0.7], [1, 0.02], [1, 0.3], [1, 0.62], [1, 0.9], [1, 1.02]].filter((_, i) => !how || i !== 3)), how ? 4 : 5, { reach: 0.03 }), skin, part);
       if (foot.length) piece(tube(foot, [-0.08, 0.02, 0.12, 0.2].map((z, i) => ({ at: V(l[2].x, l[2].y * 0.5, l[2].z).addScaledVector(l[3].clone().sub(l[2]).setY(0).normalize(), z), dir: l[3].clone().sub(l[2]).setY(0), scale: i === 3 ? 0.8 : 1 })), 4, { reach: 0.04 }), skin, part);
     }
   }
@@ -103,7 +103,7 @@ function limbs(o, by, bones, spearSide, how, skin, head, piece) {
   const h = top.y - low.y, up = V(0, 1, 0), rings = [0.0, 0.25, 0.5, 0.75, 0.97].map((t) => ({ at: V(0, low.y + h * t, 0), dir: up, grow: t < 0.3 ? 0.04 : 0.016 })); rings.push({ at: V(0, top.y + 0.055, 0), dir: up, scale: 0.8, reach: 0.04, grow: 0.016 });      // (the hem lies over the top of the dhoti)
   const collar = all.neck.reduce((s, q) => s.add(q), V()).divideScalar(all.neck.length || 1), nape = all.neck.filter((q) => q.y < top.y + 0.1), mid = nape.length ? nape.reduce((s, q) => s.add(q), V()).divideScalar(nape.length) : collar;
   if (all.neck.length) rings.push({ at: V(mid.x, top.y + 0.075, mid.z), dir: up, reach: -1, wide: 0.075 });      // (the collar closes round the neck)
-  piece(tube(all.trunk, rings, 8, { reach: 0.06, ends: false }), [0.78, 0.78, 0.78], 0, 1);
+  piece(tube(all.trunk, how ? rings.filter((_, i) => i !== 1 && i !== 3) : rings, how ? 6 : 8, { reach: 0.06, ends: false }), [0.78, 0.78, 0.78], 0, 1);
   if (all.neck.length && head) piece(tube([], [V(mid.x, top.y + 0.03, mid.z), V(head.x, head.y, head.z)].map((q) => ({ at: q, dir: up, wide: 0.058 })), 6, { ends: false }), skin, 0);
 }
 async function make(g, ch, tris, how = null) {
@@ -133,7 +133,7 @@ async function make(g, ch, tris, how = null) {
     });
     if (parts.some((p) => p.cut)) for (let i = parts.length - 1; i >= 0; i--) if (!parts[i].share) parts.splice(i, 1);
     if (!parts.length) return null;
-    const cut = parts.some((p) => p.cut), goal = cut ? Math.max(200, tris - TUBES) : tris;
+    const cut = parts.some((p) => p.cut), goal = cut ? Math.max(230, tris - (how ? THIN : TUBES)) : tris;
     const areaAll = parts.reduce((s, p) => s + Math.sqrt(p.area), 0);
     // the spear's hand (the arm that thrusts in a fight), the hip the legs swing from
     let spearSide = 'R', hip = 0.92, hand = V(0.25, 1.05, 0.2), foreL = null;
@@ -177,7 +177,7 @@ async function make(g, ch, tris, how = null) {
       for (const pt of parts) {
         await pause();          // (one part a turn: no long frame while it is made)
         const held = KEEP.test(pt.name), n = pt.n;
-        const want = held && n <= 80 ? n : Math.max(4, Math.round(k * goal * (pt.share || Math.sqrt(pt.area) / areaAll)));
+        const want = held && n <= 80 ? n : Math.max(4, Math.round((pt.cut || WEAR[0][0].test(pt.name) ? 1 : k) * goal * (pt.share || Math.sqrt(pt.area) / areaAll)));
         pt.idx = lighten(pt, want); sum += pt.idx.length / 3;
       }
       if (sum <= goal * 1.1) break;

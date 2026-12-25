@@ -343,7 +343,7 @@ export function spawn(a, c) {
   if (!pos) pos = c.playerPosition();
   const isNpc = a.do === 'spawn_npc';
   const entityId = isNpc
-    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task })
+    ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task, faces: a.faces })
     : c.hub.world.spawnProp(a.model, pos, { localId: a.id, location: a.location });
   if (!entityId) { c.info('spawn of ' + a.id + ' failed'); return null; }
   const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, lastTaskAction: null };
@@ -561,6 +561,8 @@ class Unseen {
     this.seenCounter = this.seenFlag ? null : stageFail(c.stage, 'counter');
     this.halfFlag = PFirst(d, ...HALF) ?? (this.seenFlag ? this.seenFlag.split('.')[0] + '.half_seen' : null);
     const named = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : null);
+    // (they went home before: whoever told Kanaka's man that the ford is drowned meets nobody there)
+    const gone = P(d, 'watchers_skipped_if_flag'); if (gone && c.getFlag(gone)) for (const t of named(P(d, 'watchers')) ?? []) if (c.entitiesFor(t).length) ACTIONS.despawn({ do: 'despawn', id: t }, c);
     const w = named(P(d, 'watchers')) ?? named(P(d, 'patrols')) ?? (d.type === 'follow' && d.target ? [d.target] : null);
     if (w) { this.watchers = new Set(); for (const t of w) { for (const e of c.entitiesFor(t)) this.watchers.add(e.entityId); const id = c.entityIdOf(t); if (id) this.watchers.add(id); } }
     // PREVIEW: tell the page who watches and how fast the meter fills (the C# stealth lane owns this)

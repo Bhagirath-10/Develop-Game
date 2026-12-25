@@ -14,7 +14,7 @@ globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.nav
 globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
-const ENTRY = `export { plainClothes } from './src/game/townsfolk.js'; export { plainKind, plainProp, MUGGER_DEEP } from './src/game/prop_plain.js'; export { makeGharial, swimsAt } from './src/game/acting_animals.js'; export { Acting } from './src/game/acting.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
+const ENTRY = `export { plainClothes } from './src/game/townsfolk.js'; export { plainKind, plainProp, MUGGER_DEEP } from './src/game/prop_plain.js'; export { makeGharial, swimsAt } from './src/game/acting_animals.js'; export { Acting } from './src/game/acting.js'; export { propLook } from './src/game/prop_looks.js'; export { MissionWorld as SYS_W } from './src/game/systems.js'; export { isWhite, whiten } from './src/game/white_coat.js'; export { Mount, loadHorse } from './src/game/player/mount.js'; export { horsemanGeometry, chariotGeometry, soldierGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
 export { Tactics } from './src/game/player/tactics.js'; export { seenOnly, stepInView } from './src/render/in_view.js'; export { holdMesh, drawHeld } from './src/render/held.js'; export { LandTerrain as LAND } from './src/land/terrain.js'; export { crowd as CROWD, speaks, track, trackHorse, castSimple, drawFeet, updateCrowd, setCrowdPhone } from './src/render/crowd.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
@@ -31,6 +31,14 @@ const walk = (o, f) => { if (o && typeof o === 'object') { f(o); for (const v of
 
 // ---- the checks: name -> what is wrong (empty: nothing)
 const CHECKS = {
+  // Shona at the village well, Kritavarma at the camp's gate: the moon behind them, a black face in the middle of the picture
+  'who speaks outside by night has light in his face, and the ground, the day and the walk stay as they were (nf)': () => {
+    const body = src('render/look.js').match(/fillFaces\(k, open = false, back = 0\) \{[\s\S]*?\n  \}/)[0], cs = [...src('render/look.js').matchAll(/^const (ROOM_NIGHT|OPEN_NIGHT|OPEN_DAY) = .*?\};/gm)].map((x) => x[0]).join('\n');
+    const fill = new Function('THREE', `${cs}\nconst _sc = new THREE.Color(); return function ${body.replace('fillFaces', 'f')};`)(THREE), look = (byDay, k, open, back) => { const L = { bounceOf: 0.6, byDay, envLit: 1, sunColor: new THREE.Color(0.4, 0.5, 0.8), scene: {}, bounce: { intensity: 0, color: new THREE.Color(), groundColor: new THREE.Color() } }; fill.call(L, k, open, back); const B = L.bounce, lum = (c) => (c.r + c.g + c.b) * B.intensity; return { up: lum(B.color), under: lum(B.groundColor) }; };
+    const bad = [], walk0 = look(0, 1, false), out = look(0, 1, true), day = look(1, 1, true), day0 = look(1, 1, false), near = (a, b) => Math.abs(a - b) < 1e-6;
+    if (out.under < walk0.under * 3) bad.push(`a face gets ${out.under.toFixed(2)} from below, in the walk ${walk0.under.toFixed(2)}`); if (!near(out.up, walk0.up)) bad.push('the ground gets brighter in a scene'); if (!near(day.up, day0.up) || !near(day.under, day0.under)) bad.push('the day changes');
+    const sun = look(1, 1, true, 1), walk = look(1, 1, false, 1), night = look(0, 1, true, 1); if (sun.under < day0.under * 2 || !near(sun.up, day0.up)) bad.push('the sun behind him by day: no light in his face, or the ground is brighter'); if (!near(walk.under, day0.under) || !near(night.under, out.under)) bad.push('the sun\'s light in the walk or by night'); return bad;
+  },
   // the goal "Hide from the guard!" stood in 84 px, a word a line: a window of 800 x 360 without touch buttons (a phone with a controller)
   'the column of the goal is wide enough on every phone, with touch buttons and with a controller (goal)': (M) => {
     const bad = []; for (const [W, H] of [[640, 360], [740, 360], [800, 360], [844, 390], [915, 412], [932, 430], [1280, 720]]) for (const touch of [true, false]) for (const hud of [1, 1.3]) for (const l of [0, 44]) {
@@ -74,6 +82,29 @@ const CHECKS = {
   'the crocodile that comes at him swims on the river, not on its bed (swims)': (M) => { const bad = []; for (const bed of [-2, 0.3, 1.4]) { const o = M.makeGharial(), n = { animalId: 'gharial', animalObj: o, obj: { position: { y: bed } } }; M.Acting.prototype.animal.call({}, n, 0.03); o.updateMatrixWorld(true); const top = bed + new THREE.Box3().setFromObject(o).max.y, out = top - Math.max(0.65, bed); if (out < 0.1 || out > 0.45) bad.push(`bed at ${bed}: its back is ${out.toFixed(2)} m over the water`); } return bad; },
   'the crocodile is seen over the water (croc)': (M) => { const deep = /WATER_Y - MUGGER_DEEP/.test(src('game/systems.js')) ? M.MUGGER_DEEP : 9, g = M.plainProp('mugger'); g.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(g).max.y - deep; return top > 0.2 && top < 0.5 ? [] : [`its highest part is ${top.toFixed(2)} m over the water`]; },
   // a new name nobody gave a shape lies there as a sack: a crocodile, a seal, a spear and footprints were sacks of grain
+  // the epic's white horses were brown: every car had the same two horses
+  'a team the mission calls white, and Arjuna\'s, is white near and far, and all white teams share their materials (white)': async (M) => {
+    const bad = [], mesh = (name, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.9, 2.4).translate(0, 0.95, 0), mat); m.name = name; return m; }, bay = new THREE.MeshStandardMaterial({ name: 'horse' }), mane = new THREE.MeshStandardMaterial({ name: 'hair' });
+    const g = { scene: new THREE.Group().add(mesh('horse_LOD0', bay), mesh('mane_LOD0', mane), mesh('horse_LOD1', bay)), animations: [] }, hc = { base: '/', world: { animals: { src: new Map([['horse', { g }]]) } } }; await M.loadHorse('', hc.world);
+    const coat = async (o) => { await 0; await 0; await new Promise((r) => setTimeout(r)); const L = []; o.traverse((c) => { if (/_LOD\d/.test(c.name)) L.push(c.material); }); return { n: L.length, mats: [...new Set(L)], white: L.length > 0 && !L.includes(bay) && !L.includes(mane), brown: L.length > 0 && L.every((m) => m === bay || m === mane) }; };
+    let named = 0; for (const m of missions) for (const s of m.stages || []) for (const a of s.on_enter || []) if (/white/.test(a.model || '') && /hors|chariot/.test(a.model)) { named++; if (!M.isWhite(a.model, a.id)) bad.push(`${m.id} ${a.model}: not white`); } if (named < 10) bad.push(`only ${named} white teams found`);
+    const one = await coat(M.propLook('chariot_four_horse_white', hc)), two = await coat(M.propLook('chariot_horse_pair_white', hc)), own = await coat(M.propLook('chariot_two_horse_light', hc)), un = await coat(M.propLook('chariot_four_horse_white_unyoked', hc)), four = M.plainProp('horse_white', hc);
+    if (one.n !== 6 || !one.white || !two.white) bad.push('a white car has brown horses'); if (one.mats.length !== 2 || two.mats.some((x) => !one.mats.includes(x))) bad.push('white teams do not share their materials'); if (!own.brown) bad.push('every team is white'); if (un.n) bad.push('the unyoked car has a team'); if (!(await coat(four)).white) bad.push('a white horse that stands there is brown');
+    // Karna's empty car over its sunken wheel: its two horses are white too
+    { const s = await coat(M.plainProp('chariot_white_sunk_left', hc)); if (!s.white) bad.push('the horses before the sunken wheel are not white'); }
+    // men on cars: Arjuna, and Krishna who brings Arjuna's car; not Bhishma
+    const npcs = new Map(), A = Object.assign(Object.create(M.Acting.prototype), { g: { c: { heroControls: hc }, npcs }, mounted: { chariot: new Set() }, caps: { chariot: 9 }, counts: { chariots: 0 } });
+    for (const [npcId, model, want] of [['npc_arjuna', 'archer_chariot', 'white'], ['npc_krishna', 'charioteer_white_horses', 'white'], ['npc_arjuna', 'arjuna_war_white_horses', 'white'], ['npc_bhishma', 'elder_warrior_chariot', 'brown']]) { const n = { id: npcId, npcId, model, obj: new THREE.Group(), act: { baseH: 1.7 } }; A.mountChariot(n); if (!(await coat(n.obj))[want]) bad.push(`${npcId} ${model}: his team is not ${want}`); }
+    { const u = { id: 'u', npcId: 'npc_uttara', model: 'prince_charioteer', height: 1.7, obj: new THREE.Group(), rig: { root: new THREE.Group(), height: 1.7 } }; A.setup(u, { act: 'drive', mount: 'chariot', props: {} }); if (u.mountObj || u.drives !== 'npc_arjuna') bad.push('Uttara has a white car of his own beside Arjuna\'s'); }
+    // the hero takes the reins of the car that stood there: the same coat, and his own again on another one
+    const team = M.propLook('chariot_two_horse_light', hc); await coat(team); const H = Object.assign(Object.create(M.Mount.prototype), { chariot: { horses: team.userData.car.horses }, driving: true, h: { game: { props: new Map([[1, { localId: 'obj_karna_chariot', model: 'chariot_four_horse_white' }], [2, { localId: 'obj_other', model: 'chariot_two_horse_light' }]]) } } });
+    H.wanted = 'obj_karna_chariot'; await H.missionVehicle(H.wanted); if (!(await coat(team)).white) bad.push('the white team turns brown when he takes the reins'); H.wanted = 'obj_other'; await H.missionVehicle(H.wanted); if (!(await coat(team)).brown) bad.push('his own team stays white on another car');
+    // Karna goes off before him on the car that stood there; the hero keeps the reserve car he is on when the next goal names none
+    const car = { localId: 'obj_karna_chariot', model: 'chariot_four_horse_white_unyoked', look: new THREE.Group(), obj: new THREE.Group() }, K = { npcId: 'npc_karna', model: 'karna', obj: new THREE.Group() }, S = Object.assign(Object.create(M.SYS_W.prototype), { g: { c: { heroControls: hc }, npcs, props: new Map([[1, car]]), bus: { emit() {} } } });
+    S.upOn(K, null); if (!(await coat(K.obj)).white || car.obj.visible) bad.push('Karna drives before him with brown horses, or his car stands there a second time');
+    S.vehicle = 'obj_reserve_chariot'; Object.defineProperty(S, 'ctx', { value: { cleanup: [['obj_karna_chariot', 'chariot_four_horse_white'], ['obj_reserve_chariot', 'chariot_two_horse_light_anga']].map(([localId, model]) => ({ kind: 'prop', localId, model })) } }); S.entities = () => []; S.gap = () => {}; S.carHere = () => {}; S.mount({ type: 'drive_chariot' }); if (S.vehicle !== 'obj_reserve_chariot') bad.push(`from the reserve car he is put on ${S.vehicle}`);
+    return bad;
+  },
   'every name of a thing in the missions is known (names)': (M) => { const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); }); return names.size < 150 ? ['too few names'] : [...names].filter((n) => !M.propLook(n) && !/^(wooden_bird|arrow_group_\d+)$/.test(n) && M.plainKind(n).unknown); },
   // the shader's own line for a leg, worked out here for every leg of a horseman and a chariot at the widest step: it stays under the belly and nobody's foot leaves the horse
   'who is drawn into the sun\'s map is not a picture behind in the next one: the pictures are counted on after each (late)': () => (/scene\.onAfterRender = \(r\) => \{[^\n]*r\.info\.render\.frame\+\+/.test(src('render/look.js')) ? [] : ['the count is not moved on after a picture']),
@@ -119,6 +150,11 @@ const CHECKS = {
     const n = M.plainClothes({ root, far: { mesh: far, hide: [] } }), got = `${n} ${[...far.geometry.index.array].join('')} ${g.index.count} ${!!far.geometry.userData.runs}`; return got === '2 012 9 true' ? [] : [got]; },
   // the small things of a camp (o.far) are not drawn where they are two points high
   'the small things of a camp are left out far off, the others not (small)': (M) => { const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 2, 0.1, 900); cam.position.set(0, 1.5, 0); cam.lookAt(0, 1.5, -10); S.add(cam); const mk = (far) => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 3); [-50, -200, -400].forEach((z, i) => m.setMatrixAt(i, new THREE.Matrix4().setPosition(0, 0, z))); m.name = far ? 'fire' : 'tent'; S.add(m); M.seenOnly(m, 1, { far }); return m; }; mk(230); mk(0); S.updateMatrixWorld(true); M.stepInView(cam); const n = ['fire', 'tent'].map((k) => S.getObjectByName(k + '_seen').count).join(); return n === '2,3' ? [] : [n]; },
+  // the shader's own line for a leg, worked out here for every leg of a horseman and a chariot at the widest step: it stays under the belly
+  'the legs of the ranks\' horses stay on them (legs)': (M) => { const line = (/if \(aPart > 0\.5 && aPart < 2\.5\) (\{.*?\})(\s|$)/m.exec(src('game/army_look.js')) || [])[1]; if (!line) return ['the line is not found'];
+    const vec2 = (x, y) => ({ x, y }), rot2 = (q, a) => ({ x: q.x * Math.cos(a) - q.y * Math.sin(a), y: q.x * Math.sin(a) + q.y * Math.cos(a) }), step = new Function('transformed', 'aPart', 'sw', 'uHip', 'vec2', 'rot2', 'sin', 'cos', line.replace(/\b(float|vec2) (?=\w+ =)/g, 'let ')), bad = [];
+    for (const k of ['horsemanGeometry', 'chariotGeometry']) { const g = M[k](), P = g.attributes.position, A = g.attributes.aPart; let up = 0, far = 0, legs = 0; for (const sw of [-0.5, 0.5]) for (let i = 0; i < P.count; i++) { const part = A.getX(i); if (part < 0.5 || part > 2.5) continue; legs++; const t = { x: P.getX(i), y: P.getY(i), z: P.getZ(i) }; step(t, part, sw, 0.95, vec2, rot2, Math.sin, Math.cos); up = Math.max(up, t.y - Math.max(1.1, P.getY(i))); far = Math.max(far, Math.abs(t.z - P.getZ(i)) - 0.55, -t.y - 0.05); }
+      if (!legs || up > 0.02 || far > 0) bad.push(`${k}: ${legs} corners, ${up.toFixed(2)} m over the belly, ${far.toFixed(2)} m from its horse`); } return bad; },
   'only what the camera looks at goes to the graphics card (inview)': (M) => { const bad = [], S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 2.2, 0.1, 900), n = 400, m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshBasicMaterial(), n), off = { x: 0 }; S.add(cam, m); m.name = 'ranks';
     for (let i = 0; i < n; i++) m.setMatrixAt(i, new THREE.Matrix4().setPosition(Math.sin(i * 2.4) * (3 + i * 0.4), 0, Math.cos(i * 2.4) * (3 + i * 0.4))); m.setColorAt(0, new THREE.Color()); M.seenOnly(m, 1.5, { key: () => off.x.toFixed(0), shift: (i, o) => { if (i === 7) return null; o.x = off.x; return o; } });
     let most = 0, sum = 0, looks = 0; const f = new THREE.Frustum(), p = new THREE.Vector3(), q = new THREE.Matrix4();
@@ -135,6 +171,8 @@ const CHECKS = {
   // the ranks' horsemen and chariots are seen from a few metres too: rounded shapes, not plain boxes, and none is drawn round the camera's eye
   'no crates among the armies (army)': (M) => { const bad = [], share = (g) => { const p = g.attributes.position, n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let flat = 0, all = 0; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); n.crossVectors(b.sub(a), c.sub(a)); const s = n.length(); if (!s) continue; n.divideScalar(s); all += s; if (Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)) > 0.999) flat += s; } return flat / all; };
     for (const k of ['horsemanGeometry', 'chariotGeometry']) { const g = M[k](), s = share(g), t = g.attributes.position.count / 3; if (s > 0.5) bad.push(`${k}: ${Math.round(s * 100)} of 100 of it are the sides of boxes`); if (t > 1000) bad.push(`${k}: ${t} triangles`); }
+    // (the crew in the small car stand on its floor, as tall as the men on foot: they grew by a head when the real ones took their place)
+    const head = (g) => { const P = g.attributes.position, C = g.attributes.color; let y = 0; for (let i = 0; i < P.count; i++) if (Math.abs(C.getX(i) - 0.27) + Math.abs(C.getY(i) - 0.12) < 0.02) y = Math.max(y, P.getY(i)); return y; }, tall = head(M.chariotGeometry()) - 0.8, foot = head(M.soldierGeometry(true)); if (!(foot > 1.4) || Math.abs(tall - foot) > 0.12) bad.push(`the crew of a car are ${tall.toFixed(2)} m tall, the men on foot ${foot.toFixed(2)}`);
     const mk = src('game/army.js').match(/mk\('(chariot|horse|elephant)', \w+, [\d.]+, \d+, \d+, [\d.]+\)/g) || []; if (mk.length !== 3 || mk.filter((x) => / 1\)$/.test(x)).length !== 2) bad.push('a plain horseman or chariot is drawn nearer than 10 m, or 14 m in a scene'); if (!/MeshStandardMaterial/.test(src('game/army_look.js').split('export function armyMaterial')[1])) bad.push('the ranks get no light of the sky');
     // (who is drawn: in a scene decided once per shot, whole or not; in play a grain while he walks, none a second after he stands)
     const U = M.armyUniforms(), S = {}, o = V(5, 0, 0), run = (n, scene, at, step = 0, off = 0) => { const p = at.clone(); for (let i = 0; i < n; i++) { p.x += step; o.x += off; M.eyeStep(U, S, p, scene, o, o, 1 / 30); } return p; };
@@ -209,8 +247,8 @@ const CHECKS = {
 };
 const said = console.log; const quiet = async (f) => { console.log = () => {}; try { return await f(); } finally { console.log = said; } };
 let bad = 0; const say = (ok, t, x) => { if (!ok) bad++; said(`${ok ? 'PASS' : 'FAIL'} ${t}${x && x.length ? ' ' + JSON.stringify(x.slice(0, 12)) : ''}`); };
-const run = (M, n) => { try { return CHECKS[n](M); } catch (e) { return ['error: ' + e.stack.split('\n').slice(0, 3).join(' ')]; } };
-const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (const n of names) { const r = run(M, n); say(!r.length, n, r); }
+const run = async (M, n) => { try { return await CHECKS[n](M); } catch (e) { return ['error: ' + e.stack.split('\n').slice(0, 3).join(' ')]; } };
+const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (const n of names) { const r = await run(M, n); say(!r.length, n, r); }
 
 // ---- each repair taken out: its check fails
 const CUTS = [
@@ -241,6 +279,15 @@ const CUTS = [
   ['away', 'render/crowd.js', 'mesh.onBeforeRender = mesh.onBeforeShadow = on;', ''],
   ['away', 'render/crowd.js', 'if (cut) cut.setDrawRange(0, Infinity);', ''],
   ['held', 'render/held.js', 'm.layers.mask = room ? 0 : 1;', ''],
+  ['white', 'game/prop_looks.js', 'white ? whiten(x.o) : x.o', 'x.o'],
+  ['white', 'game/acting.js', "whiteCar(n)", 'false'],
+  ['white', 'game/acting.js', ", npc_uttara: 'npc_arjuna'", ''],
+  ['white', 'game/player/mount.js', 'this.coat(isWhite(p && p.model, id));', ';'],
+  ['white', 'game/white_coat.js', 'white.set(m, w); ', ''],
+  ['white', 'game/prop_looks.js', "propLook('chariot_race', hc, white)", "propLook('chariot_race', hc)"],
+  ['white', 'game/systems.js', 'if (!v && this.vehicle && !this.ox', 'if (false'],
+  ['white', 'game/prop_plain.js', ": /white/.test(model)) whiten(h.o)", ': /white/.test(model)) 0'],
+  ['white', 'game/prop_plain.js', 'if (isWhite(model)) whiten(h.o)', 'if (isWhite(model)) 0'],
   ['small', 'render/in_view.js', 'if (dist > (o.far || Infinity)) continue;', ''],
   ['feet', 'render/crowd.js', 'room && shown', 'room'],
   ['feet', 'render/crowd.js', '!c || c.userData.city', '!c'],
@@ -251,7 +298,7 @@ const CUTS = [
   ['whole', 'render/crowd.js', '(crowd.simple || 0) * WHOLE', '0'],
   ['army', 'game/army_look.js', "if (!scene || cut) {", "if (true) {"],
   ['army', 'game/army_look.js', "S.still > 1 ? -5 : 5", "5"],
-  ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],
+  ['army', 'game/army_look.js', "...horse(0, 0), saddleGeometry", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), saddleGeometry"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
   [13, 'game/hud.js', 'plain(id, this.lang); return', "''; return"],
@@ -264,5 +311,5 @@ const CUTS = [
   ['S3', 'render/quality.js', 'shadowMap: 2048 /* (15 cm', 'shadowMap: 1024 /* (15 cm'],
   ['S6', 'game/autopilot_walk.js', 'if (this.built !== built) {', 'if (false) {'],
 ];
-if (process.env.PROVE !== '0') for (const [row, ...cut] of CUTS) { const n = names.find((x) => x.endsWith(`(${row})`)); let r; try { r = run(await quiet(() => code(cut)), n); } catch (e) { say(false, `row ${row}: ${e.message}`); continue; } say(r.length > 0 && !/^error/.test(r[0]), `row ${row}: with the repair taken out the check fails`, r); }
+if (process.env.PROVE !== '0') for (const [row, ...cut] of CUTS) { const n = names.find((x) => x.endsWith(`(${row})`)); let r; try { r = await run(await quiet(() => code(cut)), n); } catch (e) { say(false, `row ${row}: ${e.message}`); continue; } say(r.length > 0 && !/^error/.test(r[0]), `row ${row}: with the repair taken out the check fails`, r); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

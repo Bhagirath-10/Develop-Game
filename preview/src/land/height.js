@@ -9,7 +9,7 @@
 // valley that widens in the hills; shallow at the fords), a moat round the walled towns, and at last blended into
 // the built tiles' own edges (their ground as built, sampled when a tile loads), so the two meet without a step.
 import { vnoise, fbm, ridged, smooth, lerp, clamp, hash2 } from './noise.js';
-import { DOMAIN, WATER_Y, ROAD_HALF } from './spec.js';
+import { DOMAIN, WATER_Y, ROAD_HALF, LAKES } from './spec.js';
 
 // per biome: hills (m), how ridged, their size (1/km), trees (0..1), fields (0..1), dunes, gullies, mountains, colour (sRGB)
 const B = {
@@ -45,7 +45,7 @@ export class LandFn {
     for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [], spit: [] };
     this.tiles = [];                     // loaded built tiles: { id, x, y, edges: { S, N, W, E: Float32Array(n) }, col }
     // river legs: [ax, ay, bx, by, half width a, half width b (km), valley reach (km)]
-    for (const r of spec.rivers) for (let i = 0; i < r.pts.length - 1; i++) {
+    for (const r of [...spec.rivers, ...LAKES]) for (let i = 0; i < r.pts.length - 1; i++) {
       const a = r.pts[i], b = r.pts[i + 1];
       const leg = { ax: a[0], ay: a[1], bx: b[0], by: b[1], wa: Math.max(0.014, a[2] / 2000), wb: Math.max(0.014, b[2] / 2000), river: r };
       // how far the valley reaches: as far as the land beside it stands above the valley's sides
@@ -70,7 +70,7 @@ export class LandFn {
     for (const p of spec.pois) this.index({ ax: p.x, ay: p.y, bx: p.x, by: p.y, p }, 'sett', 0.08);
     for (const f of spec.fords) this.index({ ax: f.x, ay: f.y, bx: f.x, by: f.y, f }, 'ford', f.r + 0.02);
     // the places missions use: never under water (a landing of earth where one lies in a river, doc 20 #9)
-    for (const p of spec.spots || []) if (!p[6]) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1], green: !!p[5] }, 'spot', 0.02);
+    for (const p of spec.spots || []) if (!p[6]) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1], green: !!p[5], trod: p[7] || 0 }, 'spot', 0.02);
     // the levelled height of each place: the land's own height at its middle (no river, no level), not under the plain
     const o = {};
     for (const s of spec.settlements) { this.macro(s.x, s.y, o); s.h = Math.max(3.5, o.h - o.small); }

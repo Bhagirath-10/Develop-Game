@@ -8,6 +8,12 @@
 //   - a blow that is blocked or dodged leaves him open: now the fists count double.  Against his guard they do little,
 //     so only tapping Strike takes long and puts the hero on the ground once or twice
 //   - the ones who went down stand up when it is over (and walk off, comings.js)
+// "Fists only" in a later fight (the words say so, test_fists.mjs holds words and rule together) is no lesson: they fight as ever
+// (tactics.js), but without weapons.  "fists": "all", nobody has one; "mine", only the hero puts his away (the other has a knife or
+// a staff by the story).  "weapons_allowed": what he may hold all the same (the goad of a driver).  "unarmed": true, the men have
+// none, and his own does not come out by itself: if he draws it, that is his deed (params.weapon_drawn_flag).
+// Three numbers of such a fight, where the usual ones do not fit it: "men_hp" and "men_poise" (tactics.js KINDS: what a man stands,
+// and what it takes to make him reel), "blow" (what is left of his blow in a fight nobody dies in, 0.5 without it).
 import * as THREE from 'three';
 import { W } from './words.js';
 import { glow } from '../../ui/glow.js';
@@ -30,7 +36,7 @@ export class FairFight {
     this.h = h; this.g = h.game; this.men = []; this.turn = null; this.rest = 0; this.down = null; this.stopped = 0; this.downs = 0; this.talked = 0;
     const g = this.g, sys = g.sys;
     const hurt = sys.hurtHero.bind(sys);
-    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; return hurt(this.mine ? n : n * FAIR.soft); };
+    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule(); return hurt(this.mine ? n : n * ((R && R.params.blow) || FAIR.soft)); };
     const task = sys.npcTask.bind(sys);
     sys.npcTask = (n, hero, dt) => (n.task === 'fight_player' && n.loaded && !n.ai && !n.down && !n.dead && this.isMan(n) ? this.move(n, hero, dt) : task(n, hero, dt));
     g.bus.on('MissionRetry', () => this.clear());
@@ -42,12 +48,20 @@ export class FairFight {
     return o ? o.def : null;
   }
   on() { return !!this.objective(); }
-  fists() { const d = this.objective(); return d && d.params.fists ? d : null; }
+  fists() { const d = this.objective(); return d && d.params.fists === true ? d : null; }          // (the lesson)
+  // the goal of a fight with fists, a lesson or not, to the death or not
+  rule() { const sys = this.g.sys; if (this.g.coldFight || !sys.ctx) return null; const o = sys.activeDefeat().find((x) => { const p = x.def.params || {}; return p.fists || p.unarmed === true; }); return o ? o.def : null; }
+  // the numbers of his fight, if the mission gives any
+  numbers(n) { const d = this.rule(); return d && this.g.sys.defeatEntities(d).includes(n) ? d.params : {}; }
+  // does this man fight with empty hands?  (tactics.js asks before he takes his weapon)
+  empty(n) { const d = this.rule(); return !!d && (d.params.fists === 'all' || d.params.unarmed === true) && this.g.sys.defeatEntities(d).includes(n); }
+  // may the hero hold what he has drawn?
+  mayHold(w) { const d = this.rule(); return !d || !d.params.fists || (d.params.weapons_allowed || []).includes(w); }
   isMan(n) { const d = this.fists(); if (!d) return false; if (!this.men.includes(n)) { if (!this.g.sys.defeatEntities(d).includes(n)) return false; this.join(n); } return true; }
   join(n) { if (!this.men.length) { this.rest = FAIR.firstS; this.talked = 0; } this.men.push(n); n.unarmed = true; n.hp = Math.min(n.hp ?? 100, FAIR.hp); n.fair = { phase: 'wait', t: 0, side: this.men.length % 2 ? 1 : -1 }; n.hitT = 2; if (n.act) n.act.id = null; this.disarm(n); }     // (his act begins again: the spear leaves his hand)
   // some bodies carry their weapon in the model itself (a guard's spear): out of sight for the fight
   disarm(n) {
-    n.fairHid = []; if (!n.rig) return;
+    n.fairHid = n.fairHid || []; if (!n.rig) return;
     n.rig.root.traverse((o) => { if (o.isMesh && o.visible && (WEAPON.test(o.name) || WEAPON.test((o.material && o.material.name) || ''))) { o.visible = false; n.fairHid.push(o); } });
   }
   arm(n) { for (const o of n.fairHid || []) o.visible = true; n.fairHid = null; n.unarmed = false; }
@@ -116,6 +130,13 @@ export class FairFight {
       g.hud.showHint(this.w('fair_down'), FAIR.downS + 0.6);
     }
     if (this.down) this.lie(dt);
+    // no lesson, but fists only: his weapon goes back as soon as he draws it, theirs are not there
+    const R = this.rule(), drawn = h.weapons.drawn && h.weapons.current;
+    if (R && R.params.fists !== true) {
+      if (drawn && !this.mayHold(drawn)) { h.weapons.holster(); h.say('fair_fists', 2); }
+      for (const n of g.npcs.values()) if (n.rig && !n.gone && n.fairRig !== n.rig && this.empty(n)) { n.unarmed = true; n.fairRig = n.rig; if (n.act) n.act.id = null; this.disarm(n);
+        const T = n.tac; if (T && T.K.weapon && T.K.weapon !== 'fists') { T.K = { ...T.K, weapon: 'fists', shield: false }; for (const x of [T.blade, T.shield, T.bow]) if (x) x.visible = false; } }          // (he had it from a fight before this one)
+    }
     if (this.fists() && !this.down) {
       if (h.weapons.drawn) { h.weapons.holster(); h.say('fair_fists', 2); }
       if (!this.stopped) glow(h.ui, h.melee.blocking ? null : 'block'); else if (this.stopped > 0 && !this.told) { this.told = true; glow(h.ui, null); }

@@ -853,6 +853,17 @@
           "task": "follow_player"
         },
         {
+          "do": "despawn",
+          "id": "herd"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herd",
+          "npc": "npc_cow",
+          "model": "herd_x80",
+          "location": "loc_banganga_herd"
+        },
+        {
           "do": "spawn_npc",
           "id": "raiders_ford",
           "npc": "npc_s_samshaptaka",

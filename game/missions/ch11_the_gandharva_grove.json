@@ -482,7 +482,10 @@
           "target": "obj_prisoner_bonds",
           "count": 6,
           "location": "loc_gandharva_grove",
-          "radius_m": 60
+          "radius_m": 60,
+          "params": {
+            "apart_m": 7
+          }
         },
         {
           "id": "ladies",

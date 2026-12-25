@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { carWay } from './autopilot_car.js';
 import { groundOf } from './nav.js';
-import { lane } from './set_down.js';
+import { lane, parkAt } from './set_down.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -61,7 +61,10 @@ export class Feet {
     const r = this.reach(p); if (!r.pts) { this.refuse(p, r.why, 'long road'); return 0; } const W = this.ways, pts = [this.g.heroF0(), ...r.pts]; let m = left, i = pts.length - 1;
     while (i > 0 && d2(pts[i], pts[i - 1]) < m) { m -= d2(pts[i], pts[i - 1]); i--; } let q = null;
     for (; i > 0; i--, m = 0) { const d = d2(pts[i], pts[i - 1]); for (; m <= d && d > 0; m += 10, left += 10) { q = V(pts[i].x + (pts[i - 1].x - pts[i].x) * m / d, 0, pts[i].z + (pts[i - 1].z - pts[i].z) * m / d); const k = W.km(q); if (!W.walls.wet(k.x, k.y)) break; q = null; } if (q) break; }
-    if (!q || r.len - left < 50) return 0; this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
+    if (!q || r.len - left < 50) return 0; const M = this.ctl && this.ctl.mount;
+    // (a team stands where the whole of it has room, its noses along the way)
+    if (M && M.driving && M.chariot) { const b = pts[i] && d2(pts[i], q) > 1 ? pts[i] : pts[i + 1], s = this.g.state, S = b && parkAt(this.g, this.g.onGround(q), Math.atan2(b.x - q.x, b.z - q.z), 'team', 9); if (S) { q = S.at; M.chariot.yaw = s.yaw = s.camYaw = S.yaw; } }
+    this.put(this.g.onGround(q)); this.jumps.made++; return r.len - left;
   }
   // is the straight line free for what he has under him: a man, or a team a metre and more to each side (a gate's tower stood 0.9 m into its way)
   sees(a, b, pad) {

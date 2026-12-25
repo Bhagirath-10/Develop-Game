@@ -89,7 +89,7 @@ async function look(cut, quiet) {
 let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
 // (reached by water only, and meant so: an island, a ferry's middle; each with its reason)
 // places in the water that are meant so, each with its reason: from the bank he swims there, not farther than so many metres and through no wall
-const WATER = { loc_hastina_child: [80, 'the child is swept off the steps, he swims to it'], loc_hastina_current: [SWIM_M, 'the middle of the stream: where the swept men and the pot drift to'] };
+const WATER = { loc_hastina_child: [80, 'the child is swept off the steps: 95 m along the bank, chest deep'], loc_hastina_current: [SWIM_M, 'the middle of the stream: where the swept men and the pot drift to'] };
 const r = await look(null);
 if (!r) console.log("skipped: the town's real tiles are not at hand");
 else {

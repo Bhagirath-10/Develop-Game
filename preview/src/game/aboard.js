@@ -4,6 +4,7 @@
 // who stand apart), when the player gets off, or when he has to walk, fight or flee.
 // The floor holds two at the sides; a third stands behind them at the open back, and the two then stand further forward.  A fourth
 // keeps by the chariot as before (systems.js keepNear).  Check: test_aboard.mjs.
+import { onDry, ANKLE } from './dry_ground.js';
 import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
 import { plainProp } from './prop_plain.js';
@@ -45,7 +46,7 @@ export class Aboard {
     const S = this.on.get(n); if (!S) return; this.on.delete(n); if (n.gone) return;
     const g = this.sys.g, m = g.c.heroControls.mount, car = m && m.chariot, [side, back] = [[1.9, 0], [-1.9, 0], [0, 2]][S.place], sin = Math.sin(car && car.yaw), cos = Math.cos(car && car.yaw);          // each to his own place: beside the one wheel, the other, behind the car
     if (!car) { this.sys.moveThing(n, g.onGround(n.pos.clone())); return; }
-    const p = car.pos.clone().sub(g.root.position).add(V(cos * side - sin * back, 0, -sin * side - cos * back)); this.sys.moveThing(n, g.onGround(g.free(p, 3, 0.4)));
+    const p = car.pos.clone().sub(g.root.position).add(V(cos * side - sin * back, 0, -sin * side - cos * back)); this.sys.moveThing(n, onDry(g, g.onGround(g.free(p, 3, 0.4)), ANKLE));          // (the car stood at a ferry, and the old king got down into the river)
   }
   // params.cargo of a drive, one who is brought home dead ("..._body"): he lies under a cloth on a board at the driver's right,
   // from the front rail out over the open back, as long as that goal is open
@@ -79,7 +80,7 @@ export class Aboard {
   }
   off() {
     const D = this.held; if (!D) return; this.held = null; const g = this.sys.g; if (D.lead && D.lead.rig) { const r = D.lead.rig.root.position; r.x = r.z = 0; }
-    let k = 1; for (const [n, task] of D.men) { n.reins = false; if (n.task === null) n.task = task; if (g.acting) g.acting.stop(n.id); if (n.gone) continue; this.sys.moveThing(n, g.onGround(g.free(D.at.clone().add(V(Math.cos(D.yaw) * 1.9 * k, 0, -Math.sin(D.yaw) * 1.9 * k)), 3, 0.4))); k = -k; }
+    let k = 1; for (const [n, task] of D.men) { n.reins = false; if (n.task === null) n.task = task; if (g.acting) g.acting.stop(n.id); if (n.gone) continue; this.sys.moveThing(n, onDry(g, g.onGround(g.free(D.at.clone().add(V(Math.cos(D.yaw) * 1.9 * k, 0, -Math.sin(D.yaw) * 1.9 * k)), 3, 0.4)), ANKLE)); k = -k; }
   }
   // every logic step, after the people and the chariot have moved
   update(dt) {

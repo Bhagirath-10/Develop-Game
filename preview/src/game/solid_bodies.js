@@ -53,7 +53,7 @@ export function listBodies(c, range = 45, out = []) {
     for (const n of g.npcs.values()) {
       if (n.gone || !n.obj) continue;
       _v.copy(n.pos).add(g.root.position); if (!near(_v)) continue;
-      const down = !!(n.down || n.dead);
+      const down = !!(n.dead || (n.down && !n.fled));          // (who got away counts as beaten, and runs on: nobody lays him flat)
       out.push({ id: 'mission:' + n.id, kind: 'mission', name: n.npcId || n.localId || n.id, pos: _v.clone(), yaw: n.yaw, h: n.height || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting ? 'sit' : 'stand',
         obj: n.obj, rig: n.rig, ref: n, loaded: !!n.loaded, hiddenBody: !n.loaded || n.obj.visible === false || !!n.borne,
         seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.reins || !!n.mounted || !!n.rideOn || !!(n.folk && n.folk.G.boat) || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),

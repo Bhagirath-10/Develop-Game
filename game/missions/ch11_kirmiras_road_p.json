@@ -268,6 +268,7 @@
       "id": "banyan_night",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_night_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",
           "hour": 18

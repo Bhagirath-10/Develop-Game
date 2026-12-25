@@ -62,6 +62,7 @@ Rank = how many of the 772 pictures show it, and how bad it looks.
 | 29 | The seller shows the buyer his back | `[dev] realplay/first_23_before_talk.png`, `[ui6/realplay2] roamfix/desk_stall_prompt.png` (5) | market | meant: he looks away now and then so that a thief has a chance (`economy.js` `away`), but also when the hero stands at the counter to buy | nobody's: a design question | **repaired**: he looks at who comes to his counter, and turns to his side, not his back (`economy.js` `watch`) |
 | 30 | Two lamp flames hang in the air with no lamp | `[ui5/roamfix2] opening/phone_02_fight_wave2.png`, `[dev] realplay/first_07_fight_wave2.png` (4) | the opening fight | the glow is there, the post is too dark or missing (**guess**) | ui9/feel | **repaired**: the flames were burning cloth on the ground with nothing under them; a charred heap lies there now (`ui/story.js`). `test_flames.mjs` asks 77 story places with 1,163 flames, and the things of the missions: under each flame stands what holds it |
 | 31 | The blouse shows through the veil in ragged patches at the shoulders | GitHub `market` part `women`, Dec 23: `women_a_800.png`, `women_b_800.png` (4 of 12 women) | market, close by | the veil lies nearer to the body than the sleeve does (**guess**) | clothes | **repaired**: the veil lies whole over blouse and shoulders on every full body (`market` part `women`, Dec 23, six women from three sides); a thin slit is left on the simple far copies, which nobody sees from close |
+| 32 | White stripes one to three pixels wide on the skirts and light outlines round people, whole and simple figures alike | row of ten people, phone step 0 at 3 points a pixel, Dec 25 | people close by, sun low | the rim light (`render/feel_look.js` RIM) makes the outlines: gone without it. The stripes in the folds stay without the rim light and without the lining: folds of white cloth in the low sun (**guess**) | nobody's | left as it is: it reads as a low sun |
 
 Small ones: "New mission" card said "Deed scouting." and "Go to  · Field village" (**fixed on ui10/eyes**, Hindi too, and
 "Day 13." alone now says what happens that day); a subtitle 28 px under the talk menu on a 640 px phone (old; **fixed on
@@ -90,6 +91,14 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
   Rows 10, 15 and 26 may be milder for a player who walks.
 - Real light and speed: every picture was drawn by software (SwiftShader), many at the low step.
 - Sound, and Hindi text beyond "it fits".
+
+## Loads that were asked about
+
+- **ch17, the night under the banyan**: inside the limit of 495,000 triangles and 99 draws (`?q=phone&step=0` and `1`,
+  software drawing, 25 Dec; triangles / draws at step 0, then step 1). The watch from the car 157,254 / 55, 113,946 / 43.
+  The scene's first picture 201,541 / 73, 187,867 / 69. The walk to the two sleepers 195,023 / 68, 160,528 / 58. The
+  owl, the crows and their branches are 3,640 of the triangles, in one draw. (`?q=low` is the weak computer's setting,
+  not a phone's: there the same pictures have 498,000 to 619,000. Measure with `q=phone`.)
 
 ## So that it does not happen again
 

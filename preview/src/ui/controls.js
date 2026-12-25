@@ -91,6 +91,7 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 .hc-prompt.on { display: block; } .hc-prompt kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 6px; margin-right: 8px; border-radius: 4px; background: var(--hud-ink); color: #1b140d; font: 700 12px/1.4 system-ui; }
 .g-right .hc-prompt { position: static; }
 .hc-ring { position: fixed; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid #ff7a52; border-radius: 50%; box-shadow: 0 0 6px #000; display: none; }
+body:has(#game-ui.cine) .hc-ring { visibility: hidden; }          /* (no aim ring over a scene) */
 .hc-ring.on { display: block; } .hc-ring::after { content: ""; position: absolute; left: 50%; top: -9px; border: 6px solid transparent; border-top-color: #ff7a52; transform: translateX(-50%); }
 .hc-mark { position: fixed; width: 18px; height: 18px; margin: -9px 0 0 -9px; transform: rotate(45deg); border: 2px solid #ff3b2a; background: rgba(255,59,42,0.35); box-shadow: 0 0 6px #000; }
 .hc-focus { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(60,70,90,0.08) 30%, rgba(15,22,40,0.62)); box-shadow: inset 0 0 0 3px rgba(143,195,255,0.35); display: none; }

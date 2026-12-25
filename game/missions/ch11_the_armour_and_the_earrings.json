@@ -263,7 +263,7 @@
       "id": "child_in_river",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "child_town", "location": "loc_hastina_child" },
+        { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "boy_child_lying", "location": "loc_hastina_child" },
         { "do": "start_timer", "timer": "child", "seconds": 70 },
         { "do": "start_timer", "timer": "child_fast", "seconds": 45 },
         { "do": "play_dialogue", "conversation": "c_child" }
@@ -278,7 +278,7 @@
             "hi": "एक बच्चा धारा में फिसला! दौड़ो!"
           },
           "location": "loc_hastina_child",
-          "radius_m": 8
+          "radius_m": 4
         }
       ],
       "fail": [
@@ -292,6 +292,28 @@
         }
       ],
       "on_exit": [{ "do": "stop_timer", "timer": "child_fast" }],
+      "next": "child_out"
+    },
+    {
+      "id": "child_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "carry_child",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.carry_child",
+            "en": "Lift him out of the water. Carry him to the steps.",
+            "hi": "उसे पानी से उठाओ। सीढ़ियों तक ले चलो।"
+          },
+          "target": "obj_river_child",
+          "location": "loc_hastina_steps",
+          "radius_m": 8,
+          "count": 1,
+          "params": { "carry": true }
+        }
+      ],
       "next": "the_brahmin"
     },
     {

@@ -12,6 +12,7 @@ import { releaseBody } from '../people.js';
 import { heroKit } from '../ui/saves_safe.js';
 import { access } from '../ui/access.js';
 import { audio } from '../audio/audio.js';
+import { darkUntil } from './dark.js';
 import { HeroWheel } from '../ui/hero_wheel.js';
 import { HORSE_STAMINA } from './player/mount.js';
 import { TAKEDOWN } from './player/acts.js';
@@ -131,7 +132,10 @@ export class Heroes {
       w.init(); this.prepared = null;
       return true;
     })();
-    this.bodyP = p; return p;
+    this.bodyP = p;
+    // (no camera goes up over the change, a retry or a check that plays by itself: the wrong hero is not seen, and the scene that begins waits for the right one)
+    if (!gate && !this.flight && id !== this.bodyId && this.charOf(id)) darkUntil(this.g, p);
+    return p;
   }
   ready() { return this.bodyP || Promise.resolve(true); }
 

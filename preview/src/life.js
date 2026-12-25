@@ -4,7 +4,7 @@
 // (every 8 m of movement). Animals are NearAnimals below.
 import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
-import { gltfLoader } from './gltf.js';
+import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
 import { sightCut } from './render/sightcut.js';
@@ -26,8 +26,9 @@ export class NearProps {
     // (a model still to come in the phone app's download is added when it is in: onLate, World.startLife)
     this.loading = Promise.all(lib.catalogue.map((p) => {
       const url = base + lib.dir + p.id + '.glb', here = content.has(url);
-      const one = loadGLB(url).then((g) => { this.add(p.id, g); if (!here && this.onLate) this.onLate(); }).catch(() => null);
-      return here ? one : null;
+      // (lost with the line: every half minute again, ten times; the jars and baskets of that kind were missing in every street)
+      const get = (n) => loadGLB(url).then((g) => { this.add(p.id, g); if ((!here || n) && this.onLate) this.onLate(); }).catch((e) => { if (lineLost(e) && n < 10) setTimeout(() => get(n + 1), 30000); return null; });
+      const one = get(0); return here ? one : null;
     })).then(() => { this.ready = true; });
   }
 
@@ -116,7 +117,7 @@ export class NearAnimals {
       this.src.set(id, { g, clips: a.clips || {} });
       if (late && this.onLate) this.onLate();
       return this.src.get(id);
-    }).catch(() => null));
+    }).catch(() => { setTimeout(() => this.asked.delete(id), 20000); return null; }));          // (it did not come: the next who wants one after a while asks again)
     return this.asked.get(id);
   }
 

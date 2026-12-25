@@ -418,7 +418,8 @@
           },
           "target": "npc_x_war_mare",
           "location": "loc_potters_field_end",
-          "radius_m": 9
+          "radius_m": 9,
+          "params": { "plough": true }
         }
       ],
       "next": "seed"
@@ -450,7 +451,8 @@
           },
           "target": "npc_x_enemy_wrestler",
           "location": "loc_potters_field_end",
-          "radius_m": 9
+          "radius_m": 9,
+          "params": { "plough": true }
         }
       ],
       "next": "seed"
@@ -486,7 +488,8 @@
           },
           "target": "npc_x_village_potter",
           "location": "loc_potters_field_end",
-          "radius_m": 9
+          "radius_m": 9,
+          "params": { "plough": true }
         }
       ],
       "next": "seed"

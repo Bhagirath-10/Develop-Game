@@ -43,7 +43,7 @@ export class GreenPlace {
     this.world = world; this.land = world.land; this.fn = this.land.fn; this.layers = [];
     this.gi = new Int32Array(NB2).fill(2 ** 30); this.gj = new Int32Array(NB2); this.gv = new Float32Array(NB2 * FN); this.look = {}; this.e = new Float32Array(FN); this.vary = new Uint8Array(FN); this.varyN = 0; this.sq = new Int32Array(4);
     this.now = () => performance.now(); this.bare = 1e9; this.askTile = false; this.logs = new Float64Array(96); this.logN = 0; this.sig = ''; this.againT = 0; this.index = new WeakMap(); this.g = { h: 0, sx: 0, sz: 0, r: 0, g: 0, b: 0 };
-    this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(2 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
+    this.tr = new Float32Array(3 * 96); this.trN = 0; this.legs = new Float64Array(5 * 48); this.legN = 0; this.sp = new Float32Array(3 * 24); this.spN = 0; this.places = []; this.box = new Float64Array(6 * 64); this.boxN = 0;
   }
   setLevel(L) {
     this.L = L;
@@ -154,7 +154,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
       const o = this.legN++ * 5; this.legs[o] = ax; this.legs[o + 1] = az; this.legs[o + 2] = bx - ax; this.legs[o + 3] = bz - az; this.legs[o + 4] = it.hw * 1000;
     }
     const mx = x0 + size / 2, mz = z0 + size / 2;
-    for (const it of c.spot) { const x = it.ax * 1000, z = -it.ay * 1000; if (Math.abs(x - mx) < 45 && Math.abs(z - mz) < 45 && this.spN < 24) { this.sp[this.spN * 2] = x; this.sp[this.spN++ * 2 + 1] = z; } }
+    for (const it of c.spot) { const x = it.ax * 1000, z = -it.ay * 1000; if (Math.abs(x - mx) < 45 && Math.abs(z - mz) < 45 && this.spN < 24) { this.sp[this.spN * 3] = x; this.sp[this.spN * 3 + 1] = z; this.sp[this.spN++ * 3 + 2] = it.trod || 0; } }
     for (const it of c.sett) if (it.s) { const s = it.s, r = s.size * 500 + 115 + size; if (Math.abs(s.x * 1000 - mx) > r || Math.abs(s.y * 1000 + mz) > r || (s.kind === 'war_camp' && this.land.o.chapter && this.land.o.chapter() < 13)) continue; this.places.push(s);
       // its houses, walls and pens at this cell
       if (this.land.towns.builtSquare(s.x, s.y)) continue;          // (a built tile has the place itself: its own map says where)
@@ -207,8 +207,8 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     const slope = Math.hypot(g.sx, g.sz); k *= (1 - smooth(0.42, 0.8, slope)) * (1 - smooth(2500, 3150, g.h));
     // trees: nothing in a trunk; the shade counted
     this.shade = 0; for (let i = 0; i < this.trN; i++) { const q = i * 3, d2 = (this.tr[q] - x) ** 2 + (this.tr[q + 1] - z) ** 2, s = this.tr[q + 2]; if (d2 < (0.55 * s + 0.35) ** 2) return 0; const r = 4.2 * s; if (d2 < r * r) this.shade = Math.max(this.shade, 1 - d2 / (r * r)); }
-    // a place a mission uses: low things only within 28 m, few within 5 m
-    this.low = false; for (let i = 0; i < this.spN; i++) { const d2 = (this.sp[i * 2] - x) ** 2 + (this.sp[i * 2 + 1] - z) ** 2; if (d2 < 28 * 28) { this.low = true; if (d2 < 25) k *= 0.3; } }
+    // a place a mission uses: low things only within 28 m, few within 5 m, none where the ground is trodden (locations.json trodden_m: tufts stood on the plates of a feast)
+    this.low = false; for (let i = 0; i < this.spN; i++) { const d2 = (this.sp[i * 3] - x) ** 2 + (this.sp[i * 3 + 1] - z) ** 2, t = this.sp[i * 3 + 2]; if (d2 < t * t) return 0; if (d2 < 28 * 28) { this.low = true; if (d2 < 25) k *= 0.3; } }
     return k;
   }
   // the poles and young trees that land/flora.js (fill) sets between a deep forest's own: on a seeded grid, in no list,

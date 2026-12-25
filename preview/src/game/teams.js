@@ -58,7 +58,8 @@ export class Teams {
   of(p) { return this.list.get(p) || null; }
   bullock() {
     const have = this.g.world.animals && this.g.world.animals.src && this.g.world.animals.src.get('bullock'); if (have) return Promise.resolve(have.g);
-    return this.src || (this.src = new Promise((ok, fail) => gltfLoader().load(this.g.c.base + 'animals/bullock.glb', ok, undefined, fail)));
+    if (!this.src) { this.src = new Promise((ok, fail) => gltfLoader().load(this.g.c.base + 'animals/bullock.glb', ok, undefined, fail)); this.src.catch(() => { this.src = null; }); }
+    return this.src;
   }
   // a thing of the mission that goes on the road: its carts, each with its place, its turn and its team
   take(p) {

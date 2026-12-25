@@ -3,10 +3,11 @@
 // behind him over the wet bank.  He goes no faster than a brisk walk.  One draw call more: the rope.
 import * as THREE from 'three';
 import { WATER_Y } from './player/moves.js';
+import { Plough } from './plough.js';          // what else is pulled: a plough over a field (params.plough)
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
 export class Tow {
   constructor(sys) {
-    this.sys = sys; this.g = sys.g; this.on = null; const end = (e) => { if (this.on && (!e || e.objectiveId === undefined || this.on.id === e.objectiveId)) this.end(); };
+    this.sys = sys; this.g = sys.g; this.on = null; this.plough = new Plough(sys); const end = (e) => { if (this.on && (!e || e.objectiveId === undefined || this.on.id === e.objectiveId)) this.end(); };
     this.g.bus.on('ObjectiveStarted', (e) => { const t = e.def && e.def.params && e.def.params.tow; if (typeof t === 'string') { this.end(); this.on = { id: e.def.id, what: t, t: 0, goal: null, yaw: 0 }; } });
     for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) this.g.bus.on(k, end); for (const k of ['MissionEnded', 'MissionRetry']) this.g.bus.on(k, () => this.end());
   }
@@ -18,7 +19,7 @@ export class Tow {
     if (best) { best.p.y = WATER_Y - 0.12; return best.p; } const p = hero.clone().addScaledVector(fwd, -5); return g.onGround(p);
   }
   update(dt) {
-    const T = this.on; if (!T) return; const g = this.g, x = this.sys.entities(T.what)[0], hero = g.heroF0(); if (!x) return;
+    this.plough.update(dt); const T = this.on; if (!T) return; const g = this.g, x = this.sys.entities(T.what)[0], hero = g.heroF0(); if (!x) return;
     // drawn where it is: put down on the hero it was drawn some metres before him (game.js), and its first step was lost
     if (T.drawn !== x) { T.drawn = x; this.long = /boat_sail/.test(x.model || ''); if (x.look) T.yaw = x.look.rotation.y; if (!x.base) x.base = x.pos.clone(); if (x.look && x.look.parent === x.obj) x.look.position.copy(x.base); }
     const far = flat(x.pos).distanceTo(flat(hero)); T.t -= dt; if (T.t <= 0 || !T.goal) { T.t = 0.35; T.goal = this.water(hero, far > 28 ? hero : x.pos); }

@@ -443,7 +443,8 @@
           "target": "npc_x_retainer_thug",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_w_physician.o.beat_thugs",

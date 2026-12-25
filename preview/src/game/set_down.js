@@ -79,13 +79,52 @@ export const lane = (g, p, yaw, body) => roomFor(g, p, yaw, body === 'horse' ? '
 export function laneAt(g, p, yaw, body) { for (let k = 0; k < 16; k++) { const a = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.393; if (roomFor(g, p, a, body) && lane(g, p, a, body)) return a; } return null; }
 // the nearest spot round p with room for it: { at, yaw }, or null
 // (out: only with a free lane before it as well)
-export function parkAt(g, p, yaw, body, far = 16, out = false) {
-  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = out ? laneAt(g, q, yaw, body) : turnAt(g, q, yaw, body); if (t !== null) return { at: g.onGround(q), yaw: t }; }
+export function parkAt(g, p, yaw, body, far = 16, out = false, ok = null) {
+  for (let r = 0; r <= far; r += 1.5) for (let k = 0; k < (r ? 10 : 1); k++) { const a = yaw + Math.PI + k * 0.628, q = new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r); if (!dry(g, q)) continue; const t = out ? laneAt(g, q, yaw, body) : turnAt(g, q, yaw, body); if (t !== null && (!ok || ok(q, t))) return { at: g.onGround(q), yaw: t }; }
   return null;
 }
 // where a mission's chariot or cart is stood: with a man's way all round it, else at least with room for its team (its turn
 // was left to chance: now and then it closed the way between the stalls, and who had to look at its wheels stuck there)
-export const standAt = (g, p, yaw) => parkAt(g, p, yaw, 'stood', 14, true) || parkAt(g, p, yaw, 'team', 22, true) || parkAt(g, p, yaw, 'stood', 14) || parkAt(g, p, yaw, 'team', 9);
+// (and beside what the mission has stood there already, not in it: two carts of one place stood in each other, and the goods under both)
+export const standAt = (g, p, yaw, self = null) => { const ok = (q, t) => byCars(g, q, t, self); return parkAt(g, p, yaw, 'stood', 14, true, ok) || parkAt(g, p, yaw, 'team', 22, true, ok) || parkAt(g, p, yaw, 'stood', 14, false, ok) || parkAt(g, p, yaw, 'team', 9, false, ok) || parkAt(g, p, yaw, 'team', 9); };
+// does a man still get between a car at p (frame 0) that looks to yaw and every other the mission has stood here?
+const NOSE_M = 3.4, TAIL_M = 1, BESIDE_M = 2.2;          // (from the axle to the end of the pole and the team, and behind it; from middle to middle: two half widths and a man)
+export function byCars(g, p, yaw, self = null) {
+  if (!g.props) return true; const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  for (const c of g.props.values()) {
+    if (!c.car || !c.look || c === self || c.gone || c.driven || (c.obj && c.obj.visible === false)) continue; const y = c.look.rotation.y, sx = Math.sin(y), sz = Math.cos(y);
+    if (Math.hypot(c.pos.x - p.x, c.pos.z - p.z) > 2 * NOSE_M + BESIDE_M) continue;
+    for (let a = -TAIL_M; a <= NOSE_M; a += 0.4) { const dx = p.x + fx * a - c.pos.x, dz = p.z + fz * a - c.pos.z, b = Math.max(-TAIL_M, Math.min(NOSE_M, dx * sx + dz * sz)); if (Math.hypot(dx - b * sx, dz - b * sz) < BESIDE_M) return false; }
+  }
+  return true;
+}
+// Who stands in the place of a car, and where he steps to: beside it, on the side he is nearer to, with nobody there yet.  Karna
+// stood between the horses in the first picture of his chapter: he and his chariot have one place.  Horses that wait to be yoked
+// stand along the car, their heads its way.  null: he stands clear, or there is no room.
+const REACH = (c) => (/chariot|^ox_cart/.test(c.model) ? 3.3 : 2.4), HALF_M = 0.72, MAN_M = 0.42;
+const offCar = (c, x, z) => { const y = c.look.rotation.y, fx = Math.sin(y), fz = Math.cos(y), dx = x - c.pos.x, dz = z - c.pos.z, a = dx * fx + dz * fz, t = Math.max(-0.8, Math.min(REACH(c), a)); return { gap: Math.hypot(dx - t * fx, dz - t * fz) - HALF_M, a, b: dx * fz - dz * fx }; };
+export const ROW_M = 1.4;          // from one horse of a waiting team to the next (acting_animals.js)
+// where he stands, or each horse of the row
+export const rowOf = (n) => Array.from({ length: n.rowN || 1 }, (_, i) => { const k = i * ROW_M * (n.rowSide || 1); return [n.pos.x + Math.cos(n.yaw || 0) * k, n.pos.z - Math.sin(n.yaw || 0) * k]; });
+export function stepBeside(g, n, beast = false, row = 1) {
+  const cars = [...g.props.values()].filter((c) => c.car && c.look && !c.gone && !c.driven && !(c.obj && c.obj.visible === false) && Math.hypot(c.pos.x - n.pos.x, c.pos.z - n.pos.z) < 14); if (!cars.length) return null;
+  const LEN = beast ? [-0.7, 0, 1] : [0], room = (x, z, yaw, r, side = 1) => { for (let i = 0; i < row; i++) for (const l of LEN) { const px = x + Math.sin(yaw) * l + Math.cos(yaw) * side * i * ROW_M, pz = z + Math.cos(yaw) * l - Math.sin(yaw) * side * i * ROW_M; if (cars.some((c) => offCar(c, px, pz).gap < r)) return false; } return true; };
+  for (const side of row > 1 ? [n.rowSide || 1, -(n.rowSide || 1)] : [1]) if (room(n.pos.x, n.pos.z, n.yaw || 0, MAN_M - 0.1, side)) { n.rowSide = side; return null; }
+  const others = [...g.npcs.values()].filter((m) => m !== n && !m.gone && m.pos), out = [];
+  for (const c of [...cars].sort((p, q) => offCar(p, n.pos.x, n.pos.z).gap - offCar(q, n.pos.x, n.pos.z).gap).slice(0, beast ? 4 : 1)) {
+    const y = c.look.rotation.y, fx = Math.sin(y), fz = Math.cos(y), o = offCar(c, n.pos.x, n.pos.z), near = o.b < 0 ? -1 : 1;
+    for (const s of [near, -near]) for (const w of [0, 0.9, 1.8, 2.7]) for (const a of beast ? [1.6, 0.4, 2.8] : [Math.max(-0.8, Math.min(3.3, o.a)), 0, 1.2, 2.4, -0.8, 3.4]) {
+      const b = s * (HALF_M + (beast ? 1.05 : MAN_M + 0.2) + w), x = c.pos.x + fx * a + fz * b, z = c.pos.z + fz * a - fx * b; out.push({ x, z, y, s, d: Math.hypot(x - n.pos.x, z - n.pos.z) + (s === near ? 0 : 3) });
+    }
+  }
+  for (const q of out.sort((p, r) => p.d - r.d)) {
+    if (!room(q.x, q.z, beast ? q.y : 0, MAN_M, q.s)) continue; const all = Array.from({ length: row }, (_, i) => [q.x + Math.cos(q.y) * q.s * i * ROW_M, q.z - Math.sin(q.y) * q.s * i * ROW_M]);
+    if (others.some((m) => rowOf(m).some(([mx, mz]) => all.some(([x, z]) => Math.hypot(mx - x, mz - z) < (beast || m.beast ? 1.5 : 0.95))))) continue;
+    const at = all.map(([x, z]) => g.onGround(new THREE.Vector3(x, n.pos.y, z))); if (at.some((p) => Math.abs(p.y - n.pos.y) > 1.2 || !dry(g, p) || (g.solid && g.solid.on && !g.solid.clearAt(g.sceneOf(p.clone()), { r: 0.35, self: n, people: false })))) continue;
+    return { at: at[0], yaw: beast ? q.y : null, side: q.s };
+  }
+  return null;
+}
 // a scene stands him on the very spot where the mission has stood a chariot or a cart (he stood in the horses till the scene
 // was over): beside it then, on the side he is nearer to and where there is room
 export function besideCars(g, p) {

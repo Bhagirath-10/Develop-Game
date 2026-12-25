@@ -79,7 +79,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_calf",
-          "model": "calf",
+          "model": "calf_white",
           "location": "loc_dhanaka_pen"
         },
         {
@@ -225,7 +225,8 @@
           "target": "npc_x_thief_brother",
           "count": 1,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "mine"
           },
           "hud": {
             "key": "m.side_re_cattle_thief.o.stop_brother",
@@ -281,6 +282,7 @@
       ],
       "next": "pass",
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_calfs_mother", "model": "cow_white", "location": "loc_kuru_goshtha" },
         {
           "do": "set_npc_task",
           "id": "headman",

@@ -274,11 +274,12 @@
       "id": "streets",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_widow_lamp", "model": "oil_lamp_clay", "location": "loc_market_lane" },
         {
           "do": "spawn_npc",
           "id": "night_watch",
           "npc": "npc_s_palace_guard",
-          "model": "guard_night",
+          "model": "guard_night_torch",
           "location": "loc_market_lane",
           "task": "walk_to"
         },

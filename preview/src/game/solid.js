@@ -230,7 +230,7 @@ export class Solid {
       const A = list[i]; if (A.hiddenBody) continue;
       for (let j = i + 1; j < list.length; j++) {
         const B = list[j]; if (B.hiddenBody) continue;
-        const dx0 = B.pos.x - A.pos.x, dz0 = B.pos.z - A.pos.z; if (Math.abs(dx0) > 4.5 || Math.abs(dz0) > 4.5) continue;
+        const dx0 = B.pos.x - A.pos.x, dz0 = B.pos.z - A.pos.z; const far = A.state === 'down' || B.state === 'down' ? 6.2 : 4.5; if (Math.abs(dx0) > far || Math.abs(dz0) > far) continue;          // (a lying man reaches 1.8 m from his feet, a team's noses 4 m from its axle)
         let wa = this.weight(A, g), wb = this.weight(B, g);
         if (!wa && !wb) {
           // a beast of the town (a cow, a goat: it stands where the tile put it) and a horse or cart that came to stand

@@ -502,6 +502,8 @@
         "hour": { "type": "number", "minimum": 0, "maximum": 24 },
         "text": { "$ref": "#/$defs/text" },
         "task": { "enum": ["idle", "stand_guard", "walk_to", "follow_player", "flee", "fight_player", "train_archery", "work", "sit", "pray_at_fire", "sleep"] },
+        "run": { "type": "boolean", "description": "set_npc_task walk_to: he runs there (elephants that broke loose)." },
+        "faces": { "type": "string", "description": "spawn_npc: the entity id he looks at while he stands (two who fight from their chariots), not at who comes near." },
         "outfit": { "$ref": "#/$defs/outfit" },
         "act": { "$ref": "#/$defs/act", "description": "perform: what the person does (a gesture, kneeling, the bow drawn, his trade ...)." },
         "target": { "type": "string", "description": "perform: who he faces while he acts (an entity id, a roster id, or 'hero')." },
@@ -542,13 +544,14 @@
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
               "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." },
               "view": { "type": "string", "description": "In a cutscene: the camera shows this instead of the speaker's face: the id of a prop or a person the mission spawned, or a place (the burning house, the whole fight). In a line of the narrator a person is shown by his face (with view_m: from that far back)." },
-              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener." },
+              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener. With view: the speaker in front, the person of view small behind him." },
               "hand": { "type": "string", "description": "In a cutscene: the camera shows the right hand of this person, not a face." },
               "view_m": { "type": "number", "exclusiveMinimum": 0, "description": "How far back the camera stands from the thing of view." },
               "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
+              "file": { "type": "object", "required": ["who", "from", "to"], "additionalProperties": false, "description": "While the storyteller says this line these people walk away, one behind the other, the last from 'from', all toward 'to'; the camera stands behind them and a little above.", "properties": { "who": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "from": { "$ref": "#/$defs/location_id" }, "to": { "$ref": "#/$defs/location_id" } } },
               "acts": {
                 "type": "array", "description": "What others do while this line is said.",
-                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
+                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "run": { "type": "boolean", "description": "He runs away from the player from now on." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
               }
             }
           }

@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../gltf.js';
-import { makeHorse, makeChariot } from './player/mount.js';
+import { makeHorse, makeChariot, CHARIOT } from './player/mount.js';
+import { isWhite, whiten } from './white_coat.js';
 import { bigProp, BIG } from './big_scenes.js';
 import { burns } from '../render/burning.js';
 import { makeFlame } from '../render/flame.js';
@@ -95,12 +96,16 @@ const S = {
   lamp(P, x, z) { part(P, lathe([[0, 0], [0.09, 0.02], [0.13, 0.06], [0.11, 0.06]]), CLAY, x, 0, z); P.flames.push([x, 0.1, z, 0.1]); },
   lampPost(P, x, z) { part(P, cyl(0.05, 1.9, 7), WOOD, x, 0.95, z); part(P, lathe([[0, 0], [0.09, 0.02], [0.14, 0.08], [0.12, 0.08]]), CLAY, x, 1.9, z); P.flames.push([x, 2.02, z, 0.16]); },
   fire(P, x, z) { for (let i = 0; i < 5; i++) { const a = i * 1.257; part(P, cyl(0.06, 0.9, 6), DARK, x + Math.cos(a) * 0.2, 0.17, z + Math.sin(a) * 0.2, Math.PI / 2 - 0.35, -a - Math.PI / 2); } P.flames.push([x, 0.3, z, 0.8]); },
+  pyreLit(P, x, z) { for (const d of [-0.45, 0.45]) S.logs(P, x + d, z, WOOD, 2.1); for (const [d, h] of [[-0.35, 1.3], [0.45, 1.05]]) P.flames.push([x + d * 0.8, 0.45, z + d, h]); },
+  bigFire(P, x, z) { for (let i = 0; i < 6; i++) { const a = i * 1.047; part(P, cyl(0.1, 1.5, 6), DARK, x + Math.cos(a) * 0.36, 0.26, z + Math.sin(a) * 0.36, Math.PI / 2 - 0.4, -a - Math.PI / 2); } P.flames.push([x, 0.35, z, 1.5], [x + 0.3, 0.3, z + 0.2, 0.9]); },          // (many sit round it, it is seen from the reeds)
   altar(P, x, z) { part(P, new THREE.BoxGeometry(1.2, 0.3, 1.2), CLAY, x, 0.15, z); part(P, new THREE.BoxGeometry(0.8, 0.12, 0.8), DARK, x, 0.31, z); P.flames.push([x, 0.36, z, 0.5]); },
   body(P, x, z) { shroud(P, x, 0, z); },
   horseBody(P, x, z) { shroud(P, x, 0, z, true); },
   bier(P, x, z) { for (const d of [-0.3, 0.3]) part(P, cyl(0.04, 2.5, 6), WOOD, x + d, 0.62, z, Math.PI / 2); for (const d of [-0.9, 0, 0.9]) part(P, new THREE.BoxGeometry(0.6, 0.03, 0.12), DARK, x, 0.64, z + d);
     for (const dx of [-0.3, 0.3]) for (const dz of [-0.9, 0.9]) part(P, cyl(0.04, 0.62, 6), WOOD, x + dx, 0.31, z + dz); shroud(P, x, 0.66, z); },
   wheel(P, x, z) { part(P, new THREE.TorusGeometry(0.5, 0.05, 6, 20), WOOD, x, 0.5, z, -0.18); for (let i = 0; i < 6; i++) part(P, cyl(0.022, 0.96, 5), WOOD, x, 0.5, z, -0.18, 0, (i * Math.PI) / 6); part(P, cyl(0.09, 0.16, 8), DARK, x, 0.5, z, Math.PI / 2 - 0.18); },
+  // (Karna's: sunk to near its hub, the earth heaped about it)
+  wheelSunk(P, x, z) { const Q = []; S.wheel(Q, x, z); for (const q of Q) { q.translate(0, -0.34, 0); P.push(q); } part(P, new THREE.SphereGeometry(0.62, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.1, 0.24, 0.6), 0x8a6a48, x, -0.02, z); },
   planks(P, x, z) { for (let i = 0; i < 6; i++) part(P, new THREE.BoxGeometry(0.16, 0.05, 1.5), i % 2 ? WOOD : DARK, x + Math.sin(i * 5) * 0.4, 0.05 + i * 0.05, z + Math.cos(i * 3) * 0.3, 0.05, i * 1.1, 0.06); S.wheel(P, x + 0.9, z); },
   boat(P, x, z, w = 1, l = 3.4) { const h = new THREE.SphereGeometry(0.6, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(w, 0.85, l); part(P, h, WOOD, x, 0.5, z);
     const inner = new THREE.SphereGeometry(0.55, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ix = inner.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; }      // its inside, a floor over the water, the rim
@@ -122,7 +127,26 @@ const S = {
   // a herb in the grass: a tuft of narrow leaves bent outwards, three stalks with pale flower heads, knee high (it was a bush of three round lumps, and five of them lay there like melons)
   herb(P, x, z) { for (let i = 0; i < 16; i++) { const a = i * 2.4 + x, l = 0.3 + 0.14 * ((i * 7) % 5) / 4, b = 0.35 + 0.5 * (i / 16), g = new THREE.ConeGeometry(0.032, l, 3); g.scale(1, 1, 0.35); g.translate(0, l / 2, 0); g.rotateX(b); g.rotateY(a); part(P, g, i % 3 ? LEAF : 0x7d9a4a, x + Math.sin(a) * 0.05, 0, z + Math.cos(a) * 0.05); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + z, d = 0.09 + i * 0.03; part(P, cyl(0.008, 0.52, 4), LEAF, x + Math.sin(a) * d, 0.26, z + Math.cos(a) * d); part(P, new THREE.IcosahedronGeometry(0.045, 0), 0xe9dfb4, x + Math.sin(a) * d, 0.53, z + Math.cos(a) * d); } },
-  bush(P, x, z) { for (const [a, b, r] of [[0, 0, 0.5], [0.4, 0.15, 0.36], [-0.35, 0.2, 0.4]]) part(P, new THREE.IcosahedronGeometry(r, 1), LEAF, x + a, r * 0.75, z + b, a * 3, b * 7); },
+// a thorn bush: thin stems that rise from one foot, bend outwards and carry small dry leaves (it was three smooth green balls, and Drona stood among them)
+  bush(P, x, z) {
+    const N = [0x5d6630, 0x6f7238, 0x4d5a2b, 0x857a42], up = new THREE.Vector3(0, 1, 0);
+    const stick = (A, B, r, r2, c) => { const d = B.clone().sub(A), l = d.length(), g = new THREE.CylinderGeometry(r2, r, l, 3, 1, true).translate(0, l / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.normalize())); part(P, g, c, x + A.x, A.y, z + A.z); };
+    for (let i = 0; i < 13; i++) {
+      const w = i * 2.4 + x * 3 + z, k = ((i * 5) % 7) / 6, out = 0.18 + 0.5 * ((i * 3) % 5) / 4, h = 0.5 + 0.42 * k - out * 0.2, S = Math.sin(w), C = Math.cos(w);
+      const foot = new THREE.Vector3(S * 0.06, 0, C * 0.06), mid = new THREE.Vector3(S * out * 0.55, h * 0.72, C * out * 0.55), tip = new THREE.Vector3(S * (out + 0.16), h, C * (out + 0.16));
+      stick(foot, mid, 0.02, 0.013, i % 2 ? DARK : WOOD); stick(mid, tip, 0.013, 0.004, WOOD);
+      for (let j = 0; j < 9; j++) {
+        const t = 0.25 + j * 0.09, q = t < 0.55 ? foot.clone().lerp(mid, t / 0.55) : mid.clone().lerp(tip, (t - 0.55) / 0.42), v = w + j * 2.2, r = 0.05 + 0.05 * ((i + j) % 3) / 2;
+        part(P, new THREE.ConeGeometry(0.055, 0.15, 3, 1, true).scale(1, 1, 0.45).rotateX(1.0 + 0.3 * (j % 3)).rotateY(v), N[(i * 2 + j) % 4], x + q.x + Math.sin(v) * r, q.y + 0.03, z + q.z + Math.cos(v) * r);
+      }
+    }
+  },
+  // (a cut branch of the neem, on the ground: side twigs with rows of narrow leaves to both sides, seen from above and below)
+  branch(P, x, z) {
+    const y = 0.1, a0 = 0.5 + x, dir = (a) => [Math.sin(a), Math.cos(a)], [ux, uz] = dir(a0); part(P, cyl(0.022, 1.5, 5, 0.008).rotateX(Math.PI / 2).rotateY(a0), DARK, x, y, z); const N = [0x3f5a26, 0x4c6a2c, 0x5a7834];
+    for (let i = 0; i < 9; i++) { const t = -0.5 + i * 0.15, s = i % 2 ? 1 : -1, a = i === 8 ? a0 : a0 + s * (0.75 + (i % 3) * 0.12), [vx, vz] = dir(a), L = 0.5 - i * 0.02, bx = x + ux * t, bz = z + uz * t;
+      for (let k = 0; k < 7; k++) for (const e of k === 6 ? [0] : [1, -1]) { const d = 0.08 + k * L / 7, b = a + e * 1.05, leaf = new THREE.PlaneGeometry(0.05, 0.2).translate(0, 0.1, 0).rotateX(Math.PI / 2 - 0.12 - (k % 3) * 0.13).rotateY(b), back = leaf.clone(); back.setIndex([...leaf.index.array].reverse()); back.attributes.normal.array.forEach((n, q, A) => { A[q] = -n; }); for (const g of [leaf, back]) part(P, g, N[(i + k) % 3], bx + vx * d, y + 0.02 + (i % 4) * 0.012, bz + vz * d); } }
+  },
   tree(P, x, z) { part(P, cyl(0.16, 2.4, 7, 0.1), DARK, x, 1.2, z); for (const [a, y, b, r] of [[0, 3.1, 0, 1.1], [0.7, 2.7, 0.3, 0.75], [-0.6, 2.8, -0.4, 0.8]]) part(P, new THREE.IcosahedronGeometry(r, 1), LEAF, x + a, y, z + b, a, b); },
   statue(P, x, z, c = IRON) { part(P, new THREE.BoxGeometry(0.7, 0.3, 0.7), STONE, x, 0.15, z); part(P, cyl(0.2, 1.0, 9, 0.27), c, x, 0.8, z); part(P, ball(0.15), c, x, 1.48, z); for (const d of [-0.32, 0.32]) part(P, cyl(0.06, 0.8, 6), c, x + d, 0.95, z, 0, 0, d * 0.4); },
   lute(P, x, z) { const b = ball(0.17); b.scale(1, 0.55, 1.3); part(P, b, WOOD, x, 0.1, z); part(P, new THREE.BoxGeometry(0.05, 0.04, 0.75), DARK, x, 0.14, z + 0.5); },
@@ -146,15 +170,15 @@ const S = {
 // the name read word by word: the first line that fits (Bhishma's bed is laid under him: arrow_bed.js).  [pattern, the shape, how far apart several stand (m)]
 const RULES = [
   [/^clay_figure_drona/, 'clayTeacher'], [/^mugger/, 'mugger', 3], [/footprints/, 'prints', 1.5], [/bronze_bowl/, 'bowl', 0.6], [/(^|_)spear(_|$)/, 'spear', 0.5], [/(^|_)seal(_|$)/, 'seal', 0.5],
-  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
+  [/(^|_)(spot|look_point|lake_clear|path_fork|clue_marker|chakravyuha|well_silted|barley_fields)|^bed_of_arrows|group_(market|pandavas)|^(girls|pilgrim|gossip|escort|naga_family|listeners|suta_wounded|wounded_soldier_group|street_front|funeral_people|gift_crowd|torch_bearers|carter_bound)/, null],          // (places, and groups of people: folk_groups.js)
   [/(^|_)well(_|$)/, 'well', 4], [/gully/, 'gully', 12], [/shed(_|$)/, 'shed', 7], [/rice_bowls|meal_mat/, 'meal', 1.8], [/sand_ring/, 'sandRing', 10], [/furrows/, 'furrows', 5], [/grain_bin/, 'bin', 1.9], [/rope_coil/, 'coil', 1.9],
   [/dice/, 'board'], [/harness_marker/, 'marker', 2.2], [/rope_barrier/, 'post', 1.5], [/cobra/, 'rope'], [/horse_dead/, 'horseBody'], [/drum/, 'basket', 0.8], [/plough_gold/, 'ploughGold'], [/plough/, 'plough', 1.6],
   [/gold_jar/, 'goldJar', 0.5], [/umbrella/, 'umbrella', 2.2], [/brazier/, 'brazier', 1.5], [/cloth_bundle/, 'tied', 0.6], [/(^|_)hut(_|$)/, 'hut', 5],
   [/bier|litter/, 'bier'], [/body|dead_covered|fallen_towns|wounded/, 'body', 2.4],
-  [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5], [/plank/, 'planks', 1.7], [/earth_basket|basket_earth/, 'earthBasket', 0.65],
-  [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
-  [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
-  [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/bush|thorn|neem_branch|roost/, 'bush', 1.6],
+  [/wheel_sunk/, 'wheelSunk', 1], [/spare_wheel|wheel_spare|chariot_wheel|_wheel_off|wheel_gold|wheel_sunk/, 'wheel', 0.9], [/broken_chariot|harness/, 'planks', 5], [/plank/, 'planks', 1.7], [/earth_basket|basket_earth/, 'earthBasket', 0.65],
+  [/campfire_large/, 'bigFire', 4], [/camp_?fire|fire_front|forest_fire|oath_fire|tent_fire|beacon/, 'fire', 3], [/altar/, 'altar'], [/lamp_post/, 'lampPost', 4], [/torch/, 'torch', 1.6], [/lamp|fire_pot/, 'lamp', 0.6],
+  [/funeral_pyre|pyre_burning/, 'pyreLit', 5], [/pyre/, 'logs'], [/tent_pole/, 'poles', 1.5], [/royal_tent/, 'kingsTent'], [/raft/, 'raft'], [/boat_sail/, 'longBoat', 3.5], [/boat|sail/, 'boat', 3.5], [/tent/, 'tent', 6], [/(^|_)pen(_|$)/, 'pen', 5], [/gate_marker|marker|sign|boundary|stake_line|garland_post/, 'marker', 2.2], [/gate(_|$)/, 'gate'],
+  [/target/, 'target', 1.6], [/standard|banner/, 'banner', 2], [/statue|figure/, 'statue'], [/tree/, 'tree', 4], [/herb_bush/, 'herb', 1.1], [/neem_branch/, 'branch', 0.9], [/bush|thorn|roost/, 'bush', 1.6],
   [/jar|pot|kamandalu|gourd|oil|ghee|sura|honey/, 'jar', 0.5], [/flower|garland|fruit|food|basket|nut_heap|measure/, 'basket', 0.65], [/sack|grain|barley|rice|salt/, 'sack', 0.6], [/heap|earth|drain/, 'heap', 1.5],
   [/spade|weapon|war_kit|goad|sharpened|bow_|axle_pin|linchpin|iron/, 'weapons', 0.8], [/reed|kusha|fodder|thatch|herb|brush|bundle/, 'bundle', 0.6], [/wood|log|beam|bar_heavy/, 'logs', 1.8],
   [/rope|net|bonds|tack/, 'rope', 0.7], [/post|pole|pillar/, 'post', 1.5], [/cairn/, 'cairn', 2], [/stone|block/, 'stone', 0.9], [/wall|cell_door|press_shop/, 'wall', 3.6],
@@ -174,7 +198,7 @@ const src = new Map();
 export function animal(kind, hc) {
   const have = hc.world && hc.world.animals && hc.world.animals.src && hc.world.animals.src.get(kind);
   if (have) return Promise.resolve(have.g);
-  if (!src.has(kind)) src.set(kind, new Promise((ok, fail) => gltfLoader().load(`${hc.base}animals/${kind}.glb`, ok, undefined, fail)));
+  if (!src.has(kind)) { const p = new Promise((ok, fail) => gltfLoader().load(`${hc.base}animals/${kind}.glb`, ok, undefined, fail)); src.set(kind, p); p.catch(() => src.delete(kind)); }          // (one that did not come is not kept: the next asks again)
   return src.get(kind);
 }
 
@@ -182,6 +206,7 @@ export function animal(kind, hc) {
 export const MUGGER_DEEP = 0.2;      // so far its feet are under the water's face when he swims: his back and jaws are out of it (deeper, nobody saw what to shoot)
 export function plainKind(model) {
   if (BIG.test(model)) return { big: true, n: 1 };
+  if (/chariot.*_sunk_left/.test(model)) return { sunkCar: true, n: 1 };
   const n = countOf(model);
   if (/^(ox_cart|caravan_carts|settler_cart|mule_car|chariot_war)/.test(model) && !/wheel/.test(model)) return { cart: true, n: Math.min(n, 4) };
   if (!/cart|dead|marker|spare/.test(model) || /horse_dead/.test(model)) for (const [re, kind] of ANIMALS) if (re.test(model) && !/horse_dead|(^|_)pen(_|$)|drum/.test(model)) return { animal: kind, n: Math.min(n, 6) };
@@ -189,14 +214,24 @@ export function plainKind(model) {
   return { shape: 'sack', n: 1, gap: 1, unknown: true };
 }
 
+// Karna's chariot on its last day: nobody in it, its left wheel in the earth to near the hub (that wheel stands at the prop's place),
+// the car leans over it, the team before it, towards where Arjuna's chariot stands (south-east)
+function sunkCar(model, hc) {
+  const g = new THREE.Group(), all = new THREE.Group(), C = makeChariot(), lean = Math.asin(0.34 / CHARIOT.track), P = []; g.name = 'plain:' + model;
+  C.g.rotation.z = -lean; C.g.position.set(-CHARIOT.track / 2, -CHARIOT.track / 2 * Math.sin(lean), 0); all.add(C.g); all.rotation.y = Math.PI / 4; g.add(all);
+  part(P, new THREE.SphereGeometry(0.62, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.6, 0.24, 1.1), 0x8a6a48, 0, -0.02, 0); const earth = new THREE.Mesh(mergeGeometries(P, false), mat); earth.receiveShadow = true; all.add(earth); P[0].dispose();
+  if (hc && hc.base) animal('horse', hc).then((a) => { for (const s of [-1, 1]) { const h = makeHorse(a); if (isWhite(model)) whiten(h.o); h.mixer.update(0.5 + s * 0.4); h.o.position.set(s * CHARIOT.horseX - CHARIOT.track / 2, 0, CHARIOT.horseZ - h.minZ); all.add(h.o); } }).catch(() => {});
+  return g;
+}
 export function plainProp(model, hc) {
+  if (/chariot.*_sunk_left/.test(model)) return sunkCar(model, hc);
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
   if (k.none) return g;
   if (k.big) return bigProp(model);
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.userData.car = { wheels: C.wheels, horses: [] }; C.g.position.set(x, 0, z); g.add(C.g);          // (teams.js turns them)
     }); return g; }
   if (k.animal) {
-    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
+    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); if (k.animal === 'horse' ? isWhite(model) : /white/.test(model)) whiten(h.o); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); (g.userData.herd = g.userData.herd || []).push({ o: h.o, kind: k.animal }); })).catch(() => {});       // (userData.herd: a scene's lens keeps out of them, scene_shot.js)
     return g;
   }
   const P = []; P.flames = [];

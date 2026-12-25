@@ -145,13 +145,14 @@
         {
           "id": "beat_thieves", "type": "defeat",
           "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves (3)", "hi": "चोरों को भगाइए (3)" },
-          "target": "npc_x_iron_thief", "count": 3
+          "target": "npc_x_iron_thief", "count": 3,
+          "params": { "fists": "all" }
         },
         {
           "id": "catch_runner", "type": "defeat",
           "hud": { "key": "m.ch01i.o.runner", "en": "Catch the running thief", "hi": "भागते चोर को पकड़िए" },
           "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75,
-          "params": {"must_catch": true}
+          "params": {"must_catch": true, "fists": "all"}
         }
       ],
       "fail": [

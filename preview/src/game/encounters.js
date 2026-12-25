@@ -21,6 +21,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { inHours } from './mission.js';
 import { NAMES } from './text.js';
 import { ENC_W } from './encounters_words.js';
+import { makeSnake } from './acting.js';
 import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
@@ -140,7 +141,7 @@ const NEAR_M = [60, 120], HINT_M = 40, MEET_M = 16, TALK_M = 4.2, AWAY_M = 60, G
 
 // ------------------------------------------------------------ cheap shared things: the props and animals, the plume
 const cache = new Map();
-function loadGlb(url) { if (!cache.has(url)) cache.set(url, new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no))); return cache.get(url); }
+function loadGlb(url) { if (!cache.has(url)) { const p = new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no)); cache.set(url, p); p.catch(() => cache.delete(url)); } return cache.get(url); }
 let puffTex = null;
 function puffTexture() {
   if (puffTex) return puffTex;
@@ -167,14 +168,6 @@ function stepPlume(P, dt) {
     const sc = (1.5 + p * P.w) * (0.6 + 0.4 * P.k); s.scale.set(sc, sc, sc);
     s.material.opacity = Math.sin(p * Math.PI) * (P.smoke ? 0.55 : 0.4) * P.k;
   }
-}
-// a cobra coiled on the well's rim (a tube along a spiral; one draw)
-function makeSnake() {
-  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const a = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(a) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(a) * r)); }
-  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 })); m.castShadow = true;
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1.3, 1, 0.5), m.material); hood.position.copy(pts[pts.length - 1]).add(V(0, 0.02, 0)); m.add(hood);
-  return m;
 }
 function makeFlames() {
   const grp = new THREE.Group(); const fl = [];

@@ -31,6 +31,20 @@
    "note": "Fire hall inside the palace. [EPIC] daily fire rite; place [DESIGN]"
   },
   {
+   "id": "loc_ahi_wall_standard",
+   "name": {
+    "en": "By the west gate of Ahichchhatra",
+    "hi": "अहिच्छत्र के पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "poi": "ahi_rampart"
+   },
+   "offset_m": [45, 5],
+   "kind": "gate",
+   "chapters": [3, 3],
+   "note": "Where the Kuru standard is raised, before the wall. [DESIGN]"
+  },
+  {
    "id": "loc_ahi_rampart",
    "name": {
     "en": "Brick rampart of Ahichchhatra",
@@ -130,6 +144,20 @@
    "kind": "temple_grove",
    "chapters": [1, 1],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_arena_fire_stand",
+   "name": {
+    "en": "Where the workers stand at the offering",
+    "hi": "आहुति के समय मज़दूरों की जगह"
+   },
+   "at": {
+    "poi": "arena"
+   },
+   "offset_m": [9, 6],
+   "kind": "arena",
+   "chapters": [1, 1],
+   "note": "9 m from the consecration fire, on the side he comes from, a little to one side: he sees the priest and the fire past himself. [DESIGN]"
   },
   {
    "id": "loc_arena_gate",
@@ -438,6 +466,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_herd",
+   "name": {
+    "en": "The herd at the Banganga ford",
+    "hi": "बाणगंगा घाट पर झुंड"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [7.5, -13.5],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the cattle stand behind him who holds the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banganga_far_bank",
    "name": {
     "en": "Beyond the Banganga ford",
@@ -508,6 +550,27 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_bhishma_tent_torch",
+   "name": {
+    "en": "Torch at Bhishma's tent",
+    "hi": "भीष्म के तंबू की मशाल"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    41,
+    254
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    14,
+    14
+   ],
+   "note": "6 m from the mark of the tent. [DESIGN]"
+  },
+  {
    "id": "loc_bhishma_tent_k",
    "name": {
     "en": "Bhishma's tent",
@@ -562,6 +625,8 @@
     "poi": "cattle_fair"
    },
    "offset_m": [0, 0],
+   "set": "cattle_fair",
+   "clear_radius_m": 22,
    "kind": "field",
    "chapters": [4, 13]
   },
@@ -793,6 +858,21 @@
    "note": "[EPIC] Kichaka is killed here."
   },
   {
+   "id": "loc_dance_hall_body",
+   "name": {
+    "en": "Dancing hall, where Kichaka lies",
+    "hi": "नृत्यशाला, जहाँ कीचक पड़ा है"
+   },
+   "at": {
+    "poi": "dance_hall"
+   },
+   "offset_m": [4, 1],
+   "spot": true,
+   "kind": "hall",
+   "chapters": [12, 12],
+   "note": "Some steps from where Draupadi stands with the torch. [DESIGN]"
+  },
+  {
    "id": "loc_deer_meadow",
    "name": {
     "en": "Deer meadow",
@@ -1006,6 +1086,27 @@
    "note": "Inside the old dice hall. [DESIGN]"
   },
   {
+   "id": "loc_ditch_drain_lamp",
+   "name": {
+    "en": "Lamp at the old drain",
+    "hi": "पुरानी नाली पर दीया"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [
+    321,
+    -43
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "On the camp's side of the drain, 4 m from the digging. [DESIGN]"
+  },
+  {
    "id": "loc_ditch_drain",
    "name": {
     "en": "Old drain under the ditch",
@@ -1155,7 +1256,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [16, 16],
    "note": "[EPIC] Duryodhana hides in the lake."
@@ -1169,10 +1270,25 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-120, 45],
+   "offset_m": [-75, 6],
    "kind": "river",
    "chapters": null,
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_dvaipayana_water",
+   "name": {
+    "en": "In the water of the lake",
+    "hi": "सरोवर के जल में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [2, 27],
+   "in_water": true,
+   "kind": "river",
+   "chapters": [16, 16],
+   "note": "[EPIC] Duryodhana in the lake, 27 m before those who call him out; the water is 0.75 m deep, to the chest of a bent, wounded man. No dry spot is made for it."
   },
   {
    "id": "loc_dvaipayana_reeds",
@@ -1183,7 +1299,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-150, 0],
+   "offset_m": [-150, 0], "set": "lake_reeds",
    "kind": "river",
    "chapters": [16, 16],
    "note": "West side. [DESIGN]"
@@ -1211,7 +1327,7 @@
    "at": {
     "poi": "dvaita_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [11, 11],
    "note": "[EPIC]"
@@ -1480,6 +1596,27 @@
    "kind": "camp",
    "chapters": [13, 13],
    "note": "On the Yamuna bank 400 m north of the ferry. [DESIGN]"
+  },
+  {
+   "id": "loc_arrow_carts_flame",
+   "name": {
+    "en": "A burning cart of arrows",
+    "hi": "बाणों की जलती गाड़ी"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    -613,
+    -146
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    16,
+    16
+   ],
+   "note": "8 m from the mark of the carts. [DESIGN]"
   },
   {
    "id": "loc_field_arrow_carts_k",
@@ -1868,6 +2005,20 @@
    "note": "500 m downstream of the hermitage. [DESIGN]"
   },
   {
+   "id": "loc_ganga_rites_line",
+   "name": {
+    "en": "Line for the gifts",
+    "hi": "दान लेने वालों की पंक्ति"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-67, 254],
+   "kind": "field",
+   "chapters": [18, 18],
+   "note": "9 m west of the ghat, no tree within 6 m: those who reached for the carts wait here for their share. [DESIGN]"
+  },
+  {
    "id": "loc_ganga_rites_meadow",
    "name": {
     "en": "Meadow before the offering ghat",
@@ -1949,6 +2100,90 @@
    "kind": "field",
    "chapters": [14, 14],
    "note": "About 1.1 km south-west of the camp: the chariots fight on dry plain, west of the pool. [EPIC] Garuda array of day 2 (mem); place [DESIGN]"
+  },
+  {
+   "id": "loc_kalinga_elephants_break",
+   "name": {
+    "en": "Where the elephants break loose",
+    "hi": "जहाँ हाथी छूटे"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-796, -477],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "The Kalinga elephants run from here across the way to the rear of the wing. [DESIGN]"
+  },
+  {
+   "id": "loc_kalinga_elephants_past",
+   "name": {
+    "en": "Where the elephants run to",
+    "hi": "जिधर हाथी भागे"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-898, -598],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Past the chariot, on the other side of its way. [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_one",
+   "name": {
+    "en": "Burning tents by the gate",
+    "hi": "फाटक के पास जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [210, 0],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_two",
+   "name": {
+    "en": "Burning tents by the camp road",
+    "hi": "शिविर के रास्ते पर जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [140, -70],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_three",
+   "name": {
+    "en": "Burning tents of the north rows",
+    "hi": "उत्तरी पंक्ति के जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [130, 70],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid. [EPIC] fire set in three places; place [DESIGN]"
+  },
+  {
+   "id": "loc_camp_fire_four",
+   "name": {
+    "en": "Burning tents by the cook lines",
+    "hi": "रसोई के पास जलते तंबू"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-70, -170],
+   "kind": "camp",
+   "chapters": [17, 17],
+   "note": "One of the three fires of the night raid, for him who is inside the camp. [EPIC] fire set in three places; place [DESIGN]"
   },
   {
    "id": "loc_garuda_right_wing_rear_k",
@@ -2241,10 +2476,10 @@
    "at": {
     "poi": "hastina_steps"
    },
-   "offset_m": [64, -29],
+   "offset_m": [16, -75],
    "kind": "river",
    "chapters": [11, 11],
-   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays. [DESIGN]"
+   "note": "Chapter 11: a child is swept off the steps, about 95 m from where Karna prays; the water is 1 m deep here, the hero can stand and lift him out. [DESIGN]"
   },
   {
    "id": "loc_hastina_ferry",
@@ -2938,7 +3173,7 @@
    "at": {
     "poi": "kamyaka_pool"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_pool",
    "kind": "river",
    "chapters": [11, 11]
   },
@@ -3112,6 +3347,27 @@
    "kind": "camp",
    "chapters": [11, 11],
    "note": "On road_indraprastha_kurukshetra about 2.2 km north of the cattle camp (notes: 3 km; kept inside region dvaita). [DESIGN]"
+  },
+  {
+   "id": "loc_karna_tent_fire",
+   "name": {
+    "en": "Fire before Karna's tent",
+    "hi": "कर्ण के तंबू के सामने की आग"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [
+    -86,
+    325
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    15,
+    15
+   ],
+   "note": "8 m from the tent, off the way of the horses. [DESIGN]"
   },
   {
    "id": "loc_karna_tent",
@@ -3327,6 +3583,37 @@
    "kind": "ford",
    "chapters": [6, 13],
    "note": "Below the overlook. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_ford_landing",
+   "name": {
+    "en": "Landing of the reed ford",
+    "hi": "सरकंडा घाट का पार-किनारा"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "offset_m": [254, -70],
+   "kind": "river",
+   "chapters": [13, 13],
+   "clear_radius_m": 8,
+   "note": "The east bank straight across the shallows from loc_khandava_reed_ford, where the stakes end. [DESIGN]"
+  },
+  {
+   "id": "loc_khandava_ford_watch",
+   "name": {
+    "en": "Watchers' post above the reed ford",
+    "hi": "सरकंडा घाट के ऊपर पहरा"
+   },
+   "at": {
+    "poi": "khandava_overlook"
+   },
+   "set": "khandava_ford",
+   "offset_m": [262, -84],
+   "kind": "river",
+   "chapters": [13, 13],
+   "clear_radius_m": 8,
+   "note": "On the bank a little downstream of the landing; Kanaka's men walk down to it and back. [DESIGN]"
   },
   {
    "id": "loc_khandava_reed_bundle",
@@ -3773,6 +4060,36 @@
    "note": "[EPIC] the women and Dhritarashtra come to the field; place [DESIGN]"
   },
   {
+   "id": "loc_gita_chariot_k",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "kaurava_camp"
+   },
+   "offset_m": [-626, -22],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the grandsire's line, so that the line sees it; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_gita_chariot_p",
+   "name": {
+    "en": "Between the two armies",
+    "hi": "दोनों सेनाओं के बीच"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [626, 22],
+   "spot": true,
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "[EPIC] Arjuna's chariot between the two armies. 34 m before the sons of Pandu's line, so that the line sees it; the exact spot is [DESIGN]"
+  },
+  {
    "id": "loc_kurukshetra_middle",
    "name": {
     "en": "Open ground between the armies",
@@ -3785,6 +4102,76 @@
    "kind": "field",
    "chapters": [14, 16],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_supply_cart_ghee",
+   "name": {
+    "en": "Cart with the ghee",
+    "hi": "घी की गाड़ी"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [93, -150],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "7 m west of the middle of the field; the goods lie between the two carts. [DESIGN]"
+  },
+  {
+   "id": "loc_supply_cart_wood",
+   "name": {
+    "en": "Cart with the sandalwood",
+    "hi": "चंदन की गाड़ी"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [107, -148],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "7 m east of the middle of the field. [DESIGN]"
+  },
+  {
+   "id": "loc_supply_jars",
+   "name": {
+    "en": "Ghee jars by the carts",
+    "hi": "गाड़ियों के पास घी के घड़े"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [100, -145.5],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "The jars taken off the cart, beside the way in. [DESIGN]"
+  },
+  {
+   "id": "loc_pyre_rows",
+   "name": {
+    "en": "Rows of the pyres",
+    "hi": "चिताओं की पंक्तियाँ"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [30, 300],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Nine pyres on the flat ground west of the pyre grounds, 30 m from their mark. [DESIGN]"
+  },
+  {
+   "id": "loc_pyre_smoky",
+   "name": {
+    "en": "The smoking pyre",
+    "hi": "धुआँ देती चिता"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [-16, 353],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "It burns 6 m from the place where the widow faints. [DESIGN]"
   },
   {
    "id": "loc_day10_p_arjuna",
@@ -3969,6 +4356,27 @@
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
   {
+   "id": "loc_pyres_lit",
+   "name": {
+    "en": "The burning pyres",
+    "hi": "जलती चिताएँ"
+   },
+   "at": {
+    "poi": "hiranvati"
+   },
+   "offset_m": [
+    3,
+    341
+   ],
+   "spot": true,
+   "kind": "field",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "Between the pyre grounds and the place where the widow faints, 17 m from her. [DESIGN]"
+  },
+  {
   "id": "loc_pyre_smoke",
   "name": {
    "en": "In the smoke of the pyres",
@@ -4025,6 +4433,50 @@
    "kind": "field",
    "chapters": [4, 4],
    "note": "[DESIGN] where carts stand and unload; the house itself lies north of it."
+  },
+  {
+   "id": "loc_lac_feast",
+   "name": {
+    "en": "The feast before the house of lac",
+    "hi": "लाक्षागृह के आँगन का भोज"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "set": "lac_feast",
+   "trodden_m": 13,
+   "offset_m": [4, -1.5],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] Kunti feeds the brahmins of the town on the last night. That they sit in the yard before the porch: [DESIGN]."
+  },
+  {
+   "id": "loc_lac_feast_door",
+   "name": {
+    "en": "Before the door of the house of lac",
+    "hi": "लाक्षागृह के द्वार के आगे"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [7.6, -1.2],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[DESIGN] where Purochana stands and looks on."
+  },
+  {
+   "id": "loc_lac_feast_end",
+   "name": {
+    "en": "The far end of the feast",
+    "hi": "भोज का दूर वाला छोर"
+   },
+   "at": {
+    "poi": "lac_house"
+   },
+   "offset_m": [-5, -8.1],
+   "kind": "field",
+   "chapters": [4, 4],
+   "note": "[EPIC] the Nishada woman and her five sons eat here, apart from the others; the place in the yard is ours. [DESIGN]"
   },
   {
    "id": "loc_lac_house_inner",
@@ -4357,6 +4809,27 @@
    "chapters": [11, 11]
   },
   {
+   "id": "loc_nishada_fire_side",
+   "name": {
+    "en": "The hunters' fire",
+    "hi": "शिकारियों की आग"
+   },
+   "at": {
+    "poi": "robber_fort"
+   },
+   "offset_m": [
+    -104,
+    165
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    8,
+    8
+   ],
+   "note": "6 m from the place of the shooting match, beside it. [DESIGN]"
+  },
+  {
    "id": "loc_nishada_fire",
    "name": {
     "en": "Nishada hunters' fire",
@@ -4382,6 +4855,34 @@
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 12]
+  },
+  {
+   "id": "loc_vow_car",
+   "name": {
+    "en": "The queen's chariot",
+    "hi": "रानी का रथ"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-1493, -5],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Draupadi sits on the ground, her chariot stands behind her. [DESIGN]"
+  },
+  {
+   "id": "loc_vow_soldiers",
+   "name": {
+    "en": "The soldiers who are left",
+    "hi": "बचे हुए सैनिक"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [-1509, 6],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "They sit apart, not between the queen and those who speak with her. [DESIGN]"
   },
   {
    "id": "loc_oghavati_bank",
@@ -4510,6 +5011,27 @@
    "kind": "field",
    "chapters": [13, 17],
    "note": "120 m south along the same ditch: the night watch begins here (ch13). [DESIGN]"
+  },
+  {
+   "id": "loc_pandava_gate_fire",
+   "name": {
+    "en": "Watch fire at the Pandava gate",
+    "hi": "द्वार पर पहरे की आग"
+   },
+   "at": {
+    "settlement": "pandava_camp"
+   },
+   "offset_m": [
+    298,
+    7
+   ],
+   "spot": true,
+   "kind": "camp",
+   "chapters": [
+    17,
+    17
+   ],
+   "note": "Inside the gap in the palisade, 11 m from the mark of the gate, off the way through. [DESIGN]"
   },
   {
    "id": "loc_pandava_camp_gate",
@@ -4797,10 +5319,85 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
+   "set": "raiders_banyan",
+   "clear_radius_m": 32,
    "offset_m": [650, 230],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "[EPIC] the owl and the crows; about 0.7 km north-east of the lake (notes: 1 km), kept inside region kurukshetra. Place [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_trunk",
+   "name": {
+    "en": "At the trunk of the lone banyan",
+    "hi": "अकेले बरगद का तना"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.3, 236.95],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_left",
+   "name": {
+    "en": "Under the lone banyan, west",
+    "hi": "अकेले बरगद के नीचे, पश्चिम"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [645.8, 234.4],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kripa sleeps here on the bare ground (Sauptika Parva: on the ground, under the banyan). The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_right",
+   "name": {
+    "en": "Under the lone banyan, east",
+    "hi": "अकेले बरगद के नीचे, पूर्व"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [654.4, 234.8],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kritavarma sleeps here on the bare ground. The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_fire",
+   "name": {
+    "en": "By the low fire under the banyan",
+    "hi": "बरगद के नीचे धीमी आग के पास"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [648.7, 235.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "The low fire of the night. Our invention. [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_watch",
+   "name": {
+    "en": "The night watch under the banyan",
+    "hi": "बरगद के नीचे रात का पहरा"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.9, 233.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Where Bhanu keeps the watch. [DESIGN]"
   },
   {
    "id": "loc_raiders_pass",
@@ -5367,6 +5964,8 @@
    "at": {
     "poi": "shami_tree"
    },
+   "set": "shami_tree",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "temple_grove",
    "chapters": [12, 12],
@@ -5458,6 +6057,66 @@
    "kind": "field",
    "chapters": [16, 16],
    "note": "Story place for later visits. [EPIC]; place [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_karna",
+   "name": {
+    "en": "Karna beside his wheel",
+    "hi": "अपने पहिये के पास कर्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [60.9, -489.3],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_shalya",
+   "name": {
+    "en": "Shalya, behind the wheel",
+    "hi": "पहिये के पीछे शल्य"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [56.8, -487.2],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_arjuna",
+   "name": {
+    "en": "Arjuna before the sunken wheel",
+    "hi": "धँसे पहिये के सामने अर्जुन"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [67, -496.5],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
+  },
+  {
+   "id": "loc_sunken_wheel_krishna",
+   "name": {
+    "en": "Krishna beside Arjuna",
+    "hi": "अर्जुन के पास कृष्ण"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [69.2, -495],
+   "spot": true,
+   "kind": "field",
+   "chapters": [16, 16],
+   "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
   {
    "id": "loc_suta_quarter",
@@ -5627,6 +6286,8 @@
     "settlement": "upaplavya"
    },
    "offset_m": [45, 30],
+   "set": "upaplavya_guests",
+   "clear_radius_m": 14,
    "kind": "house",
    "chapters": [13, 13],
    "note": "[DESIGN]"
@@ -5789,6 +6450,8 @@
     "poi": "virata_arena"
    },
    "offset_m": [0, 0],
+   "set": "brahma_festival",
+   "clear_radius_m": 20,
    "kind": "arena",
    "chapters": [12, 12],
    "note": "[EPIC] festival of Brahma."
@@ -5935,6 +6598,48 @@
    "chapters": [12, 12],
    "note": "Outside the west gate by the Banganga. [DESIGN]"
   },
+ {
+  "id": "loc_virata_shmashana_wall",
+  "name": {
+   "en": "Before the pyre",
+   "hi": "चिता के सामने"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [-603.5, 454],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "Bhima stands here before the fire, seen from the town's side. [DESIGN]"
+ },
+ {
+  "id": "loc_virata_shmashana_kin",
+  "name": {
+   "en": "Beside the pyre",
+   "hi": "चिता के पास"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [-611, 453],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "The kinsmen stand here and run into the dark. [DESIGN]"
+ },
+  {
+   "id": "loc_virata_shmashana_pyre",
+   "name": {
+    "en": "Kichaka's pyre",
+    "hi": "कीचक की चिता"
+   },
+   "at": {
+    "settlement": "viratanagara"
+   },
+   "offset_m": [-607, 456],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "The pyre on the cremation ground, 9 m from its middle. [DESIGN]"
+  },
   {
    "id": "loc_virata_sura_house",
    "name": {
@@ -6057,6 +6762,8 @@
     "poi": "wrestling_pit"
    },
    "offset_m": [0, 0],
+   "set": "wrestling_pit",
+   "clear_radius_m": 13,
    "kind": "arena",
    "chapters": [7, 7],
    "note": "[EPIC]"
@@ -6097,10 +6804,73 @@
   "at": {
    "poi": "hastina_shmashana"
   },
-  "offset_m": [-65, 33],
+  "offset_m": [-74, 37],
   "kind": "field",
   "chapters": [1, 13],
-  "note": "Scenery of side_w_snake_catcher, 6 m from its people: on their spot the logs hid the snake catcher. [DESIGN]"
+  "note": "Scenery of side_w_snake_catcher, 15 m from its people: the cobra lies before it. [DESIGN]"
+ },
+ {
+  "id": "loc_shmashana_cobra",
+  "name": {
+   "en": "Cobra by the pyre wood",
+   "hi": "चिता की लकड़ी के पास नागिन"
+  },
+  "at": {
+   "poi": "hastina_shmashana"
+  },
+  "offset_m": [-71, 34],
+  "kind": "field",
+  "chapters": [1, 13],
+  "note": "side_w_snake_catcher: 12 m from Nagadatta, room all round her [DESIGN]"
+ },
+  {
+   "id": "loc_ghat_wood_stacks",
+   "set": "kumbhaka_wood",
+   "name": {
+    "en": "Kumbhaka's wood by the ferry",
+    "hi": "घाट पर कुंभक की लकड़ी"
+   },
+   "at": {
+    "settlement": "hastina_ghat"
+   },
+   "offset_m": [
+    0,
+    0
+   ],
+   "kind": "other",
+   "chapters": [
+    1,
+    18
+   ],
+   "note": "side_w_snake_catcher: his stacks of pyre wood, on the side of the cremation ground: behind them the player creeps up. [DESIGN]"
+  },
+ {
+  "id": "loc_hastina_ghat_current",
+  "name": {
+   "en": "Current below the bathing ghat",
+   "hi": "स्नान-घाट के नीचे की धारा"
+  },
+  "at": {
+   "settlement": "hastina_ghat"
+  },
+  "offset_m": [27, -20],
+  "kind": "river",
+  "chapters": [1, 18],
+  "note": "Knee-deep, 34 m downstream of the ghat: the boy of side_act_prayaschitta [DESIGN]"
+ },
+ {
+  "id": "loc_kaurava_horse_lines",
+  "name": {
+   "en": "Horse lines of the Kaurava camp",
+   "hi": "कौरव शिविर की अश्व-पंक्ति"
+  },
+  "at": {
+   "settlement": "kaurava_camp"
+  },
+  "offset_m": [126, 11],
+  "kind": "other",
+  "chapters": [13, 17],
+  "note": "ch17_the_last_chariot: the horses stray 40 m from the chariot, by the road [DESIGN]"
  },
  {
   "id": "loc_shmashana_woodpile",
@@ -6476,6 +7246,20 @@
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
  {
+  "id": "loc_hastinapura_palace_gate_car",
+  "name": {
+   "en": "Before the palace gate",
+   "hi": "महल के द्वार के सामने"
+  },
+  "at": {
+   "poi": "raja_nivesana"
+  },
+  "offset_m": [7.5, -146],
+  "kind": "field",
+  "chapters": [6, 6],
+  "note": "The chariot of the homecoming stands here, 8 m from the people. [DESIGN]"
+ },
+ {
   "id": "loc_hastinapura_palace_gate_west",
   "name": {
    "en": "Palace gate, west side",
@@ -6520,6 +7304,36 @@
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
  },
+  {
+   "id": "loc_last_road",
+   "name": {
+    "en": "The last road, by the west gate",
+    "hi": "अंतिम मार्ग, पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-645, 58],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Where the sons of Pandu set out: the king's road past the west gate. [DESIGN]"
+  },
+  {
+   "id": "loc_last_road_north",
+   "name": {
+    "en": "The last road, toward the mountains",
+    "hi": "अंतिम मार्ग, पर्वतों की ओर"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [-745, 153],
+   "spot": true,
+   "kind": "road",
+   "chapters": [18, 18],
+   "note": "Along the same road to the north-west. [DESIGN]"
+  },
  {
   "id": "loc_hastinapura_west_gate_east",
   "name": {
@@ -6774,6 +7588,20 @@
   "chapters": [12, 12],
   "clear_radius_m": 8,
   "note": "Wave 8: a flank of the place, so the foes of a fight come from different sides. [DESIGN]"
+ },
+ {
+  "id": "loc_matsya_north_pastures_host",
+  "name": {
+   "en": "North pastures of Matsya, where the host stands",
+   "hi": "मत्स्य के उत्तरी चरागाह, जहाँ सेना खड़ी है"
+  },
+  "at": {
+   "settlement": "viratanagara"
+  },
+  "offset_m": [386, 1014],
+  "kind": "field",
+  "chapters": [12, 12],
+  "note": "The front rank of the Kuru host, some twenty steps behind its lords, facing the shami tree. [DESIGN]"
  },
  {
   "id": "loc_virata_palace_gate_east",
@@ -8789,6 +9617,119 @@
    2
   ],
   "note": "One person's place in the scene here. [DESIGN]"
- }
+ },
+  {
+   "id": "loc_hermitage_altar",
+   "name": {
+    "en": "Fire altar of the hermitage",
+    "hi": "आश्रम की यज्ञ-वेदी"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [155, 85],
+   "spot": true,
+   "kind": "temple_grove",
+   "chapters": [18, 18],
+   "note": "A few steps beside the place where the elders sit. Place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_smoke_view",
+   "name": {
+    "en": "Path up to the hermitage",
+    "hi": "आश्रम को जाने वाला पथ"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [165, -100],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "From here she sees the smoke stand over the hermitage. Place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_west",
+   "name": {
+    "en": "Burning wood on the hill",
+    "hi": "पहाड़ी पर जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [98, 65],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire behind the hermitage, on the hill. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_north",
+   "name": {
+    "en": "Burning wood above the river",
+    "hi": "नदी के ऊपर जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [165, 135],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire beside the hermitage. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_hermitage_fire_east",
+   "name": {
+    "en": "Burning wood below the hermitage",
+    "hi": "आश्रम के नीचे जलता वन"
+   },
+   "at": {
+    "settlement": "gangadvara_ashrama"
+   },
+   "offset_m": [200, 72],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "The forest fire on the third side of the hermitage. [EPIC] the fire; place [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_hill",
+   "name": {
+    "en": "Burning wood on the ridge",
+    "hi": "टीले पर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [308, -177],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Beside the way down to the river. [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_slope",
+   "name": {
+    "en": "Burning wood on the slope",
+    "hi": "ढलान पर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [249, -188],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Beside the way down to the river. [DESIGN]"
+  },
+  {
+   "id": "loc_ghat_fire_bank",
+   "name": {
+    "en": "Burning wood above the bank",
+    "hi": "किनारे के ऊपर जलता वन"
+   },
+   "at": {
+    "poi": "gangadvara_tirtha"
+   },
+   "offset_m": [241, -124],
+   "kind": "forest",
+   "chapters": [18, 18],
+   "note": "Seen from the water while the fire passes. [DESIGN]"
+  }
 ]
 }

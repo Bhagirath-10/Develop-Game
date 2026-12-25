@@ -175,7 +175,9 @@ export class Tactics {
     return 'bandit';
   }
   init(n) {
-    const kind = this.kindOf(n); const K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; const D = this.D;
+    const bare = !!(this.h.fair && this.h.fair.empty && this.h.fair.empty(n)); let kind = this.kindOf(n); if (bare && kind === 'archer') kind = 'bandit';          // (fists only, fair_fight.js: a hunter without his bow is a man with two fists)
+    let K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
+    const own = this.h.fair && this.h.fair.numbers ? this.h.fair.numbers(n) : {}; if (own.men_hp || own.men_poise) K = { ...K, hp: own.men_hp || K.hp, poise: own.men_poise || K.poise };
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
     // a body that stands for several men of a group (a battle: "stop the spearmen (4)" with one body): the rank and
@@ -217,7 +219,7 @@ export class Tactics {
     const B = n.rig.bones; const hand = B.socket_hand_R || B['DEF-hand.R'], handL = B.socket_hand_L || B['DEF-hand.L'];
     const put = (bone, mesh, rot) => { if (!bone || !mesh) return null; bone.add(mesh); mesh.rotation.set(...rot); bone.updateWorldMatrix(true, false); const s = bone.getWorldScale(V()); mesh.scale.setScalar(1 / Math.max(1e-3, s.x)); return mesh; };
     if (T.K.weapon === 'bow') T.bow = put(handL, weaponFor('bow'), [0, 0, 0]);
-    else if (T.K.weapon) T.blade = put(hand, weaponFor(T.K.weapon), [0, 0, -Math.PI / 2]);
+    else if (T.K.weapon && T.K.weapon !== 'fists') T.blade = put(hand, weaponFor(T.K.weapon), [0, 0, -Math.PI / 2]);
     if (T.K.shield) T.shield = put(handL, weaponFor('shield'), [0, 0, 0]);
     if (T.kind === 'rider' && !T.horseAsked) this.mountUp(n);
   }
@@ -552,9 +554,27 @@ export class Tactics {
     T.state = 'gone'; this.release(n);
     // he stands for as many men as he would have gone down for: they all run (systems.damage's count)
     const times = sys.standsFor(n);
-    n.down = true; n.fled = true; n.task = null; this.counts.fled++;
+    n.down = true; n.fled = true; n.task = 'flee'; n.flight = n.flight || { near: true, unseen: 0, ran: 0 }; n.tac.warn = null; this.counts.fled++;          // (he runs on till nobody sees him: systems.npcTask)
     for (let i = 0; i < times; i++) g.bus.emit('NpcDown', { entityId: n.id, npcId: n.npcId ?? null, tag: n.localId ?? null, fled: true, killed: false });
     this.log.push(`fled ${n.id} x${times}`);
+  }
+
+  // He who got away is no foe any more (no lock, no sign, nobody in the way).  But a blow that meets him as he runs fells him.  Asked once for
+  // each blow, when it lands; a foe close by has it, not he (melee.js resolve, the same reach)
+  strikeRunner() {
+    const h = this.h, g = this.g, at = h.melee.attack; if (!g || !at || !at.done || at.ranSeen) return null; at.ranSeen = true;
+    const w = h.weapons.def || {}, reach = (at.weapon === 'kick' ? 1.1 : w.reach || 1.2) + 0.45, me = flat(h.state.pos), fx = Math.sin(h.state.yaw), fz = Math.cos(h.state.yaw);
+    if (g.sys.foes().some((x) => flat(g.sceneOf(x.pos)).distanceTo(me) < reach + 2.5)) return null;
+    let best = null, bd = reach;
+    for (const n of g.npcs.values()) {
+      if (!n.fled || !n.down || n.dead || n.gone || n.animal) continue;
+      const p = g.sceneOf(n.pos), x = p.x - me.x, z = p.z - me.z, d = Math.hypot(x, z); if (d > bd || (d > 0.05 && (x * fx + z * fz) / d < 0.55)) continue;
+      if (wallBetween(h.wallAhead, h.state.pos, p)) continue;
+      best = n; bd = d;
+    }
+    if (!best) return null;
+    g.sys.damage(best, at.kind === 'heavy' ? 40 : 25, true); h.sound(at.weapon === 'fists' || at.weapon === 'kick' ? 'punch' : 'cut'); h.buzz(20); this.log.push('felled runner ' + best.id);
+    return best;
   }
 
   // a rider: rides wide, charges through, turns slowly (open), gets down when hurt
@@ -897,7 +917,7 @@ export class Tactics {
     const h = this.h, g = this.g; if (!g) return;
     const foes = g.sys.foes().filter((n) => n.tac && n.tac.engaged && !n.down && n.task === 'fight_player');
     // a fight: a man fighting him (tactics), or a mission's foe to defeat, within 12 m
-    this.getUp(dt);
+    this.getUp(dt); this.strikeRunner();
     // (no weapon by itself while he sneaks past men who have not turned on him, nor for a calm watchman: tactics.hostile)
     const near = g.sys.foes().some((n) => n.obj && n.pickups === undefined && this.hostile(n) && g.sceneOf(n.pos).distanceTo(h.state.pos) < 12);
     this.autoDraw(near, foes.length > 0, dt);
@@ -941,7 +961,7 @@ export class Tactics {
     const h = this.h, w = h.weapons;
     if (this.declined) { if (!near) { this.calmT += dt; if (this.calmT > 4) { this.declined = false; this.calmT = 0; } } else this.calmT = 0; return; }
     const busy = h.mount.riding || h.mount.driving || h.moves.swim || h.carry.held || h.melee.practiceOnly || h.wheelOpen || h.bow.aiming || (this.g.inputLocked && this.g.inputLocked())
-      || !!(h.fair && h.fair.fists && h.fair.fists())          // a lesson with bare fists (fair_fight.js): no weapon comes out
+      || !!(h.fair && h.fair.rule && h.fair.rule())          // a fight with fists (fair_fight.js): no weapon comes out
       || this.noKill();
     // (it came out for the fight before this one: away with it)
     if (this.autoDrawn && w.drawn && w.current === this.autoDrawn && w.def && w.def.lethal && this.noKill()) { w.holster(); this.autoDrawn = null; this.log.push('auto_sheathe no_kill'); return; }
@@ -1027,7 +1047,7 @@ export class Tactics {
   poseOf(n, T) {
     const K = T.K; const w = K.weapon;
     const ready = w === 'mace' || w === 'spear' ? MOVES.readyStaff : w === 'sword' ? MOVES.readyBlade : w === 'bow' ? HOLD_BOW : MOVES.readyFists;
-    const heavyMove = w === 'mace' ? MOVES.smash : w === 'spear' ? MOVES.sweep : MOVES.chop;
+    const heavyMove = w === 'mace' ? MOVES.smash : w === 'spear' ? MOVES.sweep : w === 'fists' ? MOVES.hook : MOVES.chop;
     const lightMove = w === 'spear' ? MOVES.thrust : w === 'sword' || w === 'mace' ? MOVES.cut : MOVES.jabR;
     const ps = [];
     if (T.mounted) { ps.push(MOVES.ride); if (T.state === 'charge') ps.push(LANCE); return addPoses(...ps); }

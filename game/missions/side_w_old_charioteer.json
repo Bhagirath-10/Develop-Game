@@ -387,10 +387,7 @@
           "count": 2,
           "params": {
             "nonlethal": true,
-            "weapons_allowed": [
-              "unarmed",
-              "staff"
-            ]
+            "fists": "all"
           }
         }
       ],

@@ -72,4 +72,13 @@ if (HERO_WORDS) {
   ok(R.HEROES.every((id) => HERO_NAMES[id].hi && HERO_WORDS.en['who_' + id] && HERO_WORDS.hi['how_' + id]), 'each hero says who he is');
   ok(Object.values(PLACE_WORD).every((k) => HERO_WORDS.en[k]), 'the places have words');
 }
+// ---- his body comes later than the change (a retry, a check that plays by itself: no camera goes up): dark until it is on, never the
+// other hero in the first picture of a scene; 3 s at most; a change seen from above, or his own body, needs no dark
+{ const { build } = await import('esbuild'), { tmpdir } = await import('node:os'), { join } = await import('node:path'), { pathToFileURL } = await import('node:url');
+  const out = join(tmpdir(), `heroes_${process.pid}.mjs`); await build({ stdin: { contents: "export { Heroes as H } from './src/game/heroes.js'; export { isDark } from './src/game/dark.js';", resolveDir: root + 'preview' }, bundle: true, format: 'esm', platform: 'node', loader: { '.txt': 'text' }, outfile: out, logLevel: 'error' });
+  globalThis.document = globalThis.document || { createElement: () => ({ getContext: () => null, style: {} }), body: {}, addEventListener() {} }; globalThis.window = globalThis.window || globalThis; const M = await import(pathToFileURL(out)); (await import('node:fs')).unlinkSync(out);
+  const wear = async (late, o = {}) => { let body; const there = new Promise((r) => { body = r; }), old = { root: {} }, rig = { root: { position: {} }, footY: 0, height: 1.7 }; const g = { hud: {}, c: { base: '', loadCharacter: () => there, hero: { rig: old, obj: { add() {}, remove() {} } } } };
+    const t = Object.assign(Object.create(M.H.prototype), { g, h: { weapons: { letGo() {}, init() {} } }, tok: 0, active: 'p_vasanti', body0: 'hero', bodyId: 'hero', flight: null, charOf: () => ({ glb: 'x' }), note() {} }, o); const p = t.wearBody(o.gate ? Promise.resolve() : null), first = M.isDark(g); await new Promise((r) => setTimeout(r, late)); const then = M.isDark(g); body(rig); await p.catch(() => {}); await new Promise((r) => setTimeout(r, 0)); return [first, then, M.isDark(g)].map(Number).join(''); };
+  const r = [await wear(50), await wear(3200), await wear(10, { gate: true }), await wear(10, { flight: {} }), await wear(10, { bodyId: 'p_vasanti' })];
+  ok(r.join() === '110,100,000,000,000', `the other hero's body is read: dark until it is on, 3 s at most; not under a flight, nor for his own body (${r})`); }
 console.log(`\n${n - bad} of ${n} ok`); process.exit(bad ? 1 : 0);
