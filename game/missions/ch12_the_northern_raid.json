@@ -412,6 +412,7 @@
     {
       "id": "c_conch",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
           "speaker": "narrator",
@@ -498,6 +499,7 @@
     {
       "id": "c_sleep",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
           "speaker": "narrator",

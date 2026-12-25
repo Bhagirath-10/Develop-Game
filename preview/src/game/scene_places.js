@@ -9,7 +9,7 @@
 // Metres round the place: x east, z south (as in the scene), y up from the ground there.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Bins, kitMaterials, shed, roundHut, rng } from '../render/kit.js';
+import { Bins, kitMaterials, shed, roundHut, peepal, bush, rng } from '../render/kit.js';
 import { burns } from '../render/burning.js';
 import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
@@ -376,6 +376,13 @@ export const SETS = {
       T.awning(-13, -2, 4.4, 2.6, 2.5, C.ochre); T.awning(13, 5, 4.4, 2.6, 2.5, C.blue); T.arms(11.8, -9, -0.6, 5); T.fire(12.4, 15, 0.7); T.fire(-12.6, 13, 0.5);
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
+  // The shami tree of the hidden weapons (ch12): a great tree standing alone near the burning ground, as the critical edition has it;
+  // the bundle was in its branches.  "Climb, prince", and there was only grass.  Beside the place, so that a car has room at it
+  shami_tree: {
+    see: 420, keep: 520,
+    make(T) { const x = 7, z = -7, y = T.y(x, z); for (const s of peepal(T.bins, { x, y, z, r: 6, h: 13, seed: 12 })) T.solids.push([s.p.x, s.p.z, s.r]); for (const [bx, bz, s] of [[11, -10, 1.3], [12.5, -4, 1.1], [4, -13, 1.2]]) bush(T.bins, { x: bx, y: T.y(bx, bz), z: bz, s, seed: 60 + bx }); },
+    open: () => true,
+  },
 };
 Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, rooms());
 // a low hip roof with a thick edge, its eaves at y = 0

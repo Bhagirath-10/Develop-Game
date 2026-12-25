@@ -5501,6 +5501,8 @@
    "at": {
     "poi": "shami_tree"
    },
+   "set": "shami_tree",
+   "clear_radius_m": 14,
    "offset_m": [0, 0],
    "kind": "temple_grove",
    "chapters": [12, 12],
