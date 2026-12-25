@@ -5,7 +5,7 @@
 // horizon; glow, sun: what is left of the glow toward the sun and of the sunlight
 export const AIR = {
   dust_storm: { col: [0.80, 0.60, 0.34], near: 0.62, sky: 1.6, glow: 0.12, sun: 0.5 },
-  forest_fire: { col: [0.43, 0.32, 0.22], near: 0.17, sky: 1.5, glow: 0.35, sun: 0.5 },
+  forest_fire: { col: [0.37, 0.26, 0.17], near: 0.17, sky: 1.5, glow: 0.35, sun: 0.5 },
   storm_far: { col: [0.40, 0.44, 0.50], near: 0.06, sky: 0.95, glow: 0.35, sun: 0.7 },
 };
 export const airOf = (name) => (Object.hasOwn(AIR, name || '') ? name : null);
