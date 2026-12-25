@@ -242,7 +242,7 @@ export class Game {
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
-    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine; this.seen = new SeenSpeaker(this);
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
@@ -1162,7 +1162,7 @@ export class Game {
 
   // ------------------------------------------------------------ cutscenes: camera shots, staging Drona's test
   startCine(conv) {
-    this.seen.stop();
+    if (this.seen) this.seen.stop();
     this.sys.aboard.leave();          // who rides with him steps down: the camera needs people who stand apart
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
@@ -1241,12 +1241,17 @@ export class Game {
     if (!this.fadeEl) { fn(); return; }
     const me = {}; darken(this, me, true); setTimeout(() => { try { fn(); } finally { darken(this, me, false); } }, 260);
   }
+  // a talk whose speaker stands where the player cannot see him, and that says so ("show_speaker"): seen_speaker.js
+  speakerSeen(e) {
+    const c = this.def && (this.def.dialogue || []).find((d) => d.id === e.conversation); if (c && c.show_speaker && !this.seen) this.seen = new SeenSpeaker(this);
+    if (this.seen) this.seen.begin(e);
+  }
   onLine(e) {
     if (!this.cine || this.cine.lent || this.cine.conv !== e.conversation) {
       // scripted talk: the speaker looks at the player
       const n = e.speaker && e.speaker !== 'hero' && e.speaker !== 'narrator' ? this.npcByMission(e.speaker) : null;
       if (n) n.lookUntil = performance.now() + 4000;
-      this.seen.begin(e); return;
+      this.speakerSeen(e); return;
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
@@ -1504,7 +1509,7 @@ export class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
-    this.seen.tick(dt);
+    if (this.seen) this.seen.tick(dt);
     if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine, this.cine ? sunBehind(this) : 0); faceLight(this, this.cine ? roomFill(this) : 1);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null && !(this.cine && this.friends && this.friends.cine === this.cine)) {          // (the last words: the three friends stay in the picture, walk_away.js)

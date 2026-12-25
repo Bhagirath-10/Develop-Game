@@ -528,6 +528,7 @@
         },
         "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
         "hero_at": { "$ref": "#/$defs/location_id", "description": "cutscene: where the player stands while it is played (else where he is)." },
+        "show_speaker": { "type": "boolean", "description": "a talk a goal waits for that is no cutscene: he who speaks stands where the player cannot see him (in his house, behind the carts of the stables), so the scene's camera shows him while he speaks, and also what he says to the answer." },
         "car_away": { "type": "boolean", "description": "with hero_at: his chariot waits behind him turned away from the scene, ready to drive off." },
         "from_afar": { "type": "boolean", "description": "cutscene: the player watches the speakers from far away; else one who is far off is set beside the others." },
         "lines": {
