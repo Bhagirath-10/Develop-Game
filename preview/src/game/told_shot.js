@@ -7,7 +7,7 @@ import { airOf, inBeast } from './scene_shot.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
 export const voiced = (g, w) => !!(w && !w.speaker && !w.about && w.e && (w.e.speaker === 'narrator' || w.tale));
-const ALSO = [[/\bthe (old )?teacher\b/i, 'drona'], [/\bgrandsire\b/i, 'bhishma'], [/\bking of Sindhu\b/i, 'jayadratha'], [/\bking of the Kurus\b|\byour son\b/i, 'duryodhana'], [/\bold king of Pragjyotisha\b/i, 'bhagadatta']];
+const ALSO = [[/\bthe (old )?teacher\b/i, 'drona'], [/\bthe old man's life\b/i, 'bhishma'], [/\bgrandsire\b/i, 'bhishma'], [/\bking of Sindhu\b/i, 'jayadratha'], [/\bking of the Kurus\b|\byour son\b/i, 'duryodhana'], [/\bold king of Pragjyotisha\b/i, 'bhagadatta']];
 const THINGS = [[/\bwheel\b/i, /wheel/], [/\b(chariot|car)\b/i, /chariot|_car(_|$)/], [/\b(fire|flames?|burn(s|ed|ing)?|pyre)\b/i, /fire|pyre|flame|burn/], [/\bbanner\b/i, /standard|banner/], [/\bboats?\b/i, /boat|ferry/], [/\bcarts?\b/i, /cart/], [/\btents?\b|\bcamp\b/i, /tent|pavilion/]];
 const SEEN_M = 60, WORST = 6;
 // his name in the words: not "Drona's son", and as a name, not a word
@@ -34,7 +34,7 @@ function sideOf(g, s) {
     for (const t of TURNS) {
       const a = a0 + t, c = s.at.clone().add(V(Math.sin(a) * s.m * k, 0, Math.cos(a) * s.m * k)), gy = g.ground(c); if (gy === null || gy === undefined) continue; c.y = Math.max(s.at.y + s.up * Math.max(0.6, k), gy + 1.5);
       const C = g.sceneOf(c), f = E.clone().sub(C).normalize(); let n = Math.abs(t) * (s.yaw !== undefined ? 0.5 : 0.12) + (1 - k) * 2;
-      if (!g.lineOfSight(C, E) || !g.lineOfSight(E, C)) n += WORST; if (s.key !== 'army' && !g.lineOfSight(H, C)) n += 1.5; if (inBeast(g, C)) n += WORST; n += air(C, f);
+      if (!g.lineOfSight(C, E) || !g.lineOfSight(E, C)) n += WORST; if (s.key !== 'army' && !g.lineOfSight(H, C)) n += 1.5; if (inBeast(g, C)) n += WORST; n += air(C, f, E.distanceTo(C));
       for (const [x, p] of heads) { const d = p.clone().sub(C), far = Math.hypot(d.x, d.z), to = d.normalize().dot(f); if (far < 2.4) n += to > 0.3 ? 4 : 1.5; else if (x !== s.who && far < Math.hypot(E.x - C.x, E.z - C.z) * 0.9 && to > 0.985) n += 1.5; else if (to > 0.86) n -= 0.12; }
       if (!best || n < best.n) best = { n, c, eye };
     }

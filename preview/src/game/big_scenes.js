@@ -279,7 +279,11 @@ export function viewShot(g, w) {
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];
     const front = (a) => { const v = d.clone().applyAxisAngle(V(0, 1, 0), a), y = Math.atan2(v.x, v.z) - (n.yaw || 0) - ((n.rig && n.rig.root.rotation.y) || 0); return n.animalObj || Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) < 1.6; };
     const free = (nice) => ways.find(([a, high], i) => (i < near.length || front(a)) && openTo(g, g.sceneOf(from(a, high)), g.sceneOf(eye), 0.45) && !viewFault(g, g.sceneOf(from(a, high)), n, nice));
-    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || [0, 0];
+    // a thing: from the hero's side; does somebody or a beast stand before it there, from the first side where nobody does
+    const clear = ([a, high]) => { const C = g.sceneOf(from(a, high)), E = g.sceneOf(eye), L = E.clone().sub(C), len = L.length(); L.divideScalar(len); return openTo(g, C, E, 0.45) && !beastFills(g, C, E) && !['hero', ...g.npcs.values()].some((x) => { if (x !== 'hero' && (x.gone || !x.loaded || !x.pos)) return false;
+      const q = (x === 'hero' ? g.sceneOf(g.heroF0()) : g.sceneOf(x.pos)).sub(C), t = q.x * L.x + q.z * L.z, away = Math.abs(q.x * L.z - q.z * L.x); return t > -0.4 && t < len * 0.9 && away < 0.5 + t * 0.2; }); };
+    const side = p && [[near, 0], [[1.6, -1.6, 2.2, -2.2, Math.PI], 0], [[...near, 1.6, -1.6, 2.2, -2.2, Math.PI], 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])).find(clear);
+    const way = (n && (free(true) || free(false) || ways.slice(0, near.length).find(([a]) => openTo(g, g.sceneOf(from(a)), g.sceneOf(eye), 0.45)))) || side || [0, 0];
     w.view = { cam: from(...way), look: eye, t: performance.now() };
   }
   const k = 1 - 0.1 * Math.min(1, (performance.now() - w.view.t) / 7000); const pos = g.sceneOf(w.view.look.clone().lerp(w.view.cam, k));
