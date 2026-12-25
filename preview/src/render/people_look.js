@@ -168,20 +168,24 @@ if ( plNear > 0.0 ) {
 
 // White cloth, turbans and beards in full sun, near and far: a wall of light without a fold (Gandhari in the evening sun was
 // plaster).  What is brighter than WHITE_M on the screen's scale grows only with its root: the lit side stays under pure white,
-// the shaded side is as it was, and the folds keep their whole depth.  (No horse, no metal; phones, whose materials do their own exposure)
-const WHITE_M = 0.32;
+// the shaded side is as it was, and the folds keep their whole depth.  So does a yellow coat.
+// Gold sooner (GOLD_M): in a bright hall crowns were cream; now they keep their colour and the spot of light on them.  (No horse; phones, whose materials do their own exposure)
+const WHITE_M = 0.32, GOLD_M = 0.2;
 THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('if ( any( isnan( outgoingLight ) ) )', `#if defined( RIM_LIGHT ) && defined( TONE_MAPPING ) && defined( STANDARD )
 if ( plOn.x > 0.5 ) {
-  vec3 wd = diffuseColor.rgb; float wm = max( wd.r, max( wd.g, wd.b ) ), white = smoothstep( 0.16, 0.34, dot( wd, vec3( 0.3, 0.6, 0.1 ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, ( wm - min( wd.r, min( wd.g, wd.b ) ) ) / max( wm, 0.01 ) ) ) * ( 1.0 - metalnessFactor );
+  float gold = metalnessFactor, white = max( gold, smoothstep( 0.16, 0.34, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ) ), wt = mix( ${WHITE_M}, ${GOLD_M}, gold );
   #ifdef PEOPLE_LOOK
     float wf = plFold;
     #if PEOPLE_LOOK == 5
       white = 0.0;
     #endif
   #else
-    float wf = 1.0; if ( white > 0.0 ) outgoingLight *= 1.0 + white * 1.1 * ( texture2D( plNoise, vec2( ( vPLp.x + vPLp.z ) * 1.9, vPLp.y * 0.55 ) ).b - 0.6 );
+    float wf = 1.0;
+    #ifdef USE_COLOR
+      if ( white > 0.0 ) outgoingLight *= 1.0 + white * 1.1 * ( 1.0 - gold ) * ( texture2D( plNoise, vec2( ( vPLp.x + vPLp.z ) * 1.9, vPLp.y * 0.55 ) ).b - 0.6 );
+    #endif
   #endif
-  if ( white > 0.0 ) { float wl = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * toneMappingExposure / wf; if ( wl > ${WHITE_M} ) outgoingLight *= mix( 1.0, sqrt( ${WHITE_M} / wl ), white ); }
+  if ( white > 0.0 ) { float wl = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * toneMappingExposure / wf; if ( wl > wt ) outgoingLight *= mix( 1.0, sqrt( wt / wl ), white ); }
 }
 #endif
 if ( any( isnan( outgoingLight ) ) )`);
