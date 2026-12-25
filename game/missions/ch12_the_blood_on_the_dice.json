@@ -436,11 +436,13 @@
             "en": "Keep Kanaka from the palace gate.",
             "hi": "कनक को महल के द्वार से दूर रखो।"
           },
-          "location": "loc_viratanagara",
-          "radius_m": 400,
-          "time_limit_s": 150,
+          "location": "loc_virata_palace_gate",
+          "radius_m": 12,
+          "time_limit_s": 60,
           "params": {
             "time_scale": "two_days",
+            "start_at": "loc_virata_palace_gate",
+            "press": {"who": "npc_o_kanaka", "own": true, "words": "gate", "limit": 3, "lost_flag": "ch12.kanaka_at_gate"},
             "keep_npc_from": {
               "npc": "npc_o_kanaka",
               "location": "loc_virata_palace_gate",
