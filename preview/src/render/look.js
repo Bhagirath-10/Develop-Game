@@ -468,11 +468,13 @@ export class Look {
   // lamps comes back from the walls, and less of the blue sky comes in (who had the lamp behind her, Gandhari, stood blue in a warm room).  1: as ever
   // A scene under the open sky by night (open): a little of the moon's light comes back from the ground, on faces only, for the ground itself takes
   // none of it (who had the moon behind her, Shona at the village well, had a black face)
-  fillFaces(k, open = false) {
-    this.filled = k; this.openScene = open; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
+  // By day (back: how far he has the sun behind him, 0 to 1): the bright ground before him lights his face, as the moon's does (the smith in his lane, black against it)
+  fillFaces(k, open = false, back = 0) {
+    this.filled = k; this.openScene = open; this.backLit = back; if (this.bounceOf === undefined) return; const night = k > 1 ? 1 - this.byDay : 0, B = this.bounce;
     B.intensity = this.bounceOf * (1 + (k - 1) * this.byDay) + ROOM_NIGHT.fill * night;
     B.color.setRGB(0.25, 0.3, 0.38).lerp(_sc.setRGB(...ROOM_NIGHT.warm), night); B.groundColor.setRGB(0.55, 0.42, 0.3).multiply(this.sunColor).lerp(_sc, night);
-    const moon = open && k <= 1 ? (1 - this.byDay) * OPEN_NIGHT.fill : 0; if (moon > 0) { const was = B.intensity; B.intensity += moon; const o = was / B.intensity; B.color.multiplyScalar(o); B.groundColor.multiplyScalar(o).add(_sc.setRGB(...OPEN_NIGHT.moon).multiplyScalar(1 - o)); }
+    const more = (n, c) => { if (n <= 0) return; const was = B.intensity; B.intensity += n; const o = was / B.intensity; B.color.multiplyScalar(o); B.groundColor.multiplyScalar(o).add(_sc.setRGB(...c).multiplyScalar(1 - o)); };
+    if (open && k <= 1) { more((1 - this.byDay) * OPEN_NIGHT.fill, OPEN_NIGHT.moon); more(this.byDay * back * OPEN_DAY.fill, OPEN_DAY.sun); }
     this.scene.environmentIntensity = this.envLit * (1 - (1 - ROOM_NIGHT.sky) * night);
   }
   setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
@@ -518,7 +520,7 @@ export class Look {
     if (B === A) this.envMix.free();
     this.scene.environment = (B === A ? ea : this.envMix.mix(ea, eb, m.k)).texture;
     this.envLit = t.env * (this.T.phone ? 1 : (1 + 0.8 * t.night) * t.desk);        // (the desktop's shadows are real ones: more of the night sky in them)
-    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1, this.openScene);
+    this.bounceOf = t.bounce; this.byDay = 1 - Math.min(1, t.lamps || 0); this.fillFaces(this.filled || 1, this.openScene, this.backLit || 0);
     // haze, exposure, grade
     const U = this.atmos.uniforms;
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * t.lit);
@@ -619,6 +621,7 @@ function fitBias(sh) { const c = sh.camera; sh.bias = -1.2 * ((c.right - c.left)
 // and the evening is 7 to 11 degrees high: flat ground took next to nothing of it and lay almost black under bright people.
 const ROOM_NIGHT = { fill: 1.05, sky: 0.25, warm: [1, 0.6, 0.34] };      // a scene in a room by night: what comes back from the walls, what is left of the sky's light
 const OPEN_NIGHT = { fill: 1.5, moon: [0.5, 0.62, 0.85] };          // a scene under the open sky by night: what the ground gives back
+const OPEN_DAY = { fill: 1.2, sun: [0.8, 0.62, 0.46] };          // (the sun behind him: the light of the ground before him)
 const SUN_LOW = [22, 33];             // a sun on the horizon lights from the first; from the second on it is as it is
 const litEl = (el, L) => (el >= L[1] ? el : L[0] + (Math.max(0, el) / L[1]) * (L[1] - L[0]));
 const _sc = new THREE.Color();

@@ -121,7 +121,7 @@
         { "do": "spawn_npc", "id": "priests", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_fire" },
         { "do": "spawn_prop", "id": "obj_arena_fire", "model": "fire_altar_square", "location": "loc_arena_fire" },
         { "do": "spawn_prop", "id": "obj_timber_cart", "model": "ox_cart_two_oxen", "location": "loc_hastina_ghat" },
-        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_arena_fire" },
         { "do": "set_npc_task", "id": "priests", "task": "pray_at_fire" },
         { "do": "set_npc_task", "id": "workers", "task": "idle" },
         { "do": "show_hint", "text": { "key": "hint.ch01a.rite", "en": "Stand still. Keep silent.", "hi": "स्थिर खड़े रहिए। चुप रहिए।" } }
@@ -130,7 +130,7 @@
         {
           "id": "stand_silent", "type": "wait",
           "hud": { "key": "m.ch01a.o.rite", "en": "Stand in silence during the offering.", "hi": "आहुति के समय शांत खड़े रहो।" },
-          "location": "loc_arena_fire", "radius_m": 25, "time_limit_s": 18
+          "location": "loc_arena_fire_stand", "radius_m": 3, "time_limit_s": 18, "params": { "stay_in_radius": true }
         }
       ],
       "fail": [

@@ -46,7 +46,7 @@ import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
 import { setSight } from '../render/sightcut.js';
-import { cartReady, sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
+import { cartReady, sceneShot, cameraAt, freeBack, roomFill, sunBehind, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
@@ -70,6 +70,7 @@ const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
 const POLE = /standard|banner|flag|dhvaja|pennant|pole\b|totem/i;      // (spawnProp: tall things on a pole)
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const GEM_M = 25;      // the turning gem over a place is for finding it from afar
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
@@ -1479,7 +1480,7 @@ export class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
-    if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine);
+    if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine, this.cine ? sunBehind(this) : 0);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null) {
       // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
@@ -1626,7 +1627,7 @@ export class Game {
       // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
-      m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
+      m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > (b.follow ? 4.5 : GEM_M);          // (near a place its ring is enough: the gem stood man-high beside the people there)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }

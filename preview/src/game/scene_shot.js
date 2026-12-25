@@ -375,6 +375,8 @@ export function sceneShot(g, w) {
   return p;
 }
 // how much more light the floor throws into the faces: more in a room (looked up once for a scene)
+// how far the one the scene's camera looks at has the sun behind him: 0 (it stands behind the camera, or high) to 1
+export function sunBehind(g) { const s = g.c.looks && g.c.looks.sunDir, c = g.camera; if (!s || !c || s.y < 0) return 0; const e = c.matrixWorld.elements, x = -e[8], z = -e[10], l = Math.hypot(x, z) || 1; return Math.max(0, Math.min(1, ((x * s.x + z * s.z) / l - 0.1) / 0.6)); }
 const ROOM_FILL = 3.6;
 export function roomFill(g) { const c = g.cine, who = c.who && (c.who.speaker || c.who.told); if (c.fill === undefined && who) c.fill = g.places && g.places.under && g.places.under(g.f0ToKm(who === 'hero' ? g.heroF0() : who.pos)) ? ROOM_FILL : 1; return c.fill || 1; }
 // where the camera of a line stands in the end: drawn in when a wall comes between (camclear.js), but never into a face.

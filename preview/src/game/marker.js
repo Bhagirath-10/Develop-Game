@@ -1,6 +1,6 @@
 // The marker of a place to go in the world (game.js updateMarkers): a tall light beam that fades upward, seen from
-// far off over the roofs and trees, a turning gem over the spot, and on the ground a ring the size of the place
-// (the objective's radius: walk or ride into it and it is done) with a soft fill and a slow pulse running out.
+// far off over the roofs and trees, a turning gem over the spot, and on the ground a thin ring the size of the place
+// (the objective's radius: walk or ride into it and it is done) with a faint shine inside and a slow pulse running out.
 // Gold for the objective and a story giver, blue for side work and people who need help, red for trouble.
 // Four draws each (the gem, the beam, the ring with its fill, the pulse), no textures; the shared geometries are made once.
 // The ring, its fill and the pulse lie on the ground (drape): as one flat plate a wide place went into the first rise of the
@@ -8,6 +8,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+// (light is added up before the screen's curve: a tenth of light over dusk ground was a solid gold plate, over half the picture in a wide place)
+const FILL = 0.014;
 let shared = null;
 function geoms() {
   if (shared) return shared;
@@ -28,12 +30,12 @@ function geoms() {
   const fill = (n, k) => new THREE.RingGeometry(0.001, 1, n, k).rotateX(-Math.PI / 2);
   shared = {
     beam: mergeGeometries([beam(0.95, 70, 0.3), beam(0.2, 70, 0.75)]),
-    area: mergeGeometries([flat(fill(48, 2), 0.16), flat(ring(), 0.95)]),
-    ring: ring(),
+    area: mergeGeometries([flat(fill(48, 2), FILL), flat(ring(0.93), 1), wall(0.02, 64)]),
+    ring: ring(0.95),
     // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold).  A line
     // that lies flat 30 m off is less than one dot high and breaks into dashes: a low band of light stands on it
-    mid: mergeGeometries([flat(fill(48, 6), 0.1), flat(ring(0.96, 80), 0.9), wall(0.012, 80)]), midRing: ring(0.96, 80),
-    broad: mergeGeometries([flat(ring(0.977, 96), 0.9), wall(0.011, 96)]), broadRing: ring(0.977, 96),
+    mid: mergeGeometries([flat(fill(48, 6), FILL), flat(ring(0.968, 80), 1), wall(0.012, 80)]), midRing: ring(0.98, 80),
+    broad: mergeGeometries([flat(ring(0.977, 96), 0.95), wall(0.011, 96)]), broadRing: ring(0.987, 96),
     wide: mergeGeometries([flat(ring(0.985, 112), 0.8), wall(0.008, 112)]), wideRing: ring(0.985, 112),
     gem: new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8),
   };
@@ -60,7 +62,7 @@ export function makeMarker(kind) {
   return g;
 }
 
-// which ring for a place of this radius: its line is about a metre broad, never more than 1.4 m; over 90 m he stands in a whole field and
+// which ring for a place of this radius: its line is half a metre broad or less, up to 1.4 m in the widest; over 90 m he stands in a whole field and
 // sees no ring of it (the beam and the arrow on the map show where)
 export const ringOf = (r) => (r <= 8 ? 'area' : r <= 35 ? 'mid' : r <= 60 ? 'broad' : r <= 90 ? 'wide' : null);
 
@@ -104,5 +106,5 @@ export function poseMarker(m, radius, t, under = null) {
   if (!L) { plain(place, G[S]); plain(p, P); } else if (place.userData.n !== L.n || !place.userData.own || place.userData.own.userData.from !== G[S]) { place.userData.n = L.n; bend(place, G[S], L.H, r, r); }
   place.scale.setScalar(r);
   const k = (t * 0.6) % 1;
-  p.scale.setScalar(r * (0.35 + 0.65 * k)); p.material.opacity = 0.7 * (1 - k); if (L) bend(p, P, L.H, r, p.scale.x);
+  p.scale.setScalar(r * (0.35 + 0.65 * k)); p.material.opacity = 0.35 * (1 - k); if (L) bend(p, P, L.H, r, p.scale.x);
 }
