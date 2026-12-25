@@ -12,6 +12,8 @@ let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.lo
 // place or town, field: [the packed value, today's, why the game is right all the same]
 const OLD = {
   'lac_house pos_km': [[7.5, 9.4], [7.66, 9.4], 'moved out of the houses on 22 December; the game takes the place from the map data and clears its ground when the tile comes in (land.js clearTile)'],
+  'hindon_ford pos_km': [[7.25, 9], [7.03, 8.303], "the ford lies where the king's road crosses the river since 24 December; the game takes the place from the map data"],
+  'hindon_ford new': [false, true, 'the same: it stands on the tile north of its old one now'],
   'arena clear_m': [0, 75, 'the open ground was asked for on 22 December, after the towns were built; the game takes the houses away when the tile comes in'],
   'indra_pole_ground clear_m': [0, 45, 'the same'],
 };
