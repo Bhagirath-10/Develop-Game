@@ -316,6 +316,7 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   // (the ground's pieces say so: land.js clearTile takes the houses off a story place's open ground, and took the earth
   // with them, so that the water and the sky were seen through it; test_ground.mjs)
   c.userData.isGround = mesh.userData.isGround || undefined;
+  c.userData.layer = !c.userData.isGround && inLayers(mesh);          // (of the ground: grass, sand, paths)
   c.userData.cast0 = mesh.castShadow; c.userData.boxes = boxes;
   mesh.parent.add(c);
   span('tile_pieces', performance.now() - t0);
@@ -442,7 +443,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       if (!o.isMesh || o === collider || o.userData.chunk) return;
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       // the town (every material, so they share one shader) and the ground with its layers; the water stays whole
-      if (isStatic(o, st.scene) ? !WATERS.has(o.material.name) : tris > PIECE_MIN && (o.userData.isGround || (o.parent && o.parent.name === 'ground_layers'))) { big.push(o); if (tile.static_pbr) sameShader(o.material); }
+      if (isStatic(o, st.scene) ? !WATERS.has(o.material.name) : tris > PIECE_MIN && (o.userData.isGround || inLayers(o))) { big.push(o); if (tile.static_pbr) sameShader(o.material); }
       // a ground layer or the water, seen from above only: one pass (a two-sided see-through material is otherwise
       // drawn twice, with two shaders)
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
@@ -469,6 +470,9 @@ function sameShader(m) {
   m.map = m.map || PLAIN.map; m.normalMap = m.normalMap || PLAIN.normalMap;
   for (const k of ['roughnessMap', 'metalnessMap', 'aoMap']) m[k] = m[k] || PLAIN.orm;
 }
+// (the layers of a tile are the parts of one mesh: they lie in a group of their own under 'ground_layers'.  Only that group's direct children were asked for, so the layers were never cut in pieces, and all of
+// every tile's grass, sand and paths was drawn in every picture, behind the camera too; test_ground_pieces.mjs)
+const inLayers = (o) => { for (let p = o.parent; p; p = p.parent) if (p.name === 'ground_layers') return true; return false; };
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 
 // ---------------------------------------------------------------- the whole loaded world
@@ -570,8 +574,9 @@ export class World {
       e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
+        // (the layers of the ground as far as the tile goes, as before they were cut: past the view they are the haze on the horizon, and without them a line of the sky behind showed there)
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity || c.userData.layer ? Infinity : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
           any = any || v; }
         c.visible = any;
       }
