@@ -726,6 +726,7 @@ class Defend extends Objective {
     const timeOver = need > 0 && this.held >= need;
     const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
     const untilMet = (uo && c.doneObjectives.has(uo)) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
+    if (c.lying) return;           // (he lies at 0: the mission fails in a moment, tactics.js getUp)
     if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
   }
 }
@@ -733,7 +734,7 @@ class Defend extends Objective {
 class Survive extends Objective {
   onStart() { this.check(); }
   onTick() { this.check(); }
-  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
+  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS && !this.ctx.lying) this.met(); }      // (45 s were over while he lay at 0 prana: "won", ch12 the Trigarta riders)
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
 // caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
