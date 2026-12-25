@@ -23,6 +23,14 @@ export const bedAt = (h) => { const t = Math.min(1, Math.max(0, (WATER_Y - 0.5 -
 // the kinds of land only the far realms have, drawn as the nearest of the land's own
 const FAR_BIOME = { rocky_hills_valley: 'aravalli_scrub', coast: 'dry_grassland', sea_coast: 'dry_grassland', northwest_upland: 'dry_grassland' };
 
+// The lakes of the story: water that stands, cut into the land as a river's bed is (height.js), [x, y, width m] along their middle.  Each lies
+// beside its places of locations.json, whose people stand on the bank.  [EPIC] Dvaipayana, where Duryodhana hid in the water, and Dvaita; the
+// pool in the Kamyaka forest and all their shapes are ours.
+export const LAKES = [
+  { id: 'dvaipayana_lake', pts: [[4.418, 13.215, 80], [4.49, 13.2, 150], [4.6, 13.205, 150], [4.69, 13.16, 90]] },
+  { id: 'dvaita_lake', pts: [[3.641, 8.856, 116], [3.745, 8.916, 170], [3.865, 8.94, 110]] },
+  { id: 'kamyaka_pool', pts: [[0.832, 9.012, 38], [0.862, 9.03, 46]] },
+];
 // the rivers past the heartland's edge: upstream (before the first point) and downstream (after the last), [x, y, width m]
 const RIVER_EXT = {
   ganga: { up: [[16.0, 40.0, 120], [15.0, 34.5, 140], [14.0, 30.0, 160], [12.8, 26.0, 180], [11.6, 23.0, 200], [10.9, 20.5, 220], [10.6, 18.0, 240]],
