@@ -30,8 +30,12 @@ for (const f of fs.readdirSync(DIR).filter((q) => q.endsWith('.json'))) {
 check('the boat carries what the words of the goal say', goals > 8 && !wrong.length, { boat_goals: goals, with_a_load: loaded, wrong });
 check('this measure reads the words', said('Row the pots across. Smoothly: every bump breaks one.').kind === 'pots' && said('Keep a straight line. Row them to the far landing.', 'Hand the three pilgrims into the boat.').n === 3 && said('Row back empty for the potter.') === null && said('Row back for the goats.') === null && said('Row back to the ferry steps.', 'Get all three into the boat, the girl first.').n === 3 && said('Row the goats across.', 'Get the four goats into the boat.').n === 4);
 if (L) {
-  // every place lies inside the hull (prop_plain.js boat: 1.2 m wide, 4.1 m long), off the rower in the middle, and no two on one spot
-  const out = []; for (const [kind, K] of Object.entries(L.LOADS)) { const P = L.places(kind, K.most); P.forEach(([x, z, , top], i) => { const half = 0.6 * Math.sqrt(Math.max(0, 1 - (z / 2.04) ** 2)); if (Math.abs(x) + K.r > half + 0.02 && !top) out.push([kind, i, 'over the side']); if (Math.abs(z) - K.half < 0.24) out.push([kind, i, 'on the rower']); P.slice(0, i).forEach((q, k) => { if (!!q[3] === !!top && Math.hypot(q[0] - x, (q[1] - z) * K.r / K.half) < K.r * 1.5) out.push([kind, k, i, 'on one spot']); }); }); }
+  // every place lies inside the hull at its own height, off the rower in the middle, and no two on one spot.  The hull is the lower half of a ball (prop_plain.js boat: 1.2 m wide,
+  // 4.1 m long, its rim 0.5 m up, 0.51 deep), its flat faces 3 % inside that: it draws in toward the ends AND toward the floor.  K.at: the outline of one piece, [across, along, up]
+  const through = (x, y, z) => y < 0.5 && (x / 0.582) ** 2 + ((y - 0.5) / 0.495) ** 2 + (z / 1.98) ** 2 > 1;
+  const out = []; for (const [kind, K] of Object.entries(L.LOADS)) { const P = L.places(kind, K.most); P.forEach(([x, z, a = 0], i) => {
+    if (K.at.some(([dx, dz, y]) => through(x + dx * Math.cos(a) + dz * Math.sin(a), 0.2 + y, z - dx * Math.sin(a) + dz * Math.cos(a)))) out.push([kind, i, 'through the hull']); if (Math.abs(z) - K.half < 0.24) out.push([kind, i, 'on the rower']);
+    P.slice(0, i).forEach((q, k) => { if (Math.hypot(q[0] - x, (q[1] - z) * K.r / K.half) < K.r * 1.9) out.push([kind, k, i, 'on one spot']); }); }); }
   check('what is loaded lies in the boat, clear of the rower', !out.length, out);
 }
 console.log(bad ? `${bad} FAILED` : 'PASSED'); process.exit(bad ? 1 : 0);

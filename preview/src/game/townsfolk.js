@@ -163,7 +163,7 @@ export function plainClothes(rig) {
     const mname = ((m && m.name) || '').replace(/_glb/g, '').replace(/\.\d+$/, '');
     if (EPIC_THINGS.test(name) || JEWELS.test(mname)) away.push(o);
   });
-  for (const o of away) if (o.parent) o.parent.remove(o);
+  for (const o of away) { o.userData.away = true; if (o.parent) o.parent.remove(o); }          // (away: his simple body far off leaves the bow and the spear off too, render/crowd.js awayFar)
   return away.length;
 }
 

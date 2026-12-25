@@ -806,7 +806,7 @@ Rules for every type:
 | `sparks`: { limit, around_m, lost_flag } | Fires to beat out, each in its ring |
 | `falling_branches`: { at, within_m, every_s } | A red ring, then burning wood falls |
 | `fire_front`: { model, speed, behind_m } | A line of fire comes after him |
-| `tow`: a boat, `boat_ride`: { boat, with, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks |
+| `tow`: a boat, `boat_ride`: { boat, with, load, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks. `with`: who sits in it, each a person of his own (up to four). `load`: { kind: pots or goats, count, from }, `from`: what stood on the bank and is now aboard. What the goal says must be in the boat (test_boat_loads) |
 
 A line of a cutscene can show a thing or a person: `view` (an id or a place), `view_m`, `acts`: [{ id, act, target }]. Big things to spawn: `lac_house_new`, `lac_house_burning`, `lac_house_ashes`, `wood_on_fire_70` (metres), `drupada_device_turning`, `drupada_device_hit`.
 

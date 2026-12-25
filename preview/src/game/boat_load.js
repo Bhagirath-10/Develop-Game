@@ -5,10 +5,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const FLOOR = 0.2;          // (the boat's floor, prop_plain.js boat; its three benches are at z -0.9, 0 and 0.9)
-// r: half its width, half: half its length, most: so many have room.  places: [x, z, turn]
+// r: half its width, half: half its length, most: so many have room, at: its outline low down, [across, along, up from the floor].  places: [x, z, turn]
+const ring = (r, y) => Array.from({ length: 16 }, (_, i) => [Math.sin(i * Math.PI / 8) * r, Math.cos(i * Math.PI / 8) * r, y]);
 export const LOADS = {
-  pots: { r: 0.15, half: 0.15, most: 12, places: [[-0.32, -0.62], [0, -0.6], [0.32, -0.62], [-0.32, 0.62], [0, 0.6], [0.32, 0.62], [-0.3, -1.19], [0, -1.22], [0.3, -1.19], [-0.3, 1.19], [0, 1.22], [0.3, 1.19]] },
-  goats: { r: 0.17, half: 0.5, most: 4, places: [[-0.24, -1.02, 0.12], [0.24, 1.0, -0.1], [0.24, -0.94, 2.98], [-0.24, 1.08, 0.16]] },
+  pots: { r: 0.15, half: 0.15, at: [...ring(0.087, 0.01), ...ring(0.151, 0.136), ...ring(0.137, 0.248)], most: 10, places: [[-0.31, -0.62], [0, -0.6], [0.31, -0.62], [-0.31, 0.62], [0, 0.6], [0.31, 0.62], [-0.155, -1.18], [0.155, -1.18], [0.155, 1.18], [-0.155, 1.18]] },
+  goats: { r: 0.17, half: 0.5, at: [[-0.09, -0.36, 0], [0.09, -0.36, 0], [-0.09, 0.36, 0], [0.09, 0.36, 0]], most: 4, places: [[-0.19, -0.84, 0.05], [0.19, 0.82, -0.05], [0.19, -0.8, 3.1], [-0.19, 0.86, 0.06]] },
 };
 export const places = (kind, n) => LOADS[kind].places.slice(0, n);
 // who goes with him sits: one behind the other, the third and fourth before him (the boat is too narrow for two)
