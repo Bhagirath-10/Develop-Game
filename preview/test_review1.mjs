@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs'; knownParts('REVIEW_PARTS', ['proof', 'title', 'open', 'clock', 'pics']);
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -227,7 +228,7 @@ async function partPics() {
     for (;;) {
       await sleep(400); a = await runInfo(P);
       if (a.shot === 'rev') { await frames(3); await shot(`${tag}_${a.ask.name}`, `${a.ask.s}, game time ${a.ask.t} s`);
-        if (/^answer_/.test(a.ask.name)) { const p = await P.centre('#game-ui .g-choice'); if (p) { await tapAt(p); await E(() => { const x = window.__preview.game._game.autopilot; x.paused = false; }); await frames(2); } }
+        if (/^answer_/.test(a.ask.name)) { await awake(page); const p = await P.centre('#game-ui .g-choice'); if (p) { await tapAt(p); await E(() => { const x = window.__preview.game._game.autopilot; x.paused = false; }); await frames(2); } }
         await E(() => { const x = window.__preview.game._game.autopilot; x.shot = null; x.paused = false; }); continue; }
       if (a.why && /left to the test/.test(a.why) && !fought) { fought = true; await (/drive/.test(a.why) ? handDrive(P, tag, m.id) : handFight(P, tag, m.id)); await E(() => window.__preview.game._game.autopilot.configure({ on: true, leave: [] })); continue; }
       if (['passed', 'failed', 'softlock'].includes(a.status) || Date.now() > mEnd || LEFT() < 300000) break;

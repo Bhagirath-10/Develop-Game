@@ -6,6 +6,7 @@
 //    · Skip (after `retry.skip_after_fails` fails at the same checkpoint, 2 in the data, as in GTA) · Quit.
 // The look is the one of the profile and Journey screens (src/ui/profile_ui.js): lamp-black card, gold line.
 import { sw } from '../ui/session_words.js';
+import { deafAtFirst } from '../ui/deaf.js';
 import { lastChapter, closingWord } from './closing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -121,6 +122,8 @@ export function startCard(card, def, text, lang, head) {
 
 // ------------------------------------------------------------------ the fail card (in the HUD's .g-screen)
 // actions: [[id, label, fn, small line]]
+// Its buttons take nothing until he has seen the card for 0.4 s (it comes in under the band, a second after the fail: feel.js):
+// who hammered Strike as he fell hit "Retry" and never read why (src/ui/deaf.js)
 export function renderFail(screen, info, actions, lang) {
   screen.className = 'g-screen on fail sf';
   screen.innerHTML = `<div class="sfc" data-ui="fail_card"><small class="sfc-k">${esc(sw(lang, 'failed'))}</small>` +
@@ -134,6 +137,7 @@ export function renderFail(screen, info, actions, lang) {
     b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
     (id === 'quit' ? low : row).appendChild(b);
   }
+  deafAtFirst(screen.querySelector('.sfc'), 400, /^(Enter|KeyR)$/);
 }
 
 // what the fail card says and offers (game.js MissionFailed)
