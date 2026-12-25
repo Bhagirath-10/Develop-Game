@@ -63,7 +63,7 @@ export class LandCover {
     // (the grass, flowers and low growth of the open ground are the green life's: src/life; here the sown fields)
     const max = this.phone ? { crop: 1400 } : { crop: 9000 };
     const make = (name, geo, n) => { const im = new THREE.InstancedMesh(geo, coverMaterial(), n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'land_cover_' + name; this.group.add(im); return im; };
-    this.m = { crop: make('crop', blades(15, 0.8, 0.0085, 0.17, 3, [0.4, 0.41, 0.19], [0.2, 0.2, 0.095], 0.12, 0.4), max.crop) };
+    this.m = { crop: make('crop', blades(15, 0.8, 0.0125, 0.17, 3, [0.29, 0.29, 0.115], [0.11, 0.135, 0.045], 0.13, 0.4), max.crop) };
     this.max = max; this.at = null; this.counts = {};
   }
   // the chunk numbers at a km point: { h, farm, forest, road, town } (0..1), or null where no finest chunk is

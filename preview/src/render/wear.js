@@ -52,7 +52,7 @@ export class Wear {
   // world: the World (its built tiles, world.land); c: him, in the scene
   update(world, c) {
     const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now();
-    const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].filter((e) => e.groundLife).length}`;
+    const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`;
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
     if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
     if (!this.job) return; const end = t0 + (far > 90 ? 6 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; break; }
@@ -65,11 +65,13 @@ export class Wear {
     const disc = (A, x, y, r, k) => { const i0 = Math.max(0, Math.floor(x - r)), i1 = Math.min(M - 1, Math.ceil(x + r)), j0 = Math.max(0, Math.floor(y - r)), j1 = Math.min(M - 1, Math.ceil(y + r)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = 1 - Math.hypot(i + 0.5 - x, j + 0.5 - y) / r; if (d > 0) A[j * M + i] = Math.max(A[j * M + i], k * Math.min(1, d * 1.8)); } };
     // the built tiles: their own 1 m map of houses, walls and roads (groundlife.js), their trees
     for (const e of world.tiles.values()) {
-      const G = e.groundLife, ox = e.tile.x * 1000 - X, oy = e.tile.y * 1000 - Y; if (!G || ox > M || oy > M || ox + G.N < 0 || oy + G.N < 0) continue;
-      for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.8; }
-      yield; for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.6); }
-      const P = e.place || {}; for (const q of P.life || []) if (WET.test(q.id)) { const x = ox + q.pos[0], y = oy + q.pos[1]; if (x > -4 && y > -4 && x < M + 4 && y < M + 4) disc(wet, x, y, /well/.test(q.id) ? 4.5 : 1.7, 1); }
-      for (const b of P.buildings || []) if (b.box) { const [x0, y0, x1, y1] = b.box; boxes.push([ox + Math.min(x0, x1), oy + Math.min(y0, y1), ox + Math.max(x0, x1), oy + Math.max(y0, y1)]); }
+      const G = e.groundLife, ox = e.tile.x * 1000 - X, oy = e.tile.y * 1000 - Y; if (ox > M || oy > M || ox < -1000 || oy < -1000) continue;
+      if (G) for (let j = Math.max(0, oy); j < Math.min(M, oy + G.N); j++) for (let i = Math.max(0, ox); i < Math.min(M, ox + G.N); i++) { const k = G.mask[(j - oy) * G.N + i - ox]; if (k === 2) solid[j * M + i] = 1; else if (k === 3) trod[j * M + i] = 0.8; }
+      yield; if (G) for (const t of G.trees) { const x = ox + t.x, y = oy + t.y; if (x > -6 && y > -6 && x < M + 6 && y < M + 6) disc(lit, x, y, Math.min(5.5, t.r), 0.6); }
+      const P = e.place || {};          // (the lightest step makes no map of the tile: its streets and wells are known without it)
+      for (const q of P.life || []) if (WET.test(q.id)) { const x = ox + q.pos[0], y = oy + q.pos[1]; if (x > -4 && y > -4 && x < M + 4 && y < M + 4) disc(wet, x, y, /well/.test(q.id) ? 4.5 : 1.7, 1); }
+      for (const b of P.buildings || []) if (b.box) { const [x0, y0, x1, y1] = b.box; const B = [ox + Math.min(x0, x1), oy + Math.min(y0, y1), ox + Math.max(x0, x1), oy + Math.max(y0, y1)]; boxes.push(B);
+        if (!G) for (let j = Math.max(0, Math.round(B[1])); j < Math.min(M, B[3]); j++) for (let i = Math.max(0, Math.round(B[0])); i < Math.min(M, B[2]); i++) solid[j * M + i] = 1; }
     }
     yield;
     // the streets of a built town, the open strips between two blocks of houses: trodden from side to side, with tracks along the middle

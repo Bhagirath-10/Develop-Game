@@ -83,9 +83,9 @@ function relief(m) {
 // feet take the same (groundlife.js).  a: the noise over 240 m, b: over 67 m, turned: the two never come together the same way twice
 export const SOIL = /* glsl */ `
 vec3 gSoil(vec4 a, vec4 b) {
-  float dry = smoothstep(0.42, 0.66, a.r * 0.55 + b.g * 0.45), damp = smoothstep(0.52, 0.74, a.b * 0.5 + b.r * 0.5) * (1.0 - 0.7 * dry), red = smoothstep(0.48, 0.72, a.a * 0.6 + b.a * 0.4);
+  float dry = smoothstep(0.42, 0.66, a.r * 0.55 + b.g * 0.45), damp = smoothstep(0.52, 0.78, a.b * 0.5 + b.r * 0.5) * (1.0 - 0.7 * dry), red = smoothstep(0.48, 0.72, a.a * 0.6 + b.a * 0.4);
   vec3 c = mix(vec3(0.82, 0.83, 0.82), vec3(1.36, 1.28, 1.1), dry);
-  c *= mix(vec3(1.0), vec3(0.58, 0.59, 0.6), damp) * mix(0.88, 1.12, b.g * 0.5 + b.b * 0.5);
+  c *= mix(vec3(1.0), vec3(0.66, 0.65, 0.63), damp) * mix(0.88, 1.12, b.g * 0.5 + b.b * 0.5);
   return c * mix(vec3(0.97, 1.0, 1.04), vec3(1.14, 0.95, 0.8), red);
 }
 const float WATER_LINE = 0.65;          // (the rivers' surface: land/spec.js WATER_Y)
@@ -174,14 +174,14 @@ export function addGroundDetail(mat, opts = {}) {
         // dry grass cover in patches: olive and straw tints over the bare earth (not where it is worn)
         float gp = nA.g * 0.5 + nS.r * 0.25 + nB.g * 0.25;
         // the bank of a river: pale sand down to the water, with small stones; it ends in a dark wet edge, uneven
-        float up = vGH - WATER_LINE + (nC.g - 0.5) * 0.25 + (nS.r - 0.5) * 1.1, bank = 1.0 - smoothstep(0.9, 2.6, up), soaked = 1.0 - smoothstep(0.1, 0.55, up);
-        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(1.5, 1.34, 1.06), bank * 0.8);
+        float up = vGH - WATER_LINE + (nC.g - 0.5) * 0.25 + (nS.r - 0.5) * 1.1, bank = 1.0 - smoothstep(0.7, 2.2, up), soaked = 1.0 - smoothstep(0.1, 0.55, up);
+        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * vec3(1.62, 1.4, 1.02), bank * 0.75);
         // (at the foot of walls and in corners, where nobody treads, some weeds come up)
         float weed = smoothstep(0.35, 0.7, wr.b) * smoothstep(0.5, 0.62, nS.a * 0.5 + nC.r * 0.5);
         float grassy = max(smoothstep(0.43, 0.62, gp) * (1.0 - bare) * (1.0 - bank), weed * 0.8);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3), grassy * 0.75);
         float clods = nC.b * 0.55 + nC.g * 0.45, crumb = nC.r * 0.6 + nC.a * 0.4;
-        diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(wr.r, wr.g * 0.5));
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(max(wr.r, wr.g * 0.5), bank));
         float pebble = smoothstep(mix(0.84, 0.72, bank), mix(0.9, 0.78, bank), nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.2, pebble * 0.5);
         // trodden earth: paler, greyer, its grain pressed flat; a path more so.  Under trees and at the foot of walls: dark mould and dead leaves
@@ -194,7 +194,7 @@ export function addGroundDetail(mat, opts = {}) {
         // sun-baked dust is a little greyer than the photos
         diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
         // its height, for the light (below): clods and crumbs, a rut and a path a little lower
-        gBump = (clods * 0.11 + crumb * 0.045 + nS.g * 0.12) * (1.0 - 0.6 * max(wr.r, wr.g * 0.5)) - 0.09 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
+        gBump = (clods * 0.11 + crumb * 0.045 + nS.g * 0.12) * (1.0 - 0.6 * max(wr.r, wr.g * 0.5)) - 0.05 * wr.r; gBumpK = 1.0 - smoothstep(6.0, 42.0, far);
         ${paint}
       }`);
     fs = fs.replace('#include <roughnessmap_fragment>', matte).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
