@@ -272,7 +272,7 @@
           "target": "npc_bhima",
           "location": "loc_ganga_hermitage_ford",
           "params": {
-            "on_horse": true,
+            "driver": "nakula", "on_horse": true,
             "max_distance_m": 300,
             "cut_to_m": 265
           }

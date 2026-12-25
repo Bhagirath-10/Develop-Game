@@ -33,7 +33,7 @@ const DIR8B = Array.from({ length: 8 }, (_, i) => V(Math.sin((i + 0.5) * Math.PI
 const DIR16 = DIR8.concat(DIR8B);
 const JUMP = 1.2;                 // moved further than this in one step: put there, not walked (m)
 const _a = V(), _b = V(), _c = V(), _d = V(), _n = V(), _o = V(), _p = V(), _q = V();
-const _q2 = V(), _q3 = V();
+const _q2 = V(), _q3 = V(), _r = V();
 const BOTH = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const person = (b) => b.state !== 'mount';
 
@@ -166,6 +166,17 @@ export class Solid {
     for (const s of [1, -1]) { _d.set(-_n.z * s, 0, _n.x * s); if (this.wayClear(B.pos, _d, len)) { this.put(B, B.pos.x + _d.x * len, B.pos.z + _d.z * len); return true; } }
     return false;
   }
+  // the nearest free ground beside a horse, a car, a cart: his own side first, level with where he is, then further along, then the other side
+  beside(B, cm, body) {
+    const ax = cm.b.x - cm.a.x, az = cm.b.z - cm.a.z, al = Math.hypot(ax, az) || 1, fx = ax / al, fz = az / al, x = B.pos.x - cm.a.x, z = B.pos.z - cm.a.z, u = x * fx + z * fz, v = x * fz - z * fx, own = v >= 0 ? 1 : -1;
+    let best = null, m = 9;
+    for (const sd of [own, -own]) for (const du of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) for (const more of [0.02, 0.4]) {
+      const k = sd * (body + more), qx = cm.a.x + fx * (u + du) + fz * k, qz = cm.a.z + fz * (u + du) - fx * k, dx = qx - B.pos.x, dz = qz - B.pos.z, l = Math.hypot(dx, dz) + (sd === own ? 0 : 1); if (l >= m) continue;
+      _n.set(dx, 0, dz); const len = _n.length(); if (len > 1e-4) _n.divideScalar(len); _r.set(qx, B.pos.y, qz);
+      if ((len > 1e-4 && !this.wayClear(B.pos, _n, len)) || this.trunkAt(_r, 0) || !this.clearAt(_r, { self: B.ref })) continue; m = l; best = [qx, qz];
+    }
+    if (!best) return false; this.put(B, best[0], best[1]); return true;
+  }
   // how freely a body gives way: 0 = stays where he is
   weight(B, g) {
     if (!person(B) || B.fixed || B.hiddenBody || B.seated || B.fly) return 0;
@@ -264,7 +275,10 @@ export class Solid {
         // one of the two could not give way (a wall): the other takes his share
         if (!mb && kb > 0 && wa) ma = this.ease(A, -nx * kb, -nz * kb) || ma; else if (!ma && ka > 0 && wb) mb = this.ease(B, nx * ka, nz * ka) || mb;
         if (ma || mb) { this.counts.eased++; if (ma) caps[i] = capsule(A, ca); if (mb) caps[j] = capsule(B, cb); }
-        else if (d < body - 0.05) for (const F of [A, B]) {
+        // a horse or car that drove onto him where he cannot give way straight (a trunk, a wall, the next man behind him): he is beside it at once
+        const M = A.state === 'mount' ? i : B.state === 'mount' ? j : -1, W = M === i ? B : A, wi = M === i ? j : i;
+        if (M >= 0 && W.state === 'stand' && (M === i ? wb : wa) && segDist(caps[M].a, caps[M].b, caps[wi].a, caps[wi].b, _a, _b) < body - 0.1) { if (this.beside(W, caps[M], body)) { caps[wi] = capsule(W, caps[wi]); this.counts.beside = (this.counts.beside || 0) + 1; } }
+        else if (!ma && !mb && d < body - 0.05) for (const F of [A, B]) {
           // nobody could move, and one of the two lies there: he is laid anew, clear of the other (at most once a second)
           const L = F.state === 'down' && F.ref._lie; if (L && !(this.now - (L.at || 0) < 1)) { F.ref._lie = null; F.ref._lieAt = this.now; }
         }
