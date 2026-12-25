@@ -1,0 +1,400 @@
+{
+ "checks": [
+  {
+   "name": "desktop: page loaded",
+   "ok": true
+  },
+  {
+   "name": "desktop: saves carry a running number",
+   "ok": true,
+   "detail": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "desktop: M4 a newer save with an older clock time is still the one Continue takes",
+   "ok": true
+  },
+  {
+   "name": "desktop: M1 the newest save broken: Continue opens its copy and says so",
+   "ok": true,
+   "detail": {
+    "money": 22,
+    "load": {
+     "slot": "manual_02",
+     "mission": null,
+     "heat": 0,
+     "opened": "copy"
+    }
+   }
+  },
+  {
+   "name": "desktop: M1 the save and its copy broken: Continue opens the save before it",
+   "ok": true,
+   "detail": {
+    "money": 11,
+    "load": {
+     "slot": "manual_01",
+     "mission": null,
+     "heat": 0,
+     "opened": "older"
+    }
+   }
+  },
+  {
+   "name": "desktop: M3 a load that breaks half way goes back to the title and says so",
+   "ok": true,
+   "detail": {
+    "mode": "title",
+    "modal": "This save could not be opened. Your saves are kept.",
+    "st": {
+     "noAutosave": true,
+     "restoring": false,
+     "lastLoad": {
+      "slot": "manual_01",
+      "failed": "test: broken half way"
+     },
+     "lastSave": {
+      "slot": "manual_02",
+      "ok": true,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 8.68,
+       "y_km": 9.28,
+       "z_m": 4.63,
+       "heading_deg": 0
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "evening"
+     },
+     "lastSaveFailed": null,
+     "quietT": 0,
+     "mode": "title",
+     "savingBad": false,
+     "savingText": "Saving"
+    }
+   }
+  },
+  {
+   "name": "desktop: M3 every save is as it was, and no autosave is written after it",
+   "ok": true,
+   "detail": {
+    "before": [
+     "rathayuga.save.manual_01",
+     "rathayuga.save.manual_02",
+     "rathayuga.save.manual_02.bak",
+     "rathayuga.save.seq"
+    ],
+    "after": [
+     "rathayuga.save.manual_01",
+     "rathayuga.save.manual_02",
+     "rathayuga.save.manual_02.bak",
+     "rathayuga.save.seq"
+    ]
+   }
+  },
+  {
+   "name": "desktop: what is only said has one button, OK",
+   "ok": true,
+   "detail": [
+    "OK"
+   ]
+  },
+  {
+   "name": "desktop: M8 a save of a newer game is not opened, and the player is told",
+   "ok": true,
+   "detail": {
+    "mode": "title",
+    "modal": "This save is from a newer game.",
+    "buttons": [
+     "OK"
+    ]
+   }
+  },
+  {
+   "name": "desktop: M8 a save of the first format (no version) opens",
+   "ok": true,
+   "detail": {
+    "money": 11
+   }
+  },
+  {
+   "name": "desktop: M2 a save that does not fit: false, \"Not saved\" shown, the old save whole",
+   "ok": true,
+   "detail": {
+    "okFull": false,
+    "st": {
+     "noAutosave": false,
+     "restoring": false,
+     "lastLoad": {
+      "slot": "manual_01",
+      "mission": null,
+      "heat": 0,
+      "opened": null
+     },
+     "lastSave": {
+      "slot": "manual_01",
+      "ok": false,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 8.68,
+       "y_km": 9.28,
+       "z_m": 4.63,
+       "heading_deg": 0
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "evening"
+     },
+     "lastSaveFailed": {
+      "kind": "manual",
+      "at": 1798239685204
+     },
+     "quietT": 0.6,
+     "mode": "play",
+     "savingBad": true,
+     "savingText": "Not saved. Free some space."
+    }
+   }
+  },
+  {
+   "name": "desktop: M7 five minutes of quiet free play: an autosave",
+   "ok": true,
+   "detail": {
+    "slot": "auto_1",
+    "ok": true,
+    "position": {
+     "region": "hastinapura",
+     "x_km": 8.68,
+     "y_km": 9.28,
+     "z_m": 4.63,
+     "heading_deg": 0
+    },
+    "mission": null,
+    "checkpoint": null,
+    "time": "evening"
+   }
+  },
+  {
+   "name": "desktop: M9 the weapon on his back and the quick slots come back with the save",
+   "ok": true,
+   "detail": {
+    "kit0": {
+     "back": "mace",
+     "horseCarries": [
+      "spear",
+      "bow"
+     ],
+     "selected": "mace",
+     "shieldOn": false,
+     "quick": [
+      "item_saktu",
+      null,
+      "item_water_skin",
+      null
+     ],
+     "horse": true,
+     "riding": true
+    },
+    "kit1": {
+     "back": "mace",
+     "horseCarries": [
+      "spear",
+      "bow"
+     ],
+     "selected": "mace",
+     "shieldOn": false,
+     "quick": [
+      "item_saktu",
+      null,
+      "item_water_skin",
+      null
+     ],
+     "horse": true,
+     "riding": true,
+     "d": 0
+    }
+   }
+  },
+  {
+   "name": "desktop: D14 the horse he rode is under him again after the load",
+   "ok": true,
+   "detail": {
+    "back": "mace",
+    "horseCarries": [
+     "spear",
+     "bow"
+    ],
+    "selected": "mace",
+    "shieldOn": false,
+    "quick": [
+     "item_saktu",
+     null,
+     "item_water_skin",
+     null
+    ],
+    "horse": true,
+    "riding": true,
+    "d": 0
+   }
+  },
+  {
+   "name": "desktop: D14 after a Retry his horse, left far behind, stands beside him",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "d": 2.200033316672286
+   }
+  },
+  {
+   "name": "desktop: M6 the saves written to a file and read back after the storage was cleared: the same game",
+   "ok": true,
+   "detail": {
+    "n0": 6,
+    "n1": 3,
+    "k5": {
+     "back": "mace",
+     "horseCarries": [
+      "spear",
+      "bow"
+     ],
+     "selected": "mace",
+     "shieldOn": false,
+     "quick": [
+      "item_saktu",
+      null,
+      "item_water_skin",
+      null
+     ],
+     "horse": true,
+     "riding": true
+    }
+   }
+  },
+  {
+   "name": "desktop: M6 a file that is not good is refused with a word, and every save stays as it is",
+   "ok": true,
+   "detail": {
+    "foreign": "ok",
+    "not json": "ok",
+    "empty": "ok",
+    "cut off": "ok",
+    "changed": "ok",
+    "no checksum": "ok",
+    "other slots": "ok",
+    "newer": "ok",
+    "too big": "ok"
+   }
+  },
+  {
+   "name": "desktop: M6 the storage is full half way: every save is as it was, and the player is told",
+   "ok": true,
+   "detail": {
+    "full": "No space. Your saves are as before."
+   }
+  },
+  {
+   "name": "desktop: M6 the good saves of a partly broken file are read, page code in a header is not",
+   "ok": true,
+   "detail": {
+    "left": 1,
+    "slots": [
+     "auto_1",
+     "manual_01",
+     "manual_05",
+     "chapter_01"
+    ],
+    "h5": {
+     "slot": "manual_05",
+     "kind": "manual",
+     "saved_at": "2026-12-25T23:01:40.574Z",
+     "platform": "web",
+     "play_time_s": 7,
+     "chapter": 1,
+     "active_hero": "p_sainik",
+     "place": "school_of_arms",
+     "region": "hastinapura",
+     "percent": 0,
+     "difficulty": "yoddha",
+     "checkpoint": null,
+     "thumbnail": null
+    },
+    "partSaid": "Good saves read. Some were broken.",
+    "now": {
+     "evil": 0,
+     "six": false,
+     "ch": true
+    }
+   }
+  },
+  {
+   "name": "desktop: M6 in the app the file goes to its picker, in a browser it is a download; both hold the saves",
+   "ok": true,
+   "detail": {
+    "gave": {
+     "n": "rathayuga-saves-2026-12-25.json",
+     "saves": 4
+    },
+    "said": "Your saves are in the file.",
+    "quiet": true,
+    "dl": "rathayuga-saves-2026-12-25.json",
+    "back": [
+     "auto_1",
+     "manual_01",
+     "manual_05",
+     "chapter_01"
+    ]
+   }
+  },
+  {
+   "name": "desktop: O7 its words lie on nothing else of the loading screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: O7 a load that hangs offers Back to title, and it works",
+   "ok": true,
+   "detail": {
+    "hang": true,
+    "mode": "title"
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/saves/desktop_opened_copy.png",
+   "note": "Continue on a broken save: its copy opened, the toast says so"
+  },
+  {
+   "file": "out/saves/desktop_load_failed.png",
+   "note": "a load that broke half way: back on the title, \"Your saves are kept\""
+  },
+  {
+   "file": "out/saves/desktop_not_saved.png",
+   "note": "the storage full: \"Not saved. Free some space.\" under the wheel"
+  },
+  {
+   "file": "out/saves/desktop_kit_back.png",
+   "note": "after the load: on his horse, the mace on his back"
+  },
+  {
+   "file": "out/saves/desktop_load_file.png",
+   "note": "Load: To file / From file under the saves"
+  },
+  {
+   "file": "out/saves/desktop_file_saved.png",
+   "note": "the app wrote the file"
+  },
+  {
+   "file": "out/saves/desktop_load_hang.png",
+   "note": "a load that hangs: \"Still loading…\" and Back to title"
+  }
+ ]
+}
