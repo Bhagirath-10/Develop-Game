@@ -187,7 +187,7 @@ export function reciteWord(lang, w) {
     const k = s.toLowerCase(), t = RECITE_HI[k] ?? RECITE_HI[k.replace(/ /g, '_')] ?? RECITE_HI[k.replace(/_/g, ' ')]; if (t) return t; if (t === '') return '—';
     if (/ /.test(s)) return s.split(' ').map((x) => reciteWord('hi', x)).filter((x) => x !== '—').join(' ') || '—';       // (two words of a long message on one button)
   }
-  return s.replace(/drona_s\b/, 'Drona’s').replace(/_/g, ' ').replace(NAMES, (x) => x[0].toUpperCase() + x.slice(1));
+  return s.replace(/drona_s\b/, 'Drona’s').replace(/_/g, ' ').replace(/\bi\b/g, 'I').replace(NAMES, (x) => x[0].toUpperCase() + x.slice(1));
 }
 const NAMES = /\b(?:anga|arjuna|bhima|dhritarashtra|drona|drupada|ganga|gandhara|kampilya|karna|shakuni|yamuna|yudhishthira)\b/g;       // (the files keep them in small letters)
 // the words of a message as he says them back: no commas or full stops on the buttons, in Hindi without 'the', and a
@@ -245,8 +245,13 @@ export const mgTitle = (lang, kind, mission, objective) => { const t = MG_TITLES
 const HEAPS = { en: ['Bars of gold', 'Bales of cloth', 'Horses', 'Elephants', 'Strings of pearls', 'Shawls', 'Swords', 'Jars of ghee'],
   hi: ['सोने की छड़ें', 'कपड़े की गाँठें', 'घोड़े', 'हाथी', 'मोतियों की मालाएँ', 'शॉल', 'तलवारें', 'घी के घड़े'] };
 const SIGNALS = { long: ['one long', 'Everyone still?', 'सब शांत?'], short_short: ['two short', 'Torches up?', 'मशालें ऊपर?'], short_short_short: ['three short', 'Drums?', 'ढोल?'] };
-export function reciteParts(p, lang, text, flag, num) {
-  const hi = lang === 'hi', split = (v) => String(v).split(/[|\s]+/).filter(Boolean);
+// He hears it all first (learn, the page "Listen well"), else he had to guess what nobody had said to him: the song of Karna is
+// sung nowhere, and of the line of kings two of six are named.  Only where the file says show_words_s: 0 he says it from the talk
+// he heard; but not these two (place: mission/objective), which ask it in another order than it was told, or from two talks.
+const PAGE = new Set(['ch04_prep_guard_watches/say_it', 'ch05_word_of_the_bride/recite']);
+export function reciteParts(p, lang, text, flag, num, place = '') {
+  // (a sentence without "|" is said line by line, cut where its commas stand)
+  const hi = lang === 'hi', split = (v) => (/\|/.test(v) ? String(v).split(/[|\s]+/) : /[,;]/.test(v) ? String(v).split(/[,;]\s*/) : String(v).split(/\s+/)).filter(Boolean);
   if (p.mode === 'tally') {        // heaps to count: 5 to 11 marks in uneven groups, three answers next to each other
     const words = [], asks = [], opts = [];
     for (let i = 0; i < (Number(p.items) || 8); i++) {
@@ -256,9 +261,9 @@ export function reciteParts(p, lang, text, flag, num) {
     }
     return { words, asks, opts };
   }
-  if (Array.isArray(p.sequence) && p.sequence.every((x) => SIGNALS[x])) return { words: p.sequence.map((x) => SIGNALS[x][0]), asks: p.sequence.map((x) => SIGNALS[x][hi ? 2 : 1]) };
+  if (Array.isArray(p.sequence) && p.sequence.every((x) => SIGNALS[x])) return { words: p.sequence.map((x) => SIGNALS[x][0]), asks: p.sequence.map((x) => SIGNALS[x][hi ? 2 : 1]), learn: p.show_words_s !== 0 };
   const list = p.verses || p.lines;
   if (Array.isArray(list) && list.length) return { words: reciteList(list, lang), learn: true };
   const f = flag, w = Array.isArray(p.words) ? p.words : text ? split(text) : Array.isArray(f) ? f : typeof f === 'string' && /[|\s]/.test(f) ? split(f) : [];
-  return w.length ? { words: reciteList(w, lang) } : null;
+  return w.length ? { words: reciteList(w, lang), learn: p.show_words_s !== 0 || PAGE.has(place) } : null;
 }

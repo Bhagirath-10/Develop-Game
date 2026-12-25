@@ -575,6 +575,16 @@ export class Autopilot {
     if (!n) { this.why = `${d.id}: nobody to talk to for ${d.target}`; return; }
     this.talkTo(n, d.id);
   }
+  // is the button for this talk on the phone's screen now, and nothing over it?  '' yes; else what is there instead.  The page
+  // draws only a few of the robot's frames, so its buttons are laid out anew here, as the next frame would do it (ui/controls.js)
+  noButton() {
+    const g = this.g, h = g.c.heroControls, ui = h && h.ui; if (!ui || !ui.btn || !ui.isTouch) return 'not looked at: no touch screen';
+    const act = h.contextNow(); g.updatePrompt(); ui.lastKey = ''; ui.layout(act, null); const does = (ui.meaning || {}).context;          // ('gprompt': the mission's own prompt)
+    if (does !== 'gprompt' && !(does === 'context' && act === 'mission')) return `the button is for: ${does ? act : 'nothing'}`;
+    const b = ui.btn.context, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (!b.classList.contains('on') || !r.width) return 'the button is off';
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) return `the button is off the screen (${Math.round(x)}/${Math.round(y)})`;
+    const e = document.elementFromPoint(x, y); return e && b.contains(e) ? '' : `the button is covered by ${e ? e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ').join('.') : '') : 'nothing drawn'}`;
+  }
   talkTo(n, why) {
     const g = this.g; const h = g.heroF0();
     // (from the saddle as a player does it: the game offers the talk up to four metres off.  Not offered for 15 s: he gets off)
@@ -594,10 +604,16 @@ export class Autopilot {
     if (this.ready('talk:' + n.id, 1.0)) {
       n.apTalked = (n.apTalked || 0) + 1;
       const best = g.nearestTalkable();
-      if (best === n) g.interact();
-      else {          // another person stood closer in front: the same event as E, for the wanted one
-        g.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId });
-        this.note('talk-direct', 'talk: another person stood closer, the TalkedTo of E was sent for the wanted one');
+      if (best === n && (this.opts.tap || []).includes(why)) { this.tap = why; this.why = `${why}: he stands there, a finger is to press Talk`; return; }          // (test_side_late.mjs TAP)
+      if (best === n) {
+        if (this.opts.honest) { const no = this.noButton(); if (no) this.note(`button not shown at ${why}`, no); }
+        g.interact(); this.unheard = null;
+      }
+      else {          // the Talk button is not for the one he wants: a player cannot go on here
+        const c = g.runner.ctx, tells = `${n.npcId || n.id}${n.down ? ' (beaten)' : n.task ? ` (${n.task})` : ''} is not offered, ${best ? `${best.npcId || best.id} is` : 'nobody is'}: ${c ? c.def.id + '/' + c.stageId : ''} ${why}`;
+        if (!this.unheard || this.unheard.n !== n || this.simT - this.unheard.last > 4) this.unheard = { n, at: this.simT }; this.unheard.last = this.simT;
+        if (!this.opts.honest) { g.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); this.note('talk-direct', `the TalkedTo of E was sent for him: ${tells}`); }
+        else if (this.simT - this.unheard.at > 20) { this.note('no-talk-button', tells); this.status = 'failed'; this.why = `no Talk button: ${tells}`; return; }
       }
     }
     this.why = `${why}: talking to ${n.npcId || n.id}`;
@@ -653,8 +669,6 @@ export class Autopilot {
     if (d.location && (o.work || o.post.counts) && !o.playerNear(d.location, Math.min(2.5, o.post.r || 2.5))) { this.travel(this.posOf(d.location), this.speedFor(o), dt, 1.5, `${d.id}: to the place`); return; }
     this.g.state.speed = 0;
     const hero = P(d, 'switch_to'); if (hero && this.g.hub.world.heroId !== hero) sys.switchHero(hero);
-    const days = Number(P(d, 'game_days')) || 0;
-    if (days > 0 && this.ready('rest', 2)) { sys.restDay(); this.note('rest', 'wait game_days: the autopilot rests a day'); }
     const c = o.post.counts && o.post.centre; this.why = `${d.id}: waiting${c ? `, ${flatM(o.ctx.playerPosition(), c).toFixed(1)} m from his post, ${Math.round(o.counted)} of ${o.durationS} s counted` : ''}`;
   }
   guard(o, dt) {
@@ -783,7 +797,7 @@ export class Autopilot {
     const active = r.ctx ? r.tracker.active.map((o) => ({ id: o.def.id, type: o.def.type, state: o.state, optional: !!o.def.optional })) : [];
     return {
       mode: this.opts.honest ? 'honest' : 'shortcuts', jumps: this.feet.report(), held: this.feet.held(), ways: g.sys.ways.state(),
-      status: this.status, why: this.why, paused: this.paused, played: (this.played || []).slice(), def: g.def ? g.def.id : null, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
+      status: this.status, why: this.why, tap: this.tap || null, paused: this.paused, played: (this.played || []).slice(), def: g.def ? g.def.id : null, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
       objectives: active, done: c ? [...c.doneObjectives] : [], fails: this.fails, result: r.lastResult,
       simSeconds: Math.round(this.simT), stageAt: { ...(this.stageAt || {}) }, frames: this.frames, teleports: this.teleports, skippedKm: Math.round(this.skippedKm * 10) / 10,
       choices: this.choices.slice(-20), prereqs: this.prereqs.slice(0, 30), notes: Object.fromEntries(this.notes), unknown, gaps: g.sys.gaps, sys: g.sys.state(),
