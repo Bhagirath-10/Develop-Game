@@ -42,7 +42,9 @@ for (const [id, stage, conv] of LIST) {
       R.hub.bus.on('DialogueLine', (e) => { if (e.conversation === conv) window.LINE = { i: e.index, t: performance.now() }; }); R.hub.bus.on('DialogueFinished', (e) => { if (e.conversation === conv) window.OVER = true; });
       for (const s of way) {
         const last = s === stage, S = def.stages.find((x) => x.id === s); if (R.ctx.stageId !== s || last) { R.dialogue.stopAll(); g.endCine(true); R.enterStage(s); }
-        if (last && JSON.stringify(S.on_enter || []).includes(`"${conv}"`)) break; await wait(900); R.dialogue.stopAll(); g.endCine(true);
+        if (last && JSON.stringify(S.on_enter || []).includes(`"${conv}"`)) {
+          // (a scene that waits for him at another place, months later at the pass: he is stood there)
+          for (let i = 0; i < 20 && !window.LINE; i++) await wait(300); const o = window.LINE ? null : (S.objectives || []).find((x) => x.location); if (o) stand(o.location); break; } await wait(900); R.dialogue.stopAll(); g.endCine(true);
         const o = (S.objectives || []).filter((x) => x.location).pop(); if (o) stand(o.location); await wait(300); R.tracker.stop();
         if (!last) { R.queue.start((S.on_exit || []).filter((a) => /spawn|npc_task/.test(a.do)), R.ctx); await wait(200); }
         else { await wait(2200); const ch = def.dialogue.flatMap((d) => d.choices || []).find((c) => c.then === conv); R.queue.start(JSON.stringify(S.on_exit || []).includes(`"${conv}"`) ? S.on_exit : [...((ch && ch.effects) || []), { do: 'play_cutscene', conversation: conv }], R.ctx); }
