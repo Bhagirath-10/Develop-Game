@@ -334,7 +334,7 @@
           "hud": { "key": "m.ch05k.o.footmen", "en": "Men grab at the horses! Drive them off (2)", "hi": "लोग घोड़े पकड़ रहे हैं! भगाओ (2)" },
           "target": "obj_chedi",
           "count": 2,
-          "params": { "non_lethal": true }
+          "params": { "non_lethal": true, "fists": "mine", "weapons_allowed": ["goad"] }
         },
         {
           "id": "keep_horses",

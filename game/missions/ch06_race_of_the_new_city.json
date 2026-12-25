@@ -341,7 +341,7 @@
           "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़ो (2)" },
           "target": "obj_ashu_groom",
           "count": 2,
-          "params": { "non_lethal": true }
+          "params": { "non_lethal": true, "fists": "all", "weapons_allowed": ["goad"] }
         },
         {
           "id": "keep_chariot",

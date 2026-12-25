@@ -431,7 +431,7 @@
           },
           "target": "obj_looter",
           "count": 2,
-          "params": { "non_lethal": true }
+          "params": { "non_lethal": true, "fists": "mine", "weapons_allowed": ["spear"] }
         }
       ],
       "fail": [

@@ -670,7 +670,7 @@ export class Army {
     }
     // at the hero: the ring shows where, then the arrows fall there; standing in it hurts
     const v = this.volley;
-    if (v && this.g.sys.inDark) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is)
+    if (v && (this.g.sys.inDark || this.g.sys.watching)) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is; a scene is played: no ring, no "Arrows hit you" over Sanjaya's words)
     else if (v && this.g.runner.state === 'stage') {
       v.t -= dt;
       if (v.phase === 'wait' && v.t <= 0) {

@@ -136,7 +136,7 @@
           "hud": { "key": "m.ch02a.o.grooms", "en": "Seen! Knock the grooms down (2)", "hi": "देख लिया! साईसों को गिराइए (2)" },
           "target": "obj_groom",
           "count": 2,
-          "params": { "non_lethal": true }
+          "params": { "non_lethal": true, "fists": "all" }
         }
       ],
       "fail": [
