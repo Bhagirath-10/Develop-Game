@@ -13,7 +13,7 @@
 // into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
 const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, joined: 9 };
 const N = 256;
@@ -97,7 +97,7 @@ if ( plNear > 0.0 ) {
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
     normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
     vec2 w = mix( P.xy, P.zy, side ) * 7.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
-    diffuseColor.rgb *= 1.0 + plNear * ( hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.7 );
+    diffuseColor.rgb *= 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.5 );
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
@@ -113,7 +113,7 @@ if ( plNear > 0.0 ) {
   } else if ( plK == 4 ) {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 9.0 ).r - 0.5; normal = plBend( normal, plNear * 0.12 * d * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) );
     vec3 r = reflect( - plV, normal ); float up = ( vec4( r, 0.0 ) * viewMatrix ).y;
-    diffuseColor.rgb *= mix( 1.0, mix( 0.45 / plT2.y, 1.25, smoothstep( -0.3, 0.7, up ) ) * ( 1.0 - 0.6 * hollow ) * ( 1.0 + 0.3 * d ), plNear );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.7, 0.54, 0.36 ) / plT2.y, vec3( 1.2 ), smoothstep( -0.35, 0.6, up ) ) * ( 1.0 - 0.5 * hollow ) * ( 1.0 + 0.2 * d ), plNear );      // (what mirrors the ground is brown, not olive)
     roughnessFactor = clamp( roughnessFactor + plNear * ( d * 0.3 ), 0.12, 1.0 );
   } else if ( plK == 5 ) {
     float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 7.0, 3.2 ) );
@@ -157,15 +157,16 @@ function cornersOf(geo, bind, kind, red, tone) {
 }
 // The hair and the beard are caps cut out of the head's own corners: their edge ran in hard steps over the skin.  So the skin
 // itself is hairy round that edge, for 2.5 cm: y: how much, w: how light his hair is (a skin has its own picture and is
-// never joined, w is free there).  Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm): what
+// never joined, w is free there).  A beard's and a moustache's edge (under the nose's height: face) is
+// narrower, 1.4 cm.  Not the ears, the nose and the lips.  Only where the hair lies on the skin (8 mm): what
 // hangs free, a long beard over the chest, leaves no shadow of hair there
 const LINE_M = 0.025, ON_M = 0.008;
-function hairline(skin, lines) {
+function hairline(skin, lines, face) {
   const P = skin.geometry.attributes.position, A = skin.geometry.attributes.pl, v = new THREE.Vector3(), cell = (x) => Math.floor(x / LINE_M), key = (x, y, z) => (x + 500) * 1e6 + (y + 500) * 1e3 + z + 500, grid = new Map(), X = []; let low = Infinity;
   for (const l of lines) for (const p of l.at) low = Math.min(low, p.y); low -= LINE_M; if (!(low < Infinity)) return;
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
   for (const l of lines) for (const p of l.at) {
-    const near = []; let on = Infinity; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); if (d < q.d) near.push([q, d]); }
+    const near = []; let on = Infinity; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const q of grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * 1.8 : d; if (w < q.d) near.push([q, w]); }
     if (on < ON_M * 1.5) for (const [q, d] of near) { q.d = d; q.t = l.tone; }
   }
   for (const q of X) if (q.d < LINE_M) { A.array[q.i * 4 + 1] = 255 * (1 - q.d / LINE_M) * (1 - A.array[q.i * 4] / 255); A.array[q.i * 4 + 3] = 255 * Math.min(1, q.t); }
@@ -180,12 +181,14 @@ function redOf(o) {
   }
   return (p) => { let r = 0; for (const [c, d, k] of spots) { const q = p.distanceTo(c) / d; if (q < 1) r = Math.max(r, k * (1 - q * q)); } return r; };
 }
+// how high his nose is (the skin's foremost point in the middle of the head), or none
+function noseOf(o) { const P = o.geometry.attributes.position, v = new THREE.Vector3(), i = o.skeleton.bones.findIndex((b) => nameOf(b) === 'DEF-spine.006'); if (i < 0) return -Infinity; const y = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(o.skeleton.boneInverses[i]).invert()).y; let z = -Infinity, at = -Infinity; for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(o.bindMatrix); if (Math.abs(v.x) < 0.02 && v.y > y - 0.02 && v.y < y + 0.16 && v.z > z) { z = v.z; at = v.y; } } return at; }
 // a body that was just read in (before its copies): kindOf says what a material is, tone how light his skin is (0 to 1)
 export function markPeople(root, kindOf, tone, colourOf) {
   root.updateMatrixWorld(true); const lines = []; let skin = null;
   root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index) return; const k = kindOf(o.material); if (!k) return; const at = cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : new THREE.Matrix4(), KIND[k], k === 'skin' && o.isSkinnedMesh ? redOf(o) : null, tone); if (!at) return;
     if (k === 'skin' && o.isSkinnedMesh && o.material.map) skin = o; if (k === 'hair' && o.isSkinnedMesh && at.length) { const c = colourOf(o.material); lines.push({ at, tone: 0.3 * c.r + 0.6 * c.g + 0.1 * c.b }); } });
-  if (skin) for (let i = 0, A = skin.geometry.attributes.pl.array; i < A.length; i += 4) A[i + 3] = 0; if (skin && lines.length) hairline(skin, lines);
+  if (skin) for (let i = 0, A = skin.geometry.attributes.pl.array; i < A.length; i += 4) A[i + 3] = 0; if (skin && lines.length) hairline(skin, lines, noseOf(skin) + 0.01);
 }
 // their materials (a copy of a material loses its defines: again for every copy)
 export function peopleLook(root, kindOf) {
