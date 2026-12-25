@@ -93,7 +93,7 @@ export function leafLight(m) { m.defines = { ...(m.defines || {}), LEAF_LIGHT: '
 // Far crowns: from 60 m on the darkest and the brightest greens draw together, fully at 250 m, and go into the haze of the hour a
 // little before the ground does.  Beside bright green trees nearly black ones stood on the horizon, like cut paper.  By night all is as it is.
 export const FAR_DAY = { value: 1 };          // 1 by day, 0 by night (setRim)
-const FAR_GREEN = 'vec3( 0.05, 0.075, 0.024 )', FAR_L = 'vec3( 0.2126, 0.7152, 0.0722 )';
+const FAR_GREEN = 'vec3( 0.043, 0.064, 0.02 )', FAR_L = 'vec3( 0.2126, 0.7152, 0.0722 )';
 export function farCalm(sh, { leaf = 'true', normal }) {
   sh.uniforms.uFarDay = FAR_DAY;
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFarDay;\nfloat farK = 0.0;')
@@ -101,7 +101,7 @@ export function farCalm(sh, { leaf = 'true', normal }) {
       farK = smoothstep( 60.0, 250.0, length( vViewPosition ) ) * uFarDay;
       if ( farK > 0.0 && ${leaf} ) diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( dot( ${FAR_GREEN}, ${FAR_L} ) / ( dot( diffuseColor.rgb, ${FAR_L} ) + 0.002 ) ), ${FAR_GREEN}, 0.5 ), 0.65 * farK );`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normal}`)
-    .replace('#include <opaque_fragment>', `#ifdef USE_FOG\noutgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), 0.2 * farK );\n#endif\n#include <opaque_fragment>`);
+    .replace('#include <opaque_fragment>', `#ifdef USE_FOG\noutgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), 0.08 * farK );\n#endif\n#include <opaque_fragment>`);
 }
 // the rim's colour and the sun's direction for the time of day (look.js setTime)
 export function setRim(sunDir, sunColor, el, night = 0) {
