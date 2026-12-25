@@ -518,6 +518,7 @@
           "model": "ashvatthama_jewel",
           "location": "loc_vyasa_ganga_hermitage"
         },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_oghavati_bank" },
         { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_oghavati_bank" },
