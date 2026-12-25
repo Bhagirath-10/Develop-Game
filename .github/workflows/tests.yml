@@ -117,6 +117,7 @@ jobs:
           node test_lookout.mjs
           node test_old_meadow.mjs
           node test_aboard.mjs
+          node test_teams.mjs
           node test_woods_dye.mjs
           node test_place_name.mjs
           node test_marker.mjs
@@ -125,6 +126,7 @@ jobs:
           node test_at_once.mjs
           node test_talk_there.mjs
           node test_comes_goes.mjs
+          node test_press.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_apart.mjs
