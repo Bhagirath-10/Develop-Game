@@ -198,18 +198,22 @@ if ( any( isnan( outgoingLight ) ) )`);
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
 const STEP_MS = 2, SOME = 64;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
+// The room it works in is kept from body to body (one body at a time): asking for two new megabytes each time made the browser
+// clean up its memory in the middle of a picture (halts of 10 to 30 ms).
+const room = {};
+function get(name, Kind, n) { let a = room[name]; if (!a || a.length < n) a = room[name] = new Kind(Math.ceil(n * 1.3)); else a.fill(0, 0, n); return a; }
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
-  constructor(n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = new Int32Array(k); this.K = new Int32Array(n * 3 + 3); this.n = 0; }
+  constructor(name, n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = get(`${name} at`, Int32Array, k); this.K = get(`${name} K`, Int32Array, n * 3 + 3); this.n = 0; }
   id(a, b, c) { const K = this.K; let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)); h = (h ^ (h >>> 15)) & this.mask; for (;;) { const q = this.at[h] - 1; if (q < 0) { const i = this.n++; K[i * 3] = a; K[i * 3 + 1] = b; K[i * 3 + 2] = c; this.at[h] = i + 1; return i; } if (K[q * 3] === a && K[q * 3 + 1] === b && K[q * 3 + 2] === c) return q; h = (h + 1) & this.mask; } }
 }
 function* cornersOf(geo, bind, kind, red, tone) {
   if (geo.attributes.pl || !geo.index) return null;
   const P = geo.attributes.position, Q = geo.attributes.normal, I = geo.index.array, n = P.count, out = new Uint8Array(n * 4), v = new THREE.Vector3(), w = new THREE.Vector3();
   // (corners at one place are one: a seam of the picture is no edge)
-  const at = new Table(n), id = new Uint32Array(n), X = new Float32Array(n * 3);
+  const at = new Table('places', n), id = get('id', Uint32Array, n), X = get('X', Float32Array, n * 3); yield;
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(bind); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; id[i] = at.id(Math.round(v.x * 4000), Math.round(v.y * 4000), Math.round(v.z * 4000)); if (i % SOME === 0) yield; }
-  const m = at.n, S = new Float32Array(m * 3), C = new Uint16Array(m), L = new Float32Array(m), E = new Table(I.length), times = new Uint8Array(I.length), open = new Uint8Array(m);
+  const m = at.n, S = get('S', Float32Array, m * 3), C = get('C', Uint16Array, m), L = get('L', Float32Array, m), E = new Table('edges', I.length), times = get('times', Uint8Array, I.length), open = get('open', Uint8Array, m); yield;
   for (let t = 0; t < I.length; t += 3) {
     for (let e = 0; e < 3; e++) {
       const i = I[t + e], j = I[t + ((e + 1) % 3)], a = id[i], b = id[j]; if (a === b) continue; const dx = X[j * 3] - X[i * 3], dy = X[j * 3 + 1] - X[i * 3 + 1], dz = X[j * 3 + 2] - X[i * 3 + 2], l = Math.hypot(dx, dy, dz);
@@ -303,7 +307,7 @@ function* marks(root, kindOf) {
   let dark = 1; for (const [o, k] of list) if (k === 'hair') { dark = Math.min(dark, middleOf(o.material)); yield; }
   for (const [o, k] of list) {
     let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
-    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (o.material.map) { skin = o; nose = y; } yield; }
+    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = get('body', Float32Array, P.count * 3).subarray(0, P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (o.material.map) { skin = o; nose = y; } yield; }
     const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
     if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ o, at, tone: tone * lightOf(o.material.color) });
   }
@@ -314,7 +318,9 @@ function* marks(root, kindOf) {
     if (lines.length) yield* hairline(skin, lines, nose + 0.01, woman ? 2.1 : 1); }
 }
 // a body that was just read in (before its copies): kindOf says what a material is
-export async function markPeople(root, kindOf) {
+let last = Promise.resolve();
+export function markPeople(root, kindOf) { const mine = last.then(() => markOne(root, kindOf)); last = mine.catch(() => {}); return mine; }          // (ten at once were ten pieces between two pictures)
+async function markOne(root, kindOf) {
   const it = marks(root, kindOf); let t = performance.now(); const done = () => { const d = performance.now() - t; span('people_marks', d); peak.ms = Math.max(peak.ms, d); };
   while (!it.next().done) if (performance.now() - t > STEP_MS) { done(); await new Promise((ok) => setTimeout(ok, 0)); t = performance.now(); }
   done();
