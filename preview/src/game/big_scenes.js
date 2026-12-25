@@ -7,8 +7,9 @@
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { open as openTo, viewFault, beastFills } from './scene_shot.js';
+import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { owlRoost } from './owl_tree.js';
+import { walkAway, awayShot } from './walk_away.js';          // they go away in a file (ch18)
 
 const rnd = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
@@ -234,6 +235,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 //   near: metres; he stands that close to the target from now on (two who wrestle).  side: with his left side to the target (held by the arm); id or target 'hero': the player.  hold: 'tree': a torn-out tree in his fist while the line is said.
 export function lineActs(g, line) {
   if (g.tornTrees) { for (const o of g.tornTrees) if (o.parent) o.parent.remove(o); g.tornTrees = null; }
+  walkAway(g, line);
   for (const a of (line && line.acts) || []) {
     if (a.id === 'hero') { const hc = g.c.heroControls; if (hc && hc.heroGesture) hc.heroGesture('act_' + a.act, a.seconds || 6); continue; }
     const n = g.npcByMission(a.id); if (!n) continue; const to = a.near && a.target && (a.target === 'hero' ? { pos: g.heroF0() } : g.npcByMission(a.target));
@@ -255,26 +257,33 @@ function before(g, w, n) {
   }
   const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
 }
+// the sides of the picture (angles from his front, the best first) with the sun taken into account: s points to it; pure, for the test.  At night and at high noon as they are
+export function lit(sides, front, s) {
+  const h = s ? Math.hypot(s.x, s.z) : 0; if (!s || s.y < -0.05 || s.y > 0.92 || h < 1e-3) return sides; const all = [...sides, 1.9, -1.9];
+  return all.map((a, i) => [a, i * 0.22 + 3 * Math.max(0, -0.15 - (s.x * Math.sin(front + a) + s.z * Math.cos(front + a)) / h)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+}
 // one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
 function aboardView(g, n, m) {
   const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
   // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
-  const H = g.heroF0().sub(F), side = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
-  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
+  const H = g.heroF0().sub(F), past = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
+  // (but not against the sun when another side has it beside or behind the lens: Arjuna and Krishna stood there dark, and the white horses were black)
+  const s = g.c && g.c.looks && g.c.looks.sunDir;
+  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of lit([0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * past), a0, s)) {
     const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
     if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
   return first;
 }
 export function viewShot(g, w) {
   if (w.about) return null;          // the storyteller tells of a person: his face (scene_shot.js aboutOf)
-  const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (!line || !line.view) return null;
+  const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), line = conv && conv.lines[w.e.index]; if (line && line.file) return awayShot(g); if (!line || !line.view) return null;
   if (line.shot === 'two' && w.speaker && w.speaker !== 'hero') return before(g, w, g.npcByMission(line.view));
   if (w.view && w.view.of && w.view.of.gone) w.view = null;          // (another body lies there now: Bhishma came off his car onto the arrows)
   if (!w.view) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.kmToF0(km) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
-    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? [4.2, 1.9, 1.1] : viewOf(p ? p.model : ''); const m = line.view_m || back;
+    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const d = g.heroF0().sub(c).setY(0); if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
     const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
