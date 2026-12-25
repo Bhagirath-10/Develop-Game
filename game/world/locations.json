@@ -31,6 +31,20 @@
    "note": "Fire hall inside the palace. [EPIC] daily fire rite; place [DESIGN]"
   },
   {
+   "id": "loc_ahi_wall_standard",
+   "name": {
+    "en": "By the west gate of Ahichchhatra",
+    "hi": "अहिच्छत्र के पश्चिमी द्वार के पास"
+   },
+   "at": {
+    "poi": "ahi_rampart"
+   },
+   "offset_m": [45, 5],
+   "kind": "gate",
+   "chapters": [3, 3],
+   "note": "Where the Kuru standard is raised, before the wall. [DESIGN]"
+  },
+  {
    "id": "loc_ahi_rampart",
    "name": {
     "en": "Brick rampart of Ahichchhatra",
