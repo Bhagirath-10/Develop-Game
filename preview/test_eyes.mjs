@@ -256,7 +256,7 @@ const CUTS = [
   ['whole', 'render/crowd.js', '(crowd.simple || 0) * WHOLE', '0'],
   ['army', 'game/army_look.js', "if (!scene || cut) {", "if (true) {"],
   ['army', 'game/army_look.js', "S.still > 1 ? -5 : 5", "5"],
-  ['army', 'game/army_look.js', "...horse(0, 0), box(0.6", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), box(0.6"],
+  ['army', 'game/army_look.js', "...horse(0, 0), saddleGeometry", "box(0.4, 0.55, 1.5, 0, 1.25, 0, HORSE), saddleGeometry"],
   [5, 'game/openview.js', 'return yaw + t;', 'return yaw;'],
   [6, 'game/game.js', ' || (this.jobs && this.jobs.run)) return null;', ') return null;'],
   [13, 'game/hud.js', 'plain(id, this.lang); return', "''; return"],
