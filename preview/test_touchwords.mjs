@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { awake, RETRY } from './awake.mjs';
 const require = createRequire(import.meta.url);
 let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'touchwords'); fs.mkdirSync(OUT, { recursive: true });
@@ -105,7 +106,7 @@ try {
     await ev('archery', () => { const g = window.__preview.game._game; g.runner.enterStage('practice'); });
     await ev('bow lesson', () => { const g = window.__preview.game._game; g.bowLesson.begin(); });
     await ev('failed card', () => { const g = window.__preview.game._game; g.runner.failMission('test', 'You lost the bows.', true); });
-    await H(async () => { const b = document.querySelector('.g-screen button[data-action="retry"]'); for (let k = 0; b && b.disabled && k < 100; k++) await new Promise((ok) => setTimeout(ok, 50)); if (b) b.click(); }); await draw(2);
+    await awake(page, RETRY); await H(() => { const b = document.querySelector('.g-screen button[data-action="retry"]'); if (b) b.click(); }); await draw(2);
     await ev('passed card', () => { const g = window.__preview.game._game; g.runner.pass ? g.runner.pass() : 0; });
     await H(() => { const b = document.querySelector('.g-screen button[data-action="continue"]'); if (b) b.click(); const g = window.__preview.game._game; if (g.runner.busy) g.runner.quit(); }); await draw(2);
     // ---- the four endings, card by card, and the credits

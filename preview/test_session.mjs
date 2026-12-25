@@ -156,7 +156,7 @@ async function run(name, opts) {
       if (!g.failInfo || now > 60000) { h.gone = Math.round(now); clearInterval(id); done(h); return; }
       h.seen = card && Number(getComputedStyle(card).opacity) >= 0.5 ? h.seen ?? Math.round(now) : null;
       h.tries++; const b = card && card.querySelector('[data-action="retry"]'); if (b) b.click();
-      for (const code of ['Enter', 'KeyR']) { if (!g.failInfo) break; g.key({ code, repeat: false }); }
+      for (const code of ['Enter', 'KeyR']) { if (!g.failInfo) break; document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true })); }
     }, 20);
   }));
   check('fail card: hammered from the first moment, it goes only after he has seen it for 0.4 s', hammer.seen !== null && hammer.gone - hammer.seen >= 330 && hammer.gone < 60000, hammer);

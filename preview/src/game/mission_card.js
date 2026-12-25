@@ -6,6 +6,7 @@
 //    · Skip (after `retry.skip_after_fails` fails at the same checkpoint, 2 in the data, as in GTA) · Quit.
 // The look is the one of the profile and Journey screens (src/ui/profile_ui.js): lamp-black card, gold line.
 import { sw } from '../ui/session_words.js';
+import { deafAtFirst } from '../ui/deaf.js';
 import { lastChapter, closingWord } from './closing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -121,21 +122,8 @@ export function startCard(card, def, text, lang, head) {
 
 // ------------------------------------------------------------------ the fail card (in the HUD's .g-screen)
 // actions: [[id, label, fn, small line]]
-// Its buttons take nothing until he has seen the card for DEAF_MS of real time (it comes in under the band, a second after
-// the fail: feel.js): who hammered Strike as he fell hit "Retry" and never read why.  Keys and pad the same (cardDeaf).
-// They wake at the latest DEAF_MOST_MS after the fail, by a clock of its own: faded in or not, drawn or not
-const DEAF_MS = 400, DEAF_MOST_MS = 3000;
-export const cardDeaf = (screen) => { const b = screen.querySelector('.sfc button'); return !!b && b.disabled; };
-function deafAtFirst(card) {
-  const all = [...card.querySelectorAll('button')]; let since = 0, awake = false; for (const b of all) b.disabled = true;
-  const wake = () => { awake = true; for (const b of all) b.disabled = false; };
-  const look = () => {
-    if (awake || !card.isConnected) return;
-    const now = performance.now(); since = Number(getComputedStyle(card).opacity) < 0.5 ? 0 : since || now;
-    if (since && now - since >= DEAF_MS) wake(); else setTimeout(look, 40);
-  };
-  requestAnimationFrame(look); setTimeout(wake, DEAF_MOST_MS);
-}
+// Its buttons take nothing until he has seen the card for 0.4 s (it comes in under the band, a second after the fail: feel.js):
+// who hammered Strike as he fell hit "Retry" and never read why (src/ui/deaf.js)
 export function renderFail(screen, info, actions, lang) {
   screen.className = 'g-screen on fail sf';
   screen.innerHTML = `<div class="sfc" data-ui="fail_card"><small class="sfc-k">${esc(sw(lang, 'failed'))}</small>` +
@@ -149,7 +137,7 @@ export function renderFail(screen, info, actions, lang) {
     b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
     (id === 'quit' ? low : row).appendChild(b);
   }
-  deafAtFirst(screen.querySelector('.sfc'));
+  deafAtFirst(screen.querySelector('.sfc'), 400, /^(Enter|KeyR)$/);
 }
 
 // what the fail card says and offers (game.js MissionFailed)
@@ -252,7 +240,6 @@ function css() {
   .sfc-tip b { flex: none; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold2); }
   .sfc-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
   .sfc-btns .g-btn { min-width: 120px; min-height: 56px; padding: 9px 18px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .sfc button { transition: opacity 0.3s; } .sfc button:disabled { opacity: 0.55; }          /* (still coming, in its own colours) */
   .sfc-btns .g-btn span { font: 600 18px/1.1 var(--sans); }
   .sfc-btns .g-btn small { display: block; margin: 0; font: 500 11px/1.1 var(--sans); color: inherit; opacity: 0.75; }
   .sfc-btns .g-btn.retry { min-width: 150px; background: linear-gradient(#e8b85c, #c98f2e); border-color: #f3d08a; color: #1b1108; }

@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs'; knownParts('MISSIONS_B_PARTS', ['desktop', 'phone', 'fights']);
+import { awake, RETRY } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -331,7 +332,7 @@ async function partPhone() {
   const box = await E(() => { const s = document.querySelector('.g-screen.on.sf'); const els = [...s.querySelectorAll('[data-ui="fail_why"], [data-ui="fail_tip"], button[data-action]')]; return els.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); });
   check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /kitchen is next to the court/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });
   await shot('640_fail');
-  await P.page.waitForSelector('.g-screen.on.sf [data-action="retry"]:enabled');       // (the card is deaf at first: mission_card.js)
+  await awake(P.page, RETRY);
   const rb = await E(() => { const b = document.querySelector('.g-screen.on.sf [data-action="retry"]'); const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   await tap(rb);
   const R = await P.waitFor('phone retry', async () => { const x = await M(); return x.state === 'stage' && x.stage === 'the_blood' ? x : null; }, 60000);

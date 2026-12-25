@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs'; knownParts('WITNESS_PARTS', ['desk', 'phone']);
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -136,7 +137,7 @@ try {
     check('caught: no heat, the level 0', s.level === 0, s.level);
     await shot('03_caught', 'caught the witness: pay him, scare him off, let him go');
     const told3 = s.wit.counts.told;
-    await page.keyboard.press('Digit1'); await frames(3);
+    await awake(page); await page.keyboard.press('Digit1'); await frames(3);
     s = await until('paid', (x) => x.wit.counts.paid >= 1, 15000);
     const price = 0.3;
     check(`paid ${price} nishka: he goes home, Dharma -1 (with the blow's -2)`, Math.abs(s.money - (10 - price)) < 1e-6 && s.dharma <= d1 - 1 && !s.wit.parley && s.level === 0, { money: s.money, dharma: [d1, s.dharma], toast: s.toast });
@@ -238,7 +239,7 @@ try {
       check(`phone ${w}x360 ${lang}: the caught box: 3 choices, no key letters, in view, over no touch button`, L.n === 3 && L.kbd === 0 && L.inView && L.hits.length === 0, L);
       if (lang === 'hi') check(`phone ${w}: the choices in Hindi`, L.labels.every((t) => DEV.test(t)), L.labels);
       await shot(`phone_${w}_${lang}`, `phone ${w}x360 (${lang}): the witness caught, the box over the touch controls`);
-      await page.touchscreen.tap(...(await E(() => { const b = document.querySelector('#game-ui .g-choices.on .g-choice[data-choice="pay"]'); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })));
+      await awake(page); await page.touchscreen.tap(...(await E(() => { const b = document.querySelector('#game-ui .g-choices.on .g-choice[data-choice="pay"]'); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })));
       s = await until(`phone ${w}: a tap pays him`, (x) => x.wit.counts.paid >= 1 && !x.wit.parley, 15000);
       check(`phone ${w}: a tap on "Pay" pays him, the box closes`, s.wit.counts.paid >= 1 && !s.wit.parley && s.level === 0, s.wit.counts);
       await E(() => { window.__preview.game.heat._h.wit.counts.paid = 0; });
