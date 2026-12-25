@@ -30,7 +30,7 @@ export class ShaderWarmer {
     Object.assign(this, { renderer, scene, camera, target, live });
     this.drawn = new WeakSet();            // programs drawn with once
     this.waiting = []; this.missed = 0; this.later = []; this.idle = []; this.turn = 0; this.off = false; this.slow = false; this.frustum = new THREE.Frustum(); this.vp = new THREE.Matrix4();
-    this.known = new WeakSet();            // things in the world looked at by hold()
+    this.known = new WeakSet(); this.asked = new WeakSet();            // things in the world looked at by hold(), and by ahead()
     const gl = renderer.getContext();
     this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
     this.seen = new WeakSet();             // programs waited for
@@ -181,6 +181,12 @@ export class ShaderWarmer {
       for (const c of o.children) visit(c);
     };
     visit(root);
+  }
+  // The whole bodies of a scene's people while they stand there with the light one: their shaders are made one after the other in the background, or the first picture of a new speaker
+  // showed him as a doll until they were (hold keeps the old body so long)
+  ahead(parts) {
+    const L = parts.filter((o) => o && o.material && !o.visible && !this.asked.has(o)); if (!L.length) return; for (const o of L) this.asked.add(o);
+    this.line = (this.line || Promise.resolve()).then(() => this.run({ traverse: (f) => L.forEach(f) })).catch(() => null);
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
   tick(frameMs = 0) {

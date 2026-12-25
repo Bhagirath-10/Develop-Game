@@ -259,7 +259,7 @@ function eyeColours(o) {
   const U = o.geometry.attributes.uv, t = o.material.map, n = o.geometry.attributes.position.count, out = new Float32Array(n * 3).fill(0.3); if (!U || !t || !t.image) return out;
   try {
     let d = eyesOf.get(t); if (!d) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, 128, 128); d = g.getImageData(0, 0, 128, 128).data; eyesOf.set(t, d); }
-    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]] * 0.62; }          // (in the shade of the lid and the lashes, which this body has not)
+    for (let i = 0; i < n; i++) { const w = (x) => Math.min(127, Math.floor((x - Math.floor(x)) * 128)), k = (w(t.flipY ? 1 - U.getY(i) : U.getY(i)) * 128 + w(U.getX(i))) * 4; for (let c = 0; c < 3; c++) out[i * 3 + c] = TO[d[k + c]] * 0.34; }          // (in the shade of the lids and the lashes, which this body has not: at 0.62, like the whole body's, he stared with two white balls)
   } catch { /* a picture that cannot be read: plain */ }
   return out;
 }

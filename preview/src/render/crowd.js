@@ -154,10 +154,10 @@ let doing = [];
 export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
 // (the hero too: in a scene he is one of them.  Outside the picture he is not drawn; he was 68,000 triangles behind the camera)
-// The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, the one who is largest in the picture (if his head has 30 dots of a phone's 390, or nobody speaks) and every face higher than 45 have their whole
-// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the same picture earlier in the talk (recall), and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out).  Then those for whom there is room get theirs too, once a shot and only within a third of a second after the cut (GROW_MS, by the clock: a slow phone has made few pictures by then); nobody ever loses his before the next cut.  Later only who begins to speak gets his, and a face that comes that near.
+// The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, every face higher than 45 dots of a phone's 390 and the one who is largest (from 38 dots on, or where nobody speaks) have their whole
+// body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the same picture earlier in the talk (recall), and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out).  Then those for whom there is room get theirs too, once a shot and only within a third of a second or twelve pictures after the cut (GROW_MS, GROW_N); nobody ever loses his before the next cut.  Later only who begins to speak gets his, and a face that comes that near.
 // Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve).  Who does something of his own in the line (weeps, falls) counts as three times as large, who has a name and stands in the middle third half as large again
-const PLAN = [480000, 96], GROW_MS = 340, FACE_PART = 45 / 390, FIRST_PART = 30 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, grown = false, shotT = 0, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
+const PLAN = [480000, 96], GROW_MS = 340, GROW_N = 12, FIRST_PART = 38 / 390, FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, grown = false, shotT = 0, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
 const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
 function weigh(rig) {
   let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && (o.layers.mask || o.userData.coming)) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
@@ -183,7 +183,7 @@ function wholeInScene(I) {
   if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
     rest = [t, n]; for (const x of L) if (set.has(x[1])) { const w = weigh(x[1]); rest[0] -= w[0]; rest[1] -= w[1]; } keepView(rest);
     if (since < 2 * FIRST && crowd.frame - castF < 5) for (const [, rig] of shadeNow.sort((a, b) => a[0] - b[0])) if (shade.length < SHADE[0] && !shade.includes(rig) && t + SHADE[2] <= PLAN[0] && n < PLAN[1]) { shade.push(rig); t += SHADE[2]; n++; }
-    if (!grown && performance.now() - shotT < GROW_MS && t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1])) { if (!add(x, PLAN)) break; grown = true; }
+    if (!grown && (since <= GROW_N || performance.now() - shotT < GROW_MS) && t <= PLAN[0] && n <= PLAN[1]) for (const x of L) if (!set.has(x[1])) { if (!add(x, PLAN)) break; grown = true; }
     planned = true; planCam.copy(crowd.cam);
   }
   return set;
