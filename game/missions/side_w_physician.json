@@ -141,6 +141,12 @@
           "location": "loc_forest_edge_bear"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_neem_tree",
+          "model": "neem_tree",
+          "location": "loc_forest_edge_neem"
+        },
+        {
           "do": "set_npc_task",
           "id": "bhishak",
           "task": "follow_player"
@@ -171,6 +177,7 @@
             "en": "Optional: take neem leaves from the tree.",
             "hi": "चाहो तो: पुराने पेड़ से नीम की पत्तियाँ लो।"
           },
+          "params": { "from": "obj_neem_tree" },
           "target": "item_neem_leaves",
           "count": 1,
           "optional": true
