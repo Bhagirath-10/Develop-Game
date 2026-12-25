@@ -179,8 +179,10 @@ function wholeInScene(I) {
   if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; crowd.plan = null; crowd.known = !!heldView(crowd.cam, _dir); shotT = performance.now(); shade = []; rest = recall(); }
   const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, spoken = L.some(says), set = fresh ? new Set(L.filter((x, i) => !i && (!spoken || part(x) >= FIRST_PART) || says(x) || face(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
-  if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } const u = !heldView(crowd.cam, _dir) && usual(), most = u ? [PLAN[0] + rest[0] - u[0], PLAN[1] + rest[1] - u[1]] : PLAN; for (const x of L) if (!set.has(x[1]) && !add(x, x[3] && part(x) >= FIRST_PART ? most : PLAN)) break; }          // (until this shot is weighed)
-  for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
+  const room = (x) => { const w = weigh(x[1]); return t + w[0] <= PLAN[0] && n + w[1] <= PLAN[1]; };
+  if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } const u = !heldView(crowd.cam, _dir) && usual(), most = u ? [PLAN[0] + rest[0] - u[0], PLAN[1] + rest[1] - u[1]] : PLAN; for (const x of L) if (!set.has(x[1]) && !add(x, x[3] && x[1].named && part(x) >= FIRST_PART ? most : PLAN)) break; }          // (until this shot is weighed)
+  // (who has no name and comes near in the middle of a shot gets his whole body only where there is room)
+  for (const x of L) if (!set.has(x[1])) { if (says(x) || face(x) && (fresh || x[1].named || x[1].isHero || room(x))) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
   // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on, or a second has gone: the place is weighed anew, for the next time it is seen)
   if (planned && planF < crowd.frame && (crowd.again || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
   if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
@@ -280,7 +282,7 @@ function atLens(rig, p, cam) {
 }
 
 // is this head in the picture, or cut by its edge?  (Who stands beside the camera with no more than an elbow in it, or nothing at all, is large by his distance and took the room of those who are seen)
-const headIn = (x, y, z, camera) => { const q = _head.set(x, y, z).project(camera); return q.z < 1 && Math.abs(q.x) < 1.12 && Math.abs(q.y) < 1.12; }, _head = new THREE.Vector3();
+const headIn = (x, y, z, camera) => { const q = _head.set(x, y, z).project(camera); return q.z < 1 && Math.abs(q.x) < 1.04 && Math.abs(q.y) < 1.12; }, _head = new THREE.Vector3();
 // in the picture's middle third, from side to side
 const middle = (rig, camera) => Math.abs(_s.center.clone().project(camera).x) < 0.36;
 // has the camera jumped since the people were looked at?  Then they are looked at once more before the picture is made: who had stood beside the old picture was missing in the first one of the new shot
