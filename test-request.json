@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "speed-1",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "1"
+   }
+  }
+ ]
+}
