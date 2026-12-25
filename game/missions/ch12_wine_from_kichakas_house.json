@@ -154,8 +154,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.shadow",
-            "en": "Follow Malini through the palace lanes to Kichaka's house. His men at the corners must not see you.",
-            "hi": "महल की गलियों से कीचक के घर तक मालिनी के पीछे जाओ। नुक्कड़ों पर खड़े उसके आदमी तुम्हें न देखें।"
+            "en": "Follow Malini. Kichaka's men must not see.",
+            "hi": "मालिनी के पीछे चलो। कीचक के आदमी न देखें।"
           },
           "location": "loc_kichaka_house",
           "radius_m": 12,
@@ -207,15 +207,16 @@
           "type": "race",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.to_court",
-            "en": "Malini is running for the king's court with Kichaka behind her. Take the servants' lane and get there first to open the side door.",
-            "hi": "मालिनी राजा की सभा की ओर दौड़ रही है, कीचक उसके पीछे है। सेवकों की गली से जाओ और पहले पहुँचकर बगल का द्वार खोलो।"
+            "en": "Beat Kichaka to the court door!",
+            "hi": "कीचक से पहले सभा के द्वार पहुँचो!"
           },
           "location": "loc_virata_sabha",
           "radius_m": 5,
-          "time_limit_s": 45,
-          "params": {
+          "time_limit_s": 60,
+          "params": { "on_foot": true,
             "route": "servants_lane",
             "rival": "kichaka",
+            "rival_speed": 0.45,
             "place": 1
           }
         }
@@ -352,7 +353,8 @@
           "npc": "npc_s_palace_guard",
           "model": "guard_night",
           "location": "loc_virata_kitchen"
-        }
+        },
+        { "do": "spawn_prop", "id": "corridor_lamps", "model": "oil_lamp", "location": "loc_virata_kitchen" }
       ],
       "objectives": [
         {
@@ -360,8 +362,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.lure",
-            "en": "Midnight. Malini slips toward the kitchen. Draw the old chamberlain of the women's quarters away with a question about the queen's jewels.",
-            "hi": "आधी रात। मालिनी चुपके से रसोई की ओर जाती है। रनिवास के बूढ़े कंचुकी को रानी के आभूषणों का प्रश्न पूछकर दूर ले जाओ।"
+            "en": "Draw the old chamberlain away.",
+            "hi": "बूढ़े प्रबंधक को दूर ले जाओ।"
           },
           "target": "npc_s_old_chamberlain",
           "params": {
@@ -373,13 +375,15 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.watch_door",
-            "en": "Keep watch at the kitchen court. No guard's lamp may come round the corner (90 s).",
-            "hi": "रसोई के आँगन पर पहरा दो। कोई पहरेदार का दीया कोने से न मुड़े (90 से.)।"
+            "en": "Keep the lamps from the kitchen (60 s).",
+            "hi": "दीपकों को रसोई से दूर रखो (60 से)।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 25,
-          "time_limit_s": 90,
+          "time_limit_s": 60,
           "params": {
+            "after": "lure",
+            "stay_in_radius_m": 25,
             "lamps": [
               "night_guards"
             ],
@@ -387,7 +391,8 @@
               "talk",
               "noise"
             ],
-            "breach_flag": "ch12.v_kitchen_seen"
+            "breach_flag": "ch12.v_kitchen_seen",
+            "press": {"who": "night_guards", "own": true, "from": "loc_sudeshna_quarters", "words": "lamps"}
           }
         },
         {
@@ -403,6 +408,14 @@
           "params": {
             "conversation": "c_kitchen"
           }
+        },
+        {
+          "id": "snuff_lamps",
+          "type": "collect",
+          "hud": { "key": "m.ch12_wine_from_kichakas_house.o.snuff_lamps", "en": "Snuff the corridor lamps (3).", "hi": "गलियारे के दीपक बुझाओ (3)।" },
+          "target": "obj_corridor_lamps",
+          "location": "loc_virata_kitchen",
+          "count": 3
         }
       ],
       "next": "empty_hall"
@@ -414,6 +427,10 @@
         {
           "do": "set_time",
           "hour": 17
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
         },
         {
           "do": "spawn_prop",
@@ -438,22 +455,6 @@
       ],
       "objectives": [
         {
-          "id": "girls",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch12_wine_from_kichakas_house.o.girls",
-            "en": "Next evening. Take the princess's dancing girls home from the dancing hall before dark, so it stands empty tonight.",
-            "hi": "अगली शाम। राजकुमारी की नृत्य करने वाली लड़कियों को अँधेरे से पहले नृत्यशाला से घर ले जाओ, ताकि आज रात वह ख़ाली रहे।"
-          },
-          "target": "obj_dancing_girls",
-          "location": "loc_sudeshna_quarters",
-          "radius_m": 8,
-          "params": {
-            "group": true,
-            "max_gap_m": 15
-          }
-        },
-        {
           "id": "hall",
           "type": "watch_cutscene",
           "hud": {
@@ -465,12 +466,22 @@
           "params": {
             "conversation": "c_hall"
           }
-        }
-      ],
-      "on_exit": [
+        },
         {
-          "do": "play_cutscene",
-          "conversation": "c_hall"
+          "id": "girls",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch12_wine_from_kichakas_house.o.girls",
+            "en": "Take the dancing girls home before dark.",
+            "hi": "अँधेरे से पहले नर्तकियों को घर ले चलो।"
+          },
+          "target": "obj_dancing_girls",
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 8,
+          "params": {
+            "group": true,
+            "max_gap_m": 15
+          }
         }
       ],
       "next": "pass"
@@ -589,12 +600,13 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "sudeshna",
           "mood": "urgent",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_offer.1",
-            "en": "(The queen will not meet anyone's eyes. She knows what she is doing.)",
-            "hi": "(रानी किसी से आँख नहीं मिला रहीं। वे जानती हैं वे क्या कर रही हैं।)"
+            "en": "Queen Sudeshna will not meet anyone's eyes. She knows what she is doing.",
+            "hi": "रानी सुदेष्णा किसी से आँख नहीं मिलातीं। वे जानती हैं वे क्या कर रही हैं।"
           }
         }
       ],
@@ -687,21 +699,22 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_gate.3",
-            "en": "(A crash. A man falls heavily. The door flies open and Malini runs out, past you, toward the court.)",
-            "hi": "(धड़ाम। कोई आदमी ज़ोर से गिरता है। द्वार खुलता है और मालिनी तुम्हारे पास से निकलकर सभा की ओर दौड़ती है।)"
+            "en": "A man falls heavily inside. Malini runs out past you, toward the court.",
+            "hi": "भीतर कोई ज़ोर से गिरता है। मालिनी तुम्हारे पास से निकलकर सभा की ओर दौड़ती है।"
           }
         },
         {
-          "speaker": "npc_kichaka",
+          "speaker": "narrator",
+          "view": "kichaka",
           "mood": "angry",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_gate.4",
-            "en": "(He comes out after her, red in the face, shouting for her to stop.)",
-            "hi": "(वह लाल चेहरे के साथ उसके पीछे निकलता है, रुकने को चिल्लाता हुआ।)"
+            "en": "Kichaka comes out after her, red in the face. He shouts for her to stop.",
+            "hi": "कीचक लाल चेहरे के साथ उसके पीछे निकलता है और चिल्लाता है: रुको!"
           }
         }
       ]
@@ -711,21 +724,23 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.1",
-            "en": "(She is in the court before him. He catches her by the hair in front of the king, throws her down, and strikes her with his foot. Then he stands back, breathing.)",
-            "hi": "(वह उससे पहले सभा में पहुँचती है। वह राजा के सामने उसके बाल पकड़कर उसे गिराता है और लात मारता है। फिर पीछे हटकर हाँफता हुआ खड़ा हो जाता है।)"
+            "en": "Kichaka catches Malini by the hair before the king. He throws her down and kicks her.",
+            "hi": "कीचक राजा के सामने मालिनी को बालों से पकड़ता है। वह उसे गिराकर लात मारता है।"
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "ballava",
           "mood": "sad",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.2",
-            "en": "(The cook Ballava is staring at a tree in the courtyard as if he would tear it out of the ground. Kanka presses his foot down on Ballava's, without looking.)",
-            "hi": "(रसोइया बल्लव आँगन के एक पेड़ को ऐसे घूर रहा है मानो उसे ज़मीन से उखाड़ देगा। कंक बिना देखे बल्लव के पैर पर अपना पैर दबा देते हैं।)"
+            "en": "Ballava stares at a tree as if to tear it out. Kanka presses Ballava's foot down.",
+            "hi": "बल्लव एक पेड़ को ऐसे घूरते हैं मानो उखाड़ देंगे। कंक उनका पैर दबा देते हैं।"
           }
         },
         {
@@ -765,12 +780,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "calm",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_court.7",
-            "en": "(Go to her. Get her out of the court. Now.)",
-            "hi": "(उसके पास जाओ। उसे सभा से बाहर ले चलो। अभी।)"
+            "en": "Go to Malini. Get her out of the court. Now.",
+            "hi": "मालिनी के पास जाओ। उसे सभा से बाहर ले चलो। अभी।"
           }
         }
       ]
@@ -794,7 +810,7 @@
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.2",
             "en": "Nothing stings any more, Vasanti. I have been dragged by the hair in two courts now. The first had kings in it too.",
-            "hi": "अब कुछ नहीं जलता, वासंती। अब तक दो सभाओं में मुझे बालों से घसीटा गया है। पहली में भी राजा बैठे थे।"
+            "hi": "अब कुछ नहीं जलता, वसंती। अब तक दो सभाओं में मुझे बालों से घसीटा गया है। पहली में भी राजा बैठे थे।"
           }
         },
         {
@@ -816,12 +832,13 @@
           }
         },
         {
-          "speaker": "npc_sudeshna",
+          "speaker": "narrator",
+          "view": "sudeshna",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.5",
-            "en": "(She goes away without a word.)",
-            "hi": "(वे बिना एक शब्द कहे चली जाती हैं।)"
+            "en": "Queen Sudeshna goes away without a word.",
+            "hi": "रानी सुदेष्णा बिना एक शब्द कहे चली जाती हैं।"
           }
         },
         {
@@ -830,7 +847,7 @@
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_tend.6",
             "en": "Tonight I must go somewhere, Vasanti. If anyone asks, I was asleep beside you.",
-            "hi": "आज रात मुझे कहीं जाना है, वासंती। अगर कोई पूछे, तो मैं तुम्हारे पास सो रही थी।"
+            "hi": "आज रात मुझे कहीं जाना है, वसंती। अगर कोई पूछे, तो मैं तुम्हारे पास सो रही थी।"
           }
         },
         {
@@ -858,12 +875,12 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_kitchen.2",
-            "en": "(That is all you hear. That is more than you should.)",
-            "hi": "(बस इतना ही तुमने सुना। इतना भी तुम्हें नहीं सुनना चाहिए था।)"
+            "en": "That is all Vasanti hears. It is more than she should.",
+            "hi": "वसंती बस इतना ही सुनती है। इतना भी उसे नहीं सुनना चाहिए था।"
           }
         }
       ]
@@ -900,12 +917,13 @@
           }
         },
         {
-          "speaker": "p_vasanti",
+          "speaker": "narrator",
+          "view": "brihannala",
           "mood": "neutral",
           "text": {
             "key": "d.ch12_wine_from_kichakas_house.c_hall.4",
-            "en": "(The teacher closes the big doors and does not bar them. He looks at you once, the way an archer looks at a mark.)",
-            "hi": "(शिक्षक बड़े द्वार बंद करते हैं और कुंडी नहीं लगाते। वे तुम्हें एक बार देखते हैं, जैसे धनुर्धर निशाने को देखता है।)"
+            "en": "Brihannala closes the big doors and does not bar them. His eyes are an archer's eyes.",
+            "hi": "बृहन्नला बड़े द्वार बंद करते हैं, पर कुंडी नहीं लगाते। उनकी नज़र धनुर्धर की नज़र है।"
           }
         },
         {
@@ -1070,6 +1088,7 @@
     {
       "kind": "design",
       "note": "Places: loc_sudeshna_quarters = queen's quarters, palace of Viratanagara; loc_kichaka_house = Kichaka's house beside the palace (Viratanagara); loc_virata_sabha = Virata's court hall in the palace; loc_virata_kitchen = the royal kitchen court of the palace; loc_virata_kitchen_garden = herb garden behind the kitchen; loc_dance_hall = poi dance_hall; loc_viratanagara = settlement viratanagara."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: snuffing the corridor lamps while Malini speaks to the cook is our design." }
   ]
 }
