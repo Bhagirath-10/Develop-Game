@@ -69,7 +69,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_harness_parts", "model": "harness_parts_4", "location": "loc_royal_stables" },
-        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Tap to loosen, hold to slow", "hi": "छूकर ढील दें, दबाकर धीमा करें" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Speak to the horses until they calm.", "hi": "घोड़ों से बात कीजिए, जब तक वे शांत न हों।" } }
       ],
       "objectives": [
         {
@@ -149,7 +149,7 @@
         {
           "id": "catch_colt",
           "type": "follow",
-          "hud": { "key": "m.ch02r.o.colt", "en": "Run after the loose colt and catch him", "hi": "छूटे बछेड़े के पीछे दौड़िए और पकड़िए" },
+          "hud": { "key": "m.ch02r.o.colt", "en": "Run and catch the loose colt", "hi": "छूटे बछेड़े के पीछे दौड़िए और पकड़िए" },
           "target": "obj_colt",
           "location": "loc_market_lane",
           "radius_m": 10,

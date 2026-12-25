@@ -1117,7 +1117,7 @@ function frame(now) {
   const frozen = ui.frozen();
   const people = () => {
     crowd.staged = !game || !!(game.cine || game.endingRunning || (game.coldOpen && !game.coldFight)) || (api.ui ? api.ui.mode() !== 'play' : false);      // (a shot chosen near a face)
-    crowd.scene = !!(game && (game.cine || game.bigChoice) && !game.endingRunning && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
+    crowd.scene = !!(game && (game.cine || game.bigChoice || game.endingRunning) && !game.coldOpen) && !(api.ui && api.ui.mode() !== 'play');
     crowd.eyes = !!(ctl && ctl.view && ctl.view.first);
     crowd.aims = !!(game && (game.arch || game.aiming));
     crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
@@ -1138,7 +1138,7 @@ function frame(now) {
     if (solid) goOn(() => solid.step(dt));          // last: bodies out of each other, out of walls (game/solid.js)
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) { updateCamera(dt); if (feel) feel.camera(realDt); }
-  if (looks.T.phone && cameraCut(camera)) people();          // (a new shot: who is in this picture, not in the last one)
+  if (looks.T.phone && cameraCut(camera)) { people(); if (crowd.scene) people(); }          // (a new shot: who is in this picture, not in the last one; and in a scene once more, for who is whole is chosen among those who were seen: the speaker stood in the first picture of his shot with the light body)
   if (game && game.army) game.army.eye(dt);      // (who of the ranks is too near to it)
   if (sky) sky.update(frozen ? 0 : dt, state.pos);
   // (from where his body is, in the saddle too; not while a scene shows his face: the big choice, a staged camera)
@@ -1147,7 +1147,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy);          // (what stands behind the walls in a heavy scene)
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
@@ -1182,7 +1182,7 @@ function frame(now) {
   }
   day.follow(frozen ? 0 : dt);
   if (lamps) lamps.update(frozen ? 0 : dt, state.pos, api.noLamps ? 0 : looks.lampLevel, looks.hour, looks.time.night || 0);
-  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') warmer.hold(scene); bodiesReady(warmer.holding || 0);
+  if (!skip && !api.drawOnDemand && P.get('hold') !== '0') { warmer.hold(scene); if (game && P.get('ahead') !== '0') for (const n of game.npcs.values()) if (n.rig && n.rig.far && (n.rig.soon || crowd.scene && n.pos.distanceTo(camera.position) < 40)) warmer.ahead(n.rig); } bodiesReady(warmer.holding || 0);
   if (skip) warmer.noFrame(); else warmer.tick(rawDt * 1000);       // one first draw of a new shader, before the picture (which clears it)
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; api.drawnAt = now; }
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
