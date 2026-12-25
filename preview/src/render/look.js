@@ -41,9 +41,9 @@ export const TIMES = [
   },
   {
     name: 'morning', el: 11, az: 100, exposure: 1.01,
-    sun: [1.0, 0.76, 0.50], sunI: 4.6, env: 1.05, turbidity: 3.2, rayleigh: 2.2, mie: 0.005, mieG: 0.84,
-    fog: [0.67, 0.70, 0.78], fogD: 0.00055, glow: 1.25, skyHaze: 0.5, motes: 0.7,
-    grade: { sat: 1.14, vib: 0.12, contrast: 1.24, warm: [0.028, 0.009, -0.018], cool: [-0.008, 0.0, 0.014], gain: [1.0, 1.0, 1.0] },
+    sun: [1.0, 0.74, 0.46], sunI: 4.6, env: 1.05, turbidity: 4.2, rayleigh: 2.3, mie: 0.0065, mieG: 0.84,
+    fog: [0.75, 0.70, 0.68], fogD: 0.00055, glow: 1.7, skyHaze: 0.5, motes: 0.7,
+    grade: { sat: 1.14, vib: 0.12, contrast: 1.24, warm: [0.038, 0.014, -0.024], cool: [-0.008, 0.0, 0.014], gain: [1.02, 1.0, 0.96] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.60,
