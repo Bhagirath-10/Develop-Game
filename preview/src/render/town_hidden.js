@@ -4,6 +4,7 @@
 // of its own, from the camera and from half a metre to its left and its right and a step before it, a little wider than the shot; a piece without a single dot in the
 // four is left out while the camera stays between them.  If it goes farther, or turns, all is drawn again for the rest of the shot.  The answer is
 // read when the graphics card has it (nothing waits), one to three pictures later.  Outside scenes, where the player turns the camera, nothing of this is done.
+// One look took 7.5 to 12.4 ms in the middle and 41.3 ms at the worst, once at a cut (the processor's part, on a computer without a graphics card; not measured on a phone).  After the APK: spread it over two pictures.
 import * as THREE from 'three';
 const W = 422, H = 195, WIDE = 1.2, AT = [[0, 0], [0.5, 0], [-0.5, 0], [0, 1.4]];          // (dots of each of the four; how much wider; metres to the right and forward)
 const CUT = [0.6, 0.35], STAY = [0.45, 1.3, 0.85], BEGIN = 4, CALM = 4;          // (metres and radians from one picture to the next: a cut; how far to the side or up and forward it may go, and round: so much of what the look was wider; pictures in which a shot may begin to be looked at; a camera that jumps in every picture runs: not looked at before it has stood so many)
@@ -23,6 +24,17 @@ void main() {
   vec3 transformed = position;
   #include <project_vertex>
 }`, FRAG = 'flat varying vec3 vId; void main() { gl_FragColor = vec4( vId, 1.0 ); }';
+
+// for the test: of the dots that are missing, how many of the largest spot touch each other; a line that is one dot high or wide is no spot (the edge of a far roof): it has no four dots in a square
+export function holeOf(w, h, at) {
+  const seen = new Uint8Array(w * h); let most = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] || !at(i)) continue; const L = [i]; seen[i] = 1; let square = false;
+    for (let k = 0; k < L.length; k++) { const x = L[k] % w, y = L[k] / w | 0; if (x + 1 < w && y + 1 < h && at(L[k] + 1) && at(L[k] + w) && at(L[k] + w + 1)) square = true; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const u = x + a, v = y + b, j = v * w + u; if (u >= 0 && v >= 0 && u < w && v < h && !seen[j] && at(j)) { seen[j] = 1; L.push(j); } } }
+    if (square) most = Math.max(most, L.length);
+  }
+  return most;
+}
 
 export class TownHidden {
   constructor(renderer) {
@@ -67,9 +79,10 @@ export class TownHidden {
   missing(world, camera) {
     const hid = new Map(), list = [], base = []; let n = 1, dots = 0, pieces = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { if (c.userData.hid) hid.set(c, c.userData.hid); c.userData.hid = null; } world.cullAt = null; world.cull(camera.position);
     for (const e of world.tiles.values()) if (e.group.visible) for (const c of e.pieces || []) if (c.visible && solid(c)) { list.push(c); base.push(n); n += c.userData.boxes.length; }
-    if (list.length) this.draw(list, base, camera, [[0, 0]], 1); for (const [c, h] of hid) c.userData.hid = h; world.cullAt = null; world.cull(camera.position); if (!list.length) return { dots, pieces, seen: 0, hidden: 0 };
+    if (list.length) this.draw(list, base, camera, [[0, 0]], 1); for (const [c, h] of hid) c.userData.hid = h; world.cullAt = null; world.cull(camera.position); if (!list.length) return { dots, pieces, hole: 0, seen: 0, hidden: 0 };
     const px = new Uint8Array(W * H * 16), count = new Uint32Array(n); this.r.readRenderTargetPixels(this.rt, 0, 0, W * 2, H * 2, px); for (let i = 0; i < px.length; i += 4) { const id = px[i] + px[i + 1] * 256 + px[i + 2] * 65536; if (id < n) count[id]++; }
-    list.forEach((c, k) => { const h = hid.get(c); if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; } }); }); return { dots, pieces, seen: count.filter((x) => x).length, hidden: this.stats.hidden };
+    const gone = new Set(); list.forEach((c, k) => { const h = hid.get(c); if (h) h.forEach((x, i) => { if (x && count[base[k] + i]) { dots += count[base[k] + i]; pieces++; gone.add(base[k] + i); } }); });
+    return { dots, pieces, hole: gone.size ? holeOf(W * 2, H * 2, (i) => gone.has(px[i * 4] + px[i * 4 + 1] * 256 + px[i * 4 + 2] * 65536)) : 0, seen: count.filter((x) => x).length, hidden: this.stats.hidden };
   }
   fault(e, world, camera) { this.stats.off = String(e).slice(0, 120); this.on = false; this.any = true; this.show(world, camera); console.warn('town_hidden: off', e); }
   draw(list, base, camera, at = AT, wide = WIDE) {

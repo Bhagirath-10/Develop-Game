@@ -14,3 +14,11 @@ export function stepDownForFight(g, def, stage, driven = false) {
   if (!m || !m.driving) return false;
   return m.leaveChariot();
 }
+// A goal that only lasts (defend, survive: "The followers stone the usher.  Hold them off", ch10; "Riders shadow the chariot.  Keep
+// them off", ch12) while men of the stage attack him: he steps down too.  Not where the goal itself goes on wheels: a
+// passenger, arrows handed from the car, a warrior who is driven or followed.
+const ONWHEELS = ['passenger', 'by_chariot', 'from_chariot', 'vehicle', 'driver', 'mounted'];
+export function holdsOnFoot(def, stage) {
+  if (!def || !stage || !/^(defend|survive)$/.test(def.type) || (stage.objectives || []).some((o) => o.type === 'drive_chariot' || o.type === 'race' || ONWHEELS.some((k) => (o.params || {})[k]))) return false;
+  return (stage.on_enter || []).some((a) => a.task === 'fight_player');
+}
