@@ -5,7 +5,7 @@
 // (A win does not show it: the robot wins such a mission all the same.)  Reads the map only: walls, crowds and what
 // systems.js moves are not here.  Real exceptions stand in FINE by name with their reason.
 //   node preview/test_at_once.mjs            LIST=1: only the list, for the eye
-import fs from 'node:fs'; import path from 'node:path'; import { HERE, Bus, OBJECTIVES, place, walk } from './stage_walk.mjs'; const GAME = path.join(HERE, '..', 'game');
+import fs from 'node:fs'; import path from 'node:path'; import { code } from './doc21_world.mjs'; import { HERE, Bus, OBJECTIVES, place, walk } from './stage_walk.mjs'; const GAME = path.join(HERE, '..', 'game');
 // two rules (the coordinator's, 24 Dec): "Go to X" as the first goal of the first stage, given at X itself; and a "Go to X" at
 // which he stands already while the stage goes on with its next goal.  Neither for a goal that names an action.
 const ACTION = /\b(bring|pour|mount|carry|lift|catch|give|feed|cut|unbar|harness|load|fetch|lead|take (the|back|up))\b/i;
@@ -19,8 +19,6 @@ const FINE = {
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here
 const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who; };
-open('the helper of the late chapters',
-  'ch18_the_white_horse/release/mount');
 
 // the same for a goal whose turn comes in the stage: half a second after the goal before it, it is done by itself ("Lay planks over the
 // soft mud", and he stood at the drain: the page did the whole stage in no time, twice it was played and won).  Right are: a way to the same
@@ -52,5 +50,13 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) { const cut = Number(o.params && o.params.cut_to_m), r = o.radius_m || 8; if (!(cut > 0) || !/^(escort|go_to|drive_chariot|deliver)$/.test(o.type)) continue; n++; const at = `${m.id}/${s.id}/${o.id}`; if (cut <= r && at !== CARRY) fail(`${at}: the road is cut ${cut} m before the place and the goal counts at ${r} m`); } }
   if (n < 200) fail(`only ${n} cut roads looked at`); }
+// "Mount: Horse" (talk_to with verb mount) puts him in the saddle, and the horse that stood there is gone then: every one of these names a horse of its stage
+{ const { MissionWorld } = await code(); let n = 0;
+  for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')), put = JSON.stringify(m.stages || []);
+    for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'talk_to' && (o.params || {}).verb === 'mount') { n++; if (!put.includes(`"id":"${o.target}","npc":"npc_horse`)) fail(`${m.id}/${s.id}/${o.id}: no horse called ${o.target}`);
+      const horse = { id: 'h', localId: o.target }, mount = { riding: false, up: 0, missionHorse() { this.up++; } }, sys = { g: { c: { heroControls: { mount } } }, entities: (id) => (id === o.target ? [horse] : []), isProp: () => false };
+      MissionWorld.prototype.getOn.call(sys, o); if (mount.up !== 1 || sys.getsOn !== horse) fail(`${m.id}/${s.id}/${o.id}: he pressed Mount and stands beside the horse`);
+      sys.getsOn = null; mount.riding = true; MissionWorld.prototype.getOn.call(sys, o); MissionWorld.prototype.getOn.call({ ...sys, g: { c: { heroControls: { mount: { ...mount, riding: false } } } } }, { ...o, params: {} }); if (mount.up !== 1 || sys.getsOn) fail('who sits on his own horse keeps it, and a plain talk with a horse is no mounting'); } }
+  if (n < 2) fail(`only ${n} horses to mount`); }
 const by = {}; for (const [k, w] of Object.entries(OPEN)) (by[w] = by[w] || []).push(k); for (const [w, l] of Object.entries(by)) console.log(`to be repaired by ${w}: ${l.length}`);
 console.log(bad ? `FAILED: ${bad}` : `PASSED: ${found.length - left.length} by the two rules, ${Object.keys(FINE).length} named exceptions, ${Object.keys(OPEN).length} still open`); process.exit(bad ? 1 : 0);

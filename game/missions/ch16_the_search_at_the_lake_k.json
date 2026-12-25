@@ -737,7 +737,7 @@
           "location": "loc_samantapanchaka",
           "radius_m": 60,
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "stay_unseen": true
           }
         }

@@ -398,7 +398,8 @@
           },
           "params": {
             "noise_counter": "horse_noise",
-            "seconds": 120,
+            "seconds": 20,
+            "after": "reeds",
             "calm_meter": true,
             "fire_glow": true
           }
