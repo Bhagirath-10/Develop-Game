@@ -112,13 +112,14 @@ const upper = (x, y, z, arm = 1) => [prim(new THREE.CylinderGeometry(0.19, 0.15,
 // warrior with his bow, the standard
 // bare: the car, the pole, the bow and the standard alone (army_riders.js puts real horses and men to it)
 export const HIP = 0.95;      // the height a horse's legs swing from
+export const CREW = [[-0.24, 0.2], [0.24, -0.2]];      // where driver and warrior stand in the car (x, z), on its floor at 0.8, the small figures as tall as the real men (they grew by a head when he came near)
 export function chariotGeometry(bare = false) {
   const wheel = (x) => [prim(new THREE.TorusGeometry(0.58, 0.055, bare ? 4 : 3, bare ? 14 : 8).rotateY(Math.PI / 2).translate(x, 0.62, 0), WOOD), ...(bare ? [prim(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 4).rotateZ(Math.PI / 2).translate(x, 0.62, 0), BRONZE)] : []), ...[0, 1, 2].map((k) => box(0.04, 1.12, 0.05, 0, 0, 0, WOOD, 0, 0, k * Math.PI / 3).translate(x, 0.62, 0))];
   return mergeGeometries([
     box(1.2, 0.08, 1.0, 0, 0.76, 0, WOOD), box(1.2, 0.5, 0.04, 0, 1.04, 0.48, HIDE), box(0.04, 0.5, 0.96, -0.58, 1.04, 0, HIDE), box(0.04, 0.5, 0.96, 0.58, 1.04, 0, HIDE), ...(bare ? [box(1.26, 0.06, 0.07, 0, 1.31, 0.48, BRONZE), box(0.07, 0.06, 1.0, -0.59, 1.31, 0, BRONZE), box(0.07, 0.06, 1.0, 0.59, 1.31, 0, BRONZE)] : []),      // (the rail and the hubs: only near by)
    
     ...wheel(-0.72), ...wheel(0.72), box(1.5, 0.07, 0.07, 0, 0.62, 0, WOOD), box(0.08, 0.08, 2.4, 0, 0.98, 1.6, WOOD, 0, 0, -0.16), box(1.15, 0.06, 0.06, 0, 1.45, 2.72, WOOD), ...(bare ? [] : [...horse(-0.36, 2.2), ...horse(0.36, 2.2),
-    ...upper(-0.1, 1.2, 0.25), prim(limb(0.12, 0.12, 0.5, 5, -0.1, 1.02, 0.25), DHOTI), ...upper(0.2, 1.3, -0.22, 0), prim(limb(0.13, 0.12, 0.55, 5, 0.2, 1.06, -0.22), DHOTI)]), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
+    ...CREW.flatMap(([x, z], i) => [...upper(x, 1.62, z, 1 - i), prim(limb(0.13, 0.12, 0.72, 5, x, 1.2, z), DHOTI)])]), prim(new THREE.TorusGeometry(0.62, 0.016, 3, 6, 2.4).rotateZ(-1.2).rotateY(-Math.PI / 2).translate(0.42, 1.8, -0.1), WOOD, 3),
     box(0.05, 3.2, 0.05, -0.5, 2.4, -0.4, WOOD), box(0.03, 0.55, 0.8, -0.5, 3.7, -0.82, WHITE, 4, 1),
   ]);
 }
