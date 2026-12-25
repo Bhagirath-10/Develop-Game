@@ -10,6 +10,12 @@ knownParts('FINGER_ONLY', Object.keys(GAMES)); knownParts('FINGER_VP', ['800', '
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', 'finger_games'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), T0 = Date.now(); let bad = 0, n = 0; const check = (what, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} [${Math.round((Date.now() - T0) / 1000)} s] ${what}${info !== undefined ? ' ' + JSON.stringify(info).slice(0, 500) : ''}`); return !!ok; };
+// the fail card's tip for every small game of the missions: its own, seven words at most, in both languages
+{ const { lostTip } = await import('./src/game/smallgames/words.js'), { planOf } = await import('./src/game/smallgames/plan.js'), D = path.join(path.dirname(fileURLToPath(import.meta.url)), '../game/missions'), no = new Set();
+  for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')); for (const o of m.stages.flatMap((s) => s.objectives)) { const p = o.params || {}, k = o.minigame || p.minigame || p.kind; if (o.type !== 'minigame' || /archery/.test(k)) continue;
+    const plan = planOf(k, p, `${m.id}/${o.id}`); for (let i = 0; i < 5; i++) for (const x of plan(i)) for (const l of ['en', 'hi']) { const t = lostTip(l, x.play === 'pick' ? 'q_' + x.theme : `${x.play}_${x.scene || ''}`); if (!t || t.split(/\s+/).length > 7) no.add(`${m.id}/${o.id} ${x.play}: ${t}`); } } }
+  for (const g of ['recite', 'q_dog', 'q_run', 'q_fresh', 'q_away', 'q_pin', 'q_strap', 'q_spoke']) for (const l of ['en', 'hi']) { const t = lostTip(l, g); if (!t || t.split(/\s+/).length > 7) no.add(`${g}: ${t}`); }
+  check('every small game has a tip of its own for the fail card, seven words at most', !no.size, [...no]); }
 const server = await serve(Number(process.env.PORT || 0)), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 for (const w of SIZES) {
@@ -61,7 +67,7 @@ for (const w of SIZES) {
       if (after) { await sleep(1500); await talkOff(); const s = await E(() => { const g = window.__preview.game._game, R = g.runner; return { state: R.state, stage: R.ctx && R.ctx.stageId, goal: g.hud.obj ? g.hud.obj.textContent : '', fail: !!g.failInfo }; }); check(`${where}: the story goes on after it`, s.state === 'stage' && s.stage !== stage && !s.fail && (after === 'next' || s.stage === after), s); await shot(`${k}_3_lost`); }
       else {
         const card = await page.waitForSelector('.g-screen.on.sf [data-action="retry"]', { timeout: 30000 * SLOW }).then(() => true, () => false); await sleep(900); await shot(`${k}_3_lost`); const words = await E(() => { const s = document.querySelector('.g-screen.on.sf'); return s ? s.innerText.replace(/\s+/g, ' ').trim() : ''; });
-        check(`${where}: the fail card says why and offers Try again`, card && words.length > 12, words); await tap('.g-screen.on.sf [data-action="retry"]'); await sleep(600); if (npc) await E((npc) => window.__preview.game.teleport(npc), npc); const a = await talkOff(); check(`${where}: Try again opens it again`, a.open && a.stage === stage, a);
+        check(`${where}: the fail card says why and offers Try again`, card && words.length > 12 && !/Try a new way|Follow the mark|दूसरा उपाय/.test(words), words); await tap('.g-screen.on.sf [data-action="retry"]'); await sleep(600); if (npc) await E((npc) => window.__preview.game.teleport(npc), npc); const a = await talkOff(); check(`${where}: Try again opens it again`, a.open && a.stage === stage, a);
         const r2 = await play(false); check(`${where}: and won after it`, r2.success && r2.id === obj, r2);
       }
     } catch (e) { check(`${where}: ${String(e.message).slice(0, 200)}`, false); await shot(`${k}_error`).catch(() => {}); }

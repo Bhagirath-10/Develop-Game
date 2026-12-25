@@ -1114,7 +1114,7 @@ export class MissionWorld {
     if (mg.round >= mg.rounds) this.finishMinigame(mg.mistakes <= mg.allowed); else this.nextRound();
   }
   finishMinigame(success) {
-    const mg = this.mg; if (!mg) return;
+    const mg = this.mg; if (!mg) return; this.lostGame = success ? null : { id: mg.objectiveId, game: mg.lostAt || (mg.kind === 'recite' ? 'recite' : '') };        // (fail_tips.js)
     // the counters and flags of the result (wins, lost bout) are the runner's (mission.js Minigame): only the result here
     this.g.hub.log(`minigame ${mg.minigame}: ${success ? 'won' : 'lost'} (${mg.wins} wins, ${mg.mistakes} mistakes)`);
     this.closeMinigame();
@@ -1142,9 +1142,13 @@ export class MissionWorld {
     const cap = (t) => t.replace(/^./, (x) => x.toUpperCase()), say = (w) => cap(reciteWord(lang, w));
     const long = mg.words.some((w) => reciteWord(lang, w).length > 16);       // whole sentences: one under the other
     const head = mg.learn ? mg.words.map(say).join(long ? '<br>' : ' · ') : mg.asks ? mg.asks[mg.round] : mg.words.slice(0, mg.round).slice(long ? -1 : 0).map((w) => reciteWord(lang, w)).join(' ') + ' …';
-    const btn = (t, k) => `<button type="button" data-w="${k}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px${long && !mg.learn ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}">${t}</button>`;
+    // (for a thumb: 44 px high and 8 px apart, short words side by side; a slip counts as a wrong word, and the third can cost the mission)
+    const under = long && !mg.learn, size = touch ? `min-width:72px;min-height:44px;padding:4px 14px;${under ? 'text-align:left' : 'flex:1 1 0'}` : `margin:3px;padding:5px 12px${under ? ';display:block;width:calc(100% - 6px);text-align:left' : ''}`;
+    const btn = (t, k) => `<button type="button" data-w="${k}" style="${size};font:15px/1.25 system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${t}</button>`;
+    if (touch) { el.style.width = 'max-content'; el.style.maxWidth = 'min(100vw - 134px, 560px)'; el.style.boxSizing = 'border-box'; }          // (the pause button's corner stays free; at left:50% it was never wider than half the screen)
+    const row = (h) => (touch ? `<div style="display:flex;gap:8px;flex-direction:${under ? 'column' : 'row'}">${h}</div>` : h);
     el.innerHTML = `<div>${mg.learn ? mgw(lang, 'learn') : title}</div><div style="margin:6px 0;color:${mg.learn || mg.asks ? '#fff' : '#c9b896'};white-space:${mg.opts ? 'pre-wrap' : 'normal'}">${head}</div>` +
-      (mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
+      row(mg.learn ? btn((touch ? '' : '1. ') + mgw(lang, 'learned'), 0) : mg.options.map((w, k) => btn((touch ? '' : `${k + 1}. `) + say(w), k)).join(''));
     el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
     el.style.marginTop = '0'; const over = el.getBoundingClientRect().bottom - innerHeight + 8; if (over > 0) el.style.marginTop = `${-over}px`;       // a long one on a small phone goes up
   }

@@ -104,7 +104,7 @@ export class Small {
   over(ok, key) {
     if (this.phase === 'after') return; this.held = false; this.phase = 'after'; this.t = 0; this.ok = ok; this.more = ok && this.parts.length > 0; this.say(key, ok); this.span = this.more ? 0.75 : ok ? 1.15 : 1.9; this.btns.classList.add('off'); this.drawnCards = '';
     if (this.more) return;
-    this.marks[this.mg.round] = ok; if (ok) { this.mg.wins++; this.snd('ui_objective', { gain: 0.35, bus: 'ui' }); } else { this.mg.mistakes++; this.sys.g.bus.emit('MinigameMiss', { minigame: this.mg.minigame, objectiveId: this.mg.objectiveId }); }      // (tallies.js)
+    this.marks[this.mg.round] = ok; if (ok) { this.mg.wins++; this.snd('ui_objective', { gain: 0.35, bus: 'ui' }); } else { this.mg.mistakes++; this.mg.lostAt = this.isCards ? this.game.q : `${this.mg.play}_${this.mg.scene}`; this.sys.g.bus.emit('MinigameMiss', { minigame: this.mg.minigame, objectiveId: this.mg.objectiveId }); }      // (tallies.js)
     this.drawPips();
   }
   after() {

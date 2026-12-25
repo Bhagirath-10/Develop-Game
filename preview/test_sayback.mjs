@@ -29,7 +29,9 @@ for (const [size, w, h] of [['phone', 640, 360], ['desktop', 1280, 720]]) for (c
       Object.defineProperty(s, 'ctx', { configurable: true, get: () => ctx });
       const gap = s.gap, fin = s.finishMinigame; s.gap = (x, k, t) => { if (/placeholder/.test(t)) out.gap++; }; s.finishMinigame = (ok) => { out.won = ok; s.closeMinigame(); };
       const look = () => { const el = document.querySelector('.g-minigame'), q = el.getBoundingClientRect(); out.heads.push(el.innerText.replace(/\s+/g, ' ').trim());
-        out.off = out.off || q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight; out.small = Math.min(out.small ?? 99, ...[...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height)); };
+        out.off = out.off || q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight; const B = [...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect()); out.small = Math.min(out.small ?? 99, ...B.map((x) => x.height));
+        for (const [i, x] of B.entries()) for (const y of B.slice(i + 1)) out.gap2 = Math.min(out.gap2 ?? 99, Math.max(y.left - x.right, y.top - x.bottom, x.left - y.right, x.top - y.bottom)); out.cut = out.cut || [...el.querySelectorAll('button')].some((x) => x.scrollWidth > x.clientWidth + 1);
+        const p = document.querySelector('.ui-pausebtn'), k = p && p.getBoundingClientRect(); out.pause = out.pause || !!(k && k.width && q.left < k.right && q.top < k.bottom); };
       try {
         s.startMinigame({ minigame: 'recite_message', objectiveId: L.id, params: L.params }); const mg = s.mg; out.kind = mg.kind; out.learn = !!mg.learn; out.words = mg.words; look();
         if (mg.kind === 'recite') { if (mg.learn) { s.answer('x'); look(); } for (let i = 0; i < 40 && s.mg; i++) { out.dup = out.dup || new Set(mg.options).size !== 3 || !mg.options.includes(mg.words[mg.round]); s.answer(mg.words[mg.round]); if (s.mg) look(); } }
@@ -40,6 +42,7 @@ for (const [size, w, h] of [['phone', 640, 360], ['desktop', 1280, 720]]) for (c
     const tag = `${size} ${lang} ${L.m}/${L.id}`, all = r.heads.join(' ');
     check(`${tag}: something real to say, and saying it right wins`, !r.err && !r.gap && r.won === true && !r.dup, r);
     check(`${tag}: all on the screen, in every round`, !r.off, r.heads);
+    if (size === 'phone' && r.kind === 'recite') check(`${tag}: the answers are 44 px high, 8 px apart, no word cut, clear of the pause button`, r.small >= 44 && (r.gap2 ?? 99) >= 7.9 && !r.cut && !r.pause, { small: r.small, gap: r.gap2, cut: r.cut, pause: r.pause, words: r.words });
     check(`${tag}: no raw ids on the screen`, !/_|undefined|\|/.test(all), all);
     if (lang === 'hi') check(`${tag}: no English in Hindi`, !/[A-Za-z]{2,}/.test(all), all);
     else check(`${tag}: proper names with a capital`, !/\b(anga|arjuna|bhima|drona|drupada|ganga|karna)\b/.test(all), all);
