@@ -1,0 +1,406 @@
+{
+ "started": "2026-12-25T02:19:29.364Z",
+ "fix": true,
+ "parts": {
+  "brawl_wall": {
+   "total": 1,
+   "seconds": 17.3,
+   "samples": 395,
+   "by": {
+    "person/fallen": {
+     "count": 1,
+     "seconds": 0.58,
+     "worstCm": 12.8,
+     "worst": {
+      "type": "person/fallen",
+      "a": "mission:solid_1",
+      "b": "mission:solid_4",
+      "cm": 12.8,
+      "s": 0.58,
+      "from": 9.19,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6431,
+       "y_km": 9.3774,
+       "y": 4.49
+      },
+      "names": [
+       "solid_bandit",
+       "solid_bandit"
+      ]
+     }
+    }
+   },
+   "exempt": {},
+   "events": [
+    {
+     "type": "person/fallen",
+     "a": "mission:solid_1",
+     "b": "mission:solid_4",
+     "cm": 12.8,
+     "s": 0.58,
+     "from": 9.19,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6431,
+      "y_km": 9.3774,
+      "y": 4.49
+     },
+     "names": [
+      "solid_bandit",
+      "solid_bandit"
+     ]
+    }
+   ],
+   "down": 5,
+   "lies": {
+    "counts": {
+     "eased": 131,
+     "placed": 0,
+     "laid": 5,
+     "wall": 0
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.21,
+      "boneLen": 1.67,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  },
+  "brawl_lane": {
+   "total": 3,
+   "seconds": 17.7,
+   "samples": 408,
+   "by": {
+    "mount/wall": {
+     "count": 1,
+     "seconds": 3.2,
+     "worstCm": 42.1,
+     "worst": {
+      "type": "mount/wall",
+      "a": "ride:ride2",
+      "b": "wall",
+      "cm": 42.1,
+      "s": 3.2,
+      "from": 0.12,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7065,
+       "y_km": 9.1659,
+       "y": 4.76
+      },
+      "names": [
+       "a carter's cart",
+       "wall"
+      ]
+     }
+    },
+    "camera/head": {
+     "count": 1,
+     "seconds": 0.32,
+     "worstCm": 14.2,
+     "worst": {
+      "type": "camera/head",
+      "a": "camera",
+      "b": "mission:solid_5",
+      "cm": 14.2,
+      "s": 0.32,
+      "from": 8.32,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7007,
+       "y_km": 9.1619,
+       "y": 6.37
+      },
+      "names": [
+       "camera",
+       "mission:solid_5"
+      ]
+     }
+    },
+    "mount/prop": {
+     "count": 1,
+     "seconds": 5.88,
+     "worstCm": 27.4,
+     "worst": {
+      "type": "mount/prop",
+      "a": "ride:ride2",
+      "b": "chicken_coop",
+      "cm": 27.4,
+      "s": 5.88,
+      "from": 11.72,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7083,
+       "y_km": 9.1518,
+       "y": 5.58
+      },
+      "names": [
+       "a carter's cart",
+       "chicken_coop"
+      ]
+     }
+    }
+   },
+   "exempt": {
+    "hidden": 11,
+    "passenger": 397
+   },
+   "events": [
+    {
+     "type": "mount/wall",
+     "a": "ride:ride2",
+     "b": "wall",
+     "cm": 42.1,
+     "s": 3.2,
+     "from": 0.12,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7065,
+      "y_km": 9.1659,
+      "y": 4.76
+     },
+     "names": [
+      "a carter's cart",
+      "wall"
+     ]
+    },
+    {
+     "type": "mount/prop",
+     "a": "ride:ride2",
+     "b": "chicken_coop",
+     "cm": 27.4,
+     "s": 5.88,
+     "from": 11.72,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7083,
+      "y_km": 9.1518,
+      "y": 5.58
+     },
+     "names": [
+      "a carter's cart",
+      "chicken_coop"
+     ]
+    },
+    {
+     "type": "camera/head",
+     "a": "camera",
+     "b": "mission:solid_5",
+     "cm": 14.2,
+     "s": 0.32,
+     "from": 8.32,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7007,
+      "y_km": 9.1619,
+      "y": 6.37
+     },
+     "names": [
+      "camera",
+      "mission:solid_5"
+     ]
+    }
+   ],
+   "down": 4,
+   "lies": {
+    "counts": {
+     "eased": 80,
+     "placed": 3,
+     "laid": 4,
+     "wall": 15
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.21,
+      "boneLen": 1.67,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_3",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.11,
+      "boneLen": 1.56,
+      "len": 1.73
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.21,
+      "boneLen": 1.67,
+      "len": 1.94
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 5,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "total": 1,
+    "seconds": 17.3,
+    "by": {
+     "person/fallen": "1 (0.58 s, worst 12.8 cm)"
+    },
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "person/fallen": "1 (0.58 s, worst 12.8 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 4,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "total": 3,
+    "seconds": 17.7,
+    "by": {
+     "mount/wall": "1 (3.2 s, worst 42.1 cm)",
+     "camera/head": "1 (0.32 s, worst 14.2 cm)",
+     "mount/prop": "1 (5.88 s, worst 27.4 cm)"
+    },
+    "exempt": {
+     "hidden": 11,
+     "passenger": 397
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "mount/wall": "1 (3.2 s, worst 42.1 cm)",
+    "camera/head": "1 (0.32 s, worst 14.2 cm)",
+    "mount/prop": "1 (5.88 s, worst 27.4 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_wall_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  },
+  {
+   "file": "out/solid/after_brawl_lane_eye.png",
+   "note": "the same at eye height"
+  }
+ ],
+ "errors": [],
+ "seconds": 177,
+ "passes": 7,
+ "failed": true
+}
