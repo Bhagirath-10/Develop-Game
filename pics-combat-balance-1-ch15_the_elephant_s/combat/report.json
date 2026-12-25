@@ -1,0 +1,98 @@
+{
+ "started": "2026-12-25T06:21:39.201Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch15_the_elephant_screen_p/hold_gap, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_the_elephant_screen_p",
+      "stage": "hold_gap",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       83
+      ],
+      "median": 83
+     }
+    },
+    {
+     "name": "balance ch14_the_grandsires_secret_k/day9, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch14_the_grandsires_secret_k",
+      "stage": "day9",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       77
+      ],
+      "median": 77
+     }
+    },
+    {
+     "name": "balance ch03_the_second_assault/hold_the_line, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_second_assault",
+      "stage": "hold_the_line",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       87
+      ],
+      "median": 87
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch15_the_elephant_screen_p/hold_gap": {
+     "mission": "ch15_the_elephant_screen_p",
+     "stage": "hold_gap",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      83
+     ],
+     "median": 83
+    },
+    "ch14_the_grandsires_secret_k/day9": {
+     "mission": "ch14_the_grandsires_secret_k",
+     "stage": "day9",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      77
+     ],
+     "median": 77
+    },
+    "ch03_the_second_assault/hold_the_line": {
+     "mission": "ch03_the_second_assault",
+     "stage": "hold_the_line",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      87
+     ],
+     "median": 87
+    }
+   }
+  }
+ },
+ "passed": true
+}
