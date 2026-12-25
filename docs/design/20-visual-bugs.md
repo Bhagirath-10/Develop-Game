@@ -91,6 +91,14 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
 - Real light and speed: every picture was drawn by software (SwiftShader), many at the low step.
 - Sound, and Hindi text beyond "it fits".
 
+## Loads that were asked about
+
+- **ch17, the night under the banyan**: inside the limit of 495,000 triangles and 99 draws (`?q=phone&step=0` and `1`,
+  software drawing, 25 Dec; triangles / draws at step 0, then step 1). The watch from the car 157,254 / 55, 113,946 / 43.
+  The scene's first picture 201,541 / 73, 187,867 / 69. The walk to the two sleepers 195,023 / 68, 160,528 / 58. The
+  owl, the crows and their branches are 3,640 of the triangles, in one draw. (`?q=low` is the weak computer's setting,
+  not a phone's: there the same pictures have 498,000 to 619,000. Measure with `q=phone`.)
+
 ## So that it does not happen again
 
 1. A picture run is not done when it is green: one person or agent opens the new pictures, six to a sheet, and writes

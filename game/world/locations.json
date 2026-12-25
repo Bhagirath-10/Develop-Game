@@ -1169,7 +1169,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [16, 16],
    "note": "[EPIC] Duryodhana hides in the lake."
@@ -1183,10 +1183,25 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-120, 45],
+   "offset_m": [-75, 6],
    "kind": "river",
    "chapters": null,
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_dvaipayana_water",
+   "name": {
+    "en": "In the water of the lake",
+    "hi": "सरोवर के जल में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [2, 27],
+   "in_water": true,
+   "kind": "river",
+   "chapters": [16, 16],
+   "note": "[EPIC] Duryodhana in the lake, 27 m before those who call him out; the water is 0.75 m deep, to the chest of a bent, wounded man. No dry spot is made for it."
   },
   {
    "id": "loc_dvaipayana_reeds",
@@ -1197,7 +1212,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-150, 0],
+   "offset_m": [-150, 0], "set": "lake_reeds",
    "kind": "river",
    "chapters": [16, 16],
    "note": "West side. [DESIGN]"
@@ -1225,7 +1240,7 @@
    "at": {
     "poi": "dvaita_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [11, 11],
    "note": "[EPIC]"
@@ -2952,7 +2967,7 @@
    "at": {
     "poi": "kamyaka_pool"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_pool",
    "kind": "river",
    "chapters": [11, 11]
   },
@@ -4811,10 +4826,85 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
+   "set": "raiders_banyan",
+   "clear_radius_m": 32,
    "offset_m": [650, 230],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "[EPIC] the owl and the crows; about 0.7 km north-east of the lake (notes: 1 km), kept inside region kurukshetra. Place [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_trunk",
+   "name": {
+    "en": "At the trunk of the lone banyan",
+    "hi": "अकेले बरगद का तना"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.3, 236.95],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_left",
+   "name": {
+    "en": "Under the lone banyan, west",
+    "hi": "अकेले बरगद के नीचे, पश्चिम"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [645.8, 234.4],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kripa sleeps here on the bare ground (Sauptika Parva: on the ground, under the banyan). The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_right",
+   "name": {
+    "en": "Under the lone banyan, east",
+    "hi": "अकेले बरगद के नीचे, पूर्व"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [654.4, 234.8],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kritavarma sleeps here on the bare ground. The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_fire",
+   "name": {
+    "en": "By the low fire under the banyan",
+    "hi": "बरगद के नीचे धीमी आग के पास"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [648.7, 235.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "The low fire of the night. Our invention. [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_watch",
+   "name": {
+    "en": "The night watch under the banyan",
+    "hi": "बरगद के नीचे रात का पहरा"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.9, 233.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Where Bhanu keeps the watch. [DESIGN]"
   },
   {
    "id": "loc_raiders_pass",

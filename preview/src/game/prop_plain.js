@@ -174,7 +174,7 @@ const src = new Map();
 export function animal(kind, hc) {
   const have = hc.world && hc.world.animals && hc.world.animals.src && hc.world.animals.src.get(kind);
   if (have) return Promise.resolve(have.g);
-  if (!src.has(kind)) src.set(kind, new Promise((ok, fail) => gltfLoader().load(`${hc.base}animals/${kind}.glb`, ok, undefined, fail)));
+  if (!src.has(kind)) { const p = new Promise((ok, fail) => gltfLoader().load(`${hc.base}animals/${kind}.glb`, ok, undefined, fail)); src.set(kind, p); p.catch(() => src.delete(kind)); }          // (one that did not come is not kept: the next asks again)
   return src.get(kind);
 }
 
@@ -196,7 +196,7 @@ export function plainProp(model, hc) {
   if (k.cart) { places(k.n, 4.5).forEach(([x, z]) => { const C = makeChariot(true); C.g.userData.car = { wheels: C.wheels, horses: [] }; C.g.position.set(x, 0, z); g.add(C.g);          // (teams.js turns them)
     }); return g; }
   if (k.animal) {
-    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); })).catch(() => {});
+    if (hc && hc.base) animal(k.animal, hc).then((a) => places(k.n, 2.6).forEach(([x, z], i) => { const h = makeHorse(a); h.mixer.update(0.3 + i * 0.7); h.o.position.set(x, 0, z); h.o.rotation.y = Math.sin(i * 5) * 0.9; g.add(h.o); (g.userData.herd = g.userData.herd || []).push({ o: h.o, kind: k.animal }); })).catch(() => {});       // (userData.herd: a scene's lens keeps out of them, scene_shot.js)
     return g;
   }
   const P = []; P.flames = [];
