@@ -195,7 +195,7 @@ export class Acting {
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
     if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
-    if (role.mount === 'chariot' && /charioteer/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord)
+    if (role.mount === 'chariot' && /charioteer$/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord; charioteer_white_horses brings the car himself: the first morning)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
     else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
   }
