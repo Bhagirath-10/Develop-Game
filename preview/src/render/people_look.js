@@ -237,14 +237,18 @@ function* hairline(skin, lines, face, thin) {
   const P = skin.geometry.attributes.position, A = skin.geometry.attributes.pl, v = new THREE.Vector3(), cell = (x) => Math.floor(x / LINE_M), key = (x, y, z) => (x + 500) * 1e6 + (y + 500) * 1e3 + z + 500, grid = new Map(), X = []; let low = Infinity;
   for (const l of lines) for (const p of l.at) low = Math.min(low, p.y); low -= LINE_M; if (!(low < Infinity)) return;
   for (let i = 0; i < P.count; i++) { if (i % SOME === 0) yield; v.fromBufferAttribute(P, i).applyMatrix4(skin.bindMatrix); if (v.y < low) continue; const q = { i, x: v.x, y: v.y, z: v.z, d: LINE_M, t: 0, e: FAR_M * FAR_M, s: -1, u: 0 }; X.push(q); const k = key(cell(v.x), cell(v.y), cell(v.z)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(q); }
-  const round = function* (p) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) yield* grid.get(key(cell(p.x) + a, cell(p.y) + b, cell(p.z) + c)) || []; };
+  const about = new Map(), round = (p) => { const x = cell(p.x), y = cell(p.y), z = cell(p.z), k = key(x, y, z); let l = about.get(k); if (!l) { l = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const g = grid.get(key(x + a, y + b, z + c)); if (g) l.push(...g); } about.set(k, l); } return l; };
   for (const l of lines) {
-    const soft = [];
-    for (let j = 0; j < l.at.length; j++) {
-      const p = l.at[j], near = [], head = l.at.into && l.scalp && p.y > face; let on = Infinity;
-      for (const q of round(p)) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (!head && w < q.d) near.push([q, w]); }
-      if (on < ON_M * 1.5) { for (const [q, d] of near) { q.d = d; q.t = l.tone; }
-        if (head) { const m = new THREE.Vector3(), g = new THREE.Vector3(); let n = 0; for (let k = 0; k < l.at.length; k++) { const d = p.distanceTo(l.at[k]); if (d >= MIDDLE_M) continue; const w = 1 - d / MIDDLE_M; m.addScaledVector(l.at[k], w); g.addScaledVector(l.at.into[k], w); n += w; } if (g.length() > 0.2 * n) soft.push([m.divideScalar(n), g.normalize()]); } }
+    // (the edge of the head's hair, one point for every 8 mm: four shells of hair lie over each other there)
+    const soft = [], edge = new Map(); if (l.at.into && l.scalp) for (let j = 0; j < l.at.length; j++) { const p = l.at[j]; if (p.y <= face) continue; const k = `${Math.round(p.x / 0.008)},${Math.round(p.y / 0.008)},${Math.round(p.z / 0.008)}`, e = edge.get(k); if (e) e[1].add(l.at.into[j]); else edge.set(k, [p, l.at.into[j].clone()]); }
+    let j = 0; for (const [p] of edge.values()) {
+      if (++j % 8 === 0) yield; let on = false; for (const q of round(p)) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2 < (ON_M * 1.5) ** 2) { on = true; break; } if (!on) continue;
+      const m = new THREE.Vector3(), g = new THREE.Vector3(); let n = 0; for (const [o, into] of edge.values()) { const d = p.distanceTo(o); if (d >= MIDDLE_M) continue; const w = 1 - d / MIDDLE_M; m.addScaledVector(o, w); g.addScaledVector(into, w / (into.length() || 1)); n += w; } if (g.length() > 0.2 * n) soft.push([m.divideScalar(n), g.normalize()]);
+    }
+    const had = new Set(); for (let j = 0; j < l.at.length; j++) {          // (a beard's strands stand close: one for every 4 mm)
+      const p = l.at[j], near = []; if (edge.size && p.y > face) continue; const c = (Math.round(p.x / 0.004) + 500) * 1e6 + Math.round(p.y / 0.004) * 1e3 + Math.round(p.z / 0.004) + 500; if (had.has(c)) continue; had.add(c); let on = Infinity;
+      for (const q of round(p)) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); on = Math.min(on, d); const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (w < q.d) near.push([q, w]); }
+      if (on < ON_M * 1.5) for (const [q, d] of near) { q.d = d; q.t = l.tone; }
       if (j % 16 === 0) yield;
     }
     if (!soft.length) continue;
