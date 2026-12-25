@@ -309,7 +309,7 @@ try {
     keys.push(vs.join('|'));
     const cr = await E(() => ({ credits: !!(window.__preview.ui.ending() || {}).credits, because: [...document.querySelectorAll('.en-because li')].map((x) => x.textContent) }));
     check(`${run.ending}: "Because you…" names the last walk and the bonds`, cr.credits && run.because.every((re) => cr.because.some((x) => re.test(x))) && cr.because.length <= 7, cr.because);
-    if (run.ending === 'shadow') { await E(() => { const r = document.querySelector('.en-because'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(400); await page.screenshot({ path: path.join(OUT, '14_because.png') }); }
+    if (run.ending === 'shadow') { await E(() => { const r = document.querySelector('.en-because'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(4000); await page.screenshot({ path: path.join(OUT, '14_because.png') }); }
     await E(() => window.__preview.ui.endingDone(true));
     await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 }).catch(() => {});
   }
