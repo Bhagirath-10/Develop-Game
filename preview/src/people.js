@@ -36,7 +36,6 @@ const SKIN = /^human\.body/i, EYE = /^human\.high-poly/i, SKIN_GAIN = 1.8;
 const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
 // (for render/people_look.js; the eyes, lashes and brows, and the simple far body, stay as they are)
 const kindOf = (m) => { const n = baseName(m); return !m.isMeshStandardMaterial || m.transparent || EYE.test(n) || /far_body|lash|brow|cornea|eye/i.test(n) ? null : SKIN.test(n) ? 'skin' : METAL.test(n) ? 'metal' : CLOTH.test(n) ? 'cloth' : HAIR.test(n) ? 'hair' : 'other'; };
-function toneOf(root) { let t = 0.3; root.traverse((o) => { if (o.isMesh && !Array.isArray(o.material) && SKIN.test(baseName(o.material))) t = Math.min(1, averageColour(o.material).r); }); return t; }
 
 // Skin: light wraps a little round the terminator and the wrapped part turns red (light scattered under the skin),
 // so faces and arms are soft instead of plastic.
@@ -491,7 +490,7 @@ async function readBody(url, colours) {
   const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
-  timed('char_marks', () => markPeople(root, kindOf, toneOf(root), averageColour));
+  await markPeople(root, kindOf);
   if (RQ.light) joinParts(root);
   root.updateMatrixWorld(true);
   const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
