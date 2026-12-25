@@ -171,8 +171,8 @@ export class ShaderWarmer {
         this.known.add(o);
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         if (mats.some((m) => m && m.visible !== false && !this.done.has(ShaderWarmer.key(o, m)))) {
-          const mask = o.layers.mask, back = () => { if (o.layers.mask === 0) o.layers.mask = mask; };
-          o.layers.mask = 0; this.stats.held = (this.stats.held || 0) + 1; setTimeout(back, 1000);
+          const mask = o.layers.mask, back = () => { if (o.layers.mask === 0) o.layers.mask = mask; if (o.userData.coming) { o.userData.coming = false; this.holding--; } };
+          o.layers.mask = 0; o.userData.coming = true; this.holding = (this.holding || 0) + 1; this.stats.held = (this.stats.held || 0) + 1; setTimeout(back, 1000);
           this.run({ traverse: (f) => f(o) }, undefined, true).catch(() => null).then(back);
         }
       }

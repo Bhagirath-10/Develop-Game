@@ -5,8 +5,8 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 107 |
-| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 26 |
+| fixed and checked | repaired; the check named was green after the joins of 23 to 25 December | 118 |
+| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 15 |
 | fixed without a check | repaired; nothing would tell us if it came back | 2 |
 | red | the check fails | 2 |
 | not fixed | still in the game | 0 |
@@ -29,8 +29,8 @@ How to read the table:
 ## What is still to do
 
 1. The rows that are **red**: see the notes there.
-2. These tests, run on `second/join4` a9cc111, turn every "waits for the big run" into "fixed and checked": saves, world (p7), campaign, roofs, landmarks,
-   ground, old_place, endcards, blank, realplay (small), crowns, roamfix (camera, horse), roadedge, market (near, women), solid (beasts, hero). A red check names its row here.
+2. These tests, run on `second/join4` a9cc111, turn every "waits for the big run" into "fixed and checked": world (p7), campaign, roofs, landmarks,
+   old_place, endcards, blank, realplay (small), crowns, roamfix (camera, horse), roadedge, market (near, women), solid (beasts, hero). A red check names its row here.
 3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
 4. The rows after the APK: S14, S15, S16.
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
@@ -158,7 +158,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | D11 | A difficulty spike stops the story | safe, with a check | by_reading (25 Dec) | – | the reading was wrong for one: ch10_the_road_to_exile had no Skip; it has it now after two fails, but not over the great choice |
 | D12 | A partner decides if you win (Big Smoke's aim) | safe, with a check | by_reading (25 Dec) | – | see B2: a friend's blow counts for nothing |
 | D13 | The mission's vehicle is not where he is | fixed and checked | openworld (24 Dec) **x** | – | two guards do the same work; the check fails only when both are out |
-| D14 | Back from a save or Retry the horse he rode is gone | waits for the big run | saves (23 Dec) | – |  |
+| D14 | Back from a save or Retry the horse he rode is gone | fixed and checked | saves (25 Dec) | – |  |
 | D15 | Missions people cannot find because of the hour or the hero | safe, with a check | progress (before the joins, day not noted), night (23 Dec) | – |  |
 | D16 | Side work closes for good without a word | fixed and checked | comings (24 Dec) | – |  |
 | E1 | Calls in the middle of a fight or a chase | safe, with a check | by_reading (25 Dec) | – | ten moments asked of the real letters |
@@ -200,15 +200,15 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | L2 | In a narrow place the hero's own back fills the picture | fixed and checked | openworld (24 Dec) **x** | – |  |
 | L3 | The camera swings back behind the vehicle by itself, with no way to turn it off | fixed and checked | openworld (24 Dec) **x** | – |  |
 | L4 | The camera goes under the water | fixed and checked | openworld (24 Dec) **x** | – |  |
-| M1 | The save is broken and there is no way back | waits for the big run | saves (23 Dec) | – |  |
-| M2 | It says it saved, and it did not | waits for the big run | saves (23 Dec) | – |  |
-| M3 | A load goes wrong and the broken game is then saved over the good ones | waits for the big run | saves (23 Dec) | – |  |
-| M4 | The old save is taken for the new one | waits for the big run | saves (23 Dec) | – |  |
-| M5 | After a load he, or his car, stands inside something | waits for the big run | saves (23 Dec), solid (23 Dec, red) | – |  |
-| M6 | The app is removed or the browser cleared: all is gone | waits for the big run | saves (23 Dec) | – |  |
-| M7 | A crash in free play costs an hour | waits for the big run | saves (23 Dec) | – |  |
-| M8 | An update breaks old saves | waits for the big run | saves (23 Dec) | – |  |
-| M9 | His choice of weapon is forgotten | waits for the big run | saves (23 Dec) | – |  |
+| M1 | The save is broken and there is no way back | fixed and checked | saves (25 Dec) | – |  |
+| M2 | It says it saved, and it did not | fixed and checked | saves (25 Dec) | – |  |
+| M3 | A load goes wrong and the broken game is then saved over the good ones | fixed and checked | saves (25 Dec) | – |  |
+| M4 | The old save is taken for the new one | fixed and checked | saves (25 Dec) | – |  |
+| M5 | After a load he, or his car, stands inside something | waits for the big run | saves (25 Dec), solid (23 Dec, red) | – |  |
+| M6 | The app is removed or the browser cleared: all is gone | fixed and checked | saves (25 Dec) | – |  |
+| M7 | A crash in free play costs an hour | fixed and checked | saves (25 Dec) | – |  |
+| M8 | An update breaks old saves | fixed and checked | saves (25 Dec) | – |  |
+| M9 | His choice of weapon is forgotten | fixed and checked | saves (25 Dec) | – |  |
 | N1 | No map, or the route is wrong or missing | safe, with a check | reach (24 Dec), radar (23 Dec) | – |  |
 | N2 | The route goes through walls or closed ways | fixed and checked | world (24 Dec, part p7), ways (24 Dec) | – | the red one of 23 December was the test, it did not wait long enough |
 | N3 | Names on top of each other, on the fallen, or the same twice | fixed and checked | labels (24 Dec), solid (23 Dec, red) | – |  |
@@ -221,7 +221,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | O4 | Black screen, no way on | safe, with a check | dark (before the joins, day not noted) | – |  |
 | O5 | Crashes and bad speed at the start on PC and phones | safe, with a check | thermal (before the joins, day not noted) | – |  |
 | O6 | An update makes it slower | safe, with a check | speed (before the joins, day not noted) | – |  |
-| O7 | A loading screen that never ends | waits for the big run | saves (23 Dec) | – |  |
+| O7 | A loading screen that never ends | fixed and checked | saves (25 Dec) | – |  |
 | P1 | He walks or runs by himself | fixed and checked | openworld (24 Dec) **x** | – |  |
 | P2 | An unused, worn controller moves him | waits for the big run | world (23 Dec (2 of 96 red)) | – |  |
 | P3 | Touch controls make missions impossible | safe, with a check | controls (23 Dec) | – |  |
@@ -238,7 +238,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | R2 | Must eat or starve | does not apply | – | – | no hunger that hurts |
 | R3 | Rain inside houses, rain too thick to see | does not apply | – | – | no rain in the game (looked again on 24 December) |
 | S1 | The palace loses its roof from 200 m and ends as pale stripes; the gate towers are gone | waits for the big run | roofs (23 Dec), landmarks (23 Dec) | – |  |
-| S2 | The ground is cut away at story places: up to 90 % of the earth in view, one sees blue | waits for the big run | ground (23 Dec) | – | the low tier has the pin-holes of S16: a named exception of the test, 8 points at one place |
+| S2 | The ground is cut away at story places: up to 90 % of the earth in view, one sees blue | fixed and checked | ground (25 Dec) | – | the low tier has the pin-holes of S16: a named exception of the test, 8 points at one place (25 Dec: 2 points there, all else green) |
 | S3 | People seem to float: the sun's shadow begins 17 to 24 cm beside the feet | fixed and checked | eyes (24 Dec) **x** | – |  |
 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the ... | fixed and checked | ways (24 Dec) | – |  |
 | S5 | A townsman's cart stands with its pole in a wall | fixed and checked | solid_rules (24 Dec) **x** | – |  |
