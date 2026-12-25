@@ -154,10 +154,10 @@ let doing = [];
 export function acts(people) { doing = people || []; }
 const does = (rig) => doing.some((n) => n && n.rig === rig);
 // (the hero too: in a scene he is one of them.  Outside the picture he is not drawn; he was 68,000 triangles behind the camera)
-// The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, the one who is largest in the picture and every face higher than a sixth of it have their whole
+// The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, the one who is largest in the picture and every face higher than 45 dots of a phone's 390 have their whole
 // body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is known two pictures later: then it is put right once.  Then nobody changes any more before one's eyes: only who begins to speak in the same shot gets his (if there is room up to MOST), and a face that comes that near.
 // Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve).  Who does something of his own in the line (weeps, falls) counts as three times as large, who has a name and stands in the middle third half as large again
-const PLAN = [480000, 96], MOST = [495000, 99], FACE_PART = 1 / 6, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, saidLine = null, convOf = null, planned = false, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
+const PLAN = [480000, 96], MOST = [495000, 99], FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, saidLine = null, convOf = null, planned = false, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
 const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
 function weigh(rig) {
   let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && (o.layers.mask || o.userData.coming)) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
