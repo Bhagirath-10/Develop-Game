@@ -86,6 +86,8 @@ async function balance(R, check) {
         for (const id of [].concat(bf || [])) { if (at(st)) break; if (!at(id)) W.game.army().jump(id); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 60 && g.sys.vehicle && !h.mount.driving; i++) await new Promise((r) => setTimeout(r, 500));      // (the stage's chariot is there and he stands on it, as after the drive)
           for (let i = 0; i < 40 && [...g.npcs.values()].some((n) => !n.loaded); i++) await new Promise((r) => setTimeout(r, 1000)); }
         if (!at(st)) { if (pl) W.game.teleport(pl); W.game.army().jump(st); }
+        // (the stage before asks him which way he goes: left without an answer it went on by itself, the other way: the banner stage was never seen, he stood in the_line)
+        for (let i = 0; i < 6 && ((g.runner.ctx.def.stages.find((x) => x.id === [].concat(bf || []).at(-1)) || {}).next || []) instanceof Array; i++) { await new Promise((r) => setTimeout(r, 700)); if (!at(st)) W.game.army().jump(st); }
         } finally { g.sys.hpFloor = 0; } g.sys.heroHp = 100;
         const B = window.__bot = { t: 0, hp: [], seen: new Map(), tr: [], end: null, stage0: st, goal, by: 0, atk: {}, far: 0, kinds: {}, own: { rolls: 0, swings: 0, hits: 0, shots: 0 }, seat: {}, hand: {}, ch: [], signs: [], unseen: 0, sg: new Map(), bow: wp === 'bow', ml: h.melee.log.length, bl: h.bow.log.length, tl: h.tactics.log.length, late: new Map(), who: new Set() }; h.input.release('t:block'); h.input.release('t:draw'); if (wp === 'bow') h.weapons.arrows = 24;
         if (!g.__botStep) { g.__botStep = g.step.bind(g); g.step = (dt) => { g.__botStep(dt); if (window.__bot && dt > 0) window.__botTick(dt); }; }
