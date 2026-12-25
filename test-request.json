@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch18_the_son_at_man",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch18_the_son_at_manipura:0:chapter=18/ch12_prep_chariot_wheels:0:chapter=12"
+   }
+  }
+ ]
+}
