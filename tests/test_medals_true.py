@@ -15,7 +15,7 @@ def mission_params():
     js = read('game', 'mission.js')
     lists = {n: set(STR.findall(v)) for n, v in re.findall(r"^const ([A-Z_]+) = \[([^\]]*)\];", js, re.M)}
     body = {}; base = {}
-    for m in re.finditer(r"^class (\w+)(?: extends (\w+))? \{(.*?)^(?:\}|class )", js.replace('class Follow extends TargetReachesPlace {}', '').replace('class Escort extends TargetReachesPlace {}', ''), re.M | re.S):
+    for m in re.finditer(r"^(?:export )?class (\w+)(?: extends (\w+))? \{(.*?)^(?:\}|(?:export )?class )", js.replace('class Follow extends TargetReachesPlace {}', '').replace('class Escort extends TargetReachesPlace {}', ''), re.M | re.S):
         base[m.group(1)], body[m.group(1)] = m.group(2), m.group(3)
     base['Follow'] = base['Escort'] = 'TargetReachesPlace'; body['Follow'] = body['Escort'] = ''
     def of(text):
@@ -134,6 +134,24 @@ def free_ways(m):
             if what == 'objective' or q in talk or str(name).endswith('.half_seen') or re.search(r'"(?:count_kills_in|kill_counter)": ' + re.escape(q), json.dumps(m)): continue
             if passes({i for i, s in stages.items() if q in json.dumps(s)}): yield x.get('id'), what, name
 
+def named(p, src):
+    """names given under a parameter ending in _flag or _counter, at any depth, whose word the code reads at all (press.lost_flag, sparks.lost_flag, lead_flag.flag)"""
+    for k, v in p.items() if isinstance(p, dict) else ():
+        if isinstance(v, dict): yield from named(v, src); v = v.get('flag') or v.get('counter')
+        if isinstance(v, str) and re.search('flag$|counter$|^count_|_in$', k) and (("'%s'" % k) in src or ('.' + k) in src): yield v
+
+def is_there(m, t):
+    """something the mission spawns answers to this target (mission.js findSpawned, inGroup)"""
+    ids = [t, t[4:]] if t.startswith('obj_') else [t]
+    return any(g in (a.get('id'), a.get('npc'), '%ss' % a.get('model')) or str(a.get('id')).startswith(g + '_') for a in actions(m) if a['do'].startswith('spawn') for g in ids)
+
+# fail rules that can never come true: nothing in the game sets what they ask.  The player is only spared a loss, no goal hangs on them; to be decided after
+# the APK (the thing itself built, or the rule taken out).  A new one fails here, and so does an entry that is no longer so.
+NEVER = {('ch03_karnas_charge', 'hurt_citizen_child'), ('ch03_karnas_charge', 'hurt_child_roofs'), ('ch07_prep_gate_servant', 'ring_out'), ('ch08_the_elephant_king', 'child_hurt'),
+         ('ch08_word_from_anga', 'lost_race'), ('ch10_the_jackal_in_the_fire_house', 'gone'), ('ch12_deed_herds_of_matsya', 'trampled'), ('ch12_prep_chariot_wheels', 'wheel_off'),
+         ('ch17_the_last_chariot', 'caught'), ('ch18_the_forest_fire', 'called_out'),
+         ('ch04_the_cart_for_baka', 'child'), ('ch17_water_for_karna', 'cart_rough'), ('side_act_wrestling_bout', 'weapon')}
+
 def faults():
     """sentences about medals and outcomes that test something nothing sets"""
     reads, tallies = mission_params(), tally_params()
@@ -168,10 +186,27 @@ def faults():
                 for what, name in sorted(set(tested(x.get(key)))):
                     ok = name in flags if what == 'flag' else name in counters or live.get(name, 'flag') != 'flag' if what == 'counter' else name in timers if what == 'timer' else name in objectives
                     if not ok: out.append((m['id'], kind, x.get('id'), what, name, "%s: the %s '%s' tests the %s %s, but nothing in the game sets it (%s)" % (m['id'], kind, x.get('id'), what, name, dead.get(name, 'no action and no objective names it'))))
+    dead = {}
+    for m in ms:
+        live, _, counters, timers = per[m['id']]; read = {x for s in m.get('stages', []) for o in s.get('objectives', []) for x in named(o.get('params') or {}, src)}
+        for f in (m.get('global_fail') or []) + [f for s in m.get('stages', []) for f in s.get('fail') or []]:
+            n += 1
+            for what, name in tested(f.get('when')):
+                if what == 'flag' and name not in flags | read or what == 'counter' and name not in counters | read and live.get(name, 'flag') == 'flag': dead[(m['id'], f.get('id'))] = (what, name)
+        # a thing to be fetched that nobody put there, with no place named: its mark lies at his own feet, and the medal for it is given for nothing
+        asked = {name for x in m.get('medals') or [] for what, name in tested(x.get('check')) if what == 'objective'}
+        for s in m.get('stages', []):
+            for o in s.get('objectives', []):
+                p = o.get('params') or {}; t = o.get('target')
+                if o.get('type') == 'collect' and o.get('id') in asked and isinstance(t, str) and not is_there(m, t) and not o.get('location') and not any(p.get(k) for k in ('from', 'search', 'herd_from', 'trail_to', 'observe', 'apart_at', 'apart_from')):
+                    out.append((m['id'], 'objective', o['id'], 'nowhere', t, "%s: a medal asks for '%s', but '%s' is nowhere in the mission and has no place" % (m['id'], o['id'], t)))
+    for k, (what, name) in sorted(dead.items()):
+        if k not in NEVER: out.append((k[0], 'fail', k[1], what, name, "%s: the fail rule '%s' waits for the %s %s, but nothing in the game sets it" % (k[0], k[1], what, name)))
+    for k in sorted(NEVER - set(dead)): out.append((k[0], 'fail', k[1], 'listed', '', "%s: the fail rule '%s' can come true now (or is gone): take it off the list NEVER" % k))
     return n, out
 
 if __name__ == '__main__':
     n, bad = faults()
     for b in bad: print('FAIL  ' + b[-1])
-    print('%s: %d medals and outcomes looked at, %d faults' % ('FAILED' if bad else 'PASSED', n, len(bad)))
+    print('%s: %d medals, outcomes and fail rules looked at, %d faults' % ('FAILED' if bad else 'PASSED', n, len(bad)))
     sys.exit(1 if bad else 0)
