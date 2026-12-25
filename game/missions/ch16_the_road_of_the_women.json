@@ -65,72 +65,139 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "news",
   "stages": [
     {
       "id": "news",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 12 },
-        { "do": "set_weather", "value": "dust_haze" },
-        { "do": "spawn_npc", "id": "bhanumati", "npc": "npc_bhanumati", "model": "queen", "location": "loc_kaurava_women_quarter" },
-        { "do": "spawn_npc", "id": "chamberlain", "npc": "npc_s_old_chamberlain", "model": "steward", "location": "loc_kaurava_women_quarter" },
-        { "do": "spawn_npc", "id": "runner", "npc": "npc_x_wounded_runner", "model": "soldier_wounded", "location": "loc_kaurava_women_quarter" }
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "set_weather",
+          "value": "dust_haze"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanumati",
+          "npc": "npc_bhanumati",
+          "model": "queen",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chamberlain",
+          "npc": "npc_s_old_chamberlain",
+          "model": "steward",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_wounded_runner",
+          "model": "soldier_wounded",
+          "location": "loc_kaurava_women_quarter"
+        }
       ],
       "objectives": [
         {
-          "id": "hear", "type": "watch_cutscene",
+          "id": "hear",
+          "type": "watch_cutscene",
           "hud": {
-            "key": "m.ch16_the_road_of_the_women.o.hear", "en": "A wounded runner comes in from the field.",
+            "key": "m.ch16_the_road_of_the_women.o.hear",
+            "en": "A wounded runner comes in from the field.",
             "hi": "रणभूमि से एक घायल धावक आता है।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_news" }
+          "params": {
+            "conversation": "c_news"
+          }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_news" } ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_news"
+        }
+      ],
       "next": "gather"
     },
     {
       "id": "gather",
       "checkpoint": true,
       "on_enter": [
-        { "do": "play_dialogue", "conversation": "c_gather" },
-        { "do": "spawn_npc", "id": "attendants", "npc": "npc_s_queen_attendants", "model": "attendant", "location": "loc_kaurava_women_quarter" },
-        { "do": "spawn_prop", "id": "obj_ox_carts", "model": "ox_cart_covered", "location": "loc_kaurava_women_quarter" },
-        { "do": "spawn_npc", "id": "looters", "npc": "npc_s_camp_follower", "model": "townsman_rough", "location": "loc_kaurava_stores" }
+        {
+          "do": "spawn_npc",
+          "id": "attendants",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ox_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "looters",
+          "npc": "npc_s_camp_follower",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gather"
+        }
       ],
       "objectives": [
         {
-          "id": "women", "type": "talk_to",
+          "id": "women",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.women",
             "en": "Gather the queens and their attendants from the tents (6).",
             "hi": "तंबुओं से रानियों और उनकी सेविकाओं को एकत्र करो (6)।"
           },
-          "target": "npc_s_queen_attendants", "count": 6, "location": "loc_kaurava_women_quarter",
+          "target": "npc_s_queen_attendants",
+          "count": 6,
+          "location": "loc_kaurava_women_quarter",
           "radius_m": 40,
-          "params": { "social_verb": "calm" }
+          "params": {
+            "social_verb": "calm"
+          }
         },
         {
-          "id": "carts", "type": "collect",
+          "id": "carts",
+          "type": "collect",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.carts",
             "en": "Get the ox carts yoked before the looters reach them (3).",
             "hi": "लुटेरों के पहुँचने से पहले बैलगाड़ियाँ जोत दो (3)।"
           },
-          "target": "obj_ox_carts", "count": 3
+          "target": "obj_ox_carts",
+          "count": 3
         },
         {
-          "id": "looters", "type": "reach_unseen",
+          "id": "looters",
+          "type": "reach_unseen",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.looters",
             "en": "Optional: slip into the stores and take back the grain cart from the looters unseen.",
             "hi": "वैकल्पिक: भंडार में चुपचाप घुसो और लुटेरों से अनाज की गाड़ी बिना देखे वापस लो।"
           },
-          "location": "loc_kaurava_stores", "radius_m": 8, "optional": true,
-          "params": { "seen_flag": "ch16.rw_seen_stores" }
+          "location": "loc_kaurava_stores",
+          "radius_m": 8,
+          "optional": true,
+          "params": {
+            "seen_flag": "ch16.rw_seen_stores"
+          }
         }
       ],
       "next": "yuyutsu"
@@ -167,16 +234,12 @@
         {
           "do": "give_item",
           "item": "item_gift_gold_ring"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_yuyutsu"
         }
       ],
       "objectives": [
         {
           "id": "stand_off",
-          "type": "choose",
+          "type": "choose", "target": "npc_yuyutsu",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.stand_off",
             "en": "Yuyutsu's riders arrive. The last camp guards bar the way.",
@@ -220,6 +283,10 @@
           "do": "set_time",
           "hour": 15
         },
+        { "do": "set_npc_task", "id": "yuyutsu", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "yuyutsu_riders", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "attendants", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
+        { "do": "set_npc_task", "id": "chamberlain", "task": "walk_to", "location": "loc_road_hastina_kurukshetra_mid" },
         {
           "do": "play_dialogue",
           "conversation": "c_road"
@@ -244,7 +311,8 @@
           "radius_m": 30,
           "params": {
             "column": true,
-            "max_spread_m": 80
+            "max_spread_m": 80,
+            "cut_to_m": 90
           }
         }
       ],
@@ -322,7 +390,11 @@
             "en": "A cart fell behind and was lost on the road.",
             "hi": "एक गाड़ी पीछे छूट गई और मार्ग पर खो गई।"
           },
-          "warn_first": { "key": "m.ch16_the_road_of_the_women.w.cart_lost_2", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_first": {
+            "key": "m.ch16_the_road_of_the_women.w.cart_lost_2",
+            "en": "You are falling behind. Get closer.",
+            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
+          },
           "warn_seconds": 10
         },
         {
@@ -339,26 +411,151 @@
           }
         }
       ],
+      "next": "raid"
+    },
+    {
+      "id": "raid",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_road_bandits",
+          "npc": "npc_a_bandit",
+          "model": "bandit",
+          "location": "loc_road_hastina_kurukshetra_mid"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_road_bandits",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_raid",
+          "seconds": 85
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yuyutsu",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_raid"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "raid_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.raid_hold",
+            "en": "Bandits hit the last cart. Hold them off.",
+            "hi": "डाकुओं ने आखिरी गाड़ी पर हमला किया। उन्हें रोको।"
+          },
+          "location": "loc_road_hastina_kurukshetra_mid",
+          "radius_m": 30,
+          "params": {
+            "left_m": 40,
+            "left_counter": "women_left",
+            "seconds": 40
+          }
+        },
+        {
+          "id": "raid_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.raid_foes",
+            "en": "Drive the bandits off (3).",
+            "hi": "डाकुओं को भगाओ (3)।"
+          },
+          "target": "obj_road_bandits",
+          "count": 3,
+          "params": {
+            "strikes_at_once": 1
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "raid_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_raid"
+          },
+          "reason": {
+            "key": "m.ch16_the_road_of_the_women.f.raid_broke",
+            "en": "The bandits took the last cart.",
+            "hi": "डाकू आखिरी गाड़ी ले गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_raid"
+        }
+      ],
       "next": "gate"
     },
     {
       "id": "gate",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 18.5 },
-        { "do": "set_weather", "value": "red_dusk" },
-        { "do": "play_dialogue", "conversation": "c_gate" },
-        { "do": "spawn_npc", "id": "doorkeeper", "npc": "npc_s_doorkeeper", "model": "guard", "location": "loc_hastinapura_west_gate" },
-        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" }
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "doorkeeper",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yuyutsu",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "doorkeeper",
+          "npc": "npc_s_doorkeeper",
+          "model": "guard",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        { "do": "set_npc_task", "id": "yuyutsu_riders", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "attendants", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "chamberlain", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gate"
+        }
       ],
       "objectives": [
         {
-          "id": "arrive", "type": "go_to",
+          "id": "arrive",
+          "type": "go_to",
           "hud": {
-            "key": "m.ch16_the_road_of_the_women.o.arrive", "en": "Reach the gate of Hastinapura at sunset.",
+            "key": "m.ch16_the_road_of_the_women.o.arrive",
+            "en": "Reach the gate of Hastinapura at sunset.",
             "hi": "सूर्यास्त पर हस्तिनापुर के द्वार तक पहुँचो।"
           },
-          "location": "loc_hastinapura_west_gate", "radius_m": 20
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "next": "fetch_vidura"
@@ -368,14 +565,21 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "fetch", "type": "race",
+          "id": "fetch",
+          "type": "race",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.fetch",
             "en": "The gatekeeper will not open. Run to Vidura's house by the water gate and bring him.",
             "hi": "द्वारपाल नहीं खोलेगा। जल-द्वार से विदुर के घर दौड़ो और उन्हें लाओ।"
           },
-          "location": "loc_vidura_house", "radius_m": 6, "time_limit_s": 150,
-          "params": { "on_foot": true, "route_via": "loc_hastinapura_water_gate" }
+          "location": "loc_vidura_house",
+          "radius_m": 6,
+          "time_limit_s": 150,
+          "params": {
+            "on_foot": true,
+            "route_via": "loc_hastinapura_water_gate",
+            "cut_to_m": 365
+          }
         }
       ],
       "next": "bring_vidura"
@@ -385,37 +589,82 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "bring", "type": "escort",
-          "hud": { "key": "m.ch16_the_road_of_the_women.o.bring", "en": "Bring Vidura to the west gate.", "hi": "विदुर को पश्चिमी द्वार तक लाओ।" },
-          "target": "npc_vidura", "location": "loc_hastinapura_west_gate", "radius_m": 10
+          "id": "bring",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.bring",
+            "en": "Bring Vidura to the west gate.",
+            "hi": "विदुर को पश्चिमी द्वार तक लाओ।"
+          },
+          "target": "npc_vidura",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
-      "on_exit": [ { "do": "play_cutscene", "conversation": "c_vidura" } ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
       "next": "palace"
     },
     {
       "id": "palace",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 20 },
-        { "do": "set_weather", "value": "clear_night" },
-        { "do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_blindfold", "location": "loc_gandhari_quarters" },
-        { "do": "play_cutscene", "conversation": "c_gandhari" }
+        {
+          "do": "set_npc_task",
+          "id": "bhanumati",
+          "task": "idle"
+        },
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold",
+          "location": "loc_gandhari_quarters"
+        }
       ],
       "objectives": [
         {
-          "id": "to_queen", "type": "escort",
+          "id": "to_queen",
+          "type": "escort",
           "hud": {
-            "key": "m.ch16_the_road_of_the_women.o.to_queen", "en": "Bring Bhanumati to Gandhari's quarters.",
+            "key": "m.ch16_the_road_of_the_women.o.to_queen",
+            "en": "Bring Bhanumati to Gandhari's quarters.",
             "hi": "भानुमती को गांधारी के कक्ष तक लाओ।"
           },
-          "target": "npc_bhanumati", "location": "loc_gandhari_quarters", "radius_m": 6
+          "target": "npc_bhanumati",
+          "location": "loc_gandhari_quarters",
+          "radius_m": 6,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
-          "id": "queen", "type": "watch_cutscene",
-          "hud": { "key": "m.ch16_the_road_of_the_women.o.queen", "en": "Gandhari.", "hi": "गांधारी।" },
+          "id": "queen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.queen",
+            "en": "Gandhari.",
+            "hi": "गांधारी।"
+          },
           "show_blip": false,
-          "params": { "conversation": "c_gandhari" }
+          "params": {
+            "conversation": "c_gandhari"
+          }
         }
       ],
       "next": "pass"
@@ -787,8 +1036,31 @@
             "en": "(Step out in front of the carts.) Tell me your villages, each of you. I will send word to your mothers that you are alive. Then go home to them.",
             "hi": "(गाड़ियों के आगे आओ।) हर कोई मुझे अपना गाँव बताओ। मैं तुम्हारी माताओं को संदेश भेजूँगी कि तुम जीवित हो। फिर उनके पास घर जाओ।"
           },
-          "requires": { "type": "dharma_at_least", "value": 21 },
-          "effects": [ { "do": "set_flag", "flag": "ch16.rw_deserters", "value": "sent_home" }, { "do": "set_flag", "flag": "ch16.rw_named_villages", "value": true }, { "do": "add_dharma", "amount": 4 }, { "do": "add_skill_xp", "skill": "vak", "amount": 15 } ]
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_deserters",
+              "value": "sent_home"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_named_villages",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
         }
       ]
     },
@@ -937,6 +1209,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_raid",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_yuyutsu",
+          "text": {
+            "en": "At the back! The last cart!",
+            "hi": "पीछे! आखिरी गाड़ी!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -974,15 +1261,15 @@
       "id": "all_home",
       "text": {
         "key": "m.ch16_the_road_of_the_women.medal.all_home",
-        "en": "Every woman of the camp reaches the palace.",
-        "hi": "शिविर की हर स्त्री महल तक पहुँचे।"
+        "en": "Stay by the women's carts through the whole raid.",
+        "hi": "पूरे हमले में स्त्रियों की गाड़ियों के पास रहो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "women_lost",
+            "counter": "women_left",
             "value": 1
           }
         ]
@@ -1078,5 +1365,24 @@
       "kind": "design",
       "note": "Places: loc_kaurava_women_quarter = the women's tents at the back of settlement kaurava_camp (region kurukshetra); loc_kaurava_stores = the store tents of kaurava_camp; loc_road_hastina_kurukshetra_mid = the middle of the road road_hastina_kurukshetra, where it passes through trees; loc_hastinapura_west_gate = the west gate of Hastinapura; loc_hastinapura_water_gate = the small water gate of Hastinapura by the river; loc_vidura_house = Vidura's house; loc_gandhari_quarters = Gandhari's quarters in the palace (settlement hastinapura)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "raid_broke": {
+      "en": "Stay with the cart.",
+      "hi": "गाड़ी के साथ रहो।"
+    },
+    "cart_lost_2": {
+      "en": "Keep the column tight.",
+      "hi": "कतार पास-पास रखो।"
+    },
+    "seen_hiding": {
+      "en": "Keep the carts deep in the trees.",
+      "hi": "गाड़ियाँ पेड़ों में गहरे रखो।"
+    },
+    "bloodshed": {
+      "en": "Talk. Do not strike the guards.",
+      "hi": "बात करो। पहरेदारों पर वार मत करो।"
+    }
+  },
+  "est_minutes": 12
 }

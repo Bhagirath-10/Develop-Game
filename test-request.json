@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_bodies-0-20-1-ch10_the_jackal_",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "0",
+    "HOLD": "20",
+    "WHO": "1",
+    "SCENES": "ch10_the_jackal_in_the_fire_house:the_boons:loc_sabha_hall:c_boons"
+   }
+  }
+ ]
+}
