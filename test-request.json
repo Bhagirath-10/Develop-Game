@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch11_the_golden_plough-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_the_golden_plough:0:chapter=11",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
