@@ -121,7 +121,7 @@
           "do": "spawn_npc",
           "id": "dasyu_chief",
           "npc": "npc_x_dasyu_chief",
-          "model": "ravine_robber_chief",
+          "model": "ravine_robber_chief_torch",
           "location": "loc_envoy_road_thicket"
         },
         {
