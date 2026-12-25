@@ -1,0 +1,1520 @@
+{
+ "started": "2026-12-25T14:44:57.100Z",
+ "parts": [
+  "places",
+  "again",
+  "ride",
+  "steps",
+  "cost"
+ ],
+ "tier": "phone",
+ "checks": [
+  {
+   "what": "grassland: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 14301,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "grassland: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "grassland: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    4,
+    21668
+   ]
+  },
+  {
+   "what": "kurukshetra: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 12783,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "kurukshetra: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "kurukshetra: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    19900
+   ]
+  },
+  {
+   "what": "jangala: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 12049,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "jangala: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "jangala: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    4,
+    17148
+   ]
+  },
+  {
+   "what": "farmland: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 1037,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "farmland: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "farmland: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    3,
+    2202
+   ]
+  },
+  {
+   "what": "terai: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 15332,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "terai: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "terai: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    21562
+   ]
+  },
+  {
+   "what": "sal_forest: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 16857,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "sal_forest: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "sal_forest: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    28014
+   ]
+  },
+  {
+   "what": "foothills: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 16244,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "foothills: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "foothills: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    25966
+   ]
+  },
+  {
+   "what": "desert: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 2672,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "desert: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "desert: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    2,
+    3552
+   ]
+  },
+  {
+   "what": "aravalli: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 9576,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "aravalli: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "aravalli: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    4,
+    16310
+   ]
+  },
+  {
+   "what": "ravines: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 10687,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "ravines: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "ravines: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    3,
+    18046
+   ]
+  },
+  {
+   "what": "yamuna_bank: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 18125,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "yamuna_bank: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "yamuna_bank: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    28580
+   ]
+  },
+  {
+   "what": "ganga_bank: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 17195,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "ganga_bank: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "ganga_bank: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    25682
+   ]
+  },
+  {
+   "what": "town_moat: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 7818,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "town_moat: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "town_moat: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    4402
+   ]
+  },
+  {
+   "what": "village_edge: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 1026,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "village_edge: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "village_edge: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    4,
+    1940
+   ]
+  },
+  {
+   "what": "tile_edge: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 13709,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "tile_edge: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "tile_edge: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    22764
+   ]
+  },
+  {
+   "what": "forest_road: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 15529,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "forest_road: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "forest_road: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    21636
+   ]
+  },
+  {
+   "what": "forest_track: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 16601,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "forest_track: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "forest_track: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    25670
+   ]
+  },
+  {
+   "what": "deep_forest: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 17413,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "deep_forest: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "deep_forest: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    26992
+   ]
+  },
+  {
+   "what": "grass_track: plants, none in water, roads, houses, trunks, fields or the air",
+   "ok": true,
+   "d": {
+    "n": 15921,
+    "bad": 0,
+    "first": []
+   }
+  },
+  {
+   "what": "grass_track: no bare hole round him",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "grass_track: at most the town's 4 draws and one more, 40,000 triangles, room for all",
+   "ok": true,
+   "d": [
+    5,
+    24008
+   ]
+  },
+  {
+   "what": "the same plants after he was away",
+   "ok": true,
+   "d": {
+    "a": 6139,
+    "away": 0,
+    "b": 6139,
+    "other": 0
+   }
+  },
+  {
+   "what": "nearly the same plants when he crosses into the next square (its ground is made finer)",
+   "ok": true,
+   "d": {
+    "c": 1095,
+    "d": 1095,
+    "kept": 1
+   }
+  },
+  {
+   "what": "horse at full speed: no grass comes late near him",
+   "ok": false,
+   "d": {
+    "late": 10,
+    "near": 44,
+    "m": 281,
+    "v": 12.2
+   }
+  },
+  {
+   "what": "chariot at full speed: no grass comes late near him",
+   "ok": true,
+   "d": {
+    "late": 0,
+    "near": 999,
+    "m": 279,
+    "v": 11.1
+   }
+  },
+  {
+   "what": "the grass at his feet lies down",
+   "ok": true,
+   "d": [
+    2,
+    2
+   ]
+  },
+  {
+   "what": "one shader for all, the one of the grass in the towns",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "fewer on the balanced setting, fewer still on the weakest",
+   "ok": true,
+   "d": {
+    "phone": [
+     "phone",
+     21668,
+     4
+    ],
+    "step1": [
+     "low1",
+     10422,
+     4
+    ],
+    "step2": [
+     "lite",
+     1136,
+     1
+    ]
+   }
+  },
+  {
+   "what": "?green=0: none, the game runs",
+   "ok": true,
+   "d": {
+    "plants": false,
+    "frames": 7
+   }
+  },
+  {
+   "what": "grassland: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 1.5,
+    "byKind": {
+     "grass": [
+      1,
+      16626
+     ],
+     "flower": [
+      1,
+      210
+     ],
+     "leaf": [
+      0,
+      0
+     ],
+     "stone": [
+      1,
+      160
+     ],
+     "big": [
+      1,
+      4672
+     ]
+    },
+    "draws": [
+     29,
+     33
+    ],
+    "tris": [
+     110212,
+     131880
+    ],
+    "frame": [
+     405.8,
+     385.4,
+     165
+    ],
+    "max": 3.4
+   }
+  },
+  {
+   "what": "terai: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 0.195,
+    "byKind": {
+     "grass": [
+      1,
+      17304
+     ],
+     "flower": [
+      1,
+      1008
+     ],
+     "leaf": [
+      1,
+      74
+     ],
+     "stone": [
+      1,
+      120
+     ],
+     "big": [
+      1,
+      3056
+     ]
+    },
+    "draws": [
+     27,
+     32
+    ],
+    "tris": [
+     119122,
+     140684
+    ],
+    "frame": [
+     253.6,
+     538.3,
+     381
+    ],
+    "max": 3.1
+   }
+  },
+  {
+   "what": "sal_forest: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 0.082,
+    "byKind": {
+     "grass": [
+      1,
+      14424
+     ],
+     "flower": [
+      1,
+      348
+     ],
+     "leaf": [
+      1,
+      378
+     ],
+     "stone": [
+      1,
+      160
+     ],
+     "big": [
+      1,
+      12704
+     ]
+    },
+    "draws": [
+     30,
+     35
+    ],
+    "tris": [
+     139298,
+     167312
+    ],
+    "frame": [
+     620.4,
+     576.4,
+     381.4
+    ],
+    "max": 0.4
+   }
+  },
+  {
+   "what": "desert: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 0.022,
+    "byKind": {
+     "grass": [
+      1,
+      2016
+     ],
+     "flower": [
+      0,
+      0
+     ],
+     "leaf": [
+      0,
+      0
+     ],
+     "stone": [
+      0,
+      0
+     ],
+     "big": [
+      1,
+      1536
+     ]
+    },
+    "draws": [
+     30,
+     32
+    ],
+    "tris": [
+     116804,
+     120356
+    ],
+    "frame": [
+     261.8,
+     193.2,
+     179
+    ],
+    "max": 0.1
+   }
+  },
+  {
+   "what": "yamuna_bank: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 0.35,
+    "byKind": {
+     "grass": [
+      1,
+      16854
+     ],
+     "flower": [
+      1,
+      582
+     ],
+     "leaf": [
+      1,
+      348
+     ],
+     "stone": [
+      1,
+      220
+     ],
+     "big": [
+      1,
+      10576
+     ]
+    },
+    "draws": [
+     33,
+     38
+    ],
+    "tris": [
+     111936,
+     140516
+    ],
+    "frame": [
+     346.6,
+     413.7,
+     214
+    ],
+    "max": 3.1
+   }
+  },
+  {
+   "what": "tile_edge: at most the town's 4 draws and one more, 40,000 triangles",
+   "ok": true,
+   "d": {
+    "ours": 0.167,
+    "byKind": {
+     "grass": [
+      1,
+      15288
+     ],
+     "flower": [
+      1,
+      804
+     ],
+     "leaf": [
+      1,
+      156
+     ],
+     "stone": [
+      1,
+      180
+     ],
+     "big": [
+      1,
+      6336
+     ]
+    },
+    "draws": [
+     44,
+     49
+    ],
+    "tris": [
+     186128,
+     208892
+    ],
+    "frame": [
+     708.9,
+     1049.9,
+     938.6
+    ],
+    "max": 2.2
+   }
+  },
+  {
+   "what": "in the town of the school: nothing of ours, the town's own plants as they were (+0 draws, +0 triangles)",
+   "ok": true,
+   "d": {
+    "ground": {
+     "grass": 25,
+     "stone": 27,
+     "leaf": 13,
+     "flower": 2
+    },
+    "drawn": {
+     "grass": 25,
+     "stone": 27,
+     "leaf": 13,
+     "flower": 2
+    },
+    "off": [
+     [
+      112,
+      391855
+     ],
+     [
+      112,
+      391855
+     ],
+     [
+      112,
+      391855
+     ]
+    ],
+    "on": [
+     [
+      112,
+      391855
+     ],
+     [
+      112,
+      391855
+     ],
+     [
+      112,
+      391855
+     ]
+    ]
+   }
+  },
+  {
+   "what": "walk: our code under 0.3 ms a frame on average, no frame over 4 ms of its own",
+   "ok": true,
+   "d": {
+    "avg": 0.032,
+    "avgs": [
+     0.069,
+     0.068,
+     0.073,
+     0.069,
+     0.086
+    ],
+    "max": 2.2,
+    "over4": 0,
+    "raw": [
+     3.4,
+     2.3,
+     3.7,
+     2.4,
+     4.5
+    ],
+    "cells": 330,
+    "same": true
+   }
+  },
+  {
+   "what": "gallop: our code under 0.3 ms a frame on average, no frame over 4 ms of its own",
+   "ok": true,
+   "d": {
+    "avg": 0.076,
+    "avgs": [
+     0.193,
+     0.185,
+     0.195,
+     0.136,
+     0.098
+    ],
+    "max": 1.4,
+    "over4": 0,
+    "raw": [
+     3.9,
+     5.7,
+     31.1,
+     2.3,
+     1.4
+    ],
+    "cells": 1211,
+    "same": true
+   }
+  },
+  {
+   "what": "no page errors",
+   "ok": false,
+   "d": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "numbers": {
+  "level": {
+   "level": "phone",
+   "shown": {
+    "grass": 0,
+    "flower": 0,
+    "leaf": 0,
+    "stone": 0,
+    "big": 0
+   },
+   "ours": false,
+   "near": "0 0 0 0 0",
+   "byKind": {
+    "grass": [
+     0,
+     0
+    ],
+    "flower": [
+     0,
+     0
+    ],
+    "leaf": [
+     0,
+     0
+    ],
+    "stone": [
+     0,
+     0
+    ],
+    "big": [
+     0,
+     0
+    ]
+   },
+   "draws": 0,
+   "tris": 0,
+   "caps": [
+    0,
+    0,
+    0,
+    0,
+    3786
+   ],
+   "full": false,
+   "frames": 0,
+   "ms": 0,
+   "max": 0,
+   "fill": 0,
+   "fillMax": 0,
+   "collect": 0,
+   "touch": 0,
+   "uploads": 0,
+   "cells": 0,
+   "cellMs": 0,
+   "left": 418,
+   "holes": 109
+  },
+  "grassland": {
+   "shown": {
+    "grass": 2771,
+    "flower": 35,
+    "leaf": 0,
+    "stone": 8,
+    "big": 292
+   },
+   "tris": 21668,
+   "draws": 4,
+   "full": false,
+   "near": 14301,
+   "ms": 2.211,
+   "max": 13.8,
+   "cellMs": 0.157,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 13537,
+    "flower": 479,
+    "stone": 107,
+    "bush": 122,
+    "tall": 56
+   },
+   "km": [
+    8.152,
+    -7.663
+   ]
+  },
+  "kurukshetra": {
+   "shown": {
+    "grass": 2761,
+    "flower": 10,
+    "leaf": 13,
+    "stone": 4,
+    "big": 198
+   },
+   "tris": 19900,
+   "draws": 5,
+   "full": false,
+   "near": 12783,
+   "ms": 1.744,
+   "max": 13.8,
+   "cellMs": 0.167,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 12313,
+    "stone": 114,
+    "flower": 80,
+    "leaf": 144,
+    "bush": 75,
+    "tall": 57
+   },
+   "km": [
+    3.12,
+    12.42
+   ]
+  },
+  "jangala": {
+   "shown": {
+    "grass": 2424,
+    "flower": 6,
+    "leaf": 0,
+    "stone": 10,
+    "big": 148
+   },
+   "tris": 17148,
+   "draws": 4,
+   "full": false,
+   "near": 12049,
+   "ms": 1.399,
+   "max": 13.8,
+   "cellMs": 0.15,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 11661,
+    "stone": 120,
+    "flower": 83,
+    "leaf": 72,
+    "bush": 56,
+    "tall": 57
+   },
+   "km": [
+    6.45,
+    11.4
+   ]
+  },
+  "farmland": {
+   "shown": {
+    "grass": 235,
+    "flower": 12,
+    "leaf": 0,
+    "stone": 0,
+    "big": 45
+   },
+   "tris": 2202,
+   "draws": 3,
+   "full": false,
+   "near": 1037,
+   "ms": 1.127,
+   "max": 13.8,
+   "cellMs": 0.142,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 956,
+    "flower": 45,
+    "stone": 4,
+    "leaf": 6,
+    "bush": 17,
+    "tall": 9
+   },
+   "km": [
+    14.5,
+    3.658
+   ]
+  },
+  "terai": {
+   "shown": {
+    "grass": 2884,
+    "flower": 168,
+    "leaf": 37,
+    "stone": 6,
+    "big": 191
+   },
+   "tris": 21562,
+   "draws": 5,
+   "full": false,
+   "near": 15332,
+   "ms": 1.044,
+   "max": 13.8,
+   "cellMs": 0.136,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 14092,
+    "flower": 736,
+    "stone": 119,
+    "leaf": 246,
+    "bush": 84,
+    "tall": 55
+   },
+   "km": [
+    26.461,
+    16.468
+   ]
+  },
+  "sal_forest": {
+   "shown": {
+    "grass": 2404,
+    "flower": 58,
+    "leaf": 189,
+    "stone": 8,
+    "big": 794
+   },
+   "tris": 28014,
+   "draws": 5,
+   "full": false,
+   "near": 16857,
+   "ms": 1.096,
+   "max": 13.8,
+   "cellMs": 0.146,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 11538,
+    "leaf": 2282,
+    "bush": 2594,
+    "flower": 337,
+    "stone": 106
+   },
+   "km": [
+    10.72,
+    13.08
+   ]
+  },
+  "foothills": {
+   "shown": {
+    "grass": 2379,
+    "flower": 77,
+    "leaf": 135,
+    "stone": 108,
+    "big": 550
+   },
+   "tris": 25966,
+   "draws": 5,
+   "full": false,
+   "near": 16244,
+   "ms": 1.082,
+   "max": 13.8,
+   "cellMs": 0.144,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 11374,
+    "leaf": 2034,
+    "stone": 442,
+    "bush": 2036,
+    "flower": 358
+   },
+   "km": [
+    11.928,
+    18.599
+   ]
+  },
+  "desert": {
+   "shown": {
+    "grass": 336,
+    "flower": 0,
+    "leaf": 0,
+    "stone": 0,
+    "big": 96
+   },
+   "tris": 3552,
+   "draws": 2,
+   "full": false,
+   "near": 2672,
+   "ms": 1.028,
+   "max": 13.8,
+   "cellMs": 0.137,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 2606,
+    "stone": 20,
+    "bush": 46
+   },
+   "km": [
+    -17.401,
+    11.942
+   ]
+  },
+  "aravalli": {
+   "shown": {
+    "grass": 1657,
+    "flower": 0,
+    "leaf": 14,
+    "stone": 177,
+    "big": 175
+   },
+   "tris": 16310,
+   "draws": 4,
+   "full": false,
+   "near": 9576,
+   "ms": 1.027,
+   "max": 13.8,
+   "cellMs": 0.135,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 8804,
+    "stone": 564,
+    "leaf": 109,
+    "bush": 43,
+    "tall": 56
+   },
+   "km": [
+    4.35,
+    3.75
+   ]
+  },
+  "ravines": {
+   "shown": {
+    "grass": 2119,
+    "flower": 0,
+    "leaf": 0,
+    "stone": 109,
+    "big": 197
+   },
+   "tris": 18046,
+   "draws": 3,
+   "full": false,
+   "near": 10687,
+   "ms": 1.013,
+   "max": 13.8,
+   "cellMs": 0.131,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 10015,
+    "flower": 179,
+    "stone": 353,
+    "tall": 54,
+    "bush": 86
+   },
+   "km": [
+    11.6,
+    0.5
+   ]
+  },
+  "yamuna_bank": {
+   "shown": {
+    "grass": 2809,
+    "flower": 97,
+    "leaf": 174,
+    "stone": 11,
+    "big": 661
+   },
+   "tris": 28580,
+   "draws": 5,
+   "full": false,
+   "near": 18125,
+   "ms": 1.01,
+   "max": 13.8,
+   "cellMs": 0.131,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 12728,
+    "flower": 423,
+    "leaf": 2096,
+    "stone": 131,
+    "bush": 2310,
+    "tall": 437
+   },
+   "km": [
+    6.152,
+    8.547
+   ]
+  },
+  "ganga_bank": {
+   "shown": {
+    "grass": 2351,
+    "flower": 109,
+    "leaf": 169,
+    "stone": 6,
+    "big": 654
+   },
+   "tris": 25682,
+   "draws": 5,
+   "full": false,
+   "near": 17195,
+   "ms": 1.065,
+   "max": 15.5,
+   "cellMs": 0.135,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 11949,
+    "flower": 484,
+    "bush": 2499,
+    "leaf": 2159,
+    "stone": 104
+   },
+   "km": [
+    10.43,
+    10.55
+   ]
+  },
+  "town_moat": {
+   "shown": {
+    "grass": 566,
+    "flower": 70,
+    "leaf": 109,
+    "stone": 4,
+    "big": 18
+   },
+   "tris": 4402,
+   "draws": 5,
+   "full": false,
+   "near": 7818,
+   "ms": 1.04,
+   "max": 15.5,
+   "cellMs": 0.132,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 7003,
+    "flower": 587,
+    "stone": 44,
+    "lotus": 149,
+    "bush": 17,
+    "tall": 18
+   },
+   "km": [
+    13.412,
+    8.92
+   ]
+  },
+  "village_edge": {
+   "shown": {
+    "grass": 161,
+    "flower": 18,
+    "leaf": 1,
+    "stone": 0,
+    "big": 54
+   },
+   "tris": 1940,
+   "draws": 4,
+   "full": false,
+   "near": 1026,
+   "ms": 1.027,
+   "max": 15.5,
+   "cellMs": 0.13,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 931,
+    "stone": 10,
+    "flower": 28,
+    "leaf": 28,
+    "tall": 9,
+    "bush": 20
+   },
+   "km": [
+    7.3,
+    12.66
+   ]
+  },
+  "tile_edge": {
+   "shown": {
+    "grass": 2548,
+    "flower": 134,
+    "leaf": 78,
+    "stone": 9,
+    "big": 396
+   },
+   "tris": 22764,
+   "draws": 5,
+   "full": false,
+   "near": 13709,
+   "ms": 1.046,
+   "max": 15.5,
+   "cellMs": 0.13,
+   "worst": 0.063,
+   "kinds": {
+    "grass": 11189,
+    "bush": 1184,
+    "leaf": 733,
+    "stone": 123,
+    "flower": 474,
+    "tall": 6
+   },
+   "km": [
+    8.45,
+    11.012
+   ]
+  },
+  "forest_road": {
+   "shown": {
+    "grass": 1843,
+    "flower": 83,
+    "leaf": 102,
+    "stone": 5,
+    "big": 611
+   },
+   "tris": 21636,
+   "draws": 5,
+   "full": false,
+   "near": 15529,
+   "ms": 1.111,
+   "max": 15.5,
+   "cellMs": 0.129,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 10465,
+    "leaf": 2095,
+    "bush": 2482,
+    "flower": 380,
+    "stone": 107
+   },
+   "km": [
+    10.582,
+    8.978
+   ]
+  },
+  "forest_track": {
+   "shown": {
+    "grass": 2387,
+    "flower": 90,
+    "leaf": 118,
+    "stone": 11,
+    "big": 647
+   },
+   "tris": 25670,
+   "draws": 5,
+   "full": false,
+   "near": 16601,
+   "ms": 1.092,
+   "max": 15.5,
+   "cellMs": 0.127,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 11719,
+    "leaf": 1983,
+    "bush": 2266,
+    "flower": 534,
+    "stone": 99
+   },
+   "km": [
+    11.543,
+    12.018
+   ]
+  },
+  "deep_forest": {
+   "shown": {
+    "grass": 2667,
+    "flower": 96,
+    "leaf": 159,
+    "stone": 8,
+    "big": 621
+   },
+   "tris": 26992,
+   "draws": 5,
+   "full": false,
+   "near": 17413,
+   "ms": 1.138,
+   "max": 15.5,
+   "cellMs": 0.127,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 12576,
+    "leaf": 1938,
+    "bush": 2348,
+    "flower": 439,
+    "stone": 112
+   },
+   "km": [
+    10.74,
+    12.75
+   ]
+  },
+  "grass_track": {
+   "shown": {
+    "grass": 3165,
+    "flower": 234,
+    "leaf": 21,
+    "stone": 5,
+    "big": 217
+   },
+   "tris": 24008,
+   "draws": 5,
+   "full": false,
+   "near": 15921,
+   "ms": 1.117,
+   "max": 15.5,
+   "cellMs": 0.125,
+   "worst": 0.06,
+   "kinds": {
+    "grass": 14482,
+    "flower": 1037,
+    "stone": 73,
+    "leaf": 204,
+    "bush": 76,
+    "tall": 49
+   },
+   "km": [
+    17.19,
+    12.153
+   ]
+  },
+  "kinds": {
+   "grass": 189938,
+   "flower": 6683,
+   "stone": 2752,
+   "bush": 18361,
+   "tall": 863,
+   "leaf": 16129,
+   "lotus": 149
+  },
+  "horse": {
+   "v": 12.2,
+   "m": 281,
+   "frames": 112,
+   "step": 0.207,
+   "late": 10,
+   "near": 43.57950549881667,
+   "ms": 1.965,
+   "max": 8.5,
+   "fillMax": 7.1,
+   "cellMs": 0.141,
+   "collect": 0.607,
+   "touch": 0.164,
+   "uploads": 106
+  },
+  "chariot": {
+   "v": 11.1,
+   "m": 279,
+   "frames": 114,
+   "step": 0.22,
+   "late": 0,
+   "near": 999,
+   "ms": 1.376,
+   "max": 4.6,
+   "fillMax": 4,
+   "cellMs": 0.121,
+   "collect": 0.554,
+   "touch": 0.039,
+   "uploads": 103
+  }
+ }
+}
