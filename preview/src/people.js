@@ -515,8 +515,9 @@ async function readBody(url, colours) {
   const far = RQ.light ? await farBody(root) : null;
   span('char_far_body', performance.now() - tf);
   if (far) { far.mesh.userData.far = true; for (const o of far.hide) o.userData.farHide = true; }
-  await markPeople(root, kindOf);
+  const bringMarks = markPeople(root, kindOf);
   if (RQ.light) joinParts(root);
+  bringMarks();
   root.updateMatrixWorld(true);
   const clips = (g.animations || []).filter((c) => c.tracks.length); lapCloth(root, clips);          // (seated on the ground: the cloth falls over the knees)
   return { root, clips, far: !!far };

@@ -1,8 +1,11 @@
-// A body that was just read in gets its marks (people_marks.js) before anybody wears it: in a worker, so that no picture waits
-// for it and nobody comes later into the street.  Without a worker (or ?meshworkers=0, or when it fails) here, in small pieces.
+// A body that was just read in is worn at once, with the plain look; its marks (people_marks.js) come after, into the same arrays:
+// from a worker, so that no picture waits for them.  Without a worker (or ?meshworkers=0, or when it fails) here, in small pieces.
+// (Seven people of a scene, put down together, came 1.5 to 2 s later when each waited for his marks.)
 import * as THREE from 'three';
 import { span } from './perf.js';
-import { marks, nameOf } from './people_marks.js';
+import { KIND, marks, nameOf } from './people_marks.js';
+import { joinMarks } from './joined.js';
+import { skinsAgain } from './people_look.js';
 import WORKER_SRC from '../workers/marks.worker.gen.txt';
 
 let worker = null, failed = false, nextId = 1, heard = 0; const jobs = new Map();
@@ -32,23 +35,36 @@ function plain(a) {
   if (!a.isInterleavedBufferAttribute) return { array: a.array.slice(0, a.count * a.itemSize), size: a.itemSize, normalized: a.normalized };
   const array = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { array[i * 3] = a.getX(i); array[i * 3 + 1] = a.getY(i); array[i * 3 + 2] = a.getZ(i); } return { array, size: 3, normalized: false };
 }
-// kindOf says what a material is
-export async function markPeople(root, kindOf) {
+// what a corner has before its marks come: no edge, no hollow, no hair on the skin
+function plainMarks(geo, k, middle, skin) {
+  const n = geo.attributes.position.count, a = new Uint8Array(n * 4), x = k === 'hair' ? 255 * Math.sqrt(middle) : 0, z = skin ? 128 : 0, w = skin ? 0 : k === 'hair' ? 177 : KIND[k]; for (let i = 0; i < a.length; i += 4) { a[i] = x; a[i + 2] = z; a[i + 3] = w; }
+  geo.setAttribute('pl', new THREE.BufferAttribute(a, 4, true));
+}
+// kindOf says what a material is; -> what has to be called when the parts are joined (it brings the marks, and nobody waits for it)
+export function markPeople(root, kindOf) {
   const t = performance.now(), list = []; let woman = false; root.updateMatrixWorld(true);
   root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index || o.geometry.attributes.pl) return; const m = o.material, k = kindOf(m); if (/^(choli|blouse|sari)/i.test(m.name || '')) woman = true; if (k) list.push({ o, k, middle: k === 'hair' ? middleOf(m) : 1, light: lightOf(m.color), pic: !!m.map }); });
-  if (!list.length) return;
-  const w = getWorker();
+  const geos = [...new Set(list.map((l) => l.o.geometry))]; for (const { o, k, middle } of list) if (!o.geometry.attributes.pl) plainMarks(o.geometry, k, middle, k === 'skin');
+  span('people_marks', performance.now() - t); return () => { if (list.length) bring(root, list, geos, woman).catch((e) => { const E = window.__preview && window.__preview.errors; if (E) E.push(`the marks of a body: ${e.message || e}`); }); };
+}
+async function bring(root, list, geos, woman) {
+  const t = performance.now(), w = getWorker(); let got = null;
   if (w) {
-    const geos = [], skels = [], send = [], at = (L, x) => { let i = L.indexOf(x); if (i < 0) i = L.push(x) - 1; return i; };
+    const skels = [], send = [], at = (L, x) => { let i = L.indexOf(x); if (i < 0) i = L.push(x) - 1; return i; };
     const parts = list.map(({ o, k, middle, light, pic }) => ({ k, middle, light, pic, geo: at(geos, o.geometry), skel: o.isSkinnedMesh ? at(skels, o.skeleton) : -1, bind: o.isSkinnedMesh ? o.bindMatrix.elements.slice() : null }));
     const G = geos.map((g) => { const r = { position: plain(g.attributes.position), normal: g.attributes.normal ? plain(g.attributes.normal) : null, index: g.index.array.slice(0, g.index.count) }; send.push(r.position.array.buffer, r.index.buffer); if (r.normal) send.push(r.normal.array.buffer); return r; });
     const S = skels.map((s) => ({ names: s.bones.map(nameOf), inverses: s.boneInverses.map((m) => m.elements.slice()) })), id = nextId++;
-    const got = new Promise((ok) => jobs.set(id, ok)), since = performance.now(), look = () => { if (!jobs.has(id)) return; if (performance.now() - Math.max(heard, since) > SILENT) giveUp(); else setTimeout(look, 1000); }; setTimeout(look, 1000);
+    const answer = new Promise((ok) => jobs.set(id, ok)), since = performance.now(), look = () => { if (!jobs.has(id)) return; if (performance.now() - Math.max(heard, since) > SILENT) giveUp(); else setTimeout(look, 1000); }; setTimeout(look, 1000);
     w.postMessage({ id, parts, geos: G, skels: S, woman }, send); span('people_marks', performance.now() - t);
-    const { error, pl } = await got; if (!error) { geos.forEach((g, i) => { if (pl[i]) g.setAttribute('pl', new THREE.BufferAttribute(pl[i], 4, true)); }); return; }
+    const { error, pl } = await answer; if (!error) got = pl;
   }
-  // (one body after the other, 12 ms at a time: a scene's speaker stands there within some pictures)
-  const mine = turn.then(async () => { const it = marks(list, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); } });
-  turn = mine.catch((e) => { const E = window.__preview && window.__preview.errors; if (E) E.push(`the marks of a body: ${e.message || e}`); }); await turn;          // (nobody stays away for that: he has the plain look)
+  if (!got) {          // (one body after the other, 12 ms at a time; on stand-ins, the body itself is worn already)
+    const stand = new Map(geos.map((g) => { const c = new THREE.BufferGeometry(); c.setAttribute('position', g.attributes.position); if (g.attributes.normal) c.setAttribute('normal', g.attributes.normal); c.setIndex(g.index); return [g, c]; }));
+    const L = list.map((l) => ({ ...l, o: { geometry: stand.get(l.o.geometry), isSkinnedMesh: l.o.isSkinnedMesh, skeleton: l.o.skeleton, bindMatrix: l.o.bindMatrix } }));
+    const mine = turn.then(async () => { const it = marks(L, woman); let from = performance.now(); while (!it.next().done) if (performance.now() - from > 12) { span('people_marks', performance.now() - from); await new Promise((ok) => setTimeout(ok, 0)); from = performance.now(); } });
+    turn = mine.catch(() => {}); await mine; got = geos.map((g) => { const a = stand.get(g).attributes.pl; return a ? a.array : null; });
+  }
+  const t1 = performance.now(); geos.forEach((g, i) => { if (!got[i]) return; g.attributes.pl.array.set(got[i]); g.attributes.pl.needsUpdate = true; skinsAgain(g); });
+  root.traverse((o) => { if (o.name === 'joined_parts') joinMarks(o); }); span('people_marks', performance.now() - t1);
 }
 let turn = Promise.resolve();

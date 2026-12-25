@@ -55,6 +55,12 @@ export function joinParts(root) {
   return mesh;
 }
 
+// the marks of its parts came later than they were joined (people_work.js)
+export function joinMarks(mesh) {
+  const A = mesh.geometry.attributes.pl; if (!A) return; let v = 0;
+  for (const o of mesh.parts) { const a = o.geometry.attributes.pl.array; A.array.set(a, v); v += a.length; } A.needsUpdate = true;
+}
+
 // this copy's material and its own list of parts
 export function wireJoined(mesh, parts) {
   const part = { value: parts.map(() => new THREE.Vector4(1, 1, 1, 1)) }, shine = { value: parts.map(() => new THREE.Vector2(0.8, 0)) };

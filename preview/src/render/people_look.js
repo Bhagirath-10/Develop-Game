@@ -193,12 +193,17 @@ if ( any( isnan( outgoingLight ) ) )`);
 // The same skin for a man of the street without that beard, or with grey hair (game/city_look.js): one for all of his kind, the
 // corners shared.  off(y, z): is the beard gone there; light: how much lighter his hair is than it was made
 const skins = new WeakMap();
-export function skinWith(geo, name, off, light) {
-  const A = geo.attributes.pl; if (!A) return geo; let v = skins.get(geo); if (!v) skins.set(geo, (v = {})); if (v[name]) return v[name];
-  const P = geo.attributes.position, a = A.array.slice(); for (let i = 0; i < P.count; i++) { if (!a[i * 4 + 1]) continue; if (off && off(P.getY(i), P.getZ(i))) a[i * 4 + 1] = 0; else a[i * 4 + 3] = Math.min(255, a[i * 4 + 3] * Math.sqrt(light * 1.25)); }
-  const g = new THREE.BufferGeometry(); for (const [k, x] of Object.entries(geo.attributes)) g.setAttribute(k, k === 'pl' ? new THREE.BufferAttribute(a, 4, true) : x);
-  g.setIndex(geo.index); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.userData = geo.userData; return (v[name] = g);
+function shaved(geo, a, off, light) {
+  const P = geo.attributes.position; a.set(geo.attributes.pl.array); for (let i = 0; i < P.count; i++) { if (!a[i * 4 + 1]) continue; if (off && off(P.getY(i), P.getZ(i))) a[i * 4 + 1] = 0; else a[i * 4 + 3] = Math.min(255, a[i * 4 + 3] * Math.sqrt(light * 1.25)); }
 }
+export function skinWith(geo, name, off, light) {
+  const A = geo.attributes.pl; if (!A) return geo; let v = skins.get(geo); if (!v) skins.set(geo, (v = {})); if (v[name]) return v[name].g;
+  const a = new Uint8Array(A.array.length); shaved(geo, a, off, light);
+  const g = new THREE.BufferGeometry(); for (const [k, x] of Object.entries(geo.attributes)) g.setAttribute(k, k === 'pl' ? new THREE.BufferAttribute(a, 4, true) : x);
+  g.setIndex(geo.index); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.userData = geo.userData; v[name] = { g, off, light }; return g;
+}
+// (his marks came after he was dressed: people_work.js)
+export function skinsAgain(geo) { for (const { g, off, light } of Object.values(skins.get(geo) || {})) { shaved(geo, g.attributes.pl.array, off, light); g.attributes.pl.needsUpdate = true; } }
 // their materials (a copy of a material loses its defines: again for every copy)
 export function peopleLook(root, kindOf) {
   root.traverse((o) => {
