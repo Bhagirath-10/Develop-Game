@@ -41,7 +41,7 @@ const LEG = /thigh|shin|calf|knee|foot|toe/i, ARM = /shoulder|upper_?arm|fore_?a
 // the man of the ranks: his head, dhoti, turban and spear are the body's own made light, each with its share of the triangles; coat, arms, legs and feet are round
 // tubes laid about his body, ring by ring.  (With a share by size for all of his twenty-five parts, hair layers, straps and rings among them, some thirty triangles
 // were left for the body: a turban floated over a chest that ended at the dhoti's hem.  Made light as a whole he was ragged at the coat and thin at the ankles)
-const BODY = /mb_|human\.body/i, NOT = /eyes|hair|moustache|rope|beard/i, NECK = /neck|spine\.00[45]$/i, HEAD = /head|face|jaw|chin|lip|nose|cheek|temple|ear|brow|teeth|tongue|spine\.00[6-9]/i;
+const HAIR = [0.03, 0.022, 0.018], BODY = /mb_|human\.body/i, NOT = /eyes|hair|moustache|rope|beard/i, NECK = /neck|spine\.00[45]$/i, HEAD = /head|face|jaw|chin|lip|nose|cheek|temple|\bear\b|brow|teeth|tongue|spine\.00[6-9]/i;
 const WEAR = [[/turban_0|turban(?!_rope)|cap\b|helm/i, 0.22], [/dhoti|antariya|lungi/i, 0.3]], HEAD_SHARE = 0.38, HELD_SHARE = 0.1, TUBES = 460;      // (TUBES: triangles of all the tubes and the shield; the shares are of the rest)
 // a tube about the points of a body: at each ring's place (at: centre, dir: the way the limb runs there) as wide as the points near it, in each of its corners
 function tube(points, rings, sides, { grow = 0, reach = 0.05, ends = true } = {}) {
@@ -51,7 +51,7 @@ function tube(points, rings, sides, { grow = 0, reach = 0.05, ends = true } = {}
     const near = []; for (const p of points) { q.copy(p).sub(r.at); const along = q.dot(d); if (Math.abs(along) < (r.reach || reach)) near.push([q.dot(u), q.dot(v)]); }
     const cx = near.length ? near.reduce((s, p) => s + p[0], 0) / near.length : 0, cy = near.length ? near.reduce((s, p) => s + p[1], 0) / near.length : 0;
     for (let i = 0; i < sides; i++) {
-      const a = ((i + 0.5) / sides) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a); let w = 0.012; for (const p of near) w = Math.max(w, (p[0] - cx) * x + (p[1] - cy) * y);
+      const a = ((i + 0.5) / sides) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a); let w = r.wide || 0.012; if (!r.wide) for (const p of near) w = Math.max(w, (p[0] - cx) * x + (p[1] - cy) * y);
       w = w * (r.scale || 1) + (r.grow ?? grow); P.push(r.at.x + u.x * (cx + x * w) + v.x * (cy + y * w), r.at.y + u.y * (cx + x * w) + v.y * (cy + y * w), r.at.z + u.z * (cx + x * w) + v.z * (cy + y * w));
     }
   });
@@ -80,7 +80,7 @@ function pose(root, how) {
 }
 // coat, arms, legs and feet, laid about the body as it stands.  The coat is the quilted one of the small figure he replaces, in his side's colour: bare, he was
 // another man as he came near
-function limbs(o, by, bones, spearSide, how, skin, piece) {
+function limbs(o, by, bones, spearSide, how, skin, head, piece) {
   const at = (re, side) => { const e = Object.entries(bones).find(([n]) => re.test(n) && !/twist|\.0\d+$|_0\d+$/i.test(n) && sideOf(n) === side); return e ? V().setFromMatrixPosition(e[1].matrixWorld) : null; };
   const all = { arm: { L: [], R: [] }, leg: { L: [], R: [] }, trunk: [], neck: [] }, p = V();
   for (let v = 0; v < by.length; v++) {
@@ -101,8 +101,10 @@ function limbs(o, by, bones, spearSide, how, skin, piece) {
   }
   const top = at(/^(DEF-)?upper_?arm/i, 'L'), low = at(/^(DEF-)?thigh/i, 'L'); if (!top || !low || !all.trunk.length) return;
   const h = top.y - low.y, up = V(0, 1, 0), rings = [0.0, 0.25, 0.5, 0.75, 0.97].map((t) => ({ at: V(0, low.y + h * t, 0), dir: up, grow: t < 0.3 ? 0.04 : 0.016 })); rings.push({ at: V(0, top.y + 0.055, 0), dir: up, scale: 0.8, reach: 0.04, grow: 0.016 });      // (the hem lies over the top of the dhoti)
+  const collar = all.neck.reduce((s, q) => s.add(q), V()).divideScalar(all.neck.length || 1), nape = all.neck.filter((q) => q.y < top.y + 0.1), mid = nape.length ? nape.reduce((s, q) => s.add(q), V()).divideScalar(nape.length) : collar;
+  if (all.neck.length) rings.push({ at: V(mid.x, top.y + 0.075, mid.z), dir: up, reach: -1, wide: 0.075 });      // (the collar closes round the neck)
   piece(tube(all.trunk, rings, 8, { reach: 0.06, ends: false }), [0.78, 0.78, 0.78], 0, 1);
-  if (all.neck.length) { const y = all.neck.reduce((s, q) => s + q.y, 0) / all.neck.length; piece(tube(all.neck, [-0.09, 0, 0.09].map((d) => ({ at: V(0, y + d, 0), dir: up, reach: 0.04 })), 5, { ends: false }), skin, 0); }
+  if (all.neck.length && head) piece(tube([], [V(mid.x, top.y + 0.03, mid.z), V(head.x, head.y, head.z)].map((q) => ({ at: q, dir: up, wide: 0.058 })), 6, { ends: false }), skin, 0);
 }
 async function make(g, ch, tris, how = null) {
   try { await MeshoptSimplifier.ready; } catch { return null; }
@@ -127,7 +129,7 @@ async function make(g, ch, tris, how = null) {
       if (Math.max(sz.x, sz.y, sz.z) < 0.12 && !KEEP.test(name)) return;
       const n = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3, area = sz.x * sz.y + sz.y * sz.z + sz.x * sz.z, held = KEEP.test(name);
       if (!held && !NOT.test(name) && BODY.test(name) && o.isSkinnedMesh) { parts.push({ o, mat, name, n, cut: true, share: HEAD_SHARE, area }); return; }
-      const w = held ? HELD_SHARE : (WEAR.find(([re]) => !NOT.test(name) && re.test(name)) || [])[1]; parts.push({ o, mat, name, n, share: w || 0, area });
+      const w = /spear|lance|shield/i.test(name) ? HELD_SHARE : (WEAR.find(([re]) => !NOT.test(name) && re.test(name)) || [])[1]; parts.push({ o, mat, name, n, share: w || 0, area });
     });
     if (parts.some((p) => p.cut)) for (let i = parts.length - 1; i >= 0; i--) if (!parts[i].share) parts.splice(i, 1);
     if (!parts.length) return null;
@@ -183,7 +185,7 @@ async function make(g, ch, tris, how = null) {
     }
     await pause();
     const P = [], N = [], C = [], PA = [], CL = [], I = []; let base = 0, hasSpear = false, hasShield = false;
-    const tmp = V(), col = new THREE.Color(), look = {};      // (look: his skin and his dhoti, for the small figures: army_look.js dressAs)
+    const tmp = V(), col = new THREE.Color(), look = {}; let headAt = null, headTop = 0;      // (look: his skin and his dhoti, for the small figures: army_look.js dressAs)
     for (const pt of parts) {
       await pause(); const { o, mat, name } = pt; const geo = o.geometry, pos = geo.attributes.position;
       const spear = /spear|lance/i.test(name); hasSpear = hasSpear || spear; hasShield = hasShield || /shield/i.test(name);
@@ -195,17 +197,19 @@ async function make(g, ch, tris, how = null) {
       // a rigid piece follows the bone it hangs on
       let pb = ''; for (let p = o.parent; p && !pb; p = p.parent) if (p.isBone) pb = boneName(p);
       const remap = new Map(), bone = (v) => { if (!(sk && si && sw)) return pb; let w = -1, b = 0; for (let k = 0; k < 4; k++) { const ww = sw.getComponent(v, k); if (ww > w) { w = ww; b = si.getComponent(v, k); } } return sk.bones[b] ? boneName(sk.bones[b]) : ''; };
+      // (hair behind and a beard below, by colour alone: his face was one dark plane at 10 m)
+      const B = new THREE.Box3(), world = (v, to) => (o.isSkinnedMesh ? o.getVertexPosition(v, to) : to.fromBufferAttribute(pos, v)).applyMatrix4(o.matrixWorld); if (pt.cut) { for (const v of idx) B.expandByPoint(world(v, tmp)); headTop = B.max.y; headAt = B.getCenter(V()).setY(B.min.y + 0.05); }
+      const dark = (i) => { const c = V(); for (let k = 0; k < 3; k++) c.add(world(idx[i + k], tmp)); c.divideScalar(3); const y = (c.y - B.min.y) / (B.max.y - B.min.y), z = (c.z - B.min.z) / (B.max.z - B.min.z); return z < 0.42 ? y > 0.25 : y < 0.36; }; let hair = false;
       for (let i = 0; i < idx.length; i++) {
-        const v = idx[i];
-        if (!remap.has(v)) {
-          remap.set(v, base + remap.size);
-          if (o.isSkinnedMesh) o.getVertexPosition(v, tmp); else tmp.fromBufferAttribute(pos, v);
-          tmp.applyMatrix4(o.matrixWorld); P.push(tmp.x, tmp.y, tmp.z); N.push(0, 1, 0);
+        if (pt.cut && i % 3 === 0) hair = dark(i); const v = idx[i], key = hair ? -1 - v : v;
+        if (!remap.has(key)) {
+          remap.set(key, base + remap.size);
+          world(v, tmp); P.push(tmp.x, tmp.y, tmp.z); N.push(0, 1, 0);
           const bn = bone(v), sd = sideOf(bn);
           PA.push(spear ? 3 : !how && LEG.test(bn) ? (sd === 'L' ? 1 : sd === 'R' ? 2 : 0) : ARM.test(bn) && sd === spearSide ? 3 : 0);
-          C.push(col.r, col.g, col.b); CL.push(cloth ? 1 : 0);
+          if (hair) C.push(...HAIR); else C.push(col.r, col.g, col.b); CL.push(cloth ? 1 : 0);
         }
-        I.push(remap.get(v));
+        I.push(remap.get(key));
       }
       base += remap.size;
     }
@@ -217,7 +221,7 @@ async function make(g, ch, tris, how = null) {
     // a spear and a round hide shield when his body has none (the ranks of the epic: spear and shield)
     const extra = [];
     const piece = (gg, rgb, part, side = 0) => { gg.deleteAttribute('uv'); const n = gg.attributes.position.count; gg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).map((_, i) => rgb[i % 3]), 3)); gg.setAttribute('aPart', new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1)); gg.setAttribute('aCloth', new THREE.Float32BufferAttribute(new Float32Array(n).fill(side), 1)); extra.push(gg); };
-    const bd = parts.find((p) => p.cut); if (bd) { await pause(); limbs(bd.o, holds(bd.o), bones, spearSide, how, look.skin, piece); }
+    const bd = parts.find((p) => p.cut); if (bd) { await pause(); limbs(bd.o, holds(bd.o), bones, spearSide, how, look.skin, headAt, piece); if (!parts.some((p) => WEAR[0][0].test(p.name) && p.share)) piece(new THREE.SphereGeometry(0.11, 7, 3, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(1, 0.85, 1.12).translate(headAt.x, headTop - 0.085, headAt.z), [0.92, 0.92, 0.92], 0, 1); }      // (every man of the ranks wears his side's turban)
     if (how !== 'car' && !hasSpear) { piece(new THREE.CylinderGeometry(0.018, 0.022, 2.4, 4, 1, true).translate(hand.x, hand.y + 0.5, hand.z), [0.36, 0.25, 0.15], 3); piece(new THREE.ConeGeometry(0.035, 0.22, 4).translate(hand.x, hand.y + 1.8, hand.z), [0.62, 0.46, 0.22], 3); }
     if (!how && !hasShield && foreL) piece(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 10).rotateX(Math.PI / 2).translate(foreL.x + 0.06, foreL.y - 0.05, foreL.z + 0.14), [0.48, 0.35, 0.2], 5);
     if (extra.length) {
