@@ -146,6 +146,11 @@ jobs:
           node test_apart.mjs
           node test_asides.mjs
           node test_carry_cut.mjs
+          node test_arrow_bed.mjs
+          node test_boat_loads.mjs
+          node test_disguise.mjs
+          node test_labels.mjs
+          node test_rings.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)
