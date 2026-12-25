@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-ch06_a_bride_comes_to_",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "SCENES": "ch06_a_bride_comes_to_hastinapura:garlands+arrival:loc_hastinapura_palace_gate:c_arrival"
+   }
+  }
+ ]
+}
