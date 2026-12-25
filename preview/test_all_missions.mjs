@@ -132,6 +132,7 @@ try {
     console.log(`[${Math.round((Date.now() - t00) / 1000)} s] ${id}: ${r.status.toUpperCase()}${r.page_error ? ' (PAGE ERROR)' : ''} in ${r.seconds} s` +
       `${r.status !== 'passed' ? ` at ${r.stage} - ${(r.why || (r.fails && r.fails[0] && r.fails[0].reason) || '').slice(0, 140)}` : ''}` +
       ` | stand-ins: ${Object.keys(g.places || {}).length} places, ${Object.keys(g.characters || {}).length} people, ${Object.keys(g.systems || {}).length} systems`);
+    if (r.notes && r.notes['talk-direct']) console.log(`   help by the robot: ${r.notes['talk-direct']}`);          // (in the quick play it talks to him all the same)
     if (r.errors.length) console.log('   errors:', r.errors.slice(0, 4).join(' | '));
     save();
   }

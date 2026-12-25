@@ -263,6 +263,7 @@ async function partPhone() {
     await shot(`02_wheel_${tag}`);
     // a long objective (ch10's potter: two lines on a small phone): the wheel is not on it
     await E(() => window.__preview.game._game.hud.setObjective('A potter has a stone in his hand and his eyes on the balcony.')); await sleep(1500); await frames(2);
+    await page.waitForFunction(() => { const o = document.querySelector('.g-objective'), q = document.getElementById('ob6'); if (!o || !q) return false; const a = o.getBoundingClientRect(), b = q.getBoundingClientRect(); return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top; }, null, { timeout: 20000 }).catch(() => {});      // (it moves aside in its next step: slow here)
     const w2 = await E(() => { const o = document.querySelector('.g-objective'), q = document.getElementById('ob6'); const r = (el) => el.getBoundingClientRect().toJSON(); return { wheel: r(q), obj: getComputedStyle(o).visibility === 'hidden' ? null : r(o), row: q.classList.contains('row') }; });
     check(`phone ${tag}: the wheel stands clear of a long objective`, inView(w2.wheel, W, H) && (!w2.obj || !overlap(w2.obj, w2.wheel)), w2);
     await shot(`02b_wheel_long_${tag}`);

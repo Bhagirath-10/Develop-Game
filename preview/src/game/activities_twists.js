@@ -81,8 +81,13 @@ export class ActivityTwists {
     return true;
   }
   preBounty(dt, r) {
-    const g = this.g, j = this.j, n = g.npcs.get(r.npc); if (!n || r.stage !== 'fight') return true;
-    const me = g.heroF0(); const tw = r.tw;
+    const g = this.g, j = this.j, n = g.npcs.get(r.npc), tw = r.tw; if (r.stage !== 'fight') return true;
+    const gone = () => { this.log.push('bounty escaped'); j.rec.bounty.escaped = (j.rec.bounty.escaped || 0) + 1; j.finish(false, { res: this.w('r_escaped') }); return false; };
+    // (who runs from a fight and is unseen 25 m off is taken away, systems.js npcTask: he got away, the player did not give up.  And who ran
+    // because his guard fell, tactics.js fled, counts as down there: he got away too, nobody binds him from afar)
+    if (tw.escaped || (!n && tw.flee && !tw.caught && !r.downed)) return gone();
+    if (!n) return true;
+    const me = g.heroF0();
     const up = tw.foes.filter((m) => !m.down && !m.dead);
     // the guards wake when the hero comes into the camp; Vrika joins when they are down or the hero is on him
     if (!tw.woke && up.some((m) => flat(m.pos).distanceTo(flat(me)) < 20)) { tw.woke = true; for (const m of up) m.task = 'fight_player'; g.hud.toast(this.w('guards'), 2.5); }
@@ -91,11 +96,10 @@ export class ActivityTwists {
     if (!tw.flee && !n.down && n.hp > 0 && n.hp < 24) { tw.flee = true; tw.d0 = flat(n.pos).distanceTo(flat(me)); n.task = 'flee'; g.hud.toast(this.w('runs'), 2.5); j.objective(() => this.w('o_catch')); }
     if (tw.flee && !tw.caught) {
       const d = flat(n.pos).distanceTo(flat(me));
-      // (out of sight the town's rule calls a runner down and gone, systems.js: that is his escape too)
       tw.fleeT = (tw.fleeT || 0) + dt;
       // (a moment to break away first: standing at his elbow when he turns is not a catch)
       if (!n.down && d < 2.4 && tw.fleeT > 1) { r.downed = 'alive'; n.task = null; tw.caught = true; }
-      else if (tw.escaped || (!n.down && d > Math.max(40, tw.d0 + 25))) { this.log.push('bounty escaped'); j.rec.bounty.escaped = (j.rec.bounty.escaped || 0) + 1; j.finish(false, { res: this.w('r_escaped') }); return false; }
+      else if (!n.down && d > Math.max(40, tw.d0 + 25)) return gone();
     }
     return true;
   }

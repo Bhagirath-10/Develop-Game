@@ -67,7 +67,9 @@ CODE = [('e517659', 'the way back in the same stage is cut', '''ch01_raising_the
     ch13_the_two_guests_at_dwaraka ch18_the_caravan_from_dwaraka ch18_the_son_at_manipura'''.split()),
     ('e62aa3d', 'who is chased has a start now, before he was caught in the first seconds', '''ch01_raising_the_arena ch08_the_kamboja_horses ch08_the_lame_relay_horse ch09_the_tribute_count ch10_cushions_for_the_new_hall ch13_the_camp_ditches_k
     ch13_the_two_guests_at_dwaraka ch13_the_wedding_at_upaplavya ch14_linen_for_the_field ch14_the_news_at_night ch15_the_horse_lines_at_night
-    ch15_word_for_the_house_of_vidura ch16_shalya_takes_the_reins ch17_the_women_on_the_field ch18_the_turning_of_the_sun ch18_the_white_horse'''.split())]
+    ch15_word_for_the_house_of_vidura ch16_shalya_takes_the_reins ch17_the_women_on_the_field ch18_the_turning_of_the_sun ch18_the_white_horse'''.split()),
+    ('19d169a', 'the thirteen days pass by themselves now, before the robot turned them', '''ch07_deed_captive_kings'''.split()),
+    ('9c42f89', 'who fought or was beaten had no Talk button, the robot talked to him all the same', '''ch09_the_first_honour ch11_karnas_conquest'''.split())]
 def has(c, change): return subprocess.run(['git', '-C', ROOT, 'merge-base', '--is-ancestor', change, c], capture_output=True).returncode == 0
 # A stage with something to do that took 0 s of the game's time was not played: a goal was done in the moment it began (the
 # thief stood beside him, he stood at the place).  Such a win does not count, and the table says which stage.  Named

@@ -86,7 +86,7 @@ export class Small {
     // the whole screen is the button where one presses or holds: a thumb need not look for it
     const down = (e) => { if (e.target.closest('.sg-x, .sg-c button, .sg-spot, .sg-b button[data-k]:not([data-k="hold"]):not([data-k="hit"]):not([data-k="begin"])')) return; if (e.button > 0) return; e.preventDefault(); this.fingers.add(e.pointerId); this.press(); };
     const up = (e) => { if (this.fingers.delete(e.pointerId) && !this.fingers.size) this.letGo(); };
-    el.addEventListener('pointerdown', down); this.offs = [[window, 'pointerup', up], [window, 'pointercancel', up], [window, 'blur', () => { this.fingers.clear(); this.letGo(); }], [window, 'keyup', (e) => { if (PRESS.has(e.code)) this.letGo(); }],
+    el.addEventListener('pointerdown', down); this.offs = [[window, 'pointerup', up], [window, 'pointercancel', up], [window, 'blur', () => { this.fingers.clear(); this.letGo(); }], [window, 'keyup', (e) => { if (PRESS.has(e.code)) { this.fingers.delete('key'); this.letGo(); } }],
       [window, 'keydown', (e) => { if (e.repeat && (KEYS[e.code] || PRESS.has(e.code))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true], [window, 'inputmode', () => this.lay()]];
     for (const [t, n, f, c] of this.offs) t.addEventListener(n, f, !!c);
     el.addEventListener('contextmenu', (e) => e.preventDefault()); el.sgPad = (inp) => this.pad(inp);
@@ -98,13 +98,16 @@ export class Small {
   part() {
     const p = this.parts.shift(), C = GAMES[p.play]; this.mg.play = p.play; this.mg.scene = p.scene || p.theme || ''; this.game = new C(this, p); this.held = false; this.toggled = false; this.drawnCards = '';
     this.phase = C.waits && !this.known.has(p.play + this.mg.scene) ? 'ready' : 'play'; this.known.add(p.play + this.mg.scene); this.t = 0; this.say(null); this.lay();
+    // a thumb (E, A) still down from the round before holds on, as he feels it: he pressed, and the horses stood free until he let go
+    // and pressed again.  (Not where one tap holds and the next lets go: it would never end)
+    if (this.phase === 'play' && p.play === 'steady' && !access.taps && (this.fingers.size || this.padHeld)) this.press();
   }
   redo() { this.say(null); this.lay(); }                 // the game shows other buttons now
   // a part is over (the games call it)
   over(ok, key) {
     if (this.phase === 'after') return; this.held = false; this.phase = 'after'; this.t = 0; this.ok = ok; this.more = ok && this.parts.length > 0; this.say(key, ok); this.span = this.more ? 0.75 : ok ? 1.15 : 1.9; this.btns.classList.add('off'); this.drawnCards = '';
     if (this.more) return;
-    this.marks[this.mg.round] = ok; if (ok) { this.mg.wins++; this.snd('ui_objective', { gain: 0.35, bus: 'ui' }); } else { this.mg.mistakes++; this.sys.g.bus.emit('MinigameMiss', { minigame: this.mg.minigame, objectiveId: this.mg.objectiveId }); }      // (tallies.js)
+    this.marks[this.mg.round] = ok; if (ok) { this.mg.wins++; this.snd('ui_objective', { gain: 0.35, bus: 'ui' }); } else { this.mg.mistakes++; this.mg.lostAt = this.isCards ? this.game.q : `${this.mg.play}_${this.mg.scene}`; this.sys.g.bus.emit('MinigameMiss', { minigame: this.mg.minigame, objectiveId: this.mg.objectiveId }); }      // (tallies.js)
     this.drawPips();
   }
   after() {
@@ -142,7 +145,7 @@ export class Small {
   choose(k) { if (this.shut) return; if (this.phase === 'ready' || this.phase === 'after') { this.press(); return; } if (this.game.choose) this.game.choose(k); }
   key(e) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); const has = (k) => this.btnList.some((b) => b.k === k);
-    if (PRESS.has(e.code)) { if (this.phase === 'play' && has('cheat')) this.choose('cheat'); else this.press(); return true; }
+    if (PRESS.has(e.code)) { if (this.phase === 'play' && has('cheat')) this.choose('cheat'); else { this.fingers.add('key'); this.press(); } return true; }
     if (KEYS[e.code] && has('pull')) { this.choose(KEYS[e.code]); return true; }
     if (n && this.phase === 'play') { const b = this.btnList[Number(n[1]) - 1]; if (b && !b.hold && !b.tap) this.choose(b.k); return true; }
     return !!n;

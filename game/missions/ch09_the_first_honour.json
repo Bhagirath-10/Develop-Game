@@ -212,7 +212,8 @@
         { "do": "spawn_prop", "id": "cook_fires", "model": "camp_fire_x3", "location": "loc_cook_row_ip" },
         {"do": "spawn_npc", "id": "pandava_soldier", "npc": "npc_x_pandava_soldier", "model": "s_padati", "location": "loc_cook_lines_ip"},
         {"do": "spawn_npc", "id": "chedi_groom", "npc": "npc_x_chedi_groom", "model": "s_ashvapala", "location": "loc_cook_lines_ip"},
-        {"do": "set_npc_task", "id": "pandava_soldier", "task": "fight_player"}
+        {"do": "perform", "id": "pandava_soldier", "act": "angry", "target": "chedi_groom", "loop": true},
+        {"do": "perform", "id": "chedi_groom", "act": "cower", "target": "pandava_soldier", "loop": true}
       ],
       "objectives": [
         {
@@ -245,6 +246,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "pandava_soldier", "task": "idle" },
+        { "do": "perform", "id": "pandava_soldier", "act": "idle", "seconds": 1 },
+        { "do": "perform", "id": "chedi_groom", "act": "idle", "seconds": 1 },
         { "do": "start_timer", "timer": "fires", "seconds": 90 },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_fires" }

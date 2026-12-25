@@ -7,7 +7,7 @@ import { FACE } from './feel_look.js';
 const FIRE_M = 26;                       // how near a fire must be to be the one he is lit by
 const LEAST = 0.6, MOST = 1.05;          // how far from the camera's side the light comes (radians): never from the lens itself, never from behind him
 const UP = 0.3;                          // a fire's light comes from a little above the eyes, or it would draw a ghost's face
-const WARM = [1.0, 0.77, 0.56], MOON = [0.62, 0.76, 1.0], HOW = 3.6, HOW_MOON = 1.6, TOP = 0.145, REACH = 1.4;
+const WARM = [1.0, 0.77, 0.56], MOON = [0.62, 0.76, 1.0], HOW = 3.6, HOW_MOON = 1.6, TOP = 0.085, REACH = 1.4;
 // TOP: the brightness this light fills up to (the scene's own, before the film's curve): a face comes to about 52 of 255, whether his skin is dark or
 // light, near a fire or under the moon; REACH: it is gone 1.4 m from his face.  (The same sum for everybody made three men at the muster of Matsya shine as if by a flash)
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,8 +20,10 @@ export function sideOf(eye, light) { const d = turn(light - eye), s = d < 0 ? -1
 export function lightFace(at, eye, night, fire, moon) {
   if (!at || night <= 0.01) { FACE.at.w = 0; return; }
   const a0 = Math.atan2(eye.x - at.x, eye.z - at.z), near = fire ? 1 - Math.min(1, Math.max(0, (fire.d - FIRE_M * 0.6) / (FIRE_M * 0.4))) : 0, from = near > 0 ? Math.atan2(fire.x - at.x, fire.z - at.z) : Math.atan2(moon.x, moon.z);
+  // (the moon before him shows his face already: then this fills only the shadows, and less high)
+  const lm = Math.hypot(moon.x, moon.z) || 1, seen = Math.max(0, Math.min(1, (Math.sin(a0) * moon.x + Math.cos(a0) * moon.z) / lm / 0.7)), top = TOP * (1 - 0.3 * seen * seen * (3 - 2 * seen));
   const a = sideOf(a0, from), l = Math.hypot(1, UP), c = (i) => MOON[i] + (WARM[i] - MOON[i]) * near;
-  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: (HOW_MOON + (HOW - HOW_MOON) * near) * night }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l, w: TOP }); Object.assign(FACE.col, { x: c(0), y: c(1), z: c(2), w: REACH });
+  Object.assign(FACE.at, { x: at.x, y: at.y, z: at.z, w: (HOW_MOON + (HOW - HOW_MOON) * near) * night }); Object.assign(FACE.dir, { x: Math.sin(a) / l, y: UP / l, z: Math.cos(a) / l, w: top }); Object.assign(FACE.col, { x: c(0), y: c(1), z: c(2), w: REACH });
 }
 
 // By day under a roof (Draupadi in the hall of the dice, black against the white street): the light of the open door or the open side of the
