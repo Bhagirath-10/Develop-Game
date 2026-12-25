@@ -21,7 +21,7 @@ export const SIGHT_R = { near: 1.5, cam: 0.7, hero: 1.35 };       // metres: rou
 // leaves: only a crown at the height of the lens stands in the way); reach: how far from the lens its leaves are out of the way,
 // the more of the picture it takes the further (metres when it takes full[1] of it), all there again at soft times that.  What
 // lies behind stays, so a tree on his way is never bare, with single leaves hanging in the air.
-export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, near: 2.5, on: 1 };
+export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, on: 1 };
 export const CROWNS = { at: { value: [new THREE.Vector4(), new THREE.Vector4()] }, k: { value: new THREE.Vector2() } };
 const LEAF_AT = /* glsl */ `
   float leafAt( vec3 p ) { vec3 c = floor( ( p * mat3( viewMatrix ) + cameraPosition ) * 4.5 ); c = fract( c * vec3( 0.1031, 0.1030, 0.0973 ) ); c += dot( c, c.yzx + 33.33 ); return fract( ( c.x + c.y ) * c.z ); }`;
@@ -77,31 +77,31 @@ export function setSight(camera, head) {
   SIGHT.value.set(_s.x, _s.y, _s.z, 1);
 }
 
-// the part of the camera's picture an ellipsoid c { x, y, z (scene), rh, rv } takes: 13 x 7 looks through the picture
-const WIDER = 1.35, LOWER = 1.25;          // (the drawn leaves reach past the ellipsoid the camera keeps out of, single sprays a third further, and hang lower)
+// The part of the camera's picture a crown c { x, y, z (scene), rh, rv } takes: 13 x 7 looks through the picture.  c is the
+// ellipsoid the camera keeps out of, but the outer boughs hang low, down to HANG times rv below its middle also at its rim: a
+// crown is an upright drum here (where he waits for Karna a third of the picture was leaves where the ellipsoid took a fourteenth).
+const LOWER = 1.25, HANG = 1.3, TOP = 0.9;
 const _o = new THREE.Vector3(), _d = new THREE.Vector3();
 export function fillOf(camera, c) {
-  const e = camera.matrixWorld.elements, t = Math.tan((camera.fov * Math.PI) / 360), w = t * camera.aspect; let n = 0;
-  const rh = c.rh * WIDER, rv = c.rv * LOWER; _o.set((e[12] - c.x) / rh, (e[13] - c.y) / rv, (e[14] - c.z) / rh); const C = _o.lengthSq() - 1; if (C < 0) return 1;
+  if (!edgeOf(camera, c)) return 1;
+  const e = camera.matrixWorld.elements, t = Math.tan((camera.fov * Math.PI) / 360), w = t * camera.aspect, R = c.rh, ox = e[12] - c.x, oz = e[14] - c.z, lo = c.y - c.rv * HANG - e[13], hi = c.y + c.rv * TOP - e[13], C = ox * ox + oz * oz - R * R; let n = 0;
   for (let i = 0; i < 13; i++) for (let j = 0; j < 7; j++) {
-    const x = ((i + 0.5) / 6.5 - 1) * w, y = ((j + 0.5) / 3.5 - 1) * t; _d.set((e[0] * x + e[4] * y - e[8]) / rh, (e[1] * x + e[5] * y - e[9]) / rv, (e[2] * x + e[6] * y - e[10]) / rh);
-    const B = _o.dot(_d); if (B < 0 && B * B > C * _d.lengthSq()) n++;
+    const x = ((i + 0.5) / 6.5 - 1) * w, y = ((j + 0.5) / 3.5 - 1) * t, dx = e[0] * x + e[4] * y - e[8], dy = e[1] * x + e[5] * y - e[9], dz = e[2] * x + e[6] * y - e[10];
+    const A = dx * dx + dz * dz + 1e-9, B = ox * dx + oz * dz, D = B * B - A * C; if (D < 0) continue; const q = Math.sqrt(D); let a = Math.max(0, (-B - q) / A), b = (-B + q) / A;
+    if (Math.abs(dy) > 1e-6) { const u = lo / dy, v = hi / dy; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } else if (lo > 0 || hi < 0) continue;
+    if (b > a) n++;
   }
   return n / 91;
+}
+// how far the lens is from the crown's outermost leaves (m; 0: among them)
+function edgeOf(camera, c) {
+  const e = camera.matrixWorld.elements; return Math.hypot(Math.max(0, Math.hypot(e[12] - c.x, e[14] - c.z) - c.rh), Math.max(0, c.y - c.rv * HANG - e[13], e[13] - c.y - c.rv * TOP));
 }
 // is a crown in the way?  (was: it was so a moment ago; the numbers to come out of it are further off, so it does not go to and fro)
 export function inTheWay(camera, c, was = false) {
   const e = camera.matrixWorld.elements, i = was ? 1 : 0; if (e[13] - (c.y - c.rv * LOWER) < LEAF.under[i]) return false;
-  return edgeOf(camera, c) < LEAF.edge[i] && shareOf(camera, c) > LEAF.fill[i];
+  return edgeOf(camera, c) < LEAF.edge[i] && fillOf(camera, c) > LEAF.fill[i];
 }
-// how far the lens is from the crown's outermost leaves (m; 0: among them)
-function edgeOf(camera, c) {
-  const e = camera.matrixWorld.elements, l = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z), m = Math.hypot((e[12] - c.x) / (c.rh * WIDER), (e[13] - c.y) / (c.rv * LOWER), (e[14] - c.z) / (c.rh * WIDER));
-  return m > 1 ? l * (1 - 1 / m) : 0;
-}
-// the part of the picture it takes, as leafCut counts it: a spray within LEAF.near metres of the lens is
-// large, however little of the crown is in the picture (a third of it was leaves where the ellipsoid took a fourteenth)
-function shareOf(camera, c) { const f = fillOf(camera, c); return Math.max(f, LEAF.full[1] * Math.max(0, 1 - edgeOf(camera, c) / LEAF.near) * Math.min(1, f / 0.06)); }
 const wish = (f) => Math.max(0, Math.min(1, (f - LEAF.full[0]) / (LEAF.full[1] - LEAF.full[0])));
 // every frame, after setSight: `crowns` near the lens (each with X, Z: its place on the map in metres, by which it is known again)
 // (the share is counted in 91 looks and goes up and down by one or two as the camera swings: a change smaller than STEADY is none, so the edge does not go to and fro)
@@ -111,7 +111,7 @@ export function leafCut(camera, crowns, dt) {
   camera.updateMatrixWorld(); for (const s of live) s.to = 0;
   for (const c of crowns) {
     let s = live.find((x) => Math.abs(x.X - c.X) < 0.5 && Math.abs(x.Z - c.Z) < 0.5); if (!inTheWay(camera, c, !!s && s.on)) { if (s) { s.on = false; s.c = c; } continue; }
-    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(shareOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
+    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(fillOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
   }
   for (const s of live) s.k += Math.max(-dt * EASE, Math.min(dt * EASE, s.to - s.k));
   live = live.filter((s) => s.k > 0.001 && crowns.includes(s.c)).sort((a, b) => b.k - a.k);
