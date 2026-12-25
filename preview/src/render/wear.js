@@ -49,10 +49,10 @@ const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK
 export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Vector3(0, 0, 0) }, uWearK: { value: 0 } };          // its south-west corner (m), its size (0: none); how far it has come up, 0..1
 
 export class Wear {
-  constructor() { this.at = null; this.job = null; this.px = null; this.stats = { made: 0, ms: 0, max: 0 }; }
+  constructor() { this.at = null; this.job = null; this.px = null; this.down = new Map(); this.stats = { made: 0, ms: 0, max: 0 }; }
   // world: the World (its built tiles, world.land); c: him, in the scene; busy: asked only when there is work: is he in a fight?
   update(world, c, dt = 0, busy = null) {
-    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now(), K = WEAR_U.uWearK; if (dt) K.value = Math.min(1, K.value + dt);
+    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now(), K = WEAR_U.uWearK; K.value = Math.min(1, K.value + Math.min(0.2, (t0 - (this.t0 || t0)) / 1000)); this.t0 = t0;
     if (dt && this.was) { const v = Math.hypot(x - this.was[0], y - this.was[1]) / dt; if (v < 60) this.v = (this.v || 0) + (v - (this.v || 0)) * Math.min(1, dt * 3); } this.was = [x, y];
     const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`;
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
@@ -100,7 +100,7 @@ export class Wear {
       }
       for (const q of spots) { const x = q.ax * 1000 - X, y = q.ay * 1000 - Y; if (x > -12 && y > -12 && x < M + 12 && y < M + 12) disc(trod, x, y, Math.max(6, (q.trod || 0) + 3), 0.75); else continue;
         // (a place by the water: the way down to it)
-        let to = null; for (let k = 0; k < 16; k++) for (let r = 6; r <= 60 && (!to || r < to[0]); r += 4) { const u = x + X + Math.cos(k * 0.3927) * r, v = y + Y + Math.sin(k * 0.3927) * r; if (L.fn.height(u / 1000, v / 1000) < WATER_Y + 0.2) { to = [r, u, v]; break; } }
+        const key = `${q.ax},${q.ay},${L.tileKeys}`; let to = this.down.get(key); if (to === undefined) { to = null; for (let k = 0; k < 16; k++) { for (let r = 6; r <= 60 && (!to || r < to[0]); r += 4) { const u = x + X + Math.cos(k * 0.3927) * r, v = y + Y + Math.sin(k * 0.3927) * r; if (L.fn.height(u / 1000, v / 1000) < WATER_Y + 0.2) { to = [r, u, v]; break; } } yield; } if (this.down.size > 300) this.down.clear(); this.down.set(key, to); }
         if (to) { const p = [], n = Math.max(3, Math.round(to[0] / 3)); for (let k = 0; k <= n; k++) { const t = k / n, b = Math.sin(t * 3.1416) * 0.09 * to[0]; p.push(x + X + (to[1] - x - X) * t - (to[2] - y - Y) / to[0] * b, y + Y + (to[2] - y - Y) * t + (to[1] - x - X) / to[0] * b); } streets.push({ p, cart: false, w: 0.55, a0: 1, a1: 1 }); }
       }
       yield;
@@ -127,7 +127,7 @@ export class Wear {
       const P = W.p, n = P.length / 2, h = W.cart ? 0.62 : W.w * 2.4 + 0.2, much = W.k || 1;
       for (const side of W.cart ? [-0.76, 0.76] : [0]) for (let a = 0; a < n - 1; a++) {
         const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3]; if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
-        const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (high(x, y) < WATER_Y + 0.25) continue;
+        const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (++done % 12 === 0) yield; if (high(x, y) < WATER_Y + 0.25) continue;
         const l = Math.hypot(u - x, v - y) || 1, end = (t) => much * Math.min(1, W.a0 ? 1 : t * 3, W.a1 ? 1 : (1 - t) * 3), ox = -(v - y) / l * side, oy = (u - x) / l * side;
         const s0 = end(a / n) * deep(x, y, side), s1 = end((a + 1) / n) * deep(u, v, side), h0 = h * wideAt(x, y, side), h1 = h * wideAt(u, v, side), H = Math.max(h0, h1), ax = x + ox - X, ay = y + oy - Y, dx = u - x, dy = v - y;
         const i0 = Math.max(0, Math.ceil((Math.min(ax, ax + dx) - H) * k - 0.5)), i1 = Math.min(N - 1, Math.floor((Math.max(ax, ax + dx) + H) * k - 0.5)), j0 = Math.max(0, Math.ceil((Math.min(ay, ay + dy) - H) * k - 0.5)), j1 = Math.min(N - 1, Math.floor((Math.max(ay, ay + dy) + H) * k - 0.5));
@@ -135,7 +135,6 @@ export class Wear {
           const X0 = (c + 0.5) / k - ax, Y0 = (r + 0.5) / k - ay, t = Math.min(1, Math.max(0, (X0 * dx + Y0 * dy) / (l * l))), d = 1 - Math.hypot(X0 - dx * t, Y0 - dy * t) / (h0 + (h1 - h0) * t); if (d <= 0) continue;
           const s = 255 * (s0 + (s1 - s0) * t), o = (r * N + c) * 4, R = s * Math.min(1, d * 1.5), G = s * 0.46 * Math.min(1, d * 2.5); if (R > out[o]) out[o] = R; if (G > out[o + 1]) out[o + 1] = G;
         }
-        if (++done % 12 === 0) yield;
       }
     }
     yield;
