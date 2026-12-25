@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-ch10_the_jackal_in_the",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0",
+    "SCENES": "ch10_the_jackal_in_the_fire_house:the_boons:loc_sabha_hall:c_boons/ch13_the_plot_in_the_hall:the_hall:loc_sabha_hall:c_hall/ch13_the_plot_in_the_hall:vidura_house:loc_vidura_house:c_kunti"
+   }
+  }
+ ]
+}
