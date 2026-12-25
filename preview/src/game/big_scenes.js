@@ -263,7 +263,7 @@ function aboardView(g, n, m) {
   // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
   const H = g.heroF0().sub(F), past = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
   // (but not against a low sun when the other side has it beside or behind the lens: Arjuna and Krishna stood there dark, and the white horses were black)
-  const s = g.c && g.c.looks && g.c.looks.sunDir, sun = (k) => (s.x * Math.sin(a0 + 0.8 * k) + s.z * Math.cos(a0 + 0.8 * k)) / (Math.hypot(s.x, s.z) || 1), side = s && s.y > -0.05 && s.y < 0.7 && sun(past) < -0.3 && sun(-past) > sun(past) + 0.6 ? -past : past;
+  const s = g.c && g.c.looks && g.c.looks.sunDir, sun = (k) => (s.x * Math.sin(a0 + 0.8 * k) + s.z * Math.cos(a0 + 0.8 * k)) / (Math.hypot(s.x, s.z) || 1), side = s && s.y > -0.05 && s.y < 0.92 && sun(past) < -0.3 && sun(-past) > sun(past) + 0.6 ? -past : past;
   for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
     const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
     if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
