@@ -274,7 +274,6 @@
               "servants"
             ],
             "detect_meter_s": 2.0,
-            "cover_story": "comb",
             "half_seen_flag": "ch04.vasanti_half_seen",
             "after": "switch",
             "start_at": "loc_lac_house",

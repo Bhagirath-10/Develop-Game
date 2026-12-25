@@ -180,7 +180,7 @@
             "tow": "obj_vidura_boat",
             "start_at": "loc_hindon_tow_start",
             "sight_m": 17,
-            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 23, "stay_s": 6}
+            "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 27, "stay_s": 6}
           }
         }
       ],
