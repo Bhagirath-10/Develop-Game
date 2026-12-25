@@ -17,7 +17,7 @@ def fight_of(st):          # (kind, men, optional) of the goal the balance playe
     for o in O:
         if o['type'] == 'drive_chariot' and P(o).get('seconds'): return ('drive', P(o).get('band') or 0, False)
     for o in O:
-        if o['type'] == 'defeat': return ('duel', 1, bool(o.get('optional')))
+        if o['type'] == 'defeat': return ('chase' if P(o).get('must_catch') else 'duel', 1, bool(o.get('optional')))          # (one man to be caught: the balance player goes only for who fights him)
     for o in O:
         if o['type'] in ('defend', 'survive'): return ('hold', 0, bool(o.get('optional')))
 NOW = {}
@@ -57,7 +57,7 @@ for d in DIRS:
         for ch, diff, js in re.findall(r'balance ch(\S+) (easy|normal|hard) try \d+: (\{.*\})', t):
             try:
                 j = json.loads(js)          # (won in the first moment without a blow: the goal was over before the player stood there, no measure)
-                if j.get('empty'): continue          # (the test itself says that this try measured nothing)
+                if j.get('empty') or (j.get('kind') in ('men', 'duel') and not j.get('win') and not j.get('men') and not j.get('who') and j.get('low') == 100): continue          # (the test itself says that this try measured nothing; or nobody ever stood against him)
                 if j.get('t', 9) >= 3 or j.get('swings') or j.get('shots'): got.setdefault((OLD.get(ch, ch), diff), []).append(j)
             except ValueError: pass
         for (fight, diff), L in got.items():
@@ -66,9 +66,14 @@ for d in DIRS:
             log = name
             if n and n[1] == 'men' and any(q['win'] and 'felled' not in q for q in L): log = name + '?'          # (counted before the goal itself was asked: a win may have been none)
             rows.pop((fight, diff, name), None); rows[fight, diff, log] = [fight, n[1] if n else '-', str(n[2]) if n else '-', diff, str(len(L)), str(sum(bool(r['win']) for r in L)), ' '.join(map(str, lows)), f'{statistics.median(lows):g}', f"{statistics.median(r['t'] for r in L):g}", com, log, p if human else 'other player', git('log', '-1', '--date=format:%m-%d %H:%M', '--format=%cd', com.strip('+~')).strip() if com != '?' else '']
+# (the stage opens with a scene, a walk or things to gather, and his foes come only after it: the robot cannot begin there; the honest play of the mission is what tells of them)
+ALONE = {'ch08_the_nishada_king/free_drivers', 'ch08_the_western_march/the_gate_watch', 'ch13_the_mother_at_the_river/the_bank', 'ch14_the_first_morning_k/the_walk', 'ch14_the_idle_chariot/the_field', 'ch15_the_elephant_screen_p/elephant'}
 def good(c): return c[0] in NOW and c[11] == NOW[c[0]][4]
 def verdict(fight):          # (the newest run counts, and what ran on the same commit: the fight's rules change too, not only its stage)
-    ch, kind, men, opt, p = NOW[fight]; R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
+    if fight in ALONE: return 'not measured: it begins after another goal, only the honest play tells', 0, 0, []
+    ch, kind, men, opt, p = NOW[fight]
+    if kind == 'chase': return 'a chase, no fight: see the check of the chases', 0, 0, []
+    R = [c for (f, d, _), c in rows.items() if f == fight and d == 'normal' and good(c)]
     if R and all(c[10].endswith('?') for c in R): return 'only by the old count', 0, 0, []
     R = [c for c in R if not c[10].endswith('?')]
     if R: new = max(R, key=lambda c: c[12]); R = [c for c in R if c[9] == new[9]]
