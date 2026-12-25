@@ -15,6 +15,8 @@
 //       screen shows how far; then the big tiles, the tree models, every prop and animal come into the world.
 //    C  offline afterwards, a new launch: everything is there from the start, the release is never asked.
 // Pictures: preview/out/download/*.png; report: preview/out/download/report.json. Exits 1 on a failed check.
+// Env: PHONE_SITE; DOWNLOAD_Q=low (the default).  Not DOWNLOAD_Q=phone: the phone's tier reads a tile only when he is nearer to it than it draws and
+// 150 m more (tileNeeded, main.js), so the two checks of the big tiles near him, which count the whole square round him, fail there without a fault.
 // Needs java and javac (the downloader is the app's own Java code) and Playwright's Chromium.
 import fs from 'node:fs';
 import os from 'node:os';
