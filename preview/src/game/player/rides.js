@@ -49,6 +49,7 @@ function loadBullock(base, world) {
   return bullockSrc;
 }
 
+export const inWar = (g) => !!(g && g.army && g.army.on && g.army.state !== 'none');
 export class Rides {
   constructor(h) {
     this.h = h;
@@ -272,9 +273,11 @@ export class Rides {
     if (this.spawnT <= 0) {
       this.spawnT = 2;
       // (only out of the picture: doc 21 G6, looking back at 175 m they are still there)
+      // where two armies stand nobody waits with a pack horse or drives his cart (a horse-keeper stood in the front line of the tenth day); who was there goes as soon as he is not looked at
+      const war = inWar(g); for (const R of war ? [...this.list] : []) if (!R.taken && !R.left && !inPicture(h.camera, R.x.pos, 2, FAR)) this.despawn(R);
       for (const R of [...this.list]) if (!R.taken && flatDist(R.x.pos, h.state.pos) > FAR && !inPicture(h.camera, R.x.pos, 2, FAR * 1.6)) this.despawn(R);
       const quiet = !g || (!g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked());
-      if (!this.busy && quiet && this.list.length < this.max && h.world.tiles.size) {
+      if (!this.busy && quiet && !war && this.list.length < this.max && h.world.tiles.size) {
         const have = new Set(this.list.map((R) => R.role));
         const role = this.roles.find((r) => !have.has(r)) || this.roles[this.next % this.roles.length];
         this.spawn(role).then((R) => { if (!R) this.spawnT = 8; });     // no place for it here: try again later
