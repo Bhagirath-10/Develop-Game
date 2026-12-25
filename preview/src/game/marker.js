@@ -29,7 +29,7 @@ function geoms() {
   // (the fill has rings of corners inside: it bends with the ground)
   const fill = (n, k) => new THREE.RingGeometry(0.001, 1, n, k).rotateX(-Math.PI / 2);
   shared = {
-    beam: mergeGeometries([beam(0.95, 18, 0.07), beam(0.55, 18, 0.07), beam(0.2, 18, 0.08)]),
+    beam: mergeGeometries([beam(0.95, 18, 0.1), beam(0.55, 18, 0.1), beam(0.2, 18, 0.13)]),
     area: mergeGeometries([flat(fill(48, 2), FILL), flat(ring(0.93), 1), wall(0.02, 64)]),
     ring: ring(0.95),
     // a wide place: a ring of a tenth of its size was a yellow road (300 m: 30 m broad, all the ground was gold).  A line

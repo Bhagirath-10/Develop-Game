@@ -1,6 +1,6 @@
 // The faces of who speaks under the open sky by night, and in a dim hall by day, can be read (src/render/face_light.js): the first talks
 // of missions that begin at night and Draupadi's question, on a phone: how bright the speaker's face is in the picture, with the light on it and without.
-//   FACE_MISSIONS=ch02_the_dice_hall,... FACE_PARTS=rules,talks FACE_STEP=0 SITE_DIR=<built site> node preview/test_face_light.mjs
+//   FACE_MISSIONS=<mission>[/<stage>/<who speaks>],... FACE_PARTS=rules,talks FACE_STEP=0 SITE_DIR=<built site> node preview/test_face_light.mjs
 // Writes preview/out/face_light/<mission>_<with|without>.png; exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const sharp = require('sharp'), HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'face_light'); fs.mkdirSync(OUT, { recursive: true });
-const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_the_night_watch,ch10_the_doorkeeper/the_question').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
+const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_the_night_watch,ch10_the_doorkeeper/the_question/draupadi').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
 let failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
 
 if (PARTS.includes('rules')) {
@@ -28,7 +28,7 @@ if (PARTS.includes('rules')) {
 }
 if (PARTS.includes('talks')) {
   const server = await serve(Number(process.env.PORT || 0)), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const ID of IDS) { const [id, stage] = ID.split('/');          // (a stage: that one, by day in a hall)
+  for (const ID of IDS) { const [id, stage, who] = ID.split('/');          // (a stage: that one, by day in a hall)
     const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })).newPage(), errors = []; page.setDefaultTimeout(240000); page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
     await page.goto(`http://127.0.0.1:${port}/?q=phone&step=${process.env.FACE_STEP || 0}&title=0&events=0&encounters=0&dynres=0&mission=${id}`); await page.waitForFunction(() => window.__preview && window.__preview.ready && window.__preview.game, null, { timeout: 300000 });
     await page.evaluate(async ([id, stage]) => {
@@ -37,7 +37,7 @@ if (PARTS.includes('talks')) {
       if (R.state === 'idle') { const at = g.locF0((d.giver || {}).location); if (at) g.placeHero(g.onGround(at)); await wait(500); if (R.state === 'idle') R.start(id); }
       if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); }
     }, [id, stage]);
-    await page.waitForFunction((day) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (day || window.G.c.looks.byDay < 0.5); }, !!stage, { timeout: 240000 }).catch(() => {});
+    await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
     await page.waitForTimeout(2500);
     const face = () => page.evaluate(() => {
       const g = window.G, w = g.cine && g.cine.who, x = w && w.speaker; if (!x) return null; const c = g.camera, f = g.face(x); c.updateMatrixWorld(); const r = new f.constructor(1, 0, 0).applyQuaternion(c.quaternion).multiplyScalar(0.08).add(f).project(c), q = f.clone().project(c);

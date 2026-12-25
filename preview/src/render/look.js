@@ -547,8 +547,8 @@ export class Look {
     // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun
     const CU = this.clouds.material.uniforms, lit = t.cloud;
     CU.sunDir.value.copy(this.sunDir);
-    CU.litCol.value.copy(sc).lerp(_sc.setRGB(0.94, 0.95, 0.97), 0.75 * Math.min(1, Math.max(0, t.el - 8) / 25)).multiplyScalar(1.25 * lit);          // (white by day: the sun's own colour made them beige)
-    CU.shadeCol.value.setRGB(0.52, 0.56, 0.64).lerp(sc, 0.1).multiplyScalar(0.85 * lit);
+    CU.litCol.value.copy(sc).lerp(_sc.setRGB(0.94, 0.95, 0.97), 0.75 * (1 - t.night) * Math.min(1, Math.max(0, t.el - 8) / 25)).multiplyScalar(1.25 * lit);          // (white by day: the sun's own colour made them beige)
+    CU.shadeCol.value.setRGB(0.52, 0.56, 0.64).lerp(sc, t.night > 0.5 ? 0.25 : 0.1).multiplyScalar(0.85 * lit);
     if (this.T.phone) this.renderer.shadowMap.needsUpdate = true;
   }
 
