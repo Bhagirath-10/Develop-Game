@@ -17,6 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('SESSION_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -122,6 +123,15 @@ async function run(name, opts) {
   F = await C('fail');
   check('fail card: Skip after 2 fails at the same checkpoint', F.actions.includes('skip') && F.info.fails === 2 && F.info.canSkip, { actions: F.actions, fails: F.info.fails });
   if (touch) check('fail card in Hindi: why, tip and buttons', /[\u0900-\u097F]/.test(F.tip) && /राजकुमारों/.test(F.tip) && /छोड़ें/.test(await E(() => document.querySelector('[data-action="skip"]').textContent)), { tip: F.tip, why: F.why });
+  // a finger that was down before the card (on Strike) and lifts over Retry is no press on it
+  { const at = await E(() => { const r = document.querySelector('.g-screen.on.sf [data-action="retry"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.waitForSelector('.g-screen.on.sf [data-action="retry"]:enabled');
+    await E(() => { const g = window.__preview.game._game; g.hud.screen.style.visibility = 'hidden'; });
+    const cdp = touch ? await page.context().newCDPSession(page) : null, ev = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 3 }] : [] });
+    if (touch) await ev('touchStart', { x: at.x + 9, y: at.y + 9 }); else { await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down(); }
+    await E(() => { window.__preview.game._game.hud.screen.style.visibility = ''; }); await sleep(500);
+    if (touch) await ev('touchEnd'); else await page.mouse.up(); await sleep(400);
+    check('fail card: a finger down before the card and lifted over Retry is not taken', await E(() => !!window.__preview.game._game.failInfo)); }
   await shot('fail_2_skip', 'fail card after two fails: Skip offered' + (touch ? ' (Hindi)' : ''));
   if (touch) await E(() => window.__preview.ui.profiles.setSetting('language', 'en'));
   await press('.g-screen.on.sf [data-action="restart"]');
@@ -135,6 +145,44 @@ async function run(name, opts) {
   await press('.g-screen.on.sf [data-action="skip"]');
   await until('skip: the next stage', 'x.mission === "stage" && x.stage !== "set_target" && !x.fail');
   check('Skip goes on to the next stage', (await S()).stage === 'the_test', (await S()).stage);
+
+  // the card takes nothing before he has seen it: every 20 ms a press on Retry (the button, Enter, R) from the moment he fails
+  await C('enterStage', ['set_target']); await until('stage set_target for the hammering', 'x.stage === "set_target"');
+  const hammer = await E(() => new Promise((done) => {
+    const P = window.__preview, g = P.game._game, h = { seen: null, gone: null, tries: 0 }, t0 = performance.now();
+    P.game.card.failNow();
+    const id = setInterval(() => {
+      const now = performance.now() - t0, card = document.querySelector('.g-screen.on.sf .sfc');
+      if (!g.failInfo || now > 60000) { h.gone = Math.round(now); clearInterval(id); done(h); return; }
+      h.seen = card && Number(getComputedStyle(card).opacity) >= 0.5 ? h.seen ?? Math.round(now) : null;
+      h.tries++; const b = card && card.querySelector('[data-action="retry"]'); if (b) b.click();
+      for (const code of ['Enter', 'KeyR']) { if (!g.failInfo) break; document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true })); }
+    }, 20);
+  }));
+  check('fail card: hammered from the first moment, it goes only after he has seen it for 0.4 s', hammer.seen !== null && hammer.gone - hammer.seen >= 330 && hammer.gone < 60000, hammer);
+  // it never stays deaf: with its fade stopped (feel.hold) the buttons work 3 s after the fail
+  await C('enterStage', ['set_target']); await until('stage set_target for the stopped fade', 'x.stage === "set_target"');
+  const still = await E(() => new Promise((done) => {
+    const P = window.__preview; P.feel.hold(true); const t0 = performance.now(); P.game.card.failNow();
+    const id = setInterval(() => { const card = document.querySelector('.g-screen.on.sf .sfc'), b = card && card.querySelector('[data-action="retry"]'), now = Math.round(performance.now() - t0);
+      if ((b && !b.disabled) || now > 20000) { clearInterval(id); done({ awake_ms: now, opacity: card && Number(getComputedStyle(card).opacity) }); } }, 20);
+  }));
+  check('fail card: with the fade stopped its buttons wake 3 s after the fail all the same', still.opacity < 0.5 && still.awake_ms >= 2900 && still.awake_ms < 5000, still);
+  await E(() => window.__preview.feel.hold(false));
+  // a controller: A hammered while the card is deaf does nothing; as it wakes the ring stands on Retry by itself, and one A takes it
+  await C('enterStage', ['set_target']); await until('stage set_target for the pad', 'x.stage === "set_target"');
+  const pad = await E(async () => {
+    const g = window.__preview.game._game, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), own = navigator.getGamepads;
+    const p = { id: 'Test pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] };
+    navigator.getGamepads = () => [p, null, null, null]; const inp = window.__preview.hero._h.input, b = p.buttons[0];
+    const A = async () => { b.pressed = true; b.value = 1; p.timestamp++; for (let k = 0; k < 200 && !inp.down0.has('p:0'); k++) await wait(10); b.pressed = false; b.value = 0; p.timestamp++; for (let k = 0; k < 200 && inp.down0.has('p:0'); k++) await wait(10); };
+    await A(); window.__preview.game.card.failNow(); const btn = () => document.querySelector('.g-screen.on.sf [data-action="retry"]'), o = { deafPresses: 0 };
+    while (btn() && btn().disabled) { await A(); if (btn() && btn().disabled) o.deafPresses++; }
+    o.there = !!g.failInfo; for (let k = 0; k < 100 && !document.querySelector('.pn-focus'); k++) await wait(20);
+    const f = document.querySelector('.pn-focus'); o.ring = f && f.dataset.action; await A(); await wait(200); o.gone = !g.failInfo; navigator.getGamepads = own; return o;
+  });
+  check('fail card with a controller: deaf to A at first, then the ring is on Retry without a push of the stick, and A takes it', pad.deafPresses > 0 && pad.there && pad.ring === 'retry' && pad.gone, pad);
+  await page.keyboard.press('ShiftLeft'); await page.waitForFunction(() => !document.body.classList.contains('pad-on'), null, { timeout: 20000 }).catch(() => check('the controller put away: the touch buttons are back', false));
 
   // ------------------------------------------------------------------ putting the page away: the suspend save
   step('free roam: a place, money, things, the time, the watch after the hero');
