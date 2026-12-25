@@ -201,7 +201,7 @@ export class LandTerrain {
     const d = this.water.geometry.attributes.depth, near = (v) => Math.abs(v) < 100;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const a = WATER_LINES[i], b = WATER_LINES[j]; let deep = DEEP;
-      if (near(a) && near(b)) { const x = O.x + (w.x + a) / 1000, y = O.y - (w.z + b) / 1000; if (!this.world.tileAt(x, y)) deep = Math.min(DEEP, Math.max(-DEEP, WATER_Y - this.drawnHeightKm(x, y))); }
+      if (near(a) && near(b)) { const x = O.x + (w.x + a) / 1000, y = O.y - (w.z + b) / 1000; if (!this.world.tileAt(x, y)) deep = Math.min(DEEP, Math.max(Math.max(Math.abs(a), Math.abs(b)) > 70 ? 0.75 : -1.5, WATER_Y - this.drawnHeightKm(x, y))); }          // (from the last of them outward the sheet is whole again)
       d.setX(j * N + i, deep);
     }
     d.needsUpdate = true;
