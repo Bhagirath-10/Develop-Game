@@ -267,6 +267,14 @@ function thinEyes(g, colours, most) {
   const p = g.attributes.position, F = new Float32Array(p.count * 3), idx = new Uint32Array(g.index.array); for (let i = 0; i < p.count; i++) { F[i * 3] = p.getX(i); F[i * 3 + 1] = p.getY(i); F[i * 3 + 2] = p.getZ(i); }
   try { const [x] = MeshoptSimplifier.simplifyWithAttributes(idx, F, 3, colours, 3, [3, 3, 3], null, most * 3, 0.2); if (x && x.length >= 3) return x; } catch { /* as they are */ } return idx;
 }
+// A thinned face keeps some corners from inside the lids and the mouth.  Their normals look into the head, and the low sun lit the cheek under the eye and the lips as white spots: a corner whose normal
+// is more than 50 degrees off the faces round it takes theirs
+function trueNormals(g, idx) {
+  const p = g.attributes.position, n = g.attributes.normal, sum = new Map(), key = (v) => `${Math.round(p.getX(v) * 5000)},${Math.round(p.getY(v) * 5000)},${Math.round(p.getZ(v) * 5000)}`, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), out = new Map();
+  for (let i = 0; i < idx.length; i += 3) { a.fromBufferAttribute(p, idx[i]); b.fromBufferAttribute(p, idx[i + 1]).sub(a); c.fromBufferAttribute(p, idx[i + 2]).sub(a); b.cross(c); for (let k = 0; k < 3; k++) { const q = key(idx[i + k]); if (!sum.has(q)) sum.set(q, new THREE.Vector3()); sum.get(q).add(b); } }
+  for (const v of idx) { if (out.has(v)) continue; const t = sum.get(key(v)), l = t.length(); if (l > 0 && a.fromBufferAttribute(n, v).normalize().dot(t) < 0.64 * l) out.set(v, t.clone().multiplyScalar(1 / l)); }
+  return out;
+}
 // Gold and steel shine on the far body as on the whole one: which corners are metal is written in them (Karna's golden mail beside the speaker turned to pale plastic in the light body).  One shader for all of them, instead of the plain one
 export function shining(m) {
   m.onBeforeCompile = (sh) => {
@@ -319,12 +327,13 @@ export async function farBody(root, fine = false) {
         if (lod && lod.length >= 3) idx = lod;
       } catch { /* keep all */ }
     }
+    const turned = n / 3 > 400 && !seeing && SKIN.test(o.material.name || '') ? trueNormals(g, idx) : null;
     const remap = new Map(); const col = averageColour(o.material);
     const v0 = base, cell = (pic && pic.cells.get(o.material)) || null, uv = cell && g.attributes.uv;
     for (const v of idx) {
       if (!remap.has(v)) {
         remap.set(v, base + remap.size);
-        P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
+        P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); const z = turned && turned.get(v); if (z) N.push(z.x, z.y, z.z); else N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
         SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
         S.push(metal); U.push(g.attributes.under ? g.attributes.under.array[v] : 0); if (seeing) C.push(seeing[v * 3], seeing[v * 3 + 1], seeing[v * 3 + 2]); else C.push(col.r, col.g, col.b); if (cell) T.push(cell[0] + cell[2] * Math.min(1, Math.max(0, (uv.getX(v) - cell[5]) / cell[4])), cell[1] + cell[3] * Math.min(1, Math.max(0, (uv.getY(v) - cell[7]) / cell[6]))); else T.push(0, 0);
       }

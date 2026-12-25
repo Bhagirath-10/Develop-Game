@@ -75,7 +75,7 @@ async function run(name, opts) {
   const mode = () => ui(() => window.__preview.ui.mode());
   const screen = () => ui(() => window.__preview.ui.screen());
   const frames = async (k) => { const f0 = await ui(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
-  const waitMode = (m, timeout = 120000) => page.waitForFunction((x) => window.__preview.ui.mode() === x, m, { timeout });
+  const waitMode = (m, timeout = process.env.CI ? 360000 : 120000) => page.waitForFunction((x) => window.__preview.ui.mode() === x, m, { timeout });
   // a press on a control: a tap on the phone, a click on the desktop
   const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); if (touch) await page.tap(sel); else await page.click(sel); await sleep(250); };
   const hasText = (sel, re) => ui(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source]);
@@ -200,7 +200,7 @@ async function run(name, opts) {
   await ui(() => window.__preview.ui.holdIntro(false));
   await page.waitForFunction(() => window.__preview.ui.mode() !== 'intro', null, { timeout: 30000 });
   check('holding skips the opening', lineAtSkip !== null && lineAtSkip < 5, { line: lineAtSkip });
-  await waitMode('play', 120000);
+  await waitMode('play');
   await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 60000 });
   const g0 = await ui(() => ({ ...window.__preview.game.state(), def: window.__preview.game._game ? window.__preview.game._game.runner.ctx.def.id : null }));
   check('new game starts ch01_school_of_arms', g0.mission === 'stage' && (!g0.def || g0.def === 'ch01_school_of_arms'), { mission: g0.mission, stage: g0.stage, def: g0.def });
@@ -338,7 +338,7 @@ async function run(name, opts) {
   await sleep(300); await shot('main_menu_continue', 'main menu with Continue');
   await press('continue');
   await page.waitForSelector('#loading.again', { state: 'visible', timeout: 30000 }).then(() => shot('loading_continue', 'loading a save, with a tip')).catch(() => {});
-  await waitMode('play', 120000);
+  await waitMode('play');          // (two pages side by side on GitHub's machine: 21 s once, over 120 s once)
   await sleep(600);
   const back = await ui(() => ({ st: window.__preview.state(), g: window.__preview.game.state(), load: window.__preview.ui.lastLoad(), time: null }));
   const sp = saved.position;
@@ -378,7 +378,7 @@ async function run(name, opts) {
 
   // ---- continue a second time: the same checkpoint again, and still no mission start card
   await press('continue');
-  await waitMode('play', 120000);
+  await waitMode('play');
   await sleep(600);
   const back2 = await ui(() => ({ g: window.__preview.game.state(), card: document.querySelector('#game-ui .g-card').classList.contains('on') }));
   check('second continue puts the mission back at its checkpoint', back2.g.mission === 'stage' && back2.g.stage === saved.checkpoint, { stage: back2.g.stage, checkpoint: saved.checkpoint });
