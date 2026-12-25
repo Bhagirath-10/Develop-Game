@@ -44,7 +44,7 @@ import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
-import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
+import { failCard, cardDeaf, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
 import { setSight } from '../render/sightcut.js';
 import { faceLight } from '../render/face_light.js'; import { shadeUnder } from '../render/ground_shade.js';
@@ -1523,7 +1523,7 @@ export class Game {
   key(e) {
     if (e.repeat) return ['KeyE', 'Space', 'Enter', 'KeyG', 'KeyQ'].includes(e.code);
     const r = this.runner;
-    if (this.failInfo) { if (e.code === 'Enter' || e.code === 'KeyR') { this.retry(); return true; } return e.code !== 'Escape'; }
+    if (this.failInfo) { if (e.code === 'Enter' || e.code === 'KeyR') { if (!cardDeaf(this.hud.screen)) this.retry(); return true; } return e.code !== 'Escape'; }
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
     if (this.jobs && this.jobs.key(e)) return true;

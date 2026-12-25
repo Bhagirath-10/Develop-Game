@@ -331,6 +331,7 @@ async function partPhone() {
   const box = await E(() => { const s = document.querySelector('.g-screen.on.sf'); const els = [...s.querySelectorAll('[data-ui="fail_why"], [data-ui="fail_tip"], button[data-action]')]; return els.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); });
   check('phone: Kanka\'s blood fell - the reason, the tip and the buttons in view', F && /blood touched the floor/.test(F.why) && /kitchen is next to the court/.test(F.tip) && box.length >= 3 && box.every((b) => inView(b, 640, 360)), { why: F && F.why, tip: F && F.tip, box });
   await shot('640_fail');
+  await P.page.waitForSelector('.g-screen.on.sf [data-action="retry"]:enabled');       // (the card is deaf at first: mission_card.js)
   const rb = await E(() => { const b = document.querySelector('.g-screen.on.sf [data-action="retry"]'); const r = b.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   await tap(rb);
   const R = await P.waitFor('phone retry', async () => { const x = await M(); return x.state === 'stage' && x.stage === 'the_blood' ? x : null; }, 60000);
@@ -373,7 +374,7 @@ async function partFights() {
         const P = window.__preview, g = P.game._game, c = g.runner.ctx;
         const fail = P.game.card.fail();
         const b = (n) => { const x = document.querySelector(`#hero-ui .hc-btn[data-hc="${n}"]`); if (!x || !x.classList.contains('on') || getComputedStyle(x).visibility === 'hidden') return null; const r = x.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
-        const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]'); const rr = r && r.getBoundingClientRect();
+        const r = fail && document.querySelector('.g-screen.on.sf [data-action="retry"]:enabled'); const rr = r && r.getBoundingClientRect();
         // the Kick button (a player kicks a man behind his shield: the guard breaks)
         const kick = () => { const x = [...document.querySelectorAll('#hero-ui .hc-btn.on')].find((e) => /Kick/.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden'); const r = x && x.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
         if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
@@ -389,7 +390,7 @@ async function partFights() {
       while (Date.now() < end) {
         const L = await look(); st = L;
         if (L.stage !== sid || L.passed) break;
-        if (L.fail) { falls++; if (L.retry) await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
+        if (L.fail) { if (!L.retry) { await P.frames(2); continue; } falls++; await tap(L.retry); await P.frames(6); if (falls > 3) break; continue; }
         if (L.coming && L.dodge) { await tap(L.dodge); rolls++; continue; }
         if (L.guard && L.kick) { await tap(L.kick); kicks++; continue; }
         if (L.foe && L.attack) { await tap(L.attack); taps++; } else await P.frames(2);
