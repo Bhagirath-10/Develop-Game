@@ -5,13 +5,13 @@
 // goes after the others when the scene is over.
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
-export const PACE = 1.05, GAP = 1.9, BACK = 6.5, UP = 3.5;
+export const PACE = 1.05, GAP = 1.9, BACK = 5, BESIDE = 6, UP = 3.4;
 // where each stands when they set out: the first in front, the last at `from`; pure, for the test
 export function places(from, to, n) { const d = flat(to).sub(flat(from)).normalize(); return Array.from({ length: n }, (_, i) => from.clone().addScaledVector(d, (n - 1 - i) * GAP)); }
 // how far beside their way one has to step who stands in it (0: he does not); pure
 export function aside(p, from, to, wide = 1.5) {
   const d = flat(to).sub(flat(from)), len = d.length(); d.divideScalar(len); const q = flat(p).sub(flat(from)), t = q.dot(d), s = q.x * d.z - q.z * d.x;
-  return t < -BACK - 1 || t > len || Math.abs(s) >= wide ? 0 : (s < 0 ? -1 : 1) * (wide + 0.7) - s;
+  return t < -BACK - 2 || t > len || Math.abs(s) >= wide ? 0 : (s < 0 ? -1 : 1) * (wide + 0.7) - s;
 }
 export function walkAway(g, line) {
   const F = line && line.file; if (!F) return speaksAgain(g, line);
@@ -37,8 +37,10 @@ function speaksAgain(g, line) {
   const W = g.walking, n = W && line && W.who.find((x) => x.npcId === line.speaker && !x.gone); if (!n) return; W.stays = n;
   const h = g.heroF0(), p = g.onGround(g.free(h.clone().addScaledVector(W.dir, 1.2).addScaledVector(V(W.dir.z, 0, -W.dir.x), 1.1), 3, 0.5)); g.placeNpc(n, p); n.yaw = Math.atan2(h.x - p.x, h.z - p.z); n.faceTarget = h;
 }
-// the picture of the line: from behind them and a little above, and it stands still
+// the picture of the line: from behind them, a little above and some steps beside the road (straight behind, the last one hid all the
+// others), on the side where the light is; it stands still
 export function awayShot(g) {
-  const W = g.walking; if (!W) return null; const cam = g.onGround(W.from.clone().addScaledVector(W.dir, -BACK)); cam.y += UP;
-  const look = g.onGround(W.from.clone().addScaledVector(W.dir, 14)); look.y += 1; return { pos: g.sceneOf(cam), look: g.sceneOf(look) };
+  const W = g.walking; if (!W) return null; const s = g.c && g.c.looks && g.c.looks.sunDir, side = V(W.dir.z, 0, -W.dir.x); if (s && side.dot(s) < 0) side.negate();
+  const cam = g.onGround(W.from.clone().addScaledVector(W.dir, -BACK).addScaledVector(side, BESIDE)); cam.y += UP;
+  const look = g.onGround(W.from.clone().addScaledVector(W.dir, 11)); look.y += 0.9; return { pos: g.sceneOf(cam), look: g.sceneOf(look) };
 }
