@@ -41,6 +41,7 @@ const TIGHT_OK = {
   loc_royal_stables: 'the middle of the open stall; the people of the half cloth are set down in front of it, 6 m from the player',
   loc_dice_hall: 'a room: he stands before the dice mat between the pillars, and the camera sees the hall',
   loc_gandhara_stable: 'the open stall of the stables: the mare is led into it, the camera looks out on the wide yard',
+  loc_milk_sellers_yard: 'the lane between two houses, 2 of 8 ways open for 5 m: he stands free and is seen whole; ch11_the_golden_plough was won here on foot (moving it 10 m: after the first APK)',
 };
 
 const server = await serve(Number(process.env.PORT || 0));
