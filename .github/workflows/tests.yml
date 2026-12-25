@@ -130,6 +130,7 @@ jobs:
           node test_comes_goes.mjs
           node test_raw_names.mjs
           node test_press.mjs
+          node test_chase_start.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_apart.mjs
