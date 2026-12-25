@@ -1,0 +1,651 @@
+{
+ "started": "2026-12-25T13:34:34.968Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded, the purse and the market are there",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the market lane has a place (loc_market_lane) and a map blip of kind shop",
+     "ok": false,
+     "detail": {
+      "km": {
+       "x": 9.08,
+       "y": 9.27
+      },
+      "blip": null
+     }
+    },
+    {
+     "name": "four stalls with keepers (built characters as stand-ins)",
+     "ok": true,
+     "detail": [
+      {
+       "id": "food",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "healer",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "smith",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "horse",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      }
+     ]
+    },
+    {
+     "name": "earn: the money goes up, MoneyChanged { amount, reason, total }",
+     "ok": true,
+     "detail": {
+      "m0": 0,
+      "money": 2.02,
+      "mc": [
+       {
+        "amount": 2,
+        "reason": "test reward",
+        "total": 2
+       },
+       {
+        "amount": 0.02,
+        "reason": "test alms",
+        "total": 2.02
+       }
+      ]
+     }
+    },
+    {
+     "name": "earn: a toast \"+2 krishnala\"",
+     "ok": true,
+     "detail": [
+      "+2 nishka",
+      "+2 krishnala"
+     ]
+    },
+    {
+     "name": "can / spend refuse more than the purse holds",
+     "ok": true
+    },
+    {
+     "name": "every price, unit and chapter of the stalls is that of game/items/items.json",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the prompt at a stall: Trade, hold to steal (\"Seen\" while the keeper looks)",
+     "ok": true,
+     "detail": "Trade: Food seller · Hold: steal"
+    },
+    {
+     "name": "the panel shows the stall's goods with prices",
+     "ok": true,
+     "detail": [
+      {
+       "id": "item_meal_odana",
+       "price": "5 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_apupa",
+       "price": "3 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_saktu",
+       "price": "2 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_milk",
+       "price": "1 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_curd",
+       "price": "2 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_honey",
+       "price": "4 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_fruit_jujube",
+       "price": "1 krishnala",
+       "off": false
+      }
+     ]
+    },
+    {
+     "name": "buy: 5 krishnala off the purse, the meal in the satchel",
+     "ok": true,
+     "detail": {
+      "m1": 2.02,
+      "money": 1.97,
+      "before": 2,
+      "after": 3
+     }
+    },
+    {
+     "name": "buy with an empty purse: refused, nothing taken or given",
+     "ok": true,
+     "detail": {
+      "money": 0,
+      "before": 3,
+      "after": 3,
+      "line": "Not enough gold."
+     }
+    },
+    {
+     "name": "the Sell tab lists what the hero carries that the keeper buys",
+     "ok": true,
+     "detail": [
+      {
+       "id": "item_meal_odana",
+       "price": "3 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_apupa",
+       "price": "2 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_saktu",
+       "price": "1 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_honey",
+       "price": "2 krishnala",
+       "off": false
+      },
+      {
+       "id": "item_fruit_jujube",
+       "price": "1 krishnala",
+       "off": false
+      }
+     ]
+    },
+    {
+     "name": "sell: the meal for less than its price (3 of 5 krishnala), out of the satchel",
+     "ok": true,
+     "detail": {
+      "money": 0.03,
+      "before": 3,
+      "after": 2
+     }
+    },
+    {
+     "name": "haggle won: the prices of the day 10 % down",
+     "ok": true,
+     "detail": {
+      "spearP": 1500,
+      "spearH": 1350,
+      "line": "Hm… a little less, for you."
+     }
+    },
+    {
+     "name": "haggle a second time the same day: his last word",
+     "ok": true,
+     "detail": "My last word today."
+    },
+    {
+     "name": "the spear is the hero's (on the horse) before",
+     "ok": true,
+     "detail": [
+      "spear",
+      "mace"
+     ]
+    },
+    {
+     "name": "sell a weapon: used gear at half price, gone from the horse",
+     "ok": true,
+     "detail": {
+      "money": 47.53,
+      "horse": [
+       "mace"
+      ]
+     }
+    },
+    {
+     "name": "buy a weapon: haggled price off, tied to the horse",
+     "ok": true,
+     "detail": {
+      "money": 34.03,
+      "m": 47.53,
+      "horse": [
+       "mace",
+       "spear"
+      ]
+     }
+    },
+    {
+     "name": "the iron sword is shut until chapter 3",
+     "ok": true,
+     "detail": {
+      "id": "item_sword_iron",
+      "price": "13 nishka 50 krishnala",
+      "off": true
+     }
+    },
+    {
+     "name": "iron sword bought: the sword strikes harder (28 / 44)",
+     "ok": true,
+     "detail": {
+      "swords": [
+       "item_sword_copper",
+       "item_sword_iron"
+      ],
+      "dmg": [
+       28,
+       44
+      ]
+     }
+    },
+    {
+     "name": "reed arrows: 20 more in the quiver",
+     "ok": true,
+     "detail": {
+      "a0": 24,
+      "arrows": 44
+     }
+    },
+    {
+     "name": "haggle lost: dearer today (+5 %), the keeper is cross",
+     "ok": true,
+     "detail": {
+      "line": "No. Now it costs more."
+     }
+    },
+    {
+     "name": "theft unseen: a Crime { kind: theft }, not witnessed by the keeper, the thing in the satchel, Dharma -5",
+     "ok": true,
+     "detail": {
+      "cr": {
+       "kind": "theft",
+       "victimId": "econ_food"
+      },
+      "got": "item_meal_odana",
+      "dharma": -5,
+      "d0": 0
+     }
+    },
+    {
+     "name": "theft seen: witnessed, the keeper shouts \"Thief!\" and will not trade today",
+     "ok": true,
+     "detail": {
+      "cr2": {
+       "kind": "theft",
+       "witnessed": true,
+       "victimId": "econ_food"
+      },
+      "bub": [
+       "food says: Put that back! Thief!"
+      ]
+     }
+    },
+    {
+     "name": "the banned keeper's panel stays shut",
+     "ok": true,
+     "detail": [
+      "food says: Hey! Who took my goods?",
+      "press food",
+      "food says: Away, thief! No sale today."
+     ]
+    },
+    {
+     "name": "E: the talk menu of a keeper offers Trade first",
+     "ok": true,
+     "detail": [
+      "m_shop",
+      "m_talk",
+      "m_greet",
+      "m_more"
+     ]
+    },
+    {
+     "name": "alms are paid from the purse (MoneyChanged, reason alms)",
+     "ok": true,
+     "detail": [
+      {
+       "amount": -0.02,
+       "reason": "alms",
+       "total": 20.33
+      }
+     ]
+    },
+    {
+     "name": "saved",
+     "ok": true,
+     "detail": {
+      "slot": "manual_16",
+      "ok": true,
+      "position": {
+       "region": "hastinapura",
+       "x_km": 9.07744,
+       "y_km": 9.27672,
+       "z_m": 4.63,
+       "heading_deg": 91.4
+      },
+      "mission": null,
+      "checkpoint": null,
+      "time": "afternoon"
+     }
+    },
+    {
+     "name": "(the purse and the weapons were changed after the save)",
+     "ok": true,
+     "detail": {
+      "money": 7.5,
+      "kit": {
+       "swords": [
+        "item_sword_copper"
+       ],
+       "long": [
+        "item_mace",
+        "item_spear"
+       ],
+       "shields": [
+        "item_shield_hide"
+       ],
+       "arrows": 44
+      }
+     }
+    },
+    {
+     "name": "load: the purse as saved",
+     "ok": true,
+     "detail": {
+      "saved": 21.7,
+      "now": 21.7
+     }
+    },
+    {
+     "name": "load: the weapons as saved (iron sword, spear, arrows) and on the hero",
+     "ok": true,
+     "detail": {
+      "saved": {
+       "swords": [
+        "item_sword_copper",
+        "item_sword_iron"
+       ],
+       "long": [
+        "item_mace",
+        "item_spear"
+       ],
+       "shields": [
+        "item_shield_hide"
+       ],
+       "arrows": 44
+      },
+      "now": {
+       "swords": [
+        "item_sword_copper",
+        "item_sword_iron"
+       ],
+       "long": [
+        "item_mace",
+        "item_spear"
+       ],
+       "shields": [
+        "item_shield_hide"
+       ],
+       "arrows": 44
+      },
+      "dmg": [
+       28,
+       44
+      ]
+     }
+    },
+    {
+     "name": "load: the satchel as saved",
+     "ok": true,
+     "detail": {
+      "saved": {
+       "item_meal_odana": 4,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_honey": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 5,
+       "item_herb_paste": 1
+      },
+      "now": {
+       "item_meal_odana": 4,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_honey": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 5,
+       "item_herb_paste": 1
+      }
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/economy/desktop_stalls.png",
+     "note": "the market lane: four stalls and their keepers"
+    },
+    {
+     "file": "out/economy/desktop_shop.png",
+     "note": "the food stall's panel (desktop)"
+    },
+    {
+     "file": "out/economy/desktop_sell.png",
+     "note": "the Sell tab"
+    },
+    {
+     "file": "out/economy/desktop_smith.png",
+     "note": "the smith: weapons and arrows, a haggled price"
+    },
+    {
+     "file": "out/economy/desktop_thief.png",
+     "note": "caught stealing: the keeper shouts"
+    }
+   ],
+   "pass": 32
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded, the purse and the market are there",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the market lane has a place (loc_market_lane) and a map blip of kind shop",
+     "ok": true,
+     "detail": {
+      "km": {
+       "x": 9.08,
+       "y": 9.27
+      },
+      "blip": {
+       "pos": {
+        "x": 9.08,
+        "y": 9.27
+       },
+       "kind": "shop"
+      }
+     }
+    },
+    {
+     "name": "four stalls with keepers (built characters as stand-ins)",
+     "ok": true,
+     "detail": [
+      {
+       "id": "food",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "healer",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "smith",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      },
+      {
+       "id": "horse",
+       "keeper": true,
+       "loaded": true,
+       "looking": false,
+       "sees": false,
+       "banned": false,
+       "deal": 1
+      }
+     ]
+    },
+    {
+     "name": "phone: the context button says Trade at a stall",
+     "ok": true,
+     "detail": "Trade"
+    },
+    {
+     "name": "phone: the panel fits the screen and its rows are big (>= 44 px)",
+     "ok": true,
+     "detail": {
+      "top": 10.8046875,
+      "bottom": 349.1953125,
+      "left": 151.5,
+      "right": 711.5,
+      "rows": [
+       50,
+       50,
+       50,
+       50,
+       50,
+       50,
+       50
+      ],
+      "vw": 863,
+      "vh": 360
+     }
+    },
+    {
+     "name": "phone: the action buttons step aside while the panel is open",
+     "ok": true,
+     "detail": [
+      "weapon",
+      "satchel",
+      "quick",
+      "whistle",
+      "more"
+     ]
+    },
+    {
+     "name": "phone: a first tap only chooses the row",
+     "ok": true,
+     "detail": {
+      "sel": 1,
+      "money": 3
+     }
+    },
+    {
+     "name": "phone: bought by touch (3 krishnala, a cake in the satchel)",
+     "ok": true,
+     "detail": {
+      "money": 2.97
+     }
+    },
+    {
+     "name": "phone: the Sell tab by touch",
+     "ok": true,
+     "detail": "sell"
+    },
+    {
+     "name": "phone: the buttons come back",
+     "ok": true,
+     "detail": [
+      "attack",
+      "second",
+      "third",
+      "context",
+      "weapon",
+      "satchel",
+      "quick",
+      "whistle",
+      "more",
+      "patra"
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/economy/phone_stalls.png",
+     "note": "the market lane: four stalls and their keepers"
+    },
+    {
+     "file": "out/economy/phone_shop.png",
+     "note": "the food stall's panel on a phone held sideways"
+    },
+    {
+     "file": "out/economy/phone_sell.png",
+     "note": "the Sell tab on a phone"
+    }
+   ],
+   "pass": 11
+  }
+ },
+ "passed": false
+}
