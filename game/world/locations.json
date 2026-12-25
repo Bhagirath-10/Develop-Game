@@ -3944,34 +3944,6 @@
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
   {
-   "id": "loc_day10_k_fallen",
-   "name": {
-    "en": "Where Bhishma falls, tenth day",
-    "hi": "जहाँ भीष्म गिरे, दसवाँ दिन"
-   },
-   "at": {
-    "poi": "samantapanchaka"
-   },
-   "offset_m": [-105.3, -144.5],
-   "kind": "field",
-   "chapters": [14, 14],
-   "note": "Beside the place of his chariot: he lies on the arrows there while it is told, before the evening at the bed. [DESIGN]"
-  },
-  {
-   "id": "loc_day10_p_fallen",
-   "name": {
-    "en": "Where Bhishma falls, tenth day",
-    "hi": "जहाँ भीष्म गिरे, दसवाँ दिन"
-   },
-   "at": {
-    "poi": "samantapanchaka"
-   },
-   "offset_m": [-79.5, -127.8],
-   "kind": "field",
-   "chapters": [14, 14],
-   "note": "Beside the place of his chariot: he lies on the arrows there while it is told, before the evening at the bed. [DESIGN]"
-  },
-  {
    "id": "loc_day10_k_wheel",
    "name": {
     "en": "The left wheel of Bhishma's chariot",
