@@ -438,6 +438,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_far_bank",
+   "name": {
+    "en": "Beyond the Banganga ford",
+    "hi": "बाणगंगा घाट के पार"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [-77, 141],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the riders wait who come over the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banyan_road_cutting",
    "name": {
     "en": "Road cutting",
