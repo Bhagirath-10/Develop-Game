@@ -1,6 +1,6 @@
 // The ground has no holes: from ten places in the town, at its gates and on the open ground kept for story places, the
 // sky or the land's water is never seen where the camera looks at a built tile's ground.
-//   node preview/test_ground.mjs          (after npm run build)     GROUND_Q=phone,low (tiers)   SITE_DIR: another page
+//   node preview/test_ground.mjs          (after npm run build)     GROUND_Q=phone,low (tiers)   GROUND_STEP=1 (the phone's step)   SITE_DIR: another page
 // How: the sky and the land's water plane are taken out and each view (four ways round) is drawn on two plain colours;
 // what changes is covered by nothing.  A pixel counts when its ray meets the ground (world.heightAt) within 150 m on a
 // built tile.
@@ -21,7 +21,7 @@ const ONLY = (process.env.GROUND_ONLY || '').split(',').filter(Boolean), TIMES =
 for (const Q0 of (process.env.GROUND_Q || 'phone,low').split(',')) for (let turn = 1; turn <= TIMES; turn++) {
   const Q = Q0 + (TIMES > 1 ? ` ${turn}` : '');
   const page = await (await browser.newContext({ viewport: { width: 640, height: 288 } })).newPage(); page.setDefaultTimeout(400000); const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(`http://127.0.0.1:${server.address().port}/?q=${Q0}&encounters=0&dynres=0`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 500 });
+  await page.goto(`http://127.0.0.1:${server.address().port}/?q=${Q0}&encounters=0&dynres=0${process.env.GROUND_STEP ? '&step=' + Number(process.env.GROUND_STEP) : ''}`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 500 });
   // the open grounds of the story places on built tiles, after the town's places: ten in all, or more
   const open = await page.evaluate(() => { const W = window.__preview.game._game.world, s = W.land && W.land.spec; if (!s) return []; const l = [...s.pois.filter((p) => p.clear > 0).map((p) => [p.x, p.y, p.clear]), ...s.spots.filter((q) => q[4] > 0).map((q) => [q[0], q[1], q[4]])]; return l.filter(([x, y]) => W.m.tiles.some((t) => t.x === Math.floor(x) && t.y === Math.floor(y))); });
   const places = [...Object.entries(TOWN), ...open.map((p, i) => [`open_ground_${i + 1}`, p])]; check(`${Q}: ten places or more, open grounds among them`, places.length >= 10 && open.length > 0, { places: places.length, open: open.length });

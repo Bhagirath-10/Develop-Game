@@ -112,6 +112,7 @@ jobs:
           node test_walk_away.mjs
           node test_scene_near.mjs
           node test_edge_colour.mjs
+          node test_paths_first.mjs
           node test_tallies.mjs
           node test_order.mjs
           node test_goal_talks.mjs
