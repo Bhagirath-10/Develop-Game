@@ -205,6 +205,41 @@
       }
     },
 
+    "army": {
+      "description": "Optional (wave 8; preview/src/game/army.js). Whole armies on the field: many figures for a few draw calls; only the people near the hero are real fighters. It is the look of the field: no objective depends on it (the C# runtime has no army). stages: what the armies do in each stage (a stage not named keeps the last state): form = stand in the array, advance, clash = fight where the hero is, push = our side gains ground, hold, fall_back = our line gives way, rout = the foe runs, withdraw = both go back at sunset, night = only the fallen, fallen = the field after the war (the dead lie where the armies stood), camp, none.",
+      "type": "object",
+      "required": ["own", "foe", "stages"],
+      "additionalProperties": false,
+      "properties": {
+        "own": { "$ref": "#/$defs/army_side" },
+        "foe": { "$ref": "#/$defs/army_side" },
+        "front": { "$ref": "#/$defs/location_id", "description": "Where the two fronts meet, when the foe has no 'at'." },
+        "gap_m": { "type": "number", "minimum": 60, "maximum": 2000, "description": "The most room between the fronts when they stand in their arrays (default 320 m)." },
+        "stages": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/local_id" },
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/army_state" },
+              {
+                "type": "object", "required": ["state"], "additionalProperties": false,
+                "properties": {
+                  "state": { "$ref": "#/$defs/army_state" },
+                  "formation": { "enum": ["camp"], "description": "camp: both sides stand about their camps this stage." },
+                  "formation_own": { "$ref": "#/$defs/army_formation" },
+                  "formation_foe": { "$ref": "#/$defs/army_formation" },
+                  "own_morale": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "foe_morale": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "volleys": { "oneOf": [{ "type": "boolean" }, { "const": "hero" }], "description": "false: no arrows over the field; hero: volleys fall where the hero stands (a red ring warns first): keep moving." },
+                  "fall": { "type": "number", "minimum": 0, "maximum": 5, "description": "How fast men fall this stage (default 1)." }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+
     "rewards": { "$ref": "#/$defs/rewards" },
 
     "outcomes": {
@@ -249,6 +284,27 @@
   },
 
   "$defs": {
+    "army_state": { "enum": ["none", "camp", "form", "advance", "clash", "push", "hold", "fall_back", "rout", "withdraw", "night", "fallen"] },
+    "army_formation": { "enum": ["line", "vajra", "krauncha", "garuda", "shyena", "makara", "chakra", "padma", "mandala", "suchi", "shakata", "ardhachandra", "wedge", "column", "camp"], "description": "The array (vyuha) of the epic." },
+    "army_side": {
+      "type": "object", "required": ["side"], "additionalProperties": false,
+      "properties": {
+        "side": { "type": "string", "pattern": "^[a-z_]+$", "description": "Whose army (its colour): pandava, kuru, gandhara, madra, matsya, panchala, sindhu, naga, rakshasa, trigarta, vrishni, manipura, kalinga ..." },
+        "at": { "$ref": "#/$defs/location_id", "description": "Where the army stands in its array (own: the hero's place; the front rank stands ahead_m in front of it)." },
+        "ahead_m": { "type": "number", "minimum": 0, "maximum": 60, "description": "Own side: how far the front rank stands in front of 'at' (default 8: the hero is a few ranks back)." },
+        "formation": { "$ref": "#/$defs/army_formation" },
+        "size": { "type": "integer", "minimum": 10, "maximum": 5000000, "description": "Men in the army (each side's share of the figures)." },
+        "morale": { "type": "number", "minimum": 0, "maximum": 100, "description": "Heart at the start (default 60). The hero's deeds move it; the side with less loses more men and gives ground." },
+        "chariots": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "horse": { "type": "integer", "minimum": 0, "maximum": 300 },
+        "elephants": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "banners": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "act": {
+      "description": "A scene act (preview/src/game/acting_rules.js ACT_IDS, C# PerformAction.Acts): a gesture, a way to stand, sit, kneel or lie, a trade, a bow or a weapon in hand.",
+      "enum": ["idle", "talk", "listen", "nod", "point", "beckon", "stop", "give", "receive", "namaste", "bow_head", "touch_feet", "bless", "vow", "wave", "cheer", "laugh", "weep", "mourn", "sad", "afraid", "cower", "flee", "angry", "stern", "proud", "urgent", "think", "embrace", "kneel", "sit", "lie", "sleep", "dead", "wounded", "bound", "pray", "pray_fire", "teach", "stately", "attend", "shoot_bow", "aim_bow", "hold_bow", "fight", "hold_weapon", "spear_guard", "hold_torch", "drum", "conch", "dance", "wrestle", "carry", "carry_pot", "hammer", "sweep", "draw_water", "sell", "herd", "wash", "row", "cook", "play", "read_scroll", "tend", "proclaim", "ride", "drive", "held", "grip", "fist", "palm"]
+    },
     "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
     "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "payoff_id": { "type": "string", "pattern": "^po_[a-z0-9_]+$" },
@@ -426,7 +482,7 @@
       "additionalProperties": false,
       "properties": {
         "do": {
-          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area"]
+          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area", "perform"]
         },
         "id": { "type": "string", "description": "Entity id given to what is spawned, or the id of the thing the action works on." },
         "npc": { "$ref": "#/$defs/npc_id" },
@@ -446,7 +502,10 @@
         "hour": { "type": "number", "minimum": 0, "maximum": 24 },
         "text": { "$ref": "#/$defs/text" },
         "task": { "enum": ["idle", "stand_guard", "walk_to", "follow_player", "flee", "fight_player", "train_archery", "work", "sit", "pray_at_fire", "sleep"] },
-        "outfit": { "$ref": "#/$defs/outfit" }
+        "outfit": { "$ref": "#/$defs/outfit" },
+        "act": { "$ref": "#/$defs/act", "description": "perform: what the person does (a gesture, kneeling, the bow drawn, his trade ...)." },
+        "target": { "type": "string", "description": "perform: who he faces while he acts (an entity id, a roster id, or 'hero')." },
+        "loop": { "type": "boolean", "description": "perform: keep the act until another perform or the mission's end (the default when no seconds are given)." }
       }
     },
 
@@ -466,6 +525,9 @@
           "default": "restart_line"
         },
         "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
+        "hero_at": { "$ref": "#/$defs/location_id", "description": "cutscene: where the player stands while it is played (else where he is)." },
+        "car_away": { "type": "boolean", "description": "with hero_at: his chariot waits behind him turned away from the scene, ready to drive off." },
+        "from_afar": { "type": "boolean", "description": "cutscene: the player watches the speakers from far away; else one who is far off is set beside the others." },
         "lines": {
           "type": "array", "minItems": 1,
           "items": {
@@ -474,10 +536,20 @@
             "additionalProperties": false,
             "properties": {
               "speaker": { "type": "string", "description": "npc_ id, 'hero', or 'narrator'." },
+              "to": { "type": "string", "description": "Who the line is said to (npc_ or p_ id), when it is not the next other speaker: the camera looks over his shoulder." },
               "text": { "$ref": "#/$defs/text" },
               "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
               "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
-              "anim": { "type": "string" }
+              "anim": { "$ref": "#/$defs/act", "description": "The speaker's act for this line (else one is read from the line and its mood: preview/src/game/acting_rules.js)." },
+              "view": { "type": "string", "description": "In a cutscene: the camera shows this instead of the speaker's face: the id of a prop or a person the mission spawned, or a place (the burning house, the whole fight). In a line of the narrator a person is shown by his face (with view_m: from that far back)." },
+              "shot": { "enum": ["wide", "close", "low", "two"], "description": "How the camera shows the speaker in a cutscene (else: the first line wide, then two close, one wide): low = from the knee up with the sun behind him; two = from the side, the speaker and his listener. With view: the speaker in front, the person of view small behind him." },
+              "hand": { "type": "string", "description": "In a cutscene: the camera shows the right hand of this person, not a face." },
+              "view_m": { "type": "number", "exclusiveMinimum": 0, "description": "How far back the camera stands from the thing of view." },
+              "shake": { "type": "boolean", "description": "The camera shakes while this line is said (with view)." },
+              "acts": {
+                "type": "array", "description": "What others do while this line is said.",
+                "items": { "type": "object", "required": ["id", "act"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "act": { "$ref": "#/$defs/act" }, "near": { "type": "number", "description": "He stands that many metres from the target." }, "side": { "type": "boolean", "description": "With near: he stands with his left side to the target (held by the arm)." }, "hold": { "enum": ["tree"], "description": "A torn-out tree in his fist while the line is said." }, "target": { "type": "string" }, "seconds": { "type": "number", "exclusiveMinimum": 0 } } }
+              }
             }
           }
         },
