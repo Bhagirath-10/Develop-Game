@@ -67,7 +67,17 @@ const W = {
   dice_caught: ['Caught! A nut from his palm.', 'पकड़ा! हथेली से दाना।'], dice_slipped: ['He slipped a nut in. Watch his hand.', 'उसने दाना सरका दिया। हाथ देखो।'], dice_clean: ['His hand was empty. You lose.', 'उसका हाथ खाली था। तुम हारे।'],
   h_hands: ['Follow the nut.', 'दाने पर नज़र रखें।'], q_hands: ['Where is the nut?', 'दाना कहाँ है?'], hand_l: ['This hand', 'यह हाथ'], hand_r: ['That hand', 'वह हाथ'], sash: ['His belt', 'कमरबंद'],
   hands_ok: ['There it is.', 'यह रहा।'], hands_bad: ['No. Watch when his hands meet.', 'नहीं। हाथ मिलें तब देखो।'],
+  // the fail card's tip after a lost game (fail_tips.js): by the question of the last lost round, else by the game and its picture
+  t_q_dog: ['Look for toes and claws.', 'उँगलियाँ और नाखून देखो।'], t_q_run: ['Long steps mean it ran.', 'लंबे क़दम: वह दौड़ा।'], t_q_fresh: ['Sharp edges are fresh.', 'साफ़ किनारे: ताज़ा।'],
+  t_q_away: ['The toes show the way.', 'आगे का सिरा राह दिखाता है।'], t_q_pin: ['Watch which pin shakes.', 'देखो, कौन-सी कील हिलती है।'], t_q_strap: ['Look for the torn strap.', 'फटा हुआ पट्टा खोजो।'],
+  t_q_spoke: ['Look at every spoke, one by one.', 'हर अरा एक-एक कर देखो।'], t_pick: ['Look at all three first.', 'पहले तीनों को देखो।'],
+  t_heave_iron: ['Let go when the iron is orange.', 'लोहा नारंगी हो, तब छोड़ो।'], t_heave_fit: ['Let go when hub and axle meet.', 'नाभि धुरी से मिले, तब छोड़ो।'], t_heave: ['Let go in the gold.', 'सुनहरे निशान में छोड़ो।'],
+  t_beat: ['Strike when the ring closes.', 'घेरा सिमटे, तब मारो।'], t_steady: ['Hold, let go. Stay in the gold.', 'दबाओ, छोड़ो। सुनहरे में रखो।'], t_hush: ['Stop when it looks up.', 'वह सिर उठाए, तो रुको।'], t_hush_rope: ['Stop when he turns.', 'वह मुड़े, तो रुको।'],
+  t_grapple: ['He pushes: pull. He pulls: push.', 'वह धकेले तो खींचो, खींचे तो धकेलो।'], t_grapple_bull: ['Push against his head.', 'उसके सिर के उलटे ज़ोर लगाओ।'],
+  t_dice: ['Take what counts out in fours.', 'चार-चार में पूरी मुट्ठी लो।'], t_hands: ['Watch when his hands meet.', 'हाथ मिलें, तब देखो।'], t_recite: ['Say the words in order.', 'शब्द क्रम से बोलो।'],
 };
+// the tip for a lost game: 'q_dog' (a question of the pictures), 'heave_iron' (game_picture), 'recite'
+export const lostTip = (lang, game) => { const k = ['t_' + game, 't_' + String(game).split('_')[0], /^q_/.test(game) ? 't_pick' : ''].find((x) => W[x]); return k ? sg(lang, k) : ''; };
 export const sg = (lang, k, o) => {
   const v = W[k]; let s = v ? v[lang === 'hi' ? 1 : 0] : k;
   if (o) for (const [a, b] of Object.entries(o)) s = s.replace('{' + a + '}', b);

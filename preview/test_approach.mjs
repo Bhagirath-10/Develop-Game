@@ -81,6 +81,7 @@ async function open(name, ctxOpts) {
     const def = await cam.load(a.id); if (!def) return { err: 'no mission file' };
     // its preps: passed only when the step says so (a jump to a later chapter counts every earlier one as done)
     for (const ap of def.approaches || []) for (const p of ap.prep_missions || []) { g.runner.log.passed.delete(p); g.flags.delete(p + '.done'); }
+    g.runner.log.passed.delete(a.id); g.flags.delete(a.id + '.done');          // (nor is this one passed: chapter 8 before had passed the Naga village of chapter 6, and its prep was off the map)
     for (const p of a.passed || []) { g.runner.log.markPassed(p, { test: true }); g.flags.set(p + '.done', true); }
     cam.register(def); g.triggers.missions[a.id] = def; g.def = def;
     P.ui.skipToPlay();
@@ -145,6 +146,7 @@ async function partDesktop() {
   check('arrows move the focus', (await plan('focus')) === 2);
   await page.keyboard.press('Enter');
   await waitFor('the talk way begins', async () => (await M()).stage === 'parley_ride', 30000);
+  await waitFor('the elder is at the foot of the hill (it gets dark first)', async () => (await M()).npcs.some((n) => n.id === 'elder_hill'), 30000).catch(() => {});
   m = await M();
   check('Talk them down: its own stage (ride to the elder), the choice kept, +4 Dharma', m.stage === 'parley_ride' && m.approach === 'talk_terms' && m.dharma - before === 4 && !m.card, { stage: m.stage, approach: m.approach, d: m.dharma - before });
   check('the elder waits at the foot of the hill; the gate watch stands, no fight', m.npcs.some((n) => n.id === 'elder_hill') && m.npcs.some((n) => n.id === 'gate_watch') && !m.npcs.some((n) => n.task === 'fight_player'), m.npcs.map((n) => n.id + ':' + n.task));

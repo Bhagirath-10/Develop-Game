@@ -60,7 +60,7 @@ for (const k of ['standard', 'physical', 'lambert']) THREE.ShaderLib[k].uniforms
     vec3 faceL = diffuseColor.rgb * phFaceCol.rgb * ( faceD * faceN * phFaceAt.w );
     if ( phFaceDir.w > 0.0 ) {          // only what is missing: a light skin or a white cloth that can be seen already gets little or none of it
       faceL = mix( vec3( dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * phFaceCol.rgb / max( dot( phFaceCol.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-3 ), faceL, 0.55 );          // (its own colour, the moon's or the fire's, before the skin's: a brown skin turned orange under the moon)
-      float faceA = dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ), faceR = max( 0.0, phFaceDir.w * ( 0.25 + 0.75 * faceN ) * clamp( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 7.0, 0.25, 1.4 ) - dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) );          // (less on the side away from it and on a black beard: with one brightness for all of him he was a man of clay)
+      float faceA = dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ), faceO = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), faceR = max( 0.0, phFaceDir.w * ( 0.25 + 0.75 * faceN ) * clamp( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 12.0, 0.25, 0.96 ) - faceO ) * ( 1.0 - smoothstep( 0.045, 0.075, faceO ) );          // (less on the side away from it and on a black beard: with one brightness for all of him he was a man of clay)
       faceL *= faceR / ( faceA + faceR + 1e-5 );
     }
     outgoingLight += faceL;
