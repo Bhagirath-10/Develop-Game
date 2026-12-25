@@ -94,7 +94,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | 25 | A black pyramid at the camp | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 26 | Yesterday's job card stays | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 27 | "What next" over the hero | fixed and checked | feel (24 Dec (1 of 52 red)) | – | it is one line now, no card |
-| 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
+| 28 | Faces nearly black | fixed, half of it with a check | `test_thermal.mjs` (the light comes from the sun's side on every step) | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
 | 29 | The seller shows his back | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 30 | Lamp flames in the air | fixed and checked | flames (24 Dec) **x** | – | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). 77 story places with 1,163 flames and the things of the missions: under each stands what holds it |
 | 31 | The blouse shows through the veil | waits for the big run | market (23 Dec) | – |  |
