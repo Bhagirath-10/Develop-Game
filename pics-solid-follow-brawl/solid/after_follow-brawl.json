@@ -1,0 +1,384 @@
+{
+ "started": "2026-12-25T01:04:24.002Z",
+ "fix": true,
+ "parts": {
+  "follow": {
+   "total": 0,
+   "seconds": 21.4,
+   "samples": 541,
+   "by": {},
+   "exempt": {},
+   "events": []
+  },
+  "brawl_wall": {
+   "total": 0,
+   "seconds": 17.4,
+   "samples": 413,
+   "by": {},
+   "exempt": {},
+   "events": [],
+   "down": 4,
+   "lies": {
+    "counts": {
+     "eased": 86,
+     "placed": 0,
+     "laid": 4,
+     "wall": 0
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_3",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     },
+     {
+      "id": "mission:solid_5",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.22,
+      "boneLen": 1.66,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  },
+  "brawl_lane": {
+   "total": 3,
+   "seconds": 17.9,
+   "samples": 377,
+   "by": {
+    "camera/head": {
+     "count": 1,
+     "seconds": 0.7,
+     "worstCm": 22.6,
+     "worst": {
+      "type": "camera/head",
+      "a": "camera",
+      "b": "mission:solid_4",
+      "cm": 22.6,
+      "s": 0.7,
+      "from": 1.12,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7004,
+       "y_km": 9.1619,
+       "y": 6.32
+      },
+      "names": [
+       "camera",
+       "mission:solid_4"
+      ]
+     }
+    },
+    "person/fallen": {
+     "count": 2,
+     "seconds": 1.21,
+     "worstCm": 21.2,
+     "worst": {
+      "type": "person/fallen",
+      "a": "mission:solid_4",
+      "b": "mission:solid_5",
+      "cm": 21.2,
+      "s": 0.68,
+      "from": 15.14,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.7001,
+       "y_km": 9.1617,
+       "y": 4.95
+      },
+      "names": [
+       "solid_bandit",
+       "solid_bandit"
+      ]
+     }
+    }
+   },
+   "exempt": {},
+   "events": [
+    {
+     "type": "camera/head",
+     "a": "camera",
+     "b": "mission:solid_4",
+     "cm": 22.6,
+     "s": 0.7,
+     "from": 1.12,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7004,
+      "y_km": 9.1619,
+      "y": 6.32
+     },
+     "names": [
+      "camera",
+      "mission:solid_4"
+     ]
+    },
+    {
+     "type": "person/fallen",
+     "a": "mission:solid_4",
+     "b": "mission:solid_5",
+     "cm": 21.2,
+     "s": 0.68,
+     "from": 15.14,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7001,
+      "y_km": 9.1617,
+      "y": 4.95
+     },
+     "names": [
+      "solid_bandit",
+      "solid_bandit"
+     ]
+    },
+    {
+     "type": "person/fallen",
+     "a": "mission:solid_4",
+     "b": "mission:solid_6",
+     "cm": 13.3,
+     "s": 0.53,
+     "from": 6.14,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.7006,
+      "y_km": 9.1617,
+      "y": 4.95
+     },
+     "names": [
+      "solid_bandit",
+      "solid_bandit"
+     ]
+    }
+   ],
+   "down": 5,
+   "lies": {
+    "counts": {
+     "eased": 148,
+     "placed": 3,
+     "laid": 5,
+     "wall": 35,
+     "beast": 14
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.6,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.21,
+      "boneLen": 1.67,
+      "len": 1.94
+     },
+     {
+      "id": "mission:solid_3",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.11,
+      "boneLen": 1.56,
+      "len": 1.73
+     },
+     {
+      "id": "mission:solid_4",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_6",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.12,
+      "boneLen": 1.56,
+      "len": 1.73
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 21.4,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: a place from where the companion is seen 30 m ahead",
+   "ok": true,
+   "detail": [
+    4,
+    1
+   ],
+   "counted": true
+  },
+  {
+   "name": "follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)",
+   "ok": true,
+   "detail": {
+    "maxSeen": 0.38,
+    "back": 5.6,
+    "frames": 219,
+    "seenFrames": 219,
+    "inPicture": 219,
+    "left": 5
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: men went down in the fight",
+   "ok": true,
+   "detail": 4,
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 17.4,
+    "by": {},
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_wall: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 5,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "total": 3,
+    "seconds": 17.9,
+    "by": {
+     "camera/head": "1 (0.7 s, worst 22.6 cm)",
+     "person/fallen": "2 (1.21 s, worst 21.2 cm)"
+    },
+    "exempt": {}
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "camera/head": "1 (0.7 s, worst 22.6 cm)",
+    "person/fallen": "2 (1.21 s, worst 21.2 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  },
+  {
+   "file": "out/solid/after_brawl_wall.png",
+   "note": "six foes, the hero's back to a wall"
+  },
+  {
+   "file": "out/solid/after_brawl_wall_eye.png",
+   "note": "the same at eye height"
+  },
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  },
+  {
+   "file": "out/solid/after_brawl_lane_eye.png",
+   "note": "the same at eye height"
+  }
+ ],
+ "errors": [],
+ "seconds": 286,
+ "passes": 13,
+ "failed": true
+}
