@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch15_outside_the_wh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch15_outside_the_wheel_p/outside,ch13_prep_check_fords/mugger,ch12_the_spies_return/trigarta_riders,ch12_the_cattle_raid/the_slingers,ch11_the_gandharva_grove/p_second_wave,ch11_the_cattle_expedition/the_pursuit,ch11_shadow_on_the_forest_road_k/the_hunted"
+   }
+  }
+ ]
+}
