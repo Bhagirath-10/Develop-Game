@@ -6,6 +6,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), TYPES = (process.env.TYPES || 'defend,survive').split(','), ONLY = (process.env.GOALS || '').split(/[;,]/).filter(Boolean);
+const PICS = (process.env.PICS || '').split(',').filter(Boolean).map(Number), OUT = path.join(HERE, 'out/idle_goals'); if (PICS.length) fs.mkdirSync(OUT, { recursive: true });          // (PICS=10,20,40: a picture so many seconds after the goal began)
 const next = (S, n) => (Array.isArray(n) ? n : [n]).map((x) => (x && x.goto) || x).filter((x) => S.has(x));
 const wayTo = (m, st) => { const S = new Map(m.stages.map((x) => [x.id, x])), from = new Map([[m.start_stage || m.stages[0].id, null]]); for (const id of from.keys()) for (const t of next(S, S.get(id).next)) if (!from.has(t)) from.set(t, id); const way = []; for (let id = from.get(st); id; id = from.get(id)) way.unshift(id); return way; };
 if (!process.env.PART && !ONLY.length && !process.env.LIST) { console.log('a measurement, not a check: PASSED without looking (give PART=1/4 or GOALS=...)'); process.exit(0); }
@@ -26,7 +27,7 @@ if (process.env.LIST) { for (const x of list) console.log(`${x.at} ${x.sec} s`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), server = await serve(0), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let page = null, ctx = null, open = null, bad = 0; const t00 = Date.now();
 async function pageFor(m, chapter, side) {
-  if (open === m) return; if (ctx) await ctx.close().catch(() => {}); ctx = await browser.newContext({ viewport: { width: 640, height: 300 }, hasTouch: true }); page = await ctx.newPage(); page.setDefaultTimeout(120000);
+  if (open === m) return; if (ctx) await ctx.close().catch(() => {}); ctx = await browser.newContext({ viewport: PICS.length ? { width: 960, height: 440 } : { width: 640, height: 300 }, hasTouch: true }); page = await ctx.newPage(); page.setDefaultTimeout(120000);
   await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${m}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
   await page.evaluate(({ chapter, side }) => { const W = window.__preview, g = W.game._game; g.progress.chapter = Number(chapter) || g.progress.chapter; if (side) g.flags.set('dharma.side', side);
     W.game.autopilot({ simPerFrame: 2, realMsPerFrame: 220, stuckSimS: 1e9, retries: 0 });
@@ -69,7 +70,7 @@ async function pageFor(m, chapter, side) {
   }, { chapter, side }); open = m;
 }
 for (const x of list) {
-  const t0 = Date.now(); let R = null;
+  const t0 = Date.now(); let R = null, shot = 0;
   try {
     await pageFor(x.m, x.chapter, x.side);
     await page.evaluate(async ({ x }) => {
@@ -80,9 +81,9 @@ for (const x of list) {
       if (x.place) W.game.teleport(x.place, 2); if (!at(x.stage)) W.game.army().jump(x.stage); g.autopilot.paused = true; await wait(600); await quiet();          // (his clock stands till everybody is loaded: the goal is looked at from its first second)
       window.__idle.on = { goal: x.goal, stage: x.stage, place: x.place, r: x.r, sec: x.sec, t: 0, gap: 0, gapAt: [0, 0], blows: 0, what: {}, pos: new Map(), foe: 1e9 }; g.autopilot.paused = false;
     }, { x });
-    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
+    for (;;) { R = await page.evaluate(() => { const J = window.__idle.on; return J ? { end: J.end, since: J.since, t: J.t, first: J.first, gap: J.gap, gapAt: J.gapAt, len: J.len, lost: J.lost, dead: J.dead, blows: J.blows, what: J.what, seat: J.seat, beside: J.beside, ward: J.ward, round: J.round, sent: (window.__preview.game._game.sys.foesCome || { log: [] }).log.slice(-6), foe: J.foe < 1e8 ? Math.round(J.foe) : null } : null; }); while (R && R.since && PICS.length > shot && R.t - R.since >= PICS[shot]) await page.screenshot({ path: path.join(OUT, `${x.at.replace(/\//g, '-')}_${PICS[shot++]}.jpg`), type: 'jpeg', quality: 75 }); if (!R || R.end || Date.now() - t0 > 420000) break; await sleep(300); }
   } catch (e) { R = { end: 'error: ' + String(e && e.message || e).slice(0, 160) }; open = null; }
   const n = (v) => (typeof v === 'number' ? Math.round(v) : v), ran = R && R.len !== undefined; if (!ran) bad++;
-  console.log('idle ' + JSON.stringify({ at: x.at, type: x.type, sec: x.sec, ran: ran ? n(R.len) : null, first: ran ? (R.first === undefined ? 'never' : n(R.first)) : null, nothing: ran ? n(R.gap) : null, from_to: ran ? R.gapAt.map(n) : null, end: R && R.end, dead_at: R && R.dead, blows: R && R.blows, nearest_foe_m: R && R.foe, seat: R && R.seat, beside: R && R.beside, ward: R && R.ward, round: R && R.round, what: R && R.what && Object.fromEntries(Object.entries(R.what).map(([k, v]) => [k, Math.round(v * 10) / 10])), params: x.params, stage_fails: x.fails, flags: x.flags, text: x.text, real_s: Math.round((Date.now() - t0) / 1000) }));
+  console.log('idle ' + JSON.stringify({ at: x.at, type: x.type, sec: x.sec, ran: ran ? n(R.len) : null, first: ran ? (R.first === undefined ? 'never' : n(R.first)) : null, nothing: ran ? n(R.gap) : null, from_to: ran ? R.gapAt.map(n) : null, end: R && R.end, dead_at: R && R.dead, blows: R && R.blows, nearest_foe_m: R && R.foe, sent: R && R.sent, seat: R && R.seat, beside: R && R.beside, ward: R && R.ward, round: R && R.round, what: R && R.what && Object.fromEntries(Object.entries(R.what).map(([k, v]) => [k, Math.round(v * 10) / 10])), params: x.params, stage_fails: x.fails, flags: x.flags, text: x.text, real_s: Math.round((Date.now() - t0) / 1000) }));
 }
 await browser.close(); server.close?.(); console.log(`${bad ? 'FAILED' : 'PASSED'}: ${list.length - bad} of ${list.length} goals ran, in ${Math.round((Date.now() - t00) / 60000)} minutes`); process.exit(bad ? 1 : 0);
