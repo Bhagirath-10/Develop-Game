@@ -17,6 +17,7 @@ import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED }
 import { MOVES, applyPose, skipped } from './body.js';
 import { saddleOf, sitOn, wearRiding, swayRiding } from './riding.js';
 import { groundKind } from '../../render/groundlife.js';
+import { solidAt } from './mountcollide.js';
 import { RQ } from '../../render/quality.js';
 import './rides_words.js';
 
@@ -171,7 +172,7 @@ export class Rides {
         pos = h.freeSpot(post ? post.p.clone().add(V(Math.sin(post.rot) * 1.4, 0, Math.cos(post.rot) * 1.4)) : centre, 10, 1.4); yaw = post ? post.rot + Math.PI / 2 : Math.atan2(s.pos.x - pos.x, s.pos.z - pos.z) + 1.4;
         R.post = post ? post.p : null;
       } else {
-        const route = this.findRoad(centre, role === 'cart' ? 45 : 60);
+        const route = await this.road(centre, role === 'cart' ? 45 : 60, role === 'cart') || (role === 'cart' ? await this.road(centre, 26, true) : null);
         if (!route) return null;
         R.route = route; pos = route.a.clone(); yaw = Math.atan2(route.b.x - route.a.x, route.b.z - route.a.z);
       }
@@ -230,8 +231,26 @@ export class Rides {
     }
     return best;
   }
+  // is there room for the whole of it on the stretch from a along d, not only for the line down its middle: no wall beside it, no stall,
+  // coop or trunk in its way, and at both ends the place to turn (a carter's cart stood in a wall for three seconds and in a
+  // chicken coop for six: run ro_brawl of 25 December, the lane of brawl_lane)
+  roomy(a, d, len, cart) {
+    const h = this.h, w = h.world, half = cart ? 0.95 : 0.5, nose = cart ? CHARIOT.poleTo + 1.4 : 1.4, back = 1, p = V(), q = V();
+    for (let k = -back; k <= len + nose; k += 0.6) { p.copy(a).addScaledVector(d, k); if (solidAt(w, p, half)) return false; }
+    // (four metres at a time, each from the ground there: one long line went over the walls of a lower lane.  And back again: from inside a
+    // house its walls are not seen)
+    for (let k = -back; k < len + nose; k += 4) for (const s of [half, half / 2, 0, -half / 2, -half]) { p.copy(a).addScaledVector(d, k); p.x += d.z * s; p.z -= d.x * s; p.y = w.heightAt(p, false) ?? a.y; if (h.wallAhead(p, d, 4.2)) return false; p.addScaledVector(d, 4.2); p.y = w.heightAt(p, false) ?? a.y; if (h.wallAhead(p, q.copy(d).negate(), 4.2)) return false; }
+    for (const e of [0, len]) for (let i = 0; i < 12; i++) {
+      q.set(Math.sin(i * Math.PI / 6), 0, Math.cos(i * Math.PI / 6)); p.copy(a).addScaledVector(d, e); p.y = w.heightAt(p, false) ?? a.y;
+      if (h.wallAhead(p, q, nose + 0.3)) return false; if (solidAt(w, p.addScaledVector(q, nose - half + 0.3), half)) return false;
+    }
+    return true;
+  }
   // a straight stretch of road (packed ground) near p, clear of walls and water: { a, b } (scene)
-  findRoad(p, len) {
+  findRoad(p, len, cart = false) { const L = this.roads(p, len, cart); let r; do r = L.next(); while (!r.done); return r.value; }
+  // the same a little at a time, so that no picture waits for it (null too when the map's centre moved meanwhile: tried again later)
+  async road(p, len, cart) { const L = this.roads(p, len, cart), n = this.moves0; for (;;) { const t = performance.now(); let r; do r = L.next(); while (!r.done && performance.now() - t < 2); if (this.moves0 !== n) return null; if (r.done) return r.value; await new Promise((ok) => setTimeout(ok, 16)); } }
+  * roads(p, len, cart) {
     const h = this.h, w = h.world; let best = null, bs = -1;
     for (let i = 0; i < 18; i++) {
       const ang = i * 2.39996, r = 4 + (i % 6) * 7;
@@ -242,7 +261,7 @@ export class Rides {
         const yaw = k * Math.PI / 4 + i * 0.1; const d = V(Math.sin(yaw), 0, Math.cos(yaw));
         let sc = onRoad ? 2 : 0, ok = true;
         for (let j = 1; j <= 5 && ok; j++) { _b.copy(a).addScaledVector(d, (len * j) / 5); const yy = w.heightAt(_b, false); if (yy === null || h.moves.waterDepth(_b) > 0.3) ok = false; else if (groundKind(w, _b, yy) === 'packed') sc++; }
-        if (!ok || sc <= bs || h.wallAhead(a, d, len)) continue;        // the ray last: only for a better stretch
+        yield; if (!ok || sc <= bs || h.wallAhead(a, d, len) || !this.roomy(a, d, len, cart)) continue;        // the rays last: only for a better stretch
         bs = sc; best = { a: a.clone(), b: a.clone().addScaledVector(d, len), toB: true };
       }
       if (bs >= 5) break;
@@ -359,7 +378,7 @@ export class Rides {
     R.wallT -= dt;
     if (R.wallT <= 0 && x.speed > 0.2) {
       R.wallT = 0.4; const ahead = _b.copy(x.pos).addScaledVector(fwd, len + 0.8);
-      if (h.wallAhead(x.pos, fwd, len + 0.8) || h.treeAt(ahead, 0.3) || h.moves.waterDepth(ahead) > 0.5 || h.world.heightAt(ahead, false) === null) { rt.toB = !rt.toB; want = 0; }
+      if (h.wallAhead(x.pos, fwd, len + 0.8) || h.treeAt(ahead, 0.3) || solidAt(h.world, ahead, R.kind === 'cart' ? 0.95 : 0.5) || h.moves.waterDepth(ahead) > 0.5 || h.world.heightAt(ahead, false) === null) { rt.toB = !rt.toB; want = 0; }
     }
     x.speed += (want - x.speed) * Math.min(1, dt * 2);
     x.pos.addScaledVector(fwd, x.speed * dt);
@@ -391,6 +410,7 @@ export class Rides {
     });
   }
   shift(d) {
+    this.moves0 = (this.moves0 || 0) + 1;
     const m = this.h.mount;
     for (const R of this.list) {
       if (R.x && R.x !== m.horse && R.x !== m.chariot) R.x.pos.add(d);
