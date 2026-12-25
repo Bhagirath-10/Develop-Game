@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-side_re_deer_on_the",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "side_re_deer_on_the_field:0/side_re_stuck_wheel:0/side_w_singing_suta:0"
+   }
+  }
+ ]
+}
