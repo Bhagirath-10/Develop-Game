@@ -36,6 +36,10 @@ function poll() {
     const p = st.packs.get(q.id); if (!p) continue;
     const was = p.state;
     p.state = String(q.state || 'waiting'); if (!p.seen.includes(p.state)) p.seen.push(p.state); p.got = Number(q.got) || 0; p.bytes = Number(q.bytes) || p.bytes; p.error = q.error || null;
+    // the phone is full: the app says so in Android's words and tries again by itself.  Over once the pack goes on by more than a last few kB
+    const full = p.state !== 'ready' && /ENOSPC|EDQUOT|No space left/i.test(p.error || '');
+    if (!full) p.fullAt = null; else if (p.state === 'waiting' || p.fullAt == null) p.fullAt = p.got;
+    p.full = full && p.got < p.fullAt + 2e6;
     if (p.state === 'ready' && was !== 'ready') arrive(q.id);
   }
   if ([...st.packs.values()].every((p) => p.state === 'ready')) { clearInterval(st.timer); st.timer = 0; }
@@ -110,7 +114,7 @@ export const content = {
   state() {
     const packs = [...st.packs.values()].map((p) => ({ ...p, seen: p.seen.slice() }));
     const bytes = packs.reduce((s, p) => s + p.bytes, 0), got = packs.reduce((s, p) => s + (p.state === 'ready' ? p.bytes : Math.min(p.got, p.bytes)), 0);
-    return { split: st.split, bridge: st.bridge, online: st.online, packs, ready: st.split ? packs.every((p) => p.state === 'ready') : true,
+    return { split: st.split, bridge: st.bridge, online: st.online, full: packs.some((p) => p.full), packs, ready: st.split ? packs.every((p) => p.state === 'ready') : true,
       fraction: bytes ? got / bytes : 1, bytes, got, waiting: [...st.waits.entries()].map(([id, l]) => [id, l.length]), rest: st.rest.size,
       standIns: st.standIns.slice(-40), arrived: st.arrived.slice() };
   },
