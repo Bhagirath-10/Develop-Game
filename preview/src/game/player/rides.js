@@ -47,6 +47,7 @@ function loadBullock(base, world) {
   if (bullockSrc) return bullockSrc;
   const have = world.animals && world.animals.src && world.animals.src.get('bullock');
   bullockSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/bullock.glb', ok, undefined, fail));
+  bullockSrc.catch(() => { bullockSrc = null; });
   return bullockSrc;
 }
 

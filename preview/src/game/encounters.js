@@ -140,7 +140,7 @@ const NEAR_M = [60, 120], HINT_M = 40, MEET_M = 16, TALK_M = 4.2, AWAY_M = 60, G
 
 // ------------------------------------------------------------ cheap shared things: the props and animals, the plume
 const cache = new Map();
-function loadGlb(url) { if (!cache.has(url)) cache.set(url, new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no))); return cache.get(url); }
+function loadGlb(url) { if (!cache.has(url)) { const p = new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no)); cache.set(url, p); p.catch(() => cache.delete(url)); } return cache.get(url); }
 let puffTex = null;
 function puffTexture() {
   if (puffTex) return puffTex;
