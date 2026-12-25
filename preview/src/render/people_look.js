@@ -13,6 +13,7 @@
 // into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.34, y: 0.92, z: 1.6, w: 1.8 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
 const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, joined: 9 };
 const N = 256;
@@ -25,8 +26,8 @@ function noise(cx, cy, seed) {
 let tex = null;
 function noisePicture() {
   if (tex) return tex;
-  const d = new Uint8Array(N * N * 4), A = [[5, 5, 11], [11, 11, 23], [23, 23, 47], [47, 47, 95], [96, 96, 5]].map((q) => noise(...q)), W = noise(3, 4, 77), F1 = noise(9, 2, 31), F2 = noise(19, 3, 53), S1 = noise(128, 5, 7), S2 = noise(61, 3, 71), S3 = noise(23, 2, 19);
-  const fold = (u, v) => { const w = u + (W(u, v) - 0.5) * 0.09; const a = F1(w, v), b = F2(w, v); return 0.68 * (1 - Math.abs(2 * a - 1)) + 0.32 * b; };
+  const d = new Uint8Array(N * N * 4), A = [[5, 5, 11], [11, 11, 23], [23, 23, 47], [47, 47, 95], [96, 96, 5]].map((q) => noise(...q)), W = noise(3, 4, 77), F0 = noise(4, 2, 13), F1 = noise(9, 2, 31), F2 = noise(19, 3, 53), S1 = noise(128, 5, 7), S2 = noise(61, 3, 71), S3 = noise(23, 2, 19);
+  const fold = (u, v) => { const w = u + (W(u, v) - 0.5) * 0.09; const a = F1(w, v), b = F2(w, v); return 0.45 * F0(w, v) + 0.38 * (1 - Math.abs(2 * a - 1)) + 0.17 * b; };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const u = i / N, v = j / N, k = (j * N + i) * 4; let r = 0, z = 0; A.forEach((f, q) => { const w = 0.5 ** (q * 0.75); r += f(u, v) * w; z += w; });
     d[k] = Math.min(255, Math.max(0, ((r / z - 0.5) * 1.9 + 0.5) * 255)); const h = fold(u, v), s = (fold(u + 1.5 / N, v) - fold(u - 1.5 / N, v)) * 3.2; d[k + 1] = Math.min(255, Math.max(0, (s + 0.5) * 255)); d[k + 2] = h * 255;
@@ -36,7 +37,7 @@ function noisePicture() {
   tex.clone = () => tex;          // (a material's copy of the uniforms takes this one, not a second picture on the card)
   return tex;
 }
-for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniforms; u.plNoise = { value: noisePicture() }; u.plOn = { value: LOOK }; }
+for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniforms; u.plNoise = { value: noisePicture() }; u.plOn = { value: LOOK }; TUNE.forEach((t, i) => { u['plT' + i] = { value: t }; }); }
 {
   const C = THREE.ShaderChunk;
   C.color_pars_vertex = '#ifdef PEOPLE_LOOK\nattribute vec4 pl;\nvarying vec4 vPL;\nvarying vec3 vPLp;\nvarying vec3 vPLn;\n#endif\n' + C.color_pars_vertex;
@@ -52,6 +53,9 @@ for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniform
   C.color_pars_fragment = `#ifdef PEOPLE_LOOK
 uniform sampler2D plNoise;
 uniform vec4 plOn;
+uniform vec4 plT0;
+uniform vec4 plT1;
+uniform vec4 plT2;
 varying vec4 vPL;
 varying vec3 vPLp;
 varying vec3 vPLn;
@@ -75,41 +79,44 @@ if ( plNear > 0.0 ) {
   vec3 P = vPLp, bn = abs( normalize( vPLn ) ), plV = normalize( vViewPosition ); float side = smoothstep( 0.35, 0.65, bn.x / max( 1e-4, bn.x + bn.z ) ), edge = vPL.y, hollow = vPL.z;
   vec3 dx = dFdx( P ), dy = dFdy( P );
   vec4 cloud = texture2D( plNoise, vec2( P.x + P.z, P.y ) * 2.3 );
-  float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62;
+  float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
-    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5;
+    float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.16, 0.97, 0.84 ) * l, plT1.x ) * plT1.y, plNear ); } fine *= plT1.z; big *= plT1.z; hollow = min( 1.0, hollow * plT1.w );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.16 * big + 0.12 * fine, 1.0 + 0.02 * big + 0.10 * fine, 1.0 - 0.10 * big + 0.08 * fine ), plNear );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.14, 0.84, 0.76 ), vPL.x * 0.75 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.42, 0.56, 0.6 );
-    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.34 - 0.07 - 0.06 * vPL.x ), 0.3, 1.0 );
-    normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 40.0 );
+    roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.16 + 0.04 - 0.06 * vPL.x ), 0.3, 1.0 );
+    normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 26.0 );
   } else if ( plK == 2 ) {
+    { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
     float hang = mix( 1.0, 0.42, smoothstep( 0.75, 1.05, P.y ) );
     vec4 fx = texture2D( plNoise, vec2( P.x * 1.9, P.y * 0.55 ) ), fz = texture2D( plNoise, vec2( P.z * 1.9 + 0.37, P.y * 0.55 ) );
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
-    normal = plBend( normal, plNear * hang * 1.15 * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
+    normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
     vec2 w = mix( P.xy, P.zy, side ) * 7.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
-    diffuseColor.rgb *= 1.0 + plNear * ( hang * ( high - 0.62 ) * 0.62 + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.5 );
+    diffuseColor.rgb *= 1.0 + plNear * ( hang * ( high - 0.62 ) * plT0.y + thread * 0.26 + ( cloud.r - 0.5 ) * 0.16 - hollow * 0.7 );
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
   } else if ( plK == 3 ) {
     float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u, P.y * 1.6 ) ); float s = h.a - 0.5;
-    vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 2.6 );
-    diffuseColor.rgb *= 1.0 + plNear * ( s * 1.5 + ( cloud.r - 0.5 ) * 0.3 );
-    // toward its edge the hair is thin: the skin (as light as his: x) between the strands
-    float thin = smoothstep( 0.45, 0.8, edge + s * 0.9 ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.x * vec3( 1.0, 0.6, 0.42 ), plNear * thin * 0.85 );
-    roughnessFactor = clamp( roughnessFactor - plNear * ( 0.16 + s * 0.5 ), 0.3, 1.0 );
+    vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
+    diffuseColor.rgb *= 1.0 + plNear * ( s * 1.5 * plT2.x + ( cloud.r - 0.5 ) * 0.3 );
+    // toward its edge the hair ends in single strands, and his skin is under it
+    #if PEOPLE_LOOK == 3
+      float fine = texture2D( plNoise, vec2( u * 2.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.5 + fine * 0.62 ) discard;
+    #endif
+    roughnessFactor = clamp( roughnessFactor - plNear * ( 0.1 + s * 0.12 ), 0.3, 1.0 );
   } else if ( plK == 4 ) {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 9.0 ).r - 0.5; normal = plBend( normal, plNear * 0.12 * d * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) );
     vec3 r = reflect( - plV, normal ); float up = ( vec4( r, 0.0 ) * viewMatrix ).y;
-    diffuseColor.rgb *= mix( 1.0, mix( 0.32, 1.45, smoothstep( -0.3, 0.55, up ) ) * ( 1.0 - 0.6 * hollow ) * ( 1.0 + 0.3 * d ), plNear );
+    diffuseColor.rgb *= mix( 1.0, mix( 0.45 / plT2.y, 1.25, smoothstep( -0.3, 0.7, up ) ) * ( 1.0 - 0.6 * hollow ) * ( 1.0 + 0.3 * d ), plNear );
     roughnessFactor = clamp( roughnessFactor + plNear * ( d * 0.3 ), 0.12, 1.0 );
   } else if ( plK == 5 ) {
-    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 3.1, 0.9 ) );
-    diffuseColor.rgb *= 1.0 + plNear * ( ( h.a - 0.5 ) * 0.36 + ( cloud.r - 0.5 ) * 0.22 );
+    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 7.0, 3.2 ) );
+    diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( ( h.a - 0.5 ) * 0.24 + ( cloud.r - 0.5 ) * 0.34 );
     diffuseColor.rgb *= 1.0 - plNear * 0.55 * ( 1.0 - smoothstep( 0.22, 0.45, lum ) ) * smoothstep( 0.85, 0.35, P.y );
-    normal = plBend( normal, plNear * 0.05 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
+    normal = plBend( normal, plNear * 0.02 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
     roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.55, plNear ) ) + plNear * ( h.a - 0.5 ) * 0.4, 0.35, 1.0 );
   } else {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * vec2( 6.0, 1.6 ) ).a - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( d * 0.5 + ( cloud.r - 0.5 ) * 0.25 - hollow * 0.4 );
@@ -135,6 +142,8 @@ function cornersOf(geo, bind, kind, red, tone) {
     S[a * 3] += dx; S[a * 3 + 1] += dy; S[a * 3 + 2] += dz; C[a]++; L[a] += l; S[b * 3] -= dx; S[b * 3 + 1] -= dy; S[b * 3 + 2] -= dz; C[b]++; L[b] += l; const k = a < b ? a * m + b : b * m + a; E.set(k, (E.get(k) || 0) + 1);
   }
   for (const [k, c] of E) if (c === 1) { open[Math.floor(k / m)] = 1; open[k % m] = 1; }
+  // (a long beard is all strands, each corner on an edge: it is not cut again)
+  if (kind === KIND.hair) { let c = 0; for (let a = 0; a < m; a++) c += open[a]; if (c > m * 0.3) open.fill(0); }
   const nm = new THREE.Matrix3().getNormalMatrix(bind);
   for (let i = 0; i < n; i++) {
     const a = id[i]; let h = 0; if (Q && C[a] && !open[a]) { w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
@@ -166,4 +175,4 @@ export function peopleLook(root, kindOf) {
 }
 // a horse (its light body too): the coat needs nothing at its corners
 export function coatLook(root) { root.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !(m.defines && 'PEOPLE_LOOK' in m.defines) && !m.transparent) { m.defines = { ...(m.defines || {}), PEOPLE_LOOK: KIND.coat }; m.needsUpdate = true; } }); }
-if (typeof window !== 'undefined') window.__people_look = LOOK;          // (for pictures of before)
+if (typeof window !== 'undefined') { window.__people_look = LOOK; window.__people_tune = TUNE; }          // (for pictures of before)
