@@ -103,11 +103,11 @@ if ( plNear > 0.0 ) {
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
   } else if ( plK == 3 ) {
+    // (a moustache's picture has light hairs in black ones, on so few points it looked grey: none is lighter than most of his hair)
+    { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), most = 1.3 * vPL.x * vPL.x * dot( diffuse, vec3( 0.3, 0.6, 0.1 ) ) + 0.003; diffuseColor.rgb *= mix( 1.0, min( 1.0, most / max( l, 0.001 ) ), plNear ); }
     float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ); float s = h.a - 0.5;
     vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
     diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 2.2 : s * 0.5 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * vec3( 0.08, 0.062, 0.05 );      // (black hair too has lighter ones in it)
-    // (a moustache's picture has light hairs in black ones, on so few points it looked grey: none is lighter than 1.5 times most of them)
-    { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), most = 1.5 * vPL.x * vPL.x * dot( diffuse, vec3( 0.3, 0.6, 0.1 ) ) + 0.012; diffuseColor.rgb *= mix( 1.0, min( 1.0, most / max( l, 0.001 ) ), plNear ); }
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
       float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
@@ -219,8 +219,9 @@ const lightOf = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
 function* marks(root, kindOf) {
   root.updateMatrixWorld(true); const list = [], lines = [], v = new THREE.Vector3(), one = new THREE.Matrix4(); let skin = null, nose = -Infinity, woman = false;
   root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index || o.geometry.attributes.pl) return; const k = kindOf(o.material); if (/^(choli|blouse|sari)/i.test(o.material.name || '')) woman = true; if (k) list.push([o, k]); });
+  let dark = 1; for (const [o, k] of list) if (k === 'hair') { dark = Math.min(dark, middleOf(o.material)); yield; }
   for (const [o, k] of list) {
-    let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); yield; }
+    let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
     if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y] = redOf(o, X); red = woman ? (p) => 0.45 * f(p) : f; if (o.material.map) { skin = o; nose = y; } yield; }
     const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
     if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ at, tone: tone * lightOf(o.material.color) });
@@ -239,6 +240,7 @@ export const peak = { ms: 0 };          // (the longest step so far)
 export function peopleLook(root, kindOf) {
   root.traverse((o) => {
     if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.pl) return; const m = o.material, k = m.name === 'joined_parts' ? 'joined' : kindOf(m); if (!k || !(m.isMeshStandardMaterial) || (m.defines && 'PEOPLE_LOOK' in m.defines)) return;
+    if (/^moustache/.test(o.name)) { m.roughness = 1; m.envMapIntensity = 0.1; }          // (loose hairs: the sky on them was a grey patch in a black beard)
     m.defines = { ...(m.defines || {}), PEOPLE_LOOK: KIND[k] }; m.needsUpdate = true;
   });
 }
