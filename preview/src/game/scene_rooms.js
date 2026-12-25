@@ -19,13 +19,13 @@ const line = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step))
 
 // a thin lining of a wall, 2 cm before it: middle at (x, z), looking along ry, from y up h
 const lining = (T, x, z, len, ry, y, h, c, out = 0.02) => { const n = Math.max(1, Math.round(len / 2.6)); part(T.P, stuff(new THREE.PlaneGeometry(len, h, n, 1), h < 0.4 ? IS.WOOD : IS.WALL, (a, b) => (h < 0.4 ? [a, b, 9] : [a + x + z, y + h / 2 + b])), c, x + Math.sin(ry) * out, y + h / 2, z + Math.cos(ry) * out, 0, ry, 0); };
-// the shade of a room, painted on everything inside it: o.w, o.d, o.H; lit: [x, y, z] of each lamp and hearth
+// the shade of a room, painted on everything inside it: o.w, o.d, o.H; o.dim: the least, o.top: how dark under the ceiling; lit: [x, y, z] of each lamp and hearth
 export function paint(T, o, lit) {
   const W = o.w / 2 - 0.02, D = o.d / 2 - 0.02, z0 = o.z0 || 0, door = o.door || { x: 0, w: 3.2 };
   const k = (x, y, z1) => { const z = z1 - z0;
     if (Math.abs(x) > W || Math.abs(z) > D || y > o.H + 0.02) return null;
     const dx = Math.max(0, Math.abs(x - (door.x || 0)) - door.w / 2), day = 0.62 * Math.exp(-Math.hypot(dx, D - z) / (o.d * 0.4)), nook = Math.exp(-((W - Math.abs(x)) + (D - Math.abs(z))) / 1.6); let warm = 0; for (const [a, , b] of lit) warm += 0.42 * Math.exp(-((x - a) ** 2 + (z1 - b) ** 2) / 4);          // (nook: the corners of the room)
-    const s = Math.min(1.08, (o.dim || 0.53) + day + Math.min(0.5, warm)) * (1 - 0.4 * Math.max(0, y / o.H) ** 2) * (1 - 0.4 * nook); return [s * (1 + 0.1 * Math.min(1, warm * 2)), s, s * (1 - 0.12 * Math.min(1, warm * 2))];
+    const s = Math.min(1.08, (o.dim || 0.53) + day + Math.min(0.5, warm)) * (1 - (o.top ?? 0.4) * Math.max(0, y / o.H) ** 2) * (1 - 0.4 * nook); return [s * (1 + 0.1 * Math.min(1, warm * 2)), s, s * (1 - 0.12 * Math.min(1, warm * 2))];
   };
   const all = [...T.P, ...(T.flat || [])]; for (const l of T.bins.lists.values()) all.push(...l);
   for (const g of all) { const p = g.attributes.position, c = g.attributes.color; if (!p || !c) continue; for (let i = 0; i < p.count; i++) { const s = k(p.getX(i), p.getY(i), p.getZ(i)); if (s) c.setXYZ(i, c.getX(i) * s[0], c.getY(i) * s[1], c.getZ(i) * s[2]); } }
