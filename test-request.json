@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_bodies-0-ch13_the_plot_in_the_",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "0",
+    "SCENES": "ch13_the_plot_in_the_hall:the_hall:loc_sabha_hall:c_hall/ch10_the_jackal_in_the_fire_house:the_boons:loc_sabha_hall:c_boons/ch10_the_doorkeeper:the_question:loc_dice_board_sabha:c_question/ch18_the_caravan_from_dwaraka:the_departure:loc_hastinapura_west_gate:c_departure"
+   }
+  }
+ ]
+}
