@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "town_seen-0-100-ch10_the_doorkeeper-",
+   "file": "test_town_seen.mjs",
+   "env": {
+    "STEP": "0",
+    "SECS": "100",
+    "SCENES": "ch10_the_doorkeeper:the_question:loc_dice_board_sabha:c_question/ch10_the_jackal_in_the_fire_house:the_boons:loc_sabha_hall:c_boons"
+   }
+  }
+ ]
+}
