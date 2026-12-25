@@ -464,10 +464,11 @@ export class Tactics {
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
   // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
   // the axemen of the elephant screen won 3 of 3; the six fights on foot that had to be made easier all came right with two
+  // a goal that is held out for a time says it the same way (the three sons at the ford, chapter 11: 0, 0 and 33 prana with two at a time)
   // a drive through a battle says it with its own goal (the cattle battle of chapter 11: one blow and one arrow at a time, or it was lost by where the car stood)
   driveCap() { const r = this.g.runner, o = r && r.ctx && r.tracker && r.tracker.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && x.def.params && x.def.params.strikes_at_once > 0); return o ? Number(o.def.params.strikes_at_once) + (this.diff === 'hard' ? 1 : 0) : 99; }
   strikesCap() {
-    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = ((sys.activeDefeat && sys.activeDefeat()) || []).map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
+    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, r = this.g.runner, hold = ((r && r.tracker && r.tracker.active) || []).filter((o) => o.state === 'active' && (o.def.type === 'survive' || o.def.type === 'defend')), own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...hold].map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
     return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
   }
   turnFree(kind, n) {
