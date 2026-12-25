@@ -438,6 +438,20 @@
    "chapters": [12, 12]
   },
   {
+   "id": "loc_banganga_far_bank",
+   "name": {
+    "en": "Beyond the Banganga ford",
+    "hi": "बाणगंगा घाट के पार"
+   },
+   "at": {
+    "poi": "banganga_ford"
+   },
+   "offset_m": [-77, 141],
+   "kind": "field",
+   "chapters": [12, 12],
+   "note": "Where the riders wait who come over the ford. [DESIGN]"
+  },
+  {
    "id": "loc_banyan_road_cutting",
    "name": {
     "en": "Road cutting",
@@ -1141,7 +1155,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [16, 16],
    "note": "[EPIC] Duryodhana hides in the lake."
@@ -1155,10 +1169,25 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-120, 45],
+   "offset_m": [-75, 6],
    "kind": "river",
    "chapters": null,
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_dvaipayana_water",
+   "name": {
+    "en": "In the water of the lake",
+    "hi": "सरोवर के जल में"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [2, 27],
+   "in_water": true,
+   "kind": "river",
+   "chapters": [16, 16],
+   "note": "[EPIC] Duryodhana in the lake, 27 m before those who call him out; the water is 0.75 m deep, to the chest of a bent, wounded man. No dry spot is made for it."
   },
   {
    "id": "loc_dvaipayana_reeds",
@@ -1169,7 +1198,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-150, 0],
+   "offset_m": [-150, 0], "set": "lake_reeds",
    "kind": "river",
    "chapters": [16, 16],
    "note": "West side. [DESIGN]"
@@ -1197,7 +1226,7 @@
    "at": {
     "poi": "dvaita_lake"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_lake",
    "kind": "river",
    "chapters": [11, 11],
    "note": "[EPIC]"
@@ -2924,7 +2953,7 @@
    "at": {
     "poi": "kamyaka_pool"
    },
-   "offset_m": [0, 0],
+   "offset_m": [0, 0], "set": "story_pool",
    "kind": "river",
    "chapters": [11, 11]
   },
@@ -3773,6 +3802,188 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_day10_p_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.9, -142.2],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_wheel",
+   "name": {
+    "en": "The wheel of Arjuna's chariot",
+    "hi": "अर्जुन के रथ का पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.7, -144.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-93.3, -140.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-85.6, -137.6],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-77.2, -130.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_kuru",
+   "name": {
+    "en": "Beside Bhishma's chariot",
+    "hi": "भीष्म के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-74.7, -134.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-102.7, -146.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_wheel",
+   "name": {
+    "en": "The left wheel of Bhishma's chariot",
+    "hi": "भीष्म के रथ का बायाँ पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-101.7, -148.7],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_duhshasana",
+   "name": {
+    "en": "By Bhishma's left wheel",
+    "hi": "भीष्म के बाएँ पहिये के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-98.0, -152.3],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.8, -169.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-120.3, -170.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-117.5, -165.0],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_foot",
+   "name": {
+    "en": "The Pandava foot by Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास पांडव पैदल"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.3, -163.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
   "id": "loc_pyre_smoke",
   "name": {
    "en": "In the smoke of the pyres",
@@ -4601,10 +4812,85 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
+   "set": "raiders_banyan",
+   "clear_radius_m": 32,
    "offset_m": [650, 230],
    "kind": "forest",
    "chapters": [17, 17],
    "note": "[EPIC] the owl and the crows; about 0.7 km north-east of the lake (notes: 1 km), kept inside region kurukshetra. Place [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_trunk",
+   "name": {
+    "en": "At the trunk of the lone banyan",
+    "hi": "अकेले बरगद का तना"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.3, 236.95],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Drona's son sits here awake, his back to the trunk. [EPIC] he lay awake and looked at the tree; the exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_left",
+   "name": {
+    "en": "Under the lone banyan, west",
+    "hi": "अकेले बरगद के नीचे, पश्चिम"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [645.8, 234.4],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kripa sleeps here on the bare ground (Sauptika Parva: on the ground, under the banyan). The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_right",
+   "name": {
+    "en": "Under the lone banyan, east",
+    "hi": "अकेले बरगद के नीचे, पूर्व"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [654.4, 234.8],
+   "spot": true,
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Kritavarma sleeps here on the bare ground. The exact spot is [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_fire",
+   "name": {
+    "en": "By the low fire under the banyan",
+    "hi": "बरगद के नीचे धीमी आग के पास"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [648.7, 235.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "The low fire of the night. Our invention. [DESIGN]"
+  },
+  {
+   "id": "loc_raiders_banyan_watch",
+   "name": {
+    "en": "The night watch under the banyan",
+    "hi": "बरगद के नीचे रात का पहरा"
+   },
+   "at": {
+    "poi": "dvaipayana_lake"
+   },
+   "offset_m": [650.9, 233.2],
+   "kind": "forest",
+   "chapters": [17, 17],
+   "note": "Where Bhanu keeps the watch. [DESIGN]"
   },
   {
    "id": "loc_raiders_pass",

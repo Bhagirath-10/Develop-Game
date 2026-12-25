@@ -33,6 +33,7 @@ export function loadHorse(base, world) {
   if (horseSrc) return horseSrc;
   const have = world.animals && world.animals.src && world.animals.src.get('horse');
   horseSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/horse.glb', ok, undefined, fail));
+  horseSrc.catch(() => { horseSrc = null; });          // (a bad line: the next who asks tries again; there was no horse until the page was loaded anew)
   return horseSrc;
 }
 export function makeHorse(g) {

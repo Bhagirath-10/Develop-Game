@@ -50,7 +50,7 @@ export class FoesCome {
   // the place they come to: whom or what he guards, while it is near the player; else the player.  null: he is not there yet
   guarded(d) {
     const s = this.s, hero = s.g.heroF0(), at = d.location ? s.ctx.resolveLocation(d.location) : null, t = d.target && s.entities(d.target)[0];
-    const p = t ? t.pos : at ? s.g.kmToF0(at) : null; if (!p || flat(p).distanceTo(flat(hero)) < 40) return p || hero;
+    const p = t && t.pos, q = at && s.g.kmToF0(at), near = (v) => v && flat(v).distanceTo(flat(hero)) < 40; if (near(p)) return p; if (near(q)) return q;          // (the herd is not there yet, he stands at the ford already: they come to him)
     return at ? null : hero;
   }
   // the way he is on with another goal, if it is long: they come from there

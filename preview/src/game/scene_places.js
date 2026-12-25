@@ -20,7 +20,9 @@ import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
+import { SETS_OWL } from './owl_tree.js';          // the night under the banyan (ch17)
 import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
+import { SETS_LAKES } from './scene_places_lakes.js';          // the banks of the story's lakes
 import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
 
@@ -375,7 +377,7 @@ export const SETS = {
       for (let i = 0; i < 16; i++) { const x = ((i * 37) % 23) - 11, z = ((i * 53) % 29) - 13, a = i * 1.7; T.stick(C.wood, [x, T.y(x, z) + 0.02, z], [x + Math.cos(a) * 0.35, T.y(x, z) + 0.62, z + Math.sin(a) * 0.35], 0.012, 0.012, 4); }
     } },
 };
-Object.assign(SETS, SETS_MID, rooms());
+Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, rooms());
 // a low hip roof with a thick edge, its eaves at y = 0
 export function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);

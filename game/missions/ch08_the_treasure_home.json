@@ -252,7 +252,7 @@
         { "do": "play_dialogue", "conversation": "c_stranger" }
       ],
       "objectives": [
-        { "id": "catch_kanaka", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.catch", "en": "Catch the man counting the chests!", "hi": "संदूक गिनते आदमी को पकड़ो!" }, "target": "npc_o_kanaka", "location": "loc_ip_royal_road", "radius_m": 2, "params": { "chase": true } },
+        { "id": "catch_kanaka", "type": "follow", "hud": { "key": "m.ch08_the_treasure_home.o.catch", "en": "Catch the man counting the chests!", "hi": "संदूक गिनते आदमी को पकड़ो!" }, "target": "kanaka_yard", "params": { "catch_m": 3, "chase": true } },
         { "id": "lost_him", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.lost", "en": "Do not lose him in the crowd.", "hi": "उसे भीड़ में खोने मत दो।" }, "show_blip": false, "done_when": { "type": "timer_expired", "timer": "chase" } }
       ],
       "complete_when": "any",

@@ -14,10 +14,10 @@ const check = (what, ok, info) => { if (ok) { pass++; console.log('PASS ' + what
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 mkdirSync('out/solid', { recursive: true });
 const file = `out/solid/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Solid } from './src/game/solid.js'; export { SolidProbe } from './src/game/solid_probe.js'; export { segDist, EXEMPT } from './src/game/solid_bodies.js'; export { declutter } from './src/ui/label_declutter.js';`, resolveDir: '.', loader: 'js' },
+buildSync({ stdin: { contents: `export { Solid } from './src/game/solid.js'; export { SolidProbe } from './src/game/solid_probe.js'; export { segDist, EXEMPT } from './src/game/solid_bodies.js'; export { declutter } from './src/ui/label_declutter.js'; export { Tactics } from './src/game/player/tactics.js';`, resolveDir: '.', loader: 'js' },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Solid, SolidProbe, segDist, EXEMPT, declutter } = mod;
+const { Solid, SolidProbe, segDist, EXEMPT, declutter, Tactics } = mod;
 
 // ---- the world: one tile (x 0..1000, z 0..-1000), flat ground at 0; walls are boxes (a house 6 x 6 m at 100,-100;
 // a long wall along x at z = -120; a lane 2.4 m wide between two walls at x = 140); a trunk; a cart
@@ -291,5 +291,18 @@ for (const lane of [false, true]) {
   let back = 0; for (let i = 0; i < 240; i++) { const z = n.pos.z; n.pos.z -= 1.35 / 30; S.step(); if (n.pos.z > z) back++; }
   check('the houses are gone: he walks over the open ground where one stood', in0 && !S.solid.inSolid(V(100, 0, -100)) && n.pos.z < -103 && back === 0, { was_in: in0, z: +n.pos.z.toFixed(2), back });
 }
+// ================================================================ who ran away is no fallen man
+// A man who gets away from the hero counts as beaten (tactics.js fled, systems.js flee: down and fled).  He was laid flat for it, 16 to 40 m
+// off, in the middle of his run (run wg_solid of 24 December: three men at one moment, 14 s after they had turned to run).
+{
+  const S = scene(), n = S.npc(V(50, 0, -70), { task: 'fight_player' }); S.run(0.3);
+  const g = { ...S.g, npcs: S.g.npcs, sys: { standsFor: () => 1 }, bus: { emit() {} } }, T = Object.create(Tactics.prototype); T.h = { game: g }; T.log = []; T.counts = { fled: 0 }; T.release = () => {};
+  n.tac = { state: 'flee', t: 0 }; T.fled(n); S.run(1, (dt) => { if (n.task === 'flee') n.pos.z -= 4 * dt; });
+  check('who got away counts as beaten and goes on running (tactics.js)', n.down && n.fled && n.task === 'flee' && !!n.flight, { down: n.down, fled: n.fled, task: n.task });
+  check('he is not laid on the ground', !n._lie && Math.abs(n.obj.rotation.z) < 0.01 && n.pos.z < -73, { lie: !!n._lie, turned: n.obj.rotation.z, z: n.pos.z });
+  check('and the detector takes him for a man on his feet', S.solid.bodies.find((b) => b.ref === n)?.state === 'stand');
+  n.dead = true; S.drop(n); S.run(0.3); check('struck dead on the way he lies', !!n._lie);
+}
+
 console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
