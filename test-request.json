@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "night_parts-talks-ch18_the_white_hor",
+   "file": "test_night_parts.mjs",
+   "env": {
+    "FACE_PARTS": "talks",
+    "FACE_MISSIONS": "ch18_the_white_horse/release/arjuna/eye"
+   }
+  }
+ ]
+}
