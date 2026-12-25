@@ -403,7 +403,24 @@
           "params": {
             "conversation": "c_gate"
           }
-        },
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gate"
+        }
+      ],
+      "next": "the_reeds"
+    },
+    {
+      "id": "the_reeds",
+      "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" }
+      ],
+      "objectives": [
         {
           "id": "reeds",
           "type": "go_to",
@@ -428,14 +445,9 @@
             "seconds": 20,
             "after": "reeds",
             "calm_meter": true,
+            "calm_animals": true,
             "fire_glow": true
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_gate"
         }
       ],
       "next": "the_runner"

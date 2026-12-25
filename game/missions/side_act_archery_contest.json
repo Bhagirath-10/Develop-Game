@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_act_archery_contest.summary",
-    "en": "Still targets, a swinging gourd, a wooden bird's eye. Beat Kshema and the archers.",
-    "hi": "स्थिर निशाने, झूलती लौकी, चिड़िया की आँख। क्षेम और दूसरे धनुर्धरों को हराओ।"
+    "en": "Straw targets, a gust off the river, a wooden bird's eye. Beat Kshema and the archers.",
+    "hi": "भूसे के निशाने, नदी का झोंका, चिड़िया की आँख। क्षेम और दूसरे धनुर्धरों को हराओ।"
   },
   "kingdom": "city",
   "tags": [
@@ -170,31 +170,22 @@
     {
       "id": "swing",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_swing_gourd",
-          "model": "gourd_on_rope",
-          "location": "loc_school_range"
-        }
-      ],
+      "on_enter": [],
       "objectives": [
         {
           "id": "round2",
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round2",
-            "en": "Round two: five arrows at the gourd swinging on its rope.",
-            "hi": "दूसरा दौर: रस्सी पर झूलती लौकी पर पाँच बाण।"
+            "en": "Round two: five more arrows at the straw targets.",
+            "hi": "दूसरा दौर: भूसे के निशानों पर पाँच और बाण।"
           },
-          "target": "obj_swing_gourd",
+          "target": "obj_straw_targets",
           "count": 1,
           "minigame": "archery",
           "params": {
             "arrows": 5,
             "distance_m": 18,
-            "moving": "pendulum",
-            "swing_s": 2.5,
             "count_hits_in": "score"
           }
         }
@@ -371,8 +362,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_archery_contest.c_rules.1",
-            "en": "Three rounds. Straw, gourd, bird. Hits are counted, nothing else. Not your bow, not your father, not your excuses.",
-            "hi": "तीन दौर। भूसा, लौकी, चिड़िया। बस निशाने गिने जाते हैं, और कुछ नहीं। न तुम्हारा धनुष, न तुम्हारे पिता, न तुम्हारे बहाने।"
+            "en": "Three rounds. Straw, straw again, bird. Hits are counted, nothing else. Not your bow, not your father, not your excuses.",
+            "hi": "तीन दौर। भूसा, फिर भूसा, फिर चिड़िया। बस निशाने गिने जाते हैं, और कुछ नहीं। न तुम्हारा धनुष, न तुम्हारे पिता, न तुम्हारे बहाने।"
           }
         },
         {
@@ -440,8 +431,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_archery_contest.c_between.2",
-            "en": "The gourd does not stand still for anyone. Shoot where it will be, not where it is.",
-            "hi": "लौकी किसी के लिए नहीं रुकती। वहाँ मारो जहाँ वह होगी, जहाँ है वहाँ नहीं।"
+            "en": "Now your arm is warm and you think it is easy. That is when an archer misses.",
+            "hi": "अब हाथ गरम है और तुम्हें सब आसान लगता है। धनुर्धर तभी चूकता है।"
           }
         }
       ]

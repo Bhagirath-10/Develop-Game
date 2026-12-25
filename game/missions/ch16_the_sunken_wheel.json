@@ -246,7 +246,8 @@
           },
           "params": {
             "seconds": 20,
-            "horses_panic": true
+            "horses_panic": true,
+            "calm_animals": true
           }
         }
       ],
@@ -1239,7 +1240,10 @@
         "fall": 0.2
       },
       "crown": "hold",
-      "wheel": "hold",
+      "wheel": {
+        "state": "hold",
+        "volleys": "hero"
+      },
       "take_home": {
         "state": "withdraw"
       }
