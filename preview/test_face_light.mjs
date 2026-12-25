@@ -43,7 +43,7 @@ if (PARTS.includes('talks')) {
       const P = window.__preview, g = window.G = P.game._game, wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = g.runner, d = R.missions[id]; if (P.ui && P.ui.skipToPlay) P.ui.skipToPlay();
       const s = document.createElement('style'); s.textContent = 'body > *:not(canvas):not(#view) { opacity: 0 !important; }'; document.head.append(s);
       if (R.state === 'idle') { const at = g.locF0((d.giver || {}).location); if (at) g.placeHero(g.onGround(at)); await wait(500); if (R.state === 'idle') R.start(id); }
-      if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); const o = d.stages.find((x) => x.id === stage).objectives[0]; if (o && o.type === 'go_to') { await wait(5000); g.placeHero(g.onGround(g.locF0(o.location))); } }          // (a scene that begins when he comes)
+      if (stage) { await wait(1500); R.dialogue.stopAll(); g.endCine(true); R.enterStage(stage); const o = d.stages.find((x) => x.id === stage).objectives[0]; if (o && o.type === 'go_to') for (let k = 0; k < 12 && !(g.cine && g.cine.who); k++) { await wait(4000); if (!g.cine) g.placeHero(g.onGround(g.locF0(o.location))); } }          // (a scene that begins when he comes)
     }, [id, stage]);
     await page.waitForFunction(([day, who]) => { const w = window.G.cine && window.G.cine.who; return w && w.speaker && w.speaker !== 'hero' && w.way && (!who || String(w.speaker.npcId).includes(who)) && (day || window.G.c.looks.byDay < 0.5); }, [!!stage, who], { timeout: 240000 }).catch(() => {});
     await page.waitForTimeout(2500);
