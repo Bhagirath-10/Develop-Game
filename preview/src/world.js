@@ -529,13 +529,20 @@ export class World {
   // the real trees, props and animals round the walker: their models start loading
   startLife(opts) {
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
-    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0, ends: opts.nearGoods }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
     // a model that comes in later (the phone app's download): placed at the next update
     for (const x of [this.near, this.props, this.animals]) x.onLate = () => { this.nearAt = null; };
   }
   async lifeLoading() {
     for (const x of [this.near, this.props, this.animals]) if (x && x.loading) await x.loading;
+  }
+
+  // the goods of the streets on a phone (life.js): laid out anew every 4 m, their ends lie near; whole in a scene and through a lens
+  lookProps(camera, phone, centre, scene) {
+    const p = this.props; if (!p || !p.ready || !phone || !p.ends) return;
+    const whole = !!scene || camera.projectionMatrix.elements[5] > 3; if (p.whole !== whole || (p.at && p.at.distanceToSquared(centre) > 16)) { p.whole = whole; p.update(this, centre); }
+    p.look(camera);
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
