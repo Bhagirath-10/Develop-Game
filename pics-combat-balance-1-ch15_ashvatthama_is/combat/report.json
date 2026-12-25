@@ -1,0 +1,220 @@
+{
+ "started": "2026-12-25T06:09:58.362Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch15_ashvatthama_is_dead_p/dawn, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_ashvatthama_is_dead_p",
+      "stage": "dawn",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch15_the_elephant_screen_k/bhima, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_the_elephant_screen_k",
+      "stage": "bhima",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       82
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "try 1 of ch15_the_night_of_torches/torches: his hands were free (he fought with his fists because the page held them: this try says nothing)",
+     "ok": false,
+     "detail": {
+      "selected": "dagger",
+      "waist": null,
+      "back": null,
+      "declined": false,
+      "auto": null,
+      "held": null,
+      "swim": false,
+      "aiming": false,
+      "locked": true,
+      "lesson": false,
+      "noKill": false,
+      "ctx": "chariot"
+     }
+    },
+    {
+     "name": "balance ch15_the_night_of_torches/torches, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch15_the_night_of_torches",
+      "stage": "torches",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch18_the_white_horse/sindhu, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_the_white_horse",
+      "stage": "sindhu",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       88
+      ],
+      "median": 88
+     }
+    },
+    {
+     "name": "balance ch11_karnas_conquest/the_sons, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch11_karnas_conquest",
+      "stage": "the_sons",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch11_the_sindhu_kings_raid/p_bring_back, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_the_sindhu_kings_raid",
+      "stage": "p_bring_back",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       93
+      ],
+      "median": 93
+     }
+    },
+    {
+     "name": "balance ch12_deed_herds_of_matsya/hold_ford, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_deed_herds_of_matsya",
+      "stage": "hold_ford",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       82
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch15_ashvatthama_is_dead_p/dawn": {
+     "mission": "ch15_ashvatthama_is_dead_p",
+     "stage": "dawn",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch15_the_elephant_screen_k/bhima": {
+     "mission": "ch15_the_elephant_screen_k",
+     "stage": "bhima",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      82
+     ],
+     "median": 82
+    },
+    "ch15_the_night_of_torches/torches": {
+     "mission": "ch15_the_night_of_torches",
+     "stage": "torches",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      0
+     ],
+     "median": 0
+    },
+    "ch18_the_white_horse/sindhu": {
+     "mission": "ch18_the_white_horse",
+     "stage": "sindhu",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      88
+     ],
+     "median": 88
+    },
+    "ch11_karnas_conquest/the_sons": {
+     "mission": "ch11_karnas_conquest",
+     "stage": "the_sons",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      0
+     ],
+     "median": 0
+    },
+    "ch11_the_sindhu_kings_raid/p_bring_back": {
+     "mission": "ch11_the_sindhu_kings_raid",
+     "stage": "p_bring_back",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      93
+     ],
+     "median": 93
+    },
+    "ch12_deed_herds_of_matsya/hold_ford": {
+     "mission": "ch12_deed_herds_of_matsya",
+     "stage": "hold_ford",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      82
+     ],
+     "median": 82
+    }
+   }
+  }
+ },
+ "passed": false
+}
