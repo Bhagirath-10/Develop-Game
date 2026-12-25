@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-side_w_nishada_boy-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "side_w_nishada_boy:0/side_courier_palace:0:approach=forest_track/side_job_water_after_sunset:0"
+   }
+  }
+ ]
+}
