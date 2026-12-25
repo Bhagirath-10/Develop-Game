@@ -49,6 +49,14 @@ export function skyPlan(km, up = SWITCH.up, down = SWITCH.down) {
   if (d < 0.03) return { km: d, height: HERE_M, up, pan: 0, down };
   return { km: d, height: d < 0.3 ? HERE_M * 2 : d <= SWITCH.nearKm ? SWITCH.near : SWITCH.far, up, pan: Math.min(SWITCH.panMax, Math.max(0.4, d * SWITCH.panPerKm)), down };
 }
+// how the camera goes up from him and comes down to him, k 0 (at him) to 1 (above): not the straight way, that leads backwards
+// through the house or the thatch behind him in a narrow lane, but bent in over his own head, OVER_M up, where the sky is open.
+// low, high: { x, y, z } of the way's ends, him: where he stands; writes to out
+export const OVER_M = 14;
+export function overHim(low, high, him, k, out) {
+  const a = (1 - k) * (1 - k), b = 2 * k * (1 - k), c = k * k;
+  out.x = low.x * a + him.x * b + high.x * c; out.y = low.y * a + (him.y + OVER_M) * b + high.y * c; out.z = low.z * a + him.z * b + high.z * c; return out;
+}
 // the clock: real minutes since this hero was last played / 10, at least half an hour, at most six (hours of the game)
 export function clockJump(minutes) { return Math.max(SWITCH.clockMin, Math.min(SWITCH.clockMax, (Number(minutes) || 0) / 10)); }
 
