@@ -6,6 +6,7 @@
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
+import { acts } from '../render/crowd.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { open as openTo, viewFault, beastFills, liesThere } from './scene_shot.js';
 import { owlRoost } from './owl_tree.js';
@@ -243,6 +244,7 @@ export function lineActs(g, line) {
     if (a.hold === 'tree' && n.obj) { const o = tornTree(); o.scale.setScalar(tallness(n.npcId)); o.position.multiplyScalar(tallness(n.npcId)); n.obj.add(o); (g.tornTrees = g.tornTrees || []).push(o); }
     g.acting.perform(n.id, a.act, { target: a.target, seconds: a.seconds || 6 });
   }
+  acts([...((line && line.acts) || []).map((a) => a.id), line && line.view].filter((id) => id && id !== 'hero').map((id) => g.npcByMission(id)).filter(Boolean));          // (they are whole in the picture, render/crowd.js)
 }
 // "view" with the shot "two": he who speaks in front, turned half to us, and small behind him the one he speaks of ("Look. The
 // bow is up."): from the side where nothing is before his face
