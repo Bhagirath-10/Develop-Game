@@ -208,7 +208,7 @@ TREE_MAT.onBeforeCompile = (sh) => {
       }`);
 };
 TREE_MAT.customProgramCacheKey = () => 'trees';
-sightCut(TREE_MAT);                          // the follow camera sees through a crown between it and the hero
+sightCut(TREE_MAT, 'vLeaf.y < 0.5');                          // the follow camera sees through a crown between it and the hero
 // their shadow: the sprays turned to the sun
 const TREE_SHADOW = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: SHEET && SHEET.t, alphaTest: CUT });
 TREE_SHADOW.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 leaf;').replace('#include <project_vertex>', corner(false)); };

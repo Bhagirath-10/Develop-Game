@@ -54,7 +54,7 @@ export function kitMaterials(base, manifest) {
   };
   for (const [k, m] of Object.entries(MATS)) m.name = 'kit_' + k;
   for (const k of ['timber', 'straw', 'stone', 'clay', 'dark', 'rope', 'water']) { MATS[k].vertexColors = true; MATS[k].userData.white = true; }      // (their corners are white: the same shader as the coloured ones)
-  for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k]);     // the camera sees through the big trees' crowns (sightcut.js)
+  for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k], /bark/.test(k) ? null : 'true');     // the camera sees through the big trees' crowns (sightcut.js)
   return MATS;
 }
 

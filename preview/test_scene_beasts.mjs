@@ -6,6 +6,7 @@
 //   node preview/test_scene_beasts.mjs        (no browser)
 import * as THREE from 'three';
 import { TalkRoom } from './src/game/talk_room.js';
+import { beastsDrawn, smallBeast } from './src/render/beasts_drawn.js';
 import { sceneShot, shotCamera, shotFault, carBack, cartReady, hiddenOf } from './src/game/scene_shot.js';
 
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
@@ -103,4 +104,12 @@ const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2,
   const g = { cine, npcs: new Map([['n', { id: 'n', home: V(0, 0, 0) }]]), heroF0: () => hero, sceneOf: (v) => v.clone().add(V(100, 0, 0)), world: { nearAt: V(), animals: { live } } }, P = new TalkRoom(g); return { g, P, hero, gone: () => { P.tick(g.world.animals); return [...live.values()].map((a) => (P.has(a.o.position.x, a.o.position.z) ? 1 : 0)).join(''); } }; };
 { const s = street(100); check('the player far: the beasts within 3 m of him go, the one 5 m off stays', s.gone() === '110' && s.g.world.nearAt === null, s.gone()); s.hero.set(0, 0, 5); check('they stay away when he comes near', s.gone() === '110'); s.g.npcs.clear(); check('the person gone home: they may stand there again', s.gone() === '000'); }
 { const s = street(5); check('the player near, no scene: nothing goes before his eyes', s.gone() === '000' && s.g.world.nearAt !== null); s.hero.set(0, 0, 80); check('nor from 80 m, where beasts are drawn', s.gone() === '000'); s.hero.set(0, 0, 5); s.g.cine = {}; check('a scene begins there: they go', s.gone() === '110' && s.g.world.nearAt === null); }
+// the streets draw only the nearest few: one that is drawn and seen is not taken away for a nearer one
+{ const N = (key, id, m) => ({ key, t: { id }, d2: m * m }), near = [N('a', 'goat', 10), N('b', 'dog', 14), N('c', 'cow', 20), N('d', 'cow', 38), N('e', 'chicken', 54)], ids = (m) => [...m.keys()].join('');
+  const live = new Set(['b', 'c', 'd', 'e']), all = () => true, none = () => false;
+  check('a cow 38 m off in the picture stays though a nearer goat comes; the hen of 54 m, too small to be seen, goes', ids(beastsDrawn(near, live, 3, all)) === 'abcd' && smallBeast('chicken', 54) && !smallBeast('chicken', 40), ids(beastsDrawn(near, live, 3, all)));
+  check('outside the picture they go: the nearest three', ids(beastsDrawn(near, live, 3, none)) === 'abc');
+  const many = [N('n', 'cow', 5), N('o', 'cow', 6), N('p', 'cow', 7), ...['q', 'r', 's'].map((k, i) => N(k, 'cow', 20 + i))], old = new Set(['q', 'r', 's']), got = ids(beastsDrawn(many, old, 3, all));
+  check('never many more than the few: the farthest new ones wait', got === 'nqrs', got); }
+
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
