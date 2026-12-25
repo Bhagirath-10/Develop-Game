@@ -143,13 +143,22 @@ export function speaks(talk) {
   if (!talk) { talkOf = null; if (spoke.length) spoke = []; return; }
   if (talk.conv !== talkOf) { talkOf = talk.conv; spoke = []; } const rig = talk.n && talk.n.rig; if (rig && spoke[0] !== rig) spoke = [rig, ...spoke.filter((r) => r !== rig)].slice(0, 2);
 }
-const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99], FACED = 10; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
+const SCENE = [2, 6], ROOM = [470000, 96], MOST = [495000, 99]; let sceneWhole = null, sceneNow = [], sceneN = 4, shotF = 0, fewerF = 0; const lastCam = new THREE.Vector3();
 // how many, and who: reckoned from the picture as the camera has jumped to a new place, then held for that shot (nobody changes his body before one's eyes), and
-// one fewer only where the picture is over the limit.  FACED: the pieces of a whole one whose face is seen (seven to twelve; the eyes, the brows, the beard)
+// one fewer only where the picture is over the limit.  Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve)
+const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
+function weigh(rig) {
+  let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && o.layers.mask) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
+  return [t, n];
+}
+let sceneF = -9;
 function wholeInScene(I) {
-  if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length;
-  if (since === 2) sceneN = Math.max(SCENE[0], Math.min(SCENE[1], now + Math.floor(Math.min((ROOM[0] - I.triangles) / WHOLE, (ROOM[1] - I.calls) / FACED))));
-  else if (crowd.frame - fewerF > 8 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) { fewerF = crowd.frame; sceneN = Math.max(SCENE[0], sceneN - 1); }
+  if (crowd.cam.distanceTo(lastCam) > 0.6) shotF = crowd.frame; lastCam.copy(crowd.cam); const since = crowd.frame - shotF, first = crowd.frame - sceneF > 1, L = sceneNow.sort((a, b) => a[0] - b[0]), now = L.filter((x) => x[1].detailOn !== false).length; sceneF = crowd.frame;
+  if (since === 2 || first) {
+    const W = L.map((x) => weigh(x[1])); let t = I.triangles, n = I.calls; L.forEach((x, i) => { if (x[1].detailOn !== false) { t -= W[i][0]; n -= W[i][1]; } });
+    for (sceneN = 0; sceneN < Math.min(SCENE[1], L.length); sceneN++) { t += W[sceneN][0]; n += W[sceneN][1]; if (sceneN >= SCENE[0] && (t > ROOM[0] || n > ROOM[1])) break; }
+    sceneN = Math.max(SCENE[0], sceneN);
+  } else if (crowd.frame - fewerF > 8 && now >= sceneN && (I.triangles > MOST[0] || I.calls > MOST[1])) { fewerF = crowd.frame; sceneN = Math.max(SCENE[0], sceneN - 1); }
   return new Set(L.slice(0, sceneN).map((x) => x[1]));
 }
 const _near = []; let fullCut = Infinity, heavySince = -1e9;
