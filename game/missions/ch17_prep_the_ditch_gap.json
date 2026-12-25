@@ -64,7 +64,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "start",
   "stages": [
     {
@@ -133,12 +135,18 @@
         {
           "do": "spawn_prop",
           "id": "obj_drain_earth",
-          "model": "earth_heap_x8",
+          "model": "earth_basket_x8",
           "location": "loc_ditch_drain"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_p_dig"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_drain_planks",
+          "model": "sal_plank_x3",
+          "location": "loc_ditch_drain"
         }
       ],
       "objectives": [
@@ -153,21 +161,25 @@
           "target": "obj_drain_earth",
           "count": 8,
           "params": {
+            "noise_counter": "noise_full",
             "item": "item_spade_bundle",
-            "stamina": true
+            "stamina": true,
+            "carry_to": "loc_ditch_drain_spoil"
           }
         },
         {
           "id": "planks",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.planks",
             "en": "Lay planks over the soft mud.",
             "hi": "नरम कीचड़ पर तख़्ते बिछाओ।"
           },
-          "target": "obj_drain",
+          "target": "obj_drain_planks",
+          "count": 3,
           "params": {
-            "item": "item_timber_load"
+            "after": "dig",
+            "carry_to": "loc_ditch_drain"
           }
         },
         {
@@ -210,8 +222,11 @@
             "hi": "खाई के पार एक आदमी मृतकों को लूट रहा है। उसे भगाओ।"
           },
           "target": "npc_x_field_looter",
+          "location": "loc_field_middle",
+          "radius_m": 15,
           "count": 1,
           "params": {
+            "cut_to_m": 129,
             "nonlethal_ok": true
           }
         },
@@ -258,7 +273,10 @@
           "target": "npc_s_ashvapala",
           "count": 3,
           "location": "loc_hiranvati",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 30
+          }
         }
       ],
       "on_exit": [
@@ -305,8 +323,11 @@
           "location": "loc_ditch_drain",
           "radius_m": 4,
           "params": {
+            "start_at": "loc_pandava_gate_reeds",
+            "noise_counter": "noise_full",
             "crawl": true,
-            "noise_meter": true
+            "noise_meter": true,
+            "cut_to_m": 129
           }
         },
         {
@@ -374,7 +395,10 @@
             "hi": "बरगद तक लौटो।"
           },
           "location": "loc_raiders_banyan",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "word",

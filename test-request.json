@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-ch08_the_treasure_home-c",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "SCENES": "ch08_the_treasure_home:caught_kanaka:loc_ip_treasury/ch16_the_sunken_wheel:the_looter:loc_field_kaurava_front::obj_sword_looter"
+   }
+  }
+ ]
+}
