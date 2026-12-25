@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "fight_load-ch14_the_eighth_day_p-cha",
+   "file": "test_fight_load.mjs",
+   "env": {
+    "FIGHTS": "ch14_the_eighth_day_p/charge/break_horse/loc_gandhara_horse_k",
+    "NAMES": "1",
+    "RIDE": "1",
+    "ROW": "horse:3,chariot:1",
+    "STEP": "1"
+   }
+  }
+ ]
+}
