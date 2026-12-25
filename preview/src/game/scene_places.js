@@ -14,6 +14,7 @@ import { burns } from '../render/burning.js';
 import { makeChariot } from './player/mount.js';
 import { onlookers, beasts } from './onlookers.js';
 import { SHAPES, part, plainMat } from './prop_plain.js';
+import { IS, stuff, stuffAll, stuffMat } from '../render/room_look.js';
 import { sightCut } from '../render/sightcut.js';
 import { flameTexture } from '../render/flame.js';
 import { setFloors } from '../render/groundlife.js';
@@ -30,6 +31,14 @@ import { wallsOfRoom } from './scene_rooms_plan.js';                  // the roo
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
 
+// what is made of wood or painted wood among the colours, and the grain along its longest side (y0: how high its foot is)
+const WOODS = new Set([C.wood, C.dark, C.pale, 0x9c7a56, 0x74502f, 0x9c7450]), grown = (c, w, h, d) => WOODS.has(c) || [w, h, d].sort((a, b) => a - b)[1] < 0.45;          // (a slim piece in a dye is painted wood, a broad one a cushion)
+const grain = (g, w, h, d, y0) => stuff(g, IS.WOOD, (x, y, z) => { const up = y0 + y + h / 2; return h >= w && h >= d ? [y, x + z, up] : [w >= d ? x : z, (w >= d ? z : x) + y, h > 0.5 ? up : 9]; });
+
+// dark patches (Maker.dark): round or long under a thing at (x, z), and beside an edge from a to b, out by (dx, dz)
+export const round = (x, z, rx, rz, n = 12) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; return [[x, z, 1], [x + Math.cos(b) * rx, z + Math.sin(b) * rz, 0], [x + Math.cos(a) * rx, z + Math.sin(a) * rz, 0]]; }).flat();
+export const beside = (ax, az, bx, bz, dx, dz) => { const q = [[ax, az, 1], [bx, bz, 1], [bx + dx, bz + dz, 0], [ax + dx, az + dz, 0]], up = (bx - ax) * dz - (bz - az) * dx < 0; return (up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((i) => q[i]); };
+
 // ---------------------------------------------------------------- the maker of one set
 export class Maker {
   // y(x, z): the ground there, measured from the ground of the set's middle
@@ -38,13 +47,13 @@ export class Maker {
   // a box of a kit material, or painted (a colour); y: of its foot over the ground of the middle
   box(key, w, h, d, x, y, z, ry = 0, rx = 0, rz = 0, rep = 1.4) {
     const g = new THREE.BoxGeometry(w, h, d);
-    if (typeof key === 'number') { part(this.P, g, key, x, y + h / 2, z, rx, ry, rz); return; }
+    if (typeof key === 'number') { if (grown(key, w, h, d)) grain(g, w, h, d, y); part(this.P, g, key, x, y + h / 2, z, rx, ry, rz); return; }
     this.bins.add(key, g, new THREE.Matrix4().compose(V(x, y + h / 2, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)), { box: rep });
   }
   // a round stick between two points
   stick(key, a, b, r0, r1 = r0, seg = 6) {
     const p = V(...a), q = V(...b), d = q.clone().sub(p), len = d.length(), g = new THREE.CylinderGeometry(r1, r0, len, seg, 1), t = new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), e = new THREE.Euler().setFromQuaternion(t), m = p.lerp(q, 0.5);
-    if (typeof key === 'number') part(this.P, g, key, m.x, m.y, m.z, e.x, e.y, e.z);
+    if (typeof key === 'number') { if (len > 0.5) stuff(g, IS.WOOD, (gx, gy, gz) => [gy + a[0], Math.atan2(gx, gz) * r0 + a[2], Math.min(a[1], b[1]) + (Math.abs(b[1] - a[1]) > len * 0.6 ? gy + len / 2 : 9)]); part(this.P, g, key, m.x, m.y, m.z, e.x, e.y, e.z); }
     else this.bins.add(key, g, new THREE.Matrix4().compose(m, t, V(1, 1, 1)), { scale: [1, len * 0.6] });
   }
   // a small thing of prop_plain.js at (x, z), turned, on the ground or at height y
@@ -54,9 +63,27 @@ export class Maker {
     for (const f of Q.flames) { const v = V(f[0], f[1], f[2]).applyMatrix4(m); this.P.flames.push([v.x, v.y, v.z, f[3]]); }
   }
   // a cloth or a mat that lies on the ground and follows it
-  lay(colour, w, d, x, z, ry = 0, lift = 0.02, cell = 1.5) {
-    const g = new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / cell)), Math.max(1, Math.ceil(d / cell))).rotateX(-Math.PI / 2).rotateY(ry).translate(x, 0, z), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); part(this.town ? this.flat : this.P, g, colour);
+  lay(colour, w, d, x, z, ry = 0, lift = 0.02, cell = 1.5, under = []) {          // (a woven rug, or when it is narrow the border of one)
+    const g = new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w / cell)), Math.max(1, Math.ceil(d / cell))).rotateX(-Math.PI / 2), p = g.attributes.position, slim = Math.min(w, d), long = d >= w;
+    stuff(g, slim < 0.3 ? IS.BAND : IS.RUG, (a, b, c) => (long ? [a, c, w / 2] : [c, a, d / 2])); g.rotateY(ry).translate(x, 0, z);
+    for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); g.computeVertexNormals(); const list = this.town ? this.flat : this.P; part(list, g, colour); this.dark(list, colour, IS.RUG, lift + 0.004, under, (a, c) => (long ? [a - x, c - z, w / 2] : [c - z, a - x, d / 2]));
+  }
+  // where something stands on a floor or a rug it takes the light: a piece of the same floor just over it, dark there and going out into it.
+  // T: triangles of corners [x, z, dark], fn: what the floor is at (x, z), so that the patch cannot be told from it
+  dark(list, colour, is, lift, T, fn) {
+    if (!T.length) return; const g = new THREE.BufferGeometry(), P = new Float32Array(T.length * 3); T.forEach(([x, z], i) => { P[i * 3] = x; P[i * 3 + 1] = this.y(x, z) + lift; P[i * 3 + 2] = z; });
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); stuff(g, is, (x, y, z, i) => { const s = fn(x, z); return [s[0], s[1], s[2], T[i][2]]; }); g.computeVertexNormals(); part(list, g, colour);
+  }
+  // the same on the floor of a room (base: scene_rooms.js shell)
+  under(x, z, rx, rz = rx) { if (this.base) this.dark(this.P, this.base.colour, IS.FLOOR, this.base.lift + 0.004, round(x, z, rx, rz), this.base.fn); }
+  // a beaten floor from (x0, z0) to (x1, z1), dark along the walls it meets (dark: [west, east, north, south]), lighter where people walk
+  // (worn(x, z), 0 to 1); feet: the round feet of pillars on it [x, z, radius], a soft dark ring round each in the same floor
+  floor(colour, x0, x1, z0, z1, lift, { dark = [1, 1, 1, 1], worn = () => 0, feet = [], more = [], list = this.town ? this.flat : this.P } = {}) {
+    const E = 0.5, cuts = (a, b, p, q) => { const o = [a], i = a + (p ? E : 0), j = b - (q ? E : 0), n = Math.max(1, Math.round((j - i) / 1.8)); if (p) o.push(i); for (let k = 1; k <= n; k++) o.push(i + (j - i) * k / n); if (q) o.push(b); return o; };
+    const X = cuts(x0, x1, dark[0], dark[1]), Z = cuts(z0, z1, dark[2], dark[3]), g = new THREE.PlaneGeometry(1, 1, X.length - 1, Z.length - 1).rotateX(-Math.PI / 2), p = g.attributes.position;
+    const edge = (x, z) => (dark[0] && x === x0) || (dark[1] && x === x1) || (dark[2] && z === z0) || (dark[3] && z === z1);
+    stuff(g, IS.FLOOR, (a, b, c, i) => { const x = X[i % X.length], z = Z[Math.floor(i / X.length)]; p.setXYZ(i, x, this.y(x, z) + lift, z); return [x, z, edge(x, z) ? -1 : worn(x, z)]; }); g.computeVertexNormals(); part(list, g, colour);
+    const fn = (x, z) => [x, z, worn(x, z)], on = feet.filter(([fx, fz]) => fx > x0 && fx < x1 && fz > z0 && fz < z1); this.dark(list, colour, IS.FLOOR, lift + 0.005, [...on.flatMap(([fx, fz, r]) => round(fx, fz, r + 0.5, r + 0.5)), ...more], fn);
   }
   disc(colour, r, x, z, lift = 0.02) {
     const g = new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2).translate(x, 0, z), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, this.y(p.getX(i), p.getZ(i)) + lift); part(this.P, g, colour);
@@ -64,7 +91,7 @@ export class Maker {
   // a hanging cloth: folds down its length, seen from both sides
   hang(colour, w, h, x, y, z, ry = 0, folds = 5) {
     for (const back of [0, 1]) {
-      const g = new THREE.PlaneGeometry(w, h, folds * 2, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (i % (folds * 2 + 1) % 2 ? 0.05 : -0.05)); if (back) g.rotateY(Math.PI);
+      const g = new THREE.PlaneGeometry(w, h, folds * 2, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (i % (folds * 2 + 1) % 2 ? 0.05 : -0.05)); stuff(g, h < 0.5 ? IS.TRIM : IS.HANG, (a, b) => [a + w / 2, h / 2 - b, w / folds]); if (back) g.rotateY(Math.PI);
       g.computeVertexNormals(); part(this.P, g, colour, x, y - h / 2, z, 0, ry, 0);
     }
   }
@@ -515,7 +542,7 @@ export class ScenePlaces {
     if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
-    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
+    group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { for (const q of P) q.deleteAttribute('stuff'); const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
     const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
@@ -568,19 +595,19 @@ export function fewDraws(T, town, crowd) {
   const keep = [...L.keys()].map((k) => [k, PAINT[k] === undefined ? Infinity : area(L.get(k))]).sort((a, b) => b[1] - a[1]).slice(0, room).map((q) => q[0]);
   for (const [k, l] of [...L]) {
     if (keep.includes(k) || PAINT[k] === undefined) continue; L.delete(k); const c = new THREE.Color(PAINT[k]);
-    for (const q of l) { q.deleteAttribute('uv'); const a = q.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b); T.P.push(q); if (k === 'mud' || k === 'thatch') (T.caps || (T.caps = [])).push(q.clone()); }          // (walls and roofs still stop the camera)
+    for (const q of l) { const uv = q.attributes.uv, at = q.attributes.position; if (k === 'timber') stuff(q, IS.WOOD, (a, b, z, i) => [uv.getY(i) * 1.4, uv.getX(i) * 1.4, at.getY(i)]); else if (k === 'mud') stuff(q, IS.WALL, (a, b, z, i) => [a + z, b]); q.deleteAttribute('uv'); const a = q.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * c.r, a.getY(i) * c.g, a.getZ(i) * c.b); T.P.push(q); if (k === 'mud' || k === 'thatch') (T.caps || (T.caps = [])).push(q.clone()); }          // (walls and roofs still stop the camera)
   }
 }
-let flatMat = null, openMat = null, timberCut = null;          // (openMat, timberCut: what stands free in a room, Maker.open)
+let setMat = null, flatMat = null, openMat = null, timberCut = null;          // (openMat, timberCut: what stands free in a room, Maker.open)
 export function setMeshes(T, g, town = false, crowd = false) {
   if (RQ.phone) fewDraws(T, town, crowd);
   const mats = kitMaterials(g.c.base, g.manifest), through = (T.bins.lists.get('timber') || []).some((q) => q.userData.open);
   if (through && !timberCut) timberCut = sightCut(mats.timber.clone());
   const out = T.bins.meshes(through ? { ...mats, timber: timberCut } : mats, !RQ.phone);
-  const open = T.P.filter((q) => q.userData.open); if (open.length && !openMat) openMat = sightCut(plainMat.clone());
-  for (const [P, name, mat] of [[open.length ? T.P.filter((q) => !q.userData.open) : T.P, 'set_painted', plainMat], [open, 'set_open', openMat]]) if (P.length) { const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.name = name; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of P) q.dispose(); }
+  const open = T.P.filter((q) => q.userData.open); if (open.length && !openMat) openMat = sightCut(stuffMat(plainMat.clone())); if (!setMat) setMat = stuffMat(plainMat.clone());
+  for (const [P, name, mat] of [[open.length ? T.P.filter((q) => !q.userData.open) : T.P, 'set_painted', setMat], [open, 'set_open', openMat]]) if (P.length) { const m = new THREE.Mesh(mergeGeometries(stuffAll(P), false), mat); m.name = name; m.castShadow = !RQ.phone; m.receiveShadow = true; out.push(m); for (const q of P) q.dispose(); }
   // cloths and mats on built ground: its layers (a yard's earth, a street) are drawn nearer than they lie (materials.js), so these too, a step more
-  if (T.flat && T.flat.length) { flatMat = flatMat || Object.assign(plainMat.clone(), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); const m = new THREE.Mesh(mergeGeometries(T.flat, false), flatMat); m.name = 'set_flat'; m.receiveShadow = true; out.push(m); for (const q of T.flat) q.dispose(); }
+  if (T.flat && T.flat.length) { flatMat = flatMat || Object.assign(stuffMat(plainMat.clone()), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); const m = new THREE.Mesh(mergeGeometries(stuffAll(T.flat), false), flatMat); m.name = 'set_flat'; m.receiveShadow = true; out.push(m); for (const q of T.flat) q.dispose(); }
   if (T.P.flames.length) {
     // (the one picture of a flame, render/flame.js, on two crossed cards seen from both sides: all flames of a set are one draw)
     flameMat = flameMat || new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'set_flame' });

@@ -157,6 +157,8 @@ try {
       if (!window.__blow) { window.__blow = g.sys.hurtHero; g.sys.hurtHero = () => {}; }
       for (const n of [...g.npcs.values()]) if (n.localId === 'test_bandit') g.despawnNpc(n.id);
       h.state.pos.copy(h.freeSpot(window.__open || (window.__open = h.state.pos.clone()), 12, 3)); if (!m.horse) await m.spawnHorse();
+      // (open: the carter's cart he drove a moment ago stood here, his horse was put between its oxen and never made a step)
+      for (const R of [...h.rides.list]) if (!R.taken && R !== window.__cart && R.x.pos.distanceTo(h.state.pos) < 25) h.rides.despawn(R);
       const x = m.horse; x.state = 'waiting'; x.shy = null; x.speed = 0; x.yaw = h.state.yaw; x.pos.copy(h.state.pos); x.pos.x += Math.cos(x.yaw) * 1.5; x.pos.z -= Math.sin(x.yaw) * 1.5; }); await frames(3); };
   await place();
   await E(() => { const h = window.__preview.hero._h; h.weapons.choose('sword'); window.__preview.hero.spawnFoe(2.6); h.state.yaw = h.state.camYaw = Math.atan2(h.mount.horse.pos.x - h.state.pos.x, h.mount.horse.pos.z - h.state.pos.z); });

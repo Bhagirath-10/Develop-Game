@@ -61,7 +61,7 @@ const FACE = /brow(?!n)|lash|cornea|high-poly|moustache|\beye/i, FINE = /lash|co
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 function faceOf(rig) {
   const parts = []; let head = null;
-  rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') head = o; if (!o.isMesh || o.name === 'far_body') return; const m = Array.isArray(o.material) ? o.material[0] : o.material, n = `${o.name} ${(m && m.name) || ''}`; if (FACE.test(n)) parts.push({ o, fine: FINE.test(n), off: false }); });
+  rig.root.traverse((o) => { if (o.isBone && o.name.replace(/\W/g, '') === 'DEFspine006') head = o; if (!o.isMesh || o.name === 'far_body') return; const m = Array.isArray(o.material) ? o.material[0] : o.material, n = `${o.name} ${(m && m.name) || ''}`; if (FACE.test(n)) o.userData.facePart = true; if (FACE.test(n)) parts.push({ o, fine: FINE.test(n), off: false }); });
   if (!head || !parts.length) return null;
   head.updateWorldMatrix(true, false); rig.root.updateWorldMatrix(true, false);
   // which way of the head's own is forward: that of the body as it was made (+z)
@@ -224,12 +224,15 @@ export function drawFeet(scene) {
 // ready (he was gone, and only the shadow and the soft patch lay on the ground), and who has none yet has no shadow and no patch either.  holding: does anything wait now
 let waited = false;
 export function bodiesReady(holding) {
-  if (!holding && !waited) return; waited = false;
+  // (what he is drawn with is written down also while nothing is being made: else the hero, long in the picture, was taken for one who has just come, and was gone for a picture when his brows were asked for)
+  if (!holding && !waited) { for (const w of items) { const rig = w.deref(); if (rig && rig.far && rig.root && rig.root.visible) rig.stood = rig.detailOn !== false; } return; } waited = false;
   for (const w of items) {
     const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps) continue;
     const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
     if (wait) waited = true; else rig.stood = whole;
     const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
+    // (a whole body is shown when all of it is there, or not at all: one stood before the camera with glowing eyes, for his brows were still being made.  Whoever has stood there whole stays)
+    const leave = whole && wait && (had || rig.stood === undefined && mine.some((o) => o.userData.coming && o.userData.facePart)); for (const o of leave || rig.left ? mine : []) if (leave ? o.visible : o.userData.left) { o.visible = !leave && whole && !o.userData.away; o.userData.left = leave; } rig.left = leave;
     rig.keeps = keep ? whole : undefined; rig.bare = wait && !had;
   }
 }

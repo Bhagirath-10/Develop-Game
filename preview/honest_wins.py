@@ -13,7 +13,7 @@ def git(*a):
 # What of a mission's file cannot change how it is played, and why.  All else counts as a change: people, places, goals, fights,
 # clocks, flags, tasks, props, the order of things, what others do during a line (acts), a scene seen from_afar, hero_at.
 WORDS = {'en', 'hi', 'key', 'title', 'summary', 'fail_tips', 'tags', 'sources', 'est_minutes'}      # read by people, by no rule (he taps a line on)
-CAMERA = {'view', 'view_m', 'shot', 'shake', 'hand', 'to', 'mood', 'anim', 'audio'}                  # of a line only: where the camera looks, the speaker's face and gesture
+CAMERA = {'view', 'view_m', 'shot', 'shake', 'hand', 'to', 'mood', 'anim', 'audio'}                  # of a line only: where the camera looks, the speaker's face and gesture (and show_speaker of a talk)
 PRIZES = {'medals', 'rewards'}                                                                        # counted after the play; no goal waits for them
 #   show_hint: a line of words on the screen.   start_timer / stop_timer: only of a clock that nothing but a medal reads (an empty list then is the same as none)
 LOC = ('at', 'offset_m', 'set', 'clear_radius_m', 'kind')                                             # of a place: where it is and what stands there (its name and note not)
@@ -25,7 +25,7 @@ def core(text, places):
         if isinstance(o, dict): return {k: words(v) for k, v in o.items() if k not in WORDS}
         return [words(v) for v in o if not (isinstance(v, dict) and v.get('do') == 'show_hint')] if isinstance(o, list) else o
     m = words(m)
-    for c in m.get('dialogue', []): c['lines'] = [{k: v for k, v in l.items() if k not in CAMERA} for l in c['lines']]
+    for c in m.get('dialogue', []): c.pop('show_speaker', None); c['lines'] = [{k: v for k, v in l.items() if k not in CAMERA} for l in c['lines']]
     clock = lambda v: isinstance(v, dict) and v.get('do') in ('start_timer', 'stop_timer')
     def bare(o): return {k: bare(v) for k, v in o.items()} if isinstance(o, dict) else [bare(v) for v in o if not clock(v)] if isinstance(o, list) else o
     read = json.dumps(bare(m))

@@ -126,8 +126,8 @@ function css() {
 .sb-in { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.4); background: rgba(0, 0, 0, 0.35); color: #f3e6c8; min-width: 0; }
 .sb-lab small { font-weight: 400; opacity: 0.8; margin-left: 4px; }
 .sb-in.code { width: 8.4em; letter-spacing: 0.2em; text-transform: uppercase; } .sb-in.code::placeholder { letter-spacing: 0.06em; }
-.sb-ks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.sb-k { font: inherit; font-size: 13px; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.25); background: rgba(0, 0, 0, 0.25); color: #f3e6c8; display: flex; gap: 5px; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.sb-ks { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.sb-k { font: inherit; font-size: 13px; padding: 6px 3px; border-radius: 8px; border: 1px solid rgba(243, 208, 138, 0.25); background: rgba(0, 0, 0, 0.25); color: #f3e6c8; display: flex; gap: 4px; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
 .sb-k.on { border-color: #f3d08a; background: rgba(200, 144, 47, 0.3); }
 .sb-k i, .sb-pl i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid; flex: none; }
 .sb-rowp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
