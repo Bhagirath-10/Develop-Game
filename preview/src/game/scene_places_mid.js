@@ -243,7 +243,7 @@ export const SETS_MID = {
   // between them up to the porch, those who serve, the great pots on the hearth, lamps and strings of cloth over them; and apart from
   // them all, at the far end, the Nishada woman and her five sons round one mat.  Only in that stage: the house burns after it.
   lac_feast: {
-    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
+    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
     make(T) {
       const plate = (x, z) => { const y = T.y(x, z) + 0.035; part(T.P, new THREE.CylinderGeometry(0.25, 0.22, 0.02, 9), C.leaf, x, y, z); part(T.P, new THREE.SphereGeometry(0.11, 7, 4, 0, PI * 2, 0, PI / 2), C.linen, x, y + 0.01, z); part(T.P, new THREE.CylinderGeometry(0.05, 0.035, 0.05, 7), C.ochre, x + 0.13, y + 0.03, z + 0.08); part(T.P, new THREE.CylinderGeometry(0.055, 0.035, 0.09, 7), C.clay, x - 0.2, y + 0.04, z + 0.2); };
       for (const s of [-1, 1]) {
