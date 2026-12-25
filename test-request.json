@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-0-2-ch05_the_bow_conte",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "STEP": "0,2",
+    "SCENES": "ch05_the_bow_contest:the_contest+peace:loc_svayamvara_field:c_peace/ch11_kirmiras_road_p:with_the_exiles+the_vessel:loc_hastinapura_west_gate:c_vessel/ch09_gates_of_the_rajasuya:the_elephants+the_quarrel+ekalavya+report:loc_rajasuya_gate:c_kurus/ch15_the_elephant_screen_p:mercy+arjuna+dusk:loc_field_pandava_front:c_dusk"
+   }
+  }
+ ]
+}
