@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-3-openworld-doc21-pose-line_",
+   "file": "test_several.mjs",
+   "env": {
+    "AT_ONCE": "3",
+    "SEVERAL": "openworld:doc21:pose:line_ends:mappaint:city_rules:city_sim:packed_places:drive_out:lens_free:walk_free:joined_dress:cover:cart_room:sightcut:whole_houses:street_lanes:dry:set_ways:cut_roads:put_down:reach:roofs"
+   }
+  }
+ ]
+}
