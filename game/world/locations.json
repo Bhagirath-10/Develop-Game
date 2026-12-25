@@ -146,6 +146,20 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_arena_fire_stand",
+   "name": {
+    "en": "Where the workers stand at the offering",
+    "hi": "आहुति के समय मज़दूरों की जगह"
+   },
+   "at": {
+    "poi": "arena"
+   },
+   "offset_m": [9, 8],
+   "kind": "arena",
+   "chapters": [1, 1],
+   "note": "9 m from the consecration fire, on the side he comes from: he sees the priest and Drona before him. [DESIGN]"
+  },
+  {
    "id": "loc_arena_gate",
    "name": {
     "en": "Arena gate",
