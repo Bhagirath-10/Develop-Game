@@ -98,7 +98,7 @@ async function balance(R, check) {
         window.__botTick = (dt) => {
           const B = window.__bot, tc = h.tactics; if (B.end) return; B.t += dt;
           // BALANCE_FALL=1: he is felled one second before a goal that only lasts is over (it was "won" while he lay there): he has to get the fail screen, and Retry the fight again
-          if (B.fall && !B.fell) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal), p = o && o.def.params; if (o && o.state === 'active' && p && p.seconds > 0 && Math.max(o.elapsed, 0) >= p.seconds - 1) { B.fell = B.t; g.sys.hurtHero(500); }
+          if (B.fall && !B.fell) { const o = g.runner.tracker.active.find((x) => x.def.id === B.goal), secs = o && /^(defend|survive)$/.test(o.def.type) && o.durationS; if (o && o.state === 'active' && secs > 0 && !B.fell && (o.held ?? o.elapsed) >= secs - 1) { B.fell = B.t; g.sys.hurtHero(500); }
             // (a goal to fell them: he falls first, a second later a friend of his has felled the last of them)
             if (o && o.def.type === 'defeat' && B.t > 4 && !B.fell) { B.fell = B.t; g.sys.hurtHero(500); } }
           if (B.fall && B.fell && !B.friends && B.t > B.fell + 1) { B.friends = true; const o = g.runner.tracker.active.find((x) => x.def.id === B.goal); if (o && o.def.type === 'defeat') for (const n of g.sys.defeatEntities(o.def)) for (let q = 0; q < 12 && !n.down && !n.dead && !n.gone; q++) g.sys.damage(n, 1e4, false, true); B.friends = o ? { felled: o.n, wanted: o.def.count || 1, met: !!o.ruleMet, state: o.state } : true; }
