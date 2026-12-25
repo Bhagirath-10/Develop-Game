@@ -799,7 +799,8 @@ Rules for every type:
 | `apart_m`, `apart_to`, `apart_from`, `apart_at`, `apart_look`, `apart_done` (`collect`) | The things of one goal stand apart, `apart_m` metres from one to the next: on the way to a place (`apart_to`, or `[x, y]` in km), or in a ring round it; or one at each place of the list `apart_at`. The mark goes from one to the next. `apart_look` is what one looks like, `apart_done` what stands there when he has done it (`preview/src/game/apart.js`) |
 | `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
 | `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
-| `press`: { who, n, limit, lost_flag } (`defend`) | People push forward; he stands in their way |
+| `press`: { who, n, limit, lost_flag } (`defend`, `survive`) | People push forward; he stands in their way. `count_in`: each who gets through counts there (a medal, a fail). `at`: whom or what they go for, else the goal's target or place. `from`: a place, they come from its side only. `from_m`: how far off they begin (13). `own`: `who` is somebody of the mission who is there already, he tries again from another side. `words`: gate, lamps, nets. Nobody sets out before the player is there |
+| `attackers`: an id, `waves`: 2, 3 (`defend`, `survive`) | Who attacks while the goal lasts, also if the mission gave him no task. Whoever stands far off is brought to 60 to 90 m and comes by himself. Men: as one falls the next comes, three at the most. Elephants: so many charges, and the goal is done in the preview when the last one has turned; the C# rules wait for the clock (a few seconds more, the same result) |
 | `stampede`: { who, model, n } | A crowd, or deer, run across his way |
 | `shadow`: { who, gap_m, lose_m, seen_flag } | Somebody walks behind him and must be lost |
 | `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |

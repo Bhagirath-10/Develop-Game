@@ -326,7 +326,7 @@
           "location": "loc_karna_prayer_place",
           "radius_m": 30,
           "params": {
-            "seconds": 60,
+            "seconds": 35,
             "calm_targets": "petitioners",
             "noise_counter": "disturbances"
           }

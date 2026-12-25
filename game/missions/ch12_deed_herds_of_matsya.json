@@ -882,17 +882,18 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.hold",
-            "en": "Hold the ford until the moon rises (count 120).",
-            "hi": "चाँद निकलने तक घाट थामे रखो (120 तक गिनो)।"
+            "en": "Hold the ford until the moon rises (count 90).",
+            "hi": "चाँद निकलने तक घाट थामे रखो (90 तक गिनो)।"
           },
           "target": "npc_cow",
           "location": "loc_banganga_ford",
           "radius_m": 40,
-          "time_limit_s": 120,
+          "time_limit_s": 90,
           "params": {
             "max_lost": 15,
             "lost_counter": "cows_lost",
-            "waves": 3
+            "waves": 3,
+            "attackers": "raiders_ford"
           }
         }
       ],
