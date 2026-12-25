@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "saves-1",
+   "file": "test_saves.mjs",
+   "env": {
+    "CI": "1"
+   }
+  }
+ ]
+}
