@@ -1,18 +1,18 @@
 # 22 · Audit of the two bug lists
 
 Every item of `20-visual-bugs.md` and `21-open-world-bugs.md`, looked at one by one on 24 December 2026.
-State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
+State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2. Every row was gone through again on 25 December against `second/join4` a9cc111.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 93 |
-| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 40 |
+| fixed and checked | repaired; the check named was green after the joins of 23 and 24 December | 107 |
+| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 26 |
 | fixed without a check | repaired; nothing would tell us if it came back | 2 |
 | red | the check fails | 2 |
 | not fixed | still in the game | 0 |
 | after the APK | small, known, left on purpose | 3 |
-| safe, with a check | our game never had it; a check looks at it | 25 |
-| safe, by reading | our game never had it; only read in the code | 15 |
+| safe, with a check | our game never had it; a check looks at it | 39 |
+| safe, by reading | our game never had it; only read in the code | 1 |
 | does not apply | our game has no such thing | 3 |
 | all | | 183 |
 
@@ -29,7 +29,8 @@ How to read the table:
 ## What is still to do
 
 1. The rows that are **red**: see the notes there.
-2. The big run on the last commit has to turn every "waits for the big run" into "fixed and checked". A red check there names its row here.
+2. These tests, run on `second/join4` a9cc111, turn every "waits for the big run" into "fixed and checked": saves, world (p7), campaign, roofs, landmarks,
+   ground, old_place, endcards, blank, realplay (small), crowns, roamfix (camera, horse), roadedge, market (near, women), solid (beasts, hero). A red check names its row here.
 3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
 4. The rows after the APK: S14, S15, S16.
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
@@ -42,26 +43,40 @@ How to read the table:
 Every row was asked three things: is the check it names a file of today, does anything run it, and if it has no check, is the reason written down.
 
 - Every check named here is a file of today. All of them run in a workflow, but one: `test_labels.mjs` (doc 20 row 11, N3) runs only in the big run.
-- The 15 rows "safe, by reading" all have their reason, with the file, in section 3 of doc 21. That is a reason, not a proof: nobody read them again tonight.
+- Of the 15 rows "safe, by reading" 14 have a check since 25 December (`test_by_reading.mjs`, about a minute without a browser). The reading had been wrong twice (D6, D11). One is still only read: G1, the street that is another one when he looks away. And O3 (houses that pop up) is checked for the map pieces being asked for in time, not on a slow network.
+- S9 (whole houses in a story's place) has its rule in `test_whole_houses.mjs`, but the fault itself was never seen. If it came back, he would stand in a house in the middle of a yard.
 - Doc 20 row 30 (flames in the air) and S19 (promised cover) had neither a check nor a reason; both have a check since the same night (`test_flames.mjs`, `test_cover.mjs`).
 - Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. Looked at on 24 December, on the computer (not on a phone screen): the start of seven stages of the missions in the old pictures of row 1 (ch07, ch08 twice, ch09, ch11, ch14, a side job) shows trees, tents, houses, walls or fields, no empty round plain; for row 28 one face with the sun behind it in the evening (Nakula, ch08): brow, eyes and mouth are to be seen.
 - Doc 20 row 2: two bodies in one another for a tenth of a second when two cross. In a play of ch13_deed_envoys_road and ch06_race_of_the_new_city on 24 December it was once, 12 cm for 0.1 s, a courier past Balarama. Nobody is stopped for it: who is stopped at such a gap stays behind.
 - A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
   second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
 
+## The touches (25 December)
+
+What the check for bodies in bodies still found in whole missions, one by one:
+
+| mission | who | how deep, how long | cause |
+|---|---|---|---|
+| ch02_race_for_anga | his chariot and a rival's | 96 cm, 0.5 s; after the first repair 142 cm, 1.6 s | the game, two causes: his team turned into the car beside it (`fix/cars-apart`), and he turned round at the post with a rival's nose before him: neither could move, and after 2.5 s the rival drove through him. **Open**, in work on `fix/cars-apart` |
+| ch06_race_of_the_new_city | two chariots | 73 cm, 0.5 s | the test's player set the team down in another one. Repaired in the player (`fix/cars-apart`) |
+| ch12, the slinger | a man under the team | 22 cm, 0.4 s | the test's player, and a fallen man more than 4.5 m from the middle of a team was not asked. Repaired. Left: a turn of more than 90 degrees over a man, 0.3 s |
+| ch13_deed_envoys_road | Dridha | 16 cm, 0.3 s | not seen again; the trace stays on in the big run |
+| ch03_march_of_the_levy | Kshema in a fallen man | 41 cm, 0.1 s | one moment of a fall; open |
+| ch03_march_of_the_levy | Kshema walks past the ox cart | 12 cm, 0.3 s | a walker and a cart pass each other, and he is moved aside at once; after the APK |
+
 ## Doc 20: what the pictures showed
 
 | row | what a player saw | state | check | picture | note |
 |---|---|---|---|---|---|
-| 1 | An empty brown plain | fixed without a check | – | – | the camps, fields and roads are in the game; no rule looks for an empty view. Listed because a rule for "empty" is a matter of taste: it needs the eye on the pictures of the honest plays |
-| 2 | Bodies inside bodies | red | solid (23 Dec, red) **x** | – | see A1; the check runs again now |
+| 1 | An empty brown plain | fixed without a check | – | – | the camps, fields and roads are in the game, and the 40 indoor places have their halls (an open grain bin and the lane of the physicians need none). No rule looks for an empty view: a rule for "empty" is a matter of taste, it needs the eye on the pictures of the honest plays |
+| 2 | Bodies inside bodies | red | solid (24 Dec, red) **x** | – | see A1 |
 | 3 | People folded in half | fixed and checked | pose (24 Dec) | – |  |
 | 4 | A brown box for a thing of the story | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 5 | The camera in a wall or on his neck | fixed and checked | eyes (24 Dec) **x**, openworld (24 Dec) | – |  |
 | 6 | The key prompt makes no sense now | fixed and checked | eyes (24 Dec) **x**, roamqa (before the joins, day not noted) | – |  |
 | 7 | Text over text | fixed and checked | cards (24 Dec), endcards (before the joins, day not noted), sayback (before the joins, day not noted) | looked at on 24 Dec: the title stands alone | a name and a note still stood in the chapter title; repaired on 24 December |
 | 8 | Sunk into the ground | fixed and checked | doc21 (24 Dec), put_down (24 Dec) | – |  |
-| 9 | Standing in the river | fixed and checked | shore (24 Dec), beside (24 Dec), sidespots (23 Dec) | – | the lines of the Chedi elephants were still open on 23 December |
+| 9 | Standing in the river | fixed and checked | shore (24 Dec), beside (24 Dec), sidespots (23 Dec) | – | the lines of the Chedi elephants stand on the side of their tents now, the way is dry |
 | 10 | The speaker is not in the picture | fixed and checked | scene_near (24 Dec) | – |  |
 | 11 | Names on names | fixed and checked | labels (24 Dec), solid_rules (24 Dec) | – |  |
 | 12 | Servants look like kings | fixed and checked | comings (24 Dec) | – |  |
@@ -80,7 +95,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | 25 | A black pyramid at the camp | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 26 | Yesterday's job card stays | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 27 | "What next" over the hero | fixed and checked | feel (24 Dec (1 of 52 red)) | – | it is one line now, no card |
-| 28 | Faces nearly black | fixed without a check | – | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
+| 28 | Faces nearly black | fixed, half of it with a check | `test_thermal.mjs` (the light comes from the sun's side on every step) | – | a rim light is in the game; how dark is too dark is a question for the eye, and for a real phone screen |
 | 29 | The seller shows his back | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 30 | Lamp flames in the air | fixed and checked | flames (24 Dec) **x** | – | burning cloth with nothing under it; a charred heap lies there now (`ui/story.js`). 77 story places with 1,163 flames and the things of the missions: under each stands what holds it |
 | 31 | The blouse shows through the veil | waits for the big run | market (23 Dec) | – |  |
@@ -101,52 +116,52 @@ Every row was asked three things: is the check it names a file of today, does an
 
 | id | problem | state | check | picture | note |
 |---|---|---|---|---|---|
-| A1 | People stand inside each other, or walk through the player | red | solid (23 Dec, red) **x** | – | red on 23 December (chapters 11 and 17: people touch each other or a horse); the check runs again now |
+| A1 | People stand inside each other, or walk through the player | red | solid (24 Dec, red) **x** | – | what is left has a name and a number: see "The touches" above |
 | A2 | The fallen lie through walls, through feet, stiff or half in the ground | fixed and checked | solid_rules (24 Dec) **x**, solid (23 Dec, red) | – | the lying rule is in the node check; the brawls in the browser |
-| A3 | The player is stuck: he cannot walk away from a thing or person he touches | waits for the big run | solid (23 Dec, red) | – |  |
-| A4 | Falling through the world | safe, by reading | – | – |  |
+| A3 | The player is stuck: he cannot walk away from a thing or person he touches | fixed and checked | solid, part hero (24 Dec) | – |  |
+| A4 | Falling through the world | safe, with a check | by_reading (25 Dec) | – | the floor under him is never lower than the ground, from 40 m under it to 60 m over it (25,970 looks) |
 | A5 | People stand in raised floors and steps | fixed and checked | doc21 (24 Dec), roofs (23 Dec) | – |  |
 | A6 | People walk through a house when they cannot get round it | fixed and checked | reach (24 Dec), doc21 (24 Dec) | – |  |
-| A7 | A blow knocks a man into a wall, a tree or another man | waits for the big run | combat (23 Dec) | – |  |
+| A7 | A blow knocks a man into a wall, a tree or another man | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
 | A8 | Stepping aside pushes a person into a wall | fixed and checked | solid_rules (24 Dec) **x** | – |  |
-| A9 | A companion jumps to the player in plain sight, or is left behind | waits for the big run | solid (23 Dec, red) | – |  |
+| A9 | A companion jumps to the player in plain sight, or is left behind | fixed and checked | solid, part follow (25 Dec) **x** | – | a companion was set beside him in plain sight on 24 December; repaired and seen green on GitHub on 25 December |
 | A10 | Getting off puts the player in a wall, a tree or a person | fixed and checked | openworld (24 Dec) **x** | – |  |
 | A11 | The "free spot" finder gives spots inside trees, props or people | fixed and checked | solid_rules (24 Dec) **x**, solid (23 Dec, red) | – |  |
 | A12 | Shoulders and corners: half the body goes into posts and corners | fixed and checked | solid_rules (24 Dec) **x** | – |  |
-| A13 | At a low frame rate the player passes through people and trunks | waits for the big run | solid (23 Dec, red) | – |  |
+| A13 | At a low frame rate the player passes through people and trunks | fixed and checked | solid, part hero (24 Dec) | – |  |
 | A14 | A vault or climb ends inside something | fixed and checked | doc21 (24 Dec) | – |  |
-| A15 | Things without collision: the player walks through carts, stalls and wells | waits for the big run | solid (23 Dec, red) | – |  |
+| A15 | Things without collision: the player walks through carts, stalls and wells | fixed and checked | solid, part hero (24 Dec) | – |  |
 | A16 | A hole at the edge of a map piece | fixed and checked | doc21 (24 Dec) | – |  |
 | B1 | Someone the mission needs stands still for ever | fixed and checked | doc21 (24 Dec) | – |  |
-| B2 | A friend dies by himself and the mission fails | safe, by reading | – | – |  |
-| B3 | Riders pass through walls | waits for the big run | combat (23 Dec) | – |  |
+| B2 | A friend dies by himself and the mission fails | safe, with a check | by_reading (25 Dec) | – | every blow that hurts a person is the hero's own, or of the warrior he drives |
+| B3 | Riders pass through walls | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
 | B4 | People walk into the river | fixed and checked | doc21 (24 Dec) | – |  |
-| B5 | The last foe is far off and never comes | waits for the big run | combat (23 Dec) | – |  |
-| C1 | The blow or lock takes a bystander, not the foe | waits for the big run | combat (23 Dec) | – |  |
-| C2 | The lock takes someone behind a wall | waits for the big run | combat (23 Dec) | – |  |
-| C3 | Blows and arrows go through walls | waits for the big run | combat (23 Dec) | – |  |
-| C4 | Foes see the player through walls | waits for the big run | combat (23 Dec) | – |  |
-| C5 | The watch feels him through a wall | waits for the big run | combat (23 Dec) | – |  |
-| C6 | A foe who will not fall | waits for the big run | combat (23 Dec) | – |  |
+| B5 | The last foe is far off and never comes | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C1 | The blow or lock takes a bystander, not the foe | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C2 | The lock takes someone behind a wall | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C3 | Blows and arrows go through walls | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C4 | Foes see the player through walls | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C5 | The watch feels him through a wall | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
+| C6 | A foe who will not fall | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
 | C7 | Shots nobody can avoid | safe, with a check | combat (23 Dec) | – |  |
-| C8 | A man seized or choked stays frozen if the player is stopped meanwhile | waits for the big run | combat (23 Dec) | – |  |
+| C8 | A man seized or choked stays frozen if the player is stopped meanwhile | fixed and checked | combat (25 Dec, 99 of 99) | – |  |
 | D1 | No next mission appears, or its marker is missing | safe, with a check | campaign (23 Dec) | – |  |
-| D2 | A soft lock: nothing more can be done in the mission | safe, by reading | – | – |  |
+| D2 | A soft lock: nothing more can be done in the mission | safe, with a check | by_reading (25 Dec) | – | 941 checkpoints of 225 missions tried again |
 | D3 | A bad state is written into the save and the mission can never be won | safe, with a check | progress (before the joins, day not noted) | – |  |
-| D4 | A mission can be started twice, or passed by starting another | safe, by reading | – | – |  |
-| D5 | The same person stands there twice after a restart | safe, by reading | – | – |  |
-| D6 | No checkpoint: one mistake costs the whole mission | safe, by reading | – | – |  |
+| D4 | A mission can be started twice, or passed by starting another | safe, with a check | by_reading (25 Dec) | – | asked in all 1,192 stages and on the fail card |
+| D5 | The same person stands there twice after a restart | safe, with a check | by_reading (25 Dec) | – | after 941 retries nobody stands there twice |
+| D6 | No checkpoint: one mistake costs the whole mission | safe, with a check | by_reading (25 Dec) | – | the reading was wrong for three pieces of side work (8, 9 and 14 goals from the start again): they go on from the checkpoint now; at most 6 goals |
 | D7 | After a failure the player must drive back | fixed and checked | openworld (24 Dec) **x** | – |  |
 | D8 | Skipping the drive does not work | fixed and checked | openworld (24 Dec) **x** | – |  |
 | D9 | Too far from the one he follows: failed without a word | fixed and checked | openworld (24 Dec) **x** | – |  |
-| D10 | Fails with no reason given | safe, by reading | – | – |  |
-| D11 | A difficulty spike stops the story | safe, by reading | – | – |  |
-| D12 | A partner decides if you win (Big Smoke's aim) | safe, by reading | – | – |  |
+| D10 | Fails with no reason given | safe, with a check | by_reading (25 Dec) | – | 877 ways to fail, each with a reason in English and Hindi |
+| D11 | A difficulty spike stops the story | safe, with a check | by_reading (25 Dec) | – | the reading was wrong for one: ch10_the_road_to_exile had no Skip; it has it now after two fails, but not over the great choice |
+| D12 | A partner decides if you win (Big Smoke's aim) | safe, with a check | by_reading (25 Dec) | – | see B2: a friend's blow counts for nothing |
 | D13 | The mission's vehicle is not where he is | fixed and checked | openworld (24 Dec) **x** | – | two guards do the same work; the check fails only when both are out |
 | D14 | Back from a save or Retry the horse he rode is gone | waits for the big run | saves (23 Dec) | – |  |
 | D15 | Missions people cannot find because of the hour or the hero | safe, with a check | progress (before the joins, day not noted), night (23 Dec) | – |  |
 | D16 | Side work closes for good without a word | fixed and checked | comings (24 Dec) | – |  |
-| E1 | Calls in the middle of a fight or a chase | safe, by reading | – | – |  |
+| E1 | Calls in the middle of a fight or a chase | safe, with a check | by_reading (25 Dec) | – | ten moments asked of the real letters |
 | E2 | Letters come in a row | fixed and checked | doc21 (24 Dec) | – |  |
 | E3 | Everything wants the player at once | fixed and checked | comings (24 Dec) | – |  |
 | E4 | Punished for riding past | waits for the big run | campaign (23 Dec) | – |  |
@@ -154,11 +169,11 @@ Every row was asked three things: is the check it names a file of today, does an
 | F2 | They always know where you are | safe, with a check | heat (22 Dec) | – |  |
 | F3 | Wanted again at once after getting away | safe, with a check | heat (22 Dec) | – |  |
 | F4 | Wanted for a deed nobody saw, or for a bump | safe, with a check | witness (before the joins, day not noted) | – |  |
-| F5 | A policeman as fast as a car | safe, by reading | – | – |  |
+| F5 | A policeman as fast as a car | safe, with a check | by_reading (25 Dec) | – | 4.5 m a second against 6.6 |
 | F6 | A witness who is stuck still reaches the watch | fixed and checked | doc21 (24 Dec) | – |  |
 | F7 | Seized while riding: he stays where he was | fixed and checked | openworld (24 Dec) **x** | – |  |
 | F8 | Caught or beaten: all weapons are gone | safe, with a check | heat (22 Dec) | – |  |
-| G1 | Look away and the street is another one | safe, by reading | – | – |  |
+| G1 | Look away and the street is another one | safe, by reading | – | – | if the reading were wrong: he turns round and other people stand in the street |
 | G2 | Townsfolk vanish or appear in plain view at dusk and dawn | fixed and checked | comings (24 Dec) | – | only the rule "not while he is looked at"; nobody has watched a whole dusk |
 | G3 | Mission people vanish the moment the mission ends | fixed and checked | comings (24 Dec) | – |  |
 | G4 | A person's body comes late | fixed and checked | comings (24 Dec) | – |  |
@@ -172,12 +187,12 @@ Every row was asked three things: is the check it names a file of today, does an
 | I3 | A grey dummy in place of a person | waits for the big run | world (23 Dec (2 of 96 red)) | – |  |
 | I4 | Thrown far when the map's centre moves | fixed and checked | doc21 (24 Dec) | – |  |
 | J1 | The own vehicle disappears, or is there twice | fixed and checked | openworld (24 Dec) **x** | – |  |
-| J2 | Cannot get on unless standing still | safe, by reading | – | – |  |
+| J2 | Cannot get on unless standing still | safe, with a check | by_reading (25 Dec) | – | on at 6.6 m a second |
 | J3 | A called vehicle drives through houses | fixed and checked | openworld (24 Dec) **x** | – |  |
 | J4 | A called horse goes through trees and people, or pops up before him | fixed and checked | openworld (24 Dec) **x** | – |  |
 | J5 | Turning on the spot swings the team through walls and people | fixed and checked | openworld (24 Dec) **x** | – |  |
 | J6 | Beams and low roofs cut through the rider | fixed and checked | openworld (24 Dec) **x** | – |  |
-| J7 | Drivers swerve into the player | safe, by reading | – | – |  |
+| J7 | Drivers swerve into the player | safe, with a check | by_reading (25 Dec) | – | 102 tries, a cart and a rider: nearest 1.7 m |
 | K1 | Falls in the water and is dead | safe, with a check | controls (23 Dec) | – |  |
 | K2 | Taken for swimming while he stands on a deck | fixed and checked | doc21 (24 Dec) | – |  |
 | K3 | Ladders kill | safe, with a check | curio (before the joins, day not noted) | – |  |
@@ -202,7 +217,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | N6 | Left-over test keys and parts of other versions | fixed and checked | openworld (24 Dec) **x** | – |  |
 | O1 | Minutes of loading | safe, with a check | speed (before the joins, day not noted) | – |  |
 | O2 | Slower and slower the longer you play | waits for the big run | world (23 Dec (2 of 96 red)) | – | the memory of the page itself is not measured |
-| O3 | Buildings pop in while riding fast | safe, by reading | – | – |  |
+| O3 | Buildings pop in while riding fast | safe, with a check | by_reading (25 Dec) | – | asked for 12 s before it comes into view at a gallop; how long a slow phone or a slow network needs for it is not measured |
 | O4 | Black screen, no way on | safe, with a check | dark (before the joins, day not noted) | – |  |
 | O5 | Crashes and bad speed at the start on PC and phones | safe, with a check | thermal (before the joins, day not noted) | – |  |
 | O6 | An update makes it slower | safe, with a check | speed (before the joins, day not noted) | – |  |
@@ -223,7 +238,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | R2 | Must eat or starve | does not apply | – | – | no hunger that hurts |
 | R3 | Rain inside houses, rain too thick to see | does not apply | – | – | no rain in the game (looked again on 24 December) |
 | S1 | The palace loses its roof from 200 m and ends as pale stripes; the gate towers are gone | waits for the big run | roofs (23 Dec), landmarks (23 Dec) | – |  |
-| S2 | The ground is cut away at story places: up to 90 % of the earth in view, one sees blue | waits for the big run | ground (23 Dec) | – |  |
+| S2 | The ground is cut away at story places: up to 90 % of the earth in view, one sees blue | waits for the big run | ground (23 Dec) | – | the low tier has the pin-holes of S16: a named exception of the test, 8 points at one place |
 | S3 | People seem to float: the sun's shadow begins 17 to 24 cm beside the feet | fixed and checked | eyes (24 Dec) **x** | – |  |
 | S4 | A race's rivals drive through the trees beside the course and through the hero's chariot at the ... | fixed and checked | ways (24 Dec) | – |  |
 | S5 | A townsman's cart stands with its pole in a wall | fixed and checked | solid_rules (24 Dec) **x** | – |  |
@@ -237,7 +252,7 @@ Every row was asked three things: is the check it names a file of today, does an
 | S13 | Against a wall he counts as shut in | fixed and checked | line_ends (24 Dec) | – | two of 60 spots are left, as doc 21 says |
 | S14 | When a road is cut, an optional goal before the needed one stops its cut until he has gone 100 m | after the APK | – | – | an optional goal before the needed one stops the cut road for 100 m |
 | S15 | A scene's start on the lowest sand of a bank | after the APK | – | – | nobody stands in the water today; the lowest start lies 18 cm above it |
-| S16 | A few pin-holes in the ground by the festival ground | after the APK | – | – | cause not known; 0 in five fresh loads |
+| S16 | A few pin-holes in the ground by the festival ground | after the APK | ground: a named exception | – | cause not known; 0 to 8 of 54,320 points, low tier only; more, elsewhere or on the phone tier is red |
 | S17 | A driver stays stuck at the mouth of a side street | fixed and checked | street_lanes (24 Dec) **x** | – |  |
 | S18 | A story place that moved after the towns were built stands at its old spot | waits for the big run | packed_places, put_down (24 Dec), old_place, line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
 | S19 | A mission promises cover (params.cover) and no code builds it | fixed and checked | cover (24 Dec) **x** | – | stood in doc 21 as a second S16 and was not in this audit. 16 goals asked with the game's own line of sight; at four of them the cover was missing and is there now |

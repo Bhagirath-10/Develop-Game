@@ -309,7 +309,8 @@
             "hi": "तुम्हारे अपने सैनिक डर से तुम्हारे पास से भाग रहे हैं। घोड़ों को उनके साथ भागने से रोको।"
           },
           "params": {
-            "seconds": 45,
+            "seconds": 30,
+            "stampede": {"who": "npc_s_padati", "model": "soldier", "n": 4},
             "horses_panic": true
           }
         }
