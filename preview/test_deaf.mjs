@@ -106,9 +106,9 @@ if (only.includes('busy')) for (const ms of [500, 4500]) {
 if (only.includes('busy')) for (const ms of [800, 3500]) {
   await menu(); const r = await E((hold) => new Promise((done) => {
     const g = window.__preview.game._game, asleep = () => [...g.hud.choiceBox.querySelectorAll('.g-choice')].some((b) => b.disabled);
-    requestAnimationFrame(() => { g.jobs.openMenu('courier'); requestAnimationFrame(() => setTimeout(() => { const e = performance.now() + hold; while (performance.now() < e); const t = performance.now();
-      const id = setInterval(() => { const n = performance.now() - t; if (!asleep() || n > 20000) { clearInterval(id); g.jobs.closeMenu(); done(Math.round(n)); } }, 5); }, 20)); });
+    requestAnimationFrame(() => { g.jobs.openMenu('courier'); const o = performance.now(); requestAnimationFrame(() => setTimeout(() => { const before = Math.round(performance.now() - o), e = performance.now() + hold; while (performance.now() < e); const t = performance.now();
+      const id = setInterval(() => { const n = performance.now() - t; if (!asleep() || n > 20000) { clearInterval(id); g.jobs.closeMenu(); done({ before, after: Math.round(n) }); } }, 5); }, 20)); });
   }), ms);
-  check(`the page stands still for ${ms} ms as the answers come up: they still sleep for half a second after it`, r >= 480 && r < 1500, r);
+  check(`the page stands still for ${ms} ms as the answers come up: they still sleep until they were to be seen for half a second without it`, r.before + r.after >= 480 && r.after >= 400 && r.after < 1500, r);
 }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks`); await b.close(); server.close(); process.exit(bad ? 1 : 0);
