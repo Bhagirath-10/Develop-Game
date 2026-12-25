@@ -22,6 +22,7 @@ import { applyPose, track, skipped, MOVES } from './player/body.js';
 import { ACTS, DROP } from './acting_acts.js';
 import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
 import { makeProp } from './acting_props.js';
+import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
@@ -317,7 +318,7 @@ export class Acting {
       if (cur && cur.mesh.parent) cur.mesh.parent.remove(cur.mesh);
       a.props[k] = null;
       if (!id || !slot[k]) continue;
-      const m = makeProp(id); if (!m) continue;
+      const m = holdMesh(makeProp(id)); if (!m) continue;      // (on a phone all of them are one draw: render/held.js)
       slot[k].add(m); this.counts.props++;
       if (k === 'front') {
         // on the ground before him (a drum hangs at his waist)

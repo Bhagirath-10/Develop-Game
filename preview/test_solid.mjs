@@ -528,7 +528,8 @@ async function partLabels() {
     S.three = [0, 1, 2].map((i) => S.spawn(['npc_o_bahu', 'npc_o_shona', 'npc_s_ashvapala'][i], 'world', hp.clone().addScaledVector(f, 9 + i * 0.7).addScaledVector(side, (i - 1) * 0.25), null)); });
   await page_wait(P, () => window.S.three.every((n) => n.loaded)); await frames(8);
   const read = () => E(() => [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && e.offsetWidth).map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
-  const tags = await read(); await shot('labels', 'three people close together: their names');
+  let tags = await read(); for (let i = 0; i < 40 && tags.length < 2; i++) { await frames(4); tags = await read(); }          // (on a busy machine the names were read before they were drawn)
+  await shot('labels', 'three people close together: their names');
   let over = 0; for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) { const a = tags[i], b = tags[j]; if (a.l < b.r - 2 && b.l < a.r - 2 && a.t < b.b - 2 && b.t < a.b - 2) over++; }
   report.parts.labels = { tags, over };
   check('labels: no name lies on another', over === 0 && tags.length >= 2, tags.map((t) => [t.text, Math.round(t.l), Math.round(t.t)]));

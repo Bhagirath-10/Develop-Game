@@ -55,7 +55,7 @@ export class HeroControl {
     // main.js): a player sent there by "Go there" (the Hall of Maya, Kurukshetra) stood still on it and could not reach
     // the mission's start
     this.floorAt = (p, y) => { const f = c.floorAt(p, y); if (f !== null) return f; const g = this.game; return g && g.standInGround ? g.standInGround(p) : null; };
-    this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
+    this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.solidStep = c.solidStep; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.tactics = new Tactics(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.bear = new Bearing(this); this.social = new Social(this);
