@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "folk_draws-6-ch18_the_forest_fire-th",
+   "file": "test_folk_draws.mjs",
+   "env": {
+    "VIEWS": "6",
+    "PLAYS": "ch18_the_forest_fire/the_fire/loc_vidura_tree/18/obj_fire_line:fire_west:fire_north:fire_east,ch18_the_forest_fire/escape/loc_elders_hermitage/18/fire_hill:fire_slope:fire_ghat"
+   }
+  }
+ ]
+}
