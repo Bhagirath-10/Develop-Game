@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch09_whispers_in_the_camps",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch09_whispers_in_the_camps:0:chapter=9/ch10_the_pale_prince:0:chapter=10",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
