@@ -235,9 +235,9 @@ export function bodiesReady(holding) {
 // Can he be in the next picture, and who has just come to stand beside him?  A body is left out of the picture until its shaders are made (warmup.js hold), and a scene that puts its people
 // down and begins at once began with an empty place: the queen was not in the first picture of her own question.  The scene waits for them (mission.js waits), WAIT_MS after the body is
 // read in at the most; two pictures at the least, for only then it is known what is missing
-const WAIT_MS = 500, LOOK_MS = 70, unready = (n) => { let c = false; if (n.obj) n.obj.traverse((o) => { if (o.userData.coming) c = true; }); return c; };
-// ... and in the same half second, no longer, for the whole body of the one who speaks first (since: when the scene was called for): warmup.js makes it ahead while he still stands there with the light one
-export function wholeSoon(n, since, now = performance.now()) { const rig = n.rig; if (!rig || !rig.far || !crowd.on) return true; if (rig.soon !== 'first') rig.soon = since >= 0 ? 'first' : 'next'; return !!rig.made || now - Math.max(since, n.loadedAt ?? -1e9) >= WAIT_MS; }
+const WAIT_MS = 500, WAIT_N = 10, LOOK_MS = 70, unready = (n) => { let c = false; if (n.obj) n.obj.traverse((o) => { if (o.userData.coming) c = true; }); return c; };
+// ... and in the same half second, or ten pictures where a picture takes longer than a twentieth of a second, for the whole body of the one who speaks first (since: when the scene was called for; it begins at once when he is ready): warmup.js makes it ahead while he still stands there with the light one
+export function wholeSoon(n, since, now = performance.now()) { const rig = n.rig; if (!rig || !rig.far || !crowd.on) return true; if (rig.soon !== 'first') rig.soon = since >= 0 ? 'first' : 'next'; if (since >= 0 && rig.soonOf !== since) { rig.soonOf = since; rig.soonF = crowd.frame; } return !!rig.made || since < 0 || now - Math.max(since, n.loadedAt ?? -1e9) >= WAIT_MS && crowd.frame - rig.soonF >= WAIT_N; }
 export function firstShown(n, all = [], now = performance.now()) {
   for (const x of [n, ...all]) { if (!x.loaded || x.gone || x !== n && (!x.pos || !n.pos || Math.hypot(x.pos.x - n.pos.x, x.pos.z - n.pos.z) > 6)) continue; const t = now - (x.loadedAt ?? -1e9); if (t < WAIT_MS && (t < LOOK_MS || unready(x))) return false; }
   return true;
