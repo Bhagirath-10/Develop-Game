@@ -169,7 +169,8 @@ export class Hud {
     this.reticle.style.setProperty('--draw', String(info.draw || 0));
   }
   tickCard(dt) { if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on'); }
-  letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
+  letterboxOn(on) { if (on && !this.root.classList.contains('cine')) { clearTimeout(this._toastT); this.toastBox.textContent = ''; }          // (a word of the fight before does not stand over the scene)
+    this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
   startCard(def, text, chapterName) {
     // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
     const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');

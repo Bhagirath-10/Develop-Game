@@ -99,6 +99,7 @@
           "model": "queen_mourning",
           "location": "loc_oghavati_bank"
         },
+        { "do": "perform", "id": "draupadi", "act": "sit", "loop": true },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
@@ -118,7 +119,7 @@
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "warrior_prince_driver",
-          "location": "loc_oghavati_bank"
+          "location": "loc_vow_car"
         },
         {
           "do": "spawn_npc",

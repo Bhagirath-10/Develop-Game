@@ -434,14 +434,20 @@ export const SETS_MID = {
   // over the road, flags.  The wall of the town stands behind it in the east.
   gate_ground: {
     see: 150, keep: 210, crowd: { bodies: 5, tris: 420 },
-    make(T) {
-      stall(T, -11.6, 4.6, 2.1, C.linen, GOODS.fruit); stall(T, -12.4, -1.6, 1.5, C.ochre, GOODS.grain); stall(T, -10.4, -7.6, 1.0, C.blue, GOODS.pots); stall(T, 9.4, -11.4, -0.5, C.red, GOODS.flowers);
-      tree(T, 3.4, -15, 5.2, 9.8, 81); part(T.P, new THREE.CylinderGeometry(2.1, 2.3, 0.45, 14), 0xb09070, 3.4, T.y(3.4, -15) + 0.18, -15); T.thing('jar', 6, -13); T.thing('jar', 6.5, -13.4, 0, null, C.dark); T.thing('bench', -1.8, -12.8, 0.1);
-      T.chariot(12.6, 3.4, 2.4, true); T.beast('bullock', 14.8, 6, 2.2, 0); for (const [x, z, n] of [[12.4, -2.6, 0], [13.1, -2.2, 1], [12.7, -3.3, 2]]) T.thing('sack', x, z, n); T.thing('chest', 11.4, -3.6, 0.5); T.thing('rolls', 12, -4.4, 0.2); T.box('timber', 2.2, 0.45, 0.7, 14.2, T.y(14.2, 9), 9, 0.4);
-      sub(T, -1, 14.6, 0.35, (Q) => { for (const k of [-1, 1]) { Q.pillar(k * 3.4, 0, Q.y(k * 3.4, 0) + 5, 0.2); Q.flag(k * 4.8, 0, 7.4, k < 0 ? C.red : C.ochre, 2.2); } Q.box('timber', 8.2, 0.28, 0.32, 0, Q.y(0, 0) + 4.95, 0); for (let i = 0; i < 17; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(PI), i % 2 ? C.leaf : C.ochre, -3.2 + i * 0.4, Q.y(0, 0) + 4.72 - 0.1 * Math.sin(i * 0.4), 0.1); });
-      pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
+    // the sons of Pandu leave for good (ch18): no market, no bunting; the people of the city stand still on the side of the walls, the way to the road is free
+    state: (g) => (g.def && g.def.id === 'ch18_the_caravan_from_dwaraka' && g.runner && g.runner.state !== 'idle' ? 'farewell' : 'on'),
+    make(T, state) {
+      const bye = state === 'farewell';
+      if (!bye) { stall(T, -11.6, 4.6, 2.1, C.linen, GOODS.fruit); stall(T, -12.4, -1.6, 1.5, C.ochre, GOODS.grain); stall(T, -10.4, -7.6, 1.0, C.blue, GOODS.pots); stall(T, 9.4, -11.4, -0.5, C.red, GOODS.flowers); }
+      tree(T, 3.4, -15, 5.2, 9.8, 81); part(T.P, new THREE.CylinderGeometry(2.1, 2.3, 0.45, 14), 0xb09070, 3.4, T.y(3.4, -15) + 0.18, -15); T.thing('bench', -1.8, -12.8, 0.1);
+      if (!bye) { T.thing('jar', 6, -13); T.thing('jar', 6.5, -13.4, 0, null, C.dark);
+      T.chariot(12.6, 3.4, 2.4, true); T.beast('bullock', 14.8, 6, 2.2, 0); for (const [x, z, n] of [[12.4, -2.6, 0], [13.1, -2.2, 1], [12.7, -3.3, 2]]) T.thing('sack', x, z, n); T.thing('chest', 11.4, -3.6, 0.5); T.thing('rolls', 12, -4.4, 0.2); T.box('timber', 2.2, 0.45, 0.7, 14.2, T.y(14.2, 9), 9, 0.4); }
+      sub(T, -1, 14.6, 0.35, (Q) => { for (const k of [-1, 1]) { Q.pillar(k * 3.4, 0, Q.y(k * 3.4, 0) + 5, 0.2); if (!bye) Q.flag(k * 4.8, 0, 7.4, k < 0 ? C.red : C.ochre, 2.2); } Q.box('timber', 8.2, 0.28, 0.32, 0, Q.y(0, 0) + 4.95, 0); if (!bye) for (let i = 0; i < 17; i++) part(Q.P, new THREE.ConeGeometry(0.13, 0.42, 4).rotateX(PI), i % 2 ? C.leaf : C.ochre, -3.2 + i * 0.4, Q.y(0, 0) + 4.72 - 0.1 * Math.sin(i * 0.4), 0.1); });
+      if (!bye) pennants(T, -14.6, 7.6, -7.6, -13.6, 4.4); T.lamp(-7.6, 7.8, 1.8); T.lamp(7.4, -9, 1.8);
     },
-    people(T) { for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: day,
+    people(T, state) {
+      if (state === 'farewell') { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = -0.45 + (i + r * 0.5) * 0.2, R = 14.5 + r * 1.5 + (i * 7 % 3) * 0.4; T.watch(Math.cos(a) * R, Math.sin(a) * R, 0, 0, (i + r) % 4 === 2 ? 'attend' : 'idle'); } return; }
+      for (const [x, z, tx, tz, k] of [[-12.3, 5, 0, 2, 'sell'], [-13.2, -1.6, 0, -1, 'sell'], [-11, -8, 0, -4, 'sell'], [9.8, -12.2, 4, 0, 'sell'], [-9.6, 3.4, -11.6, 4.6, 'talk'], [-9.8, -2.4, -12, -1.6, 'point'], [2, -12.6, 0, 0, 'sit'], [4.4, -12.5, 0, 0, 'sit'], [11.4, 1.8, 12.6, 3.4, 'carry'], [13.4, 7, 14.8, 6, 'tend']]) T.watch(x, z, tx, tz, k); }, open: (h, state) => state === 'farewell' || day(h),
   },
   // The resting place at the ford of the Hindon (ch04, ch06): a shed for travellers, a tree, a cart, stakes that show the way through the water.
   ford_rest: {
