@@ -113,7 +113,7 @@ const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
 const thermal = new Thermal({ floor: RQ.phone ? stepPick.step : 0, maxStep: MAX_STEP });
 // the Graphics setting (Settings > Display): auto | high | balanced | battery (setQualityMode below)
 let qmode = 'auto';
-const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.light ? 14 : undefined, nearGoods: T0.nearGoods };
 
 const scene = new THREE.Scene();
 const LAND = P.get('land') !== '0';         // the land round the built tiles (src/land); ?land=0: the old flat plain
@@ -149,11 +149,11 @@ function applyCounts(T) {
   if (world) {
     world.applyTier(T);
     if (world.near) world.near.near = T.nearTrees;
-    if (world.props) world.props.far = T.nearProps;
+    if (world.props) { world.props.far = T.nearProps; world.props.ends = T.nearGoods || 0; }
     if (world.animals) world.animals.max = T.nearAnimals;
     world.nearAt = null;
   }
-  OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
+  OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals; OPT.nearGoods = T.nearGoods;
   setCrowdStep(T.phone ? T.crowd : null);
 }
 setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows); setCrowdStep(looks.T.crowd);
@@ -975,7 +975,7 @@ function updateCamera(dt) {
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
-  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt);      // and the near side of a crown right beside the lens
+  if (!state.fast) leafCut(camera, crownsBy(camera.position), dt, car || !!(ctl && ctl.mount.riding));      // and the near side of a crown right beside the lens
   // a wider view when running and in fast travel
   // (and wider again at a gallop or a chariot's run: the speed is felt; feel.js, Dec 22)
   const gallop = state.fast ? 0 : THREE.MathUtils.clamp((state.speed - S.run * 1.1) / 7, 0, 1);
@@ -1146,6 +1146,7 @@ function frame(now) {
   if (solidProbe && !frozen && !(game && game.autopilot && game.autopilot.on)) solidProbe.tick(dt);   // the tests' overlap detector (game/solid_probe.js)
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
+  world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
   world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy);          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
