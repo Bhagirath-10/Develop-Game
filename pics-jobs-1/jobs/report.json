@@ -1,0 +1,56 @@
+{
+ "started": "2026-12-25T15:30:41.776Z",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "each activity has its own side blip, letter and label",
+   "ok": true,
+   "detail": [
+    {
+     "id": "job:courier",
+     "kind": "side",
+     "letter": "C",
+     "label": "Palace courier"
+    },
+    {
+     "id": "job:malla",
+     "kind": "side",
+     "letter": "W",
+     "label": "Wrestling bout"
+    },
+    {
+     "id": "job:archery",
+     "kind": "side",
+     "letter": "A",
+     "label": "Archery contest"
+    },
+    {
+     "id": "job:race",
+     "kind": "side",
+     "letter": "R",
+     "label": "Horse race"
+    },
+    {
+     "id": "job:bounty",
+     "kind": "side",
+     "letter": "B",
+     "label": "Bandit bounty"
+    }
+   ]
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "shots": [],
+ "crash": "Error: the button #game-ui .g-choices.on .g-choice did not wake in 15 s\n    at file:///home/runner/work/Develop-Game/Develop-Game/preview/awake.mjs:7:94\n    at async awake (file:///home/runner/work/Develop-Game/Develop-Game/preview/awake.mjs:7:3)\n    at async key (file:///home/runner/work/Develop-Game/Develop-Game/preview/test_jobs.mjs:49:52)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_jobs.mjs:69:3",
+ "passed": false
+}
