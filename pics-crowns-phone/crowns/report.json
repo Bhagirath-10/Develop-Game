@@ -1,0 +1,221 @@
+{
+ "started": "2026-12-25T09:16:26.960Z",
+ "tier": "phone",
+ "checks": [
+  {
+   "what": "the road is drawn on the ground, facing up",
+   "ok": true,
+   "d": {
+    "up": 2520,
+    "down": 0,
+    "n": 439,
+    "under": 0
+   }
+  },
+  {
+   "what": "the rows are drawn",
+   "ok": true
+  },
+  {
+   "what": "no page errors",
+   "ok": true,
+   "d": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "sal_forest": {
+   "calls": 35,
+   "tris": 159164,
+   "ms": 2046,
+   "near": 265,
+   "far": 2628,
+   "fill": 140,
+   "logs": 5,
+   "real": 4
+  },
+  "deep_forest": {
+   "calls": 38,
+   "tris": 172850,
+   "ms": 1724,
+   "near": 294,
+   "far": 2063,
+   "fill": 236,
+   "logs": 13,
+   "real": 4
+  },
+  "yamuna_bank": {
+   "calls": 45,
+   "tris": 193257,
+   "ms": 1438,
+   "near": 96,
+   "far": 1373,
+   "fill": 10,
+   "logs": 2,
+   "real": 4
+  },
+  "ganga_bank": {
+   "calls": 54,
+   "tris": 267888,
+   "ms": 1746,
+   "near": 356,
+   "far": 1965,
+   "fill": 240,
+   "logs": 15,
+   "real": 4
+  },
+  "terai": {
+   "calls": 32,
+   "tris": 141066,
+   "ms": 942,
+   "near": 59,
+   "far": 997,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "farmland": {
+   "calls": 33,
+   "tris": 130977,
+   "ms": 659,
+   "near": 13,
+   "far": 362,
+   "fill": 0,
+   "logs": 0,
+   "real": 3
+  },
+  "village_edge": {
+   "calls": 32,
+   "tris": 120797,
+   "ms": 680,
+   "near": 15,
+   "far": 296,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "foothills": {
+   "calls": 32,
+   "tris": 134655,
+   "ms": 1366,
+   "near": 54,
+   "far": 1363,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "desert": {
+   "calls": 39,
+   "tris": 172521,
+   "ms": 680,
+   "near": 6,
+   "far": 75,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  },
+  "tile_edge": {
+   "calls": 56,
+   "tris": 259600,
+   "ms": 2200,
+   "near": 0,
+   "far": 752,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  },
+  "town_moat": {
+   "calls": 31,
+   "tris": 139232,
+   "ms": 762,
+   "near": 0,
+   "far": 297,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  },
+  "forest_road": {
+   "calls": 32,
+   "tris": 148864,
+   "ms": 46,
+   "near": 363,
+   "far": 2344,
+   "fill": 221,
+   "logs": 11,
+   "real": 4
+  },
+  "jangala": {
+   "calls": 30,
+   "tris": 126356,
+   "ms": 874,
+   "near": 2,
+   "far": 237,
+   "fill": 0,
+   "logs": 0,
+   "real": 1
+  },
+  "row neem_big": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row banyan": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row neem": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row neem_small": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row bush": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row pine": {
+   "near": 5,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  },
+  "row sal": {
+   "near": 1,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 4
+  },
+  "row palm": {
+   "near": 5,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  },
+  "row thorn": {
+   "near": 5,
+   "far": 0,
+   "fill": 0,
+   "logs": 0,
+   "real": 0
+  }
+ }
+}
