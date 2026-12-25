@@ -42,6 +42,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
+import { setSight } from '../render/sightcut.js';
 import { cartReady, sceneShot, cameraAt, freeBack, roomFill, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
@@ -1134,7 +1135,7 @@ export class Game {
     this.settled.aside(true);
     // a scene that says where the player stands (hero_at): there, facing the first who speaks, behind a short dark
     const def = (this.def.dialogue || []).find((d) => d.id === conv), at0 = def && def.hero_at && this.locF0(def.hero_at), at = at0 && besideCars(this, at0);
-    if (at) { const mt = this.c.heroControls && this.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true); this.flash(); const n = this.npcByMission(def.lines[0].speaker); this.placeHero(at, n ? yawTo(at, n.pos) : undefined);
+    if (at) { const mt = this.c.heroControls && this.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true); this.flash(); const n = def.lines.map((l) => this.npcByMission(l.speaker)).find(Boolean); this.placeHero(at, n ? yawTo(at, n.pos) : undefined);
       // (his car or horse waits behind him, not between those who speak; car_away: turned round already, where he drives off after it)
       const x = mt && [mt.chariot, mt.horse].find((q) => q && q.pos && q.pos.distanceTo(this.sceneOf(at)) < 14); if (x && n) { const b = at.clone().sub(n.pos).setY(0).normalize(); x.pos.copy(this.sceneOf(this.onGround(at.clone().addScaledVector(b, 9).add(V(b.z * 5, 0, -b.x * 5))))); const f = def.car_away ? 1 : -1; x.yaw = Math.atan2(f * b.x, f * b.z); mt.beforeDoor(x); } }
   }
@@ -1409,7 +1410,7 @@ export class Game {
       if (n.gone || !n.loaded || n.retired || n.borne) continue; const to = flat(n.pos).sub(flat(hero)); const d = to.length(); if (d > max) continue;
       // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
       const want = wanted.has(n.npcId) || wanted.has(n.localId);
-      if (n.down || n.dead || (!want && (LYING.test(n.model || '') || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
+      if (n.down || n.dead || (!want && (LYING.test(n.model || '') || n.task === 'sleep' || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
       const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
       if (score < bs) { bs = score; best = n; }
     }
@@ -1478,7 +1479,9 @@ export class Game {
       if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
     }
     const sh = this.cine && this.shot(); this.setLens(sh);
-    if (sh) { this.camera.position.copy(cameraAt(this, sh, pictured(this, this.cine.who))); this.camera.lookAt(sh.look); return true; }
+    // (what is left out between the lens and a head, render/sightcut.js: here him whom the picture shows.  It was still the player's own,
+    // as the camera behind him had it: a dotted hole in the tree or the hedge right behind the speaker's head)
+    if (sh) { const w = pictured(this, this.cine.who), x = !showsThing(this, this.cine.who) && (w.speaker || w.told); this.camera.position.copy(cameraAt(this, sh, w)); this.camera.lookAt(sh.look); setSight(this.camera, x ? this.face(x) : sh.look); return true; }
     if (this.cine) return false;
     if (this.aiming) {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
@@ -1674,7 +1677,7 @@ export class Game {
       const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
       el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
-      const show = !file && !(race && !race.has(n)) && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
+      const show = !file && !(race && !race.has(n)) && n.loaded && !(n.obj && !n.obj.visible) && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${nameOver(n, this.hud, wanted)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');

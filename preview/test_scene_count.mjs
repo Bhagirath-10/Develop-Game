@@ -52,7 +52,7 @@ for (const [id, stage, conv] of LIST) {
     }, { id, stage, conv });
     let last = -1; const t0 = Date.now();
     while (Date.now() - t0 < 120000) {
-      await new Promise((r) => setTimeout(r, 200)); const s = await page.evaluate(() => { if (window.LINE) window.G.runner.dialogue.lineLeft = 60; return { l: window.LINE, over: window.OVER, now: performance.now() }; });
+      await new Promise((r) => setTimeout(r, 200)); const s = await page.evaluate(() => { if (window.LINE && window.LINE.i !== window.PRESSED) window.G.runner.dialogue.lineLeft = 60; return { l: window.LINE, over: window.OVER, now: performance.now() }; });
       if (s.over) break; if (!s.l || s.l.i === last || s.now - s.l.t < 900) continue; last = s.l.i;
       const x = await page.evaluate(async () => {
         const g = window.G, w = g.cine && g.cine.who; if (!w || !w.speaker) return null; const V = g.camera.position, name = (n) => (n === 'hero' ? n : n.npcId || n.id);
@@ -71,7 +71,7 @@ for (const [id, stage, conv] of LIST) {
       });
       if (!x) { seen++; told++; }          // (a line of a teller who is not there in body: a wide picture)
       if (x) { seen++; const wrong = x.cut.length || x.ill || x.before || x.back, line = { id, conv, i: last, ...x }; R.push(line); if (wrong || E.COUNT_DRAW) { console.log((wrong ? 'SEE  ' : 'line ') + JSON.stringify(line)); await page.evaluate(async () => { window.DRAW = true; for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); }); await page.screenshot({ path: path.join(OUT, `${id}_${conv}_${last}.jpg`), type: 'jpeg', quality: 70 }); await page.evaluate(() => { window.DRAW = false; }); } }
-      await page.evaluate(() => { const D = window.G.runner.dialogue; D.page = 99; D.lineLeft = 0; });
+      await page.evaluate(() => { const D = window.G.runner.dialogue; window.PRESSED = window.LINE.i; D.page = 99; D.lineLeft = 0; });
     }
   } catch (e) { console.log(`ERR ${id} ${conv} ${e.message.split('\n')[0].slice(0, 200)}`); }
   if (!seen) open.push(`${id}:${stage}:${conv}`); await page.context().close();
