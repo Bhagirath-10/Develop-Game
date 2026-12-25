@@ -315,13 +315,17 @@ const WORST = /^the camera stands in/;
 function choose(g, w, speaker, listener, beasts) { memo = new Map(); faces = new Map(); try { return best(g, w, speaker, listener, beasts); } finally { memo = faces = null; } }
 function best(g, w, speaker, listener, beasts) {
   let first = null, plain = null, kind, tried = 0;
-  for (const way of ways(g, speaker, listener, !w.speaker, w.speaker ? kindOf(g, w) : null)) {
+  const kindAsked = w.speaker ? kindOf(g, w) : null; let cut = false;
+  for (const way of ways(g, speaker, listener, !w.speaker, kindAsked)) {
     const k = way.low ? 'low' : way.two ? 'two' : way.close ? 'close' : ''; if (plain && k !== kind && !(plain.carts > 4)) break; kind = k;       // (a close picture with a head behind his comes before a wide one without)
     way.yaw = yawOf(g, speaker); see(g, eye, place(g, way, speaker, listener, !w.speaker)); const fault = shotFault(g, eye, speaker, listener, false, beasts);
     if (!first || (fault && WORST.test(first.fault) && !WORST.test(fault))) first = { way, fault }; if (fault) continue;
     const less = shotFault(g, eye, speaker, listener, 'only', beasts), carts = /^a cart stands|fills the picture/.test(less || '') ? coverN : 0;
-    if (!less) { plain = { way, fault }; break; } if (carts && ++tried > CARTS_AT) break; if (!plain || (carts && plain.carts > carts)) plain = { way, fault, carts };       // (carts on every side: where the least of them is seen)
+    cut = cut || /stands cut off/.test(less || '');
+    if (!less) { plain = { way, fault, good: true }; break; } if (carts && ++tried > CARTS_AT) break; if (!plain || (carts && plain.carts > carts)) plain = { way, fault, carts };       // (carts on every side: where the least of them is seen)
   }
+  // (somebody is cut off beside him in every one of them, the player up on his car behind a king who sits: the close picture, if it is free of him)
+  if (cut && plain && !plain.good && w.speaker && !kindAsked) for (const a of [0.42, -0.42, 0.75, -0.75, 0.1, 1.1, -1.1, 1.4, -1.4]) { const way = { a, r: CLOSE_M, close: true, yaw: yawOf(g, speaker) }; see(g, eye, place(g, way, speaker, listener, false)); if (!shotFault(g, eye, speaker, listener, true, beasts)) return { way, fault: null }; }
   return plain || first;
 }
 // the picture for a line (w: speaker, listener); chosen once for a line, so it stands still; is none good, it is asked again
