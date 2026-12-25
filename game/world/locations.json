@@ -1155,7 +1155,7 @@
    "at": {
     "poi": "dvaipayana_lake"
    },
-   "offset_m": [-120, 45],
+   "offset_m": [-75, 6],
    "kind": "river",
    "chapters": null,
    "note": "[DESIGN]"
