@@ -214,7 +214,7 @@
             "en": "Trigarta riders shadow the chariot. Keep them off.",
             "hi": "त्रिगर्त सवार रथ के पीछे। उन्हें दूर रखो।"
           },
-          "params": { "seconds": 30, "charge_every_s": 9, "strikes_at_once": 1 }
+          "params": { "seconds": 30, "charge_every_s": 12, "strikes_at_once": 1 }
         }
       ],
       "next": "council"
