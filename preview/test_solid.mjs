@@ -547,6 +547,19 @@ async function partLabels() {
 }
 
 // ---------------------------------------------------------------- missions: a sample of every chapter, by the autopilot
+// SOLID_TRACE=1: before every overlap with a car or a horse deeper than 8 cm the last steps are printed: where the hero's car and everybody within 7 m of it stood before and
+// after solid.js put them apart, who moved them, whether they could be moved, and in a race where the rivals were
+function traced() {
+  const W = window.__preview, G = W.game._game, S = G.solid, pr = W.solidProbe(), m = W.hero._h.mount, ring = [], out = window.__trace = [], O = () => G.root.position, r = (v) => Math.round(v * 100) / 100; let hot = 0;
+  const say = (x) => { if (hot > 0) out.push(x); else { ring.push(x); if (ring.length > 26) ring.shift(); } }, car = () => m.chariot, at = (p) => [r(p.x + O().x), r(p.z + O().z)], close = (p, d) => !!car() && Math.hypot(p.x + O().x - car().pos.x, p.z + O().z - car().pos.z) < d;
+  const who = () => [...G.npcs.values()].filter((n) => !n.gone && n.obj && close(n.pos, 7)).map((n) => [n.npcId || n.localId, ...at(n.pos), r(n.pos.y), n.task, n.tac && n.tac.state, n.sitting ? 'sits' : '', n.heldDown ? 'held' : '', n.down ? 'down' : '', n.obj.visible ? '' : 'hidden', n.contact ? 'touch' : ''].filter((x) => x !== '' && x !== undefined && x !== null).join(' ')).join(' | ');
+  const note = pr.note.bind(pr); pr.note = (type, a, b, cm, p, x) => { if (/mount/.test(type) && cm > 8) { if (hot <= 0) out.push('----', ...ring.splice(0)); hot = 1; out.push(`OVERLAP ${type} ${(x.names || []).join(' / ')} ${Math.round(cm)} cm`); } return note(type, a, b, cm, p, x); };
+  const step = S.step.bind(S); S.step = (dt) => { const b = who(), c = car(); step(dt); hot -= dt; const F = G.autopilot && G.autopilot.feet, R = G.sys.race;
+    say(`dt ${r(dt)}${G.cine ? ', a scene' : ''} | ${G.runner.ctx && G.runner.ctx.stageId}: ${G.autopilot && G.autopilot.why}, put ${F && F.puts} | car ${c ? [r(c.pos.x), r(c.pos.z), r(c.pos.y), 'yaw ' + r(c.yaw), r(c.speed || 0) + ' m/s', m.driving ? 'driven' : 'stands'].join(' ') : 'none'} | before ${b} | after ${who()}`);
+    if (R && R.lanes) say('   race: ' + R.rivals.map((v) => { const q = R.lanes.cars.get(v); return q ? `${v.id} ${at(q)} yaw ${r(q.yaw)} m ${r(v.m || 0)} held ${r(v.held || 0)} back ${r(v.back || 0)} through ${r(v.thru || 0)}` : v.id; }).join(' | ')); };
+  for (const k of ['ease', 'beside']) { const f = S[k].bind(S); S[k] = (B, ...x) => { const v = f(B, ...x); if (B.kind === 'mission') say(`   ${k} ${B.name}: ${v ? 'moved' : 'NO ROOM'}`); return v; }; }
+  const mv = G.sys.moveThing.bind(G.sys); G.sys.moveThing = (x, to, ...q) => { if (x && x.pos && !(G.sys.race && x.raceCar) && close(to, 5)) say(`   moveThing ${x.npcId || x.localId} ${at(x.pos)} to ${at(to)}, by ${(new Error().stack || '').split('\n').slice(2, 5).map((l) => l.trim().replace(/^at /, '').replace(/ \(.*/, '')).join(' < ')}`); return mv(x, to, ...q); };
+}
 async function partMissions() {
   const MDIR = path.join(HERE, 'site', 'assets', 'game', 'missions');
   const all = fs.readdirSync(MDIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
@@ -561,6 +574,7 @@ async function partMissions() {
     const { E, shot } = P;
     try {
       await E(() => { const P = window.__preview; P.game.autopilot({ simPerFrame: 1.0, pictures: false }); const pr = P.solidProbe(); pr.reset(); pr.start(); });
+      if (process.env.SOLID_TRACE) await E(traced);
       const end = Date.now() + LIMIT * 1000; let st;
       for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds, why: s.why, done: s.done, act: s.objectives.map((o) => o.id + ':' + o.state).join(' ') }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
         if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
@@ -568,6 +582,7 @@ async function partMissions() {
             chariot: m && m.chariot ? { pos: r(g.toF0 ? g.toF0(m.chariot.pos) : m.chariot.pos), scene: r(m.chariot.pos), root: r(g.root.position), driving: m.driving, vehicleId: m.chariot.vehicleId || null, vis: m.chariot.C && m.chariot.C.g.visible } : null }; }))); }
         if (['passed', 'failed', 'softlock'].includes(st.status) || Date.now() > end) break; }
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
+      if (process.env.SOLID_TRACE) for (const l of (await E(() => window.__trace)).slice(0, 400)) console.log('    ' + l);
       out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: seenOnes(r).length, measured: faultsOf(r).filter(onlyMeasured).length, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
       const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.way ? ', way ' + l.way : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
