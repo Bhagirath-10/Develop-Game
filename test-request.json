@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-c_groom-c_terms-dec",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "LINES": "c_groom,c_terms",
+    "TAP": "decide,the_terms",
+    "PLAYS": "ch09_the_first_honour:0/ch11_karnas_conquest:0:dharma.side=kaurava"
+   }
+  }
+ ]
+}
