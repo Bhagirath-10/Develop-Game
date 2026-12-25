@@ -1336,7 +1336,7 @@ export class MissionWorld {
     if (!n.raceLift && this.g.acting && this.g.acting.release) this.g.acting.release(n); const id = `obj_${String(n.npcId).replace(/^npc_/, '')}_chariot`, own = [...this.g.props.values()].find((p) => p.localId === id && p.look);
     if (own && !own.driven) takeStanding([own]); rideRival(n, ahead, this.g.c.heroControls, whiteCar(n) || (!!own && isWhite(own.model, id)));
   }
-  passengerOf(n) { return this.vehicle && (this.passengers().includes(n) || this.aboard.on.has(n)); }          // (named by the goal, or up beside him: aboard.js)
+  passengerOf(n) { return this.vehicle && (this.passengers().includes(n) || !!(this.aboard && this.aboard.on.has(n))); }          // (named by the goal, or up beside him: aboard.js)
   keepNear(n, hero, dt, gap) {
     if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)
     if (this.g.cine && this.g.cine.stay === n) { n.speed = 0; return true; }       // (the car stepped back from him for this scene: he does not walk up to the horses' noses again, scene_shot.js carBack)
