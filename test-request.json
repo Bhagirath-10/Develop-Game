@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch11_shadow_on_the_forest_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_shadow_on_the_forest_road_k:0:chapter=11,dharma.side=kaurava/ch18_the_forest_fire:0:chapter=18/ch18_the_caravan_from_dwaraka:0:chapter=18/ch16_the_sunken_wheel:0:chapter=16/ch17_the_blind_kings_road_k:0:chapter=17,dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
