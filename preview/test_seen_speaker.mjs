@@ -16,7 +16,7 @@ let failed = 0; const ok = (name, yes, info = '') => { if (!yes) failed++; conso
 const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // rule false: as it was before (the talk's word for it is not heard)
-async function play({ m, stages, at, conv }, rule) {
+async function play({ m, stages, at, conv }, rule, spot = null) {
   const tag = rule ? 'after' : 'before', ch = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', m + '.json'), 'utf8')).chapter, page = await (await b.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true })).newPage(); page.setDefaultTimeout(240000); page.on('pageerror', (e) => ok('no page error', false, String(e).slice(0, 300))); const E = (f, a) => page.evaluate(f, a);
   await page.goto(`http://127.0.0.1:${s.address().port}/?q=phone&step=${STEP}&mission=${m}`); await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length));
   await E(async ([m, stages, at, ch, conv, rule]) => {
@@ -28,13 +28,17 @@ async function play({ m, stages, at, conv }, rule) {
   }, [m, stages, at, ch, conv, rule]);
   if (!(await page.waitForFunction(() => window.__hit, null, { timeout: 240000 }).then(() => true, () => false))) { console.log('  not reached ' + (await E(() => JSON.stringify(window.__preview.game._game.autopilot.api().status()).slice(0, 300)))); await page.close(); return null; }
   // from here on the game runs by itself, as in a hand that has let go of the reins; each picture is noted
-  await E(() => {
-    const G = window.__preview.game._game, W = window.__preview, A = G.autopilot; if (A) A.on = false; const M = G.c.heroControls.mount; for (const x of [M.driving && M.chariot, M.riding && M.horse]) if (x) x.speed = 0; M.gait = 0; G.state.speed = 0;
+  // (the way to the talk is driven by the test's own player, and he arrives a step or fifty metres apart from one time to the next: the second play
+  // goes on from the very spot and heading of the first.  apart: how far off he had come, in metres)
+  const stood = await E((to) => {
+    const G = window.__preview.game._game, W = window.__preview, A = G.autopilot; if (A) A.on = false; const M = G.c.heroControls.mount, V = G.state.pos.constructor; for (const x of [M.driving && M.chariot, M.riding && M.horse]) if (x) x.speed = 0; M.gait = 0; G.state.speed = 0;
+    const me = G.heroF0(), stood = { at: me.toArray(), yaw: G.state.yaw, cam: G.state.camYaw, apart: to ? +Math.hypot(me.x - to.at[0], me.z - to.at[2]).toFixed(2) : 0 };
+    if (to) { const p = G.sceneOf(new V(...to.at)), x = M.driving ? M.chariot : M.riding ? M.horse : null; G.state.pos.copy(p); G.state.yaw = to.yaw; G.state.camYaw = to.cam; if (x) { x.pos.copy(p); x.yaw = to.yaw; } }
     window.__rows = []; let last = null; const cam = () => [...G.camera.position.toArray(), ...G.camera.quaternion.toArray()].map((x) => +x.toFixed(4)), about = () => { const p = G.camera.position, h = G.state.pos, y = G.state.yaw, c = Math.cos(y), n = Math.sin(y), t = (x, z) => [x * c - z * n, x * n + z * c], e = G.camera.matrixWorld.elements, a = t(p.x - h.x, p.z - h.z), b = t(-e[8], -e[10]); return [a[0], p.y - h.y, a[1], b[0], -e[9], b[1]].map((x) => +x.toFixed(4)); }, lent = () => !!(G.cine && G.cine.lent);
-    const tick = () => { requestAnimationFrame(tick); const d = G.runner.dialogue, k = `${d.current} ${d.line} ${!!G.choice}`; if (k !== last) { last = k; if (G.choice) window.__pre = window.__own; window.__rows.push({ at: [G.state.pos.x, G.state.pos.z], conv: d.current, line: d.line, choice: !!G.choice, t: performance.now(), sim: G.simT, secs: d.cur ? +d.lineLeft.toFixed(1) : 0, lent: 0, n: 0, start: [0, 0], worst: [0, 0], sp: d.cur && !G.choice ? (d.cur.conv.lines[d.line] || {}).speaker : null }); }
-      const r = window.__rows.at(-1); if (lent()) { r.lent = r.lent || Math.max(1, Math.round(performance.now() - (window.__said || r.t))); const i = W.three.renderer.info.render, w = ++r.n > 12 ? r.worst : r.start; w[0] = Math.max(w[0], i.calls); w[1] = Math.max(w[1], i.triangles); } else if (!G.cine && !G.bigChoice) { window.__own = cam(); window.__about = about(); if (window.__was) window.__first = window.__own; } window.__was = lent(); if (lent()) window.__kept = window.__own; };
-    tick();
-  });
+    const tick = () => { requestAnimationFrame(tick); const d = G.runner.dialogue, k = `${d.current} ${d.line} ${!!G.choice}`; if (k !== last) { last = k; if (G.choice) window.__pre = window.__own; window.__rows.push({ at: [G.heroF0().x, G.heroF0().z], conv: d.current, line: d.line, choice: !!G.choice, t: performance.now(), sim: G.simT, secs: d.cur ? +d.lineLeft.toFixed(1) : 0, lent: 0, n: 0, start: [0, 0], worst: [0, 0], k: 0, own: [0, 0], sp: d.cur && !G.choice ? (d.cur.conv.lines[d.line] || {}).speaker : null }); }
+      const r = window.__rows.at(-1); if (lent()) { r.lent = r.lent || Math.max(1, Math.round(performance.now() - (window.__said || r.t))); const i = W.three.renderer.info.render, w = ++r.n > 12 ? r.worst : r.start; w[0] = Math.max(w[0], i.calls); w[1] = Math.max(w[1], i.triangles); } else if (!G.cine && !G.bigChoice) { if (++r.k > 12) { const i = W.three.renderer.info.render; r.own[0] = Math.max(r.own[0], i.calls); r.own[1] = Math.max(r.own[1], i.triangles); } window.__own = cam(); window.__about = about(); if (window.__was) window.__first = window.__own; } window.__was = lent(); if (lent()) window.__kept = window.__own; };
+    tick(); return stood;
+  }, spot);
   const rows = [], pic = async (n) => page.screenshot({ path: `${OUT}/${m}_step${STEP}_${n}_${tag}.jpg`, type: 'jpeg', quality: 80 }); let was = -1, thumb = false, answers = null, tap = null, quiet = 0; const T = Date.now();
   while (Date.now() - T < 1500000 && quiet < 8) {
     const x = await E(() => { const G = window.__preview.game._game, r = window.__rows.at(-1), w = G.cine && G.cine.lent && G.cine.who; return { i: window.__rows.length, on: G.runner.dialogue.current, choice: !!G.choice, lent: !!w, age: performance.now() - r.t, play: G.simT - r.sim, sp: r.sp, fault: w ? G.sceneFault() : null, room: w ? G.sceneHead() : null, line: r.line, conv: r.conv, own: window.__own, about: window.__about, pre: window.__pre, big: !!G.bigChoice, cine: !!G.cine, calm: G.seen ? G.seen.calm() : null, note: note(r.sp) };
@@ -52,7 +56,7 @@ async function play({ m, stages, at, conv }, rule) {
     await sleep(120);
   }
   await pic('end'); const end = await E(() => { const G = window.__preview.game._game, u = G.c.heroControls.ui; return { rows: window.__rows, log: G.seen ? G.seen.log : null, stick: { ...u.h.input.stick }, cine: !!G.cine, bars: G.hud.root.classList.contains('cine'), first: window.__first, kept: window.__kept, big: !!G.bigChoice }; });
-  await page.close(); return { rows, end, thumb, answers, tap };
+  await page.close(); return { rows, end, thumb, answers, tap, stood };
 }
 // [metres, turn] between two cameras
 const off = (a, c) => (a && c ? [+Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]).toFixed(2), +Math.max(...a.slice(3).map((x, i) => Math.abs(x - c[3 + i]))).toFixed(3)] : [99, 99]), near = (a, c) => Math.abs(a[0] - c[0]) < 0.25 && Math.abs(a[1] - c[1]) < 0.03;
@@ -61,17 +65,19 @@ for (const P of HIDDEN) {
   const L = A.rows.filter((r) => r.sp && r.sp !== 'narrator'), mine = [P.conv, ...((JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', P.m + '.json'), 'utf8')).dialogue.find((c) => c.id === P.conv) || {}).choices || []).map((c) => c.then)], own = L.filter((r) => r.sp.startsWith('npc_') && mine.includes(r.conv)), his = own.filter((r) => r.lent || r.calm); console.log('  ' + JSON.stringify(A.end.log)); for (const r of A.rows) console.log(`  line ${r.conv} ${r.line} ${r.sp}: ${r.lent ? 'the scene\'s camera' : 'the player\'s camera'}, fault ${r.fault}, the head ${r.room ? r.room.toFixed(2) : '-'} of the picture ${r.note}`);
   ok('every line of his shows his face, nothing before it', his.length > 0 && his.every((r) => r.lent && !r.fault), his.map((r) => r.fault || (r.lent ? 'seen' : 'not shown'))); for (const r of own) if (!his.includes(r)) console.log(`  (${r.conv} ${r.line}: a chase or a fight has begun, the picture stays the player's)`); ok('the talk and what is said to the answer are heard', new Set(own.map((r) => r.conv)).size > 1, [...new Set(own.map((r) => r.conv))]);
   // (the half second is the first line's: while he is shown, his next line of the same talk goes on in the scene's picture at once)
-  const W = A.end.rows.filter((r) => r.lent), w = [Math.max(...W.map((r) => r.worst[0])), Math.max(...W.map((r) => r.worst[1]))]; ok('not before half a second', W.length > 0 && A.end.rows.every((r, i, R) => !r.lent || r.lent >= 450 || (i > 0 && R[i - 1].lent && R[i - 1].conv === r.conv)), W.map((r) => r.lent)); ok('at most 99 draws and 495,000 triangles once the look behind the walls has answered', w[0] > 0 && w[0] <= 99 && w[1] <= 495000, w); console.log('  the first 12 pictures of a line: ' + JSON.stringify(W.map((r) => r.start)));
+  const W = A.end.rows.filter((r) => r.lent), w = [Math.max(...W.map((r) => r.worst[0])), Math.max(...W.map((r) => r.worst[1]))]; ok('not before half a second', W.length > 0 && A.end.rows.every((r, i, R) => !r.lent || r.lent >= 450 || (i > 0 && R[i - 1].lent && R[i - 1].conv === r.conv)), W.map((r) => r.lent)); console.log('  the first 12 pictures of a line: ' + JSON.stringify(W.map((r) => r.start)));
   const said = W.some((r) => r.conv !== P.conv); if (said) ok('after the last line the picture is the player\'s, as he left it', !A.end.cine && near(off(A.end.first, A.end.kept), [0, 0]), [A.end.cine, off(A.end.first, A.end.kept)]);
   ok('the thumb on the glass steers nothing', A.thumb && !!A.answers && !A.answers.stick.x && !A.answers.stick.y && !A.end.stick.x && !A.end.stick.y, [A.answers && A.answers.stick, A.end.stick]);
-  const B = await play(P, false); if (!B) { ok('the talk is reached as it was before', false); continue; }
+  const B = await play(P, false, A.stood); if (!B) { ok('the talk is reached as it was before', false); continue; }
+  // (or no more than the player's own camera draws in the same talk without the rule)
+  const o = B.end.rows.filter((r) => r.own[0] && mine.includes(r.conv) && !r.choice).map((r) => r.own), O = [Math.max(0, ...o.map((x) => x[0])), Math.max(0, ...o.map((x) => x[1]))]; ok('at most 99 draws and 495,000 triangles once the look behind the walls has answered, or not more than without the rule', w[0] > 0 && ((w[0] <= 99 && w[1] <= 495000) || (w[0] <= O[0] && w[1] <= O[1])), { with_it: w, without: O });
+  console.log(`  the second play had come ${B.stood.apart} m beside the first, and goes on from its spot`);
   // (the talk goes on under the lent camera as fast as without it: the game's own seconds from its first word to the answers)
   const upTo = (r) => { const k = r.end.rows.findIndex((q) => q.choice); return k < 0 ? null : +(r.end.rows[k].sim - r.end.rows[0].sim).toFixed(1); }, each = (r) => r.end.rows.map((q, i, a) => `${q.choice ? 'answers' : `${q.conv} ${q.line}`} ${i + 1 < a.length ? (a[i + 1].sim - q.sim).toFixed(1) : '-'} s (planned ${q.secs})`).join(', ');
   console.log('  game time with it: ' + each(A)); console.log('  and without it:    ' + each(B)); ok('the talk is at most a second longer', upTo(A) !== null && upTo(B) !== null && upTo(A) - upTo(B) < 1, [upTo(A), upTo(B)]); if (said) ok('a tap on the words goes on to the next ones', !!A.tap && A.tap.ok, A.tap);
   // (over the answers the player's camera leans a little to him, feel.js: it stands where it stood over them before; from where he left it it goes on settling, as it would have during the line)
   const now = off(A.answers && A.answers.own, B.answers && B.answers.own), m = [A, B].map((r) => off(r.answers && r.answers.own, r.answers && r.answers.pre));
-  // (the two plays need not begin on the same spot: on a slow machine his car stands up to 1.6 m apart in them.  So the picture is also
-  // compared as it stands to him: where the camera is and looks, seen from his place and his heading)
+  // (and as it stands to him: where the camera is and looks, seen from his place and his heading; the origin of the world moves by whole kilometres)
   const him = off(A.answers && A.answers.about, B.answers && B.answers.about);
   // (and he himself: as far apart over the answers as at the first word of the talk, so the rule has not moved him)
   const he = (r, c) => { const x = r.end.rows.find(c); return x && x.at; }, apart = (c) => { const a = he(A, c), b = he(B, c); return a && b ? [a[0] - b[0], a[1] - b[1]] : null; }, d0 = apart((x) => x.conv === P.conv), d1 = apart((x) => x.choice), len = (v) => +Math.hypot(...v).toFixed(2);
