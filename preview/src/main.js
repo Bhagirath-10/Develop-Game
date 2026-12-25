@@ -90,7 +90,7 @@ const canvas = document.getElementById('view');
 // the image chain of the other tiers has its own (SMAA), and software WebGL none (too slow).
 const qUrl = (P.get('q') || '').toLowerCase();
 const phoneStart = qUrl === 'phone' || (!TIERS[qUrl] && isPhoneAgent());
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: phoneStart && !isSoftwareGl(probeGpu()), stencil: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: phoneStart && (P.get('aa') === '1' || !isSoftwareGl(probeGpu())), stencil: false, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
 tierPick.autoTier = tierPick.tier;
@@ -325,7 +325,7 @@ async function boot() {
   sky = new SkyLife({ scene, world, game: () => game }); sky.setTier(looks.T); looks.onTier = (T) => sky.setTier(T); api.sky = () => sky.state();
   ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
-  lamps = new LampField({ scene, world: () => world, land: () => land });
+  lamps = new LampField({ scene, world: () => world, land: () => land }); looks.fireNear = (p, m) => lamps.fireNear(p, m);
 
   const start = manifest.start;
   world.origin = { x: Math.floor(start.x_km), y: Math.floor(start.y_km) };

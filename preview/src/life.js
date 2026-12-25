@@ -8,6 +8,7 @@ import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
 import { sightCut } from './render/sightcut.js';
+import { footOf, stillShade, shadeUnder } from './render/ground_shade.js';
 import { content } from './ui/content.js';
 
 const gltf = gltfLoader();
@@ -50,7 +51,7 @@ export class NearProps {
       return parts;
     });
     if (!lod[1].length) lod[1] = lod[0];
-    this.models.set(id, { lod });
+    const whole = g.scene.getObjectByName(`${id}_LOD0`); this.models.set(id, { lod, foot: whole && !/^cloth_line|mat$|drying/.test(id) ? footOf(whole) : null, node: whole ? whole.matrixWorld.clone() : null });
   }
 
   // world: the World (tiles, each with group and place); centre: walker position (three.js, relative to the origin)
@@ -58,7 +59,7 @@ export class NearProps {
     if (!this.ready) return;
     const counts = new Map(); const pm = new THREE.Matrix4(), wm = new THREE.Matrix4(), q = new THREE.Quaternion();
     const p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
-    const far2 = this.far * this.far, near2 = this.lod0 * this.lod0; let shown = 0;
+    const far2 = this.far * this.far, near2 = this.lod0 * this.lod0; let shown = 0; const dark = [];          // (dark: the soft patches under them, render/ground_shade.js)
     for (const e of world.tiles.values()) {
       const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
       for (const t of life) {
@@ -71,6 +72,7 @@ export class NearProps {
         p.set(t.pos[0], t.z ?? 0, -t.pos[1]); q.setFromAxisAngle(up, t.rot || 0);
         pm.copy(e.group.matrixWorld).multiply(wm.compose(p, q, one));
         for (const { im, local } of md.lod[n]) im.setMatrixAt(c, wm.multiplyMatrices(pm, local));
+        if (md.foot && d2 < 1600) dark.push({ matrix: pm.clone().multiply(md.node), foot: md.foot });
         counts.set(key, c + 1); shown++;
       }
     }
@@ -78,6 +80,7 @@ export class NearProps {
       if (n === 1 && parts === md.lod[0]) return;              // no LOD1: LOD0 serves every distance
       for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; if (im.count) im.computeBoundingSphere(); }
     });
+    stillShade(dark);
     this.blockers = [];               // the close props (full models) the follow camera keeps out of
     for (const md of this.models.values()) for (const { im } of md.lod[0]) if (im.count) this.blockers.push(im);
     this.shown = shown;
@@ -162,7 +165,7 @@ export class NearAnimals {
       const sp = (s.clips[want] && s.clips[want].speed) || 0;
       a.base = { x: n.x, y: n.y, z: n.z, rot: n.t.rot || 0 }; a.pace = sp > 0 && /walk|trot/.test(want) ? { speed: sp, len: 3 + (n.d2 % 3), s: 0, dir: 1 } : null;
       a.o.position.set(n.x, n.y, n.z); a.o.rotation.set(0, a.base.rot, 0);
-      this.group.add(a.o); this.live.set(key, a);
+      this.group.add(a.o); shadeUnder(a.o); this.live.set(key, a);
     }
     this.shown = this.live.size;
   }
