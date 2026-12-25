@@ -243,7 +243,8 @@
           "target": "npc_x_woodseller_tough",
           "count": 1,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_re_funeral_wood.o.beat_tough",

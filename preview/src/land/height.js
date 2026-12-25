@@ -70,7 +70,7 @@ export class LandFn {
     for (const p of spec.pois) this.index({ ax: p.x, ay: p.y, bx: p.x, by: p.y, p }, 'sett', 0.08);
     for (const f of spec.fords) this.index({ ax: f.x, ay: f.y, bx: f.x, by: f.y, f }, 'ford', f.r + 0.02);
     // the places missions use: never under water (a landing of earth where one lies in a river, doc 20 #9)
-    for (const p of spec.spots || []) if (!p[6]) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1], green: !!p[5] }, 'spot', 0.02);
+    for (const p of spec.spots || []) if (!p[6]) this.index({ ax: p[0], ay: p[1], bx: p[0], by: p[1], green: !!p[5], trod: p[7] || 0 }, 'spot', 0.02);
     // the levelled height of each place: the land's own height at its middle (no river, no level), not under the plain
     const o = {};
     for (const s of spec.settlements) { this.macro(s.x, s.y, o); s.h = Math.max(3.5, o.h - o.small); }

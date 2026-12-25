@@ -3,7 +3,7 @@
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
 import { dyeRig, dressOne } from './dye.js';
-import { makeMarker, poseMarker } from './marker.js';
+import { dropMarker, makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { hideNames } from './disguise.js';
@@ -17,7 +17,7 @@ import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
 import { releaseBody } from '../people.js';
-import { plainClothes } from './townsfolk.js';
+import { plainClothes, inBark, BARK_CLOTHES } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
 import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { openView } from './openview.js';
@@ -426,6 +426,7 @@ export class Game {
     const ch = own || c.find((x) => x.id === fb.char) || c.find((x) => (cast.on ? cast.isBody(x.id) : x.sex === 'male' && x.id !== this.c.hero.c.id));
     n.standIn = !own; n.charId = ch ? ch.id : null; n.dye = own ? n.spec.dye || null : fb.colours || null;
     n.plain = !own && !(ch && cast.isBody(ch.id)) && !ROYAL_PART.test(`${n.model || ''} ${n.localId || ''} ${n.npcId || ''}`.toLowerCase());     // a borrowed body in plain clothes (townsfolk.js)
+    if (inBark(n)) { n.plain = true; n.dye = BARK_CLOTHES; }          // (he has left the world: bark clothes, no crown, no gold, no bow)
     if (!own) this.hub.log(`${n.npcId}: character ${n.spec.char || '?'} not built, stand-in on ${n.charId || 'a plain body'}`);
     let rig = null;
     if (ch) {
@@ -441,7 +442,7 @@ export class Game {
         if (rig) { n.standIn = alt !== own; n.charId = alt.id; break; }
       }
     }
-    if (rig) { if (n.plain) n.plainAway = plainClothes(rig); this.wear(n, rig); }
+    if (rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); this.wear(n, rig); }
     else {
       // no built body at all: a plain mannequin
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.y = 0.85; m.castShadow = true;
@@ -529,6 +530,9 @@ export class Game {
       for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.7, 5), wood); b.position.set((i % 3 - 1) * 0.045, 0, (Math.floor(i / 3) - 0.5) * 0.045); b.rotation.z = (i - 2.5) * 0.02; g.add(b); }
       const cord = new THREE.MeshStandardMaterial({ color: 0xd8c9a3 });
       for (const y of [-0.45, 0.45]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 5, 12).rotateX(Math.PI / 2), cord); r.position.y = y; g.add(r); }
+    } else if (item === 'item_kuru_standard') {          // over his shoulder, the cloth behind him
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 2.9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95, 4, 1), new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.9, side: THREE.DoubleSide }));
+      cloth.rotation.y = Math.PI / 2; cloth.position.set(0, 0.9, -0.32); g.add(pole, cloth);
     } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.9); g.add(b); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return g;
@@ -536,13 +540,14 @@ export class Game {
   onItems() {
     const hold = QUEST_ITEMS.filter((i) => (this.items.get(i) || 0) > 0);
     this.hud.carry(hold);
+    if (!hold.length && (this.items.get('item_kuru_standard') || 0) > 0) hold.push('item_kuru_standard');          // (seen on him; he does not put it down on the way)
     const key = hold.join(',');
     if (key === this.heldKey) return; this.heldKey = key;
     if (this.held) this.c.hero.obj.remove(this.held);
     this.held = null;
     if (!hold.length) return;
     const m = this.carryMesh(hold[0]);
-    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else { m.position.set(0.28, 0.95, 0.32); }
+    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); }
     this.c.hero.obj.add(m); this.held = m;
   }
 
@@ -1489,7 +1494,7 @@ export class Game {
       const dir = this.aimDir(); const right = V(-Math.cos(this.state.camYaw), 0, Math.sin(this.state.camYaw)).negate();
       const head = this.state.pos.clone().add(V(0, 1.6, 0)); const pivot = camClear(this, head, head.clone().addScaledVector(right, 0.55), 0);
       this.camera.position.copy(camClear(this, pivot, pivot.clone().addScaledVector(dir, -1.9)));      // not in the wall or the bank behind him
-      this.camera.lookAt(pivot.clone().addScaledVector(dir, 10));
+      this.camera.lookAt(pivot.clone().addScaledVector(dir, 10)); setSight(this.camera, head);          // (it was still where the camera behind him had it)
       return true;
     }
     return false;
@@ -1605,7 +1610,7 @@ export class Game {
       want.add(id);
       const mk = b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind;
       let m = this.markers.get(id);
-      if (m && m.userData.kind !== mk) { this.root.remove(m); this.markers.delete(id); m = null; }
+      if (m && m.userData.kind !== mk) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); m = null; }
       if (!m) { m = this.makeMarker(mk); this.markers.set(id, m); this.root.add(m); }
       const p = this.blipPos(b); if (!p) continue;
       const v = this.onGround(this.kmToF0(p));
@@ -1616,13 +1621,18 @@ export class Game {
       m.userData.icon.rotation.y = t * 1.4;
       // (a beam near the camera is a wall of light over half the picture: it fades out from 16 m to 9 m)
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
-      poseMarker(m, b.radius, t);
+      poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
-    for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); this.markers.delete(id); }
+    for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
   }
   makeMarker(kind) { return makeMarker(kind); }       // src/game/marker.js
+  // how high the ground (or the water over it) lies x, z metres from a marker, over the marker's own height; null at its middle when it stands on a floor of its own
+  lieOf(id, m) {
+    const v = V(), f = (x, z) => { v.set(m.position.x + x, m.position.y, m.position.z + z); const h = this.world.heightAt(this.sceneOf(v), false); return h === null || !x && !z && Math.abs(h - m.position.y) > 0.06 ? null : Math.max(h, WATER_LINE) - m.position.y; };
+    this.markGround.set(id, f); return f;
+  }
   // The one place label shown in the mission: the name of the objective's place (game/world/locations.json) over its
   // waypoint, or of the start blip's place before the mission starts.  The walker's own labels are hidden (main.js).
   updatePlaceLabel() {
