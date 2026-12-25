@@ -13,7 +13,7 @@
 // into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.34, y: 0.92, z: 1.6, w: 2.7 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 2.0, z: 1.0, w: 1.3 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
 const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, joined: 9 };
 const N = 256;
@@ -99,12 +99,12 @@ if ( plNear > 0.0 ) {
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
     roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
   } else if ( plK == 3 ) {
-    float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u, P.y * 1.6 ) ); float s = h.a - 0.5;
+    float u = atan( P.x, P.z + 0.01 ) * 0.795775; vec4 h = texture2D( plNoise, vec2( u * 2.0, P.y * 1.9 ) ); float s = h.a - 0.5;
     vec2 du = vec2( dx.x * P.z - dx.z * P.x, dy.x * P.z - dy.z * P.x ) / max( 0.002, P.x * P.x + P.z * P.z ) * 0.1; normal = plBend( normal, plNear * du * s * 1.1 * plT2.x );
     diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * 2.2 : s * 0.5 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 );
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
-      float fine = texture2D( plNoise, vec2( u * 2.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.72 + fine * 0.4 ) discard;
+      float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
     #endif
     roughnessFactor = clamp( roughnessFactor - plNear * ( 0.1 + s * 0.12 ), 0.3, 1.0 );
   } else if ( plK == 4 ) {
