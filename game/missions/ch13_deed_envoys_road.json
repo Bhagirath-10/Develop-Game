@@ -704,6 +704,11 @@
           "location": "loc_vrikasthala_pavilions"
         },
         {
+          "do": "set_npc_task",
+          "id": "firesetter",
+          "task": "flee"
+        },
+        {
           "do": "spawn_npc",
           "id": "headman",
           "npc": "npc_x_vrikasthala_headman",
@@ -756,13 +761,14 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.firesetter",
-            "en": "A man runs from the fire with an empty oil flask. Chase him with the chariot.",
-            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। रथ से उसका पीछा करो।"
+            "en": "A man runs from the fire with an empty oil flask. Run after him!",
+            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। उसके पीछे भागो!"
           },
           "target": "npc_x_firesetter",
           "params": {
             "chase": true,
-            "catch_m": 4
+            "catch_m": 4,
+            "after": "fire"
           }
         },
         {
