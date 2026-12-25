@@ -115,7 +115,7 @@ export class Feet {
   // the wheels, was eased along it and back, and a mark at the wheel on the other side was never reached.)
   // side: held on the way round (a man stands there), he takes the other side for a while
   roundCar(h, c) {
-    const g = this.g, M = this.ctl && this.ctl.mount, cars = [...g.props.values()].filter((p) => p.car && p.look && !p.gone && p.obj.visible !== false).map((p) => ({ at: p.pos, yaw: p.look.rotation.y, end: /chariot/.test(p.model || '') ? 3.7 : 2.8 })); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw, end: 3.7 });
+    const g = this.g, M = this.ctl && this.ctl.mount, teams = g.sys.teams, cars = [...g.props.values()].filter((p) => p.look && !p.gone && p.obj.visible !== false && (p.car || (teams && teams.of(p)))).flatMap((p) => (teams && teams.of(p) && !/chariot/.test(p.model) ? teams.bodies(p).map((u) => ({ at: u.at, yaw: u.yaw, end: u.ox.length ? 4.1 : 2.8 })) : [{ at: p.pos, yaw: p.look.rotation.y, end: /chariot/.test(p.model || '') ? 3.7 : 2.8 }])); if (M && M.chariot && M.chariot.pos && !M.driving) cars.push({ at: M.chariot.pos.clone().sub(g.sceneOf(V())), yaw: M.chariot.yaw, end: 3.7 });
     for (const q of cars) {
       if (d2(q.at, h) > 9) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), own = (p) => { const x = p.x - q.at.x, z = p.z - q.at.z; return [x * S + z * C, x * C - z * S]; }, A = own(h), B = own(c);          // ([along it, to its side])
       // how much of the straight way a->b lies in its body

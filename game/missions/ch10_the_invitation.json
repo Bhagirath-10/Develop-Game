@@ -85,7 +85,7 @@
           "location": "loc_hindon_ford",
           "radius_m": 25,
           "params": {
-            "road": ["road_hastina_indraprastha"],
+            "driver": "vidura", "road": ["road_hastina_indraprastha"],
             "mount": "obj_riding_horse",
             "leash_m": 60,
             "lost_flag": "ch10.vidura_left_behind",
@@ -135,7 +135,7 @@
             "en": "Bring Vidura to the rest house at Varanavata.",
             "hi": "विदुर को वारणावत के विश्राम-गृह तक ले चलो।"
           },
-          "params": { "cut_to_m": 150 },
+          "params": { "driver": "vidura", "cut_to_m": 150 },
           "target": "obj_vidura_chariot",
           "location": "loc_varanavata",
           "radius_m": 30
@@ -210,7 +210,7 @@
           "target": "obj_vidura_chariot",
           "location": "loc_maya_sabha",
           "radius_m": 20,
-          "params": { "road": ["road_hastina_indraprastha"], "cut_to_m": 150 }
+          "params": { "driver": "vidura", "road": ["road_hastina_indraprastha"], "cut_to_m": 150 }
         },
         {
           "id": "watch_answer",

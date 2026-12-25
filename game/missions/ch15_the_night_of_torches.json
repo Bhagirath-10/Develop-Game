@@ -69,6 +69,7 @@
       "id": "torches",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "karna_driver", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_jayadratha_rear"},
         {
           "do": "spawn_npc",
           "id": "karna",
@@ -140,7 +141,7 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
-            "left_m": 90,
+            "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
             "left_counter": "karna_lost",
             "keep_distance_m": [
               20,
@@ -162,7 +163,7 @@
             "seconds": 120
           }
         }
-      ],
+      ], "on_exit": [{"do": "despawn", "id": "karna_driver"}],
       "fail": [
         {
           "id": "lost_karna",
