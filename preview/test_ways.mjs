@@ -81,6 +81,18 @@ if (!RACES) {
   }
   check(`companions: ${n} go with the player through the towns and are by him at the end`, n >= 10 && !far && !bad.length, { bad: bad.slice(0, 8) }); check('nobody is moved before the player\'s eyes', seenJump === 0, { seenJump });
 }
+// ---------------------------------------------------------------- 2b. a companion 30 m off, just beside the edge of the picture (doc 21 A9)
+if (!RACES) {
+  // open ground with nothing within 30 m; he comes, and after 2.5 s, some 17 m off, is so many degrees beyond the edge (his own breadth on top): near to the
+  // edge he runs, never more than 2 m in a step; well away from it (40 degrees) he may catch up at once
+  const s = places.find((q) => q.walled), L = towns.lay(s), out = []; open(s); let h = null; for (let k = 0; k < 200 && !h; k++) { const u = k * 0.7, r = (L.R + 60 + k) / 1000, p = { x: s.x + Math.sin(u) * r, y: s.y + Math.cos(u) * r }; if ([...Array(17)].every((_, i) => free(p.x + (i ? Math.sin(i * 0.393) * 0.03 : 0), p.y + (i ? Math.cos(i * 0.393) * 0.03 : 0)))) h = p; }
+  for (const side of [1, -1]) for (const off of [1, 3, 5, 40]) {
+    const g = game(), W = g.sys.ways, half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect); setHero(g, h, 0); const c = person(g, { x: h.x + 0.03, y: h.y }, { task: 'follow_player' }), q = g.sceneOf(g.kmToF0({ x: h.x + 0.017, y: h.y })), at = (yaw) => { setHero(g, h, yaw); const f = camera.getWorldDirection(V()), a = Math.atan2(q.x - camera.position.x, q.z - camera.position.z) - Math.atan2(f.x, f.z); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); };
+    const y0 = Math.atan2(q.x - g.state.pos.x, q.z - g.state.pos.z); let yaw = y0; const want = half + Math.asin(1 / 20) + off * Math.PI / 180; for (let k = 0; k < 400 && at(yaw) < want; k++) yaw += side * 0.01; g.trail.push(g.heroF0().clone());
+    let most = 0, t = 0; for (; t < 15 && Math.hypot(c.pos.x - g.heroF0().x, c.pos.z - g.heroF0().z) > 5; t += DT) { const was = c.pos.clone(); step(g, g.heroF0(), 'companion'); most = Math.max(most, c.pos.distanceTo(was)); } out.push({ side, off, most: +most.toFixed(1), s: Math.round(t) });
+  }
+  check('a companion beside the edge of the picture runs, and is set on only well away from it', h && out.length === 8 && out.every((o) => o.s < 14 && (o.off < 9 ? o.most < 2 : o.most > 2)), out);
+}
 // ---------------------------------------------------------------- 3. across a wall: the companion comes round, the foe too or not at all
 if (!RACES) {
   let n = 0, came = 0, foes = 0; const bad = [];

@@ -128,7 +128,7 @@ export class Acting {
       if (fell && (foeRides || (n.mountObj && (n.horse || role.mount === 'elephant')))) this.unseat(n);
       if (n.mountObj && role.mount === 'elephant') this.onElephant(n, dt);
       if (n.fall && (!fell || !falling(n.fall, n.obj, dt))) n.fall = null;
-      if (fell || n.ai || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
+      if (fell || (n.ai && !n.inBoat) || n.heldDown || n.raceCar || n.borne) { this.release(n); continue; }
       const a = n.act; a.t += dt;
       // what he does now
       const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));

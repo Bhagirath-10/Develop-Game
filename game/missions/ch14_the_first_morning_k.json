@@ -135,6 +135,7 @@
             "en": "Take your shield and spear from the weapon cart.",
             "hi": "शस्त्र-गाड़ी से अपनी ढाल और भाला लो।"
           },
+          "params": { "from": "obj_weapon_cart" },
           "target": "item_shield_hide",
           "count": 1
         },
