@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-0-2-ch10_the_doorkeepe",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "STEP": "0,2",
+    "SCENES": "ch10_the_doorkeeper:the_door*the_brothers*the_usher*the_barred*the_question:loc_dice_board_sabha:c_question/ch10_the_jackal_in_the_fire_house:the_howl*the_fire_house*the_queen_mother*the_boons:loc_sabha_hall:c_boons"
+   }
+  }
+ ]
+}
