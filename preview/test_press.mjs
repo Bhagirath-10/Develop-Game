@@ -5,8 +5,8 @@ import * as esbuild from 'esbuild';
 import path from 'node:path'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import os from 'node:os';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'press')), 'p.mjs');
 globalThis.window = globalThis; globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.document ??= { createElement: () => ({ style: {}, getContext: () => null }), addEventListener() {} }; globalThis.addEventListener ??= () => {};
-await esbuild.build({ stdin: { contents: "export { Press } from './src/game/press.js'; export { Post } from './src/game/mission.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'browser', outfile: out, logLevel: 'error', loader: { '.txt': 'text' } });
-const { Press, Post, Vector3 } = await import(out); let bad = 0, n = 0;
+await esbuild.build({ stdin: { contents: "export { Press } from './src/game/press.js'; export { Post } from './src/game/mission.js'; export { FoesCome } from './src/game/foes_come.js'; export { Acting } from './src/game/acting.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'browser', outfile: out, logLevel: 'error', loader: { '.txt': 'text' } });
+const { Press, Post, FoesCome, Acting, Vector3 } = await import(out); let bad = 0, n = 0;
 for (const at of [null, new Vector3(0, 0, 0), new Vector3(0.6, 0, 0), new Vector3(40, 0, 9)]) for (let i = 0; i < 3600; i++) {
   const yaw = i / 3600 * 6.2831853, g = { bus: { on() {} }, state: { yaw }, kmToF0: () => at, onGround: (p) => p }, sys = { g, moveThing() {}, ctx: { resolveLocation: () => at } }, P = Object.create(Press.prototype);
   Object.assign(P, { g, sys, on: { d: { location: at ? 'loc' : null } } }); const x = { pr: {} }; P.lane(x, new Vector3(0, 0, 0), 9); n++; if (!x.pr.dir || !(Math.abs(x.pr.dir.length() - 1) < 1e-6) || !(x.pr.left > 0)) bad++;
@@ -50,5 +50,11 @@ for (const e of list.filter((x) => x.post)) { const set = []; let at = 30; const
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
   for (const s of d.stages) (s.objectives || []).forEach((o, i) => { const p = o.params || {}; if (!p.press) return; const need = new Set(), up = (id) => { const x = s.objectives.find((q) => q.id === id), a = x && x.params && x.params.after; for (const k of [].concat(a || [])) if (!need.has(k)) { need.add(k); up(k); } }; up(o.id);
     const calls = s.objectives.slice(0, i).filter((x) => !x.optional && !need.has(x.id) && !(x.location && x.location === (o.location || p.press.at))); say(`${d.id}/${s.id}/${o.id}: nothing before it on the screen calls him away`, !calls.length, calls.map((x) => x.id)); }); }
+// The riders of the ford (chapter 12) come to the player who stands at the ford, also while the herd he guards is far behind.
+{ const to = (cow, hero) => { const h = new Vector3(hero, 0, 0), g = { bus: { on() {} }, heroF0: () => h, kmToF0: () => new Vector3(0, 0, 0) }, F = new FoesCome({ g, ctx: { resolveLocation: () => ({ x: 0, y: 0 }) }, entities: () => [{ pos: new Vector3(cow, 0, 0) }] }), p = F.guarded({ target: 'npc_cow', location: 'loc_ford' }); return p && p.x; };
+  const r = [to(4000, 5), to(9, 5), to(4000, 900)]; say('they come to the ford, to the herd when it is there, to nobody while he is far off', r[0] === 0 && r[1] === 9 && r[2] === null, r); }
+// A chariot under a warrior is not lost for the day when another who had one has gone.
+{ const npcs = new Map(), A = Object.create(Acting.prototype); Object.assign(A, { g: { npcs }, caps: { chariot: 1, horse: 1 }, mounted: { chariot: new Set(['a', 'x']), horse: new Set(['b']) } }); npcs.set('b', { mountObj: null, tac: { mounted: true } });
+  const free = A.room('chariot'); npcs.set('c', { mountObj: {} }); A.mounted.chariot.add('c'); say('who is gone keeps no chariot, who rides keeps his', free && !A.room('chariot') && !A.room('horse'), [free, A.mounted.chariot.size]); }
 say('there are such goals', list.length >= 2, list.map((e) => e.at));
 console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);

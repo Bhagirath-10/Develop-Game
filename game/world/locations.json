@@ -3773,6 +3773,188 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_day10_p_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.9, -142.2],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_wheel",
+   "name": {
+    "en": "The wheel of Arjuna's chariot",
+    "hi": "अर्जुन के रथ का पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-90.7, -144.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-93.3, -140.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-85.6, -137.6],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-77.2, -130.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_p_kuru",
+   "name": {
+    "en": "Beside Bhishma's chariot",
+    "hi": "भीष्म के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-74.7, -134.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_bhishma",
+   "name": {
+    "en": "Bhishma's chariot, tenth day",
+    "hi": "भीष्म का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-102.7, -146.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_wheel",
+   "name": {
+    "en": "The left wheel of Bhishma's chariot",
+    "hi": "भीष्म के रथ का बायाँ पहिया"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-101.7, -148.7],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_duhshasana",
+   "name": {
+    "en": "By Bhishma's left wheel",
+    "hi": "भीष्म के बाएँ पहिये के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-98.0, -152.3],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_arjuna",
+   "name": {
+    "en": "Arjuna's chariot, tenth day",
+    "hi": "अर्जुन का रथ, दसवाँ दिन"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.8, -169.5],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_krishna",
+   "name": {
+    "en": "Beside Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-120.3, -170.8],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_shikhandi",
+   "name": {
+    "en": "Before Arjuna's chariot",
+    "hi": "अर्जुन के रथ के आगे"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-117.5, -165.0],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
+   "id": "loc_day10_k_foot",
+   "name": {
+    "en": "The Pandava foot by Arjuna's chariot",
+    "hi": "अर्जुन के रथ के पास पांडव पैदल"
+   },
+   "at": {
+    "poi": "samantapanchaka"
+   },
+   "offset_m": [-122.3, -163.9],
+   "kind": "field",
+   "chapters": [14, 14],
+   "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
+  },
+  {
   "id": "loc_pyre_smoke",
   "name": {
    "en": "In the smoke of the pyres",
