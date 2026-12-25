@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-1",
+   "file": "test_combat.mjs",
+   "env": {
+    "X": "1"
+   }
+  }
+ ]
+}
