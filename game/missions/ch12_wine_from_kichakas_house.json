@@ -375,12 +375,12 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.watch_door",
-            "en": "Keep the lamps from the kitchen (90 s).",
-            "hi": "दीपकों को रसोई से दूर रखो (90 से)।"
+            "en": "Keep the lamps from the kitchen (60 s).",
+            "hi": "दीपकों को रसोई से दूर रखो (60 से)।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 25,
-          "time_limit_s": 90,
+          "time_limit_s": 60,
           "params": {
             "lamps": [
               "night_guards"
@@ -389,7 +389,8 @@
               "talk",
               "noise"
             ],
-            "breach_flag": "ch12.v_kitchen_seen"
+            "breach_flag": "ch12.v_kitchen_seen",
+            "press": {"who": "night_guards", "own": true, "from": "loc_sudeshna_quarters", "words": "lamps"}
           }
         },
         {
