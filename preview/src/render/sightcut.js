@@ -78,7 +78,7 @@ export function setSight(camera, head) {
 }
 
 // the part of the camera's picture an ellipsoid c { x, y, z (scene), rh, rv } takes: 13 x 7 looks through the picture
-const WIDER = 1.15, LOWER = 1.25;          // (the drawn leaves reach past the ellipsoid the camera keeps out of, and hang lower)
+const WIDER = 1.35, LOWER = 1.25;          // (the drawn leaves reach past the ellipsoid the camera keeps out of, single sprays a third further, and hang lower)
 const _o = new THREE.Vector3(), _d = new THREE.Vector3();
 export function fillOf(camera, c) {
   const e = camera.matrixWorld.elements, t = Math.tan((camera.fov * Math.PI) / 360), w = t * camera.aspect; let n = 0;
@@ -92,9 +92,16 @@ export function fillOf(camera, c) {
 // is a crown in the way?  (was: it was so a moment ago; the numbers to come out of it are further off, so it does not go to and fro)
 export function inTheWay(camera, c, was = false) {
   const e = camera.matrixWorld.elements, i = was ? 1 : 0; if (e[13] - (c.y - c.rv * LOWER) < LEAF.under[i]) return false;
-  const l = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z), m = Math.hypot((e[12] - c.x) / (c.rh * WIDER), (e[13] - c.y) / (c.rv * LOWER), (e[14] - c.z) / (c.rh * WIDER));
-  return (m > 1 ? l * (1 - 1 / m) : 0) < LEAF.edge[i] && fillOf(camera, c) > LEAF.fill[i];
+  return edgeOf(camera, c) < LEAF.edge[i] && shareOf(camera, c) > LEAF.fill[i];
 }
+// how far the lens is from the crown's outermost leaves (m; 0: among them)
+function edgeOf(camera, c) {
+  const e = camera.matrixWorld.elements, l = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z), m = Math.hypot((e[12] - c.x) / (c.rh * WIDER), (e[13] - c.y) / (c.rv * LOWER), (e[14] - c.z) / (c.rh * WIDER));
+  return m > 1 ? l * (1 - 1 / m) : 0;
+}
+// the part of the picture it takes, as leafCut counts it: a spray within a metre of the lens is large, however little of the
+// crown is in the picture (a third of it was leaves beside the lens where the ellipsoid took a fourteenth)
+function shareOf(camera, c) { const f = fillOf(camera, c); return Math.max(f, LEAF.full[1] * Math.max(0, 1 - edgeOf(camera, c)) * Math.min(1, f / 0.06)); }
 const wish = (f) => Math.max(0, Math.min(1, (f - LEAF.full[0]) / (LEAF.full[1] - LEAF.full[0])));
 // every frame, after setSight: `crowns` near the lens (each with X, Z: its place on the map in metres, by which it is known again)
 // (the share is counted in 91 looks and goes up and down by one or two as the camera swings: a change smaller than STEADY is none, so the edge does not go to and fro)
@@ -104,7 +111,7 @@ export function leafCut(camera, crowns, dt) {
   camera.updateMatrixWorld(); for (const s of live) s.to = 0;
   for (const c of crowns) {
     let s = live.find((x) => Math.abs(x.X - c.X) < 0.5 && Math.abs(x.Z - c.Z) < 0.5); if (!inTheWay(camera, c, !!s && s.on)) { if (s) { s.on = false; s.c = c; } continue; }
-    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(fillOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
+    if (!s) live.push((s = { X: c.X, Z: c.Z, k: 0 })); const f = wish(shareOf(camera, c)); if (!s.on || Math.abs(f - s.want) > STEADY) s.want = f; s.on = true; s.to = LEAF.on * s.want; s.c = c;
   }
   for (const s of live) s.k += Math.max(-dt * EASE, Math.min(dt * EASE, s.to - s.k));
   live = live.filter((s) => s.k > 0.001 && crowns.includes(s.c)).sort((a, b) => b.k - a.k);
