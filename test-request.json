@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch07_deed_captive_kings-0-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:0:chapter=7/ch02_crowd_guard:0:chapter=2/ch14_the_idle_chariot:0:chapter=14",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
