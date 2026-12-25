@@ -36,13 +36,13 @@ export const TIMES = [
     name: 'afternoon', el: 38, az: 225, exposure: 0.8,
     sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
     fog: [0.72, 0.70, 0.66], fogD: 0.0006, glow: 0.6, skyHaze: 0.3, motes: 0.45,
-    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.03, -0.004, 0.04], gain: [1.04, 1.0, 0.93] },
+    grade: { sat: 1.08, vib: 0.32, contrast: 1.17, warm: [0.045, 0.016, -0.035], cool: [-0.018, -0.003, 0.03], gain: [1.04, 1.0, 0.93] },
   },
   {
     name: 'morning', el: 11, az: 100, exposure: 1.08,
     sun: [1.0, 0.7, 0.42], sunI: 3.9, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
     fog: [0.86, 0.72, 0.58], fogD: 0.00055, glow: 0.95, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.035, 0.004, 0.055], gain: [1.06, 1.0, 0.9] },
+    grade: { sat: 1.07, vib: 0.32, contrast: 1.17, warm: [0.07, 0.03, -0.04], cool: [-0.015, 0.0, 0.028], gain: [1.06, 1.0, 0.9] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.7,
@@ -54,7 +54,7 @@ export const TIMES = [
     name: 'evening', el: 7, az: 268, exposure: 1.38,
     sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
     fog: [0.84, 0.6, 0.44], fogD: 0.00065, glow: 1.9, skyHaze: 0.68, motes: 1.0,
-    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.045, 0.0, 0.065], gain: [1.08, 0.97, 0.86] },
+    grade: { sat: 1.08, vib: 0.28, contrast: 1.15, warm: [0.09, 0.03, -0.05], cool: [-0.012, -0.004, 0.028], gain: [1.08, 0.97, 0.86] },
   },
   NIGHT,          // night.js: the moon's light, and the hours between the evening and the night, the night and the morning
 ];
