@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { span } from './perf.js';
 import './feel_look.js';          // (first: its lines and the haze's, phone.js, stand round the ones added below)
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.7 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust
 const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, feather: 7, joined: 9 };
 const N = 256;
@@ -105,7 +105,7 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plNear );
     diffuseColor.rgb *= 1.0 - hollow * plNear * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * 0.1 ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
     roughnessFactor = clamp( roughnessFactor + plNear * ( fine * 0.1 + 0.15 - 0.24 * oil ), 0.42, 1.0 );
     normal = plBend( normal, plNear * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
@@ -168,7 +168,7 @@ if ( plNear > 0.0 ) {
 // White cloth, turbans and beards in full sun, near and far: a wall of light without a fold (Gandhari in the evening sun was
 // plaster).  What is brighter than WHITE_M on the screen's scale grows only with its root: the lit side stays under pure white,
 // the shaded side is as it was, and the folds keep their whole depth.  (No horse, no metal; phones, whose materials do their own exposure)
-const WHITE_M = 0.25;
+const WHITE_M = 0.32;
 THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace('if ( any( isnan( outgoingLight ) ) )', `#if defined( RIM_LIGHT ) && defined( TONE_MAPPING ) && defined( STANDARD )
 if ( plOn.x > 0.5 ) {
   vec3 wd = diffuseColor.rgb; float wm = max( wd.r, max( wd.g, wd.b ) ), white = smoothstep( 0.16, 0.34, dot( wd, vec3( 0.3, 0.6, 0.1 ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, ( wm - min( wd.r, min( wd.g, wd.b ) ) ) / max( wm, 0.01 ) ) ) * ( 1.0 - metalnessFactor );
