@@ -86,12 +86,12 @@ export class ShaderWarmer {
     this.queue = run.catch(() => null);
     return run;
   }
-  async run(root, pause = () => null, soon = false) {
+  async run(root, pause = () => null, soon = false, one = false) {
     if (!root) return;
     const r = this.renderer, list = this.todo(root);
     if (!list.length) return;
     const st = this.stage();
-    const batch = this.parallel ? 3 : 1;       // made side by side where the GPU side can
+    const batch = this.parallel && !one ? 3 : 1;       // made side by side where the GPU side can
     let fresh = [], objs = [];
     const drawing = [];                        // first draws under way: they go on while the next shaders are made
     for (let i = 0; i < list.length; i++) {
@@ -185,7 +185,7 @@ export class ShaderWarmer {
   // The whole bodies of a scene's people while they stand there with the light one: their shaders are made one after the other in the background, or the first picture of a new speaker
   // showed him as a doll until they were (hold keeps the old body so long)
   ahead(rig) {
-    if (this.asked.has(rig.far)) return; this.asked.add(rig.far); const L = [...rig.far.hide, ...(rig.detail || [])].filter((o) => o && o.material && !this.known.has(o)), rest = () => sleep(16), make = () => this.run({ traverse: (f) => L.forEach(f) }, rest).catch(() => null).then(() => { rig.made = true; }).then(rest);
+    if (this.asked.has(rig.far)) return; this.asked.add(rig.far); const L = [...rig.far.hide, ...(rig.detail || [])].filter((o) => o && o.material && !this.known.has(o)), rest = () => sleep(16), make = () => this.run({ traverse: (f) => L.forEach(f) }, rest, false, true).catch(() => null).then(() => { rig.made = true; }).then(rest);
     if (rig.soon === 'first') make(); else this.line = (this.line || Promise.resolve()).then(make);          // (a pause for a picture after each new shader and each person; who speaks first waits for nobody)
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw

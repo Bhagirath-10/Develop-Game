@@ -1147,7 +1147,7 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  townHidden.talk = game && game.cine ? game.cine.conv : null; world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {

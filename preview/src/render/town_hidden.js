@@ -56,7 +56,7 @@ export function holeOf(w, h, at) {
 
 export class TownHidden {
   constructor(renderer) {
-    this.r = renderer; this.on = false; this.turn = 0; this.age = 1e9; this.calm = 0; this.any = false; this.gone = []; this.fresh = 0; this.mats = {}; this.zoom = 0; this.form = 0; this.views = [];
+    this.r = renderer; this.on = false; this.turn = 0; this.age = 1e9; this.calm = 0; this.any = false; this.gone = []; this.fresh = 0; this.mats = {}; this.zoom = 0; this.form = 0;
     this.stats = { shots: 0, looks: 0, left: 0, hidden: 0, ms: [], off: null }; this.pos = new THREE.Vector3(); this.dir = new THREE.Vector3(); this.pos0 = new THREE.Vector3(0, 1e9, 0); this.dir0 = new THREE.Vector3(0, 0, 1); this.now = new THREE.Vector3(); this.d = new THREE.Vector3(); this.v = new THREE.Vector3();
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(); this.cam.matrixAutoUpdate = this.cam.matrixWorldAutoUpdate = false;
   }
@@ -64,26 +64,14 @@ export class TownHidden {
   // Returns true in the second picture after the houses have gone, and when they come back because the camera went on: the crowd may count again who has room to be whole (render/crowd.js)
   update(world, camera, scene, heavy) {
     if (this.stats.off) return false; this.prepare(camera); if (this.made === 1.5) { this.draw([this.first.pop()], [1], camera, [[0, 0]], 1); if (!this.first.length) this.made = 2; }
-    if (!scene || this.talk !== this.talkWas) { this.views.length = 0; this.talkWas = this.talk; }          // (what it remembers is for this talk only)
     if (!scene) { if (this.on || this.any) this.show(world, camera); this.on = false; this.age = 1e9; return false; }
     camera.getWorldDirection(this.d); camera.getWorldPosition(this.now); const cut = this.now.distanceTo(this.pos0) > CUT[0] || this.d.angleTo(this.dir0) > CUT[1] || this.age > 1e8; this.pos0.copy(this.now); this.dir0.copy(this.d);
-    if (cut) { this.show(world, camera); const back = this.recall(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = back; this.tries = back ? 1 : 0; this.next = 1; this.nextT = Infinity; } else this.age++;
+    if (cut) { this.show(world, camera); this.stats.shots++; this.runs = this.age < CALM; this.age = 0; this.seen = false; this.tries = 0; this.next = 1; this.nextT = Infinity; } else this.age++;
     this.on = this.on || !!heavy;
     if (this.on && this.made === 2 && !this.seen && !(this.runs && this.age < CALM) && (this.age >= this.next || performance.now() >= this.nextT) && this.tries < TRIES) { this.seen = true; this.tries++; this.look(world, camera); }
     if (this.any && this.beyond(world, camera)) { this.stats.left++; this.show(world, camera); this.seen = false; this.next = this.age + REST; this.nextT = performance.now() + REST_MS; return true; }
     return this.fresh > 0 && --this.fresh === 0;
   }
-  // A talk goes to and fro between the same few pictures: what was left out when the camera stood there before (as near as a camera may glide, and nothing has changed since) is left out from the first picture on
-  recall(world, camera) {
-    if (!this.on || this.made !== 2) return false; const was = [this.pos.clone(), this.dir.clone(), this.zoom, this.bend, this.form];
-    for (const v of this.views) {
-      this.pos.copy(v.pos); this.dir.copy(v.dir); this.zoom = v.zoom; this.bend = v.bend; this.form = v.form; if (this.beyond(world, camera)) continue;
-      for (const [c, h] of v.hid) c.userData.hid = h; for (const o of v.gone) if (o.layers.mask === 1) { o.layers.mask = 0; this.gone.push(o); }
-      this.any = true; this.stats.hidden = v.n; this.stats.again = (this.stats.again || 0) + 1; world.cullAt = null; world.cull(camera.position); return true;
-    }
-    this.pos.copy(was[0]); this.dir.copy(was[1]); [, , this.zoom, this.bend, this.form] = was; return false;
-  }
-  keep(world, n) { const hid = []; for (const e of world.tiles.values()) for (const c of e.pieces || []) if (c.userData.hid) hid.push([c, c.userData.hid]); this.views.push({ pos: this.pos.clone(), dir: this.dir.clone(), zoom: this.zoom, bend: this.bend, form: this.form, hid, gone: this.gone.slice(), n }); if (this.views.length > 12) this.views.shift(); }
   // is this shot's look still to come, or have the houses gone in this very moment?  The crowd waits for it before it counts who has room to be whole
   get asks() { return this.on && this.made === 2 && !this.stats.off && !this.runs && this.tries < 2 && (!this.seen || this.asking || this.fresh > 0); }
   // the shaders of the look, before any scene needs them: three kinds of things, seen from one side or from both.  Made inside the first look they held the picture for 3.7 s on a slow computer.
@@ -101,7 +89,7 @@ export class TownHidden {
     const v = this.v.copy(this.now).sub(this.pos), ahead = v.dot(this.dir), side = Math.sqrt(Math.max(0, v.lengthSq() - ahead * ahead));
     return side > STAY[0] || ahead > STAY[1] || ahead < -STAY[0] || this.d.angleTo(this.dir) > this.bend || camera.projectionMatrix.elements[0] < this.zoom * 0.95 || this.formOf(world) !== this.form;
   }
-  formOf(world) { let n = 0; for (const e of world.tiles.values()) { n += (e.group.id || 0) * 1009 + (e.dressed ? (e.dressed.root.id || 0) * 9973 + e.dressed.root.children.length : 0); for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } } for (const o of world.props && world.props.group ? world.props.group.children : []) if (o.instanceMatrix) n += o.instanceMatrix.version; return n; }          // (or the goods of the street have been laid out anew: only the kinds that stand there get a new version, life.js)
+  formOf(world) { let n = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) { const g = c.geometry; n += 1 + (g.index ? g.index.version : 0) + (g.attributes.position && g.attributes.position.version || 0); } for (const o of world.props && world.props.group ? world.props.group.children : []) if (o.instanceMatrix) n += o.instanceMatrix.version; return n; }          // (or the goods of the street have been laid out anew: only the kinds that stand there get a new version, life.js)
   show(world, camera) { this.turn++; this.fresh = 0; if (!this.any) return; this.any = false; this.stats.hidden = 0; for (const e of world.tiles.values()) for (const c of e.pieces || []) c.userData.hid = null; for (const o of this.gone) o.layers.mask = 1; this.gone = []; world.cullAt = null; world.cull(camera.position); }
   // all that is looked at: the solid pieces of the houses and of the earth, and the things
   all(world) { const L = []; for (const e of world.tiles.values()) if (e.group.visible) { for (const c of e.pieces || []) if (c.visible && solid(c)) L.push(c); if (e.dressed) for (const o of e.dressed.root.children) if (thing(o)) L.push(o); } if (world.props && world.props.group) for (const o of world.props.group.children) if (thing(o)) L.push(o); return L; }
@@ -118,7 +106,7 @@ export class TownHidden {
         if (turn !== this.turn || !this.on) return;          // (another shot by now, or the camera has gone on)
         const t1 = performance.now(), see = new Uint8Array(n), q = new Uint32Array(px.buffer); let last = -1; for (let i = 0; i < q.length; i++) if (q[i] !== last) { last = q[i]; const id = last & 0xffffff; if (id < n) see[id] = 1; }
         let hid = 0; list.forEach((c, k) => { if (c.castShadow) return; if (!c.isBatchedMesh) { if (!see[base[k]] && c.layers.mask === 1) { c.layers.mask = 0; this.gone.push(c); hid++; } return; } const m = c.userData.boxes.length, h = new Uint8Array(m); for (let i = 0; i < m; i++) if (!see[base[k] + i]) { h[i] = 1; hid++; } c.userData.hid = h; });          // (one whose shadow is drawn stays: it may fall into the picture)
-        for (const e of world.tiles.values()) hid += layersOut(e.pieces || []); this.any = hid > 0; S.hidden = hid; if (this.any) this.keep(world, hid); this.fresh = this.any && this.age < 8 ? 3 : 0; world.cullAt = null; world.cull(camera.position); S.ms[S.ms.length - 1] += performance.now() - t1;
+        for (const e of world.tiles.values()) hid += layersOut(e.pieces || []); this.any = hid > 0; S.hidden = hid; this.fresh = this.any && this.age < 8 ? 3 : 0; world.cullAt = null; world.cull(camera.position); S.ms[S.ms.length - 1] += performance.now() - t1;
       }).catch((e) => this.fault(e, world, camera));
     } catch (e) { this.fault(e, world, camera); }
   }
