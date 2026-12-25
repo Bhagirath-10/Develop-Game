@@ -186,7 +186,7 @@ export class ShaderWarmer {
   // showed him as a doll until they were (hold keeps the old body so long)
   ahead(rig) {
     if (this.asked.has(rig.far)) return; this.asked.add(rig.far); const L = [...rig.far.hide, ...(rig.detail || [])].filter((o) => o && o.material && !this.known.has(o)), rest = () => sleep(16), make = () => this.run({ traverse: (f) => L.forEach(f) }, rest).catch(() => null).then(() => { rig.made = true; }).then(rest);
-    if (rig.soon) make(); else this.line = (this.line || Promise.resolve()).then(make);          // (a pause for a picture after each new shader and each person; who speaks first waits for nobody)
+    if (rig.soon === 'first') make(); else this.line = (this.line || Promise.resolve()).then(make);          // (a pause for a picture after each new shader and each person; who speaks first waits for nobody)
   }
   // in a frame, before its picture is made (the picture clears what is drawn here): the next waiting draw
   tick(frameMs = 0) {

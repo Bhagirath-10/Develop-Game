@@ -169,6 +169,8 @@ const jumped = () => { const cut = crowd.cam.distanceTo(lastCam) > 0.6 || lastDi
 // What the place weighed without its people when the camera stood nearly so before: a talk goes to and fro between the same few pictures.  A picture nobody has seen yet is taken to be a heavy one, so that somebody may become whole when it has been weighed, but nobody light before one's eyes
 const views = []; const heldView = (p, d) => { let best = null, b = 1; for (const v of views) { const q = Math.max(v.pos.distanceTo(p) / 2.5, v.dir.angleTo(d) / 0.35); if (q < b) { b = q; best = v; } } return best; };
 const recall = () => { const v = heldView(crowd.cam, _dir); return v ? v.rest.slice() : [250000, 84]; };
+// (... but for a second large head, from 38 dots on, the middle of what this talk's other pictures weighed is good enough: he stood there with a doll's face until the place was weighed)
+const usual = () => (views.length ? [0, 1].map((i) => views.reduce((a, v) => a + v.rest[i], 0) / views.length) : null);
 // (the heaviest it was in this shot: the houses that the look had left out come back when the camera glides on.  From an earlier visit a heavier one counts half)
 const keepView = (r) => { let v = views.find((x) => x.pos.distanceTo(crowd.cam) < 0.8 && x.dir.angleTo(_dir) < 0.12); if (!v) { v = { pos: new THREE.Vector3(), dir: new THREE.Vector3() }; views.push(v); if (views.length > 24) views.shift(); } v.pos.copy(crowd.cam); v.dir.copy(_dir); const o = v.rest || r, k = v.shot === shotF ? 1 : 0.5; v.shot = shotF; v.rest = [0, 1].map((i) => Math.max(r[i], r[i] + (o[i] - r[i]) * k)); return v.rest; };
 function wholeInScene(I) {
@@ -177,7 +179,7 @@ function wholeInScene(I) {
   if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; crowd.plan = null; shotT = performance.now(); shade = []; rest = recall(); }
   const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, spoken = L.some(says), set = fresh ? new Set(L.filter((x, i) => !i && (!spoken || part(x) >= FIRST_PART) || says(x) || face(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
-  if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } for (const x of L) if (!set.has(x[1]) && !add(x, PLAN)) break; }          // (until this shot is weighed)
+  if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } const u = !heldView(crowd.cam, _dir) && usual(), most = u ? [PLAN[0] + rest[0] - u[0], PLAN[1] + rest[1] - u[1]] : PLAN; for (const x of L) if (!set.has(x[1]) && !add(x, x[3] && part(x) >= FIRST_PART ? most : PLAN)) break; }          // (until this shot is weighed)
   for (const x of L) if (!set.has(x[1])) { if (face(x) || says(x)) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
   // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on, or a second has gone: the place is weighed anew, for the next time it is seen)
   if (planned && planF < crowd.frame && (crowd.again || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
@@ -233,7 +235,7 @@ export function bodiesReady(holding) {
 // read in at the most; two pictures at the least, for only then it is known what is missing
 const WAIT_MS = 500, LOOK_MS = 70, unready = (n) => { let c = false; if (n.obj) n.obj.traverse((o) => { if (o.userData.coming) c = true; }); return c; };
 // ... and in the same half second, no longer, for the whole body of the one who speaks first (since: when the scene was called for): warmup.js makes it ahead while he still stands there with the light one
-export function wholeSoon(n, since, now = performance.now()) { const rig = n.rig; if (!rig || !rig.far || !crowd.on) return true; rig.soon = true; return !!rig.made || now - Math.max(since, n.loadedAt ?? -1e9) >= WAIT_MS; }
+export function wholeSoon(n, since, now = performance.now()) { const rig = n.rig; if (!rig || !rig.far || !crowd.on) return true; if (rig.soon !== 'first') rig.soon = since >= 0 ? 'first' : 'next'; return !!rig.made || now - Math.max(since, n.loadedAt ?? -1e9) >= WAIT_MS; }
 export function firstShown(n, all = [], now = performance.now()) {
   for (const x of [n, ...all]) { if (!x.loaded || x.gone || x !== n && (!x.pos || !n.pos || Math.hypot(x.pos.x - n.pos.x, x.pos.z - n.pos.z) > 6)) continue; const t = now - (x.loadedAt ?? -1e9); if (t < WAIT_MS && (t < LOOK_MS || unready(x))) return false; }
   return true;
