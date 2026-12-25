@@ -1,0 +1,46 @@
+{
+ "started": "2026-12-25T12:27:06.303Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch15_the_night_of_torches/torches, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch15_the_night_of_torches",
+      "stage": "torches",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch15_the_night_of_torches/torches": {
+     "mission": "ch15_the_night_of_torches",
+     "stage": "torches",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    }
+   }
+  }
+ },
+ "passed": true
+}
