@@ -1,0 +1,124 @@
+{
+ "started": "2026-12-25T00:22:53.729Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 92,
+    "total": 1,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.4,
+      "worstCm": 23,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc6",
+       "b": "chariot",
+       "cm": 23,
+       "s": 0.4,
+       "from": 59.4,
+       "mission": "ch12_the_cattle_raid",
+       "stage": "the_slingers",
+       "cine": false,
+       "where": {
+        "x_km": 2.1946,
+        "y_km": 2.9982,
+        "y": 7.7
+       },
+       "names": [
+        "npc_x_matsya_slinger_tall",
+        "the hero's chariot"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 196,
+     "riding": 710,
+     "passenger": 797,
+     "hidden": 185,
+     "robots mount": 1,
+     "dark": 3
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc6",
+      "b": "chariot",
+      "cm": 23,
+      "s": 0.4,
+      "from": 59.4,
+      "mission": "ch12_the_cattle_raid",
+      "stage": "the_slingers",
+      "cine": false,
+      "where": {
+       "x_km": 2.1946,
+       "y_km": 2.9982,
+       "y": 7.7
+      },
+      "names": [
+       "npc_x_matsya_slinger_tall",
+       "the hero's chariot"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 1
+ },
+ "checks": [
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 1 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch12_the_cattle_raid": [
+     [
+      "person/mount",
+      [
+       "npc_x_matsya_slinger_tall",
+       "the hero's chariot"
+      ],
+      23,
+      0.4,
+      "the_slingers"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 32,
+ "passes": 3,
+ "failed": true
+}
