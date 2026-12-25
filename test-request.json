@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_job_navika-0-side_re_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_navika:0/side_re_flood_at_the_ferry:0/ch06_warn_the_naga_village:0:chapter=6",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
