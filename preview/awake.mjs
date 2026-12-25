@@ -22,3 +22,5 @@ export async function awake(page, sel = ANSWER) {
   if (!r.ok) throw new Error(`the button ${sel} did not wake in ${MOST_S} s: ${say}`);
   if (s > 3) console.log(`INFO slow to wake: ${sel} ${say}`);
 }
+// the n-th answer by its key, once it is awake
+export async function answer(page, n) { await awake(page); await page.keyboard.press(`Digit${n}`); }

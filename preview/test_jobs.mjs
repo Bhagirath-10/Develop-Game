@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { awake } from './awake.mjs';
+import { answer } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -46,7 +46,7 @@ try {
   };
   const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
-  const key = async (k) => { if (/^Digit/.test(k)) await awake(page); await page.keyboard.press(k); await frames(2); };
+  const key = async (k) => { if (/^Digit/.test(k)) await answer(page, k.slice(5)); else await page.keyboard.press(k); await frames(2); };
   // JOBS_BUSY=4500: every frame holds the page for so long from the first menu's opening to its answer (a machine that is busy with
   // its first pictures); the test ends when that answer is taken
   const BUSY = Number(process.env.JOBS_BUSY || 0);

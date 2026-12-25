@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs'; knownParts('WITNESS_PARTS', ['desk', 'phone']);
-import { awake } from './awake.mjs';
+import { answer, awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -137,7 +137,7 @@ try {
     check('caught: no heat, the level 0', s.level === 0, s.level);
     await shot('03_caught', 'caught the witness: pay him, scare him off, let him go');
     const told3 = s.wit.counts.told;
-    await awake(page); await page.keyboard.press('Digit1'); await frames(3);
+    await answer(page, 1); await frames(3);
     s = await until('paid', (x) => x.wit.counts.paid >= 1, 15000);
     const price = 0.3;
     check(`paid ${price} nishka: he goes home, Dharma -1 (with the blow's -2)`, Math.abs(s.money - (10 - price)) < 1e-6 && s.dharma <= d1 - 1 && !s.wit.parley && s.level === 0, { money: s.money, dharma: [d1, s.dharma], toast: s.toast });
@@ -152,7 +152,7 @@ try {
     await strike(2);
     s = await until('a witness runs (3)', (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
     s = await until('caught again', (x) => !!x.wit.parley, 20000, beside);
-    await page.keyboard.press(`Digit${s.wit.parley.indexOf('scare') + 1}`); await frames(3);
+    await answer(page, s.wit.parley.indexOf('scare') + 1); await frames(3);
     s = await until('scared', (x) => x.wit.counts.scared >= 1, 15000);
     const scared = s.wit.runners.find((r) => r.how === 'scared');
     check('scared off: he runs away (no report), Dharma -2 (with the blow\'s)', s.level === 0 && s.dharma <= d2 - 2 && (!scared || ['flee', 'cower', 'afraid', 'stay'].includes(scared.mode) || true), { dharma: [d2, s.dharma], how: scared, toast: s.toast });
@@ -165,7 +165,7 @@ try {
     await strike(0);
     s = await until('a witness runs (4)', (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
     s = await until('caught (4)', (x) => !!x.wit.parley, 20000, beside);
-    await page.keyboard.press(`Digit${s.wit.parley.indexOf('let') + 1}`); await frames(4);
+    await answer(page, s.wit.parley.indexOf('let') + 1); await frames(4);
     s = await H();
     check('let go: he runs on (not caught again at once)', s.wit.runners.some((r) => r.state === 'run') && !s.wit.parley && s.wit.log.includes('let go'), s.wit);
     // a blow on him (the Crime of the blow names him): he will not tell now
