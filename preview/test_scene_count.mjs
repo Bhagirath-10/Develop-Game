@@ -1,5 +1,5 @@
-// Every line of every scene, counted without drawing: is a head cut off beside him who speaks, does a beast or a cart stand before
-// him, is he not seen at all, and how long the choice of the picture took (the game stands still so long; a phone is about four
+// Every line of every scene, counted without drawing: is a head cut off beside him who speaks, does a beast, a cart or a person
+// stand before him, is he seen from behind (told only), is he not seen at all, and how long the choice of the picture took (the game stands still so long; a phone is about four
 // times slower).  The scenes are put on one after the other: the stages before are entered, their people stood there, the scene
 // begun.  Only the pictures with a fault are drawn, into out/scene_count.
 //   node test_scene_count.mjs       (after: npm run build)   COUNT_PART=1/20 (this part of all scenes)
@@ -60,9 +60,16 @@ for (const [id, stage, conv] of LIST) {
         // (heads cut off, counted here and not by the game's own rule: in the picture beside him, and not whole up to the crown)
         const cam = g.camera, cut = []; for (const n of ['hero', ...g.npcs.values()]) { if (n === w.speaker || (n !== 'hero' && (n.gone || !n.loaded || !n.pos || n.animalObj))) continue; const h = g.face(n); if (Math.hypot(h.x - V.x, h.z - V.z) > 8) continue;
           const a = h.clone(); a.y = Math.min(h.y - 0.35, V.y); const deep = -a.clone().applyMatrix4(cam.matrixWorldInverse).z; a.project(cam); const top = h.clone(); top.y += 0.2; top.project(cam); if (deep > 0.1 && Math.abs(a.x) < 1 + 0.32 * cam.projectionMatrix.elements[0] / Math.max(0.2, deep) && top.y > 0.82) cut.push(name(n)); }
-        const f = g.face(w.speaker), low = w.speaker !== 'hero' && f.y - g.sceneOf(w.speaker.pos).y < 1.3; return { who: name(w.speaker), sits: low, ms: +ms.toFixed(1), cut, fault: g.sceneFault(false), ill: g.sceneFault(false, true) };
+        // (one who stands before him: how much of his face, and of his breast, is behind the bodies of the others, 20 points each; and is he seen from behind)
+        const F0 = g.face(w.speaker), across = F0.clone().sub(V); across.set(across.z, 0, -across.x).normalize(); const hide = [0, 0], by = new Set();
+        const others = ['hero', ...g.npcs.values()].filter((n) => n !== w.speaker && (n === 'hero' || (!n.gone && n.loaded && n.pos && !n.animalObj))).map((n) => ({ n, h: g.face(n), foot: g.sceneOf(n === 'hero' ? g.heroF0() : n.pos).y })).filter((o) => Math.hypot(o.h.x - V.x, o.h.z - V.z) < Math.hypot(F0.x - V.x, F0.z - V.z) + 0.1);
+        for (const [part, from, to, wide] of [[0, -0.1, 0.16, 0.09], [1, -0.55, -0.2, 0.18]]) for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+          const q = F0.clone().addScaledVector(across, (i / 4 - 0.5) * 2 * wide); q.y += from + (to - from) * j / 3; const d = q.clone().sub(V), len = Math.hypot(d.x, d.z);
+          for (const o of others) { const t = ((o.h.x - V.x) * d.x + (o.h.z - V.z) * d.z) / (len * len); if (t < 0.02 || t > 0.93) continue; const y = V.y + d.y * t, away = Math.hypot(V.x + d.x * t - o.h.x, V.z + d.z * t - o.h.z); if (y > o.foot && y < o.h.y + 0.16 && away < (y > o.h.y - 0.16 ? 0.1 : 0.2)) { hide[part]++; by.add(name(o.n)); break; } } }
+        const turned = w.speaker === 'hero' ? null : (w.speaker.yaw || 0) + ((w.speaker.rig && w.speaker.rig.root && w.speaker.rig.root.rotation.y) || 0), back = turned === null ? false : (Math.sin(turned) * (V.x - F0.x) + Math.cos(turned) * (V.z - F0.z)) / Math.hypot(V.x - F0.x, V.z - F0.z) < -0.35;
+        const f = g.face(w.speaker), low = w.speaker !== 'hero' && f.y - g.sceneOf(w.speaker.pos).y < 1.3; return { who: name(w.speaker), sits: low, ms: +ms.toFixed(1), cut, before: hide[0] > 4 || hide[1] > 12 ? [...by].join('+') : null, back, fault: g.sceneFault(false), ill: g.sceneFault(false, true) };
       });
-      if (x) { seen++; const wrong = x.cut.length || x.ill, line = { id, conv, i: last, ...x }; R.push(line); if (wrong || E.COUNT_DRAW) { console.log((wrong ? 'SEE  ' : 'line ') + JSON.stringify(line)); await page.evaluate(async () => { window.DRAW = true; for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); }); await page.screenshot({ path: path.join(OUT, `${id}_${conv}_${last}.jpg`), type: 'jpeg', quality: 70 }); await page.evaluate(() => { window.DRAW = false; }); } }
+      if (x) { seen++; const wrong = x.cut.length || x.ill || x.before || x.back, line = { id, conv, i: last, ...x }; R.push(line); if (wrong || E.COUNT_DRAW) { console.log((wrong ? 'SEE  ' : 'line ') + JSON.stringify(line)); await page.evaluate(async () => { window.DRAW = true; for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); }); await page.screenshot({ path: path.join(OUT, `${id}_${conv}_${last}.jpg`), type: 'jpeg', quality: 70 }); await page.evaluate(() => { window.DRAW = false; }); } }
       await page.evaluate(() => { const D = window.G.runner.dialogue; D.page = 99; D.lineLeft = 0; });
     }
   } catch (e) { console.log(`ERR ${id} ${conv} ${e.message.split('\n')[0].slice(0, 200)}`); }
@@ -70,5 +77,5 @@ for (const [id, stage, conv] of LIST) {
 }
 await b.close(); server.close?.(); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ lines: R, open }, null, 1));
 const n = (f) => R.filter(f).length, slow = [...R].sort((a, c) => c.ms - a.ms)[0], beast = (x) => /beast|cart|horse|cow|bullock/.test(x.ill || ''), name = (x) => `${x.id} ${x.conv} ${x.i}`;
-console.log(`COUNT ${R.length} lines, ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
-const bad = R.filter((x) => x.cut.length || x.fault || x.ms >= MS || beast(x)); console.log(bad.length || !R.length ? `SCENE COUNT: ${bad.length} FAILED` : 'SCENE COUNT: PASSED'); process.exit(bad.length || !R.length ? 1 : 0);
+console.log(`COUNT ${R.length} lines, ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; somebody stands before him ${n((x) => x.before)}; he is seen from behind ${n((x) => x.back)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
+const bad = R.filter((x) => x.cut.length || x.before || x.fault || x.ms >= MS || beast(x)); console.log(bad.length || !R.length ? `SCENE COUNT: ${bad.length} FAILED` : 'SCENE COUNT: PASSED'); process.exit(bad.length || !R.length ? 1 : 0);
