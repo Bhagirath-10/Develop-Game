@@ -256,7 +256,9 @@ function before(g, w, n) {
 // one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
 function aboardView(g, n, m) {
   const O = g.sceneOf(V()), F = g.face(n).sub(O), look = F.clone().add(V(0, -0.34, 0)), a0 = (n.yaw || 0) + n.rig.root.rotation.y; let first = null;
-  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1]) {
+  // (first the side from which one looks past him to where the player stands: there is his line, the camp, the people; from the other the field is empty)
+  const H = g.heroF0().sub(F), side = Math.sin(a0 + 0.8) * H.x + Math.cos(a0 + 0.8) * H.z > Math.sin(a0 - 0.8) * H.x + Math.cos(a0 - 0.8) * H.z ? -1 : 1;
+  for (const far of [1, 0.8]) for (const high of [0.05, 0.7]) for (const a of [0.8, -0.8, 1.15, -1.15, 0.45, -0.45, 1.5, -1.5, 0.1].map((x) => x * side)) {
     const cam = look.clone().add(V(Math.sin(a0 + a) * m * far, high, Math.cos(a0 + a) * m * far)), c = g.sceneOf(cam), v = { cam, look, t: performance.now() }; first = first || v;
     if (openTo(g, c, g.sceneOf(look), 0.45) && !viewFault(g, c, n, true) && !beastFills(g, c, g.sceneOf(look))) return v; }
   return first;
