@@ -166,7 +166,8 @@
           "npc": "npc_draupadi",
           "model": "attendant",
           "location": "loc_dance_hall"
-        }
+        },
+        { "do": "spawn_npc", "id": "kichaka_body", "npc": "npc_kichaka", "model": "commander_dead", "location": "loc_dance_hall_body" }
       ],
       "objectives": [
         {
@@ -363,6 +364,7 @@
       "id": "procession",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "kichaka_body" },
         { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_virata_shmashana" },
         {
           "do": "spawn_prop",
@@ -758,6 +760,8 @@
         },
         {
           "speaker": "narrator",
+          "view": "kichaka_body",
+          "view_m": 5,
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_night_watch.c_body.2",
@@ -1387,7 +1391,7 @@
     },
     {
       "kind": "design",
-      "note": "The Sainik, old Danda, the four posts, the choice at the gate, the empty mat in the kitchen, the escort home and the reports are our invention. The deaths are heard, not shown; the body is described in one line (doc 03 Part 8)."
+      "note": "The Sainik, old Danda, the four posts, the choice at the gate, the empty mat in the kitchen, the escort home and the reports are our invention. The deaths are heard, not shown; the body lies whole on the floor, seen once from some steps away, no wound and no blood (doc 03 Part 8), until the bier takes it."
     },
     {
       "kind": "design",

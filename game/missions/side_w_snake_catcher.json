@@ -374,7 +374,8 @@
           "target": "npc_x_kumbhaka_porter",
           "count": 2,
           "params": {
-            "nonlethal": true
+            "nonlethal": true,
+            "fists": "all"
           },
           "hud": {
             "key": "m.side_w_snake_catcher.o.beat_porters",
