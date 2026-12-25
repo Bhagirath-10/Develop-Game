@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-1-ch13_the_plot_in_the",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0",
+    "WHO": "1",
+    "SCENES": "ch13_the_plot_in_the_hall:the_hall:loc_sabha_hall:c_hall/ch10_the_jackal_in_the_fire_house:the_boons:loc_sabha_hall:c_boons"
+   }
+  }
+ ]
+}
