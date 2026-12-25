@@ -31,6 +31,7 @@ import { withPlace } from './hindi.js';            // "… के पास": th
 import { audio } from '../audio/audio.js';
 import { gltfLoader } from '../gltf.js';
 import { makeChariot, makeHorse, CHARIOT } from './player/mount.js';
+import { isWhite, whiteCar } from './white_coat.js';
 import { cover, rideRival, unrideRival, takeStanding } from './prop_looks.js';       // a race's rivals on chariots
 import { PlanCard } from './approach.js';      // the plan card of a mission's approaches (doc 18 MS9)
 import { drawCourse, removeCourse } from './race_course.js';      // flags along a race's course
@@ -728,6 +729,7 @@ export class MissionWorld {
     const c = this.ctx;
     let v = d.target && !d.target.startsWith('loc_') ? d.target : null;
     if (!v) v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : null;
+    if (!v && this.vehicle && !this.ox && c.cleanup.some((x) => x.kind === 'prop' && x.localId === this.vehicle)) v = this.vehicle;          // (he keeps the car he is on: from the reserve chariot he was put on Karna's, whose horses are white)
     if (!v) { const e = c.cleanup.find((x) => x.kind === 'prop' && VEHICLE.test(x.model || '')); if (e) v = e.localId; }
     if (!v) v = 'chariot';
     if (this.vehicle !== v) {
@@ -1313,7 +1315,11 @@ export class MissionWorld {
   }
   // up on the floor of his own chariot.  What he did before ends first (acting.js release sets his body back to the ground: it did so a
   // step after he was lifted, and he stood with his legs through the floor)
-  upOn(n, ahead) { if (!n.raceLift && this.g.acting && this.g.acting.release) this.g.acting.release(n); rideRival(n, ahead, this.g.c.heroControls); }
+  // (Karna's own car stands there: that is the one he goes off on, with its horses)
+  upOn(n, ahead) {
+    if (!n.raceLift && this.g.acting && this.g.acting.release) this.g.acting.release(n); const id = `obj_${String(n.npcId).replace(/^npc_/, '')}_chariot`, own = [...this.g.props.values()].find((p) => p.localId === id && p.look);
+    if (own && !own.driven) takeStanding([own]); rideRival(n, ahead, this.g.c.heroControls, whiteCar(this.g, n) || (!!own && isWhite(own.model, id)));
+  }
   passengerOf(n) { return this.vehicle && this.passengers().includes(n); }
   keepNear(n, hero, dt, gap) {
     if (this.aboard && this.aboard.take(n)) return true;          // on the floor of the player's chariot (aboard.js)

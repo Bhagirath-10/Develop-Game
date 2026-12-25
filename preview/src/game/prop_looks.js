@@ -52,9 +52,9 @@ export function takeStanding(list) { for (const p of list) if (p.look) { p.drive
 
 // A race's rivals drive chariots (systems.js updateRace moves their bodies along the route): a player saw men run
 // along the arena road at a chariot's speed.  The body stands on the car's floor and looks down the road.
-export function rideRival(x, ahead, hc) {
+export function rideRival(x, ahead, hc, white = false) {
   if (!x || !x.obj) return;
-  if (!x.raceCar) { x.raceCar = propLook('chariot_race', hc); if (x.raceCar) x.obj.add(x.raceCar); }
+  if (!x.raceCar) { x.raceCar = propLook('chariot_race', hc, white); if (x.raceCar) x.obj.add(x.raceCar); }
   if (x.rig && !x.raceLift) { x.rig.root.position.y += CHARIOT.deck; x.raceLift = true; }
   if (ahead) x.faceTarget = ahead;
 }
