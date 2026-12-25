@@ -46,6 +46,12 @@ function material() {
 function mesh(parts, name) { const m = new THREE.Mesh(mergeGeometries(parts, false), material()); m.name = name; m.castShadow = !RQ.phone; m.frustumCulled = false; return holdMesh(m); }
 
 const COPPER = 0xa0643a, WOOD = 0x5a3b22, GRIP = 0x2e1c10, IRON = 0x55524e, HIDE = 0x8a6a45, CANE = 0x9c7d4d, BAMBOO = 0x9b8452;
+// one side of a round hide: brown, not one colour: darker toward the boss, in patches, the hair worn off at the rim (a flat disc of orange was most of the picture of the first lesson)
+function hide(z, back) {
+  const g = prep(new THREE.RingGeometry(0.01, 0.32, 22, 6)), P = g.attributes.position; paint(g, col(HIDE));
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y) / 0.32, n = Math.sin(x * 17 + 3 * Math.sin(y * 13)) * Math.sin(y * 19 + 1 + 2 * Math.sin(x * 11)), k = (0.72 + 0.3 * r + 0.34 * n) * (back ? 0.8 : 1), w = Math.max(0, r - 0.8) * 5 * (0.45 + 0.4 * Math.sin(Math.atan2(y, x) * 5 + 2 * n)); g.attributes.color.setXYZ(i, 0.115 * k + 0.13 * w, 0.066 * k + 0.09 * w, 0.034 * k + 0.055 * w); }
+  if (back) g.rotateY(Math.PI); return g.translate(0, 0, z);
+}
 export function makeWeaponMesh(id) {
   if (id === 'sword') {
     // a straight copper sword (doc 08 C5.2, item_sword_copper): leather grip, a small guard, a leaf blade with a point
@@ -67,7 +73,7 @@ export function makeWeaponMesh(id) {
   }
   if (id === 'shield') {
     // hide stretched on a cane hoop, a wooden boss; held on the forearm, the face along +z
-    return mesh([part(new THREE.CylinderGeometry(0.32, 0.32, 0.025, 18), HIDE, M(0, 0, 0, Math.PI / 2)), part(new THREE.TorusGeometry(0.32, 0.016, 4, 20), CANE, M(0, 0, 0.012)),
+    return mesh([hide(0.0125), hide(-0.0125, true), part(new THREE.CylinderGeometry(0.32, 0.32, 0.025, 18, 1, true), GRIP, M(0, 0, 0, Math.PI / 2)), part(new THREE.TorusGeometry(0.32, 0.016, 4, 20), CANE, M(0, 0, 0.012)),
       part(new THREE.SphereGeometry(0.06, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), WOOD, M(0, 0, 0.012, Math.PI / 2)), part(new THREE.TorusGeometry(0.2, 0.006, 3, 16), GRIP, M(0, 0, 0.014))], 'weapon_shield');
   }
   if (id === 'scabbard') {

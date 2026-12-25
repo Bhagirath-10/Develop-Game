@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { KIND } from './people_marks.js';          // (what it knows of each corner of a body is made there)
 import './feel_look.js';          // (first: its lines and the haze's, phone.js, stand round the ones added below)
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.12 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.35 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
 export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust; w: how much night it is (main.js)
 const N = 256;
 // value noise that repeats: cx by cy cells over the picture
@@ -110,7 +110,8 @@ if ( plNear > 0.0 ) {
     roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
     normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
   } else if ( plK == 2 ) {
-    { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), plT0.w ); c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
+    { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); float q = diffuseColor.g / max( diffuseColor.r, 0.001 ), keep = smoothstep( 0.1, 0.22, q ) * ( 1.0 - smoothstep( 1.05, 1.3, q ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), mix( plT0.w, min( plT0.w, 0.12 ), keep ) );          // (red, blue and green dyes are plant dyes in the sun; white, ochre and yellow cloth keeps its colour)
+       c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
     // (on pale cloth a strong thread is a grey check, and a cloud a stain)
     float hang = mix( 1.0, 0.42, smoothstep( 0.75, 1.05, P.y ) );
     vec4 fx = texture2D( plNoise, vec2( P.x * 1.9, P.y * 0.55 ) ), fz = texture2D( plNoise, vec2( P.z * 1.9 + 0.37, P.y * 0.55 ) );
