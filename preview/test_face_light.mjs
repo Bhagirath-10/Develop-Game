@@ -18,7 +18,8 @@ const OWN = { npc_draupadi: 37, npc_o_armoury_master: 39 };
 // What the light may do by night (25 Dec 2026).  It is there because a face that cannot be read is the worst fault: no face ends below its floor.  But it gives
 // only what is missing.  A face that the moon or a fire shows already (CLEAR or more without it) gets nothing: Yudhishthira with the moon before him was
 // 72 and became 82, as if a lamp hung on the camera.  (3 at most: the number is the middle of his whole face, and from the side a bright face has a dark half
-// that is filled a little: 64.0 -> 65.1 and Krishna 70.5 -> 72.1 on GitHub, no eye sees it; the old light gave 9 and 19 there.)  Between the floor and CLEAR it only fills the dark side, 8 at most.
+// that is filled a little: 64.0 -> 65.1 and Krishna 70.5 -> 72.1 on GitHub, no eye sees it; the old light gave 9 and 19 there.)  Under CLEAR it only fills the dark
+// side: up to CLEAR, or 8 more than without it, whichever is higher.  (It was 8 from the floor on: a face of 47.8 might rise to 62, one of 50.2 only to 58.2)
 const PARTS = (process.env.FACE_PARTS || 'rules,talks').split(','), IDS = (process.env.FACE_MISSIONS || 'ch02_the_dice_hall,ch12_deed_herds_of_matsya/muster/yudhishthira,ch10_the_doorkeeper/the_question/draupadi,ch13_the_plot_in_the_hall/the_vision/krishna,ch14_the_grandsires_secret_p/night/krishna,ch18_the_white_horse/release/arjuna/eye').split(','), LEAST = 48;          // (of 255: under it a face three metres off was a dark patch on a phone)
 const CLEAR = 62; let needed = 0, failed = false; const check = (what, ok, detail) => { if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
 
@@ -74,7 +75,7 @@ if (PARTS.includes('talks')) {
       check(`${id}${at}: somebody speaks`, !!(lit && bare), lit); if (!(lit && bare)) break; const night = lit.dir && lit.dir[0] < 0.5, least = OWN[lit.who] || LEAST;
       check(`${id}${at}: ${night ? 'by night' : 'by day under this roof or against the sun'} the light on his face is on`, lit.w > 0.2 || (!night && bare.lum >= least), lit.w);
       check(`${id}${at}: his face can be read (its floor)`, lit.lum >= least, [bare.lum, lit.lum, least]); if (bare.lum < least - 4 && lit.lum >= least) needed++;
-      if (night) { const most = bare.lum >= CLEAR ? bare.lum + 3 : bare.lum >= LEAST ? bare.lum + 8 : CLEAR; check(`${id}${at}: by night only what is missing (${bare.lum >= CLEAR ? 'he is seen already: next to nothing, 3 at most' : bare.lum >= LEAST ? 'he can be read already: 8 at most' : 'up to ' + CLEAR})`, lit.lum <= most, [bare.lum, lit.lum, +most.toFixed(1)]); }
+      if (night) { const most = bare.lum >= CLEAR ? bare.lum + 3 : Math.max(CLEAR, bare.lum + 8); check(`${id}${at}: by night only what is missing (${bare.lum >= CLEAR ? 'he is seen already: next to nothing, 3 at most' : 'up to ' + CLEAR + ', or 8 more than without'})`, lit.lum <= most, [bare.lum, lit.lum, +most.toFixed(1)]); }
       if (!night) break;
     }
     check(`${id}: no error in the page`, !errors.length, errors); await page.context().close();
