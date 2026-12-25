@@ -155,7 +155,7 @@
             "hi": "दूरी से रथ का पीछा करो।"
           },
           "target": "npc_uttara", "location": "loc_shami_tree", "radius_m": 50,
-          "params": { "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
+          "params": { "driver": "brihannala", "min_gap_m": 60, "max_gap_m": 250, "mount": "horse_riding", "seen_flag": "ch12.bhanu_seen", "cut_to_m": 60 }
         }
       ],
       "fail": [

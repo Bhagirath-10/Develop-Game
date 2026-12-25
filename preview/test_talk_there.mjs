@@ -37,11 +37,13 @@ function look(W, m, stage, conv, goal, when) {
     const late = mine.map((t) => { const p = W.onTheWay(t), end = p && metres(t.way.to, W.hero), d = p && metres(p, W.hero); return !p ? (W.runsHere(t, max) ?? (metres(t.pos, W.hero) <= max ? 0 : 1e9)) : d <= max ? 0 : end <= max ? (metres(p, t.way.to) - Math.max(0, max - end)) / WALK : 1e9; }), least = Math.min(1e9, ...late);
     const comes = least > 0 && least < 1e9; if (!comes && n.d <= max) { note('near'); continue; }
     const all = mine; if (!comes && all.some((t) => t.task === 'follow_player' || t.task === 'fight_player')) { note('comes along'); continue; }
-    if (goal && ([goal.target, P(goal, 'chase'), P(goal, 'passenger'), P(goal, 'deliver_to')].flat().some((x) => x && all.some((t) => x === t.npcId || x === t.localId)) || (goal.location && place(goal.location) && metres(place(goal.location), n.pos) <= max + (goal.radius_m || 8)))) { note(`the goal ${goal.id} leads to him`); continue; }      // (the mark leads to him)
+    // (he is set down away from them, or has to come unseen: a talk begun now stands still, "Too far. Go closer.", and sends him on past the eyes)
+    const away = goal && (P(goal, 'start_at') || goal.type === 'reach_unseen') && conv.kind === 'scripted';
+    if (goal && !away && ([goal.target, P(goal, 'chase'), P(goal, 'passenger'), P(goal, 'deliver_to')].flat().some((x) => x && all.some((t) => x === t.npcId || x === t.localId)) || (goal.location && place(goal.location) && metres(place(goal.location), n.pos) <= max + (goal.radius_m || 8)))) { note(`the goal ${goal.id} leads to him`); continue; }      // (the mark leads to him)
     const voice = (d) => conv.kind === 'scripted' && !!W.runner.dialogue.asVoice({ conv, ctx: c }, sp, d);
     if (comes && !voice(least * WALK + max)) { note(`waits ${Math.round(least)} s: he is still on his way here`); slow.set(at, { s: least, kind: conv.kind, when }); continue; }
     const heard = voice(comes ? least * WALK + max : n.d);          // (a remark from afar: no mark, nobody waits)
-    note(heard ? 'a voice from afar' : 'WAITS for the player'); found.set(at, { heard, d: n.d, what: `${Math.round(n.d)} m off`, kind: conv.kind, when, goal: goal && goal.id });
+    note(heard ? 'a voice from afar' : 'WAITS for the player'); found.set(at, { heard, d: n.d, what: `${Math.round(n.d)} m off`, kind: conv.kind, when, goal: goal && goal.id, away });
   }
 }
 const TALK = new Set(['choose', 'watch_cutscene']); let now = null; const wait = [];
@@ -65,7 +67,7 @@ const { missions, stages, broken } = walk({
 const COME = (() => { const l = comesIn([{ id: 'a', time: 40 }, { id: 'b', time: 60 }, { id: 'c', time: 61 }, { id: 'd', time: 62 }], 50, { x: 10, z: 20 }, Math.PI / 2, false); return l.length === 3 && l.every(([, x, z]) => x < 10 - 6 && x > 10 - 12 && Math.abs(z - 20) < 3) && l[0][2] !== l[1][2]; })();          // (he looks to +x)
 if (process.env.LIST === '2') console.log(all_.join('\n'));
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
-for (const [at, f] of found) { if (process.env.LIST) console.log([f.what, f.kind, at, f.when, f.goal || '', f.heard ? 'a voice' : f.d > 60 ? 'WAITS' : ''].join(' | ')); else if (!FINE[at] && (f.kind === 'choice' || (!f.heard && f.d > 60 && /^goal /.test(f.when)))) fail(`${at}: he speaks and is ${f.what} (${f.when})`); }
+for (const [at, f] of found) { if (process.env.LIST) console.log([f.what, f.kind, at, f.when, f.goal || '', f.heard ? 'a voice' : f.d > 60 ? 'WAITS' : ''].join(' | ')); else if (!FINE[at] && (f.kind === 'choice' || (!f.heard && (f.away || (f.d > 60 && /^goal /.test(f.when)))))) fail(`${at}: he speaks and is ${f.what} (${f.when})`); }
 if (!COME) fail('after a race the rivals still on the road do not come in behind the player');
 for (const [at, f] of slow) if (f.s > MOST && /^goal /.test(f.when) && !THERE[at]) fail(`${at}: he comes ${Math.round(f.s)} s after his turn to speak (${f.when}, ${f.kind})`);
 for (const k of Object.keys(FINE)) if (!found.has(k)) fail(`${k} is right now: take it off the list`);

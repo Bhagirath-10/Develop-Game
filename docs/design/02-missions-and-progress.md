@@ -755,7 +755,7 @@ Both runners (the C# `MissionRunner` and the preview's `preview/src/game/mission
 | `deliver` | player in range of `location` while holding `target` item |
 | `collect` | picked up `count` of `target` |
 | `defeat` | `count` of the `target` group are down or fled |
-| `defend` / `survive` | the timer ran out and the target or player is alive. A stay radius (`stay_in_radius_m`, or `stay_in_radius` = true for 5 m) around the location (wait: where the player stood) is a post: time only counts there, and being away sets `moved_flag` / `fail_flag` |
+| `defend` / `survive` | the timer ran out and the target or player is alive. A stay radius (`stay_in_radius_m`, or `stay_in_radius` = true for 5 m) around the location (wait: where the player stood) is a post: time only counts there, and being away sets `moved_flag` / `fail_flag` (with `left_after_s`: only after so many seconds away in one go; needed where leaving fails the stage) |
 | `race` | crossed the finish line. Place 1 sets `win_flag`, else `lost_flag` / `lose_flag`; `place_flag` gets the place. `params.place`: finishing behind it sets the lost flag, else the stage's first fail flag, else fails. `lead_flag` {flag, meters}: won that far ahead |
 | `hit_targets` | `count` hits; with a minigame the round must be over, or every arrow (`arrows`, else `max_shots`) hit. A round that ends with fewer hits than `count` fails (retry gives a new round), so `arrows` must be at least `count` |
 | `reach_unseen` | reached the place unseen (see "Unseen" below) |

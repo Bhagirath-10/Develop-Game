@@ -15,7 +15,7 @@ def mission_params():
     js = read('game', 'mission.js')
     lists = {n: set(STR.findall(v)) for n, v in re.findall(r"^const ([A-Z_]+) = \[([^\]]*)\];", js, re.M)}
     body = {}; base = {}
-    for m in re.finditer(r"^class (\w+)(?: extends (\w+))? \{(.*?)^(?:\}|class )", js.replace('class Follow extends TargetReachesPlace {}', '').replace('class Escort extends TargetReachesPlace {}', ''), re.M | re.S):
+    for m in re.finditer(r"^(?:export )?class (\w+)(?: extends (\w+))? \{(.*?)^(?:\}|(?:export )?class )", js.replace('class Follow extends TargetReachesPlace {}', '').replace('class Escort extends TargetReachesPlace {}', ''), re.M | re.S):
         base[m.group(1)], body[m.group(1)] = m.group(2), m.group(3)
     base['Follow'] = base['Escort'] = 'TargetReachesPlace'; body['Follow'] = body['Escort'] = ''
     def of(text):

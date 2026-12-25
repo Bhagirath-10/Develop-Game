@@ -43,7 +43,7 @@ export class CityDraw {
       for (const f of L.fallen) this.one(b, f.m); for (const q of L.beasts) if (q.rope && q.rope.visible) this.one(b, q.rope);
     });
     this.things.mesh.castShadow = !crowd.on; const c = this.who().find((n) => n.rig.contact); top.add(this.things.mesh);
-    if (c) { this.feet = new Batch('city_feet', 72, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of this.who()) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; if (this.flat) b.put(this.flat, m.matrixWorld); } } if (this.flat) L.folk.feet((p) => { b.put(this.flat, _m.compose(_at.set(p.x - L.ox, p.g + 0.02, L.oy - p.y), _turn.setFromAxisAngle(UP, p.yaw), SOLE)); }); }, true); this.feet.mesh.renderOrder = 1; top.add(this.feet.mesh); }
+    if (c) { this.feet = new Batch('city_feet', 72, 8, 12, c.rig.contact.material.clone(), (b) => { for (const n of this.who()) { const m = n.rig.contact; if (m && m.visible && n.rig.root.visible && n.obj.visible) { m.layers.mask = NONE; if (this.flat) b.put(this.flat, m.matrixWorld); } } if (this.flat) L.folk.feet((p) => { b.put(this.flat, _m.compose(_at.set(p.x - L.ox, p.g + 0.02, L.oy - p.y), _turn.setFromAxisAngle(UP, p.yaw), SOLE)); }); }, true); this.feet.mesh.renderOrder = -3; top.add(this.feet.mesh); }
   }
   one(b, m) { if (!m || !m.parent || m.visible === false) return; m.layers.mask = NONE; b.put(m.geometry, m.matrixWorld, m.material.vertexColors ? null : m.material.color); }
   know(m) { if (m) { m.layers.mask = NONE; this.things.id(m.geometry); } }

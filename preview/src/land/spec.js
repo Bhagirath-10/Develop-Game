@@ -11,6 +11,7 @@
 // their towns stand where regions.json puts them, x 18..22, east of the heartland (a stand-in: not the real direction);
 // the great roads leave the heartland at its gates and go on to the edge of the drawn land.
 import { hash2, clamp, vnoise } from './noise.js';
+import { TILE_RIVERS, TILES, HOLD, REACH } from './tile_rivers.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
@@ -74,6 +75,23 @@ function chaikin(pts, n = 2) {
   return pts;
 }
 // a gentle meander across the line (km), none at the two ends
+// A river near the built towns' tiles: the tiles have it on a line of their own (tile_rivers.js), up to 359 m beside this one, and
+// it broke off at their edge.  There it lies on the tiles' line; from HOLD to REACH past them it slides over to the land's own.
+const TILE_AT = TILES.map((t) => [Number(t.slice(2, 4)), Number(t.slice(5, 7))]), pastTiles = (x, y) => Math.min(...TILE_AT.map(([a, b]) => Math.hypot(Math.max(0, a - x, x - a - 1), Math.max(0, b - y, y - b - 1))));
+function onTileLine(id, pts) {
+  for (const run of TILE_RIVERS[id] || []) {
+    const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const at = (s) => { let i = 1; while (i < pts.length - 1 && S[i] < s) i++; const t = clamp((s - S[i - 1]) / (S[i] - S[i - 1] || 1), 0, 1); return pts[i - 1].map((v, j) => v + (pts[i][j] - v) * t); };
+    const near = (x, y) => { let bd = 1e9, bs = 0; for (let i = 1; i < pts.length; i++) { const [d, t] = segDist(x, y, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); if (d < bd) { bd = d; bs = S[i - 1] + (S[i] - S[i - 1]) * t; } } return bs; };
+    const Q = []; for (let i = 1; i < run.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]) / 0.03)); for (let k = 0; k < n; k++) Q.push(run[i - 1].map((v, j) => v + (run[i][j] - v) * k / n)); } Q.push(run[run.length - 1]);
+    const share = (q) => { const t = clamp((REACH - pastTiles(q[0], q[1])) / (REACH - HOLD), 0, 1); return t * t * (3 - 2 * t); };
+    let last = -1; const mid = []; let s0 = null;
+    for (const q of Q) { const k = share(q), s = Math.max(last, near(q[0], q[1])); if (k < 0.002) { if (s0 === null || !mid.length) s0 = s; last = s; if (mid.length) mid.push(at(s)); continue; } if (s0 === null) s0 = s; last = s; const p = at(s); mid.push(p.map((v, j) => v + (q[j] - v) * k)); }
+    // (one that ends there, the Krishni in the Hindon, ends as the tiles have it)
+    const ends = share(Q[Q.length - 1]) > 0.5; pts = [...pts.filter((_, i) => S[i] < s0 - 0.01), ...mid, ...(ends ? [] : pts.filter((_, i) => S[i] > last + 0.01))];
+  }
+  return pts;
+}
 function meander(pts, amp, seed) {
   let L = 0; const cum = [0];
   for (let i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(L); }
@@ -149,6 +167,7 @@ export function makeSpec(regions, locs) {
   rivList.forEach((r, k) => {
     let pts = chaikin(r.pts, 2);
     pts = meander(pts, Math.min(0.09, 0.025 + (pts[0][2] || 40) / 6000), k * 1.7 + 0.3);
+    pts = onTileLine(r.id, pts);
     if (r.sink) { const L = lenOf(pts); let s = 0; pts = pts.map((p, i) => { if (i) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); const f = clamp((L - s) / (L * 0.33), 0.12, 1); return [p[0], p[1], p[2] * f]; }); }
     spec.rivers.push({ id: r.id, name: r.name, pts, outer: !!r.outer });
   });
