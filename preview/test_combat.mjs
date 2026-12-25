@@ -124,7 +124,9 @@ async function balance(R, check) {
           if (g.runner.dialogue.current) g.bus.emit('SkipConversation', {});
           // (a question left open by the stage before, which this test steps over: it held his hands, no sword came out, and he
           // fought ch14 first_morning_p with his fists.  He answers it, as a player has to; so also one that comes in the fight)
-          if (g.choice) { const c = document.querySelector('.g-choice'); if (c) c.click(); if (g.choice && (B.asked = (B.asked || 0) + 1) > 20) { g.choice = null; g.hud.choices(null); } }
+          if (g.choice) { const c = document.querySelector('.g-choice');
+            if (c && c.disabled) { B.sleeps = B.sleeps || performance.now(); if (performance.now() - B.sleeps > 5000) B.end = { win: false, why: 'the answer on the screen did not wake in 5 s', t: Math.round(B.t) }; return; } B.sleeps = 0;      // (src/ui/deaf.js)
+            if (c) c.click(); if (g.choice && (B.asked = (B.asked || 0) + 1) > 20) { g.choice = null; g.hud.choices(null); } }
           B.hp.push(g.sys.heroHp); B.most = Math.max(B.most || 0, foes0()); for (const n of foes0Now()) B.who.add(`${n.npcId || n.id}${n.group ? '+' : ''}`);
           // (who stands at the side and waits his turn is left alone, as long as another fights him)
           const all = [...g.npcs.values()].filter((n) => n.tac && !n.down && n.task === 'fight_player'), on = all.filter((n) => !n.waits), foes = on.length ? on : all;

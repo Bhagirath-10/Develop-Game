@@ -24,7 +24,7 @@ export class PadNav {
   find() {
     for (const L of LAYERS) {
       const r = document.querySelector(L.root); if (!shown(r)) continue;
-      const items = [...r.querySelectorAll(L.items)].filter((b) => shown(b) && !b.disabled);
+      const all = [...r.querySelectorAll(L.items)].filter(shown), up = all.filter((b) => !b.disabled), items = up.length ? up : all;      // (all asleep, deaf.js: the ring stands already, A does nothing and goes nowhere else)
       if (items.length) return { L, r, items };
       if (L.self) return { L, r, items: [r] };
     }

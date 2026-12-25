@@ -8,6 +8,7 @@ import { nameHi } from './names_hi.js';
 import { ITEM_NAMES } from './item_names.js';      // what missions give and have carried
 import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
+import { deafAtFirst } from '../ui/deaf.js';
 import { subtitlePages, shortObjective, asides } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
@@ -189,7 +190,7 @@ export class Hud {
       const b = el('button', 'g-choice', this.choiceBox, `${keyCap(String(i + 1), null)}${inputMode() === 'kb' ? ' ' : ''}${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
     });
-    this.choiceBox.classList.add('on');
+    this.choiceBox.classList.add('on'); deafAtFirst(this.choiceBox, 500, /^Digit[1-9]$/);       // (a thumb that taps the talk on picks nothing by it)
   }
   failScreen(info, actions) {
     if (!info) { this.screen.className = 'g-screen'; this.screen.innerHTML = ''; return; }
