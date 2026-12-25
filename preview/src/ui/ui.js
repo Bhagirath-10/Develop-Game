@@ -879,6 +879,7 @@ class Ui {
     let out = null;
     if (this.c.whenLoaded) await this.c.whenLoaded();    // the rest of the world still streaming in after the title
     try { out = await work((f) => this.loadProgress(f)); } catch (e) { console.error(e); (this.c.errors || []).push('menu: ' + (e && e.message || e)); }
+    if (out !== null && this.c.groundHere) this.c.groundHere();          // (0.2 s at most, and it never fails)
     this.loadProgress(1); unwatch();
     if (this.loadAborted) { this.loadAborted = false; return null; }        // Back to title was pressed meanwhile
     const left = minS * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);

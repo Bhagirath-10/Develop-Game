@@ -2,7 +2,8 @@
 // tents and the places people come to, and the dead leaves and small stones that gather at the foot of walls and trees.  A picture of
 // 192 m round him (512 x 512), read by the ground's shader (terrain.js): r worn hard (a path, a rut), g trodden, b litter, a damp (round wells and water pots).
 // It is made again when he has gone 22 m, in slices of about a millisecond a frame (three, while there is none yet for where he stands), none of it in a fight or on
-// a fast ride; the same place always has the same paths (their net is seeded), so the new picture is the old one, moved; the first one of a place comes up within a second.  The plants keep off the paths too (green_place.js, groundlife.js).
+// a fast ride; the same place always has the same paths (their net is seeded), so the new picture is the old one, moved; the first one of a place comes up within a second, and is there from the
+// first look when a loading screen or a black picture lay before it (whole, dark).  The plants keep off the paths too (green_place.js, groundlife.js).
 import * as THREE from 'three';
 import { hash2, vnoise } from '../land/noise.js';
 import { WATER_Y } from '../land/spec.js';
@@ -10,6 +11,7 @@ import { WATER_Y } from '../land/spec.js';
 export const SIZE = 192, N = 512, STEP = 24;          // metres a side, points a side, the steps it moves in (m)
 const WET = /^(well|water_pot|pot_group|fodder_trough|trough)/;
 const FAST = 8;                            // m/s: a horse at a gallop, a chariot
+const BLACK_MS = 12;                       // ms a frame while the picture is black
 const NET = 58;                            // m between the knots of the net of paths
 const AWAY = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]];
 
@@ -50,16 +52,31 @@ export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Ve
 
 export class Wear {
   constructor() { this.at = null; this.job = null; this.px = null; this.down = new Map(); this.stats = { made: 0, ms: 0, max: 0 }; }
+  // the state of the built ground: another one, another picture
+  sigOf(world) { const L = world.land || null; return `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`; }
+  begin(world, x, y, far, sig, now) { this.fresh = far > SIZE / 2 - 8; this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = now; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
+  // the picture for where he stands, made in one go behind a loading screen, `most` ms at most: what is left over is done in slices
+  // as always.  It never throws and never waits: when it does not work the game goes on without paths
+  whole(world, c, most = 200) {
+    const t0 = performance.now(); try {
+      const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, sig = this.sigOf(world), far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
+      if (this.job && (far > 22 || sig !== this.sig)) this.job = null; if (!this.job && far <= 22 && sig === this.sig) { WEAR_U.uWearK.value = 1; return true; }
+      if (!this.job) this.begin(world, x, y, far, sig, t0);
+      while (performance.now() - t0 < most) if (this.job.next().done) { this.job = null; this.stats.made++; WEAR_U.uWearK.value = 1; return true; }
+    } catch (e) { this.job = null; console.warn('worn ground', e); } finally { this.stats.whole = Math.round(performance.now() - t0); }
+    return false;
+  }
   // world: the World (its built tiles, world.land); c: him, in the scene; busy: asked only when there is work: is he in a fight?
-  update(world, c, dt = 0, busy = null) {
-    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now(), K = WEAR_U.uWearK; K.value = Math.min(1, K.value + Math.min(0.2, (t0 - (this.t0 || t0)) / 1000)); this.t0 = t0;
+  // dark: the same way: is the picture black just now (a jump through the dark)?  Then more at a time, whatever else goes on, and the paths are there at once
+  update(world, c, dt = 0, busy = null, dark = null) {
+    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, t0 = performance.now(), K = WEAR_U.uWearK; K.value = Math.min(1, K.value + Math.min(0.2, (t0 - (this.t0 || t0)) / 1000)); this.t0 = t0;
     if (dt && this.was) { const v = Math.hypot(x - this.was[0], y - this.was[1]) / dt; if (v < 60) this.v = (this.v || 0) + (v - (this.v || 0)) * Math.min(1, dt * 3); } this.was = [x, y];
-    const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`;
+    const sig = this.sigOf(world);
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
     if (this.job && far > 60) this.job = null;          // (he was set down elsewhere meanwhile: that picture is of no use)
-    if (this.job || far > 22 || sig !== this.sig) { if (this.v > FAST || (busy && busy())) return; }
-    if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.fresh = far > SIZE / 2 - 8; this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
-    if (!this.job) return; const end = t0 + (this.rush ? 3 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; if (this.fresh) K.value = 0; break; }
+    let black = false; if (this.job || far > 22 || sig !== this.sig) { black = !!(dark && dark()); if (!black && (this.v > FAST || (busy && busy()))) return; }
+    if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) this.begin(world, x, y, far, sig, t0);
+    if (!this.job) return; const end = t0 + (black ? BLACK_MS : this.rush ? 3 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; if (black) K.value = 1; else if (this.fresh) K.value = 0; break; }
     const ms = performance.now() - t0; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
   }
   net(land) { return this.paths && this.paths.land === land ? this.paths : (this.paths = new Paths(land)); }
