@@ -4,3 +4,12 @@ app/build/
 local.properties
 # the page is copied in by .github/workflows/android.yml from the tested preview run
 app/src/main/assets/
+# the same for the store build's pack (.github/workflows/release.yml)
+page/build/
+page/src/main/assets/
+# never a signing key in the repository
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.b64
