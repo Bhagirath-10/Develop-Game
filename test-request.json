@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-ch09_gates_of_the_raja",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "WHO": "1",
+    "SCENES": "ch09_gates_of_the_rajasuya:report:loc_rajasuya_gate:c_kurus/ch05_the_bow_contest:peace:loc_svayamvara_field:c_peace/ch15_ashvatthama_is_dead_p:cry:loc_field_middle:c_end/ch15_the_elephant_screen_p:dusk:loc_field_pandava_front:c_dusk/ch11_kirmiras_road_p:the_vessel:loc_hastinapura_west_gate:c_vessel"
+   }
+  }
+ ]
+}
