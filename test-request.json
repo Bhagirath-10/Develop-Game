@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "people-groups-ch04_deed_the_tunnel-1",
+   "file": "test_people.mjs",
+   "env": {
+    "PEOPLE_PARTS": "groups",
+    "PEOPLE_ONLY": "ch04_deed_the_tunnel",
+    "PEOPLE_FRAMES": "1"
+   }
+  }
+ ]
+}
