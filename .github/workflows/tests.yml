@@ -105,6 +105,7 @@ jobs:
           node test_scene_beasts.mjs
           node test_told.mjs
           node test_owl.mjs
+          node test_walk_away.mjs
           node test_scene_near.mjs
           node test_edge_colour.mjs
           node test_tallies.mjs
