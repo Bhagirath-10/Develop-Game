@@ -1269,8 +1269,9 @@ export class MissionRunner {
   }
   // a count-down stands still while he watches or answers what he came for: Vidura's farewell (41 s) at the end of a way of
   // 100 s let him leave before he had said goodbye.  Not for a talk on the way (params.during, params.at).
+  // Nor does it run under the black bars of any other scene (barsOn, game.js), where it is not shown either.
   get inScene() {
-    if (this.ending) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
+    if (this.ending || (this.barsOn && this.barsOn())) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
   beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }

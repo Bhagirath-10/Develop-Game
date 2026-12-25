@@ -102,6 +102,7 @@ jobs:
           node test_beside.mjs
           node test_army_dry.mjs
           node test_scene_men.mjs
+          node test_fight_on_foot.mjs
           node test_river_edges.mjs
           node test_shore.mjs
           node test_scene_beasts.mjs
