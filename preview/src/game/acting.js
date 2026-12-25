@@ -25,6 +25,7 @@ import { makeProp } from './acting_props.js';
 import { holdMesh } from '../render/held.js';
 import { poseHands } from './acting_hands.js';
 import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
+import { isWhite, whiteCar } from './white_coat.js';
 import { saddleOf, sitOn, sitHeight, wearRiding, swayRiding } from './player/riding.js';
 import { bolt, falling, rightOf } from './player/loose.js';
 import { propLook } from './prop_looks.js';
@@ -207,7 +208,7 @@ export class Acting {
       n.height = 0.6; return;
     }
     if (id === 'chariot') {
-      const c = propLook('chariot', g.c.heroControls); if (c) n.animalObj.add(c); n.height = 1.6; return;
+      const c = propLook('chariot', g.c.heroControls, isWhite(n.model)); if (c) n.animalObj.add(c); n.height = 1.6; return;
     }
     n.animalObj.visible = false;
     const H = new Herd(g, n, n.animalObj, { id, count: role.count, line: role.line, mates: role.mates, ...(role.look || {}) });
@@ -288,7 +289,7 @@ export class Acting {
   }
   // a chariot under the warrior or the driver (prop_looks.js: the hero's chariot with its two horses)
   mountChariot(n) {
-    const c = propLook('chariot', this.g.c.heroControls); if (!c) return;
+    const c = propLook('chariot', this.g.c.heroControls, whiteCar(this.g, n)); if (!c) return;
     this.mounted.chariot.add(n.id); this.counts.chariots++;
     n.mountObj = c; c.position.z = -0.05; n.obj.add(c);
     n.act.lift = CHARIOT.deck + 0.04; n.height = n.act.baseH + n.act.lift;

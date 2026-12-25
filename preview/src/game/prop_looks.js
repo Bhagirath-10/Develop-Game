@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeChariot, makeHorse, loadHorse, CHARIOT } from './player/mount.js';
+import { isWhite, whiten } from './white_coat.js';
 
 // whole vehicles only (not a wheel, a wreck, a column of six or a caravan, which stay what they were)
 const WHOLE = /(chariot|cart)/;
@@ -19,16 +20,17 @@ export function cover(g) {
   const m = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); m.castShadow = true; m.name = 'cart_cover'; g.add(m); return g;
 }
 
-export function propLook(model, hc) {
+// white: his team is white whatever the model's name says (white_coat.js).  An "unyoked" car stands without its team
+export function propLook(model, hc, white = isWhite(model)) {
   if (!WHOLE.test(model) || NOT.test(model)) return null;
   const chariot = /chariot/.test(model);
   const C = makeChariot(!chariot); C.g.userData.car = { wheels: C.wheels, horses: [] };          // (player/foe_car.js turns them)
   if (/covered/.test(model)) cover(C.g);
-  if (chariot && hc && hc.base && hc.world) {
+  if (chariot && hc && hc.base && hc.world && !/unyoked/.test(model)) {
     loadHorse(hc.base, hc.world).then((g) => {
       const hs = [makeHorse(g), makeHorse(g)];
       hs[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ - hs[0].minZ); hs[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ - hs[1].minZ);
-      for (const x of hs) C.g.add(x.o); C.g.userData.car.horses = hs;
+      for (const x of hs) C.g.add(white ? whiten(x.o) : x.o); C.g.userData.car.horses = hs;
     }).catch(() => {});
   }
   return C.g;

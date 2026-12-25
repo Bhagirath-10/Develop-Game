@@ -14,7 +14,7 @@ globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.nav
 globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
-const ENTRY = `export { plainClothes } from './src/game/townsfolk.js'; export { plainKind, plainProp, MUGGER_DEEP } from './src/game/prop_plain.js'; export { makeGharial, swimsAt } from './src/game/acting_animals.js'; export { Acting } from './src/game/acting.js'; export { propLook } from './src/game/prop_looks.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
+const ENTRY = `export { plainClothes } from './src/game/townsfolk.js'; export { plainKind, plainProp, MUGGER_DEEP } from './src/game/prop_plain.js'; export { makeGharial, swimsAt } from './src/game/acting_animals.js'; export { Acting } from './src/game/acting.js'; export { propLook } from './src/game/prop_looks.js'; export { isWhite, whiten } from './src/game/white_coat.js'; export { Mount, loadHorse } from './src/game/player/mount.js'; export { horsemanGeometry, chariotGeometry, eyeStep, armyUniforms } from './src/game/army_look.js'; export { openYaw } from './src/game/openview.js'; export { Hud } from './src/game/hud.js'; export { Game } from './src/game/game.js';
 export { Tactics } from './src/game/player/tactics.js'; export { seenOnly, stepInView } from './src/render/in_view.js'; export { holdMesh, drawHeld } from './src/render/held.js'; export { LandTerrain as LAND } from './src/land/terrain.js'; export { crowd as CROWD, speaks, track, trackHorse, castSimple, drawFeet, updateCrowd, setCrowdPhone } from './src/render/crowd.js'; export { Economy } from './src/game/economy.js'; export { shotFault } from './src/game/scene_shot.js'; export { Activities } from './src/game/activities.js'; export { Feet } from './src/game/autopilot_walk.js'; export { TIERS } from './src/render/quality.js'; export { Patra } from './src/ui/patra.js'; export { declutter } from './src/ui/label_declutter.js'; export { geometry } from './src/ui/touch_layout.js'; export { Feel } from './src/game/feel.js';`;
 mkdirSync(path.join(HERE, 'out', 'eyes'), { recursive: true });
 let no = 0;
@@ -74,6 +74,22 @@ const CHECKS = {
   'the crocodile that comes at him swims on the river, not on its bed (swims)': (M) => { const bad = []; for (const bed of [-2, 0.3, 1.4]) { const o = M.makeGharial(), n = { animalId: 'gharial', animalObj: o, obj: { position: { y: bed } } }; M.Acting.prototype.animal.call({}, n, 0.03); o.updateMatrixWorld(true); const top = bed + new THREE.Box3().setFromObject(o).max.y, out = top - Math.max(0.65, bed); if (out < 0.1 || out > 0.45) bad.push(`bed at ${bed}: its back is ${out.toFixed(2)} m over the water`); } return bad; },
   'the crocodile is seen over the water (croc)': (M) => { const deep = /WATER_Y - MUGGER_DEEP/.test(src('game/systems.js')) ? M.MUGGER_DEEP : 9, g = M.plainProp('mugger'); g.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(g).max.y - deep; return top > 0.2 && top < 0.5 ? [] : [`its highest part is ${top.toFixed(2)} m over the water`]; },
   // a new name nobody gave a shape lies there as a sack: a crocodile, a seal, a spear and footprints were sacks of grain
+  // the epic's white horses were brown: every car had the same two horses
+  'a team the mission calls white, and Arjuna\'s, is white near and far, and all white teams share their materials (white)': async (M) => {
+    const bad = [], mesh = (name, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.9, 2.4).translate(0, 0.95, 0), mat); m.name = name; return m; }, bay = new THREE.MeshStandardMaterial({ name: 'horse' }), mane = new THREE.MeshStandardMaterial({ name: 'hair' });
+    const g = { scene: new THREE.Group().add(mesh('horse_LOD0', bay), mesh('mane_LOD0', mane), mesh('horse_LOD1', bay)), animations: [] }, hc = { base: '/', world: { animals: { src: new Map([['horse', { g }]]) } } }; await M.loadHorse('', hc.world);
+    const coat = async (o) => { await 0; await 0; await new Promise((r) => setTimeout(r)); const L = []; o.traverse((c) => { if (/_LOD\d/.test(c.name)) L.push(c.material); }); return { n: L.length, mats: [...new Set(L)], white: L.length > 0 && !L.includes(bay) && !L.includes(mane), brown: L.length > 0 && L.every((m) => m === bay || m === mane) }; };
+    let named = 0; for (const m of missions) for (const s of m.stages || []) for (const a of s.on_enter || []) if (/white/.test(a.model || '') && /hors|chariot/.test(a.model)) { named++; if (!M.isWhite(a.model, a.id)) bad.push(`${m.id} ${a.model}: not white`); } if (named < 10) bad.push(`only ${named} white teams found`);
+    const one = await coat(M.propLook('chariot_four_horse_white', hc)), two = await coat(M.propLook('chariot_horse_pair_white', hc)), own = await coat(M.propLook('chariot_two_horse_light', hc)), un = await coat(M.propLook('chariot_four_horse_white_unyoked', hc)), four = M.plainProp('horse_white', hc);
+    if (one.n !== 6 || !one.white || !two.white) bad.push('a white car has brown horses'); if (one.mats.length !== 2 || two.mats.some((x) => !one.mats.includes(x))) bad.push('white teams do not share their materials'); if (!own.brown) bad.push('every team is white'); if (un.n) bad.push('the unyoked car has a team'); if (!(await coat(four)).white) bad.push('a white horse that stands there is brown');
+    // men on cars: Arjuna and Krishna, not Bhishma
+    const npcs = new Map(), A = Object.assign(Object.create(M.Acting.prototype), { g: { c: { heroControls: hc }, npcs }, mounted: { chariot: new Set() }, counts: { chariots: 0 } });
+    for (const [npcId, model, want] of [['npc_arjuna', 'archer_chariot', 'white'], ['npc_krishna', 'charioteer', 'white'], ['npc_arjuna', 'arjuna_war_white_horses', 'white'], ['npc_bhishma', 'elder_warrior_chariot', 'brown']]) { const n = { id: npcId, npcId, model, obj: new THREE.Group(), act: { baseH: 1.7 } }; A.mountChariot(n); if (!(await coat(n.obj))[want]) bad.push(`${npcId} ${model}: his team is not ${want}`); }
+    // the hero takes the reins of the car that stood there: the same coat, and his own again on another one
+    const team = M.propLook('chariot_two_horse_light', hc); await coat(team); const H = Object.assign(Object.create(M.Mount.prototype), { chariot: { horses: team.userData.car.horses }, driving: true, h: { game: { props: new Map([[1, { localId: 'obj_karna_chariot', model: 'chariot_four_horse_white' }], [2, { localId: 'obj_other', model: 'chariot_two_horse_light' }]]) } } });
+    H.wanted = 'obj_karna_chariot'; await H.missionVehicle(H.wanted); if (!(await coat(team)).white) bad.push('the white team turns brown when he takes the reins'); H.wanted = 'obj_other'; await H.missionVehicle(H.wanted); if (!(await coat(team)).brown) bad.push('his own team stays white on another car');
+    return bad;
+  },
   'every name of a thing in the missions is known (names)': (M) => { const names = new Set(); for (const m of missions) walk(m, (o) => { if (o.do === 'spawn_prop' && o.model) names.add(o.model); }); return names.size < 150 ? ['too few names'] : [...names].filter((n) => !M.propLook(n) && !/^(wooden_bird|arrow_group_\d+)$/.test(n) && M.plainKind(n).unknown); },
   // the shader's own line for a leg, worked out here for every leg of a horseman and a chariot at the widest step: it stays under the belly and nobody's foot leaves the horse
   'who is drawn into the sun\'s map is not a picture behind in the next one: the pictures are counted on after each (late)': () => (/scene\.onAfterRender = \(r\) => \{[^\n]*r\.info\.render\.frame\+\+/.test(src('render/look.js')) ? [] : ['the count is not moved on after a picture']),
@@ -209,8 +225,8 @@ const CHECKS = {
 };
 const said = console.log; const quiet = async (f) => { console.log = () => {}; try { return await f(); } finally { console.log = said; } };
 let bad = 0; const say = (ok, t, x) => { if (!ok) bad++; said(`${ok ? 'PASS' : 'FAIL'} ${t}${x && x.length ? ' ' + JSON.stringify(x.slice(0, 12)) : ''}`); };
-const run = (M, n) => { try { return CHECKS[n](M); } catch (e) { return ['error: ' + e.stack.split('\n').slice(0, 3).join(' ')]; } };
-const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (const n of names) { const r = run(M, n); say(!r.length, n, r); }
+const run = async (M, n) => { try { return await CHECKS[n](M); } catch (e) { return ['error: ' + e.stack.split('\n').slice(0, 3).join(' ')]; } };
+const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (const n of names) { const r = await run(M, n); say(!r.length, n, r); }
 
 // ---- each repair taken out: its check fails
 const CUTS = [
@@ -241,6 +257,11 @@ const CUTS = [
   ['away', 'render/crowd.js', 'mesh.onBeforeRender = mesh.onBeforeShadow = on;', ''],
   ['away', 'render/crowd.js', 'if (cut) cut.setDrawRange(0, Infinity);', ''],
   ['held', 'render/held.js', 'm.layers.mask = room ? 0 : 1;', ''],
+  ['white', 'game/prop_looks.js', 'white ? whiten(x.o) : x.o', 'x.o'],
+  ['white', 'game/acting.js', "whiteCar(this.g, n)", 'false'],
+  ['white', 'game/player/mount.js', 'this.coat(isWhite(p && p.model, id));', ';'],
+  ['white', 'game/white_coat.js', 'white.set(m, w); ', ''],
+  ['white', 'game/prop_plain.js', 'whiten(h.o)', '0'],
   ['small', 'render/in_view.js', 'if (dist > (o.far || Infinity)) continue;', ''],
   ['feet', 'render/crowd.js', 'room && shown', 'room'],
   ['feet', 'render/crowd.js', '!c || c.userData.city', '!c'],
@@ -264,5 +285,5 @@ const CUTS = [
   ['S3', 'render/quality.js', 'shadowMap: 2048 /* (15 cm', 'shadowMap: 1024 /* (15 cm'],
   ['S6', 'game/autopilot_walk.js', 'if (this.built !== built) {', 'if (false) {'],
 ];
-if (process.env.PROVE !== '0') for (const [row, ...cut] of CUTS) { const n = names.find((x) => x.endsWith(`(${row})`)); let r; try { r = run(await quiet(() => code(cut)), n); } catch (e) { say(false, `row ${row}: ${e.message}`); continue; } say(r.length > 0 && !/^error/.test(r[0]), `row ${row}: with the repair taken out the check fails`, r); }
+if (process.env.PROVE !== '0') for (const [row, ...cut] of CUTS) { const n = names.find((x) => x.endsWith(`(${row})`)); let r; try { r = await run(await quiet(() => code(cut)), n); } catch (e) { say(false, `row ${row}: ${e.message}`); continue; } say(r.length > 0 && !/^error/.test(r[0]), `row ${row}: with the repair taken out the check fails`, r); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
