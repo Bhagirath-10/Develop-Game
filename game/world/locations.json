@@ -3801,7 +3801,6 @@
    "note": "[DESIGN]"
   },
   {
-<<<<<<< HEAD
    "id": "loc_pyre_rows",
    "name": {
     "en": "Rows of the pyres",
@@ -3857,7 +3856,7 @@
   "chapters": [18, 18],
   "note": "Beside the way from the hermitage to the ghat. [DESIGN]"
  },
-=======
+  {
    "id": "loc_day10_p_arjuna",
    "name": {
     "en": "Arjuna's chariot, tenth day",
@@ -4039,7 +4038,6 @@
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
->>>>>>> origin/second/join4
   {
   "id": "loc_pyre_smoke",
   "name": {
