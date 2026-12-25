@@ -101,6 +101,7 @@ uniform vec4 uPaintBox;
 uniform sampler2D uNoise;
 uniform sampler2D uWear;
 uniform vec3 uWearBox;
+uniform float uWearK;
 varying vec2 vGAbs;
 varying float vGH;
 float gBump = 0.0, gBumpK = 0.0;
@@ -111,11 +112,14 @@ vec3 gPaint() {
   return texture2D(uPaint, q).rgb;
 }
 // worn hard, trodden, litter (wear.js); gone 74 m from the camera, before the picture ends
+// (gWearHere: how much of the picture is seen here; a town's street is bare earth where there is none, or not yet)
+float gWearHere = 0.0;
 vec4 gWear(float far) {
-  if (uWearBox.z <= 0.0 || far > 74.0) return vec4(0.0);
+  gWearHere = 0.0; if (uWearBox.z <= 0.0 || far > 74.0) return vec4(0.0);
   vec2 q = (vGAbs - uWearBox.xy) / uWearBox.z;
   if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return vec4(0.0);
-  return texture2D(uWear, q) * (1.0 - smoothstep(50.0, 74.0, far));
+  vec2 e = min(q, 1.0 - q) * uWearBox.z; gWearHere = uWearK * (1.0 - smoothstep(50.0, 74.0, far)) * smoothstep(0.0, 10.0, min(e.x, e.y));
+  return texture2D(uWear, q) * gWearHere;
 }
 ${SOIL}`;
 
@@ -143,7 +147,7 @@ export function addGroundDetail(mat, opts = {}) {
         ${layer === 'grass' ? 'diffuseColor.a *= (1.0 - max(max(pt.r, pt.b), max(wr.r, 0.94 * smoothstep(0.15, 0.8, wr.g)))) * smoothstep(1.0, 2.4, vGH - WATER_LINE);' : ''}`;
     // the photos laid over the base (a town's earth, silt, mud, leaves): on the light steps they know the wheel tracks, the trodden places, the damp
     // round a well and the dirt at the foot of a wall too, and have the base's grain (one read of the wear, one of the grain): else a tile's border shows
-    const town = layer === 'town', worn = full || layer === 'grass' ? '' : `{ float far = length(vViewPosition); vec4 wr = gWear(far), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);
+    const town = layer === 'town', worn = full || layer === 'grass' ? '' : `{ float far = length(vViewPosition); vec4 wr = gWear(far), nC = mix(texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13)), vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);${town ? ' wr.g = max(wr.g, 1.0 - gWearHere);' : ''}
         nC = mix(nC, vec4(0.5), bk.x * (0.5 + 0.5 * smoothstep(5.0, 17.0, far)));
         wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g)); float gl = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(${town ? '0.86, 1.1' : '0.78, 1.14'}, nC.b * 0.55 + nC.g * 0.45)${town ? '' : ' * mix(0.85, 1.11, nC.r * 0.6 + nC.a * 0.4)'}), 1.0 - 0.6 * max(max(wr.r, wr.g * 0.5), bk.x));
@@ -184,7 +188,7 @@ export function addGroundDetail(mat, opts = {}) {
         ${GROUND_Q.min ? '' : 'nC = mix(nC, texture2D(uNoise, G_TURN * vGAbs / 9.1 + vec2(0.17, 0.59)), smoothstep(0.35, 0.65, nS.b));'}
         nC = mix(nC, vec4(0.5), smoothstep(18.0, 80.0, far) * 0.75);
         // where it is worn; its edge is uneven, as the grain is
-        vec4 wr = gWear(far); wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
+        vec4 wr = gWear(far); ${layer === 'town' ? 'wr.g = max(wr.g, 1.0 - gWearHere); ' : ''}wr.r = smoothstep(0.12, 0.7, wr.r + (nC.g - 0.5) * 0.35 * step(0.02, wr.r)); wr.g = smoothstep(0.1, 0.85, wr.g + (nS.g - 0.5) * 0.5 * step(0.02, wr.g));
         float bare = max(max(pt.r, pt.b), max(wr.r, wr.g));
         diffuseColor.rgb *= gSoil(nA, nS) * mix(0.93, 1.05, n3);
         // dry grass cover in patches: olive and straw tints over the bare earth (not where it is worn)

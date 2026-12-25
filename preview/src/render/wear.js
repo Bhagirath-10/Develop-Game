@@ -1,14 +1,15 @@
 // Where the ground is worn: footpaths and cart tracks that wander over the open land, the bare trodden earth round houses, wells,
 // tents and the places people come to, and the dead leaves and small stones that gather at the foot of walls and trees.  A picture of
 // 192 m round him (512 x 512), read by the ground's shader (terrain.js): r worn hard (a path, a rut), g trodden, b litter, a damp (round wells and water pots).
-// It is made again when he has gone 22 m, in slices of about a millisecond a frame (five, while there is none yet for where he stands); the same place always has the same paths
-// (their net is seeded), so the new picture is the old one, moved.  The plants keep off the paths too (green_place.js, groundlife.js).
+// It is made again when he has gone 22 m, in slices of about a millisecond a frame (three, while there is none yet for where he stands), none of it in a fight or on
+// a fast ride; the same place always has the same paths (their net is seeded), so the new picture is the old one, moved; the first one of a place comes up within a second.  The plants keep off the paths too (green_place.js, groundlife.js).
 import * as THREE from 'three';
 import { hash2, vnoise } from '../land/noise.js';
 import { WATER_Y } from '../land/spec.js';
 
 export const SIZE = 192, N = 512, STEP = 24;          // metres a side, points a side, the steps it moves in (m)
 const WET = /^(well|water_pot|pot_group|fodder_trough|trough)/;
+const FAST = 8;                            // m/s: a horse at a gallop, a chariot
 const NET = 58;                            // m between the knots of the net of paths
 const AWAY = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1]];
 
@@ -45,18 +46,20 @@ export class Paths {
 
 // ---------------------------------------------------------------- the picture
 const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK.needsUpdate = true;
-export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Vector3(0, 0, 0) } };          // its south-west corner (m), its size (0: none)
+export const WEAR_U = { uWear: { value: BLANK }, uWearBox: { value: new THREE.Vector3(0, 0, 0) }, uWearK: { value: 0 } };          // its south-west corner (m), its size (0: none); how far it has come up, 0..1
 
 export class Wear {
   constructor() { this.at = null; this.job = null; this.px = null; this.stats = { made: 0, ms: 0, max: 0 }; }
-  // world: the World (its built tiles, world.land); c: him, in the scene
-  update(world, c) {
-    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now();
+  // world: the World (its built tiles, world.land); c: him, in the scene; busy: asked only when there is work: is he in a fight?
+  update(world, c, dt = 0, busy = null) {
+    const x = c.x + world.origin.x * 1000, y = -c.z + world.origin.y * 1000, L = world.land || null, t0 = performance.now(), K = WEAR_U.uWearK; if (dt) K.value = Math.min(1, K.value + dt);
+    if (dt && this.was) { const v = Math.hypot(x - this.was[0], y - this.was[1]) / dt; if (v < 60) this.v = (this.v || 0) + (v - (this.v || 0)) * Math.min(1, dt * 3); } this.was = [x, y];
     const sig = `${L ? L.tileKeys + '|' + (L.o && L.o.chapter ? L.o.chapter() : '') : ''}|${[...world.tiles.values()].map((e) => (e.groundLife ? 2 : 1)).join('')}`;
     const far = this.at ? Math.max(Math.abs(x - this.at[0]), Math.abs(y - this.at[1])) : 1e9;
     if (this.job && far > 60) this.job = null;          // (he was set down elsewhere meanwhile: that picture is of no use)
-    if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
-    if (!this.job) return; const end = t0 + (this.rush ? 5 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; break; }
+    if (this.job || far > 22 || sig !== this.sig) { if (this.v > FAST || (busy && busy())) return; }
+    if (!this.job && (far > 22 || (sig !== this.sig && t0 - (this.last || 0) > 1500))) { this.fresh = far > SIZE / 2 - 8; this.at = [Math.round(x / STEP) * STEP, Math.round(y / STEP) * STEP]; this.rush = far > 60 || sig !== this.sig; this.sig = sig; this.last = t0; this.job = this.make(world, this.at[0] - SIZE / 2, this.at[1] - SIZE / 2); }
+    if (!this.job) return; const end = t0 + (this.rush ? 3 : 1); while (performance.now() < end) if (this.job.next().done) { this.job = null; this.stats.made++; if (this.fresh) K.value = 0; break; }
     const ms = performance.now() - t0; this.stats.ms += ms; this.stats.max = Math.max(this.stats.max, ms);
   }
   net(land) { return this.paths && this.paths.land === land ? this.paths : (this.paths = new Paths(land)); }
@@ -80,7 +83,9 @@ export class Wear {
       let best = null; for (const b of boxes) { const gap = b[f] - a[f + 2], lo = Math.max(a[s], b[s]), hi = Math.min(a[s + 2], b[s + 2]); if (gap > 2 && gap < 46 && hi - lo > 8 && (!best || gap < best[0])) best = [gap, lo, hi]; }
       if (!best || best[2] < -30 || best[1] > M + 30 || a[f + 2] > M || a[f + 2] + best[0] < 0) continue; const [gap, lo, hi] = best, m = a[f + 2] + gap / 2, r0 = Math.max(0, Math.floor(a[f + 2])), r1 = Math.min(M - 1, Math.ceil(a[f + 2] + gap)), q0 = Math.max(0, Math.floor(lo - 14)), q1 = Math.min(M - 1, Math.ceil(hi + 14));
       for (let q = q0; q <= q1; q++) for (let r = r0; r <= r1; r++) { const o = f === 0 ? q * M + r : r * M + q; trod[o] = Math.max(trod[o], 1); }
-      for (const o of gap > 16 ? [-0.13, 0.12] : [0]) { const p = []; for (let q = lo - 14; q <= hi + 14; q += 4) { const u = m + o * gap + (vnoise((q + (f ? X : Y)) / 17, (m + (f ? Y : X)) / 40 + o * 9, 309) - 0.5) * Math.min(5, gap * 0.28); if (f === 0) p.push(X + u, Y + q); else p.push(X + q, Y + u); } streets.push({ p, cart: gap > 8, w: 0.4, a0: 1, a1: 1 }); } yield;
+      for (const o of gap > 16 ? [-0.13, 0.12] : [0]) { const p = []; for (let q = lo - 14; q <= hi + 14; q += 4) { const u = m + o * gap + (vnoise((q + (f ? X : Y)) / 17, (m + (f ? Y : X)) / 40 + o * 9, 309) - 0.5) * Math.min(5, gap * 0.28); if (f === 0) p.push(X + u, Y + q); else p.push(X + q, Y + u); } streets.push({ p, cart: gap > 8, w: 0.4, a0: 1, a1: 1 }); }
+      // (pale earth before the stalls, where people stand)
+      if (gap > 16) for (const o of [3.6, gap - 3.6]) { const p = []; for (let q = lo; q <= hi; q += 4) { const u = a[f + 2] + o + (vnoise((q + (f ? X : Y)) / 9, o + m, 312) - 0.5) * 2.4; if (f === 0) p.push(X + u, Y + q); else p.push(X + q, Y + u); } streets.push({ p, cart: false, w: 0.85, k: 0.55, a0: 1, a1: 1 }); } yield;
     }
     yield;
     if (L) {
@@ -104,29 +109,36 @@ export class Wear {
     // round what stands: litter close to its foot, trodden earth for some metres (the squares about it, softened twice)
     const soft = function* (r) { const A = Float32Array.from(solid), B = new Float32Array(M * M); for (let pass = 0; pass < 2; pass++) for (const [I, O, a, b] of [[A, B, 1, M], [B, A, M, 1]]) { for (let q = 0; q < M; q++) { let sum = 0; const o = q * b; for (let k = -r; k < M; k++) { if (k + r < M) sum += I[o + (k + r) * a]; if (k - r - 1 >= 0) sum -= I[o + (k - r - 1) * a]; if (k >= 0) O[o + k * a] = sum / (2 * r + 1); } } yield; } return A; };
     const wide = yield* soft(4), foot = yield* soft(1);
-    const small = document.createElement('canvas'); small.width = small.height = M; const sg = small.getContext('2d', { willReadFrequently: true }), im = sg.createImageData(M, M);
-    for (let j = 0; j < M; j++) { if (j % 48 === 47) yield; for (let i = 0; i < M; i++) { const s = j * M + i, o = ((M - 1 - j) * M + i) * 4, near = Math.min(1, wide[s] * 2.6); im.data[o + 1] = 255 * Math.max(trod[s], near * 0.9); im.data[o + 2] = 255 * Math.max(lit[s], Math.min(0.9, foot[s] * 1.7)); im.data[o + 3] = 255; } }
-    sg.putImageData(im, 0, 0); yield;
-    const cv = this.cv || (this.cv = document.createElement('canvas')); cv.width = cv.height = N; const g = this.cg || (this.cg = cv.getContext('2d', { willReadFrequently: true })), k = N / SIZE;
-    g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, N, N); yield;
-    // the paths and the tracks: soft at the sides, two ruts for a cart, with a strip of grass between
-    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round'; const paths = this.net(L), high = (x, y) => (L ? L.fn.height(x / 1000, y / 1000) : 9);
-    for (const W of [...paths.in(X, Y, X + SIZE, Y + SIZE), ...streets]) {
-      const P = W.p, n = P.length / 2;
-      for (const side of W.cart ? [-0.76, 0.76] : [0]) for (let a = 0; a < n - 1; a++) {
-        const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3], l = Math.hypot(u - x, v - y) || 1, t = (a + 0.5) / n, ends = Math.min(1, (W.a0 ? 1 : t * 3), (W.a1 ? 1 : (1 - t) * 3)); if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
-        const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (high(x, y) < WATER_Y + 0.25) continue;
-        // (some stretches are walked less: grass comes over them)
-        const s = ends * (0.6 + 0.4 * vnoise(x / 23, y / 23, 308)), ox = -(v - y) / l * side, oy = (u - x) / l * side, line = (w, r, gg) => { g.strokeStyle = `rgb(${Math.round(255 * r * s)},${Math.round(255 * gg * s)},0)`; g.lineWidth = w * k; g.beginPath(); g.moveTo((x + ox - X) * k, (Y + SIZE - y - oy) * k); g.lineTo((u + ox - X) * k, (Y + SIZE - v - oy) * k); g.stroke(); };
-        g.lineCap = 'butt'; line(W.cart ? 1.0 : W.w * 4.8, 0.2, 0.34); line(W.cart ? 0.55 : W.w * 2.8, 0.4, 0.12); line(W.cart ? 0.32 : W.w * 1.4, 0.4, 0);
+    const k = N / SIZE, near = new Float32Array(M * M), foul = new Float32Array(M * M); for (let s = 0; s < M * M; s++) { near[s] = Math.max(trod[s], Math.min(1, wide[s] * 2.6) * 0.9); foul[s] = Math.max(lit[s], Math.min(0.9, foot[s] * 1.7)); } yield;
+    // the squares of 1 m drawn larger, each point from the four about it
+    const out = this.spare || new Uint8Array(N * N * 4), I0 = new Int32Array(N), F0 = new Float32Array(N); for (let i = 0; i < N; i++) { const u = Math.min(M - 1.001, Math.max(0, (i + 0.5) / k - 0.5)); I0[i] = Math.floor(u); F0[i] = u - I0[i]; }
+    for (let j = 0; j < N; j++) {
+      const b = I0[j] * M, g = F0[j]; for (let i = 0; i < N; i++) {
+        const o = b + I0[i], f = F0[i], c0 = (1 - f) * (1 - g), c1 = f * (1 - g), c2 = (1 - f) * g, c3 = f * g, q = (j * N + i) * 4; out[q] = 0;
+        out[q + 1] = 255 * (near[o] * c0 + near[o + 1] * c1 + near[o + M] * c2 + near[o + M + 1] * c3); out[q + 2] = 255 * (foul[o] * c0 + foul[o + 1] * c1 + foul[o + M] * c2 + foul[o + M + 1] * c3); out[q + 3] = 255 * (wet[o] * c0 + wet[o + 1] * c1 + wet[o + M] * c2 + wet[o + M + 1] * c3);
       }
-      yield;
+      if (j % 12 === 11) yield;
     }
-    const D = g.getImageData(0, 0, N, N).data; yield;
-    // (row 0 of the picture is its north side, row 0 of the texture its south)
-    const out = this.spare || new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) out.set(D.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4); yield;
-    // (the damp in between the squares of 1 m: the picture's own four points round each)
-    for (let j = 0; j < N; j++) { if (j % 64 === 63) yield; const v = Math.min(M - 1.001, Math.max(0, j * M / N - 0.3)), b = Math.floor(v), g1 = v - b; for (let i = 0; i < N; i++) { const u = Math.min(M - 1.001, Math.max(0, i * M / N - 0.3)), a = Math.floor(u), f1 = u - a, o = b * M + a; out[(j * N + i) * 4 + 3] = 255 * ((wet[o] * (1 - f1) + wet[o + 1] * f1) * (1 - g1) + (wet[o + M] * (1 - f1) + wet[o + M + 1] * f1) * g1); } if (j % 128 === 127) yield; }
+    // the paths and the tracks: soft at the sides, two ruts for a cart, with a strip of grass between
+    const paths = this.net(L), high = (x, y) => (L ? L.fn.height(x / 1000, y / 1000) : 9), ways = paths.in(X, Y, X + SIZE, Y + SIZE); let done = 0; yield;
+    // (some stretches are walked less, and no rut is as wide or as deep all along: grass and earth come over them)
+    const deep = (x, y, side) => (0.6 + 0.4 * vnoise(x / 23, y / 23, 308)) * (0.5 + 0.5 * Math.min(1, 1.5 * vnoise(x / 6, y / 6, 309 + side))), wideAt = (x, y, side) => 0.7 + 0.7 * vnoise(x / 8 + 40, y / 8, 311 + side);
+    for (const W of [...ways, ...streets]) {
+      const P = W.p, n = P.length / 2, h = W.cart ? 0.62 : W.w * 2.4 + 0.2, much = W.k || 1;
+      for (const side of W.cart ? [-0.76, 0.76] : [0]) for (let a = 0; a < n - 1; a++) {
+        const x = P[a * 2], y = P[a * 2 + 1], u = P[a * 2 + 2], v = P[a * 2 + 3]; if (Math.max(x, u) < X - 3 || Math.min(x, u) > X + SIZE + 3 || Math.max(y, v) < Y - 3 || Math.min(y, v) > Y + SIZE + 3) continue;
+        const i = Math.floor((x + u) / 2 - X), j = Math.floor((y + v) / 2 - Y); if (i >= 0 && j >= 0 && i < M && j < M && solid[j * M + i]) continue; if (high(x, y) < WATER_Y + 0.25) continue;
+        const l = Math.hypot(u - x, v - y) || 1, end = (t) => much * Math.min(1, W.a0 ? 1 : t * 3, W.a1 ? 1 : (1 - t) * 3), ox = -(v - y) / l * side, oy = (u - x) / l * side;
+        const s0 = end(a / n) * deep(x, y, side), s1 = end((a + 1) / n) * deep(u, v, side), h0 = h * wideAt(x, y, side), h1 = h * wideAt(u, v, side), H = Math.max(h0, h1), ax = x + ox - X, ay = y + oy - Y, dx = u - x, dy = v - y;
+        const i0 = Math.max(0, Math.ceil((Math.min(ax, ax + dx) - H) * k - 0.5)), i1 = Math.min(N - 1, Math.floor((Math.max(ax, ax + dx) + H) * k - 0.5)), j0 = Math.max(0, Math.ceil((Math.min(ay, ay + dy) - H) * k - 0.5)), j1 = Math.min(N - 1, Math.floor((Math.max(ay, ay + dy) + H) * k - 0.5));
+        for (let r = j0; r <= j1; r++) for (let c = i0; c <= i1; c++) {
+          const X0 = (c + 0.5) / k - ax, Y0 = (r + 0.5) / k - ay, t = Math.min(1, Math.max(0, (X0 * dx + Y0 * dy) / (l * l))), d = 1 - Math.hypot(X0 - dx * t, Y0 - dy * t) / (h0 + (h1 - h0) * t); if (d <= 0) continue;
+          const s = 255 * (s0 + (s1 - s0) * t), o = (r * N + c) * 4, R = s * Math.min(1, d * 1.5), G = s * 0.46 * Math.min(1, d * 2.5); if (R > out[o]) out[o] = R; if (G > out[o + 1]) out[o + 1] = G;
+        }
+        if (++done % 12 === 0) yield;
+      }
+    }
+    yield;
     let T = this.tex; if (!T) { T = this.tex = new THREE.DataTexture(out, N, N, THREE.RGBAFormat); T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = 2; T.name = 'wear'; }
     this.spare = this.px; this.px = out; this.X = X; this.Y = Y; T.image = { data: out, width: N, height: N }; T.needsUpdate = true; WEAR_U.uWear.value = T; WEAR_U.uWearBox.value.set(X, Y, SIZE);
   }

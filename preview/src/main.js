@@ -260,6 +260,7 @@ let world, manifest, hero, npcs = [], ground = null, land = null;
 let green = null;           // the plants of the open land round the camera (src/render/green.js); ?green=0: without
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
+const inFight = () => !!ctl && !!ctl.melee && ctl.melee.foes().some((a) => a.pos(_foe).distanceToSquared(state.pos) < 1600), _foe = new THREE.Vector3();          // foes within 40 m
 let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
 let feel = null, sky = null; // the moments' feel (src/game/feel.js), the sky's life (src/render/feel_look.js)
 const groups = [];           // walker people standing together (boot)
@@ -1151,6 +1152,7 @@ function frame(now) {
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
+    ground.busy = inFight;          // (the picture of the worn ground is not made while foes are at hand)
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
