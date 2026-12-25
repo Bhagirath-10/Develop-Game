@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { foeKind } from './player/foe_kind.js';
 import { onCar } from './player/foe_car.js';
+import { audio } from '../audio/audio.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z), P = (d, k) => (d && d.params ? d.params[k] : undefined);
 export const FAR_M = 50, HAND_M = 20;          // nearer than FAR_M he is left where he is; from HAND_M on he fights (tactics.js)
@@ -23,6 +24,8 @@ export function comes(x) {
   return k === 'rider' ? { m: 85, v: 6.5 } : k === 'beast' ? { m: 65, v: 5 } : { m: 60, v: 4 };
 }
 
+// what he is told as a charge is turned
+const TURNED = { more: { en: 'She turns! # more charges.', hi: 'वह लौट रही है! # हमले और।' }, one: { en: 'She turns! One more charge.', hi: 'वह लौट रही है! एक हमला और।' }, last: { en: 'She turns. The line holds!', hi: 'वह लौट गई। पंक्ति अडिग है!' } };
 export class FoesCome {
   constructor(sys) {
     this.s = sys; this.log = []; const on = (k, f) => sys.g.bus.on(k, f), anew = () => { this.first = null; }; on('MissionRetry', anew); on('MissionEnded', anew);          // (after a Retry they come to where he stands then)
@@ -100,7 +103,7 @@ export class FoesCome {
   walk(x, hero, dt) {
     const C = x.comes, s = this.s; if (!C) return x.charges ? this.charge(x, hero, dt) : false;
     C.t += dt; const d = flat(x.pos).distanceTo(flat(hero)), to = !C.back && this.guarded(C.d); const end = () => { x.comes = null; if (x.charges) x.charges.t = 0; const T = this.tac; if (T) (x.tac || T.init(x)).alerted = true; };
-    if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges) return true; if (x.charges.left <= 0) { this.last(C.id); return true; } if (C.t < C.rest) return true; x.charges.left--; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
+    if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges) return true; if (x.charges.left <= 0) { this.last(C.id); return true; } if (C.t < C.rest) return true; x.charges.left--; x.hp = x.maxHp || 100; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
     if (onCar(x) || x.hurt || C.t > 60 || d < (C.big ? 12 : HAND_M) || !this.goals().some((o) => o.id === C.id)) { end(); return false; }
     x.faceTarget = null; s.step(x, to && flat(to).distanceTo(flat(x.pos)) > 6 ? to : hero, dt, C.v, 0); return true;
   }
@@ -110,10 +113,11 @@ export class FoesCome {
     if (c.t < 9 && !(c.hit > 0.3)) return false; this.turn(x); return true;
   }
   turn(x) {
+    { const h = this.g.hud, n = x.charges.left, w = n > 1 ? TURNED.more : n ? TURNED.one : TURNED.last; if (h && h.toast) h.toast((w[h.lang] || w.en).replace('#', n), 3); audio.ui('objective'); }
     const c = x.charges, T = this.tac; c.hit = 0; c.t = 0; x.hurt = false; if (x.tac) { if (T) T.release(x); x.tac.state = 'idle'; x.tac.engaged = x.tac.alerted = false; }
     const d = this.goals()[0], at = c.from, w = flat(at).sub(flat(x.pos)), L = w.length(), to = L > 62 ? flat(x.pos).addScaledVector(w, 62 / L) : flat(at); x.faceTarget = null;
     x.comes = { id: d ? d.id : '', d: d || {}, v: c.v, big: true, t: 0, back: this.g.onGround(to), rest: 14 }; this.log.push(`${x.localId || x.id}: turned, ${c.left} more`);
   }
-  // struck so often that she has enough (systems.damage): she turns, and is fresh for the next charge.  Who strikes to kill kills her
-  enough(x, lethal) { if (!x.charges || x.comes || !(x.hp > 0 ? x.hp <= 0.4 * (x.maxHp || 100) : !lethal)) return false; x.hp = x.maxHp || 100; this.turn(x); return true; }
+  // struck so often that she has enough (systems.damage): she turns, and is fresh again when the next charge begins (her bar stood full in the moment she turned).  Who strikes to kill kills her
+  enough(x, lethal) { if (!x.charges || x.comes || !(x.hp > 0 ? x.hp <= 0.4 * (x.maxHp || 100) : !lethal)) return false; if (!(x.hp > 0)) x.hp = 1; this.turn(x); return true; }
 }

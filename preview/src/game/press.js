@@ -1,7 +1,7 @@
 // People who press, run and follow, asked for with plain params of an objective (the C# runtime needs none of it):
 //   press     (defend) townsfolk push towards what he guards: { "who": "npc_a_townsman", "n": 4, "limit": 4, "lost_flag": "x" }.
 //             He stands in their way or walks into them, and they give way; nobody is struck.  `limit` who get
-//             through set the flag (the stage's fail).  own: true: `who` are people of the mission who are there already (one man who
+//             through set the flag (the stage's fail).  count_in: each who gets through counts there (a medal, a fail).  own: true: `who` are people of the mission who are there already (one man who
 //             tries again from another side).  at: whom they go for (else what he guards).  from_m: how far off they begin (13).
 //             from: a place, they come from its side only (the door of a hall: nobody comes out of the hall).  Nobody sets out before he is there.
 //             words: what the player is told ('gate', 'lamps', 'nets', else 'press').
@@ -72,7 +72,7 @@ export class Press {
     if (q.back > 0) { q.back -= dt; x.faceTarget = null; const away = flat(x.pos).sub(flat(at)).normalize(); this.sys.step(x, x.pos.clone().addScaledVector(away, 5), dt, 2.2, 0); if (q.back <= 0) q.wait = 0.8 + Math.random() * 2; return true; }
     if (d < 1.55) { q.back = O.c.own ? 9 : 2.6; O.turned = (O.turned || 0) + 1; audio.ui('tick'); return true; }                       // the hero stands in his way
     this.sys.step(x, at, dt, O.c.speed || 1.25, 0);
-    if (flat(x.pos).distanceTo(flat(at)) < 1.7) { O.got++; q.back = O.c.own ? 9 : 4; this.say('through', 1.4); if (O.got >= (O.c.limit || 4) && O.c.lost_flag) this.sys.ctx.setFlag(O.c.lost_flag, true); } return true;
+    if (flat(x.pos).distanceTo(flat(at)) < 1.7) { O.got++; if (O.c.count_in) this.sys.ctx.addCounter(O.c.count_in, 1); q.back = O.c.own ? 9 : 4; this.say('through', 1.4); if (O.got >= (O.c.limit || 4) && O.c.lost_flag) this.sys.ctx.setFlag(O.c.lost_flag, true); } return true;
   }
   // for the autopilot: where a player would go now, or null
   goal(hero) {

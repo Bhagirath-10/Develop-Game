@@ -20,11 +20,11 @@ console.log(`${bad ? 'FAIL' : 'PASS'} the runners: ${n}, ${bad} without a direct
 const DIR = path.join(HERE, '../game/missions'), DT = 0.05, list = [], F = (v) => new Vector3(v.x, 0, v.z);
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
   for (const s of d.stages) for (const o of s.objectives || []) { const p = o.params || {}, flag = p.moved_flag || p.fail_flag, fails = (x) => x && JSON.stringify([s.fail || [], d.global_fail || []]).includes(`"${x}"`);
-    const post = /^(wait|defend)$/.test(o.type) && flag && fails(flag); if (post || p.press) list.push({ at: `${d.id}/${s.id}/${o.id}`, o, post, flag, lost: p.press && fails(p.press.lost_flag) ? p.press.lost_flag : null }); } }
+    const post = /^(wait|defend)$/.test(o.type) && flag && fails(flag); if (post || p.press) list.push({ at: `${d.id}/${s.id}/${o.id}`, o, post, flag, lost: p.press && fails(p.press.lost_flag) ? p.press.lost_flag : null, count: p.press && p.press.count_in ? (s.fail || []).map((x) => x.when).find((w) => w && w.counter === p.press.count_in) : null }); } }
 // how: 'stands' where he begins, 'runs' to the nearest man wherever he is, 'sensible' (the game's own goal for the test player)
 function play(e, how, S) {
-  const from = (e.o.params.press || {}).from, set = new Map(), hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: (k) => new Vector3(k.x * 100, 0, 0), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
-  g.spawnNpc = (q) => { npcs.set(q.entityId, { id: q.entityId, pos: new Vector3(), loaded: true }); return q.entityId; }; let t = 0; const flags = { setFlag: (k) => { if (!set.has(k)) set.set(k, t); } };
+  const from = (e.o.params.press || {}).from, set = new Map(), sum = {}, hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: (k) => new Vector3(k.x * 100, 0, 0), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
+  g.spawnNpc = (q) => { npcs.set(q.entityId, { id: q.entityId, pos: new Vector3(), loaded: true }); return q.entityId; }; let t = 0; const flags = { setFlag: (k) => { if (!set.has(k)) set.set(k, t); }, addCounter: (k) => { sum[k] = (sum[k] || 0) + 1; if (e.count && k === e.count.counter && sum[k] >= e.count.value) flags.setFlag(k); } };
   const ctx = { ...flags, resolveLocation: (id) => (id === from ? { x: 1, y: 0 } : { x: 0, y: 0 }), playerPosition: () => ({ x: hero.x / 1000, y: hero.z / 1000 }), hub: { hud: g.hud } };
   const sys = { g, ctx, entities: (id) => (e.o.params.press && e.o.params.press.own && id === e.o.params.press.who ? [one] : []), isProp: () => false, moveThing: (x, p) => x.pos.copy(p), step: (x, goal, dt, v, stop) => { const to = F(goal).sub(F(x.pos)), L = to.length(); if (L > stop) x.pos.addScaledVector(to.normalize(), Math.min(L - stop, v * dt)); } };
   const one = { id: 'one', pos: new Vector3(40, 0, 0), loaded: true }; npcs.set('one', one); if (!(e.o.params.press && e.o.params.press.own)) npcs.delete('one'); const P = new Press(sys), def = { ...e.o, location: 'loc' }, post = new Post({ def, ctx }, true); P.say = () => {}; delete def.target; P.begin(def); let far = 0, held = 0;
@@ -36,7 +36,7 @@ function play(e, how, S) {
   return { set, far, held, turned: P.on ? P.on.turned || 0 : 0, got: P.on ? P.on.got : 0 };
 }
 const say = (what, ok, extra) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
-for (const e of list) { const p = e.o.params, S = e.o.time_limit_s || p.seconds || 60; e.r = Number(p.stay_in_radius_m) || e.o.radius_m || 5; const first = (r) => Math.min(Infinity, ...[e.post && e.flag, e.lost].filter(Boolean).map((k) => (r.set.has(k) ? r.set.get(k) : Infinity)));
+for (const e of list) { const p = e.o.params, S = e.o.time_limit_s || p.seconds || 60; e.r = Number(p.stay_in_radius_m) || e.o.radius_m || 5; const first = (r) => Math.min(Infinity, ...[e.post && e.flag, e.lost, e.count && e.count.counter].filter(Boolean).map((k) => (r.set.has(k) ? r.set.get(k) : Infinity)));
   const A = play(e, 'stands', S), B = play(e, 'runs', S), C = play(e, 'sensible', S), early = Math.min(first(A), first(B)), sec = (x) => (x === Infinity ? 'never' : Math.round(x * 10) / 10);
   say(`${e.at}: nothing is lost in the first 10 s`, early >= 10, { stands: sec(first(A)), runs_out: sec(first(B)) });
   if (e.o.params.press && S >= 20) say(`${e.at}: they do come, again and again`, C.turned >= S / 25 && A.got > 0, { turned_back: C.turned, through_if_he_only_stands: A.got });

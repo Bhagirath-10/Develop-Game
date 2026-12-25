@@ -224,7 +224,7 @@
           "time_limit_s": 60,
           "params": {
             "crowd_push": true,
-            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "at": "loc_hastina_steps", "from": "loc_hastinapura_palace_gate"},
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "at": "loc_hastina_steps", "from": "loc_hastinapura_palace_gate", "count_in": "crowd_slips"},
             "push_counter": "crowd_slips"
           }
         },

@@ -97,7 +97,7 @@
           "radius_m": 8,
           "time_limit_s": 70,
           "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true,
-            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "from": "loc_hastinapura_palace_gate"}, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
+            "press": {"who": "npc_a_townsman", "model": "townsman", "n": 3, "from": "loc_hastinapura_palace_gate", "count_in": "door_left"}, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
         }
       ],
       "next": "the_brothers"
