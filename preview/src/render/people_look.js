@@ -198,22 +198,25 @@ if ( any( isnan( outgoingLight ) ) )`);
 // All of this is done once for a body, in steps of STEP_MS with a pause between them (a phone reads in several at once)
 const STEP_MS = 2, SOME = 64;
 const nameOf = (b) => (b.userData && b.userData.name) || b.name;
-// The room it works in is kept from body to body (one body at a time): asking for two new megabytes each time made the browser
-// clean up its memory in the middle of a picture (halts of 10 to 30 ms).
-const room = {};
-function get(name, Kind, n) { let a = room[name]; if (!a || a.length < n) a = room[name] = new Kind(Math.ceil(n * 1.3)); else a.fill(0, 0, n); return a; }
+// Four bodies at a time (with ten, ten pieces came between two pictures), each in a room that is kept from body to body: asking for
+// two new megabytes each time made the browser clean up its memory in the middle of a picture (halts of 10 to 30 ms).
+const rooms = [{}, {}, {}, {}], wait = [];
+function get(room, name, Kind, n) { let a = room[name]; if (!a || a.length < n) a = room[name] = new Kind(Math.ceil(n * 1.3)); else a.fill(0, 0, n); return a; }
+// (a rest between two pieces: a message comes at once when the picture is done, a timer 4 ms late)
+const post = typeof window === 'undefined' || typeof MessageChannel === 'undefined' ? null : new MessageChannel(), rests = []; if (post) post.port1.onmessage = () => rests.shift()();
+const rest = () => new Promise((ok) => { if (post) { rests.push(ok); post.port2.postMessage(0); } else setTimeout(ok, 0); });
 // places and edges: a table of whole numbers (three times as fast as a Map)
 class Table {
-  constructor(name, n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = get(`${name} at`, Int32Array, k); this.K = get(`${name} K`, Int32Array, n * 3 + 3); this.n = 0; }
+  constructor(room, name, n) { let k = 1024; while (k < n * 2) k *= 2; this.mask = k - 1; this.at = get(room, `${name} at`, Int32Array, k); this.K = get(room, `${name} K`, Int32Array, n * 3 + 3); this.n = 0; }
   id(a, b, c) { const K = this.K; let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)); h = (h ^ (h >>> 15)) & this.mask; for (;;) { const q = this.at[h] - 1; if (q < 0) { const i = this.n++; K[i * 3] = a; K[i * 3 + 1] = b; K[i * 3 + 2] = c; this.at[h] = i + 1; return i; } if (K[q * 3] === a && K[q * 3 + 1] === b && K[q * 3 + 2] === c) return q; h = (h + 1) & this.mask; } }
 }
-function* cornersOf(geo, bind, kind, red, tone) {
+function* cornersOf(room, geo, bind, kind, red, tone) {
   if (geo.attributes.pl || !geo.index) return null;
   const P = geo.attributes.position, Q = geo.attributes.normal, I = geo.index.array, n = P.count, out = new Uint8Array(n * 4), v = new THREE.Vector3(), w = new THREE.Vector3();
   // (corners at one place are one: a seam of the picture is no edge)
-  const at = new Table('places', n), id = get('id', Uint32Array, n), X = get('X', Float32Array, n * 3); yield;
+  const at = new Table(room, 'places', n), id = get(room, 'id', Uint32Array, n), X = get(room, 'X', Float32Array, n * 3); yield;
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(bind); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; id[i] = at.id(Math.round(v.x * 4000), Math.round(v.y * 4000), Math.round(v.z * 4000)); if (i % SOME === 0) yield; }
-  const m = at.n, S = get('S', Float32Array, m * 3), C = get('C', Uint16Array, m), L = get('L', Float32Array, m), E = new Table('edges', I.length), times = get('times', Uint8Array, I.length), open = get('open', Uint8Array, m); yield;
+  const m = at.n, S = get(room, 'S', Float32Array, m * 3), C = get(room, 'C', Uint16Array, m), L = get(room, 'L', Float32Array, m), E = new Table(room, 'edges', I.length), times = get(room, 'times', Uint8Array, I.length), open = get(room, 'open', Uint8Array, m); yield;
   for (let t = 0; t < I.length; t += 3) {
     for (let e = 0; e < 3; e++) {
       const i = I[t + e], j = I[t + ((e + 1) % 3)], a = id[i], b = id[j]; if (a === b) continue; const dx = X[j * 3] - X[i * 3], dy = X[j * 3 + 1] - X[i * 3 + 1], dz = X[j * 3 + 2] - X[i * 3 + 2], l = Math.hypot(dx, dy, dz);
@@ -301,14 +304,14 @@ function middleOf(m) {
   mids.set(t.uuid, k); return k;
 }
 const lightOf = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
-function* marks(root, kindOf) {
+function* marks(room, root, kindOf) {
   root.updateMatrixWorld(true); const list = [], lines = [], v = new THREE.Vector3(), one = new THREE.Matrix4(); let skin = null, nose = -Infinity, woman = false;
   root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.name === 'far_body' || !o.geometry.index || o.geometry.attributes.pl) return; const k = kindOf(o.material); if (/^(choli|blouse|sari)/i.test(o.material.name || '')) woman = true; if (k) list.push([o, k]); });
   let dark = 1; for (const [o, k] of list) if (k === 'hair') { dark = Math.min(dark, middleOf(o.material)); yield; }
   for (const [o, k] of list) {
     let red = null, tone = 0; if (k === 'hair') { tone = middleOf(o.material); if (tone < 0.08) tone = dark; }          // (all dark hair of a man is one colour; white hair stays)
-    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = get('body', Float32Array, P.count * 3).subarray(0, P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (o.material.map) { skin = o; nose = y; } yield; }
-    const at = yield* cornersOf(o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
+    if (k === 'skin' && o.isSkinnedMesh) { const P = o.geometry.attributes.position, X = get(room, 'body', Float32Array, P.count * 3).subarray(0, P.count * 3); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).toArray(X, i * 3); if (i % SOME === 0) yield; } const [f, y, shade, less] = redOf(o, X); red = (p) => (woman ? 0.45 : 1) * f(p); red.shade = shade; red.less = less; if (o.material.map) { skin = o; nose = y; } yield; }
+    const at = yield* cornersOf(room, o.geometry, o.isSkinnedMesh ? o.bindMatrix : one, KIND[k], red, Math.sqrt(tone));
     if (k === 'hair' && o.isSkinnedMesh && at && at.length) lines.push({ o, at, tone: tone * lightOf(o.material.color) });
   }
   // (a woman's skin is smoother, and her hair is combed back: a fine edge of 1.2 cm, no fringe)
@@ -318,11 +321,13 @@ function* marks(root, kindOf) {
     if (lines.length) yield* hairline(skin, lines, nose + 0.01, woman ? 2.1 : 1); }
 }
 // a body that was just read in (before its copies): kindOf says what a material is
-let last = Promise.resolve();
-export function markPeople(root, kindOf) { const mine = last.then(() => markOne(root, kindOf)); last = mine.catch(() => {}); return mine; }          // (ten at once were ten pieces between two pictures)
-async function markOne(root, kindOf) {
-  const it = marks(root, kindOf); let t = performance.now(); const done = () => { const d = performance.now() - t; span('people_marks', d); peak.ms = Math.max(peak.ms, d); };
-  while (!it.next().done) if (performance.now() - t > STEP_MS) { done(); await new Promise((ok) => setTimeout(ok, 0)); t = performance.now(); }
+export async function markPeople(root, kindOf) {
+  while (!rooms.length) await new Promise((ok) => wait.push(ok));
+  const room = rooms.pop(); try { await markOne(room, root, kindOf); } finally { rooms.push(room); if (wait.length) wait.shift()(); }
+}
+async function markOne(room, root, kindOf) {
+  const it = marks(room, root, kindOf); let t = performance.now(); const done = () => { const d = performance.now() - t; span('people_marks', d); peak.ms = Math.max(peak.ms, d); };
+  while (!it.next().done) if (performance.now() - t > STEP_MS) { done(); await rest(); t = performance.now(); }
   done();
 }
 export const peak = { ms: 0 };          // (the longest step so far)
