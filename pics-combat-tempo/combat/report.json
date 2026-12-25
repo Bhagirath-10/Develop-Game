@@ -1,0 +1,160 @@
+{
+ "started": "2026-12-25T18:26:13.437Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)",
+     "ok": true,
+     "detail": [
+      {
+       "n": 1,
+       "how": "stand",
+       "first": 1,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "block",
+       "first": 1.2,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "strike",
+       "first": 1.6,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "stand",
+       "first": -0.9,
+       "states": [
+        "approach",
+        "circle",
+        "recover"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "block",
+       "first": -1.1,
+       "states": [
+        "approach",
+        "circle",
+        "recover"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "strike",
+       "first": 1.7,
+       "states": [
+        "circle",
+        "approach",
+        "windup"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": []
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the tempo: a foe starts a blow within 4 game seconds of a fight (1 or 3 foes; the hero standing, guarding, striking)",
+     "ok": true,
+     "detail": [
+      {
+       "n": 1,
+       "how": "stand",
+       "first": 0.7,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "block",
+       "first": 1.4,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 1,
+       "how": "strike",
+       "first": 1,
+       "states": [
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "stand",
+       "first": -0.4,
+       "states": [
+        "windup",
+        "circle",
+        "approach"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "block",
+       "first": 0.3,
+       "states": [
+        "approach",
+        "circle",
+        "windup"
+       ]
+      },
+      {
+       "n": 3,
+       "how": "strike",
+       "first": 1.1,
+       "states": [
+        "circle",
+        "windup",
+        "approach"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": []
+  }
+ },
+ "passed": true
+}
