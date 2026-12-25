@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-side_w_midwife-0-ch04_esco",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_midwife:0/ch04_escort_to_varanavata:0:chapter=4",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
