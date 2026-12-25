@@ -257,9 +257,9 @@ function before(g, w, n) {
   }
   const k = 0.07 * Math.min(1, (performance.now() - w.view.t) / 7000); return { pos: g.sceneOf(w.view.cam.clone().lerp(w.view.look, k)), look: g.sceneOf(w.view.look) };
 }
-// the sides of the picture (angles from his front, the best first) with the sun taken into account: s points to it; pure, for the test.  At night and at high noon as they are
+// the sides of the picture (angles from his front, the best first) with the sun taken into account: s points to it; pure, for the test.  At night and with the sun overhead as they are
 export function lit(sides, front, s) {
-  const h = s ? Math.hypot(s.x, s.z) : 0; if (!s || s.y < -0.05 || s.y > 0.92 || h < 1e-3) return sides; const all = [...sides, 1.9, -1.9];
+  const h = s ? Math.hypot(s.x, s.z) : 0; if (!s || s.y < -0.05 || s.y > 0.97 || h < 1e-3) return sides; const all = [...sides, 1.9, -1.9];
   return all.map((a, i) => [a, i * 0.22 + 3 * Math.max(0, -0.15 - (s.x * Math.sin(front + a) + s.z * Math.cos(front + a)) / h)]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
 }
 // one who rides or stands on a car: his face at its own height, from beside the team, not over the horses' backs
