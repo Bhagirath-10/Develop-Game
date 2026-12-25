@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch10_the_second_sum",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch10_the_second_summons/angry_road,ch08_the_nishada_king/dusk_raid,ch03_karnas_charge/the_streets"
+   }
+  }
+ ]
+}
