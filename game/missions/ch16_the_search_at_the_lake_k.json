@@ -271,13 +271,13 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_foes",
-            "en": "Unhorse the riders (4).",
-            "hi": "सवारों को गिराओ (4)।"
+            "en": "Unhorse the riders (3).",
+            "hi": "सवारों को गिराओ (3)।"
           },
           "target": "obj_pandava_riders",
-          "count": 4,
+          "count": 3,
           "params": {
-            "charge_every_s": 9
+            "charge_every_s": 12
           }
         }
       ],

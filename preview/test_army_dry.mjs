@@ -56,6 +56,9 @@ for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) =
         // he rides the last 20 m there (10 m a second) and stops a little: the figures are looked at both times
         const p = at.clone().lerp(to, k / n), back = at.clone().sub(p); back.setLength(Math.min(20, back.length()));
         for (let i = 0; i < 20; i++) { hero.copy(p).addScaledVector(back, 1 - (i + 1) / 20); g.onGround(hero); a.tick(0.1); } look(false);
+        if (!sum.horses) {      // a fallen foe's horse, and his own that waits, stand among the ranks: nobody of them in it
+          a.tick(0.033); const men = a.figures(['foot']).filter((q) => q.p.distanceTo(hero) > 14 && q.p.distanceTo(hero) < 60), by = (P) => a.figures(['foot']).filter((q) => Math.hypot(q.p.x - P.x, q.p.z - P.z) < 1.6).length;
+          if (men.length > 40) { const P = men[0].p.clone(), Q = men[men.length - 1].p.clone(), was = [by(P), by(Q)]; g.c = { heroControls: { mount: { horse: { pos: Q }, riding: false }, tactics: { horses: [{ loose: true, H: { o: { position: P, parent: g.root } } }] } } }; a.tick(0.001); sum.horses = [was, [by(P), by(Q)]]; delete g.c; a.tick(0.001); } }
         for (let i = 0; i < 30; i++) a.tick(0.1); for (let i = 0; i < 20; i++) a.tick(0.033); const now = look(true), men = a.meshes.foot ? a.meshes.foot.count : 0;
         if (a.state !== 'none' && a.U.uHideAlive.value < 0.5 && now < men * 0.5) thin.push(`${def.id}/${st.id} ${now} of ${men} (he ${(hero.y - 0.65).toFixed(1)} m over the water, ${km(hero).x.toFixed(3)} ${km(hero).y.toFixed(3)})`);
         // how many marks change when the ground comes in a finer grid (he comes nearer)
@@ -86,4 +89,5 @@ check('no elephant, war cart or horseman of the ranks in the ring of a goal, on 
 check('none of the fallen lies in water', sum.fallenWet === 0, { wet: sum.fallenWet });
 check('while the armies move hardly one is seen in water (the marks follow in some frames)', sum.movingWet < Math.max(1, sum.moving * 0.002), { figures: sum.moving, wet: sum.movingWet });
 if (shore.men) check('along the shore nobody comes, goes or jumps before his eyes', shore.gone + shore.come + shore.jump === 0 && shore.wet === 0 && shore.halted > 0, shore);
+check('nobody of the ranks stands in a horse without a rider, a foe\'s or his own (men within 1.6 m, before and with it)', !!sum.horses && sum.horses[0].every((x) => x > 0) && sum.horses[1].every((x) => x === 0), sum.horses);
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

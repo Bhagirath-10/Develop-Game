@@ -11,6 +11,7 @@ import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped } from './player/body.js';
 import { ACTS } from './acting_acts.js';
 import { makeProp } from './acting_props.js';
+import { holdMesh } from '../render/held.js';
 import { onHead } from './acting.js';
 import { seatOn } from './crown.js';
 import { NAMES_PLAIN } from './names_plain.js';
@@ -127,7 +128,7 @@ function props(n, W, want) {
     if (cur && cur.parent) cur.parent.remove(cur);
     W.props[k] = null;
     if (!id || !slot[k]) continue;
-    const m = makeProp(id); if (!m) continue;
+    const m = holdMesh(makeProp(id)); if (!m) continue;      // (on a phone all of them are one draw: render/held.js)
     slot[k].add(m);
     if (k === 'front') m.position.set(0.1, 0, id === 'hearth' ? 0.75 : 0.55);
     else {
@@ -155,15 +156,21 @@ function orient(mesh, obj, [up, fwd], twist) {
 const EPIC_THINGS = /^(spear|cone|sphere|bow|bow_string|prop_bow|prop_bow_string|prop_arrow|arrow|arrow_glb|quiver.*|kirita.*|mukuta.*|crown.*|peacock.*|earring.*|necklace\d*|pendant|mace.*|forest_feather.*)$/i;
 export function plainClothes(rig) {
   if (!rig) return 0;
-  const away = [];
+  const away = [], epic = (name, mat) => EPIC_THINGS.test(String(name || '').replace(/\.\d+$/, '')) || JEWELS.test(String(mat || '').replace(/_glb/g, '').replace(/\.\d+$/, ''));
   rig.root.traverse((o) => {
     if (!o.isMesh || o.name === 'far_body' || o.name === 'contact_shadow') return;
-    const name = String((o.userData && o.userData.name) || o.name || '').replace(/\.\d+$/, '');
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
-    const mname = ((m && m.name) || '').replace(/_glb/g, '').replace(/\.\d+$/, '');
-    if (EPIC_THINGS.test(name) || JEWELS.test(mname)) away.push(o);
+    if (epic((o.userData && o.userData.name) || o.name, m && m.name)) away.push(o);
   });
   for (const o of away) if (o.parent) o.parent.remove(o);
+  // his simplified figure without them too (its shape is shared by all who wear the body: he gets his own list of its triangles): a quiver, a spear on the
+  // back and gold on the arms came and went as he was drawn simply or whole
+  const far = rig.far && rig.far.mesh, runs = far && far.geometry.userData.runs, off = runs && far.geometry.index ? runs.filter((r) => epic(r.name, r.mat)) : [];
+  if (off.length) {
+    const s = far.geometry, g = new THREE.BufferGeometry(), A = s.index.array, keep = []; for (const [k, a] of Object.entries(s.attributes)) g.setAttribute(k, a);
+    for (let i = 0; i < A.length; i += 3) if (!off.some((r) => A[i] >= r.v0 && A[i] < r.v1)) keep.push(A[i], A[i + 1], A[i + 2]);
+    g.setIndex(new THREE.BufferAttribute(new A.constructor(keep), 1)); g.boundingBox = s.boundingBox; g.boundingSphere = s.boundingSphere; g.userData = s.userData; far.geometry = g;
+  }
   return away.length;
 }
 

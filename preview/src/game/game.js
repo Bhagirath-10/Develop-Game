@@ -1280,6 +1280,8 @@ export class Game {
     return this.sys ? Math.min(this.sys.loads.cap(S), this.sys.tow.cap(S)) : Infinity;       // his arms are full (loads.js)
   }
   // from (the hero's own step, main.js bumpInto): only a step nearer to the one he touches is refused, and a man on the ground is not in the way
+  // the posts and walls of the story's sets off the built tiles; who is in one already may walk out
+  bumpSet(p, from) { if (!this.places) return null; const o = this.root.position, at = (v) => this.places.bump({ x: v.x - o.x, z: v.z - o.z }, 0.2); return from && at(from) ? null : at(p); }
   bump(p, from) {
     const q = p.clone().sub(this.root.position); const f = from ? from.clone().sub(this.root.position) : null;
     for (const n of this.npcs.values()) {
@@ -1287,7 +1289,7 @@ export class Game {
       if (d2 < 0.55 ** 2 && !(f && d2 >= (n.pos.x - f.x) ** 2 + (n.pos.z - f.z) ** 2)) return this.hud.name(n.npcId);
     }
     if (this.tree && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 < 0.6 ** 2 && !(f && (this.tree.pos.x - q.x) ** 2 + (this.tree.pos.z - q.z) ** 2 >= (this.tree.pos.x - f.x) ** 2 + (this.tree.pos.z - f.z) ** 2)) return 'tree';
-    return (this.places && !(f && this.places.bump(f, 0.2)) ? this.places.bump(q, 0.2) : null) || (this.sys.chase && this.sys.chase.bump(q, f));
+    return this.bumpSet(p, from) || (this.sys.chase && this.sys.chase.bump(q, f));
   }
   update(dt) {
     // the floating origin moved: keep the mission's things where they are in the world
