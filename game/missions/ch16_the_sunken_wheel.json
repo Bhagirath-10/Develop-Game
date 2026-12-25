@@ -86,40 +86,32 @@
           "do": "spawn_npc",
           "id": "karna",
           "npc": "npc_karna",
-          "model": "karna",
+          "model": "archer_chariot_aboard",
+          "faces": "arjuna",
           "location": "loc_last_duel_karna"
         },
         {
           "do": "spawn_npc",
           "id": "shalya",
           "npc": "npc_shalya",
-          "model": "king_warrior",
+          "model": "charioteer_white_horses",
+          "faces": "arjuna",
           "location": "loc_last_duel_karna"
         },
         {
           "do": "spawn_npc",
           "id": "arjuna",
           "npc": "npc_arjuna",
-          "model": "warrior_prince",
+          "model": "archer_chariot_aboard",
+          "faces": "karna",
           "location": "loc_last_duel_arjuna"
         },
         {
           "do": "spawn_npc",
           "id": "krishna",
           "npc": "npc_krishna",
-          "model": "krishna",
-          "location": "loc_last_duel_arjuna"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_karna_chariot",
-          "model": "chariot_four_horse_white",
-          "location": "loc_last_duel_karna"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_arjuna_chariot",
-          "model": "chariot_four_horse_white",
+          "model": "charioteer_white_horses",
+          "faces": "karna",
           "location": "loc_last_duel_arjuna"
         },
         {
@@ -276,7 +268,7 @@
         {
           "do": "spawn_prop",
           "id": "obj_sunk_wheel",
-          "model": "chariot_wheel_sunk",
+          "model": "chariot_white_sunk_left",
           "location": "loc_sunken_wheel_ground"
         }
       ],
@@ -363,7 +355,7 @@
           "do": "spawn_prop",
           "id": "obj_karna_bow",
           "model": "bow_vijaya",
-          "location": "loc_sunken_wheel_ground"
+          "location": "loc_sunken_wheel_karna"
         },
         {
           "do": "spawn_npc",
@@ -807,7 +799,7 @@
           "speaker": "npc_sanjaya",
           "mood": "sad",
           "view": "obj_sunk_wheel",
-          "view_m": 4.6,
+          "view_m": 6.5,
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.1",
             "en": "Then, O king, the left wheel of Karna's chariot sank into the earth, as if the ground itself had taken hold of it. And the great weapon he had learned from Parashurama would not come back to his mind.",
