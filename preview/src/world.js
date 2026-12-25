@@ -574,8 +574,9 @@ export class World {
       e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
+        // (the layers of the ground as far as the tile goes, as before they were cut: past the view they are the haze on the horizon, and without them a line of the sky behind showed there)
         const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity ? far : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity || c.userData.layer ? Infinity : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
           any = any || v; }
         c.visible = any;
       }
