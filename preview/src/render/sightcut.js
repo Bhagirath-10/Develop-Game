@@ -6,8 +6,8 @@
 // instructions a fragment on those materials only; the shadows are unchanged (the depth pass has no cut).
 // A crown right beside the lens is more than a hole can mend: the leaves behind the hole fill the same part of the picture
 // (half of it was black leaves while he waited for Karna).  So of a tree whose crown is within 3.5 m of the lens and takes
-// more than its share of the picture (LEAF) the leaves on this side are left out too, softly by their distance; its trunk and
-// limbs, the leaves at its far side and every other tree stay.  leafCut() finds those crowns, two at most, and eases in and out.
+// more than its share of the picture (LEAF) the leaves on this side are left out too, softly by their distance, and the limbs near
+// the lens with them; its trunk, the leaves at its far side and every other tree stay.  leafCut() finds those crowns, two at most, and eases in and out.
 import * as THREE from 'three';
 
 // xyz: the hero's head (the camera's pivot) in view space; w: 1 on, 0 off
@@ -21,15 +21,22 @@ export const SIGHT_R = { near: 1.5, cam: 0.7, hero: 1.35 };       // metres: rou
 // leaves: only a crown at the height of the lens stands in the way); reach: how far from the lens its leaves are out of the way,
 // the more of the picture it takes the further (metres when it takes full[1] of it), all there again at soft times that.  What
 // lies behind stays, so a tree on his way is never bare, with single leaves hanging in the air.
-export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, wheels: 3.5 / 6.5, on: 1 };
-export const CROWNS = { at: { value: [new THREE.Vector4(), new THREE.Vector4()] }, k: { value: new THREE.Vector2() } };
+export const LEAF = { edge: [3, 3.8], fill: [0.2, 0.12], under: [0.3, 0.1], full: [0.12, 0.45], reach: 6.5, soft: 1.35, wheels: 3.5 / 6.5, trunk: 0.7, on: 1 };
+export const CROWNS = { at: { value: [new THREE.Vector4(), new THREE.Vector4()] }, k: { value: new THREE.Vector2() }, low: { value: new THREE.Vector2() } };          // (low: how far below its middle a crown's lowest leaves are)
 const LEAF_AT = /* glsl */ `
-  float leafAt( vec3 p ) { vec3 c = floor( ( p * mat3( viewMatrix ) + cameraPosition ) * 4.5 ); c = fract( c * vec3( 0.1031, 0.1030, 0.0973 ) ); c += dot( c, c.yzx + 33.33 ); return fract( ( c.x + c.y ) * c.z ); }`;
+  float cellAt( vec3 p, float n ) { vec3 c = floor( ( p * mat3( viewMatrix ) + cameraPosition ) * n ); c = fract( c * vec3( 0.1031, 0.1030, 0.0973 ) ); c += dot( c, c.yzx + 33.33 ); return fract( ( c.x + c.y ) * c.z ); }
+  float leafAt( vec3 p ) { return cellAt( p, 4.5 ); }
+  // how far from the lens the crown c is out of the way at p: its leaves; and its limbs, which stood bare before the lens as black
+  // spikes, as far (what is higher than its lowest leaves and not the trunk, LEAF.trunk m round its middle)
+  float outTo( vec4 c, float k, float low, vec3 p, bool leaf ) {
+    vec3 q = p - c.xyz; if ( length( q ) > c.w ) return 0.0; float r = ${LEAF.reach.toFixed(1)} * k; if ( leaf ) return r;
+    vec3 u = viewMatrix[ 1 ].xyz; float h = dot( q, u ); return h > - low && length( q - u * h ) > ${LEAF.trunk.toFixed(1)} ? r : 0.0;
+  }`;
 const LEAVES = (leaf) => /* glsl */ `
-  if ( uCrownK.x + uCrownK.y > 0.01 && ( ${leaf} ) ) {
-    vec3 lp = - vViewPosition; float lr = ${LEAF.reach.toFixed(1)} * max( uCrownK.x * step( distance( lp, uCrown[ 0 ].xyz ), uCrown[ 0 ].w ), uCrownK.y * step( distance( lp, uCrown[ 1 ].xyz ), uCrown[ 1 ].w ) );
-    float lh = 1.0 - smoothstep( lr, lr * ${LEAF.soft.toFixed(2)} + 0.01, length( lp ) );
-    if ( lh > leafAt( lp ) ) discard;
+  if ( uCrownK.x + uCrownK.y > 0.01 ) {
+    vec3 lp = - vViewPosition; bool lb = ${leaf}; float lr = max( outTo( uCrown[ 0 ], uCrownK.x, uCrownLow.x, lp, lb ), outTo( uCrown[ 1 ], uCrownK.y, uCrownLow.y, lp, lb ) );
+    float lh = lr > 0.0 ? 1.0 - smoothstep( lr, lr * ( lb ? ${LEAF.soft.toFixed(2)} : 1.08 ) + 0.01, length( lp ) ) : 0.0;          // (wood ends short and fine: in clumps it was scraps in the air)
+    if ( lh > ( lb ? leafAt( lp ) : cellAt( lp, 60.0 ) ) ) discard;
   }
 `;
 
@@ -51,15 +58,15 @@ const CUT = (leaf) => /* glsl */ `
 const done = new WeakSet();
 // add the cut to a three.js lit material (Standard / Phong / Lambert: they have vViewPosition); its own
 // onBeforeCompile runs first; the program cache key keeps the materials with and without the cut apart.
-// `leaf`: which of its fragments are leaves (glsl; 'true': all of them), for the crown beside the lens
+// `leaf`: which of its fragments are leaves (glsl; 'true': all of them, 'false': none, the wood of a tree), for the crown beside the lens
 export function sightCut(m, leaf = null) {
   if (!m || done.has(m) || !(m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial)) return m;
   done.add(m);
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    sh.uniforms.uSight = SIGHT; if (leaf) { sh.uniforms.uCrown = CROWNS.at; sh.uniforms.uCrownK = CROWNS.k; }
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec4 uSight;${leaf ? '\nuniform vec4 uCrown[ 2 ];\nuniform vec2 uCrownK;' + LEAF_AT : ''}`)
+    sh.uniforms.uSight = SIGHT; if (leaf) { sh.uniforms.uCrown = CROWNS.at; sh.uniforms.uCrownK = CROWNS.k; sh.uniforms.uCrownLow = CROWNS.low; }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec4 uSight;${leaf ? '\nuniform vec4 uCrown[ 2 ];\nuniform vec2 uCrownK;\nuniform vec2 uCrownLow;' + LEAF_AT : ''}`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + CUT(leaf) + (leaf ? LEAVES(leaf) : ''));
   };
   m.customProgramCacheKey = () => prevKey() + '|sight' + (leaf ? '|leaf ' + leaf : '');
@@ -118,7 +125,7 @@ export function leafCut(camera, crowns, dt, wheels = false) {
   for (const s of live) s.k += Math.max(-dt * EASE, Math.min(dt * EASE, s.to - s.k));
   live = live.filter((s) => s.k > 0.001 && crowns.includes(s.c)).sort((a, b) => b.k - a.k);
   for (let i = 0; i < 2; i++) {
-    const s = live[i], v = CROWNS.at.value[i]; CROWNS.k.value.setComponent(i, s ? s.k : 0); if (!s) continue;
+    const s = live[i], v = CROWNS.at.value[i]; CROWNS.k.value.setComponent(i, s ? s.k : 0); if (!s) continue; CROWNS.low.value.setComponent(i, s.c.rv * HANG);
     _o.set(s.c.x, s.c.y, s.c.z).applyMatrix4(camera.matrixWorldInverse); v.set(_o.x, _o.y, _o.z, Math.max(s.c.rh, s.c.rv) * 1.35 + 0.6);          // (the drawn leaves reach past the ellipsoid)
   }
   return live;
