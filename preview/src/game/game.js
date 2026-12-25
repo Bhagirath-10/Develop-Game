@@ -12,7 +12,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
-import { verbOf } from './talk_verbs.js';
+import { verbOf, nameOver } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -1655,8 +1655,8 @@ export class Game {
     // while he rides or drives a race only his rivals have names (nine names hung over the horses at the start and hid the course)
     const race = this.sys.race && !this.sys.race.done && this.sys.race.on && this.seated() ? new Set(this.sys.race.rivals.flatMap((r) => this.sys.entities(r.id))) : null;
     // two people with one name near each other (two grooms, both "Ashvapala") are told apart: "Ashvapala 1", "Ashvapala 2" (not three jackals)
-    const same = new Map();
-    for (const n of this.npcs.values()) { n.nameNo = 0; if (n.down || n.dead || n.gone || n.animal) continue; const k = this.hud.name(n.npcId); let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
+    const same = new Map(), wanted = this.talkTargets();
+    for (const n of this.npcs.values()) { n.nameNo = 0; if (n.down || n.dead || n.gone || n.animal) continue; const k = nameOver(n, this.hud, wanted); if (!k) continue; let a = same.get(k); if (!a) same.set(k, (a = [])); a.push(n); }
     for (const a of same.values()) { const many = a.length > 1 && a.some((n) => a.some((m) => m !== n && flat(m.pos).distanceTo(flat(n.pos)) < 25)); a.forEach((n, i) => { n.nameNo = many ? i + 1 : 0; }); }
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
@@ -1668,7 +1668,7 @@ export class Game {
       const show = !file && !(race && !race.has(n)) && n.loaded && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+      const html = `${nameOver(n, this.hud, wanted)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
