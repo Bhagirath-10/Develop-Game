@@ -19,7 +19,7 @@ import { Beside } from './beside.js';
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
-import { LaneChase } from './chase.js';
+import { LaneChase, runSpeed } from './chase.js';
 import { flatM, isChase, routeEnd, between } from './mission.js';
 import { strawTarget } from './archery.js';
 import { bodyOn, dry, lane, noteCar, onLine, parkAt, roomFor } from './set_down.js';
@@ -279,6 +279,8 @@ export class MissionWorld {
     if (t === 'escort') for (const x of this.entities(d.target)) { x.escort = d.id; if (Number(P(d, 'fetch_m')) > 0) this.putOut(x, d); }
     // who waits with his horses (params.by_chariot, params.vehicle) has them there, also after a start at this checkpoint: he stood alone in the field
     if (t === 'wait' && P(d, 'by_chariot') && typeof P(d, 'vehicle') === 'string') { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (!(m && (m.driving || (m.chariot && m.chariot.pos.distanceTo(this.g.state.pos) < (Number(P(d, 'stay_in_radius_m')) || 15))))) this.mount({ ...d, target: null }); }
+    // (a man to be caught by a defeat goal runs like one who is chased: "Catch the thief!" was over after 3 s, he stood beside the player as it began)
+    if (t === 'defeat' && P(d, 'must_catch') === true) for (const x of this.entities(d.target)) if (x.task === 'flee' && !this.isProp(x)) { x.chasedFor = { id: d.id, t: 0 }; this.firstStart(x, d); }
     if (t === 'follow') {
       // params.on_foot (a chase): he jumps down first.  In the lanes no team catches a colt that knows them, and on wheels
       // the runner has the longer start (headStart)
@@ -1170,6 +1172,7 @@ export class MissionWorld {
     return x;
   }
   damage(x, amount, byPlayer, lethal = false) {
+    if (x.fled && x.down && !x.dead) { this.fellRunner(x); return; }
     if (x.hp == null) x.hp = 100;
     x.hp -= amount;
     if (byPlayer) { x.hurt = true; this.g.bus.emit('NpcHurt', { entityId: x.id, byPlayer: true }); }
@@ -1198,6 +1201,8 @@ export class MissionWorld {
     if (x.task === 'fight_player') x.task = null;
     if (x.obj && !x.animal) { x.obj.rotation.z = Math.PI / 2; }        // (a herd falls or runs by itself: acting_animals.js)
   }
+  // who ran away and was caught up with: one blow and he lies there.  He was counted when he got away, so nobody counts him again
+  fellRunner(x) { x.fled = false; x.flight = null; x.task = null; x.speed = 0; x.hp = 0; }
   threat(x) { const c = this.ctx; return !!c && c.runner.tracker.active.some((o) => o.state === 'active' && o.def.type === 'defend' && (x.hired === o.def.id || P(o.def, 'threat') && this.entities(P(o.def, 'threat')).includes(x))); }
   // he watches or answers a scene the stage asks for: he cannot fight then, so nobody hurts him, nor does a blow already on
   // its way (the slingers of the stage before killed him while he heard the elders).  A talk while he walks, drives or flees
@@ -1238,7 +1243,9 @@ export class MissionWorld {
   }
   npcTask(n, hero, dt) {
     if (n.flight && n.fled && !n.dead && n.task === 'flee') {
-      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
+      // (nobody sees him, or he is 60 m off, or he has run 20 s and is far: he is gone, looked at or not, so that no list grows)
+      const F = n.flight; F.off = (F.off || 0) + dt;
+      const d = flat(n.pos).distanceTo(flat(hero)); if (d > 60 || (d > 25 && (F.off > 20 || !this.g.leavers.seen(n)))) { if (!this.wantedLater(n)) this.g.despawnNpc(n.id); else n.speed = 0; } else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0);
       return true;
     }
     if (n.down || n.dead || n.borne) { n.speed = 0; return true; }
@@ -1277,7 +1284,7 @@ export class MissionWorld {
       // (who fought him and is wanted no more, the talk goes on without him: he runs on till nobody sees him, and is gone)
       if (n.tac && !this.isFoe(n) && !this.wantedLater(n)) { if (d > 90 || (d > 25 && !this.g.leavers.seen(n))) this.g.despawnNpc(n.id); else this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run, 0); return true; }
       // (chased by the goal: away fast, then out of breath, so that a plain run has him after some 40 s and a sprint in 10 to 20)
-      if (n.chasedFor) { n.chasedFor.t += dt; if (d < 60) this.step(n, this.ways.fleeTo(n, hero), dt, SPEED.run * (1.35 - 0.75 * Math.min(1, n.chasedFor.t / 25)), 0); return true; }
+      if (n.chasedFor) { const v = runSpeed(n.chasedFor, d, dt); if (d < 60) this.step(n, this.ways.fleeTo(n, hero), dt, v, 0); else n.speed = 0; return true; }
       this.flee(n, hero, dt, d); return true;
     }
     return false;
