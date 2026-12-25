@@ -97,6 +97,7 @@ const ROLES = [
   [/arena_master/, { act: 'proclaim' }],
   [/brihannala/, { act: 'teach' }],
   [/(^|_)(kanka|sairandhri|suta|sutas)(_|$)/, { act: 'attend' }],
+  [/(^|_)(queen|princess)(_|$)/, { act: 'attend' }],          // hands folded before her: 'stately' holds them behind the back (Kunti before Karna seemed to stand the wrong way round)
   [/(^|_)king|prince|queen|princess|noble|minister|chamberlain|royal|(^|_)(karna|krishna|balarama|bhishma|arjuna|bhima|ballava|granthika|tantipala)(_|$)|exile|gandharva|_chief|_lord(_|$)|(^|_)rakshasa/, { act: 'stately' }],
   [/smith|wheelwright|builder|carpenter|artisan|apprentice/, { act: 'hammer', R: 'hammer', front: 'anvil' }],
   [/potter/, { act: 'cook', front: 'pots' }],
