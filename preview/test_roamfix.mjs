@@ -181,9 +181,10 @@ async function partKeepout(P) {
   check('a mission person and a walker put inside the waiting horse are pushed out of its body (0.6 m or more from its line)', a.master >= 0.6 && a.walker >= 0.6, a);
   await shot('keepout_waiting', 'the master and a walker beside the horse, not in it');
   await E(() => { const h = window.__preview.hero._h; h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }); await frames(3);
-  // (a man who walks is pushed out in every picture and then takes his own step: where a picture takes long he may stand a step nearer in one of them, 0.21 m once, so six pictures are looked at)
-  await put(); await frames(4); const b = []; for (let i = 0; i < 6; i++) { b.push(await inside()); await frames(1); }
-  check('on horseback: a person put in the horse is pushed out too, and stays out', b.every((q) => q.riding && q.master >= 0.6 && q.walker >= 0.45) && b.some((q) => q.walker >= 0.6), b);
+  // (a man who walks is pushed out in every picture and then takes his own step: where a picture takes long he may stand a step nearer in one of them, 0.21 m once.
+  // So six pictures are looked at: never nearer than 0.45 m, and 0.6 m or more in the last; is it not, two more pictures, and the last of them counts)
+  await put(); await frames(4); const b = []; for (let i = 0; i < 8 && (i < 6 || b.at(-1).walker < 0.6); i++) { b.push(await inside()); await frames(1); }
+  check('on horseback: a person put in the horse is pushed out too, and stays out', b.every((q) => q.riding && q.master >= 0.6 && q.walker >= 0.45) && b.at(-1).walker >= 0.6, b);
   // one who steps aside and is pushed out on the wrong side of the horse does not walk against its flank (he did, for good)
   const aside = await E(async () => {
     const P = window.__preview, h = P.hero._h, T = P.game._game.townlife, x = h.mount.horse, V3 = x.pos.constructor, w = h.walkers().filter((q) => !q.sitting)[0], s = w.tl, all = [];
