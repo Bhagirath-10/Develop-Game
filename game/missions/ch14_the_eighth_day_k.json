@@ -226,6 +226,7 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 15,
           "params": {
+            "until_objective": "riders",
             "seconds": 90,
             "brace": true
           }

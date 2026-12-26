@@ -436,6 +436,7 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
+            "until_objective": "followers",
             "seconds": 120,
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
