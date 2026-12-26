@@ -1,0 +1,339 @@
+{
+  "started": "2026-12-26T04:48:48.240Z",
+  "checks": [
+    {
+      "name": "hour river: the one arrow",
+      "ok": true
+    },
+    {
+      "name": "hour river: the arrow is shot by the thumb and the story knows it",
+      "ok": true,
+      "detail": {
+        "s": {
+          "from": {
+            "yaw": -0.009546639992014327,
+            "pitch": 0.07518916646138811,
+            "d": 26,
+            "behind": false,
+            "draw": 0,
+            "left": 1
+          },
+          "e": {
+            "yaw": 0.004967856560182948,
+            "pitch": 0.011526901835998861,
+            "d": 24,
+            "behind": false,
+            "draw": 1,
+            "left": 1
+          },
+          "drag": [
+            -4,
+            -41
+          ],
+          "seconds": 40.7
+        },
+        "flags": [
+          "ch01r.hit_croc"
+        ]
+      }
+    },
+    {
+      "name": "hour river: both men pulled to the steps by the thumb, swimming fast",
+      "ok": true,
+      "detail": [
+        {
+          "stage": "panic",
+          "how": "begin",
+          "thumb": "on the ring",
+          "out": 54,
+          "clock": 81,
+          "left": 41.1,
+          "reached_with": 62.7,
+          "back": 52,
+          "lost": null,
+          "saved": true,
+          "wall_s": 158
+        },
+        {
+          "stage": "second_bather",
+          "how": "on",
+          "thumb": "on the ring",
+          "out": 53,
+          "clock": 86.7,
+          "left": 43.2,
+          "reached_with": 65.1,
+          "back": 58,
+          "lost": null,
+          "saved": true,
+          "wall_s": 166
+        },
+        {
+          "stage": "panic",
+          "how": "begin",
+          "thumb": "past the ring",
+          "out": 54,
+          "clock": 81.4,
+          "left": 57.4,
+          "reached_with": 69.3,
+          "back": 53,
+          "lost": null,
+          "saved": true,
+          "wall_s": 108
+        },
+        {
+          "stage": "second_bather",
+          "how": "idle",
+          "thumb": "past the ring",
+          "out": 0,
+          "clock": null,
+          "lost": "swept_drowned",
+          "saved": false,
+          "wall_s": 3,
+          "again": {
+            "stage": "second_bather",
+            "clock": 89.3,
+            "m_to_the_man": 52
+          }
+        },
+        {
+          "stage": "second_bather",
+          "how": "on",
+          "thumb": "past the ring",
+          "out": 52,
+          "clock": 85.5,
+          "left": 55.9,
+          "reached_with": 71.6,
+          "back": 58,
+          "lost": null,
+          "saved": true,
+          "wall_s": 163
+        }
+      ]
+    },
+    {
+      "name": "hour river: after Retry the second man is out in the river again",
+      "ok": true,
+      "detail": [
+        null,
+        null,
+        null,
+        {
+          "stage": "second_bather",
+          "clock": 89.3,
+          "m_to_the_man": 52
+        },
+        null
+      ]
+    },
+    {
+      "name": "hour river: he never stands on deep water, and no scene is held in it",
+      "ok": true,
+      "detail": {
+        "pictures_swimming": 70
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_01_river_drawn.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_02_river_swim.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_03_river_lost_3.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/swim2/hour_hi_01_river_drawn.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/swim2/hour_hi_02_river_swim.png",
+      "note": "he has the man, in the deep water",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/swim2/hour_hi_03_river_lost_3.png",
+      "note": "the river took him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_hi_01_river_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_hi_02_river_swim.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_hi_03_river_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "hour": {
+    "river": {
+      "s": {
+        "from": {
+          "yaw": -0.009546639992014327,
+          "pitch": 0.07518916646138811,
+          "d": 26,
+          "behind": false,
+          "draw": 0,
+          "left": 1
+        },
+        "e": {
+          "yaw": 0.004967856560182948,
+          "pitch": 0.011526901835998861,
+          "d": 24,
+          "behind": false,
+          "draw": 1,
+          "left": 1
+        },
+        "drag": [
+          -4,
+          -41
+        ],
+        "seconds": 40.7
+      },
+      "flags": [
+        "ch01r.hit_croc"
+      ],
+      "swims": [
+        {
+          "stage": "panic",
+          "how": "begin",
+          "thumb": "on the ring",
+          "out": 54,
+          "clock": 81,
+          "left": 41.1,
+          "reached_with": 62.7,
+          "back": 52,
+          "lost": null,
+          "saved": true,
+          "wall_s": 158
+        },
+        {
+          "stage": "second_bather",
+          "how": "on",
+          "thumb": "on the ring",
+          "out": 53,
+          "clock": 86.7,
+          "left": 43.2,
+          "reached_with": 65.1,
+          "back": 58,
+          "lost": null,
+          "saved": true,
+          "wall_s": 166
+        },
+        {
+          "stage": "panic",
+          "how": "begin",
+          "thumb": "past the ring",
+          "out": 54,
+          "clock": 81.4,
+          "left": 57.4,
+          "reached_with": 69.3,
+          "back": 53,
+          "lost": null,
+          "saved": true,
+          "wall_s": 108
+        },
+        {
+          "stage": "second_bather",
+          "how": "idle",
+          "thumb": "past the ring",
+          "out": 0,
+          "clock": null,
+          "lost": "swept_drowned",
+          "saved": false,
+          "wall_s": 3,
+          "again": {
+            "stage": "second_bather",
+            "clock": 89.3,
+            "m_to_the_man": 52
+          }
+        },
+        {
+          "stage": "second_bather",
+          "how": "on",
+          "thumb": "past the ring",
+          "out": 52,
+          "clock": 85.5,
+          "left": 55.9,
+          "reached_with": 71.6,
+          "back": 58,
+          "lost": null,
+          "saved": true,
+          "wall_s": 163
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "passes": 9,
+  "fails": 0,
+  "seconds": 1117
+}
