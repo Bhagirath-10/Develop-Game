@@ -23,16 +23,20 @@ const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok,
 // lower end; bare: lines from before and from behind at a woman's chest and back that meet skin before cloth
 function dressed(B) {
   const P = (v) => [B.P[v * 3], B.P[v * 3 + 1], B.P[v * 3 + 2]], run = (v) => B.runs[B.of[v]], out = [];
+  // half the blouse's width above its lower edge, the arms not in it; and what a line straight at her meets first in a list of triangles
+  const wide = B.woman ? Math.min(0.2, Math.max(0.08, ...B.of.map((_, v) => P(v)).filter((q, v) => /choli|blouse|bodice|angiya|kanchuka/i.test(run(v)) && q[1] < B.choli + 0.05).map((q) => Math.abs(q[0])))) - 0.01 : 0;
+  const meets = (L, x, y, side) => { let best = -1e9, what = null; for (let t = 0; t < L.length; t += 3) { const [a, b, c] = [P(L[t]), P(L[t + 1]), P(L[t + 2])], d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(d) < 1e-9) continue; const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d, w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d; if (u < 0 || w < 0 || u + w > 1) continue; const z = side * (a[2] + u * (b[2] - a[2]) + w * (c[2] - a[2])); if (z > best) { best = z; what = run(L[t]); } } return what; };
   for (const L of B.lists) {
     const edges = new Map(), key = (v) => P(v).map((x) => x.toFixed(3)).join(), ys = []; let tris = 0;
     for (let t = 0; t < L.length; t += 3) if (/^(dhoti|skirt|sari|lungi)/i.test(run(L[t]))) { tris++; const k = [L[t], L[t + 1], L[t + 2]]; if (new Set(k.map(key)).size < 3) continue; for (let e = 0; e < 3; e++) { const a = key(k[e]), b = key(k[(e + 1) % 3]), id = a < b ? a + '|' + b : b + '|' + a, x = edges.get(id) || { n: 0, y: [P(k[e])[1], P(k[(e + 1) % 3])[1]] }; x.n++; edges.set(id, x); } for (const v of k) ys.push(P(v)[1]); }
-    const lo = Math.min(...ys), hi = Math.max(...ys), open = [...edges.values()].filter((x) => x.n === 1 && !x.y.every((y) => y < lo + 0.02) && !x.y.every((y) => y > hi - 0.02)).length; let bare = 0, miss = 0, rays = 0;
-    if (B.woman) for (const side of [1, -1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-      const x = -0.08 + i * 0.04, y = B.choli + 0.02 + ((B.neck - (side > 0 ? 0.13 : 0.07) - B.choli) * j) / 4; let best = -1e9, what = null; rays++;
-      for (let t = 0; t < L.length; t += 3) { const [a, b, c] = [P(L[t]), P(L[t + 1]), P(L[t + 2])], d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(d) < 1e-9) continue; const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d, w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d; if (u < 0 || w < 0 || u + w > 1) continue; const z = side * (a[2] + u * (b[2] - a[2]) + w * (c[2] - a[2])); if (z > best) { best = z; what = run(L[t]); } }
-      if (!what) miss++; else if (/^human/i.test(what)) bare++;
+    const lo = Math.min(...ys), hi = Math.max(...ys), open = [...edges.values()].filter((x) => x.n === 1 && !x.y.every((y) => y < lo + 0.02) && !x.y.every((y) => y > hi - 0.02)).length; let bare = 0, miss = 0, rays = 0, wideRays = 0, wideOpen = 0; const at = [];          // (at: what is met, from which side, how far from the middle, how far below the neck)
+    // (the lines go over the blouse's whole width as shape 1 has it, a finger inside its edge: a gap under a shoulder is seen too.  They begin 4 cm over its lower edge,
+    // which ends 2 to 3 cm higher in the simpler shapes; own: chest and back, the others: the sides, wideOpen of wideRays)
+    if (B.woman) for (const side of [1, -1]) for (let j = 0; j < 7; j++) for (let i = 0; i < 13; i++) {
+      const y = B.choli + 0.04 + ((B.neck - (side > 0 ? 0.13 : 0.07) - B.choli - 0.02) * j) / 6, x = -wide + (i * wide) / 6, own = Math.abs(x) < 0.085; if (!own && ![-0.012, 0, 0.012].every((e) => { const f = meets(B.lists[0], x + e, y, side); return f && !/^human/i.test(f); })) continue;
+      const what = meets(L, x, y, side), no = !what || /^human/i.test(what); if (own) rays++; else { wideRays++; if (no) wideOpen++; } if (no) { if (own) { if (what) bare++; else miss++; } at.push([what ? 'skin' : 'sky', side > 0 ? 'before' : 'behind', +x.toFixed(2), +(B.neck - y).toFixed(2)]); }
     }
-    out.push({ all: L.length / 3, skirt: tris, open, bare, miss, rays });
+    out.push({ all: L.length / 3, skirt: tris, open, bare, miss, rays, wideRays, wideOpen, at });
   }
   return out;
 }
@@ -104,10 +108,16 @@ try {
       // the clothes: whole at every distance, and never put away
       await go(AT.market); await ready(); await E(() => window.__preview.city.fill()); await frames(10);
       // (every woman the street may bring, not only who stands here: which of them come is chance; MARKET_WOMEN=a.b: these too)
-      const ask = [...new Set([...(await M('women')), ...(process.env.MARKET_WOMEN || '').split('.').filter(Boolean)])]; for (const id of ask) { await M('one', id); await frames(1); }
+      const TORN = 'town_sweeper_kamla', real = await M('women'), ask = [...new Set([...real, ...((await M('has', TORN)) ? [TORN] : []), ...(process.env.MARKET_WOMEN || '').split('.').filter(Boolean)])]; for (const id of ask) { await M('one', id); await frames(1); }
       const bodies = await M('bodies'), res = Object.fromEntries(Object.entries(bodies).map(([k, b]) => [k, dressed(b)])); console.log('  ' + JSON.stringify(res)); const women = Object.keys(bodies).filter((k) => bodies[k].woman), every = Object.values(res).flat();
       check('women: every skirt and dhoti is closed all round in every list of triangles', every.length > 4 && every.every((x) => x.skirt >= 12 && x.open === 0), Object.entries(res).map(([k, l]) => [k, ...l.map((x) => [x.skirt, x.open])]));
-      check('women: chest and back are cloth, from before and from behind, in every list', women.length > 0 && women.every((k) => res[k].every((x) => x.bare === 0 && x.miss === 0)), women.map((k) => [k, ...res[k].map((x) => [x.bare, x.miss])]));
+      // whole: chest and back are cloth in shapes 1 to 3; 4 and 5 may miss one point: they are never nearer than 7.6 m and 16.6 m (the steps
+      // of city_market.js lod() at their nearest, 0.38), where a woman is 66 and 30 px high on a phone 360 px high and nothing of it is to be seen
+      // (looked at from four sides).  Of all lines, the sides with them, at most 2 % (12 % in 4 and 5) go past her: simpler shapes are
+      // narrower at the outermost finger
+      const holes = (k) => res[k].map((x, i) => (x.bare + x.miss > (i < 3 ? 0 : 1) || x.wideOpen + x.bare + x.miss > (x.rays + x.wideRays) * (i < 3 ? 0.02 : 0.12) ? i + 1 : 0)).filter(Boolean);
+      check('women: chest and back are cloth, from before and from behind, in every list', women.length > 0 && women.every((k) => k === TORN || !holes(k).length), women.filter((k) => k !== TORN).map((k) => [k, ...res[k].map((x) => [x.bare, x.miss, x.wideOpen, x.rays + x.wideRays])]));
+      if (res[TORN]) check('women: the check sees the torn one (her shoulders come off the blouse in shapes 3 to 5; nobody in the street has her body)', holes(TORN).length > 0, [TORN, holes(TORN), ...res[TORN].map((x) => [x.bare, x.miss, x.wideOpen])]); else console.log('  INFO ' + TORN + ' is not in this page: the check had no torn one to see');
       check('women: every woman the street may bring was asked', ask.length >= 1 && ask.every((k) => res[k]), { asked: ask, triangles: Object.fromEntries(Object.entries(res).map(([k, l]) => [k, l.map((x) => x.all)])) });
       const rows = []; for (const id of ask.filter((k) => bodies[k] && bodies[k].woman)) for (const [c, [l, deg]] of [[0, 0], [0, 180], [0, 90], [2, 0], [2, 180], [3, 180], [4, 0], [4, 180]].entries()) rows.push({ id, c, img: await sharp(Buffer.from((await M('alone', { id, l, deg })).split(',')[1], 'base64')).resize(200, 200, { fit: 'cover' }).toBuffer() });
       const ids = [...new Set(rows.map((x) => x.id))]; for (let q = 0; q < ids.length; q += 5) { const l = ids.slice(q, q + 5); await sharp({ create: { width: 1600, height: l.length * 200, channels: 3, background: '#888' } }).composite(rows.filter((x) => l.includes(x.id)).map((x) => ({ input: x.img, left: x.c * 200, top: l.indexOf(x.id) * 200 }))).png().toFile(path.join(OUT, `women_alone_${q / 5}_${TAG}.png`)); } console.log('  rows of women_alone: ' + ids.join(' '));
@@ -116,12 +126,14 @@ try {
       // the veil and the mantle hang to the body's own front, however she stood when she put them on
       const hung = await M('hung'); check('women: veil and mantle hang straight on every full body', hung.length > 0 && hung.every((x) => x[2] < 0.02), hung);
       // six of them close by: the still one, and the full one in her place, from three sides
-      await M('hold', true); const seen = [], six = []; const took = async (id, name) => { for (const deg of [20, 180, 95]) { const u = await M('portrait', { id, deg }); six.push([name, deg, await sharp(Buffer.from(u.split(',')[1], 'base64')).resize({ height: 360 }).toBuffer()]); } };
-      for (let i = 0; i < 6; i++) {
+      await M('hold', true); const seen = [], six = []; const took = async (id, name) => { for (const deg of [20, 180, 95]) { const u = await M('portrait', { id, deg }); if (!u) return; six.push([name, deg, await sharp(Buffer.from(u.split(',')[1], 'base64')).resize({ height: 360 }).toBuffer()]); } };
+      // (who has gone away before all six pictures of her were taken does not count: another one)
+      for (let i = 0, tries = 0; i < 6 && tries < 14; tries++) { const had = six.length;
         const l = (await M('people')).filter((p) => bodies[p.body] && bodies[p.body].woman && !p.hide && !p.wall && !p.empty && !seen.includes(p.id) && p.mode === 'post' && (i % 3 ? p.role === 'buyer' : p.role === 'mat')).sort((a, b) => a.d - b.d); let p = l[0]; if (!p) break; const side = p.x < 9000 ? 1 : -1; await go([(p.x + side * (i % 3 ? 2.6 : 1.8)) / 1000, p.y / 1000, side > 0 ? 270 : 90]); await frames(6);
         // (the nearest woman there: the nearest two become full)
         if (i % 3) p = (await M('people')).filter((q) => q.body === p.body && !seen.includes(q.id) && q.mode === 'post' && !q.hide && !q.empty).sort((a, b) => a.d - b.d)[0] || p; seen.push(p.id); await M('pause', true); await frames(2); await took(p.id, `${i + 1} still`); await M('pause', false);
         await M('hold', { only: p.id }); let q = null; const end = Date.now() + 40000; do { await frames(3); q = (await M('people')).find((x) => x.id === p.id); } while (q && !q.full && Date.now() < end); if (!(q && q.full)) console.log('  not full: ' + JSON.stringify({ q, near: (await M('people')).filter((x) => x.full).map((x) => [x.id, x.role, x.d]), s: await M('state') })); if (q && q.full) { await M('pause', true); await frames(3); await took(p.id, `${i + 1} full`); await M('pause', false); } await M('hold', true); await frames(3);
+        if (six.length === had + 6) i++; else six.length = had;
       }
       await M('hold', false); check('women: six of them looked at, still and full', six.length === 36, six.length); const cw = 200; for (const [n, rows] of [['women_a', six.slice(0, 18)], ['women_b', six.slice(18)]]) if (rows.length) { const im = []; for (let i = 0; i < rows.length; i++) { const m = await sharp(rows[i][2]).metadata(); im.push({ input: await sharp(rows[i][2]).extract({ left: Math.round((m.width - cw) / 2), top: 0, width: cw, height: 360 }).toBuffer(), left: (i % 6) * cw, top: Math.floor(i / 6) * 360 }); } await sharp({ create: { width: cw * 6, height: 360 * Math.ceil(rows.length / 6), channels: 3, background: '#000' } }).composite(im).png().toFile(path.join(OUT, `${n}_${TAG}.png`)); }
     } else if (part === 'fear') {
