@@ -136,7 +136,7 @@ export class MissionWorld {
     const g = this.g, b = g.bus;
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
-    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); if (g.arch) g.arch.look = undefined; } });          // (setupPieces: a beacon lit; the view turns to the next: game.js turnToTargets)
+    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); if (!g.straw.length) g.stopArchery(); else if (g.arch) g.arch.look = undefined; } });          // (setupPieces: a beacon lit; the view turns to the next: game.js turnToTargets; after the last the round is over: with arrows left Aim and Draw stood where he needed Strike)
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
     b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) { this.caughtNow(o); this.getOn(o); } this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
