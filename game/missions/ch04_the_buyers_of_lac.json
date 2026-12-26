@@ -125,7 +125,7 @@
             "en": "Get under the window of Shakuni's house without the doorkeeper seeing you.",
             "hi": "शकुनि के घर की खिड़की के नीचे पहुँचो, द्वारपाल की नज़र में आए बिना।"
           },
-          "location": "loc_shakuni_house",
+          "location": "loc_shakuni_house_window",
           "radius_m": 3,
           "params": {
             "watchers": ["doorkeeper"],
@@ -147,6 +147,8 @@
           "id": "listen",
           "type": "wait",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनो। जहाँ हो वहीं रहो।" },
+          "location": "loc_shakuni_house_window",
+          "radius_m": 4,
           "params": { "seconds": 26, "stay_in_radius_m": 4 }
         }
       ],
