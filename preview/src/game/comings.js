@@ -57,7 +57,7 @@ export class Leavers {
     const g = this.g; const n = g.npcs.get(id); if (!n || n.gone) return false;
     const near = n.loaded && n.obj.visible && g.sceneOf(n.pos).distanceTo(g.state.pos) < 40 && this.seen(n);
     if (!near) { this.counts.atOnce++; g.despawnNpc(id); return true; }
-    n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.lookUntil = 0;
+    n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.faces = null; n.lookUntil = 0;          // (faces: a dead man turned on the ground after her who walked away)
     // (doc 20 #10: the last lines of a mission are often spoken after its end: he stays where he is while a talk or a
     // cutscene plays, so the speaker is still there, and walks off after it)
     n.task = null; if (n.fled && !n.dead) n.down = false;          // (who had run away walks off like the others)
