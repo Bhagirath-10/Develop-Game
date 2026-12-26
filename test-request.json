@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch07_gifts_for_the_hall-0-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_gifts_for_the_hall:0:chapter=7/ch05_fodder_at_kampilya:0:chapter=5/ch14_linen_for_the_field:0:chapter=14",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
