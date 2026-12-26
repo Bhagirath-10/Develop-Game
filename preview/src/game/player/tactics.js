@@ -1037,7 +1037,7 @@ export class Tactics {
   pose() {
     const g = this.g; if (!g) return;
     for (const n of g.npcs.values()) {
-      const T = n.tac; if (!T || !n.rig || n.down || n.gone || skipped(n.rig)) continue;
+      const T = n.tac; if (!T || !n.rig || n.down || n.gone || skipped(n.rig) && !(T.mounted && !n.rig.mounted)) continue;          // (who has just been given his horse sits up at once, also in a frame in which he is left out)
       // in the saddle, with the horse's back in every gait, his long clothes over it (riding.js)
       if (T.mounted) { const q = n.obj.worldToLocal(sitOn(V(), T.sd, n.rig, T.pace || 0)); n.rig.root.position.set(q.x, q.y - n.rig.footY, q.z); wearRiding(n.rig, T.sd, MOVES.ride.legs); }
       if (n.task !== 'fight_player' && !T.mounted) continue;      // (told to stop or to run: his guard goes down, he stood and ran with the sword raised)

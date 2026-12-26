@@ -494,7 +494,8 @@ export class Acting {
       rig.root.position.set(0, (on ? BED_Y + 0.08 : 0.13) * scale, -a.base + (a.baseH * 0.5));
     } else {
       if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;
-      rig.root.position.set((n.mountObj && a.seatX) || 0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
+      // (a foe in the saddle keeps his seat in the frames in which he is left out: tactics.js seats him only in the others, and in every second picture he stood on the ground inside his horse)
+      if (!(n.tac && n.tac.mounted && skipped(rig))) rig.root.position.set((n.mountObj && a.seatX) || 0, y, n.mountObj && a.seatZ ? a.seatZ : 0);
     }
     if (def.hop) rig.root.position.y += Math.max(0, Math.sin(a.t * 6)) * 0.08;
     if (n.horse) {
