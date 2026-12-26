@@ -1,0 +1,155 @@
+{
+ "started": "2026-12-26T08:10:40.671Z",
+ "checks": [
+  {
+   "name": "desk: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a whistled horse stops at the hero's side (1.2 m or more to his side, not behind him; within reach to mount), turned his way",
+   "ok": true,
+   "detail": [
+    {
+     "waited": true,
+     "side": 1.8,
+     "ahead": -0.3,
+     "camDist": 4.1,
+     "turn": 0,
+     "dist": 1.8
+    },
+    {
+     "waited": true,
+     "side": 1.8,
+     "ahead": -0.1,
+     "camDist": 4.3,
+     "turn": 0,
+     "dist": 1.8
+    }
+   ]
+  },
+  {
+   "name": "a whistled horse does not stand at the camera (2 m or more from it)",
+   "ok": true,
+   "detail": [
+    4.1,
+    4.3
+   ]
+  },
+  {
+   "name": "desktop: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out",
+   "ok": true,
+   "detail": {
+    "tree": {
+     "x": 700.1971068566193,
+     "z": -249.36944672395543,
+     "d": 21,
+     "low": 2.1,
+     "r": 2.1,
+     "drawn": true,
+     "k": 0.35,
+     "pitch": -0.35
+    },
+    "trees": [
+     [
+      2.1,
+      true,
+      21
+     ],
+     [
+      2.2,
+      true,
+      36
+     ],
+     [
+      2,
+      true,
+      57
+     ],
+     [
+      2,
+      false,
+      63
+     ]
+    ],
+    "sight": {
+     "cands": 17,
+     "camToHead": 4.5,
+     "on": true,
+     "hits": [
+      {
+       "what": "near_trees",
+       "at": 3.4,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.44,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.5,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.52,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.54,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.65,
+       "cut": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "desktop: on horseback by a market stall, the awning on the line from the camera to his head is left out",
+   "ok": true,
+   "detail": {
+    "id": "healer",
+    "pitch": 0.3,
+    "cands": 22,
+    "camToHead": 4.86,
+    "on": true,
+    "hits": [
+     {
+      "what": "stall_healer",
+      "at": 3.78,
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/roamfix/desk_horse_side.png",
+   "note": "a whistled horse at the hero's side"
+  },
+  {
+   "file": "out/roamfix/desk_tree.png",
+   "note": "on horseback with the head in a low crown: the camera sees him"
+  },
+  {
+   "file": "out/roamfix/desk_awning.png",
+   "note": "on horseback at a stall, the camera under the awning: the awning between is left out"
+  }
+ ],
+ "errors": [],
+ "passes": 6,
+ "failed": false
+}
