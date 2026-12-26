@@ -1829,7 +1829,7 @@
    "at": {
     "poi": "kshetra_view"
    },
-   "offset_m": [166.4, -699.8],
+   "offset_m": [112.0, -708.0],
    "kind": "field",
    "chapters": [17, 17],
    "note": "Beside the way across the field, not on it. [DESIGN]"
@@ -1843,7 +1843,7 @@
    "at": {
     "poi": "kshetra_view"
    },
-   "offset_m": [148.0, -751.0],
+   "offset_m": [109.0, -750.0],
    "kind": "field",
    "chapters": [17, 17],
    "note": "Beside the way across the field, not on it. [DESIGN]"
