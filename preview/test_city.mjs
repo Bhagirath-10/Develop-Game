@@ -131,6 +131,14 @@ try {
         await E(() => { window.__preview.game._game.sabha = new Proxy({ on: true }, { get: (o, k) => (k in o ? o[k] : typeof k === 'string' && k !== 'then' ? () => null : undefined) }); }); await frames(3); check('scene: nobody in a room with other players', (await S()).live === 0); await E(() => { window.__preview.game._game.sabha = null; }); await frames(6); check('scene: and back after it', (await S()).live > 2, (await S()).live);
       } else { await walk(Number(process.env.CITY_S || 14)); await shot(part + '_2'); const seen2 = await inView(); check(`${part}: enough in view after a walk`, seen2.length >= Math.max(part === 'road' ? 0 : 1, NEED[part] - (part === 'horse' ? 4 : part === 'gate' ? 2 : 1)), seen2);          // (at the gate he then stands before the walls of its passage, 4 m of road between them: the guard may be the only one just now; how many he sees on the whole way is asked below)
         await walk(Number(process.env.CITY_S || 14) / 2, ['KeyW', 'ShiftLeft']); await shot(part + '_3'); console.log('  third picture', JSON.stringify(await inView()), JSON.stringify(await E(() => { const C = window.__preview.game._game.city, p = C.state.pos; return { at: [Math.round(C.wx(p)), Math.round(C.wy(p))], v: C.speedNow(), riding: !!C.h.mount.riding }; })));
+        if (part === 'market') {          // (a scene's things put into the town make its walls again: the stalls keep their people)
+          const kept = await E(async () => {
+            const C = window.__preview.game._game.city, F = C.folk, t = [...F.sites.values()][0].t, had = F.people.filter((p) => p.role !== 'buyer').map((p) => p.id); (t.e.place.dressSolids || (t.e.place.dressSolids = [])).push({ x: 1, y: 2, r: 0.1 });
+            const t0 = C.t; let t1 = 0; while (C.t < t0 + 15 && !(t1 && C.t > t1 + 1.5)) { if (!t1 && [...F.sites.values()][0]?.t !== t) t1 = C.t; const f0 = window.__preview.frames; await new Promise((r) => { const w = () => (window.__preview.frames > f0 ? r() : setTimeout(w, 4)); w(); }); } const now = new Set(F.people.map((p) => p.id));
+            return { sellers: had.length, gone: had.filter((id) => !now.has(id)).length, made_again: !!t1 };
+          });
+          check('market: the stalls keep their sellers when the town is made again', kept.sellers > 2 && kept.made_again && kept.gone === 0, kept);
+        }
         if (part === 'horse') await E(() => window.__preview.game._game.city.h.mount.dismount(true)); }
       check(`${part}: in view when he arrives`, seen1.length >= NEED[part], seen1); const w = await watch(false); await judge(part, w, part === 'night' ? 2 : part === 'road' ? 1 : part === 'gate' || part === 'village' ? 3 : 5); report.numbers[part] = { ...w, state: await S() }; console.log('  ' + JSON.stringify((await S()).stat));
     }

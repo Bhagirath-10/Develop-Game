@@ -442,7 +442,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     list.sort((a, b) => b.s - a.s);
     for (let i = 0; i < Math.min(list.length, now ? 14 : 18); i++) {
       const c = list[i], p = this.toScene(c.x, c.y);
-      if (this.crowded(p, null, D.pair ? 1.9 : 1.15)) continue;
+      if (this.crowded(p, null, D.pair ? 1.9 : 1.15) || this.folk.crowdedAt(c.x, c.y, D.pair ? 1.5 : 0.75)) continue;          // (crowded knows the market's people only within 32 m)
       const g = this.world.heightAt(p, false); if (g === null) continue; p.y = g;
       const tall = c.p && c.p.seat ? 0.95 : 1.75; if (!now && !this.unseen(p, tall)) continue;
       // no house over it, no water (a post stands at its own thing, which is no wall)
@@ -463,7 +463,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   // dressed and set down at p with his part
   enter(n, role, p, c = {}) {
     const D = R.ROLES[role], t0 = performance.now(); n.role = role; n.want1 = null;
-    const look = c.look || R.lookFor(n.body, n.c.cls, this.live.map((m) => m.look)); if (role === 'sweeper' || role === 'water') look.shawl = false; if (D.load === 'yoke') look.shawl = false;
+    const look = c.look || R.lookFor(n.body, n.c.cls, this.live.map((m) => m.look).concat(this.folk.looksNear())); if (role === 'sweeper' || role === 'water') look.shawl = false; if (D.load === 'yoke') look.shawl = false;
     n.look = look; n.ward.wear(look); this.stat.dressMs = performance.now() - t0;
     n.busy = false; n.down = n.dead = false; n.busyUntil = 0; n.sitting = false; n.squat = false; n.lift = 0; n.moving = true; n.away = false; n.inUse = true; n.loadDown = false; n.head = n.pitch = 0; n.nod = 0;
     n.obj.rotation.set(0, 0, 0); n.obj.position.copy(p); n.obj.visible = true; n.rig.root.rotation.x = 0;
