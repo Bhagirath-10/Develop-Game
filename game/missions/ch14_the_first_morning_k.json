@@ -426,6 +426,22 @@
       ],
       "objectives": [
         {
+          "id": "followers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.followers",
+            "en": "Abhimanyu attacks! Hold the line: drive back his foot soldiers (7).",
+            "hi": "अभिमन्यु का धावा! पंक्ति थामो: उसके पैदल सैनिकों को पीछे धकेलो (7)।"
+          },
+          "target": "obj_enemy_foot",
+          "count": 7,
+          "params": {
+            "rule_counter": "rule_breaks", "wave_of": 4,
+            "fair_war": true,
+            "enemy_side": "pandava"
+          }
+        },
+        {
           "id": "hold_line",
           "type": "defend",
           "hud": {
@@ -436,25 +452,10 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
+            "until_objective": "followers",
             "seconds": 120,
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
-          }
-        },
-        {
-          "id": "followers",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_k.o.followers",
-            "en": "Drive back the foot soldiers who come in behind the chariots (7).",
-            "hi": "रथों के पीछे आने वाले पैदल सैनिकों को पीछे धकेलो (7)।"
-          },
-          "target": "obj_enemy_foot",
-          "count": 7,
-          "params": {
-            "rule_counter": "rule_breaks", "wave_of": 4,
-            "fair_war": true,
-            "enemy_side": "pandava"
           }
         }
       ],
@@ -516,6 +517,17 @@
       ],
       "objectives": [
         {
+          "id": "the_line_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
+            "en": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hi": "भद्र के साथ पंक्ति थामो: घुसने वालों को पीछे फेंको (4)।"
+          },
+          "target": "obj_line_breakers",
+          "count": 4
+        },
+        {
           "id": "the_line_hold",
           "type": "defend",
           "hud": {
@@ -526,19 +538,9 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
+            "until_objective": "the_line_foes",
             "seconds": 45
           }
-        },
-        {
-          "id": "the_line_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
-            "en": "Throw back the breakers (4).",
-            "hi": "घुसने वालों को पीछे फेंको (4)।"
-          },
-          "target": "obj_line_breakers",
-          "count": 4
         }
       ],
       "fail": [

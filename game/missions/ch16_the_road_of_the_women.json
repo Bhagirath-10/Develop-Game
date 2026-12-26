@@ -485,6 +485,20 @@
       ],
       "objectives": [
         {
+          "id": "raid_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.raid_foes",
+            "en": "Guard the last cart: drive the bandits off (3).",
+            "hi": "आखिरी गाड़ी बचाओ: डाकुओं को भगाओ (3)।"
+          },
+          "target": "obj_road_bandits",
+          "count": 3,
+          "params": {
+            "strikes_at_once": 1
+          }
+        },
+        {
           "id": "raid_hold",
           "type": "defend",
           "hud": {
@@ -495,23 +509,10 @@
           "location": "loc_road_hastina_kurukshetra_mid",
           "radius_m": 30,
           "params": {
+            "until_objective": "raid_foes",
             "left_m": 40,
             "left_counter": "women_left",
             "seconds": 40
-          }
-        },
-        {
-          "id": "raid_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch16_the_road_of_the_women.o.raid_foes",
-            "en": "Drive the bandits off (3).",
-            "hi": "डाकुओं को भगाओ (3)।"
-          },
-          "target": "obj_road_bandits",
-          "count": 3,
-          "params": {
-            "strikes_at_once": 1
           }
         }
       ],

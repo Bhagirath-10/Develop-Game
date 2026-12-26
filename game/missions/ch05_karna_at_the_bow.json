@@ -341,7 +341,10 @@
           "type": "defend",
           "hud": { "key": "m.ch05k.o.horses", "en": "Keep the chariot and horses", "hi": "रथ और घोड़े बचाओ" },
           "target": "obj_karna_chariot",
-          "time_limit_s": 40
+          "time_limit_s": 40,
+          "params": {
+            "until_objective": "drive_off_footmen"
+          }
         }
       ],
       "fail": [
