@@ -703,10 +703,11 @@ function solidsNear(p) { const km = world.toWorldKm(p), e = world.tileAt(km.x, k
 // highest surface under a point that is not more than STEP_UP above the feet
 const _carpet = new THREE.Vector3();
 function floorAt(p, feetY) {
-  const objs = solidsNear(p); if (!objs.length) return land ? world.heightAt(p, false) : null;     // off the tiles: the land (src/land)
+  const objs = solidsNear(p), lift = (y) => (y !== null && game && game.places && game.root ? y + game.places.lift(_carpet.copy(p).sub(game.root.position), y) : y);          // (a hall's floor, a carpet over it)
+  if (!objs.length) return land ? lift(world.heightAt(p, false)) : null;     // off the tiles: the land (src/land) and the floors of the story's halls on it (he walked under them, up to a metre deep)
   ray.set(new THREE.Vector3(p.x, feetY + STEP_UP, p.z), new THREE.Vector3(0, -1, 0)); ray.far = 200;
   const h = ray.intersectObjects(objs, false);
-  if (h.length) { const y = h[0].point.y; return game && game.places && game.root ? y + game.places.lift(_carpet.copy(p).sub(game.root.position), y) : y; }          // (a hall's carpet over the floor)
+  if (h.length) return lift(h[0].point.y);
   return world.heightAt(p, false);          // below the ground (should not happen): back onto the ground
 }
 // is there a wall between the feet and the next step?

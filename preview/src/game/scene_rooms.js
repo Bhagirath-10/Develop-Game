@@ -43,6 +43,7 @@ function shell(T, o) {
   T.box('plinth', w + t * 2 + 0.5, -low + 0.3, d + t * 2 + 0.5, 0, low - 0.32, 0, 0, 0, 0, 2);
   const worn = (x, z) => Math.min(1, 0.9 * Math.exp(-Math.hypot(x - door.x, D - z) / 2.6) + 0.55 * Math.exp(-(((x - door.x * 0.5) / (w * 0.2)) ** 2) - ((z / (d * 0.3)) ** 2)));          // (the way in and the middle)
   T.floor(o.floor || K.earth, -W, W, -D, D, 0.004, { worn, list: T.P }); T.base = { colour: o.floor || K.earth, lift: 0.004, fn: (x, z) => [x, z, worn(x, z)] };
+  T.steps = [...(o.porch ? [] : [[door.x, 1, door.w + 0.6]]), ...(o.back === undefined ? [] : [[o.back, -1, 1.9]])];
   if (!o.porch) T.box('stone', door.w + 0.6, 0.16, 0.7, door.x, Math.min(-0.16, low * 0.6), D + t + 0.55);
   const wall = (ax, az, bx, bz, y0 = low - 0.3, y1 = H + 0.1) => {
     const L = Math.hypot(bx - ax, bz - az); if (L < 0.05) return; const n = Math.max(1, Math.round(L / 3.4)), ry = -Math.atan2(bz - az, bx - ax);
@@ -235,6 +236,14 @@ return {
 // breast, stone and timber in heaps along the sides; the middle and the front stay open for the carts
 function building(T, W, D, H) {
   const low = T.low ?? -0.3; T.box('plinth', W * 2 + 1.2, -low + 0.3, D * 2 + 1.2, 0, low - 0.32, 0, 0, 0, 0, 2); part(T.P, new THREE.PlaneGeometry(W * 2, D * 2, 12, 14).rotateX(-PI / 2).translate(0, 0.004, 0), 0x9a8468); forecourt(T, W * 2, D, low);
+  // earth heaped against its sides, for the feet and the wheels (our own; the front has its steps)
+  T.skirt = 1.5; const X = W + 0.5, B = -D - 0.4, F = D + 3.4, q = 1.6, n = 10;
+  // [from, to along the edge of the floor, the way out, how much further the foot of the slope goes at either end]
+  if (T.land) for (const [ax, az, bx, bz, nx, nz, ea, eb] of [[-X, B, -X, F, -1, 0, q, 0], [X, B, -X, B, 0, -1, q, q], [X, F, X, B, 1, 0, 0, q]]) {
+    const g = new THREE.PlaneGeometry(1, 1, n, 1), p = g.attributes.position, len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
+    for (let i = 0; i <= n; i++) { const k = i / n, a = len * k, b = a - ea * (1 - k) + eb * k, x = ax + dx * b + nx * q, z = az + dz * b + nz * q; p.setXYZ(i, ax + dx * a, 0.002, az + dz * a); p.setXYZ(n + 1 + i, x, T.land(x, z) - 0.04, z); }
+    g.computeVertexNormals(); part(T.P, g, 0x8f7a5e, 0, 0, 0);
+  }
   for (const [i, z] of [-17, -10, -3, 4].entries()) for (const k of [-1, 1]) { const h = i < 2 ? H - 0.6 : k > 0 ? 3.1 : 0; if (h) { T.stick('timber', [k * 10.5, 0, z], [k * 10.5, h, z], 0.27, 0.24, 8); T.box('stone', 0.9, 0.3, 0.9, k * 10.5, 0, z); T.solids.push([k * 10.5, z, 0.5]); } else T.box('stone', 0.9, 0.3, 0.9, k * 10.5, 0, z); }
   for (const z of [-17, -10]) T.box('timber', 22.4, 0.36, 0.36, 0, H - 0.6, z); for (const k of [-1, 1]) T.box('timber', 0.3, 0.3, 8, k * 10.5, H - 0.25, -13.5);
   for (const [x0, x1, h] of [[-17, -11.2, 1.7], [-8.8, 4, 1.15], [4, 17, 0.7]]) { T.box('stone', x1 - x0, h, 0.7, (x0 + x1) / 2, 0, -20); for (let x = x0 + 0.3; x < x1; x += 0.55) T.solids.push([x, -20, 0.5]); }
