@@ -119,6 +119,7 @@ jobs:
           node test_paths_first.mjs
           node test_tallies.mjs
           node test_order.mjs
+          node test_leftovers.mjs
           node test_goal_talks.mjs
           node test_saddle_talk.mjs
           node test_foe_car.mjs

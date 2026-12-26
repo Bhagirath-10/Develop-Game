@@ -247,6 +247,14 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "drupada"
+        },
+        {
+          "do": "despawn",
+          "id": "virata"
+        },
+        {
           "do": "set_time",
           "hour": 9
         },
@@ -512,6 +520,19 @@
       "id": "narayana",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "drona"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_driver_hunters",
+          "task": "flee"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_chariots"
+        },
         {
           "do": "set_time",
           "hour": 14

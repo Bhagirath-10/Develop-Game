@@ -184,6 +184,14 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "drupada"
+        },
+        {
+          "do": "despawn",
+          "id": "virata"
+        },
+        {
           "do": "set_npc_task",
           "id": "kaurava_wave",
           "task": "flee"
@@ -490,6 +498,15 @@
       "id": "narayana",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "drona"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_malava_mahout",
+          "task": "flee"
+        },
         {
           "do": "set_time",
           "hour": 14

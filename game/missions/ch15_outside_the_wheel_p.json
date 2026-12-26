@@ -352,6 +352,14 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "sumitra"
+        },
+        {
+          "do": "despawn",
+          "id": "abhimanyu"
+        },
+        {
           "do": "spawn_npc",
           "id": "obj_pinned_archer",
           "npc": "npc_x_pinned_archer",
@@ -576,6 +584,10 @@
       "id": "vow",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "sindhu_archers"
+        },
         {
           "do": "set_time",
           "hour": 20

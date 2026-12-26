@@ -140,6 +140,7 @@
       "id": "the_son",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "shishupala" },
         { "do": "set_time", "hour": 13 },
         { "do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp" },
         { "do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip" },
