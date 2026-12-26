@@ -98,10 +98,10 @@ if (part('data')) {
   const long = [];
   for (const f of files) {
     const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); if (m.kind !== 'story') continue;
-    const at = new Map(); let hero = m.trigger && m.trigger.location || m.giver.location;
+    const at = new Map(), npcOf = new Map(); let hero = m.trigger && m.trigger.location || m.giver.location;
     for (const s of m.stages) {
       const talk = (s.on_enter || []).some((a) => a.do === 'play_dialogue');
-      for (const a of s.on_enter || []) if ((a.do === 'spawn_npc' || a.do === 'spawn_prop') && a.location) { at.set(a.id, a.location); if (a.npc) at.set(a.npc, a.location); at.set('obj_' + a.id, a.location); }
+      for (const a of s.on_enter || []) if ((a.do === 'spawn_npc' || a.do === 'spawn_prop') && a.location) { at.set(a.id, a.location); if (a.npc) { at.set(a.npc, a.location); npcOf.set(a.id, a.npc); } at.set('obj_' + a.id, a.location); }
       for (const o of s.objectives || []) {
         const p = o.params || {}; if (!o.location || !['follow', 'escort'].includes(o.type) || p.catch_m || p.chase || p.catch) { if (o.location && !o.optional) hero = o.location; continue; }
         const from = o.type === 'escort' ? [at.get(o.target), hero].filter(Boolean).sort((a, b) => (dist(b, o.location) || 0) - (dist(a, o.location) || 0))[0] : at.get(o.target) || hero;
@@ -113,6 +113,8 @@ if (part('data')) {
         if (d / v > 66 && !(MEASURED[`${m.id}/${o.id}`] <= 66)) long.push({ m: m.id, o: o.id, m_: Math.round(d), v, s: Math.round(d / v) });
         if (!o.optional) hero = o.location;
       }
+      // (who was sent on ahead stands there in the next stage: the patti waits at the middle of the field, not at the line where it was spawned)
+      for (const a of s.on_enter || []) if (a.do === 'set_npc_task' && a.task === 'walk_to' && a.location && at.has(a.id)) { const was = at.get(a.id); for (const [k, v] of at) if (v === was && (k === a.id || k === 'obj_' + a.id || k === npcOf.get(a.id))) at.set(k, a.location); }
     }
   }
   check('data: no follow or escort leg of ch13-18 takes much more than a minute (long roads cut)', !long.length, long);
