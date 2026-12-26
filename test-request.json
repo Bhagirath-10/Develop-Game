@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1-world-90-all-150-1800-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "FIRST_PACK": "1",
+    "HONEST": "1",
+    "ARRIVE": "world:90,all:150",
+    "PLAY_TIME_S": "1800",
+    "PLAYS": "ch03_march_of_the_levy:0:chapter=3/ch03_word_to_hastinapura:0:chapter=3"
+   }
+  }
+ ]
+}
