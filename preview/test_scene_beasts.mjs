@@ -6,6 +6,7 @@
 //   node preview/test_scene_beasts.mjs        (no browser)
 import * as THREE from 'three';
 import { TalkRoom } from './src/game/talk_room.js';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 import { beastsDrawn, smallBeast } from './src/render/beasts_drawn.js';
 import { sceneShot, shotCamera, shotFault, carBack, cartReady, hiddenOf } from './src/game/scene_shot.js';
 
@@ -111,5 +112,14 @@ const street = (away, cine) => { const hero = V(0, 0, away), live = new Map([[2,
   check('outside the picture they go: the nearest three', ids(beastsDrawn(near, live, 3, none)) === 'abc');
   const many = [N('n', 'cow', 5), N('o', 'cow', 6), N('p', 'cow', 7), ...['q', 'r', 's'].map((k, i) => N(k, 'cow', 20 + i))], old = new Set(['q', 'r', 's']), got = ids(beastsDrawn(many, old, 3, all));
   check('never many more than the few: the farthest new ones wait', got === 'nqrs', got); }
+
+// (acting_animals.js takes a worker's text with it: it is built first, as in test_scene_men.mjs)
+const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'beasts_')); await build({ entryPoints: [path.join(path.dirname(fileURLToPath(import.meta.url)), 'src/game/acting_animals.js')], outfile: path.join(dir, 'o.mjs'), bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], loader: { '.txt': 'text', '.wasm': 'binary' }, logLevel: 'error' });
+const { Herd } = await import(pathToFileURL(path.join(dir, 'o.mjs'))); fs.rmSync(dir, { recursive: true, force: true });
+// a beast the mission brings back as fallen lies on its side (the old king's elephant stood on beside his body), a living one stands
+{ const tip = (model) => { const n = { model, pos: V(0, 0, 0), yaw: 0 }, g = { onGround: (v) => v, heroF0: () => V(0, 0, 9), camera: new THREE.PerspectiveCamera() }, H = new Herd(g, n, new THREE.Group(), { id: 'elephant_war', count: 1 }), act = { timeScale: 1, reset() { return this; }, play() { return this; }, getEffectiveWeight: () => 1, setEffectiveWeight() {} };
+    H.m = [{ o: new THREE.Object3D(), i: 0, mixer: { update() {} }, acts: { idle: act }, src: { id: 'elephant_war', clips: {} }, lod: [[], []], at: V(0, 0, 0), y: 0, h: 3, w: 1.6, k: 1, turn: 0, rnd: 0.5, rest: 1, off: V(0, 0, 0), air: 0, tip: 0, acc: 0, wait: 0 }];
+    for (let i = 0; i < 200; i++) H.update(0.05); return +H.m[0].o.rotation.z.toFixed(2); }, dead = tip('war_elephant_supratika_dead'), alive = tip('war_elephant_supratika');
+  check('an elephant that comes back as dead lies on its side, a living one stands', dead > 1.4 && alive === 0, [dead, alive]); }
 
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
