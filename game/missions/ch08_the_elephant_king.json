@@ -211,6 +211,9 @@
       "id": "the_wounded",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "despawn", "id": "bhagadatta" },
+        { "do": "despawn", "id": "drummers" },
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_lying", "location": "loc_rhino_grass" }
       ],
       "objectives": [
