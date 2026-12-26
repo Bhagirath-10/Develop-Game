@@ -380,7 +380,7 @@ export class Guide {
     if (this.marks && (this.marks.full || this.t - this.marksT < 15)) return this.marks.list;
     const list = []; let missing = 0;
     if (g.locs) for (const [id, l] of g.locs) {
-      if (!l.name || !l.name.en) continue;
+      if (!l.name || !l.name.en || l.people) continue;          // (a spot for a mission's people is no landmark: "at the women of the market")
       let k = null; try { k = g.rawLocation(id, 0); } catch { k = null; }
       if (k) list.push({ id, x: k.x, y: k.y, kind: l.kind, name: l.name }); else missing++;
     }
