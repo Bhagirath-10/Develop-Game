@@ -92,21 +92,21 @@
           "id": "widows_1",
           "npc": "npc_a_widow",
           "model": "kuru_widows_x8",
-          "location": "loc_palace_corridor_women"
+          "location": "loc_palace_corridor_women_widows"
         },
         {
           "do": "spawn_npc",
           "id": "widows_2",
           "npc": "npc_a_widow",
           "model": "kuru_widows_x8",
-          "location": "loc_palace_corridor_women"
+          "location": "loc_palace_corridor_women_widows"
         },
         {
           "do": "spawn_npc",
           "id": "widows_3",
           "npc": "npc_a_widow",
           "model": "kuru_widows_x8",
-          "location": "loc_palace_corridor_women"
+          "location": "loc_palace_corridor_women_widows"
         },
         {
           "do": "spawn_npc",
