@@ -233,7 +233,7 @@ class Sound {
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!o.loop;
     if (o.rate) src.playbackRate.value = o.rate;
     src.connect(ch.g);
-    const t = o.at ?? ctx.currentTime + (o.delay || 0);
+    const t = Math.max(0, o.at ?? ctx.currentTime + (o.delay || 0));          // (the first beat of the music lies up to 5 ms before its time: while the clock still stood at 0 that was before nought, and the browser threw)
     ch.g.gain.cancelScheduledValues(0); ch.g.gain.setValueAtTime(o.gain ?? 1, Math.max(ctx.currentTime, t - 0.001));
     if (o.pos) {
       const p = ch.p; p.refDistance = o.ref ?? 3; p.rolloffFactor = o.roll ?? 1;
