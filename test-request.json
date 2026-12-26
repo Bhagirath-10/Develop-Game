@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "whites-0-2-12",
+   "file": "test_whites.mjs",
+   "env": {
+    "STEPS": "0,2",
+    "HOUR": "12"
+   }
+  }
+ ]
+}
