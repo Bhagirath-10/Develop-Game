@@ -421,6 +421,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "obj_gandhara_captain",
+          "task": "flee"
+        },
+        {
           "do": "set_time",
           "hour": 13
         },

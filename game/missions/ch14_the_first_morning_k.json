@@ -694,6 +694,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "obj_banner_takers",
+          "task": "flee"
+        },
+        {
           "do": "set_time",
           "hour": 14
         },
@@ -765,6 +770,14 @@
       "id": "sunset",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "shveta"
+        },
+        {
+          "do": "despawn",
+          "id": "uttara"
+        },
         {
           "do": "set_time",
           "hour": 18

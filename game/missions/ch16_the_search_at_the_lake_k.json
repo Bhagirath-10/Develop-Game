@@ -170,6 +170,12 @@
     {
       "id": "the_rout",
       "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "shalya"
+        }
+      ],
       "objectives": [
         {
           "id": "rout",
@@ -450,6 +456,11 @@
       "id": "reeds",
       "checkpoint": false,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunters",
+          "task": "flee"
+        },
         {
           "do": "set_npc_task",
           "id": "ashvatthama",
