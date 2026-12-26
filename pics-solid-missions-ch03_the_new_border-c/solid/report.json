@@ -1,0 +1,487 @@
+{
+ "started": "2026-12-26T12:08:24.028Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch03_the_new_border": {
+    "status": "passed",
+    "stage": "raised",
+    "sim_s": 437,
+    "total": 10,
+    "bodies": 6,
+    "measured": 4,
+    "by": {
+     "person/mount": {
+      "count": 7,
+      "seconds": 30.2,
+      "worstCm": 11.9,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc3",
+       "b": "prop:prop7:0",
+       "cm": 11.9,
+       "s": 0.1,
+       "from": 399.3,
+       "mission": "ch03_the_new_border",
+       "stage": "to_city",
+       "cine": false,
+       "where": {
+        "x_km": 13.8035,
+        "y_km": 8.7631,
+        "y": 4.14
+       },
+       "names": [
+        "npc_ashvatthama",
+        "ox_cart_household_x2"
+       ]
+      }
+     },
+     "person/person": {
+      "count": 3,
+      "seconds": 0.6,
+      "worstCm": 7,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc1",
+       "b": "mission:npc3",
+       "cm": 7,
+       "s": 0.2,
+       "from": 288.5,
+       "mission": "ch03_the_new_border",
+       "stage": "grove_second",
+       "cine": false,
+       "where": {
+        "x_km": 13.9818,
+        "y_km": 6.6107,
+        "y": 4.25
+       },
+       "names": [
+        "npc_o_bhadra",
+        "npc_ashvatthama"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 4276,
+     "dark": 88,
+     "hidden": 1
+    },
+    "events": [
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 11.9,
+      "s": 0.1,
+      "from": 399.3,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8035,
+       "y_km": 8.7631,
+       "y": 4.14
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.2,
+      "s": 1.7,
+      "from": 175.7,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.1,
+      "s": 6.3,
+      "from": 179.5,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.1,
+      "s": 6.1,
+      "from": 188.6,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.1,
+      "s": 5.8,
+      "from": 197.3,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.1,
+      "s": 5.6,
+      "from": 206.5,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc3",
+      "b": "prop:prop7:0",
+      "cm": 7.1,
+      "s": 4.6,
+      "from": 215.5,
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.611,
+       "y": 4.81
+      },
+      "names": [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc3",
+      "cm": 7,
+      "s": 0.2,
+      "from": 288.5,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.9818,
+       "y_km": 6.6107,
+       "y": 4.25
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 6.2,
+      "s": 0.2,
+      "from": 288.4,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.982,
+       "y_km": 6.6109,
+       "y": 4.25
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc8",
+      "cm": 5.2,
+      "s": 0.2,
+      "from": 288.4,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.9814,
+       "y_km": 6.6105,
+       "y": 4.25
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_kripi"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 9,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_the_old_kings_gifts": {
+    "status": "passed",
+    "stage": "the_ghat",
+    "sim_s": 182,
+    "total": 7,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 6,
+      "seconds": 70.5,
+      "worstCm": 174.8,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc5",
+       "b": "ground",
+       "cm": 174.8,
+       "s": 31.3,
+       "from": 38.8,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "listen",
+       "cine": false,
+       "where": {
+        "x_km": 8.9978,
+        "y_km": 9.4996,
+        "y": 6.28
+       },
+       "names": [
+        "npc_bhima",
+        "ground"
+       ]
+      }
+     },
+     "mount/prop": {
+      "count": 1,
+      "seconds": 2.2,
+      "worstCm": 25.9,
+      "worst": {
+       "type": "mount/prop",
+       "a": "prop:prop9:0",
+       "b": "solid",
+       "cm": 25.9,
+       "s": 2.2,
+       "from": 73.8,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "the_road",
+       "cine": false,
+       "where": {
+        "x_km": 8.9991,
+        "y_km": 9.607,
+        "y": 5.79
+       },
+       "names": [
+        "cart_ox_gifts",
+        "solid"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1819,
+     "hidden": 210,
+     "dark": 2
+    },
+    "events": [
+     {
+      "type": "mount/prop",
+      "a": "prop:prop9:0",
+      "b": "solid",
+      "cm": 25.9,
+      "s": 2.2,
+      "from": 73.8,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_road",
+      "cine": false,
+      "where": {
+       "x_km": 8.9991,
+       "y_km": 9.607,
+       "y": 5.79
+      },
+      "names": [
+       "cart_ox_gifts",
+       "solid"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 7
+ },
+ "checks": [
+  {
+   "name": "m_ch03_the_new_border: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_the_old_kings_gifts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch03_the_new_border": [
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.2,
+      1.7,
+      "ambush"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.1,
+      6.3,
+      "ambush"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.1,
+      6.1,
+      "ambush"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.1,
+      5.8,
+      "ambush"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.1,
+      5.6,
+      "ambush"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_ashvatthama",
+       "ox_cart_household_x2"
+      ],
+      7.1,
+      4.6,
+      "ambush"
+     ]
+    ],
+    "ch18_the_old_kings_gifts": [
+     [
+      "mount/prop",
+      [
+       "cart_ox_gifts",
+       "solid"
+      ],
+      25.9,
+      2.2,
+      "the_road"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 105,
+ "passes": 4,
+ "failed": true
+}
