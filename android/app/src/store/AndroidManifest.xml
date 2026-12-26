@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Play Store build's own lines, merged over src/main/AndroidManifest.xml (app/build.gradle, -Pstore).
+     appCategory game: the app is listed as a game, and Android 16 then keeps it in landscape on tablets too.
+     enableOnBackInvokedCallback false: an app made for Android 16 gets no onBackPressed any more; the game's own Back
+       (close a panel, pause) needs it (MainActivity.onBackPressed), so the old way is kept.
+     MetricsOptOut: the WebView sends no usage counts about this app to Google (docs/release/04-privacy.md).
+     usesCleartextTraffic is not set here: "Play together" decides that in the main manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:appCategory="game"
+        android:enableOnBackInvokedCallback="false">
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+    </application>
+</manifest>
