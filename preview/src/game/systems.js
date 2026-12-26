@@ -1044,12 +1044,12 @@ export class MissionWorld {
     const put = (n, m, s) => { const p = g.onGround(hero.clone().addScaledVector(dir, m).add(V(-dir.z * s, 0, dir.x * s))); n.task = null; this.moveThing(n, p); return p; };
     const dist = Number(P(d, 'distance_m')) || 14; const at = put(x, dist, 0); at.y = Math.max(at.y, WATER_Y - 0.35); this.moveThing(x, at);
     [].concat(P(d, 'beside') || []).forEach((id, i) => { for (const n of this.entities(id)) put(n, dist + 0.6, (i % 2 ? -1 : 1) * 1.5); });
-    if (this.isProp(x) && /mugger|crocodile/.test(x.model)) {
+    const croc = this.isProp(x) && /mugger|crocodile/.test(x.model); if (croc) {
       const c = plainProp('mugger'); c.position.copy(x.pos).setY(Math.max(at.y, WATER_Y - MUGGER_DEEP)).sub(x.obj.position); c.rotation.y = Math.atan2(-dir.x, -dir.z) + 0.9; x.obj.clear(); x.obj.add(c);
     }
     // the whole back of the beast is the target: three round marks along it (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [0, 1, -1].map((i) => {
-      const m = new THREE.Object3D(); m.position.copy(at).add(V(-dir.z * 0.75 * i, -1.0, dir.x * 0.75 * i)); g.root.add(m); return { id: 'shot_at_' + i, mesh: m, pos: m.position.clone(), temp: true };
+      const m = new THREE.Object3D(); m.position.copy(at).add(V(-dir.z * 0.75 * i, -1.0, dir.x * 0.75 * i)); g.root.add(m); return { id: 'shot_at_' + i, mesh: m, pos: m.position.clone(), temp: true, straight: croc ? 28 : undefined };
     });
     this.targetSpot = hero.clone(); this.targetsFor = d.id; g.state.yaw = g.state.camYaw = Math.atan2(dir.x, dir.z);
   }

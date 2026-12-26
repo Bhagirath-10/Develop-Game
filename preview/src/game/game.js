@@ -1110,8 +1110,9 @@ export class Game {
     const speed = 14 + 28 * draw; const from = this.launchPoint();
     const at = this.aimOverride ? this.aimOverride() : this.aimPoint();
     // the straw targets of a bow lesson or a contest, up to 20 m: the arrow comes to the point he aims at (it fell 0.6 m on 15 m, and who
-    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird of the test
-    const near = !this.aimOverride && this.arch && this.aimedAt && (this.aimedAt.kind === 'straw' || (this.aimedAt.kind === 'bird' && /bird/.test(this.arch.target || ''))) && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
+    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird of the test;
+    // but the crocodile that holds Drona, 22 m out: one arrow, "Aim at the crocodile", and the point on it always missed (straight: systems.js)
+    const near = !this.aimOverride && this.arch && this.aimedAt && (this.aimedAt.kind === 'straw' || (this.aimedAt.kind === 'bird' && /bird/.test(this.arch.target || ''))) && from.distanceTo(at) <= (this.aimedAt.straight ?? (/^shot_at_/.test(this.aimedAt.id) ? 0 : 20));
     const dir = this.aimOverride || near ? aimDirection(from, at, near ? 42 : speed) : at.sub(from).normalize();
     return { from, vel: dir.multiplyScalar(speed) };
   }
@@ -1149,7 +1150,7 @@ export class Game {
   }
   arrowTargets() {
     const out = [];
-    for (const s of this.straw) out.push({ id: s.id, kind: 'straw', centre: this.sceneOf(s.pos).add(V(0, 1.25, 0)), radius: 0.62, attach: s.mesh });
+    for (const s of this.straw) out.push({ id: s.id, kind: 'straw', centre: this.sceneOf(s.pos).add(V(0, 1.25, 0)), radius: 0.62, attach: s.mesh, straight: s.straight });
     if (this.bird && this.bird.bird) {
       const b = this.bird.bird; this.root.updateMatrixWorld(true);
       const head = b.userData.head;
