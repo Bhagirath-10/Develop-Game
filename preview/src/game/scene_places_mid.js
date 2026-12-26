@@ -84,22 +84,28 @@ function pavilion(T, x, z, ry, cloth = K.white, band = K.red, r = 3.4) {
   });
 }
 // a camp: king's tents on the north, rows of tents on both sides, the horse line, fires, arms, water, carts.  pal: its colours
+// (what would stand in the river is left out, and who would sit there: at Kampilya a third of the camp stood in the water)
+const dry = (T, x, z, r) => T.sea === undefined || [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].every(([a, b]) => T.y(x + a, z + b) > T.sea + 0.05);
+const FIRES = [[-10.5, 1.5], [10.5, -4], [-5.5, 13]];
 function camp(T, pal, cars = 2) {
-  const [a, b, c] = pal; pavilion(T, 0, -19, 0, K.white, a, 4); pavilion(T, -11.5, -16.5, 0.35, K.white, b, 3.1); pavilion(T, 11.5, -16.5, -0.35, c, K.white, 3.1);
-  for (const [x, z, ry, k] of [[-17, -6.5, 1.57, a], [-17.4, 1, 1.57, b], [-17, 8.5, 1.57, a], [17, -6.5, -1.57, b], [17.4, 1, -1.57, c], [-24.5, -11, 1.4, b], [-25, 4.5, 1.57, c], [24.6, -9.5, -1.4, a], [-9, 18, PI - 0.3, a], [-2.4, 20, PI, c], [-23, 15, 2.2, a]]) ridge(T, x, z, ry, K.white, k);
-  for (const x of [-6.4, 6.4]) T.flag(x, -13.4, 7.2, x < 0 ? a : b, 2.4); T.flag(-13.4, 5, 5.2, b, 1.7); T.flag(13.4, 5, 5.2, c, 1.7);
-  for (const [x, z] of [[-10.5, 1.5], [10.5, -4], [-5.5, 13]]) { T.fire(x, z, 0.5); for (const k of [-0.35, 0.35]) T.stick(C.dark, [x + k * 1.6, T.y(x, z), z], [x, T.y(x, z) + 1.05, z], 0.025, 0.02, 5); T.thing('jar', x, z, 0, T.y(x, z) + 0.45, C.dark); T.thing('logs', x + 1.9, z + 0.6, 0.4); }
-  T.arms(-7.2, -11.2, 0.2, 9); T.arms(7.4, -11.2, -0.2, 9);
+  const [a, b, c] = pal; for (const [x, z, ry, k, l, r] of [[0, -19, 0, K.white, a, 4], [-11.5, -16.5, 0.35, K.white, b, 3.1], [11.5, -16.5, -0.35, c, K.white, 3.1]]) if (dry(T, x, z, r)) pavilion(T, x, z, ry, k, l, r);
+  for (const [x, z, ry, k] of [[-17, -6.5, 1.57, a], [-17.4, 1, 1.57, b], [-17, 8.5, 1.57, a], [17, -6.5, -1.57, b], [17.4, 1, -1.57, c], [-24.5, -11, 1.4, b], [-25, 4.5, 1.57, c], [24.6, -9.5, -1.4, a], [-9, 18, PI - 0.3, a], [-2.4, 20, PI, c], [-23, 15, 2.2, a]]) if (dry(T, x, z, 3)) ridge(T, x, z, ry, K.white, k);
+  for (const [x, z, h, k, l] of [[-6.4, -13.4, 7.2, a, 2.4], [6.4, -13.4, 7.2, b, 2.4], [-13.4, 5, 5.2, b, 1.7], [13.4, 5, 5.2, c, 1.7]]) if (dry(T, x, z, 0.3)) T.flag(x, z, h, k, l);
+  for (const [x, z] of FIRES) { if (!dry(T, x, z, 1.9)) continue; T.fire(x, z, 0.5); for (const k of [-0.35, 0.35]) T.stick(C.dark, [x + k * 1.6, T.y(x, z), z], [x, T.y(x, z) + 1.05, z], 0.025, 0.02, 5); T.thing('jar', x, z, 0, T.y(x, z) + 0.45, C.dark); T.thing('logs', x + 1.9, z + 0.6, 0.4); }
+  for (const [x, ry] of [[-7.2, 0.2], [7.4, -0.2]]) if (dry(T, x, -11.2, 1.2)) T.arms(x, -11.2, ry, 9);
   // the horse line on the south-east
-  T.stick(C.wood, [11.5, T.y(11.5, 14) + 0.95, 14], [21.5, T.y(21.5, 14) + 0.95, 14], 0.04); for (const x of [11.5, 15, 18.4, 21.5]) T.stick(C.wood, [x, T.y(x, 14) - 0.1, 14], [x, T.y(x, 14) + 1.05, 14], 0.055);
-  for (let i = 0; i < 4; i++) T.beast('horse', 12.7 + i * 2.5, 15.4, PI + 0.08 * (i % 3 - 1), i % 2); T.beast('bullock', 24, 8.5, -1.2, 1);
-  for (let i = 0; i < 5; i++) T.thing('bundle', 12.4 + i * 1.7, 12.9, 0.3 * i); T.thing('hay', 23.6, 12.6); T.thing('hay', 24.3, 13.5, 1);
-  for (let i = 0; i < 6; i++) T.thing('jar', -13.6 + (i % 3) * 0.55, -2.4 + Math.floor(i / 3) * 0.55, i, null, i % 2 ? C.clay : C.dark); for (let i = 0; i < 4; i++) T.thing('sack', 13.2 + (i % 2) * 0.6, 3 + Math.floor(i / 2) * 0.6, i); T.thing('chest', -4.4, -15.2, 0.3); T.thing('rolls', 4.2, -15.4, 0.2);
-  if (cars) T.chariot(21, 6.5, -1.9); if (cars > 1) T.chariot(-20.5, 21, 0.7, true);
+  if ([11.5, 16.5, 21.5].every((x) => dry(T, x, 14.4, 1.8))) {
+    T.stick(C.wood, [11.5, T.y(11.5, 14) + 0.95, 14], [21.5, T.y(21.5, 14) + 0.95, 14], 0.04); for (const x of [11.5, 15, 18.4, 21.5]) T.stick(C.wood, [x, T.y(x, 14) - 0.1, 14], [x, T.y(x, 14) + 1.05, 14], 0.055);
+    for (let i = 0; i < 4; i++) T.beast('horse', 12.7 + i * 2.5, 15.4, PI + 0.08 * (i % 3 - 1), i % 2);
+    for (let i = 0; i < 5; i++) T.thing('bundle', 12.4 + i * 1.7, 12.9, 0.3 * i);
+  }
+  if (dry(T, 24, 8.5, 1.2)) T.beast('bullock', 24, 8.5, -1.2, 1); if (dry(T, 24, 13, 1.2)) { T.thing('hay', 23.6, 12.6); T.thing('hay', 24.3, 13.5, 1); }
+  if (dry(T, -13, -2.1, 1)) for (let i = 0; i < 6; i++) T.thing('jar', -13.6 + (i % 3) * 0.55, -2.4 + Math.floor(i / 3) * 0.55, i, null, i % 2 ? C.clay : C.dark); if (dry(T, 13.5, 3.3, 0.8)) for (let i = 0; i < 4; i++) T.thing('sack', 13.2 + (i % 2) * 0.6, 3 + Math.floor(i / 2) * 0.6, i); if (dry(T, -4.4, -15.2, 0.5)) T.thing('chest', -4.4, -15.2, 0.3); if (dry(T, 4.2, -15.4, 0.5)) T.thing('rolls', 4.2, -15.4, 0.2);
+  if (cars && dry(T, 21, 6.5, 1.8)) T.chariot(21, 6.5, -1.9); if (cars > 1 && dry(T, -20.5, 21, 1.8)) T.chariot(-20.5, 21, 0.7, true);
 }
 const campPeople = (T) => {
-  for (const [x, z] of [[-10.5, 1.5], [10.5, -4], [-5.5, 13]]) for (let i = 0; i < 4; i++) { const a = i * 1.35 + x; T.watch(x + Math.cos(a) * 1.8, z + Math.sin(a) * 1.8, x, z, ['sit', 'cook', 'sit', 'talk'][i]); }
-  for (const [x, z, a, k] of [[-3.2, -13.2, 0, 'spear_guard'], [3.2, -13.2, 0, 'spear_guard'], [14.6, 12.2, 0.2, 'tend'], [19, 12.1, 0.1, 'carry'], [-12.6, 9.5, 1.2, 'talk'], [-11.4, 10, -1.9, 'listen'], [-13.4, -1, 0.9, 'carry_pot']]) T.seat(x, z, a, k);
+  for (const [x, z] of FIRES) if (dry(T, x, z, 1.9)) for (let i = 0; i < 4; i++) { const a = i * 1.35 + x; T.watch(x + Math.cos(a) * 1.8, z + Math.sin(a) * 1.8, x, z, ['sit', 'cook', 'sit', 'talk'][i]); }
+  for (const [x, z, a, k] of [[-3.2, -13.2, 0, 'spear_guard'], [3.2, -13.2, 0, 'spear_guard'], [14.6, 12.2, 0.2, 'tend'], [19, 12.1, 0.1, 'carry'], [-12.6, 9.5, 1.2, 'talk'], [-11.4, 10, -1.9, 'listen'], [-13.4, -1, 0.9, 'carry_pot']]) if (dry(T, x, z, 0.5)) T.seat(x, z, a, k);
 };
 // a hay stack: a round body, a pointed cap, a pole
 const stack = (T, x, z, k = 1) => {          // a rick of straw: a bulging round body, combed layers, a cap tied down with ropes, straw on the ground
