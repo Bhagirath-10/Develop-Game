@@ -888,7 +888,7 @@ export class Game {
   // the middle of a fight that is a goal itself; one who lies there beaten only when no other one of them is up
   wantsTalk(n, goals = this.talkGoals()) {
     const c = this.runner.ctx; if (!c || !goals.length || n.dead || n.gone) return false;
-    const is = (o, x) => c.matches(o.def.target, x.id, x.npcId, null), foe = () => !n.down && this.sys.activeDefeat().some((o) => this.sys.defeatEntities(o.def).includes(n));
+    const is = (o, x) => c.matches(o.def.target, x.id, x.npcId, null) && !(o.had && o.had(x.id)), foe = () => !n.down && this.sys.activeDefeat().some((o) => this.sys.defeatEntities(o.def).includes(n));
     return goals.some((o) => is(o, n) && !(n.down && [...this.npcs.values()].some((x) => x !== n && !x.down && !x.dead && !x.gone && !x.retired && is(o, x))) && (o.def.type === 'talk_to' || !foe()));
   }
   // the story goes on with somebody who was beaten down (the chief at the ford comes with his hands joined): he is up again

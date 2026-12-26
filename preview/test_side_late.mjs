@@ -84,7 +84,7 @@ for (const [n, p] of plays.entries()) {
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
     // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
-    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
+    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f === 'passed') g.runner.log.markPassed(v, { test: true }); else if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
     // the land is that of the mission's own chapter before he comes there: the camps of the war have their tents from
     // chapter 13 on, and a camp once made without them stayed an empty field (the page itself starts in chapter 1)
     await page.evaluate((c) => { const g = window.__preview.game._game, n = c || (/^(story|prep|deed)$/.test(g.def.kind) ? g.def.chapter : 0); if (n) g.progress.chapter = Number(n); }, (p.flags.find(([f]) => f === 'chapter') || [])[1] || 0);
@@ -99,7 +99,7 @@ for (const [n, p] of plays.entries()) {
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw, trace, tap }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
-        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.bus.on('StageStarted', () => { const I = g.hub.inventory; if (I.nishka() < Number(v)) I.addNishka(Number(v) - I.nishka()); }); else if (f === 'seen') g.bus.on('StageStarted', () => g.runner.ctx.setFlag(v, true)); else if (f === 'plan') { const [c, x] = v.split('.'); (ap.opts.plan = ap.opts.plan || {})[c] = x; } else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.bus.on('StageStarted', () => { const I = g.hub.inventory; if (I.nishka() < Number(v)) I.addNishka(Number(v) - I.nishka()); }); else if (f === 'passed') continue; else if (f === 'seen') g.bus.on('StageStarted', () => g.runner.ctx.setFlag(v, true)); else if (f === 'plan') { const [c, x] = v.split('.'); (ap.opts.plan = ap.opts.plan || {})[c] = x; } else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
