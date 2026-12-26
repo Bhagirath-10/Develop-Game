@@ -117,15 +117,21 @@ export class Market {
     // (the town made again, a scene's things were put into it: a stall that is still there keeps its people; they all went and others came, before his eyes)
     for (const [k, s] of this.sites) { const T = C.tiles.get(s.tk); if (T && T !== s.t && T.done && T.stalls && T.stalls.some((q) => keyOf(q) === k)) { s.t = T; for (const p of s.people) this.claim(p); }
       const d = R.hyp(s.x - hx, s.y - hy), gone = !T || (T !== s.t && T.done); if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
-    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : 1), 0);
-    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome--; if (made >= (fresh ? 99 : 3) || (this.people.length >= this.most() && !this.spare(hx, hy))) break; const site = this.site(s); this.sites.set(k, site); made++; }
+    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); const yaw = C.state.yaw, fx = Math.sin(yaw), fy = -Math.cos(yaw), keeps = (s) => ((s.x - hx) * fx + (s.y - hy) * fy > -4 ? 3 : 1);
+    this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : keeps(s)), 0);
+    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome -= keeps(s); if (made >= (fresh ? 99 : 3)) break; if (!fresh) for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
     // open or closed: changed where nobody looks, or when the picture is new
-    const open = this.open(); for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) this.set(s, open);
+    // (as with new ones: each keeps places for those still to change.  In the morning the first dozen took all the places, and the stalls from 75 m on stood open with goods and nobody for the whole day)
+    const open = this.open(), turn = []; for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) { s.d = R.hyp(s.x - hx, s.y - hy); turn.push(s); this.toCome += keeps(s); }
+    for (const s of turn.sort((a, b) => a.d - b.d)) { this.toCome -= keeps(s); for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; this.set(s, open); }
     // (the trade system's own stalls came in after ours)
     const E = this.C.g.economy; if (E && E.built && !this.eco) { this.eco = true; for (const [k, s] of this.sites) if (this.traders(s.x, s.y, 3.6)) { this.drop(s); this.sites.delete(k); } for (const p of [...this.people]) if (this.traders(p.x, p.y, 3)) this.gone(p); } if (E && !E.built) this.eco = false;
   }
-  // a stall's seller goes before buyers: the farthest buyer nobody sees makes room for him
+  // a stall's seller goes before buyers: the farthest buyer nobody sees makes room for him.  And for its buyers: a stall gets its
+  // people once, at the street's far end; all places were taken by the stalls round where he came, and he rode past sellers alone.
+  // So every stall still to come keeps places (findSites: three where he looks, the seller's behind him), and one that comes in
+  // later may take those of four behind him
   spare(hx, hy) { let far = null, fd = 0; for (const p of this.people) { if (p.role !== 'buyer' || p.n || (!this.fresh() && this.sees(p.x, p.y))) continue; const d = R.hyp(p.x - hx, p.y - hy); if (d > fd) { fd = d; far = p; } } if (far) this.gone(far); return !!far; }
   fresh() { const C = this.C; return C.t < C.fillUntil || (C.o.playing && !C.o.playing()); }
   rebase(x, y) { this.force = true; this.bx = Math.round(x); this.by = Math.round(y); this.based = true; for (const g of this.goods) this.lay(g); }

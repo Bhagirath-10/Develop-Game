@@ -276,6 +276,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     this.offT = 0; this.cineStage(); if (this.t < this.fillUntil) this.sightT = -9;
     this.nearPosts(); this.field(); this.load(); this.gather(dt); this.folk.frame(dt); this.crew(dt);
     for (const n of this.live) this.act(n, dt);
+    for (const n of this.live) if (n.tl.mode === 'flee' || n.tl.mode === 'stepping' || n.tl.mode === 'dodge') this.apart(n);
     // blows, bumps and the horse are for those on their feet
     const feet = this.feet || (this.feet = []); feet.length = 0; for (const n of this.live) if (!n.sitting && !n.squat) feet.push(n);
     this.sub = feet; this.bumps(dt); this.giveWay(); this.sub = null;
@@ -574,6 +575,16 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       p.taken = n; n.tl.post = p; n.tl.path.push(b); return true;
     }
     return false;
+  }
+
+  // he who runs from a fight or springs aside for a horse looks at nobody: where his way crosses another's he passes beside him (0.5 m), not through.  Only the
+  // runner gives way (one who stands afraid stays where he is), and not into a wall or the hero
+  apart(n) {
+    const p = n.obj.position, hp = this.state.pos, ride = this.riding() ? 1.3 : 0.55; for (const m of this.live) {
+      if (m === n) continue; const q = m.obj.position; let x = p.x - q.x, z = p.z - q.z; const d = R.hyp(x, z); if (d >= 0.5) continue; if (d < 0.01) { x = 0.01; z = 0; }
+      const a = Math.atan2(x, z) + 0.4; _p.set(q.x + Math.sin(a) * 0.51, p.y, q.z + Math.cos(a) * 0.51); if (flat(_p, hp) < ride && flat(_p, hp) < flat(p, hp)) continue;
+      const w = this.net.room(this.wx(_p), this.wy(_p)); if (w > 0.28 || w >= this.net.room(this.wx(p), this.wy(p))) { p.x = _p.x; p.z = _p.z; }
+    }
   }
 
   // ---------------------------------------------------------------- what each does this frame
