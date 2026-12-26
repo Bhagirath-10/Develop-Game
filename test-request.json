@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "war_camps-1",
+   "file": "test_war_camps.mjs",
+   "env": {
+    "PICS": "1"
+   }
+  }
+ ]
+}
