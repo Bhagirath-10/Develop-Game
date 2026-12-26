@@ -380,6 +380,12 @@
       "id": "gate_wait",
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "walk_to",
+          "location": "loc_upaplavya_hall"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_jeers"
         }
@@ -419,6 +425,13 @@
       "id": "the_message",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta",
+          "location": "loc_upaplavya_gate"
+        },
         {
           "do": "set_time",
           "hour": 18

@@ -993,6 +993,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "bahu",
+          "task": "idle"
+        },
+        {
           "do": "set_time",
           "hour": 7
         },
