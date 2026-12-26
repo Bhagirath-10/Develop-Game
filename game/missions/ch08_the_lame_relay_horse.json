@@ -10,7 +10,7 @@
   "summary": {
     "key": "m.ch08_the_lame_relay_horse.summary",
     "en": "One of the relay horses Bhanu rode in the race from Magadha came back lame, and the relay master of the Doab wants it mended or paid for. Get a salve from the physician, ride out to the station, treat the horse yourself, and settle who pays for a year of a horse.",
-    "hi": "मगध से होड़ में भानु ने जिन डाक-घोड़ों की सवारी की, उनमें से एक लंगड़ा लौटा, और दोआब की डाक-चौकी का मुखिया चाहता है कि उसका इलाज हो या दाम मिले। वैद्य से लेप लो, चौकी तक जाओ, ख़ुद घोड़े का इलाज करो, और तय करो कि एक घोड़े के एक साल का दाम कौन देगा।"
+    "hi": "मगध से होड़ में भानु ने जिन डाक-घोड़ों की सवारी की, उनमें से एक लंगड़ा लौटा, और दोआब की दूत-पड़ाव का मुखिया चाहता है कि उसका इलाज हो या दाम मिले। वैद्य से लेप लो, चौकी तक जाओ, ख़ुद घोड़े का इलाज करो, और तय करो कि एक घोड़े के एक साल का दाम कौन देगा।"
   },
   "chapter": 8,
   "kingdom": "kuru",
@@ -135,6 +135,7 @@
             "en": "Go to the horse physician in the market lane.",
             "hi": "बाज़ार की गली में घोड़ों के वैद्य के पास जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_market_lane",
           "radius_m": 8
         },
@@ -180,7 +181,7 @@
         {
           "do": "spawn_npc",
           "id": "lame_horse",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_riding_bay",
           "location": "loc_doab_relay"
         },
@@ -196,13 +197,11 @@
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.to_relay",
             "en": "Ride to the courier relay station of the Doab.",
-            "hi": "दोआब की डाक-चौकी जाओ।"
+            "hi": "दोआब की दूत-पड़ाव जाओ।"
           },
           "location": "loc_doab_relay",
           "radius_m": 15,
-          "params": {
-            "fast_travel_after_km": 4
-          }
+          "params": { "fast_travel_after_km": 4, "cut_to_m": 150 }
         },
         {
           "id": "see_master",
@@ -210,7 +209,7 @@
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.see_master",
             "en": "Find the relay master.",
-            "hi": "डाक-चौकी के मुखिया को ढूँढो।"
+            "hi": "दूत-पड़ाव के मुखिया को ढूँढो।"
           },
           "target": "npc_x_relay_master",
           "location": "loc_doab_relay",
@@ -242,6 +241,7 @@
           "do": "play_dialogue",
           "conversation": "c_horn"
         },
+        { "do": "start_timer", "timer": "halter_fast", "seconds": 40 },
         {
           "do": "set_npc_task",
           "id": "lame_horse",
@@ -254,19 +254,21 @@
           "type": "follow",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.catch_horse",
-            "en": "A courier gallops in blowing his horn, and the lame horse bolts on its bad leg. Catch its halter before it breaks down for good.",
-            "hi": "एक हरकारा सींग बजाता हुआ सरपट आता है, और लँगड़ा घोड़ा अपनी ख़राब टाँग पर भाग खड़ा होता है। हमेशा के लिए टूटने से पहले उसकी लगाम पकड़ो।"
+            "en": "The lame horse bolts! Catch its halter.",
+            "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
           },
-          "target": "npc_s_ashvapala",
+          "target": "npc_horse_riding",
           "location": "loc_doab_road_bend",
           "radius_m": 6,
           "params": {
-            "catch": true,
-            "lose_distance_m": 150,
+            "catch_m": 3,
+            "head_start_m": 40,
+            "lose_distance_m": 110,
             "lost_flag": "ch08.lr_horse_gone"
           }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "lame_horse", "task": "idle" }, { "do": "stop_timer", "timer": "halter_fast" }],
       "fail": [
         {
           "id": "horse_gone",
@@ -296,21 +298,44 @@
       "objectives": [
         {
           "id": "walk_horse",
-          "type": "wait",
+          "type": "escort",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.walk_horse",
-            "en": "Walk the horse slowly to the station well and back.",
-            "hi": "घोड़े को धीरे-धीरे चौकी के कुएँ तक टहलाकर लाओ।"
+            "en": "Lead the horse back to the station, slowly.",
+            "hi": "घोड़े को धीरे-धीरे वापस चौकी तक ले चलो।"
           },
-          "optional": true,
-          "location": "loc_doab_station_well",
-          "radius_m": 5,
-          "params": {
-            "seconds": 15,
-            "activity": "walk_horse"
-          }
+          "target": "npc_horse_riding",
+          "location": "loc_doab_relay",
+          "radius_m": 8,
+          "params": { "max_gap_m": 25, "cut_to_m": 150 }
         }
       ],
+      "next": "horse_thieves"
+    },
+    {
+      "id": "horse_thieves",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "horse_thieves_1", "npc": "npc_x_horse_thief_tall", "model": "bandit", "location": "loc_doab_relay" },
+        { "do": "spawn_npc", "id": "horse_thieves_2", "npc": "npc_x_horse_thief_old", "model": "bandit", "location": "loc_doab_relay_east" },
+        { "do": "set_npc_task", "id": "horse_thieves", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_horse_thieves" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_horse_thieves",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.stop_horse_thieves",
+            "en": "Stop the horse thieves. No killing (2).",
+            "hi": "घोड़ा-चोरों को रोको। मारना नहीं (2)।"
+          },
+          "target": "obj_horse_thieves",
+          "count": 2,
+          "params": { "nonlethal": true, "count_kills_in": "thieves_killed" }
+        }
+      ],
+      "fail": [],
       "next": "settle"
     },
     {
@@ -324,10 +349,17 @@
             "en": "Settle who pays for the horse.",
             "hi": "तय करो कि घोड़े का दाम कौन देगा।"
           },
+          "target": "npc_x_relay_master",
           "params": {
             "conversation": "c_master"
           }
-        },
+        }
+      ],
+      "next": "the_word"
+    },
+    {
+      "id": "the_word",
+      "objectives": [
         {
           "id": "watch_end",
           "type": "watch_cutscene",
@@ -394,7 +426,7 @@
           "text": {
             "key": "d.ch08_the_lame_relay_horse.c_brief.1",
             "en": "The relay master of the Doab has sent a runner to me. To me! About a horse.",
-            "hi": "दोआब के डाक-चौकी के स्वामी ने मेरे पास धावक भेजा है। मेरे पास! एक घोड़े के लिए।"
+            "hi": "दोआब के दूत-पड़ाव के स्वामी ने मेरे पास धावक भेजा है। मेरे पास! एक घोड़े के लिए।"
           }
         },
         {
@@ -551,20 +583,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_horse_thieves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_master",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_horse_thieves.1",
+            "en": "Men at the horse line! Take them alive!",
+            "hi": "घोड़ों की कतार में आदमी! ज़िंदा पकड़ो!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
     {
-      "id": "walked",
+      "id": "quick_halter",
       "text": {
-        "key": "m.ch08_the_lame_relay_horse.medal.walked",
-        "en": "Walk the horse to the well and back.",
-        "hi": "घोड़े को कुएँ तक टहलाकर लाओ।"
+        "key": "m.ch08_the_lame_relay_horse.medal.quick_halter",
+        "en": "Catch the horse within 40 seconds.",
+        "hi": "40 सेकंड में घोड़े को पकड़ो।"
       },
-      "check": {
-        "type": "objective_done",
-        "objective": "walk_horse"
-      }
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "halter_fast" }] }
     },
     {
       "id": "own_purse",
@@ -641,6 +686,7 @@
     {
       "kind": "fact",
       "note": "There is no writing in the period (doc 02 B5): the relay master sends a runner, and debts are sent by word, not written."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the horse thieves at the relay station are our invention." }
   ]
 }
