@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_act_archery_contest.summary",
-    "en": "Three rounds on the range of the school of arms: still targets, a gourd swinging on a rope, and the teacher's old test, the eye of the wooden bird. Beat Kshema and the archers of the levy for a prize.",
-    "hi": "शस्त्र-पाठशाला के मैदान पर तीन दौर: स्थिर निशाने, रस्सी पर झूलती लौकी, और आचार्य की पुरानी परीक्षा, लकड़ी की चिड़िया की आँख। इनाम के लिए क्षेम और सेना के धनुर्धरों को हराओ।"
+    "en": "Straw targets, a gust off the river, a wooden bird's eye. Beat Kshema and the archers.",
+    "hi": "भूसे के निशाने, नदी का झोंका, चिड़िया की आँख। क्षेम और दूसरे धनुर्धरों को हराओ।"
   },
   "kingdom": "city",
   "tags": [
@@ -78,7 +78,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "rules",
   "stages": [
     {
@@ -168,32 +170,63 @@
     {
       "id": "swing",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_swing_gourd",
-          "model": "gourd_on_rope",
-          "location": "loc_school_range"
-        }
-      ],
+      "on_enter": [],
       "objectives": [
         {
           "id": "round2",
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round2",
-            "en": "Round two: five arrows at the gourd swinging on its rope.",
-            "hi": "दूसरा दौर: रस्सी पर झूलती लौकी पर पाँच बाण।"
+            "en": "Round two: five more arrows at the straw targets.",
+            "hi": "दूसरा दौर: भूसे के निशानों पर पाँच और बाण।"
           },
-          "target": "obj_swing_gourd",
+          "target": "obj_straw_targets",
           "count": 1,
           "minigame": "archery",
           "params": {
             "arrows": 5,
             "distance_m": 18,
-            "moving": "pendulum",
-            "swing_s": 2.5,
             "count_hits_in": "score"
+          }
+        }
+      ],
+      "next": "gust"
+    },
+    {
+      "id": "gust",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_act_archery_contest.h.gust",
+            "en": "A gust off the river. Aim into the wind.",
+            "hi": "नदी से झोंका। हवा की ओर निशाना साधो।"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gust"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gust_round",
+          "type": "hit_targets",
+          "target": "obj_straw_targets",
+          "count": 1,
+          "hud": {
+            "key": "m.side_act_archery_contest.o.gust_round",
+            "en": "Shoot-off in the gust: three arrows, one must hit.",
+            "hi": "झोंके में मुकाबला: तीन तीर, एक लगना ही चाहिए।"
+          },
+          "params": {
+            "arrows": 3,
+            "distance_m": 25,
+            "wind": 0.55,
+            "gusting": true,
+            "count_hits_in": "gust_hits",
+            "rings": true
           }
         }
       ],
@@ -228,8 +261,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round3",
-            "en": "Round three: one arrow at the eye of the wooden bird in the tree.",
-            "hi": "तीसरा दौर: पेड़ पर लकड़ी की चिड़िया की आँख पर एक बाण।"
+            "en": "Go closer. One arrow at the wooden bird's eye.",
+            "hi": "पास जाओ। लकड़ी की चिड़िया की आँख पर एक ही बाण।"
           },
           "target": "obj_wooden_bird",
           "count": 1,
@@ -329,8 +362,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_archery_contest.c_rules.1",
-            "en": "Three rounds. Straw, gourd, bird. Hits are counted, nothing else. Not your bow, not your father, not your excuses.",
-            "hi": "तीन दौर। भूसा, लौकी, चिड़िया। बस निशाने गिने जाते हैं, और कुछ नहीं। न तुम्हारा धनुष, न तुम्हारे पिता, न तुम्हारे बहाने।"
+            "en": "Three rounds. Straw, straw again, bird. Hits are counted, nothing else. Not your bow, not your father, not your excuses.",
+            "hi": "तीन दौर। भूसा, फिर भूसा, फिर चिड़िया। बस निशाने गिने जाते हैं, और कुछ नहीं। न तुम्हारा धनुष, न तुम्हारे पिता, न तुम्हारे बहाने।"
           }
         },
         {
@@ -365,8 +398,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_archery_contest.c_rules.5",
-            "en": "Blunt arrows only. Anyone who points one at a man goes home on a stretcher, by my hand.",
-            "hi": "केवल कुंद बाण। जो भी किसी आदमी की ओर बाण ताने, वह मेरे हाथ से डोली पर घर जाएगा।"
+            "en": "Blunt arrows only. Aim at a man, and you are carried home.",
+            "hi": "केवल कुंद बाण। किसी मनुष्य पर ताना, तो खाट पर घर जाओगे, मेरे हाथों।"
           }
         },
         {
@@ -374,8 +407,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_act_archery_contest.c_rules.6",
-            "en": "Good luck, brother. Not too much.",
-            "hi": "शुभकामनाएँ, भाई। बहुत ज़्यादा नहीं।"
+            "en": "Shoot well, brother. Not too well.",
+            "hi": "अच्छा निशाना लगाना, भाई। पर बहुत अच्छा नहीं।"
           }
         }
       ]
@@ -398,8 +431,8 @@
           "mood": "stern",
           "text": {
             "key": "d.side_act_archery_contest.c_between.2",
-            "en": "The gourd does not stand still for anyone. Shoot where it will be, not where it is.",
-            "hi": "लौकी किसी के लिए नहीं रुकती। वहाँ मारो जहाँ वह होगी, जहाँ है वहाँ नहीं।"
+            "en": "Now your arm is warm and you think it is easy. That is when an archer misses.",
+            "hi": "अब हाथ गरम है और तुम्हें सब आसान लगता है। धनुर्धर तभी चूकता है।"
           }
         }
       ]
@@ -488,6 +521,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_gust",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_archery_contest.c_gust.1",
+            "en": "The wind took my last arrow. Let us see it take yours.",
+            "hi": "हवा मेरा आख़िरी तीर ले गई। देखें तुम्हारा लेती है या नहीं।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -539,13 +588,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "gust_three",
+      "text": {
+        "key": "m.side_act_archery_contest.medal.gust_three",
+        "en": "All three arrows home in the gust.",
+        "hi": "झोंके में तीनों तीर निशाने पर।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "gust_hits",
+        "value": 3
+      }
     }
   ],
   "rewards": {
-    "xp": 40,
+    "xp": 60,
     "skill_xp": {
       "dhanus": 30
-    }
+    },
+    "nishka": 1
   },
   "outcomes": [
     {
@@ -624,6 +687,10 @@
     {
       "kind": "design",
       "note": "Places: loc_school_range = range of poi school_of_arms (Hastinapura); loc_school_tree_target = the tree at the end of the range used in ch01_school_of_arms."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a shoot-off in a river gust before the bird; a miss with all three fails the round (checkpoint)."
     }
   ]
 }
