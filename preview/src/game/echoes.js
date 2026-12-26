@@ -25,12 +25,13 @@ import { EW, ECHO_NAMES, RUMOURS } from './echoes_words.js';
 import { becauseExtra } from './endings.js';
 import { MW } from './memory_words.js';
 import { splitLine } from './player/social.js';
+import { withPlace } from './hindi.js';            // a place's name before "पर", "के पास" (its oblique form)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _v = new THREE.Vector3();
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const pickR = (a) => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
-const fill = (s, o) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const fill = (s, o) => (o && o.place != null ? withPlace(s, o.place) : String(s ?? '')).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // the weight of a deed (its sign: good or bad in the town's eyes)
 const CRIME_W = { strike_person: -2, down_person: -4, kill_person: -10, strike_guard: -3, down_guard: -5, kill_guard: -12, theft: -3, horse_theft: -4, trespass: -1 };
@@ -45,6 +46,7 @@ const CRIER_GAP = 80;           // s of free play between two lines of the crier
 const RETURN_GAP = 150;         // s between two people coming back
 
 for (const [k, v] of Object.entries(ECHO_NAMES)) if (!NAMES[k]) NAMES[k] = v;
+NAMES.npc_x_returner_man = NAMES.echo_spared; NAMES.npc_x_returner_woman = NAMES.echo_grateful;
 
 export class Echoes {
   constructor(g) {
@@ -149,9 +151,10 @@ export class Echoes {
   // or a world giver ('npc_bhishma'): one key for both, so the man he struck still will not talk to him in either body
   // (not for the roles, npc_a_townsman ...: one townsman struck is not every townsman)
   keysOf(a) {
-    if (typeof a === 'string') { const w = /^walker:([a-z]+)$/.exec(a) || /^npc_([a-z]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
+    // (a townsman of townsfolk.js, town_<work>_<name>, is one man as a walker and as a mission's npc_town_...)
+    if (typeof a === 'string') { const w = /^walker:([a-z]+|town_[a-z_]+)$/.exec(a) || /^npc_([a-z]+|town_[a-z_]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
     const ks = [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String);
-    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+)$/.exec(r) : /^npc_([a-z]+)$/.exec(r);
+    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+|town_[a-z_]+)$/.exec(r) : /^npc_([a-z]+|town_[a-z_]+)$/.exec(r);
     if (m) ks.push('person:' + m[1]);
     return ks;
   }
@@ -338,7 +341,9 @@ export class Echoes {
     if (this.ret) { this.stepReturn(s); return; }
     const st = this.st; const p = st.pending[0];
     if (!p || (!p.force && (st.t < p.due || st.t - st.retAt < RETURN_GAP))) return;
+    if (!p.force && this.g.offers && !this.g.offers.may('return')) return;             // one clock for the world's offers (comings.js)
     this.spawnReturner(p);
+    if (this.g.offers) this.g.offers.took('return');
   }
   spawnReturner(p) {
     const g = this.g; const hero = g.heroF0(); const yaw = g.state.camYaw ?? g.state.yaw;
@@ -346,7 +351,7 @@ export class Echoes {
     const r = p.dist || 12;
     const at = g.onGround(g.free(hero.clone().add(V(-Math.sin(yaw) * r, 0, -Math.cos(yaw) * r)), 5, 0.5));
     const warn = p.kind === 'warn';
-    const id = g.spawnNpc({ npcId: warn ? 'npc_o_bahu' : 'npc_o_shona', model: 'world', entityId: 'echo_ret_' + (++this.seq) });
+    const id = g.spawnNpc({ npcId: warn ? 'npc_x_returner_man' : 'npc_x_returner_woman', model: warn ? 'townsman' : 'townswoman', entityId: 'echo_ret_' + (++this.seq) });
     const n = g.npcs.get(id); if (!n) return;
     g.placeNpc(n, at); n.home = at.clone();
     this.ret = { id, p, age: 0, phase: 'come', speaker: warn ? 'echo_spared' : 'echo_grateful' };

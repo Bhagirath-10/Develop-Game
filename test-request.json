@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-roam-18-5-140-0-10",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "roam",
+    "THUMB_HOUR": "18.5",
+    "THUMB_MAX": "140",
+    "THUMB_STEP": "0",
+    "THUMB_EVERY": "10"
+   }
+  }
+ ]
+}
