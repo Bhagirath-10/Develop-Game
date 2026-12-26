@@ -498,6 +498,9 @@
       "id": "narayana",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "own_men_1", "npc": "npc_s_padati", "model": "soldier"},
+        {"do": "spawn_npc", "id": "own_men_2", "npc": "npc_s_padati", "model": "soldier"},
+        {"do": "spawn_npc", "id": "own_men_3", "npc": "npc_s_padati", "model": "soldier"},
         {
           "do": "despawn",
           "id": "drona"
@@ -571,13 +574,14 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.make_drop",
-            "en": "Make your men drop theirs (3 groups).",
-            "hi": "अपने आदमियों से उनके शस्त्र गिरवाओ (3 टोलियाँ)।"
+            "en": "Make three of your men drop theirs (3).",
+            "hi": "अपने तीन आदमियों से उनके शस्त्र गिरवाओ (3)।"
           },
-          "target": "npc_s_padati",
+          "target": "own_men",
           "count": 3,
           "time_limit_s": 30,
           "params": {
+            "each_once": true,
             "social_verb": "calm"
           }
         },
@@ -635,6 +639,7 @@
       "id": "dusk",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "own_men"},
         {"do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_pandava_camp"},
         {"do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_pandava_camp"},
         {"do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_pandava_camp"},
@@ -1146,8 +1151,8 @@
       "id": "all_down",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_p.medal.all_down",
-        "en": "Get all three groups of your men to drop their weapons in time.",
-        "hi": "अपने आदमियों की तीनों टोलियों से समय पर शस्त्र गिरवाओ।"
+        "en": "Get all three men to drop their weapons in time.",
+        "hi": "तीनों आदमियों से समय पर शस्त्र गिरवाओ।"
       },
       "check": {
         "type": "objective_done",

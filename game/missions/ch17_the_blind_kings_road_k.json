@@ -134,10 +134,31 @@
         },
         {
           "do": "spawn_npc",
-          "id": "drivers",
+          "id": "drivers_1",
           "npc": "npc_s_cart_driver",
           "model": "cart_drivers_x4",
-          "location": "loc_market_lane"
+          "location": "loc_market_lane_drivers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drivers_2",
+          "npc": "npc_s_cart_driver",
+          "model": "cart_drivers_x4",
+          "location": "loc_market_lane_drivers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drivers_3",
+          "npc": "npc_s_cart_driver",
+          "model": "cart_drivers_x4",
+          "location": "loc_market_lane_drivers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drivers_4",
+          "npc": "npc_s_cart_driver",
+          "model": "cart_drivers_x4",
+          "location": "loc_market_lane_drivers_two"
         },
         {
           "do": "spawn_npc",
@@ -160,9 +181,10 @@
             "en": "Most of the grooms have run away. Find drivers for the carts (4).",
             "hi": "अधिकतर साईस भाग गए हैं। गाड़ियों के लिए चालक खोजो (4)।"
           },
-          "target": "npc_s_cart_driver",
+          "target": "drivers",
           "location": "loc_market_lane",
-          "count": 4
+          "count": 4,
+          "params": { "each_once": true }
         },
         {
           "id": "widows",
@@ -223,7 +245,21 @@
       "on_enter": [
         {
           "do": "spawn_npc",
-          "id": "citizens",
+          "id": "citizens_1",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x30",
+          "location": "loc_hastinapura_palace_gate_west"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "citizens_2",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x30",
+          "location": "loc_hastinapura_palace_gate_west"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "citizens_3",
           "npc": "npc_a_townsman",
           "model": "mourning_citizens_x30",
           "location": "loc_hastinapura_palace_gate_west"
@@ -265,9 +301,10 @@
             "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
             "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
           },
-          "target": "npc_a_townsman",
+          "target": "citizens",
           "count": 3,
           "params": {
+            "each_once": true,
             "skill": "vak",
             "gentle": true
           }
@@ -318,6 +355,7 @@
       "id": "road_bandits",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "citizens"},
         { "do": "spawn_prop", "id": "obj_shrine_carts", "model": "caravan_carts_x3", "location": "loc_kurujangala_road_shrine" },
         {
           "do": "spawn_npc",

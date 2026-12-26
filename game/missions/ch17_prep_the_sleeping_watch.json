@@ -124,10 +124,31 @@
       "on_enter": [
         {
           "do": "spawn_npc",
-          "id": "sleepers",
+          "id": "sleepers_1",
           "npc": "npc_s_padati",
-          "model": "sleeping_soldiers_x30",
-          "location": "loc_pandava_camp"
+          "model": "soldier_asleep",
+          "location": "loc_pandava_camp_sleepers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sleepers_2",
+          "npc": "npc_s_padati",
+          "model": "soldier_asleep",
+          "location": "loc_pandava_camp_sleepers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sleepers_3",
+          "npc": "npc_s_padati",
+          "model": "soldier_asleep",
+          "location": "loc_pandava_camp_sleepers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sleepers_4",
+          "npc": "npc_s_padati",
+          "model": "soldier_asleep",
+          "location": "loc_pandava_camp_sleepers_two"
         },
         {
           "do": "spawn_npc",
@@ -156,10 +177,13 @@
             "en": "Splash water, argue, shame or bribe them. Find men who can still stay awake (4).",
             "hi": "पानी छिड़को, समझाओ, लज्जित करो या कुछ दो। ऐसे आदमी खोजो जो अब भी जाग सकें (4)।"
           },
-          "target": "npc_s_padati",
+          "target": "sleepers",
           "location": "loc_pandava_camp",
           "count": 4,
           "params": {
+            "each_once": true,
+            "verb": "wake",
+            "then_task": "follow_player",
             "late_after_s": 150,
             "late_flag": "ch17.watch_late",
             "skill": "vak",
@@ -210,6 +234,9 @@
     {
       "id": "p_test",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "sleepers", "task": "stand_guard" }
+      ],
       "objectives": [
         {
           "id": "test",

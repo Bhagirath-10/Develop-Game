@@ -89,7 +89,21 @@
         },
         {
           "do": "spawn_npc",
-          "id": "widows",
+          "id": "widows_1",
+          "npc": "npc_a_widow",
+          "model": "kuru_widows_x8",
+          "location": "loc_palace_corridor_women"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows_2",
+          "npc": "npc_a_widow",
+          "model": "kuru_widows_x8",
+          "location": "loc_palace_corridor_women"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows_3",
           "npc": "npc_a_widow",
           "model": "kuru_widows_x8",
           "location": "loc_palace_corridor_women"
@@ -141,9 +155,10 @@
             "en": "Quiet the wailing women in the corridor so the guest can pass (3).",
             "hi": "गलियारे में विलाप करती स्त्रियों को शांत करो ताकि अतिथि गुज़र सकें (3)।"
           },
-          "target": "npc_a_widow",
+          "target": "widows",
           "count": 3,
           "params": {
+            "each_once": true,
             "late_after_s": 90,
             "late_flag": "ch17.gn_calm_late",
             "skill": "vak",
@@ -157,6 +172,7 @@
       "id": "the_guest",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "widows"},
         {
           "do": "spawn_npc",
           "id": "vidura",

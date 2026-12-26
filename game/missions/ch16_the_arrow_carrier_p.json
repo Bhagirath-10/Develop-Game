@@ -505,10 +505,24 @@
         },
         {
           "do": "spawn_npc",
-          "id": "listeners",
+          "id": "listeners_1",
           "npc": "npc_s_padati",
-          "model": "soldiers_x3",
-          "location": "loc_pandava_council_tent"
+          "model": "soldier",
+          "location": "loc_pandava_council_tent_listeners"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "listeners_2",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_council_tent_listeners"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "listeners_3",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_council_tent_listeners"
         },
         {
           "do": "play_cutscene",
@@ -542,9 +556,10 @@
             "en": "Send away the soldiers who gather to listen (3).",
             "hi": "सुनने के लिए जुटे सैनिकों को भेज दो (3)।"
           },
-          "target": "npc_s_padati",
+          "target": "listeners",
           "count": 3,
           "params": {
+            "each_once": true,
             "social_verb": "calm"
           }
         },

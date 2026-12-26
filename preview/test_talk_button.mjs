@@ -3,6 +3,7 @@
 // that person to a hero who stands before him, also with somebody else standing a metre nearer; lying, asleep or beaten before.
 // Not only the first of them: a goal may mean several ("sleepers" stands for sleepers_1 to sleepers_5), and at each of them the button is the goal's
 // (it said "Talk" there, and the tap opened the menu of the street: nobody woke).
+// A goal that asks for N of them has N people there, and each counts once (one drunkard tapped four times was the four at the ring rope).  FEWER names the goals left as they are.
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
@@ -75,6 +76,7 @@ function enter(m, st, way) {
   }
   return W;
 }
+const FEWER = { 'ch05_the_potters_guests market_ears/listen': 'one knot of gossips, three pieces of news: a garland is sold between them', 'ch04_escort_to_varanavata the_road/send_home': 'optional, one mourner there: left for now, on the list', 'ch11_kirmiras_road_p with_the_exiles/send_home': 'optional, one townsman there: left for now, on the list' }, fewer = new Set(); let groups = 0;
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
@@ -82,6 +84,10 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     const at = `${m.id} ${st.id}/${g.id} (${g.type} ${g.target})`, W = enter(m, st, way), R = W.runner, no = (why) => bad.set(at, why);
     // what stands before it in the stage is done (its fights too), and its turn comes
     for (const o of st.objectives) { if (o === g) break; const t = R.tracker.active.find((x) => x.def.id === o.id); if (!t || o.optional || (g.optional && P(g, 'after') !== o.id)) continue; if (o.type === 'defeat' && st.complete_when !== 'any') for (const n of W.foes(o)) { n.down = true; if (n.task === 'fight_player') n.task = null; if (!mild(o)) { n.dead = true; W.fought.set(n.id, `${st.id}/${o.id}`); } } if (st.complete_when !== 'any') { t.state = 'done'; R.ctx.doneObjectives.add(o.id); } }
+    if (g.type === 'talk_to' && Number(g.count) > 1) {
+      const key = `${m.id} ${st.id}/${g.id}`, there = [...W.npcs.values()].filter((n) => !n.dead && R.ctx.matches(g.target, n.id, n.npcId, null)).length; groups++;
+      if (there < g.count || P(g, 'each_once') !== true) { if (FEWER[key]) fewer.add(key); else no(there < g.count ? `it asks for ${g.count} and ${there} stand there` : `it asks for ${g.count}, and one man tapped ${g.count} times is enough (params.each_once)`); }
+    }
     const o = R.tracker.active.find((x) => x.def.id === g.id); if (!o) continue; if (o.state === 'waiting') R.tracker.tick(0.01);
     for (let t = 0; t < 1; t += 0.1) { if (g.type !== 'talk_to' && !o.waits) break; R.tick(0.1); }
     if (g.type !== 'talk_to' && !(o.person && !o.started && P(g, 'at') == null)) { own++; continue; }          // (it begins by itself)
@@ -112,6 +118,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const far = bigButton(W.game, 'cart', [0, -5]); if (/took it/.test(far)) bad.set('a cart 5 m off', `the big button is "${far}"`); }
 fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
+if (!ONLY.length) for (const k of Object.keys(FEWER)) if (!fewer.has(k)) bad.set(k, 'has its people now: take it off FEWER');
 const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them (${fewer.size} left by name), ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
