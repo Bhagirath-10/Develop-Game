@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sightCut } from './sightcut.js';
-import { leafLight } from './feel_look.js';
+import { leafLight, farCalm } from './feel_look.js';
 
 const TAU = Math.PI * 2;
 function rand(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -207,6 +207,7 @@ TREE_MAT.onBeforeCompile = (sh) => {
         #endif
         lc = mix(lc, lc * vec3(1.22, 1.08, 0.72), smoothstep(0.75, 1.0, vLeaf.x * lt.g)); diffuseColor.rgb = lc * lt.rgb * (1.95 * vLeaf.x);
       }`);
+  farCalm(sh, { leaf: 'vLeaf.y < 0.5', normal: 'if ( farK > 0.0 && vLeaf.y < 0.5 ) normal = normalize( mix( normal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz + vec3( 0.0, 0.0, 0.35 ) ), 0.7 * farK ) );' });
 };
 TREE_MAT.customProgramCacheKey = () => 'trees';
 leafLight(TREE_MAT);
