@@ -100,10 +100,10 @@ async function sample(o, n = 8) {   // n: an even count
 // Only two frames drawn one after the other make a gap (a frame this loop missed would join two gaps into one).
 async function pace(o, secs) {
   return o.E(async (s) => {
-    const P = window.__preview, t = []; let d = P.drawn, was = P.quality().probing; const end = performance.now() + s * 1000;
-    while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); const free = P.quality().probing; if (P.drawn !== d) { t.push([P.drawn, P.drawnAt ?? performance.now(), free || was]); d = P.drawn; } was = free; }
-    const gaps = []; let free = 0; for (let i = 1; i < t.length; i++) if (t[i][0] === t[i - 1][0] + 1) { if (t[i][2] || t[i - 1][2]) free++; else gaps.push(t[i][1] - t[i - 1][1]); }          // (once after 8 s of play the game draws about 3 s without the cap, to see how fast the phone is: main.js, governor.probing; those gaps are not the cap's)
-    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null, gaps: gaps.length, free };
+    const P = window.__preview, t = []; let d = P.drawn; const end = performance.now() + s * 1000;
+    while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { t.push([P.drawn, P.drawnAt ?? performance.now()]); d = P.drawn; } }
+    const gaps = []; for (let i = 1; i < t.length; i++) if (t[i][0] === t[i - 1][0] + 1) gaps.push(t[i][1] - t[i - 1][1]);
+    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null, gaps: gaps.length };
   }, secs);
 }
 
@@ -247,7 +247,7 @@ if (part('battery')) {
   await page.screenshot({ path: path.join(OUT, 'battery_0_auto.png') }); report.shots.push('out/thermal/battery_0_auto.png');
   const mode = await E(() => { const P = window.__preview; return P.qualityMode('battery'); });
   const bat = await sample(o, 10); const batQ = await Q(); let batPace = await pace(o, 6);
-  for (let i = 0; i < 15 && batPace.gaps < 3; i++) batPace = await pace(o, 20);          // (too few gaps to judge the cap by, or all of them the probe's: once more, longer)
+  for (let i = 0; i < 15 && batPace.gaps < 3; i++) batPace = await pace(o, 20);          // (too few gaps to judge the cap by: once more, longer)
   await page.screenshot({ path: path.join(OUT, 'battery_1_on.png') }); report.shots.push('out/thermal/battery_1_on.png');
   report.battery = { auto: { ...auto, cap: autoQ.cap, buffer: autoQ.buffer, pace: autoPace }, battery: { ...bat, cap: batQ.cap, buffer: batQ.buffer, pace: batPace } };
   console.log('  auto   ', JSON.stringify(report.battery.auto));

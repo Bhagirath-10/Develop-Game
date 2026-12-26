@@ -988,6 +988,17 @@ export class MissionWorld {
   // a drawn thing the goal names ("hit the gourds", "light the three beacons"): its own pieces are the marks, and no straw men are set up (only those
   // counted, and who followed the words shot in vain).  It is brought before him like the device, 15 m at most: up to there a thumb hits what it aims at.
   // A beacon is dark until it is hit, then it burns and is no mark any more
+  // the riders "who come up after the drummers" (their goal waits for this one: params.after) had their place where he stands: 1 to 2 m
+  // beside him all the while, and the first blow fell 1.7 s after the last fire, the bow still in his hand.  They wait 20 m off on open
+  // ground, beside the picture of the marks and on the lower side, and come from there
+  standOff(d, marks) {
+    const g = this.g, t = g.runner && g.runner.tracker, hero = flat(g.heroF0()), to = flat(marks).sub(hero).normalize(), W = this.ways;
+    for (const o of (t && t.active) || []) if (o.state === 'waiting' && o.def.type === 'defeat' && P(o.def, 'after') === d.id) {
+      const at = [1, -1].map((s) => hero.clone().addScaledVector(to.clone().applyAxisAngle(V(0, 1, 0), s * 1.2), 20)).map((p) => ({ p: g.onGround(g.free(p, 6, 1)), clear: !W || !W.on || W.clear(hero, p, 1) })).sort((a, b) => b.clear - a.clear || a.p.y - b.p.y)[0].p, away = flat(at).sub(hero).normalize();
+      [...this.defeatEntities(o.def)].filter((x) => !this.isProp(x) && !x.gone && !x.down && flat(x.pos).distanceTo(hero) < 15).forEach((x, i) => {
+        const p = g.onGround(g.free(flat(at).addScaledVector(away, i * 1.5).addScaledVector(V(away.z, 0, -away.x), (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2.5), 3, 0.8)); x.path = null; x.speed = 0; this.moveThing(x, p); if (x.home) x.home.copy(p); x.yaw = Math.atan2(hero.x - p.x, hero.z - p.z); });
+    }
+  }
   setupPieces(d, x) {
     const dark = !!x.look.userData.unlit; this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(dark ? 12 : 15, Number(P(d, 'distance_m')) || 15) } }, x); if (dark) x.look.scale.setScalar(2); x.look.updateMatrixWorld(true);          // (a camp fire's few sticks, dark in the dry grass, were not seen 15 m off)
     const g = this.g; for (const s of g.straw) g.root.remove(s.mesh);
@@ -995,6 +1006,7 @@ export class MissionWorld {
       const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up, pz)))); m.position.y -= 1.25; g.root.add(m);          // (arrowTargets: 1.25 m up)
       const flame = (x.look.userData.unlit || [])[i]; return { id: 'piece_' + (i + 1), mesh: m, pos: m.position.clone(), temp: true, light: flame && (() => x.look.add(flame)) };
     });
+    this.standOff(d, x.pos);
   }
   // params.shot_at (a spawned id): the arrows are for him, not for straw butts.  He and params.beside (ids) are put
   // distance_m from the player toward params.toward (a place: out in the river), and the player looks at them.
