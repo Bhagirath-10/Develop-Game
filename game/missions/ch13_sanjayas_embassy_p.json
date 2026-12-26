@@ -372,6 +372,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "sanjaya",
+          "task": "idle"
+        },
+        {
           "do": "spawn_npc",
           "id": "obj_envoy_servant",
           "npc": "npc_x_envoy_servant",
