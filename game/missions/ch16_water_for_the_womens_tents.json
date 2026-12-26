@@ -145,7 +145,10 @@
           },
           "target": "npc_s_queen_attendants",
           "location": "loc_hiranvati",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 30
+          }
         },
         {
           "id": "fill_jars",
@@ -172,13 +175,97 @@
           },
           "target": "npc_s_queen_attendants",
           "location": "loc_kaurava_women_quarter",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "after": "fill_jars",
+            "cut_to_m": 30
+          }
         }
       ],
       "on_exit": [
         {
           "do": "stop_timer",
           "timer": "heat"
+        }
+      ],
+      "next": "jars"
+    },
+    {
+      "id": "jars",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_water_grabbers",
+          "npc": "npc_x_thirsty_deserter",
+          "model": "soldier",
+          "location": "loc_hiranvati"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_water_grabbers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_jars",
+          "seconds": 75
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_jars"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "jars_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.jars_hold",
+            "en": "Deserters grab at the water! Send them away.",
+            "hi": "भगोड़े पानी छीन रहे हैं! उन्हें भगाओ।"
+          },
+          "location": "loc_hiranvati",
+          "radius_m": 30,
+          "params": {
+            "until_objective": "jars_foes",
+            "seconds": 30,
+            "cut_to_m": 30
+          }
+        },
+        {
+          "id": "jars_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.jars_foes",
+            "en": "Send the deserters away (2).",
+            "hi": "भगोड़ों को भगाओ (2)।"
+          },
+          "target": "obj_water_grabbers",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "jars_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_jars"
+          },
+          "reason": {
+            "key": "m.ch16_water_for_the_womens_tents.f.jars_broke",
+            "en": "The deserters broke the jars.",
+            "hi": "भगोड़ों ने घड़े तोड़ दिए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_jars"
         }
       ],
       "next": "stores"
@@ -213,7 +300,10 @@
           "target": "obj_rice",
           "count": 2,
           "location": "loc_kaurava_stores",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "bring_rice",
@@ -431,6 +521,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_jars",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_queen_attendants",
+          "text": {
+            "en": "Soldiers! They want the water!",
+            "hi": "सैनिक! उन्हें पानी चाहिए!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -505,5 +610,16 @@
       "kind": "design",
       "note": "The water, the rice and the young widow are our invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "jars_broke": {
+      "en": "Stand by the jars.",
+      "hi": "घड़ों के पास खड़े रहो।"
+    },
+    "hurt_friend": {
+      "en": "Be gentle with the queen.",
+      "hi": "रानी के साथ कोमल रहो।"
+    }
+  },
+  "est_minutes": 7
 }
