@@ -2,9 +2,11 @@
 // in the window after a parry), dodge-roll, kick, lock-on with target cycling, for fists, sword, mace and spear, with
 // the shield.  Damage goes through the mission's own health model (systems.js damage / hurtHero: defeat objectives,
 // NpcDown, PlayerDied); practice bouts (asked for in the talk menu) are fought with the same rules, non-lethal.
+import { accidental } from '../accident.js';
 import * as THREE from 'three';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { HOLD_S } from './input.js';
+import { wallBetween, lineBlocked } from './sight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -46,10 +48,17 @@ export class Melee {
     return this.foes().map((a) => {
       const to = flat(a.pos(_a)).sub(flat(s.pos)); const d = to.length();
       const ang = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(to.normalize().dot(cf), -1, 1)));
-      const attacking = (this.spars.get(a.id)?.phase === 'windup') || (a.kind === 'mission' && (a.ref.hitT ?? 9) < 0.6);
+      const attacking = (this.spars.get(a.id)?.phase === 'windup') || (a.kind === 'mission' && (a.ref.tac ? ['windup', 'aim', 'charge'].includes(a.ref.tac.state) : (a.ref.hitT ?? 9) < 0.6));
       const yaw = a.yaw || 0; const facing = Math.max(0, -(Math.sin(yaw) * to.x + Math.cos(yaw) * to.z));     // his forward . (him -> hero)
       return { a, d, facing, score: ang + d * 0.5 - (attacking ? 15 : 0) - 20 * facing * facing };
-    }).filter((x) => x.d < maxD && !x.a.down).sort((x, y) => x.score - y.score);
+    }).filter((x) => x.d < maxD && !x.a.down).sort((x, y) => x.score - y.score)
+      // the first few: not one behind a wall (doc 21 C2)
+      .filter((x, i) => i > 5 || !this.behindWall(x.a));
+  }
+  behindWall(a) {
+    const h = this.h, g = h.game; if (!g) return false;
+    const eye = h.state.pos.clone().add(V(0, 1.5, 0)), chest = a.pos(V()).add(V(0, 1.3, 0));
+    return wallBetween(h.wallAhead, h.state.pos, a.pos(_b)) || lineBlocked(g, eye, chest);
   }
   // a tap on a foe on the screen (touch, doc 18 MO8): lock onto the one nearest the tap within 80 px
   lockAtScreen(x, y) {
@@ -107,27 +116,38 @@ export class Melee {
   }
   startDodge(dir) {
     const h = this.h;
-    if (this.dodge || h.moves.air) return;
+    if (this.dodge || h.moves.air || (h.fair && h.fair.down)) return;
     if (!h.moves.spend(DODGE.bala)) { h.say('out_of_breath', 1); return; }
     this.attack = null; this.charge = 0;
     this.dodge = { t: 0, dir: dir.clone().setY(0).normalize() };
     h.moves.dash(this.dodge.dir, DODGE.dist, DODGE.dur); h.counts.dodge++;
     h.sound('dodge');
   }
-  lunge(m) { const h = this.h; const dir = this.lock ? flat(this.lock.pos(_a)).sub(flat(h.state.pos)) : V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)); if (dir.length() > 0.9 + m) h.moves.dash(dir.normalize(), m, 0.18); }
+  // the half step into the blow: at the locked foe, else at the nearest one before him.  (Without a lock, mouse and keys, there
+  // was none: a foe who circles at 1.8 m stood a hand's breadth out of the sword's reach, nine blows of ten cut the air)
+  lunge(m) { const a = this.lock || this.ahead(3); if (!a) return; const dir = flat(a.pos(_a)).sub(flat(this.h.state.pos)); if (dir.length() > 0.9 + m) this.h.moves.dash(dir.normalize(), m, 0.18); }
+  ahead(max) {
+    const s = this.h.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw); let best = null, bd = max;
+    for (const a of this.foes()) { if (a.down) continue; a.pos(_b); const x = _b.x - s.pos.x, z = _b.z - s.pos.z, d = Math.hypot(x, z); if (d < bd && x * fx + z * fz > 0.5 * d) { bd = d; best = a; } }
+    return best;
+  }
   setBlock(on) {
     if (on && !this.blocking) this.blockT0 = this.now();
     this.blocking = on && !this.dodge;
   }
   iframes() { return this.dodge && this.dodge.t < DODGE.iframes; }
 
-  // ---- a blow aimed at the hero (by a practice partner, or a mission foe through systems.hurtHero): returns the damage
-  incoming(amount, attacker) {
+  // ---- a blow aimed at the hero (by a practice partner, or a mission foe through systems.hurtHero): returns the damage.
+  // kind (tactics.js): light, heavy (a block takes only part of it and costs much breath: roll), arrow (no parry; the
+  // shield stops it), charge (a rider: no parry, a block halves it)
+  incoming(amount, attacker, kind = 'light') {
     const h = this.h;
     if (this.iframes()) { this.log.push('dodged'); return 0; }
     if (h.mount.riding) return amount;
     const facing = !attacker || (() => { const to = flat(attacker.pos(_a)).sub(flat(h.state.pos)).normalize(); return to.dot(V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw))) > Math.cos(THREE.MathUtils.degToRad(h.weapons.shieldOn ? 60 : 55)); })();
     if (this.blocking && facing) {
+      if (kind === 'arrow') { if (h.weapons.shieldOn) { h.sound('block'); this.log.push('blocked'); return 0; } this.log.push('blocked'); return Math.round(amount * 0.4 * 10) / 10; }
+      if (kind === 'charge') { h.moves.spend(0.8 * amount); this.flinch = 0.4; h.sound('block'); this.log.push('blocked'); return Math.round(amount * 0.5 * 10) / 10; }
       if (this.now() - this.blockT0 <= BLOCK.parry) {
         // parry: the attacker reels, a window to counter (doc 08 C5.1)
         this.counterUntil = this.now() + BLOCK.counter;
@@ -135,19 +155,21 @@ export class Melee {
         h.say('parry', 0.8); h.sound('parry'); h.buzz(30); this.log.push('parry');
         return 0;
       }
-      const cut = h.weapons.shieldOn ? BLOCK.shieldCut : BLOCK.cut;
-      const cost = 0.5 * amount;
+      const cut = kind === 'heavy' ? (h.weapons.shieldOn ? 0.25 : 0.35) : h.weapons.shieldOn ? BLOCK.shieldCut : BLOCK.cut;
+      const cost = (kind === 'heavy' ? 1.2 : 0.5) * amount;
+      if (kind === 'heavy') { this.flinch = Math.max(this.flinch, 0.3); this.log.push('guard_shaken'); }
       if (h.moves.bala <= cost) { h.moves.bala = 0; this.blocking = false; this.flinch = 0.6; h.say('guard_broken', 1); this.log.push('guard_broken'); return amount; }
       h.moves.spend(cost);
-      h.sound('block'); this.log.push('blocked');
+      h.sound('block'); this.log.push('blocked'); if (h.tactics) h.tactics.flash('block');
       return Math.round(amount * cut * 10) / 10;
     }
-    this.flinch = 0.35; this.hitFlash = 0.35; h.buzz(40); this.log.push('hurt');
+    this.flinch = kind === 'heavy' || kind === 'charge' ? 0.6 : 0.35; this.hitFlash = 0.35; h.buzz(kind === 'heavy' || kind === 'charge' ? 70 : 40); this.log.push('hurt');
     return amount;
   }
   stagger(a, s) {
     const sp = this.spars.get(a.id);
     if (sp) { sp.phase = 'stagger'; sp.t = s; }
+    else if (a.kind === 'mission' && a.ref.tac && this.h.tactics) this.h.tactics.parried(a.ref, s);       // tactics.js: he reels, open
     else if (a.kind === 'mission') a.ref.hitT = Math.max(a.ref.hitT ?? 0, s + 0.6);
     this.react(a, 'flinch', s);
   }
@@ -155,22 +177,29 @@ export class Melee {
 
   // ---- the hero's blow lands: everyone in reach in front (the locked one first)
   resolve(at) {
-    const h = this.h, w = at.weapon === 'kick' ? { dmg: [6, 6], reach: 1.1, lethal: false } : (h.weapons.def);
+    const h = this.h, w = at.weapon === 'kick' ? { dmg: [10, 10], reach: 1.1, lethal: false } : (h.weapons.def);
     const reach = (at.weapon === 'kick' ? 1.1 : w.reach) + 0.45;
     const fwd = V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw));
     const wide = at.move === 'sweep' || at.move === 'cut';
-    const hits = [];
+    const hits = []; let spare = null;
     for (const a of h.actorsNear(h.state.pos, reach + 0.4)) {
       if (a.down) continue;
       const to = flat(a.pos(_a)).sub(flat(h.state.pos)); const d = to.length(); if (d > reach) continue;
       const cos = d > 0.05 ? to.normalize().dot(fwd) : 1;
       if (cos < (wide ? 0.2 : 0.55) && a !== this.lock) continue;
-      hits.push({ a, d });
+      if (wallBetween(h.wallAhead, h.state.pos, a.pos(_b))) continue;          // no blow through a wall (doc 21 C3)
+      if (a.revered) { spare = a; continue; }
+      hits.push({ a, d, foe: this.isFoe(a) });
     }
-    hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || x.d - y.d);
+    if (spare && !hits.some((x) => x.foe)) this.spared(spare);          // (in a fight beside him no word about it)
+    // the locked one, then foes, then the nearest; a bystander is struck only when no foe is in reach (doc 21 C1)
+    hits.sort((x, y) => (x.a === this.lock ? -1 : 0) - (y.a === this.lock ? -1 : 0) || (y.foe ? 1 : 0) - (x.foe ? 1 : 0) || x.d - y.d);
     const many = at.kind === 'heavy' && (at.move === 'sweep' || at.move === 'smash');
+    // a foe close by (stepping back, rolling away): the swing is for him; it never lands on a bystander beside him then
+    const foeNear = hits.some((x) => x.foe) || this.foes().some((f) => !f.down && f.pos(_a).distanceTo(h.state.pos) < reach + 2.5);
+    const pick = foeNear ? hits.filter((x) => x.foe) : hits;
     let landed = 0;
-    for (const { a } of hits.slice(0, many ? 4 : 1)) {
+    for (const { a } of pick.slice(0, many ? 4 : 1)) {
       if (!this.isFoe(a)) { this.strikeInnocent(a); landed++; continue; }
       let dmg = at.kind === 'heavy' ? w.dmg[1] : w.dmg[0];
       if (at.counter) dmg *= BLOCK.counterX;
@@ -188,9 +217,15 @@ export class Melee {
   }
   hitMission(a, dmg, at, w) {
     const h = this.h, g = h.game, n = a.ref;
+    if (h.tactics && h.tactics.heroHits(a, dmg, at, w)) return;          // a foe of tactics.js: guard, dodge, poise, stagger
     const lethal = !!w.lethal && !this.practiceOnly;
+    // a lesson fight (fair_fight.js): little against a raised guard, double when he is open
+    // (the lesson is timed for the doc's bare fists, 4 / 10: 20 to 40 s; the fists' 12 / 24 elsewhere made it 6 s)
+    if (h.fair && h.fair.men && h.fair.men.includes(n) && at.weapon === 'fists') dmg = at.kind === 'heavy' ? 10 : 4;
+    const worth = h.fair ? h.fair.worth(n, at.kind === 'heavy' || at.weapon === 'kick') : 1; dmg *= worth;
     g.sys.damage(n, dmg, true, lethal);
     this.log.push(`hit ${n.id} ${Math.round(dmg)} hp ${Math.round(n.hp)}`);
+    if (worth < 1 && !n.down) { this.react(a, 'block', 0.3); h.sound('block'); return; }
     this.knock(a, at.kind === 'heavy' ? 0.7 : 0.3);
     if (!n.down) this.stagger(a, at.kind === 'heavy' || at.weapon === 'kick' ? 0.8 : 0.4);
     if (n.down && this.lock === a) this.lock = null;
@@ -208,14 +243,22 @@ export class Melee {
     const h = this.h; const to = flat(a.pos(_a)).sub(flat(h.state.pos)); if (to.lengthSq() < 1e-4) return;
     const p = a.pos(_b).addScaledVector(to.normalize(), m);
     if (h.wallAhead(a.pos(_a), to, m)) return;
+    if (a.kind === 'mission' && h.tactics && h.game) { h.tactics.landAt(a.ref, p.sub(h.game.root.position)); return; }   // one place for a body to land (tactics.js landAt)
     const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
+    const sol = h.game && h.game.solid; if (sol && sol.on && !sol.clearAt(p, { people: false })) return;          // not against a wall's face, not into a trunk (solid.js)
     a.setPos(p);
+  }
+  // Krishna, an elder, a queen (actors.js REVERED): the hand stops, nothing happens to them, a line says so now and then
+  spared(a) {
+    if (this.now() - (this.sparedT ?? -99) > 4) { this.sparedT = this.now(); this.h.toast(this.h.w('spared_revered').replace('{name}', a.name()), 1.8); }
+    this.log.push('spared ' + a.name());
   }
   strikeInnocent(a) {
     // townsfolk and the mission's people who do not fight are not foes (doc 08 C7.4): they flinch and step back;
     // striking them costs Dharma (doc 02 B6, a brawl), once in a while
     const h = this.h;
     this.react(a, 'flinch', 0.5); this.knock(a, 0.35);
+    if (h.game && accidental(h.game, a.id, false, { x: Math.sin(h.state.yaw), z: Math.cos(h.state.yaw) })) { this.log.push('accident ' + a.name()); return; }      // a blow that strays in a story fight (accident.js)
     if (this.now() - this.civT > 8) { this.civT = this.now(); h.addDharma(-2, 'struck a person'); }
     h.social && h.social.reply(a, 'r_intimidate');
     if (h.game) h.game.bus.emit('Crime', { kind: 'strike_person', pos: a.pos(V()), victimId: a.id });   // the watch (heat.js) if someone saw it
@@ -300,7 +343,7 @@ export class Melee {
     for (const [id, r] of this.reacts) { r.t -= dt; if (r.t <= 0) { this.reacts.delete(id); if (r.a.rig) r.a.rig.root.rotation.x = 0; } }
     // a mission foe about to strike raises his arm (the systems' blow comes every 1.8 s within 1.9 m)
     const g = h.game;
-    if (g) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.rig && (x.hitT ?? 9) < 0.45 && flat(g.sceneOf(x.pos)).distanceTo(flat(h.state.pos)) < 2.3 && !this.reacts.has('mission:' + x.id)) this.react(h.actorFor('mission', x), 'windup', 0.45);
+    if (g) for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.rig && !x.tac && (x.hitT ?? 9) < 0.45 && flat(g.sceneOf(x.pos)).distanceTo(flat(h.state.pos)) < 2.3 && !this.reacts.has('mission:' + x.id)) this.react(h.actorFor('mission', x), 'windup', 0.45);
     void inp; void HOLD_S;
   }
   // the hero's body for the moves above (added to the clip's pose)
