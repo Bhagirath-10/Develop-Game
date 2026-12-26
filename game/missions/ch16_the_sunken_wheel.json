@@ -237,6 +237,7 @@
             "hi": "गर्जना से घोड़े डरे हुए हैं। उन्हें शांत करो।"
           },
           "params": {
+            "after": "watch",
             "seconds": 20,
             "horses_panic": true,
             "calm_animals": true

@@ -379,6 +379,7 @@
           "location": "loc_kings_chamber",
           "radius_m": 6,
           "params": {
+            "after": "news",
             "seconds": 26,
             "fail_flag": "ch14.nn_left_door"
           }

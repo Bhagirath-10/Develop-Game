@@ -325,7 +325,33 @@
           "npc": "npc_x_gate_watchman",
           "model": "panchala_veteran",
           "location": "loc_pandava_camp_gate"
-        },
+        }
+      ],
+      "objectives": [
+        {
+          "id": "midnight",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.midnight",
+            "en": "Keep the watch at the gate. The fire burns low.",
+            "hi": "फाटक पर पहरा दो। आग धीमी जलती है।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 129,
+            "seconds": 18,
+            "stay_in_radius_m": 12,
+            "time_skip_to": 0
+          }
+        }
+      ],
+      "next": "p_gate_light"
+    },
+    {
+      "id": "p_gate_light",
+      "checkpoint": true,
+      "on_enter": [
         {
           "do": "spawn_npc",
           "id": "kripa",
@@ -350,22 +376,6 @@
       ],
       "objectives": [
         {
-          "id": "midnight",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch17_deed_night_raid.o.midnight",
-            "en": "Keep the watch. The fire burns low.",
-            "hi": "पहरा दो। आग धीमी जलती है।"
-          },
-          "location": "loc_pandava_camp_gate",
-          "radius_m": 12,
-          "params": {
-            "cut_to_m": 129,
-            "seconds": 18,
-            "time_skip_to": 0
-          }
-        },
-        {
           "id": "the_light",
           "type": "watch_cutscene",
           "hud": {
@@ -388,29 +398,52 @@
           },
           "minigame": "recite_message",
           "params": {
+            "after": "the_light",
             "mode": "conch_breath",
             "requires_flag": "ch17.watch_set",
             "lost_flag": "ch17.deed_night_raid_blow_lost"
           }
+        }
+      ],
+      "next": "p_gate_held"
+    },
+    {
+      "id": "p_gate_held",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "set_weather", "value": "smoke" }
+      ],
+      "objectives": [
+        {
+          "id": "the_two",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_two",
+            "en": "Two old warriors stand in the gate.",
+            "hi": "फाटक में दो वृद्ध योद्धा खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_two"
+          }
         },
         {
           "id": "pushed",
-          "type": "survive",
+          "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.pushed",
-            "en": "Two old warriors hold the gate. You cannot stand against them. Fall back alive.",
-            "hi": "दो वृद्ध योद्धा फाटक थामे हैं। तुम उनके सामने नहीं टिक सकते। जीवित पीछे हटो।"
+            "en": "You cannot stand against them. Fall back into the camp alive.",
+            "hi": "तुम उनके सामने नहीं टिक सकते। जीवित शिविर में पीछे हटो।"
           },
+          "location": "loc_pandava_camp_road",
+          "radius_m": 12,
           "params": {
-            "seconds": 45,
-            "scripted_unbreakable": true
+            "after": "the_two",
+            "stampede": {"who": "npc_s_camp_follower", "n": 4}
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_p_light"
         }
       ],
       "next": "p_fire"
@@ -441,6 +474,7 @@
           "params": {
             "cut_to_m": 129,
             "seconds": 20,
+            "stay_in_radius_m": 10,
             "time_skip_to": 0
           }
         },
@@ -470,6 +504,7 @@
       "id": "p_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "camp_fire_one" },
         { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
         { "do": "spawn_prop", "id": "camp_fire_four", "model": "wood_on_fire_40", "location": "loc_camp_fire_four" },
         { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
@@ -477,20 +512,18 @@
           "do": "set_weather",
           "value": "smoke"
         },
-        {
-          "do": "spawn_npc",
-          "id": "followers",
-          "npc": "npc_s_camp_follower",
-          "model": "camp_people_x20",
-          "location": "loc_pandava_cook_lines"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "grooms",
-          "npc": "npc_s_ashvapala",
-          "model": "grooms_x6",
-          "location": "loc_pandava_horse_lines"
-        },
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_npc", "id": "followers", "npc": "npc_s_camp_follower", "model": "camp_people_x20", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_1", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_2", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_3", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp" },
+        { "do": "spawn_npc", "id": "sleepers_4", "npc": "npc_s_archer", "model": "archer_asleep", "location": "loc_pandava_camp" },
+        { "do": "spawn_npc", "id": "sleepers_5", "npc": "npc_x_old_cook", "model": "cook_old_asleep", "location": "loc_pandava_cook_lines" },
+        { "do": "spawn_npc", "id": "sleepers_6", "npc": "npc_x_cook_woman", "model": "cook_woman_asleep", "location": "loc_pandava_cook_lines" },
+        { "do": "spawn_npc", "id": "sleepers_7", "npc": "npc_s_ashvapala", "model": "groom_asleep", "location": "loc_pandava_horse_lines" },
+        { "do": "spawn_npc", "id": "sleepers_8", "npc": "npc_s_ashvapala", "model": "groom_asleep", "location": "loc_pandava_horse_lines" },
+        { "do": "spawn_npc", "id": "hurt_1", "npc": "npc_s_padati", "model": "soldier_wounded", "location": "loc_pandava_healers" },
+        { "do": "spawn_npc", "id": "hurt_2", "npc": "npc_s_padati", "model": "soldier_wounded", "location": "loc_pandava_healers" },
         {
           "do": "spawn_npc",
           "id": "loose_horses",
@@ -526,15 +559,16 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.wake_men",
-            "en": "Wake the sleepers in the horse lines and the cook lines (12).",
-            "hi": "अश्व-पंक्तियों और रसोई-पंक्तियों के सोने वालों को जगाओ (12)।"
+            "en": "Wake the sleepers: tents, cook lines, horse lines (6).",
+            "hi": "सोने वालों को जगाओ: तंबू, रसोई, अश्व-पंक्तियाँ (6)।"
           },
-          "target": "npc_s_camp_follower",
-          "location": "loc_pandava_cook_lines",
-          "count": 12,
+          "target": "sleepers",
+          "count": 6,
           "params": {
-            "shake": true,
-            "counter": "saved"
+            "verb": "wake",
+            "each_once": true,
+            "then_task": "follow_player",
+            "count_in": "saved"
           }
         },
         {
@@ -545,20 +579,19 @@
             "en": "Lead them out through the drain, not the gate (the gate is death).",
             "hi": "उन्हें नाली से बाहर ले चलो, फाटक से नहीं (फाटक मृत्यु है)।"
           },
-          "target": "npc_s_camp_follower",
-          "count": 8,
-          "location": "loc_hiranvati",
-          "radius_m": 20,
+          "target": "sleepers_1",
+          "count": 6,
+          "location": "loc_ditch_drain",
+          "radius_m": 10,
           "params": {
-            "via": "loc_ditch_drain",
+            "after": "wake_men",
             "fallback_if_closed": "palisade_climb",
-            "counter": "saved",
             "near_of": "loc_pandava_camp_gate",
             "near_counter": {
               "counter": "led_to_gate",
-              "meters": 40
+              "meters": 14
             },
-            "cut_to_m": 30
+            "cut_to_m": 129
           }
         },
         {
@@ -579,22 +612,26 @@
         },
         {
           "id": "wounded",
-          "type": "escort",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.wounded",
-            "en": "Carry out two wounded men who cannot walk (2).",
-            "hi": "दो घायलों को बाहर ले जाओ जो चल नहीं सकते (2)।"
+            "en": "Help up two wounded men at the healers' tents (2).",
+            "hi": "चिकित्सकों के तंबुओं पर दो घायलों को उठाओ (2)।"
           },
-          "target": "npc_s_padati",
+          "target": "hurt",
           "count": 2,
-          "location": "loc_hiranvati",
-          "radius_m": 20,
           "params": {
-            "carry": true,
-            "counter": "saved"
+            "verb": "help_up",
+            "each_once": true,
+            "then_task": "follow_player",
+            "count_in": "saved"
           },
           "optional": true
         }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "sleepers", "task": "walk_to", "location": "loc_hiranvati", "run": true },
+        { "do": "set_npc_task", "id": "hurt", "task": "walk_to", "location": "loc_hiranvati" }
       ],
       "next": "p_charioteer"
     },
@@ -668,9 +705,15 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 5
+          "do": "fade_out"
         },
+        {
+          "do": "set_time",
+          "hour": 4.75
+        },
+        { "do": "despawn", "id": "sleepers" },
+        { "do": "despawn", "id": "hurt" },
+        { "do": "despawn", "id": "followers" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -699,6 +742,9 @@
           "do": "set_npc_task",
           "id": "prisoner",
           "task": "follow_player"
+        },
+        {
+          "do": "fade_in"
         },
         {
           "do": "play_dialogue",
@@ -849,13 +895,6 @@
           "location": "loc_pandava_camp"
         },
         {
-          "do": "spawn_npc",
-          "id": "archer",
-          "npc": "npc_x_panchala_archer",
-          "model": "archer_wounded_unarmed",
-          "location": "loc_pandava_camp_gate"
-        },
-        {
           "do": "lock_area",
           "id": "loc_pandava_camp"
         },
@@ -865,6 +904,20 @@
         }
       ],
       "objectives": [
+        {
+          "id": "stand_with",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.stand_with",
+            "en": "Stand at the gate with Kritavarma.",
+            "hi": "कृतवर्मा के साथ फाटक पर खड़े हो जाओ।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
+        },
         {
           "id": "the_light_k_gate_hold",
           "type": "watch_cutscene",
@@ -889,22 +942,33 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 20,
           "params": {
-            "cut_to_m": 129,
-            "seconds": 40,
+            "after": "the_light_k_gate_hold",
+            "seconds": 25,
             "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
             "pass_counter": "saved",
             "seen_counter": "seen_letting_pass"
           }
-        },
+        }
+      ],
+      "next": "k_gate_archer"
+    },
+    {
+      "id": "k_gate_archer",
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "spawn_npc", "id": "archer", "npc": "npc_x_panchala_archer", "model": "archer_wounded_unarmed", "location": "loc_pandava_camp_gate" },
+        { "do": "fade_in" }
+      ],
+      "objectives": [
         {
           "id": "the_archer",
           "type": "choose",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_archer",
-            "en": "A wounded archer crawls out of the gate and holds up his empty hands.",
-            "hi": "एक घायल धनुर्धर फाटक से रेंगकर निकलता है और अपने खाली हाथ उठाता है।"
+            "en": "A wounded archer has crawled out of the gate with empty hands.",
+            "hi": "एक घायल धनुर्धर खाली हाथ रेंगकर फाटक से निकल आया है।"
           },
           "params": {
             "conversation": "c_k_gate"
@@ -950,6 +1014,7 @@
           "params": {
             "cut_to_m": 129,
             "seconds": 15,
+            "stay_in_radius_m": 8,
             "time_skip_to": 0
           }
         },
@@ -976,7 +1041,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 15,
           "params": {
-            "seconds": 40,
+            "seconds": 25,
             "after": "the_drain",
             "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 3,
@@ -985,6 +1050,11 @@
             "pass_counter": "saved"
           }
         }
+      ],
+      "on_exit": [
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin_night", "location": "loc_kshetra_grama" }
       ],
       "next": "k_dawn"
     },
@@ -1025,6 +1095,7 @@
           "params": {
             "cut_to_m": 129,
             "seconds": 15,
+            "stay_in_radius_m": 8,
             "time_skip_to": 0
           }
         },
@@ -1041,6 +1112,11 @@
           }
         }
       ],
+      "on_exit": [
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin_night", "location": "loc_kshetra_grama" }
+      ],
       "next": "k_dawn"
     },
     {
@@ -1048,8 +1124,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out"
+        },
+        {
           "do": "set_time",
-          "hour": 4
+          "hour": 4.55
         },
         {
           "do": "set_weather",
@@ -1064,7 +1143,10 @@
         },
         { "do": "set_npc_task", "id": "kripa", "task": "walk_to", "location": "loc_kshetra_grama" },
         { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_kshetra_grama" },
-        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" }
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" },
+        {
+          "do": "fade_in"
+        }
       ],
       "objectives": [
         {
@@ -1072,8 +1154,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.leave",
-            "en": "The three come out. Walk away from the gate into the grey light.",
-            "hi": "तीनों बाहर आते हैं। फाटक से दूर धूसर रोशनी में चले जाओ।"
+            "en": "The night is over. Walk back to the village in the grey light.",
+            "hi": "रात बीत गई। धूसर रोशनी में गाँव लौट जाओ।"
           },
           "location": "loc_kshetra_grama",
           "radius_m": 20,
@@ -1378,12 +1460,18 @@
             "en": "Do not wait to see. Blow!",
             "hi": "देखने का इंतज़ार मत करो। बजाओ!"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_p_two",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "sad",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.4",
+            "key": "d.ch17_deed_night_raid.c_p_two.1",
             "en": "The conch sounded once over the sleeping camp. By the time the first men sat up, Drona's son was already inside, and Kripa and Kritavarma stood in the gate with their bows drawn.",
             "hi": "सोते शिविर पर शंख एक बार गूँजा। जब तक पहले लोग उठ बैठे, द्रोणपुत्र भीतर पहुँच चुका था, और कृप और कृतवर्मा धनुष ताने फाटक में खड़े थे।"
           }
@@ -1392,7 +1480,7 @@
           "speaker": "npc_kripa",
           "mood": "stern",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.5",
+            "key": "d.ch17_deed_night_raid.c_p_two.2",
             "en": "Back, soldier. You have no part in this. Go back and live.",
             "hi": "पीछे हटो, सैनिक। इसमें तुम्हारा कोई भाग नहीं। लौटो और जियो।"
           }
@@ -1401,7 +1489,7 @@
           "speaker": "p_sainik",
           "mood": "angry",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.6",
+            "key": "d.ch17_deed_night_raid.c_p_two.3",
             "en": "Acharya! You taught us the rules of war yourself!",
             "hi": "आचार्य! युद्ध के नियम आपने ही हमें सिखाए थे!"
           }
@@ -1410,7 +1498,7 @@
           "speaker": "npc_kripa",
           "mood": "sad",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.7",
+            "key": "d.ch17_deed_night_raid.c_p_two.4",
             "en": "I did. Go.",
             "hi": "सिखाए थे। जाओ।"
           }
@@ -2445,13 +2533,13 @@
       "id": "many",
       "text": {
         "key": "m.ch17_deed_night_raid.medal.many",
-        "en": "Bring twenty people out of the night alive.",
-        "hi": "बीस लोगों को रात से जीवित निकालो।"
+        "en": "Bring eight people out of the night alive.",
+        "hi": "आठ लोगों को रात से जीवित निकालो।"
       },
       "check": {
         "type": "counter_at_least",
         "counter": "saved",
-        "value": 20
+        "value": 8
       }
     },
     {

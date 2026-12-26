@@ -300,6 +300,7 @@ export class Acts {
     const a = target || this.frontPerson(1.5); if (!a) return false;
     if (a.revered) { if (!bump) h.melee.spared(a); return false; }
     if (bump && h.moves.bala < SHOVE_BALA) return false;
+    if (bump && a.ref && a.ref.task !== 'follow_player' && /asleep|lying/.test(a.ref.model || '')) return false;      // (a sleeper called "Mind your step!" and slept on)
     if (!h.moves.spend(SHOVE_BALA)) { h.say('out_of_breath', 1); return false; }
     this.shoveT = performance.now(); this.shoveAnim = { t: 0 };
     s.yaw = Math.atan2(a.pos(_a).x - s.pos.x, a.pos(_a).z - s.pos.z);

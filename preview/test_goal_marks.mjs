@@ -15,12 +15,12 @@ const KIND = { watch_cutscene: 'the scene comes to him', choose: 'the question c
 const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'trail': 'the pieces of a trail are followed by the eye when they lie close, the next one has the mark when it is far (below)', 'spot_by': 'counted while he drives past' };
 const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
 for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) {
-  const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
+  const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`, /_\d+$/.test(a.id || '') && a.id.replace(/_\d+$/, '')]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
   for (const s of m.stages || []) for (const o of s.objectives || []) {
     n++; if (!o.hud) continue; const p = o.params || {}, key = `${m.id}/${o.id}`;
     // (a goal of the kind drive or follow may keep its place in the params)
     if (o.location) { at.place++; continue; }
-    if (['talk_to', 'deliver', 'reach_unseen', 'go_to'].includes(o.type) && /^(npc_|loc_|obj_|p_)/.test(o.target || '')) { at.person++; continue; }
+    if (['talk_to', 'deliver', 'reach_unseen', 'go_to'].includes(o.type) && (/^(npc_|loc_|obj_|p_)/.test(o.target || '') || o.type === 'talk_to' && put.has(o.target))) { at.person++; continue; }
     const fake = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
     if (Sys.prototype.markOf.call(fake, o, false)) { at.thing++; continue; }
     const why = o.show_blip === false && o.type === 'collect' ? null : KIND[o.type] ? o.type : p.trail_to ? 'trail' : p.spot_by ? 'spot_by' : ONE[key] ? key : null;
@@ -137,4 +137,19 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
   check('the runner has it from the first second, while the thieves are still to be driven off', !!first && first.every(Boolean), JSON.stringify(first));
   check(`a scene whose speaker is too far off has the mark at him until he is near, and is heard out; the others stand beside him and have none (${talks.length})`, talks.some((x) => x[0] === FAR && x[1] && x[2] && x[3]) && talks.every((x) => x[1] === x[2]), L(talks.filter((x) => x[1] || x[2]).map((x) => x.join(' '))));
   check('no reason is left over here either', Object.keys(SO).every((k) => so.has(k)), Object.keys(SO).filter((k) => !so.has(k)).join(', ')); }
+// The gold line of the round map goes to the goal whose words and metres stand on the screen (radar.js targetKm), at every step of every stage: the
+// goal shown is done, the next one that waited for it begins, and so on.  A goal that had waited has the newest mark, and the line took the oldest one:
+// "Lead them out through the drain" led to the healers' tents, a goal one may leave, while the metres grew (ch17_deed_night_raid)
+{ const { Radar } = await import('./src/ui/radar.js'), { Hud } = await import('./src/game/hud.js'); const wrong = [], away = [], old = []; let steps = 0, waited = 0;
+  const spot = (id) => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 100003; return { x: h, y: h % 97 }; }, same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
+  for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
+    for (const st of m.stages || []) { const list = (st.objectives || []).filter((o) => o.hud); if (list.length < 2) continue;
+      const hud = Object.assign(Object.create(Hud.prototype), { blips: new Map(), setObjective(text, id, along) { this.objId = text && !along ? id : null; }, setObjectiveNote() {}, setBlip(id, b) { this.blips.set(id, b); }, clearBlip(id) { this.blips.delete(id); } });
+      const ctx = { cleanup: [], stage: st, def: m, text: (x) => x && x.en, isOut: () => false, positionOf: (id) => (id ? spot(id) : null), resolveLocation: (id) => (id ? spot(id) : null), hub: { hud, world: { markOf: (d, placed) => (placed || KIND[d.type] ? null : { pos: spot('thing ' + d.id), key: d.id }) } } };
+      const tr = Object.assign(Object.create(Tracker.prototype), { ctx, blips: new Set(), talk: null, turned: null, thing: null, quarry: null, hudText: null }), radar = { o: {}, game: () => ({ hud, blipPos: (b) => b.pos }) };
+      tr.active = list.map((d) => ({ def: d, state: d.params && d.params.after ? 'waiting' : 'active', n: 0, placeId: d.location || (/^loc_/.test(d.target || '') ? d.target : null), whom: () => (d.type === 'talk_to' ? d.target : null) }));
+      for (let k = 0; k <= list.length; k++) { const on = tr.active.filter((o) => o.state === 'active'); if (!on.length) break; tr.updateHud(); const show = on.find((o) => !o.def.optional) || on[0], own = hud.blips.get('obj:' + show.def.id), to = Radar.prototype.targetKm.call(radar), key = `${m.id}/${st.id}/${show.def.id}`; steps++; if (show.def.params && show.def.params.after) waited++;
+        if (own && !same(to, own.pos)) wrong.push(key); if (own && !same([...hud.blips.values()][0].pos, own.pos)) old.push(key); if (!own && to) away.push(`${key} -> ${[...hud.blips].find(([, b]) => same(b.pos, to))[0]}`);
+        show.state = 'done'; for (const o of tr.active) if (o.state === 'waiting' && o.def.params.after === show.def.id) o.state = 'active'; } } }
+  check(`the line on the map goes to the goal that is read (${steps} steps, ${waited} of them goals that had waited; the oldest mark was another one at ${old.length})`, steps > 1000 && waited > 100 && old.length > 0 && !wrong.length, wrong.join('\n   ')); console.log('   the oldest mark is another goal: ' + old.join(', ')); if (process.env.SHOW) console.log('   shown without a mark, the line goes to: ' + away.length + '\n   ' + away.join('\n   ')); }
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

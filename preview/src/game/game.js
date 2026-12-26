@@ -13,7 +13,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
-import { verbOf, nameOver, countsTalk, soFar } from './talk_verbs.js';
+import { verbOf, nameOver, countsTalk, soFar, meant, nameless } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -888,7 +888,7 @@ export class Game {
   // the middle of a fight that is a goal itself; one who lies there beaten only when no other one of them is up
   wantsTalk(n, goals = this.talkGoals()) {
     const c = this.runner.ctx; if (!c || !goals.length || n.dead || n.gone) return false;
-    const is = (o, x) => c.matches(o.def.target, x.id, x.npcId, null), foe = () => !n.down && this.sys.activeDefeat().some((o) => this.sys.defeatEntities(o.def).includes(n));
+    const is = (o, x) => c.matches(o.def.target, x.id, x.npcId, null) && !(o.had && o.had(x.id)), foe = () => !n.down && this.sys.activeDefeat().some((o) => this.sys.defeatEntities(o.def).includes(n));
     return goals.some((o) => is(o, n) && !(n.down && [...this.npcs.values()].some((x) => x !== n && !x.down && !x.dead && !x.gone && !x.retired && is(o, x))) && (o.def.type === 'talk_to' || !foe()));
   }
   // the story goes on with somebody who was beaten down (the chief at the ford comes with his hands joined): he is up again
@@ -1740,8 +1740,8 @@ export class Game {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const file = battle && (!n.npcId || /^npc_[sx]_/.test(n.npcId) || !!n.group) && !goal.has(n.npcId) && !goal.has(n.localId) && !goal.has(n.group);
-      el.dataset.goal = battle && (goal.has(n.npcId) || goal.has(n.localId) || goal.has(n.group)) ? '1' : '';
+      const file = battle && nameless(n, goal);
+      el.dataset.goal = battle && [...goal].some((t) => meant(t, n)) ? '1' : '';
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
       const show = !file && !(race && !race.has(n)) && n.loaded && !(n.obj && !n.obj.visible) && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
       el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
