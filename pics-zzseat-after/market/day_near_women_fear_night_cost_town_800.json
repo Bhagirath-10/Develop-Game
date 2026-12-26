@@ -1,0 +1,25 @@
+{
+ "parts": [
+  "day",
+  "near",
+  "women",
+  "fear",
+  "night",
+  "cost",
+  "town"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "pictures taken",
+   "ok": true,
+   "detail": 3
+  }
+ ],
+ "errors": [],
+ "numbers": {}
+}
