@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "solid-missions-ch04_escort_to_varana",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch04_escort_to_varanavata,ch03_march_of_the_levy,ch03_the_new_border,ch18_the_old_kings_gifts"
+   }
+  }
+ ]
+}

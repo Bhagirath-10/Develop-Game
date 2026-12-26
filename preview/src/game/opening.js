@@ -21,12 +21,14 @@ export class Opening {
   get hc() { return this.g.c.heroControls || null; }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return ow(this.lang(), k, o); }
-  reset() { this.step = null; this.t = 0; this.hooks = []; this.said = []; this.g.hud.clearBlip('open:horse'); }
+  reset() { this.step = null; this.t = 0; this.hooks = []; this.said = []; this.g.hud.clearBlip('open:horse'); if (this.g.oneText) this.g.oneText.reset(); }
   // after a load: a lent horse not taken yet comes again
   fromFlags() { const f = this.g.flags; this.reset(); if (f.get('ch01.horse_lent') && !f.get('ch01.horse_taken')) this.arm(); else if (f.get('ch01.horse_taken') && !f.get('opening.town')) this.step = 'town'; }
   arm() { this.step = 'wait'; this.t = 0; this.log.push('armed'); }
-  // E (and its prompt) by the lent mare takes it, before a talk with the master who stands there too
-  wantsMount() { const h = this.hc; return this.step === 'horse' && !!h && !h.mount.riding && !h.mount.driving && h.mount.horseNear(3); }
+  // E (and its prompt) by the lent mare takes it, before a talk with the master who stands there too.  Not in the ring of a
+  // mission he can start: the button there said Mount and put him on her, and the mission could not be started (turned to
+  // her he still mounts: hero.js contextNow)
+  wantsMount() { const h = this.hc; return this.step === 'horse' && !this.g.triggers.offered && !!h && !h.mount.riding && !h.mount.driving && h.mount.horseNear(3); }
   wrap() {
     const g = this.g, h = this.hc; if (this.wrapped || !h) return; this.wrapped = true;
     const interact = g.interact.bind(g);
@@ -49,19 +51,20 @@ export class Opening {
       this.wrap();
       if (!this.free()) { this.t = 0; return; }
       if (this.t < 1) return;
-      // the master's words, and his mare is brought
-      this.say('master_horse_1', 3.4); this.later(3.6, () => this.say('master_horse_2', 3.4));
+      // the master's words, and his mare is brought; then the hint (one text at a time); the rest of his words when the
+      // hero sits on her
+      this.say('master_horse_1', 3.4);
       const m = h.mount;
       if (m.horse) m.comeTo(m.horse); else m.spawnHorse().catch(() => {});
       this.step = 'horse'; this.t = 0; this.log.push('horse brought');
-      this.later(2.5, () => g.hud.showHint(this.w('take_horse'), 7));
+      this.later(3.6, () => { if (this.step === 'horse') g.hud.showHint(this.w('take_horse'), 12); });
     } else if (this.step === 'horse') {
       const x = h.mount.horse;
       if (x && !h.mount.riding) g.hud.setBlip('open:horse', { pos: g.f0ToKm(x.pos.clone().sub(g.root.position)), kind: 'horse' });
       if (h.mount.riding) {
         g.flags.set('ch01.horse_taken', true); g.hud.clearBlip('open:horse'); g.hud.showHint(null);
-        this.card(); this.step = 'town'; this.t = 0; this.log.push('mounted');
-      } else if (this.t > 45 && this.free()) { g.hud.clearBlip('open:horse'); this.step = 'town'; this.t = 0; this.log.push('not mounted: the town opens anyway'); }
+        this.card(); this.later(7.6, () => this.say('master_horse_2', 3.4)); this.step = 'town'; this.t = -7.5; this.log.push('mounted');
+      } else if (this.t > 45 && this.free()) { g.hud.clearBlip('open:horse'); this.say('master_horse_2', 3.4); this.step = 'town'; this.t = 0; this.log.push('not mounted: the town opens anyway'); }
     } else if (this.step === 'town') {
       if (this.t < 4 || !this.free()) return;
       this.openTown(); this.step = 'done'; this.log.push('town open');
