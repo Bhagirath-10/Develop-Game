@@ -1,0 +1,272 @@
+{
+ "started": "2026-12-26T12:13:10.104Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch03_the_new_border": {
+    "status": "passed",
+    "stage": "raised",
+    "sim_s": 469,
+    "total": 3,
+    "bodies": 1,
+    "measured": 2,
+    "by": {
+     "person/person": {
+      "count": 3,
+      "seconds": 0.6,
+      "worstCm": 11.3,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc2",
+       "b": "mission:npc3",
+       "cm": 11.3,
+       "s": 0.3,
+       "from": 431.7,
+       "mission": "ch03_the_new_border",
+       "stage": "to_city",
+       "cine": false,
+       "where": {
+        "x_km": 13.8019,
+        "y_km": 8.7777,
+        "y": 3.57
+       },
+       "names": [
+        "npc_o_kshema",
+        "npc_ashvatthama"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 4628,
+     "dark": 59,
+     "hidden": 2
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 11.3,
+      "s": 0.3,
+      "from": 431.7,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8019,
+       "y_km": 8.7777,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 6.8,
+      "s": 0.2,
+      "from": 432.6,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.802,
+       "y_km": 8.7779,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 5.1,
+      "s": 0.1,
+      "from": 433.6,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.802,
+       "y_km": 8.7783,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 5,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_the_old_kings_gifts": {
+    "status": "passed",
+    "stage": "the_ghat",
+    "sim_s": 180,
+    "total": 7,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 6,
+      "seconds": 65.6,
+      "worstCm": 174.8,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc5",
+       "b": "ground",
+       "cm": 174.8,
+       "s": 28,
+       "from": 41.6,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "listen",
+       "cine": false,
+       "where": {
+        "x_km": 8.9978,
+        "y_km": 9.4996,
+        "y": 6.28
+       },
+       "names": [
+        "npc_bhima",
+        "ground"
+       ]
+      }
+     },
+     "mount/prop": {
+      "count": 1,
+      "seconds": 2.2,
+      "worstCm": 25.9,
+      "worst": {
+       "type": "mount/prop",
+       "a": "prop:prop9:0",
+       "b": "solid",
+       "cm": 25.9,
+       "s": 2.2,
+       "from": 73.3,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "the_road",
+       "cine": false,
+       "where": {
+        "x_km": 8.9991,
+        "y_km": 9.607,
+        "y": 5.79
+       },
+       "names": [
+        "cart_ox_gifts",
+        "solid"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1801,
+     "hidden": 243,
+     "dark": 2
+    },
+    "events": [
+     {
+      "type": "mount/prop",
+      "a": "prop:prop9:0",
+      "b": "solid",
+      "cm": 25.9,
+      "s": 2.2,
+      "from": 73.3,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_road",
+      "cine": false,
+      "where": {
+       "x_km": 8.9991,
+       "y_km": 9.607,
+       "y": 5.79
+      },
+      "names": [
+       "cart_ox_gifts",
+       "solid"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 2
+ },
+ "checks": [
+  {
+   "name": "m_ch03_the_new_border: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_the_old_kings_gifts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch03_the_new_border": [
+     [
+      "person/person",
+      [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ],
+      11.3,
+      0.3,
+      "to_city"
+     ]
+    ],
+    "ch18_the_old_kings_gifts": [
+     [
+      "mount/prop",
+      [
+       "cart_ox_gifts",
+       "solid"
+      ],
+      25.9,
+      2.2,
+      "the_road"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 140,
+ "passes": 4,
+ "failed": true
+}
