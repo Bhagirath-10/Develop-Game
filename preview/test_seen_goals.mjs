@@ -171,6 +171,8 @@ const rows = [], unread = (r) => r.worst != null && r.worst < Math.min(SEEN_S, r
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), S = new Map(m.stages.map((s) => [s.id, s])), ways = (s) => [typeof s.next === 'string' ? s.next : null, ...(Array.isArray(s.next) ? s.next : s.branches || []).map((b) => b.goto)].filter((x) => x && S.has(x));
   const before = new Map([[m.start_stage, []]]), q = [m.start_stage]; while (q.length) { const a = q.shift(); for (const b of ways(S.get(a))) if (!before.has(b)) { before.set(b, [...before.get(a), S.get(a)]); q.push(b); } }
+  // (a hint is shown once by its key, hud.js hintOnce: said a second time with the same key nobody reads it)
+  const said = new Map(); for (const st of m.stages) for (const a of [...(st.on_enter || []), ...(st.on_exit || [])]) if (a.do === 'show_hint' && (a.text || {}).key) { if (said.has(a.text.key)) wrongEnd.push(`${m.id}/${st.id}: the hint "${a.text.en}" has the key of the one in ${said.get(a.text.key)} and is not shown again: a key of its own`); said.set(a.text.key, st.id); }
   for (const st of m.stages) {
     sharedFights(m, st, before.get(st.id) || []); countsEarly(m, st); fightAtTheEnd(m, st);
     const timed = (st.objectives || []).filter((o) => /^(wait|defend|survive)$/.test(o.type) && !o.optional && Number(o.time_limit_s || P(o, 'seconds')) > 0 && (o.hud || {}).en); if (!timed.length) continue; stages++;

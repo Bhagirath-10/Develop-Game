@@ -530,7 +530,7 @@
         {
           "do": "show_hint",
           "text": {
-            "key": "m.ch13_sanjayas_embassy_p.hint.whistle",
+            "key": "m.ch13_sanjayas_embassy_p.hint.whistle_dawn",
             "en": "Press Whistle and your horse comes.",
             "hi": "सीटी बजाओ, तुम्हारा घोड़ा आ जाएगा।"
           }
