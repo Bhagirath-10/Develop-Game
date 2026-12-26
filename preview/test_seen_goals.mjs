@@ -67,12 +67,16 @@ const LEFT = {
   'side_w_nishada_boy/brawl/keep_boy_back': fight,
   'ch14_the_first_morning_k/clash/hold_line': fight,
 };
-const near = 'it counts only once he has been there, and the goal before it brings him there', there = 'the fight before it is at that very place, and honest plays win the medal', stays = 'who is led keeps to him and does not go ahead while he does the goal before';
+const near = 'it counts only once he has been there, and the goal before it brings him there', there = 'the fight before it is at that very place, and honest plays win the medal', stays = 'who is led keeps to him and does not go ahead while he does the goal before', told = 'the fight before it tells him itself what he guards ("Guard the last cart: ..."), so he is not to leave it from the first second';
 const FAIR = {
   'ch03_march_of_the_levy/night_raid/save_carts': there,
   'ch03_march_of_the_levy/second_wave/carts_again': there,
   'ch10_the_invitation/the_road/escort_vidura': stays,
   'ch11_the_gandharva_grove/p_free/ladies': stays,
+  'ch11_kirmiras_road_p/hold_the_carts/defend_carts': told,
+  'ch15_ashvatthama_is_dead_k/dawn/wheels': told,
+  'ch16_the_road_of_the_women/raid/raid_hold': told,
+  'ch16_the_search_at_the_lake_k/last_stand/last_stand_hold': told,
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'left for now, on the list: a cow is counted while he is over 45 m from the herd, also as he fights the riders he is told to fight; the words speak of driving through the herd',
   'ch12_deed_herds_of_matsya/hold_ford/hold': near,
   'ch13_deed_envoys_road/ferry_bank/ropes': near,
@@ -158,7 +162,8 @@ function fightAtTheEnd(m, st) {
   for (const o of O) if (o.type === 'defeat') {
     const way = O.find((x) => P(x, 'after') && P(x, 'after') !== o.id && x.location && x.location === where[o.target]);
     if (way && !P(o, 'after')) wrongEnd.push(`${m.id}/${st.id}/${o.id}: its men stand at the end of "${way.id}", which waits, and are set down beside him at once: params.after`);
-    if (P(o, 'after') && order[o.target] === 'fight_player') wrongEnd.push(`${m.id}/${st.id}/${o.id}: its men can be struck down before their goal begins, and do not count: no task fight_player`);
+    // (not after a scene: nobody strikes while he watches it)
+    if (P(o, 'after') && (O.find((x) => x.id === P(o, 'after')) || {}).type !== 'watch_cutscene' && order[o.target] === 'fight_player') wrongEnd.push(`${m.id}/${st.id}/${o.id}: its men can be struck down before their goal begins, and do not count: no task fight_player`);
   }
 }
 // (a goal of three seconds, "He runs! After him!", is read as long as it lasts)
