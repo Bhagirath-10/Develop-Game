@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "market-day-fear-night-cost-town",
+   "file": "test_market.mjs",
+   "env": {
+    "MARKET_PARTS": "day,fear,night,cost,town"
+   }
+  }
+ ]
+}
