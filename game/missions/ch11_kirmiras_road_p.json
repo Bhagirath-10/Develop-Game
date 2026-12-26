@@ -499,25 +499,16 @@
       ],
       "objectives": [
         {
-          "id": "defend_carts",
-          "type": "defend",
+          "id": "down_warriors",
+          "type": "defeat",
           "hud": {
-            "key": "m.ch11_kirmiras_road_p.o.defend_carts",
-            "en": "Keep the clan off the carts (90 s).",
-            "hi": "कबीले को गाड़ियों से दूर रखो (90 से)।"
+            "key": "m.ch11_kirmiras_road_p.o.down_warriors",
+            "en": "Keep the clan off the carts! Knock down the warriors (4).",
+            "hi": "कबीले को गाड़ियों से दूर रखो! योद्धाओं को गिराओ (4)।"
           },
-          "target": "obj_exile_carts",
-          "time_limit_s": 90,
-          "params": {
-            "left_m": 30,
-            "left_counter": "carts_left",
-            "attackers": "clan",
-            "waves": 3,
-            "helpers": [
-              "nakula",
-              "sahadeva"
-            ]
-          }
+          "target": "obj_clan",
+          "count": 4,
+          "params": { "count_kills_in": "clan_killed" }
         },
         {
           "id": "keep_light",
@@ -535,16 +526,26 @@
           }
         },
         {
-          "id": "down_warriors",
-          "type": "defeat",
+          "id": "defend_carts",
+          "type": "defend",
           "hud": {
-            "key": "m.ch11_kirmiras_road_p.o.down_warriors",
-            "en": "Knock down the warriors at the carts (4).",
-            "hi": "गाड़ियों पर आए योद्धाओं को गिराओ (4)।"
+            "key": "m.ch11_kirmiras_road_p.o.defend_carts",
+            "en": "The clan is beaten off. Relight the fallen torches (3).",
+            "hi": "कबीला पीछे हटा। गिरी हुई मशालें फिर जलाओ (3)।"
           },
-          "target": "obj_clan",
-          "count": 4,
-          "params": { "count_kills_in": "clan_killed" }
+          "target": "obj_exile_carts",
+          "time_limit_s": 90,
+          "params": {
+            "until_objective": "keep_light",
+            "left_m": 30,
+            "left_counter": "carts_left",
+            "attackers": "clan",
+            "waves": 3,
+            "helpers": [
+              "nakula",
+              "sahadeva"
+            ]
+          }
         }
       ],
       "fail": [

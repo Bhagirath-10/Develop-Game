@@ -442,6 +442,9 @@
           },
           "target": "npc_o_w_nishada_boy",
           "time_limit_s": 30,
+          "params": {
+            "until_objective": "fists"
+          },
           "show_blip": false
         }
       ],
