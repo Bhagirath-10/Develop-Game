@@ -406,8 +406,11 @@ async function roam(P, name) {
   // ---- the pause menu: map, Journey, Chronicle, settings
   await page.tap('.ui-pausebtn').catch(() => {});        // (behind the pause menu no frames are drawn: no frame wait here)
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
+  // (the menu fades in over 0.4 s: the picture was taken before, a hero at a wall without a menu, and nothing on it could be cut or off the screen)
+  const menu = () => { const v = document.querySelector('.ui-pause'); if (!v || Number(getComputedStyle(v).opacity) < 0.95) return 0; return [...v.querySelectorAll('.pz-list button')].filter((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.textContent.trim() && e && b.contains(e); }).length; };
+  await page.waitForFunction(menu, null, { timeout: 60000 * SLOW, polling: 50 }).catch(() => {}); const rows = await E(menu);
   a = await shot('pause', 'the pause menu', { still: true });
-  check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && a.off.length === 0 && a.cut.length === 0, { off: a.off, cut: a.cut });
+  check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && rows >= 5 && a.off.length === 0 && a.cut.length === 0, { rows, off: a.off, cut: a.cut });
   for (const [id, note] of [['map', 'the map'], ['journey', 'the Journey'], ['settings', 'the settings'], ['journal', 'the journal'], ['controls', 'the controls page']]) {
     const ok = await tapSel(`[data-ui="${id}"]`, 10000) || await tapSel(`[data-ui="tab_${id}"]`, 5000);
     await sleep(1500);
