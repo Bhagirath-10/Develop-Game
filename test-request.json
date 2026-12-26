@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch05_word_of_the_bride-0-s",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch05_word_of_the_bride:0:seen=ch05.followed_from_house",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
