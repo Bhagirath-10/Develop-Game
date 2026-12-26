@@ -292,6 +292,17 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "ghatotkacha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ghatotkacha",
+          "npc": "npc_ghatotkacha",
+          "model": "forest_giant_warrior_dead",
+          "location": "loc_field_kaurava_front"
+        },
+        {
           "do": "spawn_npc",
           "id": "duryodhana_night",
           "npc": "npc_duryodhana",
