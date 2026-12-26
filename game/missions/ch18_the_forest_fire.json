@@ -287,16 +287,6 @@
           "location": "loc_elders_hermitage"
         },
         {
-          "do": "set_npc_task",
-          "id": "gandhari2",
-          "task": "follow_player"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "kunti2",
-          "task": "follow_player"
-        },
-        {
           "do": "fade_in",
           "seconds": 1.5
         },
