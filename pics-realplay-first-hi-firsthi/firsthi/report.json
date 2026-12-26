@@ -1,0 +1,1398 @@
+{
+  "started": "2026-12-26T06:34:10.504Z",
+  "checks": [
+    {
+      "name": "first: a first launch asks \"Who is playing?\"",
+      "ok": true,
+      "detail": "who"
+    },
+    {
+      "name": "first: the Who screen fits the phone (nothing cut, nothing off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "h2 \"Who is playing?\"",
+          "button.pf-lbtn.on \"English\"",
+          "span \"Name\"",
+          "button.ui-btn.gold \"Play\"",
+          "h2 \"Who is playing?\"",
+          "button.pf-lbtn.on \"English\"",
+          "span \"Name\"",
+          "button.ui-btn.gold \"Play\""
+        ],
+        "n": 22
+      }
+    },
+    {
+      "name": "first: the Hindi button turns the Who screen into Hindi, and it still fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "button.pf-lbtn \"English\"",
+          "button.pf-lbtn \"English\""
+        ],
+        "n": 22
+      }
+    },
+    {
+      "name": "first: the main menu fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "b \"RATHAYUGA\""
+        ],
+        "n": 19
+      }
+    },
+    {
+      "name": "first: the fight at the gate ends (taps on Strike land)",
+      "ok": true,
+      "detail": {
+        "fr": {
+          "why": "held",
+          "t": 47.6,
+          "waves": 3,
+          "downs": 6,
+          "landed": 18,
+          "minHp": 69
+        },
+        "taps": 18
+      }
+    },
+    {
+      "name": "first: ch01's first talk moves on with taps on the screen",
+      "ok": true,
+      "detail": {
+        "stage": "carry_bows",
+        "taps": 18,
+        "conversation": "c_walk_talk"
+      }
+    },
+    {
+      "name": "first: after the master's first words he does not stand inside the hero (0.6 m or more)",
+      "ok": true,
+      "detail": {
+        "metres": 1.4
+      }
+    },
+    {
+      "name": "first: the play HUD on an 800 x 360 phone has no text over other text",
+      "ok": true,
+      "detail": {
+        "overlap": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "first: goal and buttons are in Hindi",
+      "ok": true,
+      "detail": {
+        "goal": "धनुष मैदान तक ले जाइए · 121 मी",
+        "latin": []
+      }
+    },
+    {
+      "name": "first: the stick walks the hero toward the range (the distance goes down)",
+      "ok": true,
+      "detail": {
+        "d0": 121.01151494507299,
+        "d": 19.35173236048056
+      }
+    },
+    {
+      "name": "first: chapter 1 is played to its end (no stuck stage)",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "fighting npc_x_kaurava_bully (hp -2)",
+        "stage": "the_shove",
+        "seen": [
+          "carry_bows",
+          "set_target"
+        ],
+        "mission": "idle",
+        "fails": []
+      }
+    },
+    {
+      "name": "first: the Mission complete card fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 27
+      }
+    },
+    {
+      "name": "first: Continue on the Mission complete card",
+      "ok": true
+    },
+    {
+      "name": "first: the context button says Mount and gets on the lent horse",
+      "ok": true,
+      "detail": {
+        "word": "चढ़ें",
+        "o": {
+          "riding": true,
+          "step": "town"
+        }
+      }
+    },
+    {
+      "name": "first: the context button gets off the horse",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.1,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "first: the context button at a stall opens the stall (Trade)",
+      "ok": true,
+      "detail": {
+        "word": "व्यापार",
+        "menu": null,
+        "near": "food"
+      }
+    },
+    {
+      "name": "first: the stall's panel fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: a tap buys a meal (money down, the meal in the satchel)",
+      "ok": true,
+      "detail": {
+        "bought": "भातप्राण +40, बल +305 कृष्णलख़रीदें",
+        "items0": 0,
+        "items1": 1,
+        "m0": 1,
+        "m1": 0.95
+      }
+    },
+    {
+      "name": "first: the stall's panel closes",
+      "ok": true
+    },
+    {
+      "name": "first: the context button at a job spot offers the job",
+      "ok": true,
+      "detail": {
+        "word": "स्वीकारें",
+        "menu": [
+          "go:0",
+          "leave"
+        ],
+        "run": null,
+        "offered": "courier"
+      }
+    },
+    {
+      "name": "first: a side job starts: an objective and a short status",
+      "ok": true,
+      "detail": {
+        "objective": "संदेश बड़े बरगद तक पहुँचाएँ",
+        "status": null
+      }
+    },
+    {
+      "name": "first: the whistle button calls the horse",
+      "ok": true,
+      "detail": {
+        "riding": false,
+        "driving": false,
+        "gait": 0,
+        "horse": {
+          "state": "waiting",
+          "dist": 1.8,
+          "speed": 0,
+          "stamina": 100
+        },
+        "chariot": null
+      }
+    },
+    {
+      "name": "first: a crime seen raises the wanted level",
+      "ok": true,
+      "detail": {
+        "level": 1
+      }
+    },
+    {
+      "name": "first: away from the watch, the wanted level goes back to 0",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "seen": false,
+        "unseenT": 0,
+        "lose": 12
+      }
+    },
+    {
+      "name": "first: the Patra button opens the letters",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "open": true,
+        "unread": 1
+      }
+    },
+    {
+      "name": "first: a letter fits the phone (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "long": []
+      }
+    },
+    {
+      "name": "first: the pause button opens the pause menu, all of it on the screen",
+      "ok": true,
+      "detail": {
+        "off": [],
+        "cut": []
+      }
+    },
+    {
+      "name": "first: the map opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the map's buttons say what they do (Names, Legend), not \"Aa\"",
+      "ok": false,
+      "detail": [
+        "नाम",
+        "संकेत"
+      ]
+    },
+    {
+      "name": "first: the Journey opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the Chronicle opens and fits",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": []
+      }
+    },
+    {
+      "name": "first: the settings opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the journal opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the controls page opens and fits (nothing cut or off the screen)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "first: the controls page on a phone shows the touch buttons, no key letters",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "first: a sprint on the stick costs no bala (running is free)",
+      "ok": true,
+      "detail": {
+        "mode": "sprint",
+        "bala": 100,
+        "speed": 5.2
+      }
+    },
+    {
+      "name": "first: bala fills again at rest after a sprint on the stick",
+      "ok": true,
+      "detail": {
+        "sprint": "sprint",
+        "b0": 40.7,
+        "b1": 46.3
+      }
+    },
+    {
+      "name": "first: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/firsthi/first_hi_01_loading.png",
+      "note": "the first launch: the loading screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "b \"RATHAYUGA\"",
+          "small \"Rise of a Maharathi\"",
+          "div \"Loading the world…\"",
+          "small \"Tip\"",
+          "span \"Gold and white letters are the story. Bl\""
+        ],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_02_who.png",
+      "note": "Who is playing?: a name and a crest, one Play button",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "h2 \"Who is playing?\"",
+          "button.pf-lbtn.on \"English\"",
+          "span \"Name\"",
+          "button.ui-btn.gold \"Play\"",
+          "h2 \"Who is playing?\"",
+          "button.pf-lbtn.on \"English\"",
+          "span \"Name\"",
+          "button.ui-btn.gold \"Play\""
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_03_who_hi.png",
+      "note": "Who is playing?, after a tap on the Hindi button",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "button.pf-lbtn \"English\"",
+          "button.pf-lbtn \"English\""
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_04_title.png",
+      "note": "the title after the player is made",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "h1.t-name \"RATHAYUGA\""
+        ],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_05_menu.png",
+      "note": "the main menu on a phone",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [
+          "b \"RATHAYUGA\""
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_06_cold_line.png",
+      "note": "the cold open: its first line",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_07_fight.png",
+      "note": "the fight at the gate: the spear, the first hint",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_08_fight_wave2.png",
+      "note": "the second wave",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_09_question.png",
+      "note": "after the fight: the question",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 1
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_10_title_card.png",
+      "note": "the title card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 4
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_11_years.png",
+      "note": "the years card of the opening",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_12_loading2.png",
+      "note": "the loading screen between the opening and chapter 1",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_13_ch01_card.png",
+      "note": "chapter 1: the mission start card",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_14_ch01_cutscene.png",
+      "note": "the master speaks: letterbox, the line, \"Tap: next\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_15_ch01_bows.png",
+      "note": "Take the bows to the range: objective, radar route, the buttons",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_16_ch01_walk.png",
+      "note": "walking with the bows (the stick)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_17_ch01_set_target.png",
+      "note": "ch01 stage set_target: पक्षी ऊपर रखिए। छिपे रहिए।",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_18_ch01_done.png",
+      "note": "Mission complete: medal, time, Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_19_horse_waits.png",
+      "note": "free roam: the master's mare waits; one hint",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_20_riding.png",
+      "note": "on the horse: the title card \"Hastinapura\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_21_town_opens.png",
+      "note": "the town opens: a rumour, side work, the next story mission",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_22_market.png",
+      "note": "at the food stall: the context button, the keeper",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_23_shop.png",
+      "note": "the stall's panel: goods, prices, Buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 40
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_24_shop_bought.png",
+      "note": "after a buy",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 38
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_25_before_talk.png",
+      "note": "by a person",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_26_job_spot.png",
+      "note": "side work: at the courier spot",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_27_job_offer.png",
+      "note": "side work: the offer",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_28_job_run.png",
+      "note": "side work under way: संदेश बड़े बरगद तक पहुँचाएँ",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_29_whistle.png",
+      "note": "the whistled horse waits by him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_30_wanted.png",
+      "note": "wanted: the drums, the watch comes",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_31_wanted_lost.png",
+      "note": "out of sight: the drums fade, the search circle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_32_patra.png",
+      "note": "the Patra: letters",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_33_patra_letter.png",
+      "note": "a letter read",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_34_pause.png",
+      "note": "the pause menu",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 34
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_35_pause_map.png",
+      "note": "the map",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 52
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_36_pause_journey.png",
+      "note": "the Journey",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 89
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_37_chronicle.png",
+      "note": "the Chronicle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 63
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_38_pause_settings.png",
+      "note": "the settings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 89
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_39_pause_journal.png",
+      "note": "the journal",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 147
+      }
+    },
+    {
+      "file": "out/firsthi/first_hi_40_pause_controls.png",
+      "note": "the controls page",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "latin": [],
+        "n": 122
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "first_hi_01_loading.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [
+        "b \"RATHAYUGA\"",
+        "small \"Rise of a Maharathi\"",
+        "div \"Loading the world…\"",
+        "small \"Tip\"",
+        "span \"Gold and white letters are the story. Bl\""
+      ],
+      "n": 5
+    },
+    {
+      "file": "first_hi_02_who.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [
+        "h2 \"Who is playing?\"",
+        "button.pf-lbtn.on \"English\"",
+        "span \"Name\"",
+        "button.ui-btn.gold \"Play\"",
+        "h2 \"Who is playing?\"",
+        "button.pf-lbtn.on \"English\"",
+        "span \"Name\"",
+        "button.ui-btn.gold \"Play\""
+      ],
+      "n": 22
+    },
+    {
+      "file": "first_hi_03_who_hi.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [
+        "button.pf-lbtn \"English\"",
+        "button.pf-lbtn \"English\""
+      ],
+      "n": 22
+    },
+    {
+      "file": "first_hi_04_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [
+        "h1.t-name \"RATHAYUGA\""
+      ],
+      "n": 9
+    },
+    {
+      "file": "first_hi_05_menu.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [
+        "b \"RATHAYUGA\""
+      ],
+      "n": 19
+    },
+    {
+      "file": "first_hi_06_cold_line.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 10
+    },
+    {
+      "file": "first_hi_07_fight.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 10
+    },
+    {
+      "file": "first_hi_08_fight_wave2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 10
+    },
+    {
+      "file": "first_hi_09_question.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 1
+    },
+    {
+      "file": "first_hi_10_title_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 4
+    },
+    {
+      "file": "first_hi_11_years.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 0
+    },
+    {
+      "file": "first_hi_12_loading2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 7
+    },
+    {
+      "file": "first_hi_13_ch01_card.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 7
+    },
+    {
+      "file": "first_hi_14_ch01_cutscene.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 7
+    },
+    {
+      "file": "first_hi_15_ch01_bows.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 18
+    },
+    {
+      "file": "first_hi_16_ch01_walk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 15
+    },
+    {
+      "file": "first_hi_17_ch01_set_target.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 16
+    },
+    {
+      "file": "first_hi_18_ch01_done.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 27
+    },
+    {
+      "file": "first_hi_19_horse_waits.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 14
+    },
+    {
+      "file": "first_hi_20_riding.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 13
+    },
+    {
+      "file": "first_hi_21_town_opens.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 13
+    },
+    {
+      "file": "first_hi_22_market.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 19
+    },
+    {
+      "file": "first_hi_23_shop.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 40
+    },
+    {
+      "file": "first_hi_24_shop_bought.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 38
+    },
+    {
+      "file": "first_hi_25_before_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 21
+    },
+    {
+      "file": "first_hi_26_job_spot.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 20
+    },
+    {
+      "file": "first_hi_27_job_offer.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 21
+    },
+    {
+      "file": "first_hi_28_job_run.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 21
+    },
+    {
+      "file": "first_hi_29_whistle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 17
+    },
+    {
+      "file": "first_hi_30_wanted.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 19
+    },
+    {
+      "file": "first_hi_31_wanted_lost.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 18
+    },
+    {
+      "file": "first_hi_32_patra.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 11
+    },
+    {
+      "file": "first_hi_33_patra_letter.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 14
+    },
+    {
+      "file": "first_hi_34_pause.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 34
+    },
+    {
+      "file": "first_hi_35_pause_map.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 52
+    },
+    {
+      "file": "first_hi_36_pause_journey.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 89
+    },
+    {
+      "file": "first_hi_37_chronicle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 63
+    },
+    {
+      "file": "first_hi_38_pause_settings.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 89
+    },
+    {
+      "file": "first_hi_39_pause_journal.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 147
+    },
+    {
+      "file": "first_hi_40_pause_controls.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "latin": [],
+      "n": 122
+    }
+  ],
+  "times": {
+    "first_screen_s": 8.9,
+    "ready_s": 88,
+    "opening_skip_to_play_s": 26
+  },
+  "ch01_card": "अध्याय 1 · शस्त्र-विद्यालयशस्त्र-विद्यालयनया शस्त्रागार-सेवक धनुष ढोता है, लक्ष्य छिपाता है और घोड़ा पाता है।लगभग 7 मिनट",
+  "first_jobs": {
+    "blips": [
+      {
+        "id": "job:courier",
+        "kind": "side",
+        "letter": "C",
+        "label": "राजमहल का दूत"
+      },
+      {
+        "id": "job:malla",
+        "kind": "side",
+        "letter": "W",
+        "label": "कुश्ती"
+      },
+      {
+        "id": "job:archery",
+        "kind": "side",
+        "letter": "A",
+        "label": "धनुष प्रतियोगिता"
+      },
+      {
+        "id": "job:race",
+        "kind": "side",
+        "letter": "R",
+        "label": "घुड़दौड़"
+      },
+      {
+        "id": "job:bounty",
+        "kind": "side",
+        "letter": "B",
+        "label": "दस्यु पर पुरस्कार"
+      }
+    ],
+    "offered": null
+  },
+  "passed": false,
+  "passes": 37,
+  "fails": 1,
+  "seconds": 1454
+}
