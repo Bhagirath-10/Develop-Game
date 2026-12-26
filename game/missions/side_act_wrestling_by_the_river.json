@@ -1,0 +1,1226 @@
+{
+  "schema_version": "1.0",
+  "id": "side_act_wrestling_by_the_river",
+  "kind": "activity",
+  "title": {
+    "key": "m.side_act_wrestling_by_the_river.title",
+    "en": "The Ring Between the Camps",
+    "hi": "दो शिविरों के बीच का अखाड़ा"
+  },
+  "summary": {
+    "key": "m.side_act_wrestling_by_the_river.summary",
+    "en": "After sunset men of both armies wash in one river, and wrestle in one ring of sand.",
+    "hi": "सूर्यास्त के बाद दोनों सेनाओं के लोग एक ही नदी में नहाते हैं, और एक ही अखाड़े में कुश्ती लड़ते हैं।"
+  },
+  "tags": [
+    "activity",
+    "war",
+    "kurukshetra",
+    "wrestling",
+    "evening",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_x_old_wrestler",
+    "office": "arena_master",
+    "location": "loc_river_ring",
+    "blip": {
+      "icon": "activity",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 18.5,
+      "to": 22
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_old_wrestler",
+    "location": "loc_river_ring",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [
+      "item_cl_langota"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "ring",
+  "stages": [
+    {
+      "id": "ring",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "master",
+          "npc": "npc_x_old_wrestler",
+          "model": "wrestler_champion_old",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fire",
+          "model": "camp_fire",
+          "location": "loc_river_ring_fire"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_a",
+          "npc": "npc_s_padati",
+          "model": "padati_old",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_b",
+          "npc": "npc_s_padati",
+          "model": "padati_young",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_c",
+          "npc": "npc_s_archer",
+          "model": "archer",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drum",
+          "npc": "npc_s_drummer",
+          "model": "drummer",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "man_a",
+          "task": "sit"
+        },
+        {
+          "do": "perform",
+          "id": "man_b",
+          "act": "cheer"
+        },
+        {
+          "do": "perform",
+          "id": "man_c",
+          "act": "wave"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "sand",
+          "model": "sand_ring",
+          "location": "loc_river_ring"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp_a",
+          "model": "lamp_post",
+          "location": "loc_river_ring_lamp_a"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp_b",
+          "model": "lamp_post",
+          "location": "loc_river_ring_lamp_b"
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.river.lost",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "act.river.answer",
+          "value": ""
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_ring",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.to_ring",
+            "en": "Go to the ring of sand.",
+            "hi": "रेत के अखाड़े तक जाओ।"
+          },
+          "location": "loc_river_ring",
+          "radius_m": 9
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "chapter_at_least",
+                "value": 16
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "act.river.last_done",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          },
+          "goto": "last_meet"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.river.turn",
+            "equals": "arm"
+          },
+          "goto": "arm_meet"
+        },
+        {
+          "goto": "hill_meet"
+        }
+      ]
+    },
+    {
+      "id": "hill_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hill",
+          "npc": "npc_x_hill_wrestler",
+          "model": "wrestler_heavy",
+          "location": "loc_river_ring"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.hear",
+            "en": "Speak with the old wrestler.",
+            "hi": "बूढ़े पहलवान से बात करो।"
+          },
+          "target": "npc_x_old_wrestler",
+          "params": {
+            "conversation": "c_hill"
+          }
+        }
+      ],
+      "next": "hill_bout"
+    },
+    {
+      "id": "hill_bout",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "hill",
+          "act": "wrestle",
+          "target": "hero"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bout",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.bout",
+            "en": "Throw the hill man three times.",
+            "hi": "पहाड़ी को तीन बार पटको।"
+          },
+          "target": "npc_x_hill_wrestler",
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 5,
+            "falls_to_win": 3,
+            "difficulty": 2,
+            "wins_counter": "falls",
+            "lost_flag": "act.river.lost"
+          }
+        }
+      ],
+      "next": "hill_after"
+    },
+    {
+      "id": "hill_after",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "hill",
+          "act": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cloth",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.cloth",
+            "en": "Speak with the hill man.",
+            "hi": "पहाड़ी से बात करो।"
+          },
+          "target": "npc_x_hill_wrestler",
+          "params": {
+            "conversation": "c_hill_after"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "arm_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "arm",
+          "npc": "npc_x_wounded_wrestler",
+          "model": "wrestler_young",
+          "location": "loc_river_ring"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_arm",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.hear_arm",
+            "en": "Speak with the old wrestler.",
+            "hi": "बूढ़े पहलवान से बात करो।"
+          },
+          "target": "npc_x_old_wrestler",
+          "params": {
+            "conversation": "c_arm"
+          }
+        }
+      ],
+      "next": "arm_choice"
+    },
+    {
+      "id": "arm_choice",
+      "objectives": [
+        {
+          "id": "how",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.how",
+            "en": "He is hurt. How do you wrestle?",
+            "hi": "वह घायल है। कैसे लड़ोगे?"
+          },
+          "target": "npc_x_wounded_wrestler",
+          "params": {
+            "conversation": "c_arm_choice"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "pull"
+          },
+          "goto": "arm_hard"
+        },
+        {
+          "goto": "arm_fair"
+        }
+      ]
+    },
+    {
+      "id": "arm_fair",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "arm",
+          "act": "wrestle",
+          "target": "hero"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_act_wrestling_by_the_river.hint.one_arm",
+            "en": "Your right arm stays behind you.",
+            "hi": "तुम्हारा दाहिना हाथ पीठ के पीछे।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fair",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.fair",
+            "en": "Wrestle him with one arm.",
+            "hi": "एक हाथ से उससे कुश्ती लड़ो।"
+          },
+          "target": "npc_x_wounded_wrestler",
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 5,
+            "falls_to_win": 3,
+            "difficulty": 4,
+            "wins_counter": "falls",
+            "lost_flag": "act.river.lost"
+          }
+        }
+      ],
+      "next": "arm_after"
+    },
+    {
+      "id": "arm_hard",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "arm",
+          "act": "wrestle",
+          "target": "hero"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hard",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.hard",
+            "en": "Pull the hurt arm. Win quickly.",
+            "hi": "घायल हाथ खींचो। जल्दी जीतो।"
+          },
+          "target": "npc_x_wounded_wrestler",
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 3,
+            "falls_to_win": 2,
+            "difficulty": 1,
+            "wins_counter": "falls",
+            "lost_flag": "act.river.lost"
+          }
+        }
+      ],
+      "next": "arm_after"
+    },
+    {
+      "id": "arm_after",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "arm",
+          "act": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_after",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.hear_after",
+            "en": "Hear what the ring says.",
+            "hi": "सुनो, अखाड़ा क्या कहता है।"
+          },
+          "target": "npc_x_old_wrestler",
+          "params": {
+            "conversation": "c_arm_after"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "last_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "friend",
+          "npc": "npc_x_enemy_wrestler",
+          "model": "wrestler_young",
+          "location": "loc_river_ring"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_last",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.hear_last",
+            "en": "Speak with the old wrestler.",
+            "hi": "बूढ़े पहलवान से बात करो।"
+          },
+          "target": "npc_x_old_wrestler",
+          "params": {
+            "conversation": "c_last"
+          }
+        }
+      ],
+      "next": "last_bout"
+    },
+    {
+      "id": "last_bout",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "friend",
+          "act": "wrestle",
+          "target": "hero"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "last",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.last",
+            "en": "One bout. Let it be a good one.",
+            "hi": "एक कुश्ती। अच्छी होनी चाहिए।"
+          },
+          "target": "npc_x_enemy_wrestler",
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 7,
+            "falls_to_win": 4,
+            "difficulty": 2,
+            "wins_counter": "falls",
+            "lost_flag": "act.river.lost"
+          }
+        }
+      ],
+      "next": "last_wash"
+    },
+    {
+      "id": "last_wash",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "friend",
+          "task": "walk_to",
+          "location": "loc_hiranvati"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "river",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.river",
+            "en": "Walk to the river with him.",
+            "hi": "उसके साथ नदी तक चलो।"
+          },
+          "location": "loc_hiranvati",
+          "radius_m": 9
+        },
+        {
+          "id": "ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.ask",
+            "en": "Sit with him. He wants to ask something.",
+            "hi": "उसके साथ बैठो। वह कुछ पूछना चाहता है।"
+          },
+          "target": "npc_x_enemy_wrestler",
+          "params": {
+            "conversation": "c_ask"
+          }
+        }
+      ],
+      "next": "last_end"
+    },
+    {
+      "id": "last_end",
+      "objectives": [
+        {
+          "id": "sand",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_by_the_river.o.sand",
+            "en": "Go back to the old wrestler.",
+            "hi": "बूढ़े पहलवान के पास लौटो।"
+          },
+          "target": "npc_x_old_wrestler",
+          "location": "loc_river_ring",
+          "params": {
+            "conversation": "c_sand"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_ring",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_old_wrestler"
+      },
+      "reason": {
+        "key": "m.side_act_wrestling_by_the_river.f.hurt_ring",
+        "en": "No blow falls outside the ring. The evening is over.",
+        "hi": "अखाड़े के बाहर कोई वार नहीं। शाम ख़त्म।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_hill",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill.1",
+            "en": "Weapons on the far bank. Names too. In the sand you are only a back and two shoulders.",
+            "hi": "हथियार उस पार। नाम भी। रेत में तुम बस एक पीठ और दो कंधे हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill.2",
+            "en": "Who is he?",
+            "hi": "यह कौन है?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill.3",
+            "en": "A hill man. He says plains people fall like wet clay. Three falls out of five.",
+            "hi": "पहाड़ का आदमी। कहता है मैदान वाले गीली मिट्टी से गिरते हैं। पाँच में तीन पटखनी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hill_after",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hill_wrestler",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill_after.1",
+            "en": "(He spits sand.) My mother would have liked you. She also throws men.",
+            "hi": "(रेत थूकता है।) मेरी माँ को तुम अच्छे लगते। वे भी आदमियों को पटकती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_hill_wrestler",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill_after.2",
+            "en": "Which side are you, tomorrow?",
+            "hi": "कल तुम किस ओर हो?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "swap",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill_after.swap",
+            "en": "Take my head cloth. If you see it in the line, go round.",
+            "hi": "मेरी पगड़ी लो। पंक्ति में दिखे तो बगल से निकलना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "swap"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "ask_not",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill_after.ask_not",
+            "en": "Do not ask. Tonight I have no side.",
+            "hi": "मत पूछो। आज रात मेरा कोई पक्ष नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "no_side"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "tomorrow",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_hill_after.tomorrow",
+            "en": "The side that wins. Sleep badly, hill man.",
+            "hi": "जो जीतेगा, उस ओर। बुरी नींद सोना, पहाड़ी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "proud"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_arm",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm.1",
+            "en": "This one is new. He has thrown four men and told nobody about his arm.",
+            "hi": "यह नया है। चार को पटक चुका, और हाथ के बारे में किसी को नहीं बताया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm.2",
+            "en": "An arrow?",
+            "hi": "बाण?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm.3",
+            "en": "This morning. He says if he sits he will start to think.",
+            "hi": "आज सुबह। कहता है बैठूँगा तो सोचने लगूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arm_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_wrestler",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_choice.1",
+            "en": "Do not look at the arm. Look at me. Come!",
+            "hi": "हाथ मत देखो। मुझे देखो। आओ!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "one_arm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_choice.one_arm",
+            "en": "Then I tie mine behind my back. Now we are even.",
+            "hi": "तो मैं अपना हाथ पीठ से बाँधता हूँ। अब बराबर हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "one_arm"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "pull",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_choice.pull",
+            "en": "You step in the ring, you take what comes.",
+            "hi": "अखाड़े में उतरे हो, तो जो आए सो सहो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "pull"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            }
+          ]
+        },
+        {
+          "id": "bandage",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_choice.bandage",
+            "en": "First I bind that arm again. Then we wrestle.",
+            "hi": "पहले वह पट्टी फिर से बाँधता हूँ। फिर लड़ेंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "bandage"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_arm_after",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_after.1",
+            "en": "The ring saw how you did it. The ring always sees.",
+            "hi": "अखाड़े ने देखा तुमने कैसे लड़ा। अखाड़ा सब देखता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_wrestler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_arm_after.2",
+            "en": "I am going to sit now. I think I can.",
+            "hi": "अब मैं बैठता हूँ। शायद बैठ सकूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_last",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_last.1",
+            "en": "Look round. Seventeen days ago there were three hundred here every evening.",
+            "hi": "चारों ओर देखो। सत्रह दिन पहले यहाँ हर शाम तीन सौ लोग होते थे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_last.2",
+            "en": "Eleven, tonight.",
+            "hi": "आज रात ग्यारह।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_last.3",
+            "en": "And one of the other camp asks for you. He says you are the last he has not wrestled.",
+            "hi": "और दूसरे शिविर का एक तुम्हें पूछता है। कहता है, बस तुम्हीं से नहीं लड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_last.4",
+            "en": "Tomorrow it ends. I do not want to have missed one.",
+            "hi": "कल सब ख़त्म होगा। मैं नहीं चाहता कि कोई छूट जाए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ask",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.1",
+            "en": "Cold water. Good. I had forgotten I have feet.",
+            "hi": "ठंडा पानी। अच्छा। मैं भूल ही गया था कि मेरे पैर हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.2",
+            "en": "Say we stand face to face in the morning. What do you do?",
+            "hi": "मान लो सुबह हम आमने-सामने हों। तुम क्या करोगे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.3",
+            "en": "What do you want me to do?",
+            "hi": "तुम क्या चाहते हो?"
+          }
+        },
+        {
+          "speaker": "npc_x_enemy_wrestler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.4",
+            "en": "I have a field. My brother and I. Only me, now.",
+            "hi": "मेरा एक खेत है। मेरा और भाई का। अब बस मेरा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass_by",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.pass_by",
+            "en": "I look at your feet, and walk past you.",
+            "hi": "तुम्हारे पैर देखूँगा, और बगल से निकल जाऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "pass_by"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "fair",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.fair",
+            "en": "I meet you fairly. Quick, and from the front.",
+            "hi": "सामने से मिलूँगा। साफ़, और जल्दी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "fair"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "go_home",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_ask.go_home",
+            "en": "Go tonight. The river goes to your field.",
+            "hi": "आज रात ही जाओ। नदी तुम्हारे खेत तक जाती है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.river.answer",
+              "value": "go_home"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_sand",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_sand.1",
+            "en": "(He smooths the sand with a branch.) Nobody will need it tomorrow.",
+            "hi": "(डाली से रेत समतल करता है।) कल इसकी ज़रूरत नहीं पड़ेगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_sand.2",
+            "en": "Then why do you smooth it?",
+            "hi": "तो समतल क्यों करते हो?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_wrestler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_act_wrestling_by_the_river.c_sand.3",
+            "en": "So that it does not look like a field.",
+            "hi": "ताकि यह रणभूमि जैसी न दिखे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean",
+      "text": {
+        "key": "m.side_act_wrestling_by_the_river.medal.clean",
+        "en": "Win without losing the bout.",
+        "hi": "हारे बिना कुश्ती जीतो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "falls",
+            "value": 2
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "act.river.lost",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "one_arm",
+      "text": {
+        "key": "m.side_act_wrestling_by_the_river.medal.one_arm",
+        "en": "Meet a hurt man on even terms.",
+        "hi": "घायल से बराबरी पर लड़ो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "one_arm"
+          },
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "bandage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "last_evening",
+      "text": {
+        "key": "m.side_act_wrestling_by_the_river.medal.last_evening",
+        "en": "Wrestle on the evening before the last day.",
+        "hi": "आख़िरी दिन से पहले की शाम कुश्ती लड़ो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "pass_by"
+          },
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "fair"
+          },
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "go_home"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "skill_xp": {
+      "malla": 30,
+      "bala": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "pass_by",
+      "when": {
+        "type": "flag",
+        "flag": "act.river.answer",
+        "equals": "pass_by"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "act.river.last_done": true,
+          "act.river.friend": "alive"
+        }
+      }
+    },
+    {
+      "id": "go_home",
+      "when": {
+        "type": "flag",
+        "flag": "act.river.answer",
+        "equals": "go_home"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "act.river.last_done": true,
+          "act.river.friend": "alive"
+        }
+      }
+    },
+    {
+      "id": "fair",
+      "when": {
+        "type": "flag",
+        "flag": "act.river.answer",
+        "equals": "fair"
+      },
+      "rewards": {
+        "flags": {
+          "act.river.last_done": true,
+          "act.river.friend": "fallen"
+        }
+      }
+    },
+    {
+      "id": "arm",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "one_arm"
+          },
+          {
+            "type": "flag",
+            "flag": "act.river.answer",
+            "equals": "bandage"
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "act.river.turn": "hill"
+        }
+      }
+    },
+    {
+      "id": "arm_pulled",
+      "when": {
+        "type": "flag",
+        "flag": "act.river.answer",
+        "equals": "pull"
+      },
+      "rewards": {
+        "flags": {
+          "act.river.turn": "hill"
+        }
+      }
+    },
+    {
+      "id": "hill",
+      "rewards": {
+        "flags": {
+          "act.river.turn": "arm"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhishma Parva 1: when the day's battle is over there is to be good will between the armies. Wrestling (malla) is a sport of soldiers in the epic: Bhima and Jimuta at Virata's festival, Bhima and Jarasandha."
+    },
+    {
+      "kind": "design",
+      "note": "The ring by the Hiranvati and its people are our invention; the river runs between the camps in our land. In chapter 16 the first bout is the evening before the eighteenth day (once); on other evenings the hill man and the man with the bandaged arm take turns (flag act.river.turn)."
+    },
+    {
+      "kind": "design",
+      "note": "Remembered later: act.river.friend = alive, and the wrestler stands in his field in side_w_first_furrow (chapter 18); fallen, and only his head cloth is there."
+    }
+  ]
+}
