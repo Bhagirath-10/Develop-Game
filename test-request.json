@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch13_deed_envoys_road_scou",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch13_deed_envoys_road_scout:0:chapter=13/ch04_purochanas_mule_car:0:chapter=4/ch04_words_in_a_strange_tongue:0:chapter=4",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
