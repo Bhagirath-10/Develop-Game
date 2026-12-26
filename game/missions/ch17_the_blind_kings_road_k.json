@@ -470,7 +470,7 @@
             "hi": "आगे सड़क पर तीन सवार। उनसे मिलने आगे जाओ।"
           },
           "location": "loc_kurujangala_road_shrine",
-          "radius_m": 6
+          "radius_m": 15
         },
         {
           "id": "hear",
