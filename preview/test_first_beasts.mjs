@@ -2,7 +2,8 @@
 // the background, minutes later on a slow line.  Only the horse was in: the ox cart of the second mission rolled with an empty yoke, and
 // "Keep the boar off the dog" was played without a boar and without a dog.
 // Asked are the beasts a mission spawns (as a person or as a thing), the oxen of its carts, and the beasts its goals name (the page puts
-// those there itself: systems.js ensureEntity).  What is not in the first pack stands in LATER with its reason.
+// those there itself: systems.js ensureEntity).  The cold open has no mission file: whom it brings is read from its two files, and none
+// may be a beast (Kripa, a runner and the foes come on foot); the mare the master lends after it is the horse.  What is not in the first pack stands in LATER with its reason.
 //      node preview/test_first_beasts.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'beasts_')), out = path.join(tmp, 'o.mjs');
@@ -22,6 +23,9 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   go(d);
   for (const s of d.stages || []) for (const o of s.objectives || []) if (/^npc_/.test(o.target || '')) ask(beasts(roleOf(worldModel(o.target))), `goal ${o.id} (${o.target})`);
 }
+const cold = ['story.js', 'coldfight.js'].map((f) => fs.readFileSync(path.join(HERE, 'src/ui', f), 'utf8')).join('\n'), whom = [...new Set([...cold.matchAll(/npcId: '(npc_\w+)'|FOE_NPC = '(npc_\w+)'/g)].map((m) => m[1] || m[2]))];
+for (const id of whom) for (const b of beasts(roleOf(worldModel(id), null, id))) { n++; if (!used.has(b)) used.set(b, []); used.get(b).push(`the cold open: ${id}`); }
+if (whom.length < 3 || /spawnProp|animals\//.test(cold)) fail(`the cold open brings something this test does not read (${whom.join(', ')})`);
 for (const [id, where] of [...used].sort()) {
   if (!first.has(id) && !LATER[id]) fail(`${id} is not in the first pack, and ${where.length} place(s) need it: ${where.slice(0, 3).join('; ')}`);
   else console.log(`ok   ${id}: ${first.has(id) ? 'in the first pack' : 'later, ' + LATER[id]}; ${where.length} place(s), such as ${where[0]}`);
@@ -30,4 +34,4 @@ for (const id of Object.keys(LATER)) if (!used.has(id) || first.has(id)) fail(`$
 for (const id of first) if (!used.has(id)) fail(`${id} is in the first pack and no mission of chapters 1 and 2 needs it`);
 if (!/chital: 'chital_doe'/.test(old)) fail('the does do not stand for the stag any more (acting_animals.js OLD)');
 if (missions < 9 || n < 12) fail(`only ${n} beasts of ${missions} missions asked`);
-console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} beasts of ${missions} missions`); process.exit(bad ? 1 : 0);
+console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} beasts of ${missions} missions; the cold open: ${whom.join(', ')}`); process.exit(bad ? 1 : 0);

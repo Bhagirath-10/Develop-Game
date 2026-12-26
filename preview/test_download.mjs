@@ -1,7 +1,7 @@
 // Small first download, stream the rest (doc 18 MO4), on a desktop browser as the Android app plays it:
 //   PHONE_SITE=/tmp/site_phone node test_download.mjs        (a phone pack of mobile_pack.mjs; default: site/, the desktop page)
 // 1. pack_split.mjs splits the phone pack (with this commit's code) into the APK's first pack and the download packs;
-//    the first pack's size as an APK is measured (a phone pack must be under 15 MB).
+//    the first pack's size as an APK is measured (a phone pack must be under 19 MB).
 // 2. The app is played by the test: one server is the app's private address (MainActivity.serve: the first pack, then
 //    the packs that are in, from the files folder); the app's real downloader (android/ ContentPacks.java, compiled here
 //    with javac) runs on the desktop JVM (android/test/ContentPacksRun.java); a second server is the release that holds
