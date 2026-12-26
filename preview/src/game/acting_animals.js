@@ -24,6 +24,7 @@ const REST = { cow: ['graze', 'idle'], bullock: ['graze', 'idle'], calf: ['graze
   chital: ['graze', 'idle'], chital_doe: ['graze', 'idle'], jackal: ['sniff', 'idle'], dog: ['idle', 'sniff'], chicken: ['peck', 'idle'], vulture: ['peck', 'idle'], crow: ['peck', 'idle', 'hop'] };
 const GAITS = ['walk', 'trot', 'run', 'charge'];
 const ONCE = new Set(['trumpet', 'howl', 'takeoff']);
+const FALLEN = /(^|_)dead(_|$)/;          // (a beast the mission brings back as fallen: war_elephant_supratika_dead goes down on its side)
 const SPEED = { walk: 1.2, trot: 2.8, run: 6.5, charge: 5.6, fly: 10, glide: 10, hop: 1.1 };       // for a file with no speed table
 
 const loadGlb = (url) => new Promise((ok, fail) => gltfLoader().load(url, ok, undefined, fail));
@@ -102,7 +103,7 @@ export class Herd {
   update(dt) {
     const { g, n } = this; if (!this.m.length) return;
     this.t += dt;
-    const down = !!(n.dead || (n.down && !n.fled)); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
+    const down = !!(n.dead || (n.down && !n.fled) || FALLEN.test(n.model || '')); const v = down ? 0 : n.speed || 0; const fight = !down && (n.task === 'fight_player' || !!n.ai);
     // the ground under each of them (looked at again when he has gone a step, turned, or the land has come in)
     const at = this.groundAt; const now = this.t;
     if (this.m.length > 1 || this.big) if (!at || now > at.t + 3 || Math.hypot(at.x - n.pos.x, at.z - n.pos.z) > 0.8 || Math.abs(at.yaw - n.yaw) > 0.2) {

@@ -421,6 +421,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "iravan"
+        },
+        {
           "do": "set_npc_task",
           "id": "obj_gandhara_captain",
           "task": "flee"
