@@ -77,7 +77,7 @@ const FAIR = {
   'ch15_ashvatthama_is_dead_k/dawn/wheels': told,
   'ch16_the_road_of_the_women/raid/raid_hold': told,
   'ch16_the_search_at_the_lake_k/last_stand/last_stand_hold': told,
-  'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'left for now, on the list: a cow is counted while he is over 45 m from the herd, also as he fights the riders he is told to fight; the words speak of driving through the herd',
+  'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'it has no clock and no end, so it is done in its first step and takes no cow at all (tried with the real runner: 100 m off for 60 s, 0 lost); its words are a warning only',
   'ch12_deed_herds_of_matsya/hold_ford/hold': near,
   'ch13_deed_envoys_road/ferry_bank/ropes': near,
   'ch13_sanjayas_embassy_p/the_crowd/protect': there,
