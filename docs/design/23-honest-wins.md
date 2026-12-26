@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**98 of 172 count.** 74 are won but too old or changed since, 0 were never won in the logs we have.
+**99 of 172 count.** 73 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -100,7 +100,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 11 | ch11_the_sindhu_kings_raid | - | 2026-12-24 21:26 | 8ef7144 | 323 | ? | cd573471 | mission changed since |
 | 11 | ch11_the_womens_carts | - | 2026-12-25 06:21 | 15af028 | 280 | ? | 7e7ae07c | counts |
 | 11 | ch11_vidura_sent_away | - | 2026-12-26 07:04 | 87cb9c7 | 360 | ? | f440519e | counts |
-| 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 04:14 | 09c6a4e | 494 | ? | 3b7d2c02 | mission changed since |
+| 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 07:24 | 765c4de | 402 | ? | 564b8e06 | counts |
 | 12 | ch12_deed_herds_scout | - | 2026-12-24 11:34 | da695b3 | 328 | ? | d08aa584 | mission changed since |
 | 12 | ch12_prep_chariot_wheels | - | 2026-12-25 07:35 | 43f6ab6 | 423 | ? | d2b5d6c6 | counts |
 | 12 | ch12_prep_drums_and_torches | - | 2026-12-25 04:35 | cbd5263 | 256 | ? | f9110f76 | mission changed since |
