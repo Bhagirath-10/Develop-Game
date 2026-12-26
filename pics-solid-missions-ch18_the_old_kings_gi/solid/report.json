@@ -1,0 +1,87 @@
+{
+ "started": "2026-12-26T15:54:32.828Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch18_the_old_kings_gifts": {
+    "status": "passed",
+    "stage": "the_ghat",
+    "sim_s": 209,
+    "total": 1,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet under ground": {
+      "count": 1,
+      "seconds": 1,
+      "worstCm": 9.8,
+      "worst": {
+       "type": "feet under ground",
+       "a": "mission:npc_gandhari",
+       "b": "ground",
+       "cm": 9.8,
+       "s": 1,
+       "from": 0.1,
+       "mission": null,
+       "stage": null,
+       "cine": false,
+       "where": {
+        "x_km": 9.0014,
+        "y_km": 9.5983,
+        "y": 4.89
+       },
+       "names": [
+        "npc_gandhari",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2090,
+     "hidden": 265,
+     "dark": 2
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 0
+ },
+ "checks": [
+  {
+   "name": "m_ch18_the_old_kings_gifts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 1 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 63,
+ "passes": 4,
+ "failed": false
+}
