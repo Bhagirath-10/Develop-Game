@@ -48,6 +48,7 @@ export function createPerfOverlay(stats) {
       `draw ${q.buffer ? q.buffer[0] + 'x' + q.buffer[1] : '–'} (scale ${num(q.dynScale, 2)}, DPR ${num(window.devicePixelRatio, 2)})`,
       `draws ${num(q.calls)}  triangles ${kilo(q.triangles)}`,
       `shaders ${num(q.programs)}  textures ${num(q.textures)}${q.view ? `  view ${q.view} m` : ''}`,
+      ...(q.pacing ? [`new shaders ${esc(q.pacing.state)} · waiting ${num(q.pacing.waiting)} · first draws ${num(q.pacing.first)} · held ${num(q.pacing.held)}`] : []),
       `GPU ${esc((q.gpu || '?').replace(/^ANGLE \((.*)\)$/, '$1').slice(0, 52))}`,
       `memory ${mem} · ${navigator.hardwareConcurrency || '?'} cores · ${window.innerWidth}x${window.innerHeight} css px`,
       `load: title ${secs(L.title)} · play ${secs(L.play)} · all ${secs(L.all)}${q.streaming ? ' (loading)' : ''}`,
