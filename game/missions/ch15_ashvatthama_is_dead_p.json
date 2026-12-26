@@ -521,7 +521,7 @@
         {
           "do": "start_timer",
           "timer": "weapon",
-          "seconds": 30
+          "seconds": 45
         },
         {
           "do": "set_npc_task",
@@ -579,7 +579,7 @@
           },
           "target": "own_men",
           "count": 3,
-          "time_limit_s": 30,
+          "time_limit_s": 45,
           "params": {
             "each_once": true,
             "social_verb": "calm"
