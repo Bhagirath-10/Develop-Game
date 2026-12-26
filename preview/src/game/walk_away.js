@@ -59,9 +59,10 @@ export const LENS = 34, NEAR = 2.4, IN = 0.2, OUT = 4.2;
 // the scene of the last words, or the one the answer leads to (c_end_...: the singer's voice, the three still stand there)
 export const lastWords = (g, conv) => conv === LAST || !!(g.friends && g.friends.def === g.def && /^c_end_/.test(conv || ''));
 // how much people behind the three grow out of their heads when they stand at `at`, looking along `dir`: 0 nobody, more the nearer he is; pure
+// (one who only stands about in the picture close behind them counts a little: better the empty road, the tree and the sky)
 export function behindHeads(at, dir, people) {
   const cam = flat(at).addScaledVector(dir, NEAR), side = V(dir.z, 0, -dir.x), heads = [0, SHOULDER / (NEAR - 0.28), -SHOULDER / (NEAR - 0.28)]; let sum = 0;
-  for (const p of people) { const v = flat(p).sub(cam), z = -v.dot(dir), a = v.dot(side) / z; if (z > NEAR && z < 30 && heads.some((h) => Math.abs(a - h) < 0.06 + 0.35 / z)) sum += 1 / z; }
+  for (const p of people) { const v = flat(p).sub(cam), z = -v.dot(dir), a = v.dot(side) / z; if (z > NEAR && z < 30 && heads.some((h) => Math.abs(a - h) < 0.06 + 0.35 / z)) sum += 1 / z; else if (z > NEAR && z < 13 && Math.abs(a) < 0.7) sum += 0.01; }
   return sum;
 }
 // the way they look: along the road when the light is before them there, else back from it; a little beside the sun, so that a face has a
@@ -82,17 +83,21 @@ function friends(g) {
   const W = g.walking, h = g.heroF0(), sun = g.c && g.c.looks && g.c.looks.sunDir, dir = lookOut(W ? W.from.clone().addScaledVector(W.dir, FAR).sub(h) : V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)), sun);
   const who = WITH.map(([id]) => [...g.npcs.values()].find((n) => !n.gone && !n.retired && n.npcId === 'npc_' + id) || g.npcByMission(id)), own = new Set(who), others = [...g.npcs.values()].filter((n) => !own.has(n) && !n.gone && n.pos).map((n) => n.pos), busy = (p, r) => others.some((q) => q.distanceTo(p) < r);
   // (where nobody stands with them or before them, and nobody's head is over theirs: the first such place, else the one with the least)
-  const side = V(dir.z, 0, -dir.x); let at = null, least = Infinity; for (const s of [0, 1.5, -1.5, 3, -3]) for (const k of [5, 7, 3.5, 9, -5, -7, -9, -12, 2, 0]) { if (!least) break;
+  const side = V(dir.z, 0, -dir.x); let at = null, least = Infinity; for (const s of [0, 1.5, -1.5, 3, -3]) for (const k of [5, 7, 3.5, 9, -5, -7, -9, -12, 2, 0, 12, 15]) { if (!least) break;
     const p = g.onGround(h.clone().addScaledVector(dir, k).addScaledVector(side, s)); if ([0, 1.8, 3.6].some((q) => busy(p.clone().addScaledVector(dir, q), 1.9))) continue; const b = behindHeads(p, dir, others); if (b < least) { at = p; least = b; } }
   g.friends = { cine: g.cine, def: g.def, who, dir, at: g.onGround(g.free(at || h, 3, 0.6)), t: performance.now() }; stand(g, g.friends, true);
 }
 function stand(g, T, first) {
   const yaw = Math.atan2(T.dir.x, T.dir.z), P = abreast(T.at, T.dir); if (first) g.placeHero(T.at, yaw); g.state.yaw = yaw;
-  T.who.forEach((n, i) => { if (!n || n.gone) return; if (first) { g.placeNpc(n, g.onGround(P[i])); n.home = n.pos.clone(); n.path = null; n.speed = 0; } n.lookUntil = 0; n.yaw = yaw + WITH[i][1] * -0.3; if (n.obj) n.obj.rotation.y = n.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(n.yaw) * 6, 0, Math.cos(n.yaw) * 6)); });
+  T.who.forEach((n, i) => { if (!n || n.gone) return; if (first) { g.placeNpc(n, g.onGround(P[i])); n.home = n.pos.clone(); n.path = null; n.speed = 0; } n.lookUntil = 0; }); hold(T);
 }
+// they stand a little turned to him, their faces to us: who speaks and who listens was turned full to the other, two profiles
+function hold(T) { const yaw = Math.atan2(T.dir.x, T.dir.z); T.who.forEach((n, i) => { if (!n || n.gone) return; n.yaw = yaw + WITH[i][1] * -0.35; if (n.obj) n.obj.rotation.y = n.yaw; n.faceTarget = n.pos.clone().add(V(Math.sin(n.yaw) * 6, 0, Math.cos(n.yaw) * 6)); }); }
 export function friendsShot(g) {
   const T = g.friends; if (!T || T.cine !== g.cine) return null; const s = (performance.now() - T.t) / 1000, k = Math.min(1, s / 16), e = k * k * (3 - 2 * k);
+  // (while he chooses, the camera steps back: their faces are over the answers)
+  hold(T); if (g.bigChoice) T.low = Math.min(1, (T.low || 0) + 0.02); const low = T.end ? 0 : T.low || 0, mix = (a, b) => a + (b - a) * low;
   // (a phone held upright is too narrow for three so near: there from further off)
-  const wide = !g.camera || g.camera.aspect >= 1.2, far = (T.end ? NEAR + (OUT - NEAR) * e : NEAR - IN * k) * (wide ? 1 : 2), cam = T.at.clone().addScaledVector(T.dir, far); cam.y += 1.55;
-  const look = T.at.clone(); look.y += 1.3; return { pos: g.sceneOf(cam), look: g.sceneOf(look), fov: LENS };
+  const wide = !g.camera || g.camera.aspect >= 1.2, far = (T.end ? NEAR + (OUT - NEAR) * e : mix(NEAR - IN * k, OUT)) * (wide ? 1 : 2), cam = T.at.clone().addScaledVector(T.dir, far); cam.y += 1.55;
+  const look = T.at.clone(); look.y += mix(1.3, 0.72); return { pos: g.sceneOf(cam), look: g.sceneOf(look), fov: LENS };
 }
