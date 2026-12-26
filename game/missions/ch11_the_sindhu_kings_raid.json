@@ -353,8 +353,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
-            "en": "Break the Sindhu foot soldiers (10).",
-            "hi": "सिंधु के पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Guard Dhaumya: break the Sindhu foot soldiers (10).",
+            "hi": "धौम्य की रक्षा करो: सिंधु के पैदल सैनिकों को तोड़ो (10)।"
           },
           "target": "npc_s_padati",
           "count": 10,
@@ -375,7 +375,10 @@
             "hi": "वे रथ की ओर चलना नहीं रोकेंगे। धौम्य को जीवित रखो।"
           },
           "target": "npc_dhaumya",
-          "time_limit_s": 90
+          "time_limit_s": 90,
+          "params": {
+            "until_objective": "footmen"
+          }
         }
       ],
       "fail": [

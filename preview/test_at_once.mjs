@@ -58,7 +58,22 @@ const bringsAtOnce = ({ m, id, T, hero, W, ctx }) => { for (const [i, { def: d }
   const p = d.params || {}; if (d.type !== 'deliver' || d.optional || p.after || FETCH.some((k) => p[k] !== undefined) || T.slice(0, i).some((o) => !o.def.optional)) continue;
   const to = p.deliver_to || (/^item_/.test(d.target || '') ? null : d.target), who = to && !d.location ? (ctx.entitiesFor(to) || []).map((e) => W.things.get(e.entityId)).filter((t) => t && t.pos).map((t) => t.pos) : [], at = d.location ? [place(d.location)] : who.length ? who : /^loc_/.test(to || '') ? [place(to)] : []; if (!at.length) continue;
   const l = Math.min(...at.map((q) => metres(q, hero))); if (l < (d.radius_m || 4) + 5) feet.push({ at: `${m.id}/${id}/${d.id}`, l, en: (d.hud || {}).en }); } };
-const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onStage: ({ m, s, id, T, hero, isDone, W, ctx }) => { atFeet({ m, id, T, hero, W, ctx }); bringsAtOnce({ m, id, T, hero, W, ctx }); for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }, onTurn: ({ m, s, after, done }) => { for (const o of done) if (!o.optional && !byRing(after, o)) turns.push({ at: `${m.id}/${s.id}/${o.id}`, o, after }); } });
+// "Guard the left wheel of Drona's chariot", and he stood in the camp, 1529 m from it, with the foes round him: whom or what he is to
+// guard is nearer than 100 m when the turn of the goal comes, or he is set down there (params.start_at in the stage, params.cut_to_m)
+const drives = 'he drives or leads them, they are where he is (a map does not know it)';
+const AWAY = {
+  'ch03_march_of_the_levy/signal_seen/brace_carts': 'he ran after the man with the torch and runs back to the carts', 'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': drives,
+  'ch13_prep_fresh_horses/night_drive/keep_string': drives, 'side_job_gopa/dusk/guard': drives, 'side_w_horse_trader/the_road/wolves': drives,
+  'ch12_wine_from_kichakas_house/night_kitchen/watch_door': 'he has just led the old chamberlain away from that door', 'ch13_sanjayas_embassy_k/assembly/guard_door': 'he walks 122 m to the door', 'ch13_sanjayas_embassy_p/hall_door/guard_door': 'he walks 201 m to the door',
+  'ch16_the_search_at_the_lake_p/water/shore': 'he walks 150 m to the shore', 'ch18_the_turning_of_the_sun/the_road/line': 'he walks 296 m to the royal road, nobody fights there',
+  'ch18_the_old_kings_gifts/grabbers/grabbers_hold': 'Bhima speaks to him while he leads the carts; he comes to the meadow with them',
+};
+const away = [], P = (o, k) => (o.params || {})[k]; let guarded = 0;
+const farHold = ({ m, s, id, o, ctx, W, before }) => {
+  if (!before || o.optional || !/^(defend|survive)$/.test(o.type)) return; const q = (o.location && place(o.location)) || (o.target && ctx.positionOf(o.target)); if (!q) return; guarded++;
+  const l = metres(q, W.hero); if (l > 100 && !P(o, 'cut_to_m') && !(s.objectives || []).some((x) => P(x, 'start_at'))) away.push({ at: `${m.id}/${id}/${o.id}`, l, en: (o.hud || {}).en });
+};
+const found = [], { missions, stages, goals, unseen, broken, noPlace } = walk({ onGoal: farHold, onStage: ({ m, s, id, T, hero, isDone, W, ctx }) => { atFeet({ m, id, T, hero, W, ctx }); bringsAtOnce({ m, id, T, hero, W, ctx }); for (const o of T) if (!o.def.optional && isDone(o)) found.push({ first: id === m.start_stage, at: `${m.id}/${id}/${o.def.id}`, o: o.def, s, hero, all: T.filter((x) => !x.def.optional).every(isDone) }); }, onTurn: ({ m, s, after, done }) => { for (const o of done) if (!o.optional && !byRing(after, o)) turns.push({ at: `${m.id}/${s.id}/${o.id}`, o, after }); } });
 const left = found.filter((x) => !rule(x)), names = new Set(found.map((x) => x.at)); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 if (process.env.LIST) for (const x of left) { const o = x.o, p = (o.location && place(o.location)); console.log([x.at, o.type, x.all ? 'STAGE' : 'goal', (o.hud || {}).en, JSON.stringify(o.params || {})].join(' | ')); }
 console.log(`${missions} missions, ${stages} stages, ${goals} goals; done at once: ${found.length}; stages no way leads to: ${unseen.length}; not played through: ${broken.length}; places unknown: ${[...noPlace].length}`); for (const b of broken.slice(0, 15)) console.log('  stuck ' + b); if (noPlace.size) console.log('  ' + [...noPlace].slice(0, 12)); if (unseen.length) console.log('  ' + unseen.slice(0, 12));
@@ -67,6 +82,8 @@ for (const x of left) if (!FINE[x.at] && !OPEN[x.at]) fail(`${x.at}: "${(x.o.hud
 for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(GAME, 'missions', f), 'utf8')); for (const st of m.stages || []) { const O = st.objectives || []; if (O.length && O.every((o) => o.optional)) fail(`${m.id}/${st.id}: only optional goals, it is over in the moment it begins`); } }
 for (const x of feet) if (!FEET[x.at]) fail(`${x.at}: "${x.en}" is ${x.l.toFixed(0)} m from where he stands as the stage begins`);
 for (const k of Object.keys(FEET)) if (!feet.some((x) => x.at === k)) fail(`${k} is no longer at his feet: take it off the list`);
+for (const x of away) if (!AWAY[x.at]) fail(`${x.at}: "${x.en}" is ${x.l.toFixed(0)} m from where he stands when its turn comes`); if (guarded < 60) fail(`only ${guarded} goals to guard looked at`);
+for (const k of Object.keys(AWAY)) if (!away.some((x) => x.at === k)) fail(`${k} is no longer far from him: take it off the list`);
 for (const x of turns) if (!TURN[x.at]) fail(`${x.at}: "${(x.o.hud || {}).en}" is done by itself right after "${x.after.id}"`);
 for (const k of Object.keys(TURN)) if (!turns.some((x) => x.at === k)) fail(`${k} is no longer done by itself: take it off the list`);
 for (const k of [...Object.keys(FINE), ...Object.keys(OPEN)]) if (!names.has(k)) fail(`${k} is no longer done at once: take it off the list`);

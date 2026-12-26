@@ -6,6 +6,7 @@
 //   defeat (any)          a group the file spawns as one body standing for many ("break the foot soldiers (12)"):
 //                          two more real fighters stand with it, so the fight has men in it
 //   defeat params.comes_after_felled / comes_after_s (comes_side_m)  these foes wait in sight at the side and join in later (holdBack)
+//   defeat, the foe is a standard-bearer (npc_..._standard_bearer): he has the banner on his back, it lies beside him when he falls
 //   defeat params.champion one strong fighter in the middle of the battle: he takes three times the blows and hits
 //                          hard now and then (a red sign over him first: step away or block)
 // Made by army.js (no line in the shared hubs).
@@ -14,14 +15,19 @@ import { RQ } from '../render/quality.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const P = (d, k) => (d && d.params ? d.params[k] : undefined);
+// the banner on a standard-bearer's back: a pole of 3.1 m and a red cloth, seen over the heads of the others
+const banner = () => {
+  const o = new THREE.Group(), wood = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 3.1, 6), new THREE.MeshLambertMaterial({ color: 0x5a3d22 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshLambertMaterial({ color: 0xb3261a, emissive: 0x5a120c, side: THREE.DoubleSide }));
+  wood.position.y = 0.75; cloth.position.set(0.5, 1.95, 0); o.add(wood, cloth); o.name = 'banner_on_back'; o.position.set(0, 1.05, -0.24); o.rotation.x = -0.06; return o;
+};
 
 export class Twists {
   constructor(g) {
-    this.g = g; this.carry = new Map(); this.champs = new Set(); this.held = new Map();
+    this.g = g; this.carry = new Map(); this.champs = new Set(); this.held = new Map(); this.banners = new Map();
     g.bus.on('ObjectiveStarted', (e) => this.started(e.def));
     const ended = (e) => { this.held.delete(e.objectiveId); if (this.carry.has(e.objectiveId)) this.layDown(); this.carry.delete(e.objectiveId); for (const x of [...g.npcs.values()]) if (x.extraFor === e.objectiveId && !x.gone) g.despawnNpc(x.id); };
     g.bus.on('ObjectiveEnded', ended); g.bus.on('ObjectiveCompleted', ended);
-    const reset = () => { this.held.clear(); this.layDown(); this.carry.clear(); this.champs.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
+    const reset = () => { this.held.clear(); this.layDown(); this.carry.clear(); this.champs.clear(); for (const b of this.banners.values()) b.removeFromParent(); this.banners.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
     g.bus.on('MissionEnded', reset); g.bus.on('MissionRetry', reset);
   }
   started(d) {
@@ -30,6 +36,7 @@ export class Twists {
     if (d.type === 'deliver' && P(d, 'carry') && d.target && !d.target.startsWith('item_')) this.carry.set(d.id, { target: d.target, on: false });
     if (d.type === 'defeat' && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
     if (d.type === 'defeat' && (P(d, 'comes_after_s') || P(d, 'comes_after_felled'))) this.holdBack(d);
+    if (d.type === 'defeat') for (const x of sys.defeatEntities(d)) if (/standard_bearer/.test(x.npcId || '') && x.obj && !this.banners.has(x)) { const b = banner(); x.obj.add(b); this.banners.set(x, b); }
     // (with the fights of player/tactics.js a champion is its own kind, named by his id: its blows, health and signs)
     if (d.type === 'defeat' && P(d, 'champion') && !(this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics)) {
       for (const x of sys.defeatEntities(d)) { x.hp = 260; x.champion = { t: 2.5, warn: 0 }; this.champs.add(x); }
@@ -81,6 +88,9 @@ export class Twists {
       if (H.felled) { if (!others.length || others.some((o) => (o.n || 0) >= H.felled) || H.own.some((x) => x.hurt)) this.release(id); continue; }
       if (sys.foes().some((x) => !H.own.includes(x) && flat(x.pos).distanceTo(flat(hero)) < 5)) H.on = true;
       H.most -= dt; if (H.on) H.left -= dt; if (H.left <= 0 || H.most <= 0 || H.own.some((x) => x.hurt)) this.release(id);
+    }
+    for (const [x, b] of this.banners) if (x.gone) { b.removeFromParent(); this.banners.delete(x); } else if (!b.userData.lies && (x.down || x.dead)) {          // (beside him on the ground, not a part of him: he falls)
+      b.userData.lies = true; b.children[1].material.emissive.setHex(0); b.children[1].material.color.setHex(0x8a2018); const at = g.onGround(x.pos.clone().add(new THREE.Vector3(Math.cos(x.yaw) * 0.8, 0, -Math.sin(x.yaw) * 0.8))); g.root.add(b); b.position.copy(at).y += 0.05; b.rotation.set(Math.PI / 2, x.yaw + 0.4, 0, 'YXZ');
     }
     // who or what is carried: taken up when he comes to it
     for (const [oid, c] of this.carry) {

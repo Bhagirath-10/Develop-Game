@@ -1018,9 +1018,9 @@ function stream(now) {
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
   // the nearest one that is missing, one at a time, in pieces between frames and with its shaders and pictures made
   // before it is put in (as after the title); not while the rest of the start streams in (loadRest brings them)
-  // (in the dark: the piece he is brought to, and the one his goal is on, at once, whatever else is on its way)
+  // (in the dark: the piece he is brought to, then the one his goal is on, beside another on its way, never a third: a small phone's memory)
   const wanted = (t) => t && !world.tiles.has(t.id) && !loading.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE);
-  const first = dark && [km, dark.also].map((k) => k && manifest.tiles.find((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y))).find(wanted);
+  const first = dark && (world.loadingTiles ? world.loadingTiles.size : 0) < 2 && [km, dark.also].map((k) => k && manifest.tiles.find((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y))).find(wanted);
   const next = first || (loading.size || api.streaming) ? first : manifest.tiles.filter((t) => tileNeeded(t, km.x, km.y) && !world.tiles.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE))
     .sort((a, b) => tileKm(a, km.x, km.y) - tileKm(b, km.x, km.y))[0];
   if (next) {

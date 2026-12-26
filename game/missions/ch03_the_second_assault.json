@@ -323,7 +323,10 @@
           "type": "defend",
           "hud": { "key": "m.ch03s.o.keep_line", "en": "Keep the levy line whole", "hi": "दल की पंक्ति बनाए रखो" },
           "target": "obj_levy_line",
-          "time_limit_s": 45
+          "time_limit_s": 45,
+          "params": {
+            "until_objective": "turn_flank"
+          }
         }
       ],
       "fail": [

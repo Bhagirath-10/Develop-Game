@@ -240,19 +240,6 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "push",
-          "type": "survive",
-          "hud": {
-            "key": "m.ch15_outside_the_wheel_p.o.push",
-            "en": "Push against the Sindhu shields.",
-            "hi": "सिंधु ढालों पर ज़ोर लगाओ।"
-          },
-          "params": {
-            "seconds": 120,
-            "scripted_unbreakable": true
-          }
-        },
-        {
           "id": "shields",
           "type": "defeat",
           "params": {
@@ -262,11 +249,25 @@
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.shields",
-            "en": "Pull down Sindhu shield-men (5).",
-            "hi": "सिंधु ढालधारियों को गिराओ (5)।"
+            "en": "Push at the wall: pull down Sindhu shield-men (5).",
+            "hi": "दीवार पर ज़ोर लगाओ: सिंधु ढालधारियों को गिराओ (5)।"
           },
           "target": "obj_sindhu_wall",
           "count": 5
+        },
+        {
+          "id": "push",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.push",
+            "en": "Push against the Sindhu shields.",
+            "hi": "सिंधु ढालों पर ज़ोर लगाओ।"
+          },
+          "params": {
+            "until_objective": "shields",
+            "seconds": 120,
+            "scripted_unbreakable": true
+          }
         }
       ],
       "on_exit": [
