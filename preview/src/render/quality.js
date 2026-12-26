@@ -20,12 +20,13 @@ export const TIERS = {
   phone: {
     name: 'phone', phone: true, pixelRatio: 1.5, targetWidth: 1120, minScale: 0.72, fpsCap: 30, cascades: 0, sunShadow: { map: 1024, box: 26, every: 2 },
     shadowMap: 1024, shadowFar: 0, ao: false, aoHalf: true, bloom: false, smaa: false, dof: false,
-    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearAnimals: 5,
+    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearGoods: 60, nearAnimals: 5,
     viewDist: 520,
   },
   low: {
-    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 1024, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
+    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 2048 /* (15 cm a point at 1024: wider than an ankle, the shadow began beside the feet) */, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
     dof: false, grass: { radius: 18, cell: 1.4 }, motes: 0, footDust: true, nearTrees: 60, nearProps: 60, nearAnimals: 8,
+    viewDist: 900, crowdShadows: 22,      // (with the phone's lighter building of the world and the people, RQ.light: whole tiles of desktop trees and town were 7 million triangles a frame)
   },
   medium: {
     name: 'medium', pixelRatio: 1.25, cascades: 2, shadowMap: 1024, shadowFar: 140, ao: true, aoHalf: true, bloom: true, smaa: true,
@@ -53,11 +54,11 @@ export const PHONE_STEPS = [
   { step: 0, stepName: 'phone' },
   {
     step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearAnimals: 3, crowd: 'low',
+    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearGoods: 60, nearAnimals: 3, crowd: 'low',
   },
   {
     step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, targetWidth: 860, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearAnimals: 1, crowd: 'lite',
+    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearGoods: 60, nearAnimals: 1, crowd: 'lite',
   },
 ];
 export const MAX_STEP = PHONE_STEPS.length - 1;
@@ -105,7 +106,7 @@ export function gpuStep(gpu, params, memory) {
 // lighter versions (simple far trees, standard instead of physical cloth, ground and town in pieces that can be left
 // out, people culled and animated less often).  A later change of tier keeps what was loaded; the pieces are shown or
 // hidden by the tier (world.js setPhone).
-export const RQ = { phone: false, aniso: 8, low: false, lite: false };   // low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
+export const RQ = { phone: false, light: false, aniso: 8, low: false, lite: false };   // light: the phone or the low tier at the start (the world in pieces, a lighter far body for each person); low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
 
 export const isPhoneAgent = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') ||
   (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);     // iPadOS reports a Mac
