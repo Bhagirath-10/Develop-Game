@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-river-3-swim",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "river",
+    "HOUR_SWIMS": "3",
+    "REALPLAY_OUT": "swim"
+   }
+  }
+ ]
+}
