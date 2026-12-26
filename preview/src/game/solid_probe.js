@@ -75,8 +75,11 @@ export class SolidProbe {
   floorAt(p, y) {
     const w = this.c.world; const km = w.toWorldKm(p); const e = w.tileAt(km.x, km.y); if (!e) return null;
     this.ray.set(V(p.x, y + 0.65, p.z), V(0, -1, 0)); this.ray.far = 60;
-    const h = this.ray.intersectObjects([e.ground, e.collider].filter(Boolean), false)[0];
-    return h ? h.point.y : w.heightAt(p, false);
+    // (a house near a tile's edge belongs to the tile next door, and a room of the story has a level floor of its own over the land, scene_places.js lift: Bhima in the
+    // assembly hall "stood 175 cm over the ground".  Not g.ground(): that is what sets people down, and nobody is to be asked about himself)
+    const near = [...w.tiles.values()].filter((t) => t !== e && t.collider && t.group && p.x > t.group.position.x - 6 && p.x < t.group.position.x + 1006 && p.z < t.group.position.z + 6 && p.z > t.group.position.z - 1006).map((t) => t.collider);
+    const h = this.ray.intersectObjects([e.ground, e.collider, ...near].filter(Boolean), false)[0], f = h ? h.point.y : w.heightAt(p, false), G = this.c.game && this.c.game(), S = G && G.places;
+    return f !== null && S && S.lift && G.root ? f + S.lift(p.clone().sub(G.root.position), f) : f;
   }
   footprint(id) { return footprint(this.c.world, id); }
   // trunks and props near a body: the deepest one, { cm, what }

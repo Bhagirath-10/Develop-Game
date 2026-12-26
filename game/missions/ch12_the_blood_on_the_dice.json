@@ -227,9 +227,9 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "water_bowl", "model": "bronze_bowl", "location": "loc_virata_sabha_door" },
         { "do": "spawn_prop", "id": "door_jars", "model": "water_jars_x2", "location": "loc_virata_sabha_door" },
-        { "do": "start_timer", "timer": "blood", "seconds": 60 },
+        { "do": "start_timer", "timer": "blood", "seconds": 80 },
         { "do": "play_dialogue", "conversation": "c_blood" },
-        { "do": "start_timer", "timer": "blood_fast", "seconds": 42 }
+        { "do": "start_timer", "timer": "blood_fast", "seconds": 55 }
       ],
       "objectives": [
         {

@@ -406,7 +406,8 @@
           "id": "obj_kuru_standard",
           "npc": "npc_x_kuru_standard_bearer",
           "model": "soldier",
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_kurukshetra_middle",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -433,12 +434,13 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.keep_slot",
-            "en": "Stay with your prong. Do not chase into the dust.",
-            "hi": "अपनी नोक के साथ रहो। धूल में पीछा मत करो।"
+            "en": "Stay with your prong. Last comes their standard-bearer: bring him down.",
+            "hi": "अपनी नोक के साथ रहो। अंत में उनका ध्वजवाहक आता है: उसे गिराओ।"
           },
           "location": "loc_vajra_slot_p",
           "radius_m": 40,
           "params": {
+            "until_objective": "standard",
             "seconds": 120,
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
@@ -454,7 +456,11 @@
           },
           "target": "obj_kuru_standard",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 10,
+            "comes_side_m": 18
+          }
         }
       ],
       "next": "pressure"
@@ -624,6 +630,17 @@
       ],
       "objectives": [
         {
+          "id": "breach_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.breach_foes",
+            "en": "Hold the left prong: stop the Madra spearmen (4).",
+            "hi": "बाईं नोक थामो: मद्र के भालाधारियों को रोको (4)।"
+          },
+          "target": "obj_madra_foot",
+          "count": 4
+        },
+        {
           "id": "breach_hold",
           "type": "defend",
           "hud": {
@@ -634,19 +651,9 @@
           "location": "loc_vajra_slot_p",
           "radius_m": 30,
           "params": {
+            "until_objective": "breach_foes",
             "seconds": 45
           }
-        },
-        {
-          "id": "breach_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_p.o.breach_foes",
-            "en": "Stop the Madra spearmen (4).",
-            "hi": "मद्र के भालाधारियों को रोको (4)।"
-          },
-          "target": "obj_madra_foot",
-          "count": 4
         }
       ],
       "fail": [

@@ -15,7 +15,7 @@ import { ROW_M } from './set_down.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), clamp = THREE.MathUtils.clamp;
 const BIG = /^elephant/, BIRD = /^(vulture|crow)$/;
-const OLD = { chital: 'calf', chital_doe: 'calf', donkey: 'calf', jackal: 'dog', vulture: 'chicken', crow: 'chicken', elephant_work: 'elephant', elephant_war: 'elephant' };
+const OLD = { chital: 'chital_doe', chital_doe: 'calf', donkey: 'calf', jackal: 'dog', vulture: 'chicken', crow: 'chicken', elephant_work: 'elephant', elephant_war: 'elephant' };
 // how many of a group are drawn, and how far apart they stand (m, the step of the spiral; big: side by side)
 const CAP = { big: [6, 3], bird: [10, 6], other: [9, 4] };                     // [computer, phone]
 const GAP = { vulture: 1.15, crow: 0.7, jackal: 1.6, chicken: 0.6, dog: 1.4, goat: 1.3, calf: 1.7, chital: 2.0, chital_doe: 2.0 };

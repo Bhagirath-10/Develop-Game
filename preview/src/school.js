@@ -206,6 +206,8 @@ export class SchoolDressing {
       const isBush = r2 < (d > 125 ? 0.3 : 0.45);
       if (!fits(x, y, isBush ? 2 : 3.5, 'tree')) continue;
       taken.push([x, y, isBush ? 2 : 3.5]);
+      // (none on the trodden ground before the town's houses: a green bush stood alone in the middle of the square)
+      if (isBush && blocks.some((b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) < 30)) { bushes++; continue; }
       if (isBush) { addSolids(bush(bins, { x, y: Hy(x, y), z: -y, s: 0.8 + r3 * 0.6, seed: 300 + bushes })); bushes++; continue; }
       const model = (d > 125 ? [0, 1, 1, 3, 3, 4, 0, 1, 3, 2, 5, 6] : [2, 3, 6, 3, 2, 6])[Math.floor(r3 * (d > 125 ? 12 : 6))];
       trees.push({ pos: [x, y], z: Hy(x, y), size: 0.85 + r2 * 0.5, model, rot: r3 * 6.283, dress: true });

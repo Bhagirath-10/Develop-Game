@@ -326,6 +326,21 @@
       ],
       "objectives": [
         {
+          "id": "bank_slip_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.bank_slip_foes",
+            "en": "The bank slips! Calm the panicking men (3).",
+            "hi": "किनारा धँस रहा है! घबराए आदमियों को शांत करो (3)।"
+          },
+          "target": "obj_mudslide_diggers",
+          "count": 3,
+          "params": {
+            "nonlethal": true,
+            "use_calm": true
+          }
+        },
+        {
           "id": "bank_slip_hold",
           "type": "defend",
           "hud": {
@@ -336,22 +351,8 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 30,
           "params": {
+            "until_objective": "bank_slip_foes",
             "seconds": 40
-          }
-        },
-        {
-          "id": "bank_slip_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch13_the_camp_ditches_p.o.bank_slip_foes",
-            "en": "Calm the panicking men (3).",
-            "hi": "घबराए आदमियों को शांत करो (3)।"
-          },
-          "target": "obj_mudslide_diggers",
-          "count": 3,
-          "params": {
-            "nonlethal": true,
-            "use_calm": true
           }
         }
       ],

@@ -166,7 +166,7 @@ else {
     if (!only) say('no name is left over in WHOLE', Object.keys(WHOLE).every((k) => by.has(k)), Object.keys(WHOLE).filter((k) => !by.has(k))); }
   const long = r.walks.filter((e) => e.way === null || (e.way > 200 && e.way > 2 * e.line)); for (const e of long.sort((p, q) => q.way - p.way)) console.log('   walk', JSON.stringify(e));
   console.log(`   ${r.walks.length} walks without a cut, ${long.length} more than twice the line and over 200 m; ${r.walks.filter((e) => e.way > 400).length} over 400 m`);
-  if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (this.dark.road) this.dark.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }
+  if (process.env.PROVE !== '0') { const c = await look([['game/systems.js', 'if (D.road) D.road(); else this.putHero(', 'this.putHero(']], ['ch04_horses_for']); say('without the second look the check fails', c.out.some((e) => e.bad), c.out.map((e) => [e.id, e.m, e.way])); }
   // (the race from Magadha asked for this look, ch08_word_from_anga.  With all map pieces of the page it finds a way
   // without it, with four of them not: so it is asked by itself.  LIST=1 says which roads use it: 8 of 490 here)
   if (!only) say('set down for a goal beyond the river he stands on the goal\'s own bank', r.bank.length === 3 && r.bank.every((b) => b.way), r.bank);

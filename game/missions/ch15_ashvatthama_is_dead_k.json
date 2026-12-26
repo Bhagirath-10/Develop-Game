@@ -159,6 +159,21 @@
       ],
       "objectives": [
         {
+          "id": "foot",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
+            "en": "Guard Drona's left wheel: turn back the Panchala foot (7).",
+            "hi": "द्रोण के बाएँ पहिए की रक्षा करो: पांचाल पैदल सैनिकों को लौटाओ (7)।"
+          },
+          "target": "panchala_foot",
+          "count": 7,
+          "params": {
+            "start_at": "loc_field_middle",
+            "strikes_at_once": 2
+          }
+        },
+        {
           "id": "wheels",
           "type": "defend",
           "hud": {
@@ -172,21 +187,8 @@
           "params": {
             "left_m": 40,
             "left_counter": "drona_left",
+            "until_objective": "driver_guard",
             "seconds": 120
-          }
-        },
-        {
-          "id": "foot",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
-            "en": "Turn back the Panchala footmen (7).",
-            "hi": "पांचाल पैदल सैनिकों को लौटाओ (7)।"
-          },
-          "target": "panchala_foot",
-          "count": 7,
-          "params": {
-            "strikes_at_once": 2
           }
         },
         {

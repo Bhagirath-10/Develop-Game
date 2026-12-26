@@ -16,7 +16,8 @@ export class WalledIn {
     if (this.to) { if (!sys.dark || sys.dark.t > 0.3) { const { at, yaw } = this.to; this.to = null; this.counts.moved++; this.move(at, yaw); } return; }
     const k = g.f0ToKm(g.heroF0()), key = Math.floor(k.x) + ',' + Math.floor(k.y), e = g.world.tileAt(k.x, k.y);
     if (this.old && !e) { this.oldPlace(k); return; } this.old = false;
-    if (!(e && e.collider)) { this.key = g.world.m.tiles.some((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y)) ? key : null; this.job = null; return; }
+    if (!(e && e.collider)) { this.key = g.world.m.tiles.some((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y)) ? key : null; this.late = this.key; this.job = null; return; }
+    if (this.late === key) { this.late = null; const h = g.heroF0(); if (g.floorNew) g.floorNew(h); const y = g.ground(h); if (y !== null && y - h.y > 0.1) sys.putHero(g.onGround(h), g.state.yaw); }          // (the piece that came in is higher than the far land he stood on)
     if (sys.dark) { this.key = this.job = null; return; }          // (a mission or a cut road has put him here: it looks for his ground itself, and one who is locked in stays)
     if (this.key === null) return; if (this.key !== key) { this.key = this.job = null; return; }
     if (g.cine || (sys.cuts && sys.cuts[0] && sys.cuts[0].fade != null) || g.clearingNear(g.heroF0(), 25)) { this.job = null; return; }          // (put somewhere else just now, or houses still go)
@@ -27,6 +28,8 @@ export class WalledIn {
     this.to = { at: g.onGround(fit ? fit.at : p), yaw: fit ? fit.yaw : g.state.yaw }; sys.dark = { t: 0, at: performance.now(), km: null, snap: false }; darken(g, 'road', true);
     g.hub.log(`the town came in round him and shut him in at ${k.x.toFixed(4)},${k.y.toFixed(4)}: set on open ground at ${q.x.toFixed(4)},${q.y.toFixed(4)}`);
   }
+  // the dark ended before his piece of the map was in (systems.js): it is looked at when it comes, or now if it came in that moment
+  watch() { const k = this.g.f0ToKm(this.g.heroF0()); this.late = this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; }
   // asked once more though the houses stand already: a save of free play is open (session.js).  It may be older than the
   // town: where he stood there is a house now (the old place of the house of lac)
   ask() { const k = this.g.f0ToKm(this.g.heroF0()); this.key = Math.floor(k.x) + ',' + Math.floor(k.y); this.job = null; this.old = true; }

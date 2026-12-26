@@ -222,12 +222,13 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_water_for_the_womens_tents.o.jars_hold",
-            "en": "Guard the water jars at the river.",
-            "hi": "नदी पर पानी के घड़ों की रक्षा करो।"
+            "en": "Deserters grab at the water! Send them away.",
+            "hi": "भगोड़े पानी छीन रहे हैं! उन्हें भगाओ।"
           },
           "location": "loc_hiranvati",
           "radius_m": 30,
           "params": {
+            "until_objective": "jars_foes",
             "seconds": 30,
             "cut_to_m": 30
           }

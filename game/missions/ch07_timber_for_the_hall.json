@@ -184,11 +184,21 @@
       "id": "beam_thieves",
       "checkpoint": true,
       "on_enter": [
+        { "do": "fade_out", "seconds": 0.5 },
+        { "do": "set_time", "hour": 18 },
+        { "do": "despawn", "id": "maya" },
+        { "do": "despawn", "id": "bhima" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "despawn", "id": "porters" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "timber_merchant" },
+        { "do": "despawn", "id": "trapped_carpenter" },
         { "do": "spawn_npc", "id": "beam_thieves_1", "npc": "npc_x_timber_hireling_tall", "model": "porter_rough", "location": "loc_hall_scaffold" },
         { "do": "spawn_npc", "id": "beam_thieves_2", "npc": "npc_x_timber_hireling_old", "model": "porter_rough", "location": "loc_hall_scaffold_east" },
-        { "do": "spawn_npc", "id": "beam_thieves_3", "npc": "npc_x_timber_hireling_young", "model": "porter_rough", "location": "loc_hall_scaffold_west" },
+        { "do": "spawn_npc", "id": "beam_thieves_3", "npc": "npc_x_timber_hireling_young", "model": "porter_rough", "location": "loc_hall_council_door" },
         { "do": "set_npc_task", "id": "beam_thieves", "task": "fight_player" },
         { "do": "set_npc_task", "id": "vishvaka", "task": "follow_player" },
+        { "do": "fade_in", "seconds": 0.5 },
         { "do": "play_dialogue", "conversation": "c_beam_thieves" }
       ],
       "objectives": [

@@ -162,11 +162,14 @@ namespace Rathayuga.Missions
     /// (time_limit_s / params.seconds) runs out, or until params.until_objective / params.until
     /// (an objective id, a timer or a flag) is met. The target dying fails the objective.
     /// With a stay radius, time only counts while the player is at his post (StayPost).
+    /// until_objective: what was said as the stage began is still heard to its end (EndTalkS at most).
     /// </summary>
     public sealed class DefendObjective : Objective
     {
+        private const double EndTalkS = 20;
         private StayPost _post;
         private double _held;
+        private double _talkTo = -1;
 
         protected override void OnStart()
         {
@@ -193,12 +196,30 @@ namespace Rathayuga.Missions
         private bool UntilMet()
         {
             string obj = Def.P("until_objective");
-            if (obj != null && Ctx.DoneObjectives.Contains(obj)) return true;
+            if (obj != null && Ctx.DoneObjectives.Contains(obj))
+            {
+                if (_talkTo < 0) _talkTo = Elapsed + EndTalkS;
+                if (Elapsed >= _talkTo || !StageTalks()) return true;
+            }
             string until = Def.P("until");
             if (until == null) return false;
             if (Ctx.DoneObjectives.Contains(until)) return true;
             if (Ctx.TimerExpired(until)) return true;
             return FlagValues.IsTruthy(Ctx.GetFlag(until));
+        }
+
+        /// <summary>True while a talk that the start of this stage began is still spoken or waits its turn.</summary>
+        private bool StageTalks()
+        {
+            StageDef stage = Ctx.Stage;
+            if (stage == null || Ctx.Dialogue == null) return false;
+            foreach (JToken t in stage.OnEnter)
+            {
+                if (!(t is JObject a) || (string)a["do"] != "play_dialogue") continue;
+                string conv = (string)a["conversation"];
+                if (conv != null && Ctx.Dialogue.IsQueuedOrPlaying(conv)) return true;
+            }
+            return false;
         }
 
         /// <summary>True when the objective's target is an NPC or prop that is dead or gone.</summary>
