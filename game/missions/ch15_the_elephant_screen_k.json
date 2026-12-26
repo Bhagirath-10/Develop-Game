@@ -602,18 +602,6 @@
           }
         },
         {
-          "id": "cover",
-          "type": "survive",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_k.o.cover",
-            "en": "The elephant dies. Keep your men behind the shields.",
-            "hi": "हाथी मर रहा है। अपने आदमियों को ढालों के पीछे रखो।"
-          },
-          "params": {
-            "seconds": 20
-          }
-        },
-        {
           "id": "bear_king",
           "type": "escort",
           "hud": {
@@ -1002,6 +990,8 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "supratika",
+          "view_m": 8,
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_elephant_screen_k.c_arjuna.3",

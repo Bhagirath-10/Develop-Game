@@ -497,6 +497,7 @@
             "hi": "धरती काँपती है। अपना घोड़ा थामो और पैर जमाए रखो।"
           },
           "params": {
+            "after": "students",
             "seconds": 20,
             "screen_glare": true
           }

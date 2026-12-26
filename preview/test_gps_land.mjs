@@ -68,4 +68,10 @@ if (!RAW) {
   nav.last = null; const p0 = nav.stats.plans, w = go(me), half = { x: (w[0].x + w[1].x) / 2, y: (w[0].y + w[1].y) / 2 }; go(half); const p1 = nav.stats.plans; go({ x: half.x + 0.05, y: half.y + 0.05 }); const p2 = nav.stats.plans;
   check('the plan stays while he follows it, and is made anew when he leaves it', p1 === p0 + 1 && p2 === p1 + 1, { plans: [p0, p1, p2] });
 }
+{ // the line goes to the goal whose words stand on the screen, not to the oldest mark (a goal one may leave, when the main one had to wait for its turn)
+  const { Radar } = await import('./src/ui/radar.js'), { Hud } = await import('./src/game/hud.js');
+  const line = (objId, blips) => { const hud = { objId, blips: new Map(blips), metresOf: Hud.prototype.metresOf }; return Radar.prototype.targetKm.call({ o: {}, game: () => ({ hud, blipPos: (b) => b.pos }) }); };
+  const mark = (x, kind = 'objective') => ({ pos: { x, y: 0 }, kind }), got = [line('drain', [['obj:healers', mark(1)], ['obj:drain', mark(2)]]), line('healers', [['obj:healers', mark(1)], ['obj:drain', mark(2)]]), line('talk', [['obj:healers', mark(1)]]), line(null, [['obj:x', mark(3)]]), line('drain', [])].map((q) => q && q.x);
+  check('the line goes to the goal that is read, else to the first mark there is', JSON.stringify(got) === '[2,1,1,3,null]', got);
+}
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
