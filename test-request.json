@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch15_ashvatthama_is_dead_p",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch15_ashvatthama_is_dead_p:0:chapter=15,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
