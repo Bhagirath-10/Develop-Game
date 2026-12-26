@@ -359,7 +359,7 @@
       "id": "c_council",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 10,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_shakuni",
