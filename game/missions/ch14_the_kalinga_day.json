@@ -33,7 +33,11 @@
   },
   "availability": {
     "requires": [
-      { "type": "flag", "flag": "ch14_linen_for_the_field.done", "equals": true }
+      {
+        "type": "flag",
+        "flag": "ch14_linen_for_the_field.done",
+        "equals": true
+      }
     ],
     "hours": {
       "from": 4,
@@ -58,7 +62,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "lent",
   "stages": [
     {
@@ -114,15 +120,17 @@
         },
         {
           "id": "harness",
-          "type": "deliver",
+          "type": "minigame",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.harness",
             "en": "Harness your pair to the Kalinga chariot and fit the linchpins.",
             "hi": "अपनी जोड़ी को कलिंग रथ में जोतो और कीलें लगाओ।"
           },
-          "target": "item_linchpin_kit",
-          "location": "loc_karna_tent",
-          "radius_m": 6
+          "target": "obj_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "yoke_and_pins"
+          }
         }
       ],
       "next": "to_wing"
@@ -160,6 +168,16 @@
           "location": "loc_garuda_right_wing_k"
         },
         {
+          "do": "set_npc_task",
+          "id": "runner",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shrutayu",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_order"
         }
@@ -178,7 +196,8 @@
           "radius_m": 20,
           "params": {
             "passenger": "rathin",
-            "formation": "garuda"
+            "formation": "garuda",
+            "cut_to_m": 265
           }
         }
       ],
@@ -187,19 +206,19 @@
     {
       "id": "the_order",
       "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "shrutayu", "task": "walk_to", "location": "loc_kalinga_king_chariot"}],
       "objectives": [
         {
           "id": "order",
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.order",
-            "en": "A runner brings the prince's order for King Shrutayu. Carry it down the line before the conch.",
-            "hi": "एक धावक राजा श्रुतायु के लिए राजकुमार का आदेश लाता है। शंख से पहले उसे पंक्ति के साथ पहुँचाओ।"
+            "en": "A runner stops at your chariot. Carry the prince's order to King Shrutayu before the conch.",
+            "hi": "एक धावक तुम्हारे रथ पर रुकता है। शंख से पहले राजकुमार का आदेश राजा श्रुतायु तक पहुँचाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_kalinga_king_chariot",
-          "radius_m": 12
-        },
+          "radius_m": 12, "params": { "passenger": "rathin" } },
         {
           "id": "say",
           "type": "recite",
@@ -241,6 +260,7 @@
       "id": "clash",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "runner", "task": "idle"},
         {
           "do": "set_time",
           "hour": 9
@@ -255,6 +275,11 @@
           "npc": "npc_s_rathin",
           "model": "chariot_two_horse_pair",
           "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "rathin",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -282,8 +307,11 @@
           "location": "loc_garuda_right_wing_k",
           "radius_m": 120,
           "params": {
+            "passenger": "rathin",
             "mode": "combat_driving",
-            "seconds": 150,
+            "seconds": 75,
+            "range_of": ["enemy_chariots"],
+            "range_m": [0, 120],
             "warrior_hits_counter": "rathin_hits",
             "wheel_damage_counter": "wheel_damage"
           }
@@ -293,11 +321,11 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.hits",
-            "en": "Optional: give your warrior 10 good shots.",
-            "hi": "वैकल्पिक: अपने योद्धा को 10 अच्छे निशाने दिलाओ।"
+            "en": "Optional: give your warrior 7 good shots.",
+            "hi": "वैकल्पिक: अपने योद्धा को 7 अच्छे निशाने दिलाओ।"
           },
           "target": "obj_chariot",
-          "count": 10,
+          "count": 7,
           "optional": true,
           "params": {
             "counter": "rathin_hits"
@@ -318,9 +346,10 @@
           "location": "loc_garuda_right_wing_k"
         },
         {
-          "do": "spawn_prop",
-          "id": "obj_stranded_driver",
-          "model": "suta_wounded",
+          "do": "spawn_npc",
+          "id": "stranded",
+          "npc": "npc_x_stranded_driver",
+          "model": "suta",
           "location": "loc_garuda_right_wing_k"
         },
         {
@@ -348,7 +377,32 @@
           "params": {
             "conversation": "c_bhima"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "rathin_died",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kalinga_rathin"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.rathin_died",
+            "en": "Your warrior bled out on the floor of the chariot.",
+            "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
+          }
+        }
+      ],
+      "next": "run_wild"
+    },
+    {
+      "id": "run_wild",
+      "on_enter": [
+        { "do": "despawn", "id": "kalinga_elephants" },
+        { "do": "spawn_npc", "id": "kalinga_elephants", "npc": "npc_elephant_war", "model": "war_elephant_group", "location": "loc_kalinga_elephants_break" },
+        { "do": "set_npc_task", "id": "kalinga_elephants", "task": "walk_to", "location": "loc_kalinga_elephants_past", "run": true }
+      ],
+      "objectives": [
         {
           "id": "elephants",
           "type": "drive_chariot",
@@ -361,6 +415,7 @@
           "location": "loc_garuda_right_wing_rear_k",
           "radius_m": 20,
           "params": {
+            "passenger": "rathin",
             "hazard": "panicked_elephants"
           }
         }
@@ -377,6 +432,97 @@
             "en": "Your warrior bled out on the floor of the chariot.",
             "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
           }
+        }
+      ],
+      "next": "cut_off"
+    },
+    {
+      "id": "cut_off",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "shrutayu"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_bolting_team",
+          "npc": "npc_x_kalinga_driver",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_garuda_right_wing_rear_k"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_cut_off",
+          "seconds": 75
+        },
+        {
+          "do": "set_npc_task",
+          "id": "rathin",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cut_off"
+        },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch14k.gallop", "en": "Tap Faster until the horses gallop.", "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_off_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.cut_off_catch",
+            "en": "A Kalinga team bolts into the enemy. Catch it!",
+            "hi": "कलिंग का रथ शत्रु की ओर भागा। उसे पकड़ो!"
+          },
+          "target": "npc_x_kalinga_driver",
+          "params": {
+            "passenger": "rathin",
+            "catch_m": 10,
+            "head_start_m": 25,
+            "lost_flag": "ch14.cut_off_escaped",
+            "by_chariot": true
+          },
+          "location": "loc_field_pandava_front"
+        }
+      ],
+      "fail": [
+        {
+          "id": "cut_off_escaped",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.cut_off_escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.cut_off_escaped",
+            "en": "The team ran into the Pandava line.",
+            "hi": "रथ पांडव पंक्ति में घुस गया।"
+          }
+        },
+        {
+          "id": "cut_off_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_cut_off"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.cut_off_escaped_late",
+            "en": "The team ran into the Pandava line.",
+            "hi": "रथ पांडव पंक्ति में घुस गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_cut_off"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_bolting_team",
+          "task": "idle"
         }
       ],
       "next": "to_healers"
@@ -398,19 +544,19 @@
           "radius_m": 15,
           "params": {
             "passenger": "rathin",
-            "gentle": true
+            "gentle": true,
+            "cut_to_m": 265
           }
         },
         {
           "id": "driver",
-          "type": "collect",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.driver",
-            "en": "Optional: on the way, pick up a Kalinga driver whose horses are dead.",
-            "hi": "वैकल्पिक: रास्ते में उस कलिंग सारथी को उठा लो जिसके घोड़े मर गए हैं।"
+            "en": "Optional: a Kalinga driver lost his horses. Tell him where the healers are.",
+            "hi": "वैकल्पिक: एक कलिंग सारथी के घोड़े मर गए। उसे वैद्यों का रास्ता बताओ।"
           },
-          "target": "obj_stranded_driver",
-          "count": 1,
+          "target": "npc_x_stranded_driver",
           "optional": true
         }
       ],
@@ -434,6 +580,7 @@
       "id": "evening",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "rathin"},
         {
           "do": "set_time",
           "hour": 19
@@ -450,6 +597,11 @@
           "location": "loc_karna_tent"
         },
         {
+          "do": "set_npc_task",
+          "id": "karna2",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_report"
         }
@@ -460,11 +612,14 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.to_karna",
-            "en": "After the sunset conch, go to Karna's tent. He has waited all day.",
-            "hi": "सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ। वे दिन भर प्रतीक्षा करते रहे हैं।"
+            "en": "He has waited all day. After the sunset conch, go to Karna's tent.",
+            "hi": "वे दिन भर प्रतीक्षा करते रहे हैं। सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ।"
           },
           "location": "loc_karna_tent",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "report",
@@ -780,6 +935,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_cut_off",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "text": {
+            "en": "That team will drag its driver to death!",
+            "hi": "वे घोड़े अपने सारथी को घसीटकर मार देंगे!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -820,6 +990,55 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_garuda_right_wing_k",
+      "formation": "garuda",
+      "size": 2405700,
+      "morale": 60,
+      "chariots": 30,
+      "horse": 40,
+      "elephants": 14,
+      "banners": 16
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_vajra_slot_p",
+      "formation": "krauncha",
+      "size": 1530900,
+      "morale": 62,
+      "chariots": 24,
+      "horse": 30,
+      "elephants": 6,
+      "banners": 14
+    },
+    "stages": {
+      "lent": {
+        "state": "camp",
+        "formation": "camp"
+      },
+      "to_wing": "form",
+      "the_order": "form",
+      "clash": "clash",
+      "bhima": {
+        "state": "fall_back",
+        "foe_morale": 80,
+        "fall": 2
+      },
+      "run_wild": {
+        "state": "fall_back",
+        "foe_morale": 80,
+        "fall": 2
+      },
+      "cut_off": {
+        "state": "fall_back",
+        "volleys": "hero"
+      },
+      "to_healers": "hold",
+      "evening": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 10,
     "xp": 600,
@@ -899,5 +1118,24 @@
       "kind": "design",
       "note": "Places: loc_karna_tent (see ch13_the_camp_ditches_k); loc_garuda_right_wing_k = the right wing of the Kaurava Garuda array, 900 m south-west of settlement kaurava_camp; loc_garuda_right_wing_rear_k = 300 m behind it; loc_kalinga_king_chariot = Shrutayu's chariot at the front of that wing; loc_kaurava_healers = the healers' tents behind the Kaurava line by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "cut_off_escaped": {
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
+    },
+    "cut_off_escaped_late": {
+      "en": "Tap Faster until the horses gallop.",
+      "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।"
+    },
+    "left_chariot": {
+      "en": "Stay with your chariot.",
+      "hi": "अपने रथ के पास रहो।"
+    },
+    "order_wrong": {
+      "en": "Say the words in order.",
+      "hi": "शब्द क्रम से बोलो।"
+    }
+  },
+  "est_minutes": 12
 }
