@@ -1409,6 +1409,7 @@
         },
         {
           "speaker": "npc_bhima",
+          "shot": "close",
           "mood": "proud",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_captured.4",
@@ -1436,6 +1437,7 @@
         },
         {
           "speaker": "npc_o_nila",
+          "shot": "close",
           "mood": "urgent",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_captured.7",
