@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch04_the_buyers_of_lac-0-s",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_the_buyers_of_lac:0:seen=ch04.lb_seen",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
