@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch03_march_of_the_levy-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0:chapter=3/ch07_deed_captive_kings:0:chapter=7/ch06_race_of_the_new_city:0:chapter=6",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
