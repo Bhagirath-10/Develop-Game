@@ -1086,15 +1086,19 @@ export class Game {
   }
   aimPoint() {
     const cam = this.camera.position, dir = this.aimDir();
-    let best = 200;
-    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) best = s; }
+    let best = 200; this.aimedAt = null;
+    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) { best = s; this.aimedAt = t; } }
     const ray = new THREE.Raycaster(cam, dir, 0, best); ray.firstHitOnly = true;
-    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0];
+    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0]; if (hit && this.aimedAt && hit.distance < best - this.aimedAt.radius) this.aimedAt = null;          // (something stands before it)
     return cam.clone().addScaledVector(dir, hit ? hit.distance : best);
   }
   shotVelocity(draw) {
     const speed = 14 + 28 * draw; const from = this.launchPoint();
-    const dir = this.aimOverride ? aimDirection(from, this.aimOverride(), speed) : this.aimPoint().sub(from).normalize();
+    const at = this.aimOverride ? this.aimOverride() : this.aimPoint();
+    // the straw targets of a bow lesson or a contest, up to 20 m: the arrow comes to the point he aims at (it fell 0.6 m on 15 m, and who
+    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird
+    const near = !this.aimOverride && this.arch && this.aimedAt && this.aimedAt.kind === 'straw' && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
+    const dir = this.aimOverride || near ? aimDirection(from, at, near ? 42 : speed) : at.sub(from).normalize();
     return { from, vel: dir.multiplyScalar(speed) };
   }
   shoot() {
