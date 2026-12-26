@@ -1,0 +1,518 @@
+{
+  "started": "2026-12-26T21:55:42.548Z",
+  "checks": [
+    {
+      "name": "roam: the horse comes at the whistle and he mounts",
+      "ok": true,
+      "detail": {
+        "t": 43.983300000000355,
+        "at": [
+          1040,
+          -301
+        ],
+        "hour": 18.99,
+        "draws": 111,
+        "k": 486,
+        "step": 0,
+        "riding": true,
+        "gait": 0,
+        "horse": "ridden",
+        "near": 0
+      }
+    },
+    {
+      "name": "roam: by the thumb from the market to the west gate",
+      "ok": false,
+      "detail": [
+        [
+          "loc_hastinapura_west_gate_east",
+          "672 m away",
+          "time up, 92 m left"
+        ]
+      ]
+    },
+    {
+      "name": "roam: the clock ran from 18.5 to 6.33, a picture every 10 s",
+      "ok": false,
+      "detail": 19
+    },
+    {
+      "name": "roam: no page errors",
+      "ok": false,
+      "detail": [
+        "roam: RangeError: Failed to execute 'start' on 'AudioBufferSourceNode': The start time provided (-0.00458891) is less than the minimum bound (0)."
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/roam_01_000s.png",
+      "note": "{\"t\":1.8833,\"at\":[1079,-269],\"hour\":18.52,\"draws\":111,\"k\":509,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":5}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_02_010s.png",
+      "note": "{\"t\":11.983299999999973,\"at\":[1093,-289],\"hour\":18.63,\"draws\":102,\"k\":469,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":3}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_03_022s.png",
+      "note": "{\"t\":23.28330000000006,\"at\":[1058,-301],\"hour\":18.76,\"draws\":96,\"k\":444,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_04_031s.png",
+      "note": "{\"t\":32.18330000000019,\"at\":[1040,-300],\"hour\":18.86,\"draws\":123,\"k\":474,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_05_horse.png",
+      "note": "{\"t\":40.88330000000031,\"at\":[1040,-300],\"hour\":18.95,\"draws\":112,\"k\":483,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":\"waiting\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_06_drive_ride.png",
+      "note": "[\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\",\"Patra1\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_07_048s.png",
+      "note": "{\"t\":49.78330000000044,\"at\":[1035,-301],\"hour\":19.05,\"draws\":146,\"k\":486,\"step\":0,\"riding\":true,\"gait\":1,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_08_054s.png",
+      "note": "{\"t\":55.08330000000051,\"at\":[1021,-303],\"hour\":19.11,\"draws\":117,\"k\":468,\"step\":0,\"riding\":true,\"gait\":2,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_09_063s.png",
+      "note": "{\"t\":64.28330000000062,\"at\":[964,-304],\"hour\":19.21,\"draws\":101,\"k\":380,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_10_072s.png",
+      "note": "{\"t\":73.08330000000012,\"at\":[912,-304],\"hour\":19.31,\"draws\":113,\"k\":405,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_11_083s.png",
+      "note": "{\"t\":84.38329999999948,\"at\":[834,-314],\"hour\":19.44,\"draws\":95,\"k\":351,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_12_092s.png",
+      "note": "{\"t\":93.68329999999895,\"at\":[778,-349],\"hour\":19.54,\"draws\":86,\"k\":347,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_13_101s.png",
+      "note": "{\"t\":102.28329999999846,\"at\":[723,-377],\"hour\":19.64,\"draws\":85,\"k\":298,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_14_111s.png",
+      "note": "{\"t\":112.18329999999789,\"at\":[690,-376],\"hour\":19.75,\"draws\":137,\"k\":387,\"step\":0,\"riding\":true,\"gait\":2,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_15_123s.png",
+      "note": "{\"t\":124.88329999999716,\"at\":[612,-363],\"hour\":19.89,\"draws\":97,\"k\":295,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_16_132s.png",
+      "note": "{\"t\":133.3832999999967,\"at\":[551,-370],\"hour\":19.98,\"draws\":90,\"k\":250,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_17_142s.png",
+      "note": "{\"t\":143.28329999999613,\"at\":[498,-376],\"hour\":20.09,\"draws\":68,\"k\":210,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_18_153s.png",
+      "note": "{\"t\":154.5832999999955,\"at\":[495,-394],\"hour\":20.22,\"draws\":68,\"k\":226,\"step\":0,\"riding\":true,\"gait\":0,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_19_stands_ride_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_20_175s.png",
+      "note": "{\"t\":176.68329999999423,\"at\":[371,-370],\"hour\":6.13,\"draws\":45,\"k\":144,\"step\":0,\"riding\":true,\"gait\":4,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_21_181s.png",
+      "note": "{\"t\":183.08329999999387,\"at\":[341,-365],\"hour\":6.21,\"draws\":78,\"k\":277,\"step\":0,\"riding\":true,\"gait\":2,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_22_191s.png",
+      "note": "{\"t\":192.38329999999334,\"at\":[381,-403],\"hour\":6.31,\"draws\":61,\"k\":283,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [
+    "roam: RangeError: Failed to execute 'start' on 'AudioBufferSourceNode': The start time provided (-0.00458891) is less than the minimum bound (0)."
+  ],
+  "audit": [
+    {
+      "file": "roam_01_000s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "roam_02_010s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "roam_03_022s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_04_031s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_05_horse.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "roam_06_drive_ride.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "roam_07_048s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_08_054s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_09_063s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_10_072s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_11_083s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_12_092s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_13_101s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_14_111s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_15_123s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_16_132s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_17_142s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_18_153s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "roam_19_stands_ride_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "roam_20_175s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_21_181s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_22_191s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {},
+  "passed": false,
+  "seconds": 2859
+}
