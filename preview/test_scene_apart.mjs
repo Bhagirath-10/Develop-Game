@@ -1,5 +1,5 @@
 // No two people of a mission stand in one another when a scene of the story begins: by the game's own slotFor() (a ring of 2.2 m round the place) and
-// onlyOnce(), for every stage of every mission that begins with a scene.  The ring comes round after three: the 4th person at one place is set on the 1st.
+// onlyOnce(), for every stage of every mission that begins with a scene.  The ring comes round after three: the 4th person at one place was set on the 1st.
 // solid.js moves people apart only by and by, and in the last throw of the dice (ch10) the first pictures showed a king with two faces.
 // Who was sent somewhere, follows, rides or lies there is left out, and so is who stands far from everybody who speaks.
 //   node preview/test_scene_apart.mjs        LIST=1: every pair      APART_M=0.6
@@ -14,7 +14,7 @@ const place = (id, n = 0) => { const l = LOC.get(id); if (!l || n > 6) return PO
 const V = (p) => new THREE.Vector3(p.x * 1000, 0, -p.y * 1000), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // (carts, beasts, crowds that are drawn as many, the lying and the riding have rules of their own)
 const APART = /chariot|cart|wagon|horse|elephant|bullock|cow|cattle|herd|mule|(^|_)ox|deer|chital|dog|goat|boat|raft|ship|crowd|column|army|line|_x\d|lying|dead|corpse|bier|litter|covered|body|sleep|wounded|baby|child_in|bird|crow|vulture|jackal|wolf|bull|calf|stallion|mare|fish|snake/;
-// what is known and left for the day slotFor gets a wider second ring (docs: after the APK); a scene that is not on the list may not join it
+// what is known and left for later (none since the second ring, src/game/second_ring.js); a scene that is not on the list may not join it
 const LATER = new Set((process.env.LATER_OFF ? '' : fs.existsSync(path.join(HERE, 'scene_apart_later.txt')) ? fs.readFileSync(path.join(HERE, 'scene_apart_later.txt'), 'utf8') : '').split('\n').map((l) => l.split('#')[0].trim()).filter(Boolean));
 const nexts = (s) => (typeof s.next === 'string' ? [s.next] : (Array.isArray(s.next) ? s.next : s.branches || []).map((b) => b.goto)).filter((x) => x && x !== 'pass' && x !== 'fail');
 function world() {
