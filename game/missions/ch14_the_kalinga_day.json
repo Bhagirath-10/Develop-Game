@@ -461,6 +461,10 @@
         {
           "do": "play_dialogue",
           "conversation": "c_cut_off"
+        },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch14k.gallop", "en": "Tap Faster until the horses gallop.", "hi": "घोड़ों को सरपट दौड़ाओ: तेज़ दबाओ।" }
         }
       ],
       "objectives": [
