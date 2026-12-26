@@ -133,10 +133,45 @@
       "on_enter": [
         {
           "do": "spawn_npc",
-          "id": "attendants",
+          "id": "attendants_1",
           "npc": "npc_s_queen_attendants",
           "model": "attendant",
-          "location": "loc_kaurava_women_quarter"
+          "location": "loc_kaurava_women_tents"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants_2",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_tents"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants_3",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_tents"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants_4",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_tents_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants_5",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_tents_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants_6",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_tents_two"
         },
         {
           "do": "spawn_prop",
@@ -170,6 +205,7 @@
           "location": "loc_kaurava_women_quarter",
           "radius_m": 40,
           "params": {
+            "each_once": true,
             "social_verb": "calm"
           }
         },
@@ -279,6 +315,9 @@
       "id": "road",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "attendants_4"},
+        {"do": "despawn", "id": "attendants_5"},
+        {"do": "despawn", "id": "attendants_6"},
         {
           "do": "set_time",
           "hour": 15
