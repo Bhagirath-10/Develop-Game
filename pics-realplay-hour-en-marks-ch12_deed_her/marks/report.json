@@ -1,0 +1,309 @@
+{
+  "started": "2026-12-26T03:21:04.385Z",
+  "checks": [
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya: nobody strikes him in a scene, nor before he has shot",
+      "ok": true,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "at_last": {
+          "hp": 71,
+          "stage": "stampede",
+          "open": [
+            "torches_up:done",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 2,
+          "blows": 4,
+          "lost": null
+        },
+        "blows": [
+          {
+            "at_s": 1.9,
+            "stage": "stampede",
+            "hp": 93,
+            "scene": false,
+            "hits": null,
+            "left": null,
+            "near": 2
+          },
+          {
+            "at_s": 3.2,
+            "stage": "stampede",
+            "hp": 86,
+            "scene": false,
+            "hits": null,
+            "left": null,
+            "near": 3
+          },
+          {
+            "at_s": 4.2,
+            "stage": "stampede",
+            "hp": 78,
+            "scene": false,
+            "hits": null,
+            "left": null,
+            "near": 3
+          },
+          {
+            "at_s": 4.9,
+            "stage": "stampede",
+            "hp": 71,
+            "scene": false,
+            "hits": null,
+            "left": null,
+            "near": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour marks: no crash",
+      "ok": false,
+      "detail": "ReferenceError: btn is not defined"
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_marks_torches_up_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_marks_torches_up_the_thing.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_03_marks_torches_up_the_thing_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_04_marks_torches_up_second.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_05_marks_torches_up_second_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_06_marks_torches_up_third.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_07_marks_torches_up_third_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/marks/hour_en_01_marks_torches_up_first_look.png",
+      "note": "what he sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/marks/hour_en_02_marks_torches_up_the_thing.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/marks/hour_en_03_marks_torches_up_the_thing_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/marks/hour_en_04_marks_torches_up_second.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/marks/hour_en_05_marks_torches_up_second_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/marks/hour_en_06_marks_torches_up_third.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/marks/hour_en_07_marks_torches_up_third_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "15 words: Stay up on the rocks while the herd turns and runs back through the riders."
+        ],
+        "n": 23
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_marks_torches_up_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "hour_en_02_marks_torches_up_the_thing.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "hour_en_03_marks_torches_up_the_thing_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "hour_en_04_marks_torches_up_second.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "hour_en_05_marks_torches_up_second_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "hour_en_06_marks_torches_up_third.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "hour_en_07_marks_torches_up_third_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "15 words: Stay up on the rocks while the herd turns and runs back through the riders."
+      ],
+      "n": 23
+    }
+  ],
+  "hour": {},
+  "passed": false,
+  "passes": 9,
+  "fails": 1,
+  "seconds": 479
+}
