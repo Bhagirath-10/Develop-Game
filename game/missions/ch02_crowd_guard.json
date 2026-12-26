@@ -223,7 +223,7 @@
           "hud": { "key": "m.ch02g.o.hold_again", "en": "Keep the rope up", "hi": "रस्सी थामे रखिए" },
           "target": "obj_crowd_rope",
           "time_limit_s": 40,
-          "params": { "start_at": "loc_arena_gate", "pressure": "surging", "struck_counter": "struck" }
+          "params": { "until_objective": "stop_fans", "start_at": "loc_arena_gate", "pressure": "surging", "struck_counter": "struck" }
         }
       ],
       "fail": [
