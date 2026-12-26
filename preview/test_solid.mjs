@@ -19,7 +19,7 @@
 //             spot; a spawn on a taken spot; a teleport of the hero onto a man.
 //   labels    two names over each other are parted; a name over a fallen man is gone.
 //   missions  a sample of missions from every chapter through the autopilot (the detector samples every logic step;
-//             the end of every cutscene is in there).  SOLID_MISSIONS=a,b chooses, =all is every mission; SOLID_SHARD=2/4 a share.
+//             the end of every cutscene is in there); one that does not end "passed" is red.  SOLID_MISSIONS=a,b chooses, =all is every mission; SOLID_SHARD=2/4 a share.
 //   cost      the separation step's cost a frame on the phone tier, in a crowd and in a brawl.
 // Desktop 1280 x 720, ?q=low; `cost` on a phone (Pixel 7 landscape).
 //   node preview/test_solid.mjs            (after: npm run build)     Env: SOLID_PARTS=detector,grooms
@@ -32,7 +32,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { serve } from './serve.mjs';
-import { knownParts } from './part_names.mjs'; import { knownTouch } from './known_points.mjs';
+import { knownParts } from './part_names.mjs'; import { knownTouch } from './known_points.mjs'; import { notPlayedOut } from './played_out.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -571,7 +571,7 @@ async function partMissions() {
   knownParts('SOLID_MISSIONS', ['all', ...all]);
   let ids = process.env.SOLID_MISSIONS === 'all' ? all.slice() : process.env.SOLID_MISSIONS ? process.env.SOLID_MISSIONS.split(',') : SAMPLE.map((s) => all.find((a) => a === s) || all.find((a) => a.startsWith(s + '_'))).filter(Boolean);
   if (process.env.SOLID_SHARD) { const [i, n] = process.env.SOLID_SHARD.split('/').map(Number); ids = ids.filter((_, k) => k % n === i - 1); }
-  const LIMIT = Number(process.env.SOLID_MISSION_S || 75) * SLOW;
+  const LIMIT = Number(process.env.SOLID_MISSION_S || 140) * SLOW;          // (420 s on GitHub's slow machines, as in test_all_missions.mjs)
   const out = report.parts.missions = {};
   for (const id of ids) {
     step('mission ' + id);
@@ -589,16 +589,18 @@ async function partMissions() {
       const r = await E(() => window.__preview.solidProbe().stop().report(5));
       if (process.env.SOLID_TRACE) for (const l of (await E(() => window.__trace)).slice(0, 400)) console.log('    ' + l);
       const old = seenOnes(r).filter((e) => knownTouch('solid', `${id}/${e.stage}`, e)), seenHere = (r) => seenOnes(r).filter((e) => !old.includes(e)); for (const e of old) console.log(`KNOWN POINT, NOT REPAIRED: ${id}/${e.stage}: ${e.names.join(' / ')} ${e.cm} cm ${e.s} s`);
-      out[id] = { status: st.status, stage: st.stage, sim_s: st.sim, total: r.total, bodies: seenHere(r).length, measured: faultsOf(r).filter(onlyMeasured).length, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
+      out[id] = { status: st.status, stage: st.stage, why: st.status === 'passed' ? undefined : st.why, sim_s: st.sim, total: r.total, bodies: seenHere(r).length, measured: faultsOf(r).filter(onlyMeasured).length, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: (r.events || []).filter((e) => !/ground|camera/.test(e.type)).slice(0, 40) };
       const hw = await E(() => { const y = window.__preview.game._game.sys.headway; return y ? { ...y.counts, who: y.log.map((l) => `${l.who}${l.last ? '!' : ''}[${l.stage} ${l.task} ${l.dist}m: ${l.held}, blocked ${l.blocked}${l.tile ? '' : ', off the tiles'}${l.way ? ', way ' + l.way : ''}${l.rules ? '; step refused by: ' + l.rules : ''}]`).join(' ') } : null; });
       out[id].headway = hw;
       console.log(`  ${id}: ${st.status} at ${st.stage}, ${st.sim} game s: ${JSON.stringify(brief(r).by)}` + (hw && hw.held ? ` | let through ${hw.unseen} unseen, ${hw.last} at last (${hw.who})` : ''));
-      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, way: n.way ? { path: n.way.path ? n.way.path.length : 0, none: !!n.way.none, straight: !!n.way.straight } : null, down: !!n.down, act: n.act || (n.acting && n.acting.act) || null, contact: n.contact ? (typeof n.contact === 'object' ? Object.keys(n.contact).join(',') : String(n.contact)) : null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, ways: g.sys.ways ? g.sys.ways.state() : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
+      if (st.status !== 'passed') console.log('    stopped:', st.why, '| active', st.act, '|', JSON.stringify(await E(() => { const g = window.__preview.game._game; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10]; return { hero: r(g.heroF0()), people: [...g.npcs.values()].filter((n) => n.escort || n.lead || n.task === 'follow_player').map((n) => ({ id: n.localId, pos: r(n.pos), escort: n.escort || null, task: n.task || null, blocked: Math.round((n.blocked || 0) * 10) / 10, way: n.way ? { path: n.way.path ? n.way.path.length : 0, none: !!n.way.none, straight: !!n.way.straight } : null, down: !!n.down, act: (n.act && n.act.id) || (n.acting && n.acting.act) || null, contact: n.contact ? (typeof n.contact === 'object' ? Object.keys(n.contact).join(',') : String(n.contact)) : null, loaded: !!n.loaded })), solid: g.solid ? g.solid.counts : null, ways: g.sys.ways ? g.sys.ways.state() : null, headway: g.sys.headway ? { ...g.sys.headway.counts, log: g.sys.headway.log.slice(-6) } : null }; })));
       if (seenHere(r).length && process.env.SOLID_SHOTS) { await E(() => { const a = window.__preview.game.autopilot(); a.pause(true); a.render(3); }); await shot('m_' + id, 'the end of the run'); }
-    } catch (e) { out[id] = { error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
+    } catch (e) { out[id] = { ...out[id], error: String(e).slice(0, 200) }; report.errors.push(`${id}: ${String(e).slice(0, 200)}`); }
     await P.ctx.close();
   }
   delete out._dbg;
+  const ends = notPlayedOut(out); for (const l of ends) console.log('NOT PLAYED TO ITS END: ' + l);
+  check(`missions: each of the ${ids.length} was played to its end`, !ends.length, ends);
   const sum = Object.values(out).reduce((n, m) => n + (m.bodies || 0), 0);
   report.parts.missions_total = sum;
   const few = Object.entries(out).filter(([, m]) => m.measured); if (few.length) console.log('  seen by the measuring only: ' + few.map(([k, m]) => `${k} ${m.events.filter(onlyMeasured).map((e) => `${e.names.join(' / ')} ${e.cm} cm ${e.s} s`).join(', ')}`).join('; '));

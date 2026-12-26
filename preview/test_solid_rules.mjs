@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mkdirSync, rmSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { notPlayedOut } from './played_out.mjs';
 
 globalThis.navigator ??= { webdriver: true }; globalThis.matchMedia ??= () => ({ matches: false }); globalThis.innerWidth ??= 1280; globalThis.innerHeight ??= 720;
 globalThis.performance ??= { now: () => Date.now() };
@@ -308,6 +309,13 @@ for (const lane of [false, true]) {
   check('he is not laid on the ground', !n._lie && Math.abs(n.obj.rotation.z) < 0.01 && n.pos.z < -73, { lie: !!n._lie, turned: n.obj.rotation.z, z: n.pos.z });
   check('and the detector takes him for a man on his feet', S.solid.bodies.find((b) => b.ref === n)?.state === 'stand');
   n.dead = true; S.drop(n); S.run(0.3); check('struck dead on the way he lies', !!n._lie);
+}
+
+{ // what test_solid.mjs says of a mission the robot did not play to its end
+  const good = { status: 'passed', stage: 'home' }, one = (m) => notPlayedOut({ a: good, b: m });
+  check('missions played to their end are not named', notPlayedOut({ a: good, b: good }).length === 0);
+  check('one that still ran when its time was over, one that failed, one that hung and one whose page broke are named with their stage', ['running', 'failed', 'softlock'].every((status) => one({ status, stage: 'the_ford', why: 'x' }).join() === `b/the_ford: ${status} (x)`) && one({ error: 'page closed' }).join() === 'b/before its first stage: page closed' && one({}).length === 1 && one(undefined).length === 1);
+  check('a list without a mission is no pass', notPlayedOut({}).length === 1);
 }
 
 console.log(`${fail ? 'FAILED' : 'OK'}: ${pass} passed, ${fail} failed`);
