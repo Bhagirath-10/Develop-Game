@@ -1,4 +1,5 @@
-"""Village and town animals: zebu cow, bullock and calf, goat, village dog, hen and horse, made here from nothing (no
+"""Village and town animals: zebu cow, bullock and calf, goat, village dog, hen and horse; and the wild, working and war
+animals: elephants, chital, golden jackal, donkey, Indian vulture and house crow.  Made here from nothing (no
 downloads, no scans), skinned to a small skeleton and animated by procedural clips.  Run with Blender as a module:
 
     /home/user/bl/venv/bin/python pipeline/animals.py              all animals
@@ -23,6 +24,17 @@ the ground in a walk at that speed):
             muzzle crops the ground ahead of the hooves, tugs, a slow sweep, chewing
     sniff   loop 5 s (dog): nose along the ground, side to side
     peck    loop 3 s (hen): three quick pecks, look up
+The wild, working and war animals (their feet stay within a few millimetres of their place at the clip's speed: 'slip_mm'):
+    walk, trot          as above; an elephant's 'trot' is its fast walk (it never trots), 'charge' the fastest, ears spread
+    run                 gallop (chital, jackal)
+    graze, sniff        an elephant's 'graze' takes grass with the trunk and puts it in the mouth
+    trumpet, howl       played once (elephant, jackal), from the idle pose back to it
+    walk, hop, peck     vulture, crow
+    takeoff             played once: crouch, spring at about a quarter of the clip, three beats; it ends where 'fly' begins
+    fly, glide          loops; the body stays over the origin at standing height, the game lifts and moves it
+Seats of the elephants (bones, upright, +Z forward in the file): seat_mahout on the neck, seat_rider and seat_rider2 on the
+back (on top of the pad where there is one).  The birds have their wings twice, folded (bones fold.L / fold.R) and open
+(wing1-3), and every clip shows one pair by the bones' scale; the file's rest pose has them folded.
 
 How an animal is made (from real proportions: Hariana / Kankrej zebu, a slim long-eared Indian goat, the Indian pariah
 dog, the red junglefowl hen, a Marwari / Kathiawari horse):
@@ -57,6 +69,7 @@ except ImportError:
     bpy = mathutils = None
 import numpy as np
 
+ELE = ['idle', 'walk', 'trot', 'charge', 'graze', 'trumpet']
 SPEC = {
     'cow':     dict(roster='cow', name='Zebu cow (Hariana type, white-grey)', tris=11600, max_tris=12000, tex=1024, voxel=0.0075, clips=['idle', 'walk', 'graze'], walk=(1.05, 1.25), zones=['courtyard', 'house_front', 'village', 'field_edge', 'river_bank', 'well_square', 'market_street']),
     'bullock': dict(roster='ox_draught', name='Zebu bullock (draught ox, Kankrej type)', tris=11600, max_tris=12000, tex=1024, voxel=0.008, clips=['idle', 'walk', 'graze'], walk=(1.0, 1.35), zones=['house_front', 'gate', 'field_edge', 'market_street', 'village', 'courtyard']),
@@ -65,7 +78,19 @@ SPEC = {
     'dog':     dict(roster='dog_village', name='Village dog (Indian pariah type)', tris=7700, max_tris=8000, tex=1024, voxel=0.0036, clips=['idle', 'walk', 'trot', 'sniff'], walk=(0.85, 0.6), trot=(2.2, 0.4), reach=0.2, heel=1.0, uv_angle=66, slivers=True, zones=['house_front', 'market_street', 'village', 'gate', 'well_square', 'field_edge']),
     'chicken': dict(roster='junglefowl', name='Village hen (red junglefowl type)', tris=3850, max_tris=4000, tex=512, voxel=0.0022, clips=['idle', 'walk', 'peck'], walk=(0.45, 0.5), zones=['courtyard', 'village', 'house_front']),
     'horse':   dict(roster='horse_riding', name='Horse (bay, riding / chariot; Marwari type)', tris=11600, max_tris=12000, tex=1024, voxel=0.008, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.6, 1.1), trot=(3.6, 0.72), zones=['gate', 'school_of_arms', 'market_street']),
+    # wild, working and war animals (no zones: missions and the wild life of the land place them, not the towns)
+    'elephant':       dict(roster='elephant_work', name='Elephant (Asian bull, tusker)', tris=12000, max_tris=12000, tex=1024, voxel=0.0135, clips=ELE, walk=(1.6, 1.35), trot=(4.2, 0.76), charge=(5.6, 0.66), zones=[]),
+    'elephant_work':  dict(roster='elephant_work', name='Working elephant (rope girths and a sack pad)', tris=13200, max_tris=14000, tex=1024, voxel=0.0135, clips=ELE, walk=(1.6, 1.35), trot=(4.2, 0.76), charge=(5.6, 0.66), zones=[]),
+    'elephant_war':   dict(roster='elephant_war', name='War elephant (caparison, pad, bells, tusk rings)', tris=14600, max_tris=15000, tex=1024, voxel=0.0135, clips=ELE, walk=(1.6, 1.35), trot=(4.2, 0.76), charge=(5.6, 0.66), zones=[]),
+    'elephant_young': dict(roster='elephant_work', name='Young elephant (no tusks)', tris=9600, max_tris=10000, tex=1024, voxel=0.0085, clips=ELE, walk=(1.2, 1.1), trot=(3.2, 0.60), charge=(4.4, 0.50), zones=[]),
+    'chital':         dict(roster='chital', name='Chital stag (spotted deer, antlers)', tris=9600, max_tris=10000, tex=1024, voxel=0.0046, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.1, 1.0), trot=(3.0, 0.60), run=(8.0, 0.4667), zones=[]),
+    'chital_doe':     dict(roster='chital', name='Chital doe (spotted deer)', tris=8600, max_tris=9000, tex=1024, voxel=0.0038, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.0, 0.9333), trot=(2.8, 0.5667), run=(7.6, 0.4333), zones=[]),
+    'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.0, 0.3333), run=(6.0, 0.3667), uv_angle=66, zones=[]),
+    'donkey':         dict(roster='donkey', name='Donkey (grey, dark cross on the back)', tris=10600, max_tris=11000, tex=1024, voxel=0.0064, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.2, 1.0333), trot=(2.8, 0.60), zones=[]),
+    'vulture':        dict(roster='vulture', name='Indian vulture', tris=5600, max_tris=6000, tex=1024, voxel=0.0044, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.55, 0.9), hop=(1.3, 0.50), fly=(11.0, 0.50), glide=(12.0, 6.0), zones=[]),
+    'crow':           dict(roster='crow', name='House crow (grey neck)', tris=3900, max_tris=4000, tex=512, voxel=0.0019, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.40, 0.5333), hop=(1.0, 0.3333), fly=(9.0, 0.30), glide=(9.0, 4.0), zones=[]),
 }
+ONCE = ('trumpet', 'takeoff', 'howl')                                             # clips played once (from the idle pose back to it; a take-off ends in the first moment of 'fly')
 
 # ================================================================ table helpers (metres; f = forward, z = up, x = left)
 def B(x, f, z): return (x, -f, z)                                       # table frame -> Blender (head towards -Y)
@@ -457,6 +482,7 @@ def _hen_lower(D, dz):
     D['paint'] = [(('ell', M[1][:2] + (M[1][2] + dz,), M[2], M[3]) if M[0] == 'ell' else M, c, a) for M, c, a in D['paint']]
 
 def table(aid):
+    if aid in WILD: return WILD[aid](aid)
     if aid == 'cow': t = zebu(1.0, hump=0.6, horns='cow', dew=0.9)
     elif aid == 'bullock': t = zebu(1.1, hump=1.8, horns='bullock', udder=False, dew=1.5, neck=1.12, sheath=True)
     elif aid == 'calf': t = zebu(0.62, hump=0.25, horns=None, udder=False, calf=True, dew=0.4)
@@ -703,6 +729,7 @@ def ear_mesh(E, sx, nu=9, nv=5):
         u = i / nu
         if shape == 'leaf': wd = W * math.sin(math.pi * (0.14 + 0.84 * u)) ** 0.75
         elif shape == 'tri': wd = W * (1 - u) ** 0.85 * (0.8 + 0.2 * math.sin(math.pi * min(1.0, u * 2)))
+        elif shape == 'fox': wd = W * max(0.05, math.sin(math.pi * (0.27 + 0.71 * u))) ** 0.85
         elif shape == 'lance': wd = W * math.sin(math.pi * (0.12 + 0.86 * u)) ** 0.65
         else: wd = W * math.sin(math.pi * (0.14 + 0.78 * u)) ** 0.45
         wd = max(wd, W * 0.05)
@@ -879,6 +906,10 @@ class NodeKit:
         if k == 'ahead': return s.rng(s.mth('MULTIPLY', s.Y, -1.0), M[1], M[2])
         if k == 'side': return s.rng(s.AX, M[1], M[2])
         if k == 'noise': return s.rng(s.noise(M[1], M[4]), M[2], M[3])
+        if k == 'spots':                                                       # rows of round spots along the body: the girth unrolled round its middle line
+            _, zc, R, fr, r0, soft = M; a = s.mth('ARCTAN2', s.AX, s.mth('SUBTRACT', s.Z, zc)); cb = s.n('ShaderNodeCombineXYZ'); s.L.new(s.mth('MULTIPLY', s.Y, fr), cb.inputs[0]); s.L.new(s.mth('MULTIPLY', a, R * fr), cb.inputs[1])
+            vo = s.n('ShaderNodeTexVoronoi', voronoi_dimensions='2D'); vo.inputs['Scale'].default_value = 1.0; vo.inputs['Randomness'].default_value = 0.62; s.L.new(cb.outputs[0], vo.inputs['Vector'])
+            return s.mth('SUBTRACT', 1.0, s.rng(vo.outputs['Distance'], r0 - soft, r0 + soft))
         if k == 'inv': return s.mth('SUBTRACT', 1.0, s.mask(M[1]))
         if k in ('mul', 'max'):
             v = s.mask(M[1])
@@ -895,8 +926,10 @@ def coat_material(aid, D):
     for M, cc, amt in D['paint']:
         col = K.mix(K.mth('MULTIPLY', K.mask(M), amt), col, cc)
     legm = K.mth('SUBTRACT', 1.0, K.rng(K.Z, bz - 0.06 * s, bz + 0.02 * s))
-    if C.get('feathers'):                                                      # hen: overlapping feathers, each pencilled, with a pale shaft
-        mp = K.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (85.0, 62.0, 85.0); K.L.new(K.obj, mp.inputs['Vector'])
+    if C.get('hide'): col, height = hide_color(K, C, s, col)
+    elif C.get('feathers'):                                                      # hen: overlapping feathers, each pencilled, with a pale shaft
+        mp = K.n('ShaderNodeMapping'); fe = C['feathers'] if isinstance(C['feathers'], dict) else {}; dk = fe.get('dark', (0.05, 0.028, 0.012)); on = K.mth('SUBTRACT', 1.0, K.mask(C['bare'])) if C.get('bare') else 1.0
+        mp.inputs['Scale'].default_value = fe.get('scale', (85.0, 62.0, 85.0)); K.L.new(K.obj, mp.inputs['Vector'])
         vo = K.n('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 1.0; vo.inputs['Randomness'].default_value = 0.75; K.L.new(mp.outputs[0], vo.inputs['Vector'])
         loc = K.n('ShaderNodeVectorMath', operation='SUBTRACT'); K.L.new(mp.outputs[0], loc.inputs[0]); K.L.new(vo.outputs['Position'], loc.inputs[1])
         sp = K.n('ShaderNodeSeparateXYZ'); K.L.new(loc.outputs[0], sp.inputs[0]); lx, ly, lz = sp.outputs
@@ -905,11 +938,13 @@ def coat_material(aid, D):
         fringe = K.rng(r_, 0.38, 0.55)
         pencil = K.rng(K.mth('SINE', K.mth('MULTIPLY', r_, 26.0)), 0.55, 0.95)
         shaft = K.mth('MULTIPLY', K.mth('SUBTRACT', 1.0, K.rng(K.mth('ABSOLUTE', lx), 0.02, 0.07)), K.rng(ly, -0.4, 0.1))
-        col = K.mix(K.mth('MULTIPLY', K.mth('SUBTRACT', 1.0, shingle), 0.28), col, (0.05, 0.028, 0.012))
-        col = K.mix(K.mth('MULTIPLY', pencil, 0.3), col, (0.05, 0.028, 0.011))
-        col = K.mix(K.mth('MULTIPLY', shaft, 0.4), col, (0.32, 0.22, 0.11))
-        col = K.mix(K.mth('MULTIPLY', fringe, 0.25), col, (0.26, 0.16, 0.075))
+        amt = lambda v, a: K.mth('MULTIPLY', K.mth('MULTIPLY', v, a), on) if C.get('bare') else K.mth('MULTIPLY', v, a)
+        col = K.mix(amt(K.mth('SUBTRACT', 1.0, shingle), fe.get('under', 0.28)), col, dk)
+        col = K.mix(amt(pencil, fe.get('pencil', 0.3)), col, fe.get('dark', (0.05, 0.028, 0.011)))
+        col = K.mix(amt(shaft, fe.get('line', 0.4)), col, fe.get('shaft', (0.32, 0.22, 0.11)))
+        col = K.mix(amt(fringe, fe.get('fringe', 0.25)), col, fe.get('edge', (0.26, 0.16, 0.075)))
         height = K.mth('ADD', K.mth('MULTIPLY', shingle, 0.8), K.mth('MULTIPLY', shaft, 0.15))
+        if C.get('bare'): height = K.mth('MULTIPLY', height, on)
     else:
         fur = C.get('fur')                                                     # short dense fur (dog): finer, shorter streaks in clumps
         sa = (fur['across'] if fur else 75.0) / s; sl = (fur['along'] if fur else 7.0) / s
@@ -930,7 +965,7 @@ def coat_material(aid, D):
     rgh = C['rough']
     for M, val, amt in D['rough']: rgh = K.mixf(K.mth('MULTIPLY', K.mask(M), amt), rgh, val)
     K.link(rgh, K.pr.inputs['Roughness'])
-    bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = C['bump']; bp.inputs['Distance'].default_value = 0.002 * s; K.L.new(height, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal'])
+    bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = C['bump']; bp.inputs['Distance'].default_value = (0.009 if C.get('hide') else 0.002) * s; K.L.new(height, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal'])
     return m
 
 def eye_material(D, sx=1):
@@ -980,14 +1015,14 @@ def card(path, across, half, col, ncols):
         V += [np.asarray(path[j]) - a * half[j], np.asarray(path[j]) + a * half[j]]; UV += [(u0, v), (u1, v)]
     return V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(k - 1)], UV
 
-def feather_atlas(name, W=512, H=256, seed=3):
+def feather_atlas(name, W=512, H=256, seed=3, kinds=None):
     """Hen feathers, drawn: hackle (narrow, pointed, golden with a dark shaft stripe), tail feather (broad, dark
     brown, rounded tip), covert (rounded, pencilled brown with a pale shaft), primary (dark with buff edge bars).
     Barbs run out from the shaft towards the tip; the vane edge is ragged where barbs separate."""
     rng = np.random.default_rng(seed); cw = W // FEATHER_COLS
     y = (np.arange(H) + 0.5) / H; x = (np.arange(cw) + 0.5) / cw * 2 - 1; X, Y = np.meshgrid(x, y)
     img = np.zeros((H, W, 4), np.float32)
-    kinds = [  # (half width profile fn, base colour, edge colour, shaft colour, pencil strength, pencil colour)
+    kinds = kinds or [  # (half width profile fn, base colour, edge colour, shaft colour, pencil strength, pencil colour)
         (lambda t: 0.62 * np.clip(2.5 * t, 0, 1) * np.sqrt(np.clip(1 - ((t - 0.55) / 0.45).clip(0, None) ** 2, 0, 1)), (0.25, 0.14, 0.045), (0.34, 0.21, 0.07), (0.06, 0.035, 0.012), 0.15, (0.12, 0.06, 0.02)),
         (lambda t: 0.72 * np.clip(3.0 * t, 0, 1) * np.sqrt(np.clip(1 - ((t - 0.72) / 0.28).clip(0, None) ** 2, 0, 1)), (0.065, 0.04, 0.02), (0.10, 0.06, 0.03), (0.03, 0.02, 0.01), 0.35, (0.03, 0.018, 0.009)),
         (lambda t: 0.80 * np.sqrt(np.clip(np.sin(np.pi * np.clip(t, 0, 1) ** 0.6), 0, 1)), (0.15, 0.085, 0.036), (0.20, 0.12, 0.05), (0.30, 0.20, 0.10), 0.45, (0.05, 0.028, 0.012)),
@@ -1136,13 +1171,13 @@ def cards_object(name, cards, mat):
     V, F, UV, R = [], [], [], []
     for v_, f_, uv_, root in cards:
         b = len(V); V += [tuple(map(float, p)) for p in v_]; F += [tuple(i + b for i in q) for q in f_]; UV += uv_
-        R += [np.asarray(root if root is not None else p, float) for p in v_]        # root None: each vertex follows the skin under it
+        R += [root if isinstance(root, list) else np.asarray(root if root is not None else p, float) for p in v_]        # root None: each vertex follows the skin under it; a list: its bones and weights
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.update()
     uvl = me.uv_layers.new(name='UVMap'); lv = np.zeros(len(me.loops), np.int64); me.loops.foreach_get('vertex_index', lv)
     uvl.data.foreach_set('uv', np.array(UV, np.float32)[lv].ravel())
     for p in me.polygons: p.use_smooth = True
     me.materials.append(mat)
-    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); return ob, np.array(R)
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); return ob, R
 
 def copy_root_weights(card_ob, roots, body_ob, nbody):
     """Each card vertex takes the bone weights of the skin vertex nearest its card's root (or nearest itself)."""
@@ -1155,6 +1190,9 @@ def copy_root_weights(card_ob, roots, body_ob, nbody):
         if nm not in card_ob.vertex_groups: card_ob.vertex_groups.new(name=nm)
     cache = {}
     for vi, r in enumerate(roots):
+        if isinstance(r, list):
+            for gname, w in r: card_ob.vertex_groups[gname].add([vi], w, 'REPLACE')
+            continue
         key = tuple(np.round(r, 6))
         if key not in cache:
             j = kd.find(tuple(r))[1]; cache[key] = [(groups[g.group], g.weight) for g in body_ob.data.vertices[j].groups]
@@ -1166,6 +1204,935 @@ def flat_material(name, col, rough=0.5, bump=0.15, scale=300.0):
     K.L.new(c, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = rough
     bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; K.L.new(nz, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal'])
     return m
+
+# ================================================================ wild, working and war animals
+# The same steps as above with, per animal, its own bones, pieces and movement: a table's D['wild'] names the functions
+# (bones, pieces, cards, frames) that take the place of the village animals' ones.
+ELE_KEYS = ('elephant', 'elephant_work', 'elephant_war', 'elephant_young')
+
+def about(sk, bone, axis, ang):
+    """A turn of a bone about an axis given in the rest pose's space (Blender x left, -y forward, z up)."""
+    return qaxis(sk.rest[bone][:3, :3].T @ np.asarray(axis, float), ang)
+
+def elephant_tab(aid):
+    """The Asian elephant (a grown tusker, 2.75 m at the shoulder, about as long from forehead to rump): a convex back,
+    the twin-domed forehead the highest point, small ears that do not cover the shoulder with the top edge folded over,
+    pillar legs (the sole's rim is half the shoulder height) with five nails before and four behind, a trunk to the
+    ground.  The young one is the same animal smaller, without tusks."""
+    young = aid == 'elephant_young'; t = Tab(0.60 if young else 1.0); D = t.D; k = t.s
+    D['torso'] = t.rows([(-1.33, 1.96, 1.60, 0.12, 0.9, 0.9, 0.5), (-1.27, 2.15, 1.36, 0.31, 0.85, 0.9, 0.5), (-1.10, 2.36, 1.20, 0.47, 0.72, 0.9, 0.48),
+                         (-0.85, 2.53, 1.13, 0.57, 0.58, 0.9, 0.46), (-0.55, 2.67, 1.07, 0.65, 0.5, 0.88, 0.44), (-0.20, 2.77, 1.03, 0.71, 0.46, 0.86, 0.43),
+                         (0.15, 2.80, 1.04, 0.72, 0.45, 0.85, 0.43), (0.45, 2.77, 1.08, 0.68, 0.45, 0.82, 0.44), (0.72, 2.69, 1.15, 0.60, 0.48, 0.8, 0.46),
+                         (0.95, 2.57, 1.27, 0.50, 0.55, 0.8, 0.48), (1.12, 2.42, 1.44, 0.38, 0.6, 0.8, 0.5), (1.22, 2.28, 1.60, 0.20, 0.7, 0.8, 0.5)], 4)
+    D['neck'] = t.rows([(0.72, 2.06, 0.45, 0.58, 0.60, 0.55, 0.8), (0.98, 2.13, 0.40, 0.50, 0.52, 0.55, 0.8), (1.20, 2.20, 0.35, 0.46, 0.45, 0.6, 0.8), (1.38, 2.24, 0.30, 0.40, 0.36, 0.7, 0.8)], 5)
+    t.head((1.24, 2.60), 56, 1.05, [(-0.12, 0.10, 0.12, 0.16, 0.9, 0.9), (0.0, 0.26, 0.26, 0.31, 0.9, 0.9), (0.18, 0.325, 0.38, 0.365, 0.85, 0.85), (0.38, 0.325, 0.44, 0.355, 0.8, 0.8),
+                                    (0.58, 0.29, 0.42, 0.30, 0.8, 0.75), (0.76, 0.24, 0.33, 0.245, 0.85, 0.8), (0.92, 0.19, 0.22, 0.20, 0.9, 0.9), (1.05, 0.10, 0.12, 0.12, 0.9, 0.9)])
+    # the trunk: (f, z, half width, front, back), hanging, the tip curled a little forward
+    trunk = [(1.66, 2.14, 0.205, 0.17, 0.20), (1.80, 1.86, 0.180, 0.165, 0.18), (1.885, 1.55, 0.152, 0.148, 0.155), (1.925, 1.22, 0.128, 0.128, 0.132), (1.935, 0.90, 0.108, 0.110, 0.110),
+             (1.945, 0.62, 0.091, 0.094, 0.090), (1.985, 0.40, 0.077, 0.080, 0.074), (2.065, 0.235, 0.066, 0.066, 0.062), (2.165, 0.165, 0.058, 0.055, 0.052)]
+    D['trunk'] = t.rows(trunk, 5)
+    D['front'] = dict(x=0.36 * k, pts=t.rows([(0.52, 2.30), (0.93, 1.72), (0.68, 1.28), (0.74, 0.62), (0.76, 0.21), (0.79, 0.12), (0.955, 0.0)], 2),
+                      flesh=t.rows([(0.84, 1.78, 0.19, 0.26, 0.28), (0.78, 1.52, 0.215, 0.24, 0.26), (0.735, 1.30, 0.205, 0.215, 0.235), (0.735, 1.10, 0.180, 0.185, 0.20), (0.74, 0.88, 0.162, 0.165, 0.168),
+                                    (0.75, 0.66, 0.156, 0.163, 0.150), (0.755, 0.46, 0.142, 0.145, 0.138), (0.76, 0.28, 0.150, 0.152, 0.150), (0.765, 0.15, 0.178, 0.185, 0.178), (0.765, 0.055, 0.200, 0.212, 0.198),
+                                    (0.765, -0.006, 0.195, 0.207, 0.190)], 5))
+    D['hind'] = dict(x=0.33 * k, pts=t.rows([(-0.95, 1.80), (-0.73, 1.08), (-0.93, 0.50), (-0.905, 0.19), (-0.88, 0.11), (-0.70, 0.0)], 2),
+                     flesh=t.rows([(-0.93, 1.74, 0.21, 0.30, 0.30), (-0.88, 1.48, 0.235, 0.28, 0.32), (-0.80, 1.24, 0.215, 0.235, 0.275), (-0.80, 1.05, 0.185, 0.195, 0.215), (-0.85, 0.82, 0.155, 0.158, 0.165),
+                                   (-0.895, 0.60, 0.142, 0.143, 0.152), (-0.905, 0.42, 0.134, 0.136, 0.140), (-0.90, 0.26, 0.142, 0.146, 0.142), (-0.895, 0.14, 0.165, 0.176, 0.166), (-0.89, 0.05, 0.182, 0.198, 0.184),
+                                   (-0.89, -0.006, 0.178, 0.194, 0.178)], 5))
+    D['tail'] = t.rows([(-1.24, 2.14, 0.085), (-1.375, 1.93, 0.052), (-1.42, 1.65, 0.037), (-1.43, 1.32, 0.029), (-1.42, 1.02, 0.024)], 3); D['switch'] = dict(L=0.30 * k, r=0.02 * k, n=9)
+    # skull and jaw
+    t.ell((0.130, 1.33, 2.605), (0.235, 0.30, 0.305), 28); t.ell((0.20, 1.34, 2.42), (0.19, 0.25, 0.32), 10); t.ell((0.0, 1.36, 2.60), (0.24, 0.30, 0.285), 28, mirror=False); t.ell((0.0, 1.15, 2.46), (0.30, 0.34, 0.26), 0, mirror=False); t.ell((0.085, 1.475, 2.47), (0.215, 0.215, 0.36), 24)            # the two domes
+    t.ell((0.20, 1.36, 2.02), (0.165, 0.25, 0.32), -20); t.ell((0.0, 1.41, 1.70), (0.150, 0.24, 0.15), -30, mirror=False); t.ell((0.0, 1.555, 1.535), (0.058, 0.125, 0.062), -36, mirror=False)   # jaws, chin and lip
+    t.ell((0.165, 1.68, 1.95), (0.095, 0.13, 0.24), 24)                                                                             # tusk sheaths
+    t.ell((0.0, 1.62, 2.32), (0.20, 0.17, 0.22), 30, mirror=False)                                                                  # root of the trunk
+    t.ell((0.0, 1.22, 1.85), (0.22, 0.24, 0.24), -30, mirror=False)                                                                  # throat
+    # body masses
+    t.ell((0.40, 0.78, 1.75), (0.20, 0.36, 0.48), 12); t.ell((0.27, 0.95, 1.70), (0.25, 0.24, 0.40), 10); t.ell((0.38, -0.88, 1.70), (0.215, 0.40, 0.52), -6); t.ell((0.0, 0.95, 1.42), (0.30, 0.24, 0.24), mirror=False)
+    t.ell((0.0, -1.18, 2.12), (0.14, 0.14, 0.17), mirror=False)
+    # sculpt: landmarks out, hollows in, big folds
+    t.bump((0.0, 1.45, 2.90), (0.05, 0.20, 0.16), -0.022); t.bump((0.33, 1.46, 2.46), (0.12, 0.10, 0.12), -0.045)                    # the dip between the domes, the temple hollow
+    t.line([(0.25, 1.66, 2.38), (0.33, 1.54, 2.30)], 0.05, 0.022); t.bump((0.33, 1.36, 2.17), (0.1, 0.10, 0.08), 0.02)                 # brow, cheek bone
+    t.bump((0.33, 1.44, 2.33), (0.03, 0.02, 0.035), -0.012, fine=True)                                                              # the gland of the temple
+    t.line([(0.0, -1.18, 2.32), (0.0, -0.60, 2.68), (0.0, 0.0, 2.82), (0.0, 0.62, 2.74)], 0.075, 0.022)                              # spine
+    t.bump((0.40, -0.98, 2.28), (0.12, 0.14, 0.12), 0.030); t.bump((0.50, -0.62, 1.92), (0.16, 0.16, 0.30), -0.045)                   # hip bone, flank hollow
+    t.line([(0.42, 0.50, 2.35), (0.55, 0.93, 1.75)], 0.07, 0.030); t.line([(0.48, 0.36, 2.25), (0.58, 0.50, 1.50)], 0.08, -0.022)       # shoulder blade and behind it
+    t.bump((0.45, 0.62, 1.30), (0.10, 0.08, 0.10), 0.025); t.bump((0.36, 0.90, 0.64), (0.14, 0.09, 0.10), 0.012); t.bump((0.36, -0.58, 1.08), (0.14, 0.09, 0.12), 0.022)     # elbow, wrist, knee
+    t.ribs((0.66, 0.0, 1.95), (0.30, 0.55, 0.45), 0.17, 0.003, 0.25)
+    t.line([(0.40, -0.42, 1.18), (0.44, -0.62, 1.42), (0.42, -0.70, 1.75)], 0.05, 0.020)                                              # the skin fold from belly to thigh
+    t.folds((0.36, 0.76, 0.45), (0.25, 0.25, 0.30), (0, 0.1, 1), 0.085, 0.0045, fine=True); t.folds((0.33, -0.90, 0.45), (0.25, 0.25, 0.26), (0, 0.1, 1), 0.08, 0.0045, fine=True)
+    t.folds((0.36, 0.62, 1.30), (0.25, 0.25, 0.22), (0, 0.5, 1), 0.075, 0.006, fine=True); t.folds((0.28, 0.98, 2.0), (0.30, 0.18, 0.40), (0, 1, 0.1), 0.085, 0.007, fine=True)
+    t.folds((0.36, -0.70, 1.15), (0.25, 0.25, 0.25), (0, -0.4, 1), 0.085, 0.005, fine=True); t.folds((0.1, -1.27, 1.75), (0.3, 0.2, 0.35), (0.25, 0, 1), 0.07, 0.005, fine=True)
+    t.line([(0.20, 1.44, 1.80), (0.12, 1.62, 1.66)], 0.022, -0.022)                                                                   # the mouth
+    # eyes, ears, tusks
+    D['eyes'] = dict(c=t.sc((0.335, 1.565, 2.225)), r=0.030 * k * (1.15 if young else 1.0), out=(1.0, 0.42, 0.0), open=(46, 25), iris=(0.055, 0.028, 0.012), sink=0.70, q=0.7)
+    D['flap'] = dict(inner=t.rows([(0.250, 1.27, 2.70), (0.315, 1.31, 2.56), (0.340, 1.33, 2.41), (0.345, 1.34, 2.26), (0.335, 1.35, 2.12), (0.310, 1.36, 2.00)], 3),
+                     outer=t.rows([(0.40, 1.00, 2.76), (0.56, 0.77, 2.64), (0.68, 0.67, 2.38), (0.69, 0.73, 2.12), (0.62, 0.90, 1.89), (0.48, 1.13, 1.69)], 3), thick=0.020 * k, fold=0.10 * k)
+    if not young:
+        D['horns'] = dict(root=t.sc((0.165, 1.735, 1.80)), pts=[t.sc(p) for p in ((0, 0, 0), (0.035, 0.12, -0.165), (0.06, 0.31, -0.29), (0.065, 0.53, -0.335), (0.045, 0.74, -0.285), (0.01, 0.88, -0.19))],
+                          r=(0.052, 0.013), cols=((0.62, 0.47, 0.28), (0.74, 0.64, 0.46)), plain=True)
+    D['poll'] = t.sc((1.42, 2.98)); D['muzzle'] = t.sc((1.78, 1.98))
+    # the skin
+    D['coat'] = dict(base=(0.150, 0.128, 0.108), rough=0.88, hide=True, bump=1.0, belly_z=1.1)
+    t.paint(('mul', t.m_above(2.05, 2.75), t.m_noise(1.7, 0.30, 0.62)), (0.300, 0.235, 0.165), 0.55)                                   # dust thrown on the back and the head
+    t.paint(('mul', t.m_below(0.25, 1.05), t.m_noise(2.6, 0.30, 0.65)), (0.235, 0.180, 0.125), 0.65)                                   # dried mud on the legs
+    t.paint(('mul', ('inv', t.m_side(0.2, 0.5)), t.m_below(1.12, 1.35), t.m_above(0.9, 1.0)), (0.10, 0.082, 0.068), 0.5)                # the belly
+    t.paint(t.m_noise(0.9, 0.42, 0.62), (0.105, 0.092, 0.082), 0.45)                                                                     # darker clouds
+    pink = (0.40, 0.235, 0.175)
+    t.paint(('mul', t.m_ell((0.0, 1.95, 1.62), (0.30, 0.22, 0.75), 0.8), t.m_noise(24.0, 0.52, 0.60, 3), t.m_noise(3.0, 0.38, 0.60)), pink, 0.75)   # freckled pink on the trunk
+    t.paint(('mul', t.m_ell((0.60, 0.92, 1.90), (0.35, 0.28, 0.34), 0.7), t.m_noise(26.0, 0.50, 0.58, 3)), pink, 0.60)                    # and the rim of the ears
+    t.paint(t.m_ell((0.335, 1.565, 2.225), (0.09, 0.075, 0.065), 0.7), (0.075, 0.060, 0.050), 0.8)
+    t.paint(('mul', t.m_ell((0.33, 1.47, 2.24), (0.05, 0.05, 0.16), 0.8), t.m_noise(8.0, 0.3, 0.6)), (0.06, 0.048, 0.04), 0.5)              # the tear stain
+    t.rough(t.m_ell((0.0, 2.16, 0.17), (0.07, 0.07, 0.06), 0.6), 0.45)
+    D['gear'] = {'elephant_work': 'work', 'elephant_war': 'war'}.get(aid)
+    D['wild'] = dict(parts=lambda D: [('trunk',) + loft(chain_stations(D['trunk']), 20)], bones=elephant_bones, pieces=elephant_pieces, frames=elephant_frames, attrs=trunk_attrs, gates=elephant_gates(D), smooth=14, even=14)
+    D['damp'] = {'hind_upper': t.sc((-0.62, -0.25, 1.2, 1.5)), 'hind_lower': t.sc((-0.62, -0.25, 1.2, 1.5)), 'scapula': t.sc((0.35, -0.15, 0.2, 0.4))}
+    return t
+
+def elephant_gates(D):
+    """{bone: P -> True where it has no pull}: the trunk's bones take the trunk only, the jaw the chin only."""
+    k = D['scale']; T = D['trunk']; G = {}
+    for i in range(1, 7): G['trunk%d' % i] = lambda P, i=i: (P[:, 1] > -1.52 * k) | (P[:, 2] > (2.30 - 0.1 * i) * k) | (np.abs(P[:, 0]) > 0.30 * k)
+    G['jaw'] = lambda P: (P[:, 1] > -1.32 * k) | (P[:, 2] > 1.80 * k - 0.62 * (-P[:, 1] - 1.44 * k)) | (P[:, 1] < -1.69 * k) | (P[:, 2] < 1.38 * k)
+    notrunk = lambda P: (P[:, 1] < -1.80 * k) & (P[:, 2] < 1.55 * k)
+    for n in ('scapula.L', 'scapula.R', 'chest', 'neck1', 'neck2'): G[n] = notrunk
+    G['neck1'] = lambda P: notrunk(P) | (P[:, 1] > -0.70 * k)
+    G['head'] = lambda P: (P[:, 1] < -1.70 * k) & (P[:, 2] < 1.45 * k)
+    return G
+
+TRUNK_AT = [0, 1.45, 2.9, 4.3, 5.6, 6.8, 8]                                       # the bones' joints along the trunk's rows
+
+def elephant_bones(D):
+    k = D['scale']; b = quad_bones(dict(D, ears=dict(root=(0.33 * k, 1.3 * k, 2.4 * k), dir=(0.6, -1, 0), L=0.4 * k)))
+    out = []; F = D['flap']; I, O = np.array(F['inner']), np.array(F['outer'])
+    nk = (0, -0.86 * k, 2.10 * k), (0, -1.10 * k, 2.26 * k), (0, -1.26 * k, 2.38 * k)
+    for nm, h, t_, par, df in b:
+        if nm == 'chest': t_ = nk[0]
+        if nm == 'neck1': h, t_ = nk[0], nk[1]
+        if nm == 'neck2': h, t_ = nk[1], nk[2]
+        if nm == 'head': h = nk[2]
+        if nm.startswith('ear.'):
+            s = 1 if nm.endswith('L') else -1; a = I[2]; m = 0.5 * (I[2] + O[2]); e = O[2]
+            out.append((nm, B(s * a[0], a[1], a[2]), B(s * m[0], m[1], m[2]), 'head', True)); out.append(('ear_tip.' + nm[-1], B(s * m[0], m[1], m[2]), B(s * e[0], e[1], e[2]), nm, True)); continue
+        out.append((nm, h, t_, par, df))
+    P = np.array(D['trunk'])[:, :2]; q = [tuple(np.array([np.interp(u, range(len(P)), P[:, j]) for j in (0, 1)])) for u in TRUNK_AT]; par = 'head'
+    for i in range(6): out.append(('trunk%d' % (i + 1), B(0, *q[i]), B(0, *q[i + 1]), par, True)); par = 'trunk%d' % (i + 1)
+    out.append(('jaw', B(0, 1.30 * k, 1.92 * k), B(0, 1.62 * k, 1.51 * k), 'head', True))
+    up = 0.25 * k
+    lift = {None: 0.0, 'work': 0.10, 'war': 0.15}[D.get('gear')] * k                 # sockets point up: what hangs on one stands upright and looks ahead
+    for nm, f, z, pr in (('seat_mahout', 1.00, 2.685, 'neck1'), ('seat_rider', 0.30, 2.82, 'spine'), ('seat_rider2', -0.32, 2.78, 'spine')):
+        z = z * k + (lift if pr == 'spine' else 0.0); out.append((nm, B(0, f * k, z), B(0, f * k, z + up), pr, True))
+    return out
+
+def trunk_attrs(ob, D):
+    """Vertex attributes for the skin material: 'along' the way along the trunk (m), 'trunk' 1 on the trunk."""
+    me = ob.data; n = len(me.vertices); P = np.empty(n * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3)
+    T = catmull(D['trunk'], 8); C = np.stack([np.zeros(len(T)), -T[:, 0], T[:, 1]], 1); arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+    best = np.full(n, 1e9); al = np.zeros(n); rd = np.zeros(n)
+    for i in range(len(C) - 1):
+        d = C[i + 1] - C[i]; L2 = float(d @ d); u = np.clip(((P - C[i]) @ d) / L2, 0, 1); ds = np.linalg.norm(P - (C[i] + u[:, None] * d), axis=1)
+        m = ds < best; best[m] = ds[m]; al[m] = arc[i] + u[m] * math.sqrt(L2); rd[m] = T[i, 2]
+    on = np.clip(1.6 - best / np.maximum(rd * 1.05, 1e-3), 0, 1) * np.clip((al - 0.02 * D['scale']) / (0.30 * D['scale']), 0, 1) * (P[:, 1] < -1.60 * D['scale'])
+    for nm, v in (('along', al), ('trunk', np.clip(on * 2, 0, 1))):
+        a = me.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', v.astype(np.float32))
+
+def flap_mesh(F, sx, nu=8, nv=13):
+    """An elephant's ear: a sheet from its line on the head to its free edge, the top edge rolled over, the back edge wavy."""
+    I, O = catmull(F['inner'], 3), catmull(F['outer'], 3); nv0 = len(I) - 1; P = np.zeros((nv + 1, nu + 1, 3)); Lh = np.linalg.norm(O[nv0 // 2] - I[nv0 // 2])
+    for j in range(nv + 1):
+        q = j / nv * nv0; j0 = min(int(q), nv0 - 1); f = q - j0; a = I[j0] * (1 - f) + I[j0 + 1] * f; b = O[j0] * (1 - f) + O[j0 + 1] * f; v = j / nv
+        for i in range(nu + 1):
+            u = i / nu; p = a + (b - a) * (u * 1.12 - 0.12)
+            p = p + np.array([Lh * (0.13 * math.sin(math.pi * u) - 0.05 * u * u * math.sin(9 * v + 1.0)), 0, 0])             # hollow behind, a wavy rim
+            top = max(0.0, 1 - v / 0.24) ** 1.3 * (0.25 + 0.75 * u)                                                     # the top rolls outwards and down
+            p = p + np.array([F['fold'] * 0.75 * top, 0.0, -F['fold'] * 0.55 * top])
+            P[j, i] = Bv((sx * p[0], p[1], p[2]))
+    if sx < 0: P = P[:, ::-1]
+    th = [F['thick'] * (1 - 0.6 * i / nu) for i in range(nu + 1)]
+    return sheet_mesh(P, th if sx > 0 else th[::-1])
+
+def elephant_pieces(aid, D, lo):
+    """Tusks, eyes, ears, nails and the gear; weights: a bone, [(bone, share)], '@skin' (as the skin under it) or a function
+    of the points."""
+    out = []; k = D['scale']; F = D['flap']; I = np.array(F['inner']); O = np.array(F['outer'])
+    for nm, V, Fc, mk, bone in thin_parts(aid, dict(D, ears=None)):
+        if nm.startswith('horn'): nm = nm.replace('horn', 'tusk')
+        out.append((nm, V, Fc, mk, bone))
+    for sx, sd in ((1, 'L'), (-1, 'R')):
+        V, Fc = flap_mesh(F, sx)
+        def w(P, sx=sx, sd=sd):
+            res = []
+            for p in P:
+                f, z = -p[1], p[2]; a = np.interp(z, I[::-1, 2], I[::-1, 1]); b = np.interp(z, np.sort(O[:, 2]), O[np.argsort(O[:, 2]), 1]); u = np.clip((a - f) / max(a - b, 0.1 * k), 0, 1)
+                h = np.clip(1 - u / 0.30, 0, 1); e = np.clip((u - 0.42) / 0.45, 0, 1); res.append([('head', h), ('ear.' + sd, (1 - h) * (1 - e)), ('ear_tip.' + sd, (1 - h) * e)])
+            return res
+        out.append(('ear_' + sd, V, Fc, 'coat', w))
+        for leg, n, zc, fr, fw, arc in (('front', 5, 0.062, 0.765, 0.198, 62), ('hind', 4, 0.055, -0.89, 0.183, 50)):
+            L = D[leg]
+            for i in range(n):
+                a = math.radians(-arc + 2 * arc * i / (n - 1)); big = 1.0 - 0.22 * abs(2 * i / (n - 1) - 1)
+                c = Bv((sx * L['x'] + math.sin(a) * fw * 0.93 * k, fr * k + math.cos(a) * fw * k * 1.0, zc * k)); rad = np.array([math.sin(a), -math.cos(a), 0.0]); tg = np.array([math.cos(a), math.sin(a), 0.0])
+                out.append(('nail',) + ellipsoid(c, (0.040 * k * big, 0.024 * k, 0.050 * k * big), 7, 4, axes=(tg, rad, unit(Z3 - rad * 0.25))) + ('nail', '%s_foot.%s' % (leg, sd)))
+    if D.get('gear'): out += elephant_gear(D, lo)
+    return out
+
+# ---- the gear: laid on the skin by rays
+class OnSkin:
+    """Points on the body mesh by rays: over(f, ang): the skin seen from outside at station f, ang from straight up."""
+    def __init__(s, ob, D):
+        dg = bpy.context.evaluated_depsgraph_get(); s.bvh = mathutils.bvhtree.BVHTree.FromObject(ob, dg); s.k = D['scale']; s.D = D
+    def hit(s, o, d):
+        r = s.bvh.ray_cast(mathutils.Vector([float(x) for x in o]), mathutils.Vector([float(x) for x in d])); return None if r[0] is None else (np.array(r[0]), np.array(r[1]))
+    def over(s, f, ang, zc=None):
+        T = s.D['torso']; zc = np.interp(f, [t[0] for t in T], [(t[1] + t[2]) / 2 for t in T]) if zc is None else zc
+        d = np.array([math.sin(ang), 0.0, math.cos(ang)]); c = np.array([0.0, -f, zc]); h = s.hit(c + d * 3.0 * s.k, -d); return h[0] if h else c + d * 0.5 * s.k
+    def ring(s, f, off, n=28, lean=0.0, a0=-180.0, a1=180.0, zc=None):
+        return [(lambda p, d: p + d * off)(s.over(f + lean * math.cos(math.radians(a)), math.radians(a), zc), np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))])) for a in np.linspace(a0, a1, n + 1)]
+
+def uv_sheet(P, thick):
+    """A sheet of points P[v][u] with a thickness and its own cloth coordinates (u, v 0..1): (V, F, UV per vertex)."""
+    V, F = sheet_mesh(P, thick); nv, nu = np.asarray(P).shape[:2]; uv = [(i / (nu - 1), j / (nv - 1)) for j in range(nv) for i in range(nu)]; return V, F, uv + uv
+
+def rope_mesh(pts, r, n=5):
+    P = [np.asarray(p, float) for p in pts]; return tube_mesh(P, [r] * len(P), n, 1)
+
+def closed_rope(pts, r, n=5):
+    P = [np.asarray(p, float) for p in pts]; P = P[:-1] if np.linalg.norm(P[0] - P[-1]) < 1e-6 else P; m = len(P); V, F = [], []
+    for i in range(m):
+        t_ = unit(P[(i + 1) % m] - P[i - 1]); a = unit(np.cross(t_, np.array([0, 1.0, 0]) if abs(t_[1]) < 0.9 else Z3)); b = np.cross(t_, a)
+        V += [P[i] + (a * math.cos(2 * math.pi * j / n) + b * math.sin(2 * math.pi * j / n)) * r for j in range(n)]
+    for i in range(m):
+        for j in range(n): F.append((i * n + j, i * n + (j + 1) % n, ((i + 1) % m) * n + (j + 1) % n, ((i + 1) % m) * n + j))
+    return V, F
+
+def bell_mesh(c, r, axis=(0, 0, 1)):
+    st = []; R = []
+    for z, w in ((0.95, 0.18), (0.80, 0.52), (0.45, 0.72), (0.0, 0.86), (-0.35, 1.0), (-0.42, 0.90)): R.append([np.asarray(c) + np.array([math.cos(2 * math.pi * j / 8) * w * r, math.sin(2 * math.pi * j / 8) * w * r, z * r]) for j in range(8)])
+    return rings_mesh(R)
+
+def drape(S, f0, f1, nf, na, off, hem, amax=88.0, skirt=0.05):
+    """A cloth over the back: at each station from the ridge down the side to the widest place, then hanging to the hem(f)."""
+    k = S.k; rows = []
+    for i in range(nf):
+        f = f0 + (f1 - f0) * i / (nf - 1); half = []
+        for sx in (1, -1):
+            pts = []; wide = 0.0
+            for a in np.linspace(0, amax, 24):
+                p = S.over(f, sx * math.radians(a)); d = np.array([sx * math.sin(math.radians(a)), 0, math.cos(math.radians(a))]); p = p + d * off
+                wide = max(wide, abs(p[0])); pts.append(np.array([sx * wide, -f, p[2]]))
+            h = hem(f); z0 = pts[-1][2]
+            if z0 > h: pts += [np.array([sx * (wide + skirt * k * u ** 1.5 * (1 + 0.5 * math.sin(f / k * 13 + sx))), -f, z0 + (h - z0) * u]) for u in np.linspace(0.15, 1, 7)]
+            pts = [p for p in pts if p[2] >= h - 1e-6]
+            A = np.array(pts); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]); q = np.linspace(0, s[-1], na // 2 + 1); half.append(np.stack([np.interp(q, s, A[:, j]) for j in range(3)], 1))
+        rows.append(np.concatenate([half[1][::-1], half[0][1:]]))
+    return np.array(rows)
+
+def elephant_gear(D, lo):
+    k = D['scale']; S = OnSkin(lo, D); war = D['gear'] == 'war'; out = []; SK = '@skin'
+    add = lambda nm, m, mat, w=SK: out.append((nm, m[0], m[1], mat, w) + ((m[2],) if len(m) > 2 else ()))
+    if war:                                                                       # the caparison and its fringe of tassels
+        hem = lambda f: (1.36 + 0.10 * math.cos((f / k + 0.12) * 1.6)) * k
+        P = drape(S, -1.02 * k, 0.60 * k, 13, 18, 0.030 * k, hem); add('jhul', uv_sheet(P, 0.012 * k), 'cloth')
+        for side_ in (P[:, 0], P[:, -1]):
+            for u in np.linspace(0, 1, 13):
+                q = u * (len(side_) - 1); i = min(int(q), len(side_) - 2); c = side_[i] * (1 - q + i) + side_[i + 1] * (q - i)
+                add('tassel', loft([(c + np.array([0, 0, z * k]), X3, np.array([0, 1.0, 0]), r * k, r * k, r * k, 1.0, 1, 1) for z, r in ((0.012, 0.010), (-0.02, 0.022), (-0.05, 0.014), (-0.13, 0.026))], 5, False, True), 'tassel')
+    # the pad: a long stuffed sack across the back, roped down
+    f0, f1, hw, th = (-0.66, 0.50, 40.0, 0.13) if war else (-0.62, 0.58, 46.0, 0.10)
+    base = 0.045 if war else 0.012; nf, na = 9, 12; top = np.zeros((nf, na + 1, 3))
+    for i in range(nf):
+        for j in range(na + 1):
+            a = math.radians(-hw + 2 * hw * j / na); v = 2 * j / na - 1; u = 2 * i / (nf - 1) - 1; f = (f0 + (f1 - f0) * i / (nf - 1)) * k
+            puff = (1 - abs(v) ** 5) * (1 - abs(u) ** 6) * (0.90 + 0.10 * math.cos(v * math.pi * 3)); top[i, j] = S.over(f, a) + np.array([math.sin(a), 0, math.cos(a)]) * (base + 0.012 + th * puff) * k
+    bot = np.array([[S.over((f0 + (f1 - f0) * i / (nf - 1)) * k, math.radians(-hw + 2 * hw * j / na)) + np.array([0, 0, base * 0.6 * k]) for j in range(na + 1)] for i in range(nf)])
+    V = list(top.reshape(-1, 3)) + list(bot.reshape(-1, 3)); n1 = na + 1; o = nf * n1; F = []
+    for i in range(nf - 1):
+        for j in range(na): F.append((i * n1 + j, i * n1 + j + 1, (i + 1) * n1 + j + 1, (i + 1) * n1 + j))
+    rim = [j for j in range(n1)] + [i * n1 + na for i in range(1, nf)] + [(nf - 1) * n1 + j for j in range(na - 1, -1, -1)] + [i * n1 for i in range(nf - 2, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]): F.append((a, b, b + o, a + o))
+    uv = [(i / (nf - 1), j / na) for i in range(nf) for j in range(n1)]
+    add('pad', (V, F, uv + uv), 'pad')
+    rr = 0.019 * k; ro = 0.045 if war else 0.012
+    def over_pad(f, off):                                                       # a girth: over the pad, round the belly
+        R = []
+        for a in np.linspace(-180, 180, 33):
+            p = S.over(f, math.radians(a)); d = np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]); v = abs(a) / hw
+            h = (base + 0.012 + th * (1 - min(1, v) ** 5)) if v < 1.0 else (off if abs(a) < 95 else 0.006); R.append(p + d * (h * k + rr * 0.55))
+        return R
+    for f in ((0.34, -0.40) if war else (0.36, 0.28, -0.36, -0.44)): add('girth', closed_rope(over_pad(f * k, ro), rr), 'rope')
+    for f in (0.50, -0.58): add('bolster', rope_mesh([S.over(f * k, math.radians(a)) + np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]) * (base + th * 0.72) * k for a in np.linspace(-hw * 0.92, hw * 0.92, 11)], 0.052 * k, 8), 'pad2')
+    # crupper (from the pad under the tail) and breast rope
+    tail = np.array(Bv((0, -1.33 * k, 2.02 * k)))
+    for sx in (1, -1):
+        P = [S.over(f * k, sx * math.radians(a)) + np.array([sx * math.sin(math.radians(a)), 0, math.cos(math.radians(a))]) * (ro * k + rr * 0.6) for f, a in ((-0.55, 34), (-0.72, 35), (-0.90, 37), (-1.08, 42), (-1.20, 52))]
+        P += [Bv((sx * 0.15 * k, -1.345 * k, 1.97 * k)), Bv((sx * 0.02 * k, -1.40 * k, 1.90 * k))]; add('crupper', rope_mesh(P, rr * 0.9), 'rope')
+    ch = []
+    for a in np.linspace(-150, 150, 25):                                          # a neck rope lying on the shoulders, with bells
+        f = 0.98 - 0.02 * math.cos(math.radians(a)); p = S.over(f * k, math.radians(a), 2.02 * k); ch.append(p + np.array([math.sin(math.radians(a)), 0, math.cos(math.radians(a))]) * rr * 0.6)
+    ch.append(ch[0]); add('neck_rope', closed_rope(ch[:-1], rr * 0.9), 'rope')
+    n = len(ch) - 1
+    for i in ((2, 5, 19, 22) if war else (2, 22)): add('bell', bell_mesh(ch[i] + np.array([0, -0.02 * k, -0.085 * k]), 0.062 * k), 'bronze')
+    if war:                                                                       # the forehead cloth with bosses, bronze rings on the tusks
+        nf_, na_ = 8, 9; Q = np.zeros((nf_, na_, 3)); lastn = None
+        for i in range(nf_):
+            u = i / (nf_ - 1); z = (2.74 - 0.66 * u) * k; w = (0.225 * (1 - u ** 1.8) + 0.015) * k
+            for j in range(na_):
+                x = (2 * j / (na_ - 1) - 1) * w; h = S.hit((x, -3.2 * k, z + 0.62 * k), unit((0, 1.0, -0.38))); Q[i, j] = (h[0] + h[1] * 0.016 * k) if h else Q[i - 1, j]
+        add('brow_cloth', uv_sheet(Q[:, ::-1], 0.008 * k), 'cloth2', 'head')
+        for i, j in ((1, 4), (3, 4), (5, 4), (2, 2), (2, 6)): add('boss', ellipsoid(Q[i, j] + np.array([0, -0.012 * k, 0]), (0.034 * k, 0.018 * k, 0.034 * k), 8, 5), 'bronze', 'head')
+        hn = D['horns']; rt = np.array(hn['root']); C = catmull(np.column_stack([[Bv(rt + np.array(p)) for p in hn['pts']], np.linspace(hn['r'][0], hn['r'][1], len(hn['pts']))]), 6)
+        for sx in (1, -1):
+            for q in (0.36, 0.66):
+                i = int(q * (len(C) - 1)); c, d = C[i, :3] * (sx, 1, 1), unit((C[i + 1, :3] - C[i - 1, :3]) * (sx, 1, 1)); a = unit(np.cross(d, X3)); b = np.cross(d, a)
+                add('tusk_ring', loft([(c + d * z * k, a, b, r_, r_, r_, 1.0, 1, 1) for z, r_ in ((-0.035, C[i, 3] * 1.02), (-0.03, C[i, 3] * 1.22), (0.0, C[i, 3] * 1.30), (0.03, C[i, 3] * 1.20), (0.035, C[i, 3] * 0.98))], 10, False, False), 'bronze', 'head')
+    return out
+
+# ---- materials of the hide and the gear
+def hide_color(K, C, s, col):
+    """An elephant's skin: a fine net of cracks, deeper creases (level on the legs, rings round the trunk), all darker in
+    the depth.  Returns (colour, height)."""
+    warp = K.n('ShaderNodeVectorMath', operation='ADD'); nz = K.n('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.0 / s; nz.inputs['Detail'].default_value = 3; K.L.new(K.obj, nz.inputs['Vector'])
+    sc_ = K.n('ShaderNodeVectorMath', operation='SCALE'); K.L.new(nz.outputs['Color'], sc_.inputs[0]); sc_.inputs['Scale'].default_value = 0.10 * s; K.L.new(K.obj, warp.inputs[0]); K.L.new(sc_.outputs[0], warp.inputs[1]); wv = warp.outputs[0]
+    def cells(scale, lo, hi):
+        mp = K.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = tuple(x / s for x in scale); K.L.new(wv, mp.inputs['Vector']); vo = K.n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 1.0
+        K.L.new(mp.outputs[0], vo.inputs['Vector']); return K.mth('SUBTRACT', 1.0, K.rng(vo.outputs['Distance'], lo, hi))
+    def crease(scale, w, det=4):                                               # thin winding lines: where a noise passes its middle
+        n = K.noise(tuple(x / s for x in scale), det, wv, 0.5); return K.mth('SUBTRACT', 1.0, K.rng(K.mth('ABSOLUTE', K.mth('SUBTRACT', n, 0.5)), 0.0, w))
+    at = lambda nm: (lambda x: (setattr(x, 'attribute_name', nm), x.outputs['Fac'])[1])(K.n('ShaderNodeAttribute'))
+    tr, al = at('trunk'), at('along'); body = K.mth('SUBTRACT', 1.0, tr)
+    fine = cells((62.0, 52.0, 56.0), 0.0, 0.18); net = cells((24.0, 19.0, 22.0), 0.0, 0.11)
+    leg = K.mth('SUBTRACT', 1.0, K.rng(K.Z, 1.05 * s, 1.55 * s))
+    lines = K.mixf(leg, crease((8.0, 5.5, 10.0), 0.040), crease((3.5, 3.5, 19.0), 0.050))
+    long_ = crease((2.6, 3.4, 2.2), 0.022, 3)
+    wob = K.mth('MULTIPLY', K.noise(6.0 / s, 3), 5.0); ph = K.mth('ADD', K.mth('MULTIPLY', al, 2 * math.pi / (0.052 * s)), wob)
+    ring = K.rng(K.mth('SINE', ph), 0.25, 0.95); ring2 = K.rng(K.mth('SINE', K.mth('MULTIPLY', ph, 2.37)), 0.45, 1.0)
+    front = K.rng(K.mth('SUBTRACT', al, K.mth('MULTIPLY', K.AX, 0.0)), 0.0, 0.5 * s)
+    rings = K.mth('MULTIPLY', K.mth('MULTIPLY', tr, front), K.mth('MAXIMUM', ring, K.mth('MULTIPLY', ring2, 0.45)))
+    soft = K.rng(K.noise(1.3 / s, 3), 0.35, 0.65)                                # some places smoother than others
+    dep = K.mth('ADD', K.mth('MULTIPLY', fine, 0.24), K.mth('MULTIPLY', net, 0.30)); dep = K.mth('ADD', dep, K.mth('MULTIPLY', K.mth('MULTIPLY', lines, body), K.mixf(leg, K.mixf(soft, 0.16, 0.42), 0.62)))
+    dep = K.mth('ADD', dep, K.mth('MULTIPLY', K.mth('MULTIPLY', long_, body), K.mixf(soft, 0.10, 0.30))); dep = K.mth('ADD', dep, K.mth('MULTIPLY', rings, 0.80))
+    dark = K.mth('MINIMUM', K.mth('MULTIPLY', dep, 0.50), 0.62)
+    grain = K.noise(150.0 / s, 3); col = K.mix(K.mth('MULTIPLY', K.rng(grain, 0.35, 0.7), 0.30), col, (1.35, 1.33, 1.30), 'MULTIPLY')
+    col = K.mix(dark, col, (0.030, 0.024, 0.020)); return col, K.mth('ADD', K.mth('SUBTRACT', 1.0, dep), K.mth('MULTIPLY', grain, 0.10))
+
+def cloth_material(name, ground, band, thread, nu=9.0, nv=16.0, field=True):
+    """Woven, block-printed cloth on its own coordinates: a madder ground with rows of flowers, ochre bands at the rim."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; K = NodeKit(m); uv = K.n('ShaderNodeUVMap'); uv.uv_map = 'proc'; sp = K.n('ShaderNodeSeparateXYZ'); K.L.new(uv.outputs[0], sp.inputs[0]); u, v = sp.outputs[0], sp.outputs[1]
+    edge = K.mth('MINIMUM', K.mth('MINIMUM', u, K.mth('SUBTRACT', 1.0, u)), K.mth('MINIMUM', v, K.mth('SUBTRACT', 1.0, v)))
+    col = K.mix(K.rng(K.noise(9.0, 3), 0.3, 0.7), tuple(c * 0.75 for c in ground), tuple(c * 1.15 for c in ground))
+    if field:
+        fu, fv = K.mth('SUBTRACT', K.mth('FRACT', K.mth('MULTIPLY', u, nu)), 0.5), K.mth('SUBTRACT', K.mth('FRACT', K.mth('MULTIPLY', v, nv)), 0.5)
+        r = K.mth('SQRT', K.mth('ADD', K.mth('MULTIPLY', fu, fu), K.mth('MULTIPLY', fv, fv))); a = K.mth('ARCTAN2', fv, fu); pet = K.mth('ADD', 0.24, K.mth('MULTIPLY', K.mth('COSINE', K.mth('MULTIPLY', a, 8.0)), 0.07))
+        fl = K.mth('SUBTRACT', 1.0, K.rng(K.mth('SUBTRACT', r, pet), -0.02, 0.02)); heart = K.mth('SUBTRACT', 1.0, K.rng(r, 0.08, 0.11)); col = K.mix(K.mth('MULTIPLY', fl, 0.85), col, thread); col = K.mix(heart, col, ground)
+    inb = lambda a, b: K.mth('MULTIPLY', K.rng(edge, a - 0.002, a + 0.002), K.mth('SUBTRACT', 1.0, K.rng(edge, b - 0.002, b + 0.002)))
+    col = K.mix(K.mth('SUBTRACT', 1.0, K.rng(edge, 0.078, 0.082)), col, band)
+    zig = K.mth('ABSOLUTE', K.mth('SUBTRACT', K.mth('FRACT', K.mth('MULTIPLY', K.mth('ADD', u, v), 26.0)), 0.5)); col = K.mix(K.mth('MULTIPLY', inb(0.022, 0.058), K.rng(zig, 0.22, 0.27)), col, (0.045, 0.030, 0.070)); col = K.mix(inb(0.078, 0.088), col, thread); col = K.mix(inb(0.0, 0.010), col, (0.045, 0.030, 0.070))
+    col = K.mix(K.mth('MULTIPLY', K.rng(K.noise(3.0, 4), 0.45, 0.75), 0.35), col, (0.20, 0.14, 0.09))
+    K.L.new(col, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = 0.82
+    wv = K.noise((220.0, 220.0, 220.0), 2); fo = K.noise((3.0, 7.0, 1.0), 3); bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; bp.inputs['Distance'].default_value = 0.02; K.L.new(K.mth('ADD', K.mth('MULTIPLY', wv, 0.06), fo), bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal'])
+    return m
+
+def pad_material(name, col, stripe):
+    m = bpy.data.materials.new(name); m.use_nodes = True; K = NodeKit(m); uv = K.n('ShaderNodeUVMap'); uv.uv_map = 'proc'; sp = K.n('ShaderNodeSeparateXYZ'); K.L.new(uv.outputs[0], sp.inputs[0]); u, v = sp.outputs[0], sp.outputs[1]
+    c = K.mix(K.rng(K.noise(14.0, 4), 0.3, 0.7), tuple(x * 0.72 for x in col), tuple(x * 1.15 for x in col)); st = K.rng(K.mth('SINE', K.mth('MULTIPLY', v, 2 * math.pi * 6.0)), 0.80, 0.92); c = K.mix(K.mth('MULTIPLY', st, 0.8), c, stripe)
+    q = K.mth('MAXIMUM', K.rng(K.mth('ABSOLUTE', K.mth('SINE', K.mth('MULTIPLY', u, math.pi * 8.0))), 0.0, 0.12), 0.0); c = K.mix(K.mth('MULTIPLY', K.mth('SUBTRACT', 1.0, q), 0.5), c, (0.05, 0.035, 0.022))
+    K.L.new(c, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = 0.9; bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.7; bp.inputs['Distance'].default_value = 0.012; K.L.new(K.mth('ADD', q, K.mth('MULTIPLY', K.noise(190.0, 2), 0.15)), bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal']); return m
+
+def bronze_material():
+    m = flat_material('bronze', (0.42, 0.235, 0.085), 0.34, 0.25, 60.0); m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0.0; return m
+
+def ivory_material(D):
+    hn = D['horns']; m = bpy.data.materials.new('ivory'); m.use_nodes = True; K = NodeKit(m); s = D['scale']; rt = Bv(hn['root']); d = K.dist_to((abs(rt[0]), rt[1], rt[2])); st = K.noise((60.0 / s, 9.0 / s, 60.0 / s), 4)
+    c = K.mix(K.rng(st, 0.35, 0.7), hn['cols'][0], hn['cols'][1]); c = K.mix(K.mth('SUBTRACT', 1.0, K.rng(d, 0.05 * s, 0.32 * s)), c, (0.23, 0.15, 0.085)); K.L.new(c, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = 0.36
+    bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.25; bp.inputs['Distance'].default_value = 0.003; K.L.new(st, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal']); return m
+
+WILD_MATS = {
+    'nail': lambda D: flat_material('nail', (0.34, 0.26, 0.19), 0.5, 0.3, 90.0), 'rope': lambda D: flat_material('rope', (0.30, 0.205, 0.105), 0.92, 0.9, 130.0), 'bronze': lambda D: bronze_material(),
+    'cloth': lambda D: cloth_material('cloth', (0.33, 0.035, 0.022), (0.50, 0.27, 0.055), (0.62, 0.42, 0.14), 25.0, 9.0), 'cloth2': lambda D: cloth_material('cloth2', (0.33, 0.035, 0.022), (0.50, 0.27, 0.055), (0.62, 0.42, 0.14), 3.0, 3.0),
+    'tassel': lambda D: flat_material('tassel', (0.50, 0.27, 0.055), 0.85, 0.6, 150.0), 'pad': lambda D: pad_material('pad', (0.36, 0.27, 0.165), (0.16, 0.035, 0.022) if D.get('gear') == 'war' else (0.12, 0.085, 0.05)),
+    'pad2': lambda D: flat_material('pad2', (0.33, 0.045, 0.025) if D.get('gear') == 'war' else (0.30, 0.22, 0.13), 0.9, 0.5, 70.0), 'horn': ivory_material,
+}
+
+# ---- movement: a gait is the feet's times and the body's sway; every foot stands still on the ground while it bears
+def smooth01(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
+def limb(sk, Q, W, rest, names, p, g, S, front, LC, shift=0.0, lift=0.0, down=0.0):
+    """One leg of a gait g: p its time in the stride (None: standing), S the ground covered while the foot bears."""
+    sc_, up, lo_, can, foot = names; side_ = 'f' if front else 'h'
+    G = lambda n, d: g.get(n + side_, g.get(n, d))
+    toe0, fet0, top = sk.tail(rest, foot), sk.head(rest, foot), sk.head(rest, up); L1, L2, L3 = sk.len[up], sk.len[lo_], sk.len[can]; leg = top[2]; duty = G('duty', 0.65)
+    dy = dz = flex = 0.0; roll = 0.0
+    if p is None: dy, dz = -shift, lift
+    elif p < duty:
+        s = p / duty; dy = -S / 2 + S * s; roll = smooth01((s - G('rollat', 0.72)) / (1 - G('rollat', 0.72)))
+    else:
+        s = (p - duty) / (1 - duty); e = s - math.sin(2 * math.pi * s) / (2 * math.pi) * G('ease', 0.75); dy = S / 2 - S * e
+        dz = G('lift', 0.08) * leg * math.sin(math.pi * s) ** G('liftp', 0.9); flex = math.sin(math.pi * min(1.0, s * G('fl', 1.22))) ** 1.2; roll = (1 - min(1.0, s * 1.8)) ** 2
+    toe = toe0 + np.array([0.0, dy - G('reach', 0.0) * (S if p is not None else 0.0), dz])
+    if sc_: Q[sc_] = pitch(-G('scap', 0.12) * (dy / S if p is not None and S else -shift / leg)); W.update(sk.world(Q, LC))
+    Hj = sk.head(W, up); lean = math.atan2(toe[0] - Hj[0], Hj[2] - toe[2]); cl, sl = math.cos(lean), math.sin(lean)      # the leg's plane leans so that the foot keeps its place sideways too
+    x_ = np.array([cl, 0.0, sl]); out3 = lambda d: np.array([-d[2] * sl, d[1], d[2] * cl])                             # a direction in the leg's plane -> the world
+    toe = np.array([0.0, toe[1], Hj[2] - (Hj[2] - toe[2]) / cl]); Hj = np.array([0.0, Hj[1], Hj[2]]); X0 = np.array([0.0, 1, 1])
+    phi = math.atan2(toe[1] - Hj[1], Hj[2] - toe[2]) - math.atan2(toe0[1] - top[1], top[2] - toe0[2])
+    fd = toe0 - fet0; Lf = np.linalg.norm(fd); fa = math.atan2(fd[1], -fd[2]) + G('heel', 0.5) * roll + G('footflex', 0.6) * flex + G('footfollow', 0.0) * phi
+    fet = toe - Lf * np.array([0.0, math.sin(fa), -math.cos(fa)])
+    cd = fet0 - sk.head(rest, can); ca = math.atan2(cd[1], -cd[2]) + G('follow', 0.5) * phi + G('canflex', 0.8) * flex + G('canroll', 0.0) * roll + down
+    K_ = fet - L3 * np.array([0.0, math.sin(ca), -math.cos(ca)])
+    reach = (L1 + L2) * 0.9995; far = np.linalg.norm(K_ - Hj)
+    if far > reach:                                                             # too far: the shank stands steeper about the ankle rather than the foot leaving its place
+        for q in np.linspace(0, 1.2, 49):
+            for sg in (1, -1):
+                Kt = fet - L3 * np.array([0.0, math.sin(ca + sg * q), -math.cos(ca + sg * q)])
+                if np.linalg.norm(Kt - Hj) <= reach: break
+            else: continue
+            K_ = Kt; break
+    mid0, k0 = sk.head(rest, lo_) * X0, sk.head(rest, can) * X0; u = unit(k0 - top * X0); bend = 1 if np.cross(u, mid0 - top * X0)[0] > 0 else -1
+    J = ik2(Hj, K_, L1, L2, 1)
+    if np.sign(np.cross(unit(K_ - Hj), J - Hj)[0]) != bend: J = ik2(Hj, K_, L1, L2, -1)
+    for n, d in ((up, J - Hj), (lo_, K_ - J), (can, fet - K_), (foot, toe - fet)):
+        y = unit(out3(d)); par = sk.parent[n]; R = np.stack([x_, y, np.cross(x_, y)], 1); W0 = W[par] @ np.linalg.inv(sk.rest[par]) @ sk.rest[n]
+        q = mathutils.Matrix((W0[:3, :3].T @ R).tolist()).to_quaternion(); Q[n] = np.array([q.w, q.x, q.y, q.z]); W.update(sk.world(Q, LC))
+
+def chain_to(sk, W0, bones, target, lean=0.0, prev=None, wrap=0.0):
+    """Pitches of a chain of bones (a trunk, a neck) that bring its tip to target, bent as evenly as it can be; W0 the pose
+    of the parent; lean: how much each following bone wants to add; prev: start from these."""
+    rel = {n: np.linalg.inv(sk.rest[sk.parent[n]]) @ sk.rest[n] for n in bones}; n = len(bones); a = np.array(prev if prev is not None else [lean] * n, float)
+    def tip(a):
+        M = W0
+        for b, x in zip(bones, a): R = np.eye(4); R[:3, :3] = qmat(pitch(x)); M = M @ rel[b] @ R
+        return (M @ np.array([0, sk.len[bones[-1]], 0, 1]))[:3]
+    want = np.linspace(lean - wrap, lean + wrap, n)
+    for _ in range(60):
+        r = np.asarray(target, float) - tip(a); J = np.stack([(tip(a + np.eye(n)[i] * 1e-3) - tip(a)) / 1e-3 for i in range(n)], 1)[1:]; r = r[1:]; lam = 0.02 if _ < 25 else 0.004
+        A = np.vstack([J, lam * np.eye(n), lam * 1.2 * (np.eye(n)[1:] - np.eye(n)[:-1])]); y = np.concatenate([r, lam * (want - a), lam * 1.2 * ((want[1:] - want[:-1]) - (a[1:] - a[:-1]))])
+        a = a + np.clip(np.linalg.lstsq(A, y, rcond=None)[0], -0.4, 0.4)
+    return a
+
+ELE_GAIT = {   # duty: share of the stride a foot bears (fore, hind); off: when each foot comes down (a lateral, four-beat walk at every speed)
+    'walk':   dict(off={'hind.L': 0.0, 'front.L': 0.23, 'hind.R': 0.5, 'front.R': 0.73}, dutyf=0.70, dutyh=0.68, liftf=0.050, lifth=0.040, bob=0.014, sway=0.030, roll=0.030, yaw=0.022),
+    'trot':   dict(off={'hind.L': 0.0, 'front.L': 0.25, 'hind.R': 0.5, 'front.R': 0.75}, dutyf=0.50, dutyh=0.46, liftf=0.085, lifth=0.075, bob=0.026, sway=0.028, roll=0.034, yaw=0.030),
+    'charge': dict(off={'hind.L': 0.0, 'front.L': 0.26, 'hind.R': 0.5, 'front.R': 0.76}, dutyf=0.42, dutyh=0.38, liftf=0.11, lifth=0.10, bob=0.034, sway=0.022, roll=0.036, yaw=0.036)}
+ELE_LEG = dict(followf=0.55, followh=0.75, canflexf=0.72, canflexh=0.30, footflexf=0.55, footflexh=0.25, heelf=0.42, heelh=0.35, canrollf=0.16, canrollh=0.05, scap=0.13, footfollow=0.0, reachh=-0.08)
+
+def elephant_frames(aid, name, sk, D):
+    sp = SPEC[aid]; k = D['scale']; rest = sk.world({}); out = []; TR = ['trunk%d' % i for i in range(1, 7)]
+    v, T = sp.get(name, (0.0, {'idle': 10.0, 'graze': 7.0, 'trumpet': 4.0}.get(name))); n = int(round(T * FPS)); T = n / FPS; g = dict(ELE_LEG, **ELE_GAIT[name]) if name in ELE_GAIT else dict(ELE_LEG)
+    mouth = Bv((0, 1.64 * k, 1.66 * k))
+    if name == 'graze':
+        W0 = sk.world({'neck1': pitch(0.10), 'neck2': pitch(0.05), 'head': pitch(0.02)}); H = W0['head']; fwd = lambda f, z: Bv((0, f * k, z * k))
+        key = [(0.0, chain_to(sk, H, TR, fwd(2.05, 0.10), 0.0)), (0.16, chain_to(sk, H, TR, fwd(2.30, 0.09), 0.0)), (0.26, chain_to(sk, H, TR, fwd(2.12, 0.11), 0.05, wrap=0.45)), (0.36, chain_to(sk, H, TR, fwd(1.95, 0.30), 0.10, wrap=0.55)),
+               (0.56, chain_to(sk, H, TR, (W0['head'] @ np.linalg.inv(sk.rest['head']) @ np.append(mouth, 1))[:3], 0.5, prev=[0.0, 0.15, 0.4, 0.7, 0.9, 0.9], wrap=0.35)), (0.70, None), (0.86, chain_to(sk, H, TR, fwd(1.95, 0.35), 0.04)), (1.0, None)]
+        key[5] = (0.70, key[4][1]); key[7] = (1.0, key[0][1]); kt = np.array([x[0] for x in key]); ka = np.array([x[1] for x in key])
+    def lerp_key(t):
+        i = min(int(np.searchsorted(kt, t, 'right')) - 1, len(kt) - 2); u = smooth01((t - kt[i]) / (kt[i + 1] - kt[i])); return ka[i] * (1 - u) + ka[i + 1] * u
+    for i in range(n):
+        t = i / (n if name not in ONCE else n - 1); ph = 2 * math.pi * t; Q, Lc = {}, {}; loc = np.zeros(3); S = 0.0; fast = {'walk': 0.0, 'trot': 0.6, 'charge': 1.0}.get(name, 0.0)
+        trk = np.zeros(6); trs = np.zeros(6); earp = [0.0, 0.0]; eart = [0.0, 0.0]; jaw = 0.0; tl = []
+        if name in ELE_GAIT:
+            loc = np.array([g['sway'] * k * math.sin(ph - 0.4), 0.0, g['bob'] * 1.4 * k * math.cos(2 * ph + 0.9) - (0.016 + 0.03 * fast) * k * 2])
+            Q['hips'] = qmul(qmul(pitch(0.008 * math.sin(2 * ph)), roll_(g['roll'] * math.sin(ph - 0.3))), side(g['yaw'] * math.sin(ph))); Q['spine'] = qmul(side(-g['yaw'] * 0.8 * math.sin(ph)), roll_(-0.3 * g['roll'] * math.sin(ph)))
+            Q['chest'] = qmul(qmul(pitch(0.010 * math.sin(2 * ph + 1.0)), side(-g['yaw'] * 0.9 * math.sin(ph))), roll_(-g['roll'] * 0.75 * math.sin(ph + 0.5)))
+            nod = (0.030 + 0.02 * fast) * math.sin(2 * ph - 0.8); up = {'walk': 0.0, 'trot': -0.10, 'charge': 0.10}[name]
+            Q['neck1'] = qmul(pitch(nod + up * 0.5), side(-0.02 * math.sin(ph))); Q['neck2'] = pitch(nod * 0.4 + up * 0.25); Q['head'] = qmul(pitch(-nod * 0.8 + up * 0.2), roll_(0.02 * math.sin(ph)))
+            if name == 'charge':                                                 # the trunk tucked under, ears spread
+                trk = np.array([-0.20, 0.08, 0.50, 0.85, 0.90, 0.75]) + 0.05 * np.sin(2 * ph - 0.5 * np.arange(6)); earp = [0.80 + 0.07 * math.sin(2 * ph), 0.80 + 0.07 * math.sin(2 * ph + 0.4)]; eart = [0.20 * math.sin(2 * ph - 0.9)] * 2; jaw = 0.10
+            else:
+                amp = 0.055 + 0.05 * fast; trk = np.array([0.0, 0.02, 0.03, 0.02, 0.0, -0.05]) - up * 0.8 + amp * np.sin(2 * ph - 0.75 * np.arange(6)) * np.linspace(0.4, 1.3, 6); trs = 0.075 * np.sin(ph - 0.6 * np.arange(6)) * np.linspace(0.4, 1.4, 6)
+                earp = [0.10 + 0.13 * math.sin(2 * ph - 0.3 + 0.35 * q) + 0.15 * fast for q in (0, 1)]; eart = [0.16 * math.sin(2 * ph - 1.4 + 0.35 * q) for q in (0, 1)]
+            tl = [(0.11 * math.sin(ph - 0.55 * j) * (0.5 + 0.3 * j), 0.05 * math.sin(2 * ph - 0.5 * j) - 0.25 * fast * (j < 2)) for j in range(1, 5)]
+        elif name == 'idle':
+            sh = math.sin(ph); loc = np.array([0.045 * k * sh, 0, 0.004 * k * math.sin(3 * ph)]); Q['hips'] = qmul(roll_(0.018 * sh), pitch(0.004 * math.sin(3 * ph))); Q['spine'] = pitch(0.006 * math.sin(3 * ph)); Q['chest'] = qmul(roll_(-0.012 * sh), pitch(0.006 * math.sin(3 * ph + 0.6)))
+            look = 0.16 * math.sin(ph + 0.6) + 0.06 * math.sin(2 * ph); Q['neck1'] = qmul(side(look * 0.45), pitch(0.03 * math.sin(2 * ph))); Q['neck2'] = side(look * 0.3); Q['head'] = qmul(side(look * 0.25), qmul(pitch(0.025 * math.sin(3 * ph + 1)), roll_(0.03 * sh)))
+            trs = 0.17 * np.sin(ph * 2 - 0.55 * np.arange(6)) * np.linspace(0.35, 1.35, 6); probe = smooth01((math.sin(ph * 1 - 1.0) - 0.2) / 0.6); trk = 0.05 * np.sin(ph * 3 - 0.6 * np.arange(6)) * np.linspace(0.3, 1.2, 6) + probe * np.array([-0.04, -0.03, 0.02, 0.10, 0.22, 0.30])
+            fl = [sum(math.sin(math.pi * max(0.0, min(1.0, ((t - a) % 1.0) / 0.075))) ** 1.3 * w for a, w in ((0.06, 1.0), (0.145, 0.8), (0.23, 0.55), (0.60, 0.9), (0.69, 0.6)))] * 2
+            earp = [0.05 + 0.62 * fl[0], 0.05 + 0.58 * fl[1]]; eart = [0.35 * sum(math.sin(2 * math.pi * max(0.0, min(1.0, ((t - a) % 1.0) / 0.075))) * w for a, w in ((0.06, 1.0), (0.145, 0.8), (0.23, 0.55), (0.60, 0.9), (0.69, 0.6)))] * 2
+            tl = [((0.10 * math.sin(2 * ph - 0.6 * j) + 0.45 * pulse(t, 0.40, 0.05) * math.sin(12 * ph - 0.8 * j)) * (0.5 + 0.35 * j), 0.0) for j in range(1, 5)]
+        elif name == 'graze':
+            Q['hips'] = roll_(0.010 * math.sin(ph)); loc = np.array([0.02 * k * math.sin(ph), 0, 0]); Q['chest'] = pitch(0.02 + 0.006 * math.sin(3 * ph)); pull = pulse(t, 0.34, 0.035)
+            Q['neck1'] = pitch(0.10 - 0.05 * pull - 0.02); Q['neck2'] = pitch(0.05); Q['head'] = qmul(pitch(0.02 - 0.05 * pull), side(0.02 * math.sin(ph))); trk = lerp_key(t) + 0.012 * np.sin(4 * ph - np.arange(6)); trs = 0.05 * np.sin(ph - 0.4 * np.arange(6)) * np.linspace(0.2, 1, 6) * (1 if t < 0.4 or t > 0.8 else 0)
+            opened = smooth01((t - 0.46) / 0.08) * (1 - smooth01((t - 0.66) / 0.06)); jaw = 0.26 * opened + 0.07 * max(0.0, math.sin(10 * ph)) * (1 - opened)
+            fl = math.sin(math.pi * max(0.0, min(1.0, (t - 0.05) / 0.12))) + 0.8 * math.sin(math.pi * max(0.0, min(1.0, (t - 0.74) / 0.12))); earp = [0.08 + 0.42 * fl] * 2; eart = [-0.2 * fl] * 2
+            tl = [((0.12 * math.sin(2 * ph - 0.6 * j)) * (0.5 + 0.35 * j), 0.0) for j in range(1, 5)]
+        elif name == 'trumpet':
+            u = smooth01(t / 0.24) * (1 - smooth01((t - 0.74) / 0.26)); dip = pulse(t, 0.10, 0.05) * 0.4; shk = u * math.sin(2 * math.pi * 7 * t) * 0.02; loc = np.array([0, 0, 0.02 * k * u]); Q['hips'] = pitch(-0.03 * u); Q['chest'] = pitch(-0.05 * u + 0.05 * dip)
+            Q['neck1'] = pitch(-0.24 * u + 0.12 * dip + shk); Q['neck2'] = pitch(-0.14 * u + shk); Q['head'] = qmul(pitch(-0.10 * u), roll_(shk * 1.5))
+            trk = u * np.array([-0.52, -0.62, -0.50, -0.22, 0.24, 0.42]) + 0.05 * u * np.sin(2 * math.pi * 5 * t - 0.7 * np.arange(6)) + dip * np.array([0.2, 0.3, 0.3, 0.3, 0.2, 0.2]); jaw = 0.34 * u; earp = [0.05 + 0.92 * u + shk * 2] * 2; eart = [0.25 * u * math.sin(2 * math.pi * 4 * t)] * 2
+            tl = [(0.1 * u * math.sin(2 * math.pi * 3 * t - 0.5 * j), -0.30 * u if j < 3 else 0.1 * u) for j in range(1, 5)]
+        for q, tb in enumerate(TR): Q[tb] = qmul(side(trs[q]), pitch(trk[q]))
+        for q, s in enumerate('LR'): sg = 1 if s == 'L' else -1; Q['ear.' + s] = about(sk, 'ear.' + s, (0, -0.12, 1), -sg * earp[q]); Q['ear_tip.' + s] = about(sk, 'ear_tip.' + s, (0, -0.12, 1), -sg * eart[q])
+        Q['jaw'] = pitch(jaw)
+        for j, (a, b) in enumerate(tl, 1): Q['tail%d' % j] = qmul(side(a), pitch(b))
+        Lc['hips'] = tuple(sk.rest['hips'][:3, :3].T @ loc); W = sk.world(Q, Lc)
+        for leg in ('front', 'hind'):
+            for s in 'LR':
+                names = tuple((b + '.' + s) if b else None for b in LEGS[leg]); p = (t - g['off'][leg + '.' + s]) % 1.0 if 'off' in g else None; duty = g.get('dutyf' if leg == 'front' else 'dutyh', 1)
+                limb(sk, Q, W, rest, names, p, g, v * T * duty, leg == 'front', Lc)
+        out.append((Q, Lc))
+    return out, name not in ONCE, v
+
+WILD = {a: elephant_tab for a in ELE_KEYS}
+
+# ---------------------------------------------------------------- deer, jackal, donkey
+def chital_tab(aid):
+    """The chital: a slender spotted deer, the stag 0.90 m at the shoulder (the doe a seventh smaller and hornless), the
+    croup as high as the withers, thin legs under a deep chest, a long neck held up; rufous with rows of white spots, a
+    dark line down the back, white throat, belly and inner legs; three-tined antlers swept back, out and up."""
+    doe = aid == 'chital_doe'; t = Tab(0.86 if doe else 1.0); D = t.D; k = t.s; nk = 0.86 if doe else 1.0
+    D['torso'] = t.rows([(-0.490, 0.800, 0.670, 0.035, 0.9, 0.9, 0.5), (-0.455, 0.842, 0.590, 0.080, 0.9, 0.8, 0.56), (-0.380, 0.890, 0.572, 0.112, 0.92, 0.78, 0.58), (-0.280, 0.906, 0.562, 0.124, 0.95, 0.8, 0.56),
+                         (-0.150, 0.888, 0.530, 0.136, 0.92, 0.82, 0.50), (0.000, 0.868, 0.500, 0.148, 0.88, 0.82, 0.47), (0.130, 0.868, 0.470, 0.143, 0.78, 0.8, 0.48), (0.240, 0.893, 0.452, 0.120, 0.62, 0.75, 0.5),
+                         (0.330, 0.872, 0.492, 0.102, 0.58, 0.72, 0.52), (0.395, 0.795, 0.535, 0.072, 0.6, 0.7, 0.54), (0.430, 0.710, 0.590, 0.033, 0.6, 0.7, 0.55)], 4)
+    D['neck'] = t.rows([(0.27, 0.750, 0.085 * nk, 0.125, 0.135, 0.6, 0.8), (0.360, 0.870, 0.066 * nk, 0.095, 0.112 * nk, 0.62, 0.8), (0.435, 0.990, 0.056 * nk, 0.070, 0.080 * nk, 0.7, 0.8), (0.488, 1.085, 0.046 * nk, 0.054, 0.052 * nk, 0.8, 0.8), (0.512, 1.125, 0.041, 0.046, 0.043, 0.85, 0.85)], 5)
+    t.head((0.500, 1.130), 36, 0.272, [(0.0, 0.034, 0.036, 0.036, 0.85, 0.85), (0.036, 0.050, 0.062, 0.054, 0.85, 0.8), (0.082, 0.053, 0.066, 0.058, 0.85, 0.75), (0.130, 0.047, 0.052, 0.045, 0.8, 0.7), (0.180, 0.038, 0.038, 0.033, 0.8, 0.7),
+                                       (0.225, 0.031, 0.031, 0.027, 0.85, 0.72), (0.252, 0.025, 0.025, 0.024, 0.9, 0.75), (0.267, 0.012, 0.013, 0.014, 0.9, 0.8)]); m = 0.255
+    D['front'] = dict(x=0.068 * k, pts=t.rows([(0.235, 0.800), (0.345, 0.620), (0.262, 0.510), (0.284, 0.300), (0.289, 0.085), (0.301, 0.043), (0.330, 0.0)], 2),
+                      flesh=t.rows([(0.320, 0.620, 0.040, 0.058, 0.060), (0.283, 0.540, 0.045, 0.053, 0.055), (0.268, 0.460, 0.039, 0.050, 0.045), (0.276, 0.380, 0.0285, 0.0330, 0.0270), (0.283, 0.305, 0.0230, 0.0220, 0.0210), (0.286, 0.240, 0.0180, 0.0172, 0.0205),
+                                    (0.288, 0.140, 0.0172, 0.0165, 0.0200), (0.291, 0.090, 0.0185, 0.0165, 0.0205), (0.298, 0.055, 0.0155, 0.0145, 0.0155), (0.301, 0.043, 0.0155, 0.0145, 0.0145)], 5))
+    D['hind'] = dict(x=0.066 * k, pts=t.rows([(-0.340, 0.720), (-0.222, 0.530), (-0.415, 0.335), (-0.375, 0.085), (-0.357, 0.043), (-0.328, 0.0)], 2),
+                     flesh=t.rows([(-0.330, 0.700, 0.055, 0.080, 0.082), (-0.275, 0.600, 0.059, 0.062, 0.088), (-0.262, 0.510, 0.053, 0.054, 0.092), (-0.325, 0.425, 0.036, 0.036, 0.058), (-0.398, 0.345, 0.0235, 0.0205, 0.031), (-0.398, 0.250, 0.0185, 0.0180, 0.0225),
+                                   (-0.386, 0.140, 0.0172, 0.0165, 0.0205), (-0.376, 0.090, 0.0185, 0.0165, 0.0205), (-0.362, 0.055, 0.0155, 0.0145, 0.0155), (-0.357, 0.043, 0.0155, 0.0145, 0.0145)], 5))
+    D['hoof'] = dict(hoof_spec('cloven', 0.040 * k, 0.056 * k, 0.0125 * k, 0.003 * k, 0.8))
+    D['tail'] = t.rows([(-0.470, 0.815, 0.027, 0.022, 0.022), (-0.520, 0.765, 0.027, 0.020, 0.020), (-0.548, 0.680, 0.025, 0.018, 0.018), (-0.558, 0.600, 0.014, 0.011, 0.011)], 5)
+    t.mus((0.085, 0.29, 0.66), (0.045, 0.08, 0.13), 0.019); t.mus((0.085, -0.345, 0.68), (0.055, 0.12, 0.15), 0.022); t.mus((0.0, 0.385, 0.60), (0.05, 0.05, 0.06), 0.008)
+    t.ell((0.066, -0.315, 0.64), (0.058, 0.115, 0.13), 8); t.ell((0.060, 0.285, 0.62), (0.050, 0.085, 0.12), 14); t.ell((0.0, -0.455, 0.775), (0.05, 0.05, 0.07), mirror=False)
+    t.hell(0.085, -0.040, 0.038, (0.020, 0.045, 0.032)); t.hell(m * 0.97, 0.0, 0.0, (0.026, 0.022, 0.025)); t.hell(0.030, 0.0, 0.040, (0.018, 0.018, 0.018))
+    t.bump((0.11, -0.29, 0.87), 0.04, 0.012); t.bump((0.04, -0.465, 0.815), 0.03, 0.009); t.line([(0.0, 0.24, 0.895), (0.0, -0.45, 0.86)], 0.02, 0.005); t.bump((0.12, -0.185, 0.72), (0.05, 0.06, 0.10), -0.019)
+    t.bump((0.12, 0.155, 0.66), (0.05, 0.035, 0.14), -0.009); t.ribs((0.15, 0.03, 0.66), (0.10, 0.15, 0.12), 0.042, 0.0006, 0.3); t.line([(0.10, 0.20, 0.84), (0.11, 0.33, 0.64)], 0.016, 0.006); t.bump((0.068, 0.245, 0.51), 0.022, 0.009); t.bump((0.066, -0.425, 0.35), 0.018, 0.007); t.bump((0.09, -0.225, 0.545), 0.03, 0.007)
+    t.hbump(0.072, 0.045, 0.044, 0.016, 0.005); t.hbump(m * 1.01, 0.012, 0.014, 0.007, -0.006); t.line([t.hp(m * 0.86, -0.022, 0.025), t.hp(m * 1.03, -0.014, 0.014)], 0.0035, -0.003); t.line([t.hp(0.098, 0.024, 0.051), t.hp(0.124, 0.014, 0.043)], 0.005, -0.006)   # the gland before the eye
+    D['eyes'] = dict(c=t.sc(t.hp(0.080, 0.026, 0.051)), r=0.0150 * k, out=(1.0, 0.30, 0.10), open=(48, 32), iris=(0.022, 0.010, 0.005), sink=0.66)
+    D['ears'] = dict(root=t.sc(t.hp(0.012, 0.022, 0.044)), dir=(0.85, -0.22, 0.72), L=0.155 * k, W=0.043 * k, shape='leaf', plane=(0.3, 0.9, 0.0), open=(0.35, 1.0, -0.2), cup=0.55, droop=0.05, thick=0.005 * k)
+    if not doe:                                                                   # antlers: a brow tine, the beam back, out and up, a fork at the top
+        R = np.array(t.hp(0.022, 0.050, 0.026)); O = lambda *p: t.sc(tuple(R + np.array(p) * 0.86))
+        beam = [(0, 0, 0), (0.030, -0.040, 0.055), (0.085, -0.120, 0.150), (0.150, -0.175, 0.290), (0.172, -0.165, 0.440), (0.150, -0.110, 0.570), (0.118, -0.050, 0.660)]
+        D['antlers'] = [dict(pts=[O(*p) for p in beam], r=t.sc((0.0185, 0.0055))), dict(pts=[O(*p) for p in ((0.010, -0.010, 0.018), (0.030, 0.045, 0.055), (0.040, 0.085, 0.120), (0.036, 0.095, 0.180))], r=t.sc((0.0110, 0.0030))),
+                        dict(pts=[O(*p) for p in ((0.168, -0.150, 0.460), (0.150, -0.190, 0.540), (0.115, -0.205, 0.620))], r=t.sc((0.0075, 0.0030)))]
+    D['poll'] = t.sc(t.hp(0.0, 0.040)[1:]); D['muzzle'] = t.sc(t.hp(m, 0.0)[1:])
+    D['coat'] = dict(base=(0.275, 0.128, 0.052), rough=0.62, hair=0.5, bump=0.35, dust=(0.02, 0.12), belly_z=0.46 * k, fur=dict(across=150.0, along=16.0, clump=30.0, tips=(0.10, 0.045, 0.020)))
+    dark, white, cream = (0.075, 0.034, 0.016), (0.72, 0.64, 0.52), (0.52, 0.40, 0.27)
+    t.paint(('mul', t.m_above(0.80, 0.89), ('inv', t.m_ahead(0.40, 0.55))), (0.200, 0.080, 0.030), 0.6)
+    t.paint(t.m_below(0.42, 0.52), (0.36, 0.195, 0.095), 0.6)
+    t.paint(('mul', t.m_below(0.52, 0.585), t.m_above(0.42, 0.45), ('inv', t.m_side(0.075, 0.125))), white, 0.95)                             # belly
+    for f_ in (0.275, -0.275): t.paint(('mul', t.m_ell((0.115, f_, 0.50), (0.075, 0.12, 0.16), 0.5), t.m_side(0.058, 0.082)), (0.300, 0.150, 0.066), 0.95)   # outer legs
+    t.paint(('mul', t.m_below(0.60, 0.68), ('inv', t.m_side(0.040, 0.066))), cream, 0.75)                                                   # inner legs
+    t.paint(('mul', ('max', t.m_ell((0.0, 0.505, 0.985), (0.050, 0.055, 0.10), 0.6), t.m_ell(t.hp(0.10, -0.060, 0.0), (0.045, 0.075, 0.035), 0.6)), ('inv', t.m_side(0.030, 0.055))), white, 0.95)   # throat and chin
+    t.paint(t.m_ell((0.0, -0.545, 0.665), (0.045, 0.030, 0.12), 0.5), dark, 0.4); t.paint(('mul', t.m_ell((0.0, -0.485, 0.66), (0.060, 0.055, 0.13), 0.6)), white, 0.8)                         # behind the tail
+    body = ('mul', t.m_above(0.555, 0.60), ('inv', t.m_ahead(0.30, 0.40)), ('inv', t.m_ell((0.0, 0.42, 0.66), (0.09, 0.09, 0.2), 0.6)))
+    t.paint(('mul', body, ('spots', 0.690 * k, 0.200 * k, 21.0 / k, 0.180, 0.05)), white, 0.92)
+    t.paint(('mul', t.m_ell((0.0, 0.0, 0.875), (0.028, 0.52, 0.09), 0.5), t.m_above(0.80, 0.84)), dark, 0.75)                                    # the line down the back
+    t.paint(t.m_ell(t.hp(0.13, 0.05, 0.0), (0.045, 0.10, 0.03), 0.9), dark, 0.35); t.paint(t.m_ell(t.hp(m * 0.90, 0.012, 0.0), (0.045, 0.022, 0.035), 0.6), (0.060, 0.032, 0.020), 0.85)
+    t.paint(t.m_ell(t.hp(m * 1.03, 0.004, 0.0), (0.026, 0.017, 0.022), 0.4), (0.010, 0.008, 0.008), 1.0); t.paint(t.m_ell(t.hp(0.08, 0.026, 0.055), 0.026, 0.6), (0.10, 0.045, 0.022), 0.8)
+    er = np.array(t.hp(0.012, 0.022, 0.044)) + unit((0.85, -0.22, 0.72)) * 0.08; t.paint(t.m_ell(tuple(er + np.array([0, 0.03, 0.0])), (0.075, 0.030, 0.055), 0.6), cream, 0.65)
+    t.paint(('below', 0.040 * k, 0.047 * k), (0.022, 0.019, 0.018), 1.0); t.rough(t.m_ell(t.hp(m * 1.03, 0.004, 0.0), (0.022, 0.016, 0.018), 0.4), 0.25); t.rough(('below', 0.040 * k, 0.047 * k), 0.4)
+    D['damp'] = {'hind_upper': t.sc((-0.21, -0.08, 0.50, 0.62)), 'hind_lower': t.sc((-0.25, -0.12, 0.50, 0.60)), 'front_upper': t.sc((0.24, 0.08, 0.50, 0.60))}
+    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=12, even=6, gates=skull_gates(D))
+    D['moves'] = dict(tail='deer', nod=0.035, size=0.90 * k, alert=0.0, ears=0.35, bob=1.0, graze='goat')
+    return t
+
+def jackal_tab(aid):
+    """The golden jackal of India: 0.42 m at the shoulder, slighter and longer in the leg than the village dog, a narrow
+    pointed face, upright ears, a brush of a tail to the hocks; sandy, grizzled black along the back, tawny legs and ears."""
+    t = Tab(0.80); D = t.D; k = t.s
+    D['torso'] = t.rows([(-0.330, 0.500, 0.420, 0.036, 0.9, 0.9, 0.5), (-0.300, 0.530, 0.388, 0.070, 0.9, 0.8, 0.55), (-0.240, 0.543, 0.380, 0.082, 0.95, 0.8, 0.55), (-0.160, 0.545, 0.378, 0.080, 0.95, 0.8, 0.5), (-0.070, 0.545, 0.352, 0.088, 0.9, 0.8, 0.5),
+                         (0.030, 0.548, 0.322, 0.097, 0.85, 0.75, 0.52), (0.120, 0.556, 0.306, 0.101, 0.75, 0.7, 0.55), (0.200, 0.560, 0.310, 0.096, 0.65, 0.68, 0.56), (0.270, 0.538, 0.335, 0.083, 0.6, 0.65, 0.56), (0.320, 0.495, 0.366, 0.060, 0.62, 0.62, 0.55), (0.350, 0.450, 0.390, 0.030, 0.6, 0.6, 0.55)], 4)
+    D['neck'] = t.rows([(0.170, 0.468, 0.086, 0.106, 0.112, 0.85, 0.8), (0.225, 0.516, 0.079, 0.089, 0.096, 0.85, 0.8), (0.275, 0.560, 0.069, 0.073, 0.077, 0.85, 0.8), (0.312, 0.604, 0.058, 0.052, 0.062, 0.85, 0.8), (0.342, 0.640, 0.048, 0.030, 0.048, 0.85, 0.8)], 5)
+    t.head((0.350, 0.655), 17, 0.205, [(-0.024, 0.036, 0.038, 0.041, 0.8, 0.85), (0.012, 0.048, 0.043, 0.050, 0.8, 0.8), (0.050, 0.050, 0.046, 0.052, 0.8, 0.78), (0.080, 0.044, 0.040, 0.044, 0.85, 0.75), (0.103, 0.032, 0.034, 0.032, 0.85, 0.72), (0.130, 0.026, 0.028, 0.025, 0.85, 0.72),
+                                       (0.158, 0.0225, 0.0235, 0.0205, 0.85, 0.75), (0.182, 0.0195, 0.0195, 0.0175, 0.9, 0.78), (0.197, 0.0145, 0.0145, 0.0140, 0.9, 0.8), (0.205, 0.006, 0.006, 0.008, 0.9, 0.8)], k=1.10); m = 0.195
+    D['front'] = dict(x=0.052 * k, pts=t.rows([(0.165, 0.535), (0.290, 0.420), (0.195, 0.305), (0.212, 0.097), (0.229, 0.036), (0.242, 0.014), (0.272, 0.0)], 2),
+                      flesh=t.rows([(0.275, 0.405, 0.033, 0.045, 0.045), (0.235, 0.345, 0.034, 0.042, 0.046), (0.198, 0.292, 0.0275, 0.030, 0.035), (0.197, 0.240, 0.0215, 0.0240, 0.0225), (0.201, 0.180, 0.0185, 0.0195, 0.0180), (0.206, 0.130, 0.0168, 0.0162, 0.0155),
+                                    (0.212, 0.097, 0.0172, 0.0155, 0.0165), (0.221, 0.060, 0.0162, 0.0148, 0.0150), (0.229, 0.036, 0.0170, 0.0155, 0.0150), (0.237, 0.022, 0.0180, 0.0175, 0.0160)], 5))
+    D['hind'] = dict(x=0.050 * k, pts=t.rows([(-0.225, 0.440), (-0.130, 0.305), (-0.262, 0.135), (-0.245, 0.034), (-0.232, 0.013), (-0.205, 0.0)], 2),
+                     flesh=t.rows([(-0.220, 0.430, 0.036, 0.057, 0.060), (-0.170, 0.365, 0.037, 0.052, 0.064), (-0.142, 0.305, 0.031, 0.034, 0.054), (-0.180, 0.245, 0.0235, 0.0225, 0.0370), (-0.225, 0.182, 0.0180, 0.0160, 0.0260), (-0.259, 0.133, 0.0162, 0.0142, 0.0185),
+                                   (-0.254, 0.085, 0.0152, 0.0140, 0.0148), (-0.248, 0.046, 0.0160, 0.0148, 0.0150), (-0.240, 0.025, 0.0172, 0.0160, 0.0150)], 5))
+    D['hoof'] = dict(hoof_spec('paw', 0.026 * k, 0.053 * k, 0.0215 * k))
+    D['tail'] = t.rows([(-0.312, 0.508, 0.024, 0.024, 0.024), (-0.365, 0.480, 0.034, 0.036, 0.034), (-0.408, 0.400, 0.045, 0.050, 0.044), (-0.428, 0.300, 0.047, 0.051, 0.046), (-0.434, 0.215, 0.036, 0.038, 0.035), (-0.434, 0.155, 0.012, 0.013, 0.012)], 5)
+    t.mus((0.066, 0.22, 0.45), (0.035, 0.07, 0.08), 0.007); t.mus((0.066, -0.22, 0.42), (0.045, 0.075, 0.075), 0.008); t.ell((0.050, -0.205, 0.415), (0.037, 0.090, 0.095), 8); t.ell((0.0, 0.300, 0.385), (0.050, 0.048, 0.050), mirror=False)
+    t.ell((0.0, 0.238, 0.478), (0.083, 0.100, 0.105), -30, mirror=False); t.hell(0.045, -0.020, 0.030, (0.018, 0.036, 0.026)); t.hell(0.068, 0.004, 0.036, (0.010, 0.028, 0.014))      # the ruff, cheeks
+    t.bump((0.065, -0.25, 0.525), 0.025, 0.003); t.line([(0.075, 0.17, 0.53), (0.085, 0.27, 0.42)], 0.014, 0.003); t.bump((0.05, 0.20, 0.305), 0.015, 0.005); t.bump((0.05, -0.27, 0.142), 0.013, 0.005)
+    t.hbump(0.078, 0.043, 0.026, 0.014, 0.003); t.hbump(m * 1.035, 0.004, 0.010, 0.005, -0.004); t.line([t.hp(m * 0.58, -0.024, 0.024), t.hp(m * 1.02, -0.013, 0.011)], 0.0035, -0.003)
+    D['eyes'] = dict(c=t.sc(t.hp(0.082, 0.024, 0.033)), r=0.0103 * k * 1.05, out=(0.80, 0.66, 0.12), open=(40, 21), iris=(0.20, 0.095, 0.020), sink=0.66)
+    D['ears'] = dict(root=t.sc(t.hp(0.026, 0.034, 0.032)), dir=(0.32, -0.08, 1.0), L=0.112 * k, W=0.044 * k, shape='fox', plane=(1, -0.55, 0), open=(0.6, 1.0, 0.0), cup=0.50, droop=0.0, tipin=0.0, thick=0.005 * k)
+    D['poll'] = t.sc(t.hp(0.0, 0.05)[1:]); D['muzzle'] = t.sc(t.hp(m, 0.0)[1:])
+    D['coat'] = dict(base=(0.330, 0.200, 0.095), rough=0.88, hair=0.85, bump=0.9, dust=(0.03, 0.10), belly_z=0.30 * k, fur=dict(across=150.0, along=17.0, clump=36.0, tips=(0.045, 0.032, 0.022)))
+    black, cream, tawny = (0.030, 0.024, 0.020), (0.56, 0.44, 0.29), (0.33, 0.150, 0.050)
+    t.paint(('mul', t.m_above(0.43, 0.545), t.m_ahead(-0.42, -0.30), ('inv', t.m_ahead(0.30, 0.38)), t.m_noise(48.0, 0.25, 0.62)), black, 0.66); t.paint(('mul', t.m_above(0.38, 0.47), ('inv', t.m_ahead(0.28, 0.36)), t.m_noise(60.0, 0.40, 0.64)), (0.09, 0.066, 0.045), 0.5)
+    t.paint(('mul', t.m_below(0.27, 0.36), t.m_above(0.02, 0.05)), tawny, 0.65); t.paint(t.m_ell(t.hp(0.0, 0.10, 0.0), (0.12, 0.05, 0.07), 0.6), tawny, 0.6); t.paint(t.m_ell(t.hp(0.115, 0.030, 0.0), (0.028, 0.055, 0.022), 0.7), tawny, 0.6)
+    pale = ('max', ('mul', t.m_below(0.335, 0.385), t.m_above(0.26, 0.30), t.m_ahead(-0.33, -0.30), ('inv', t.m_side(0.035, 0.07))), t.m_ell((0.0, 0.345, 0.43), (0.045, 0.06, 0.13), 0.7), ('mul', t.m_ell((0.0, 0.335, 0.54), (0.055, 0.07, 0.07), 0.7), t.m_below(0.56, 0.61)), t.m_ell(t.hp(0.12, -0.030, 0.0), (0.030, 0.085, 0.020), 0.7), ('mul', t.m_below(0.30, 0.40), t.m_ahead(-0.33, -0.30), ('inv', t.m_side(0.030, 0.050))))
+    t.paint(pale, cream, 0.9); t.paint(('mul', t.m_ell((0.0, -0.44, 0.17), (0.07, 0.07, 0.075), 0.5)), black, 0.95); t.paint(('mul', t.m_ell((0.0, -0.40, 0.40), (0.05, 0.08, 0.20), 0.8), t.m_noise(48.0, 0.3, 0.62)), black, 0.6)
+    t.paint(t.m_ell(t.hp(m * 1.03, 0.003, 0.0), (0.016, 0.012, 0.014), 0.35), (0.012, 0.010, 0.010), 1.0); t.paint(t.m_ell(t.hp(0.082, 0.024, 0.036), 0.017, 0.5), (0.05, 0.03, 0.018), 0.85); t.paint(t.m_ell(t.hp(0.13, -0.012, 0.026), (0.010, 0.06, 0.004), 0.6), black, 0.6)
+    t.paint(('below', 0.005, 0.010), (0.03, 0.025, 0.022), 1.0); t.rough(t.m_ell(t.hp(m * 1.03, 0.003, 0.0), (0.015, 0.012, 0.013), 0.4), 0.25)
+    D['damp'] = {'hind_upper': t.sc((-0.17, -0.08, 0.32, 0.40)), 'front_upper': t.sc((0.17, 0.05, 0.32, 0.40))}
+    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=10, even=6, gates=skull_gates(D)); D['moves'] = dict(tail='brush', nod=0.03, size=0.55 * k, ears=0.4, bob=1.0, graze='dog', reachf=0.16, heel=0.9)
+    return t
+
+def donkey_tab(aid):
+    """The donkey: 1.04 m at the withers, a big head carried low on a short thick neck, very long ears, a stiff upright
+    mane, a cow's tail with a tuft, narrow feet; dun grey, white round muzzle and eyes and below, a dark cross on the back."""
+    t = Tab(1.0); D = t.D
+    D['torso'] = t.rows([(-0.620, 0.950, 0.810, 0.045, 0.9, 0.85, 0.5), (-0.588, 1.000, 0.705, 0.098, 0.88, 0.78, 0.55), (-0.500, 1.036, 0.660, 0.142, 0.88, 0.75, 0.58), (-0.380, 1.045, 0.648, 0.166, 0.9, 0.75, 0.58), (-0.240, 1.024, 0.600, 0.180, 0.85, 0.85, 0.52),
+                         (-0.080, 1.012, 0.565, 0.192, 0.82, 0.88, 0.47), (0.080, 1.018, 0.558, 0.188, 0.76, 0.86, 0.47), (0.220, 1.040, 0.570, 0.167, 0.65, 0.8, 0.5), (0.330, 1.035, 0.602, 0.140, 0.6, 0.75, 0.52), (0.430, 0.965, 0.645, 0.110, 0.6, 0.7, 0.55), (0.500, 0.870, 0.700, 0.075, 0.6, 0.7, 0.55), (0.535, 0.790, 0.742, 0.034, 0.6, 0.7, 0.55)], 4)
+    D['neck'] = t.rows([(0.315, 0.890, 0.112, 0.165, 0.172, 0.6, 0.8), (0.445, 1.005, 0.086, 0.130, 0.130, 0.6, 0.8), (0.555, 1.120, 0.069, 0.103, 0.100, 0.62, 0.8), (0.640, 1.225, 0.058, 0.083, 0.076, 0.68, 0.8), (0.690, 1.290, 0.052, 0.052, 0.058, 0.75, 0.8)], 5)
+    t.head((0.690, 1.300), 52, 0.470, [(0.0, 0.050, 0.058, 0.050, 0.8, 0.85), (0.045, 0.064, 0.112, 0.074, 0.85, 0.85), (0.100, 0.068, 0.126, 0.083, 0.85, 0.75), (0.170, 0.062, 0.103, 0.072, 0.8, 0.7), (0.250, 0.050, 0.073, 0.055, 0.8, 0.7), (0.330, 0.046, 0.058, 0.047, 0.8, 0.7),
+                                       (0.395, 0.047, 0.055, 0.050, 0.85, 0.7), (0.440, 0.044, 0.053, 0.053, 0.9, 0.7), (0.463, 0.029, 0.038, 0.039, 0.9, 0.75), (0.473, 0.010, 0.013, 0.017, 0.9, 0.8)]); m = 0.460
+    D['front'] = dict(x=0.100, pts=t.rows([(0.270, 0.980), (0.460, 0.780), (0.348, 0.610), (0.370, 0.355), (0.376, 0.115), (0.400, 0.060), (0.434, 0.0)], 2),
+                      flesh=t.rows([(0.435, 0.770, 0.045, 0.066, 0.068), (0.388, 0.680, 0.052, 0.066, 0.070), (0.357, 0.600, 0.053, 0.065, 0.058), (0.361, 0.510, 0.045, 0.053, 0.039), (0.366, 0.430, 0.035, 0.037, 0.030), (0.372, 0.360, 0.035, 0.034, 0.032), (0.374, 0.310, 0.0240, 0.0218, 0.0305),
+                                    (0.376, 0.210, 0.0212, 0.0190, 0.0282), (0.378, 0.150, 0.0230, 0.0220, 0.0300), (0.382, 0.115, 0.0280, 0.0260, 0.0340), (0.392, 0.080, 0.0240, 0.0218, 0.0232), (0.400, 0.060, 0.0262, 0.0235, 0.0235)], 5))
+    D['hind'] = dict(x=0.098, pts=t.rows([(-0.430, 0.840), (-0.270, 0.670), (-0.500, 0.410), (-0.465, 0.115), (-0.441, 0.060), (-0.406, 0.0)], 2),
+                     flesh=t.rows([(-0.415, 0.800, 0.058, 0.092, 0.092), (-0.355, 0.710, 0.065, 0.078, 0.106), (-0.320, 0.630, 0.064, 0.057, 0.100), (-0.390, 0.530, 0.043, 0.036, 0.064), (-0.465, 0.450, 0.032, 0.026, 0.037), (-0.495, 0.410, 0.033, 0.030, 0.041), (-0.490, 0.350, 0.0245, 0.0245, 0.0300),
+                                   (-0.480, 0.220, 0.0216, 0.0216, 0.0282), (-0.470, 0.150, 0.0236, 0.0236, 0.0300), (-0.465, 0.115, 0.0280, 0.0260, 0.0340), (-0.452, 0.080, 0.0240, 0.0218, 0.0232), (-0.441, 0.060, 0.0262, 0.0235, 0.0235)], 5))
+    D['hoof'] = dict(hoof_spec('single', 0.062, 0.086, 0.037, 0.0, 0.62)); D['tail'] = t.rows([(-0.600, 0.955, 0.034), (-0.648, 0.865, 0.022), (-0.664, 0.730, 0.016), (-0.664, 0.610, 0.013)], 3); D['switch'] = dict(L=0.24, r=0.016, n=9)
+    t.mus((0.115, 0.37, 0.80), (0.06, 0.11, 0.15), 0.014); t.mus((0.115, -0.44, 0.84), (0.075, 0.14, 0.15), 0.018); t.ell((0.085, -0.415, 0.800), (0.078, 0.135, 0.150), 8); t.ell((0.080, 0.350, 0.780), (0.070, 0.105, 0.150), 14); t.ell((0.0, -0.575, 0.930), (0.055, 0.050, 0.065), mirror=False)
+    t.hell(0.075, -0.060, 0.056, (0.030, 0.062, 0.058)); t.hell(m * 0.95, 0.0, 0.0, (0.050, 0.042, 0.050)); t.hell(m * 0.9, -0.042, 0.0, (0.030, 0.034, 0.026)); t.hell(0.0, 0.040, 0.034, (0.024, 0.024, 0.024))
+    t.bump((0.15, -0.38, 1.00), (0.05, 0.06, 0.05), 0.016); t.line([(0.0, 0.25, 1.045), (0.0, -0.55, 1.02)], 0.028, 0.006); t.bump((0.16, -0.25, 0.86), (0.05, 0.08, 0.08), -0.014); t.ribs((0.18, 0.0, 0.76), (0.14, 0.18, 0.13), 0.052, 0.0008, 0.3)
+    t.line([(0.13, 0.24, 0.99), (0.14, 0.42, 0.80)], 0.02, 0.007); t.bump((0.10, 0.31, 0.615), 0.03, 0.011); t.bump((0.098, -0.515, 0.43), 0.022, 0.009); t.bump((0.12, -0.28, 0.685), 0.035, 0.009)
+    t.hbump(0.080, 0.060, 0.064, 0.024, 0.007); t.hbump(m * 0.985, 0.018, 0.025, 0.012, -0.015); t.line([t.hp(m * 0.88, -0.034, 0.040), t.hp(m * 1.02, -0.024, 0.025)], 0.006, -0.005); t.folds((0.07, 0.50, 1.02), (0.09, 0.12, 0.16), (0, 1, 1), 0.035, 0.0015)
+    D['eyes'] = dict(c=t.sc(t.hp(0.118, 0.032, 0.070)), r=0.0195, out=(1.0, 0.30, 0.10), open=(42, 23), iris=(0.040, 0.020, 0.010), sink=0.78)
+    D['ears'] = dict(root=t.hp(0.000, 0.052, 0.040), dir=(0.42, -0.20, 1.0), L=0.262, W=0.043, shape='lance', plane=(1, 0, 0), open=(0.45, 1.0, 0.0), cup=0.55, droop=0.0, tipin=0.16, thick=0.007)
+    D['brush'] = dict(n=28, L=0.062); D['poll'] = t.hp(0.0, 0.055)[1:]; D['muzzle'] = t.hp(m, 0.0)[1:]
+    D['coat'] = dict(base=(0.205, 0.180, 0.155), rough=0.82, hair=0.65, bump=0.5, dust=(0.08, 0.30), belly_z=0.56, fur=dict(across=120.0, along=12.0, clump=26.0, tips=(0.090, 0.078, 0.068)))
+    white, dark = (0.60, 0.545, 0.47), (0.028, 0.023, 0.020)
+    t.paint(('mul', t.m_below(0.60, 0.70), ('inv', t.m_side(0.10, 0.165))), white, 0.85); t.paint(('mul', t.m_below(0.70, 0.80), ('inv', t.m_side(0.055, 0.092))), white, 0.6); t.paint(t.m_below(0.34, 0.52), (0.260, 0.225, 0.185), 0.55)
+    t.paint(('mul', t.m_ell((0.0, 0.62, 1.03), (0.06, 0.10, 0.16), 0.7), t.m_below(1.16, 1.24)), white, 0.45)
+    t.paint(t.m_ell(t.hp(m * 0.93, 0.0, 0.0), (0.105, 0.090, 0.095), 0.65), (0.50, 0.45, 0.385), 0.92); t.paint(t.m_ell(t.hp(0.118, 0.032, 0.076), (0.048, 0.060, 0.055), 0.9), white, 0.42); t.paint(t.m_ell(t.hp(m * 1.02, -0.002, 0.0), (0.046, 0.034, 0.042), 0.6), (0.060, 0.052, 0.050), 0.85); t.paint(t.m_ell(t.hp(0.118, 0.032, 0.076), 0.031, 0.45), (0.02, 0.016, 0.014), 0.95)
+    t.paint(('mul', ('inv', t.m_side(0.012, 0.022)), t.m_above(0.94, 0.97), ('inv', t.m_ahead(0.30, 0.44))), dark, 0.85)                                                 # the cross: down the back ...
+    t.paint(('mul', t.m_ell((0.10, 0.255, 0.90), (0.16, 0.026, 0.20), 0.8), t.m_above(0.70, 0.84)), dark, 0.80)                                                                # ... and over the shoulders
+    et = np.array(t.hp(0.0, 0.052, 0.040)) + unit((0.42, -0.20, 1.0)) * 0.24; t.paint(t.m_ell(tuple(et), 0.050, 0.6), dark, 0.85); eo = np.array(t.hp(0.0, 0.052, 0.040)) + unit((0.42, -0.20, 1.0)) * 0.11; t.paint(t.m_ell(tuple(eo + np.array([0.0, 0.040, 0.0])), (0.03, 0.028, 0.08), 0.6), white, 0.6)
+    t.paint(t.m_ell(t.hp(m * 0.985, 0.018, 0.028), (0.016, 0.017, 0.012), 0.6), (0.015, 0.012, 0.012), 0.95); t.paint(('below', 0.060, 0.068), (0.040, 0.036, 0.034), 1.0); t.rough(('below', 0.060, 0.068), 0.42); t.rough(t.m_ell(t.hp(m, 0.0, 0.0), (0.045, 0.035, 0.045), 0.5), 0.5)
+    D['damp'] = {'hind_upper': (-0.24, -0.08, 0.66, 0.78), 'hind_lower': (-0.30, -0.14, 0.62, 0.74), 'front_upper': (0.30, 0.10, 0.62, 0.74)}
+    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, cards=beast_cards, frames=beast_frames, smooth=12, even=7, gates=skull_gates(D)); D['moves'] = dict(tail='cow', nod=0.05, size=1.04, ears=0.5, bob=0.9, graze='horse')
+    return t
+
+def skull_gates(D):
+    """The skull is stiff: the neck bones do not pull the face, so eyes and ears keep their place when the neck bends."""
+    H = D['head']; O = Bv((0, *H['O'])); d = Bv((0, math.cos(H['ang']), -math.sin(H['ang']))); u = Bv((0, math.sin(H['ang']), math.cos(H['ang'])))
+    f = lambda P: ((P - O) @ d > 0.15 * H['L']) & ((P - O) @ d < 1.3 * H['L']) & ((P - O) @ u > -0.33 * H['L'])
+    return {'neck1': f, 'neck2': f}
+
+def beast_pieces(aid, D, lo):
+    out = thin_parts(aid, D)
+    for sx in (1, -1):
+        for A in D.get('antlers', []):
+            P = [Bv((sx * p[0], p[1], p[2])) for p in A['pts']]; n = len(P); rad = [A['r'][0] + (A['r'][1] - A['r'][0]) * (i / (n - 1)) ** 0.8 for i in range(n)]
+            P = [P[0] - unit(P[1] - P[0]) * A['r'][0]] + P; out.append(('antler',) + tube_mesh(P, [rad[0]] + rad, 7, 3) + ('antler', 'head'))
+    return out
+
+def beast_cards(aid, D):
+    """The donkey's stiff mane, standing on the crest, and the tuft of its tail."""
+    out = [list(c) for g_, c in cards_spec(aid, D)]; hair = out[0] if out else []; st = [x for x in chain_stations(D['neck'], 4) if -x[0][1] > 0.33]; M = D['brush']; rng = np.random.default_rng(5)
+    for lay in (-1, 1):
+        for i in range(M['n'] // 2 + 1):
+            q = (i + 0.25 * (lay + 1)) / (M['n'] // 2 + 0.5) * (len(st) - 1); i0 = min(int(q), len(st) - 2); f = q - i0; a, b = st[i0], st[i0 + 1]; c = a[0] * (1 - f) + b[0] * f; sz = unit(a[2] * (1 - f) + b[2] * f); ht = a[4] * (1 - f) + b[4] * f
+            u = q / (len(st) - 1); L = M['L'] * (0.75 + 0.35 * math.sin(math.pi * (0.15 + 0.8 * u))) * (0.92 + 0.16 * rng.random()); d = unit(sz + unit(b[0] - a[0]) * 0.18 + X3 * lay * 0.13); r0 = c + sz * (ht - 0.012) + X3 * lay * 0.006
+            hair.append(card([r0 + d * (L + 0.012) * v for v in (0, 0.5, 1)], [unit(b[0] - a[0])] * 3, [0.034, 0.034, 0.030], int(rng.integers(0, 3)), HAIR_COLS) + (r0,))
+    return [('hair', hair)]
+
+BEAST_GAIT = {
+    'walk':  dict(off={'hind.L': 0.0, 'front.L': 0.24, 'hind.R': 0.5, 'front.R': 0.74}, dutyf=0.64, dutyh=0.62, liftf=0.055, lifth=0.050, bob=0.010, roll=0.028, yaw=0.030, canflexf=1.05, canflexh=0.45, footflexf=0.9, footflexh=0.55),
+    'trot':  dict(off={'hind.L': 0.0, 'front.R': 0.0, 'hind.R': 0.5, 'front.L': 0.5}, dutyf=0.42, dutyh=0.42, liftf=0.11, lifth=0.10, bob=0.022, roll=0.010, yaw=0.016, canflexf=1.35, canflexh=0.60, footflexf=1.0, footflexh=0.7),
+    'run':   dict(off={'hind.L': 0.0, 'hind.R': 0.11, 'front.R': 0.44, 'front.L': 0.55}, dutyf=0.235, dutyh=0.255, liftf=0.17, lifth=0.15, bob=0.040, roll=0.010, yaw=0.0, canflexf=1.6, canflexh=0.75, footflexf=1.1, footflexh=0.9, flp=1.1)}
+BEAST_LEG = dict(followf=0.62, followh=0.60, heelf=0.55, heelh=0.55, canrollf=0.05, canrollh=0.05, scap=0.22)
+
+def beast_frames(aid, name, sk, D):
+    """Movement of the deer, the jackal and the donkey."""
+    sp = SPEC[aid]; M = D['moves']; size = M['size']; rest = sk.world({}); out = []; v, T = sp.get(name, (0.0, {'idle': 8.0, 'graze': 6.0, 'sniff': 5.0, 'howl': 5.0}.get(name))); n = int(round(T * FPS)); T = n / FPS
+    g = dict(BEAST_LEG, **BEAST_GAIT.get(name, {})); g['reachf'] = M.get('reachf', 0.0) * {'trot': 0.4}.get(name, 1.0) * (name in BEAST_GAIT);     # (a trotting jackal takes short quick steps; it lunged at every one)
+    paw = 'reachf' in M; feed = name in ('graze', 'sniff')
+    if paw: g.update(heelf=0.9, heelh=0.9, footflexf=0.5, footflexh=0.4)
+    if feed:                                                                     # the neck's bend as for the village animals, by build
+        al = M['graze']; key = (al, 'graze' if name == 'graze' else 'sniff'); _GRAZE.pop(key, None); down = graze_pose(sk, D, al, key[1]); _GRAZE.pop(key, None); chest = CHEST.get(al, 0.04)
+    for i in range(n):
+        t = i / (n if name not in ONCE else n - 1); ph = 2 * math.pi * t; Q, Lc = {}, {}; loc = np.zeros(3); ear = [0.0, 0.0]; swiv = [0.0, 0.0]; tail = 'rest'; S1 = lambda c, w: math.exp(-((((t - c + 0.5) % 1.0) - 0.5) / w) ** 2)
+        if name in ('walk', 'trot'):
+            b = g['bob'] * size * M['bob']; loc = np.array([0.006 * size * math.sin(ph - 0.4) * (name == 'walk'), 0.0, b * math.cos(2 * ph + (0.8 if name == 'walk' else -2.3)) - (0.012 if name == 'walk' else 0.030) * size])
+            Q['hips'] = qmul(qmul(pitch(0.010 * math.sin(2 * ph)), roll_(g['roll'] * math.sin(ph - 0.2))), side(g['yaw'] * math.sin(ph))); Q['spine'] = qmul(side(-0.9 * g['yaw'] * math.sin(ph)), roll_(-0.4 * g['roll'] * math.sin(ph)))
+            Q['chest'] = qmul(qmul(pitch(0.010 * math.sin(2 * ph + 0.9)), side(-0.8 * g['yaw'] * math.sin(ph))), roll_(-0.7 * g['roll'] * math.sin(ph + 0.4))); nod = M['nod'] * math.sin(2 * ph - 0.6) * (1.0 if name == 'walk' else 0.45)
+            fw = 0.10 if name == 'walk' and not paw else 0.0; Q['neck1'] = qmul(pitch(nod + fw), side(-0.015 * math.sin(ph))); Q['neck2'] = pitch(nod * 0.3); Q['head'] = pitch(-nod * 0.8 - fw * 0.8); ear = [0.05 * math.sin(2 * ph)] * 2; tail = name
+        elif name == 'run':
+            A = 0.085; hp = A * math.sin(2 * math.pi * (t - 0.37)); fx = math.cos(2 * math.pi * (t - 0.88)); fl = 0.095 * fx + 0.02
+            loc = np.array([0, 0.0, size * (g['bob'] * math.cos(2 * math.pi * (t - 0.90)) - 0.050)]); Q['hips'] = pitch(hp - fl * 0.9); Q['spine'] = pitch(fl * 0.9); Q['chest'] = pitch(fl * 0.8)
+            nk = -(hp + fl * 0.8) * 0.75; lowr = 0.30 if not paw else 0.20; Q['neck1'] = pitch(nk * 0.6 + lowr + 0.05 * math.sin(ph)); Q['neck2'] = pitch(nk * 0.4 + 0.05); Q['head'] = pitch(-lowr * 0.85 + nk * 0.1); ear = [-0.55 + 0.05 * math.sin(ph)] * 2; tail = 'run'
+        elif name == 'idle':
+            sh = math.sin(ph); br = math.sin(5 * ph); loc = np.array([0.012 * size * sh, 0, 0.0015 * size * br]); Q['hips'] = roll_(0.014 * sh); Q['spine'] = pitch(0.005 * br); Q['chest'] = qmul(pitch(0.007 * math.sin(5 * ph + 0.5)), roll_(-0.010 * sh))
+            lk = 0.50 * (smooth01((t - 0.10) / 0.05) - smooth01((t - 0.40) / 0.06)) - 0.42 * (smooth01((t - 0.58) / 0.05) - smooth01((t - 0.86) / 0.07))        # quick looks, held
+            dn = smooth01((t - 0.44) / 0.06) - smooth01((t - 0.54) / 0.05); Q['neck1'] = qmul(side(lk * 0.45), pitch(0.10 * dn + 0.012 * br)); Q['neck2'] = qmul(side(lk * 0.35), pitch(0.05 * dn)); Q['head'] = qmul(qmul(side(lk * 0.35), pitch(-0.03 + 0.08 * dn)), roll_(0.05 * lk))
+            ear = [0.5 * (S1(0.30, 0.012) + S1(0.335, 0.012) + S1(0.80, 0.015)), 0.5 * (S1(0.22, 0.014) + S1(0.70, 0.012) + S1(0.735, 0.012))]; swiv = [0.35 * math.sin(ph + 0.4) * smooth01(math.sin(2 * ph + 1) + 0.4), 0.35 * math.sin(ph + 2.2) * smooth01(math.sin(2 * ph) + 0.4)]
+        elif feed:
+            sw = math.sin(ph); br = math.sin(4 * ph); loc = np.array([0.006 * size * sw, 0, -0.006 * size]); Q['hips'] = roll_(0.010 * sw); Q['chest'] = pitch(chest); a1, a2, a3 = down
+            tug = 0.055 * max(0.0, math.sin(ph * (9 if name == 'graze' else 13))) ** 3; up = (smooth01((t - 0.80) / 0.05) - smooth01((t - 0.94) / 0.05)) * (0.0 if name == 'sniff' else 0.55 if aid.startswith('chital') else 0.0)       # deer look up between bites
+            q = 1 - up; Q['neck1'] = qmul(side(0.09 * sw * q), pitch((a1 - tug) * q)); Q['neck2'] = qmul(side((0.05 if name == 'graze' else 0.16) * math.sin(ph if name == 'graze' else 2 * ph)), pitch(a2 * q)); Q['head'] = qmul(pitch((a3 + tug * 1.5) * q + 0.02 * up * math.sin(16 * ph)), side(0.03 * math.sin(12 * ph) * (name == 'graze')))
+            ear = [0.4 * (S1(0.3, 0.015) + S1(0.86, 0.015)), 0.4 * (S1(0.55, 0.015) + S1(0.88, 0.015))]
+        elif name == 'howl':
+            u = smooth01((t - 0.04) / 0.14) * (1 - smooth01((t - 0.80) / 0.17)); w = u * math.sin(2 * math.pi * 6 * t); Q['chest'] = pitch(-0.10 * u); loc = np.array([0, 0.010 * size * u, -0.010 * size * u]); Q['hips'] = pitch(-0.05 * u)
+            Q['neck1'] = pitch(-0.42 * u + 0.015 * w); Q['neck2'] = pitch(-0.35 * u + 0.012 * w); Q['head'] = pitch(-0.38 * u + 0.03 * w); ear = [-0.45 * u] * 2; tail = 'howl'
+        for q, s in enumerate('LR'): sg = 1 if s == 'L' else -1; Q['ear.' + s] = qmul(about(sk, 'ear.' + s, (0, 0, 1), sg * swiv[q]), about(sk, 'ear.' + s, (1, 0, 0), -ear[q] * M['ears'] * 1.4))
+        tb = [b for b in ('tail1', 'tail2', 'tail3', 'tail4', 'tail5') if b in sk.parent]
+        for j, b in enumerate(tb):
+            st = M['tail']; a = s_ = 0.0
+            if st == 'deer':                                                      # flicks at rest, the white flag up in flight
+                a = {'run': (1.35, 0.35, 0.20), 'trot': (0.35, 0.10, 0.05)}.get(name, (0.0, 0.0, 0.0))[min(j, 2)]; s_ = (0.45 * (S1(0.2, 0.02) - S1(0.235, 0.02) + S1(0.27, 0.02) + S1(0.62, 0.02) - S1(0.655, 0.02)) if name in ('idle', 'graze') else 0.07 * math.sin(ph - 0.5 * j)) * (0.6 + 0.3 * j)
+            elif st == 'brush':
+                a = {'run': 0.62, 'trot': 0.22, 'walk': 0.05, 'howl': -0.05}.get(name, 0.0) * (1.0 if j == 0 else 0.35 if j < 3 else 0.05) + 0.05 * math.sin((2 if name != 'run' else 1) * ph - 0.7 * j) * (name in BEAST_GAIT); s_ = 0.10 * math.sin(ph * (1 if name in BEAST_GAIT else 2) - 0.6 * j) * (0.4 + 0.25 * j)
+            else:
+                sw = S1(0.32, 0.05) + 0.8 * S1(0.44, 0.04); s_ = (0.12 * math.sin(ph - 0.5 * j) if name in BEAST_GAIT else 0.06 * math.sin(2 * ph - 0.5 * j) + 0.6 * sw * math.sin(10 * ph - 0.7 * j)) * (0.5 + 0.35 * j); a = 0.12 * (name == 'trot') * (j == 0)
+            Q[b] = qmul(pitch(a), side(s_))
+        Lc['hips'] = tuple(sk.rest['hips'][:3, :3].T @ loc); W = sk.world(Q, Lc)
+        for leg in ('front', 'hind'):
+            for s in 'LR':
+                names = tuple((b + '.' + s) if b else None for b in LEGS[leg]); p = (t - g['off'][leg + '.' + s]) % 1.0 if 'off' in g else None; duty = g.get('dutyf' if leg == 'front' else 'dutyh', 1)
+                sh = 0.0 if not feed or name == 'sniff' else (0.10 if (leg, s) == ('front', 'L') else -0.05 if (leg, s) == ('front', 'R') else 0.03 if s == 'R' else -0.03) * size
+                limb(sk, Q, W, rest, names, p, g, v * T * duty, leg == 'front', Lc, shift=sh)
+        out.append((Q, Lc))
+    return out, name not in ONCE, v
+
+def antler_material(D):
+    m = bpy.data.materials.new('antler'); m.use_nodes = True; K = NodeKit(m); s = D['scale']; A = D['antlers'][0]['pts']; z0, z1 = A[0][2], A[-1][2]; st = K.noise((90.0 / s, 90.0 / s, 14.0 / s), 4)
+    c = K.mix(K.rng(st, 0.35, 0.65), (0.105, 0.060, 0.032), (0.265, 0.180, 0.110)); c = K.mix(K.rng(K.Z, z1 - 0.13 * s, z1), c, (0.50, 0.42, 0.31)); K.L.new(c, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = 0.6
+    bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.8; bp.inputs['Distance'].default_value = 0.003; K.L.new(st, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal']); return m
+WILD_MATS['antler'] = antler_material
+WILD.update(chital=chital_tab, chital_doe=chital_tab, jackal=jackal_tab, donkey=donkey_tab)
+
+# ---------------------------------------------------------------- the birds: Indian vulture and house crow
+# A bird has its wings twice: folded on the flanks (bones fold.L / fold.R) and open (wing1-3.L / .R).  A clip shows one
+# pair by scaling the other down to nothing at the shoulder; the file's rest pose stands with folded wings.
+def vulture_tab(aid):
+    """The Indian vulture: 0.9 m from bill to tail, 2.4 m across the wings; a hunched pale buff body, a long bare dark
+    neck out of a white ruff, a deep hooked bill, dark broad flight feathers with open 'fingers', dark feet."""
+    t = Tab(1.0); D = t.D; A = math.radians(40)
+    D['torso'] = t.rows([(-0.230, 0.350, 0.292, 0.036, 0.9, 0.9, 0.5), (-0.190, 0.412, 0.270, 0.076, 0.9, 0.9, 0.5), (-0.110, 0.488, 0.262, 0.112, 0.9, 0.9, 0.48), (-0.020, 0.548, 0.272, 0.134, 0.9, 0.9, 0.46),
+                         (0.065, 0.590, 0.306, 0.130, 0.88, 0.9, 0.48), (0.125, 0.600, 0.358, 0.106, 0.85, 0.9, 0.5), (0.170, 0.582, 0.420, 0.074, 0.85, 0.9, 0.5), (0.195, 0.545, 0.470, 0.034, 0.85, 0.9, 0.5)], 4)
+    D['neck'] = t.rows([(0.125, 0.520, 0.060, 0.062, 0.062, 0.9, 0.9), (0.188, 0.566, 0.040, 0.041, 0.043, 0.9, 0.9), (0.232, 0.622, 0.0295, 0.030, 0.032, 0.9, 0.9), (0.248, 0.680, 0.0265, 0.026, 0.028, 0.9, 0.9), (0.256, 0.728, 0.0250, 0.014, 0.025, 0.9, 0.9)], 5)
+    t.head((0.254, 0.742), 14, 0.082, [(-0.008, 0.021, 0.018, 0.022, 0.9, 0.9), (0.020, 0.029, 0.0265, 0.028, 0.88, 0.85), (0.048, 0.027, 0.0235, 0.025, 0.86, 0.8), (0.070, 0.0195, 0.0205, 0.0190, 0.85, 0.8), (0.082, 0.0140, 0.0170, 0.0150, 0.85, 0.8)])
+    D['leg'] = dict(x=0.066, pts=t.rows([(-0.010, 0.385), (0.062, 0.272), (-0.030, 0.128), (0.004, 0.022)], 2),
+                    flesh=t.rows([(-0.010, 0.370, 0.056, 0.074, 0.074), (0.030, 0.310, 0.052, 0.060, 0.064), (0.030, 0.240, 0.036, 0.037, 0.044), (-0.004, 0.176, 0.024, 0.024, 0.026), (-0.030, 0.128, 0.0165, 0.0165, 0.0175), (-0.014, 0.076, 0.0120, 0.0125, 0.0125), (0.004, 0.026, 0.0140, 0.0140, 0.0140)], 5))
+    t.ell((0.0, 0.155, 0.548), (0.082, 0.058, 0.066), 40, mirror=False); t.ell((0.0, 0.110, 0.440), (0.100, 0.085, 0.120), 15, mirror=False)
+    t.hbump(0.040, 0.026, 0.022, 0.014, 0.0035); t.line([t.hp(0.060, -0.014, 0.020), t.hp(0.034, -0.012, 0.029)], 0.0030, -0.0025); t.folds((0.0, 0.235, 0.640), (0.05, 0.05, 0.12), (0.0, 0.25, 1.0), 0.013, 0.0012)
+    D['eyes'] = dict(c=t.hp(0.040, 0.010, 0.026), r=0.0085, out=(1.0, 0.35, 0.0), open=(50, 36), iris=(0.060, 0.028, 0.012), q=0.6, sink=0.55); D['muzzle'] = t.hp(0.140, -0.024)[1:]
+    D['bird'] = dict(tilt=A, size=0.75, hip=(0.0, 0.0, 0.415), rump=(0.0, -0.200, 0.325), chest=(0.0, 0.130, 0.530), tail=[(-0.200, 0.330), (-0.390, 0.190)], tailn=6, tailw=0.034, tailfan=0.30, toe=0.085, toer=0.0088, claw=0.022,
+                     bill=dict(s=0.074, L=0.068, h=(0.0165, 0.0170), w=0.0125, hook=0.019, cere=0.32), bill_col=(0.155, 0.125, 0.085), foot_col=(0.085, 0.078, 0.072),
+                     wing=dict(at=(0.086, 0.115, 0.520), L=(0.25, 0.32, 0.17), chord=0.43, prim=0.46, np=8, ns=13, finger=True, thick=0.030), fold=dict(c=(0.104, -0.036, 0.430), r=(0.034, 0.215, 0.096), prim=0.33),
+                     ruff=dict(at=0.36, n=15, L=0.070, w=0.026, out=0.60))
+    D['coat'] = dict(base=(0.375, 0.270, 0.170), rough=0.82, hair=0.0, bump=0.55, dust=(0.0, 0.0), belly_z=0.2, feathers=dict(scale=(52.0, 33.0, 52.0), dark=(0.170, 0.110, 0.062), edge=(0.520, 0.410, 0.280), shaft=(0.14, 0.09, 0.05), under=0.17, pencil=0.0, line=0.16, fringe=0.34))
+    skin = (0.060, 0.046, 0.040); D['coat']['bare'] = ('max', t.m_ell((0.0, 0.250, 0.660), (0.055, 0.060, 0.100), 0.3), t.m_ell(t.hp(0.045, 0.0), (0.050, 0.080, 0.050), 0.3), t.m_below(0.150, 0.180))
+    t.paint(t.m_ell((0.0, 0.120, 0.420), (0.13, 0.10, 0.16), 0.9), (0.300, 0.200, 0.115), 0.7); t.paint(t.m_ell((0.0, 0.0, 0.265), (0.14, 0.12, 0.10), 0.7), (0.60, 0.53, 0.43), 0.75)
+    t.paint(t.m_ell((0.0, 0.158, 0.555), (0.085, 0.062, 0.062), 0.6), (0.72, 0.66, 0.56), 0.9); t.paint(t.m_ell((0.0, 0.250, 0.665), (0.055, 0.060, 0.105), 0.35), skin, 1.0); t.paint(t.m_ell(t.hp(0.040, 0.0), (0.060, 0.090, 0.055), 0.3), skin, 1.0)
+    t.paint(('mul', t.m_ell(t.hp(0.0, 0.010), (0.040, 0.050, 0.060), 0.7), t.m_noise(120.0, 0.45, 0.6)), (0.42, 0.36, 0.28), 0.55); t.paint(t.m_below(0.158, 0.182), (0.085, 0.078, 0.072), 1.0); t.rough(t.m_ell((0.0, 0.250, 0.68), (0.06, 0.09, 0.12), 0.3), 0.55)
+    t.paint(('mul', t.m_side(0.56, 0.72)), (0.16, 0.105, 0.065), 0.7)
+    D['feather_kinds'] = [(0.86, 0.50, 0.60, (0.66, 0.60, 0.50), (0.78, 0.73, 0.64), (0.55, 0.48, 0.38), 0.0, (0, 0, 0)), (0.62, 0.62, 3.0, (0.028, 0.021, 0.017), (0.050, 0.037, 0.028), (0.055, 0.042, 0.032), 0.20, (0.018, 0.014, 0.011)),
+                          (0.82, 0.70, 3.0, (0.060, 0.042, 0.029), (0.150, 0.108, 0.072), (0.085, 0.062, 0.044), 0.22, (0.034, 0.024, 0.017)), (0.80, 0.55, 2.0, (0.250, 0.170, 0.100), (0.50, 0.39, 0.265), (0.13, 0.085, 0.05), 0.20, (0.14, 0.09, 0.05))]
+    D['moves'] = dict(look=0.45, looks=((0.08, 0.30, 0.9), (0.42, 0.60, -0.8), (0.70, 0.88, 0.35)), idle=9.0, peckT=4.0, peck=0.62, drop=0.055, bob=0.05, flap=0.62, up=0.16, glide=0.12, roost=0.0)
+    return _bird(t)
+
+def crow_tab(aid):
+    """The house crow: 0.44 m from bill to tail, 0.85 m across the wings; slim, black with a blue gloss, the neck and
+    breast ash grey, a strong arched bill, quick on long feet."""
+    t = Tab(1.0); D = t.D; A = math.radians(24)
+    D['torso'] = t.rows([(-0.104, 0.146, 0.122, 0.013, 0.9, 0.9, 0.5), (-0.082, 0.166, 0.108, 0.030, 0.9, 0.9, 0.5), (-0.040, 0.187, 0.099, 0.043, 0.9, 0.9, 0.48), (0.004, 0.202, 0.101, 0.0480, 0.9, 0.9, 0.46),
+                         (0.042, 0.212, 0.120, 0.0430, 0.88, 0.9, 0.48), (0.072, 0.211, 0.146, 0.0330, 0.85, 0.9, 0.5), (0.090, 0.202, 0.168, 0.0180, 0.85, 0.9, 0.5)], 4)
+    D['neck'] = t.rows([(0.050, 0.180, 0.0370, 0.036, 0.036, 0.9, 0.9), (0.076, 0.205, 0.0300, 0.030, 0.031, 0.9, 0.9), (0.092, 0.228, 0.0245, 0.020, 0.026, 0.9, 0.9), (0.101, 0.243, 0.0205, 0.011, 0.021, 0.9, 0.9)], 5)
+    t.head((0.098, 0.245), 10, 0.050, [(-0.010, 0.0150, 0.0140, 0.0150, 0.9, 0.9), (0.006, 0.0200, 0.0185, 0.0190, 0.9, 0.85), (0.024, 0.0195, 0.0180, 0.0180, 0.88, 0.8), (0.040, 0.0135, 0.0130, 0.0130, 0.85, 0.8), (0.050, 0.0085, 0.0095, 0.0090, 0.85, 0.8)])
+    D['leg'] = dict(x=0.0235, pts=t.rows([(0.004, 0.146), (0.030, 0.104), (-0.010, 0.056), (0.008, 0.0075)], 2),
+                    flesh=t.rows([(0.004, 0.140, 0.0190, 0.025, 0.026), (0.018, 0.118, 0.0165, 0.0195, 0.0215), (0.018, 0.092, 0.0115, 0.0120, 0.0145), (0.002, 0.070, 0.0065, 0.0068, 0.0076), (-0.010, 0.056, 0.0042, 0.0042, 0.0046), (-0.001, 0.032, 0.0032, 0.0034, 0.0034), (0.008, 0.009, 0.0038, 0.0038, 0.0038)], 5))
+    t.ell((0.0, 0.056, 0.172), (0.035, 0.034, 0.040), 20, mirror=False); t.hbump(0.034, 0.012, 0.0, 0.010, 0.0012)
+    D['eyes'] = dict(c=t.hp(0.026, 0.0035, 0.0185), r=0.0044, out=(1.0, 0.30, 0.05), open=(52, 44), iris=(0.010, 0.007, 0.006), q=0.6, sink=0.55); D['muzzle'] = t.hp(0.094, -0.010)[1:]
+    D['bird'] = dict(tilt=A, size=0.27, hip=(0.0, 0.0, 0.158), rump=(0.0, -0.092, 0.137), chest=(0.0, 0.062, 0.185), tail=[(-0.090, 0.140), (-0.242, 0.078)], tailn=6, tailw=0.0145, tailfan=0.26, toe=0.036, toer=0.0031, claw=0.011,
+                     bill=dict(s=0.044, L=0.050, h=(0.0088, 0.0074), w=0.0062, hook=0.0050, cere=0.0), bill_col=(0.012, 0.012, 0.014), foot_col=(0.014, 0.013, 0.014),
+                     wing=dict(at=(0.031, 0.052, 0.190), L=(0.070, 0.090, 0.060), chord=0.150, prim=0.182, np=7, ns=10, finger=False, thick=0.010), fold=dict(c=(0.0375, -0.016, 0.1655), r=(0.0120, 0.080, 0.033), prim=0.150))
+    D['coat'] = dict(base=(0.0065, 0.0070, 0.0095), rough=0.50, hair=0.0, bump=0.35, dust=(0.0, 0.0), belly_z=0.05, feathers=dict(scale=(95.0, 58.0, 95.0), dark=(0.004, 0.004, 0.006), edge=(0.022, 0.024, 0.034), shaft=(0.006, 0.006, 0.008), under=0.22, pencil=0.0, line=0.1, fringe=0.35))
+    grey = (0.270, 0.252, 0.235)
+    t.paint(('mul', t.m_ell((0.0, 0.070, 0.205), (0.052, 0.055, 0.062), 0.75), ('inv', t.m_ell(t.hp(0.022, 0.004), (0.030, 0.034, 0.024), 0.45))), grey, 0.95); t.paint(t.m_ell((0.0, 0.055, 0.150), (0.050, 0.055, 0.045), 0.9), (0.130, 0.120, 0.113), 0.8)
+    t.paint(t.m_ell(t.hp(0.034, -0.020), (0.022, 0.024, 0.014), 0.7), (0.012, 0.012, 0.015), 0.9); t.paint(t.m_below(0.060, 0.072), (0.014, 0.013, 0.014), 1.0)
+    k1, k2, k3 = (0.0085, 0.0090, 0.0120), (0.0170, 0.0185, 0.0270), (0.004, 0.004, 0.005)
+    D['feather_kinds'] = [(0.80, 0.50, 0.8, grey, grey, grey, 0.0, k3), (0.66, 0.66, 2.6, k1, k2, k3, 0.2, k3), (0.84, 0.72, 2.8, k1, k2, k3, 0.2, k3), (0.80, 0.55, 2.0, k1, k2, k3, 0.2, k3)]
+    D['moves'] = dict(look=0.60, looks=((0.05, 0.16, 1.0), (0.17, 0.30, -0.5), (0.36, 0.50, 0.7), (0.52, 0.58, -0.9), (0.66, 0.84, -0.3)), idle=6.0, peckT=2.4, peck=0.75, drop=0.012, bob=0.10, flap=0.80, up=0.08, glide=0.20, roost=0.0)
+    return _bird(t)
+
+def _bird(t):
+    t.D['wild'] = dict(bones=wing_bird_bones, pieces=wing_bird_pieces, cards=wing_bird_cards, frames=wing_bird_frames, atlas=lambda name, D: feather_atlas(name, kinds=[plain_feather(*k) for k in D['feather_kinds']]), cards_all=True, smooth=5, even=4,
+                       gates={'tail_fan.L': lambda P: np.ones(len(P), bool), 'tail_fan.R': lambda P: np.ones(len(P), bool)}, hidden=('wing1.L', 'wing1.R'), box_without=('wing', ))
+    return t
+
+def plain_feather(wide, shoulder, sharp, base, edge, shaft, pen, pcol):
+    return (lambda t: wide * np.clip(3.2 * t, 0, 1) ** 0.6 * np.sqrt(np.clip(1 - (((t - shoulder) / (1 - shoulder)).clip(0, None)) ** max(sharp, 1.2), 0, 1)), base, edge, shaft, pen, pcol)
+
+def bird_axes(D):
+    """Forward along the back, and out of the back, for the standing bird (Blender frame)."""
+    a = D['bird']['tilt']; return np.array([0.0, -math.cos(a), math.sin(a)]), np.array([0.0, math.sin(a), math.cos(a)])
+
+def wing_joints(D, sx):
+    w = D['bird']['wing']; fwd, nrm = bird_axes(D); x, f, z = w['at']; L = w['L']; T = sum(L); p = Bv((sx * x, f, z)); out = [p]
+    for l, q in zip(L, (-0.045, 0.085, -0.03)): p = p + X3 * sx * l + fwd * q * T; out.append(p)
+    return out
+
+def wing_weight(D, sx):
+    J = [abs(p[0]) for p in wing_joints(D, sx)]; s = 'L' if sx > 0 else 'R'; w1, w2 = 0.12 * (J[3] - J[0]), 0.09 * (J[3] - J[0])
+    def f(x):
+        a = smooth01((abs(x) - J[1] + w1) / (2 * w1)); b = smooth01((abs(x) - J[2] + w2) / (2 * w2)); return [('wing%d.%s' % (i, s), float(v)) for i, v in ((1, 1 - a), (2, a * (1 - b)), (3, a * b)) if v > 0.001]
+    return f
+
+def wing_bird_bones(D):
+    b = D['bird']; n = D['neck']; O = D['head']['O']; L = D['leg']; p = L['pts']; hip = Bv(b['hip']); ch = Bv(b['chest']); tl = b['tail']; fwd, nrm = bird_axes(D)
+    N = [B(0, r[0], r[1]) for r in n]; bones = [('root', (0, 0, 0), (0, -0.25 * b['size'], 0), None, False), ('hips', tuple(hip), tuple(Bv(b['rump'])), 'root', True), ('spine', tuple(hip), tuple(ch), 'hips', True)]
+    m = N[0]; seq = [m, N[1], N[-2] if len(N) > 4 else N[2], B(0, O[0], O[1])]; bones += [('neck%d' % (i + 1), seq[i], seq[i + 1], 'spine' if i == 0 else 'neck%d' % i, True) for i in range(3)]
+    bones += [('head', B(0, O[0], O[1]), B(0, *D['muzzle']), 'neck3', True), ('tail1', B(0, *tl[0]), B(0, *tl[1]), 'hips', True)]
+    for sx, s in ((1, 'L'), (-1, 'R')):
+        x = sx * L['x']; J = wing_joints(D, sx); t0, t1 = Bv((sx * 0.012 * b['size'], *tl[0])), Bv((sx * 0.05 * b['size'], *tl[1]))
+        bones += [('tail_fan.' + s, tuple(t0), tuple(t1), 'tail1', True), ('fold.' + s, tuple(J[0]), tuple(J[0] - fwd * 0.3 * b['size']), 'spine', True)] + [('wing%d.%s' % (i + 1, s), tuple(J[i]), tuple(J[i + 1]), 'spine' if i == 0 else 'wing%d.%s' % (i, s), True) for i in range(3)]
+        bones += [('thigh.' + s, B(x, *p[0]), B(x, *p[1]), 'hips', True), ('shin.' + s, B(x, *p[1]), B(x, *p[2]), 'thigh.' + s, True), ('shank.' + s, B(x, *p[2]), B(x, *p[3]), 'shin.' + s, True), ('toes.' + s, B(x, *p[3]), B(x, p[3][0] + b['toe'] * 0.75, 0.0), 'shank.' + s, True)]
+    return bones
+
+def wing_line(D, sx):
+    """The open wing's front edge and the depth of its covert part at u = 0 (shoulder) .. 1 (hand's end)."""
+    w = D['bird']['wing']; fwd, nrm = bird_axes(D); J = wing_joints(D, sx); C = w['chord']; X = np.array([0.0, *np.cumsum(w['L'])]) / sum(w['L'])
+    P = lambda u: np.array([np.interp(u, X, [j[k] for j in J]) for k in range(3)]); cv = lambda u: C * float(np.interp(u, (0, 0.25, 0.6, 0.85, 1.0), (0.62, 0.56, 0.47, 0.33, 0.13)))
+    return P, cv, fwd, nrm
+
+def wing_bird_pieces(aid, D, lo):
+    b = D['bird']; w = b['wing']; out = []; O, ax, nr = head_frame(D['head']); hpB = lambda sa, ta, x=0.0: Bv((x, *(O + ax * sa + nr * ta))); bl = b['bill']; st = []
+    for i in range(7):                                                           # the bill: deep, arched, the tip hooked down
+        u = i / 6; sa = bl['s'] + bl['L'] * (u - 0.35 * bl['hook'] / bl['L'] * u ** 4); ta = -0.004 * D['head']['L'] / 0.05 * u - bl['hook'] * u ** 3; d = unit(Bv((0, *(ax - nr * 1.6 * bl['hook'] / bl['L'] * u * u)))); q = (1 - u ** 1.9) ** 0.85
+        st.append((hpB(sa, ta), X3, unit(np.cross(d, X3)), bl['w'] * (1 - u) ** 0.75 + 0.0005, bl['h'][0] * q + 0.0006, bl['h'][1] * q * (1 - 0.35 * u) + 0.0006, 0.85, 0.85, 0.8))
+    out.append(('beak',) + loft(st, 10) + ('bill', 'head'))
+    for sx, sd in ((1, 'L'), (-1, 'R')):
+        ball, lid = eye_meshes(D['eyes'], sx); out.append(('eye_' + sd,) + ball + ('eye', 'head')); out.append(('lid_' + sd,) + lid + ('coat', 'head'))
+        f, z = D['leg']['pts'][-1]; x = sx * D['leg']['x']; base = Bv((x, f, z * 0.7)); V, F = [], []; tr = b['toer']
+        for a, q in ((-0.50, 0.88), (0.0, 1.0), (0.42, 0.84), (math.pi, 0.62)):       # three toes forward, one back, each with a curved claw
+            dr = np.array([math.sin(a) * sx, -math.cos(a), 0.0]); Lt = b['toe'] * q; pts = [base, base + dr * Lt * 0.35 + Z3 * (tr * 1.35 - base[2] + tr * 0.4), np.array([0, 0, tr * 0.95]) + (base + dr * Lt * 0.8) * np.array([1, 1, 0]), np.array([0, 0, tr * 0.9]) + (base + dr * Lt) * np.array([1, 1, 0]), np.array([0, 0, tr * 0.25]) + (base + dr * (Lt + b['claw'])) * np.array([1, 1, 0])]
+            v_, f_ = tube_mesh(pts, [tr * 1.25, tr * 1.1, tr, tr * 0.75, tr * 0.12], 5, 1); o = len(V); V += v_; F += [tuple(i + o for i in g) for g in f_]
+        out.append(('toes_' + sd, V, F, 'foot', 'toes.' + sd))
+        fo = b['fold']; out.append(('fold_' + sd,) + fold_shell(D, sx) + ('coat', 'fold.' + sd))
+        P, cv, fwd, nrm = wing_line(D, sx); nu, nv = 9, 4; G = np.zeros((nv + 1, nu + 1, 3)); th = []
+        for i in range(nu + 1):
+            u = i / nu * 1.02 - 0.10 * (1 - i / nu); base = P(max(u, 0.0)) + X3 * sx * min(u, 0.0) * sum(w['L']); c = cv(max(u, 0.0)); T = w['thick'] * (1.15 - 0.75 * max(u, 0.0)); th.append(T)
+            for j in range(nv + 1): v = j / nv; G[j, i] = base - fwd * (c * v - T * 0.4) + nrm * (0.16 * c * math.sin(math.pi * v ** 0.75) - 0.02 * c)
+        wt = wing_weight(D, sx); out.append(('wing_' + sd,) + wing_sheet(G, th) + ('coat', lambda Q, wt=wt: [wt(p[0]) for p in Q]))
+    return out
+
+def wing_sheet(G, th):
+    """A thin wing part: round and thick at the front edge, sharp behind."""
+    nv, nu = G.shape[0] - 1, G.shape[1] - 1; V = []; F = []; nr = np.zeros_like(G)
+    for j in range(nv + 1):
+        for i in range(nu + 1): a = G[min(j + 1, nv), i] - G[max(j - 1, 0), i]; b_ = G[j, min(i + 1, nu)] - G[j, max(i - 1, 0)]; n = np.cross(a, b_); nr[j, i] = unit(n if n[2] > 0 else -n)
+    for sg in (1, -1):
+        for j in range(nv + 1):
+            for i in range(nu + 1): v = j / nv; V.append(G[j, i] + sg * nr[j, i] * th[i] * (0.10 + 0.40 * math.sin(math.pi * min(1.0, 0.18 + 0.82 * v)) * (1 - 0.6 * v) * 1.6))
+    N = (nu + 1) * (nv + 1); at = lambda s, j, i: s * N + j * (nu + 1) + i
+    for j in range(nv):
+        for i in range(nu): F += [(at(0, j, i), at(0, j, i + 1), at(0, j + 1, i + 1), at(0, j + 1, i)), (at(1, j, i), at(1, j + 1, i), at(1, j + 1, i + 1), at(1, j, i + 1))]
+    for i in range(nu): F += [(at(0, 0, i), at(1, 0, i), at(1, 0, i + 1), at(0, 0, i + 1)), (at(0, nv, i), at(0, nv, i + 1), at(1, nv, i + 1), at(1, nv, i))]
+    for j in range(nv): F += [(at(0, j, 0), at(0, j + 1, 0), at(1, j + 1, 0), at(1, j, 0)), (at(0, j, nu), at(1, j, nu), at(1, j + 1, nu), at(0, j + 1, nu))]
+    return V, F
+
+def fold_shell(D, sx):
+    """The folded wing's body: a long leaf on the flank, blunt at the shoulder, narrowing over the rump."""
+    fo = D['bird']['fold']; fwd, nrm = bird_axes(D); c = Bv((sx * fo['c'][0], fo['c'][1], fo['c'][2])); rx, rl, rh = fo['r']; st = []
+    for i in range(9):
+        v = i / 8; s = 1 - 2 * v; q = math.sin(math.pi * (0.06 + 0.88 * v ** 0.80)) ** 0.62 * (1 - 0.45 * v * v); p = c + fwd * s * rl + nrm * (0.10 * rh - 0.35 * rh * v * v + 0.30 * rh * v) - X3 * sx * rx * (0.55 * (2 * v - 0.8) ** 2)
+        st.append((p, X3, nrm, rx * q, rh * q, rh * q, 0.9, 0.9, 0.9))
+    return loft(st, 12)
+
+def wing_bird_cards(aid, D):
+    b = D['bird']; w = b['wing']; rng = np.random.default_rng(9); out = []; fwd, nrm = bird_axes(D); size = b['size']
+    for sx, sd in ((1, 'L'), (-1, 'R')):
+        P, cv, _, _ = wing_line(D, sx); wt = wing_weight(D, sx); X = np.cumsum(w['L']) / sum(w['L']); T = sum(w['L']); C = w['chord']; ns, np_ = w['ns'], w['np']; lift = 0.0009 * size / 0.27
+        for k in range(ns):                                                      # secondaries: from the body to the wrist
+            u = -0.02 + (X[1] + 0.02) * (k + 0.5) / ns; r = P(max(u, 0)) - fwd * cv(max(u, 0)) * 0.66 + nrm * (0.02 * C + lift * (k % 2)); L = C * (0.60 - 0.10 * abs(2 * u - 0.7)) ; d = unit(-fwd + X3 * sx * (0.02 + 0.16 * u))
+            pts = [r + d * L * v - nrm * 0.075 * L * v * v for v in np.linspace(0, 1, 3)]; out.append(card(pts, [unit(X3 * sx + fwd * 0.10 * u + nrm * 0.10)] * 3, [T * X[1] / ns * 0.88] * 3, 2, FEATHER_COLS) + (wt(P(max(u, 0))[0]),))
+        for k in range(np_):                                                     # primaries: fanned out from the hand
+            q = (k + 0.5) / np_; u = X[1] + (1 - X[1]) * (0.04 + 0.94 * q); a = math.radians(14 + (66 if w['finger'] else 62) * q ** 1.05); d = unit(-fwd * math.cos(a) + X3 * sx * math.sin(a)); L = w['prim'] * ((0.74 + 0.30 * math.sin(math.pi * (0.10 + 0.72 * q))) if w['finger'] else (0.72 + 0.32 * math.sin(math.pi * (0.12 + 0.56 * q))))
+            r = P(u) - fwd * cv(u) * (0.62 - 0.35 * q) + nrm * (0.012 * C + lift * (k % 2)); acr = unit(np.cross(d, nrm)); acr = acr * (1 if acr @ X3 * sx > 0 else -1)
+            hw = w['prim'] * (0.092 if w['finger'] else 0.110); curl = (0.10 if w['finger'] else 0.0) * q
+            pts = [r + d * L * v + nrm * L * (curl * v * v - 0.03 * v) for v in np.linspace(0, 1, 4)]; out.append(card(pts, [unit(acr + nrm * 0.10)] * 4, [hw * 1.1, hw * 1.15, hw * 0.80, hw * 0.62] if w['finger'] else [hw * 0.9, hw, hw, hw * 0.85], 1, FEATHER_COLS) + ([('wing3.' + sd, 1.0)],))
+        for row, (vv, ln, n_) in enumerate(((0.95, 0.25, 9),)):                   # greater coverts over the roots of the flight feathers
+            for k in range(n_):
+                u = 0.03 + 0.86 * (k + 0.5) / n_; r = P(u) - fwd * cv(u) * 0.70 + nrm * (0.13 * cv(u) + 0.10 * w['thick']); L = C * ln * (1.1 - 0.4 * u); d = unit(-fwd + X3 * sx * (0.05 + 0.30 * u ** 2) - nrm * 0.30)
+                out.append(card([r + d * L * v for v in (0, 0.5, 1)], [unit(X3 * sx + nrm * 0.12)] * 3, [T * 0.86 / n_ * 0.78] * 3, 3, FEATHER_COLS) + (wt(r[0]),))
+        fo = b['fold']; c = Bv((sx * fo['c'][0], fo['c'][1], fo['c'][2])); rx, rl, rh = fo['r']; tag = [('fold.' + sd, 1.0)]
+        for k in range(5):                                                       # folded: the long primaries towards the tail, the secondaries over them
+            r = c - fwd * rl * (0.30 + 0.09 * k) + nrm * rh * (-0.42 + 0.10 * k) + X3 * sx * rx * (0.50 - 0.05 * k); d = unit(-fwd * 1.0 + nrm * 0.05 - X3 * sx * 0.10); L = fo['prim'] * (1 - 0.10 * k)
+            out.append(card([r + d * L * v + X3 * sx * rx * 0.25 * math.sin(math.pi * v) for v in np.linspace(0, 1, 3)], [unit(nrm + X3 * sx * 0.25)] * 3, [rh * 0.26, rh * 0.27, rh * 0.22], 1, FEATHER_COLS) + (tag,))
+        for k in range(5):
+            r = c - fwd * rl * (0.02 + 0.13 * k) + nrm * rh * (-0.48 + 0.24 * k) + X3 * sx * rx * (0.98 - 0.13 * abs(k - 1.2)); d = unit(-fwd + nrm * (0.10 - 0.06 * k) - X3 * sx * (0.10 + 0.02 * k)); L = rl * (1.02 - 0.03 * k)
+            out.append(card([r + d * L * v + X3 * sx * rx * 0.12 * math.sin(math.pi * v) for v in np.linspace(0, 1, 3)], [unit(nrm + X3 * sx * (0.10 + 0.12 * k))] * 3, [rh * 0.32, rh * 0.34, rh * 0.30], 2, FEATHER_COLS) + (tag,))
+    tl = b['tail']; r0 = Bv((0, *tl[0])); td = unit(Bv((0, *tl[1])) - r0); Lt = np.linalg.norm(Bv((0, *tl[1])) - r0) * 1.10; tn = unit(np.cross(td, X3)); tn = tn if tn[2] > 0 else -tn
+    for k in range(2 * b['tailn'] - 1):                                             # tail feathers: closed at rest, spread by the two fan bones
+        q = (k - (b['tailn'] - 1)) / (b['tailn'] - 1); a = 0.13 * q; d = unit(td * math.cos(a) + X3 * math.sin(a)); r = r0 + X3 * q * b['tailw'] * 0.8 - tn * (0.010 * abs(q) * size + 0.0010 * k * size) - td * 0.05 * size
+        W_ = [('tail1', 1 - abs(q)), ('tail_fan.' + ('L' if q > 0 else 'R'), abs(q))] if abs(q) > 0.01 else [('tail1', 1.0)]; L = (Lt + 0.05 * size) * (1 - 0.10 * abs(q) ** 2)
+        out.append(card([r + d * L * v - tn * 0.02 * L * v * v for v in np.linspace(0, 1, 3)], [unit(np.cross(tn, d)) if False else unit(X3 - tn * 0.25 * q)] * 3, [b['tailw'] * 0.7, b['tailw'], b['tailw'] * 0.95], 1, FEATHER_COLS) + (W_,))
+    if b.get('ruff'):                                                            # the white ruff of loose feathers round the root of the bare neck
+        R = b['ruff']; st = chain_stations(D['neck'], 3); i = int(R['at'] * (len(st) - 1)); c, _, sz, wd, ht, hb = st[i][:6]; dn = unit(st[0][0] - st[2][0])
+        for lay in (0, 1):
+            for k in range(R['n']):
+                az = 2 * math.pi * (k + 0.5 * lay) / R['n']; rad = X3 * math.sin(az) + sz * math.cos(az); r = c + X3 * math.sin(az) * wd * 0.95 + sz * math.cos(az) * (ht if math.cos(az) > 0 else hb) * 0.95 - dn * 0.014 * lay; L = R['L'] * (0.85 + 0.3 * rng.random())
+                out.append(card([r + unit(dn * (0.25 + 0.95 * v) + rad * (R['out'] + 0.35)) * L * v for v in (0, 0.5, 1)], [unit(np.cross(rad, dn))] * 3, [R['w'] * 0.6, R['w'], R['w'] * 0.8], 0, FEATHER_COLS) + ([('neck1', 0.6), ('spine', 0.4)],))
+    return [('feather', out)]
+
+def flat_of(name, key, rough):
+    return lambda D: flat_material(name, D['bird'][key], rough, 0.35, 60.0 / D['bird']['size'])
+WILD_MATS.update(bill=flat_of('bill', 'bill_col', 0.38), foot=flat_of('foot', 'foot_col', 0.6))
+
+BIRD_LEG = dict(followh=0.35, canflexh=-0.95, footflexh=-0.9, heelh=0.75, canrollh=-0.35, dutyh=0.62, lifth=0.20, ease=0.6)
+
+def wing_bird_frames(aid, name, sk, D):
+    """Movement of the vulture and the crow; frames carry the bones' sizes too (which pair of wings is out)."""
+    sp = SPEC[aid]; M = D['moves']; b = D['bird']; size = b['size']; k = size; rest = sk.world({}); fwd, nrm = bird_axes(D); A = b['tilt']; out = []; NK = ['neck1', 'neck2', 'neck3', 'head']
+    v, T = sp.get(name, (0.0, {'idle': M['idle'], 'peck': M['peckT'], 'takeoff': 1.2 if size > 0.5 else 0.8}.get(name))); n = int(round(T * FPS)); T = n / FPS; g = dict(BIRD_LEG); fly = name in ('fly', 'glide', 'takeoff')
+    if name == 'peck':
+        W0 = sk.world({'hips': pitch(M['peck'])}, {'hips': tuple(sk.rest['hips'][:3, :3].T @ np.array([0, 0.03 * k, -M['drop']]))}); toe = sk.tail(rest, 'toes.L'); tgt = np.array([0.0, toe[1] - 0.24 * k, 0.010 * k]); nose = chain_to(sk, W0['spine'], NK, tgt, 0.15)
+    LVL = np.array([0.30, -0.25, -0.35, -0.25]) if size > 0.5 else np.array([0.10, -0.08, -0.16, -0.16])                                    # the neck drawn in, the bill level, in flight
+    def flight(ph, amp, off, bend, Q, S_, o, sweep=0.0, still=0.0):
+        """One moment of flight: o 0 (standing) .. 1 (flying)."""
+        th = amp * math.cos(ph) + off; dn = math.sin(ph); up = max(0.0, -dn)                 # ph 0: wings highest; the first half is the down stroke
+        for s in 'LR':
+            sg = 1 if s == 'L' else -1; f1 = th; f2 = amp * 0.42 * (math.cos(ph - 0.75) - math.cos(ph)) * 1.0 - bend * 0.35; f3 = amp * 0.55 * (math.cos(ph - 1.35) - math.cos(ph - 0.35)) + (0.10 if size > 0.5 else 0.0)
+            back = 0.42 * up * (amp > 0.2) + bend * 0.55 + sweep
+            Q['wing1.' + s] = qmul(about(sk, 'wing1.' + s, fwd, sg * f1), qmul(about(sk, 'wing1.' + s, nrm, sg * (back * 0.35 + sweep)), about(sk, 'wing1.' + s, X3, -0.12 * dn * (amp > 0.2) * 1.0)))
+            Q['wing2.' + s] = qmul(about(sk, 'wing2.' + s, fwd, sg * f2), about(sk, 'wing2.' + s, nrm, -sg * back * 0.55)); Q['wing3.' + s] = qmul(about(sk, 'wing3.' + s, fwd, sg * f3), about(sk, 'wing3.' + s, nrm, sg * back * 0.95))
+            Q['tail_fan.' + s] = about(sk, 'tail_fan.' + s, nrm, -sg * b['tailfan'] * o)
+    for i in range(n):
+        t = i / (n if name not in ONCE else n - 1); ph = 2 * math.pi * t; Q, Lc, Sc = {}, {}, {}; loc = np.zeros(3); S1 = lambda c, w: math.exp(-((((t - c + 0.5) % 1.0) - 0.5) / w) ** 2); op = 0.0; legs = 'ground'; g['off'] = None; tl = 0.0; tls = 0.0
+        if name in ('walk', 'hop'):
+            if name == 'walk':
+                g.update(dutyh=0.62); g['off'] = {'L': 0.0, 'R': 0.5}; loc = np.array([0.045 * k * math.sin(ph), 0, 0.014 * k * math.cos(2 * ph + 0.6) - 0.02 * k]); Q['hips'] = qmul(roll_(0.07 * math.sin(ph)), side(0.07 * math.sin(ph))); Q['spine'] = side(-0.05 * math.sin(ph))
+                u = (2 * t) % 1.0; e = (u / 0.7) if u < 0.7 else 1 - (u - 0.7) / 0.3; e = (smooth01(e) - 0.5) * M['bob'] * 2; Q['neck1'] = pitch(-e * 1.3); Q['neck2'] = pitch(e * 0.5); Q['neck3'] = pitch(e * 1.2); Q['head'] = pitch(-e * 0.4)
+            else:
+                g.update(dutyh=0.42, lifth=0.30); g['off'] = {'L': 0.0, 'R': 0.05}; air = math.sin(math.pi * max(0.0, (t - 0.42) / 0.58)); cr = math.sin(math.pi * min(1.0, t / 0.42)); loc = np.array([0, 0, k * (0.13 * air - 0.05 * cr)]); Q['hips'] = pitch(0.10 * air - 0.02 + 0.10 * cr); Q['neck1'] = pitch(-0.08 * air - 0.08 * cr); Q['head'] = pitch(-0.06 * air); tl = -0.12 * air
+            tls = 0.05 * math.sin(ph)
+        elif name == 'idle':
+            br = math.sin(4 * ph); loc = np.array([0.010 * k * math.sin(ph), 0, 0.002 * k * br]); Q['hips'] = roll_(0.03 * math.sin(ph)); Q['spine'] = pitch(0.010 * br); lk = tlt = 0.0
+            for a, c, q in M['looks']: e = smooth01((t - a) / (0.10 / T * 1.6)) * (1 - smooth01((t - c) / (0.10 / T * 1.6))); lk += q * e; tlt += abs(q) * e
+            Q['neck1'] = pitch(0.03 * tlt); Q['neck2'] = side(lk * M['look'] * 0.35); Q['neck3'] = side(lk * M['look'] * 0.35); Q['head'] = qmul(side(lk * M['look'] * 0.9), roll_(0.20 * lk)); fl = S1(0.62, 0.012) + S1(0.65, 0.012); tl = 0.12 * (S1(0.34, 0.02) + S1(0.37, 0.02)) * (size < 0.5)
+            for s in 'LR': Q['fold.' + s] = about(sk, 'fold.' + s, X3, 0.05 * fl)
+        elif name == 'peck':
+            N_ = 3 if size < 0.5 else 1; tug = 0.0
+            if N_ == 3: u = (t / 0.78 * 3) % 1.0; e = (smooth01(u / 0.28) - smooth01((u - 0.40) / 0.45)) if t < 0.78 else 0.0; e = max(e, 0.42 * (1 - smooth01((t - 0.80) / 0.08) * (1 - smooth01((t - 0.93) / 0.07)))) if True else e
+            else: e = smooth01(t / 0.13) * (1 - smooth01((t - 0.74) / 0.16)); tug = e * smooth01((t - 0.15) / 0.05) * max(0.0, math.sin(2 * math.pi * 7 * t)) ** 2     # the vulture tears: bill down, pulls back
+            Q['hips'] = pitch(M['peck'] * (e - 0.10 * tug)); loc = np.array([0, 0.03 * k * e + 0.05 * k * tug, -M['drop'] * e]); a = nose * e + tug * np.array([-0.25, -0.12, 0.10, 0.22])
+            for q, nb in enumerate(NK): Q[nb] = pitch(a[q])
+            Q['head'] = qmul(Q['head'], side(0.25 * tug * math.sin(ph * 3))); tl = -0.15 * e; lk = 0.5 * (smooth01((t - 0.86) / 0.03) - smooth01((t - 0.93) / 0.04)); Q['neck3'] = qmul(Q['neck3'], side(lk))
+        elif name in ('fly', 'glide'):
+            op = 1.0; legs = 'tuck'
+            if name == 'fly': flight(ph, M['flap'], M['up'], 0.10, Q, Sc, 0.55); loc = np.array([0, 0, 0.035 * k * -math.sin(ph) * 1.0]); body = 0.06 * math.sin(ph + 0.6)
+            else: flight(0.0, 0.0, M['glide'] + 0.02 * math.sin(2 * ph), 0.06, Q, Sc, 1.0); loc = np.array([0, 0, 0.02 * k * math.sin(ph)]); body = 0.0; Q['root_roll'] = 0.05 * math.sin(ph)
+            Q['hips'] = qmul(pitch(A * 0.93 + body), roll_(Q.pop('root_roll', 0.0)))
+            for q, nb in enumerate(NK): Q[nb] = pitch(LVL[q] - (body if q == 0 else 0.0))
+            if name == 'glide': Q['head'] = qmul(Q['head'], side(0.35 * math.sin(ph + 0.7))); tls = 0.10 * math.sin(ph + 1.0)
+        elif name == 'takeoff':                                                   # crouch, spring, three beats; the last moment is the first of 'fly'
+            cr = smooth01(t / 0.16) * (1 - smooth01((t - 0.20) / 0.10)); o = smooth01((t - 0.20) / 0.45); op = smooth01((t - 0.14) / 0.14); legs = 'ground' if t < 0.27 else 'tuck'; beats = 3; w0 = max(0.0, (t - 0.25) / 0.75); pp = 2 * math.pi * beats * w0
+            flight(pp, M['flap'] * (1.15 - 0.15 * o) * op, M['up'] + 0.15 * (1 - o), 0.10, Q, Sc, 0.55 * op, sweep=1.0 * (1 - op)); body = 0.06 * math.sin(pp + 0.6) * o
+            Q['hips'] = pitch(A * 0.93 * o + 0.18 * cr + body); loc = np.array([0, 0.02 * k * cr, -0.13 * k * cr + 0.12 * k * math.sin(math.pi * smooth01((t - 0.24) / 0.5)) + 0.035 * k * -math.sin(pp) * o])
+            for q, nb in enumerate(NK): Q[nb] = pitch(LVL[q] * o - (0.18 * cr + body if q == 0 else 0.0))
+        for s in 'LR': q = max(op, 0.001); Sc['wing1.' + s] = (q,) * 3; Sc['fold.' + s] = (max(1 - op, 0.001),) * 3
+        Q['tail1'] = qmul(side(tls), pitch(tl)); Lc['hips'] = tuple(sk.rest['hips'][:3, :3].T @ loc); W = sk.world(Q, Lc)
+        for s in 'LR':
+            names = ('thigh.' + s, 'shin.' + s, 'shank.' + s, 'toes.' + s)
+            if legs == 'ground': p = (t - g['off'][s]) % 1.0 if g['off'] else None; limb(sk, Q, W, rest, (None,) + names, p, g, v * T * g['dutyh'], False, Lc)
+            else:
+                e = smooth01((t - 0.27) / 0.30) if name == 'takeoff' else 1.0; W2 = dict(W)
+                for nb, d1 in zip(names, ((0, -0.75, -0.50), (0, 1.0, -0.16), (0, 1.0, 0.05), (0, 1.0, -0.12))): sk.aim(Q, W2, nb, d1); W2.update(sk.world(Q, Lc))
+                if e < 1:                                                         # from the last push on the ground into the tuck
+                    for nb in names: q0, q1 = out[lastg][0][nb], Q[nb]; q = q0 * (1 - e) + q1 * e * (1 if q0 @ q1 > 0 else -1); Q[nb] = q / np.linalg.norm(q)
+        if legs == 'ground': lastg = i
+        out.append((Q, Lc, Sc))
+    return out, name not in ONCE, v
+
+WILD.update(vulture=vulture_tab, crow=crow_tab)
 
 # ================================================================ build
 def mesh_from(name, V, F, recalc=False):
@@ -1185,14 +2152,23 @@ def join(obs):
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); return obs[0]
 
-def remesh_body(parts, voxel, smooth=8):
+def remesh_body(parts, voxel, smooth=8, even=0):
     obs = [mesh_from(nm, V, F) for nm, V, F in parts]
     body = join(obs)
     m = body.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel; m.use_smooth_shade = True
-    s = body.modifiers.new('sm', 'LAPLACIANSMOOTH'); s.iterations = smooth; s.lambda_factor = 0.6; s.use_volume_preserve = True
+    if not even: s = body.modifiers.new('sm', 'LAPLACIANSMOOTH'); s.iterations = smooth; s.lambda_factor = 0.6; s.use_volume_preserve = True
     apply_mods(body)
+    if even: smooth_even(body, even)
     for p in body.data.polygons: p.use_smooth = True
     return body
+
+def smooth_even(ob, rounds):
+    """Smooth a closed skin without shrinking it (a step in, a step out), quick on a big mesh."""
+    me = ob.data; n = len(me.vertices); V = np.empty(n * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3)
+    E = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get('vertices', E); a, b = E.reshape(-1, 2).T; cnt = np.maximum(np.bincount(a, minlength=n) + np.bincount(b, minlength=n), 1)
+    for _ in range(rounds):
+        for f in (0.60, -0.62): V += f * (np.stack([np.bincount(a, V[b, j], n) + np.bincount(b, V[a, j], n) for j in range(3)], 1) / cnt[:, None] - V)
+    me.vertices.foreach_set('co', V.ravel()); me.update()
 
 def decimate_to(ob, tris_target):
     """Collapse-decimate to exactly tris_target triangles where the collapse allows it (the ratio is refined a few
@@ -1232,7 +2208,7 @@ def fix_slivers(ob, min_deg=12.0, rounds=3):
     left = sum(1 for f in bm.faces if len(f.verts) == 3 and thin(f))
     bm.to_mesh(ob.data); bm.free(); ob.data.update(); return left
 
-def bone_weights(ob, arm, rigid=None, sides=True, smooth=6, damp=None):
+def bone_weights(ob, arm, rigid=None, sides=True, smooth=6, damp=None, gates=None):
     """Vertex groups from the distance to each deform bone, scaled by the flesh round the bone (so a thick torso does not
     pull the legs and a thin leg does not pull the belly); leg bones only on their own side; tail bones only behind; neck
     bones only in front of the withers; ear bones only for the ears.  Then smoothed over the mesh's edges, 4 bones a vertex.
@@ -1247,6 +2223,8 @@ def bone_weights(ob, arm, rigid=None, sides=True, smooth=6, damp=None):
             sx = 1 if nm.endswith('.L') else -1; gate[P[:, 0] * sx < -0.004, i] = True
         if nm.startswith('tail'): gate[P[:, 1] < arm.data.bones['tail1'].head_local[1] - 0.01, i] = True
         if nm.startswith('ear.'): gate[:, i] = True
+        if nm.startswith(('seat', 'pin', 'wing', 'fold')) and gates is not None: gate[:, i] = True   # sockets and pieces with weights of their own
+        if gates and nm in gates: gate[gates[nm](P), i] = True
         if nm.startswith('neck') and 'neck1' in names: gate[P[:, 1] > arm.data.bones['neck1'].head_local[1] + 0.03, i] = True
     Dm[gate] = 1e9
     near = np.argmin(Dm, 1); rad = np.ones(nb) * 0.05
@@ -1272,7 +2250,8 @@ def bone_weights(ob, arm, rigid=None, sides=True, smooth=6, damp=None):
     out[out < 0.02] = 0; out /= np.maximum(out.sum(1, keepdims=True), 1e-9)
     if rigid:
         for vi, bn in rigid.items():
-            out[vi] = 0; out[vi, names.index(bn)] = 1.0
+            out[vi] = 0
+            for b_, w_ in ([(bn, 1.0)] if isinstance(bn, str) else bn): out[vi, names.index(b_)] += w_
     for i, b in enumerate(bones):
         vg = ob.vertex_groups.get(b.name) or ob.vertex_groups.new(name=b.name)
         for vi in np.nonzero(out[:, i] > 0.0)[0]: vg.add([int(vi)], float(out[vi, i]), 'REPLACE')
@@ -1281,8 +2260,8 @@ def build_animal(aid):
     sys.path.insert(0, ROOT); import props as P
     t0 = time.time(); sp = SPEC[aid]; P.reset(); sc = bpy.context.scene
     D = table(aid).D; bird = aid == 'chicken'
-    parts = body_parts(D); bones = bird_bones(D) if bird else quad_bones(D)
-    hi = remesh_body(parts, sp['voxel']); hi.name = aid + '_hi'
+    wild = D.get('wild') or {}; parts = body_parts(D) + (wild['parts'](D) if 'parts' in wild else []); bones = wild['bones'](D) if wild else bird_bones(D) if bird else quad_bones(D)
+    hi = remesh_body(parts, sp['voxel'], even=wild.get('even', 0)); hi.name = aid + '_hi'
     E = D['eyes']; co = np.empty(len(hi.data.vertices) * 3); hi.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
     pk = co[np.argmin(((co - np.asarray(Bv(E['c']))) ** 2).sum(1))] - unit(Bv(E['out'])) * 0.12 * E['r']
     E['c'] = (float(pk[0]), float(-pk[1]), float(pk[2]))                         # the eye centre just under the skin it sits in
@@ -1290,14 +2269,18 @@ def build_animal(aid):
     sculpt(hi, D['marks'], False)
     lo = hi.copy(); lo.data = hi.data.copy(); sc.collection.objects.link(lo); lo.name = aid + '_LOD0'
     sculpt(hi, D['marks'], True)
-    thin_spec = hen_thin(D) if bird else thin_parts(aid, D)
+    if 'attrs' in wild: wild['attrs'](hi, D); wild['attrs'](lo, D)
+    bpy.context.view_layer.update()
+    thin_spec = wild['pieces'](aid, D, lo) if wild else hen_thin(D) if bird else thin_parts(aid, D)
     thin = []
-    for nm, V, F, mk, bone in thin_spec:
+    for nm, V, F, mk, bone, *uv in thin_spec:
         ob = mesh_from(nm, V, F, recalc=True)
+        if uv:                                                                   # a cloth's own coordinates (only for its material)
+            l_ = ob.data.uv_layers.new(name='proc'); lv = np.zeros(len(ob.data.loops), np.int64); ob.data.loops.foreach_get('vertex_index', lv); l_.data.foreach_set('uv', np.array(uv[0], np.float32)[lv].ravel())
         for p in ob.data.polygons: p.use_smooth = True
         thin.append((ob, mk, bone))
     n_thin = sum(P.tris(o) for o, _, _ in thin)
-    cspec = cards_spec(aid, D); n_cards = sum(2 * len(c[1]) for _, cs in cspec for c in cs)
+    cspec = (wild['cards'](aid, D) if 'cards' in wild else cards_spec(aid, D)); n_cards = sum(2 * len(c[1]) for _, cs in cspec for c in cs)
     n_body = decimate_to(lo, sp['tris'] - n_thin - n_cards)
     if sp.get('slivers'): print('  slivers left %d' % fix_slivers(lo), flush=True)
     C = D['coat']; pts_col = (0.012, 0.010, 0.009)
@@ -1305,11 +2288,25 @@ def build_animal(aid):
             'hair': hair_material(pts_col), 'comb': flat_material('comb', (0.55, 0.03, 0.02), 0.45, 0.3, 500.0),
             'beak': flat_material('beak', (0.24, 0.19, 0.11), 0.35), 'tail': flat_material('tail', (0.07, 0.04, 0.02), 0.5, 0.3, 120.0),
             'wingtip': flat_material('wingtip', (0.10, 0.05, 0.022), 0.6, 0.3, 120.0), 'leg': flat_material('leg', (0.10, 0.10, 0.10), 0.5, 0.3, 600.0)}
+    if wild:
+        for _, mk, _ in thin:
+            if mk in WILD_MATS and mats.get(mk + '_done') is None: mats[mk] = WILD_MATS[mk](D); mats[mk + '_done'] = True
     for o in (hi, lo): o.data.materials.append(mats['coat'])
     rigid = {}; off = len(lo.data.vertices); nbody = off
+    if any(b == '@skin' for _, _, b in thin):                                     # pieces that lie on the skin move as the skin under them
+        arm0 = make_armature('for_weights', bones); wo = lo.copy(); wo.data = lo.data.copy(); sc.collection.objects.link(wo); bone_weights(wo, arm0, None, damp=D.get('damp'), gates=wild.get('gates'), smooth=wild.get('smooth', 6) + 10)
+        kd = mathutils.kdtree.KDTree(nbody); gn = {g.index: g.name for g in wo.vertex_groups}; wl = [[(gn[g.group], g.weight) for g in v.groups] for v in wo.data.vertices]
+        for v in wo.data.vertices: kd.insert(v.co, v.index)
+        kd.balance(); bpy.data.objects.remove(wo, do_unlink=True); bpy.data.objects.remove(arm0, do_unlink=True)
+    def skin_weights(ob): return lambda P: [wl[kd.find(p)[1]] for p in P]
+    off_pieces = []
     for ob, mk, bone in thin:
         ob.data.materials.append(mats[mk])
-        if bone:
+        if ob.name.startswith(('wing_', 'fold_')): off_pieces += [(i, 5.0 if ob.name.startswith('wing_') else 10.0) for i in range(off, off + len(ob.data.vertices))]
+        if bone == '@skin': bone = skin_weights(ob)
+        if callable(bone):
+            for i, wt in enumerate(bone([v.co for v in ob.data.vertices])): rigid[off + i] = wt
+        elif bone:
             for i in range(len(ob.data.vertices)): rigid[off + i] = bone
         off += len(ob.data.vertices)
     hi_thin = []
@@ -1317,23 +2314,25 @@ def build_animal(aid):
         c = ob.copy(); c.data = ob.data.copy(); sc.collection.objects.link(c); hi_thin.append(c)
     lo = join([lo] + [o for o, _, _ in thin]); hi = join([hi] + hi_thin)
     P.unwrap(lo, margin=0.004, angle=sp.get('uv_angle', 80))
-    res = sp['tex']; maps = bake_animal(lo, hi, res)
+    res = sp['tex']; away = wild.get('box_without'); maps = bake_animal(lo, hi, res, off_pieces) if away else bake_animal(lo, hi, res)
     bpy.data.objects.remove(hi, do_unlink=True)
     mat = P.game_material('M_' + aid, maps)
     me = lo.data
-    for u in [u for u in me.uv_layers if u.name != 'UVMap']: me.uv_layers.remove(u)
+    for u in [u.name for u in me.uv_layers if u.name != 'UVMap']: me.uv_layers.remove(me.uv_layers[u])
+    for a in ('along', 'trunk'):
+        if a in me.attributes: me.attributes.remove(me.attributes[a])
     me.materials.clear(); me.materials.append(mat)
     arm = make_armature(aid + '_skeleton', bones)
-    bone_weights(lo, arm, rigid, damp=D.get('damp'))
+    bone_weights(lo, arm, rigid, damp=D.get('damp'), **(dict(gates=wild.get('gates', {}), smooth=wild.get('smooth', 6)) if wild else {}))
     l1 = lo.copy(); l1.data = lo.data.copy(); sc.collection.objects.link(l1); l1.name = aid + '_LOD1'; l1.data.name = aid + '_LOD1'; lo.data.name = aid + '_LOD0'
-    decimate_to(l1, round(0.34 * P.tris(lo)))
+    decimate_to(l1, round((0.34 if not wild.get('cards_all') else 0.27) * P.tris(lo)))
     if cspec:                                                                    # alpha-cut hair / feather cards (LOD1: every other card)
         sys.path.insert(0, ROOT); import lib_scene as LS
         for grp, cs in cspec:
             if grp == 'hair': img = LS.hair_card_texture(aid + '_hair', color=(0.014, 0.011, 0.009), seed=21, W=512, H=512)
-            else: img = feather_atlas(aid + '_feathers')
+            else: img = wild['atlas'](aid + '_feathers', D) if 'atlas' in wild else feather_atlas(aid + '_feathers')
             cm = card_material(aid + '_' + grp, img, 0.45 if grp == 'hair' else 0.6)
-            for tgt, sub in ((lo, cs), (l1, cs[::2])):
+            for tgt, sub in ((lo, cs), (l1, cs if wild.get('cards_all') else cs[::2])):
                 cob, roots = cards_object(aid + '_' + grp, sub, cm); copy_root_weights(cob, roots, lo, nbody)
                 nm_, dn_ = tgt.name, tgt.data.name; join([tgt, cob]); tgt.name = nm_; tgt.data.name = dn_
     for o in (lo, l1):
@@ -1341,7 +2340,10 @@ def build_animal(aid):
     clips = make_clips(aid, arm, D)
     n0, n1 = P.tris(lo), P.tris(l1)
     os.makedirs(OUT, exist_ok=True); path = os.path.join(OUT, aid + '.glb')
-    pts = np.array([v.co for v in lo.data.vertices]); lo_, hi_ = pts.min(0), pts.max(0)
+    pts = np.array([v.co for v in lo.data.vertices]); span = float(np.ptp(pts[:, 0]))
+    if wild.get('box_without'):                                                  # a bird's place on the ground is that of its folded wings
+        gi = {g.index for g in lo.vertex_groups if g.name.startswith(wild['box_without'])}; pts = pts[[not any(g.group in gi and g.weight > 0.01 for g in v.groups) for v in lo.data.vertices]]
+    lo_, hi_ = pts.min(0), pts.max(0)
     entry = dict(id=aid, roster=sp['roster'], name=sp['name'], file='pipeline/out/animals/%s.glb' % aid, zones=sp['zones'],
                  size_m=[round(float(hi_[0] - lo_[0]), 2), round(float(hi_[1] - lo_[1]), 2), round(float(hi_[2]), 2)],
                  footprint_m=[round(float(hi_[0] - lo_[0]), 2), round(float(hi_[1] - lo_[1]), 2)], lod_tris=[n0, n1], texture_px=res,
@@ -1352,22 +2354,26 @@ def build_animal(aid):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=False, export_image_format='JPEG', export_jpeg_quality=88,
                               export_animations=True, export_animation_mode='ACTIONS', export_frame_step=1, export_anim_slide_to_zero=False,
                               export_optimize_animation_size=True, export_reset_pose_bones=True, export_skins=True, export_def_bones=True, export_yup=True)
+    if wild.get('box_without'): entry['span_m'] = round(span, 2)
     entry['bytes'] = os.path.getsize(path)
-    set_extras(path, entry)
+    set_extras(path, entry, wild.get('hidden', ()))
     print('animal %-8s LOD0 %5d LOD1 %5d tris (body %d, thin %d)  %d bones  clips %s  %.0f KB  %.0f s' % (aid, n0, n1, n_body, n_thin, len(entry['bones']), ','.join(clips), entry['bytes'] / 1024, time.time() - t0), flush=True)
     return entry
 
-def set_extras(path, entry):
+def set_extras(path, entry, hidden=()):
     import struct
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); rest = b[20 + n:]
     sc = J.setdefault('scenes', [{}])[J.get('scene', 0)]; sc.setdefault('extras', {})['rathayuga_animal'] = entry
+    for nd in J.get('nodes', []):
+        if nd.get('name') in hidden: nd['scale'] = [0.001] * 3                    # the rest pose shows a bird with folded wings
     for a in J.get('animations', []):
         m = entry['clips'].get(a.get('name'))
         if m: a.setdefault('extras', {}).update(m)
     js = json.dumps(J, separators=(',', ':')).encode(); js += b' ' * ((4 - len(js) % 4) % 4)
     open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack('<II', len(js), 0x4E4F534A) + js + rest)
 
-def bake_animal(lo, hi, res):
+def bake_animal(lo, hi, res, away=()):
+    """away: (vertex, metres to lift it) of parts that do not shade the rest (a bird's open and folded wings)."""
     sys.path.insert(0, ROOT); import props as P
     sc = bpy.context.scene; sc.cycles.samples = 4; out = {}
     for key, btype, nc in (('col', 'DIFFUSE', False), ('nrm', 'NORMAL', True), ('rgh', 'ROUGHNESS', True), ('ao', 'AO', True)):
@@ -1381,7 +2387,11 @@ def bake_animal(lo, hi, res):
         if sel: kw.update(cage_extrusion=0.012, max_ray_distance=0.035, normal_space='TANGENT')
         if btype == 'DIFFUSE': kw['pass_filter'] = {'COLOR'}
         sc.cycles.samples = 16 if btype == 'AO' else 4
+        if btype == 'AO':
+            for i, d in away: lo.data.vertices[i].co.z += d
         bpy.ops.object.bake(**kw)
+        if btype == 'AO':
+            for i, d in away: lo.data.vertices[i].co.z -= d
         for m in lo.data.materials: m.node_tree.nodes.remove(m.node_tree.nodes['_bake'])
     px = lambda im: np.array(im.pixels[:], dtype=np.float32).reshape(res, res, 4)
     col, ao, rgh = px(out['col']), px(out['ao']), px(out['rgh'])
@@ -1441,13 +2451,17 @@ def make_clips(aid, arm, D):
     sc = bpy.context.scene; sc.render.fps = FPS
     if arm.animation_data is None: arm.animation_data_create()
     for name in sp['clips']:
-        frames, loop, speed = clip_frames(aid, name, sk, D)
+        frames, loop, speed = (D['wild']['frames'] if 'wild' in D else clip_frames)(aid, name, sk, D)
         act = bpy.data.actions.new(name); act.use_fake_user = True
         n = len(frames)
+        if 'wild' in D:
+            meta.setdefault('_slip', {})[name] = foot_slip(sk, frames, speed)
+            if loop: frames = frames + frames[:1]; n += 1                          # the loop closes on its first pose, so it lasts exactly one stride
         for b in sk.names:
             if b == 'root': continue
-            for path, cnt, getter in (('rotation_quaternion', 4, lambda fr, b=b: fr[0].get(b, I4)), ('location', 3, lambda fr, b=b: np.asarray(fr[1].get(b, (0, 0, 0)), float))):
+            for path, cnt, getter in (('rotation_quaternion', 4, lambda fr, b=b: fr[0].get(b, I4)), ('location', 3, lambda fr, b=b: np.asarray(fr[1].get(b, (0, 0, 0)), float)), ('scale', 3, lambda fr, b=b: np.asarray(fr[2][b], float))):
                 if path == 'location' and b != 'hips': continue
+                if path == 'scale' and not (len(frames[0]) > 2 and b in frames[0][2]): continue
                 arr = np.array([getter(fr) for fr in frames], dtype=np.float32)
                 for k in range(cnt):
                     fc = act.fcurves.new('pose.bones["%s"].%s' % (b, path), index=k, action_group=b); fc.keyframe_points.add(n)
@@ -1455,9 +2469,34 @@ def make_clips(aid, arm, D):
                     fc.keyframe_points.foreach_set('interpolation', [1] * n); fc.update()
         act.frame_range = (0, n - 1)
         tr = arm.animation_data.nla_tracks.new(); tr.name = name; st = tr.strips.new(name, 0, act); tr.mute = True
-        meta[name] = dict(frames=n, seconds=round(n / FPS, 3), loop=loop, speed=round(speed, 3), fps=FPS)
+        meta[name] = dict(frames=n, seconds=round((n - ('wild' in D)) / FPS, 3), loop=loop, speed=round(speed, 3), fps=FPS)
     arm.animation_data.action = None
+    slip = meta.pop('_slip', {})
+    for name, mm in slip.items():
+        if meta[name]['speed'] > 0 and mm is not None: meta[name]['slip_mm'] = mm
+    if slip: print('    slip mm: %s' % ', '.join('%s %s' % x for x in slip.items() if x[1] is not None), flush=True)
     return meta
+
+def foot_slip(sk, frames, speed):
+    """How far (mm) a foot on the ground strays from the place it came down on when the body moves at the clip's speed; the
+    worst foot of the clip.  Standing clips: from its place at rest."""
+    feet = [n for n in sk.names if n.startswith(('front_foot', 'hind_foot', 'toes'))]; rest = sk.world({}); worst = 0.0; n = len(frames); W = [sk.world(Q, Lc) for Q, Lc, *_ in frames]
+    if not feet: return None
+    touched = False
+    for f in feet:
+        z0 = sk.tail(rest, f)[2]; P = np.array([sk.tail(w, f) for w in W]); size = sk.head(rest, 'hips')[2]; on = P[:, 2] < z0 + 0.002 * size
+        ground = P[:, 1] - speed * np.arange(n) / FPS; worst = max(worst, float(np.ptp(P[on, 0])) if on.any() else 0.0)
+        touched = touched or bool(on.any())
+        if on.all(): worst = max(worst, float(np.ptp(ground))); continue
+        if not on.any(): continue
+        st = int(np.argmax(~on)); run = []                                          # start in the air, then each time on the ground
+        for i in range(st, st + n + 1):
+            j = i % n
+            if on[j]: run.append(P[j, 1] - speed * i / FPS)
+            else:
+                if len(run) > 2: worst = max(worst, max(run) - min(run))
+                run = []
+    return round(float(worst) * 1000, 1) if touched else None
 
 def pulse(t, t0, w=0.02):
     """A quick flick round time t0 of a loop (0..1, wrapping)."""
