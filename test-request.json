@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzlie-ch15_the_elephant_screen_k-15-",
+   "file": "test_zzlie.mjs",
+   "env": {
+    "LIST": "ch15_the_elephant_screen_k,15,kaurava,oath/mercy/arjuna,loc_field_middle,supratika,cover,8*ch15_the_elephant_screen_p,15,pandava,oath/elephant/mercy/arjuna,loc_field_pandava_front,supratika,see_fall,8*ch14_the_eighth_day_p,14,pandava,charge/cut_off/the_turn,loc_gandhara_horse_k,obj_iravan_bier,see,8",
+    "FAR": "1",
+    "BEAST": "supratika"
+   }
+  }
+ ]
+}
