@@ -395,7 +395,7 @@
             "en": "Archers in the trees! Hold by Arjuna's chariot.",
             "hi": "पेड़ों में धनुर्धर! अर्जुन के रथ के पास टिको।"
           },
-          "params": { "seconds": 40, "stay_in_radius_m": 25 }
+          "params": { "until_down": "tree_archers", "seconds": 40, "stay_in_radius_m": 25 }
         }
       ],
       "next": "p_chitrasena"
