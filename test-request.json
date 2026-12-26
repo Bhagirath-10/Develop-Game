@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch11_the_armour_and_the_ea",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_the_armour_and_the_earrings:0:chapter=11/ch18_the_white_horse:0:chapter=18/ch11_the_sindhu_kings_raid:0:chapter=11,dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
