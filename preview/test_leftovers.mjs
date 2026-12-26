@@ -38,7 +38,7 @@ const DEAD = {
 // who has fallen and stays where he fell: from this stage on he lies there by his model (acting_rules.js), not only for the seconds of a line
 const LIE = {
   ch15_the_elephant_screen_k: { arjuna: ['bhagadatta', 'supratika'] }, ch15_the_elephant_screen_p: { arjuna: ['bhagadatta', 'supratika'] },
-  ch15_the_night_of_torches: { the_dart: ['ghatotkacha'] },
+  ch15_the_night_of_torches: { the_fall: ['ghatotkacha'] },
   ch16_the_sunken_wheel: { take_home: ['karna'] },
   ch16_the_search_at_the_lake_p: { after: ['duryodhana'] },
 };

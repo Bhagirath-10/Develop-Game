@@ -299,8 +299,8 @@
           "do": "spawn_npc",
           "id": "ghatotkacha",
           "npc": "npc_ghatotkacha",
-          "model": "forest_giant_warrior_dead",
-          "location": "loc_field_kaurava_front"
+          "model": "forest_giant_warrior",
+          "location": "loc_water_row_near"
         },
         {
           "do": "spawn_npc",
@@ -308,13 +308,6 @@
           "npc": "npc_duryodhana",
           "model": "warrior_prince",
           "location": "loc_field_middle"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "crushed",
-          "npc": "npc_s_padati",
-          "model": "wounded_soldier_group_4",
-          "location": "loc_field_kaurava_front"
         },
         {
           "do": "play_cutscene",
@@ -334,40 +327,78 @@
           "params": {
             "conversation": "c_ghatotkacha"
           }
+        }
+      ],
+      "next": "the_fall"
+    },
+    {
+      "id": "the_fall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "ghatotkacha"
         },
+        {
+          "do": "spawn_npc",
+          "id": "ghatotkacha",
+          "npc": "npc_ghatotkacha",
+          "model": "forest_giant_warrior_dead",
+          "location": "loc_water_row_near"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crushed_1",
+          "npc": "npc_s_padati",
+          "model": "soldier_wounded",
+          "location": "loc_water_row_near"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crushed_2",
+          "npc": "npc_s_padati",
+          "model": "soldier_lying",
+          "location": "loc_water_row_near"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crushed_3",
+          "npc": "npc_s_padati",
+          "model": "soldier_wounded",
+          "location": "loc_water_row_near"
+        }
+      ],
+      "objectives": [
         {
           "id": "get_clear",
           "type": "race",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.get_clear",
-            "en": "Get the chariot out from under the falling giant!",
-            "hi": "गिरते विशालकाय के नीचे से रथ निकालो!"
+            "en": "The giant has fallen. Drive the chariot out past him!",
+            "hi": "विशालकाय गिर चुका है। उसके पास से रथ निकाल ले जाओ!"
           },
-          "location": "loc_field_kaurava_front",
+          "location": "loc_chakravyuha_mouth",
           "radius_m": 20,
-          "time_limit_s": 12,
           "params": {
             "checkpoints": 2,
-            "by_chariot": true,
-            "cut_to_m": 507
+            "by_chariot": true
           }
         },
         {
           "id": "pull_men",
-          "type": "escort",
+          "type": "wait",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.pull_men",
-            "en": "Optional: pull crushed men of the Kaurava foot onto the chariot and out (3).",
-            "hi": "वैकल्पिक: दबे हुए कौरव पैदल सैनिकों को रथ पर खींचकर बाहर निकालो (3)।"
+            "en": "Optional: stop and pull the crushed men out (3).",
+            "hi": "वैकल्पिक: रुको और दबे हुए सैनिकों को बाहर निकालो (3)।"
           },
-          "target": "npc_s_padati",
-          "count": 3,
-          "location": "loc_kaurava_camp",
-          "radius_m": 30,
-          "optional": true,
+          "location": "loc_water_row_near",
+          "radius_m": 6,
           "params": {
-            "cut_to_m": 183
-          }
+            "seconds": 9,
+            "activity": "lift_bar"
+          },
+          "optional": true
         }
       ],
       "next": "after"
@@ -490,6 +521,9 @@
       "lines": [
         {
           "speaker": "npc_sanjaya",
+          "view": "ghatotkacha",
+          "view_m": 7,
+          "acts": [{ "id": "ghatotkacha", "act": "angry", "seconds": 12 }],
           "mood": "afraid",
           "text": {
             "key": "d.ch15_the_night_of_torches.c_ghatotkacha.1",
@@ -526,6 +560,9 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "ghatotkacha",
+          "view_m": 9,
+          "acts": [{ "id": "ghatotkacha", "act": "dead", "seconds": 60 }],
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_night_of_torches.c_ghatotkacha.5",
@@ -763,6 +800,7 @@
         "foe_morale": 85
       },
       "the_dart": "hold",
+      "the_fall": "hold",
       "after": "night"
     }
   },
