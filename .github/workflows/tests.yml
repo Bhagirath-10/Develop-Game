@@ -142,6 +142,7 @@ jobs:
           node test_marker.mjs
           node test_chase.mjs
           node test_carried.mjs
+          node test_lying_patch.mjs
           node test_at_once.mjs
           node test_crowds.mjs
           node test_talk_there.mjs
