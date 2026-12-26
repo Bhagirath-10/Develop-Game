@@ -321,7 +321,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 25,
           "params": {
-            "late_after_s": 360,
+            "late_after_s": 360, "late_whole": true,
             "late_flag": "ch17.scout_slow",
             "search": true,
             "skill": "mriga"
@@ -543,7 +543,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 25,
           "params": {
-            "late_after_s": 900,
+            "late_after_s": 900, "late_whole": true,
             "late_flag": "ch17.scout_slow",
             "search": true,
             "skill": "mriga"
