@@ -1,0 +1,584 @@
+{
+  "started": "2026-12-26T02:36:13.720Z",
+  "checks": [
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya: nobody strikes him in a scene, and he is not beaten down before he has shot",
+      "ok": true,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "at_last": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "blows": []
+      }
+    },
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya \"Light the three beacons on the rocks (3).\": an arrow at the thing the words name counts",
+      "ok": true,
+      "detail": {
+        "mission": "ch12_deed_herds_of_matsya",
+        "goal": "torches_up",
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_beacon",
+          "arrows": 5,
+          "need": 3,
+          "words": "Light the three beacons on the rocks (3).",
+          "own": [
+            {
+              "model": "beacon_pile_x3",
+              "m": 15,
+              "screen": [
+                49,
+                55
+              ],
+              "at": [
+                -7201.5,
+                6.9850626945495735,
+                2384.0400000000004
+              ],
+              "prop": "prop11",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 16,
+              "screen": [
+                46,
+                52
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16.9,
+              "screen": [
+                53,
+                52
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 13.7,
+              "screen": [
+                46,
+                53
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 10.8,
+        "the_thing": {
+          "landed": "straw piece_3",
+          "before": [
+            0,
+            5
+          ],
+          "after": [
+            1,
+            4
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "second": {
+          "landed": "straw piece_1",
+          "before": [
+            1,
+            4
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "third": {
+          "landed": "nothing",
+          "before": [
+            2,
+            3
+          ],
+          "after": [
+            2,
+            2
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "blows": [],
+        "at_last": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        }
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_marks_torches_up_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_marks_torches_up_the_thing.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_03_marks_torches_up_the_thing_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_04_marks_torches_up_second.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_05_marks_torches_up_second_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_06_marks_torches_up_third.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_07_marks_torches_up_third_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/marks/hour_en_01_marks_torches_up_first_look.png",
+      "note": "what he sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_en_02_marks_torches_up_the_thing.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_en_03_marks_torches_up_the_thing_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_04_marks_torches_up_second.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_05_marks_torches_up_second_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_06_marks_torches_up_third.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_07_marks_torches_up_third_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_marks_torches_up_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_en_02_marks_torches_up_the_thing.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_en_03_marks_torches_up_the_thing_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_04_marks_torches_up_second.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_05_marks_torches_up_second_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_06_marks_torches_up_third.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_07_marks_torches_up_third_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    }
+  ],
+  "hour": {
+    "marks": [
+      {
+        "mission": "ch12_deed_herds_of_matsya",
+        "goal": "torches_up",
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_beacon",
+          "arrows": 5,
+          "need": 3,
+          "words": "Light the three beacons on the rocks (3).",
+          "own": [
+            {
+              "model": "beacon_pile_x3",
+              "m": 15,
+              "screen": [
+                49,
+                55
+              ],
+              "at": [
+                -7201.5,
+                6.9850626945495735,
+                2384.0400000000004
+              ],
+              "prop": "prop11",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 16,
+              "screen": [
+                46,
+                52
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16.9,
+              "screen": [
+                53,
+                52
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 13.7,
+              "screen": [
+                46,
+                53
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 10.8,
+        "the_thing": {
+          "landed": "straw piece_3",
+          "before": [
+            0,
+            5
+          ],
+          "after": [
+            1,
+            4
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "second": {
+          "landed": "straw piece_1",
+          "before": [
+            1,
+            4
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "third": {
+          "landed": "nothing",
+          "before": [
+            2,
+            3
+          ],
+          "after": [
+            2,
+            2
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "blows": [],
+        "at_last": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "passes": 10,
+  "fails": 0,
+  "seconds": 502
+}
