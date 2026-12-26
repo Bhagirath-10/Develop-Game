@@ -284,7 +284,7 @@
       "objectives": [
         {
           "id": "hold",
-          "type": "defend", "params": {"rule_counter": "unfair_blows", "left_m": 40, "left_flag": "ch03.left_the_line", "start_at": "loc_kampilya_streets"},
+          "type": "defend", "params": {"rule_counter": "unfair_blows", "left_m": 40, "left_flag": "ch03.left_the_line", "start_at": "loc_kampilya_streets", "until_objective": "stop_car"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.hold",
             "en": "Hold the line until Arjuna comes",
@@ -294,6 +294,17 @@
           "time_limit_s": 90,
           "location": "loc_kampilya_streets",
           "radius_m": 25
+        },
+        {
+          "id": "stop_car",
+          "type": "defeat", "params": { "rule_counter": "unfair_blows" },
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.stop_car",
+            "en": "Stop the Panchala car at the line.",
+            "hi": "पांचाल रथ को पंक्ति पर रोको।"
+          },
+          "target": "satyajit_cars",
+          "count": 1
         }
       ],
       "next": "the_flank"
