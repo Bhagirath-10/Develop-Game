@@ -76,7 +76,7 @@
             "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत। लाठी से भीड़ को उनके पैरों से दूर रखो।"
           }
         },
-        { "do": "set_npc_task", "id": "mahouts", "task": "walk_to", "location": "loc_elephant_lines" }
+        { "do": "set_npc_task", "id": "mahouts", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -102,9 +102,10 @@
           "target": "obj_tribute_elephants",
           "location": "loc_elephant_lines",
           "radius_m": 25,
-          "params": { "walk_ahead": true, "crowd": "dense", "push_with": "staff", "block_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
+          "params": { "after": "greet_king", "walk_ahead": true, "crowd": "dense", "push_with": "staff", "block_counter": "bumps", "drum_spots": 2, "cut_to_m": 150 }
         }
       ],
+      "on_exit": [{ "do": "set_npc_task", "id": "mahouts", "task": "walk_to", "location": "loc_elephant_lines" }],
       "next": "the_quarrel"
     },
     {

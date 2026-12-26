@@ -5,11 +5,14 @@
 // road of 370 m took 67 to 95 s); a goal "wait", "defend" or "survive" with seconds that is done, and whose line was the first on the
 // screen for less than SEEN_S (it takes that long to read), fails.  LEFT names those that are meant or left for now, each with its reason; one that is seen again
 // must come off the list.  What this does not know: walls, fights and what a player does wrong; it is a test of the order of the goals.
+// And what counts against him begins with the goal's turn: a goal behind another one that counts how far he is, that he stands still or is left behind
+// ran from the stage's first second ("Never fall behind Karna": he was 98 m off before the torches were fixed).  It waits with "after", or stands in FAIR.
 //   node preview/test_seen_goals.mjs            LIST=1: every timed goal with its seconds       DIR=<folder>: other mission files
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), G = path.join(HERE, '../game'), D = process.env.DIR || path.join(G, 'missions'), SEEN_S = 3, DT = 0.1, HANDS = { quick: [8, 4], slow: [4, 3.6] };
 const { build } = createRequire(import.meta.url)('esbuild'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seen_')), out = path.join(tmp, 'mission.mjs');
-await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
+await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' }); const rulesAt = path.join(tmp, 'tallies.mjs');
+await build({ entryPoints: [path.join(HERE, 'src/game/tallies.js')], outfile: rulesAt, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' }); const { TALLIES } = await import(pathToFileURL(rulesAt));
 const { Bus, MissionCtx, MissionRunner } = await import(pathToFileURL(out)); fs.rmSync(tmp, { recursive: true, force: true });
 const reg = JSON.parse(fs.readFileSync(path.join(G, 'world/regions.json'))), POI = new Map(), PL = new Map(JSON.parse(fs.readFileSync(path.join(G, 'world/locations.json'))).locations.map((l) => [l.id, l]));
 for (const r of reg.regions) for (const p of [...(r.poi || []), ...(r.settlements || [])]) if (p.pos_km) POI.set(p.id, { x: p.pos_km[0], y: p.pos_km[1] });
@@ -33,14 +36,25 @@ const LEFT = {
   'ch08_the_western_march/parley_ambush/keep_elder': fight,
   'ch11_the_sindhu_kings_raid/p_bring_back/stragglers_off': fight,
   'ch13_sanjayas_embassy_k/night_road/chariot_safe': fight,
-  'ch13_sanjayas_embassy_p/dawn_road/chariot_safe': fight,
+  'ch13_sanjayas_embassy_p/dawn_road/chariot_safe': ends,
   'ch14_the_first_morning_p/clash/keep_slot': fight,
   'ch15_ashvatthama_is_dead_p/elephant/path': fight,
   'ch15_the_elephant_screen_k/bhima/mahout_safe': fight,
   'ch03_karnas_charge/the_streets/survive_streets': 'it runs beside the bringing of the arrows through the same streets, whose line stands first',
-  'ch17_deed_night_raid/p_gate_watch/pushed': 'the raid is rebuilt on another branch (fix/night-raid), this goal goes with it',
   'ch03_word_to_hastinapura/the_trade/fresh_horses': later + ': ten seconds under the talk with the horse dealer',
   'side_w_horse_trader/the_road/wolves': later + ': the wolves come while he drives, and the line says only "Drive"',
+};
+const near = 'it counts only once he has been there, and the goal before it brings him there', there = 'the fight before it is at that very place, and honest plays win the medal', stays = 'who is led keeps to him and does not go ahead while he does the goal before';
+const FAIR = {
+  'ch03_march_of_the_levy/night_raid/save_carts': there,
+  'ch03_march_of_the_levy/second_wave/carts_again': there,
+  'ch10_the_invitation/the_road/escort_vidura': stays,
+  'ch11_the_gandharva_grove/p_free/ladies': stays,
+  'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'left for now, on the list: a cow is counted while he is over 45 m from the herd, also as he fights the riders he is told to fight; the words speak of driving through the herd',
+  'ch12_deed_herds_of_matsya/hold_ford/hold': near,
+  'ch13_deed_envoys_road/ferry_bank/ropes': near,
+  'ch13_sanjayas_embassy_p/the_crowd/protect': there,
+  'ch17_the_women_on_the_field/the_field/beasts': near,
 };
 const m2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*1000, P=(o,k)=>(o.params||{})[k];
 // one stage from its start to its end: { t, shown: goal -> s its line stood first on the screen, done, forced }
@@ -100,13 +114,25 @@ const shared = []; function sharedFights(m, st, chain) {
   const men = (o) => new Set([o.target, ...(Array.isArray(P(o, 'group')) ? P(o, 'group') : [P(o, 'group')])].filter(Boolean).flatMap((t) => { const e = [...MissionCtx.prototype.entitiesFor.call(c, t), ...cleanup.filter((x) => x.npcId === t)]; return e.length ? e.map((x) => x.localId) : [t]; }));
   O.forEach((a, i) => O.slice(i + 1).forEach((b) => { if (waits(a, b) || waits(b, a)) return; const A = men(a), both = [...men(b)].filter((x) => A.has(x)); if (both.length) shared.push({ at: `${m.id}/${st.id}`, a, b, both }); }));
 }
+// what a goal counts from its first second: his distance, his standing still, his way (the families of tallies.js), and how far who is led may be (mission.js LEASH and
+// the upper end of a band; that one rests while a scene is told, so a scene before it does no harm)
+const PLACED = new Set(['left', 'away', 'line', 'via', 'near', 'halt', 'jam', 'whip']), LEASH = ['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'], early = []; let placed = 0;
+function countsEarly(m, st) {
+  const O = (st.objectives || []).filter((o) => !o.optional || P(o, 'after')); if (st.complete_when === 'any') return;
+  for (const o of st.objectives || []) {
+    const what = Object.keys(o.params || {}).filter((k) => { const r = TALLIES[k]; return r && !(r.only && !r.only.includes(o.type)) && [].concat((r.by && r.by[o.type]) || r.on).some((f) => PLACED.has(f)); }), band = ['keep_between_m', 'keep_distance_m'].filter((k) => Array.isArray(P(o, k)));
+    const far = /^(follow|escort)$/.test(o.type) ? [...LEASH.filter((k) => P(o, k) != null), ...band] : []; if (!what.length && !far.length) continue; placed++;
+    const before = O.slice(0, Math.max(0, O.indexOf(o))).filter((x) => !x.optional), work = before.filter((x) => x.type !== 'watch_cutscene');
+    if (!P(o, 'after') && (what.length ? before.length : work.length)) early.push({ at: `${m.id}/${st.id}/${o.id}`, what: [...what, ...far].join(', '), first: before[0] });
+  }
+}
 // (a goal of three seconds, "He runs! After him!", is read as long as it lasts)
 const rows = [], unread = (r) => r.worst != null && r.worst < Math.min(SEEN_S, r.s - 0.5); let stages = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), S = new Map(m.stages.map((s) => [s.id, s])), ways = (s) => [typeof s.next === 'string' ? s.next : null, ...(Array.isArray(s.next) ? s.next : s.branches || []).map((b) => b.goto)].filter((x) => x && S.has(x));
   const before = new Map([[m.start_stage, []]]), q = [m.start_stage]; while (q.length) { const a = q.shift(); for (const b of ways(S.get(a))) if (!before.has(b)) { before.set(b, [...before.get(a), S.get(a)]); q.push(b); } }
   for (const st of m.stages) {
-    sharedFights(m, st, before.get(st.id) || []);
+    sharedFights(m, st, before.get(st.id) || []); countsEarly(m, st);
     const timed = (st.objectives || []).filter((o) => /^(wait|defend|survive)$/.test(o.type) && !o.optional && Number(o.time_limit_s || P(o, 'seconds')) > 0 && (o.hud || {}).en); if (!timed.length) continue; stages++;
     const chain = before.get(st.id) || []; let from = null;
     for (const s of chain) for (const o of s.objectives || []) if (!o.optional) { const l = o.location || (/^loc_/.test(o.target || '') ? o.target : null); if (l && LOC[l]) from = { x: LOC[l][0], y: LOC[l][1] }; }
@@ -121,6 +147,8 @@ for (const r of rows) {
   if (unread(r) && !LEFT[r.at]) fail(`${r.at}: its ${r.s} s end before its line is on the screen (${words(r)}): ${r.en}`);
 }
 for (const { at, a, b, both } of shared) { const n = (o) => o.count || 1; if (process.env.LIST) console.log(`${at}: ${a.id} (${n(a)}) and ${b.id} (${n(b)}) are for the same men: ${both.join(', ')}`); if (n(a) < n(b)) fail(`${at}: "${a.id}" (${n(a)}) stands before "${b.id}" (${n(b)}) and both are for ${both.join(', ')}: he falls for the first, and the second can never be ended`); }
+for (const { at, what, first } of early) if (!FAIR[at]) fail(`${at}: it counts (${what}) from the stage's first second, while "${(first.hud || {}).en}" stands on the screen: params.after`);
+for (const k of Object.keys(FAIR)) if (!early.some((x) => x.at === k)) fail(`${k} does not count too early any more: take it off FAIR`); if (placed < 60) fail(`only ${placed} goals found that count a distance or a halt`);
 for (const k of Object.keys(LEFT)) { const r = rows.find((x) => x.at === k); if (!r) console.log(`note: LEFT names ${k}, and there is no such goal any more`); else if (!unread(r)) fail(`${k} is seen again (${words(r)}): take it off LEFT`); }
 const open = rows.filter((r) => r.worst == null).length; if (rows.length < 100) fail(`only ${rows.length} timed goals found`);
 console.log(bad ? `FAILED: ${bad}` : `PASSED: ${rows.length} goals with a clock in ${stages} stages are read before they end, ${Object.keys(LEFT).length} left by name, ${open} not reached by the point; ${shared.length} pairs of fights for the same men, the larger first`); process.exit(bad ? 1 : 0);

@@ -198,8 +198,8 @@
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Shoot the archers on Drona's chariots, not their drivers (4).",
-            "hi": "द्रोण के रथों पर खड़े धनुर्धरों को मारो, सारथियों को नहीं (4)।"
+            "en": "Bring down the archers on Drona's chariots, not their drivers (4).",
+            "hi": "द्रोण के रथों पर खड़े धनुर्धरों को गिराओ, सारथियों को नहीं (4)।"
           },
           "target": "npc_s_rathin",
           "count": 4

@@ -179,7 +179,7 @@
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": { "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
+          "params": { "after": "fetch_prince", "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
         }
       ],
       "fail": [
