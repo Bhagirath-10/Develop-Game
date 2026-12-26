@@ -62,10 +62,10 @@
           "params": { "conversation": "c_plain" }
         }
       ],
-      "next": "ride_west"
+      "next": "ride_out"
     },
     {
-      "id": "ride_west",
+      "id": "ride_out",
       "checkpoint": true,
       "on_enter": [
         {
@@ -76,7 +76,8 @@
             "hi": "रकाब नहीं हैं। घुटनों से पकड़ो, ढलानों पर पीछे झुककर बैठो, और घोड़े को घास में अपना रास्ता स्वयं चुनने दो।"
           }
         },
-        { "do": "play_dialogue", "conversation": "c_ride" }
+        { "do": "play_dialogue", "conversation": "c_ride" },
+        { "do": "set_npc_task", "id": "riders", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -91,14 +92,7 @@
           "params": {
             "verb": "mount"
           }
-        }
-      ],
-      "next": "ride_out"
-    },
-    {
-      "id": "ride_out",
-      "on_enter": [{ "do": "set_npc_task", "id": "riders", "task": "follow_player" }],
-      "objectives": [
+        },
         {
           "id": "follow_nakula",
           "type": "follow",
@@ -110,7 +104,7 @@
           "target": "npc_nakula",
           "location": "loc_sarasvati_tirtha_1",
           "radius_m": 30,
-          "params": { "keep_within_m": 80, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"], "cut_to_m": 180, "settle_s": 45 }
+          "params": { "after": "mount", "keep_within_m": 80, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"], "cut_to_m": 180, "settle_s": 45 }
         }
       ],
       "next": "abhira_camp"
