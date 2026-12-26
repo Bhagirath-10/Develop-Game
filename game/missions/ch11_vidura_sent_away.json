@@ -85,7 +85,7 @@
     {
       "id": "to_vidura",
       "checkpoint": true,
-      "on_enter": [ { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_vidura_house" }, { "do": "start_timer", "timer": "vidura_leaves", "seconds": 100 }, { "do": "start_timer", "timer": "vidura_fast", "seconds": 60 } ],
+      "on_enter": [ { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_vidura_house" }, { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" }, { "do": "start_timer", "timer": "vidura_leaves", "seconds": 100 }, { "do": "start_timer", "timer": "vidura_fast", "seconds": 60 } ],
       "objectives": [
         {
           "id": "run", "type": "go_to",
