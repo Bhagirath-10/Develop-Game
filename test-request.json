@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-marks-side_w_nishad",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "marks",
+    "HOUR_MARKS": "side_w_nishada_boy,ch12_deed_herds_of_matsya",
+    "REALPLAY_OUT": "marks"
+   }
+  }
+ ]
+}
