@@ -1465,7 +1465,7 @@ export class MissionWorld {
     for (const p of g.props.values()) {
       if (this.waits(p, hero)) continue;          // (the calf came by itself, and for the test's player it was never fetched)
       if ((p.escort || p.lead) && this.teams.holds(p, hero, dt)) continue;
-      if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);
+      if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, this.teams.aim(p, hero), dt, 2.2);
       else if (p.lead && p.lead.goal) this.walkTo(p, g.onGround(g.kmToF0(p.lead.goal)), dt, this.paceOf(p, p.lead.speed, hero), p.lead.location);
     }
     this.teams.update(dt); if (this.aboard.held && !this.aboard.held.lead) this.aboard.crew();          // (who stands on a chariot that has just rolled on)
