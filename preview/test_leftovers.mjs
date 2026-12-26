@@ -3,7 +3,8 @@
 // (his goal was optional, or no goal named him).  So archers shot into the camp at night, and riders came to the bed of arrows.
 // Every way through every mission is walked with the game's own rules of names (src/game/mission.js: spawn_npc, despawn,
 // set_npc_task, who answers to an id), no man falls but by a goal that must be won.  A man of an earlier stage who is still
-// hostile then, and whom no goal of this stage names, is a fault, but for the battles in STAYS.   node preview/test_leftovers.mjs
+// hostile then, and whom no goal of this stage names, is a fault, but for the battles in STAYS.  (Seen in the browser before they were
+// sent off: the mahout struck the unarmed player from 60 prana to 2 while the fire passed.)   node preview/test_leftovers.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
