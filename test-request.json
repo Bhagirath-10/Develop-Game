@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-2-ch05_the_bow_contest",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0,2",
+    "SCENES": "ch05_the_bow_contest:the_contest*peace:loc_svayamvara_field:c_peace"
+   }
+  }
+ ]
+}

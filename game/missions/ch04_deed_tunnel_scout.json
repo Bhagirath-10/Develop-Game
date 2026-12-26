@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch04_deed_tunnel_scout.summary",
-    "en": "Deed: The Tunnel. The miner needs to know where the ground is soft, where Purochana's men walk at night and where the tunnel can come up. Scout outside as the Sainik and inside as Vasanti, then choose how the tunnel will be dug.",
-    "hi": "कारनामा: सुरंग। खनिक को जानना है कि ज़मीन कहाँ नरम है, पुरोचन के आदमी रात में कहाँ घूमते हैं, और सुरंग कहाँ निकल सकती है। सैनिक बनकर बाहर और वसंती बनकर भीतर टोह लो, फिर तय करो कि सुरंग कैसे खुदेगी।"
+    "en": "Find soft ground and Purochana's night watch. Scout outside as the Sainik, inside as Vasanti. Then choose how to dig.",
+    "hi": "नरम ज़मीन और पुरोचन का रात का पहरा खोजो। बाहर सैनिक बनकर, भीतर वसंती बनकर टोह लो। फिर तय करो कि कैसे खोदें।"
   },
   "chapter": 4,
   "kingdom": "kuru",
@@ -84,6 +84,10 @@
           "hour": 21
         },
         {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
           "do": "spawn_npc",
           "id": "miner",
           "npc": "npc_khanaka",
@@ -139,41 +143,44 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch04_deed_tunnel_scout.marks",
-            "en": "Press the action button at each place to leave a scratch mark only the miner will know.",
-            "hi": "हर जगह क्रिया बटन दबाकर ऐसा खरोंच-निशान छोड़ो जिसे केवल खनिक पहचाने।"
+            "en": "Stand still at the place. You leave a mark only the miner knows.",
+            "hi": "जगह पर रुको। तुम वह निशान छोड़ोगे जो केवल खनक जानता है।"
           }
-        }
+        },
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
         {
           "id": "mark_thicket",
-          "type": "go_to",
+          "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.mark_thicket",
-            "en": "Mark the thicket beyond the wall, where a tunnel could come up.",
-            "hi": "दीवार के पार की झाड़ियों पर निशान लगाओ, जहाँ सुरंग निकल सकती है।"
+            "en": "Leave the miner a mark in the thicket by the wood.",
+            "hi": "जंगल के पास की झाड़ी में खनक के लिए निशान छोड़ो।"
           },
           "location": "loc_tunnel_mouth",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"seconds": 4, "activity": "mark", "cut_to_m": 70}
         },
         {
           "id": "mark_bank",
-          "type": "go_to",
+          "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.mark_bank",
-            "en": "Mark the river bank at the Hindon ford.",
-            "hi": "हिंडन घाट पर नदी के किनारे निशान लगाओ।"
+            "en": "Mark the river bank where a boat could wait.",
+            "hi": "नदी के किनारे निशान लगाओ, जहाँ नाव रुक सके।"
           },
-          "location": "loc_hindon_ford",
-          "radius_m": 6
+          "location": "loc_reed_bed_hindon",
+          "radius_m": 6,
+          "params": {"seconds": 4, "activity": "mark", "cut_to_m": 70, "after": "mark_thicket"}
         },
         {
           "id": "count_post",
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.count_post",
-            "en": "Creep close to Purochana's guard post and count the men.",
-            "hi": "पुरोचन की चौकी के पास रेंगकर आदमी गिनो।"
+            "en": "Creep close to Purochana's post and count his men.",
+            "hi": "छिपकर पुरोचन की चौकी के पास जाओ, आदमी गिनो।"
           },
           "location": "loc_purochana_post",
           "radius_m": 10,
@@ -187,7 +194,10 @@
               "woodpile"
             ],
             "detect_meter_s": 1.5,
-            "half_seen_flag": "ch04.scout_half_seen"
+            "half_seen_flag": "ch04.scout_half_seen",
+            "cut_to_m": 60,
+            "sight_m": 24,
+            "after": "mark_bank"
           }
         }
       ],
@@ -212,6 +222,7 @@
       "id": "inside",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
         {
           "do": "spawn_npc",
           "id": "kunti",
@@ -224,7 +235,7 @@
           "id": "servants",
           "npc": "npc_s_attendant",
           "model": "servant",
-          "location": "loc_lac_house"
+          "location": "loc_lac_house_inner"
         },
         {
           "do": "show_hint",
@@ -250,21 +261,26 @@
         },
         {
           "id": "floor",
-          "type": "reach_unseen",
+          "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.floor",
-            "en": "As Vasanti, reach the inner room and test the floor under the mats.",
-            "hi": "वसंती बनकर भीतरी कक्ष तक पहुँचो और चटाइयों के नीचे फ़र्श जाँचो।"
+            "en": "Knock on the inner floor. Hide when the servant comes!",
+            "hi": "भीतर का फ़र्श ठोको। सेवक आए तो छिप जाओ!"
           },
           "location": "loc_lac_house_inner",
-          "radius_m": 2,
+          "radius_m": 4,
           "params": {
             "watchers": [
               "servants"
             ],
             "detect_meter_s": 2.0,
-            "cover_story": "comb",
-            "half_seen_flag": "ch04.vasanti_half_seen"
+            "half_seen_flag": "ch04.vasanti_half_seen",
+            "after": "switch",
+            "start_at": "loc_lac_house",
+            "seconds": 12,
+            "activity": "test_floor",
+            "sight_m": 11,
+            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 22, "gone_s": 9, "stay_s": 4}
           }
         },
         {
@@ -277,7 +293,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_inside"
+            "conversation": "c_inside",
+            "after": "floor"
           }
         }
       ],
@@ -312,17 +329,8 @@
         }
       ],
       "objectives": [
-        {
-          "id": "back_hut",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch04_deed_tunnel_scout.o.back_hut",
-            "en": "Return to the miner's hut.",
-            "hi": "खनिक की झोंपड़ी लौटो।"
-          },
-          "location": "loc_miner_hut",
-          "radius_m": 3
-        },
+        {"id": "switch_back", "type": "wait", "hud": {"key": "m.ch04_deed_tunnel_scout.o.switch_back", "en": "Switch to the Sainik.", "hi": "सैनिक बनो।"}, "params": {"switch_to": "p_sainik"}},
+        {"id": "back_hut", "type": "go_to", "hud": {"key": "m.ch04_deed_tunnel_scout.o.back_hut", "en": "Back to the miner's hut.", "hi": "खनक की झोपड़ी में लौटो।"}, "location": "loc_miner_hut", "radius_m": 3, "params": {"after": "switch_back", "start_at": "loc_tunnel_mouth", "cut_to_m": 60}},
         {
           "id": "choose",
           "type": "choose",
@@ -332,7 +340,8 @@
             "hi": "तय करो कि सुरंग कैसे खुदेगी।"
           },
           "params": {
-            "conversation": "c_choose_way"
+            "conversation": "c_choose_way",
+            "after": "back_hut"
           }
         }
       ],
@@ -431,9 +440,10 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_tunnel_scout.c_inside.2",
-            "en": "Sairandhri? You are up late.",
+            "en": "Sairandhri? Awake so late?",
             "hi": "सैरंध्री? इतनी रात तक जाग रही हो?"
-          }
+          },
+          "view": "kunti"
         },
         {
           "speaker": "p_vasanti",
@@ -526,8 +536,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch04_deed_tunnel_scout.medal.ghost",
-        "en": "Scout without any detect meter filling halfway.",
-        "hi": "किसी भी पहचान-मीटर के आधा भरे बिना टोह लो।"
+        "en": "Let no guard even look up.",
+        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
       },
       "check": {
         "type": "not",
