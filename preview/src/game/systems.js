@@ -746,10 +746,19 @@ export class MissionWorld {
     if (own) { const m = own; m.position.copy(p.pos); this.g.root.remove(mesh); if (p.glint) { mesh.position.set(0, 0.75, 0); m.add(mesh); } this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
     const q = { ...p, mesh, taken: false }; this.pickups.push(q); if (!p.entityId && !p.drift) this.g.settled.put(q, 'pickup');
   }
+  // A piece laid while he was far away has the height of the land's formula; the ground drawn where he walks is a grid, in a
+  // ravine metres beside it (two baskets of fruit hung in the air, one lay under the earth).  As he comes near it is set on that
+  // ground.  Only one that still has the formula's height: what lies on a floor, a cart or a table stays there
+  toGround(p, hero) {
+    const W = this.g.world, L = W.land; if (!L || !L.fn || flat(p.pos).distanceTo(flat(hero)) > 80) return; const k = this.g.f0ToKm(p.pos);
+    if (Math.abs(p.pos.y - L.fn.height(k.x, k.y)) > 0.02) return; const y = W.heightAt(this.g.sceneOf(p.pos), false); if (y === null || Math.abs(y - p.pos.y) < 0.03) return;
+    p.mesh.position.y += y - p.pos.y; p.pos.y = y;
+  }
   updatePickups(t) {
     const hero = this.g.heroF0();
     for (const p of this.pickups) {
       if (p.taken) continue;
+      if (!p.drift && !(t < p.lookT && t > p.lookT - 5)) { p.lookT = t + 0.5; this.toGround(p, hero); }
       if (!p.still) p.mesh.rotation.y = t * 2;
       if (p.drift && flat(p.pos).distanceTo(flat(p.drift.end)) > 1) {
         p.pos.addScaledVector(p.drift.v, Math.min(0.1, Math.max(0, t - (p.drift.t ?? t)))); p.mesh.position.set(p.pos.x, p.pos.y + 0.6, p.pos.z);
