@@ -17,9 +17,10 @@
 import { NAMES } from './text.js';
 import { PLACE } from './player/words.js';
 import { MW } from './memory_words.js';
+import { withPlace } from './hindi.js';            // a place's name before "पर", "के पास" (its oblique form)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fill = (s, o) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const fill = (s, o) => (o && o.place != null ? withPlace(s, o.place) : String(s ?? '')).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
 const pickR = (a) => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
 // the deeds the town holds against him (the reason word of a refusal), and the ones it thanks him for
 const BAD = { strike_person: 'strike', down_person: 'down', kill_person: 'down', strike_guard: 'strike', down_guard: 'down', kill_guard: 'down', theft: 'theft', horse_theft: 'theft', intimidate: 'threat' };
@@ -35,7 +36,9 @@ export class Memory {
     g.bus.on('StageStarted', (e) => this.onStage(e));
     g.bus.on('MissionEnded', () => { this.queue.length = 0; });
     g.bus.on('DialogueStarted', (e) => {
-      const q = this.queue[0]; if (!q || !q.inTalk || e.conversation !== 'payoff_' + q.p.id) return;
+      const q = this.queue[0]; if (!q) return;
+      if (!q.inTalk) { this.beforeChoice(q); return; }
+      if (e.conversation !== 'payoff_' + q.p.id) return;
       this.queue.shift(); this.pay(q, this.speakerNpc(q.p.speaker), true);
     });
     if (g.campaign) g.campaign.on('Chose', (e) => this.onChoice(e));
@@ -86,9 +89,8 @@ export class Memory {
       // the stage's own scene runs on into the next one (a cutscene, then a choice): the line waits for the scene
       // to end and is spoken between the two, so it is never lost
       if (talking && !g.choice && !g.passResult) {
-        const p = q.p; if (p.name && !NAMES[p.speaker]) NAMES[p.speaker] = { en: p.name.en, hi: p.name.hi || p.name.en };
-        const id = 'payoff_' + p.id; const D = r.dialogue;
-        D.play({ id, kind: 'scripted', max_distance_m: 1e6, lines: [{ speaker: p.speaker, text: p.text }] }, r.ctx);
+        const D = r.dialogue, conv = this.lineOf(q), id = conv.id;
+        D.play(conv, r.ctx);
         // next after the scene now running, before the talk the stage has queued behind it (its choice)
         const i = (D.queue || []).findIndex((e) => e.conv.id === id); if (i > 0) D.queue.unshift(D.queue.splice(i, 1)[0]);
         q.inTalk = true;
@@ -100,6 +102,18 @@ export class Memory {
     const n = this.speakerNpc(q.p.speaker);
     if (n && q.wait < 25) { const h = g.heroF0(); if (Math.hypot(n.pos.x - h.x, n.pos.z - h.z) > 16) return; }
     this.queue.shift(); this.pay(q, n);
+  }
+  lineOf(q) {
+    const p = q.p; if (p.name && !NAMES[p.speaker]) NAMES[p.speaker] = { en: p.name.en, hi: p.name.hi || p.name.en };
+    return { id: 'payoff_' + p.id, kind: 'scripted', max_distance_m: 1e6, lines: [{ speaker: p.speaker, text: p.text }] };
+  }
+  // a talk that ends in a choice starts and the line is still unsaid (the scene before it was skipped at once): the
+  // line comes first.  After the choice it was lost, when the choice ends the mission (Kripa at the last gate).
+  beforeChoice(q) {
+    const r = this.g.runner, D = r.dialogue, c = D && D.cur;
+    if (!c || !r.ctx || r.ctx.def.id !== q.def.id || !(c.conv.choices || []).length) return;
+    D.queue.unshift(c); D.cur = { conv: this.lineOf(q), ctx: r.ctx, handle: { done: false, blocking: false } };
+    this.queue.shift(); this.pay(q, this.speakerNpc(q.p.speaker), true);
   }
   // spoken: the line is a line of the mission's talk (the dialogue shows it), else a subtitle of its own
   pay(q, n, spoken = false) {
