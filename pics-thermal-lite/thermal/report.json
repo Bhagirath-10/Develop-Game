@@ -1,0 +1,175 @@
+{
+ "started": "2026-12-26T06:13:50.506Z",
+ "checks": [
+  {
+   "name": "no page error (?step=0)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page error (?step=2)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)",
+   "ok": true,
+   "detail": {
+    "step": "phone-lite",
+    "maxSize": 512,
+    "shrunk": 51
+   }
+  },
+  {
+   "name": "lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier",
+   "ok": true,
+   "detail": {
+    "phone": [
+     87,
+     401662
+    ],
+    "lite": [
+     54,
+     250123
+    ]
+   }
+  },
+  {
+   "name": "step 2: no picture on the card larger than 512",
+   "ok": true,
+   "detail": {
+    "pictures": 259,
+    "largest": 512
+   }
+  },
+  {
+   "name": "step 2: pictures the game paints itself: none with more points than 1024 x 512, six large ones at most",
+   "ok": true,
+   "detail": [
+    [
+     1024,
+     512
+    ],
+    [
+     1280,
+     128
+    ]
+   ]
+  },
+  {
+   "name": "step 2: at most 257 MB of pictures on the card",
+   "ok": true,
+   "detail": "233.5 MB"
+  },
+  {
+   "name": "lite step: no grass, a smaller picture",
+   "ok": true,
+   "detail": {
+    "grass": {
+     "grass": 0,
+     "stone": 0,
+     "leaf": 0,
+     "flower": 0
+    },
+    "buffer": [
+     [
+      1121,
+      468
+     ],
+     [
+      863,
+      360
+     ]
+    ]
+   }
+  }
+ ],
+ "shots": [
+  "out/thermal/lite_step0.png",
+  "out/thermal/lite_step2.png"
+ ],
+ "lite": {
+  "0": {
+   "draws": 87,
+   "triangles": 401662,
+   "js": 51.47,
+   "textures": 439,
+   "geometries": 208,
+   "programs": 69,
+   "mb": 518.2,
+   "maxSize": 8192,
+   "largest": 2048,
+   "made": [
+    [
+     1024,
+     512
+    ],
+    [
+     1280,
+     128
+    ]
+   ],
+   "shrunk": 0,
+   "onCard": 264,
+   "stepName": "phone",
+   "buffer": [
+    1121,
+    468
+   ],
+   "crowd": {
+    "drawn": 8,
+    "hidden": 0,
+    "slow": 3,
+    "capped": 0,
+    "lens": 0
+   },
+   "grass": {
+    "grass": 25,
+    "stone": 27,
+    "leaf": 13,
+    "flower": 2
+   }
+  },
+  "2": {
+   "draws": 54,
+   "triangles": 250123,
+   "js": 54.5,
+   "textures": 329,
+   "geometries": 140,
+   "programs": 57,
+   "mb": 233.5,
+   "maxSize": 512,
+   "largest": 512,
+   "made": [
+    [
+     1024,
+     512
+    ],
+    [
+     1280,
+     128
+    ]
+   ],
+   "shrunk": 51,
+   "onCard": 259,
+   "stepName": "phone-lite",
+   "buffer": [
+    863,
+    360
+   ],
+   "crowd": {
+    "drawn": 8,
+    "hidden": 0,
+    "slow": 7,
+    "capped": 0,
+    "lens": 0
+   },
+   "grass": {
+    "grass": 0,
+    "stone": 0,
+    "leaf": 0,
+    "flower": 0
+   }
+  }
+ }
+}
