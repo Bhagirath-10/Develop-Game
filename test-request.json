@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "street_run-1-0",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "1",
+    "STEP": "0"
+   }
+  }
+ ]
+}
