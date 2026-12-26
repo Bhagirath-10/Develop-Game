@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzhands-0",
+   "file": "test_zzhands.mjs",
+   "env": {
+    "STEP": "0"
+   }
+  }
+ ]
+}
