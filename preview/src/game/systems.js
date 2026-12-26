@@ -667,7 +667,7 @@ export class MissionWorld {
     if (d.type === 'collect' ? !placed || !isApart(d) || this.apart.near(d, m) || this.pickups.some((p) => p.objectiveId === d.id && p.taken) : d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
       if (mine.length) {
-        const trail = P(d, 'trail_to'), by = placed && d.type === 'collect' && !isApart(d); if (by && !this.come(d, mine, m)) return null;
+        const trail = P(d, 'trail_to'), by = placed && d.type === 'collect' && !isApart(d); if (by && (mine[0].drift || !this.come(d, mine, m))) return null;          // (what floats down the river comes by the place)
         if (trail) this.marked = mine[0]; else if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; const p = this.marked;
         if ((trail || by) && m(p) <= TRAIL_M && !(by && flat(p.pos).distanceTo(flat(this.entityPos(d.location) || p.pos)) > TRAIL_M)) return null; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (by: with the place far behind him, the mark stays on the piece until he has it)
       }
