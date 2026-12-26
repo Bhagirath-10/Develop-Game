@@ -589,7 +589,7 @@
             "near_of": "loc_pandava_camp_gate",
             "near_counter": {
               "counter": "led_to_gate",
-              "meters": 30
+              "meters": 14
             },
             "cut_to_m": 129
           }
@@ -895,13 +895,6 @@
           "location": "loc_pandava_camp"
         },
         {
-          "do": "spawn_npc",
-          "id": "archer",
-          "npc": "npc_x_panchala_archer",
-          "model": "archer_wounded_unarmed",
-          "location": "loc_pandava_camp_gate"
-        },
-        {
           "do": "lock_area",
           "id": "loc_pandava_camp"
         },
@@ -957,14 +950,25 @@
             "pass_counter": "saved",
             "seen_counter": "seen_letting_pass"
           }
-        },
+        }
+      ],
+      "next": "k_gate_archer"
+    },
+    {
+      "id": "k_gate_archer",
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "spawn_npc", "id": "archer", "npc": "npc_x_panchala_archer", "model": "archer_wounded_unarmed", "location": "loc_pandava_camp_gate" },
+        { "do": "fade_in" }
+      ],
+      "objectives": [
         {
           "id": "the_archer",
           "type": "choose",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_archer",
-            "en": "A wounded archer crawls out of the gate and holds up his empty hands.",
-            "hi": "एक घायल धनुर्धर फाटक से रेंगकर निकलता है और अपने खाली हाथ उठाता है।"
+            "en": "A wounded archer has crawled out of the gate with empty hands.",
+            "hi": "एक घायल धनुर्धर खाली हाथ रेंगकर फाटक से निकल आया है।"
           },
           "params": {
             "conversation": "c_k_gate"
