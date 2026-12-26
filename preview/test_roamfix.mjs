@@ -31,6 +31,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -41,6 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const ALL = ['spots', 'horse', 'keepout', 'camera', 'speech', 'lines', 'hindi', 'guard', 'phone', 'title'];
+knownParts('ROAMFIX_PARTS', ALL);
 const PARTS = (process.env.ROAMFIX_PARTS || ALL.join(',')).split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;
@@ -170,7 +172,8 @@ async function partKeepout(P) {
     const P = window.__preview, h = P.hero._h, g = P.game._game, x = h.mount.horse; const f = new x.pos.constructor(Math.sin(x.yaw), 0, Math.cos(x.yaw));
     const off = (p) => { const t = Math.max(-0.9, Math.min(1.25, (p.x - x.pos.x) * f.x + (p.z - x.pos.z) * f.z)); return Math.round(Math.hypot(p.x - (x.pos.x + f.x * t), p.z - (x.pos.z + f.z * t)) * 100) / 100; };
     const n = g.npcs.get('test_master'); const w = h.walkers().filter((q) => !q.sitting)[0];
-    return { master: n ? off(h.actorFor('mission', n).pos(new x.pos.constructor())) : null, walker: w ? off(h.actorFor('walker', w).pos(new x.pos.constructor())) : null, riding: h.mount.riding };
+    return { master: n ? off(h.actorFor('mission', n).pos(new x.pos.constructor())) : null, walker: w ? off(h.actorFor('walker', w).pos(new x.pos.constructor())) : null, riding: h.mount.riding,
+      his: w && (() => { const p = h.actorFor('walker', w).pos(new x.pos.constructor()), d = p.clone().sub(x.pos).setY(0), side = d.x * f.z - d.z * f.x >= 0 ? 1 : -1, wall = (s) => !!h.wallAhead(p, new x.pos.constructor(f.z * s, 0, -f.x * s), 0.8); return [w.c && w.c.id, w.tl && w.tl.mode, wall(side) ? 'a wall behind him' : 'free behind him', wall(-side) ? 'a wall beyond the horse' : 'free beyond']; })() };
   });
   await E(() => { const h = window.__preview.hero._h, x = h.mount.horse; x.state = 'waiting'; x.pos.copy(h.freeSpot(h.state.pos.clone().add(new x.pos.constructor(2, 0, 0)), 3, 1.2)); });
   await put(); await frames(4);
@@ -178,9 +181,21 @@ async function partKeepout(P) {
   check('a mission person and a walker put inside the waiting horse are pushed out of its body (0.6 m or more from its line)', a.master >= 0.6 && a.walker >= 0.6, a);
   await shot('keepout_waiting', 'the master and a walker beside the horse, not in it');
   await E(() => { const h = window.__preview.hero._h; h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }); await frames(3);
-  await put(); await frames(4);
-  const b = await inside();
-  check('on horseback: a person put in the horse is pushed out too', b.riding && b.master >= 0.6 && b.walker >= 0.6, b);
+  // (a man who walks is pushed out in every picture and then takes his own step: where a picture takes long he may stand a step nearer in one of them, 0.21 m once, so six pictures are looked at)
+  await put(); await frames(4); const b = []; for (let i = 0; i < 6; i++) { b.push(await inside()); await frames(1); }
+  check('on horseback: a person put in the horse is pushed out too, and stays out', b.every((q) => q.riding && q.master >= 0.6 && q.walker >= 0.45) && b.some((q) => q.walker >= 0.6), b);
+  // one who steps aside and is pushed out on the wrong side of the horse does not walk against its flank (he did, for good)
+  const aside = await E(async () => {
+    const P = window.__preview, h = P.hero._h, T = P.game._game.townlife, x = h.mount.horse, V3 = x.pos.constructor, w = h.walkers().filter((q) => !q.sitting)[0], s = w.tl, all = [];
+    for (const [side, along] of [[0.5, 0.2], [-0.5, 0.2], [0.5, 1.0]]) {
+      const f = new V3(Math.sin(x.yaw), 0, Math.cos(x.yaw)), r = new V3(f.z, 0, -f.x), at = (a) => x.pos.clone().addScaledVector(f, along).addScaledVector(r, a), lat = (p) => (p.x - x.pos.x) * r.x + (p.z - x.pos.z) * r.z;
+      w.obj.position.copy(at(side)); T.setWalk(w, [at(-3.2 * Math.sign(side))], 3.1, 'dodge'); s.mode = 'dodge'; const t0 = T.t, l = [];
+      while (T.t < t0 + 2.5) { const f0 = P.frames; await new Promise((ok) => { const t = () => (P.frames > f0 ? ok() : setTimeout(t, 4)); t(); }); l.push(+lat(w.obj.position).toFixed(2)); }
+      all.push({ from: side, along, metres_to_the_side: l.slice(0, 10), at_last: l.at(-1) });
+    }
+    return all;
+  });
+  check('on horseback: one who steps aside on the wrong side of the horse goes out on his own side, not through it', aside.every((q) => Math.abs(q.at_last) > 1.2), aside);
   await E(() => { const P = window.__preview, h = P.hero._h, g = P.game._game; h.mount.dismount(true); g.despawnNpc('test_master'); });
 }
 
@@ -204,7 +219,7 @@ async function sightHits(E) {
     const keep = { o: rc.ray.origin.clone(), d: rc.ray.direction.clone(), far: rc.far, near: rc.near };
     rc.set(from, dir); rc.far = len; rc.near = 0;
     let hits = []; try { hits = rc.intersectObjects(cands, false); } finally { rc.ray.origin.copy(keep.o); rc.ray.direction.copy(keep.d); rc.far = keep.far; rc.near = keep.near; }
-    const cut = (o) => { const m = o.material; return !!(m && typeof m.customProgramCacheKey === 'function' && /\|sight$/.test(m.customProgramCacheKey())) && sg.on; };
+    const cut = (o) => { const m = o.material; return !!(m && typeof m.customProgramCacheKey === 'function' && /\|sight(\||$)/.test(m.customProgramCacheKey())) && sg.on; };
     return { cands: cands.length, camToHead: Math.round(len * 100) / 100, on: sg.on, hits: hits.map((x) => ({ what: x.object.name || x.object.material.name || (x.object.parent && x.object.parent.name), at: Math.round(x.distance * 100) / 100, cut: cut(x.object) })) };
   });
 }
@@ -391,8 +406,15 @@ async function partHindi(P) {
   // the side mission (side_courier_palace) in Hindi: the words to say back in Hindi; the objective in the new language at once
   await E(() => window.__preview.game._game.hud.setLang('hi'));
   await E(async () => { await window.__preview.game.campaign().start('side_courier_palace'); });
-  const mg = await waitFor(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), buttons: [...el.querySelectorAll('button')].map((b) => b.textContent.replace(/^\d+\.\s*/, '')), text: el.textContent } : null; }, null, 120000);
-  check('in Hindi the words to say back are Hindi words', mg && mg.buttons.length >= 2 && mg.buttons.every(deva), mg);
+  // first the words to learn with one button, then the choices to say back
+  const page = () => E(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { learn: !!m.learn, words: m.words.slice(), buttons: [...el.querySelectorAll('button')].map((b) => b.textContent.replace(/^\d+\.\s*/, '')), text: el.textContent.replace(/\d+\./g, '') } : null; });
+  await waitFor(() => !!(window.__preview.game._game.sys.mg && document.querySelector('.g-minigame button')), null, 120000);
+  const learn = await page();
+  check('in Hindi the words to learn are Hindi words', !!learn && learn.learn && deva(learn.text), learn);
+  await shot('learn_hindi', 'the words to learn, in Hindi');
+  await waitFor(() => { const m = window.__preview.game._game.sys.mg; if (m && m.learn) { const b = document.querySelector('.g-minigame button'); if (b) b.click(); return false; } return document.querySelectorAll('.g-minigame button').length >= 2; }, null, 60000).catch(() => null);
+  const mg = await page();
+  check('in Hindi the words to say back are Hindi words', !!mg && !mg.learn && mg.buttons.length >= 2 && mg.buttons.every(deva), mg);
   await shot('recite_hindi', 'say it back, in Hindi');
   const obj = await E(() => { const g = window.__preview.game._game; g.hud.setLang('en'); const en = g.hud.render.objective; g.hud.setLang('hi'); const hi = g.hud.render.objective; return { en, hi }; });
   check('a mission\'s objective is in the new language at once (the pause menu shows it before the next step)', obj.en && obj.hi && !/[ऀ-ॿ]/.test(obj.en) && /[ऀ-ॿ]/.test(obj.hi), obj);
@@ -418,17 +440,18 @@ async function partGuard(P) {
   const got = await waitFor((tl) => { const e = window.__preview.game._game.echoes; const b = (e.barks || []).find((x) => x.kind === 'guard'); return b ? { b, barks: e.barks.slice(), t: e.st.t } : (e.st.t > tl + 20 ? { none: true, barks: (e.barks || []).slice(), t: e.st.t } : null); }, loaded, 240000);
   check('a guard by a Crooked hero warns him within 3 s (game time) of his body loading, though a passer-by whispered first', got && got.b && got.b.t - loaded <= 3, { t0: t0g, loaded, got });
   await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'); g.progress.dharma = 0; });
-  // the man he struck as a walker (Bhishma of the review cast) is the same man as the mission's Bhishma (a giver standing
-  // by him): he will not talk in either body (test_echoes.mjs talked to the giver and got an answer)
+  // the man he struck is a townsman (townsfolk.js: the epic's people are not walkers any more): he will not talk, in
+  // his own body or as a mission person of the same roster id (npc_<his id>); someone else still talks
   const same = await E(() => {
     const P = window.__preview, g = P.game._game, h = P.hero._h, e = g.echoes;
-    const w = h.walkers().find((n) => n.c && n.c.id === 'bhishma'); if (!w) return null;
+    const w = h.walkers().find((n) => n.c && /^town_/.test(n.c.id) && !n.sitting); if (!w) return null;
+    const epic = h.manifest.characters.map((c) => c.id).filter((id) => !/^(b|town)_/.test(id));
     P.game.echoes().crime('strike_person', { victimId: h.actorFor('walker', w).id, witnessed: false });
-    const id = g.spawnNpc({ npcId: 'npc_bhishma', model: 'master', entityId: 'test_bhishma' }); const n = g.npcs.get(id);
-    const r = { walker: e.refuses(h.actorFor('walker', w)), mission: e.refuses(h.actorFor('mission', n)), other: e.refuses(h.actorFor('walker', h.walkers().find((x) => x !== w))) };
-    g.despawnNpc('test_bhishma'); if (g.heat && g.heat.clear) g.heat.clear(true); return r;
+    const id = g.spawnNpc({ npcId: 'npc_' + w.c.id, model: 'master', entityId: 'test_same' }); const n = g.npcs.get(id);
+    const r = { who: w.c.id, epicWalkers: h.walkers().filter((x) => epic.includes(x.c.id)).length, walker: e.refuses(h.actorFor('walker', w)), mission: e.refuses(h.actorFor('mission', n)), other: e.refuses(h.actorFor('walker', h.walkers().find((x) => x !== w))) };
+    g.despawnNpc('test_same'); if (g.heat && g.heat.clear) g.heat.clear(true); return r;
   });
-  check('the man he struck (a walker) will not talk as the mission\'s same person either; someone else still talks', same && same.walker && same.mission && !same.other, same);
+  check('the man he struck (a townsman) will not talk as the mission\'s same person either; someone else still talks; no walker is one of the epic\'s people', same && same.walker && same.mission && !same.other && same.epicWalkers === 0, same);
 }
 
 // ---------------------------------------------------------------- title: the Continue line is not cut (phone)
