@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch14_the_healers_for_the_grandsire",
   "kind": "story",
-  "title": { "key": "m.ch14_the_healers_for_the_grandsire.title", "en": "The Healers for the Grandsire", "hi": "पितामह के वैद्य" },
+  "title": {
+    "key": "m.ch14_the_healers_for_the_grandsire.title",
+    "en": "The Healers for the Grandsire",
+    "hi": "पितामह के वैद्य"
+  },
   "summary": {
     "key": "m.ch14_the_healers_for_the_grandsire.summary",
     "en": "The grandsire lies on a bed of arrows and will not die until the sun turns north. The blind king sends his own salves with the arrow-surgeons, and Vasanti goes with them to be his eyes. Lead the surgeons across the field, hear Bhishma send them away, see the water rise out of the earth at his side, and decide what to do with the prince's gold.",
@@ -10,45 +14,106 @@
   },
   "chapter": 14,
   "kingdom": "kuru",
-  "tags": ["vasanti", "war", "bed_of_arrows", "escort", "bhishma", "chapter_end"],
-
-  "giver": { "npc": "npc_sanjaya", "location": "loc_kings_chamber", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
-
+  "tags": [
+    "vasanti",
+    "war",
+    "bed_of_arrows",
+    "escort",
+    "bhishma",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_sanjaya",
+    "location": "loc_kings_chamber",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch14_the_news_at_night.done", "equals": true } ],
-    "hours": { "from": 20, "to": 24 },
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch14_the_news_at_night.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 20,
+      "to": 24
+    },
     "repeatable": false,
     "max_kings_men": 0
   },
-
-  "trigger": { "type": "enter_blip", "location": "loc_kings_chamber", "radius_m": 4, "ask_to_start": true },
-
-  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory"], "keep_loadout_after": false },
-
-  "kings_men": { "allowed": false, "clear_on_start": true },
-
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-
-  "replay": { "allowed": true},
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kings_chamber",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
-
   "stages": [
     {
       "id": "brief",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 23 },
-        { "do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_kings_chamber" },
-        { "do": "spawn_npc", "id": "sanjaya", "npc": "npc_sanjaya", "model": "suta_minister", "location": "loc_kings_chamber" },
-        { "do": "play_cutscene", "conversation": "c_brief" }
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "king",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta_minister",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
       ],
       "objectives": [
         {
           "id": "watch_brief",
           "type": "watch_cutscene",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.watch_brief", "en": "Hear Sanjaya in the king's chamber.", "hi": "राजा के कक्ष में संजय की बात सुनो।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.watch_brief",
+            "en": "Hear Sanjaya in the king's chamber.",
+            "hi": "राजा के कक्ष में संजय की बात सुनो।"
+          },
           "show_blip": false,
-          "params": { "conversation": "c_brief" }
+          "params": {
+            "conversation": "c_brief"
+          }
         }
       ],
       "next": "store_room"
@@ -57,21 +122,40 @@
       "id": "store_room",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_salve_shelf", "model": "store_shelf_jars", "location": "loc_palace_store_room" },
-        { "do": "spawn_npc", "id": "keeper", "npc": "npc_s_old_chamberlain", "model": "chamberlain", "location": "loc_palace_store_room" }
+        {
+          "do": "spawn_prop",
+          "id": "obj_salve_shelf",
+          "model": "store_shelf_jars",
+          "location": "loc_palace_store_room"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_s_old_chamberlain",
+          "model": "chamberlain",
+          "location": "loc_palace_store_room"
+        }
       ],
       "objectives": [
         {
           "id": "to_store",
           "type": "go_to",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.to_store", "en": "Go down to the palace store room.", "hi": "महल के भंडार-कक्ष में जाओ।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.to_store",
+            "en": "Go down to the palace store room.",
+            "hi": "महल के भंडार-कक्ष में जाओ।"
+          },
           "location": "loc_palace_store_room",
           "radius_m": 6
         },
         {
           "id": "salves",
           "type": "collect",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.salves", "en": "Take the king's own salves and bandages (3).", "hi": "राजा के अपने लेप और पट्टियाँ लो (3)।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.salves",
+            "en": "Take the king's own salves and bandages (3).",
+            "hi": "राजा के अपने लेप और पट्टियाँ लो (3)।"
+          },
           "target": "item_herb_paste",
           "location": "loc_palace_store_room",
           "radius_m": 6,
@@ -80,7 +164,11 @@
         {
           "id": "bandages",
           "type": "collect",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.bandages", "en": "And the clean cloth for binding (2).", "hi": "और बाँधने के लिए साफ़ कपड़ा भी (2)।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.bandages",
+            "en": "And the clean cloth for binding (2).",
+            "hi": "और बाँधने के लिए साफ़ कपड़ा भी (2)।"
+          },
           "target": "item_bandage",
           "location": "loc_palace_store_room",
           "radius_m": 6,
@@ -93,12 +181,40 @@
       "id": "to_camp",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 5 },
-        { "do": "spawn_npc", "id": "surgeon", "npc": "npc_x_arrow_surgeon", "model": "physician", "location": "loc_kaurava_healers" },
-        { "do": "spawn_npc", "id": "physicians", "npc": "npc_a_physician", "model": "physician", "location": "loc_kaurava_healers" },
-        { "do": "spawn_npc", "id": "wounded", "npc": "npc_s_padati", "model": "soldier_wounded", "location": "loc_kaurava_healers" },
-        { "do": "set_npc_task", "id": "wounded", "task": "sleep" },
-        { "do": "play_dialogue", "conversation": "c_surgeon" }
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "surgeon",
+          "npc": "npc_x_arrow_surgeon",
+          "model": "physician",
+          "location": "loc_kaurava_healers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "physicians",
+          "npc": "npc_a_physician",
+          "model": "physician",
+          "location": "loc_kaurava_healers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wounded",
+          "npc": "npc_s_padati",
+          "model": "soldier_wounded",
+          "location": "loc_kaurava_healers"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "wounded",
+          "task": "sleep"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_surgeon"
+        }
       ],
       "objectives": [
         {
@@ -106,11 +222,14 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.reach_healers",
-            "en": "Ride with the palace physicians to the healers' tents behind the Kaurava line.",
-            "hi": "महल के वैद्यों के साथ कौरव पंक्ति के पीछे वैद्यों के तंबुओं तक चलो।"
+            "en": "Ride to the healers' tents behind the Kaurava line.",
+            "hi": "कौरव पंक्ति के पीछे वैद्यों के तंबुओं तक चलो।"
           },
           "location": "loc_kaurava_healers",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "find_surgeon",
@@ -123,6 +242,97 @@
           "target": "npc_x_arrow_surgeon",
           "location": "loc_kaurava_healers",
           "radius_m": 3
+        },
+        {
+          "id": "water_skin",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.water_skin",
+            "en": "Optional: fill a water skin for the wounded.",
+            "hi": "वैकल्पिक: घायलों के लिए मशक भरो।"
+          },
+          "target": "item_water_skin",
+          "location": "loc_kaurava_healers",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "next": "the_rush"
+    },
+    {
+      "id": "the_rush",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_desperate_wounded",
+          "npc": "npc_x_desperate_soldier",
+          "model": "soldier",
+          "location": "loc_kaurava_healers"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_desperate_wounded",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_the_rush",
+          "seconds": 85
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_the_rush"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_rush_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.the_rush_hold",
+            "en": "Keep the salves safe at the tents.",
+            "hi": "तंबुओं पर मरहम सुरक्षित रखो।"
+          },
+          "location": "loc_kaurava_healers",
+          "radius_m": 30,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "the_rush_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.the_rush_foes",
+            "en": "Hold back the men grabbing the salves (3).",
+            "hi": "मरहम छीनने वालों को रोको (3)।"
+          },
+          "target": "obj_desperate_wounded",
+          "count": 3,
+          "params": {
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "the_rush_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_the_rush"
+          },
+          "reason": {
+            "key": "m.ch14_the_healers_for_the_grandsire.f.the_rush_broke",
+            "en": "The salves were torn away.",
+            "hi": "मरहम छीन लिए गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_the_rush"
         }
       ],
       "next": "to_the_bed"
@@ -131,10 +341,33 @@
       "id": "to_the_bed",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "surgeon", "task": "follow_player" },
-        { "do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "bhishma_arrows", "location": "loc_bed_of_arrows" },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armour", "location": "loc_bed_of_arrows" },
-        { "do": "spawn_npc", "id": "kings", "npc": "npc_s_vassal_king", "model": "king", "location": "loc_bed_of_arrows" }
+        {
+          "do": "set_npc_task",
+          "id": "surgeon",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_arrows",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_armour",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kings",
+          "npc": "npc_s_vassal_king",
+          "model": "king",
+          "location": "loc_bed_of_arrows"
+        },
+        { "do": "set_npc_task", "id": "physicians", "task": "walk_to", "location": "loc_bed_of_arrows" }
       ],
       "objectives": [
         {
@@ -147,7 +380,10 @@
           },
           "target": "npc_x_arrow_surgeon",
           "location": "loc_bed_of_arrows",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "refused",
@@ -158,7 +394,9 @@
             "hi": "पीछे खड़ी रहो, जब वैद्य बाणों की शय्या के पास घुटने टेकते हैं।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_refuse" }
+          "params": {
+            "conversation": "c_refuse"
+          }
         }
       ],
       "next": "the_water"
@@ -167,17 +405,38 @@
       "id": "the_water",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 7 },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "arjuna", "location": "loc_bed_of_arrows" },
-        { "do": "spawn_npc", "id": "steward", "npc": "npc_x_prince_steward", "model": "steward", "location": "loc_bed_of_arrows" }
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "arjuna",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_x_prince_steward",
+          "model": "steward",
+          "location": "loc_bed_of_arrows"
+        }
       ],
       "objectives": [
         {
           "id": "water",
           "type": "watch_cutscene",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.water", "en": "The grandsire asks for water.", "hi": "पितामह जल माँगते हैं।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.water",
+            "en": "The grandsire asks for water.",
+            "hi": "पितामह जल माँगते हैं।"
+          },
           "show_blip": false,
-          "params": { "conversation": "c_water" }
+          "params": {
+            "conversation": "c_water"
+          }
         },
         {
           "id": "the_gold",
@@ -188,7 +447,9 @@
             "hi": "राजकुमार का कारिंदा वैद्यों का सोना तुम्हारे हाथों में रख देता है।"
           },
           "target": "npc_x_prince_steward",
-          "params": { "conversation": "c_gold" }
+          "params": {
+            "conversation": "c_gold"
+          }
         }
       ],
       "next": "the_wounded"
@@ -196,14 +457,31 @@
     {
       "id": "the_wounded",
       "checkpoint": true,
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_tents" } ],
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "physicians",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tents"
+        }
+      ],
       "objectives": [
         {
           "id": "back_to_tents",
           "type": "go_to",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.back_to_tents", "en": "Go back to the healers' tents.", "hi": "वैद्यों के तंबुओं पर लौटो।" },
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.back_to_tents",
+            "en": "Go back to the healers' tents.",
+            "hi": "वैद्यों के तंबुओं पर लौटो।"
+          },
           "location": "loc_kaurava_healers",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "give_salves",
@@ -222,24 +500,56 @@
       "next": "pass"
     }
   ],
-
   "global_fail": [
     {
       "id": "hurt_people",
       "when": {
         "type": "any",
         "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_dhritarashtra" },
-          { "type": "npc_hurt_by_player", "npc": "npc_sanjaya" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_arrow_surgeon" },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_physician" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhishma" },
-          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
-          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_prince_steward" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_padati" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_old_chamberlain" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_vassal_king" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_arrow_surgeon"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_physician"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_prince_steward"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_padati"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_old_chamberlain"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_vassal_king"
+          }
         ]
       },
       "reason": {
@@ -250,11 +560,16 @@
     },
     {
       "id": "died",
-      "when": { "type": "player_dead" },
-      "reason": { "key": "m.ch14_the_healers_for_the_grandsire.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_healers_for_the_grandsire.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
     }
   ],
-
   "dialogue": [
     {
       "id": "c_brief",
@@ -331,7 +646,11 @@
         {
           "speaker": "npc_duryodhana",
           "mood": "sad",
-          "text": { "key": "d.ch14_the_healers_for_the_grandsire.c_refuse.3", "en": "As you say, grandsire.", "hi": "जैसा आप कहें, पितामह।" }
+          "text": {
+            "key": "d.ch14_the_healers_for_the_grandsire.c_refuse.3",
+            "en": "As you say, grandsire.",
+            "hi": "जैसा आप कहें, पितामह।"
+          }
         }
       ]
     },
@@ -342,12 +661,20 @@
         {
           "speaker": "npc_bhishma",
           "mood": "sad",
-          "text": { "key": "d.ch14_the_healers_for_the_grandsire.c_water.1", "en": "My body burns. Water.", "hi": "मेरी देह जल रही है। जल।" }
+          "text": {
+            "key": "d.ch14_the_healers_for_the_grandsire.c_water.1",
+            "en": "My body burns. Water.",
+            "hi": "मेरी देह जल रही है। जल।"
+          }
         },
         {
           "speaker": "npc_duryodhana",
           "mood": "urgent",
-          "text": { "key": "d.ch14_the_healers_for_the_grandsire.c_water.2", "en": "Bring the cool water, the sweet drinks!", "hi": "ठंडा जल लाओ, मीठे पेय लाओ!" }
+          "text": {
+            "key": "d.ch14_the_healers_for_the_grandsire.c_water.2",
+            "en": "Bring the cool water, the sweet drinks!",
+            "hi": "ठंडा जल लाओ, मीठे पेय लाओ!"
+          }
         },
         {
           "speaker": "npc_bhishma",
@@ -359,12 +686,13 @@
           }
         },
         {
-          "speaker": "npc_arjuna",
+          "speaker": "narrator",
+          "view": "bhishma",
           "mood": "calm",
           "text": {
             "key": "d.ch14_the_healers_for_the_grandsire.c_water.4",
-            "en": "(He draws, and the arrow goes into the earth by the grandsire's right side. A stream of clear water rises out of the ground.)",
-            "hi": "(वे धनुष खींचते हैं, और बाण पितामह की दाईं ओर धरती में जाता है। धरती से निर्मल जल की धारा उठती है।)"
+            "en": "Arjuna's arrow goes into the earth by Bhishma's right side. Clear water rises.",
+            "hi": "अर्जुन का बाण भीष्म की दाईं ओर धरती में जाता है। निर्मल जल उठता है।"
           }
         },
         {
@@ -373,13 +701,18 @@
           "text": {
             "key": "d.ch14_the_healers_for_the_grandsire.c_water.5",
             "en": "Duryodhana. You have seen it. Make peace with the sons of Pandu, while I still live. Let my death be the end of this.",
-            "hi": "दुर्योधन। तुमने देख लिया। पाण्डु के पुत्रों से संधि कर लो, जब तक मैं जीवित हूँ। मेरी मृत्यु इसका अंत हो।"
+            "hi": "दुर्योधन। तुमने देख लिया। पांडु के पुत्रों से संधि कर लो, जब तक मैं जीवित हूँ। मेरी मृत्यु इसका अंत हो।"
           }
         },
         {
-          "speaker": "npc_duryodhana",
+          "speaker": "narrator",
+          "view": "duryodhana",
           "mood": "stern",
-          "text": { "key": "d.ch14_the_healers_for_the_grandsire.c_water.6", "en": "(He says nothing, and turns away.)", "hi": "(वह कुछ नहीं कहता, और मुँह फेर लेता है।)" }
+          "text": {
+            "key": "d.ch14_the_healers_for_the_grandsire.c_water.6",
+            "en": "Duryodhana says nothing, and turns away.",
+            "hi": "दुर्योधन कुछ नहीं कहते, और मुँह फेर लेते हैं।"
+          }
         }
       ]
     },
@@ -405,7 +738,17 @@
             "en": "(Pay each surgeon his share, and thank him in the king's name.)",
             "hi": "(हर वैद्य को उसका हिस्सा दो, और राजा के नाम से धन्यवाद कहो।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch14.hg_gold", "value": "paid" }, { "do": "add_dharma", "amount": 1 } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.hg_gold",
+              "value": "paid"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
         },
         {
           "id": "skim",
@@ -414,17 +757,33 @@
             "en": "(Pay them, and keep one piece in your sash. Nobody is counting today.)",
             "hi": "(उन्हें दो, और एक टुकड़ा अपने कमरबंद में रख लो। आज कोई नहीं गिन रहा।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch14.hg_gold", "value": "skimmed" }, { "do": "add_nishka", "amount": 6 }, { "do": "add_dharma", "amount": -8 }, {
-                    "do": "unlock_mission",
-                    "mission": "side_act_prayaschitta"
-                    }, {
-                    "do": "show_hint",
-                    "text": {
-                    "key": "hint.ch14_the_healers_for_the_grandsire.prayaschitta.c_gold.skim",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
-                    }
-                    } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.hg_gold",
+              "value": "skimmed"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 6
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch14_the_healers_for_the_grandsire.prayaschitta.c_gold.skim",
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
+              }
+            }
+          ]
         },
         {
           "id": "to_tents",
@@ -433,12 +792,30 @@
             "en": "(Pay them, and ask them to come back with you to the common soldiers' tents, where the arrows are not refused.)",
             "hi": "(उन्हें दो, और उनसे कहो कि तुम्हारे साथ साधारण सैनिकों के तंबुओं में चलें, जहाँ बाण निकलवाने से कोई मना नहीं करता।)"
           },
-          "requires": { "type": "dharma_at_least", "value": 21 },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          },
           "effects": [
-            { "do": "set_flag", "flag": "ch14.hg_gold", "value": "to_tents" },
-            { "do": "set_flag", "flag": "ch14.hg_surgeons_to_tents", "value": true },
-            { "do": "add_dharma", "amount": 3 },
-            { "do": "add_skill_xp", "skill": "vak", "amount": 10 }
+            {
+              "do": "set_flag",
+              "flag": "ch14.hg_gold",
+              "value": "to_tents"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.hg_surgeons_to_tents",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
           ]
         }
       ]
@@ -459,9 +836,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_the_rush",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_arrow_surgeon",
+          "text": {
+            "en": "They smell the king's salves. Keep them back!",
+            "hi": "उन्हें राजा के मरहम की गंध मिल गई। उन्हें रोको!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
-
   "medals": [
     {
       "id": "honest_hands",
@@ -470,7 +861,16 @@
         "en": "Pay the surgeons every piece of the prince's gold.",
         "hi": "राजकुमार के सोने का हर टुकड़ा वैद्यों को दो।"
       },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch14.hg_gold", "equals": "skimmed" } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14.hg_gold",
+            "equals": "skimmed"
+          }
+        ]
+      }
     },
     {
       "id": "for_the_living",
@@ -479,26 +879,77 @@
         "en": "Bring the surgeons back to the common soldiers' tents.",
         "hi": "वैद्यों को साधारण सैनिकों के तंबुओं में वापस लाओ।"
       },
-      "check": { "type": "flag", "flag": "ch14.hg_surgeons_to_tents", "equals": true }
+      "check": {
+        "type": "flag",
+        "flag": "ch14.hg_surgeons_to_tents",
+        "equals": true
+      }
+    },
+    {
+      "id": "water",
+      "text": {
+        "key": "m.ch14_the_healers_for_the_grandsire.medal.water",
+        "en": "Brought water to the wounded",
+        "hi": "घायलों को पानी दिया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "water_skin"
+      }
     }
   ],
-
-  "rewards": { "nishka": 4, "xp": 300, "skill_xp": { "vak": 35, "gudha": 15 }, "standing": { "kuru": 1 } },
-
+  "rewards": {
+    "nishka": 4,
+    "xp": 300,
+    "skill_xp": {
+      "vak": 35,
+      "gudha": 15
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "skimmed",
-      "when": { "type": "flag", "flag": "ch14.hg_gold", "equals": "skimmed" },
-      "actions": [ { "do": "set_flag", "flag": "ch14_the_healers_for_the_grandsire.done", "value": true }, { "do": "set_flag", "flag": "ch14.done", "value": true } ]
+      "when": {
+        "type": "flag",
+        "flag": "ch14.hg_gold",
+        "equals": "skimmed"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_healers_for_the_grandsire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.done",
+          "value": true
+        }
+      ]
     },
     {
       "id": "done",
-      "actions": [ { "do": "set_flag", "flag": "ch14_the_healers_for_the_grandsire.done", "value": true }, { "do": "set_flag", "flag": "ch14.done", "value": true } ]
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_healers_for_the_grandsire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.done",
+          "value": true
+        }
+      ]
     }
   ],
-
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
   "sources": [
     {
       "kind": "fact",
@@ -508,5 +959,16 @@
       "kind": "design",
       "note": "Vasanti carrying the blind king's salves, the store room, the master surgeon, the steward's gold and the common soldiers' tents are our own design. New last mission of chapter 14 (sets ch14.done), after ch14_the_news_at_night (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "the_rush_broke": {
+      "en": "Push them back. Do not run.",
+      "hi": "उन्हें पीछे धकेलो। भागो मत।"
+    },
+    "hurt_people": {
+      "en": "Push, do not strike.",
+      "hi": "धकेलो, वार मत करो।"
+    }
+  },
+  "est_minutes": 8
 }
