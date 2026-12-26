@@ -489,11 +489,6 @@
           "location": "loc_field_middle"
         },
         {
-          "do": "set_npc_task",
-          "id": "looters",
-          "task": "follow_player"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_sainik_k"
         }
@@ -915,7 +910,7 @@
       "id": "c_claim",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 20,
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "npc_x_pandava_looter",
@@ -985,7 +980,7 @@
       "id": "c_sainik_k",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 20,
+      "max_distance_m": 60,
       "lines": [
         {
           "speaker": "p_sainik",

@@ -382,11 +382,8 @@
           "model": "horseman",
           "location": "loc_ip_ferry"
         },
-        {
-          "do": "set_npc_task",
-          "id": "hired_leader",
-          "task": "follow_player"
-        },
+        { "do": "set_npc_task", "id": "dridha", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         {
           "do": "play_dialogue",
           "conversation": "c_ferry_fight"
@@ -443,7 +440,7 @@
           "target": "obj_ferry_ropes",
           "params": {
             "until_objective": "hired",
-            "left_m": 25,
+            "left_m": 45,
             "seconds": 90,
             "cut_counter": "ropes_cut"
           }
@@ -475,6 +472,7 @@
           "do": "set_time",
           "hour": 12
         },
+        { "do": "set_npc_task", "id": "hired_leader", "task": "flee" },
         { "do": "set_npc_task", "id": "krishna", "task": "follow_player" },
         {
           "do": "set_npc_task",
@@ -699,7 +697,7 @@
         { "do": "set_npc_task", "id": "satyaki", "task": "idle" },
         { "do": "set_npc_task", "id": "daruka", "task": "idle" },
         { "do": "set_npc_task", "id": "kshema", "task": "idle" },
-        { "do": "set_npc_task", "id": "hired_leader", "task": "idle" },
+        { "do": "set_npc_task", "id": "dridha", "task": "idle" },
         { "do": "set_npc_task", "id": "boatman", "task": "idle" },
         {
           "do": "set_time",
@@ -1167,6 +1165,7 @@
       "id": "c_ferry_fight",
       "kind": "scripted",
       "interrupt": "restart_line",
+      "max_distance_m": 45,
       "lines": [
         {
           "speaker": "npc_x_hired_leader",
