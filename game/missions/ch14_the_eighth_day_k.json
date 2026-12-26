@@ -68,7 +68,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -118,6 +120,8 @@
           "model": "gandhara_rider",
           "location": "loc_gandhara_horse_k"
         },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_gandhara_horse_k" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_gandhara_horse_k" },
         {
           "do": "play_cutscene",
           "conversation": "c_dawn"
@@ -148,7 +152,8 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 10,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         }
       ],
@@ -158,6 +163,14 @@
       "id": "charge",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch14_the_eighth_day_k.rules",
+            "en": "Strike no one who flees or has fallen.",
+            "hi": "जो भागे या गिर जाए, उस पर वार मत करो।"
+          }
+        },
         {
           "do": "set_weather",
           "value": "battle_dust"
@@ -181,8 +194,24 @@
           "location": "loc_naga_horse_p"
         },
         {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_charge"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_loose_horse",
+          "model": "riding_horse",
+          "location": "loc_gandhara_horse_k"
         }
       ],
       "objectives": [
@@ -197,6 +226,7 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 15,
           "params": {
+            "until_objective": "riders",
             "seconds": 90,
             "brace": true
           }
@@ -212,10 +242,107 @@
           "target": "npc_a_naga",
           "count": 6,
           "params": {
+            "charge_every_s": 9,
             "rule_counter": "rule_breaks",
             "fair_war": true,
             "enemy_side": "pandava"
           }
+        },
+        {
+          "id": "loose",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_k.o.loose",
+            "en": "Optional: catch two loose horses.",
+            "hi": "वैकल्पिक: दो छूटे घोड़े पकड़ो।"
+          },
+          "target": "obj_loose_horse",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "next": "gap"
+    },
+    {
+      "id": "gap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_naga_breakers",
+          "npc": "npc_x_naga_rider",
+          "model": "horseman",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_naga_breakers",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_gap",
+          "seconds": 90
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gap"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gap_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_k.o.gap_foes",
+            "en": "Close the gap on the left: bring down the riders (3).",
+            "hi": "बाईं दरार भरो: सवारों को गिराओ (3)।"
+          },
+          "target": "obj_naga_breakers",
+          "count": 3,
+          "params": {
+            "charge_every_s": 12
+          }
+        },
+        {
+          "id": "gap_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_k.o.gap_hold",
+            "en": "Close the gap in the spears.",
+            "hi": "भालों की दरार भरो।"
+          },
+          "location": "loc_gandhara_horse_k",
+          "radius_m": 30,
+          "params": {
+            "until_objective": "gap_foes",
+            "seconds": 45
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gap_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_gap"
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_k.f.gap_broke",
+            "en": "The riders broke through the spears.",
+            "hi": "सवार भालों को तोड़कर निकल गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_gap"
         }
       ],
       "next": "the_turn"
@@ -255,6 +382,8 @@
           "model": "noble_gandhara",
           "location": "loc_shakuni_tent"
         },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_shakuni_tent" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_shakuni_tent" },
         {
           "do": "play_cutscene",
           "conversation": "c_turn"
@@ -285,7 +414,10 @@
           "target": "obj_litters",
           "count": 2,
           "location": "loc_shakuni_tent",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "shakuni",
@@ -325,7 +457,7 @@
           "do": "spawn_npc",
           "id": "searcher",
           "npc": "npc_x_enemy_searcher",
-          "model": "soldier",
+          "model": "soldier_torch",
           "location": "loc_kurukshetra_middle"
         },
         {
@@ -355,7 +487,11 @@
             "en": "On the field at dusk, men of both sides are looking for their dead.",
             "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
           },
+          "target": "npc_x_enemy_searcher",
+          "location": "loc_kurukshetra_middle",
+          "radius_m": 6,
           "params": {
+            "cut_to_m": 78,
             "conversation": "c_dusk"
           }
         }
@@ -390,7 +526,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_bhadra"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_enemy_searcher" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_enemy_searcher"
+          }
         ]
       },
       "reason": {
@@ -679,6 +818,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_gap",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "A gap on the left! Close it!",
+            "hi": "बाईं ओर दरार! उसे भरो!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -712,8 +866,54 @@
         "flag": "ch14.d8_dusk",
         "equals": "helped"
       }
+    },
+    {
+      "id": "horses",
+      "text": {
+        "key": "m.ch14_the_eighth_day_k.medal.horses",
+        "en": "Caught the loose horses",
+        "hi": "छूटे घोड़े पकड़े"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "loose"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "gandhara",
+      "at": "loc_gandhara_horse_k",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 62,
+      "chariots": 18,
+      "horse": 70,
+      "elephants": 8,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_naga_horse_p",
+      "formation": "wedge",
+      "size": 1530900,
+      "morale": 64,
+      "chariots": 16,
+      "horse": 70,
+      "elephants": 4,
+      "banners": 12
+    },
+    "stages": {
+      "dawn": "form",
+      "charge": "clash",
+      "gap": {
+        "state": "fall_back",
+        "foe_morale": 76
+      },
+      "the_turn": "hold",
+      "sunset": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -766,5 +966,16 @@
       "kind": "design",
       "note": "Places: loc_naga_horse_p = the Naga horse on the right edge of the Pandava line, 700 m east of settlement pandava_camp; loc_gandhara_horse_k = the Gandhara horse on the left of the Kaurava line, 700 m west of settlement kaurava_camp; loc_vajra_slot_p (see ch14_the_first_morning_p); loc_shakuni_tent = Shakuni's tent in settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
     }
-  ]
+  ],
+  "fail_tips": {
+    "gap_broke": {
+      "en": "Stand in the gap. Let them come.",
+      "hi": "दरार में खड़े रहो। उन्हें आने दो।"
+    },
+    "broke_rules": {
+      "en": "No blows on the fallen.",
+      "hi": "गिरे हुए पर वार नहीं।"
+    }
+  },
+  "est_minutes": 7
 }
