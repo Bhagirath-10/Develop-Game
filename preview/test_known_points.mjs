@@ -1,10 +1,12 @@
 // The known points (known_points.mjs) forgive one place at one step up to its own limit, and nothing else.  No browser.
-import fs from 'node:fs'; import path from 'node:path'; import { KNOWN, SPEAKERS, TOUCHES, known, knownTouch, knownSpeaker, own } from './known_points.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { KNOWN as LINES, CAP, SPEAKERS, TOUCHES, known, knownTouch, knownSpeaker, own } from './known_points.mjs';
 let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d === undefined ? '' : ' ' + JSON.stringify(d)}`); };
+const KNOWN = LINES.map((k) => ({ ...k, measured: own(k.test, k.name, k.step).measured }));      // (a street's: the highest of its walks)
 const HERE = import.meta.dirname, all = (f) => KNOWN.every(f), rule = (k) => (k.test === 'street_run' && k.step === '0' ? [105, 495] : k.test === 'street_run' ? [99, 450] : [99, 495]);
 check('there are known points, each once', KNOWN.length > 0 && new Set(KNOWN.map((k) => [k.test, k.name, k.step].join())).size === KNOWN.length, KNOWN.length);
 check('each says what was measured and when, and is over the common rule (else it needs no line here)', all((k) => k.from && k.measured.length === 2 && k.measured.some((m, i) => m > rule(k)[i])));
-check('its own limit is what was measured and 5 %, not more', all((k) => own(k.test, k.name, k.step).most.every((m, i) => m >= k.measured[i] && m < k.measured[i] * 1.05 + 1)), KNOWN.map((k) => [k.name, k.step, ...own(k.test, k.name, k.step).most]));
+check(`its own limit is what was measured and 5 %, not more, and for a street never over ${CAP},000`, all((k) => own(k.test, k.name, k.step).most.every((m, i) => m >= k.measured[i] && m < k.measured[i] * 1.05 + 1) && (!k.walks || own(k.test, k.name, k.step).most[1] <= CAP)), KNOWN.map((k) => [k.name, k.step, ...own(k.test, k.name, k.step).most]));
+check('a street says all its walks, two at the least, and its number is the highest of them', LINES.filter((k) => k.test === 'street_run').every((k) => k.walks && k.walks.length > 1 && !k.measured && k.walks.every((w) => w[0] <= own(k.test, k.name, k.step).measured[0] && w[1] <= own(k.test, k.name, k.step).measured[1])));
 check('the measured picture is forgiven there', all((k) => known(k.test, k.name, k.step, k.measured)));
 check('the same numbers at another place are not', all((k) => !known(k.test, k.name + '_x', k.step, k.measured) && !known(k.test, k.name.split('/')[0] + '/another_stage', k.step, k.measured)));
 check('nor at another step', all((k) => ['0', '1', '2'].filter((s) => !KNOWN.some((x) => x.test === k.test && x.name === k.name && x.step === s)).every((s) => !known(k.test, k.name, s, k.measured))));
