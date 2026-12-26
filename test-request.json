@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_bodies-0-1-14-1500",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "0",
+    "WHO": "1",
+    "NEXT": "14",
+    "SECS": "1500"
+   }
+  }
+ ]
+}
