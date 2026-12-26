@@ -12,7 +12,7 @@ if (!Sys || !Tracker) { check('the rules of the marks are found', false); proces
 // no mark, on purpose: by the kind of the goal
 const KIND = { watch_cutscene: 'the scene comes to him', choose: 'the question comes to him', recite: 'he says it where he stands', minigame: 'he does it where he stands', wait: 'it happens where he stands', defend: 'he stands there', survive: 'they come to him', defeat: 'they come to him, a red dot each', hit_targets: 'he stands at the line and the targets are before him' };
 // and one by one
-const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'trail': 'a trail is followed by the eye', 'spot_by': 'counted while he drives past' };
+const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'trail': 'the pieces of a trail are followed by the eye when they lie close, the next one has the mark when it is far (below)', 'spot_by': 'counted while he drives past' };
 const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
 for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
@@ -35,6 +35,15 @@ const sys = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) },
 Object.assign(t, { ctx: { hub: { hud, world: { markOf: (d, pl) => Sys.prototype.markOf.call(sys, d, pl) } }, positionOf: () => ({ x: 7, y: 7 }), resolveLocation: () => null }, blips: new Set(), talk: null, turned: null, active: [] }); const goal = { def, state: 'active', placeId: null }; t.active = [goal]; const b = () => blips.get('obj:haul') && blips.get('obj:haul').pos;
 t.toThing(goal); const one = b(); full = true; t.toThing(goal); const two = b(); full = false; sys.pickups[1].taken = true; t.toThing(goal); const three = b(); t.turnTo('npc_a'); t.toThing(goal); const four = b(); t.turnTo(null); t.toThing(goal); const five = b(); t.toThing(null);
 check('at the nearest thing, then where it goes, then the next; at a speaker and back; gone with the goal', one && one.x === 20 && two && two.y === 60 && three && three.x === 40 && four && four.x === 7 && five && five.x === 40 && !blips.size, JSON.stringify([one, two, three, four, five, [...blips]]));
+// a trail: the next piece in its order has the mark while it is far off, none when he can see it.  With a place of its own the place has
+// it until he comes there, then piece after piece; and things that all stand close by leave it at the place
+{ let me = V(0, 0); const world = (id, list) => Object.assign(Object.create(Sys.prototype), { g: { heroF0: () => me.clone(), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => false }, entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: 'other', pos: V(1, 0) }, ...list.map(([x, z]) => ({ objectiveId: id, pos: V(x, z), taken: false }))] });
+  const run = (def, list, steps) => { const w = world(def.id, list); return steps.map(([x, z, take]) => { me = V(x, z); if (take) w.pickups[take].taken = true; const k = Sys.prototype.markOf.call(w, def, !!def.location); return k ? `${k.pos.x},${k.pos.y}` : 'none'; }).join(' '); };
+  const far = [[50, 0], [130, 0], [130, 70]], a = run({ id: 'f', type: 'collect', params: { trail_to: 'loc_a' } }, far, [[0, 0], [45, 0], [50, 0, 1], [130, 70, 3], [0, 0, 2]]);
+  check('a trail: the mark at the next piece while it is far, by the eye when near, back to one he passed by', a === '50,0 none 130,0 130,0 none', a);
+  const b = run({ id: 'f', type: 'collect', location: 'loc_a', params: { trail_to: 'loc_b' } }, far, [[-300, 0], [-5, 0], [48, 0], [50, 0, 1], [130, 0, 2], [130, 70, 3]]);
+  check('a trail with a place: the place first, then piece after piece, on each until he has it', b === 'none 50,0 50,0 130,0 130,70 none', b);
+  const c = run({ id: 'f', type: 'collect', location: 'loc_a' }, [[2, 0], [0, 3], [-3, 0]], [[-300, 0], [0, 0], [2, 0, 1], [0, 3, 2]]); check('things close by: the mark stays at the place', c === 'none none none none', c); }
 // a question has no mark of its own; when the one who asks stops because the player is too far off, it is at him until he is near
 t.active = [{ def: { id: 'ask', type: 'choose' }, state: 'active', placeId: null }]; t.turnTo('npc_a'); const q1 = blips.get('obj:ask'); t.turnTo(null); const q2 = blips.has('obj:ask');
 t.active[0].def.show_blip = false; t.turnTo('npc_a'); const q3 = blips.has('obj:ask'); t.turnTo(null);
