@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch12_the_night_watch-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_the_night_watch:0:chapter=12,dharma.side=kaurava/ch09_the_ladies_of_chedi:0:chapter=9",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
