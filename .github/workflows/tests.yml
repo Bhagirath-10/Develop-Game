@@ -170,6 +170,7 @@ jobs:
           node test_apart.mjs
           node test_goods_ground.mjs
           node test_feet_ground.mjs
+          node test_town_after_scene.mjs
           node test_asides.mjs
           node test_carry_cut.mjs
           node test_arrow_bed.mjs
