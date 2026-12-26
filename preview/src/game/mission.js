@@ -609,6 +609,8 @@ class TalkTo extends Objective {
   had(id) { return P(this.def, 'each_once') === true && this.heard.has(id); }
   onStart() { this.n = 0; this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null) || this.had(t.entityId)) return; const then = P(this.def, 'then_task'); if (typeof then === 'string') this.ctx.hub.npcs.setTask(t.entityId, then, {}); this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
   whom() { return this.nextOf(this.def.target); }
+  // how many of them he has told, beside the goal and before the metres to the next one ("(6)" stood there from the first to the last)
+  get note() { return this.count() > 1 && this.n > 0 ? { en: `${this.n} / ${this.count()}`, hi: `${this.n} / ${this.count()}`, way: true } : null; }
 }
 class Collect extends Objective {
   onStart() {
@@ -1037,7 +1039,7 @@ class Tracker {
     for (const o of this.active) { if (o.state !== 'active') continue; if (!show || (show.def.optional && !o.def.optional)) show = o; }
     const text = show ? this.ctx.text(show.def.hud) : null;
     if (text !== this.hudText) { this.hudText = text; this.ctx.hub.hud.setObjective(text, show && show.def.id, show && !!P(show.def, 'during')); this.noteText = null; }
-    const note = show && show.note ? this.ctx.text(show.note) : null; if (note !== (this.noteText || null)) { this.noteText = note; this.ctx.hub.hud.setObjectiveNote(note); }          // ("Day 3 of 13" beside the goal)
+    const note = show && show.note ? this.ctx.text(show.note) : null; if (note !== (this.noteText || null)) { this.noteText = note; this.ctx.hub.hud.setObjectiveNote(note, !!(note && show.note.way)); }          // ("Day 3 of 13" beside the goal)
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
       const want = o.state === 'active' && (o.def.show_blip !== false || !!(this.turned && this.turned.o === o));

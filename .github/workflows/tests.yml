@@ -161,6 +161,7 @@ jobs:
           node test_seen_goals.mjs
           node test_sightcut.mjs
           node test_wait_ends.mjs
+          node test_several_end.mjs
           node test_talk_button.mjs
           node test_plan_card.mjs
           node test_fires.mjs
