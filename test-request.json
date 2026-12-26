@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzbodies-0-700",
+   "file": "test_zzbodies.mjs",
+   "env": {
+    "FAST": "0",
+    "SECS": "700"
+   }
+  }
+ ]
+}
