@@ -70,7 +70,10 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
+  "replay": {
+    "allowed": false,
+    "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed."
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -148,7 +151,10 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "seconds": 120
+            "start_at": "loc_field_pandava_front",
+            "left_m": 40,
+            "left_counter": "line_left",
+            "seconds": 75
           }
         },
         {
@@ -161,7 +167,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_dawn"
+            "conversation": "c_dawn",
+            "during": true
           }
         }
       ],
@@ -178,12 +185,21 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 8
+          "do": "despawn",
+          "id": "drupada"
         },
         {
-          "do": "play_cutscene",
-          "conversation": "c_counsel"
+          "do": "despawn",
+          "id": "virata"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kaurava_wave",
+          "task": "flee"
+        },
+        {
+          "do": "set_time",
+          "hour": 8
         },
         {
           "do": "spawn_npc",
@@ -220,6 +236,42 @@
           "model": "malava_foot_x10",
           "location": "loc_field_middle",
           "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_malava_mahout",
+          "npc": "npc_x_malava_mahout",
+          "model": "soldier",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_malava_mahout",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_counsel"
         }
       ],
       "objectives": [
@@ -237,6 +289,22 @@
           }
         },
         {
+          "id": "path",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.path",
+            "en": "Clear Bhima's way: break the elephant's foot guard (8), then the mahout.",
+            "hi": "भीम का मार्ग साफ़ करो: हाथी के पैर-रक्षकों को तोड़ो (8), फिर महावत को।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 20,
+          "params": {
+            "after": "counsel", "cut_to_m": 40,
+            "until_objective": "mahout",
+            "seconds": 45
+          }
+        },
+        {
           "id": "foot_guard",
           "type": "defeat",
           "hud": {
@@ -245,21 +313,129 @@
             "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो (8)।"
           },
           "target": "npc_s_elephant_crew",
-          "count": 8
+          "count": 8,
+          "params": {
+            "after": "counsel"
+          }
         },
         {
-          "id": "path",
-          "type": "defend",
+          "id": "mahout",
+          "type": "defeat",
           "hud": {
-            "key": "m.ch15_ashvatthama_is_dead_p.o.path",
-            "en": "Keep the path open for Bhima's chariot.",
-            "hi": "भीम के रथ के लिए मार्ग खुला रखो।"
+            "key": "m.ch15_ashvatthama_is_dead_p.o.mahout",
+            "en": "Optional: pull the mahout off the elephant.",
+            "hi": "वैकल्पिक: महावत को हाथी से उतारो।"
           },
-          "location": "loc_field_middle",
-          "radius_m": 20,
+          "target": "obj_malava_mahout",
+          "count": 1,
+          "optional": true,
           "params": {
-            "seconds": 45
+            "after": "counsel",
+            "nonlethal": true
           }
+        }
+      ],
+      "next": "arrow_rain"
+    },
+    {
+      "id": "arrow_rain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_young_archer",
+          "npc": "npc_x_young_archer",
+          "model": "archer_young_lying",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_arrow_rain",
+          "seconds": 150
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_arrow_rain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrow_rain_reach",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_reach",
+            "en": "Get to him, fast!",
+            "hi": "जल्दी उसके पास पहुँचो!"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 4,
+          "params": {
+            "cut_to_m": 78
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "arrow_rain_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_arrow_rain"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.arrow_rain_lost",
+            "en": "The boy died in the open.",
+            "hi": "लड़का खुले में मर गया।"
+          }
+        }
+      ],
+      "next": "arrow_rain_out"
+    },
+    {
+      "id": "arrow_rain_out",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "arrow_rain_carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_carry",
+            "en": "Drona's arrows rake the line. Drag the boy to cover.",
+            "hi": "द्रोण के बाण पंक्ति पर बरसे। लड़के को आड़ में ले जाओ।"
+          },
+          "target": "obj_young_archer",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "count": 1,
+          "params": {
+            "carry": true,
+            "cut_to_m": 129
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "arrow_rain_lost",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_arrow_rain"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.arrow_rain_lost",
+            "en": "The boy died in the open.",
+            "hi": "लड़का खुले में मर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_arrow_rain"
         }
       ],
       "next": "cry"
@@ -268,6 +444,16 @@
       "id": "cry",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_cry"
@@ -285,7 +471,9 @@
           "npc": "npc_dhrishtadyumna",
           "model": "warrior_prince",
           "location": "loc_field_middle"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "patti", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -337,6 +525,18 @@
       "id": "narayana",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "own_men_1", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
+        {"do": "spawn_npc", "id": "own_men_2", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
+        {"do": "spawn_npc", "id": "own_men_3", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
+        {
+          "do": "despawn",
+          "id": "drona"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_malava_mahout",
+          "task": "flee"
+        },
         {
           "do": "set_time",
           "hour": 14
@@ -348,7 +548,27 @@
         {
           "do": "start_timer",
           "timer": "weapon",
-          "seconds": 30
+          "seconds": 45
+        },
+        {
+          "do": "set_npc_task",
+          "id": "arjuna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "krishna",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -381,13 +601,14 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.make_drop",
-            "en": "Make your men drop theirs (3 groups).",
-            "hi": "अपने आदमियों से उनके शस्त्र गिरवाओ (3 टोलियाँ)।"
+            "en": "Make three of your men drop theirs (3).",
+            "hi": "अपने तीन आदमियों से उनके शस्त्र गिरवाओ (3)।"
           },
-          "target": "npc_s_padati",
+          "target": "own_men",
           "count": 3,
-          "time_limit_s": 30,
+          "time_limit_s": 45,
           "params": {
+            "each_once": true,
             "social_verb": "calm"
           }
         },
@@ -445,6 +666,10 @@
       "id": "dusk",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "own_men"},
+        {"do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_pandava_camp"},
+        {"do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_pandava_camp"},
+        {"do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_pandava_camp"},
         {
           "do": "set_time",
           "hour": 18.5
@@ -470,7 +695,10 @@
             "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "words",
@@ -782,12 +1010,13 @@
           }
         },
         {
-          "speaker": "npc_drona",
+          "speaker": "narrator",
+          "view": "drona",
           "mood": "calm",
           "text": {
             "key": "d.ch15_ashvatthama_is_dead_p.c_end.4",
-            "en": "(He lays down his bow and sits in his chariot, his eyes closed.)",
-            "hi": "(वे अपना धनुष रख देते हैं और रथ में बैठ जाते हैं, आँखें बंद।)"
+            "en": "Drona lays down his bow and sits in his chariot with closed eyes.",
+            "hi": "द्रोण अपना धनुष रख देते हैं। वे आँखें बंद करके रथ में बैठते हैं।"
           }
         },
         {
@@ -904,6 +1133,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_arrow_rain",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "text": {
+            "en": "A Panchala boy is down! Get him behind the shields!",
+            "hi": "एक पांचाल लड़का गिरा है! उसे ढालों के पीछे लाओ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -934,8 +1178,8 @@
       "id": "all_down",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_p.medal.all_down",
-        "en": "Get all three groups of your men to drop their weapons in time.",
-        "hi": "अपने आदमियों की तीनों टोलियों से समय पर शस्त्र गिरवाओ।"
+        "en": "Get all three men to drop their weapons in time.",
+        "hi": "तीनों आदमियों से समय पर शस्त्र गिरवाओ।"
       },
       "check": {
         "type": "objective_done",
@@ -946,21 +1190,76 @@
       "id": "line",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_p.medal.line",
-        "en": "Lose no man of your patti at dawn.",
-        "hi": "भोर में अपनी पत्ति का एक भी आदमी मत खोओ।"
+        "en": "Never leave your line at dawn.",
+        "hi": "भोर में अपनी पंक्ति कभी न छोड़ो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "patti_lost",
+            "counter": "line_left",
             "value": 1
           }
         ]
       }
+    },
+    {
+      "id": "mahout",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_p.medal.mahout",
+        "en": "Took the mahout alive",
+        "hi": "महावत को जीवित पकड़ा"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "mahout"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "krauncha",
+      "size": 1093500,
+      "morale": 58,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "shakata",
+      "size": 1530900,
+      "morale": 66,
+      "chariots": 26,
+      "horse": 40,
+      "elephants": 8,
+      "banners": 14
+    },
+    "stages": {
+      "dawn": {
+        "state": "fall_back",
+        "foe_morale": 72
+      },
+      "elephant": "clash",
+      "arrow_rain": {
+        "state": "hold",
+        "volleys": "hero"
+      },
+      "cry": "hold",
+      "narayana": {
+        "state": "hold",
+        "own_morale": 20,
+        "foe_morale": 85,
+        "fall": 0
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 15,
     "xp": 800,
@@ -1053,5 +1352,16 @@
       "kind": "design",
       "note": "Places: loc_field_pandava_front = the Pandava front before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_field_north_flank = the north part of the field towards poi dvaipayana_lake; loc_hiranvati = poi hiranvati, where the Panchalas burn their king. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "arrow_rain_lost": {
+      "en": "Watch the red rings. Keep moving.",
+      "hi": "लाल घेरे देखो। चलते रहो।"
+    },
+    "held_weapon": {
+      "en": "Drop every weapon at once.",
+      "hi": "सारे शस्त्र तुरंत गिराओ।"
+    }
+  },
+  "est_minutes": 8
 }
