@@ -24,7 +24,7 @@ async function run(cut) {
   const at = (t, off = V(0, 0, 0), o = {}, draw = 1) => { const g = world(M, t, o); point(g, t.centre.clone().add(off)); return shoot(M, g, draw); };
   r.middle = Object.fromEntries([12, 15, 16, 20].map((d) => [d, at(straw(d))])); r.far = at(straw(25)); r.outer = at(straw(15, 5.8));
   r.beside = [[1.0, 0], [-1.0, 0], [0, 1.4]].map(([x, y]) => at(straw(15), V(x, y, 0))); r.weak = at(straw(15), undefined, undefined, 0.3);
-  r.foe = at({ kind: 'npc', radius: 0.28, centre: V(0, 1.45, 15) }); r.bird = at({ kind: 'bird', radius: 0.18, centre: V(0, 3, 15) }); r.beast = at({ ...straw(15), id: 'shot_at_0' }); r.noRound = at(straw(15), undefined, { arch: false }); r.behindWall = at(straw(15), undefined, { wall: 8 });
+  r.foe = at({ kind: 'npc', radius: 0.28, centre: V(0, 1.45, 15) }); r.bird = at({ kind: 'bird', radius: 0.18, centre: V(0, 3, 15) }); r.beast = at({ ...straw(15), id: 'shot_at_0' }); r.croc = [19, 22, 25].map((d) => at({ ...straw(d), centre: V(0, 0.25, d), id: 'shot_at_0', straight: 28 })); r.crocWeak = at({ ...straw(22), id: 'shot_at_0', straight: 28 }, undefined, undefined, 0.3); r.crocBeside = at({ ...straw(22), id: 'shot_at_0', straight: 28 }, V(1.2, 0, 0)); r.crocOld = at({ ...straw(22), id: 'shot_at_0' }); r.croc.push(at({ ...straw(22), id: 'shot_at_0', straight: 28 })); r.noRound = at(straw(15), undefined, { arch: false }); r.behindWall = at(straw(15), undefined, { wall: 8 });
   // the contest's bird on its branch, 9 m before him: the point on its body, on its head, and a hand's breadth beside it
   const B = (c, rad) => ({ kind: 'bird', radius: rad, centre: c }), R = { arch: { target: 'obj_wooden_bird' } }; r.ownBird = [at(B(V(-1.3, 2.4, 9), 0.32), undefined, R), at(B(V(-1.3, 2.75, 9), 0.21), undefined, R), at(B(V(-1.3, 2.4, 9), 0.32), V(0.6, 0, 0), R)];
   return r;
@@ -51,6 +51,8 @@ check('the outer target of the three, 5.8 m to the side: a hit', now.outer.hit =
 check('25 m off: as before', same(now.far, old.far) && !now.far.hit, now.far);
 check('the point clearly beside or over the target: a miss, as before', now.beside.every((x) => !x.hit) && same(now.beside, old.beside), now.beside);
 check('a weak draw (a third) falls short', !now.weak.hit, now.weak);
+check('the crocodile in the river, 19 to 25 m: the point on it is a hit; without the mark on it a miss, as it was', now.croc.every((x) => x.hit) && !now.crocOld.hit, [now.croc, now.crocOld]);
+check('the crocodile: a weak draw and the point beside it miss', !now.crocWeak.hit && !now.crocBeside.hit, [now.crocWeak, now.crocBeside]);
 for (const k of ['foe', 'bird', 'beast', 'noRound', 'behindWall']) check(`${k}: the same arrow as before`, same(now[k], old[k]), now[k]);
 check('with the cure taken out the check fails (16 and 20 m missed)', !old.middle[16].hit && !old.middle[20].hit, old.middle);
 const L = await lands(null), B = await lands([['game/game.js', "a && /bird/.test(a.target || '') ? 'bird' : 'straw'", "'straw'"]]);
