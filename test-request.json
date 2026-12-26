@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "foe_seat-phone1-phone2-phone0-low",
+   "file": "test_foe_seat.mjs",
+   "env": {
+    "SEAT_MODES": "phone1,phone2,phone0,low"
+   }
+  }
+ ]
+}
