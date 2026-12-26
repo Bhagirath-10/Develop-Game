@@ -207,18 +207,24 @@ export const see = () => {
 export const mark = () => { const g = window.__preview.game._game, B = [...g.hud.blips].filter(([k]) => k.startsWith('obj:')), b = (B.find(([k]) => k === 'obj:' + g.hud.objId) || B[0] || [])[1]; if (!b || !b.pos) return null; const p = g.kmToF0(b.pos), me = g.heroF0();
   return { d: Math.hypot(p.x - me.x, p.z - me.z), bearing: Math.atan2(p.x - me.x, p.z - me.z), camYaw: g.state.camYaw }; };
 
-// the way he walks: along the gold line of the small map (its next point 6 m or more ahead), straight for the mark when he is near or there is no line
-export const way = () => { const g = window.__preview.game._game, B = [...g.hud.blips].filter(([k]) => k.startsWith('obj:')), b = (B.find(([k]) => k === 'obj:' + g.hud.objId) || B[0] || [])[1]; if (!b || !b.pos) return null; const p = g.kmToF0(b.pos), me = g.heroF0(), d = Math.hypot(p.x - me.x, p.z - me.z); let q = p;
-  const R = window.__preview.radar.state(), L = d > 9 && R.route && R.routeOk ? R.route.map((k) => g.kmToF0(k)) : null; if (L && Math.hypot(L[L.length - 1].x - p.x, L[L.length - 1].z - p.z) < 30) { q = L.find((k, i) => i > 0 && Math.hypot(k.x - me.x, k.z - me.z) >= 6) || L[L.length - 1]; }
+// the way he walks: along the gold line of the small map (its next point 6 m or more ahead), straight for the mark when he is near or there is no line; with no goal it is his own way mark
+export const way = () => { const g = window.__preview.game._game, B = [...g.hud.blips].filter(([k]) => k.startsWith('obj:')), b = (B.find(([k]) => k === 'obj:' + g.hud.objId) || B[0] || [])[1] || g.hud.blips.get('ui:waypoint'); if (!b || !b.pos) return null; const p = g.kmToF0(b.pos), me = g.heroF0(), d = Math.hypot(p.x - me.x, p.z - me.z); let q = p;
+  const R = window.__preview.radar.state(), L = d > 9 && R.route && R.routeOk ? R.route.map((k) => g.kmToF0(k)) : null; if (L && Math.hypot(L[L.length - 1].x - p.x, L[L.length - 1].z - p.z) < 30) { const D = L.map((k) => Math.hypot(k.x - me.x, k.z - me.z)); let n = 1, best = 1e9;
+    for (let i = 1; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], x = b.x - a.x, z = b.z - a.z, t = Math.max(0, Math.min(1, ((me.x - a.x) * x + (me.z - a.z) * z) / (x * x + z * z || 1))), r = Math.hypot(a.x + x * t - me.x, a.z + z * t - me.z); if (r < best - 0.01) { best = r; n = t > 0 ? i + 1 : i; } }
+    q = L.find((k, i) => i >= n && D[i] >= 6) || L[L.length - 1]; }          // (a corner he has passed at more than 4 m stays on the line until it is drawn again: a rider turned back for it)
   return { d, bearing: Math.atan2(q.x - me.x, q.z - me.z), camYaw: g.state.camYaw, line: q !== p }; };
 
 // ---------------------------------------------------------------- the thumb
-// a mission from its giver, in the story's order (the campaign as it is when the mission opens), no jump into a stage
-export async function start(P, id) {
+// the page is there, and the thumb has its clock
+export async function ready(P) {
   const { page, E, frames } = P; await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
   P.ms = 1000 / 15; P.clock = (x, ms) => { if (ms) P.ms = ms; return E(([v, m]) => window.__clock && window.__clock(v, m), [x, P.ms]); }; P.sec = (n) => frames(Math.max(1, Math.round(n * 1000 / P.ms)));
   P.pace = async (ms) => { if (Math.abs(ms - P.ms) > 1) await P.clock(true, ms); };          // (long walks and talks: bigger steps, nothing there wants a quick thumb)
   P.touch = (type, x, y, i = 1) => P.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: i }] });
+}
+// a mission from its giver, in the story's order (the campaign as it is when the mission opens), no jump into a stage
+export async function start(P, id) {
+  await ready(P); const { E, frames } = P;
   await E(async (i) => { const W = window.__preview, g = W.game._game; W.game.autopilot({ honest: true }).configure({ on: false }); if (g.runner.busy) g.runner.quit();
     W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport((g.def.trigger && g.def.trigger.location) || g.def.giver.location, 2); g.triggers.accept(i); g.hud.card.click(); }, id);
   step(`${id} begins`); await frames(6);
@@ -307,17 +313,19 @@ export async function stageAt(P, mission, stage, at, o = {}) {
   await start(P, mission); await P.clock(true); await P.E(([st, a, off]) => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); const k = g.location(a), p = g.kmToF0(k); p.x += off; g.placeHero(g.onGround(g.free ? g.free(p, 6, 0.6) : p), 0); g.runner.enterStage(st); }, [stage, at, o.off ?? 2]); await P.frames(4);
 }
 // Driving, or riding when the game has put him in the saddle: on the car by the round button, Faster or Slower until it goes as fast as he wants, the stick along the gold line.  o.gait: 1 walk, 2 trot,
-// 3 canter; o.crowd: at a walk while somebody stands or walks before him (what he sees within 22 m); o.slow: seconds until he has understood that he may go faster
-const ahead = () => { const g = window.__preview.game._game, h = g.heroF0(), H = window.__preview.hero.state().mount, y = g.state.yaw; let d = 99; for (const n of g.npcs.values()) { if (n.gone || !n.obj.visible) continue; const x = n.pos.x - h.x, z = n.pos.z - h.z, r = Math.hypot(x, z); if (r > 2.5 && r < 30 && Math.abs(Math.atan2(Math.sin(Math.atan2(x, z) - y), Math.cos(Math.atan2(x, z) - y))) < 0.45) d = Math.min(d, r); } return { d: Math.round(d), gait: H.gait, speed: H.chariot && H.driving ? Math.round(H.chariot.speed * 10) / 10 : H.horse ? H.horse.speed : 0, ctr: { ...(g.runner.ctx.missionCounters || {}) }, grade: Math.round(((g.ground ? 1 : 0)) ) }; };
+// 3 canter; o.crowd: at a walk while somebody stands or walks before him (what he sees within 22 m; o.room: another distance, o.slowly: another gait); o.bends: slower before a bend of the line; o.slow: seconds until he has understood that he may go faster
+const ahead = () => { const g = window.__preview.game._game, h = g.heroF0(), H = window.__preview.hero.state().mount, y = g.state.yaw; let d = 99; for (const n of g.npcs.values()) { if (n.gone || !n.obj.visible) continue; const x = n.pos.x - h.x, z = n.pos.z - h.z, r = Math.hypot(x, z); if (r > 2.5 && r < 30 && Math.abs(Math.atan2(Math.sin(Math.atan2(x, z) - y), Math.cos(Math.atan2(x, z) - y))) < 0.45) d = Math.min(d, r); } return { d: Math.round(d), gait: H.gait, speed: H.chariot && H.driving ? Math.round(H.chariot.speed * 10) / 10 : H.horse ? H.horse.speed : 0, ctr: { ...((g.runner.ctx || {}).missionCounters || {}) }, grade: Math.round(((g.ground ? 1 : 0)) ) }; };
+// how far along the gold line the next bend is (more than 40 degrees), and how far his mount's nose is off the way (radians)
+const bend = () => { const g = window.__preview.game._game, h = g.heroF0(), R = window.__preview.radar.state(), L = (R.route || []).map((k) => g.kmToF0(k)), off = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); let m = 0, was = g.state.yaw; for (let i = 1; i < L.length; i++) { const a = i === 1 ? h : L[i - 1], x = L[i].x - a.x, z = L[i].z - a.z, r = Math.hypot(x, z); if (r > 2) { if (off(Math.atan2(x, z) - was) > 0.7) return m; was = Math.atan2(x, z); } m += r; } return m; };
 export async function driveHand(P, me, s, cur, o = {}) {
   if (!s.driving && !s.riding) { cur.walks = (cur.walks || 0) + 1; await markHand(P, me, s, cur, { push: 48, max: 2 }); return; }
   if (!cur.drove) { cur.drove = true; cur.gaits = []; await P.shot('drive_' + s.goal, JSON.stringify(s.btn.map((b) => b[1]))); await P.sec(0.7); }
-  const a = await P.E(ahead), want = o.crowd && a.d < 22 ? 1 : (o.gait || 2); if (a.gait < want) await P.tapBtn('faster', 0, 3000); else if (a.gait > want) await P.tapBtn('slower', 0, 3000); cur.gaits.push(a.gait); cur.v = Math.max(cur.v || 0, a.speed);
+  const a = await P.E(ahead), among = o.crowd && a.d < (o.room || 22), most = among ? o.slowly || 1 : (o.gait || 2), b = o.bends ? await P.E(bend) : 99, want = Math.min(most, b < 6 ? 1 : b < 22 ? 2 : 4); if (a.gait < want) await P.tapBtn('faster', 0, 3000); else if (a.gait > want) await P.tapBtn('slower', 0, 3000); if (o.bends && a.gait - want > 1) await P.tapBtn('slower', 0, 3000); cur.gaits.push(a.gait); cur.v = Math.max(cur.v || 0, a.speed);
   // he stands though the horses are to go: something is before them (a hut, a wall).  A person sees it, turns them off and drives round it
   cur.stuck = a.speed < 0.3 ? (cur.stuck || 0) + 1 : 0;
   if (cur.stuck >= 2) { const y0 = await P.E(() => window.__preview.game._game.state.yaw), side = (cur.round = (cur.round || 0) + 1) % 2 ? 1 : -1; if (cur.round < 6) { step(`${s.goal}: the car stands before something, round it (${side > 0 ? 'left' : 'right'})`); await P.shot(`stands_${s.goal}_${cur.round}`); }
     await P.touch('touchStart', 128, 259); for (let i = 0; i < 14; i++) { if (i % 5 === 0) { await P.touch('touchEnd'); await P.tapBtn('faster', 0, 1500); await P.touch('touchStart', 128, 259); } const w = y0 + side * 1.4 - await P.E(() => window.__preview.game._game.state.camYaw); await P.touch('touchMove', 128 - Math.sin(w) * 60, 259 - Math.cos(w) * 60); await P.frames(5); } await P.touch('touchEnd'); cur.stuck = 0; return; }
-  await steer(P, { push: 60, near: 3, max: o.crowd && a.d < 22 ? 0.8 : 1.6, });
+  await steer(P, { push: 60, near: 3, max: among ? 0.8 : 1.6, target: o.target });
 }
 // A fight: he runs to the nearest, strikes, and at the sign over a foe who lifts his arm he blocks, 0.4 s after he sees it (o.blind: he only strikes)
 export async function fightHand(P, me, s, cur, o = {}) {
