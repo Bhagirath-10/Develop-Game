@@ -74,7 +74,6 @@ ch12_the_northern_raid/karna_fight
 ch12_the_northern_raid/the_conch
 ch12_the_northern_raid/the_sleep
 ch12_the_spies_return/the_council
-ch12_wine_from_kichakas_house/night_kitchen
 ch12_wine_from_kichakas_house/the_court
 ch13_deed_envoys_road/night_camp
 ch13_deed_envoys_road/the_plan
@@ -96,6 +95,7 @@ ch14_the_grandsires_secret_k/night
 ch14_the_grandsires_secret_p/bed
 ch14_the_grandsires_secret_p/dawn
 ch14_the_grandsires_secret_p/night
+ch14_the_grandsires_secret_p/walk_back
 ch14_the_healers_for_the_grandsire/the_water
 ch14_the_idle_chariot/to_bhishma
 ch14_the_idle_chariot/to_camp
