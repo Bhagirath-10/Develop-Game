@@ -19,7 +19,7 @@
 //          cart on the stick, the river (the one arrow, a man pulled out swimming), and the game put away in the middle of
 //          ch01_raising_the_arena and gone on with.  HOUR_ONLY=arrows,cart: only these.
 // Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
-// LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
+// FIRST_LANG=hi ("first" in Hindi, chosen on the first screen), LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
 //   node preview/test_realplay.mjs            (after: npm run build)
 // Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -79,7 +79,7 @@ function auditPage() {
     const vis = { ...v, width: Math.max(0, v.right - v.left), height: Math.max(0, v.bottom - v.top) };
     boxes.push({ e, t: t || (e.textContent || '').replace(/\s+/g, ' ').trim(), r, vis, isBtn, root: root.id || root.className });
   }
-  const out = { cut: [], off: [], overlap: [], keys: [], long: [], n: boxes.length };
+  const out = { cut: [], off: [], overlap: [], keys: [], long: [], latin: [], n: boxes.length };
   const name = (b) => `${b.e.tagName.toLowerCase()}${b.e.className && typeof b.e.className === 'string' ? '.' + b.e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} "${b.t.slice(0, 40)}"`;
   const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   for (const b of boxes) {
@@ -94,6 +94,7 @@ function auditPage() {
     if (touch && /\b(Press|press) [A-Z]\b|\bkey\b|\bEsc\b|\bShift\b|\bCtrl\b|\bSpace\b/.test(b.t)) out.keys.push(name(b));
     const nw = b.t.split(/\s+/).filter(Boolean).length; if (nw > 12 && !/[ऀ-ॿ]/.test(b.t)) out.long.push(`${nw} words: ${b.t.slice(0, 90)}`);
   }
+  out.latin = boxes.filter((b) => b.t && /[A-Za-z]{3,}/.test(b.t) && !/[\u0900-\u097F]/.test(b.t)).map(name);          // (English words; read only when the game is in Hindi)
   // two pieces of text over each other (not one inside the other; only the leaves with words)
   const leaves = boxes.filter((b) => b.t && !boxes.some((c) => c !== b && b.e.contains(c.e) && c.t));
   for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
@@ -182,9 +183,10 @@ async function walkTo(P, getTarget, maxFrames = 40, near = 3, push = 48) {
 }
 
 // ================================================================= first: a new player, from the first launch
+const FIRST_HI = process.env.FIRST_LANG === 'hi';
 async function partFirst() {
   const vp = { width: 800, height: 360 };
-  const P = await openPhone('first', vp, '?who=1&title=1');
+  const P = await openPhone(FIRST_HI ? 'first_hi' : 'first', vp, '?who=1&title=1');
   const { page, E, frames, shot, tapSel, tapBtn, tapAt } = P;
   // the loading screen, as early as it can be seen
   await page.waitForSelector('#loading', { timeout: 60000 }).catch(() => {});
@@ -196,6 +198,10 @@ async function partFirst() {
   report.times = { first_screen_s: firstScreenS };
   let a = await shot('who', 'Who is playing?: a name and a crest, one Play button');
   check('first: the Who screen fits the phone (nothing cut, nothing off the screen)', a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, a);
+  if (FIRST_HI) {                    // the language as a new player picks it: a tap on the first screen
+    await tapSel('[data-ui="who_lang_hi"]'); await sleep(800); a = await shot('who_hi', 'Who is playing?, after a tap on the Hindi button');
+    check('first: the Hindi button turns the Who screen into Hindi, and it still fits', await E(() => /[\u0900-\u097F]/.test(document.querySelector('[data-ui="who_play"]')?.textContent || '')) && a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, a);
+  }
   await tapSel('[data-ui="who_play"]');
   await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 * SLOW });
   a = await shot('title', 'the title after the player is made');
@@ -263,6 +269,7 @@ async function partFirst() {
   check('first: after the master\'s first words he does not stand inside the hero (0.6 m or more)', apart === null || apart >= 0.6, { metres: apart });
   a = await shot('ch01_bows', 'Take the bows to the range: objective, radar route, the buttons');
   check('first: the play HUD on an 800 x 360 phone has no text over other text', a.overlap.length === 0 && a.cut.length === 0, { overlap: a.overlap, cut: a.cut });
+  if (FIRST_HI) check('first: goal and buttons are in Hindi', await E(() => [document.querySelector('#game-ui .g-objective'), document.querySelector('#hero-ui .hc-btn.on[data-hc="attack"]')].every((e) => e && /[\u0900-\u097F]/.test(e.textContent))), { goal: await E(() => document.querySelector('#game-ui .g-objective')?.textContent || null), latin: a.latin });
   const toRange = () => { const g = window.__preview.game._game; const R = g.locF0('loc_school_range'); const me = g.heroF0(); const st = g.state;
     return { d: Math.hypot(R.x - me.x, R.z - me.z), bearing: Math.atan2(R.x - me.x, R.z - me.z), camYaw: st.camYaw }; };
   const w = await walkTo(P, toRange, 30);
@@ -287,6 +294,7 @@ async function partFirst() {
   const cont = (await tapSel('[data-ui="card_continue"]', 20000)) || (await tapSel('.g-screen.pass [data-action="continue"]', 5000));
   check('first: Continue on the Mission complete card', cont);
   await roam(P, 'first');
+  if (FIRST_HI) step('first: words left in English letters, by picture: ' + JSON.stringify(report.audit.filter((x) => (x.latin || []).length).map((x) => [x.file, x.latin])).slice(0, 6000));
   check('first: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.ctx.close();
 }
@@ -304,7 +312,7 @@ async function roam(P, name) {
     const word = await E(() => { const b = document.querySelector('#hero-ui .hc-btn.on[data-hc="context"]'); return b ? b.textContent.trim() : null; });
     for (let k = 0; k < 4 && !(await H()).mount.riding; k++) await tapBtn('context', 0, 20000);
     o = await E(() => window.__preview.game.opening().state());
-    check(`${name}: the context button says Mount and gets on the lent horse`, o.riding && /Mount|Ride|Take/i.test(word || ''), { word, o: { riding: o.riding, step: o.step } });
+    check(`${name}: the context button says Mount and gets on the lent horse`, o.riding && /Mount|Ride|Take|चढ/i.test(word || ''), { word, o: { riding: o.riding, step: o.step } });
     await sleep(800); await shot('riding', 'on the horse: the title card "Hastinapura"');
     await page.waitForFunction(() => window.__preview.game.opening().state().step === 'done', null, { timeout: 180000 * SLOW, polling: 500 }).catch(() => {});
     await shot('town_opens', 'the town opens: a rumour, side work, the next story mission');
