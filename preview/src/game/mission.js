@@ -1029,13 +1029,21 @@ class Tracker {
     const note = show && show.note ? this.ctx.text(show.note) : null; if (note !== (this.noteText || null)) { this.noteText = note; this.ctx.hub.hud.setObjectiveNote(note); }          // ("Day 3 of 13" beside the goal)
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
-      const want = o.state === 'active' && o.def.show_blip !== false;
+      const want = o.state === 'active' && (o.def.show_blip !== false || !!(this.turned && this.turned.o === o));
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
         const b = this.blipOf(o); if (b) { this.ctx.hub.hud.setBlip(id, b); this.blips.add(id); }
       } else if (!want && this.blips.has(id)) { this.ctx.hub.hud.clearBlip(id); this.blips.delete(id); }
     }
-    this.toWhom(show); this.toThing(show);
+    this.toWhom(show); this.toThing(show); this.toRunner(show);
+  }
+  // PREVIEW: one who is to be caught runs from the first second, also while the line still says "Drive off the thieves": his mark does not
+  // wait for his goal to be the one shown (then it is toThing's)
+  toRunner(show) {
+    const w = this.ctx.hub.world, hud = this.ctx.hub.hud, o = (w.markOf && this.active.find((x) => x !== show && x.state === 'active' && !x.def.optional && x.def.type === 'defeat' && P(x.def, 'must_catch') === true && !x.placeId && x.def.show_blip !== false)) || null;
+    const m = o && w.markOf(o.def, false), id = m && 'obj:' + o.def.id, key = m ? id + ' ' + m.key : null, r = this.quarry; if (key === (r ? r.key : null)) return;
+    if (r) { this.quarry = null; if (!(this.thing && this.thing.id === r.id)) { hud.clearBlip(r.id); this.blips.delete(r.id); } }
+    if (m) { this.quarry = { id, key }; hud.setBlip(id, { pos: m.pos, kind: 'objective', radius: 2, follow: m.follow }); this.blips.add(id); }
   }
   blipOf(o) {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
@@ -1058,21 +1066,22 @@ class Tracker {
   // to be taken, and with full arms at the place it goes to (systems.js markOf; "Carry river water to the herds" had no mark on an empty plain)
   toThing(show) {
     if (this.turned) return; if (this.talk && this.thing && this.thing.id === this.talk.id) this.thing = null;
-    const w = this.ctx.hub.world, hud = this.ctx.hub.hud, o = show && w.markOf && !this.talk && show.def.show_blip !== false && (!show.placeId || P(show.def, 'carry_to') || P(show.def, 'apart_m') || P(show.def, 'apart_at') || P(show.def, 'fetch_m') || show.def.type === 'deliver') ? show : null;
+    const w = this.ctx.hub.world, hud = this.ctx.hub.hud, o = show && w.markOf && !this.talk && show.def.show_blip !== false && (!show.placeId || P(show.def, 'carry_to') || P(show.def, 'apart_m') || P(show.def, 'apart_at') || P(show.def, 'fetch_m') || show.def.type === 'deliver' || show.def.type === 'collect') ? show : null;
     const m = o && w.markOf(o.def, !!o.placeId), id = o && 'obj:' + o.def.id, key = m ? id + ' ' + m.key : null; if (key === (this.thing ? this.thing.key : null)) return;
     if (this.thing) { const t = this.thing; hud.clearBlip(t.id); this.blips.delete(t.id); this.thing = null; const b = !m && t.o.placeId && t.o.state === 'active' && this.blipOf(t.o); if (b) { hud.setBlip(t.id, b); this.blips.add(t.id); } }
     if (!m) return; const rest = [...(hud.blips instanceof Map ? hud.blips : [])].filter(([k, b]) => k !== id && b.kind === 'objective'); for (const [k] of rest) hud.clearBlip(k);
     this.thing = { id, key, o }; hud.setBlip(id, { pos: m.pos, kind: 'objective', radius: 2, ...(m.follow ? { follow: m.follow } : {}) }); this.blips.add(id); for (const [k, b] of rest) hud.setBlip(k, b);
   }
-  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.talk = this.turned = this.thing = null; }
+  clearBlips() { if (this.ctx) for (const id of this.blips) this.ctx.hub.hud.clearBlip(id); this.blips.clear(); this.talk = this.turned = this.thing = this.quarry = null; }
   // one who stopped speaking because the player walked off (DialoguePlayer.waitsFor): the marker of the open goal is at him
   // until the player is back, then at the goal again.  A goal that moves on, a fight and one against the time keep their own.
   turnTo(who) {
     const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
     if (this.thing) this.thing.key = '';
-    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
+    if (t) { this.turned = null; const b = t.o.def.show_blip !== false && this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
     const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
-    if (!o || o.def.show_blip === false || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
+    const heard = this.runner && this.runner.dialogue && this.runner.dialogue.current, itsTalk = !!o && o.def.type === 'watch_cutscene' && !!heard && isTalkOf(o.def, heard);          // (the scene's own talk stands still, he is too far off: "Too far. Go closer.", and no word where)
+    if (!o || (o.def.show_blip === false && !itsTalk) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
     const pos = this.ctx.positionOf(who); if (!pos) return;
     // (a question has no mark of its own: "Too far. Go closer.", and no word where he stands)
     const own = !this.blips.has(id); this.turned = { id, who, o, own }; this.blips.add(id); hud.setBlip(id, { pos, follow: who, kind: 'objective', radius: 2 });
