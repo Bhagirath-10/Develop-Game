@@ -5,8 +5,8 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 
 | state | meaning | count |
 |---|---|---|
-| fixed and checked | repaired; the check named was green after the joins of 23 to 25 December | 118 |
-| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 15 |
+| fixed and checked | repaired; the check named was green after the joins of 23 to 25 December | 131 |
+| waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 2 |
 | fixed without a check | repaired; nothing would tell us if it came back | 2 |
 | red | the check fails | 2 |
 | not fixed | still in the game | 0 |
@@ -29,8 +29,8 @@ How to read the table:
 ## What is still to do
 
 1. The rows that are **red**: see the notes there.
-2. These tests, run on `second/join4` a9cc111, turn every "waits for the big run" into "fixed and checked": world (p7), campaign, roofs, landmarks,
-   old_place, endcards, blank, realplay (small), crowns, roamfix (camera, horse), roadedge, market (near, women), solid (beasts, hero). A red check names its row here.
+2. Two rows still wait for a green run on `second/join4`: 31 (market: the parts near and women, run on 26 December, had 2 of 15 red; one is a hole in
+   the back of a simple woman's blouse, being repaired) and S1 (roofs are green since 25 December; landmarks had 1 of 27 red).
 3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
 4. The rows after the APK: S14, S15, S16.
 5. Also after the APK, found on 24 December: the skin through the sleeves of two women (duhshala 11.5 cm2, kunti 4.4 cm2; a limit of their own in
@@ -81,13 +81,13 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | 11 | Names on names | fixed and checked | labels (24 Dec), solid_rules (24 Dec) | – |  |
 | 12 | Servants look like kings | fixed and checked | comings (24 Dec) | – |  |
 | 13 | Names made of code words | fixed and checked | eyes (24 Dec) **x** | – |  |
-| 14 | The choice covers the person | waits for the big run | endcards (before the joins, day not noted) | – |  |
+| 14 | The choice covers the person | fixed and checked | endcards (25 Dec) | – |  |
 | 15 | The race is empty | fixed and checked | ways (24 Dec), missions_a (23 Dec (2 of 113 red)) | – |  |
-| 16 | A cutscene with nothing in it | waits for the big run | blank (23 Dec) | – |  |
-| 17 | The Chronicle page is cut off | waits for the big run | realplay (22 Dec) | – |  |
+| 16 | A cutscene with nothing in it | fixed and checked | blank (25 Dec) | – |  |
+| 17 | The Chronicle page is cut off | fixed and checked | realplay (25 Dec) | – |  |
 | 18 | The unit on a line of its own | fixed and checked | eyes (24 Dec) **x**, feel (24 Dec (1 of 52 red)) | – | one more place found and repaired on 24 December |
-| 19 | Trees in the way, trees like balls | waits for the big run | crowns (23 Dec), roamfix (before the joins, day not noted) | – |  |
-| 20 | Hard edges on the ground | waits for the big run | roadedge (23 Dec) | – |  |
+| 19 | Trees in the way, trees like balls | fixed and checked | crowns (25 Dec), roamfix (26 Dec) | looked at on 26 Dec |  |
+| 20 | Hard edges on the ground | fixed and checked | roadedge (26 Dec) | looked at on 26 Dec |  |
 | 21 | A spear before the hero's face | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 22 | A spear in a fists-only bout | fixed and checked | comings (24 Dec) | – |  |
 | 23 | "No killing" and "draw your sword" | fixed and checked | eyes (24 Dec) **x** | – |  |
@@ -105,7 +105,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | small | A note at the top on a name | fixed and checked | eyes (24 Dec) **x** | – |  |
 | small | "Message from A pilgrim" | fixed and checked | eyes (24 Dec) **x** | – |  |
 | small | Legend button on the ferry's sign | fixed and checked | cards (24 Dec) | looked at on 24 Dec |  |
-| small | A cow's back through the hero | waits for the big run | solid (23 Dec, red) | – |  |
+| small | A cow's back through the hero | fixed and checked | solid (25 Dec) | looked at on 25 Dec: the cow stands beside him |  |
 | small | The leg comes through the dhoti while he walks or runs | fixed and checked | cast (24 Dec) **x** | looked at on 24 Dec, with and without | new on 24 Dec. In a roll or a kick it still does |
 | small | Arms and legs of another colour than the chest | fixed and checked | cast (24 Dec) **x** | – | new on 24 Dec; run cast with CAST_PARTS=skins |
 | small | The goal in a narrow strip when a controller is used | fixed and checked | eyes (24 Dec) **x**, cards (24 Dec) | – | new on 24 Dec |
@@ -164,7 +164,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | E1 | Calls in the middle of a fight or a chase | safe, with a check | by_reading (25 Dec) | – | ten moments asked of the real letters |
 | E2 | Letters come in a row | fixed and checked | doc21 (24 Dec) | – |  |
 | E3 | Everything wants the player at once | fixed and checked | comings (24 Dec) | – |  |
-| E4 | Punished for riding past | waits for the big run | campaign (23 Dec) | – |  |
+| E4 | Punished for riding past | fixed and checked | campaign (25 Dec) | – |  |
 | F1 | Police out of thin air | fixed and checked | openworld (24 Dec) **x** | – |  |
 | F2 | They always know where you are | safe, with a check | heat (22 Dec) | – |  |
 | F3 | Wanted again at once after getting away | safe, with a check | heat (22 Dec) | – |  |
@@ -180,11 +180,11 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | G5 | The same face again and again | fixed and checked | comings (24 Dec) | – |  |
 | G6 | Other people's horses go away in sight | fixed and checked | doc21 (24 Dec) | – |  |
 | H1 | A thing throws the player or his car into the sky | does not apply | – | – | no loose heavy things that can throw him |
-| H2 | The rules change with the frame rate | waits for the big run | world (23 Dec (2 of 96 red)) | – |  |
+| H2 | The rules change with the frame rate | fixed and checked | world (25 Dec) | – |  |
 | H3 | Beaten, and then nobody can hurt him | fixed and checked | openworld (24 Dec) | – |  |
 | I1 | Frozen in a pose | safe, with a check | openworld (24 Dec) | – |  |
 | I2 | A weapon in the hand while swimming | safe, with a check | controls (23 Dec) | – |  |
-| I3 | A grey dummy in place of a person | waits for the big run | world (23 Dec (2 of 96 red)) | – |  |
+| I3 | A grey dummy in place of a person | fixed and checked | world (25 Dec) | – |  |
 | I4 | Thrown far when the map's centre moves | fixed and checked | doc21 (24 Dec) | – |  |
 | J1 | The own vehicle disappears, or is there twice | fixed and checked | openworld (24 Dec) **x** | – |  |
 | J2 | Cannot get on unless standing still | safe, with a check | by_reading (25 Dec) | – | on at 6.6 m a second |
@@ -204,7 +204,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | M2 | It says it saved, and it did not | fixed and checked | saves (25 Dec) | – |  |
 | M3 | A load goes wrong and the broken game is then saved over the good ones | fixed and checked | saves (25 Dec) | – |  |
 | M4 | The old save is taken for the new one | fixed and checked | saves (25 Dec) | – |  |
-| M5 | After a load he, or his car, stands inside something | waits for the big run | saves (25 Dec), solid (23 Dec, red) | – |  |
+| M5 | After a load he, or his car, stands inside something | fixed and checked | saves (25 Dec), solid (25 Dec) | – |  |
 | M6 | The app is removed or the browser cleared: all is gone | fixed and checked | saves (25 Dec) | – |  |
 | M7 | A crash in free play costs an hour | fixed and checked | saves (25 Dec) | – |  |
 | M8 | An update breaks old saves | fixed and checked | saves (25 Dec) | – |  |
@@ -216,14 +216,14 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | N5 | Collectibles with no count or help | safe, with a check | kirti (before the joins, day not noted) | – |  |
 | N6 | Left-over test keys and parts of other versions | fixed and checked | openworld (24 Dec) **x** | – |  |
 | O1 | Minutes of loading | safe, with a check | speed (before the joins, day not noted) | – |  |
-| O2 | Slower and slower the longer you play | waits for the big run | world (23 Dec (2 of 96 red)) | – | the memory of the page itself is not measured |
+| O2 | Slower and slower the longer you play | fixed and checked | world (25 Dec) | – | the memory of the page itself is not measured |
 | O3 | Buildings pop in while riding fast | safe, with a check | by_reading (25 Dec) | – | asked for 12 s before it comes into view at a gallop; how long a slow phone or a slow network needs for it is not measured |
 | O4 | Black screen, no way on | safe, with a check | dark (before the joins, day not noted) | – |  |
 | O5 | Crashes and bad speed at the start on PC and phones | safe, with a check | thermal (before the joins, day not noted) | – |  |
 | O6 | An update makes it slower | safe, with a check | speed (before the joins, day not noted) | – |  |
 | O7 | A loading screen that never ends | fixed and checked | saves (25 Dec) | – |  |
 | P1 | He walks or runs by himself | fixed and checked | openworld (24 Dec) **x** | – |  |
-| P2 | An unused, worn controller moves him | waits for the big run | world (23 Dec (2 of 96 red)) | – |  |
+| P2 | An unused, worn controller moves him | fixed and checked | world (25 Dec) | – |  |
 | P3 | Touch controls make missions impossible | safe, with a check | controls (23 Dec) | – |  |
 | Q1 | Cheats: speed, teleport, money | safe, with a check | server (24 Dec) | – |  |
 | Q2 | Nobody can hurt the cheater | fixed and checked | server (24 Dec) | – |  |
@@ -254,7 +254,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | S15 | A scene's start on the lowest sand of a bank | after the APK | – | – | nobody stands in the water today; the lowest start lies 18 cm above it |
 | S16 | A few pin-holes in the ground by the festival ground | after the APK | ground: a named exception | – | cause not known; 0 to 8 of 54,320 points, low tier only; more, elsewhere or on the phone tier is red |
 | S17 | A driver stays stuck at the mouth of a side street | fixed and checked | street_lanes (24 Dec) **x** | – |  |
-| S18 | A story place that moved after the towns were built stands at its old spot | waits for the big run | packed_places, put_down (24 Dec), old_place, line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
+| S18 | A story place that moved after the towns were built stands at its old spot | fixed and checked | packed_places, put_down (24 Dec), old_place (25 Dec), line_ends (24 Dec) | – | stood in doc 21 as a second S15 and was not in this audit |
 | S19 | A mission promises cover (params.cover) and no code builds it | fixed and checked | cover (24 Dec) **x** | – | stood in doc 21 as a second S16 and was not in this audit. 16 goals asked with the game's own line of sight; at four of them the cover was missing and is there now |
 
 ## Repaired during this audit
@@ -300,6 +300,12 @@ None of these had a row in the two lists. "Seen" means that somebody opened pict
 | The goods of a stall lie elsewhere when he comes back | `life.js` | goods_near; seen |
 | The hall has no ceiling when the camera looks up | the rooms' own files | none, only pictures; seen |
 | The mission is over in the first moment of its last scene, the last words are cut off | `mission.js` | last_scene |
+| The footpaths grow in only after the loading screen has gone (a green street in the town, then earth) | `wear.js`, `groundlife.js`, `main.js` | paths_first; seen |
+
+The footpaths in numbers (one busy computer without a graphics card, 2 to 4 pictures a second, so the pictures count more than the seconds): before, they were
+full after 13 to 31 pictures (2.7 to 7.8 s) at the start of a mission or a loaded save; now they are there in the first light picture. Loading took
+19.9 s before and 20.0 s after (the middle of five each), the added work itself 122 to 176 ms. After a jump through the dark into the town they can still
+grow in. How long all this takes on a phone was not measured; four times these times is a guess.
 
 Known and left: in the first shot from a new place the houses can come back after the choice, then the picture is a little heavier than planned; for up to
 ten pictures after a cut a heavy place may be over the limit, until the look behind the walls has answered (the test prints them); on a phone slower
