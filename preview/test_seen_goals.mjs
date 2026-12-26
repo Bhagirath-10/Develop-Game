@@ -10,7 +10,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const HERE = path.dirname(fileURLToPath(import.meta.url)), G = path.join(HERE, '../game'), D = process.env.DIR || path.join(G, 'missions'), SEEN_S = 3, DT = 0.1, HANDS = { quick: [8, 4], slow: [4, 3.6] };
 const { build } = createRequire(import.meta.url)('esbuild'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seen_')), out = path.join(tmp, 'mission.mjs');
 await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner } = await import(pathToFileURL(out)); fs.rmSync(tmp, { recursive: true, force: true });
+const { Bus, MissionCtx, MissionRunner } = await import(pathToFileURL(out)); fs.rmSync(tmp, { recursive: true, force: true });
 const reg = JSON.parse(fs.readFileSync(path.join(G, 'world/regions.json'))), POI = new Map(), PL = new Map(JSON.parse(fs.readFileSync(path.join(G, 'world/locations.json'))).locations.map((l) => [l.id, l]));
 for (const r of reg.regions) for (const p of [...(r.poi || []), ...(r.settlements || [])]) if (p.pos_km) POI.set(p.id, { x: p.pos_km[0], y: p.pos_km[1] });
 const spot = (id, n = 0) => { const l = PL.get(id); if (!l || n > 6) return POI.get(id) || null; const a = l.at || {}, b = l.pos_km ? { x: l.pos_km[0], y: l.pos_km[1] } : spot(typeof a === 'string' ? a : a.location ?? a.poi ?? a.settlement, n + 1), o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0]; return b && { x: b.x + o[0] / 1000, y: b.y + o[1] / 1000 }; };
@@ -89,12 +89,22 @@ function play(m, st, chain, from, RIDE, FOOT) {
   }
   return {t:W.t,state:r.state,fail:r.lastResult&&r.lastResult.failId,shown,done,began,convs,walked};
 }
+// two fights of one stage for the same men: whoever falls, falls for the goal that is written first (systems.damage), as often as that one asks for.  Is it the
+// smaller one ("take one alive" before "drive off the scouts (4)", ch03_march_of_the_levy), the one body lay there for good after one man, and the raid could never be
+// ended.  Who is meant is asked as the page asks (MissionCtx.entitiesFor, params.group); goals that wait for one another ("after") are not open together
+const shared = []; function sharedFights(m, st, chain) {
+  const cleanup = []; for (const a of [...chain.flatMap((s) => [...(s.on_enter || []), ...(s.on_exit || [])]), ...(st.on_enter || [])]) { if (a.do === 'spawn_npc') cleanup.push({ entityId: a.id, localId: a.id, npcId: a.npc, model: a.model || null, past: false }); if (a.do === 'despawn') { const i = cleanup.findIndex((e) => e.localId === a.id); if (i >= 0) cleanup.splice(i, 1); } }
+  const c = { cleanup, findSpawned: MissionCtx.prototype.findSpawned }, O = (st.objectives || []).filter((o) => o.type === 'defeat'), waits = (a, b) => { for (let x = b, n = 0; x && n < 20; n++) { const k = P(x, 'after'); if (k === a.id) return true; x = (st.objectives || []).find((q) => q.id === k); } return false; };
+  const men = (o) => new Set([o.target, ...(Array.isArray(P(o, 'group')) ? P(o, 'group') : [P(o, 'group')])].filter(Boolean).flatMap((t) => { const e = [...MissionCtx.prototype.entitiesFor.call(c, t), ...cleanup.filter((x) => x.npcId === t)]; return e.length ? e.map((x) => x.localId) : [t]; }));
+  O.forEach((a, i) => O.slice(i + 1).forEach((b) => { if (waits(a, b) || waits(b, a)) return; const A = men(a), both = [...men(b)].filter((x) => A.has(x)); if (both.length) shared.push({ at: `${m.id}/${st.id}`, a, b, both }); }));
+}
 // (a goal of three seconds, "He runs! After him!", is read as long as it lasts)
 const rows = [], unread = (r) => r.worst != null && r.worst < Math.min(SEEN_S, r.s - 0.5); let stages = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), S = new Map(m.stages.map((s) => [s.id, s])), ways = (s) => [typeof s.next === 'string' ? s.next : null, ...(Array.isArray(s.next) ? s.next : s.branches || []).map((b) => b.goto)].filter((x) => x && S.has(x));
   const before = new Map([[m.start_stage, []]]), q = [m.start_stage]; while (q.length) { const a = q.shift(); for (const b of ways(S.get(a))) if (!before.has(b)) { before.set(b, [...before.get(a), S.get(a)]); q.push(b); } }
   for (const st of m.stages) {
+    sharedFights(m, st, before.get(st.id) || []);
     const timed = (st.objectives || []).filter((o) => /^(wait|defend|survive)$/.test(o.type) && !o.optional && Number(o.time_limit_s || P(o, 'seconds')) > 0 && (o.hud || {}).en); if (!timed.length) continue; stages++;
     const chain = before.get(st.id) || []; let from = null;
     for (const s of chain) for (const o of s.objectives || []) if (!o.optional) { const l = o.location || (/^loc_/.test(o.target || '') ? o.target : null); if (l && LOC[l]) from = { x: LOC[l][0], y: LOC[l][1] }; }
@@ -108,6 +118,7 @@ for (const r of rows) {
   if (process.env.LIST) console.log(`${r.at} | ${r.s} s | on the screen: ${words(r) || 'never done here'}`);
   if (unread(r) && !LEFT[r.at]) fail(`${r.at}: its ${r.s} s end before its line is on the screen (${words(r)}): ${r.en}`);
 }
+for (const { at, a, b, both } of shared) { const n = (o) => o.count || 1; if (process.env.LIST) console.log(`${at}: ${a.id} (${n(a)}) and ${b.id} (${n(b)}) are for the same men: ${both.join(', ')}`); if (n(a) < n(b)) fail(`${at}: "${a.id}" (${n(a)}) stands before "${b.id}" (${n(b)}) and both are for ${both.join(', ')}: he falls for the first, and the second can never be ended`); }
 for (const k of Object.keys(LEFT)) { const r = rows.find((x) => x.at === k); if (!r) console.log(`note: LEFT names ${k}, and there is no such goal any more`); else if (!unread(r)) fail(`${k} is seen again (${words(r)}): take it off LEFT`); }
 const open = rows.filter((r) => r.worst == null).length; if (rows.length < 100) fail(`only ${rows.length} timed goals found`);
-console.log(bad ? `FAILED: ${bad}` : `PASSED: ${rows.length} goals with a clock in ${stages} stages are read before they end, ${Object.keys(LEFT).length} left by name, ${open} not reached by the point`); process.exit(bad ? 1 : 0);
+console.log(bad ? `FAILED: ${bad}` : `PASSED: ${rows.length} goals with a clock in ${stages} stages are read before they end, ${Object.keys(LEFT).length} left by name, ${open} not reached by the point; ${shared.length} pairs of fights for the same men, the larger first`); process.exit(bad ? 1 : 0);
