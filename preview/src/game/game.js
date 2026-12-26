@@ -1082,7 +1082,8 @@ export class Game {
       const c = T.reduce((v, t) => v.add(flat(t.centre).sub(flat(h))), V()).divideScalar(T.length); const yaw = Math.atan2(c.x, c.z);
       const off = Math.abs(Math.atan2(Math.sin(yaw - S.camYaw), Math.cos(yaw - S.camYaw)));
       const up = Math.atan2(T.reduce((v, t) => v + t.centre.y, 0) / T.length - h.y - 2.2, c.length() + 4); a.up = up > 0.12 ? Math.min(0.4, up) : -0.08;          // (a mark high over him)
-      a.look = (off > 0.35 || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > 0.35 && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
+      const far = /bird/.test(a.target || '') ? 0.05 : 0.35;          // (the one bird: always to the middle; from Draw at the edge of the screen a thumb has no room to turn right)
+      a.look = (off > far || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > far && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
     }
     const L = a.look; L.left -= dt;
     if (a.drawing || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
