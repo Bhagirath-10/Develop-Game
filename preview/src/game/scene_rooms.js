@@ -242,7 +242,8 @@ function building(T, W, D, H) {
   if (T.land) for (const [ax, az, bx, bz, nx, nz, ea, eb] of [[-X, B, -X, F, -1, 0, q, 0], [X, B, -X, B, 0, -1, q, q], [X, F, X, B, 1, 0, 0, q]]) {
     const g = new THREE.PlaneGeometry(1, 1, n, 1), p = g.attributes.position, len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
     for (let i = 0; i <= n; i++) { const k = i / n, a = len * k, b = a - ea * (1 - k) + eb * k, x = ax + dx * b + nx * q, z = az + dz * b + nz * q; p.setXYZ(i, ax + dx * a, 0.002, az + dz * a); p.setXYZ(n + 1 + i, x, T.land(x, z) - 0.04, z); }
-    g.computeVertexNormals(); part(T.P, g, 0x6f5c46, 0, 0, 0);
+    for (let i = 0; i < p.count; i++) g.attributes.normal.setXYZ(i, nx * 0.1, 0.995, nz * 0.1);          // (lit like the ground beside it: a low sun left the far side black)
+    part(T.P, g, 0x8f7a5e, 0, 0, 0);
   }
   for (const [i, z] of [-17, -10, -3, 4].entries()) for (const k of [-1, 1]) { const h = i < 2 ? H - 0.6 : k > 0 ? 3.1 : 0; if (h) { T.stick('timber', [k * 10.5, 0, z], [k * 10.5, h, z], 0.27, 0.24, 8); T.box('stone', 0.9, 0.3, 0.9, k * 10.5, 0, z); T.solids.push([k * 10.5, z, 0.5]); } else T.box('stone', 0.9, 0.3, 0.9, k * 10.5, 0, z); }
   for (const z of [-17, -10]) T.box('timber', 22.4, 0.36, 0.36, 0, H - 0.6, z); for (const k of [-1, 1]) T.box('timber', 0.3, 0.3, 8, k * 10.5, H - 0.25, -13.5);
