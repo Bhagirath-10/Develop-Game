@@ -45,9 +45,9 @@ const ENDS = 20, CLOCK = {
   'ch13_the_mother_at_the_river/the_bank/petitioners': 'Karna prays, and the men who ask of him come all the while',
   'ch15_the_elephant_screen_p/elephant/survive_charge': 'the elephant is no foe of the fight, he rages on',
 };
-const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch02_crowd_guard/both_sides/hold_again', 'ch03_march_of_the_levy/night_raid/save_carts', 'ch03_march_of_the_levy/second_wave/carts_again',
-  'ch06_race_of_the_new_city/ashus_grooms/keep_chariot', 'ch07_deed_captive_kings/hold_the_door/hold', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch13_sanjayas_embassy_p/the_crowd/protect',
-  'ch14_the_eighth_day_k/gap/gap_hold', 'ch15_the_elephant_screen_p/hold_gap/hold', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold', 'ch18_the_old_kings_gifts/grabbers/grabbers_hold']);
+// (won as they are now: the fight goes on for nearly the whole time)
+const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch14_the_eighth_day_k/gap/gap_hold', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold',
+  'ch18_the_old_kings_gifts/grabbers/grabbers_hold']);
 const byClock = new Set(); let ended = 0; function endsWithFight(m, st, o, s) {
   if (!TIMED.test(o.type) || o.optional) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = P(o, 'until_objective'), all = st.objectives || [];
   if (u && o.type !== 'defend') fail(`${at}: ${o.type} does not read until_objective, only defend does`); if (u && !all.some((x) => x !== o && x.id === u)) fail(`${at}: until_objective "${u}" is no goal of its stage`);
