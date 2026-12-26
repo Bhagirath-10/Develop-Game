@@ -589,7 +589,7 @@
             "near_of": "loc_pandava_camp_gate",
             "near_counter": {
               "counter": "led_to_gate",
-              "meters": 30
+              "meters": 14
             },
             "cut_to_m": 129
           }
@@ -967,8 +967,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_archer",
-            "en": "A wounded archer has crawled out of the gate. His hands are empty.",
-            "hi": "एक घायल धनुर्धर रेंगकर फाटक से निकल आया है। उसके हाथ खाली हैं।"
+            "en": "A wounded archer has crawled out of the gate with empty hands.",
+            "hi": "एक घायल धनुर्धर खाली हाथ रेंगकर फाटक से निकल आया है।"
           },
           "params": {
             "conversation": "c_k_gate"
