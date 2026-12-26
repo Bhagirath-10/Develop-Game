@@ -18,15 +18,44 @@ function scenePoint(world, x, y, up, clearRoofs = true) {
   return p;
 }
 
-// Title and main menu: a slow circle over the school of arms and the city at golden hour.
+// Title and main menu: a slow film over the real city at golden hour (Dec 22, "a cinematic title"): the circle over
+// the school of arms, then slow dolly shots over the royal palace, the river steps and the streets (the opening's own
+// places, SHOTS below), cut one to the next; a shot whose tiles are not in yet (they stream in behind the title) is
+// passed over.  ?titletour=0: the circle only.
+// (its own places: the opening's SHOTS change with the opening)
+const TITLE_SHOTS = [
+  { from: [9.3, 9.41, 38], to: [9.2, 9.49, 30], look: [9.0, 9.6, 8] },          // the royal palace
+  { from: [9.58, 9.17, 20], to: [9.61, 9.24, 15], look: [9.78, 9.32, 2] },        // the river steps
+  { from: [8.78, 9.64, 24], to: [8.87, 9.6, 20], look: [9.0, 9.5, 4] },           // streets and the assembly hall
+  { from: [8.86, 9.14, 48], to: [8.79, 9.21, 32], look: [8.7, 9.3, 2] },          // the school of arms
+];
+const TOUR = [{ circle: true, s: 16 }, { shot: 0, s: 12 }, { shot: 1, s: 12 }, { shot: 2, s: 12 }, { shot: 3, s: 12 }];
 export class TitleCam {
-  constructor(ctx) { this.ctx = ctx; this.t = 0; this.a0 = 2.35; }
+  constructor(ctx) { this.ctx = ctx; this.t = 0; this.a0 = 2.35; this.k = 0; this.st = 0; this.tour = new URLSearchParams(location.search).get('titletour') !== '0'; this.cuts = 0; }
   centre() {
     const m = this.ctx.manifest(); const poi = (m.pois || []).find((p) => p.id === 'school_of_arms');
     return poi ? { x: poi.pos_km[0] + 0.12, y: poi.pos_km[1] + 0.06 } : { x: m.start.x_km, y: m.start.y_km };
   }
+  // the shot's places on loaded tiles
+  ready(i) {
+    const T = TOUR[i]; if (T.circle) return true;
+    const S = TITLE_SHOTS[T.shot], w = this.ctx.world;
+    return !!(w && w.tileAt(S.from[0], S.from[1]) && w.tileAt(S.look[0], S.look[1]));
+  }
   update(dt) {
-    const { world, camera } = this.ctx; this.t += dt;
+    const { world, camera } = this.ctx; this.t += dt; this.st += dt;
+    if (this.tour && this.st > TOUR[this.k].s) {
+      for (let j = 1; j <= TOUR.length; j++) { const i = (this.k + j) % TOUR.length; if (this.ready(i)) { if (i !== this.k) this.cuts++; this.k = i; break; } }
+      this.st = 0;
+    }
+    const T = TOUR[this.k];
+    if (!T.circle) {
+      const S = TITLE_SHOTS[T.shot], k = ease(Math.min(1, this.st / T.s));
+      const a = scenePoint(world, S.from[0], S.from[1], S.from[2]), b = scenePoint(world, S.to[0], S.to[1], S.to[2]);
+      camera.position.lerpVectors(a, b, k); camera.lookAt(scenePoint(world, S.look[0], S.look[1], S.look[2], false));
+      this.ctx.looks.overview = false;
+      return;
+    }
     const c = this.centre(); const a = this.a0 + this.t * 0.022;
     const R = 0.23;                                            // km
     const pos = scenePoint(world, c.x + Math.sin(a) * R, c.y + Math.cos(a) * R, 62);
@@ -34,19 +63,19 @@ export class TitleCam {
     camera.position.copy(pos); camera.lookAt(look);
     this.ctx.looks.overview = false;
   }
+  state() { return { shot: this.k, cuts: this.cuts, tour: this.tour }; }
 }
 
-// The opening: six shots, one narration line each (strings.js INTRO).  `hero` is where the player stands at the end.
+// The opening: four shots, one narration line each (strings.js INTRO).  `hero` is where the player stands at the end.
 export const SHOTS = [
   { from: [10.06, 9.02, 150], to: [9.98, 9.14, 128], look: [9.0, 9.5, 0], wide: true, place: true },   // the city from over the Ganga
   { from: [9.3, 9.41, 38], to: [9.2, 9.49, 30], look: [9.0, 9.6, 8] },                                    // the royal palace
-  { from: [8.78, 9.64, 24], to: [8.87, 9.6, 20], look: [9.0, 9.5, 4] },                                   // streets and the assembly hall
-  { from: [9.58, 9.17, 20], to: [9.61, 9.24, 15], look: [9.78, 9.32, 2] },                                // the river steps
   { from: [8.86, 9.14, 48], to: [8.79, 9.21, 32], look: [8.7, 9.3, 2] },                                  // the school of arms
   { hero: true },                                                                                          // down to the bow carrier
 ];
-// seconds a line stays (doc 11 C14: at least 1.2 s + 0.06 s a letter), never less than 6 s for a camera move
-export const lineSeconds = (text) => Math.max(6.5, 1.2 + 0.06 * (text || '').length);
+// seconds a line stays: time to read it calmly (1 s + 0.05 s a letter, 3.8 s at the least).  It was 6.5 s and more, and
+// the player had no control for 71 s between the battle and the school; now about 30 s, and a tap goes on at once
+export const lineSeconds = (text) => Math.max(3.8, 1 + 0.05 * (text || '').length);
 
 export class IntroCam {
   constructor(ctx) { this.ctx = ctx; this.i = -1; this.t = 0; this.dur = 1; }

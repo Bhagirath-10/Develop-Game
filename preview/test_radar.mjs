@@ -11,6 +11,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('RADAR_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -43,9 +44,11 @@ async function run(name, opts, query) {
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const RS = () => E(() => window.__preview.radar.state());
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
-  const until = async (what, fn, ms = 60000) => {
-    const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await RS(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { heading: s.heading, route: s.route && s.route.length, planning: s.planning, nav: s.nav }); return s; } await frames(1); }
+  // (pics: at least so many pictures too.  The first line is about 0.7 s of work at 5 ms a picture, 130 to 250 pictures: 4 to 8 s for a
+  // player, but a page of one picture a second had made 100 when its two minutes were over)
+  const until = async (what, fn, ms = 60000, pics = 0) => {
+    const end = Date.now() + ms * (process.env.CI ? 3 : 1), last = Date.now() + 900000, f0 = await E(() => window.__preview.frames);
+    for (;;) { const s = await RS(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end && ((await E(() => window.__preview.frames)) - f0 >= pics || Date.now() > last)) { check(what, false, { heading: s.heading, route: s.route && s.route.length, planning: s.planning, nav: s.nav }); return s; } await frames(1); }
   };
   const shot = async (file, note) => {
     await frames(2);
@@ -100,7 +103,7 @@ async function run(name, opts, query) {
   check('a way mark found behind walls', !!tgt, tgt);
   if (tgt) {
     await E((t) => window.__preview.radar.setWaypoint(t), tgt);
-    s = await until('a route is planned to the way mark', (x) => x.route && x.route.length >= 2 && !x.planning && x.target && x.target.kind === 'waypoint', 120000);
+    s = await until('a route is planned to the way mark', (x) => x.route && x.route.length >= 2 && !x.planning && x.target && x.target.kind === 'waypoint', 120000, 500);
     R.perf.firstPlan = { planMs: s.planMs, nav: s.nav };
     check('the route was found on the walk grid', s.routeOk, s.nav);
     check('the route is no shorter than the straight line', s.routeM >= s.straightM - 1, { routeM: Math.round(s.routeM), straightM: Math.round(s.straightM) });
