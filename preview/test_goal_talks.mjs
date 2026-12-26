@@ -7,7 +7,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'goal_')), out = path.join(dir, 'o.mjs');
 await build({ entryPoints: [process.env.RULES || path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner, textOf } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f), 'utf8')), LOC = new Map(json('locations.json').locations.map((l) => [l.id, l])), POI = new Map(), none = () => {};
 for (const r of json('regions.json').regions) for (const p of [...(r.poi || []), ...(r.settlements || [])]) POI.set(p.id, { x: p.pos_km[0], y: p.pos_km[1] });
@@ -214,4 +214,9 @@ say('after Skip they are gone', !after.length, few(after));
   const next = ['obj:back', blip('objective')], S = blip('giver');
   say('a goal that is done where he stands shows no metres of the next one', read('jeer', next) === null && read('back', next) === 'obj:back', '');
   say('a talk on the way shows the way, a job its own mark, no goal none', read(null, ['giver:x', S], next) === 'obj:back' && read('job', ['job:target', blip('objective')]) === 'job:target' && read(null, ['giver:x', S]) === null, ''); }
+// a phone set to Hindi reads Hindi, also where a text has no key (201 texts stood there in English: alarms of the field, tips of the lost card)
+{ const src = fs.readFileSync(path.join(HERE, 'src/game/game.js'), 'utf8').match(/\n      lookup: (\(key, t\) => \(.*\)),\n/)[1], in_ = (lang) => new Function('HI', `return ${src}`).call({ hud: { lang } }, {}); let n = 0, keyless = 0; const bad = [], dir = path.join(HERE, '../game/missions');
+  const walk = (o, f) => { if (!o || typeof o !== 'object') return; if (typeof o.en === 'string' && o.hi) { n++; if (!o.key) keyless++; if (textOf(o, in_('hi')) !== o.hi || textOf(o, in_('en')) !== o.en) bad.push(`${f}: ${o.en.slice(0, 40)}`); } for (const v of Object.values(o)) walk(v, f); };
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) walk(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), f);
+  say('every text of the missions comes in Hindi on a Hindi phone, with a key or without', n > 5000 && keyless > 0 && !bad.length, { n, keyless, bad: bad.length, first: bad.slice(0, 3) }); }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

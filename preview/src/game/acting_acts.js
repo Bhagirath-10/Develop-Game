@@ -12,7 +12,7 @@ const both = (a) => ({ armR: a, armL: mir(a) });
 
 // ---- held poses
 const HIPS = both(A([0.6, -0.72, -0.2], [-0.6, -0.5, 0.45]));                 // hands on the hips
-const BEHIND = both(A([0.3, -0.85, -0.4], [-0.8, 0.1, -0.55]));               // hands behind the back
+const BEHIND = both(A([0.3, -0.86, -0.4], [-0.85, -0.45, -0.27]));               // hands behind the back, one in the other at the belt (they stood 25 cm off it, under the shoulder blades)
 const FOLDED = both(A([0.2, -0.9, 0.35], [-0.75, -0.1, 0.6]));                // hands folded low before him
 const NAMASTE = MOVES.namaste;
 const GIVE = both(A([0.2, -0.5, 0.85], [0.05, -0.05, 1]));

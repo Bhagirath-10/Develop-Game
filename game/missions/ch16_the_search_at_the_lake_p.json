@@ -401,7 +401,7 @@
           "location": "loc_dvaipayana_lake",
           "radius_m": 30,
           "params": {
-            "seconds": 60
+            "seconds": 20
           }
         },
         {

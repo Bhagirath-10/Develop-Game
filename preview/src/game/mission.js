@@ -32,7 +32,7 @@ export function textOf(t, lookup) {
   if (t == null) return '';
   if (typeof t === 'string') return t;
   if (typeof t !== 'object') return '';
-  const found = t.key && lookup ? lookup(t.key, t) : null;
+  const found = lookup ? lookup(t.key, t) : null;          // (a text without a key has its Hindi beside it all the same)
   if (found) return found;
   return t.en ?? t.key ?? '';
 }

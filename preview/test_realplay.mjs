@@ -406,8 +406,11 @@ async function roam(P, name) {
   // ---- the pause menu: map, Journey, Chronicle, settings
   await page.tap('.ui-pausebtn').catch(() => {});        // (behind the pause menu no frames are drawn: no frame wait here)
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
+  // (the menu fades in over 0.4 s: the picture was taken before, a hero at a wall without a menu, and nothing on it could be cut or off the screen)
+  const menu = () => { const v = document.querySelector('.ui-pause'); if (!v || Number(getComputedStyle(v).opacity) < 0.95) return 0; return [...v.querySelectorAll('.pz-list button')].filter((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.textContent.trim() && e && b.contains(e); }).length; };
+  await page.waitForFunction(menu, null, { timeout: 60000 * SLOW, polling: 50 }).catch(() => {}); const rows = await E(menu);
   a = await shot('pause', 'the pause menu', { still: true });
-  check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && a.off.length === 0 && a.cut.length === 0, { off: a.off, cut: a.cut });
+  check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && rows >= 5 && a.off.length === 0 && a.cut.length === 0, { rows, off: a.off, cut: a.cut });
   for (const [id, note] of [['map', 'the map'], ['journey', 'the Journey'], ['settings', 'the settings'], ['journal', 'the journal'], ['controls', 'the controls page']]) {
     const ok = await tapSel(`[data-ui="${id}"]`, 10000) || await tapSel(`[data-ui="tab_${id}"]`, 5000);
     await sleep(1500);
@@ -416,7 +419,7 @@ async function roam(P, name) {
     if (id === 'controls') check(`${name}: the controls page on a phone shows the touch buttons, no key letters`, a.keys.length === 0, a.keys);
     if (id === 'map') {
       const words = await E(() => [...document.querySelectorAll('.mp-tool.word')].map((b) => b.textContent.trim()));
-      check(`${name}: the map's buttons say what they do (Names, Legend), not "Aa"`, words.length >= 1 && !words.includes('Aa') && words.every((x) => /\p{L}{3,}/u.test(x)), words);
+      check(`${name}: the map's buttons say what they do (Names, Legend), not "Aa"`, words.length >= 1 && !words.includes('Aa') && words.every((x) => /[\p{L}\p{M}]{3,}/u.test(x)), words);
       const narrow = vp.width <= 640;
       if (narrow) {
         const t = await tapSel('[data-ui="map_legend"]', 5000); await sleep(600);
@@ -932,7 +935,7 @@ async function partHour() {
   // a fight fought like a person of no great skill: one gold sign is blocked, then two strikes, on and on, for so many seconds of the
   // fight after the first foe is near; every blow with its second, and what he and they have
   const pace = async () => { const f0 = await E(() => window.__preview.frames), t1 = Date.now(); await sleep(2000); return (await E(() => window.__preview.frames) - f0) / ((Date.now() - t1) / 1000); };
-  // (fps0: measured before the foes come: he stood idle for the measuring and lost 22 to 29 of 100 before his first strike.  eat: the food button when he is under 40, twice at most)
+  // (fps0: measured before the foes come: he stood idle for the measuring and lost 22 to 29 of 100 before his first strike.  eat: the food button when he is under 40, twice at most; HOUR_EAT=1, off by itself: a new game's bag is empty, only a test's page puts food into it)
   const fightLike = async (tag, secs, fps0 = 0, eat = false) => {
     const F = { strikes: 0, blocks: 0, signs: 0, meals: 0 }, look = () => E(() => { const g = window.__preview.game._game, h = g.c.heroControls, me = g.heroF0(); return { t: Math.round(g.simT * 10) / 10, hp: Math.round(g.sys.heroHp), lost: g.failInfo ? g.failInfo.reason : null, near: g.sys.foes().filter((f) => Math.hypot(f.pos.x - me.x, f.pos.z - me.z) < 5).length, foes: g.sys.foes().map((f) => [f.localId || f.npcId, f.tac && f.tac.kind, Math.round(f.hp), f.maxHp]), men_down: g.runner.tracker.active.filter((o) => o.def.type === 'defeat').map((o) => [o.def.id, o.n || 0, o.def.count || 1, o.state]), weapon: h.weapons.current, shield: !!h.weapons.shieldOn, bala: Math.round(h.moves.bala), helpers: [...g.npcs.values()].filter((n) => !n.down && !n.gone && (n.task === 'follow_player' || n.ally) && Math.hypot(n.pos.x - me.x, n.pos.z - me.z) < 15).length }; });
     const fps = fps0 || await pace(); await E((k) => { window.__preview.game._game.timeScale = k; const g = window.__preview.game._game, y = g.sys, h = g.c.heroControls; window.__fl = { b: [], tl: h.tactics.log.length, ml: h.melee.log.length }; if (!y.__fl) { y.__fl = y.hurtHero.bind(y); y.hurtHero = (n) => { const was = y.heroHp; y.__fl(n); if (y.heroHp < was) window.__fl.b.push([Math.round(g.simT * 10) / 10, Math.round(was - y.heroHp), y.hitKind || '']); }; } }, Math.max(0.15, Math.min(1, fps / 15)));          // (few pictures a second: slowed by as much, as in the fight with the bullies)
@@ -980,8 +983,8 @@ async function partHour() {
         const has = async () => ({ strike: !!(await P.btn('attack')), block: !!(await P.btn('second')), draw: !!(await P.centre('.g-tbtn.draw')) }); await E(() => { window.__preview.game._game.timeScale = 0.05; });          // (the picture and the looking take seconds here: his clock nearly stands)
         const first = { ...(await has()), ...(await clock()) };
         await shot('marks_torches_up_end', 'the third one lit: drums and riders'); check('hour marks: the thumb lights three of three with five arrows, and only then the drums and the riders begin', ['torches_up:done', 'drums_now:active', 'stragglers:active'].every((x) => first.open.includes(x)) && r.at_first.open.includes('drums_now:waiting') && r.at_first.open.includes('stragglers:waiting'), { at_first: r.at_first, first });
-        const F = await fightLike('marks', 45, fps0, true); F.buttons = first; F.riders_m = first.riders_m; step('hour marks fight: ' + JSON.stringify(F));
-        check('hour marks: with the last beacon the bow buttons go, Strike and Block are there', first.strike && first.block && !first.draw, first); check('hour marks: the first blow falls 5 s or later after the last fire', (await E(() => window.__blows.length ? window.__blows[0].at_s : 99)) >= 5, { riders_m: first.riders_m, blows: await E(() => window.__blows.slice(0, 3)) }); check('hour marks: he lives after 45 s of Block and Strike and the food button, or all six riders are down', !F.end.lost && F.end.hp > 0, F);
+        const F = await fightLike('marks', 45, fps0, process.env.HOUR_EAT === '1'); F.buttons = first; F.riders_m = first.riders_m; step('hour marks fight: ' + JSON.stringify(F));
+        check('hour marks: with the last beacon the bow buttons go, Strike and Block are there', first.strike && first.block && !first.draw, first); check('hour marks: the first blow falls 5 s or later after the last fire', (await E(() => window.__blows.length ? window.__blows[0].at_s : 99)) >= 5, { riders_m: first.riders_m, blows: await E(() => window.__blows.slice(0, 3)) }); check('hour marks: he lives after 45 s of Block and Strike' + (process.env.HOUR_EAT === '1' ? ' and the food button' : '') + ', or all six riders are down', !F.end.lost && F.end.hp > 0, F);
         // he falls, the real Retry button: the riders are off again, his own beside him
         if (!F.end.lost) await E(() => window.__preview.game._game.sys.hurtHero(500)); await E(() => { window.__moved = []; }); const again = '[data-action="retry"]'; await page.waitForSelector(again, { timeout: 60000 * SLOW }).catch(() => {}); await awake(page, again).catch(() => {}); { const b = await P.centre(again); if (b) await tapAt(b); }
         await page.waitForFunction(() => !window.__preview.game._game.failInfo, null, { timeout: 60000 * SLOW }).catch(() => {}); for (let k = 0, quiet = 0; k < 80 && quiet < 3; k++) { const q = await G(); if (!q.conversation && !q.cine) { quiet++; await frames(5); continue; } quiet = 0; await talksOn(); await frames(4); }
