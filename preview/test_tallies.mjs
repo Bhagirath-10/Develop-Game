@@ -113,6 +113,13 @@ family({ name: 'the herd left alone', param: 'lost_counter', at: 3, type: 'defen
 family({ name: 'a stranger hired', param: 'hired_flag', params: { hired_flag: { best: ['npc_a'], roles: ['miner'] }, from: 'crew' }, type: 'choose', bad: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_b' }), good: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_a' }) });
 family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', extra: { target: 'npc_foe' }, bad: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: true }), good: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: false }) });
 
+// too far from the herd he guards: he is told so, not to go slower; who drives it too fast is told to go slower
+{
+  const W = world(mission('defend', { lost_counter: 'x' }, { location: 'loc_a' }, 'lost_counter', 1)); at(0.1, 0)(W); W.tick(5); const w = W.words[W.words.length - 1] || '';
+  ok(/^Too far!/.test(w) && !/slower/i.test(w), `the herd left alone: he is told "${w}"`);
+  const V = world(mission('escort', { lost_counter: 'x' }, { target: 'ox' }, 'lost_counter', 1)); V.npcs.ox = { pos: { x: 0, y: 0 }, foe: false }; E(V, 'PlayerVehicleChanged', { vehicle: 'car' }); knock(5)(V); const v = V.words[V.words.length - 1] || '';
+  ok(/slower/i.test(v), `a herd driven into a wall: he is told "${v}"`);
+}
 // two objectives of a stage that name one counter: one blow is counted once
 {
   const p = { hurt_counter: 'x.told' }; const def = mission('defend', p, {}, 'hurt_counter', 2); def.stages[0].objectives.push({ ...def.stages[0].objectives[0], id: 'o3' });
