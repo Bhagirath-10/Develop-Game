@@ -576,7 +576,7 @@
           },
           "params": {
             "after": "bends",
-            "seconds": 15,
+            "seconds": 8,
             "conch": "long"
           }
         }
