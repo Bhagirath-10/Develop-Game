@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**105 of 172 count.** 67 are won but too old or changed since, 0 were never won in the logs we have.
+**129 of 172 count.** 43 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 Nor does one with "help" after the seconds: the robot did something for him that a thumb cannot do, or the log does not say that it did not (plays before Dec 25, 12:14, and the clock runs).
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
@@ -18,16 +18,16 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 1 | ch01_school_of_arms | - | 2026-12-26 12:52 | 0a6b05c | 135 | ? | f40bf8fc | counts |
 | 1 | ch01_teacher_in_the_river | - | 2026-12-26 18:34 | 5409463 | 386 | ? | 8b0e5446 | counts |
 | 2 | ch02_crowd_guard | - | 2026-12-26 16:46 | 60b424c | 352 | ? | be506ed1 | counts |
-| 2 | ch02_karnas_challenge | - | 2026-12-26 15:03 | 2930def | 566 | ? | d19bcd91 | counts |
-| 2 | ch02_race_for_anga | - | 2026-12-25 06:38 | 8feccc7 | 473 (help not told) | ? | 9c3ee462 | the log does not say whether the robot had help; lost since (2026-12-26 12:29) |
+| 2 | ch02_karnas_challenge | - | 2026-12-26 22:12 | 84e7eb1 | 516 | ? | d19bcd91 | counts |
+| 2 | ch02_race_for_anga | - | 2026-12-26 21:27 | 644e5ed | 512 | ? | 9c3ee462 | counts |
 | 2 | ch02_sons_of_the_reins | - | 2026-12-26 16:46 | 60b424c | 457 | ? | 3deac70f | counts |
 | 2 | ch02_the_dice_hall | - | 2026-12-26 15:06 | 60b424c | 359 | ? | 4375fbdf | counts |
 | 3 | ch03_karnas_charge | - | 2026-12-26 19:43 | 35149bd | 597 | ? | a0e80231 | counts |
-| 3 | ch03_march_of_the_levy | - | 2026-12-26 13:34 | a3066cf | 357 | ? | a655eed3 | mission changed since |
-| 3 | ch03_the_new_border | - | 2026-12-26 14:09 | d817597 | 337 | ? | 68bbad6a | counts |
+| 3 | ch03_march_of_the_levy | - | 2026-12-26 20:57 | be1acc6 | 393 | ? | eaa675ca | counts |
+| 3 | ch03_the_new_border | - | 2026-12-26 21:27 | 644e5ed | 378 | ? | 68bbad6a | counts |
 | 3 | ch03_the_second_assault | - | 2026-12-26 20:10 | 50bb2fe | 324 | ? | 2bf5ebe0 | counts |
 | 3 | ch03_wheels_for_the_levy | - | 2026-12-26 15:52 | 644e5ed | 232 | ? | d125225a | counts |
-| 3 | ch03_word_to_hastinapura | - | 2026-12-24 21:13 | 0b5cd05 | 339 (help not told) | ? | d6e6414d | the log does not say whether the robot had help; lost since (2026-12-26 12:29) |
+| 3 | ch03_word_to_hastinapura | - | 2026-12-26 20:57 | be1acc6 | 323 | ? | d6e6414d | counts |
 | 4 | ch04_ashes_of_varanavata | - | 2026-12-26 15:22 | 99d1e6a | 228 | ? | 264fcd2f | counts |
 | 4 | ch04_deed_the_tunnel | - | 2026-12-26 08:57 | 2577dc3 | 423 | ? | c8975159 | counts |
 | 4 | ch04_deed_tunnel_scout | - | 2026-12-25 00:54 | f466984 | 226 (help not told) | ? | 69af172a | the log does not say whether the robot had help |
@@ -63,59 +63,59 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 7 | ch07_prep_snataka_garb | - | 2026-12-24 21:26 | 8ef7144 | 169 (help not told) | ? | 2ff21732 | the log does not say whether the robot had help |
 | 7 | ch07_the_freed_kings | - | 2026-12-26 18:51 | 754e8a8 | 476 | ? | 56370262 | counts |
 | 7 | ch07_the_old_singer | - | 2026-12-25 03:17 | beb1281 | 213 (help not told) | ? | 6ca3f4b1 | the log does not say whether the robot had help |
-| 7 | ch07_the_road_to_girivraja | - | 2026-12-24 12:43 | b95d745 | 505 (help not told) | ? | af26d9f4 | mission changed since |
+| 7 | ch07_the_road_to_girivraja | - | 2026-12-26 22:23 | 82092b4 | 620 | ? | 5de1bf8d | counts |
 | 7 | ch07_timber_for_the_hall | - | 2026-12-26 20:25 | b6832e5 | 276 | ? | 7c6aafd8 | counts |
 | 8 | ch08_prep_salt_for_the_hill_lord | - | 2026-12-26 19:06 | 754e8a8 | 35 | ? | ee6a542a | counts |
-| 8 | ch08_the_abhira_wells | - | 2026-12-25 01:29 | 2dcbdc4 | 536 (help not told) | ? | fcaa9f05 | mission changed since |
+| 8 | ch08_the_abhira_wells | - | 2026-12-26 21:20 | fd35b3a | 535 | ? | c83ca670 | counts |
 | 8 | ch08_the_elephant_king | - | 2026-12-26 19:49 | 18ca884 | 374 | ? | 1a5c9f53 | counts |
-| 8 | ch08_the_kamboja_horses | - | 2026-12-24 23:28 | 8b08879 | 200 (help not told) | ? | 4ad4072b | mission changed since |
+| 8 | ch08_the_kamboja_horses | - | 2026-12-26 21:29 | fd35b3a | 235 | ? | c81e0857 | counts |
 | 8 | ch08_the_lame_relay_horse | - | 2026-12-25 04:22 | cbd5263 | 223 (help not told) | ? | 2618466c | the log does not say whether the robot had help |
-| 8 | ch08_the_nishada_king | - | 2026-12-24 23:17 | 8b08879 | 528 (help not told) | ? | 5239cbed | mission changed since |
+| 8 | ch08_the_nishada_king | - | 2026-12-26 21:54 | 8f7cca6 | 505 | ? | 519b49d6 | counts |
 | 8 | ch08_the_treasure_home | - | 2026-12-26 09:20 | 2ece1d7 | 630 | ? | 43e2363b | counts |
 | 8 | ch08_the_tribute_column | - | 2026-12-26 09:20 | 2ece1d7 | 429 | ? | 9fed1c9a | counts |
 | 8 | ch08_the_western_march | - | 2026-12-26 20:07 | 93be1e2 | 205 | ? | 45e929d0 | counts |
 | 8 | ch08_word_from_anga | - | 2026-12-24 14:40 | 5138060 | 511 (help not told) | ? | 0dfc31ae | the log does not say whether the robot had help |
 | 9 | ch09_gates_of_the_rajasuya | - | 2026-12-26 16:21 | 016ab59 | 412 | ? | 2fbc4f14 | counts |
 | 9 | ch09_the_crystal_floor | - | 2026-12-24 20:54 | 2429a9c | 354 (help not told) | ? | ea3c5ece | the log does not say whether the robot had help |
-| 9 | ch09_the_first_honour | - | 2026-12-26 16:52 | 726db1d | 499 | ? | 3e4dea58 | counts |
-| 9 | ch09_the_ladies_of_chedi | - | 2026-12-24 13:01 | 392fee1 | 265 (help not told) | ? | 679b7b34 | mission changed since |
+| 9 | ch09_the_first_honour | - | 2026-12-26 22:08 | 6e1d46f | 541 | ? | 2ad0720d | counts |
+| 9 | ch09_the_ladies_of_chedi | - | 2026-12-26 21:10 | fd35b3a | 310 | ? | 7a5ee13e | counts |
 | 9 | ch09_the_steward_of_the_sacrifice | - | 2026-12-24 17:50 | a1b3a8d | 273 (help not told) | ? | acc99480 | the log does not say whether the robot had help |
 | 9 | ch09_the_tribute_count | - | 2026-12-25 05:30 | fda0311 | 447 (help not told) | ? | 99773525 | the log does not say whether the robot had help |
 | 9 | ch09_whispers_in_the_camps | - | 2026-12-25 03:29 | cde3f1f | 302 (help not told) | ? | 1cf6bb5b | the log does not say whether the robot had help |
 | 10 | ch10_cushions_for_the_new_hall | - | 2026-12-26 10:19 | 76e077a | 355 | ? | f616bebc | counts |
-| 10 | ch10_the_doorkeeper | - | 2026-12-24 14:03 | 3369656 | 516 (help not told) | ? | 89340705 | mission changed since |
+| 10 | ch10_the_doorkeeper | - | 2026-12-26 22:00 | 8f7cca6 | 481 | ? | 3a790e1e | counts |
 | 10 | ch10_the_eve_of_the_game | - | 2026-12-25 00:10 | 75d32ac | 317 (help not told) | ? | 4f6f1889 | the log does not say whether the robot had help |
 | 10 | ch10_the_invitation | - | 2026-12-26 15:14 | 2930def | 594 | ? | 65829ece | counts |
 | 10 | ch10_the_jackal_in_the_fire_house | - | 2026-12-26 19:41 | a34b698 | 640 | ? | d839579b | counts |
 | 10 | ch10_the_pale_prince | - | 2026-12-26 06:33 | 77f6069 | 468 | ? | 9904f84c | counts |
-| 10 | ch10_the_road_to_exile | - | 2026-12-24 20:43 | 0b5cd05 | 550 (help not told) | ? | 37efcc70 | mission changed since |
-| 10 | ch10_the_second_summons | - | 2026-12-26 20:38 | b35cd81 | 458 | ? | 5238f815 | counts |
+| 10 | ch10_the_road_to_exile | - | 2026-12-26 22:38 | 4ca441c | 615 | ? | 10144a8a | counts |
+| 10 | ch10_the_second_summons | Kaurava | 2026-12-26 22:56 | ef0cd4a | 455 | ? | d60cf984 | counts |
 | 11 | ch11_karnas_conquest | Kaurava | 2026-12-26 20:38 | b35cd81 | 419 | ? | 79d7f80b | counts |
-| 11 | ch11_kirmiras_road_p | Pandava | 2026-12-26 20:11 | b6832e5 | 656 | ? | eba0813a | counts |
+| 11 | ch11_kirmiras_road_p | Pandava | 2026-12-26 22:38 | 4ca441c | 711 | ? | eba0813a | counts |
 | 11 | ch11_shadow_on_the_forest_road_k | Kaurava | 2026-12-25 06:52 | 096f9e6 | 496 (help not told) | ? | 4f3c9414 | mission changed since |
 | 11 | ch11_the_armour_and_the_earrings | - | 2026-12-26 19:33 | 3e59fae | 552 | ? | 1753fc5e | counts |
-| 11 | ch11_the_cattle_expedition | - | 2026-12-26 09:51 | 2ece1d7 | 758 | ? | ee60eeff | mission changed since |
-| 11 | ch11_the_gandharva_grove | Pandava | 2026-12-26 19:58 | b6832e5 | 343 | ? | 110305a2 | mission changed since |
+| 11 | ch11_the_cattle_expedition | - | 2026-12-26 21:29 | f7aa077 | 694 | ? | b2e6e7ba | counts |
+| 11 | ch11_the_gandharva_grove | Kaurava | 2026-12-26 21:51 | bc69b70 | 409 | ? | 0a393dc8 | counts |
 | 11 | ch11_the_golden_plough | - | 2026-12-26 06:33 | 77f6069 | 398 | ? | 25f21b33 | counts |
 | 11 | ch11_the_kings_regret | - | 2026-12-24 08:34 | 5ee5060 | 440 (help not told) | ? | 87d77013 | mission changed since |
 | 11 | ch11_the_sindhu_kings_raid | Pandava | 2026-12-26 13:58 | e327af4 | 281 | ? | 84e337c1 | counts |
 | 11 | ch11_the_womens_carts | - | 2026-12-25 06:21 | 15af028 | 280 (help not told) | ? | 7e7ae07c | mission changed since |
-| 11 | ch11_vidura_sent_away | - | 2026-12-26 07:04 | 87cb9c7 | 360 | ? | f440519e | counts |
+| 11 | ch11_vidura_sent_away | - | 2026-12-26 22:32 | fbd81e2 | 380 | ? | c0d8b246 | counts |
 | 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 19:18 | ecb9ee3 | 388 | ? | ef0db6c9 | counts |
 | 12 | ch12_deed_herds_scout | Kaurava | 2026-12-26 09:01 | 2577dc3 | 438 | ? | da307646 | counts |
 | 12 | ch12_prep_chariot_wheels | - | 2026-12-25 07:35 | 43f6ab6 | 423 (help not told) | ? | d2b5d6c6 | the log does not say whether the robot had help |
 | 12 | ch12_prep_drums_and_torches | - | 2026-12-25 04:35 | cbd5263 | 256 (help not told) | ? | f9110f76 | mission changed since |
 | 12 | ch12_prep_the_stable_gate | - | 2026-12-26 09:20 | 2ece1d7 | 305 | ? | 9e8605b9 | counts |
 | 12 | ch12_the_blood_on_the_dice | - | 2026-12-26 19:58 | b6832e5 | 632 | ? | 76f578e1 | counts |
-| 12 | ch12_the_cattle_raid | - | 2026-12-26 08:36 | 032a2b4 | 487 | ? | 7eb47502 | mission changed since |
+| 12 | ch12_the_cattle_raid | - | 2026-12-26 21:03 | f2d381c | 442 | ? | 9caae7eb | counts |
 | 12 | ch12_the_festival_of_brahma | - | 2026-12-26 19:14 | 3e59fae | 237 | ? | dbdaed02 | counts |
 | 12 | ch12_the_new_sairandhri | - | 2026-12-24 21:54 | 8ca2e59 | 467 (help not told) | ? | 16f4c399 | mission changed since |
-| 12 | ch12_the_night_watch | - | 2026-12-24 23:10 | 8b08879 | 466 (help not told) | ? | 00978b86 | mission changed since |
+| 12 | ch12_the_night_watch | - | 2026-12-26 22:32 | fbd81e2 | 499 | ? | 67ed75c1 | counts |
 | 12 | ch12_the_northern_raid | - | 2026-12-26 20:16 | eae68f3 | 331 | ? | 9247f31e | counts |
 | 12 | ch12_the_queens_brother | Pandava | 2026-12-24 13:30 | 91841b1 | 256 (help not told) | ? | 12484714 | the log does not say whether the robot had help |
-| 12 | ch12_the_spies_return | - | 2026-12-26 18:51 | 754e8a8 | 358 | ? | cacddb72 | mission changed since |
+| 12 | ch12_the_spies_return | - | 2026-12-26 20:52 | 01f4c0a | 344 | ? | 06ec81b7 | counts |
 | 12 | ch12_thirteen_days | - | 2026-12-24 22:19 | 93ab356 | 221 (help not told) | ? | 8098db2d | the log does not say whether the robot had help |
-| 12 | ch12_wine_from_kichakas_house | Pandava | 2026-12-24 13:30 | 91841b1 | 495 (help not told) | ? | d705e9d7 | mission changed since |
+| 12 | ch12_wine_from_kichakas_house | Pandava | 2026-12-26 22:39 | 55012df | 92 | ? | c670c23b | counts |
 | 13 | ch13_deed_envoys_road | - | 2026-12-26 20:37 | 8a9c626 | 445 | ? | dbb0f0fb | counts |
 | 13 | ch13_deed_envoys_road_scout | - | 2026-12-26 19:13 | 754e8a8 | 502 | ? | 4a0f1655 | counts |
 | 13 | ch13_kuntis_message | Kaurava | 2026-12-26 19:03 | 754e8a8 | 420 | ? | 82cf382c | counts |
@@ -123,21 +123,21 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 13 | ch13_prep_escort_riders | - | 2026-12-24 13:59 | f4f7a61 | 187 (help not told) | ? | 3c059854 | the log does not say whether the robot had help |
 | 13 | ch13_prep_fresh_horses | Pandava | 2026-12-26 14:09 | d817597 | 116 | ? | dbd0c0e3 | counts |
 | 13 | ch13_sanjayas_embassy_k | Kaurava | 2026-12-26 20:37 | 8a9c626 | 330 | ? | ff420a7c | counts |
-| 13 | ch13_sanjayas_embassy_p | Pandava | 2026-12-26 20:37 | 8a9c626 | 596 | ? | 18dd4622 | counts |
+| 13 | ch13_sanjayas_embassy_p | Pandava | 2026-12-26 21:02 | 5972741 | 595 | ? | a367f6f7 | counts |
 | 13 | ch13_the_camp_ditches_k | Kaurava | 2026-12-25 00:34 | e95446d | 352 (help not told) | ? | aa5c5eab | the log does not say whether the robot had help |
 | 13 | ch13_the_camp_ditches_p | Pandava | 2026-12-26 18:46 | 754e8a8 | 799 | ? | 2b8e7250 | counts |
-| 13 | ch13_the_envoys_road_k | Kaurava | 2026-12-26 19:06 | 754e8a8 | 382 | ? | 00b05ad7 | counts |
-| 13 | ch13_the_mother_at_the_river | - | 2026-12-25 07:36 | 43f6ab6 | 450 (help not told) | ? | 4c7c962f | mission changed since |
+| 13 | ch13_the_envoys_road_k | Kaurava | 2026-12-26 21:51 | bc69b70 | 382 | ? | 03355064 | counts |
+| 13 | ch13_the_mother_at_the_river | - | 2026-12-26 21:29 | fd35b3a | 503 | ? | 035090b9 | counts |
 | 13 | ch13_the_plot_in_the_hall | - | 2026-12-26 16:59 | 726db1d | 544 | ? | ad7169bc | counts |
 | 13 | ch13_the_two_guests_at_dwaraka | - | 2026-12-24 22:38 | 93ab356 | 723 (help not told) | ? | 79cd4c98 | the log does not say whether the robot had help |
-| 13 | ch13_the_wedding_at_upaplavya | - | 2026-12-24 20:43 | 0b5cd05 | 166 (help not told) | ? | 26475880 | mission changed since |
+| 13 | ch13_the_wedding_at_upaplavya | - | 2026-12-26 20:54 | 01f4c0a | 294 | ? | 948d03f1 | counts |
 | 14 | ch14_linen_for_the_field | - | 2026-12-26 19:13 | 754e8a8 | 228 | ? | 4e672ed6 | counts |
 | 14 | ch14_the_eighth_day_k | Kaurava | 2026-12-26 14:05 | b540d70 | 304 | ? | 444ccf59 | counts |
 | 14 | ch14_the_eighth_day_p | Pandava | 2026-12-26 18:51 | 754e8a8 | 385 | ? | 8f226471 | counts |
 | 14 | ch14_the_first_morning_k | Kaurava | 2026-12-26 13:49 | e327af4 | 526 | ? | 1f05068d | counts |
 | 14 | ch14_the_first_morning_p | Pandava | 2026-12-26 13:50 | e327af4 | 661 | ? | 8cc545af | counts |
 | 14 | ch14_the_grandsires_secret_k | Kaurava | 2026-12-24 22:58 | 0ca6807 | 562 (help not told) | ? | c64f4ee7 | mission changed since |
-| 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-26 13:49 | e327af4 | 595 | ? | 0ad76b31 | counts |
+| 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-26 21:46 | bc69b70 | 600 | ? | 5429a3a2 | counts |
 | 14 | ch14_the_healers_for_the_grandsire | Pandava | 2026-12-26 19:41 | a34b698 | 287 | ? | 179cfb3a | counts |
 | 14 | ch14_the_idle_chariot | - | 2026-12-25 12:50 | 7d4a204 | 395 | ? | 605e1103 | counts |
 | 14 | ch14_the_kalinga_day | Kaurava | 2026-12-25 06:12 | 335f3af | 394 (help not told) | ? | 5e80e7bd | the log does not say whether the robot had help |
@@ -147,18 +147,18 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 15 | ch15_ashvatthama_is_dead_p | Pandava | 2026-12-26 14:58 | 90c03eb | 423 | ? | ea68f8ef | counts |
 | 15 | ch15_karna_takes_the_field | - | 2026-12-26 19:56 | b6832e5 | 952 | ? | bd0e6469 | counts |
 | 15 | ch15_outside_the_wheel_k | Kaurava | 2026-12-26 13:50 | e327af4 | 446 | ? | ec5deeb1 | counts |
-| 15 | ch15_outside_the_wheel_p | Pandava | 2026-12-26 20:38 | 8a9c626 | 696 | ? | 218c7afe | counts |
-| 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-24 19:52 | d03a6a5 | 543 (help not told) | 0 | a664a5ca | mission changed since |
+| 15 | ch15_outside_the_wheel_p | Pandava | 2026-12-26 22:32 | 4248cd1 | 690 | ? | e2acc7d8 | counts |
+| 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-26 20:54 | 01f4c0a | 524 | ? | 54e11f0b | counts |
 | 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-26 16:48 | 726db1d | 326 | ? | f2e48f4c | counts |
 | 15 | ch15_the_horse_lines_at_night | - | 2026-12-24 21:39 | 8ef7144 | 200 (help not told) | ? | b486de09 | the log does not say whether the robot had help |
 | 15 | ch15_the_needles_eye | - | 2026-12-25 07:14 | 43f6ab6 | 432 (help not told) | ? | 9462e5fa | the log does not say whether the robot had help |
 | 15 | ch15_the_night_of_torches | - | 2026-12-26 16:20 | 016ab59 | 294 | ? | a67254e3 | counts |
 | 15 | ch15_word_for_the_house_of_vidura | Kaurava | 2026-12-26 09:51 | 2ece1d7 | 553 | ? | 6e9f294d | counts |
 | 16 | ch16_kripas_counsel | Kaurava | 2026-12-26 19:41 | a34b698 | 283 | ? | 064f8fd3 | counts |
-| 16 | ch16_shalya_takes_the_reins | Kaurava | 2026-12-25 03:50 | c4751cd | 487 (help not told) | ? | 08f6f426 | mission changed since |
+| 16 | ch16_shalya_takes_the_reins | Kaurava | 2026-12-26 21:53 | b1c67fe | 573 | ? | 88d917f2 | counts |
 | 16 | ch16_the_arrow_carrier_k | Kaurava | 2026-12-26 19:56 | b6832e5 | 415 | ? | 0a5cd02d | counts |
 | 16 | ch16_the_arrow_carrier_p | Pandava | 2026-12-26 19:49 | b6832e5 | 611 | ? | fe4ee287 | counts |
-| 16 | ch16_the_road_of_the_women | - | 2026-12-26 19:32 | 3e59fae | 493 | ? | 618a840a | counts |
+| 16 | ch16_the_road_of_the_women | - | 2026-12-26 21:37 | 066856c | 495 | ? | cb8fd26d | counts |
 | 16 | ch16_the_search_at_the_lake_k | Kaurava | 2026-12-26 13:58 | e327af4 | 479 | ? | d155c2c7 | counts |
 | 16 | ch16_the_search_at_the_lake_p | Pandava | 2026-12-26 14:09 | d817597 | 668 | ? | 8d43e28f | counts |
 | 16 | ch16_the_sunken_wheel | - | 2026-12-26 20:38 | 8a9c626 | 498 | ? | 433e5509 | counts |
@@ -166,10 +166,10 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 17 | ch17_deed_night_raid | Kaurava | 2026-12-26 12:07 | f8c720c | 173 | ? | d2cb783b | mission changed since |
 | 17 | ch17_deed_night_raid_scout | Kaurava | 2026-12-26 08:36 | 032a2b4 | 271 | ? | 16dfe27f | counts |
 | 17 | ch17_fuel_for_the_pyres | - | 2026-12-25 05:30 | fda0311 | 357 (help not told) | ? | caf0929c | the log does not say whether the robot had help |
-| 17 | ch17_prep_the_ditch_gap | - | 2026-12-25 05:27 | d47bfd1 | 127 (help not told) | ? | 788e5600 | mission changed since |
-| 17 | ch17_prep_the_sleeping_watch | - | 2026-12-24 19:52 | d03a6a5 | 131 (help not told) | 0 | 746f4c3a | mission changed since |
-| 17 | ch17_the_blind_kings_road_k | Kaurava | 2026-12-26 20:23 | bdb6175 | 704 | ? | 8b062f61 | mission changed since |
-| 17 | ch17_the_guest_by_night | - | 2026-12-24 20:56 | 0b5cd05 | 417 (help not told) | ? | 91d37912 | mission changed since |
+| 17 | ch17_prep_the_ditch_gap | - | 2026-12-26 21:54 | 8f7cca6 | 127 | ? | d73e78fa | counts |
+| 17 | ch17_prep_the_sleeping_watch | - | 2026-12-26 21:20 | fd35b3a | 146 | ? | 2c216e19 | counts |
+| 17 | ch17_the_blind_kings_road_k | Kaurava | 2026-12-26 21:14 | fd35b3a | 686 | ? | 5341090b | counts |
+| 17 | ch17_the_guest_by_night | - | 2026-12-26 22:45 | fbd81e2 | 434 | ? | 3ab99dcd | counts |
 | 17 | ch17_the_jewel_p | Pandava | 2026-12-25 06:29 | 335f3af | 564 (help not told) | ? | e2f9d958 | mission changed since |
 | 17 | ch17_the_last_chariot | Kaurava | 2026-12-26 20:05 | 4ad4efe | 240 | ? | 15ef95bb | counts |
 | 17 | ch17_the_owl_and_the_crows | - | 2026-12-26 18:39 | 57613cf | 547 | ? | 7613ede9 | counts |
@@ -177,7 +177,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 17 | ch17_water_for_karna | - | 2026-12-26 18:34 | 5d728e1 | 371 | ? | e93a0c0f | counts |
 | 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 17:10 | af873c8 | 416 (help not told) | 0 | b3bc9a0f | the log does not say whether the robot had help |
 | 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-26 20:03 | 429ade5 | 842 | ? | 609bb109 | counts |
-| 18 | ch18_the_forest_fire | - | 2026-12-26 20:05 | 4ad4efe | 652 | ? | a407580d | counts |
+| 18 | ch18_the_forest_fire | - | 2026-12-26 21:37 | 066856c | 666 | ? | 1e187324 | counts |
 | 18 | ch18_the_old_kings_gifts | - | 2026-12-26 18:34 | 5d728e1 | 329 | ? | 9eefec0a | counts |
 | 18 | ch18_the_old_kings_vow | - | 2026-12-25 00:39 | f466984 | 235 (help not told) | ? | 4e8c67ab | the log does not say whether the robot had help |
 | 18 | ch18_the_son_at_manipura | - | 2026-12-25 07:35 | 43f6ab6 | 584 (help not told) | ? | 248ca326 | the log does not say whether the robot had help |
