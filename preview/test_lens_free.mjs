@@ -138,7 +138,8 @@ async function DOOR(M, tell) {
       const E = eye(Y, put(a * 0.3, b + way * 2.4), yaw + k * Math.PI / 4 + 0.17, pi, di, 'foot', drawn); for (let i = 0; i < 8; i++) E.frame(); let run = 0;
       for (let t = 0; t < 2.9; t += 1 / 15) { const m = Math.max(0, 1 - t / 1.5); E.s.pos.copy(put(a * (1 - 0.7 * m), b + way * 2.4 * m)); E.s.speed = m ? 1.6 : 0; E.frame(1 / 15); looks++; const f = E.ask(); if (!f) { run = 0; continue; } all++; run += 1 / 15; if (run > 0.5) { long++; if (run < 0.58) { bad[name] = (bad[name] || 0) + 1; ex.push([name, f, +a.toFixed(2), b, way, k, pi]); E.shot(['door', name, f, a.toFixed(2), b, way, k].join('_')); } } }
     } };
-  { const l = list.find((x) => x.id === 'loc_sabha_hall'), B = build({ l, Z: M.SETS.court_hall, at: spot.get(l.id), here: true }); g.ground = M.Game.prototype.ground;
+  // (built on the ground of the game, the hall's own stone floor, as scene_places.js build does in a play: on the bare earth under it, 1.7 m lower, all that hangs on its walls stood in the way of his head)
+  { g.ground = M.Game.prototype.ground; const l = list.find((x) => x.id === 'loc_sabha_hall'), B = build({ l, Z: M.SETS.court_hall, at: spot.get(l.id), here: true });
     for (const e of w.tiles.values()) for (const d of e.place.doors || []) { const half = 1.5, put = (a, b) => { const v = { x: e.tile.x + (d.x + d.dy * a - d.dx * b) / 1000, y: e.tile.y + (d.y - d.dx * a - d.dy * b) / 1000 }, p = w.toLocal(v.x, v.y); p.y = g.sceneOf(g.onGround(g.kmToF0(v))).y; return p; }; door(d.dy ? 'the hall, south' : 'the hall, east', half, V(-d.dx, 0, d.dy), put, X, B.drawn); }
     g.ground = own; B.gone(); }
   for (const [set, q] of kinds) { const B = build(q); if (!B) continue; const D0 = { x: 0, w: 3.2, ...(q.Z.plan.door || {}) }; B.L.deep = false; SP.walls(); door(set, D0.w / 2, V(B.n, 0, B.c), (a, b) => B.put(D0.x + a, B.D + 0.18 + b), B.Y, B.drawn); B.gone(); }
