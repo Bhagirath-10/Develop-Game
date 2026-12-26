@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-hi-river-1-swim2",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "hi",
+    "HOUR_ONLY": "river",
+    "HOUR_SWIMS": "1",
+    "REALPLAY_OUT": "swim2"
+   }
+  }
+ ]
+}
