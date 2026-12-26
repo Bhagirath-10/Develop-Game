@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**100 of 172 count.** 72 are won but too old or changed since, 0 were never won in the logs we have.
+**99 of 172 count.** 73 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -63,7 +63,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 7 | ch07_the_freed_kings | - | 2026-12-25 03:06 | beb1281 | 473 | ? | 9a703ce9 | mission changed since |
 | 7 | ch07_the_old_singer | - | 2026-12-25 03:17 | beb1281 | 213 | ? | 6ca3f4b1 | counts |
 | 7 | ch07_the_road_to_girivraja | - | 2026-12-24 12:43 | b95d745 | 505 | ? | af26d9f4 | mission changed since |
-| 7 | ch07_timber_for_the_hall | - | 2026-12-25 05:10 | b819ca6 | 267 | ? | a30c3a1f | counts |
+| 7 | ch07_timber_for_the_hall | - | 2026-12-26 07:04 | 87cb9c7 | 273 | ? | a2bf4fff | counts |
 | 8 | ch08_prep_salt_for_the_hill_lord | - | 2026-12-24 10:29 | a17a71f | 32 | ? | ee6a542a | counts |
 | 8 | ch08_the_abhira_wells | - | 2026-12-25 01:29 | 2dcbdc4 | 536 (0 s: ride_west) | ? | fcaa9f05 | a stage took 0 s, it was not played |
 | 8 | ch08_the_elephant_king | - | 2026-12-25 01:21 | 1a97fe2 | 434 | ? | 99524afc | mission changed since |
@@ -99,8 +99,8 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 11 | ch11_the_kings_regret | - | 2026-12-24 08:34 | 5ee5060 | 440 | ? | 87d77013 | counts |
 | 11 | ch11_the_sindhu_kings_raid | - | 2026-12-24 21:26 | 8ef7144 | 323 | ? | cd573471 | mission changed since |
 | 11 | ch11_the_womens_carts | - | 2026-12-25 06:21 | 15af028 | 280 | ? | 7e7ae07c | counts |
-| 11 | ch11_vidura_sent_away | - | 2026-12-24 07:36 | 17068b7 | 288 | ? | e37387f9 | counts |
-| 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 04:14 | 09c6a4e | 494 | ? | 3b7d2c02 | counts |
+| 11 | ch11_vidura_sent_away | - | 2026-12-26 07:04 | 87cb9c7 | 360 | ? | f440519e | counts |
+| 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 04:14 | 09c6a4e | 494 | ? | 3b7d2c02 | mission changed since |
 | 12 | ch12_deed_herds_scout | - | 2026-12-24 11:34 | da695b3 | 328 | ? | d08aa584 | mission changed since |
 | 12 | ch12_prep_chariot_wheels | - | 2026-12-25 07:35 | 43f6ab6 | 423 | ? | d2b5d6c6 | counts |
 | 12 | ch12_prep_drums_and_torches | - | 2026-12-25 04:35 | cbd5263 | 256 | ? | f9110f76 | mission changed since |
