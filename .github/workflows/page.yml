@@ -1,0 +1,212 @@
+name: Page
+
+# The whole browser page (preview/): every world tile, character, prop and animal the game uses, put together.  No test,
+# no release, nothing published.  It runs
+#   - on a push to a branch wip-page-<name> (every other workflow ignores wip-*): the page is the artifact preview-site,
+#     kept 14 days, for the tests of unfinished work (branch-tests.yml);
+#   - called by preview.yml, which tests the page and passes it on.
+# What is built is counted from the game's data (pipeline/cast_plan.py).  A built tile or character is kept and used
+# again while its sources are unchanged (pipeline/page_build.py: a key from the pipeline files and its own entry; the
+# store is in the Actions cache, one per part), so a run without changes builds nothing.  All parts are one matrix of
+# eight jobs: six for the characters, one for the tiles, one for the props and animals.
+
+on:
+  push:
+    branches: ["wip-page-*"]
+  workflow_call:
+    inputs:
+      artifact:
+        description: 'name of the artifact the page is kept as'
+        type: string
+        required: false
+        default: 'preview-site'
+      retention:
+        type: number
+        required: false
+        default: 14
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MPFB_SHA: d9648f3257a0b9712281d466245f30d656250154
+  MAKEHUMAN_SHA: a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+
+jobs:
+  plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Count what the game uses
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.11"
+      - id: p
+        run: |
+          set -e
+          echo "parts=$(python pipeline/page_build.py plan 6)" >> "$GITHUB_OUTPUT"
+          { echo '```'; python pipeline/cast_plan.py; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build ${{ matrix.p.part }}
+    needs: plan
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: What was built before
+        id: store
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: pipeline/out/store
+          key: page-${{ matrix.p.part }}-${{ matrix.p.key }}
+          restore-keys: page-${{ matrix.p.part }}-
+      - id: need
+        env:
+          IDS: ${{ matrix.p.ids }}
+        run: |
+          M=$(python pipeline/page_build.py missing $IDS); echo "to build: ${M:-nothing}"
+          echo "n=$(echo $M | wc -w)" >> "$GITHUB_OUTPUT"
+      - name: Blender and its system libraries
+        if: ${{ steps.need.outputs.n != '0' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        id: mp
+        if: ${{ steps.need.outputs.n != '0' && startsWith(matrix.p.part, 'chars') }}
+        with:
+          path: |
+            vendor/mpfb2
+            vendor/makehuman
+          key: mpfb-${{ env.MPFB_SHA }}-${{ env.MAKEHUMAN_SHA }}
+      - name: MPFB2 and the MakeHuman eyes and skins (CC0 data)
+        if: ${{ steps.need.outputs.n != '0' && startsWith(matrix.p.part, 'chars') && steps.mp.outputs.cache-hit != 'true' }}
+        run: |
+          set -e
+          fetch() { mkdir -p "$2"; git -C "$2" init -q; git -C "$2" remote add origin "$1"; git -C "$2" fetch -q --depth 1 origin "$3"; git -C "$2" checkout -q FETCH_HEAD; rm -rf "$2/.git"; }
+          fetch https://github.com/makehumancommunity/mpfb2 vendor/mpfb2 "$MPFB_SHA"
+          mkdir -p vendor/mh && git -C vendor/mh init -q && git -C vendor/mh remote add origin https://github.com/makehumancommunity/makehuman
+          git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
+          git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
+          mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
+      - name: Build what is missing, reuse the rest (one at a time, as Blender takes all four cores)
+        id: build
+        env:
+          IDS: ${{ matrix.p.ids }}
+          MPFB_DIR: ${{ github.workspace }}/vendor/mpfb2/src/mpfb
+          JOBS: "1"
+        run: python pipeline/page_build.py build $IDS
+      - name: Keep what is built (also when one of them failed)
+        if: ${{ !cancelled() && steps.need.outputs.n != '0' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: pipeline/out/store
+          key: page-${{ matrix.p.part }}-${{ matrix.p.key }}${{ steps.build.outcome != 'success' && format('-part-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: page-part-${{ matrix.p.part }}
+          path: |
+            pipeline/out/chars/
+            pipeline/out/world/t_*/
+            pipeline/out/props/
+            pipeline/out/animals/
+            !pipeline/out/**/*.blend
+            !pipeline/out/**/*.blend1
+          retention-days: 3
+          compression-level: 1
+
+  page:
+    name: Put the page together
+    needs: [plan, build]
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: page-part-*
+          path: pipeline/out
+          merge-multiple: true
+      - name: Is everything there
+        run: |
+          set -e
+          python - <<'PY'
+          import json, os, subprocess
+          P = json.loads(subprocess.check_output(['python', 'pipeline/cast_plan.py', 'json']))
+          lost = [c for c in P['chars'] if not os.path.exists('pipeline/out/chars/%s/%s.glb' % (c, c))] + [t for t in P['tiles'] if not os.path.exists('pipeline/out/world/%s/%s.json' % (t, t))] \
+              + [k for k in ('props', 'animals') if not os.path.exists('pipeline/out/%s/catalogue.json' % k)]
+          for x in lost: print('::warning::not built: ' + x)
+          print('%d characters, %d tiles; not built: %s' % (len(P['chars']), len(P['tiles']), ', '.join(lost) or 'none'))
+          PY
+          du -sh pipeline/out/world pipeline/out/chars pipeline/out/props pipeline/out/animals || true
+      - name: Collect the assets (build_assets.py, numpy + Pillow, no Blender)
+        run: |
+          set -e
+          pip install -q "$(grep -i '^numpy' requirements.txt)" "$(grep -i '^pillow' requirements.txt)"
+          python preview/build_assets.py
+      - name: Bundle the page (npm ci, esbuild)
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          du -sh site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: ${{ inputs.artifact || 'preview-site' }}
+          path: |
+            preview/site/
+            !preview/site/**/*.map
+          retention-days: ${{ inputs.retention || 14 }}
+      - name: The phone's sizes (the pack of the app, as android.yml makes it)
+        working-directory: preview
+        run: |
+          set -e
+          mkdir -p ../sizes; node mobile_pack.mjs site ../phone --report ../sizes/pack_report.json 2>&1 | tail -60
+          node pack_split.mjs ../phone ../split --report ../sizes/split_report.json | tee ../sizes/split.txt
+          { echo '### The phone: first pack and downloads'; echo '```'; cat ../sizes/split.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Pictures of every character, tiles and sizes
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p sizes/pics; cp pipeline/out/chars/*/*.jpg sizes/pics/ 2>/dev/null || true
+          cp pipeline/out/chars/*/*.json sizes/pics/ 2>/dev/null || true
+          for t in pipeline/out/world/t_*; do cp $t/*_map.jpg $t/${t##*/}.json sizes/pics/ 2>/dev/null || true; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: page-pictures
+          path: sizes
+          retention-days: 14
