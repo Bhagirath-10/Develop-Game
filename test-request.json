@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "market-near-women",
+   "file": "test_market.mjs",
+   "env": {
+    "MARKET_PARTS": "near,women"
+   }
+  }
+ ]
+}
