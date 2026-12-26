@@ -15,8 +15,9 @@
 // (FIRST_BODIES: soldiers, townspeople, whoever's own body is still to come); the beasts chapters 1 and 2 tell of (FIRST_ANIMALS: the lent horse, the cart's oxen, the hunt's dog, boar and deer); the archery targets and weapon racks of the school's range and armoury;
 // the bark and leaf pictures of the far trees.
 // The rest, in the order they are fetched:
+//   world    the other tiles, the near tree models, the village props and animals: first, for a goal that says "the river
+//            steps" on an empty plain is worse than a crowd of borrowed bodies;
 //   town     the other ordinary bodies (game/characters/bodies.json): the crowd;
-//   world    the other tiles, the near tree models, the village props and animals;
 //   people1  the persons who first appear in chapters 1 to 4 (and any the chapters do not say), people2 chapters 5 to
 //            10, people3 the rest: each is here long before the story needs it.
 // Until a pack is in, the page (src/ui/content.js) plays without it: a missing tile is not loaded (the far land covers
@@ -126,7 +127,7 @@ function packOf(r) {
   if (r.startsWith(animalsDir) && r.endsWith('.glb')) return FIRST_ANIMALS.includes(path.basename(r, '.glb')) ? 'base' : 'world';
   return 'base';
 }
-const PACK_ORDER = ['town', 'world', 'people1', 'people2', 'people3'];
+const PACK_ORDER = ['world', 'town', 'people1', 'people2', 'people3'];
 const groups = { base: [] };
 for (const r of files) { const p = packOf(r); (groups[p] = groups[p] || []).push(r); }
 
