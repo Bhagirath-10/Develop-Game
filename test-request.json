@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-1-2-ch17_the_guest_by_",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0,1,2",
+    "SCENES": "ch17_the_guest_by_night:lamps*the_guest*curtain*the_door:loc_gandhari_quarters:c_gandhari/ch12_the_night_watch:rounds*the_hall:loc_dance_hall:c_body/ch11_vidura_sent_away:ladies_hair*to_vidura:loc_vidura_house:c_farewell"
+   }
+  }
+ ]
+}
