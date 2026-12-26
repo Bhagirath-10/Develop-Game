@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-first-hi-firsthi",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "first",
+    "FIRST_LANG": "hi",
+    "REALPLAY_OUT": "firsthi"
+   }
+  }
+ ]
+}
