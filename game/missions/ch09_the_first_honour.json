@@ -5,8 +5,8 @@
   "title": {"key": "m.ch09_the_first_honour.title", "en": "The First Honour", "hi": "प्रथम अर्घ्य"},
   "summary": {
     "key": "m.ch09_the_first_honour.summary",
-    "en": "On the day of the consecration the Sainik keeps the door of the assembly enclosure. Bhishma names Krishna for the first honour, and Shishupala of Chedi rises against it. Hold the door while the Chedi men push outside, witness the end of the king of Chedi, walk his son through an angry crowd to be crowned in his place, and decide what to do when your own side takes its anger out on a groom.",
-    "hi": "अभिषेक के दिन सैनिक सभा-मंडप के द्वार पर पहरा देता है। भीष्म प्रथम अर्घ्य के लिए कृष्ण का नाम लेते हैं, और चेदि का शिशुपाल इसके विरुद्ध खड़ा हो जाता है। बाहर चेदि के लोग धक्का दे रहे हैं, तब द्वार थामे रखो, चेदि के राजा का अंत देखो, उसके पुत्र को क्रुद्ध भीड़ के बीच से उसकी जगह राजा बनने ले चलो, और तय करो कि जब तुम्हारा अपना पक्ष एक साईस पर अपना क्रोध उतारे तब क्या करना है।"
+    "en": "On the day of the consecration the Sainik keeps the door of the assembly enclosure. Bhishma names Krishna for the first honour, and Shishupala of Chedi rises against it. Hold the door while the Chedi men push outside, witness the end of the king of Chedi, walk his son through the camps to be crowned in his place, and decide what to do when your own side takes its anger out on a groom.",
+    "hi": "अभिषेक के दिन सैनिक सभा-मंडप के द्वार पर पहरा देता है। भीष्म प्रथम अर्घ्य के लिए कृष्ण का नाम लेते हैं, और चेदि का शिशुपाल इसके विरुद्ध खड़ा हो जाता है। बाहर चेदि के लोग धक्का दे रहे हैं, तब द्वार थामे रखो, चेदि के राजा का अंत देखो, उसके पुत्र को डेरों के बीच से उसकी जगह राजा बनने ले चलो, और तय करो कि जब तुम्हारा अपना पक्ष एक साईस पर अपना क्रोध उतारे तब क्या करना है।"
   },
   "chapter": 9,
   "kingdom": "pandava",
@@ -22,6 +22,18 @@
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "lines_burned": {
+      "key": "m.ch09_the_first_honour.tip.lines_burned",
+      "en": "Run from fire to fire. Do not stop.",
+      "hi": "आग से आग तक दौड़ो। रुको मत।"
+    },
+    "arsonist_gone": {
+      "key": "m.ch09_the_first_honour.tip.arsonist_gone",
+      "en": "Sprint. Cut him off between the tents.",
+      "hi": "पूरी ताक़त से दौड़ो। तंबुओं के बीच रास्ता काटो।"
+    }
+  },
   "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
   "start_stage": "the_door",
   "stages": [
@@ -68,16 +80,18 @@
       "id": "hold_the_door",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "obj_chedi_crowd", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate"},
-        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate"},
-        {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to"},
-        {"do": "play_dialogue", "conversation": "c_push"},
+        { "do": "spawn_npc", "id": "obj_chedi_crowd", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate" },
+        { "do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate" },
+        { "do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to" },
+        { "do": "despawn", "id": "chedi_captain" },
+        { "do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_sadas_door" },
+        { "do": "play_dialogue", "conversation": "c_push" },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_the_first_honour.shield",
-            "en": "Shield up and push. A staff to the legs puts a man down without blood. No blades at the sacrifice.",
-            "hi": "ढाल उठाओ और धकेलो। टाँगों पर लाठी आदमी को बिना रक्त गिरा देती है। यज्ञ में कोई धार नहीं।"
+            "en": "Stand in their way and push them back. No blades at the sacrifice.",
+            "hi": "उनके रास्ते में खड़े रहो और उन्हें पीछे धकेलो। यज्ञ में कोई धार नहीं।"
           }
         }
       ],
@@ -93,8 +107,9 @@
           "target": "loc_sadas_door",
           "location": "loc_sadas_door",
           "radius_m": 6,
-          "time_limit_s": 90,
-          "params": {"breach_counter": "breaches", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
+          "time_limit_s": 60,
+          "params": {"left_m": 10, "left_counter": "door_left", "nonlethal": true,
+            "press": {"who": "npc_s_padati", "model": "soldier_chedi", "n": 3, "from": "loc_rajasuya_gate", "count_in": "door_left"}, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
         },
         {
           "id": "calm_captain",
@@ -125,16 +140,18 @@
       "id": "the_son",
       "checkpoint": true,
       "on_enter": [
-        {"do": "set_time", "hour": 13},
-        {"do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp"},
-        {"do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip"},
-        {"do": "play_dialogue", "conversation": "c_orders_son"},
+        { "do": "despawn", "id": "shishupala" },
+        { "do": "set_time", "hour": 13 },
+        { "do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp" },
+        { "do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip" },
+        { "do": "set_npc_task", "id": "sudatta", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_orders_son" },
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch09_the_first_honour.escort",
-            "en": "Keep close to the prince. Men who loved Krishna and men who loved Shishupala are both looking for someone to blame.",
-            "hi": "राजकुमार के पास रहो। कृष्ण को चाहने वाले और शिशुपाल को चाहने वाले, दोनों किसी पर दोष डालने को ढूँढ रहे हैं।"
+            "en": "Keep close to the prince.",
+            "hi": "राजकुमार के पास रहो।"
           }
         }
       ],
@@ -147,6 +164,7 @@
             "en": "Go to the Chedi camp for Dhrishtaketu.",
             "hi": "धृष्टकेतु के लिए चेदि के डेरे पर जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_chedi_camp",
           "radius_m": 15
         },
@@ -161,7 +179,7 @@
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": {"attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "hit_counter": "prince_hits"}
+          "params": { "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -192,9 +210,11 @@
       "id": "the_groom",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "cook_fires", "model": "camp_fire_x3", "location": "loc_cook_row_ip" },
         {"do": "spawn_npc", "id": "pandava_soldier", "npc": "npc_x_pandava_soldier", "model": "s_padati", "location": "loc_cook_lines_ip"},
         {"do": "spawn_npc", "id": "chedi_groom", "npc": "npc_x_chedi_groom", "model": "s_ashvapala", "location": "loc_cook_lines_ip"},
-        {"do": "set_npc_task", "id": "pandava_soldier", "task": "fight_player"}
+        {"do": "perform", "id": "pandava_soldier", "act": "angry", "target": "chedi_groom", "loop": true},
+        {"do": "perform", "id": "chedi_groom", "act": "cower", "target": "pandava_soldier", "loop": true}
       ],
       "objectives": [
         {
@@ -218,6 +238,94 @@
           },
           "target": "npc_x_pandava_soldier",
           "params": {"conversation": "c_groom"}
+        }
+      ],
+      "next": "the_fires"
+    },
+    {
+      "id": "the_fires",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "pandava_soldier", "task": "idle" },
+        { "do": "perform", "id": "pandava_soldier", "act": "idle", "seconds": 1 },
+        { "do": "perform", "id": "chedi_groom", "act": "idle", "seconds": 1 },
+        { "do": "start_timer", "timer": "fires", "seconds": 90 },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_fires" }
+      ],
+      "objectives": [
+        {
+          "id": "douse_fires",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.douse_fires",
+            "en": "Fires in the cook lines! Douse them (3).",
+            "hi": "रसोई की कतारों में आग! बुझाओ (3)।"
+          },
+          "target": "obj_cook_fires",
+          "location": "loc_cook_lines_ip",
+          "count": 3,
+          "params": { "apart_m": 18, "apart_look": "tent_fire" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lines_burned",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "fires" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "douse_fires" }] }]
+          },
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.lines_burned",
+            "en": "The cook lines burned. The guests will eat ash.",
+            "hi": "रसोई की कतारें जल गईं। मेहमान राख खाएँगे।"
+          }
+        }
+      ],
+      "next": "arsonist"
+    },
+    {
+      "id": "arsonist",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "fire_setter", "npc": "npc_x_chedi_arsonist", "model": "soldier_chedi_torch", "location": "loc_cook_lines_ip" },
+        { "do": "set_npc_task", "id": "fire_setter", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_arsonist" }
+      ],
+      "objectives": [
+        {
+          "id": "arsonist_go",
+          "type": "wait",
+          "hud": { "key": "m.ch09_the_first_honour.o.arsonist_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "show_blip": false,
+          "params": { "seconds": 3 }
+        }
+      ],
+      "next": "arsonist_run"
+    },
+    {
+      "id": "arsonist_run",
+      "on_enter": [{ "do": "start_timer", "timer": "arsonist", "seconds": 120 }, { "do": "start_timer", "timer": "arsonist_fast", "seconds": 60 }],
+      "objectives": [
+        {
+          "id": "catch_fire_setter",
+          "type": "follow",
+          "hud": { "key": "m.ch09_the_first_honour.o.catch_fire_setter", "en": "Catch the man with the torch!", "hi": "मशाल वाले को पकड़ो!" },
+          "target": "npc_x_chedi_arsonist",
+          "location": "loc_kings_camps_ip",
+          "params": { "catch_m": 2.5, "head_start_m": 45, "lost_flag": "ch09.fh_arsonist_gone" }
+        }
+      ],
+      "on_exit": [{ "do": "set_npc_task", "id": "fire_setter", "task": "idle" }, { "do": "stop_timer", "timer": "arsonist_fast" }],
+      "fail": [
+        {
+          "id": "arsonist_gone",
+          "when": { "type": "any", "of": [{ "type": "timer_expired", "timer": "arsonist" }, { "type": "flag", "flag": "ch09.fh_arsonist_gone", "equals": true }] },
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.arsonist_gone",
+            "en": "The fire-setter got away into the camps.",
+            "hi": "आग लगाने वाला डेरों में भाग गया।"
+          }
         }
       ],
       "next": "the_crowning"
@@ -381,8 +489,8 @@
           "mood": "angry",
           "text": {
             "key": "d.ch09_the_first_honour.c_captain.1",
-            "en": "You! The gatekeeper from the east gate. Our king is in there alone. Let us in.",
-            "hi": "तुम! पूर्वी द्वार वाले द्वारपाल। हमारा राजा भीतर अकेला है। हमें जाने दो।"
+            "en": "You! The gatekeeper from the kings' gate. Our king is in there alone. Let us in.",
+            "hi": "तुम! राजद्वार वाले द्वारपाल। हमारा राजा भीतर अकेला है। हमें जाने दो।"
           }
         }
       ],
@@ -591,8 +699,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch09_the_first_honour.prayaschitta.c_groom.hold_arms",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -647,6 +755,7 @@
     {
       "id": "c_crowning",
       "kind": "cutscene",
+      "hero_at": "loc_rajasuya_sadas",
       "lines": [
         {
           "speaker": "npc_dhaumya",
@@ -685,6 +794,34 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_fires",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_fires.1",
+            "en": "Smoke at the cook lines! Water, quick!",
+            "hi": "रसोई की कतारों में धुआँ! पानी, जल्दी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arsonist",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_arsonist",
+          "mood": "angry",
+          "text": { "key": "d.ch09_the_first_honour.c_arsonist.1", "en": "For the king of Chedi!", "hi": "चेदि के राजा के लिए!" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -697,19 +834,24 @@
       "id": "untouched",
       "text": {
         "key": "m.ch09_the_first_honour.medal.untouched",
-        "en": "Bring Dhrishtaketu to the enclosure without a single blow landing on him.",
-        "hi": "धृष्टकेतु पर एक भी वार पड़े बिना उसे मंडप तक लाओ।"
+        "en": "Bring Dhrishtaketu to the enclosure without stopping once.",
+        "hi": "एक बार भी रुके बिना धृष्टकेतु को मंडप लाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "prince_hits", "value": 1}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "prince_stops", "value": 1}]}
     },
     {
       "id": "few_breaches",
       "text": {
         "key": "m.ch09_the_first_honour.medal.few_breaches",
-        "en": "Hold the door with no more than one man getting through.",
-        "hi": "द्वार ऐसे थामो कि एक से ज़्यादा आदमी भीतर न जा पाए।"
+        "en": "Step away from the door no more than once.",
+        "hi": "द्वार से एक बार से ज़्यादा न हटो।"
       },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 2}]}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "door_left", "value": 2}]}
+    },
+    {
+      "id": "swift",
+      "text": { "key": "m.ch09_the_first_honour.medal.swift", "en": "Catch the fire-setter in a minute.", "hi": "एक मिनट में आग लगाने वाले को पकड़ो।" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "arsonist_fast" }] }
     }
   ],
   "rewards": {"nishka": 12, "xp": 420, "skill_xp": {"shakti": 40, "bala": 25, "vak": 20}, "standing": {"pandava": 2}, "items": ["item_gift_cloth"]},
@@ -762,6 +904,7 @@
     {
       "kind": "design",
       "note": "The Chedi men at the door, the escort through the camps, the beaten groom, the village grant and all numbers are our own design; the epic does not say how the crowd behaved. New places: loc_rajasuya_sadas (the assembly enclosure inside poi rajasuya_ground), loc_sadas_door (its door). Reused: loc_rajasuya_gate, loc_chedi_camp, loc_kings_camps_ip, loc_cook_lines_ip. Extras: npc_x_chedi_captain (s_swordsman), npc_x_hothead (a_townsman), npc_x_pandava_soldier (s_padati), npc_x_chedi_groom (s_ashvapala)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the fires in the cook lines and the Chedi fire-setter after Shishupala's death are our invention." }
   ]
 }
