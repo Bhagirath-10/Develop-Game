@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "people-1-2-all",
+   "file": "test_people.mjs",
+   "env": {
+    "PEOPLE_FROM": "1/2",
+    "PEOPLE_PARTS": "all"
+   }
+  }
+ ]
+}
