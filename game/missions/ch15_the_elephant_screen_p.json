@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "oath",
   "stages": [
     {
@@ -125,7 +127,9 @@
           "id": "obj_samshaptaka_fires",
           "model": "oath_fire_group_6",
           "location": "loc_field_south_flank"
-        }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_field_pandava_front" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_pandava_front" }
       ],
       "objectives": [
         {
@@ -139,7 +143,8 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "lead_unit": "patti"
+            "lead_unit": "patti",
+            "cut_to_m": 183
           }
         },
         {
@@ -186,30 +191,34 @@
       ],
       "objectives": [
         {
+          "id": "drivers",
+          "type": "defeat",
+          "params": {
+            "hit_counter": "rathin_blows"
+          },
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.drivers",
+            "en": "Drona's chariots! Shoot the archers on them, not their drivers (4).",
+            "hi": "द्रोण के रथ! उन पर खड़े धनुर्धरों को मारो, सारथियों को नहीं (4)।"
+          },
+          "target": "npc_s_rathin",
+          "count": 4
+        },
+        {
           "id": "hold",
           "type": "defend",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.hold",
-            "en": "Drona's chariots drive at the king. Hold the gap on the left for two minutes.",
-            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता दो मिनट तक रोके रखो।"
+            "en": "Drona's chariots drive at the king. Hold the gap on the left.",
+            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता रोके रखो।"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 20,
           "params": {
+            "until_objective": "drivers",
             "seconds": 120,
             "stay_in_radius_m": 20
           }
-        },
-        {
-          "id": "drivers",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Shoot the Kaurava archers on the chariots, not their drivers (4).",
-            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं (4)।"
-          },
-          "target": "npc_s_rathin",
-          "count": 4
         }
       ],
       "on_exit": [
@@ -224,6 +233,18 @@
       "id": "elephant",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "fleeing_1", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_2", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_3", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {
+          "do": "despawn",
+          "id": "satyajit"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "drona_wave",
+          "task": "flee"
+        },
         {
           "do": "set_time",
           "hour": 11
@@ -231,6 +252,11 @@
         {
           "do": "set_weather",
           "value": "dust_heavy"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -278,12 +304,15 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.rally",
-            "en": "Rally the fleeing men: stop three groups and bring them back to the line.",
-            "hi": "भागते लोगों को एकत्र करो: तीन टोलियों को रोककर पंक्ति में वापस लाओ।"
+            "en": "Rally the fleeing men: stop three and bring them back.",
+            "hi": "भागते लोगों को रोको: तीन को पंक्ति में वापस लाओ।"
           },
-          "target": "npc_s_padati",
+          "target": "fleeing",
           "count": 3,
           "params": {
+            "each_once": true,
+            "late_after_s": 80,
+            "late_flag": "ch15.es_rally_late",
             "social_verb": "calm",
             "skill": "vak"
           }
@@ -296,6 +325,7 @@
             "en": "Light torches from the fire pots behind the line (3).",
             "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ (3)।"
           },
+          "params": { "from": "obj_fire_pots" },
           "target": "item_torch",
           "count": 3
         },
@@ -319,7 +349,7 @@
             "hi": "जब सुप्रतीक पंक्ति में उत्पात मचाए, जीवित रहो।"
           },
           "params": {
-            "seconds": 90
+            "seconds": 50
           }
         }
       ],
@@ -337,6 +367,51 @@
           }
         }
       ],
+      "next": "guard_captain"
+    },
+    {
+      "id": "guard_captain",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "fleeing"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_guard_captain",
+          "npc": "npc_x_pragjyotisha_captain",
+          "model": "soldier",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_guard_captain",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_guard_captain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_captain_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.guard_captain_win",
+            "en": "The elephant's guard captain comes at Kshema. Stop him.",
+            "hi": "हाथी-रक्षकों का नायक क्षेम पर झपटा। उसे रोको।"
+          },
+          "target": "obj_guard_captain",
+          "count": 1,
+          "params": {
+            "champion": true
+          }
+        }
+      ],
       "next": "mercy"
     },
     {
@@ -349,6 +424,11 @@
           "npc": "npc_x_pragjyotisha_boy",
           "model": "water_carrier_young",
           "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -386,6 +466,28 @@
       "id": "arjuna",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "supratika"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "supratika",
+          "npc": "npc_elephant_supratika",
+          "model": "war_elephant_supratika_dead",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "despawn",
+          "id": "bhagadatta"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhagadatta",
+          "npc": "npc_bhagadatta",
+          "model": "king_old_dead",
+          "location": "loc_field_pandava_front"
+        },
         {
           "do": "play_cutscene",
           "conversation": "c_arjuna"
@@ -442,7 +544,8 @@
           "location": "loc_pandava_healers",
           "radius_m": 15,
           "params": {
-            "carry": 2
+            "carry": 2,
+            "cut_to_m": 183
           }
         }
       ],
@@ -459,7 +562,9 @@
         {
           "do": "set_weather",
           "value": "clear_evening"
-        }
+        },
+        { "do": "set_npc_task", "id": "suketu", "task": "walk_to", "location": "loc_pandava_camp" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_pandava_camp" }
       ],
       "objectives": [
         {
@@ -472,7 +577,10 @@
           },
           "target": "npc_o_suketu",
           "location": "loc_pandava_camp",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "names",
@@ -793,13 +901,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch15_the_elephant_screen_p.prayaschitta.c_mercy.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -830,6 +941,8 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "supratika",
+          "view_m": 8,
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_elephant_screen_p.c_arjuna.3",
@@ -889,6 +1002,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_guard_captain",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "text": {
+            "en": "Behind you! Their captain!",
+            "hi": "तुम्हारे पीछे! उनका नायक!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -896,16 +1024,16 @@
       "id": "no_losses",
       "text": {
         "key": "m.ch15_the_elephant_screen_p.medal.no_losses",
-        "en": "Lose no more than two men of your patti.",
-        "hi": "अपनी पत्ति के दो से अधिक आदमी मत खोओ।"
+        "en": "Stop the four chariots; take at most four blows.",
+        "hi": "चारों रथ रोको; चार से ज़्यादा वार न खाओ।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "patti_lost",
-            "value": 3
+            "counter": "rathin_blows",
+            "value": 5
           }
         ]
       }
@@ -927,21 +1055,61 @@
       "id": "rally_fast",
       "text": {
         "key": "m.ch15_the_elephant_screen_p.medal.rally_fast",
-        "en": "Rally the runners before any of them is trampled.",
-        "hi": "भागते लोगों को एकत्र करो इससे पहले कि कोई रौंदा जाए।"
+        "en": "Rally the three men within 80 seconds.",
+        "hi": "80 सेकंड में तीनों आदमियों को लौटाओ।"
       },
       "check": {
         "type": "not",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "runners_trampled",
-            "value": 1
+            "type": "flag",
+            "flag": "ch15.es_rally_late",
+            "equals": true
           }
         ]
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 1312200,
+      "morale": 60,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "foe": {
+      "side": "pragjyotisha",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 1749600,
+      "morale": 66,
+      "chariots": 20,
+      "horse": 30,
+      "elephants": 22,
+      "banners": 12
+    },
+    "stages": {
+      "oath": "form",
+      "hold_gap": "hold",
+      "elephant": {
+        "state": "fall_back",
+        "foe_morale": 85,
+        "fall": 1.5
+      },
+      "guard_captain": "clash",
+      "mercy": "hold",
+      "arjuna": {
+        "state": "push",
+        "own_morale": 80
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 12,
     "xp": 650,
@@ -1065,5 +1233,16 @@
       "kind": "design",
       "note": "Places: loc_pandava_camp = settlement pandava_camp; loc_pandava_healers = the healers' tents at the rear of pandava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "trampled_kshema": {
+      "en": "Keep Kshema out of her path.",
+      "hi": "क्षेम को उसके रास्ते से दूर रखो।"
+    },
+    "deserted": {
+      "en": "Stay near your patti.",
+      "hi": "अपनी पत्ति के पास रहो।"
+    }
+  },
+  "est_minutes": 10
 }
