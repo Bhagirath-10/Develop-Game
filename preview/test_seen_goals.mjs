@@ -23,6 +23,8 @@ const ends = 'it is over with the fight beside it (until_objective), so that nob
 const brief = 'twenty seconds beside the fight, so that the words said there are over before the next stage: a quick hand reads this line, for a slow one the fight\'s line stands in its place';
 const LEFT = {
   'ch02_crowd_guard/both_sides/hold_again': ends,
+  'ch12_deed_herds_of_matsya/stampede/drums_now': ends,
+  'ch12_deed_herds_of_matsya/hold_ford/hold': ends,
   'ch03_march_of_the_levy/night_raid/save_carts': ends,
   'ch03_march_of_the_levy/second_wave/carts_again': ends,
   'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': ends,
