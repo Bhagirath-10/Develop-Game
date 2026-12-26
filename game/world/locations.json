@@ -2149,6 +2149,21 @@
    "note": "Open grass 41 m before the ghat, no crown of a tree within 24 m: the crowd reaches for the gift carts here, and one sees both (under the trees of the ghat one saw neither). [DESIGN]"
   },
   {
+   "id": "loc_ganga_rites_meadow_side",
+   "name": {
+    "en": "Beside the meadow of the offering ghat",
+    "hi": "तर्पण घाट के मैदान के पास"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-88, 215],
+   "kind": "field",
+   "spot": true,
+   "chapters": [18, 18],
+   "note": "7 m south of the way of the gift carts: the treasurer waits here, out of the way of the oxen (behind the player he stood in it). [DESIGN]"
+  },
+  {
    "id": "loc_ganga_rites_ghat",
    "name": {
     "en": "Ghat of the water offerings",
