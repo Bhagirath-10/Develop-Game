@@ -134,6 +134,9 @@ for (const [n, p] of plays.entries()) {
     await page.evaluate(() => { const g = window.__preview.game._game, L = window.__late, P = L.prana = {}; let lay = false; const of = () => { const id = g.runner.ctx && g.runner.ctx.stageId; return id ? P[id] || (P[id] = { low: 100, fell: 0, met: [] }) : null; };
       const step = g.step.bind(g); g.step = (dt) => { step(dt); const q = of(), v = g.sys.heroHp; if (!q || !Number.isFinite(v)) return; q.low = Math.min(q.low, v); if (v <= 0 && !lay) q.fell++; lay = v <= 0; };
       g.bus.on('ObjectiveCompleted', (e) => { const q = of(); if (q && g.sys.heroHp <= 0) { q.low = 0; q.met.push(e.objectiveId); } }); });
+    // SLOW=tray:60 (goal:seconds, with commas): he stands so long before that goal, as one who looks for it: does the stage wait for him?
+    if (process.env.SLOW) await page.evaluate((L) => { const ap = window.__preview.game.autopilot(); ap.peek((g, a) => { const robot = a.decide.bind(a), since = {}; a.decide = (dt) => { const T = g.runner.tracker, o = T && T.active && T.active.find((x) => x.state === 'active' && !x.def.optional), s = o && L[o.def.id];
+      if (s && !g.cine && !g.runner.dialogue.current) { since[o.def.id] = (since[o.def.id] || 0) + dt; if (since[o.def.id] < s) { g.state.speed = 0; a.why = `${o.def.id}: he looks for it`; return; } } robot(dt); }; }); }, Object.fromEntries(process.env.SLOW.split(',').map((x) => x.split(':')).map(([k, s]) => [k, Number(s)])));
     // a goal he has to hold (defend, survive): how long he stands there with nobody near who fights and nothing else to do, after foes were there
     // (ch03_march_of_the_levy: the scouts were beaten in seconds and the clock ran on for 143 s; test_waits.mjs saw only that the file has foes)
     await page.evaluate(() => { const g = window.__preview.game._game, S = g.sys, L = window.__late, H = L.holds = {}, own = { stage: null, t: 0, met: false }; let run = 0, hp = 100;
@@ -144,7 +147,7 @@ for (const [n, p] of plays.entries()) {
         const lasts = A.filter((o) => !o.def.optional && /^(defend|survive)$/.test(o.def.type) && !o.ruleMet); if (!lasts.length) { run = 0; return; }
         const does = A.some((o) => !o.def.optional && !o.ruleMet && !/^(defend|survive|wait)$/.test(o.def.type)), at = foe || hurt || does || S.crowdPress.on || S.rings.on || S.dangers.falls || S.dangers.front || S.dangers.rounds.size;
         if (g.cine || S.dark || g.runner.dialogue.current) return;       // (while somebody speaks the seconds do not count, and do not begin again)
-        run = at ? 0 : run + dt; for (const o of lasts) { const q = H[`${c.stageId}/${o.def.id}`] || (H[`${c.stageId}/${o.def.id}`] = { s: 0, from: 0, met: false }); if (run > q.s) { q.s = run; q.from = own.t - run; q.met = own.met; } } }; });
+        run = at ? 0 : run + dt; for (const o of lasts) { const q = H[`${c.stageId}/${o.def.id}`] || (H[`${c.stageId}/${o.def.id}`] = { s: 0, from: 0, met: false }); if (own.met && q.s === 0) q.met = true; if (run > q.s) { q.s = run; q.from = own.t - run; q.met = own.met; } } }; });
     // where the one he follows was, every 20 s of the play; does he stand on one spot for 5 minutes of the game, it is noted what is round him and what he does in the next steps, and the play is over
     await page.evaluate(() => { const g = window.__preview.game._game, L = window.__late, T = L.trail = []; let last = -1e9, at = null, since = 0;
       const step = g.step.bind(g); let t = 0; g.step = (dt) => { step(dt); t += dt; if (L.stands) return; const o = g.runner.tracker && g.runner.tracker.active && g.runner.tracker.active.find((x) => x.state === 'active' && x.def.type === 'follow'), n = o && g.sys.entities(o.def.target)[0]; if (!n) { at = null; return; }

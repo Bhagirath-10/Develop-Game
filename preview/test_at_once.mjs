@@ -15,6 +15,7 @@ const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
+  'ch13_the_plot_in_the_hall/the_screen/listen_door': 'the prince is at the place, he is 8 to 30 m behind him (min_m, max_m of the goal before) and has to come past the doorkeeper to within 3 m',
   'ch12_deed_herds_of_matsya/plain_battle/herd_safe': 'a thing not to do while he fights (the goal before it): it is lost by cows, never done by him',
 };
 // still to be repaired, by whom: a line whose goal is no longer done at once fails the test, so it is taken off here

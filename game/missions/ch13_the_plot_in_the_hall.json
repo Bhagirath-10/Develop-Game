@@ -270,12 +270,6 @@
           "npc": "npc_s_doorkeeper",
           "model": "doorkeeper_old",
           "location": "loc_sabha_side_chamber"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "duryodhana",
-          "task": "walk_to",
-          "location": "loc_sabha_side_chamber"
         }
       ],
       "objectives": [
@@ -299,7 +293,9 @@
             "hi": "राजकुमार और उनके मित्रों के पीछे सेवकों के गलियारे से, दूरी रखकर चलो।"
           },
           "target": "npc_duryodhana",
+          "location": "loc_sabha_side_chamber",
           "params": {
+            "after": "tray",
             "min_m": 8,
             "max_m": 30,
             "fail_flag": "ch13.ph_seen_following"

@@ -107,8 +107,7 @@
           "id": "night_raiders",
           "npc": "npc_a_rakshasa_clan",
           "model": "forest_warriors_night_x16",
-          "location": "loc_field_middle",
-          "task": "fight_player"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
@@ -143,7 +142,7 @@
           "location": "loc_field_middle",
           "radius_m": 40,
           "params": {
-            "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
+            "after": "light", "driver": "karna_driver", "vehicle": "obj_reserve_chariot", "left_m": 90,
             "left_counter": "karna_lost",
             "keep_distance_m": [
               20,
@@ -160,6 +159,9 @@
             "key": "m.ch15_the_night_of_torches.o.dark_attack",
             "en": "Stop the warriors who come out of the dark at the torches (4).",
             "hi": "अँधेरे से मशालों की ओर आते योद्धाओं को रोको (4)।"
+          },
+          "params": {
+            "after": "night_drive"
           },
           "target": "night_raiders",
           "count": 4
