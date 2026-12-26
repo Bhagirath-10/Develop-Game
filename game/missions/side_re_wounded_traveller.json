@@ -367,7 +367,7 @@
         {
           "do": "start_timer",
           "timer": "road_watch",
-          "seconds": 60
+          "seconds": 70
         }
       ],
       "objectives": [
