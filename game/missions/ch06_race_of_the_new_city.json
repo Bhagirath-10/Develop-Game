@@ -345,10 +345,11 @@
         },
         {
           "id": "keep_chariot",
-          "type": "survive",
+          "type": "defend",
           "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "पुरस्कार का रथ बचाओ" },
           "target": "obj_bhanu_chariot",
-          "time_limit_s": 40
+          "time_limit_s": 40,
+          "params": { "until_objective": "beat_ashu_grooms" }
         }
       ],
       "fail": [

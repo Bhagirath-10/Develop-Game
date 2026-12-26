@@ -16,7 +16,15 @@ for (const r of reg.regions) for (const p of [...(r.poi || []), ...(r.settlement
 const spot = (id, n = 0) => { const l = PL.get(id); if (!l || n > 6) return POI.get(id) || null; const a = l.at || {}, b = l.pos_km ? { x: l.pos_km[0], y: l.pos_km[1] } : spot(typeof a === 'string' ? a : a.location ?? a.poi ?? a.settlement, n + 1), o = Array.isArray(l.offset_m) ? l.offset_m : l.offset_m ? [l.offset_m.east ?? l.offset_m.x ?? 0, l.offset_m.north ?? l.offset_m.y ?? 0] : [0, 0]; return b && { x: b.x + o[0] / 1000, y: b.y + o[1] / 1000 }; };
 const LOC = Object.fromEntries([...PL.keys()].map((id) => [id, spot(id)]).filter(([, p]) => p).map(([id, p]) => [id, [p.x, p.y]]));
 const fight = 'its clock runs beside the fight of the same stage, whose line ("beat them") stands first: meant so, nothing is lost', later = 'left for now, on the list';
+const ends = 'it is over with the fight beside it (until_objective), so that nobody stands there with nobody left to fight; the fight\'s line stands first, and a hint or a talk of the stage says what he guards';
 const LEFT = {
+  'ch02_crowd_guard/both_sides/hold_again': ends,
+  'ch03_march_of_the_levy/night_raid/save_carts': ends,
+  'ch03_march_of_the_levy/second_wave/carts_again': ends,
+  'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': ends,
+  'ch07_deed_captive_kings/hold_the_door/hold': ends,
+  'ch13_sanjayas_embassy_p/the_crowd/protect': ends,
+  'ch15_the_elephant_screen_p/elephant/survive_charge': fight,
   'ch06_measuring_the_city/robbers_at_ford/guard_carts': fight,
   'ch07_the_freed_kings/loyalists/guard_king': fight,
   'ch08_the_nishada_king/loud_way/keep_drivers': fight,

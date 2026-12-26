@@ -283,6 +283,7 @@
           "target": "obj_sanjaya_chariot",
           "params": {
             "left_counter": "envoy_left",
+            "until_objective": "hold_line",
             "seconds": 75
           }
         }

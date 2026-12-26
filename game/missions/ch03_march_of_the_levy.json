@@ -295,9 +295,10 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 23 },
+        { "do": "despawn", "id": "torchman" },
         { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
         { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
-        { "do": "start_timer", "timer": "raid_fast", "seconds": 165 },
+        { "do": "start_timer", "timer": "raid_fast", "seconds": 75 },
         { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Stay close to the carts. The scouts want to burn them.", "hi": "गाड़ियों के पास रहिए। गुप्तचर इन्हें जलाना चाहते हैं।" } }
       ],
       "objectives": [
@@ -314,7 +315,7 @@
         },
         {
           "id": "save_carts",
-          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts"},
+          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "drive_off"},
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.save_carts",
             "en": "Keep the grain carts from burning.",
@@ -375,7 +376,7 @@
         { "do": "set_npc_task", "id": "torch_3", "task": "fight_player" },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_second_wave" },
-        { "do": "start_timer", "timer": "wave_fast", "seconds": 70 }
+        { "do": "start_timer", "timer": "wave_fast", "seconds": 60 }
       ],
       "objectives": [
         {
@@ -387,7 +388,7 @@
         },
         {
           "id": "carts_again",
-          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts"},
+          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "stop_torches"},
           "hud": { "key": "m.ch03m.o.carts_again", "en": "Keep the carts from burning", "hi": "गाड़ियों को जलने से बचाओ" },
           "target": "obj_grain_carts",
           "time_limit_s": 60
@@ -1093,8 +1094,8 @@
       "id": "fast_defence",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts within 165 seconds",
-        "hi": "165 सेकंड में भेदियों को भगाइए"
+        "en": "Drive off the scouts within 75 seconds",
+        "hi": "75 सेकंड में भेदियों को भगाइए"
       },
       "check": {
         "type": "not",
@@ -1135,7 +1136,7 @@
     },
     {
       "id": "wave_fast",
-      "text": { "key": "m.ch03m.medal.wave", "en": "Stop the second wave in 70 seconds", "hi": "दूसरी लहर 70 सेकंड में रोको" },
+      "text": { "key": "m.ch03m.medal.wave", "en": "Stop the second wave in 60 seconds", "hi": "दूसरी लहर 60 सेकंड में रोको" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "stop_torches" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wave_fast" } ] } ]

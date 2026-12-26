@@ -142,7 +142,7 @@ for (const [n, p] of plays.entries()) {
         const h = g.heroF0(), foe = [...g.npcs.values()].some((x) => (S.isFoe(x) && x.task !== 'flee' && !x.waits && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < 40) || (!x.gone && !x.down && !x.dead && ((x.comes && !x.comes.back) || (x.charges && x.charges.left > 0))));
         if (foe) own.met = true;
         const lasts = A.filter((o) => !o.def.optional && /^(defend|survive)$/.test(o.def.type) && !o.ruleMet); if (!lasts.length) { run = 0; return; }
-        const does = A.some((o) => !o.def.optional && !o.ruleMet && !/^(defend|survive|wait|defeat)$/.test(o.def.type)), at = foe || hurt || does || S.crowdPress.on || S.rings.on || S.dangers.falls || S.dangers.front || S.dangers.rounds.size;
+        const does = A.some((o) => !o.def.optional && !o.ruleMet && !/^(defend|survive|wait)$/.test(o.def.type)), at = foe || hurt || does || S.crowdPress.on || S.rings.on || S.dangers.falls || S.dangers.front || S.dangers.rounds.size;
         if (g.cine || S.dark || g.runner.dialogue.current) return;       // (while somebody speaks the seconds do not count, and do not begin again)
         run = at ? 0 : run + dt; for (const o of lasts) { const q = H[`${c.stageId}/${o.def.id}`] || (H[`${c.stageId}/${o.def.id}`] = { s: 0, from: 0, met: false }); if (run > q.s) { q.s = run; q.from = own.t - run; q.met = own.met; } } }; });
     // where the one he follows was, every 20 s of the play; does he stand on one spot for 5 minutes of the game, it is noted what is round him and what he does in the next steps, and the play is over
