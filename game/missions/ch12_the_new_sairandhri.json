@@ -217,10 +217,24 @@
         },
         {
           "do": "spawn_npc",
-          "id": "market_women",
+          "id": "market_women_1",
           "npc": "npc_a_townswoman",
           "model": "village_woman",
-          "location": "loc_viratanagara"
+          "location": "loc_viratanagara_market_women"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "market_women_2",
+          "npc": "npc_a_townswoman",
+          "model": "village_woman",
+          "location": "loc_viratanagara_market_women"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "market_women_3",
+          "npc": "npc_a_townswoman",
+          "model": "village_woman",
+          "location": "loc_viratanagara_market_women"
         },
         {
           "do": "play_dialogue",
@@ -241,6 +255,7 @@
           "location": "loc_viratanagara",
           "radius_m": 200,
           "params": {
+            "each_once": true,
             "verb": "ask_news",
             "rumours": [
               "beautiful_sairandhri",
@@ -269,6 +284,7 @@
       "id": "the_queen",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "market_women"},
         {
           "do": "spawn_npc",
           "id": "vrishabha",
