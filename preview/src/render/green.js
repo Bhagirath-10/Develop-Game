@@ -242,7 +242,11 @@ const N = this.shown; this.young = false; this.full = false; for (let k = 0; k <
         let s = 1 - ss(F[i] * F_IN, F[i], d); if (d < 3.2) s *= ss(0.35, 1.1, d) * (1 - tall) + ss(1, 3.2, d) * tall;
         let h = 1, bx = 0, bz = 0;
         if (tall > 0) {
-          if (this.eye) { const t = Math.max(0, Math.min(1, (dx * chx + dz * chz) / ch2)), u = Math.hypot(dx - chx * t, dz - chz * t); if (u < 2.4) h *= 1 - tall * 0.72 * (1 - ss(0.9, 2.4, u)); }
+          if (this.eye) {
+            const t0 = (dx * chx + dz * chz) / ch2, t = Math.max(0, Math.min(1, t0)), u = Math.hypot(dx - chx * t, dz - chz * t);
+            // (a bush is only made smaller, whole, where it is before him: pressed low like the reeds it lay on the ground like a mat, also beside and behind him)
+            if (H > 0) { if (u < 2.4) h *= 1 - tall * 0.72 * (1 - ss(0.9, 2.4, u)); } else { const w = 0.5 * Math.hypot(A[q], A[q + 2]); if (u < w + 0.9 && t0 < 1.15) s *= 1 - tall * 0.65 * (1 - ss(w + 0.2, w + 0.9, u)) * (1 - ss(0.95, 1.15, t0)); }
+          }
           if (K[3]) h *= 1 - tall * 0.75 * (1 - ss(K[2], K[2] + 5, Math.hypot(x - K[0], z - K[1])));
         }
         if (SWAY[k]) {
