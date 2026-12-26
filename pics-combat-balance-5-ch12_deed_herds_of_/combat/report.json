@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-26T04:34:02.824Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch12_deed_herds_of_matsya/stampede, normal: 5 of 5 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch12_deed_herds_of_matsya",
+      "stage": "stampede",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       30,
+       33,
+       42,
+       58,
+       60
+      ],
+      "median": 42
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch12_deed_herds_of_matsya/stampede": {
+     "mission": "ch12_deed_herds_of_matsya",
+     "stage": "stampede",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      30,
+      33,
+      42,
+      58,
+      60
+     ],
+     "median": 42
+    }
+   }
+  }
+ },
+ "passed": true
+}
