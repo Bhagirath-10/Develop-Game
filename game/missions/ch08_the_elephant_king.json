@@ -211,7 +211,7 @@
       "id": "the_wounded",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
+        { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_lying", "location": "loc_rhino_grass" }
       ],
       "objectives": [
         { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone is calling for water. Walk back through the battle grass.", "hi": "कोई पानी माँग रहा है। युद्ध की घास से वापस चलो।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
@@ -226,7 +226,7 @@
       "id": "carry_mahout",
       "checkpoint": true,
       "objectives": [
-        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver to the healers.", "hi": "महावत को वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry_on_back": true, "walk_only": true, "cut_to_m": 150 } }
+        { "id": "carry", "type": "deliver", "hud": { "key": "m.ch08_the_elephant_king.o.carry", "en": "Carry the driver to the healers.", "hi": "महावत को वैद्यों तक ले चलो।" }, "target": "npc_x_wounded_mahout", "location": "loc_kheda_camp", "radius_m": 8, "params": { "carry": true, "cut_to_m": 150 } }
       ],
       "next": "load_tribute"
     },
