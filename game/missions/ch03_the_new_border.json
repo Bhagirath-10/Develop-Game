@@ -368,7 +368,10 @@
             "hi": "गुरु की गाड़ियों को सुरक्षित रखिए"
           },
           "target": "obj_drona_carts",
-          "time_limit_s": 120
+          "time_limit_s": 120,
+          "params": {
+            "until_objective": "beat_off"
+          }
         }
       ],
       "fail": [

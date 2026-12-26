@@ -151,6 +151,7 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
+            "start_at": "loc_field_pandava_front",
             "left_m": 40,
             "left_counter": "line_left",
             "seconds": 75
@@ -249,6 +250,26 @@
           "task": "fight_player"
         },
         {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "patti",
+          "task": "follow_player"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_counsel"
         }
@@ -268,6 +289,22 @@
           }
         },
         {
+          "id": "path",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.path",
+            "en": "Clear Bhima's way: break the elephant's foot guard (8), then the mahout.",
+            "hi": "भीम का मार्ग साफ़ करो: हाथी के पैर-रक्षकों को तोड़ो (8), फिर महावत को।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 20,
+          "params": {
+            "after": "counsel", "cut_to_m": 40,
+            "until_objective": "mahout",
+            "seconds": 45
+          }
+        },
+        {
           "id": "foot_guard",
           "type": "defeat",
           "hud": {
@@ -276,20 +313,9 @@
             "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो (8)।"
           },
           "target": "npc_s_elephant_crew",
-          "count": 8
-        },
-        {
-          "id": "path",
-          "type": "defend",
-          "hud": {
-            "key": "m.ch15_ashvatthama_is_dead_p.o.path",
-            "en": "Keep the path open for Bhima's chariot.",
-            "hi": "भीम के रथ के लिए मार्ग खुला रखो।"
-          },
-          "location": "loc_field_middle",
-          "radius_m": 20,
+          "count": 8,
           "params": {
-            "seconds": 45
+            "after": "counsel"
           }
         },
         {
@@ -304,6 +330,7 @@
           "count": 1,
           "optional": true,
           "params": {
+            "after": "counsel",
             "nonlethal": true
           }
         }
@@ -668,7 +695,7 @@
             "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 20,
+          "radius_m": 6,
           "params": {
             "cut_to_m": 183
           }
