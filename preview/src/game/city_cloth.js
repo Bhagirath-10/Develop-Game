@@ -123,10 +123,8 @@ function* folkSteps(rig, runs) {
   const cover = new Uint8Array(pos.count); const [bt, bb] = blouse.length ? span(blouse) : [0, 0];
   if (woman) for (let v = 0; v < pos.count; v++) { if (!SKIN.test(runs[of[v]].mat)) continue; const y = F[v * 3 + 1], b = main(v); if (HEAD.test(b) || y > bt) continue; if (ARM.test(b)) { const [s, d] = reach(F[v * 3], y, F[v * 3 + 2]); if (/upper_arm/i.test(b) && d < sleeve[s] - 0.01) cover[v] = 1; } else if (y > bb - 0.004 && (y < bt - 0.06 - (nor.getZ(v) > 0.2 ? 0.03 : 0) || beside(v))) cover[v] = 1; }
   yield; const isHead = (v) => HEAD.test(main(v));
-  // the skin that is seen: not the legs under a skirt or dhoti, not the back under the choli.  (Under a woman's skirt that ends within a hand's breadth of her
-  // soles the feet and ankles go too: when she sat they lay bare on it, for the simple skirt has few folds to lie over them)
-  let sole = 1e9; if (waist) for (let v = 0; v < pos.count; v++) if (SKIN.test(runs[of[v]].mat)) sole = Math.min(sole, F[v * 3 + 1]); const feet = woman && waist && waist.low - sole < 0.08;
-  const legs = new Uint8Array(pos.count); if (waist) for (let v = 0; v < pos.count; v++) { const y = F[v * 3 + 1], b = main(v); if (!ARM.test(b) && y < waist.top - 0.05 && (feet || y > waist.low + 0.09)) legs[v] = 1; }
+  // the skin that is seen: not the legs under a skirt or dhoti, not the back under the choli
+  const legs = new Uint8Array(pos.count); if (waist) for (let v = 0; v < pos.count; v++) { const y = F[v * 3 + 1], b = main(v); if (!ARM.test(b) && y < waist.top - 0.05 && y > waist.low + 0.09) legs[v] = 1; }
   const skinR = runs.find((r) => SKIN.test(r.mat)), skin = [], bare = [], face = [], over = [], choliR = runs.find((r) => CHOLI.test(r.mat)), cloth = [];
   for (let t = 0; t < full.length; t += 3) { const a = full[t], b = full[t + 1], c = full[t + 2]; if (!SKIN.test(runs[of[a]].mat)) continue; if (legs[a] && legs[b] && legs[c]) continue; const n = cover[a] + cover[b] + cover[c]; if (n) over.push(a, b, c); if (n < 3 && !(isHead(a) && isHead(b) && isHead(c))) { skin.push(a, b, c); if (!n || ARM.test(main(a)) || (Math.min(F[a * 3 + 1], F[b * 3 + 1], F[c * 3 + 1]) < bb)) bare.push(a, b, c); } }
   // the choli: the real one, and the skin's shape only where the real one is neither near nor over it (the neck, the ends of the sleeves); its
@@ -193,7 +191,7 @@ function* folkSteps(rig, runs) {
     R.push({ v0, v1: n, mat: o.mat, name: o.name, c: o.c, tint: o.tint, shade: o.shade });
   }
   for (const o of out) if (o.V && o.lists.some((l) => l.length)) { const map = groups.get(o.V); o.lists.forEach((l, i) => { for (const v of l) lists[i].push(map[v]); }); }
-  const body = { attributes: { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), skinIndex: new THREE.Uint16BufferAttribute(SI, 4), skinWeight: new THREE.Float32BufferAttribute(SW, 4) }, runs: R, lists: lists.map((l) => new Uint16Array(l)), of: new Uint8Array(n), woman, waist, sole, choli: bb, neck: bt };
+  const body = { attributes: { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), skinIndex: new THREE.Uint16BufferAttribute(SI, 4), skinWeight: new THREE.Float32BufferAttribute(SW, 4) }, runs: R, lists: lists.map((l) => new Uint16Array(l)), of: new Uint8Array(n), woman, waist, choli: bb, neck: bt };
   R.forEach((r, i) => body.of.fill(i, r.v0, r.v1)); kept.set(A.position, body); return body;
 }
 

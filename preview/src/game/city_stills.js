@@ -54,6 +54,7 @@ for (let i = 0; i < WALK; i++) POSES['w' + i] = { c: 'walk', at: i / WALK, p: {}
 for (let i = 0; i < RUNS; i++) POSES['r' + i] = { c: 'run', at: i / RUNS, p: RUN };
 export const KEYS = Object.keys(POSES), KEY = Object.fromEntries(KEYS.map((k, i) => [k, i]));
 const CLIP = { sit: 'sit_cross', idle: 'idle', walk: 'walk', run: 'run' };
+const SITS = KEYS.map((k) => POSES[k].c === 'sit');
 export const clipOf = (key) => CLIP[POSES[KEYS[key]].c];
 
 // a pose with its spine bent forward (+) or back about his own left to right line, whatever sign the body's own bend has
@@ -130,8 +131,10 @@ export function* makeKit(n) {
   const run = new Uint8Array(nv); order.forEach((v, i) => { run[i] = Math.max(0, partOf[of[v]]); }); for (const e of extra) run.fill(e.part, e.v0, e.v0 + e.pick.length);
   // (the beard's corners: left out for a shaved man)
   const beard = new Uint8Array(nv); order.forEach((v, i) => { const m = parts[run[i]].r.mat; beard[i] = /^hair/i.test(m) && isBeard(F0[v * 3 + 1], F0[v * 3 + 2], ward.head.y, ward.head.z) ? 1 : 0; });
+  // (a woman's feet and shins: left out while she sits, for they lay bare on her skirt; the simple one has few folds to lie over them.  She stands and walks with them)
+  let leg = null; if (woman && ward.folk.waist) { leg = new Uint8Array(nv); order.forEach((v, i) => { let k = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(v, e) > sw.getComponent(v, k)) k = e; if (/^human/i.test(parts[run[i]].r.mat) && /thigh|shin|foot|toe|heel/i.test(boneName(sk.bones[si.getComponent(v, k)]))) leg[i] = 1; }); }
   const lists = L.map((l, q) => { const o = Array.from(l, (v) => now.get(v)); for (const e of extra) for (const v of e.l[q]) o.push(v + e.v0); return new Uint16Array(o); });
-  const kit = { id: n.body, nv, run, parts, lists, beard, woman, pivot: new Float32Array(KEYS.length * 3), height: ward.height, stride: {}, tris: lists.map((l) => l.length / 3), order: new Uint32Array(order) };
+  const kit = { id: n.body, nv, run, parts, lists, beard, leg, woman, pivot: new Float32Array(KEYS.length * 3), height: ward.height, stride: {}, tris: lists.map((l) => l.length / 3), order: new Uint32Array(order) };
   for (const c of rig.anim.loco) kit.stride[c.n] = { v: c.v / (ward.k || 1), stride: c.stride / (ward.k || 1) };
 
   // the bones that hold a corner here, and some of the corners each holds
@@ -221,6 +224,7 @@ export class Stills {
   remove(x) { if (x && this.list[x.i] === x) { this.list[x.i] = null; if (x.lod >= 0) this.dirty = true; x.lod = -1; (x.i < this.P ? this.freeP : this.freeT).push(x.i); } }
   // his place (metres from the mesh), turn, the two poses he is between, how far his head is turned
   put(x, px, py, pz, yaw, a, b, k, head) {
+    if (x.kit.leg) this.seat(x, SITS[a] && SITS[b]);
     const K = x.kit, M = K.M, nb = K.nb, D = this.sk.boneMatrices, c = Math.cos(yaw), s = Math.sin(yaw), w = x.wide, h = x.tall, ca = a * nb * 12, cb = b * nb * 12, P = K.pivot, hx = P[a * 3] + (P[b * 3] - P[a * 3]) * k, hz = P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * k; let o = x.b0 * 16;
     for (let j = 0; j < nb; j++) {
       const t = K.turn[j] * head, tc = t ? Math.cos(t) : 1, ts = t ? Math.sin(t) : 0;
@@ -232,11 +236,16 @@ export class Stills {
     }
     this.moved = true;
   }
+  // a woman who sits: her lists without feet and shins
+  seat(x, v) {
+    if ((x.sits || false) === v) return; x.sits = v; if (x.lod >= 0) this.dirty = true;
+    if (v && !x.sitting) x.sitting = x.lists.map((l) => { const o = [], g = x.kit.leg; for (let t = 0; t < l.length; t += 3) if (!(g[l[t]] || g[l[t + 1]] || g[l[t + 2]])) o.push(l[t], l[t + 1], l[t + 2]); return new Uint16Array(o); });
+  }
   // which of its lists each shows (-1: not drawn); the one list of triangles is written again when something changed
   set(x, lod) { if (x.lod !== lod) { x.lod = lod; this.dirty = true; } }
   end() {
     if (this.moved) { this.moved = false; this.sk.boneTexture.needsUpdate = true; } if (!this.dirty) return; this.dirty = false; const I = this.ix.array; let n = 0, shown = 0;
-    for (let i = 0; i < this.cap; i++) { const x = this.list[i]; if (!x || x.lod < 0) continue; const l = x.lists[x.lod], b = x.v0; if (n + l.length > I.length) break; for (let q = 0; q < l.length; q++) I[n++] = l[q] + b; shown++; }
+    for (let i = 0; i < this.cap; i++) { const x = this.list[i]; if (!x || x.lod < 0) continue; const l = (x.sits ? x.sitting : x.lists)[x.lod], b = x.v0; if (n + l.length > I.length) break; for (let q = 0; q < l.length; q++) I[n++] = l[q] + b; shown++; }
     this.ix.clearUpdateRanges(); this.ix.addUpdateRange(0, n); this.ix.needsUpdate = true; this.geo.setDrawRange(0, n); this.tris = n / 3; this.shown = shown; this.mesh.visible = n > 0;
   }
   dispose() { if (this.mesh.parent) this.mesh.parent.remove(this.mesh); this.geo.dispose(); this.sk.dispose(); }
