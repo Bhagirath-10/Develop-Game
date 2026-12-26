@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch06_race_of_the_new_city-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch06_race_of_the_new_city:0:chapter=6/ch13_deed_envoys_road:0:chapter=13/ch17_deed_night_raid:0:chapter=17",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
