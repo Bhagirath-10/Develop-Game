@@ -14,8 +14,12 @@
 //          7, 14 at 800 x 360 and 4, 10, 17 at 640 x 360: Travel, the marker, the start card, the talk tapped through,
 //          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot race on the stick;
 //          Kirti from the Journey, a witness who runs for the watch, the Guide's three modes, an ending and after it.
+//   hour (on its own): what of the first hour no robot may do for him, by the thumb alone, in one language (HOUR_LANG=en|hi):
+//          arrows (Draw held, the thumb slid to the straw man, let go), fists (Block at the gold sign, then Strike), the ox
+//          cart on the stick, the river (the one arrow, a man pulled out swimming), and the game put away in the middle of
+//          ch01_raising_the_arena and gone on with.  HOUR_ONLY=arrows,cart: only these.
 // Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
-// LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
+// FIRST_LANG=hi ("first" in Hindi, chosen on the first screen), LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
 //   node preview/test_realplay.mjs            (after: npm run build)
 // Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -23,6 +27,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('REALPLAY_PARTS', ['first', 'small', 'later', 'hour']); knownParts('HOUR_ONLY', ['arrows', 'fists', 'cart', 'river', 'away', 'bird', 'looks', 'marks', 'fight']);
+import { awake } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -73,7 +79,7 @@ function auditPage() {
     const vis = { ...v, width: Math.max(0, v.right - v.left), height: Math.max(0, v.bottom - v.top) };
     boxes.push({ e, t: t || (e.textContent || '').replace(/\s+/g, ' ').trim(), r, vis, isBtn, root: root.id || root.className });
   }
-  const out = { cut: [], off: [], overlap: [], keys: [], long: [], n: boxes.length };
+  const out = { cut: [], off: [], overlap: [], keys: [], long: [], latin: [], n: boxes.length };
   const name = (b) => `${b.e.tagName.toLowerCase()}${b.e.className && typeof b.e.className === 'string' ? '.' + b.e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} "${b.t.slice(0, 40)}"`;
   const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   for (const b of boxes) {
@@ -88,6 +94,7 @@ function auditPage() {
     if (touch && /\b(Press|press) [A-Z]\b|\bkey\b|\bEsc\b|\bShift\b|\bCtrl\b|\bSpace\b/.test(b.t)) out.keys.push(name(b));
     const nw = b.t.split(/\s+/).filter(Boolean).length; if (nw > 12 && !/[ऀ-ॿ]/.test(b.t)) out.long.push(`${nw} words: ${b.t.slice(0, 90)}`);
   }
+  out.latin = boxes.filter((b) => b.t && /[A-Za-z]{3,}/.test(b.t) && !/[\u0900-\u097F]/.test(b.t)).map(name);          // (English words; read only when the game is in Hindi)
   // two pieces of text over each other (not one inside the other; only the leaves with words)
   const leaves = boxes.filter((b) => b.t && !boxes.some((c) => c !== b && b.e.contains(c.e) && c.t));
   for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
@@ -158,17 +165,17 @@ async function openPhone(name, vp, query, opts = {}) {
 }
 
 // the hero walks with the stick toward a point (F0 metres) for a while, steering by the camera
-async function walkTo(P, getTarget, maxFrames = 40) {
+async function walkTo(P, getTarget, maxFrames = 40, near = 3, push = 48) {
   const { E, cdp, frames, vp } = P;
   const st = { x: vp.width * 0.16, y: vp.height * 0.72, id: 1 };
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   let d0 = null, d = null;
   for (let i = 0; i < maxFrames; i++) {
     const s = await E(getTarget);
-    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < 3) break;
+    if (!s) break; d = s.d; if (d0 === null) d0 = d; if (d < near) break;
     // the target's bearing against the camera's yaw: the stick's x, y
     const a = s.bearing - s.camYaw; const sx = -Math.sin(a), sy = -Math.cos(a);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * 48, y: st.y + sy * 48 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, x: st.x + sx * push, y: st.y + sy * push }] });
     await frames(2);
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(1);
@@ -176,9 +183,10 @@ async function walkTo(P, getTarget, maxFrames = 40) {
 }
 
 // ================================================================= first: a new player, from the first launch
+const FIRST_HI = process.env.FIRST_LANG === 'hi';
 async function partFirst() {
   const vp = { width: 800, height: 360 };
-  const P = await openPhone('first', vp, '?who=1&title=1');
+  const P = await openPhone(FIRST_HI ? 'first_hi' : 'first', vp, '?who=1&title=1');
   const { page, E, frames, shot, tapSel, tapBtn, tapAt } = P;
   // the loading screen, as early as it can be seen
   await page.waitForSelector('#loading', { timeout: 60000 }).catch(() => {});
@@ -190,6 +198,10 @@ async function partFirst() {
   report.times = { first_screen_s: firstScreenS };
   let a = await shot('who', 'Who is playing?: a name and a crest, one Play button');
   check('first: the Who screen fits the phone (nothing cut, nothing off the screen)', a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, a);
+  if (FIRST_HI) {                    // the language as a new player picks it: a tap on the first screen
+    await tapSel('[data-ui="who_lang_hi"]'); await sleep(800); a = await shot('who_hi', 'Who is playing?, after a tap on the Hindi button');
+    check('first: the Hindi button turns the Who screen into Hindi, and it still fits', await E(() => /[\u0900-\u097F]/.test(document.querySelector('[data-ui="who_play"]')?.textContent || '')) && a.cut.length === 0 && a.off.length === 0 && a.overlap.length === 0, a);
+  }
   await tapSel('[data-ui="who_play"]');
   await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 * SLOW });
   a = await shot('title', 'the title after the player is made');
@@ -257,6 +269,7 @@ async function partFirst() {
   check('first: after the master\'s first words he does not stand inside the hero (0.6 m or more)', apart === null || apart >= 0.6, { metres: apart });
   a = await shot('ch01_bows', 'Take the bows to the range: objective, radar route, the buttons');
   check('first: the play HUD on an 800 x 360 phone has no text over other text', a.overlap.length === 0 && a.cut.length === 0, { overlap: a.overlap, cut: a.cut });
+  if (FIRST_HI) check('first: goal and buttons are in Hindi', await E(() => [document.querySelector('#game-ui .g-objective'), document.querySelector('#hero-ui .hc-btn.on[data-hc="attack"]')].every((e) => e && /[\u0900-\u097F]/.test(e.textContent))), { goal: await E(() => document.querySelector('#game-ui .g-objective')?.textContent || null), latin: a.latin });
   const toRange = () => { const g = window.__preview.game._game; const R = g.locF0('loc_school_range'); const me = g.heroF0(); const st = g.state;
     return { d: Math.hypot(R.x - me.x, R.z - me.z), bearing: Math.atan2(R.x - me.x, R.z - me.z), camYaw: st.camYaw }; };
   const w = await walkTo(P, toRange, 30);
@@ -281,6 +294,7 @@ async function partFirst() {
   const cont = (await tapSel('[data-ui="card_continue"]', 20000)) || (await tapSel('.g-screen.pass [data-action="continue"]', 5000));
   check('first: Continue on the Mission complete card', cont);
   await roam(P, 'first');
+  if (FIRST_HI) step('first: words left in English letters, by picture: ' + JSON.stringify(report.audit.filter((x) => (x.latin || []).length).map((x) => [x.file, x.latin])).slice(0, 6000));
   check('first: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.ctx.close();
 }
@@ -298,7 +312,7 @@ async function roam(P, name) {
     const word = await E(() => { const b = document.querySelector('#hero-ui .hc-btn.on[data-hc="context"]'); return b ? b.textContent.trim() : null; });
     for (let k = 0; k < 4 && !(await H()).mount.riding; k++) await tapBtn('context', 0, 20000);
     o = await E(() => window.__preview.game.opening().state());
-    check(`${name}: the context button says Mount and gets on the lent horse`, o.riding && /Mount|Ride|Take/i.test(word || ''), { word, o: { riding: o.riding, step: o.step } });
+    check(`${name}: the context button says Mount and gets on the lent horse`, o.riding && /Mount|Ride|Take|चढ/i.test(word || ''), { word, o: { riding: o.riding, step: o.step } });
     await sleep(800); await shot('riding', 'on the horse: the title card "Hastinapura"');
     await page.waitForFunction(() => window.__preview.game.opening().state().step === 'done', null, { timeout: 180000 * SLOW, polling: 500 }).catch(() => {});
     await shot('town_opens', 'the town opens: a rumour, side work, the next story mission');
@@ -427,8 +441,11 @@ async function roam(P, name) {
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
   const sEnd = Date.now() + 90000 * SLOW; let hs = await H();
-  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.bala < 95)) { await frames(1); hs = await H(); }
+  while (Date.now() < sEnd && !(hs.mode === 'sprint' && hs.speed > 4)) { await frames(1); hs = await H(); }
+  await frames(4); const hs2 = await H();
+  check(`${name}: a sprint on the stick costs no bala (running is free)`, hs2.mode === 'sprint' && hs2.bala >= 99, { mode: hs2.mode, bala: hs2.bala, speed: hs2.speed });
   await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await E(() => window.__preview.hero.setBala(40));       // (spent by the special moves)
   const b0 = (await H()).bala; const bEnd = Date.now() + 60000 * SLOW; let b1 = b0;
   while (Date.now() < bEnd && b1 <= b0) { await frames(2); b1 = (await H()).bala; }
   check(`${name}: bala fills again at rest after a sprint on the stick`, b1 > b0, { sprint: hs.mode, b0, b1 });
@@ -594,6 +611,7 @@ async function playLater(P, n, id, look) {
       choices.push({ ...ch, audit: { cut: a.cut, overlap: a.overlap, long: a.long, off: a.off } });
       // a tap on the answer: the first (the second at the great choice, the other side)
       const k = look.big && ch.big ? 1 : 0;
+      await awake(page);
       const p = await P.centre(`#game-ui .g-choice:nth-of-type(${k + 1})`) || await P.centre('#game-ui .g-choice');
       if (p) await tapAt(p);
       for (let i = 0; i < 30 && (await G_(P)).choice; i++) await frames(2);
@@ -608,11 +626,18 @@ async function playLater(P, n, id, look) {
     const driveOn = look.drive && drove < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['drive_chariot', 'race'].includes(o.type));
     if (driveOn) { drove++; res.drive = await handDrive(P, tag); continue; }
     if (s.stage && s.stage !== last) { last = s.stage; seen.push(s.stage); await shot(`${tag}_${s.stage}`.slice(0, 50), `stage ${s.stage}: ${s.objective || ''}`); }
+    // (he fell or lost it, here or in the fight by hand: the card's Try again is taken, as a player does; the autopilot counts
+    // its tries and gives up by itself)
+    if (s.mission === 'failed' && ap.status === 'running' && Date.now() < end) {
+      const why = await E(() => { const g = window.__preview.game._game, f = g.failInfo; return f && { reason: f.reason, failId: f.failId, stage: g.runner.ctx && g.runner.ctx.stageId, hp: Math.round(g.sys.heroHp) }; });
+      const was = res.lost && res.lost[res.lost.length - 1]; if (why && (!was || was.reason !== why.reason || was.stage !== why.stage)) { (res.lost = res.lost || []).push(why); step(`lost and tried again: ${JSON.stringify(why)}`); await shot(`${tag}_lost${res.lost.length}`, `the mission lost: ${why.reason}`); }
+      await frames(1); continue;
+    }
     if (['passed', 'failed', 'softlock'].includes(ap.status) || s.mission !== 'stage' || Date.now() > end) break;
   }
   res.seconds = Math.round((Date.now() - t0) / 1000);
   res.status = ap.status; res.why = ap.why; res.fails = ap.fails; res.stages = seen; res.choices = choices; res.simSeconds = ap.simSeconds; res.notes = ap.notes;
-  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
+  check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, mission: s.mission, lost: res.lost, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
   check(`later ${tag}: the Start at the story marker starts the story mission (not a side job on the same spot)`, (s.lastResult && s.lastResult.missionId ? s.lastResult.missionId === id : true) && ap.def === id, { def: ap.def, last: s.lastResult && s.lastResult.missionId });
   if (look.big) check(`later ${tag}: the great choice is staged ("This choice is remembered")`, choices.some((c) => c.big && /remembered/i.test(c.title || '')), choices.map((c) => ({ big: c.big, title: c.title, rows: c.rows })));
   for (const c of choices) check(`later ${tag}: an answer list fits (no cut, no overlap, short lines)`, c.audit.cut.length === 0 && c.audit.overlap.length === 0 && c.audit.off.length === 0, c);
@@ -645,12 +670,20 @@ async function handFight(P, tag) {
   const target = () => { const g = window.__preview.game._game; const me = g.heroF0(); const f = g.sys.foes().sort((x, y) => Math.hypot(x.pos.x - me.x, x.pos.z - me.z) - Math.hypot(y.pos.x - me.x, y.pos.z - me.z))[0]; if (!f) return null;
     return { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw }; };
   let pic = false;
-  for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
+  // (counted in frames, at least 300 of them: a slow runner draws one in 4 to 12 s and he walked 20 m for ten minutes)
+  const f00 = await E(() => window.__preview.frames), drawn = async () => (await E(() => window.__preview.frames)) - f00;
+  for (const end = Date.now() + 240000, last = Date.now() + 2400000; (Date.now() < end || (await drawn()) < 300) && Date.now() < last;) {
     const fs = await foes(); if (!fs.length) break;
-    if (fs[0].d > 2.2) { await walkTo(P, target, 12); continue; }
+    // (to a blow's reach: the walk stopped at 3 m, and between 3 and 2.2 m he neither walked nor struck)
+    if (fs[0].d > 2) { await walkTo(P, target, 12, 1.9); continue; }
     const hp0 = fs[0].hp; const id0 = fs[0].id;
     await tapBtn('attack', 0, 5000); out.taps++; await frames(3);
-    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); return n ? { hp: Math.round(n.hp ?? 100), down: !!n.down } : null; }, id0);
+    const after = await E((i) => { const g = window.__preview.game._game; const n = g.npcs.get(i); if (!n) return null;
+      // how far his head is from over his feet (a struck man bent over like a hinge, more with each blow)
+      const H = n.rig && n.rig.bones && n.rig.bones['DEF-spine.006']; let lean = null;
+      if (H && !n.down) { const v = H.getWorldPosition(n.obj.position.clone()), o = n.obj.getWorldPosition(n.obj.position.clone()); lean = Math.round(Math.hypot(v.x - o.x, v.z - o.z) * 100) / 100; }
+      return { hp: Math.round(n.hp ?? 100), down: !!n.down, lean }; }, id0);
+    if (after && after.lean != null) out.lean = Math.max(out.lean || 0, after.lean);
     if (after && (after.hp < hp0 || after.down)) out.hits++;
     if (after && after.down) out.downs++;
     if (!pic && out.taps >= 3) { pic = true; await shot(`${tag}_fight_hit`, 'in the fight: Strike tapped'); }
@@ -660,6 +693,7 @@ async function handFight(P, tag) {
   out.hero = await E(() => { const s = window.__preview.hero.state(); return { weapon: s.weapon, drawn: s.drawn, melee: s.melee.slice(-6), lock: s.lock }; });
   await shot(`${tag}_fight_end`, `after the fight: ${out.downs} down`);
   check(`later ${tag}: taps on Strike land in a mission fight`, out.taps > 0 && out.hits > 0, out);
+  if (out.lean != null) check(`later ${tag}: a struck man stays upright (his head within 0.45 m of over his feet)`, out.lean < 0.45, out.lean);
   await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
   return out;
 }
@@ -810,7 +844,265 @@ async function laterNarrow(P) {
   check('later: the HUD after the war has no overlap', a.overlap.length === 0 && a.cut.length === 0, a);
 }
 
+// ================================================================= hour: the first hour by the thumb
+const HOUR_LANG = process.env.HOUR_LANG === 'hi' ? 'hi' : 'en';
+async function partHour() {
+  const only = (process.env.HOUR_ONLY || 'arrows,fists,cart,river,away').split(','), vp = { width: 800, height: 360 };
+  const P = await openPhone(`hour_${HOUR_LANG}`, vp, `?events=0&autosave=1&lang=${HOUR_LANG}`), { page, E, frames, shot, tapBtn, tapAt, cdp } = P;
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
+  const G = () => E(() => window.__preview.game.state()), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
+  // the talks on the way are tapped on, as a player does; false when one will not end
+  const talksOn = async () => { for (let k = 0; k < 60; k++) { const s = await G(); if (!s.conversation && !s.cine) return true; if (s.choice) return true; await tapAt({ x: vp.width * 0.5, y: vp.height * 0.4 }); await frames(2); } return false; };
+  const begin = async (id, stage, at) => {
+    await E(async ([i, st, at]) => { const W = window.__preview, g = W.game._game; W.game.autopilot({ honest: true, simPerFrame: 1.5 }).configure({ on: false }); if (g.runner.busy) g.runner.quit(); g.failInfo = null; g.choice = null; g.hud.choices(null); g.passResult = null; g.passShown = false; g.hud.failScreen(null);          // (the card of the part before came up over this one)
+      const mt = g.c.heroControls && g.c.heroControls.mount; if (mt && mt.driving) mt.leaveChariot(); else if (mt && mt.riding) mt.dismount(true);          // (nor its cart: he sat on it at the river and could not swim)
+      W.game.campaign().jumpToMission(i, {}); await g.campaign.load(i); g.def = g.campaign.defs.get(i); if (g.ensureGiver) g.ensureGiver(g.def); W.game.teleport((g.def.trigger && g.def.trigger.location) || g.def.giver.location, 2); g.triggers.accept(i);
+      if (at) W.game.teleport(at, 1.5); if (st && g.runner.ctx.stageId !== st) W.game.card.enterStage(st); g.hud.card.click(); }, [id, stage, at]);
+    await frames(6); await talksOn(); return (await G()).stage;
+  };
+  const open = (id) => E((i) => window.__preview.game._game.runner.tracker.active.some((o) => o.def.id === i && o.state === 'active'), id);
+  // where the gold mark on his small map is, seen from him: what a player follows
+  const mark = () => { const g = window.__preview.game._game, B = [...g.hud.blips].filter(([k]) => k.startsWith('obj:')), b = (B.find(([k]) => k === 'obj:' + g.hud.objId) || B[0] || [])[1]; if (!b || !b.pos) return null; const p = g.kmToF0(b.pos), me = g.heroF0();
+    return { d: Math.hypot(p.x - me.x, p.z - me.z), bearing: Math.atan2(p.x - me.x, p.z - me.z), camYaw: g.state.camYaw }; };
+  // one arrow by the thumb on Draw: held, slid until the straw man (or the crocodile) is under the point, a little higher for the way it falls
+  const shootOne = async (name, asMan = false, beside = 0, kind = 'straw') => {          // (asMan: the point on the middle of the target, as a person aims who knows nothing of the arrow's fall)
+    const b = await P.centre('.g-tbtn.draw'); if (!b) return { no: 'no Draw button' };
+    const off = () => E(([asMan, beside, kind]) => { const g = window.__preview.game._game, a = g.arch; if (!a) return null; const all = g.arrowTargets(), own = Array.isArray(kind) ? [{ centre: { x: kind[0] - g.heroF0().x + g.sceneOf(g.heroF0()).x, y: kind[1] - g.heroF0().y + g.sceneOf(g.heroF0()).y, z: kind[2] - g.heroF0().z + g.sceneOf(g.heroF0()).z } }] : all.filter((t) => (kind === 'bird' ? t.id === 'bird_head' : t.kind === kind)), men = all.filter((t) => t.kind === 'npc'), c = g.camera.position; let best = null;          // (a straw man or the mark on the beast, never a person: the first try shot at Drona and lost, rightly)
+      for (const t of own) { const p = t.centre, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), y = Math.atan2(dx, dz) - g.state.camYaw, e = { yaw: Math.atan2(Math.sin(y), Math.cos(y)), pitch: Math.atan2(p.y + (asMan ? 0 : 0.5 * 9.81 * (d / 42) ** 2) - c.y, d) - g.state.camPitch, d: Math.round(d) }; e.behind = men.some((n) => { const nx = n.centre.x - c.x, nz = n.centre.z - c.z, l = (nx * dx + nz * dz) / d; return l > 0 && l < d && Math.hypot(nx - dx / d * l, nz - dz / d * l) < 0.5; }); if (e.behind) e.d += 200; if (!best || e.d + 20 * Math.abs(e.yaw) < best.d + 20 * Math.abs(best.yaw)) best = e; }          // (the near ones, of them the one he looks at)
+      if (best) best.yaw += beside / (best.d % 200 || 1); return { ...best, draw: a.draw, left: a.left }; }, [asMan, beside, kind]);
+    await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.look; }, null, { polling: 100, timeout: 20000 * SLOW }).catch(() => {});          // (the view turns to the targets by itself first)
+    let x = b.x, y = b.y, e = await off(); const from = e; if (!e || e.yaw === undefined) return { no: 'nothing to shoot at', e };
+    await T('touchStart', x, y); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || a.draw > 0.9; }, null, { polling: 50, timeout: 60000 * SLOW });
+    for (let k = 0; k < 25; k++) { e = await off(); if (!e || (Math.abs(e.yaw) < 0.012 && Math.abs(e.pitch) < 0.012)) break;
+      x = Math.max(4, Math.min(vp.width - 4, x - Math.max(-60, Math.min(60, e.yaw / 0.0026)))); y = Math.max(4, Math.min(vp.height - 4, y - Math.max(-60, Math.min(60, e.pitch / 0.0026)))); await T('touchMove', x, y); await frames(1); }
+    if (name) await shot(name, 'Draw held, the target under the point'); await T('touchEnd'); await frames(3); return { from, e, drag: [Math.round(x - b.x), Math.round(y - b.y)] };
+  };
+  // to the mark with the stick, the round button when it offers something, until the goal is done
+  const goByHand = async (id, tag, maxS, push = 48) => {
+    const r = { id, from: null, near: null, swam: 0, stood: 0, words: [] }; let pic = false; const t0 = Date.now();
+    while (await open(id) && Date.now() - t0 < maxS * 1000 * SLOW) {
+      await talksOn(); const m = await E(mark); if (!m) { await frames(4); continue; } r.from ??= Math.round(m.d); r.near = Math.min(r.near ?? 1e9, Math.round(m.d));
+      const w = await ctxWord(P); if (w && m.d < 6 && !r.words.includes(w)) r.words.push(w); if (w && m.d < 6) { await tapBtn('context', 0, 3000); await frames(3); if (!(await open(id))) break; }
+      await walkTo(P, mark, m.d > 15 ? 30 : 8, m.d < 6 ? 0.6 : 3, m.d > 8 ? push : 48);          // (a thumb that stays down while it is far)
+      const wet = await E(() => { const h = window.__preview.hero, q = window.__preview.game._game.c.heroControls.moves; return { deep: Math.round(q.depthUnder() * 100) / 100, swim: q.swim, talk: !!window.__preview.game._game.cine, left: Math.min(...[...(window.__preview.game._game.runner.ctx?.timers || new Map()).values()].filter((t) => t.running).map((t) => Math.round(t.left)), 9999) }; });
+      if (wet.left < 9999) (r.clock ||= []).push([wet.left, Math.round(m.d), wet.swim ? 'swims' : 'walks']);
+      if (wet.swim) r.swam++; if (wet.deep > 1.3 && !wet.swim) r.stood++; if (wet.deep > 1.15 && wet.talk) r.talkInDeep = wet.deep; if (wet.swim && !pic) { pic = true; await shot(`${tag}_swim`, 'in the deep water'); }
+    }
+    r.done = !(await open(id)); r.s = Math.round((Date.now() - t0) / 1000); r.stage = (await G()).stage; r.failed = await E(() => window.__preview.game._game.failInfo?.failId || null); return r;
+  };
+  report.hour = {}; const does = async (name, fn) => { if (!only.includes(name)) return; step(`hour: ${name}`); try { report.hour[name] = await fn(); } catch (e) { check(`hour ${name}: no crash`, false, String(e).slice(0, 300)); } };
+
+  await does('arrows', async () => {          // no. 5
+    // through the test at the tree, as he comes to it in the story: the teachers and the princes stand where that scene leaves them
+    const all = []; for (let round = 1; round <= Number(process.env.HOUR_BOWS || 1); round++) {
+    await begin('ch01_school_of_arms', 'the_test', 'loc_school_tree_target'); await E(() => { const g = window.__preview.game._game, L = (window.__said = []); let last = ''; const t0 = performance.now(); clearInterval(window.__saidBy); window.__saidBy = setInterval(() => { const dark = !!(g.sys && g.sys.dark), c = g.runner.dialogue.current, t = c ? `${c.id || c} ${g.runner.dialogue.line} ${[...document.querySelectorAll('#game-ui [class*=sub]')].map((e) => e.textContent.trim()).sort((a, b) => b.length - a.length)[0] || ''}` : '', now = `${g.runner.ctx && g.runner.ctx.stageId}|${dark ? 'dark' : 'light'}|${t}`; if (now !== last && L.length < 200) { last = now; L.push([Math.round((performance.now() - t0) / 100) / 10, now]); } }, 50); }); for (let k = 0; k < 40 && (await G()).stage === 'the_test'; k++) { await talksOn(); await frames(4); }
+    check('hour arrows: the bow lesson begins', (await G()).stage === 'practice', await G().then((q) => q.stage)); await frames(6);
+    await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW });          // (Kripa's words are not tapped on: are they heard whole?)
+    await page.waitForFunction(() => !window.__preview.game._game.runner.dialogue.current && !window.__preview.game._game.runner.dialogue.queue.length, null, { polling: 200, timeout: 90000 * SLOW }).catch(() => {});
+    // who stands before the straw men, from where he stands: he may not hit a person
+    const line = await E(() => { const g = window.__preview.game._game, h = g.sceneOf(g.heroF0()), all = g.arrowTargets(); return all.filter((t) => t.kind === 'straw' && Math.hypot(t.centre.x - h.x, t.centre.z - h.z) < 40).map((t) => { const dx = t.centre.x - h.x, dz = t.centre.z - h.z, d = Math.hypot(dx, dz);
+      const by = {}; for (const n of all) if (n.kind === 'npc') { const nx = n.centre.x - h.x, nz = n.centre.z - h.z, l = (nx * dx + nz * dz) / d, o = Math.abs(nx * dz - nz * dx) / d; if (l > 0.3 && l < d && o < 1) by[n.id] = [Math.round(l * 10) / 10, Math.round(o * 100) / 100]; } return { d: Math.round(d * 10) / 10, by }; }); });
+    const to = await E(() => { const g = window.__preview.game._game, h = g.heroF0(), m = (p) => p && Math.round(Math.hypot(p.x - h.x, p.z - h.z)); return { range: m(g.rangeAt), tree: m(g.tree && g.tree.pos), straw: g.straw.map((s) => [m(s.pos), !!s.temp]) }; }); step('hour arrows: m from him: ' + JSON.stringify(to));
+    step('hour arrows: straw men and who is within 1 m of the line [m away, m beside]: ' + JSON.stringify(line)); await shot(`arrow_first_look_${round}`, 'before he touches anything');
+    const n = () => E(() => { const g = window.__preview.game._game, o = g.runner.tracker.active.find((x) => x.def.id === 'shoot_straw'); return { left: g.arch && g.arch.left, hits: g.arch ? g.arch.hits : null, lost: g.failInfo && g.failInfo.failId, open: !!o && o.state === 'active', text: document.querySelector('#game-ui .g-objective')?.textContent || '' }; });
+    const L = []; for (let k = 0; k < 5 && (await n()).open && (await n()).left > 0; k++) { const s = await shootOne(k === 0 ? `arrow_drawn_${round}` : '', true, round === 3 && k === 0 ? 1.3 : 0); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.inFlight; }, null, { timeout: 30000 * SLOW }).catch(() => {}); await frames(2); L.push({ ...s, ...(await n()) }); if (k === 0) await shot(`arrow_landed_${round}`, 'the first arrow has landed: the counter'); }
+    const end = (await G()).stage, said = await E(() => { clearInterval(window.__saidBy); return window.__said.filter((x) => /^practice/.test(x[1])); }); step('hour arrows: the lesson, s from the start of the test scene: ' + JSON.stringify(said));
+    check(`hour arrows: he stands 10 to 20 m from the three straw men and nobody in his line (try ${round})`, line.length === 3 && line.every((q) => q.d > 10 && q.d < 20 && !Object.values(q.by).some((v) => v[1] < 0.5)), line);
+    check(`hour arrows: three straw men hit by the thumb alone, the point on the target's middle, the story goes on (try ${round})`, end !== 'practice' && !(await open('shoot_straw')), { end, L }); if (round === 3) check('hour arrows: the first arrow of the third try, aimed 1.3 m beside, hits nothing', !!L[0] && L[0].hits === 0 && !L[0].lost, L[0]); all.push(L);
+    } return all;
+  });
+
+  // what a player sees as an archery round begins, nobody's hand on the screen (the pictures of test_side_late are turned to the people by that test itself, and
+  // looked as if the game showed him the archers): 1 s and 4 s of the game's clock after the stage began.  HOUR_ONLY=looks, only when asked for
+  await does('looks', async () => {
+    const out = []; for (const [mission, st, from, at] of [['ch01_school_of_arms', 'practice', 'the_test', 'loc_school_tree_target'], ['side_act_archery_contest', 'still', null, null], ['side_act_archery_contest', 'swing', 'swing', 'loc_school_range'], ['side_act_archery_contest', 'gust', 'gust', 'loc_school_range']]) {
+      await E((want) => { const g = window.__preview.game._game; window.__look = { t: null }; if (!g.__own) { g.__own = g.step.bind(g); g.step = (dt, ...a) => { const L = window.__look; if (L.t !== null) L.t += dt; else if (g.runner.ctx && g.runner.ctx.stageId === L.want) L.t = 0; return g.__own(dt, ...a); }; } window.__look.want = want; }, st);
+      if (from && from !== st) { await begin(mission, from, at); for (let k = 0; k < 60 && (await G()).stage !== st; k++) { await talksOn(); await frames(4); } }
+      else if (!from) { await begin(mission, null, null); for (let k = 0; k < 60 && (await G()).stage !== st; k++) { await talksOn(); await frames(4); } }
+      else await begin(mission, st, at);
+      const see = () => E(() => { const g = window.__preview.game._game, h = g.sceneOf(g.heroF0()), all = g.arrowTargets(), T = all.filter((t) => t.kind === 'straw'), m = T[1] || T[0], y = m ? Math.atan2(m.centre.x - h.x, m.centre.z - h.z) - g.state.camYaw : 9, off = Math.atan2(Math.sin(y), Math.cos(y)), v = m && m.centre.clone().project(g.camera);
+        return { s: window.__look.t === null ? null : Math.round(window.__look.t * 10) / 10, stage: g.runner.ctx && g.runner.ctx.stageId, dark: !!(g.sys && g.sys.inDark), straw_m: T.map((t) => Math.round(Math.hypot(t.centre.x - h.x, t.centre.z - h.z) * 10) / 10), middle_off_deg: Math.round(off * 57.3), on_screen: v ? [Math.round((v.x + 1) * 50), Math.round((1 - v.y) * 50), v.z < 1] : null, says: g.runner.dialogue.current ? 1 : 0 }; });
+      const r = { mission, stage: st }; for (const sec of [1, 4]) { await page.waitForFunction((q) => window.__look.t !== null && window.__look.t >= q, sec, { polling: 50, timeout: 300000 * SLOW }).catch(() => {}); r[`at_${sec}`] = await see(); await shot(`look_${st}_${sec}s`, 'nobody touches the screen'); r[`after_${sec}`] = await see(); }
+      step('hour looks: ' + JSON.stringify(r)); const q = r.after_4; check(`hour looks: ${st}, 4 s after it began: light, the middle straw target in the middle part of the screen, 10 to 20 m off`, q.stage === st && !q.dark && q.straw_m.length === 3 && q.straw_m.every((d) => d > 10 && d < 20) && !!q.on_screen && q.on_screen[2] && q.on_screen[0] > 25 && q.on_screen[0] < 75, r); out.push(r);
+    } return out;
+  });
+
+  // goals of the type hit_targets that name a thing which is drawn (gourds, beacons, field stones): an arrow at that thing by the thumb, does it count?  And are
+  // there other marks in sight?  HOUR_ONLY=marks, only when asked for; HOUR_MARKS=<mission>,.. some of them
+  // a fight fought like a person of no great skill: one gold sign is blocked, then two strikes, on and on, for so many seconds of the
+  // fight after the first foe is near; every blow with its second, and what he and they have
+  const fightLike = async (tag, secs) => {
+    const F = { strikes: 0, blocks: 0, signs: 0 }, look = () => E(() => { const g = window.__preview.game._game, h = g.c.heroControls, me = g.heroF0(); return { t: Math.round(g.simT * 10) / 10, hp: Math.round(g.sys.heroHp), lost: g.failInfo ? g.failInfo.reason : null, near: g.sys.foes().filter((f) => Math.hypot(f.pos.x - me.x, f.pos.z - me.z) < 5).length, foes: g.sys.foes().map((f) => [f.localId || f.npcId, f.tac && f.tac.kind, Math.round(f.hp), f.maxHp]), weapon: h.weapons.current, shield: !!h.weapons.shieldOn, bala: Math.round(h.moves.bala), helpers: [...g.npcs.values()].filter((n) => !n.down && !n.gone && (n.task === 'follow_player' || n.ally) && Math.hypot(n.pos.x - me.x, n.pos.z - me.z) < 15).length }; });
+    const f0 = await E(() => window.__preview.frames), t1 = Date.now(); await sleep(2000); const fps = (await E(() => window.__preview.frames) - f0) / ((Date.now() - t1) / 1000); await E((k) => { window.__preview.game._game.timeScale = k; const g = window.__preview.game._game, y = g.sys, h = g.c.heroControls; window.__fl = { b: [], tl: h.tactics.log.length, ml: h.melee.log.length }; if (!y.__fl) { y.__fl = y.hurtHero.bind(y); y.hurtHero = (n) => { const was = y.heroHp; y.__fl(n); if (y.heroHp < was) window.__fl.b.push([Math.round(g.simT * 10) / 10, Math.round(was - y.heroHp), y.hitKind || '']); }; } }, Math.max(0.15, Math.min(1, fps / 15)));          // (few pictures a second: slowed by as much, as in the fight with the bullies)
+    const near = () => { const g = window.__preview.game._game, me = g.heroF0(), f = g.sys.foes().sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0]; return f ? { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw, sign: g.sys.foes().some((x) => x.tac && x.tac.state === 'windup' && Math.hypot(x.pos.x - me.x, x.pos.z - me.z) < 3.5) } : null; };
+    F.at_first = await look(); let from = null; const stop = () => E(() => { const g = window.__preview.game._game; return !!g.failInfo || !g.sys.foes().length; });
+    for (const t0 = Date.now(); Date.now() - t0 < 500000 * SLOW;) { const c = await look(); if (c.lost) break; if (from === null && c.near) from = c.t; if (from !== null && c.t >= from + secs) break; const n = await E(near); if (!n) { if (from !== null && await stop()) { F.all_down = true; break; } await frames(2); continue; }
+      if (n.sign && !(F.after > 0)) { F.signs++; F.after = 2; const b = await P.btn('second'); if (b) { await T('touchStart', b.x, b.y); await page.waitForFunction(() => !window.__preview.game._game.sys.foes().some((x) => x.tac && ['windup', 'strike'].includes(x.tac.state)), null, { timeout: 8000 * SLOW, polling: 50 }).catch(() => {}); await T('touchEnd'); F.blocks++; } continue; }
+      if (n.d > 2.2) { await walkTo(P, near, 6, 1.9); continue; } F.after--; await tapBtn('attack', 0, 3000); F.strikes++; if (F.strikes === 1) await shot(`${tag}_first_strike`, 'they are there'); }
+    await E(() => { window.__preview.game._game.timeScale = 1; }); F.end = await look(); F.s = from === null ? null : Math.round((F.end.t - from) * 10) / 10; Object.assign(F, await E((from) => { const g = window.__preview.game._game, h = g.c.heroControls, m = {}; for (const l of h.melee.log.slice(window.__fl.ml)) { const k = String(l).split(' ')[0]; m[k] = (m[k] || 0) + 1; } return { blows: window.__fl.b.map((b) => [Math.round((b[0] - (from || 0)) * 10) / 10, b[1], b[2]]), his: m }; }, from)); await shot(`${tag}_after_${secs}s`, 'he has blocked and struck'); return F;
+  };
+  // the same hand in a fight that counts as fair: HOUR_FIGHT=mission/stage/place
+  if (only.includes('fight')) await does('fight', async () => {
+    const [m, st, at] = (process.env.HOUR_FIGHT || 'ch12_the_spies_return/trigarta_riders/').split('/'); await begin(m, st, at || null); for (let k = 0, quiet = 0; k < 80 && quiet < 3; k++) { const q = await G(); if (!q.conversation && !q.cine) { quiet++; await frames(5); continue; } quiet = 0; await talksOn(); await frames(4); }
+    await page.waitForFunction(() => window.__preview.game._game.sys.foes().length > 0, null, { timeout: 240000 * SLOW }).catch(() => {}); await shot('fight_begin', m); const F = await fightLike('fight', 30); step('hour fight: ' + JSON.stringify({ m, st, ...F })); check('hour fight: it was fought', F.s !== null && F.strikes > 0, F); return F;
+  });
+  await does('marks', async () => {
+    const out = []; for (const [mission, st, goal, at, up] of [['side_w_nishada_boy', 'lesson', 'show', 'loc_nishada_village', 1.05], ['ch12_deed_herds_of_matsya', 'to_the_pass', 'torches_up', 'loc_raiders_pass', 0.3], ['ch13_prep_escort_riders', 'trial_spear', 'pegs', 'loc_upaplavya_parade_ground', 0.18]]) {
+      if (process.env.HOUR_MARKS && !process.env.HOUR_MARKS.split(',').includes(mission)) continue; const r = { mission, goal };
+      await begin(mission, st, at);
+      // every blow he takes: when (his own clock), how much, in a scene or not, who of his foes stands near
+      await E(() => { const g = window.__preview.game._game, y = g.sys; window.__blows = []; window.__t0 = g.time || 0; if (!y.__hurt) { y.__hurt = y.hurtHero.bind(y); y.hurtHero = (n) => { const h = g.heroF0(), was = y.heroHp; y.__hurt(n); if (y.heroHp < was) window.__blows.push({ at_s: Math.round((g.runner.tracker.active.find((o) => o.def.id === 'drums_now')?.elapsed || 0) * 10) / 10, stage: g.runner.ctx && g.runner.ctx.stageId, hp: Math.round(y.heroHp), scene: !!g.cine || !!(g.runner.dialogue && g.runner.dialogue.current), hits: g.arch ? g.arch.hits : null, left: g.arch ? g.arch.left : null, near: [...g.npcs.values()].filter((x) => !x.gone && x.task === 'fight_player' && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < 4).length }); }; } });
+      await E(() => { const g = window.__preview.game._game, y = g.sys; window.__moved = []; window.__made = {}; if (!y.__move) { const sp = g.spawnNpc.bind(g); g.spawnNpc = (q) => { const id = sp(q); window.__made[id] = window.__preview.frames; return id; }; y.__move = y.moveThing.bind(y); y.moveThing = (x, to) => { if (x.npcId === 'npc_s_samshaptaka') { const h = g.heroF0(), m = (p) => Math.round(Math.hypot(p.x - h.x, p.z - h.z)), v = g.sceneOf(x.pos).clone(); v.y += 1.2; v.project(g.camera); window.__moved.push({ frame: window.__preview.frames, made_in_frame: (window.__made || {})[x.id] ?? null, body: !!x.loaded, from: m(x.pos), to: m(to), cine: !!g.cine, dark: !!g.sys.inDark || !!(g.stageFade && g.stageFade.on), on_screen: v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1, stage: g.runner.ctx && g.runner.ctx.stageId }); } return y.__move(x, to); }; } });
+      const people = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(); return [...g.npcs.values()].filter((n) => !n.gone && !n.down).map((n) => [n.localId || n.npcId, Math.round(Math.hypot(n.pos.x - h.x, n.pos.z - h.z) * 10) / 10]).filter((q) => q[1] < 60); });
+      if (st === 'to_the_pass') for (let k = 0; k < 400 && !['stampede', 'king_taken'].includes((await G()).stage); k++) { await talksOn(); await frames(6); }          // (the long note, 15 s: from there on the mission's own order)
+      for (let k = 0, quiet = 0; k < 80 && quiet < 3; k++) { const q = await G(); if (!q.conversation && !q.cine) { quiet++; await frames(5); continue; } quiet = 0; await talksOn(); await frames(4); }
+      const state = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(), F = [...g.npcs.values()].filter((x) => !x.gone && x.task === 'fight_player'); return { hp: Math.round(g.sys.heroHp), stage: g.runner.ctx && g.runner.ctx.stageId, open: g.runner.tracker.active.map((o) => o.def.id + ':' + o.state), foes: F.length, nearest_m: F.length ? Math.round(Math.min(...F.map((x) => Math.hypot(x.pos.x - h.x, x.pos.z - h.z)))) : null, blows: window.__blows.length, lost: g.failInfo ? g.failInfo.reason : null }; });
+      r.at_first = await state();
+      await page.waitForFunction((i) => { const g = window.__preview.game._game; return !!g.arch && g.arch.objectiveId === i && !(g.sys && g.sys.inDark); }, goal, { timeout: 120000 * SLOW }).catch(() => {}); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.look; }, null, { polling: 100, timeout: 20000 * SLOW }).catch(() => {}); await frames(4);
+      const see = () => E((up) => { const g = window.__preview.game._game, a = g.arch, h = g.heroF0(), H = g.sceneOf(h), scr = (p) => { const v = p.clone().project(g.camera); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 ? [Math.round((v.x + 1) * 50), Math.round((1 - v.y) * 50)] : null; };
+        const own = [...g.props.values()].filter((p) => a && p.localId === a.target).map((p) => ({ model: p.model, m: Math.round(Math.hypot(p.pos.x - h.x, p.pos.z - h.z) * 10) / 10, screen: scr(g.sceneOf(p.pos)), at: (([x, z]) => { const w = p.look.localToWorld(p.pos.clone().set(x, up, z)); return [w.x + h.x - H.x, w.y + h.y - H.y, w.z + h.z - H.z]; })({ gourd_target_x3: [-0.8, -0.512], beacon_pile_x3: [-1.5, -0.96], field_stone_group_12: [-1.35, -0.738] }[p.model] || [0, 0]), prop: p.id })); // the first piece of it: prop_plain.js places
+        for (const p of [...g.props.values()].filter((q) => a && q.localId === a.target)) { const near = [...g.npcs.values()].filter((n) => !n.gone && Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 4).map((n) => [n.npcId || n.localId, Math.round(Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) * 10) / 10]); const o = own.find((q) => q.prop === p.id); if (o) { o.people = near; o.ground_free = g.free ? Math.round(Math.hypot(g.free(p.pos.clone(), 4, 1.2).x - p.pos.x, g.free(p.pos.clone(), 4, 1.2).z - p.pos.z) * 10) / 10 : null; o.burning = p.look ? p.look.children.filter((c) => c.name === 'flame').length : null; } }
+        const marks = g.arrowTargets().filter((t) => t.kind === 'straw').map((t) => ({ id: t.id, m: Math.round(Math.hypot(t.centre.x - H.x, t.centre.z - H.z) * 10) / 10, screen: scr(t.centre) })); return { target: a && a.target, arrows: a && a.left, need: a && a.need, words: document.querySelector('#game-ui .g-objective')?.textContent || '', own, marks, hour: g.hourNow ? g.hourNow() : null, riding: !!(g.c.heroControls.mount && g.c.heroControls.mount.riding) }; }, up);
+      r.see = await see(); await shot(`marks_${goal}_first_look`, 'what he sees'); step('hour marks: ' + JSON.stringify(r.see)); if (st === 'to_the_pass') { r.people = await people(); r.moved = await E(() => window.__moved); step('hour marks people: ' + JSON.stringify({ people: r.people, moved: r.moved })); check('hour marks: the riders wait 15 m off or more, his own stay by him', r.people.filter((q) => q[0] === 'trigartas').every((q) => q[1] >= 15) && r.people.some((q) => q[0] === 'dhenuka' && q[1] < 6) && r.people.some((q) => q[0] === 'gopas' && q[1] < 6), r.people); check('hour marks: nobody vanishes before his eyes', r.moved.length > 0 && r.moved.every((q) => !q.body || q.dark || q.frame === q.made_in_frame), r.moved); }
+      // he goes to the thing the words name until he is about 12 m off, then one arrow at its middle, then one at another mark
+      const thing = () => { const g = window.__preview.game._game, h = g.heroF0(), p = [...g.props.values()].find((x) => g.arch && x.localId === g.arch.target); return p ? { d: Math.hypot(p.pos.x - h.x, p.pos.z - h.z), bearing: Math.atan2(p.pos.x - h.x, p.pos.z - h.z), camYaw: g.state.camYaw } : null; };
+      for (let k = 0; k < 40; k++) { const b = await E(thing); if (!b || b.d <= 13) break; await walkTo(P, thing, 12, 12, 48); }
+      await E(() => { const g = window.__preview.game._game; window.__arrow = null; if (!g.__land) { g.__land = g.arrowLanded.bind(g); g.arrowLanded = (a, t) => { window.__arrow = t ? t.kind + ' ' + t.id : 'nothing'; return g.__land(a, t); }; } });
+      const s2 = await see(); r.then_m = s2.own[0] && s2.own[0].m; const hits = () => E(() => { const a = window.__preview.game._game.arch; return a ? [a.hits, a.left] : null; });
+      for (const [name, kind] of (st === 'to_the_pass' ? [['the_thing', 'straw'], ['second', 'straw'], ['third', 'straw'], ['fourth', 'straw'], ['fifth', 'straw']] : [['the_thing', s2.own[0] && s2.own[0].at], ['a_straw_man', 'straw']])) { if (!kind) { r[name] = 'none there'; continue; } const h0 = await hits(); if (!h0) { r[name] = 'the round is over'; break; } await E(() => { window.__arrow = null; }); const q = await shootOne(`marks_${goal}_${name}`, true, 0, kind); await page.waitForFunction(() => window.__arrow, null, { timeout: 60000 * SLOW }).catch(() => {}); await frames(3); r[name] = { landed: await E(() => window.__arrow), before: h0, after: await hits(), no: q.no, state: await state() }; await shot(`marks_${goal}_${name}_after`, 'the counter'); }
+      r.blows = await E(() => window.__blows.slice(0, 12)); r.at_last = await state(); step('hour marks end: ' + JSON.stringify(r));
+      check(`hour marks: ${mission}: nobody strikes him in a scene, nor before he has shot`, !r.blows.some((b) => b.scene) && !r.at_last.lost, { at_first: r.at_first, at_last: r.at_last, blows: r.blows });
+      if (st === 'to_the_pass') {
+        // the third fire: the riders' goal begins.  Are Strike and Block there at once?  Then 20 s of his own clock like a person: Block at the gold sign, else Strike at the nearest
+        const clock = () => E(() => { const g = window.__preview.game._game, o = g.runner.tracker.active.find((x) => x.def.id === 'drums_now'); return { s: o ? Math.round(o.elapsed * 10) / 10 : null, hp: Math.round(g.sys.heroHp), down: g.sys.down ?? null, lost: g.failInfo ? g.failInfo.reason : null, riders_m: g.sys.foes().map((f) => { const h = g.heroF0(); return Math.round(Math.hypot(f.pos.x - h.x, f.pos.z - h.z)); }), open: g.runner.tracker.active.map((x) => x.def.id + ':' + x.state) }; });
+        const has = async () => ({ strike: !!(await P.btn('attack')), block: !!(await P.btn('second')), draw: !!(await P.centre('.g-tbtn.draw')) }); const first = { ...(await has()), ...(await clock()) };
+        await shot('marks_torches_up_end', 'the third one lit: drums and riders'); check('hour marks: the thumb lights three of three with five arrows, and only then the drums and the riders begin', ['torches_up:done', 'drums_now:active', 'stragglers:active'].every((x) => first.open.includes(x)) && r.at_first.open.includes('drums_now:waiting') && r.at_first.open.includes('stragglers:waiting'), { at_first: r.at_first, first });
+        const F = await fightLike('marks', 20); F.buttons = first; F.riders_m = first.riders_m; step('hour marks fight: ' + JSON.stringify(F));
+        check('hour marks: with the last beacon the bow buttons go, Strike and Block are there', first.strike && first.block && !first.draw, first); check('hour marks: the first blow falls 5 s or later after the last fire', (await E(() => window.__blows.length ? window.__blows[0].at_s : 99)) >= 5, { riders_m: first.riders_m, blows: await E(() => window.__blows.slice(0, 3)) }); check('hour marks: he lives after 20 s of Block and Strike', !F.end.lost && F.end.hp > 0, F);
+        // he falls, the real Retry button: the riders are off again, his own beside him
+        if (!F.end.lost) await E(() => window.__preview.game._game.sys.hurtHero(500)); await E(() => { window.__moved = []; }); const again = '[data-action="retry"]'; await page.waitForSelector(again, { timeout: 60000 * SLOW }).catch(() => {}); await awake(page, again).catch(() => {}); { const b = await P.centre(again); if (b) await tapAt(b); }
+        await page.waitForFunction(() => !window.__preview.game._game.failInfo, null, { timeout: 60000 * SLOW }).catch(() => {}); for (let k = 0, quiet = 0; k < 80 && quiet < 3; k++) { const q = await G(); if (!q.conversation && !q.cine) { quiet++; await frames(5); continue; } quiet = 0; await talksOn(); await frames(4); }
+        await page.waitForFunction(() => !!window.__preview.game._game.arch, null, { timeout: 120000 * SLOW }).catch(() => {}); await frames(4); const back = { ...(await clock()), people: await people(), moved: await E(() => window.__moved) }; await shot('marks_after_retry', 'after Retry'); step('hour marks retry: ' + JSON.stringify(back));
+        check('hour marks: after Retry the riders wait off again, his own stay by him', back.open.includes('torches_up:active') && back.people.some((q) => q[0] === 'trigartas') && back.people.filter((q) => /^trigartas/.test(q[0])).every((q) => q[1] >= 15) && back.people.some((q) => q[0] === 'dhenuka' && q[1] < 6), back); out.push(r); continue; }
+      const c = r.the_thing || {}; check(`hour marks: ${mission} "${r.see.words}": an arrow at the thing the words name counts`, !!c.after && !!c.before && c.after[0] > c.before[0], r); out.push(r);
+    } return out;
+  });
+
+  // the archery contest from its scene to the bird, the point on the middle of the targets: what does he see first in every round, who stands in his line, are
+  // his hits counted?  Then one arrow at a small wooden bird in a tree far behind the range.  Only what the screen says: he goes closer, and from so many metres
+  // points at its middle (then twice more from farther).  (HOUR_ONLY=bird: not of the first hour, only when asked for)
+  await does('bird', async () => {
+    const out = []; for (const [near, beside, first] of (process.env.HOUR_BIRD === 'miss' ? [[10, 1]] : [[9, 0, process.env.HOUR_BIRD !== 'only'], [10, 1]])) {          // (the second one is a miss on purpose: where does Retry lead?)
+      await begin('side_act_archery_contest', first ? null : 'bird', first ? null : 'loc_school_range'); const r = { goes_to_m: near, aimed_beside_m: beside };
+      if (first) for (const [st, id] of [['still', 'round1'], ['swing', 'round2'], ['gust', 'gust_round']]) {
+        for (let k = 0; k < 60 && (await G()).stage !== st; k++) { await talksOn(); await frames(4); }
+        await page.waitForFunction((i) => { const g = window.__preview.game._game; return !!g.arch && g.arch.objectiveId === i && !(g.sys && g.sys.dark) && !!document.querySelector('.g-tbtn.draw'); }, id, { timeout: 120000 * SLOW }).catch(() => {}); await shot(`contest_${st}_at_once`, 'the round begins');
+        await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return a && a.look === null; }, null, { polling: 100, timeout: 20000 * SLOW }).catch(() => {}); await frames(3);
+        const see = await E(() => { const g = window.__preview.game._game, h = g.sceneOf(g.heroF0()), all = g.arrowTargets(); return { fakes: [...g.props.values()].filter((x) => /straw/.test(x.model || '')).length, straw: all.filter((t) => t.kind === 'straw').map((t) => { const dx = t.centre.x - h.x, dz = t.centre.z - h.z, d = Math.hypot(dx, dz), y = Math.atan2(dx, dz) - g.state.camYaw;
+          const by = {}; for (const n of all) if (n.kind === 'npc') { const nx = n.centre.x - h.x, nz = n.centre.z - h.z, l = (nx * dx + nz * dz) / d, o = Math.abs(nx * dz - nz * dx) / d; if (l > 0.3 && l < d && o < 1) by[n.id] = [Math.round(l * 10) / 10, Math.round(o * 100) / 100]; } return { d: Math.round(d * 10) / 10, off_deg: Math.round(Math.atan2(Math.sin(y), Math.cos(y)) * 57.3), by }; }) }; });
+        await shot(`contest_${st}_first_look`, 'before he touches anything'); const L = [];
+        const n = () => E((i) => { const g = window.__preview.game._game, o = g.runner.tracker.active.find((x) => x.def.id === i); return { left: g.arch && g.arch.left, hits: g.arch ? g.arch.hits : null, lost: g.failInfo && g.failInfo.failId, open: !!o && o.state === 'active' }; }, id);
+        for (let k = 0; k < 5 && (await n()).open && (await n()).left > 0; k++) { const q = await shootOne(k === 0 ? `contest_${st}_drawn` : '', true); await page.waitForFunction(() => { const a = window.__preview.game._game.arch; return !a || !a.inFlight; }, null, { timeout: 30000 * SLOW }).catch(() => {}); await frames(2); L.push({ m: q.e && q.e.d, off: q.e && [q.e.yaw, q.e.pitch], ...(await n()) }); }
+        step(`hour contest ${st}: ` + JSON.stringify({ see, L })); const hits = st === 'gust' ? await E(() => Number(window.__preview.game._game.runner.ctx?.counters.get('gust_hits')) || 0) : Math.max(0, ...L.map((q) => q.hits || 0)), kshema = await E(() => { const g = window.__preview.game._game, h = g.heroF0(); return [...g.npcs.values()].filter((n) => /kshema|armoury|archer/.test(n.npcId || '') && !n.gone).map((n) => [n.npcId, Math.round(Math.hypot(n.pos.x - h.x, n.pos.z - h.z))]); }); step(`hour contest ${st}: the people, m from him: ` + JSON.stringify(kshema)); check(`hour contest ${st}: who speaks stands near enough to be heard`, kshema.every(([, m]) => m < 24), kshema);
+        check(`hour contest ${st}: only the three real targets, 10 to 20 m off, before his eyes, nobody in the line`, see.fakes === 0 && see.straw.length === 3 && see.straw.every((q) => q.d > 10 && q.d < 20 && Math.abs(q.off_deg) < 35 && !Object.values(q.by).some((v) => v[1] < 0.5)), see);
+        check(`hour contest ${st}: at least three of his arrows at the middle count as hits (${st === 'gust' ? 'in the gust one' : 'of five'})`, hits >= (st === 'gust' ? 1 : 3), hits);
+      }
+      if (first) for (let k = 0; k < 60 && (await G()).stage !== 'bird'; k++) { await talksOn(); await frames(4); }
+      for (let k = 0; k < 40 && !(await G()).choice; k++) { await tapAt({ x: vp.width * 0.5, y: vp.height * 0.4 }); await frames(3); } await awake(page).catch(() => {}); const c = await P.centre('#game-ui .g-choices.on .g-choice'); if (c) await tapAt(c); await frames(6);
+      await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {});
+      const bird = () => { const g = window.__preview.game._game, t = g.arrowTargets().find((x) => x.id === 'bird'), h = g.sceneOf(g.heroF0()); if (!t) return null; return { d: Math.hypot(t.centre.x - h.x, t.centre.z - h.z), bearing: Math.atan2(t.centre.x - h.x, t.centre.z - h.z), camYaw: g.state.camYaw, up: Math.round((t.centre.y - h.y) * 10) / 10 }; };
+      const b0 = await E(bird); r.first = b0 && Math.round(b0.d); r.up = b0 && b0.up; r.words = await E(() => document.querySelector('#game-ui .g-objective')?.textContent || ''); r.mark = !!(await E(mark)); r.on_screen = await E(() => { const g = window.__preview.game._game, W = innerWidth, H = innerHeight; g.camera.updateMatrixWorld(); return g.arrowTargets().filter((t) => t.kind === 'bird').map((t) => { const v = t.centre.clone().project(g.camera), x = Math.round((v.x + 1) * W / 2), y = Math.round((1 - v.y) * H / 2), e = document.elementsFromPoint(x, y).filter((q) => q.tagName !== 'CANVAS' && q.closest('#game-ui') && q.id !== 'game-ui'); return { id: t.id, x, y, px_wide: Math.round(2 * t.radius / t.centre.distanceTo(g.camera.position) * H / 2 / Math.tan(g.camera.fov * Math.PI / 360)), under: e.map((q) => q.className).slice(0, 2) }; }); }); await shot(`bird_first_${near}`, 'what the screen says and shows');
+      for (let k = 0; k < 80; k++) { const b = await E(bird), m = await E(mark); if (!b || b.d <= near + 1) break; const far = b.d - near; await walkTo(P, m && b.d > 25 ? mark : bird, far > 20 ? 12 : far > 8 ? 3 : 1, near, far > 20 ? 58 : far > 8 ? 40 : 18); }          // (short pushes at the end: with few pictures a second he ran under the tree) const b1 = await E(bird); r.stands_at = b1 && Math.round(b1.d * 10) / 10;
+      r.eye = await E(() => { const g = window.__preview.game._game, H = g.arrowTargets().find((t) => t.id === 'bird_head'), B = g.arrowTargets().find((t) => t.id === 'bird'); return H && B ? { head_over_body_cm: Math.round((H.centre.y - B.centre.y) * 100) } : null; });
+      const flew = () => E(() => { const g = window.__preview.game._game; window.__arrow = null; if (!g.__land) { g.__land = g.arrowLanded.bind(g); g.arrowLanded = (a, t) => { window.__arrow = t ? t.id : 'nothing'; return g.__land(a, t); }; } }); await flew();
+      r.shot = await shootOne(`bird_drawn_${near}`, true, beside, 'bird'); await page.waitForFunction(() => window.__arrow, null, { timeout: 60000 * SLOW }).catch(() => {}); await frames(4);
+      Object.assign(r, await E(() => { const g = window.__preview.game._game, c = g.runner.ctx; return { arrow: window.__arrow, eye_flag: g.flags.get('act.archery.bird_eye') || null, score: c ? c.counters.get('score') : null, stage: c && c.stageId, lost: g.failInfo ? { id: g.failInfo.failId, card: [...document.querySelectorAll('#game-ui .g-fail, #game-ui [class*=fail]')].map((e) => e.textContent.trim()).sort((a, b) => b.length - a.length)[0] || '' } : null }; })); await shot(`bird_after_${near}`, 'after the one arrow');
+      if (r.lost || r.stage === 'bird') { await page.waitForFunction(() => !!window.__preview.game._game.failInfo, null, { timeout: 30000 * SLOW }).catch(() => {}); await frames(6); await shot(`bird_lost_${near}`, 'the card after a miss'); r.card = await E(() => { const g = window.__preview.game._game; return g.failInfo && { ...g.failInfo, text: document.querySelector('#game-ui')?.innerText.slice(0, 400) }; }); await awake(page).catch(() => {}); const again = await P.centre('#game-ui [data-action="retry"]'); r.retry_tapped = !!again; if (again) await tapAt(again); for (let k = 0; k < 20 && await E(() => !!window.__preview.game._game.failInfo && window.__preview.game._game.runner.state === 'failed'); k++) await frames(3); r.again_at = (await G()).stage; r.bird_there = !!(await E(bird));
+        await page.waitForFunction(() => { const g = window.__preview.game._game; return !!g.arch && !(g.sys && g.sys.dark) && !g.arch.look; }, null, { polling: 100, timeout: 60000 * SLOW }).catch(() => {}); await frames(4); await shot(`bird_after_retry_${near}`, 'what he sees after Retry'); }
+      out.push(r); step('hour bird: ' + JSON.stringify(r));
+    }
+    if (process.env.HOUR_BIRD !== 'miss') check('hour bird: he sees it from the shooting line, and one arrow at its head hits', out[0] && /^bird/.test(out[0].arrow || '') && out[0].stage !== 'bird' && !out[0].lost, out); check('hour bird: whoever misses tries the bird again, not round one', out.filter((q) => q.lost || q.card).every((q) => q.again_at === 'bird'), out.map((q) => [q.goes_to_m, q.arrow, q.again_at])); return out;
+  });
+
+  await does('fists', async () => {          // no. 6
+    check('hour fists: the bullies stand up', (await begin('ch01_school_of_arms', 'the_shove', 'loc_school_range')) === 'the_shove'); await shot('fists_begin', 'the two bullies');
+    const foes = () => E(() => { const g = window.__preview.game._game, me = g.heroF0(); return { hp: Math.round(g.sys.heroHp), foes: g.sys.foes().map((f) => ({ d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), st: f.fair && f.fair.phase === 'wind' ? 'windup' : f.fair ? f.fair.phase : f.tac && f.tac.state, open: !!(f.tac && f.tac.openUntil > performance.now() / 1000) })).sort((a, b) => a.d - b.d) }; });
+    const near = () => { const g = window.__preview.game._game, me = g.heroF0(), f = g.sys.foes().sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0]; return f ? { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw } : null; };
+    const r = { blocks: 0, strikes: 0, signs: 0, held: 0 }, t0 = Date.now(); let pic = false;
+    // (this computer draws a few pictures a second: the fight is slowed by as much, or a sign of half a second falls between two of them)
+    { const f0 = await E(() => window.__preview.frames), a = Date.now(); await sleep(2000); const fps = (await E(() => window.__preview.frames) - f0) / ((Date.now() - a) / 1000); r.slowed = Math.round(Math.max(0.15, Math.min(1, fps / 15)) * 100) / 100; await E((k) => { window.__preview.game._game.timeScale = k; }, r.slowed); }
+    while (await open('beat_bullies') && Date.now() - t0 < 600000 * SLOW) {
+      const f = await foes(); if (!f.foes.length) { await frames(2); continue; }
+      if (f.foes.some((x) => x.st === 'windup' && x.d < 3.5)) { r.signs++; const b = await P.btn('second'); if (b) { await T('touchStart', b.x, b.y); await frames(1); if (await E(() => window.__preview.hero.state().blocking ?? window.__preview.game._game.c.heroControls.melee.blocking)) r.held++;
+        if (!pic) { pic = true; await shot('fists_block', 'the gold sign, Block held'); } await page.waitForFunction(() => !window.__preview.game._game.sys.foes().some((x) => (x.fair ? x.fair.phase === 'wind' : x.tac && ['windup', 'strike'].includes(x.tac.state))), null, { timeout: 8000 * SLOW, polling: 50 }).catch(() => {}); await T('touchEnd'); r.blocks++; } continue; }
+      if (f.foes[0].d > 2) { await walkTo(P, near, 8, 1.8); continue; } await tapBtn('attack', 0, 3000); r.strikes++;
+    }
+    await E(() => { window.__preview.game._game.timeScale = 1; }); r.s = Math.round((Date.now() - t0) / 1000); r.hp = (await foes()).hp; r.lesson = await E(() => { const q = window.__preview.game._game.c.heroControls.fair; return q ? { stopped: q.stopped, downs: q.downs } : null; }); r.melee = await E(() => window.__preview.game._game.c.heroControls.melee.log.slice(-12)); await shot('fists_end', 'after the fight');
+    check('hour fists: both bullies down by Block and Strike', !(await open('beat_bullies')) && !(await E(() => !!window.__preview.game._game.failInfo)), r); check('hour fists: Block is up when it is held at the gold sign', r.signs === 0 || r.held > 0, r); check('hour fists: the gold sign came, he blocked it and the man was open', r.signs > 0 && r.blocks > 0, r); return r;
+  });
+
+  await does('cart', async () => {          // no. 9
+    check('hour cart: the drive begins', (await begin('ch01_iron_for_the_smith', 'to_river')) === 'to_river'); await shot('cart_begin', 'by the ox cart');
+    const on = () => E(() => { const g = window.__preview.game._game, h = window.__preview.hero.state().mount; return !!(h.driving || g.sys.vehicle || g.runner.ctx.playerVehicle); });
+    let w = await ctxWord(P); for (let k = 0; k < 25 && !(await on()); k++) { if (w) await tapBtn('context', 0, 3000); if (!(await on())) await walkTo(P, mark, 6, 1.2); w = await ctxWord(P); }
+    check('hour cart: he sits on it by the round button', await on(), { word: w }); for (let k = 0; k < 3; k++) await tapBtn('faster', 0, 3000);
+    const m0 = await E(mark), r = await goByHand('drive_cart', 'cart', 420); await shot('cart_end', 'the cart where the thumb has brought it');
+    check('hour cart: the thumb brings it nearer to the river, never stuck for long', r.done || (r.near < (m0 ? m0.d : 0) * 0.6), { from: m0 && Math.round(m0.d), ...r }); return r;
+  });
+
+  await does('river', async () => {          // no. 11
+    check('hour river: the one arrow', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
+    await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {}); const t0 = await E(() => performance.now());          // (30 s to shoot: one picture only, it costs seconds here)
+    const s = await shootOne('river_drawn'); s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
+    const flags = await E(() => ['ch01r.hit_croc', 'ch01r.missed_croc'].filter((f) => window.__preview.game._game.flags.get(f))); check('hour river: the arrow is shot by the thumb and the story knows it', flags.length === 1, { s, flags });
+    // the two men in the current, each with the thumb on the ring (1.15 m/s, who does not know better) and with it past the ring (1.9): one touch that
+    // stays down, a second to turn round when he has the man, all by the game's own clock.  HOUR_SWIMS=3: so many tries of each
+    const swims = []; let pic = 0, wet = 0, bad = null;
+    const look = () => { const g = window.__preview.game._game, B = [...g.hud.blips].find(([k]) => k === 'obj:' + g.hud.objId), q = g.c.heroControls.moves, me = g.heroF0(), p = B && B[1] && B[1].pos ? g.kmToF0(B[1].pos) : null, T = [...((g.runner.ctx && g.runner.ctx.timers) || new Map()).values()].find((t) => t.running);
+      const o = g.runner.tracker.active.find((x) => x.def.type === 'escort'), t = o && [...g.npcs.values()].find((x) => x.escort === o.def.id);
+      return { stage: g.runner.ctx && g.runner.ctx.stageId, fail: g.failInfo ? g.failInfo.failId || 'lost' : null, left: T ? Math.round(T.left * 10) / 10 : null, warned: !!document.querySelector('.g-timers .low'), has: !!t && !t.fetch, d: p ? Math.hypot(p.x - me.x, p.z - me.z) : null, a: p ? Math.atan2(p.x - me.x, p.z - me.z) - g.state.camYaw : 0, deep: q.depthUnder(), swim: q.swim, scene: !!g.cine }; };
+    const swimOut = async (stage, push, how = 'begin') => {
+      // (the second man is made in the stage before: entered by itself, second_bather has nobody in the river.  So: panic, and on from there, as a player comes to it)
+      if (how === 'begin') await begin('ch01_teacher_in_the_river', stage, 'loc_hastina_steps'); else { for (let k = 0; k < 60 && (await G()).stage !== stage; k++) await frames(2); await talksOn(); } const c = { x: vp.width * 0.16, y: vp.height * 0.72 }; let i = await E(look), had = false; if (how === 'idle') { const m = i.d; for (const t0 = Date.now(); !i.fail && i.stage === stage && Date.now() - t0 < 600000 * SLOW;) { await sleep(1000); i = await E(look); } step(`hour river: he does nothing (the man ${Math.round(m)} m out): ` + (i.fail || i.stage)); }
+      const r = { stage, how, thumb: push > 70 ? 'past the ring' : 'on the ring', out: Math.round(i.d), clock: i.left }, t0 = Date.now(); await T('touchStart', c.x, c.y);
+      while (i.stage === stage && !i.fail && Date.now() - t0 < 300000 * SLOW) {
+        if (i.has && !had) {
+          had = true; r.reached_with = i.left; r.back = Math.round(i.d); await T('touchEnd'); const at = i.left; for (let k = 0; k < 60 && i.left > at - 1 && !i.fail; k++) { await frames(1); i = await E(look); }
+          if (!pic++) await shot('river_swim', 'he has the man, in the deep water'); await T('touchStart', c.x, c.y);
+        }
+        if (i.d !== null) await T('touchMove', c.x - Math.sin(i.a) * push, c.y - Math.cos(i.a) * push); await frames(1); const n = await E(look);
+        if (n.swim) wet++; if ((n.deep > 1.3 && !n.swim) || (n.deep > 1.15 && n.scene)) bad = n; if (n.warned && r.warned === undefined) r.warned = n.left; if (n.stage === stage && n.left !== null) r.left = n.left; i = n;
+      }
+      await T('touchEnd'); r.lost = i.fail; r.saved = !i.fail && i.stage !== stage; r.wall_s = Math.round((Date.now() - t0) / 1000);
+      if (i.fail) {
+        const again = '[data-action="retry"]'; await page.waitForSelector(again, { timeout: 60000 * SLOW }).catch(() => {}); await awake(page, again).catch(() => {}); await shot(`river_lost_${swims.length}`, 'the river took him'); const b = await P.centre(again); if (b) await tapAt(b);
+        await page.waitForFunction(() => !window.__preview.game._game.failInfo, null, { timeout: 60000 * SLOW }).catch(() => {}); await frames(4); const q = await E(look); r.again = { stage: q.stage, clock: q.left, m_to_the_man: q.d && Math.round(q.d) };
+      }
+      swims.push(r); step('hour river: ' + JSON.stringify(r)); return r;
+    };
+    for (let k = 0; k < Number(process.env.HOUR_SWIMS || 1); k++) for (const push of [58, 80]) {
+      const a = await swimOut('panic', push); if (!a.saved) continue; if (push > 70 && !k) await swimOut('second_bather', push, 'idle');          // (once he lets the second man go: Retry by the thumb, and again)
+      const b = await swimOut('second_bather', push, 'on'); if (b.lost) await swimOut('second_bather', push, 'on'); }
+    check('hour river: both men pulled to the steps by the thumb, swimming fast', swims.filter((r) => r.thumb === 'past the ring' && r.how !== 'idle').every((r) => r.saved) && swims.some((r) => r.stage === 'second_bather' && r.saved && r.out > 40) && wet > 0, swims); check('hour river: after Retry the second man is out in the river again', swims.filter((r) => r.again).every((r) => r.again.m_to_the_man > 40), swims.map((r) => r.again));
+    check('hour river: he never stands on deep water, and no scene is held in it', !bad && wet > 0, bad || { pictures_swimming: wet }); return { s, flags, swims };
+  });
+
+  await does('away', async () => {          // no. 12
+    check('hour away: in the middle of the mission', (await begin('ch01_raising_the_arena', 'measure')) === 'measure'); await E((l) => window.__preview.ui.profiles.setSetting('language', l), HOUR_LANG);          // (as in his settings; the page's own ?lang= is not kept)
+    await P.stick(0, -1, 10);
+    const now = () => E(() => { const g = window.__preview.game._game, p = g.f0ToKm(g.heroF0()); return { m: g.runner.ctx && g.runner.ctx.def.id, stage: g.runner.ctx && g.runner.ctx.stageId, goal: document.querySelector('#game-ui .g-objective')?.textContent.trim() || '', hour: Math.round(g.hub.clock.hour * 100) / 100, x: p.x, y: p.y, hero: g.hub.world.heroId, lang: g.hud.lang }; });
+    const a = await now(); await shot('away_before', 'before the game is put away'); await E(() => window.__rathayugaSuspend());
+    await page.goto(`http://127.0.0.1:${port}/?title=1&events=0`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { timeout: 400000 * SLOW }); await page.waitForSelector('[data-ui="title_continue"]', { timeout: 120000 * SLOW }); await shot('away_title', 'opened again: Continue', { still: true });
+    await P.tapSel('[data-ui="title_continue"]'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 240000 * SLOW }); await sleep(1500); await frames(6); await talksOn(); const b = await now(); await shot('away_after', 'after Continue');
+    const d = Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 1000); check('hour away: Continue brings back the same mission, stage, hero, language and hour', a.m === b.m && a.stage === b.stage && a.hero === b.hero && a.lang === b.lang && Math.abs(a.hour - b.hour) < 0.5, { a, b, d }); return { a, b, d };
+  });
+
+  for (const s of report.shots.filter((x) => /hour_/.test(x.file))) check(`hour: nothing cut, off the screen or over each other: ${path.basename(s.file)}`, !(s.audit.cut || []).length && !(s.audit.off || []).length && !(s.audit.overlap || []).length, { cut: s.audit.cut, off: s.audit.off, overlap: s.audit.overlap });
+  check('hour: no page errors', P.errors.length === 0, P.errors.slice(0, 6)); await P.ctx.close();
+}
+
 try {
+  if (PARTS.includes('hour')) await partHour();
   if (PARTS.includes('first')) await partFirst();
   if (PARTS.includes('small')) await partSmall();
   if (PARTS.includes('later')) await partLater();

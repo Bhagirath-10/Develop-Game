@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-first-firsten",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "first",
+    "REALPLAY_OUT": "firsten"
+   }
+  }
+ ]
+}
