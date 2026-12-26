@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch06_a_bride_comes_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch06_a_bride_comes_to_hastinapura:0:chapter=6/ch04_horses_for_varanavata:0:chapter=4/ch03_wheels_for_the_levy:0:chapter=3/ch02_karnas_challenge:0:chapter=2"
+   }
+  }
+ ]
+}

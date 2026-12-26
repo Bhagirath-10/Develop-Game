@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { answer } from './awake.mjs';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -47,7 +48,7 @@ try {
   };
   const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const shot = async (file, note) => { await frames(3); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
-  const key = async (k) => { await page.keyboard.press(k); await frames(2); };
+  const key = async (k) => { if (/^Digit/.test(k)) await answer(page, k.slice(5)); else await page.keyboard.press(k); await frames(2); };
   const setHour = (h) => E((x) => window.__preview.game.campaign().setHour(x), h);
 
   await frames(4);
@@ -154,6 +155,10 @@ try {
   check('none at wanted level 2', wanted === 'wanted', wanted);
   // a natural start: the same rules (chance aside)
   await enc('on', true);
+  // (one clock for all the world's offers, comings.js: something else has just wanted the player, so no meeting begins; a minute later one does)
+  const early = await E(() => { const o = window.__preview.game._game.offers; if (!o) return null; o.took('test'); return true; }) && [await enc('attempt'), (await S()).lastRefusal];
+  check('no meeting by itself within a minute of another offer', !early || (early[0] === null && early[1] === 'offer_clock'), early);
+  await E(() => { const o = window.__preview.game._game.offers; if (o) { o.last = o.missionEnd = -1e9; } });
   const nid = await enc('attempt');
   s = await S();
   check('a natural start follows the rules', !!nid && s.live && s.live.spawn.d >= 60 && s.live.spawn.d <= 120 && !s.live.spawn.inView, { nid, spawn: s.live && s.live.spawn, refusal: s.lastRefusal });
