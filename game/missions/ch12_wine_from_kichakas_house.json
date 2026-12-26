@@ -354,6 +354,7 @@
           "model": "steward",
           "location": "loc_sudeshna_quarters"
         },
+        { "do": "spawn_npc", "id": "ballava", "npc": "npc_bhima", "model": "porter", "location": "loc_virata_kitchen" },
         {
           "do": "spawn_npc",
           "id": "night_guards",
