@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch10_the_pale_prince-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_pale_prince:0:chapter=10/ch11_the_golden_plough:0:chapter=11",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
