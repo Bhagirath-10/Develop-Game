@@ -127,4 +127,12 @@ check('a second play in the same evening: the same places again (before: further
   const loose = []; for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) => x.endsWith('.json'))) { const d = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')); for (const q of d.stages) (q.objectives || []).forEach((o, i, O) => { const c = (o.params || {}).counter; if (o.type === 'hit_targets' && !o.minigame && i > 0 && !(o.params || {}).after && !(c && O.some((x) => (x.params || {}).warrior_hits_counter === c))) loose.push(`${d.id} ${o.id}`); }); }
   check('no other bow goal comes before its turn', !loose.length, loose);
 }
+// the riders who come up after the last fire stand 20 m off, not beside him, from the first arrow on; the men of any other goal stay
+{ const M = await code(), T = M.THREE, V = (x, y, z) => new T.Vector3(x, y, z), def = files.find((d) => d.id === 'ch12_deed_herds_of_matsya').stages.find((s) => s.id === 'stampede').objectives;
+  const man = (x, z) => ({ pos: V(x, 0, z), home: V(x, 0, z), obj: new T.Group() }), men = [man(1, 1), man(-2, 0), man(0, 2), man(40, 0)], hero = V(0, 0, 0), run = (state) => { men.forEach((m, i) => { m.pos.set([1, -2, 0, 40][i], 0, [1, 0, 2, 0][i]); });
+    const active = def.map((d) => ({ def: d, state: (d.params || {}).after ? state : 'active' })), g = { heroF0: () => hero.clone(), runner: { tracker: { active } }, free: (p) => p, onGround: (p) => p.setY(0) }, sys = Object.assign(Object.create(M.MissionWorld.prototype), { g, ways: null, defeatEntities: () => men, isProp: () => false });
+    sys.standOff(def[0], V(0, 0, 12)); return men.map((m) => Math.round(Math.hypot(m.pos.x, m.pos.z) * 10) / 10); };
+  const far = run('waiting'), side = men.slice(0, 3).map((m) => Math.round(Math.abs(Math.atan2(m.pos.x, m.pos.z)) * 57.3)), apart = Math.min(...[[0, 1], [0, 2], [1, 2]].map(([a, b]) => men[a].pos.distanceTo(men[b].pos)));
+  check('the riders wait 18 to 25 m off, 55 to 85 degrees beside the beacons, each on his own ground; who is far already stays', far.slice(0, 3).every((m) => m >= 18 && m <= 25) && far[3] === 40 && side.every((a) => a >= 55 && a <= 85) && apart > 1.5, { far, side, apart });
+  check('once their goal has begun nobody is moved', same(run('active'), [1.4, 2, 2, 40]), run('active')); }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `ALL PASS: ${n}`); process.exit(bad ? 1 : 0);
