@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch12_deed_herds_of_matsya-",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_deed_herds_of_matsya:0:chapter=12",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
