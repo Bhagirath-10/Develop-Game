@@ -114,7 +114,9 @@ export class Market {
   findSites() {
     const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); if (!this.based || Math.hypot(hx - this.bx, hy - this.by) > 1500) this.rebase(hx, hy);
     const list = []; for (const [k, t] of C.tiles) if (t.stalls && t.done) for (const s of t.stalls) { const d = R.hyp(s.x - hx, s.y - hy); if (d < REACH) { s.d = d; s.t = t; s.tk = k; list.push(s); } }
-    for (const [k, s] of this.sites) { const d = R.hyp(s.x - hx, s.y - hy), gone = !C.tiles.has(s.tk) || C.tiles.get(s.tk) !== s.t; if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
+    // (the town made again, a scene's things were put into it: a stall that is still there keeps its people; they all went and others came, before his eyes)
+    for (const [k, s] of this.sites) { const T = C.tiles.get(s.tk); if (T && T !== s.t && T.done && T.stalls && T.stalls.some((q) => keyOf(q) === k)) { s.t = T; for (const p of s.people) this.claim(p); }
+      const d = R.hyp(s.x - hx, s.y - hy), gone = !T || (T !== s.t && T.done); if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
     list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : 1), 0);
     for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome--; if (made >= (fresh ? 99 : 3) || (this.people.length >= this.most() && !this.spare(hx, hy))) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
@@ -144,8 +146,10 @@ export class Market {
     if (r() < (s.land ? 0.35 : 0.62)) for (const [a, z] of [[3.05, 0.35], [-3.05, 0.35], [3.3, 0.7], [-3.3, 0.7]]) { const [x, y] = this.wide(site, a, z), [gx, gy] = this.wide(site, a, z + 0.85); if (this.room(s.t, x, y) < 0.62 || this.room(s.t, gx, gy) < 0.72 || this.crowdedAt(x, y, 1.9) || this.traders(gx, gy, 3.4) || (s.land && !this.free(x, y))) continue; site.mat = { x, y }; break; }
     this.set(site, this.open()); return site;
   }
+  // how the market's people round him look: whoever comes into the street is dressed unlike them
+  looksNear() { const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos), l = []; for (const p of this.people) if (Math.abs(p.x - hx) < 25 && Math.abs(p.y - hy) < 25) l.push(p.look); return l; }
   free(x, y) { const C = this.C, p = C.toScene(x, y, _p), g = C.world.heightAt(p, false); if (g === null || g < 0.3) return false; p.y = g; return !C.c.treeAt(p, 0.4); }
-  crowdedAt(x, y, r) { for (const p of this.people) if (Math.abs(p.x - x) < r && Math.abs(p.y - y) < r && R.hyp(p.x - x, p.y - y) < r) return true; for (const g of this.goods) if (g.kit.id !== 'cover' && R.hyp(g.x - x, g.y - y) < r) return true; return false; }
+  crowdedAt(x, y, r) { const C = this.C; for (const n of C.live) if (!n.still && n.tl.mode === 'post' && R.hyp(C.wx(n.obj.position) - x, C.wy(n.obj.position) - y) < r) return true; for (const p of this.people) if (Math.abs(p.x - x) < r && Math.abs(p.y - y) < r && R.hyp(p.x - x, p.y - y) < r) return true; for (const g of this.goods) if (g.kit.id !== 'cover' && R.hyp(g.x - x, g.y - y) < r) return true; return false; }
   // the stall's day or its night
   set(site, open) {
     this.clear(site); site.open = open; if (site.shut) return; const r = Math.random, id = site.id; const wares = site.land ? ['veg', 'pots', 'rolls'][Math.floor(site.sold * 3)] : null;
@@ -174,7 +178,7 @@ export class Market {
     if (this.people.length + (role === 'seller' ? 0 : this.toCome || 0) >= this.most()) return null; const C = this.C, kits = [...this.kits.values()], r = role === 'seller' ? numbers(site.seed + 77) : Math.random;
     const cls = r() < 0.36 ? 'woman' : r() < 0.3 ? 'old' : 'man'; const l = kits.filter((k) => k.cls === cls), kit = l.length ? pick(l, r) : pick(kits, r); const near = this.lookN || (this.lookN = []);
     const g = C.world.heightAt(C.toScene(at.x, at.y, _p), false); if (g === null) return null;
-    const look = R.lookFor(kit.id, kit.cls, near, r, 7); near.push(look); if (near.length > 9) near.shift();
+    const look = R.lookFor(kit.id, kit.cls, role === 'seller' ? near : near.concat(C.live.map((n) => n.look)), r, 7); near.push(look); if (near.length > 9) near.shift();
     const seat = at.seat || 0, sit = seat > 0, stand = role === 'buyer' ? at.kind || 'buyer' : sit ? (r() < 0.45 ? 'fan' : 'seat') : 'stand';
     const tools = {}; if (stand === 'fan') tools.fan = [0.36, 0.27, 0.11]; else if (role !== 'buyer') { if (/cloth/.test(type)) tools.cloth = pick(DYED, r); else tools.ware = /pottery/.test(type) ? CLAY : /metal/.test(type) ? COPPER : pick(VEG, r); }
     const x_ = this.S.add(kit, look, tools); if (!x_) return null; const yaw = at.yaw !== undefined ? at.yaw + rnd(-0.15, 0.15) : role === 'buyer' ? site.yaw + Math.PI + rnd(-0.3, 0.3) + (i === 2 ? rnd(-0.5, 0.5) : 0) : site.yaw + (role === 'mat' ? rnd(-0.25, 0.25) : sit ? -0.12 : rnd(-0.15, 0.15));

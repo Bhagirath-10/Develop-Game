@@ -147,10 +147,38 @@
         },
         {
           "do": "spawn_npc",
-          "id": "askers",
+          "id": "askers_1",
           "npc": "npc_a_mendicant",
           "model": "townsman_old",
-          "location": "loc_hastina_steps"
+          "location": "loc_hastina_steps_askers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "askers_2",
+          "npc": "npc_a_mendicant",
+          "model": "townsman_old",
+          "location": "loc_hastina_steps_askers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "askers_3",
+          "npc": "npc_a_mendicant",
+          "model": "townsman_old",
+          "location": "loc_hastina_steps_askers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "askers_4",
+          "npc": "npc_a_mendicant",
+          "model": "townsman_old",
+          "location": "loc_hastina_steps_askers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "askers_5",
+          "npc": "npc_a_mendicant",
+          "model": "townsman_old",
+          "location": "loc_hastina_steps_askers_two"
         },
         {
           "do": "spawn_npc",
@@ -189,6 +217,7 @@
           "target": "npc_a_mendicant",
           "count": 5,
           "params": {
+            "each_once": true,
             "verb": "calm",
             "count_in": "lined_up"
           }
@@ -263,6 +292,7 @@
       "id": "child_in_river",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "askers"},
         { "do": "spawn_npc", "id": "river_child", "npc": "npc_x_river_child", "model": "boy_child_lying", "location": "loc_hastina_child" },
         { "do": "start_timer", "timer": "child", "seconds": 70 },
         { "do": "start_timer", "timer": "child_fast", "seconds": 45 },

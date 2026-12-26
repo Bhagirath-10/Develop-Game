@@ -1018,6 +1018,13 @@
           "location": "loc_gandharva_grove"
         },
         {
+          "do": "spawn_npc",
+          "id": "chitrasena",
+          "npc": "npc_chitrasena",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
           "do": "play_cutscene",
           "conversation": "c_k_rescue"
         }

@@ -55,6 +55,9 @@ export class Radar {
   targetKm() {
     const wp = this.o.waypoint && this.o.waypoint(); if (wp) return { x: wp.x, y: wp.y, kind: 'waypoint' };
     const g = this.game(); if (!g || !g.hud) return null;
+    // (the goal whose words and metres stand on the screen comes first.  A goal that waits for another one has the newest mark: the line of the
+    // night raid led away from the drain, to the healers' tents of the goal one may leave, while the metres beside the words grew)
+    const own = g.hud.metresOf && g.hud.metresOf(), at = own && blipSpec(own.kind).route === 1 && g.blipPos(own); if (at) return { x: at.x, y: at.y, kind: own.kind };
     let best = null, rank = 1e9;
     for (const b of g.hud.blips.values()) {
       const r = blipSpec(b.kind).route; if (r === undefined || r >= rank) continue;

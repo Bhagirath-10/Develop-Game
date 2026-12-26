@@ -271,10 +271,31 @@
         },
         {
           "do": "spawn_npc",
-          "id": "drinkers",
+          "id": "drinkers_1",
           "npc": "npc_a_drinker",
           "model": "townsman_rough",
-          "location": "loc_virata_arena"
+          "location": "loc_virata_arena_rope"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drinkers_2",
+          "npc": "npc_a_drinker",
+          "model": "townsman_rough",
+          "location": "loc_virata_arena_rope"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drinkers_3",
+          "npc": "npc_a_drinker",
+          "model": "townsman_rough",
+          "location": "loc_virata_arena_rope_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drinkers_4",
+          "npc": "npc_a_drinker",
+          "model": "townsman_rough",
+          "location": "loc_virata_arena_rope_two"
         },
         {
           "do": "spawn_npc",
@@ -308,7 +329,7 @@
           "count": 4,
           "location": "loc_virata_arena",
           "radius_m": 60,
-          "params": { "verb": "calm", "count_in": "calmed", "struck_counter": "struck_drunks", "cut_to_m": 150 }
+          "params": { "each_once": true, "verb": "calm", "count_in": "calmed", "struck_counter": "struck_drunks", "cut_to_m": 150 }
         }
       ],
       "next": "the_cutpurse"
@@ -354,6 +375,7 @@
       "id": "the_bull",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "drinkers"},
         { "do": "spawn_npc", "id": "festival_bull", "npc": "npc_x_festival_bull", "model": "bull_festival", "location": "loc_virata_arena" },
         { "do": "set_npc_task", "id": "festival_bull", "task": "flee" },
         { "do": "play_dialogue", "conversation": "c_bull" }

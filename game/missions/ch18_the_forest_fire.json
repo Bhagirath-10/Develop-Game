@@ -124,7 +124,21 @@
         },
         {
           "do": "spawn_npc",
-          "id": "citizens",
+          "id": "citizens_1",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x40",
+          "location": "loc_hastinapura_west_gate_west"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "citizens_2",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x40",
+          "location": "loc_hastinapura_west_gate_west"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "citizens_3",
           "npc": "npc_a_townsman",
           "model": "mourning_citizens_x40",
           "location": "loc_hastinapura_west_gate_west"
@@ -189,6 +203,7 @@
           "target": "npc_a_townsman",
           "count": 3,
           "params": {
+            "each_once": true,
             "skill": "vak",
             "gentle": true
           }
