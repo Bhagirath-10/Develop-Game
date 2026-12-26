@@ -1,0 +1,68 @@
+[
+ {
+  "what": "he is found at the open places, on the ground, off trees and water",
+  "ok": true,
+  "d": [
+   {
+    "id": "loc_hastina_ghat",
+    "there": true,
+    "dist": 101.42,
+    "look": {
+     "off": 0,
+     "hs": [
+      -0.15,
+      -0.09,
+      0.03,
+      0.13,
+      0.15,
+      0.09,
+      -0.02,
+      -0.12
+     ],
+     "tree": false,
+     "water": 0,
+     "blip": true
+    },
+    "log": [
+     "stands at loc_hastina_ghat 101 m"
+    ]
+   },
+   {
+    "id": "loc_banyan_road_cutting",
+    "there": true,
+    "dist": 101.24,
+    "look": {
+     "off": 0,
+     "hs": [
+      0,
+      0,
+      0.01,
+      0,
+      0,
+      0,
+      -0.01,
+      0
+     ],
+     "tree": false,
+     "water": 0,
+     "blip": true
+    },
+    "log": [
+     "stands at loc_hastina_ghat 101 m",
+     "gone",
+     "stands at loc_hastina_ghat 1499 m",
+     "gone",
+     "stands at loc_banyan_road_cutting 101 m"
+    ]
+   }
+  ]
+ },
+ {
+  "what": "not one appeared before his eyes",
+  "ok": true,
+  "d": [
+   101.42,
+   101.24
+  ]
+ }
+]

@@ -1,0 +1,321 @@
+[
+ {
+  "what": "fire ahead: he stops before it, he is afraid, and says so",
+  "ok": true,
+  "d": {
+   "a": [
+    [
+     0.3,
+     "free",
+     1.6,
+     100,
+     3
+    ],
+    [
+     0.6,
+     "free",
+     1.39,
+     100,
+     7.1
+    ],
+    [
+     0.9,
+     "free",
+     0.76,
+     100,
+     12.1
+    ],
+    [
+     1.2,
+     "free",
+     0.13,
+     100,
+     17.8
+    ],
+    [
+     1.5,
+     "free",
+     0,
+     100,
+     23.7
+    ],
+    [
+     1.8,
+     "free",
+     0,
+     100,
+     29.7
+    ],
+    [
+     2.1,
+     "free",
+     0,
+     100,
+     35.7
+    ],
+    [
+     2.4,
+     "free",
+     0,
+     100,
+     41.7
+    ],
+    [
+     2.7,
+     "free",
+     0,
+     100,
+     47.7
+    ],
+    [
+     3.03,
+     "free",
+     0,
+     100,
+     54.3
+    ],
+    [
+     3.33,
+     "free",
+     0,
+     100,
+     60.3
+    ],
+    [
+     3.63,
+     "free",
+     0,
+     100,
+     66.3
+    ]
+   ],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "balk",
+    "ele_fire",
+    "warn",
+    "ele_warn"
+   ]
+  }
+ },
+ {
+  "what": "a calm hand: he settles",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "free",
+   "gait": 1,
+   "speed": 1.6,
+   "yaw": 0,
+   "stamina": 100,
+   "fear": 10.59,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 10.29,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "stands at test 7 m",
+    "s_ele_lend",
+    "gets on",
+    "ele_hello",
+    "sits",
+    "balk",
+    "ele_fire",
+    "warn",
+    "ele_warn",
+    "ele_hint",
+    "calm",
+    "calm",
+    "settled",
+    "ele_settled"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.344559230793273,
+    "y": 10.432899110737631
+   }
+  }
+ },
+ {
+  "what": "left in it he bolts",
+  "ok": true,
+  "d": {
+   "b": [
+    [
+     2.77,
+     "bolt",
+     3.08,
+     96.7,
+     130
+    ],
+    [
+     3.03,
+     "bolt",
+     3.83,
+     95.9,
+     130
+    ],
+    [
+     3.27,
+     "bolt",
+     4.48,
+     95.2,
+     130
+    ],
+    [
+     3.53,
+     "bolt",
+     5,
+     94.4,
+     130
+    ],
+    [
+     3.77,
+     "bolt",
+     5,
+     93.7,
+     130
+    ],
+    [
+     4.03,
+     "bolt",
+     5,
+     92.9,
+     130
+    ],
+    [
+     4.27,
+     "bolt",
+     5,
+     92.2,
+     130
+    ],
+    [
+     4.53,
+     "bolt",
+     5,
+     91.4,
+     130
+    ]
+   ],
+   "y0": 0,
+   "yaw": -1.37
+  }
+ },
+ {
+  "what": "and after some seconds he stands and listens again",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "free",
+   "gait": 0,
+   "speed": 0,
+   "yaw": 2.85,
+   "stamina": 98.5,
+   "fear": 17.2,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 13.48,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "ele_warn",
+    "ele_hint",
+    "calm",
+    "calm",
+    "settled",
+    "ele_settled",
+    "warn",
+    "ele_warn",
+    "balk",
+    "ele_fire",
+    "bolt",
+    "ele_bolt",
+    "spent",
+    "ele_spent"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.329950250106148,
+    "y": 10.441347298858519
+   }
+  }
+ },
+ {
+  "what": "tired and pressed three times: he will not go",
+  "ok": true,
+  "d": {
+   "off": false,
+   "there": true,
+   "place": "test",
+   "on": true,
+   "climb": null,
+   "near": false,
+   "dist": 0,
+   "mode": "refuse",
+   "gait": 0,
+   "speed": 3.29,
+   "yaw": 2.85,
+   "stamina": 20.52,
+   "fear": 33,
+   "uneasy": false,
+   "keeper": {
+    "loaded": true,
+    "d": 15.29,
+    "task": null
+   },
+   "left": false,
+   "hits": [],
+   "log": [
+    "warn",
+    "ele_warn",
+    "balk",
+    "ele_fire",
+    "bolt",
+    "ele_bolt",
+    "spent",
+    "ele_spent",
+    "no tired",
+    "ele_tired",
+    "no tired",
+    "no tired",
+    "refuse",
+    "ele_refuse"
+   ],
+   "fled": 0,
+   "sign": false,
+   "no": [],
+   "km": {
+    "x": 9.334250892802606,
+    "y": 10.455433349403508
+   }
+  }
+ }
+]
