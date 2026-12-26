@@ -252,6 +252,20 @@
       ],
       "objectives": [
         {
+          "id": "footmen",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_k.o.footmen",
+            "en": "Hold the door: turn back the footmen (7).",
+            "hi": "द्वार थामे रहो: पैदल सैनिकों को लौटाओ (7)।"
+          },
+          "target": "obj_pandava_foot",
+          "count": 7,
+          "params": {
+            "strikes_at_once": 2
+          }
+        },
+        {
           "id": "hold",
           "type": "defend",
           "hud": {
@@ -262,21 +276,8 @@
           "location": "loc_chakravyuha_mouth",
           "radius_m": 15,
           "params": {
+            "until_objective": "satyaki_driver",
             "seconds": 150
-          }
-        },
-        {
-          "id": "footmen",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch15_outside_the_wheel_k.o.footmen",
-            "en": "Turn back the footmen who follow the chariots (7).",
-            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (7)।"
-          },
-          "target": "obj_pandava_foot",
-          "count": 7,
-          "params": {
-            "strikes_at_once": 2
           }
         },
         {

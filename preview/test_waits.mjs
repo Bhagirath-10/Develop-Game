@@ -35,6 +35,29 @@ const TIMED = /^(defend|survive)$/, EMPTY = 22, BESIDE = /^(escort|follow|collec
 const ALONE = {
   'ch14_the_grandsires_secret_p/day9/hold': 'the grandsire\'s arrows strike him all the time (measured: never 10 s without a blow or a word)',
 };
+// ---- a hold ends with its fight.  A "defend" or "survive" of more than 20 s beside a fight of the same stage that ends (a defeat goal with its number
+// of men) went on by the clock when the last man was down: he stood there 45 to 245 s with nobody left to fight.  Such a goal is over with the fight:
+// params.until_objective names a goal of its stage (the last who comes, an optional one too: his medal must still be to be had); only "defend" reads
+// it.  Its seconds stay, as the longest it can last.  FIRST_PLAY: these are played again with test_side_late.mjs, which measures the empty time; what is red there is
+// cured (a note tells when one has it now), CLOCK: the clock is meant.
+const ENDS = 20, CLOCK = {
+  'ch12_deed_herds_of_matsya/stampede/drums_now': 'the herd runs back through the riders for so long',
+  'ch13_the_mother_at_the_river/the_bank/petitioners': 'Karna prays, and the men who ask of him come all the while',
+  'ch15_the_elephant_screen_p/elephant/survive_charge': 'the elephant is no foe of the fight, he rages on',
+};
+const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch02_crowd_guard/both_sides/hold_again', 'ch03_karnas_charge/the_roofs/hold_car', 'ch03_march_of_the_levy/night_raid/save_carts', 'ch03_march_of_the_levy/second_wave/carts_again',
+  'ch03_the_second_assault/the_flank/keep_line', 'ch04_purochanas_mule_car/closed_mouths/keep_car', 'ch05_karna_at_the_bow/the_wheel_men/keep_horses', 'ch06_race_of_the_new_city/ashus_grooms/keep_chariot', 'ch07_deed_captive_kings/hold_the_door/hold',
+  'ch11_kirmiras_road_p/hold_the_carts/defend_carts', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch13_sanjayas_embassy_k/night_road/chariot_safe', 'ch13_sanjayas_embassy_p/the_crowd/protect', 'ch13_sanjayas_embassy_p/dawn_road/chariot_safe',
+  'ch13_the_camp_ditches_p/bank_slip/bank_slip_hold', 'ch13_the_envoys_road_k/river_toughs/river_toughs_hold', 'ch14_linen_for_the_field/the_door/the_door_hold', 'ch14_the_eighth_day_k/gap/gap_hold', 'ch14_the_first_morning_k/the_line/the_line_hold',
+  'ch14_the_first_morning_p/breach/breach_hold', 'ch14_the_healers_for_the_grandsire/the_rush/the_rush_hold', 'ch15_ashvatthama_is_dead_p/elephant/path', 'ch15_outside_the_wheel_k/mace/mace_hold', 'ch15_the_elephant_screen_p/hold_gap/hold',
+  'ch16_the_arrow_carrier_k/cart_fire/cart_fire_hold', 'ch16_the_road_of_the_women/raid/raid_hold', 'ch16_the_search_at_the_lake_k/last_stand/last_stand_hold', 'ch16_water_for_the_womens_tents/jars/jars_hold',
+  'ch17_the_blind_kings_road_k/road_bandits/road_bandits_hold', 'ch17_the_last_chariot/strippers/strippers_hold', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold', 'ch18_the_old_kings_gifts/grabbers/grabbers_hold', 'side_w_nishada_boy/brawl/keep_boy_back']);
+const byClock = new Set(); let ended = 0; function endsWithFight(m, st, o, s) {
+  if (!TIMED.test(o.type) || o.optional) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = P(o, 'until_objective'), all = st.objectives || [];
+  if (u && o.type !== 'defend') fail(`${at}: ${o.type} does not read until_objective, only defend does`); if (u && !all.some((x) => x !== o && x.id === u)) fail(`${at}: until_objective "${u}" is no goal of its stage`);
+  const fights = all.filter((x) => x.type === 'defeat' && !x.optional && P(x, 'after') === P(o, 'after')); if (!(s > ENDS) || !fights.length) return; if (u && o.type === 'defend') { ended++; return; }
+  byClock.add(at); if (!CLOCK[at] && !FIRST_PLAY.has(at)) fail(`${at}: ${s} s by the clock beside the fight "${fights[0].id}": when the last man is down nobody is left (params.until_objective, or a name with its reason)`);
+}
 const held = []; function timed(m, st, o, s, C) {
   if (!TIMED.test(o.type) || o.optional || !s) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, talk = Math.max(...['en', 'hi'].map((g) => [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].reduce((x, c) => x + spoken(C.get(c), g), 0) + (st.objectives || []).filter((x) => x !== o && x.type === 'watch_cutscene' && (P(x, 'during') || !P(x, 'after'))).reduce((q, x) => q + spoken(C.get(P(x, 'conversation')), g), 0)));
   const tasks = new Map(); for (const a of [...(m.stages || []).slice(0, m.stages.indexOf(st)).flatMap((x) => x.on_enter || []), ...(st.on_enter || [])]) { if (a.do === 'spawn_npc') tasks.set(a.id, a.task || null); if (a.do === 'set_npc_task') tasks.set(a.id, a.task); if (a.do === 'despawn') tasks.delete(a.id); }
@@ -55,7 +78,7 @@ const spoken = (c, g) => (c ? c.lines.reduce((s, l) => s + subtitlePages((l.text
 for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), C = new Map((m.dialogue || []).map((c) => [c.id, c])), P = (o, k) => (o.params || {})[k], T = new Map(); for (const st of m.stages || []) for (const a of [...(st.on_enter || []), ...(st.on_exit || [])]) if (a.do === 'start_timer') T.set(a.timer, a.seconds);          // (a wait "until_timer": found at once, he stood by the garland seller for 59 s)
   for (const st of m.stages || []) for (const o of st.objectives || []) {
-    const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait') timed(m, st, o, s, C); if (o.type !== 'wait' || o.optional || !s) continue; n++;
+    const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait') { timed(m, st, o, s, C); endsWithFight(m, st, o, s || Number(T.get(P(o, 'until'))) || 0); } if (o.type !== 'wait' || o.optional || !s) continue; n++;
     const at = `${m.id}/${st.id}/${o.id}`, one = (g) => {
       const id = (x) => P(x, 'conversation') ?? x.target, during = (st.objectives || []).filter((x) => /^(watch_cutscene|choose)$/.test(x.type) && P(x, 'during')), first = [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].filter((c) => !during.some((x) => id(x) === c));
       let t = first.reduce((x, c) => x + spoken(C.get(c), g), 0); const behind = P(o, 'after') && queued(st, P(o, 'after')); if (behind) t = behind.reduce((x, c) => x + spoken(C.get(c), g), 0); const talks = (P(o, 'after') && !behind) || !t ? [] : [[0, t]]; if (P(o, 'after') && !behind) t = 0;
@@ -68,7 +91,8 @@ for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
   }
 }
 for (const k of [...Object.keys(QUIET), ...Object.keys(OPEN), ...Object.keys(LIMIT)]) if (!quiet.has(k)) fail(`${k} is no longer a quiet wait: take it off the list`);
+for (const k of [...Object.keys(CLOCK), ...FIRST_PLAY]) if (!byClock.has(k)) console.log(`note: ${k} no longer lasts by the clock beside a fight: take it off the list`); if (ended + byClock.size < 40) fail(`only ${ended + byClock.size} holds beside a fight looked at`);
 for (const k of Object.keys(ALONE)) if (!alone.has(k)) fail(`${k} has something in it now: take it off the list`); if (held.length < 100) fail(`only ${held.length} goals of defend and survive looked at`);
 if (n < 60) fail(`only ${n} waits looked at`);
 if (process.env.LIST) for (const x of held) console.log(x); if (process.env.LIST) for (const x of rows) console.log(`${x.at} | ${x.s} s | spoken ${x.words} | silent at a stretch ${x.silence} | ${QUIET[x.at] ? 'quiet: ' + QUIET[x.at] : x.why}${x.talk_after ? ` | the talk is ${x.talk_after} s longer than the wait` : ''}`);
-console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} waits, ${held.length} goals to hold, ${Object.keys(QUIET).length} quiet ones by name, ${Object.keys(OPEN).length} open`); process.exit(bad ? 1 : 0);
+console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} waits, ${held.length} goals to hold, ${ended} of them over with their fight and ${byClock.size} by the clock (${FIRST_PLAY.size} to be played again), ${Object.keys(QUIET).length} quiet ones by name, ${Object.keys(OPEN).length} open`); process.exit(bad ? 1 : 0);

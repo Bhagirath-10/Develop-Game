@@ -247,6 +247,7 @@
           },
           "target": "obj_horse_string",
           "params": {
+            "until_objective": "drive",
             "seconds": 90,
             "loose_counter": "horses_loose"
           }

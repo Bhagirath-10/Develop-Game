@@ -174,46 +174,53 @@
         {
           "do": "despawn",
           "id": "shalya"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch16_the_search_at_the_lake_k.hint.wounded",
+            "en": "Lead a wounded man to the mark before the last rider falls.",
+            "hi": "आख़िरी सवार के गिरने से पहले एक घायल को निशान तक ले जाओ।"
+          }
         }
       ],
       "objectives": [
         {
+          "id": "pursuers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.pursuers",
+            "en": "The army breaks. Turn back the horsemen riding down the runners (6).",
+            "hi": "सेना टूटती है। भागते लोगों को रौंदते घुड़सवारों को लौटाओ (6)।"
+          },
+          "target": "npc_s_cavalry",
+          "count": 6
+        },
+        {
           "id": "rout",
-          "type": "survive",
+          "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.rout",
             "en": "The army breaks. Get your patti off the field alive.",
             "hi": "सेना टूटती है। अपनी पत्ति को जीवित मैदान से निकालो।"
           },
           "params": {
+            "until_objective": "pursuers",
             "seconds": 90
           }
-        },
-        {
-          "id": "pursuers",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch16_the_search_at_the_lake_k.o.pursuers",
-            "en": "Turn back the Pandava horsemen riding down the runners (6).",
-            "hi": "भागते लोगों को रौंदते पांडव घुड़सवारों को लौटाओ (6)।"
-          },
-          "target": "npc_s_cavalry",
-          "count": 6
         },
         {
           "id": "drag",
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.drag",
-            "en": "Optional: drag a wounded man along.",
-            "hi": "वैकल्पिक: एक घायल को साथ घसीट लाओ।"
+            "en": "Optional: lead a wounded man to the mark before the last rider falls.",
+            "hi": "वैकल्पिक: आख़िरी सवार के गिरने से पहले एक घायल को निशान तक ले जाओ।"
           },
           "target": "npc_s_padati",
-          "location": "loc_dvaipayana_lake",
-          "optional": true,
-          "params": {
-            "cut_to_m": 183
-          }
+          "location": "loc_water_row_near",
+          "radius_m": 8,
+          "optional": true
         }
       ],
       "on_exit": [

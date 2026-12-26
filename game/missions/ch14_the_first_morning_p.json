@@ -406,7 +406,8 @@
           "id": "obj_kuru_standard",
           "npc": "npc_x_kuru_standard_bearer",
           "model": "soldier",
-          "location": "loc_kurukshetra_middle"
+          "location": "loc_kurukshetra_middle",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -439,6 +440,7 @@
           "location": "loc_vajra_slot_p",
           "radius_m": 40,
           "params": {
+            "until_objective": "standard",
             "seconds": 120,
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
@@ -454,7 +456,11 @@
           },
           "target": "obj_kuru_standard",
           "count": 1,
-          "optional": true
+          "optional": true,
+          "params": {
+            "comes_after_felled": 10,
+            "comes_side_m": 18
+          }
         }
       ],
       "next": "pressure"

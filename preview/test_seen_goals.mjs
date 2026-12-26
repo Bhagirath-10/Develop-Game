@@ -31,6 +31,12 @@ const LEFT = {
   'ch17_deed_night_raid/p_gate_watch/pushed': 'the raid is rebuilt on another branch (fix/night-raid), this goal goes with it',
   'ch03_word_to_hastinapura/the_trade/fresh_horses': later + ': ten seconds under the talk with the horse dealer',
   'side_w_horse_trader/the_road/wolves': later + ': the wolves come while he drives, and the line says only "Drive"',
+  'ch03_the_new_border/ambush/guard_carts': fight,
+  'ch11_the_sindhu_kings_raid/p_battle/guard_priest': fight,
+  'ch13_prep_fresh_horses/night_drive/keep_string': fight,
+  'ch15_ashvatthama_is_dead_k/dawn/wheels': fight,
+  'ch15_outside_the_wheel_p/the_wall/push': fight,
+  'ch16_the_search_at_the_lake_k/the_rout/rout': fight,
 };
 const m2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*1000, P=(o,k)=>(o.params||{})[k];
 // one stage from its start to its end: { t, shown: goal -> s its line stood first on the screen, done, forced }
