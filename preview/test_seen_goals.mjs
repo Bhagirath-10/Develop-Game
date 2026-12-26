@@ -126,13 +126,25 @@ function countsEarly(m, st) {
     if (!P(o, 'after') && (what.length ? before.length : work.length)) early.push({ at: `${m.id}/${st.id}/${o.id}`, what: [...what, ...far].join(', '), first: before[0] });
   }
 }
+// A fight at the end of a way that has not begun yet.  A defeat goal sets its men down 20 m before the player as it begins, if they are more than 150 m
+// off: begun with the stage they stood where he fixed his torches, and he came to the field 900 m further and had to go back.  Such a fight waits for the
+// way (params.after), and its men have no order to fight before (mission_twists.js gives it): one shot from afar would not count, and nobody be left.
+const wrongEnd = [];
+function fightAtTheEnd(m, st) {
+  const O = st.objectives || [], where = {}, order = {}; for (const a of st.on_enter || []) if (a.do === 'spawn_npc') for (const k of [a.id, a.npc]) { where[k] = a.location; order[k] = a.task; }
+  for (const o of O) if (o.type === 'defeat') {
+    const way = O.find((x) => P(x, 'after') && P(x, 'after') !== o.id && x.location && x.location === where[o.target]);
+    if (way && !P(o, 'after')) wrongEnd.push(`${m.id}/${st.id}/${o.id}: its men stand at the end of "${way.id}", which waits, and are set down beside him at once: params.after`);
+    if (P(o, 'after') && order[o.target] === 'fight_player') wrongEnd.push(`${m.id}/${st.id}/${o.id}: its men can be struck down before their goal begins, and do not count: no task fight_player`);
+  }
+}
 // (a goal of three seconds, "He runs! After him!", is read as long as it lasts)
 const rows = [], unread = (r) => r.worst != null && r.worst < Math.min(SEEN_S, r.s - 0.5); let stages = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), S = new Map(m.stages.map((s) => [s.id, s])), ways = (s) => [typeof s.next === 'string' ? s.next : null, ...(Array.isArray(s.next) ? s.next : s.branches || []).map((b) => b.goto)].filter((x) => x && S.has(x));
   const before = new Map([[m.start_stage, []]]), q = [m.start_stage]; while (q.length) { const a = q.shift(); for (const b of ways(S.get(a))) if (!before.has(b)) { before.set(b, [...before.get(a), S.get(a)]); q.push(b); } }
   for (const st of m.stages) {
-    sharedFights(m, st, before.get(st.id) || []); countsEarly(m, st);
+    sharedFights(m, st, before.get(st.id) || []); countsEarly(m, st); fightAtTheEnd(m, st);
     const timed = (st.objectives || []).filter((o) => /^(wait|defend|survive)$/.test(o.type) && !o.optional && Number(o.time_limit_s || P(o, 'seconds')) > 0 && (o.hud || {}).en); if (!timed.length) continue; stages++;
     const chain = before.get(st.id) || []; let from = null;
     for (const s of chain) for (const o of s.objectives || []) if (!o.optional) { const l = o.location || (/^loc_/.test(o.target || '') ? o.target : null); if (l && LOC[l]) from = { x: LOC[l][0], y: LOC[l][1] }; }
@@ -148,6 +160,7 @@ for (const r of rows) {
 }
 for (const { at, a, b, both } of shared) { const n = (o) => o.count || 1; if (process.env.LIST) console.log(`${at}: ${a.id} (${n(a)}) and ${b.id} (${n(b)}) are for the same men: ${both.join(', ')}`); if (n(a) < n(b)) fail(`${at}: "${a.id}" (${n(a)}) stands before "${b.id}" (${n(b)}) and both are for ${both.join(', ')}: he falls for the first, and the second can never be ended`); }
 for (const { at, what, first } of early) if (!FAIR[at]) fail(`${at}: it counts (${what}) from the stage's first second, while "${(first.hud || {}).en}" stands on the screen: params.after`);
+for (const w of wrongEnd) fail(w);
 for (const k of Object.keys(FAIR)) if (!early.some((x) => x.at === k)) fail(`${k} does not count too early any more: take it off FAIR`); if (placed < 60) fail(`only ${placed} goals found that count a distance or a halt`);
 for (const k of Object.keys(LEFT)) { const r = rows.find((x) => x.at === k); if (!r) console.log(`note: LEFT names ${k}, and there is no such goal any more`); else if (!unread(r)) fail(`${k} is seen again (${words(r)}): take it off LEFT`); }
 const open = rows.filter((r) => r.worst == null).length; if (rows.length < 100) fail(`only ${rows.length} timed goals found`);
