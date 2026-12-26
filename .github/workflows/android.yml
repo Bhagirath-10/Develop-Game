@@ -7,7 +7,7 @@
 # mission tests passed, so to build an APK on demand, start "Review preview" by hand. preview/mobile_pack.mjs then makes the
 # phone copy of that page (simplified characters, meshopt models, WebP textures: about 30 MB instead of 300), and
 # preview/pack_split.mjs splits it (doc 18 MO4): the first pack (the cold open, chapter 1 and the town round the school,
-# an APK near 18 MB) goes into the app; the rest (the other tiles, characters, props and animals) into packs the app
+# an APK near 19 MB) goes into the app; the rest (the other tiles, characters, props and animals) into packs the app
 # downloads once, in the background, on first play, from this repository's release android-preview (uploaded with the
 # APK; android/ ContentPacks.java). Output: the artifact rathayuga-preview-android (an APK signed with the runner's
 # debug key: install it by side-loading; uninstall the old one first, as each run signs with a new key) and the

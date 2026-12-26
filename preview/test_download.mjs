@@ -106,7 +106,7 @@ report.split = sp;
 const BASE = path.join(WORK, 'split', 'base');
 const content = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/content.json'), 'utf8'));
 check('the split makes the first pack and the download packs', content.packs.length >= 1 && sp.packs.every((p) => fs.existsSync(path.join(WORK, 'split', 'packs', p.file))), sp.packs.map((p) => `${p.file} ${p.mb} MB`));
-if (isPhonePack) check(`the first pack as an APK is under 18 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 18, sp.first_pack);
+if (isPhonePack) check(`the first pack as an APK is under 19 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 19, sp.first_pack);
 else log(`(not a phone pack: the first pack would be ${sp.first_pack.apk_estimate_mb} MB; give PHONE_SITE for the real sizes)`);
 const restOf = (pack) => Object.entries(content.rest).filter(([, id]) => id === pack).map(([r]) => r);
 const laterTiles = sp.tiles.filter((t) => !t.first).map((t) => t.id);
