@@ -232,19 +232,21 @@ export class Witnesses {
       const s = a.kind === 'walker' ? a.ref.tl : null;
       if (left < 2 || (s && !s.walking && left < 4)) { this.arrive(r); continue; }
       if (s && s.mode !== 'report') { this.end(r, 'stopped'); continue; }           // the street took him (should not happen)
-      // stuck: no way on for 3 s -> a new way from here; again and again (or far too long) -> he gets there all the same
+      // stuck: no way on for 3 s -> a new way from here; again and again (or far too long) -> late()
       r.stuckT += dt;
       if (r.stuckT > 3) {
         const moved = fd(p, r.lastP); r.lastP.copy(p); r.stuckT = 0;
         if (moved < 1 || (s && !s.walking)) {
           r.replans++;
-          if (r.replans > 3 || !this.replan(r, p, post)) { this.arrive(r); continue; }
+          if (r.replans > 3 || !this.replan(r, p, post)) { this.late(r, left); continue; }
         }
       }
-      if (r.t > r.eta * 3 + 10) { this.arrive(r); continue; }
+      if (r.t > r.eta * 3 + 10) { this.late(r, left); continue; }          // (far too long: he turns in a yard and finds no way out)
     }
     if ((this.blipT -= dt) <= 0) this.drawBlips();
   }
+  // he finds no way: near the watch they hear him, else he gives up (doc 21 F6)
+  late(r, left) { if (left < 15) this.arrive(r); else { this.log.push('gave up'); this.end(r, 'stuck'); } }
   replan(r, p, post) {
     if (r.a.kind !== 'walker') return true;            // (sys.step goes straight on when stuck)
     const T = this.town(); const s = r.a.ref.tl; if (!T || !s) return false;
