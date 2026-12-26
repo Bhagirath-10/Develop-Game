@@ -434,8 +434,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.keep_slot",
-            "en": "Stay with your prong. Do not chase into the dust.",
-            "hi": "अपनी नोक के साथ रहो। धूल में पीछा मत करो।"
+            "en": "Stay with your prong. Last comes their standard-bearer: bring him down.",
+            "hi": "अपनी नोक के साथ रहो। अंत में उनका ध्वजवाहक आता है: उसे गिराओ।"
           },
           "location": "loc_vajra_slot_p",
           "radius_m": 40,
