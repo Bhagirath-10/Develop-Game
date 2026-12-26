@@ -261,7 +261,7 @@ def head_landmarks(body):
     return dict(co=co, brow=cen(('DEF-brow.T.',)), lip=cen(('DEF-lip.T.',)), ear=cen(('DEF-ear.L',)), top=co[hd][:, 2].max(),
                 front=co[hd][:, 1].min(), back=co[hd][:, 1].max())
 
-def scalp_group_mpfb(body, rig, name='hair_Caucasian'):
+def scalp_group_mpfb(body, rig, name='hair_Caucasian', cid=None, years=30.0, female=False):
     """Scalp density group with a natural hairline: forehead line above the brows, temples, short sideburns in front
     of the ears, above the ears, and down to the nape at the back."""
     import numpy as np
@@ -273,15 +273,25 @@ def scalp_group_mpfb(body, rig, name='hair_Caucasian'):
     ax = np.abs(x)
     # hairline height as a function of y (front to back) and x (temples recede a little)
     front_line = bz + 0.052 + 0.012 * _ss(0.025, 0.06, ax)              # forehead, higher at the temples
+    if cid and not female:
+        # every man his own hairline (it was one straight edge, like a cap's): a point in the middle or a round forehead,
+        # corners that go back with the years, and the edge a little uneven
+        import hashlib
+        r = np.random.default_rng(int(hashlib.md5(('hairline:' + cid).encode()).hexdigest()[:12], 16)); u = r.random
+        peak, corner = 0.010 * u() ** 1.5, 0.006 + 0.010 * u() + 0.022 * min(1.0, max(0.0, (years - 28) / 35)) * (0.4 + 0.6 * u())
+        front_line = bz + 0.054 + 0.008 * u() - peak * np.exp(-(x / 0.014) ** 2) + corner * np.exp(-((ax - 0.046) / 0.016) ** 2) + 0.004 * _ss(0.02, 0.06, ax)
+        if years < 16: front_line = bz + 0.043 + 0.005 * u() - 0.4 * peak * np.exp(-(x / 0.014) ** 2)          # a child's is low and round
+        front_line += 0.0022 * np.sin(x * 420 + 6 * u()) + 0.0016 * np.sin(x * 910 + 6 * u())
     side_line = ez - 0.005                                              # sideburns reach about mid-ear
-    t = _ss(ey - 0.055, ey - 0.030, y)                                  # 0 in front of the temple, 1 at the ear
+    f_ = 0.012 if years < 16 else 0.0
+    t = _ss(ey - 0.055 - f_, ey - 0.030 - f_, y)                                  # 0 in front of the temple, 1 at the ear
     line = front_line * (1 - t) + side_line * t
     over_ear = (y > ey - 0.032) & (y < ey + 0.028)
     line = np.where(over_ear, np.maximum(line, ez + 0.040 - 0.040 * _ss(ey + 0.005, ey + 0.028, y)), line)
     back = _ss(ey + 0.010, ey + 0.045, y)
     line = line * (1 - back) + (lz - 0.005) * back                      # nape at the back
     w = _ss(line - 0.002, line + 0.010, z) * _ss(0.2, 0.6, head) * (1 - _ss(0.15, 0.4, face)) * (1 - _ss(0.1, 0.3, ears))
-    w *= (1 - _ss(0.08, 0.15, ax + 0.06 * (y < ey - 0.02)))           # nothing on the cheek side of the face
+    w *= (1 - _ss(0.08, 0.15, ax + (0.025 if years < 16 else 0.06) * (y < ey - 0.02)))           # nothing on the cheek side of the face
     vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
     idx = np.nonzero(w > 0.02)[0]
     for i in idx: vg.add([int(i)], float(w[i]), 'REPLACE')
@@ -581,17 +591,27 @@ def _scalp_paths(body, rig, co, tris, bvh, hf, targets_fn, n, seg, rng, vol=0.01
     P[:, 0] = R
     return R, P
 
-def _jasmine(points, dirs, name, rng, size=0.0042, col=(0.80, 0.78, 0.66)):
-    """A string of jasmine buds (a gajra): small white elongated buds at the given points, pointing along dirs."""
+def _jasmine(points, dirs, name, rng, size=0.0075, col=(0.80, 0.78, 0.66), outs=None):
+    """A garland of jasmine (a gajra): open five-petalled blossoms and round buds between them, close together on a string,
+    turned outwards (outs) from the hair.  (Buds of two millimetres looked like a tangled wire from two steps away.)"""
     import numpy as np, bmesh
-    bm = bmesh.new()
-    for p, d in zip(points, dirs):
-        d = np.asarray(d, float); d /= max(np.linalg.norm(d), 1e-9)
-        s = size * rng.uniform(0.8, 1.15)
-        g = bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
-        q = mathutils.Vector((0, 0, 1)).rotation_difference(mathutils.Vector(d))
-        M = mathutils.Matrix.Translation(mathutils.Vector(p)) @ q.to_matrix().to_4x4() @ mathutils.Matrix.Diagonal((s * 0.55, s * 0.55, s, 1))
-        bmesh.ops.transform(bm, matrix=M, verts=g['verts'])
+    bm = bmesh.new(); unit = lambda v: v / max(np.linalg.norm(v), 1e-9)
+    for i, (p, d) in enumerate(zip(points, dirs)):
+        p = np.asarray(p, float); d = unit(np.asarray(d, float)); s = size * rng.uniform(0.85, 1.15)
+        o = unit(np.asarray(outs[i], float) + rng.normal(0, 0.25, 3)) if outs is not None else d
+        if i % 3 == 2:                                                        # a bud
+            g = bmesh.ops.create_uvsphere(bm, u_segments=6, v_segments=4, radius=1.0)
+            q = mathutils.Vector((0, 0, 1)).rotation_difference(mathutils.Vector(o))
+            M = mathutils.Matrix.Translation(mathutils.Vector(p)) @ q.to_matrix().to_4x4() @ mathutils.Matrix.Diagonal((s * 0.55, s * 0.55, s * 0.9, 1))
+            bmesh.ops.transform(bm, matrix=M, verts=g['verts']); continue
+        a = unit(np.cross(o, d if abs(o @ d) < 0.9 else np.array([0.3, 0.5, 0.8]))); b = np.cross(o, a); t0 = rng.uniform(0, 6.28); c = p + o * s * 0.25
+        at = lambda r, t, h: bm.verts.new(tuple(c + (a * np.cos(t) + b * np.sin(t)) * r * s + o * h * s))
+        mid = at(0, 0, 0)
+        for k in range(5):                                                    # petals: narrow at the middle, wide, a round tip, a little cupped
+            t = t0 + 2 * np.pi * k / 5
+            v = [at(0.75, t - 0.50, 0.22), at(1.25, t - 0.20, 0.42), at(1.25, t + 0.20, 0.42), at(0.75, t + 0.50, 0.22)]
+            bm.faces.new((mid, v[0], v[1], v[2], v[3]))
+            w = [bm.verts.new(tuple(np.array(x.co) - o * 0.0012)) for x in [mid] + v]; bm.faces.new(tuple(reversed(w)))      # (its back: the game draws one side)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for pl in me.polygons: pl.use_smooth = True
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
@@ -705,7 +725,8 @@ def long_hair(body, rig, kind='bun', color=None, grey=0.0, flowers=False, seed=5
             pts = [B - ax_ * 0.004 + (np.cos(a) * e1 + np.sin(a) * e2) * rf + rng.normal(0, 0.0015, 3) for a in ang]
             dirs = [-(np.sin(a) * e1) + np.cos(a) * e2 + rng.normal(0, 0.4, 3) for a in ang]
             pts2 = [B - ax_ * 0.0 + (np.cos(a) * e1 + np.sin(a) * e2) * (rf + 0.006) + ax_ * 0.006 + rng.normal(0, 0.0015, 3) for a in ang + np.pi / K]
-            obs.append(_jasmine(pts + pts2, dirs + dirs, 'gajra', rng))
+            outs = [np.cos(a) * e1 + np.sin(a) * e2 for a in ang]
+            obs.append(_jasmine(pts + pts2, dirs + dirs, 'gajra', rng, outs=outs + [o_ + ax_ * 0.8 for o_ in outs]))
     elif kind in ('braid', 'braid_front'):
         front = kind == 'braid_front'
         if front:
@@ -768,13 +789,14 @@ def long_hair(body, rig, kind='bun', color=None, grey=0.0, flowers=False, seed=5
             ring = [C[i] + (Lt[i] * math.cos(a) + Dp[i] * math.sin(a)) * rr_ for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
             obs.append(_tie(ring, 0.0016, 'braid_tie', col=(0.40, 0.05, 0.02) if not flowers else (0.55, 0.36, 0.06)))
         if flowers:                                   # jasmine wound round the top of the braid and round the gathered hair
-            pts, dirs = [], []
+            pts, dirs, outs = [], [], []
             for j in range(64):
                 f = j / 63; sv = 0.03 + f * 0.10; i = min(int(np.searchsorted(s, sv)), len(C) - 1)
                 a = f * 2 * np.pi * 3.2
                 pts.append(C[i] + (Lt[i] * math.cos(a) + Dp[i] * math.sin(a)) * (width[i] * 0.55 + 0.003))
+                outs.append(Lt[i] * math.cos(a) + Dp[i] * math.sin(a))
                 dirs.append(Tn[i] + rng.normal(0, 0.3, 3))
-            obs.append(_jasmine(pts, dirs, 'gajra', rng))
+            obs.append(_jasmine(pts, dirs, 'gajra', rng, outs=outs))
     elif kind == 'loose':
         Lh = length or 0.50
         def tgt(R):
