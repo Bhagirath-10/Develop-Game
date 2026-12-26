@@ -274,7 +274,7 @@
           },
           "target": "obj_gift_carts",
           "location": "loc_ganga_rites_meadow",
-          "radius_m": 8,
+          "radius_m": 10,
           "params": {
             "cut_to_m": 183
           }
@@ -320,9 +320,15 @@
           "seconds": 75
         },
         {
-          "do": "set_npc_task",
+          "do": "despawn",
+          "id": "treasurer"
+        },
+        {
+          "do": "spawn_npc",
           "id": "treasurer",
-          "task": "follow_player"
+          "npc": "npc_x_old_treasurer",
+          "model": "minister_old",
+          "location": "loc_ganga_rites_meadow_side"
         },
         {
           "do": "play_dialogue",

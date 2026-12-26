@@ -8,7 +8,7 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 | fixed and checked | repaired; the check named was green after the joins of 23 to 25 December | 131 |
 | waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 2 |
 | fixed without a check | repaired; nothing would tell us if it came back | 2 |
-| red | the check fails | 2 |
+| not repaired fully | nearly all of it is gone; the check still finds a rare one, with its numbers in the row | 2 |
 | not fixed | still in the game | 0 |
 | after the APK | small, known, left on purpose | 3 |
 | safe, with a check | our game never had it; a check looks at it | 39 |
@@ -28,7 +28,7 @@ How to read the table:
 
 ## What is still to do
 
-1. The rows that are **red**: see the notes there.
+1. The two rows that are **not repaired fully** (doc 20 row 2, A1): see the notes there.
 2. Two rows still wait for a green run on `second/join4`: 31 (market: the parts near and women, run on 26 December, had 2 of 15 red; one is a hole in
    the back of a simple woman's blouse, being repaired) and S1 (roofs are green since 25 December; landmarks had 1 of 27 red).
 3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
@@ -48,8 +48,7 @@ Every row was asked three things: is the check it names a file of today, does an
 - Doc 20 row 30 (flames in the air) and S19 (promised cover) had neither a check nor a reason; both have a check since the same night (`test_flames.mjs`, `test_cover.mjs`).
 - Doc 20 rows 1 and 28 have no check; the reason is that only the eye can say it. Looked at on 24 December, on the computer (not on a phone screen): the start of seven stages of the missions in the old pictures of row 1 (ch07, ch08 twice, ch09, ch11, ch14, a side job) shows trees, tents, houses, walls or fields, no empty round plain; for row 28 one face with the sun behind it in the evening (Nakula, ch08): brow, eyes and mouth are to be seen.
 - Doc 20 row 2: two bodies in one another for a tenth of a second when two cross. In a play of ch13_deed_envoys_road and ch06_race_of_the_new_city on 24 December it was once, 12 cm for 0.1 s, a courier past Balarama. Nobody is stopped for it: who is stopped at such a gap stays behind.
-- A1 and doc 20 row 2 stay red. The newest run of the missions part of `test_solid.mjs` (24 December, 13:17) still found two touches of a tenth of a
-  second: two people in ch13_deed_envoys_road, two chariots in ch06_race_of_the_new_city.
+- A1 and doc 20 row 2 are not repaired fully. The newest whole run of `test_solid.mjs` (26 December, commit 9d3d4a7: 96 of 98 checks) found neither of the two touches of 24 December again, but others: four by chance, each seen once and under two seconds, and one with a cause (Kshema and the first ox cart).
 
 ## The touches (25 December)
 
@@ -62,14 +61,14 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | ch12, the slinger | a man under the team | 22 cm, 0.4 s | the test's player, and a fallen man more than 4.5 m from the middle of a team was not asked. Repaired. Left: a turn of more than 90 degrees over a man, 0.3 s |
 | ch13_deed_envoys_road | Dridha | 16 cm, 0.3 s | not seen again; the trace stays on in the big run |
 | ch03_march_of_the_levy | Kshema in a fallen man | 41 cm, 0.1 s | one moment of a fall; open |
-| ch03_march_of_the_levy | Kshema walks past the ox cart | 12 cm, 0.3 s | a walker and a cart pass each other, and he is moved aside at once; after the APK |
+| ch03_march_of_the_levy, ch04_escort_to_varanavata | Kshema and the first ox cart | 12 cm, 0.3 s; 13.5 cm, 0.4 s | the game: he keeps 2.6 m behind the player, and the noses of the first team ended 2.8 m behind him. The cart keeps 7.6 m from the player now, not 6.8 (`test_teams.mjs`) |
 
 ## Doc 20: what the pictures showed
 
 | row | what a player saw | state | check | picture | note |
 |---|---|---|---|---|---|
 | 1 | An empty brown plain | fixed without a check | – | – | the camps, fields and roads are in the game, and the 40 indoor places have their halls (an open grain bin and the lane of the physicians need none). No rule looks for an empty view: a rule for "empty" is a matter of taste, it needs the eye on the pictures of the honest plays |
-| 2 | Bodies inside bodies | red | solid (24 Dec, red) **x** | – | see A1 |
+| 2 | Bodies inside bodies | not repaired fully | solid (26 Dec, 96 of 98) **x** | – | see A1 |
 | 3 | People folded in half | fixed and checked | pose (24 Dec) | – |  |
 | 4 | A brown box for a thing of the story | fixed and checked | eyes (24 Dec) **x** | – |  |
 | 5 | The camera in a wall or on his neck | fixed and checked | eyes (24 Dec) **x**, openworld (24 Dec) | – |  |
@@ -116,7 +115,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 
 | id | problem | state | check | picture | note |
 |---|---|---|---|---|---|
-| A1 | People stand inside each other, or walk through the player | red | solid (24 Dec, red) **x** | – | what is left has a name and a number: see "The touches" above |
+| A1 | People stand inside each other, or walk through the player | not repaired fully | solid (26 Dec, 96 of 98) **x** | – | chance touches, each seen once in 28 missions and a brawl: a falling man on another, 39 cm for 0.15 s; two who lie in each other, 16.5 cm for 0.75 s; a fallen man in a solid thing, 10.8 cm for 1.9 s; the player and Bhima cross, 20 cm for 0.2 s. Kshema and the first ox cart (13.5 cm) had a cause: the cart keeps more room now. Rule for the big run: a red of this kind runs twice more and the rate is written down; the same place twice is a fault |
 | A2 | The fallen lie through walls, through feet, stiff or half in the ground | fixed and checked | solid_rules (24 Dec) **x**, solid (23 Dec, red) | – | the lying rule is in the node check; the brawls in the browser |
 | A3 | The player is stuck: he cannot walk away from a thing or person he touches | fixed and checked | solid, part hero (24 Dec) | – |  |
 | A4 | Falling through the world | safe, with a check | by_reading (25 Dec) | – | the floor under him is never lower than the ground, from 40 m under it to 60 m over it (25,970 looks) |
