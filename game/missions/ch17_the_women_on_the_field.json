@@ -72,7 +72,9 @@
     ],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_queen",
   "stages": [
     {
@@ -207,10 +209,14 @@
           "model": "field_dead_covered_x5",
           "location": "loc_field_middle"
         },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "sharada", "task": "walk_to", "location": "loc_field_middle" },
         {
           "do": "play_dialogue",
           "conversation": "c_field"
-        }
+        },
+        { "do": "spawn_prop", "id": "obj_faint_jars", "model": "water_jars_x4", "location": "loc_field_middle" }
       ],
       "objectives": [
         {
@@ -218,15 +224,17 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.walk",
-            "en": "Walk beside Gandhari onto the field. Guide her feet; she sees the field, not the ground.",
-            "hi": "गांधारी के साथ मैदान पर चलो। उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं।"
+            "en": "Guide her feet; she sees the field, not the ground. Walk beside Gandhari onto the field.",
+            "hi": "उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं। गांधारी के साथ मैदान पर चलो।"
           },
           "target": "npc_gandhari",
           "location": "loc_field_middle",
           "radius_m": 15,
           "params": {
+            "stumble_counter": "queen_stumbled",
             "walk_only": true,
-            "hand_on_arm": true
+            "hand_on_arm": true,
+            "cut_to_m": 30
           }
         },
         {
@@ -240,6 +248,8 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
+            "left_m": 40,
+            "left_counter": "mourners_left",
             "seconds": 60,
             "targets": [
               "npc_jackal",
@@ -250,21 +260,22 @@
         },
         {
           "id": "water",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.water",
             "en": "Bring water to women who have fainted (4).",
             "hi": "मूर्छित स्त्रियों को जल दो (4)।"
           },
-          "target": "npc_a_widow",
+          "target": "obj_faint_jars",
           "count": 4,
           "params": {
-            "item": "item_water_jar"
+            "after": "beasts",
+            "carry_to": "loc_field_middle"
           }
         },
         {
           "id": "cover",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.cover",
             "en": "Cover the faces of the dead where the women will pass (5).",
@@ -272,10 +283,87 @@
           },
           "target": "obj_field_dead",
           "count": 5,
+          "optional": true,
           "params": {
-            "item": "item_cl_uttariya_plain"
+            "after": "water",
+            "apart_m": 15,
+            "apart_to": "loc_mare_spot",
+            "apart_done": "field_dead_covered"
+          }
+        }
+      ],
+      "next": "loose_horse"
+    },
+    {
+      "id": "loose_horse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_riderless_horse",
+          "npc": "npc_x_riderless_horse",
+          "model": "riding_horse",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_riderless_horse",
+          "task": "flee"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_loose_horse",
+          "seconds": 60
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sharada",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_loose_horse"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loose_horse_catch",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.loose_horse_catch",
+            "en": "A riderless horse bolts at the women. Catch it!",
+            "hi": "एक बिना सवार का घोड़ा स्त्रियों की ओर भागा। उसे पकड़ो!"
           },
-          "optional": true
+          "target": "npc_x_riderless_horse",
+          "params": {
+            "catch_m": 3,
+            "chase": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "loose_horse_escaped_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_loose_horse"
+          },
+          "reason": {
+            "key": "m.ch17_the_women_on_the_field.f.loose_horse_escaped_late",
+            "en": "The horse ran through the women.",
+            "hi": "घोड़ा स्त्रियों के बीच से भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_loose_horse"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_riderless_horse",
+          "task": "idle"
         }
       ],
       "next": "the_looter"
@@ -310,7 +398,10 @@
             "hi": "एक स्त्री मृतकों से सोने के कंगन उतार रही है।"
           },
           "location": "loc_field_south_flank",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "decide",
@@ -345,6 +436,10 @@
           "model": "king_dead_covered",
           "location": "loc_samantapanchaka"
         },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "kunti", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "sharada", "task": "walk_to", "location": "loc_samantapanchaka" },
         {
           "do": "play_dialogue",
           "conversation": "c_lake"
@@ -363,7 +458,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 15,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 30
           }
         },
         {
@@ -375,7 +471,8 @@
             "hi": "जब वे शोक करें, थोड़ा अलग खड़ी रहो।"
           },
           "params": {
-            "seconds": 30,
+            "after": "bhanumati",
+            "seconds": 8,
             "keep_distance_m": 8
           }
         }
@@ -483,8 +580,14 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_o_sharada"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_field_widow_looter" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_field_widow_looter"
+          }
         ]
       },
       "reason": {
@@ -824,6 +927,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_loose_horse",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "text": {
+            "en": "That horse! It will trample them!",
+            "hi": "वह घोड़ा! उन्हें कुचल देगा!"
+          },
+          "mood": "afraid"
+        }
+      ]
     }
   ],
   "medals": [
@@ -831,15 +949,15 @@
       "id": "no_beast",
       "text": {
         "key": "m.ch17_the_women_on_the_field.medal.no_beast",
-        "en": "Let no animal reach a body the women are kneeling by.",
-        "hi": "जिस शव के पास स्त्रियाँ बैठी हों, वहाँ किसी पशु को पहुँचने मत दो।"
+        "en": "Stay by the kneeling women until the beasts go.",
+        "hi": "पशु जाएँ तब तक स्त्रियों के पास रहो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "beast_reached",
+            "counter": "mourners_left",
             "value": 1
           }
         ]
@@ -849,8 +967,8 @@
       "id": "never_stumble",
       "text": {
         "key": "m.ch17_the_women_on_the_field.medal.never_stumble",
-        "en": "Gandhari never stumbles on the field.",
-        "hi": "गांधारी मैदान पर कभी न लड़खड़ाएँ।"
+        "en": "Walk slowly: Gandhari must not stumble.",
+        "hi": "धीरे चलो: गांधारी ठोकर न खाएँ।"
       },
       "check": {
         "type": "not",
@@ -864,6 +982,38 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 2405700,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "line",
+      "size": 1530900,
+      "morale": 0,
+      "chariots": 0,
+      "horse": 0,
+      "elephants": 0,
+      "banners": 0
+    },
+    "stages": {
+      "the_queen": "fallen",
+      "the_field": "fallen",
+      "loose_horse": "fallen",
+      "the_looter": "fallen",
+      "the_lake": "fallen",
+      "the_curse": "fallen"
+    }
+  },
   "rewards": {
     "nishka": 6,
     "xp": 550,
@@ -915,5 +1065,16 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     }
-  ]
+  ],
+  "fail_tips": {
+    "loose_horse_escaped_late": {
+      "en": "Run at its head.",
+      "hi": "उसके सिर की ओर दौड़ो।"
+    },
+    "left_queen": {
+      "en": "Stay at the queen's side.",
+      "hi": "रानी के पास रहो।"
+    }
+  },
+  "est_minutes": 12
 }
