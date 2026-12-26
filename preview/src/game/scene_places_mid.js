@@ -93,7 +93,7 @@ function camp(T, pal, cars = 2) {
   // the horse line on the south-east
   T.stick(C.wood, [11.5, T.y(11.5, 14) + 0.95, 14], [21.5, T.y(21.5, 14) + 0.95, 14], 0.04); for (const x of [11.5, 15, 18.4, 21.5]) T.stick(C.wood, [x, T.y(x, 14) - 0.1, 14], [x, T.y(x, 14) + 1.05, 14], 0.055);
   for (let i = 0; i < 4; i++) T.beast('horse', 12.7 + i * 2.5, 15.4, PI + 0.08 * (i % 3 - 1), i % 2); T.beast('bullock', 24, 8.5, -1.2, 1);
-  for (let i = 0; i < 5; i++) T.thing('bundle', 12.4 + i * 1.7, 12.9, 0.3 * i); T.thing('heap', 23.6, 12.6, 0, null, C.straw); T.thing('heap', 24.3, 13.4, 1, null, C.straw);
+  for (let i = 0; i < 5; i++) T.thing('bundle', 12.4 + i * 1.7, 12.9, 0.3 * i); T.thing('hay', 23.6, 12.6); T.thing('hay', 24.3, 13.5, 1);
   for (let i = 0; i < 6; i++) T.thing('jar', -13.6 + (i % 3) * 0.55, -2.4 + Math.floor(i / 3) * 0.55, i, null, i % 2 ? C.clay : C.dark); for (let i = 0; i < 4; i++) T.thing('sack', 13.2 + (i % 2) * 0.6, 3 + Math.floor(i / 2) * 0.6, i); T.thing('chest', -4.4, -15.2, 0.3); T.thing('rolls', 4.2, -15.4, 0.2);
   if (cars) T.chariot(21, 6.5, -1.9); if (cars > 1) T.chariot(-20.5, 21, 0.7, true);
 }
