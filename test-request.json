@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1-world-30-town-60-all-1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "FIRST_PACK": "1",
+    "HONEST": "1",
+    "ARRIVE": "world:30,town:60,all:150",
+    "PLAY_TIME_S": "2400",
+    "PLAYS": "ch03_wheels_for_the_levy:0:chapter=3"
+   }
+  }
+ ]
+}
