@@ -135,12 +135,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "spawn_prop",
-          "id": "obj_course_posts",
-          "model": "gate_markers_4",
-          "location": "loc_upaplavya_parade_ground"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_course"
         }
@@ -157,6 +151,7 @@
           "location": "loc_upaplavya_parade_ground",
           "radius_m": 10,
           "params": {
+            "turning_post": "loc_parade_ground_far",
             "mount": "obj_riding_horse",
             "laps": 2,
             "rivals": [
@@ -192,8 +187,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch13_prep_escort_riders.o.pegs",
-            "en": "At the gallop, strike the straw men with the spear (5 of 8).",
-            "hi": "दौड़ते घोड़े से भाले से भूसे के पुतलों को मारो (8 में से 5)।"
+            "en": "From the saddle, hit five of the eight targets with arrows.",
+            "hi": "घोड़े पर बैठे-बैठे आठ में से पाँच निशानों पर बाण मारो।"
           },
           "target": "obj_straw_men",
           "count": 5,
