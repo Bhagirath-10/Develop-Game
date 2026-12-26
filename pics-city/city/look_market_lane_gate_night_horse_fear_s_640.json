@@ -1,0 +1,3153 @@
+{
+ "parts": [
+  "look",
+  "market",
+  "lane",
+  "gate",
+  "night",
+  "horse",
+  "fear",
+  "scene",
+  "sit",
+  "cost"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the bodies are in",
+   "ok": true,
+   "detail": {
+    "t": 23.43,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": false,
+    "hour": 8.260358888888932,
+    "want": 5,
+    "live": 5,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 29,
+    "nodes": 684,
+    "stat": {
+     "placed": 5,
+     "gone": 0,
+     "fills": 2,
+     "dressMs": 0.20000000001164153,
+     "ms": 0.5999999999767169,
+     "turned": 0,
+     "shut": 0,
+     "avg": 0.7419767367174503,
+     "tried": 15
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": null,
+    "log": [
+     "fill on",
+     "fill tile"
+    ],
+    "beasts": 0,
+    "fallen": 0
+   }
+  },
+  {
+   "name": "market: every open stall has its seller",
+   "ok": true,
+   "detail": {
+    "stalls": 35,
+    "nobody": []
+   }
+  },
+  {
+   "name": "market: enough in view after a walk",
+   "ok": true,
+   "detail": [
+    "sweeper 19",
+    "basket 34",
+    "cow 36",
+    "play 27",
+    "talk 9",
+    "talk 7",
+    "patrol 37",
+    "buyer 6",
+    "still seller 9",
+    "still buyer 7",
+    "still seller 12",
+    "still mat 15",
+    "still buyer 11",
+    "still buyer 11",
+    "still buyer 12",
+    "still buyer 13",
+    "still buyer 12",
+    "still buyer 11",
+    "still buyer 11",
+    "still seller 18",
+    "still buyer 15",
+    "still buyer 14",
+    "still seller 24",
+    "still mat 20",
+    "still buyer 21",
+    "still seller 23",
+    "still mat 21",
+    "still buyer 23",
+    "still seller 27",
+    "still buyer 25",
+    "still buyer 25",
+    "still seller 29",
+    "still mat 31",
+    "still buyer 26",
+    "still seller 32",
+    "still mat 29",
+    "still buyer 32",
+    "still seller 37"
+   ]
+  },
+  {
+   "name": "market: the stalls keep their sellers when the town is made again",
+   "ok": true,
+   "detail": {
+    "sellers": 49,
+    "gone": 0,
+    "made_again": true
+   }
+  },
+  {
+   "name": "market: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "sweeper 20",
+    "basket 37",
+    "cow 36",
+    "play 24",
+    "talk 10",
+    "talk 9",
+    "patrol 41",
+    "still seller 10",
+    "still buyer 7",
+    "still buyer 8",
+    "still seller 14",
+    "still mat 16",
+    "still buyer 12",
+    "still buyer 13",
+    "still buyer 13",
+    "still buyer 14",
+    "still buyer 12",
+    "still buyer 12",
+    "still buyer 11",
+    "still seller 20",
+    "still buyer 17",
+    "still buyer 16",
+    "still seller 26",
+    "still mat 21",
+    "still buyer 23",
+    "still seller 24",
+    "still mat 22",
+    "still buyer 24",
+    "still seller 28",
+    "still buyer 27",
+    "still buyer 26",
+    "still seller 30",
+    "still mat 32",
+    "still buyer 27",
+    "still seller 34",
+    "still mat 31",
+    "still buyer 33",
+    "still seller 38"
+   ]
+  },
+  {
+   "name": "market: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "market: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "market: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "market: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "market: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_0",
+    "city_woman_100",
+    3.57
+   ]
+  },
+  {
+   "name": "market: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 9,
+    "inPicture": {
+     "mean": 7.4,
+     "max": 8
+    },
+    "roles": "buyer sweeper* basket* cow* play* talk* talk* patrol* buyer"
+   }
+  },
+  {
+   "name": "market: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lane: enough in view after a walk",
+   "ok": true,
+   "detail": [
+    "talk 8",
+    "talk 8",
+    "talk 23",
+    "talk 23",
+    "wood 35",
+    "goat 23",
+    "bundle 17",
+    "porter 25",
+    "play 38",
+    "wood 35",
+    "stroll 6"
+   ]
+  },
+  {
+   "name": "lane: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "talk 10",
+    "talk 10",
+    "talk 25",
+    "talk 25",
+    "wood 39",
+    "goat 26",
+    "bundle 20",
+    "porter 29",
+    "play 44",
+    "wood 39",
+    "stroll 10"
+   ]
+  },
+  {
+   "name": "lane: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lane: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lane: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lane: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "lane: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_7",
+    "city_woman_3",
+    3.46
+   ]
+  },
+  {
+   "name": "lane: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 12,
+    "inPicture": {
+     "mean": 11,
+     "max": 11
+    },
+    "roles": "talk* talk* talk* talk* wood* goat* bundle* porter* play* wood* stroll* patrol"
+   }
+  },
+  {
+   "name": "lane: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "gate: enough in view after a walk",
+   "ok": true,
+   "detail": [
+    "bundle 6",
+    "talk 9",
+    "talk 10",
+    "wood 35",
+    "basket 19",
+    "guard 21",
+    "water 9"
+   ]
+  },
+  {
+   "name": "gate: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "bundle 16",
+    "talk 14",
+    "talk 15",
+    "wood 41",
+    "basket 23",
+    "guard 26",
+    "water 9"
+   ]
+  },
+  {
+   "name": "gate: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "gate: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "gate: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "gate: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "gate: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_10",
+    "city_woman_7",
+    3.34
+   ]
+  },
+  {
+   "name": "gate: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 12,
+    "inPicture": {
+     "mean": 6.9,
+     "max": 7
+    },
+    "roles": "bundle* talk* talk* wood play cow basket* guard* yoke yoke water* stroll"
+   }
+  },
+  {
+   "name": "gate: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: enough in view after a walk",
+   "ok": true,
+   "detail": [
+    "lamp 7",
+    "porter 11",
+    "stroll 22",
+    "lamp 31"
+   ]
+  },
+  {
+   "name": "night: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "lamp 13",
+    "porter 17",
+    "stroll 23",
+    "lamp 37"
+   ]
+  },
+  {
+   "name": "night: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_3",
+    "city_woman_0",
+    3.88
+   ]
+  },
+  {
+   "name": "night: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 4,
+    "inPicture": {
+     "mean": 4,
+     "max": 4
+    },
+    "roles": "lamp* porter* stroll* lamp*"
+   }
+  },
+  {
+   "name": "night: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "horse: every open stall has its seller",
+   "ok": true,
+   "detail": {
+    "stalls": 35,
+    "nobody": []
+   }
+  },
+  {
+   "name": "horse: he is on the horse",
+   "ok": true
+  },
+  {
+   "name": "horse: enough in view after a walk",
+   "ok": true,
+   "detail": [
+    "talk 8",
+    "stroll 8",
+    "hurry 8",
+    "buyer 9",
+    "still seller 12",
+    "still mat 14",
+    "still seller 16",
+    "still buyer 12",
+    "still buyer 13",
+    "still seller 18",
+    "still mat 20",
+    "still buyer 17",
+    "still seller 22",
+    "still mat 20",
+    "still seller 28",
+    "still buyer 25",
+    "still buyer 26",
+    "still seller 29",
+    "still mat 25",
+    "still buyer 28",
+    "still buyer 27",
+    "still buyer 27",
+    "still seller 32",
+    "still buyer 32",
+    "still buyer 31",
+    "still seller 32",
+    "still mat 35",
+    "still buyer 31",
+    "still seller 37",
+    "still seller 43",
+    "still mat 41",
+    "still buyer 43",
+    "still seller 45",
+    "still buyer 43",
+    "still buyer 44",
+    "still seller 47",
+    "still buyer 48",
+    "still buyer 46",
+    "still buyer 45",
+    "still buyer 46",
+    "still seller 49",
+    "still buyer 49"
+   ]
+  },
+  {
+   "name": "horse: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "buyer 3",
+    "play 12",
+    "yoke 42",
+    "talk 40",
+    "talk 41",
+    "patrol 19",
+    "talk 22",
+    "talk 23",
+    "hurry 43",
+    "basket 7",
+    "stroll 11",
+    "buyer 4",
+    "still seller 10",
+    "still buyer 7",
+    "still buyer 8",
+    "still buyer 7",
+    "still seller 14",
+    "still mat 16",
+    "still buyer 13",
+    "still buyer 12",
+    "still buyer 11",
+    "still buyer 12",
+    "still buyer 12",
+    "still seller 20",
+    "still buyer 17",
+    "still buyer 18",
+    "still seller 26",
+    "still mat 21",
+    "still seller 24",
+    "still mat 22",
+    "still buyer 24",
+    "still buyer 23",
+    "still seller 28",
+    "still buyer 27",
+    "still buyer 28",
+    "still seller 30",
+    "still mat 32",
+    "still buyer 30",
+    "still seller 34",
+    "still mat 31",
+    "still buyer 33",
+    "still seller 38",
+    "still buyer 38",
+    "still buyer 38"
+   ]
+  },
+  {
+   "name": "horse: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "horse: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "horse: nobody in another person",
+   "ok": false,
+   "detail": [
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ],
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ],
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ]
+   ]
+  },
+  {
+   "name": "horse: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "horse: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_10",
+    "city_woman_7",
+    3.02
+   ]
+  },
+  {
+   "name": "horse: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 10,
+    "inPicture": {
+     "mean": 7.7,
+     "max": 12
+    },
+    "roles": "goat staff play patrol stroll stroll stroll* stroll talk* talk*"
+   }
+  },
+  {
+   "name": "horse: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: they run, cower or stand up",
+   "ok": true,
+   "detail": [
+    [
+     "yoke",
+     "flee",
+     22.5
+    ],
+    [
+     "squat",
+     "flee",
+     30.2
+    ],
+    [
+     "water",
+     "flee",
+     30.6
+    ],
+    [
+     "cow",
+     "street",
+     36
+    ],
+    [
+     "sit",
+     "post",
+     50.9
+    ],
+    [
+     "play",
+     "flee",
+     14.2
+    ],
+    [
+     "squat",
+     "flee",
+     28.6
+    ],
+    [
+     "bundle",
+     "flee",
+     21.5
+    ],
+    [
+     "water",
+     "street",
+     32.6
+    ],
+    [
+     "patrol",
+     "street",
+     41.7
+    ],
+    [
+     "stroll",
+     "flee",
+     21.3
+    ],
+    [
+     "goat",
+     "flee",
+     37.8
+    ]
+   ]
+  },
+  {
+   "name": "fear: then the day goes on",
+   "ok": true,
+   "detail": {
+    "after_s": 6.5,
+    "them": [
+     [
+      "yoke",
+      "street"
+     ],
+     [
+      "stroll",
+      "street"
+     ],
+     [
+      "water",
+      "street"
+     ],
+     [
+      "cow",
+      "street"
+     ],
+     [
+      "sit",
+      "post"
+     ],
+     [
+      "play",
+      "rest"
+     ],
+     [
+      "stroll",
+      "street"
+     ],
+     [
+      "bundle",
+      "street"
+     ],
+     [
+      "water",
+      "street"
+     ],
+     [
+      "patrol",
+      "street"
+     ],
+     [
+      "stroll",
+      "street"
+     ],
+     [
+      "goat",
+      "street"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fear: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "yoke 15",
+    "squat 25",
+    "water 22",
+    "cow 38",
+    "play 7",
+    "squat 23",
+    "bundle 14",
+    "water 35",
+    "patrol 41"
+   ]
+  },
+  {
+   "name": "fear: nobody appears or vanishes in the picture",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_10",
+    "city_woman_7",
+    2.9
+   ]
+  },
+  {
+   "name": "fear: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 12,
+    "inPicture": {
+     "mean": 10,
+     "max": 10
+    },
+    "roles": "yoke* stroll* water* cow* sit* play* stroll* bundle* water* patrol* stroll goat"
+   }
+  },
+  {
+   "name": "fear: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "scene: nobody in a room with other players",
+   "ok": true
+  },
+  {
+   "name": "scene: and back after it",
+   "ok": true,
+   "detail": 11
+  },
+  {
+   "name": "scene: in view when he arrives",
+   "ok": true,
+   "detail": [
+    "yoke 32",
+    "stroll 36",
+    "water 31",
+    "cow 28",
+    "play 29",
+    "stroll 35",
+    "bundle 28",
+    "water 24",
+    "patrol 37",
+    "goat 46"
+   ]
+  },
+  {
+   "name": "scene: nobody in a wall or a thing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "scene: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "scene: nobody walks on the spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "scene: no two look alike",
+   "ok": true,
+   "detail": [
+    "city_woman_10",
+    "city_woman_3",
+    3.09
+   ]
+  },
+  {
+   "name": "scene: the street lives",
+   "ok": true,
+   "detail": {
+    "people": 11,
+    "inPicture": {
+     "mean": 6.4,
+     "max": 10
+    },
+    "roles": "stroll* yoke* yoke* sit* play* talk* talk* patrol stroll* squat* cow*"
+   }
+  },
+  {
+   "name": "scene: nobody under a roof or off the ground",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sit: the walls stay while the town is made again",
+   "ok": true,
+   "detail": {
+    "pictures_it_was_made_in": 0,
+    "pictures_without_walls": []
+   }
+  },
+  {
+   "name": "sit: two sit on their cots",
+   "ok": true,
+   "detail": {
+    "sat": 1,
+    "posts": 7,
+    "folk": 6,
+    "all": [
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      113,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      true,
+      false,
+      51,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      115,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      112,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      96,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      89,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      80,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      65,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      54,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      49,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      false,
+      false,
+      40,
+      true
+     ],
+     [
+      "charpai",
+      "cot",
+      true,
+      false,
+      32,
+      true
+     ]
+    ],
+    "sitting": [
+     [
+      true,
+      "post",
+      "charpai"
+     ],
+     [
+      true,
+      "post",
+      "charpai"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "sit: his cot goes and he stands up; the other one stays seated",
+   "ok": true,
+   "detail": [
+    {
+     "sits": false,
+     "mode": "street",
+     "onIt": false,
+     "live": true,
+     "root": 0
+    },
+    {
+     "sits": true,
+     "mode": "post",
+     "onIt": true,
+     "live": false,
+     "root": 0.45
+    }
+   ]
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "market": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 70,
+   "max": 8,
+   "mean": 7.4,
+   "state": {
+    "t": 33.15,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": true,
+    "hour": 9,
+    "want": 9,
+    "live": 9,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 419,
+    "nodes": 491,
+    "stat": {
+     "placed": 26,
+     "gone": 20,
+     "fills": 4,
+     "dressMs": 0.20000000001164153,
+     "ms": 1.5,
+     "turned": 0,
+     "shut": 0,
+     "avg": 2.2053288647964266,
+     "tried": 27
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": null,
+    "log": [
+     "fill on",
+     "fill tile",
+     "fill jump",
+     "fill jump"
+    ],
+    "beasts": 1,
+    "fallen": 0
+   }
+  },
+  "lane": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 59,
+   "max": 11,
+   "mean": 11,
+   "state": {
+    "t": 39.9,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": false,
+    "hour": 10,
+    "want": 12,
+    "live": 12,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 145,
+    "nodes": 1069,
+    "stat": {
+     "placed": 38,
+     "gone": 29,
+     "fills": 5,
+     "dressMs": 0.09999999997671694,
+     "ms": 1.099999999976717,
+     "turned": 0,
+     "shut": 0,
+     "avg": 1.3179832452238445,
+     "tried": 46
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": "Going to the school of arms?",
+    "log": [
+     "fill on",
+     "fill tile",
+     "fill jump",
+     "fill jump",
+     "fill jump"
+    ],
+    "beasts": 1,
+    "fallen": 0
+   }
+  },
+  "gate": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 65,
+   "max": 7,
+   "mean": 6.9,
+   "state": {
+    "t": 49.15,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": false,
+    "hour": 9,
+    "want": 12,
+    "live": 12,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 84,
+    "nodes": 635,
+    "stat": {
+     "placed": 52,
+     "gone": 43,
+     "fills": 6,
+     "dressMs": 0.19999999995343387,
+     "ms": 0.8000000000465661,
+     "turned": 0,
+     "shut": 11,
+     "avg": 1.5450823095637434,
+     "tried": 83
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": "Going to the school of arms?",
+    "log": [
+     "fill on",
+     "fill tile",
+     "fill jump",
+     "fill jump",
+     "fill jump",
+     "fill jump"
+    ],
+    "beasts": 1,
+    "fallen": 0
+   }
+  },
+  "night": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 57,
+   "max": 4,
+   "mean": 4,
+   "state": {
+    "t": 57.78,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": true,
+    "hour": 22,
+    "want": 4,
+    "live": 4,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 421,
+    "nodes": 506,
+    "stat": {
+     "placed": 56,
+     "gone": 55,
+     "fills": 8,
+     "dressMs": 0.09999999997671694,
+     "ms": 0.5999999998603016,
+     "turned": 0,
+     "shut": 11,
+     "avg": 0.8530295367348024,
+     "tried": 93
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": "Going to the school of arms?",
+    "log": [
+     "fill on",
+     "fill tile",
+     "fill jump",
+     "fill jump",
+     "fill jump",
+     "fill jump",
+     "fill jump",
+     "fill hours"
+    ],
+    "beasts": 0,
+    "fallen": 0
+   }
+  },
+  "horse": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ],
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ],
+    [
+     "city_woman_7",
+     "talk",
+     "dodge",
+     "city_woman_10",
+     "hurry",
+     "street"
+    ],
+    [
+     "city_woman_10",
+     "hurry",
+     "street",
+     "city_woman_7",
+     "talk",
+     "dodge"
+    ]
+   ],
+   "nOne": 14,
+   "spot": [],
+   "frames": 77,
+   "max": 12,
+   "mean": 7.7,
+   "state": {
+    "t": 72.38,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": true,
+    "hour": 10,
+    "want": 10,
+    "live": 10,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 358,
+    "nodes": 0,
+    "stat": {
+     "placed": 83,
+     "gone": 98,
+     "fills": 9,
+     "dressMs": 0.30000000004656613,
+     "ms": 0.8999999999068677,
+     "turned": 0,
+     "shut": 20,
+     "avg": 6.4636309122696884,
+     "tried": 138
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 0,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 0,
+     "crimes": 0
+    },
+    "line": "Whoa! Mind the horse!",
+    "log": [
+     "fill jump",
+     "fill jump",
+     "fill jump",
+     "fill hours",
+     "fill hours",
+     "Basket seller steps out of the way",
+     "Child steps out of the way",
+     "Townsman steps out of the way",
+     "Townsman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way"
+    ],
+    "beasts": 1,
+    "fallen": 0
+   }
+  },
+  "fear": {
+   "pops": [],
+   "nPops": 0,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 117,
+   "max": 10,
+   "mean": 10,
+   "state": {
+    "t": 84.3,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": false,
+    "hour": 10,
+    "want": 12,
+    "live": 12,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 146,
+    "nodes": 624,
+    "stat": {
+     "placed": 95,
+     "gone": 108,
+     "fills": 10,
+     "dressMs": 0.19999999995343387,
+     "ms": 1.1999999999534339,
+     "turned": 0,
+     "shut": 20,
+     "avg": 1.1966487160558277,
+     "tried": 174
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 8,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 1,
+     "crimes": 0
+    },
+    "line": "Call the king's men!",
+    "log": [
+     "fill jump",
+     "fill hours",
+     "fill hours",
+     "Basket seller steps out of the way",
+     "Child steps out of the way",
+     "Townsman steps out of the way",
+     "Townsman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way",
+     "fill jump",
+     "alarm fight r 30: Child flee, Townsman flee, Townsman flee, Yoke bearer flee, Water carrier flee, Old man flee, Townsman flee, Goatherd flee"
+    ],
+    "beasts": 2,
+    "fallen": 3
+   }
+  },
+  "scene": {
+   "pops": [
+    [
+     "out",
+     "city_man_11",
+     "yoke",
+     85.8
+    ],
+    [
+     "out",
+     "city_man_2",
+     "stroll",
+     85.8
+    ],
+    [
+     "out",
+     "city_woman_0",
+     "water",
+     85.8
+    ],
+    [
+     "out",
+     "city_man_1",
+     "cow",
+     85.8
+    ],
+    [
+     "out",
+     "city_woman_3",
+     "sit",
+     85.8
+    ],
+    [
+     "out",
+     "city_child_4",
+     "play",
+     85.8
+    ],
+    [
+     "out",
+     "city_old_5",
+     "stroll",
+     85.8
+    ],
+    [
+     "out",
+     "city_man_6",
+     "bundle",
+     85.8
+    ]
+   ],
+   "nPops": 11,
+   "inWall": [],
+   "nWall": 0,
+   "inOne": [],
+   "nOne": 0,
+   "spot": [],
+   "frames": 11,
+   "max": 10,
+   "mean": 6.4,
+   "state": {
+    "t": 86.71,
+    "on": true,
+    "allowed": true,
+    "place": "hastinapura",
+    "alive": 1,
+    "market": false,
+    "hour": 10,
+    "want": 11,
+    "live": 11,
+    "slots": 12,
+    "most": 12,
+    "loading": null,
+    "failed": [],
+    "posts": 145,
+    "nodes": 624,
+    "stat": {
+     "placed": 107,
+     "gone": 121,
+     "fills": 11,
+     "dressMs": 0.10000000009313226,
+     "ms": 0.39999999990686774,
+     "turned": 0,
+     "shut": 20,
+     "avg": 2.1656067646610637,
+     "tried": 186
+    },
+    "counts": {
+     "trips": 0,
+     "arrived": 0,
+     "back": 0,
+     "fled": 8,
+     "cowered": 0,
+     "brave": 0,
+     "bumps": 0,
+     "home": 0,
+     "out": 0,
+     "commotions": 1,
+     "crimes": 0
+    },
+    "line": "Call the king's men!",
+    "log": [
+     "fill hours",
+     "fill hours",
+     "Basket seller steps out of the way",
+     "Child steps out of the way",
+     "Townsman steps out of the way",
+     "Townsman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way",
+     "Townswoman steps out of the way",
+     "fill jump",
+     "alarm fight r 30: Child flee, Townsman flee, Townsman flee, Yoke bearer flee, Water carrier flee, Old man flee, Townsman flee, Goatherd flee",
+     "fill on"
+    ],
+    "beasts": 1,
+    "fallen": 3
+   }
+  },
+  "cost": {
+   "market": {
+    "on": {
+     "calls": 101,
+     "tris": 355866,
+     "cityMs": 1.6,
+     "cityMsMean": 1.75,
+     "inPicture": 7,
+     "within11m": 2,
+     "geo": 347,
+     "tex": 557
+    },
+    "off": {
+     "calls": 90,
+     "tris": 335608,
+     "cityMs": 0,
+     "cityMsMean": 0.05,
+     "inPicture": 0,
+     "within11m": 0,
+     "geo": 347,
+     "tex": 557
+    }
+   },
+   "lane": {
+    "on": {
+     "calls": 79,
+     "tris": 261309,
+     "cityMs": 0.7,
+     "cityMsMean": 0.75,
+     "inPicture": 5,
+     "within11m": 0,
+     "geo": 347,
+     "tex": 560
+    },
+    "off": {
+     "calls": 71,
+     "tris": 254070,
+     "cityMs": 0,
+     "cityMsMean": 0.02,
+     "inPicture": 0,
+     "within11m": 0,
+     "geo": 347,
+     "tex": 560
+    }
+   },
+   "row": {
+    "on": {
+     "calls": 106,
+     "tris": 363068,
+     "cityMs": 3.4,
+     "cityMsMean": 3.4,
+     "inPicture": 0,
+     "within11m": 0,
+     "geo": 348,
+     "tex": 560
+    },
+    "off": {
+     "calls": 89,
+     "tris": 335606,
+     "cityMs": 0,
+     "cityMsMean": 0.01,
+     "inPicture": 0,
+     "within11m": 0,
+     "geo": 348,
+     "tex": 560
+    }
+   }
+  }
+ },
+ "made": [
+  {
+   "at": [
+    8.9975,
+    9.26,
+    0
+   ],
+   "on": {
+    "frames": 1,
+    "list": [
+     [
+      "t/static/static_timber_piece {timber}",
+      2,
+      52773
+     ],
+     [
+      "Scene/mb_male_skeleton/joined_parts {joined_parts}",
+      1,
+      41442
+     ],
+     [
+      "world/near_props/stall_vegetables_LOD {M_stall_vegetables}",
+      2,
+      28299
+     ],
+     [
+      "world/near_props/stall_pottery_LOD {M_stall_pottery}",
+      2,
+      22478
+     ],
+     [
+      "land/land_far {land_ground}",
+      2,
+      14044
+     ],
+     [
+      "Scene/mb_male_skeleton/mb_male {Human.body_glb}",
+      1,
+      12000
+     ],
+     [
+      "horse_skeleton/horse_LOD/horse_LOD {M_horse}",
+      1,
+      10668
+     ],
+     [
+      "t/static/static_brick_piece {brick}",
+      2,
+      10211
+     ],
+     [
+      "city_stills {far_body}",
+      1,
+      8711
+     ],
+     [
+      "t/static/static_thatch_piece {thatch}",
+      2,
+      8540
+     ],
+     [
+      "t/static/static_lime_piece {lime}",
+      2,
+      8474
+     ],
+     [
+      "world/near_props/stall_metalware_LOD {M_stall_metalware}",
+      1,
+      7323
+     ],
+     [
+      "world/near_props/pot_group_LOD {M_pot_group}",
+      1,
+      7248
+     ],
+     [
+      "Scene/mb_male_skeleton/dhoti {Dhoti}",
+      1,
+      7000
+     ],
+     [
+      "Scene/mb_male_skeleton/beard_shell {hair_0_shell}",
+      1,
+      7000
+     ],
+     [
+      "world/near_props/stall_cloth_LOD {M_stall_cloth}",
+      1,
+      6732
+     ],
+     [
+      "t/static/static_tile_piece {tile}",
+      2,
+      6573
+     ],
+     [
+      "t/static/static_mud_piece {mud}",
+      2,
+      6413
+     ],
+     [
+      "world/near_props/sacks_LOD {M_sacks}",
+      2,
+      5655
+     ],
+     [
+      "world/near_props/pot_stack_LOD {M_pot_stack}",
+      1,
+      5652
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_town}",
+      1,
+      5177
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_town}",
+      1,
+      5176
+     ],
+     [
+      "ground_layers/terrain/terrain_4_piece {terrain_ground_grass}",
+      1,
+      4693
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_grass}",
+      1,
+      3907
+     ],
+     [
+      "world/near_props/charpai_LOD {M_charpai}",
+      1,
+      3580
+     ],
+     [
+      "t/static/static_earthwork_piece {earthwork}",
+      2,
+      3531
+     ],
+     [
+      "t/trees/far_trees {MeshStandardMaterial}",
+      2,
+      3366
+     ],
+     [
+      "ground_layers/terrain/ground_piece {terrain_ground_earth}",
+      2,
+      3125
+     ],
+     [
+      "t/static/static_pot_piece {pot}",
+      2,
+      2749
+     ],
+     [
+      "Scene/dog_skeleton/dog_LOD {M_dog}",
+      1,
+      2616
+     ],
+     [
+      "land/land_water {land_water}",
+      1,
+      2592
+     ],
+     [
+      "world/near_props/hearth_LOD {M_hearth}",
+      1,
+      2232
+     ],
+     [
+      "Scene/goat_skeleton/goat_LOD {M_goat}",
+      1,
+      2200
+     ],
+     [
+      "world/near_props/cart_spoked_LOD {M_cart_spoked}",
+      1,
+      2126
+     ],
+     [
+      "world/near_props/winnowing_tray_LOD {M_winnowing_tray}",
+      2,
+      2002
+     ],
+     [
+      "world/near_props/grain_drying_mat_LOD {M_grain_drying_mat}",
+      2,
+      1918
+     ],
+     [
+      "world/near_props/storage_jar_LOD {M_storage_jar}",
+      1,
+      1820
+     ],
+     [
+      "city_100 > mb_female_skeleton/mb_female_eyes/far_body {far_body}",
+      1,
+      1796
+     ],
+     [
+      "world/near_props/basket_stack_LOD {M_basket_stack}",
+      1,
+      1716
+     ],
+     [
+      "city_103 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      1711
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_forest}",
+      1,
+      1619
+     ],
+     [
+      "city_things {acting_props}",
+      1,
+      1562
+     ],
+     [
+      "held_weapons {hero_weapons}",
+      1,
+      1256
+     ],
+     [
+      "world/near_props/water_pot_LOD {M_water_pot}",
+      1,
+      1248
+     ],
+     [
+      "t/static/static_ochre_piece {ochre}",
+      2,
+      1016
+     ],
+     [
+      "horse_skeleton/horse_LOD/horse_LOD {horse_hair}",
+      1,
+      932
+     ],
+     [
+      "world/near_props/chicken_coop_LOD {M_chicken_coop}",
+      1,
+      890
+     ],
+     [
+      "city_8 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      756
+     ],
+     [
+      "world/curio/star_stones {curio_stone}",
+      1,
+      742
+     ],
+     [
+      "city_0 > mb_female_skeleton/mb_female_eyes/far_body {far_body}",
+      1,
+      736
+     ],
+     [
+      "city_6 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      736
+     ],
+     [
+      "clouds {ShaderMaterial}",
+      1,
+      736
+     ],
+     [
+      "world/near_props/grain_basket_LOD {M_grain_basket}",
+      1,
+      724
+     ],
+     [
+      "city_4 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      698
+     ],
+     [
+      "city_1 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      694
+     ],
+     [
+      "t/static/static_stone_piece {stone}",
+      1,
+      680
+     ],
+     [
+      "city_11 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      654
+     ],
+     [
+      "world/landmarks_far {landmarks_far}",
+      1,
+      602
+     ],
+     [
+      "Scene/mb_male_skeleton/hair_cap_glb_cap {hair_0_cap}",
+      1,
+      560
+     ],
+     [
+      "world/near_props/firewood_stack_LOD {M_firewood_stack}",
+      1,
+      520
+     ],
+     [
+      "t/static/static_cloth_piece {cloth}",
+      2,
+      454
+     ],
+     [
+      "t/static/static_water {water}",
+      1,
+      418
+     ],
+     [
+      "t/static/static_gold_piece {gold}",
+      2,
+      396
+     ],
+     [
+      "world/near_props/mortar_pestle_LOD {M_mortar_pestle}",
+      1,
+      326
+     ],
+     [
+      "t/static/static_goods_piece {goods}",
+      2,
+      300
+     ],
+     [
+      "ground_layers/terrain/terrain_5_piece {terrain_ground_silt}",
+      1,
+      244
+     ],
+     [
+      "land/land_towns/land_boats {mud}",
+      1,
+      224
+     ],
+     [
+      "ground_life/ground_life_stone {MeshStandardMaterial}",
+      1,
+      220
+     ],
+     [
+      "ground_layers/terrain/terrain_6_piece {terrain_ground_mud}",
+      1,
+      199
+     ],
+     [
+      "world/near_props/fodder_trough_LOD {M_fodder_trough}",
+      1,
+      120
+     ],
+     [
+      "ground_shade {MeshBasicMaterial}",
+      1,
+      120
+     ],
+     [
+      "t/static/static_cow_piece {cow}",
+      2,
+      104
+     ],
+     [
+      "t/static/static_yard_piece {yard}",
+      2,
+      91
+     ],
+     [
+      "sky {SkyShader}",
+      1,
+      12
+     ],
+     [
+      "city_feet {MeshBasicMaterial}",
+      1,
+      6
+     ],
+     [
+      "ground_life/ground_life_leaf {MeshStandardMaterial}",
+      1,
+      2
+     ],
+     [
+      "ground_life/ground_life_grass {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "ground_life/ground_life_flower {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "held_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "land/land_roads {land_road}",
+      1,
+      0
+     ],
+     [
+      "foot_dust {ShaderMaterial}",
+      1,
+      0
+     ],
+     [
+      "world/curio/star_glint {PointsMaterial}",
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "at": [
+    8.9975,
+    9.26,
+    0
+   ],
+   "off": {
+    "frames": 1,
+    "list": [
+     [
+      "t/static/static_timber_piece {timber}",
+      2,
+      52773
+     ],
+     [
+      "Scene/mb_male_skeleton/joined_parts {joined_parts}",
+      1,
+      41442
+     ],
+     [
+      "world/near_props/stall_vegetables_LOD {M_stall_vegetables}",
+      2,
+      28299
+     ],
+     [
+      "world/near_props/stall_pottery_LOD {M_stall_pottery}",
+      2,
+      22478
+     ],
+     [
+      "land/land_far {land_ground}",
+      2,
+      14044
+     ],
+     [
+      "Scene/mb_male_skeleton/mb_male {Human.body_glb}",
+      1,
+      12000
+     ],
+     [
+      "horse_skeleton/horse_LOD/horse_LOD {M_horse}",
+      1,
+      10668
+     ],
+     [
+      "t/static/static_brick_piece {brick}",
+      2,
+      10211
+     ],
+     [
+      "t/static/static_thatch_piece {thatch}",
+      2,
+      8540
+     ],
+     [
+      "t/static/static_lime_piece {lime}",
+      2,
+      8474
+     ],
+     [
+      "world/near_props/stall_metalware_LOD {M_stall_metalware}",
+      1,
+      7323
+     ],
+     [
+      "world/near_props/pot_group_LOD {M_pot_group}",
+      1,
+      7248
+     ],
+     [
+      "Scene/mb_male_skeleton/dhoti {Dhoti}",
+      1,
+      7000
+     ],
+     [
+      "Scene/mb_male_skeleton/beard_shell {hair_0_shell}",
+      1,
+      7000
+     ],
+     [
+      "world/near_props/stall_cloth_LOD {M_stall_cloth}",
+      1,
+      6732
+     ],
+     [
+      "t/static/static_tile_piece {tile}",
+      2,
+      6573
+     ],
+     [
+      "t/static/static_mud_piece {mud}",
+      2,
+      6413
+     ],
+     [
+      "world/near_props/sacks_LOD {M_sacks}",
+      2,
+      5655
+     ],
+     [
+      "world/near_props/pot_stack_LOD {M_pot_stack}",
+      1,
+      5652
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_town}",
+      1,
+      5177
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_town}",
+      1,
+      5176
+     ],
+     [
+      "ground_layers/terrain/terrain_4_piece {terrain_ground_grass}",
+      1,
+      4693
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_grass}",
+      1,
+      3907
+     ],
+     [
+      "world/near_props/charpai_LOD {M_charpai}",
+      1,
+      3580
+     ],
+     [
+      "t/static/static_earthwork_piece {earthwork}",
+      2,
+      3531
+     ],
+     [
+      "t/trees/far_trees {MeshStandardMaterial}",
+      2,
+      3366
+     ],
+     [
+      "ground_layers/terrain/ground_piece {terrain_ground_earth}",
+      2,
+      3125
+     ],
+     [
+      "t/static/static_pot_piece {pot}",
+      2,
+      2749
+     ],
+     [
+      "Scene/dog_skeleton/dog_LOD {M_dog}",
+      1,
+      2616
+     ],
+     [
+      "land/land_water {land_water}",
+      1,
+      2592
+     ],
+     [
+      "world/near_props/hearth_LOD {M_hearth}",
+      1,
+      2232
+     ],
+     [
+      "world/near_props/cart_spoked_LOD {M_cart_spoked}",
+      1,
+      2126
+     ],
+     [
+      "world/near_props/winnowing_tray_LOD {M_winnowing_tray}",
+      2,
+      2002
+     ],
+     [
+      "world/near_props/grain_drying_mat_LOD {M_grain_drying_mat}",
+      2,
+      1918
+     ],
+     [
+      "world/near_props/storage_jar_LOD {M_storage_jar}",
+      1,
+      1820
+     ],
+     [
+      "world/near_props/basket_stack_LOD {M_basket_stack}",
+      1,
+      1716
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_forest}",
+      1,
+      1619
+     ],
+     [
+      "held_weapons {hero_weapons}",
+      1,
+      1256
+     ],
+     [
+      "world/near_props/water_pot_LOD {M_water_pot}",
+      1,
+      1248
+     ],
+     [
+      "t/static/static_ochre_piece {ochre}",
+      2,
+      1016
+     ],
+     [
+      "horse_skeleton/horse_LOD/horse_LOD {horse_hair}",
+      1,
+      932
+     ],
+     [
+      "world/near_props/chicken_coop_LOD {M_chicken_coop}",
+      1,
+      890
+     ],
+     [
+      "world/curio/star_stones {curio_stone}",
+      1,
+      742
+     ],
+     [
+      "clouds {ShaderMaterial}",
+      1,
+      736
+     ],
+     [
+      "world/near_props/grain_basket_LOD {M_grain_basket}",
+      1,
+      724
+     ],
+     [
+      "t/static/static_stone_piece {stone}",
+      1,
+      680
+     ],
+     [
+      "world/landmarks_far {landmarks_far}",
+      1,
+      602
+     ],
+     [
+      "Scene/mb_male_skeleton/hair_cap_glb_cap {hair_0_cap}",
+      1,
+      560
+     ],
+     [
+      "world/near_props/firewood_stack_LOD {M_firewood_stack}",
+      1,
+      520
+     ],
+     [
+      "t/static/static_cloth_piece {cloth}",
+      2,
+      454
+     ],
+     [
+      "t/static/static_water {water}",
+      1,
+      418
+     ],
+     [
+      "t/static/static_gold_piece {gold}",
+      2,
+      396
+     ],
+     [
+      "world/near_props/mortar_pestle_LOD {M_mortar_pestle}",
+      1,
+      326
+     ],
+     [
+      "t/static/static_goods_piece {goods}",
+      2,
+      300
+     ],
+     [
+      "ground_layers/terrain/terrain_5_piece {terrain_ground_silt}",
+      1,
+      244
+     ],
+     [
+      "land/land_towns/land_boats {mud}",
+      1,
+      224
+     ],
+     [
+      "ground_life/ground_life_stone {MeshStandardMaterial}",
+      1,
+      220
+     ],
+     [
+      "ground_layers/terrain/terrain_6_piece {terrain_ground_mud}",
+      1,
+      199
+     ],
+     [
+      "world/near_props/fodder_trough_LOD {M_fodder_trough}",
+      1,
+      120
+     ],
+     [
+      "ground_shade {MeshBasicMaterial}",
+      1,
+      120
+     ],
+     [
+      "t/static/static_cow_piece {cow}",
+      2,
+      104
+     ],
+     [
+      "t/static/static_yard_piece {yard}",
+      2,
+      91
+     ],
+     [
+      "sky {SkyShader}",
+      1,
+      12
+     ],
+     [
+      "ground_life/ground_life_leaf {MeshStandardMaterial}",
+      1,
+      2
+     ],
+     [
+      "city_feet {MeshBasicMaterial}",
+      1,
+      2
+     ],
+     [
+      "ground_life/ground_life_grass {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "ground_life/ground_life_flower {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "held_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "city_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "land/land_roads {land_road}",
+      1,
+      0
+     ],
+     [
+      "foot_dust {ShaderMaterial}",
+      1,
+      0
+     ],
+     [
+      "world/curio/star_glint {PointsMaterial}",
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "at": [
+    8.836,
+    9.33,
+    0
+   ],
+   "on": {
+    "frames": 1,
+    "list": [
+     [
+      "Scene/mb_male_skeleton/joined_parts {joined_parts}",
+      1,
+      41442
+     ],
+     [
+      "t/static/static_timber_piece {timber}",
+      2,
+      36421
+     ],
+     [
+      "land/land_far {land_ground}",
+      2,
+      14020
+     ],
+     [
+      "world/near_trees/_seen {MeshStandardMaterial}",
+      6,
+      13788
+     ],
+     [
+      "t/static/static_thatch_piece {thatch}",
+      2,
+      12751
+     ],
+     [
+      "t/static/static_brick_piece {brick}",
+      2,
+      12740
+     ],
+     [
+      "Scene/mb_male_skeleton/mb_male {Human.body_glb}",
+      1,
+      12000
+     ],
+     [
+      "t/static/static_mud_piece {mud}",
+      2,
+      10589
+     ],
+     [
+      "t/static/static_lime_piece {lime}",
+      2,
+      9202
+     ],
+     [
+      "t/school_dressing/dress_fig {kit_fig}",
+      1,
+      8070
+     ],
+     [
+      "t/school_dressing/dress_blob {kit_blob}",
+      1,
+      7120
+     ],
+     [
+      "Scene/mb_male_skeleton/dhoti {Dhoti}",
+      1,
+      7000
+     ],
+     [
+      "Scene/mb_male_skeleton/beard_shell {hair_0_shell}",
+      1,
+      7000
+     ],
+     [
+      "t/static/static_tile_piece {tile}",
+      2,
+      6860
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_town}",
+      1,
+      6213
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_grass}",
+      1,
+      5027
+     ],
+     [
+      "t/static/static_earthwork_piece {earthwork}",
+      2,
+      4820
+     ],
+     [
+      "ground_layers/terrain/ground_piece {terrain_ground_earth}",
+      2,
+      4374
+     ],
+     [
+      "cow_skeleton/cow_LOD/cow_LOD {M_cow}",
+      1,
+      3922
+     ],
+     [
+      "t/trees/far_trees {MeshStandardMaterial}",
+      2,
+      3150
+     ],
+     [
+      "city_things {acting_props}",
+      1,
+      3020
+     ],
+     [
+      "Scene/dog_skeleton/dog_LOD {M_dog}",
+      1,
+      2616
+     ],
+     [
+      "land/land_water {land_water}",
+      1,
+      2592
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_town}",
+      1,
+      2524
+     ],
+     [
+      "ground_layers/terrain/terrain_4_piece {terrain_ground_grass}",
+      1,
+      2385
+     ],
+     [
+      "t/school_dressing/dress_bark {kit_bark}",
+      1,
+      2184
+     ],
+     [
+      "t/school_dressing/dress_frond {kit_frond}",
+      1,
+      1936
+     ],
+     [
+      "world/near_props/pot_group_LOD {M_pot_group}",
+      1,
+      1812
+     ],
+     [
+      "t/school_dressing/dress_palmbark {kit_palmbark}",
+      1,
+      1760
+     ],
+     [
+      "held_weapons {hero_weapons}",
+      1,
+      1256
+     ],
+     [
+      "t/static/static_ochre_piece {ochre}",
+      2,
+      1168
+     ],
+     [
+      "world/near_props/hearth_LOD {M_hearth}",
+      1,
+      1116
+     ],
+     [
+      "t/static/static_pot_piece {pot}",
+      1,
+      936
+     ],
+     [
+      "city_5 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      739
+     ],
+     [
+      "city_7 > mb_female_skeleton/mb_female_eyes/far_body {far_body}",
+      1,
+      736
+     ],
+     [
+      "city_10 > mb_female_skeleton/mb_female_eyes/far_body {far_body}",
+      1,
+      736
+     ],
+     [
+      "clouds {ShaderMaterial}",
+      1,
+      736
+     ],
+     [
+      "city_4 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      698
+     ],
+     [
+      "t/static/static_stone_piece {stone}",
+      1,
+      680
+     ],
+     [
+      "city_1 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      654
+     ],
+     [
+      "city_6 > mb_male_skeleton/mb_male_eyes/far_body {far_body}",
+      1,
+      654
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_forest}",
+      1,
+      632
+     ],
+     [
+      "world/near_props/dung_wall_LOD {M_dung_wall}",
+      1,
+      590
+     ],
+     [
+      "Scene/mb_male_skeleton/hair_cap_glb_cap {hair_0_cap}",
+      1,
+      560
+     ],
+     [
+      "world/landmarks_far {landmarks_far}",
+      1,
+      528
+     ],
+     [
+      "t/static/static_gold_piece {gold}",
+      1,
+      432
+     ],
+     [
+      "t/static/static_water {water}",
+      1,
+      418
+     ],
+     [
+      "land/land_towns/land_boats {mud}",
+      1,
+      168
+     ],
+     [
+      "ground_life/ground_life_stone {MeshStandardMaterial}",
+      1,
+      120
+     ],
+     [
+      "world/near_props/fodder_trough_LOD {M_fodder_trough}",
+      1,
+      120
+     ],
+     [
+      "t/static/static_yard_piece {yard}",
+      2,
+      88
+     ],
+     [
+      "ground_life/ground_life_grass {MeshStandardMaterial}",
+      1,
+      54
+     ],
+     [
+      "t/static/static_cow_piece {cow}",
+      1,
+      52
+     ],
+     [
+      "cow_skeleton/cow_LOD/cow_LOD {cow_hair}",
+      1,
+      32
+     ],
+     [
+      "ground_shade {MeshBasicMaterial}",
+      1,
+      28
+     ],
+     [
+      "t/static/static_cloth_piece {cloth}",
+      1,
+      24
+     ],
+     [
+      "sky {SkyShader}",
+      1,
+      12
+     ],
+     [
+      "ground_life/ground_life_leaf {MeshStandardMaterial}",
+      1,
+      2
+     ],
+     [
+      "city_feet {MeshBasicMaterial}",
+      1,
+      2
+     ],
+     [
+      "ground_life/ground_life_flower {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "t/static/static_road_piece {road}",
+      0,
+      0
+     ],
+     [
+      "world/curio/star_stones {curio_stone}",
+      0,
+      0
+     ],
+     [
+      "held_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "ground_layers/terrain/terrain_5_piece {terrain_ground_silt}",
+      0,
+      0
+     ],
+     [
+      "ground_layers/terrain/terrain_6_piece {terrain_ground_mud}",
+      0,
+      0
+     ],
+     [
+      "land/land_roads {land_road}",
+      1,
+      0
+     ],
+     [
+      "foot_dust {ShaderMaterial}",
+      1,
+      0
+     ],
+     [
+      "world/curio/star_glint {PointsMaterial}",
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "at": [
+    8.836,
+    9.33,
+    0
+   ],
+   "off": {
+    "frames": 1,
+    "list": [
+     [
+      "Scene/mb_male_skeleton/joined_parts {joined_parts}",
+      1,
+      41442
+     ],
+     [
+      "t/static/static_timber_piece {timber}",
+      2,
+      36421
+     ],
+     [
+      "land/land_far {land_ground}",
+      2,
+      14020
+     ],
+     [
+      "world/near_trees/_seen {MeshStandardMaterial}",
+      6,
+      13788
+     ],
+     [
+      "t/static/static_thatch_piece {thatch}",
+      2,
+      12751
+     ],
+     [
+      "t/static/static_brick_piece {brick}",
+      2,
+      12740
+     ],
+     [
+      "Scene/mb_male_skeleton/mb_male {Human.body_glb}",
+      1,
+      12000
+     ],
+     [
+      "t/static/static_mud_piece {mud}",
+      2,
+      10589
+     ],
+     [
+      "t/static/static_lime_piece {lime}",
+      2,
+      9202
+     ],
+     [
+      "t/school_dressing/dress_fig {kit_fig}",
+      1,
+      8070
+     ],
+     [
+      "t/school_dressing/dress_blob {kit_blob}",
+      1,
+      7120
+     ],
+     [
+      "Scene/mb_male_skeleton/dhoti {Dhoti}",
+      1,
+      7000
+     ],
+     [
+      "Scene/mb_male_skeleton/beard_shell {hair_0_shell}",
+      1,
+      7000
+     ],
+     [
+      "t/static/static_tile_piece {tile}",
+      2,
+      6860
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_town}",
+      1,
+      6213
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_grass}",
+      1,
+      5027
+     ],
+     [
+      "t/static/static_earthwork_piece {earthwork}",
+      2,
+      4820
+     ],
+     [
+      "ground_layers/terrain/ground_piece {terrain_ground_earth}",
+      2,
+      4374
+     ],
+     [
+      "cow_skeleton/cow_LOD/cow_LOD {M_cow}",
+      1,
+      3922
+     ],
+     [
+      "t/trees/far_trees {MeshStandardMaterial}",
+      2,
+      3150
+     ],
+     [
+      "Scene/dog_skeleton/dog_LOD {M_dog}",
+      1,
+      2616
+     ],
+     [
+      "land/land_water {land_water}",
+      1,
+      2592
+     ],
+     [
+      "ground_layers/terrain/terrain_3_piece {terrain_ground_town}",
+      1,
+      2524
+     ],
+     [
+      "ground_layers/terrain/terrain_4_piece {terrain_ground_grass}",
+      1,
+      2385
+     ],
+     [
+      "t/school_dressing/dress_bark {kit_bark}",
+      1,
+      2184
+     ],
+     [
+      "t/school_dressing/dress_frond {kit_frond}",
+      1,
+      1936
+     ],
+     [
+      "world/near_props/pot_group_LOD {M_pot_group}",
+      1,
+      1812
+     ],
+     [
+      "t/school_dressing/dress_palmbark {kit_palmbark}",
+      1,
+      1760
+     ],
+     [
+      "held_weapons {hero_weapons}",
+      1,
+      1256
+     ],
+     [
+      "t/static/static_ochre_piece {ochre}",
+      2,
+      1168
+     ],
+     [
+      "world/near_props/hearth_LOD {M_hearth}",
+      1,
+      1116
+     ],
+     [
+      "t/static/static_pot_piece {pot}",
+      1,
+      936
+     ],
+     [
+      "clouds {ShaderMaterial}",
+      1,
+      736
+     ],
+     [
+      "t/static/static_stone_piece {stone}",
+      1,
+      680
+     ],
+     [
+      "ground_layers/terrain/terrain_2_piece {terrain_ground_forest}",
+      1,
+      632
+     ],
+     [
+      "world/near_props/dung_wall_LOD {M_dung_wall}",
+      1,
+      590
+     ],
+     [
+      "Scene/mb_male_skeleton/hair_cap_glb_cap {hair_0_cap}",
+      1,
+      560
+     ],
+     [
+      "world/landmarks_far {landmarks_far}",
+      1,
+      528
+     ],
+     [
+      "t/static/static_gold_piece {gold}",
+      1,
+      432
+     ],
+     [
+      "t/static/static_water {water}",
+      1,
+      418
+     ],
+     [
+      "land/land_towns/land_boats {mud}",
+      1,
+      168
+     ],
+     [
+      "ground_life/ground_life_stone {MeshStandardMaterial}",
+      1,
+      120
+     ],
+     [
+      "world/near_props/fodder_trough_LOD {M_fodder_trough}",
+      1,
+      120
+     ],
+     [
+      "t/static/static_yard_piece {yard}",
+      2,
+      88
+     ],
+     [
+      "ground_life/ground_life_grass {MeshStandardMaterial}",
+      1,
+      54
+     ],
+     [
+      "t/static/static_cow_piece {cow}",
+      1,
+      52
+     ],
+     [
+      "cow_skeleton/cow_LOD/cow_LOD {cow_hair}",
+      1,
+      32
+     ],
+     [
+      "ground_shade {MeshBasicMaterial}",
+      1,
+      28
+     ],
+     [
+      "t/static/static_cloth_piece {cloth}",
+      1,
+      24
+     ],
+     [
+      "sky {SkyShader}",
+      1,
+      12
+     ],
+     [
+      "ground_life/ground_life_leaf {MeshStandardMaterial}",
+      1,
+      2
+     ],
+     [
+      "ground_life/ground_life_flower {MeshStandardMaterial}",
+      0,
+      0
+     ],
+     [
+      "t/static/static_road_piece {road}",
+      0,
+      0
+     ],
+     [
+      "world/curio/star_stones {curio_stone}",
+      0,
+      0
+     ],
+     [
+      "held_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "city_things {acting_props}",
+      0,
+      0
+     ],
+     [
+      "ground_layers/terrain/terrain_5_piece {terrain_ground_silt}",
+      0,
+      0
+     ],
+     [
+      "ground_layers/terrain/terrain_6_piece {terrain_ground_mud}",
+      0,
+      0
+     ],
+     [
+      "land/land_roads {land_road}",
+      1,
+      0
+     ],
+     [
+      "city_feet {MeshBasicMaterial}",
+      0,
+      0
+     ],
+     [
+      "foot_dust {ShaderMaterial}",
+      1,
+      0
+     ],
+     [
+      "world/curio/star_glint {PointsMaterial}",
+      1,
+      0
+     ]
+    ]
+   }
+  }
+ ]
+}
