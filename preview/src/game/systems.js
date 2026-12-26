@@ -95,7 +95,10 @@ const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
 
-const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;          // (on the player's clock: a cut road's dark ends then whatever is still to come; from then on nothing is waited for; so soon the plan of the ground is read)
+// How long it stays dark at the most, on the player's clock, whatever is still to come: when files of the place are still in the download; on a
+// road that is cut; when a scene begins in the new place (his first words wait for the light).  SPOT_S before that nothing is waited for any
+// more: he stands where nothing of it will stand; PLAN_S before it the plan of the ground is read for that (at once when files are missing)
+const LATE_S = 3.5, ROAD_S = 5, SCENE_S = 8, SPOT_S = 0.4, PLAN_S = 2.2;
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
 // Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
 // the towns were built.  A place moved since then stood in two spots, the open ground on the new one and the mission on the old
@@ -451,17 +454,17 @@ export class MissionWorld {
   // the picture is dark (a road being cut, a stage that begins in the dark: dark.js): nothing falls on the hero and nobody hurts him, he cannot see it come
   get inDark() { return !!(this.dark || (this.g.stageFade && this.g.stageFade.on) || (this.cuts && this.cuts[0] && this.cuts[0].fade != null)); }
   updateCut(dt) {
-    if (this.dark) {          // until the ground at the new place is there, and LONGEST_S at the most: what is not in the world by then comes in while he walks
+    if (this.dark) {          // until the ground at the new place is there, and D.most seconds at the most: what is not in the world by then comes in while he walks
       this.dark.t += dt; const { t, km } = this.dark; this.dark.all = (this.dark.all || 0) + dt;
-      const now = performance.now(), D = this.dark, T = this.g.world, land = T.land, past = (sec) => now - D.at > sec * 1000; if (land && land.hurry) land.hurry();
+      const now = performance.now(), D = this.dark, T = this.g.world, land = T.land, past = (sec) => now - D.at > sec * 1000, most = D.most || SCENE_S, last = past(most - SPOT_S); if (land && land.hurry) land.hurry(); if (D.scene) this.holdWords(D);
       const also = D.also, there = km && T.tileAt(km.x, km.y) && (!also || T.tileAt(also.x, also.y));          // (also: the goal lies on the next tile, whose houses and ground come later)
-      // what is not in by BLIND_S is not waited for (and files still in the download not at all): he stands where nothing of it will stand
-      if (D.spot && !D.blind && past(D.late ? 0 : READ_S)) { if (!this.coming) this.coming = new ComingGround(this.g, this); const read = this.coming.ready(D.spot);
-        if (past(BLIND_S) ? t > 0.1 && (!there || D.snap || this.missing(D.spot).length) : D.late && read && t > 0.3 && !D.wait && !D.snap && (!km || there)) { if (D.snap && T.tileAt(km.x, km.y)) this.layAgain(D); this.standFree(D); } }
+      // what is not in by then is not waited for (and files still in the download not at all): he stands where nothing of it will stand
+      if (D.spot && !D.blind && (D.late || past(most - PLAN_S))) { if (!this.coming) this.coming = new ComingGround(this.g, this); const read = this.coming.ready(D.spot);
+        if (last ? t > 0.1 && (!there || D.snap || this.missing(D.spot).length) : D.late && read && t > 0.3 && !D.wait && !D.snap && (!km || there)) { if (D.snap && T.tileAt(km.x, km.y)) this.layAgain(D); this.standFree(D); } }
       // (the houses are still being taken off the ground there: that is waited for, at most CLEAR_WAIT_S on the wall's clock or the game's)
-      if (there && !D.in) { D.in = now; D.inT = t; } const wait = there && (this.g.clearingNear(this.g.kmToF0(km)) || (D.goal && this.g.clearingNear(D.goal))) && now - D.in < CLEAR_WAIT_S * 1000 && t - D.inT < CLEAR_WAIT_S && !past(BLIND_S);
-      if (wait) { /* dark a moment longer */ } else if (there && D.snap && !D.blind) { D.t = past(BLIND_S - 0.3) ? 0.2 : 0; this.layAgain(D); }
-      else if (t > 0.4 && (past(LONGEST_S) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, late: !!D.late, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
+      if (there && !D.in) { D.in = now; D.inT = t; } const wait = there && (this.g.clearingNear(this.g.kmToF0(km)) || (D.goal && this.g.clearingNear(D.goal))) && now - D.in < CLEAR_WAIT_S * 1000 && t - D.inT < CLEAR_WAIT_S && !last;
+      if (wait) { /* dark a moment longer */ } else if (there && D.snap && !D.blind) { D.t = past(most - SPOT_S - 0.3) ? 0.2 : 0; this.layAgain(D); }
+      else if (t > 0.4 && (past(most) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, late: !!D.late, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
     }
     if (!this.cuts.length || !this.ctx) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three
@@ -584,7 +587,7 @@ export class MissionWorld {
     const to = g.kmToF0(km); if (flat(to).distanceTo(flat(g.heroF0())) < near) return;
     const loaded = !!g.world.tileAt(km.x, km.y); const at = to.clone().add(V(0, 0, 3.2));
     this.putHero(g.onGround(loaded || g.world.land ? dryStart((p) => g.ground(p), (p) => g.free(p, 3, 0.6), to, g.free(at, 8, 0.6)) : at), Math.PI, V(1, 0, 0));
-    this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
+    this.dim(this.builtTile(km) ? km : null); this.dark.scene = true; g.hub.log(`the player is brought to ${id}`);
   }
   // the walls there are known now: the road, or the spot, once more
   layAgain(D) { D.snap = false; if (D.road) D.road(); else this.putHero(this.g.onGround(this.g.free(this.g.heroF0(), 30, 1)), this.g.state.yaw, V(1, 0, 0)); }
@@ -599,13 +602,17 @@ export class MissionWorld {
     g.hub.log(`the ground at ${k.x.toFixed(4)},${k.y.toFixed(4)} is not in yet: he stands ${q ? Math.round(Math.hypot(q.x - k.x, q.y - k.y) * 1000) + ' m from there, where nothing will stand' : 'there'}`);
   }
   // near: how far he may be put aside when the piece of the map there is late (a scene has him at its own place); mates: who goes with him
-  dim(km, near = 6, mates = []) { const gone = km ? this.missing(km) : [], spot = gone.length ? km : null, late = gone.some((t) => !content.tileReady(t, this.g.world.base)); if (km && this.toCome(km)) km = null; darken(this.g, 'road', true); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y), spot, late, near, mates }, land = this.g.world.land;
+  dim(km, near = 6, mates = []) { const gone = km ? this.missing(km) : [], spot = gone.length ? km : null, late = gone.some((t) => !content.tileReady(t, this.g.world.base)); if (km && this.toCome(km)) km = null; darken(this.g, 'road', true); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y), spot, late, near, mates, most: late ? LATE_S : near < 20 ? SCENE_S : ROAD_S }, land = this.g.world.land;
     if (!km && land) { D.wait = true; land.ready(this.g.f0ToKm(this.g.heroF0()), 3500).catch(() => {}).then(() => { D.wait = false; }); }      // off the built tiles: until the land round him is drawn (a bank was under water for a moment)
   }
   // he was set down far from where he was (a Retry, a checkpoint, the start of a scene): dark until the houses on the open
   // ground there are gone (a room stood in the walls of the house it replaces), at most CLEAR_WAIT_S
   setDown(p) { if (!this.dark && this.g.clearingNear(p)) this.dim(this.g.f0ToKm(p)); }
-  light() { this.dark = this.coming = null; darken(this.g, 'road', false); }
+  light() { const D = this.dark; this.dark = this.coming = null; darken(this.g, 'road', false); if (D && D.words) this.sayAgain(D.words); }
+  // a scene begins in the dark: nobody speaks, no goal and no clock runs before the light (hub.dark, game.js), and the first words, which
+  // stood on the black already, are said when he sees who says them
+  holdWords(D) { const talk = this.ctx && this.ctx.runner && this.ctx.runner.dialogue, c = talk && talk.cur; if (D.words || !c || !c.conv || talk.line !== (c.from || 0) || talk.waitingChoice) return; D.words = c; this.g.hud.showSubtitle(null); }
+  sayAgain(c) { const talk = this.ctx && this.ctx.runner && this.ctx.runner.dialogue; if (talk && talk.cur === c && talk.line === (c.from || 0) && !talk.waitingChoice) { talk.lineLeft = 0; talk.showPage(); } }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;

@@ -1,5 +1,5 @@
 // What will stand on a piece of the map that is not in the world yet.  A cut road sets him down there in the dark, and the dark
-// ends after LONGEST_S at the latest (systems.js updateCut), the piece there or not: its files may still be in the download, or a
+// ends after a few seconds at the latest (systems.js updateCut), the piece there or not: its files may still be in the download, or a
 // slow phone still builds it.  Its placements file (houses, trees, things; small, in the first pack) says where its walls will be.
 // So he stands on ground that stays free, and the town may come in round him; walled_in.js looks once more when it has.
 //   ready(km)            reads the plans of the pieces round km that are not in; true: read, or there is nothing to read
