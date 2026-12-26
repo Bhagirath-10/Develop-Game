@@ -67,7 +67,7 @@
             "en": "Braid the ladies' hair and listen.",
             "hi": "स्त्रियों के बाल गूँथो और सुनो।"
           },
-          "params": { "seconds": 40, "activity": "dress_hair", "listen_meter": true }
+          "params": { "after": "to_quarters", "seconds": 40, "activity": "dress_hair", "listen_meter": true }
         },
         {
           "id": "overhear", "type": "watch_cutscene",
@@ -76,7 +76,7 @@
             "hi": "हाथ काम में और कान खुले रखो।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_quarrel", "during": true }
+          "params": { "after": "to_quarters", "conversation": "c_quarrel", "during": true }
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_quarrel" } ],
