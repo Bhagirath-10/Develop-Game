@@ -3,7 +3,7 @@
 // and were back in the saddle in the next.  The charge of the Gandhara horse (chapter 14) in the real page: the camera goes to 10, 14, 20, 30 and 38 m from
 // a rider and every picture is looked at.  Then one gets down and one falls: who has left the saddle does not hang in the air.
 //   node test_foe_seat.mjs        SEAT_MODES=phone0,phone1,phone2,low  SEAT_FIGHT=<mission>/<stage before>/<stage>/<place>  SEAT_S=12 (seconds at each distance)
-// Pictures: out/foe_seat/<mode>_12m_<n>.jpg (six pictures one after the other), <mode>_down_<n>.png, <mode>_fell_<n>.png
+// Pictures: out/foe_seat/<mode>_12m_<n>.jpg (twelve pictures one after the other), <mode>_down_<n>.png, <mode>_fell_<n>.png
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs';
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', 'foe_seat'); fs.mkdirSync(OUT, { recursive: true });
@@ -22,26 +22,28 @@ for (const mode of (process.env.SEAT_MODES || 'phone0,phone1,phone2,low').split(
   await E(() => {
     const P = window.__preview, g = P.game._game, T = P.three, V = T.camera.position.constructor, S = window.__seat = { m: 0, who: null, pictures: 0, looks: 0, left_out: 0, out: 0, nobody: 0, air: [], by: {}, worst: null, which: [], charges: 0, down: {} };
     const riders = () => g.sys.foes().filter((n) => n.tac && n.tac.mounted && n.tac.horse && n.rig && !n.down && !n.gone);
-    S.riders = riders; S.at = (n) => n.obj.position.clone().add(g.root.position);
+    // how high his feet were DRAWN over the ground of his horse (the matrices of the last picture, not what is written for the next)
+    S.up = (n) => n.rig.root.matrixWorld.elements[13] - n.obj.matrixWorld.elements[13] + (n.rig.footY || 0); S.riders = riders; S.at = (n) => n.obj.position.clone().add(g.root.position);
     // the camera at S.m metres from the one of them, a little to the side of the hero's line, as high as a man
     g.camOverride = () => { if (!S.m) return null; let n = S.who; if (!n || n.gone || (!S.hold && !riders().includes(n))) n = S.who = riders()[0]; if (!n) return null; const p = S.at(n), h = g.sceneOf(g.heroF0()), a = Math.atan2(h.x - p.x, h.z - p.z) + 0.5; return { pos: p.clone().add(new V(Math.sin(a) * S.m, 2, Math.cos(a) * S.m)), look: p.clone().add(new V(0, 1.4, 0)), fov: S.m > 16 ? 30 : 45 }; };
     const seen = (n) => { const q = S.at(n).add(new V(0, 1.3, 0)).project(T.camera); return q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95; }, shows = (o) => { let up = o; while (up) { if (!up.visible) return false; up = up.parent; } return true; };
     // (the state at the start of a frame is what the last one drew)
     const look = () => { S.raf = requestAnimationFrame(look); S.pictures++; if (!S.m) return;
-      for (const n of riders()) { if (!seen(n)) continue; const c = n.tac, d = S.at(n).distanceTo(T.camera.position), up = n.rig.root.position.y + (n.rig.footY || 0), key = d < 9 ? 'under 9 m' : d < 16 ? '9 to 16 m' : d < 24 ? '16 to 24 m' : d < 41 ? '24 to 40 m' : 'past 40 m', b = S.by[key] = S.by[key] || { looks: 0, left_out: 0, out: 0, nobody: 0 };
+      for (const n of riders()) { if (!seen(n)) continue; const c = n.tac, d = S.at(n).distanceTo(T.camera.position), up = S.up(n), key = d < 9 ? 'under 9 m' : d < 16 ? '9 to 16 m' : d < 24 ? '16 to 24 m' : d < 41 ? '24 to 40 m' : 'past 40 m', b = S.by[key] = S.by[key] || { looks: 0, left_out: 0, out: 0, nobody: 0 };
         S.looks++; b.looks++; if (n.rig.lod && n.rig.lod.skipped) { S.left_out++; b.left_out++; } if (c.state === 'charge') S.charges++;
         if (up < c.lift - 0.3) { S.out++; b.out++; if (!S.worst || up < S.worst.up) S.worst = { up: +up.toFixed(2), saddle: +c.lift.toFixed(2), d: Math.round(d) }; }
         let body = false; if (shows(n.rig.root)) n.rig.root.traverse((o) => { if (!body && o.isMesh && o.layers.mask && !o.userData.away && o !== n.rig.contact && shows(o)) body = true; }); if (!body) { S.nobody++; b.nobody++; if (S.which.length < 10) S.which.push([n.id, Math.round(d), n.rig.root.visible ? 'body' : 'root', !!n.rig.lens, !!n.rig.bare, !!n.rig.left]); } }
       // who has got down or fallen: his feet (or he, lying) over the ground
       for (const [k, x] of Object.entries(S.down)) { x.t += 1; const n = x.n; if (n.gone || !n.rig) { x.gone = true; continue; } const y = n.obj.position.y + n.rig.root.position.y + (n.rig.footY || 0) - g.onGround(n.pos.clone()).y; x.now = +y.toFixed(2); if (performance.now() - x.at > 2500) { x.looks = (x.looks || 0) + 1; x.most = +Math.max(x.most ?? -9, y).toFixed(2); x.least = +Math.min(x.least ?? 9, y).toFixed(2); } }
     }; S.raf = requestAnimationFrame(look);
-    // six pictures, one after the other, as they are drawn
-    S.row = async (n) => { const out = []; for (let i = 0; i < n; i++) { await new Promise((r) => requestAnimationFrame(r)); T.look.render(0, P.hero.obj ? P.hero.obj.position : T.camera.position, 0); out.push(T.renderer.domElement.toDataURL('image/jpeg', 0.9)); } return out; };
+    // twelve pictures, one after the other, each with how high he was drawn
+    S.row = async (k) => { const out = []; for (let i = 0; i < k; i++) { await new Promise((r) => requestAnimationFrame(r)); const n = S.who, c = T.renderer.domElement; T.look.render(0, P.hero.obj ? P.hero.obj.position : T.camera.position, 0); const url = c.toDataURL('image/jpeg', 0.9), q = n && n.rig ? S.at(n).add(new V(0, 1.2, 0)).project(T.camera) : null; out.push([url, n && n.rig ? +S.up(n).toFixed(2) : null, q ? [+(q.x * 0.5 + 0.5).toFixed(3), +(0.5 - q.y * 0.5).toFixed(3)] : null]); } return out; };
   });
   for (const m of [10, 14, 20, 30, 38]) { await E((m) => { window.__seat.m = m; }, m); await sleep(1000 * Number(process.env.SEAT_S || 12)); await page.screenshot({ path: path.join(OUT, `${mode}_${m}m.png`) }); }
   await E(() => { window.__seat.m = 12; }); await sleep(3000);
-  for (const [i, u] of (await E(() => window.__seat.row(6))).entries()) fs.writeFileSync(path.join(OUT, `${mode}_12m_${i}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
-  const s = await E(() => { const { raf, who, riders, at, row, down, ...S } = window.__seat; return S; });
+  const row = await E(() => window.__seat.row(12)); for (const [i, [u]] of row.entries()) fs.writeFileSync(path.join(OUT, `${mode}_12m_${String(i).padStart(2, '0')}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
+  console.log(`  ${mode}: twelve pictures at 12 m, how high his feet were drawn and where he is in the picture ${JSON.stringify(row.map((x) => x.slice(1)))}`);
+  const s = await E(() => { const { raf, who, riders, at, up, row, down, ...S } = window.__seat; return S; });
   check(`${mode}: they were looked at often enough, and some of it in frames in which they were left out`, s.looks >= 60 && s.left_out >= 10, { pictures: s.pictures, looks: s.looks, left_out: s.left_out, in_a_charge: s.charges });
   check(`${mode}: every rider sits in his saddle in every picture`, s.out === 0, { out: s.out, of: s.looks, worst: s.worst, by: s.by });
   check(`${mode}: no horse of a foe is drawn without its rider`, s.nobody === 0, { without: s.nobody, of: s.looks, which: s.which });
