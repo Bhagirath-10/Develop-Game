@@ -1,0 +1,1736 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_water_after_sunset",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_water_after_sunset.title",
+    "en": "Water After Sunset",
+    "hi": "सूर्यास्त के बाद पानी"
+  },
+  "summary": {
+    "key": "m.side_job_water_after_sunset.summary",
+    "en": "The conches have ended the day. An old woman carries water to the fallen of both armies.",
+    "hi": "शंख बज चुके, दिन थम गया। एक बूढ़ी स्त्री दोनों सेनाओं के घायलों को पानी पिलाती है।"
+  },
+  "tags": [
+    "job",
+    "war",
+    "kurukshetra",
+    "night",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_x_water_mother",
+    "office": "wanderer",
+    "location": "loc_field_middle",
+    "blip": {
+      "icon": "job",
+      "letter": "W",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 24
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_water_mother",
+    "location": "loc_field_middle",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "greet",
+  "stages": [
+    {
+      "id": "greet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mother",
+          "npc": "npc_x_water_mother",
+          "model": "grandmother_old",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "cart",
+          "model": "ox_cart",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "jars",
+          "model": "water_jars_x4",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "lamp",
+          "model": "lamp_post",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "well",
+          "model": "stone_well",
+          "location": "loc_field_well"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.water.last",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.water.full",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_cart",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.to_cart",
+            "en": "Go to the water cart.",
+            "hi": "पानी की गाड़ी तक जाओ।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 9
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.water.turn",
+            "equals": "voice"
+          },
+          "goto": "voice_meet"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.water.turn",
+            "equals": "jackals"
+          },
+          "goto": "jackal_meet"
+        },
+        {
+          "goto": "pots_meet"
+        }
+      ]
+    },
+    {
+      "id": "pots_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "archer",
+          "npc": "npc_x_wounded_archer",
+          "model": "archer_lying",
+          "location": "loc_water_row_near"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "spearman",
+          "npc": "npc_x_wounded_spearman",
+          "model": "soldier_lying",
+          "location": "loc_water_row_far"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fallen_a",
+          "model": "dead_covered_x2",
+          "location": "loc_water_row_near"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fallen_b",
+          "model": "dead_covered_x3",
+          "location": "loc_water_row_far"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.meet",
+            "en": "Speak with the old woman.",
+            "hi": "बूढ़ी स्त्री से बात करो।"
+          },
+          "target": "npc_x_water_mother",
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "pots_fill"
+    },
+    {
+      "id": "pots_fill",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_water_after_sunset.hint.pots",
+            "en": "Three pots. Spill nothing.",
+            "hi": "तीन घड़े। एक बूँद न गिरे।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fill",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.fill",
+            "en": "Take three pots from the cart.",
+            "hi": "गाड़ी से तीन घड़े लो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_field_middle",
+          "count": 3
+        }
+      ],
+      "next": "pots_rows"
+    },
+    {
+      "id": "pots_rows",
+      "objectives": [
+        {
+          "id": "archer",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.archer",
+            "en": "Give water to the archer.",
+            "hi": "धनुर्धर को पानी पिलाओ।"
+          },
+          "target": "npc_x_wounded_archer",
+          "params": {
+            "conversation": "c_archer"
+          }
+        },
+        {
+          "id": "spearman",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.spearman",
+            "en": "Give water to the spearman.",
+            "hi": "भालाधारी को पानी पिलाओ।"
+          },
+          "target": "npc_x_wounded_spearman",
+          "location": "loc_water_row_far",
+          "params": {
+            "conversation": "c_spearman"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 2
+        }
+      ],
+      "next": "pots_call"
+    },
+    {
+      "id": "pots_call",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_x_wounded_captain",
+          "model": "captain_lying_old",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "youth",
+          "npc": "npc_x_wounded_youth",
+          "model": "padati_young_lying",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "gully",
+          "model": "dry_gully",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "gully_wheel",
+          "model": "broken_chariot",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_call"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gully",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.gully",
+            "en": "Follow the voice to the gully.",
+            "hi": "आवाज़ के पीछे नाली तक जाओ।"
+          },
+          "location": "loc_water_gully",
+          "radius_m": 7
+        },
+        {
+          "id": "who_first",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.who_first",
+            "en": "One pot. Two men.",
+            "hi": "एक घड़ा। दो घायल।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_last"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.water.last",
+            "equals": "half"
+          },
+          "goto": "pots_run"
+        },
+        {
+          "goto": "pots_words"
+        }
+      ]
+    },
+    {
+      "id": "pots_run",
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 1
+        },
+        {
+          "do": "start_timer",
+          "timer": "thirst",
+          "seconds": 150
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_water_after_sunset.hint.run",
+            "en": "Run! They cannot wait long.",
+            "hi": "दौड़ो! वे देर नहीं रुक सकते।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "more",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.more",
+            "en": "Run to the cart for more.",
+            "hi": "और पानी के लिए गाड़ी तक दौड़ो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_field_middle",
+          "count": 1
+        },
+        {
+          "id": "back",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.back",
+            "en": "Bring it back in time.",
+            "hi": "समय रहते लौटकर दो।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_water_gully",
+          "radius_m": 5
+        }
+      ],
+      "fail": [
+        {
+          "id": "thirst",
+          "when": {
+            "type": "timer_expired",
+            "timer": "thirst"
+          },
+          "reason": {
+            "key": "m.side_job_water_after_sunset.f.thirst",
+            "en": "You came back too late. The gully is silent.",
+            "hi": "तुम देर से लौटे। नाली में सन्नाटा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thirst"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.water.full",
+          "value": true
+        }
+      ],
+      "next": "pots_words"
+    },
+    {
+      "id": "pots_words",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.ask",
+            "en": "Hear what the captain asks.",
+            "hi": "नायक की बात सुनो।"
+          },
+          "target": "npc_x_wounded_captain",
+          "params": {
+            "conversation": "c_ask"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_pot",
+          "amount": 1
+        }
+      ],
+      "next": "pots_recite"
+    },
+    {
+      "id": "pots_recite",
+      "objectives": [
+        {
+          "id": "words",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.words",
+            "en": "Say his message back to him.",
+            "hi": "उसका संदेश उसे दोहराकर सुनाओ।"
+          },
+          "target": "npc_x_wounded_captain",
+          "minigame": "recite_message",
+          "params": {
+            "words": [
+              "wells",
+              "are",
+              "low",
+              "drive",
+              "herds",
+              "home",
+              "before",
+              "full",
+              "moon"
+            ],
+            "mistakes_counter": "word_slips",
+            "max_mistakes": 4
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_flag",
+          "flag": "job.water.message",
+          "value": true
+        }
+      ],
+      "next": "pots_end"
+    },
+    {
+      "id": "pots_end",
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "captain",
+          "act": "bless",
+          "target": "hero",
+          "seconds": 4
+        }
+      ],
+      "objectives": [
+        {
+          "id": "home",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.home",
+            "en": "Go back to the old woman.",
+            "hi": "बूढ़ी स्त्री के पास लौटो।"
+          },
+          "target": "npc_x_water_mother",
+          "location": "loc_field_middle",
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "voice_meet",
+      "objectives": [
+        {
+          "id": "meet_v",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.meet_v",
+            "en": "Speak with the old woman.",
+            "hi": "बूढ़ी स्त्री से बात करो।"
+          },
+          "target": "npc_x_water_mother",
+          "params": {
+            "conversation": "c_voice"
+          }
+        }
+      ],
+      "next": "voice_seek"
+    },
+    {
+      "id": "voice_seek",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "gully_v",
+          "model": "dry_gully",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "car",
+          "model": "broken_chariot",
+          "location": "loc_water_gully"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "dead_horse",
+          "model": "horse_dead",
+          "location": "loc_water_gully_horse"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pinned",
+          "npc": "npc_x_pinned_driver",
+          "model": "townsman_lying",
+          "location": "loc_water_gully"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.listen",
+            "en": "Stand still. Listen for him.",
+            "hi": "ठहरो। उसकी आवाज़ सुनो।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "difficulty": 1,
+            "wins_counter": "heard_right",
+            "lost_flag": "job.water.lost_voice"
+          }
+        },
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.find",
+            "en": "Find the man who calls.",
+            "hi": "पुकारने वाले को ढूँढो।"
+          },
+          "location": "loc_water_gully",
+          "radius_m": 5
+        }
+      ],
+      "next": "voice_talk"
+    },
+    {
+      "id": "voice_talk",
+      "objectives": [
+        {
+          "id": "whose",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.whose",
+            "en": "Speak with the trapped driver.",
+            "hi": "दबे हुए सारथी से बात करो।"
+          },
+          "target": "npc_x_pinned_driver",
+          "params": {
+            "conversation": "c_pinned"
+          }
+        }
+      ],
+      "next": "voice_lift"
+    },
+    {
+      "id": "voice_lift",
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_water_after_sunset.hint.lift",
+            "en": "Lift when it is in the green.",
+            "hi": "हरे में आते ही उठाओ।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lift",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.lift",
+            "en": "Lift the axle off his leg.",
+            "hi": "उसके पैर से धुरी उठाओ।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 1,
+            "wins_counter": "good_lifts",
+            "lost_flag": "job.water.dropped"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "despawn",
+          "id": "pinned"
+        }
+      ],
+      "next": "voice_carry"
+    },
+    {
+      "id": "voice_carry",
+      "checkpoint": true,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "carry",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.carry",
+            "en": "Carry him to the water cart.",
+            "hi": "उसे पानी की गाड़ी तक ले जाओ।"
+          },
+          "target": "npc_x_pinned_driver",
+          "location": "loc_field_middle",
+          "radius_m": 8,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "voice_end"
+    },
+    {
+      "id": "voice_end",
+      "objectives": [
+        {
+          "id": "end_v",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.end_v",
+            "en": "Tell the old woman.",
+            "hi": "बूढ़ी स्त्री को बताओ।"
+          },
+          "target": "npc_x_water_mother",
+          "params": {
+            "conversation": "c_voice_end"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "jackal_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "three_men",
+          "npc": "npc_x_still_soldier",
+          "model": "soldier_lying",
+          "location": "loc_water_row_far"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_wounded_spearman",
+          "model": "soldier_wounded",
+          "location": "loc_water_row_far"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fallen_c",
+          "model": "dead_covered_x3",
+          "location": "loc_water_row_far"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet_j",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.meet_j",
+            "en": "Speak with the old woman.",
+            "hi": "बूढ़ी स्त्री से बात करो।"
+          },
+          "target": "npc_x_water_mother",
+          "params": {
+            "conversation": "c_jackals"
+          }
+        }
+      ],
+      "next": "jackal_go"
+    },
+    {
+      "id": "jackal_go",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "jackals",
+          "npc": "npc_jackal",
+          "model": "jackal_pack_x4",
+          "location": "loc_water_row_far"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.drive_off",
+            "en": "Drive off the jackals.",
+            "hi": "सियारों को भगाओ।"
+          },
+          "target": "npc_jackal",
+          "count": 3,
+          "params": {
+            "scare_only": true,
+            "count_in": "jackals_driven"
+          }
+        }
+      ],
+      "next": "jackal_men"
+    },
+    {
+      "id": "jackal_men",
+      "objectives": [
+        {
+          "id": "one_goes",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.one_goes",
+            "en": "Speak with the spearman.",
+            "hi": "भालाधारी से बात करो।"
+          },
+          "target": "npc_x_wounded_spearman",
+          "params": {
+            "conversation": "c_two_men"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.water.last",
+            "equals": "walked"
+          },
+          "goto": "jackal_walk"
+        },
+        {
+          "goto": "jackal_carry"
+        }
+      ]
+    },
+    {
+      "id": "jackal_carry",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "carry_j",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.carry_j",
+            "en": "Carry the still one to the cart.",
+            "hi": "चुप पड़े साथी को गाड़ी तक ले जाओ।"
+          },
+          "target": "obj_three_men",
+          "location": "loc_field_middle",
+          "radius_m": 8,
+          "params": {
+            "carry": true
+          }
+        }
+      ],
+      "next": "jackal_end"
+    },
+    {
+      "id": "jackal_walk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "keeper",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk_j",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.walk_j",
+            "en": "Walk the spearman to the cart.",
+            "hi": "भालाधारी को गाड़ी तक ले चलो।"
+          },
+          "target": "npc_x_wounded_spearman",
+          "location": "loc_field_middle",
+          "radius_m": 9
+        }
+      ],
+      "next": "jackal_end"
+    },
+    {
+      "id": "jackal_end",
+      "objectives": [
+        {
+          "id": "end_j",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_water_after_sunset.o.end_j",
+            "en": "Tell the old woman.",
+            "hi": "बूढ़ी स्त्री को बताओ।"
+          },
+          "target": "npc_x_water_mother",
+          "params": {
+            "conversation": "c_jackal_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_mother",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_water_mother"
+      },
+      "reason": {
+        "key": "m.side_job_water_after_sunset.f.hurt_mother",
+        "en": "You struck someone who cannot lift a hand.",
+        "hi": "तुमने उसे मारा जो हाथ भी नहीं उठा सकता।"
+      }
+    },
+    {
+      "id": "hurt_captain",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_wounded_captain"
+      },
+      "reason": {
+        "key": "m.side_job_water_after_sunset.f.hurt_captain",
+        "en": "You struck someone who cannot lift a hand.",
+        "hi": "तुमने उसे मारा जो हाथ भी नहीं उठा सकता।"
+      }
+    },
+    {
+      "id": "hurt_youth",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_wounded_youth"
+      },
+      "reason": {
+        "key": "m.side_job_water_after_sunset.f.hurt_youth",
+        "en": "You struck someone who cannot lift a hand.",
+        "hi": "तुमने उसे मारा जो हाथ भी नहीं उठा सकता।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_meet.1",
+            "en": "Put the spear down, son. The sun is gone. There are no sides here now.",
+            "hi": "भाला रख दो, बेटा। सूरज डूब गया। अब यहाँ कोई पक्ष नहीं।"
+          },
+          "anim": "stop"
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_meet.2",
+            "en": "They let you walk between two armies?",
+            "hi": "दो सेनाओं के बीच तुम्हें चलने देते हैं?"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_meet.3",
+            "en": "I had sons in both. Whose guard will stop me?",
+            "hi": "मेरे बेटे दोनों में थे। किसका पहरेदार मुझे रोकेगा?"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_meet.4",
+            "en": "Take three pots. Ask who is thirsty. Never ask whose man he is.",
+            "hi": "तीन घड़े लो। पूछना कौन प्यासा है। कभी मत पूछना किसका आदमी है।"
+          },
+          "anim": "give"
+        }
+      ]
+    },
+    {
+      "id": "c_archer",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_archer",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_archer.1",
+            "en": "Slowly. My hands do not close.",
+            "hi": "धीरे से। मेरे हाथ बंद नहीं होते।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_archer.2",
+            "en": "I will hold it. Drink.",
+            "hi": "मैं पकड़ता हूँ। पियो।"
+          },
+          "anim": "give"
+        },
+        {
+          "speaker": "npc_x_wounded_archer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_archer.3",
+            "en": "I shot at your line all day. I am glad I missed you.",
+            "hi": "दिन भर तुम्हारी पंक्ति पर बाण चलाए। अच्छा हुआ तुम्हें नहीं लगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spearman",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_spearman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_spearman.1",
+            "en": "You are from the other camp. Drink from it first yourself.",
+            "hi": "तुम दूसरे शिविर के हो। पहले खुद पियो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_spearman.2",
+            "en": "(He drinks one mouthful.) Good water. Now you.",
+            "hi": "(एक घूँट पीता है।) अच्छा पानी है। अब तुम।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_spearman",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_spearman.3",
+            "en": "Forgive me. A day like this makes a man mean.",
+            "hi": "क्षमा करो। ऐसा दिन आदमी को छोटा कर देता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_call",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_call.1",
+            "en": "A weak voice, from the dry gully in the south.",
+            "hi": "दक्षिण की सूखी नाली से एक धीमी आवाज़।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_youth",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_call.2",
+            "en": "Water! Is anyone there? Is anyone alive?",
+            "hi": "पानी! कोई है? कोई ज़िंदा है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_last",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_youth",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.1",
+            "en": "You are ours! Here, brother. Here!",
+            "hi": "तुम तो अपने हो! यहाँ, भाई। यहाँ!"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "view": "captain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.2",
+            "en": "Beside the driver lies an old captain of the other army. One pot is left.",
+            "hi": "सारथी के पास दूसरी सेना का एक बूढ़ा नायक पड़ा है। एक ही घड़ा बचा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_captain",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.3",
+            "en": "Give it to the boy. I have been drinking for sixty years.",
+            "hi": "इसे लड़के को दे दो। मैं साठ बरस से पी रहा हूँ।"
+          },
+          "anim": "point"
+        },
+        {
+          "speaker": "npc_x_wounded_youth",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.4",
+            "en": "He put his cloak on me when it got cold. He is the enemy.",
+            "hi": "ठंड बढ़ी तो इन्होंने अपनी चादर मुझे ओढ़ा दी। ये शत्रु हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "youth",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.youth",
+            "en": "The boy first. He asked for it, and he is right.",
+            "hi": "पहले लड़का। इन्होंने कहा है, और ठीक कहा है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "youth"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "captain",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.captain",
+            "en": "You gave him your cloak. You drink first, grandfather.",
+            "hi": "आपने उसे अपनी चादर दी। पहले आप पिएँ, दादा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "captain"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_last.half",
+            "en": "Half each, now. Then I run for more.",
+            "hi": "अभी आधा-आधा। फिर मैं और लाने दौड़ता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "half"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_ask",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_captain",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.1",
+            "en": "You have a good face. Can you keep words in it?",
+            "hi": "तुम्हारा चेहरा भला है। क्या शब्द सँभाल सकते हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.2",
+            "en": "I have carried messages.",
+            "hi": "मैंने संदेश पहुँचाए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_captain",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.3",
+            "en": "I will not see the morning. My wife keeps cattle at Kuru Goshtha.",
+            "hi": "मैं सुबह नहीं देखूँगा। मेरी पत्नी कुरु-गोष्ठ में गायें रखती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_captain",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.4",
+            "en": "Say to her: the wells are low. Drive the herds home before the full moon.",
+            "hi": "उससे कहना: कुएँ सूख रहे हैं। पूनम से पहले झुंड घर ले आना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.5",
+            "en": "Nothing else? Nothing about you?",
+            "hi": "और कुछ नहीं? अपने बारे में कुछ नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_captain",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_ask.6",
+            "en": "That is about me. She will know.",
+            "hi": "यही तो मेरे बारे में है। वह समझ जाएगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_end.1",
+            "en": "You came back with empty pots. That is all I ask of anyone.",
+            "hi": "तुम ख़ाली घड़े लेकर लौटे। मैं सबसे बस यही चाहती हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_end.2",
+            "en": "The captain will die before dawn.",
+            "hi": "नायक भोर से पहले चल बसेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_end.3",
+            "en": "Yes. But not thirsty, and not alone. Come again, if you live.",
+            "hi": "हाँ। पर प्यासे नहीं, और अकेले नहीं। जीवित रहे तो फिर आना।"
+          },
+          "anim": "bless"
+        }
+      ]
+    },
+    {
+      "id": "c_voice",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice.1",
+            "en": "You came. Good. Do you hear him? One man, calling the names of horses.",
+            "hi": "तुम आ गए। अच्छा। सुन रहे हो? कोई घोड़ों के नाम पुकार रहा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice.2",
+            "en": "I hear the wind.",
+            "hi": "मुझे तो हवा सुनाई देती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice.3",
+            "en": "Then stand until you hear more than the wind.",
+            "hi": "तो तब तक खड़े रहो जब तक हवा से आगे न सुनाई दे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pinned",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_pinned_driver",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.1",
+            "en": "Kala? Shyena? No. A man. Are you here for my rings?",
+            "hi": "काला? श्येन? नहीं। आदमी है। मेरी अँगूठियाँ लेने आए हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.2",
+            "en": "I am here for your leg. The axle is on it.",
+            "hi": "तुम्हारे पैर के लिए आया हूँ। उस पर धुरी पड़ी है।"
+          }
+        },
+        {
+          "speaker": "npc_x_pinned_driver",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.3",
+            "en": "I drove against your line today. Tomorrow I will do it again.",
+            "hi": "आज मैंने तुम्हारी पंक्ति पर रथ चढ़ाया। कल फिर चढ़ाऊँगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.promise",
+            "en": "Give me your word: three days, no reins.",
+            "hi": "वचन दो: तीन दिन तक लगाम नहीं छुओगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "promise"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "no_price",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.no_price",
+            "en": "Then do it. I am lifting now.",
+            "hi": "तो चढ़ाना। मैं अब उठाता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "no_price"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "rings",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_pinned.rings",
+            "en": "One ring, then. For my trouble.",
+            "hi": "तो एक अँगूठी। मेरी मेहनत की।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "rings"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -6
+            },
+            {
+              "do": "add_nishka",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_voice_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice_end.1",
+            "en": "He asked for the horses before the water. A real driver.",
+            "hi": "पानी से पहले घोड़ों को पूछा। सच्चा सारथी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice_end.2",
+            "en": "The horses are dead.",
+            "hi": "घोड़े मर चुके हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_voice_end.3",
+            "en": "I told him they ran home. Let him sleep on it one night.",
+            "hi": "मैंने कहा वे घर भाग गए। एक रात उसे इसी पर सोने दो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jackals",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_jackals.1",
+            "en": "Hear them? Jackals, on the far side. Two men there cannot stand.",
+            "hi": "सुन रहे हो? उस ओर सियार हैं। वहाँ दो लोग उठ नहीं सकते।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_jackals.2",
+            "en": "I will go. Keep the lamp high.",
+            "hi": "मैं जाता हूँ। दीया ऊँचा रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_two_men",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_spearman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_two_men.1",
+            "en": "They were at our feet. I threw my helmet. I have nothing more to throw.",
+            "hi": "वे हमारे पैरों तक आ गए थे। मैंने शिरस्त्राण फेंका। और कुछ बचा नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_spearman",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_two_men.2",
+            "en": "My friend does not speak since noon. Take him. I can wait.",
+            "hi": "मेरा साथी दोपहर से बोला नहीं। उसे ले जाओ। मैं रुक सकता हूँ।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "friend",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_two_men.friend",
+            "en": "I take him first. Then I come for you.",
+            "hi": "पहले इसे ले जाता हूँ। फिर तुम्हारे लिए आऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "carried"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_two_men.you",
+            "en": "He is dead, friend. Lean on me and walk.",
+            "hi": "वह नहीं रहा, मित्र। मेरा सहारा लो और चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.water.last",
+              "value": "walked"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_jackal_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_jackal_end.1",
+            "en": "Sit down before you fall down. The bearers have the others.",
+            "hi": "गिरने से पहले बैठ जाओ। बाकी लोगों को वाहक ले गए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_jackal_end.2",
+            "en": "How many tonight?",
+            "hi": "आज रात कितने?"
+          }
+        },
+        {
+          "speaker": "npc_x_water_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_water_after_sunset.c_jackal_end.3",
+            "en": "I count pots. If I counted men I could not come back.",
+            "hi": "मैं घड़े गिनती हूँ। आदमी गिनती तो लौट न पाती।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "both",
+      "text": {
+        "key": "m.side_job_water_after_sunset.medal.both",
+        "en": "Give both men in the gully their water.",
+        "hi": "नाली के दोनों घायलों को पानी पिलाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.water.last",
+            "equals": "half"
+          },
+          {
+            "type": "flag",
+            "flag": "job.water.full",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "word_for_word",
+      "text": {
+        "key": "m.side_job_water_after_sunset.medal.word_for_word",
+        "en": "Say the message without one slip.",
+        "hi": "एक भी भूल के बिना संदेश दोहराओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "word_slips",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "job.water.last",
+                "equals": "half"
+              },
+              {
+                "type": "flag",
+                "flag": "job.water.last",
+                "equals": "youth"
+              },
+              {
+                "type": "flag",
+                "flag": "job.water.last",
+                "equals": "captain"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_price",
+      "text": {
+        "key": "m.side_job_water_after_sunset.medal.no_price",
+        "en": "Lift the driver free and ask no price.",
+        "hi": "बिना मोल माँगे सारथी को छुड़ाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "no_price"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "skill_xp": {
+      "bala": 20
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "shared",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "half"
+      },
+      "rewards": {
+        "dharma": 2,
+        "flags": {
+          "job.water.turn": "voice",
+          "job.water.known": true
+        }
+      }
+    },
+    {
+      "id": "captain",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "captain"
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "job.water.turn": "voice",
+          "job.water.known": true
+        }
+      }
+    },
+    {
+      "id": "youth",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "youth"
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "job.water.turn": "voice",
+          "job.water.known": true
+        }
+      }
+    },
+    {
+      "id": "rings",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "rings"
+      },
+      "rewards": {
+        "flags": {
+          "job.water.turn": "jackals",
+          "job.water.ring": true
+        }
+      }
+    },
+    {
+      "id": "no_price",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "no_price"
+      },
+      "rewards": {
+        "flags": {
+          "job.water.turn": "jackals",
+          "job.water.driver_free": true
+        }
+      }
+    },
+    {
+      "id": "promise",
+      "when": {
+        "type": "flag",
+        "flag": "job.water.last",
+        "equals": "promise"
+      },
+      "rewards": {
+        "flags": {
+          "job.water.turn": "jackals"
+        }
+      }
+    },
+    {
+      "id": "other",
+      "rewards": {
+        "flags": {
+          "job.water.turn": "voice"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhishma Parva 1: the armies agree that when the fight stops there is good will between them, and that the helpless are not struck; fighting stops at sunset except in the night of day 14 (docs/research/story.txt part 4)."
+    },
+    {
+      "kind": "design",
+      "note": "The old water carrier, the wounded and the captain are our invention. The job turns between three evenings (flag job.water.turn): the last pot, the voice under the chariot, the jackals. The camp and the side of the player do not matter to her."
+    },
+    {
+      "kind": "design",
+      "note": "Remembered later: job.water.message (the captain’s words for his wife) is told in side_w_dead_mans_bundle; job.water.ring and job.water.driver_free are kept for later missions."
+    }
+  ]
+}
