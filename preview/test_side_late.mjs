@@ -6,6 +6,7 @@
 // another evening); chapter=16 sets the chapter (a story mission has its own); approach=down_river takes that way of a deed; nishka=5 puts money in his purse, plan=c_ashu.pay gives that answer to that talk.  seen=ch06.seen_in_stable: this flag is true in every stage (the robot is never seen, so it never came to the stage in which who was seen runs for it).  Env: PICS=0 (no pictures), LINES=c_a,c_b (every line of these scenes), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), OPTIONAL=1 (he also fetches what is only offered: "Optional: fetch the harness"), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage), TAP=archer,ask (at these talk goals the robot stands still and a real finger presses the Talk button on the screen).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins; ..._mid-<goal>.jpg in the middle of a goal that lasts longer than about 40 s, as the player sees it.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault } from './face_check.mjs';
+import { cityOn, townNow } from './town_people.mjs';          // (CITY=1: with the town's own people)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -70,6 +71,7 @@ for (const [n, p] of plays.entries()) {
       const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + 3, { timeout: 60000 });
       if (tag.startsWith('scene-')) { const x = await drawnFault(page); if (x === 'ended by a fail') console.log(`      scene ${tag.slice(6)}: ended by a fail (the player tries again), its picture is not judged`); else if (x) errors.push(`scene ${tag.slice(6)}, as drawn: ${x}`); }
       const here = await page.evaluate(() => { const G = window.__preview.game._game, n = (G.carNotes || []).splice(0); return G.whereNow ? { ...G.whereNow(), cars: n.length ? n : undefined } : null; }).catch(() => null); if (here && !tag.startsWith('scene-') && (here.seat !== 'foot' || here.cars || here.roof_over_him_m !== null)) console.log(`      picture ${tag}: ${JSON.stringify(here)}`);
+      if (cityOn) console.log(`      town, ${tag}: ${JSON.stringify(await townNow(page))}`);
       await page.screenshot({ path: path.join(OUT, `${p.id}_${n}_${String(k++).padStart(2, '0')}_${tag}.jpg`), type: 'jpeg', quality: 70 });
       // LINES=c_a,c_b: of these scenes the picture of every later line too, with everybody where the play has brought them
       if (tag.startsWith('scene-') && (process.env.LINES || '').split(',').includes(tag.slice(6))) {
@@ -82,7 +84,7 @@ for (const [n, p] of plays.entries()) {
   try {
     // the page starts without the robot: first the hour and the flags of this play, then the robot, which stops by itself
     // as every stage begins, for its picture
-    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}${cityOn}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
     // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
     await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f === 'passed') g.runner.log.markPassed(v, { test: true }); else if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
