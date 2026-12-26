@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1-1200-ch01_school_of_ar",
+   "file": "test_side_late.mjs",
+   "env": {
+    "FIRST_PACK": "1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1200",
+    "PLAYS": "ch01_school_of_arms:0:chapter=1/ch01_iron_for_the_smith:0:chapter=1/ch01_raising_the_arena:0:chapter=1/ch01_teacher_in_the_river:0:chapter=1/ch01_ekalavya:0:chapter=1/ch02_sons_of_the_reins:0:chapter=2/ch02_the_dice_hall:0:chapter=2/ch02_crowd_guard:0:chapter=2"
+   }
+  }
+ ]
+}
