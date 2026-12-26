@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_wheels_for_the_levy.summary",
-    "en": "Drona asks his pupils for his fee: King Drupada, brought to him in bonds. Karna rides out with the Kuru princes at noon, and his left wheel is cracked. Get a sound wheel from the chariot-maker in the sutas' quarter, fit it before the levy leaves, and answer Karna's question about the teacher's fee.",
-    "hi": "द्रोण अपने शिष्यों से दक्षिणा माँगते हैं: राजा द्रुपद, बंधे हुए। कर्ण दोपहर को कुरु राजकुमारों के साथ निकलेगा, और उसका बायाँ पहिया फटा है। सूतों के मोहल्ले के रथकार से पक्का पहिया लाओ, सेना निकलने से पहले चढ़ाओ, और गुरु-दक्षिणा पर कर्ण के प्रश्न का उत्तर दो।"
+    "en": "Karna's left wheel is cracked, and he rides out at noon. Bring him a sound one.",
+    "hi": "कर्ण का बायाँ पहिया फटा है, और वे दोपहर को निकलेंगे। उन्हें एक पक्का पहिया लाकर दीजिए।"
   },
   "chapter": 3,
   "kingdom": "kuru",
@@ -72,7 +72,13 @@
   },
   "fail_tips": {
     "hurt_friend": { "key": "m.ch03_wheels_for_the_levy.tip.hurt_friend", "en": "Never strike the people you serve.", "hi": "जिनकी सेवा करें, उन पर वार नहीं।" },
-    "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" }
+    "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "levy_left": { "key": "m.ch03_wheels_for_the_levy.tip.levy_left", "en": "Go straight from the maker to the school.", "hi": "रथकार से सीधे शस्त्रशाला जाओ।" },
+    "wheel_lost": {
+      "key": "m.ch03_wheels_for_the_levy.tip.wheel_lost",
+      "en": "Sprint at once. A wheel slows him down.",
+      "hi": "तुरंत दौड़ो। पहिया उसे धीमा करता है।"
+    }
   },
   "replay": {
     "allowed": true
@@ -145,7 +151,8 @@
           "do": "start_timer",
           "timer": "noon",
           "seconds": 900
-        }
+        },
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 300 }
       ],
       "objectives": [
         {
@@ -153,11 +160,11 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.to_quarter",
-            "en": "Go to the chariot-maker in the sutas' quarter.",
-            "hi": "सूतों के मोहल्ले में रथकार के पास जाओ।"
+            "en": "Go to the chariot-maker",
+            "hi": "रथकार के पास जाइए"
           },
           "location": "loc_suta_quarter",
-          "radius_m": 8
+          "radius_m": 8, "params": { "cut_to_m": 250 }
         },
         {
           "id": "ask_wright",
@@ -205,6 +212,48 @@
           "conversation": "c_wright"
         }
       ],
+      "next": "snatched",
+      "fail": [
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
+        }
+      ]
+    },
+    {
+      "id": "snatched",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "snatcher", "npc": "npc_x_wheel_snatcher", "model": "groom_gandhara", "location": "loc_suta_quarter" },
+        { "do": "set_npc_task", "id": "snatcher", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_snatch" },
+        { "do": "start_timer", "timer": "levy_leaves", "seconds": 150 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_snatcher",
+          "type": "follow",
+          "hud": { "key": "m.ch03w.o.snatch", "en": "A groom took the wheel! Catch him", "hi": "एक साईस पहिया ले भागा! पकड़ो" },
+          "target": "obj_snatcher",
+          "location": "loc_market_lane",
+          "radius_m": 8,
+          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch03.wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wheel_lost",
+          "when": { "type": "flag", "flag": "ch03.wheel_lost", "equals": true },
+          "reason": { "key": "m.ch03w.f.wheel", "en": "The groom got away with the wheel.", "hi": "साईस पहिया लेकर भाग गया।" }
+        },
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "snatcher", "task": "idle" }, { "do": "play_dialogue", "conversation": "c_snatch_after" } ],
       "next": "fit"
     },
     {
@@ -216,20 +265,20 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.bring_wheel",
-            "en": "Bring the wheel to Karna's chariot at the school of arms.",
-            "hi": "पहिया शस्त्रशाला में कर्ण के रथ तक ले जाओ।"
+            "en": "Bring the wheel to Karna's chariot",
+            "hi": "पहिया कर्ण के रथ तक ले जाइए"
           },
           "target": "obj_wheel",
           "location": "loc_school_of_arms",
-          "radius_m": 5
+          "radius_m": 5, "params": { "cut_to_m": 250 }
         },
         {
           "id": "fit_wheel",
           "type": "wait",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.fit_wheel",
-            "en": "Fit the wheel and drive the pins home.",
-            "hi": "पहिया चढ़ाओ और कीलें ठोक दो।"
+            "en": "Fit the wheel, drive the pins home",
+            "hi": "पहिया चढ़ाइए और कीलें ठोकिए"
           },
           "location": "loc_school_of_arms",
           "radius_m": 5,
@@ -243,9 +292,18 @@
         {
           "do": "stop_timer",
           "timer": "noon"
+        },
+        { "do": "stop_timer", "timer": "levy_leaves" }
+      ],
+      "next": "answer",
+      "fail": [
+        {
+          "id": "levy_left",
+          "when": { "type": "timer_expired", "timer": "levy_leaves" },
+          "reason": { "key": "m.ch03w.f.left", "en": "The levy rode out. Karna had no wheel.", "hi": "दल निकल गया। कर्ण के पास पहिया नहीं था।" }
         }
       ],
-      "next": "answer"
+      "on_enter": [ { "do": "start_timer", "timer": "levy_leaves", "seconds": 240 } ]
     },
     {
       "id": "answer",
@@ -297,8 +355,8 @@
       },
       "reason": {
         "key": "m.ch03_wheels_for_the_levy.f.hurt",
-        "en": "A suta does not strike the people he serves.",
-        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+        "en": "You struck the people you serve.",
+        "hi": "आपने उन पर वार किया जिनकी सेवा करते हैं।"
       }
     },
     {
@@ -323,8 +381,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_brief.1",
-            "en": "Bhanu. The teacher has asked for his fee: King Drupada of Panchala, brought before him in bonds.",
-            "hi": "भानु। गुरु ने अपनी दक्षिणा माँगी है: पांचाल के राजा द्रुपद, बंधे हुए, उनके सामने।"
+            "en": "Bhanu. The teacher has asked for his fee.",
+            "hi": "भानु। गुरु ने अपनी दक्षिणा माँगी है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.1b",
+            "en": "King Drupada of Panchala, brought before him in bonds.",
+            "hi": "पांचाल के राजा द्रुपद, बंधे हुए, उनके सामने।"
           }
         },
         {
@@ -341,8 +408,17 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_brief.3",
-            "en": "Not this teacher's. The princes ride at noon, and my left wheel rings like a cracked pot. Get me a sound one.",
-            "hi": "इन गुरु की नहीं। राजकुमार दोपहर को निकलेंगे, और मेरा बायाँ पहिया फूटे घड़े-सा बजता है। मुझे एक पक्का पहिया लाकर दो।"
+            "en": "Not this teacher's. The princes ride at noon.",
+            "hi": "इन गुरु की नहीं। राजकुमार दोपहर को निकलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.3b",
+            "en": "My left wheel rings like a cracked pot. Get me a sound one.",
+            "hi": "मेरा बायाँ पहिया फूटे घड़े-सा बजता है। मुझे एक पक्का पहिया लाकर दो।"
           }
         },
         {
@@ -366,8 +442,17 @@
           "mood": "amused",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_wright.1",
-            "en": "Dyuman's boy, in a hurry. Everyone is in a hurry today. Half the city wants wheels for Panchala.",
-            "hi": "द्युमान का बेटा, जल्दी में। आज सब जल्दी में हैं। आधा नगर पांचाल के लिए पहिए माँग रहा है।"
+            "en": "Dyuman's boy, in a hurry. Everyone is in a hurry today.",
+            "hi": "द्युमान का बेटा, जल्दी में। आज सब जल्दी में हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_wright.1b",
+            "en": "Half the city wants wheels for Panchala.",
+            "hi": "आधा नगर पांचाल के लिए पहिए माँग रहा है।"
           }
         },
         {
@@ -375,8 +460,17 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_wright.2",
-            "en": "This one is seasoned shisham, twelve spokes. Take it, and buy fresh pins in the market lane; mine are all sold.",
-            "hi": "यह पका हुआ शीशम है, बारह आरे। ले जाओ, और बाज़ार की गली से नई कीलें ले लेना; मेरी सब बिक गईं।"
+            "en": "This one is seasoned shisham, twelve spokes. Take it.",
+            "hi": "यह पका हुआ शीशम है, बारह आरे। ले जाओ।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_wright.2b",
+            "en": "Buy fresh pins in the market lane; mine are all sold.",
+            "hi": "बाज़ार की गली से नई कीलें ले लेना; मेरी सब बिक गईं।"
           }
         }
       ]
@@ -390,8 +484,17 @@
           "mood": "calm",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_karna.1",
-            "en": "The wheel is true. Tell me, Bhanu: is it right, to drag an old king to his old friend in bonds?",
-            "hi": "पहिया सीधा है। बताओ भानु: क्या यह ठीक है, एक बूढ़े राजा को बाँधकर उसके पुराने मित्र के आगे घसीटना?"
+            "en": "The wheel is true. Tell me, Bhanu, is this right?",
+            "hi": "पहिया सीधा है। बताओ भानु, क्या यह ठीक है?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_karna.1b",
+            "en": "To drag an old king to his old friend in bonds?",
+            "hi": "एक बूढ़े राजा को बाँधकर उसके पुराने मित्र के आगे घसीटना?"
           }
         }
       ],
@@ -400,8 +503,8 @@
           "id": "duty",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_karna.choice.duty",
-            "en": "A pupil pays what the teacher asks. That is the whole law of it.",
-            "hi": "शिष्य वही चुकाता है जो गुरु माँगे। पूरा नियम यही है।"
+            "en": "A pupil pays what the teacher asks. That is the law.",
+            "hi": "शिष्य वही चुकाता है जो गुरु माँगे। यही नियम है।"
           },
           "effects": [
             {
@@ -419,8 +522,8 @@
           "id": "grudge",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_karna.choice.grudge",
-            "en": "It is an old man's grudge, and we are the rope he ties it with.",
-            "hi": "यह एक बूढ़े की पुरानी रंजिश है, और हम वह रस्सी हैं जिससे वह उसे बाँधता है।"
+            "en": "It is an old man's grudge, and we are his rope.",
+            "hi": "यह एक बूढ़े की पुरानी रंजिश है, और हम उसकी रस्सी हैं।"
           },
           "effects": [
             {
@@ -466,9 +569,54 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch03_wheels_for_the_levy.c_end.1",
-            "en": "Then drive. We go first, with the prince. The sons of Pandu wait behind, as if they knew something we do not.",
-            "hi": "तो चलाओ। हम राजकुमार के साथ सबसे आगे चलेंगे। पांडु के पुत्र पीछे रुके हैं, जैसे उन्हें कुछ पता हो जो हमें नहीं।"
+            "en": "Then drive. We go first, with the prince.",
+            "hi": "तो चलाओ। हम राजकुमार के साथ सबसे आगे चलेंगे।"
           }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_end.1b",
+            "en": "The sons of Pandu wait behind.",
+            "hi": "पांडु के पुत्र पीछे रुके हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_end.1c",
+            "en": "As if they knew something we do not.",
+            "hi": "जैसे उन्हें कुछ पता हो जो हमें नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_snatch",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "angry",
+          "text": { "key": "d.ch03w.snatch.1", "en": "Thief! He has your wheel! A Gandhara groom!", "hi": "चोर! वह तुम्हारा पहिया ले गया! गांधार का साईस!" }
+        }
+      ]
+    },
+    {
+      "id": "c_snatch_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_wheel_snatcher",
+          "mood": "afraid",
+          "text": { "key": "d.ch03w.snatch.2", "en": "Ashu said Anga must not ride first. Only that!", "hi": "आशु ने कहा अंग पहले न जाए। बस इतना!" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": { "key": "d.ch03w.snatch.3", "en": "Tell Ashu the wheel is on. And it is true.", "hi": "आशु से कहना पहिया चढ़ गया। और सीधा भी।" }
         }
       ]
     }
@@ -543,6 +691,7 @@
     {
       "kind": "design",
       "note": "The cracked wheel, the wheelwright and Karna's question are our invention."
-    }
+    },
+    { "kind": "design", "note": "The wheelwright's yard and the stalls of the lane are our invention." }
   ]
 }

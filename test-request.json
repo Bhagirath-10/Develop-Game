@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-summons-3-the_chase-loc_ro",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "summons",
+    "THUMB_GAIT": "3",
+    "THUMB_FROM": "the_chase:loc_royal_stables",
+    "THUMB_EVERY": "10"
+   }
+  }
+ ]
+}
