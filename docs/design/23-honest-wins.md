@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**99 of 172 count.** 73 are won but too old or changed since, 0 were never won in the logs we have.
+**100 of 172 count.** 72 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -55,7 +55,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 6 | ch06_the_half_kingdom | - | 2026-12-26 05:44 | 855a354 | 477 | ? | 044408ce | counts |
 | 6 | ch06_warn_the_naga_village | - | 2026-12-25 01:21 | f95605f | 369 | ? | b12c88c3 | counts |
 | 7 | ch07_deed_captive_kings | - | 2026-12-25 12:50 | 7d4a204 | 726 | ? | 1888bb68 | counts |
-| 7 | ch07_deed_captive_kings_scout | - | 2026-12-25 03:17 | beb1281 | 380 | ? | 5beeefca | mission changed since |
+| 7 | ch07_deed_captive_kings_scout | - | 2026-12-26 08:46 | 2577dc3 | 423 | ? | 446c3f18 | counts |
 | 7 | ch07_gifts_for_the_hall | - | 2026-12-24 21:13 | 0b5cd05 | 449 | ? | 8ab57cb8 | counts |
 | 7 | ch07_prep_gate_servant | - | 2026-12-24 12:43 | b95d745 | 332 | ? | 1e8c334b | mission changed since |
 | 7 | ch07_prep_hill_paths | - | 2026-12-24 23:28 | 8b08879 | 252 | ? | 0ad81824 | counts |
