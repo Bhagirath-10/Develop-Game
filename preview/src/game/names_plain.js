@@ -350,6 +350,7 @@ export const NAMES_PLAIN = {
   npc_x_bay_mare: { en: 'Bay mare', hi: 'कुम्मैत घोड़ी' },
   npc_x_camp_groom: { en: 'Camp groom', hi: 'शिविर का साईस' },
   npc_x_captive_king: { en: 'Captive king', hi: 'बंदी राजा' },
+  npc_x_captive_king_old: { en: 'Old captive king', hi: 'बूढ़ा बंदी राजा' },          // (the one who is carried: under the other name he spoke for them all, lying behind a wall)
   npc_x_cart_master: { en: 'Cart master', hi: 'गाड़ियों का मुखिया' },
   npc_x_cart_thief: { en: 'Cart thief', hi: 'गाड़ी चोर' },
   npc_x_cattle_thief: { en: 'Cattle thief', hi: 'पशु चोर' },
