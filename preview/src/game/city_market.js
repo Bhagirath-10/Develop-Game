@@ -117,8 +117,9 @@ export class Market {
     // (the town made again, a scene's things were put into it: a stall that is still there keeps its people; they all went and others came, before his eyes)
     for (const [k, s] of this.sites) { const T = C.tiles.get(s.tk); if (T && T !== s.t && T.done && T.stalls && T.stalls.some((q) => keyOf(q) === k)) { s.t = T; for (const p of s.people) this.claim(p); }
       const d = R.hyp(s.x - hx, s.y - hy), gone = !T || (T !== s.t && T.done); if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
-    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : 1), 0);
-    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome--; if (made >= (fresh ? 99 : 3)) break; if (!fresh) for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
+    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); const yaw = C.state.yaw, fx = Math.sin(yaw), fy = -Math.cos(yaw), keeps = (s) => ((s.x - hx) * fx + (s.y - hy) * fy > -4 ? 3 : 1);
+    this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : keeps(s)), 0);
+    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome -= keeps(s); if (made >= (fresh ? 99 : 3)) break; if (!fresh) for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
     // open or closed: changed where nobody looks, or when the picture is new
     const open = this.open(); for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) this.set(s, open);
@@ -127,7 +128,8 @@ export class Market {
   }
   // a stall's seller goes before buyers: the farthest buyer nobody sees makes room for him.  And for its buyers: a stall gets its
   // people once, at the street's far end; all places were taken by the stalls round where he came, and he rode past sellers alone.
-  // So every stall still to come keeps two places (person), and one that comes in later may take those of four behind him
+  // So every stall still to come keeps places (findSites: three where he looks, the seller's behind him), and one that comes in
+  // later may take those of four behind him
   spare(hx, hy) { let far = null, fd = 0; for (const p of this.people) { if (p.role !== 'buyer' || p.n || (!this.fresh() && this.sees(p.x, p.y))) continue; const d = R.hyp(p.x - hx, p.y - hy); if (d > fd) { fd = d; far = p; } } if (far) this.gone(far); return !!far; }
   fresh() { const C = this.C; return C.t < C.fillUntil || (C.o.playing && !C.o.playing()); }
   rebase(x, y) { this.force = true; this.bx = Math.round(x); this.by = Math.round(y); this.based = true; for (const g of this.goods) this.lay(g); }
@@ -177,7 +179,7 @@ export class Market {
   lay(g) { this.S.put(g.x_, g.x - this.bx, g.z, this.by - g.y, g.yaw, 0, 0, 0, 0); if (g.fire) g.fire.position.set(g.x - this.bx, g.z + 0.2, this.by - g.y); }
   // one more: role seller, mat (he sells on the ground), buyer
   person(site, role, at, type, i = 0) {
-    if (this.people.length + (role === 'seller' ? 0 : (this.toCome || 0) * 2) >= this.most()) return null; const C = this.C, kits = [...this.kits.values()], r = role === 'seller' ? numbers(site.seed + 77) : Math.random;
+    if (this.people.length + (role === 'seller' ? 0 : this.toCome || 0) >= this.most()) return null; const C = this.C, kits = [...this.kits.values()], r = role === 'seller' ? numbers(site.seed + 77) : Math.random;
     const cls = r() < 0.36 ? 'woman' : r() < 0.3 ? 'old' : 'man'; const l = kits.filter((k) => k.cls === cls), kit = l.length ? pick(l, r) : pick(kits, r); const near = this.lookN || (this.lookN = []);
     const g = C.world.heightAt(C.toScene(at.x, at.y, _p), false); if (g === null) return null;
     const look = R.lookFor(kit.id, kit.cls, role === 'seller' ? near : near.concat(C.live.map((n) => n.look)), r, 7); near.push(look); if (near.length > 9) near.shift();
