@@ -734,6 +734,13 @@ export class Post {
 // defend: the target (an NPC or prop; a place cannot die) stays alive until the time runs out, or until
 // params.until_objective / params.until (an objective id, a timer or a flag) is met. The target dying fails it.
 // With a stay radius, time only counts while the player is at his post (Post).
+// until_objective: the last foe is down, but what was said as the stage began is still heard to its end (END_TALK_S at most): Krishna
+// praised him for the held door in the middle of the jailer's sentence.  Not where the speaker was left behind (paused).
+const END_TALK_S = 20;
+function stageTalks(c) {
+  const D = c.runner && c.runner.dialogue; if (!D || D.paused) return false;
+  return ((c.stage && c.stage.on_enter) || []).some((a) => a.do === 'play_dialogue' && D.isQueuedOrPlaying(a.conversation));
+}
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
   onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
@@ -743,7 +750,8 @@ class Defend extends Objective {
     const need = this.durationS; const c = this.ctx;
     const timeOver = need > 0 && this.held >= need;
     const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
-    const untilMet = (uo && c.doneObjectives.has(uo)) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
+    const fought = uo && c.doneObjectives.has(uo); if (fought && this.talkTo == null) this.talkTo = this.elapsed + END_TALK_S;
+    const untilMet = (fought && (this.elapsed >= this.talkTo || !stageTalks(c))) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
     if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
   }
 }

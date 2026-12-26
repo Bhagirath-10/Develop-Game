@@ -287,6 +287,20 @@
       ],
       "objectives": [
         {
+          "id": "the_rush_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_healers_for_the_grandsire.o.the_rush_foes",
+            "en": "Keep the salves safe: hold back the men (3).",
+            "hi": "मरहम बचाओ: छीनने वालों को रोको (3)।"
+          },
+          "target": "obj_desperate_wounded",
+          "count": 3,
+          "params": {
+            "nonlethal": true
+          }
+        },
+        {
           "id": "the_rush_hold",
           "type": "defend",
           "hud": {
@@ -297,21 +311,8 @@
           "location": "loc_kaurava_healers",
           "radius_m": 30,
           "params": {
+            "until_objective": "the_rush_foes",
             "seconds": 40
-          }
-        },
-        {
-          "id": "the_rush_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_healers_for_the_grandsire.o.the_rush_foes",
-            "en": "Hold back the men grabbing the salves (3).",
-            "hi": "मरहम छीनने वालों को रोको (3)।"
-          },
-          "target": "obj_desperate_wounded",
-          "count": 3,
-          "params": {
-            "nonlethal": true
           }
         }
       ],

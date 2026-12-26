@@ -677,6 +677,29 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        // the hold ends with the last foe, but what was said as the stage began is heard to its end first (20 s at most)
+        [Theory]
+        [InlineData("play_dialogue", 1, 3, 6)]
+        [InlineData("play_dialogue", 9, 19, 3)]
+        [InlineData("set_flag", 1, 0, 1.5)]
+        public void Defend_UntilObjective_WaitsForTheTalkOfItsStage(string start, int count, double still, double then)
+        {
+            string act = start == "set_flag" ? "{ 'do': 'set_flag', 'flag': 'test.x', 'value': true }" : "{ 'do': 'play_dialogue', 'conversation': 'c' }";
+            string line = "{ 'speaker': 'npc_x_tester', 'text': { 'en': '" + string.Join(" ", System.Linq.Enumerable.Repeat("x", 18)) + "' } }"; // 6.9 s
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ " + act + " ], 'objectives': [ " +
+                "{ 'id': 'fight', 'type': 'wait', 'hud': { 'en': 'Fight.' }, 'params': { 'seconds': 2 } }, " +
+                "{ 'id': 'hold', 'type': 'defend', 'hud': { 'en': 'Hold.' }, 'params': { 'seconds': 90, 'until_objective': 'fight' } } ], 'next': 'pass' }",
+                "'dialogue': [ { 'id': 'c', 'kind': 'scripted', 'lines': [ " + string.Join(", ", System.Linq.Enumerable.Repeat(line, count)) + " ] } ],"))
+            {
+                r.Start();
+                while (!r.Done("fight")) r.Tick(0.25);
+                r.Tick(still);
+                if (still > 0) Assert.False(r.Done("hold"));
+                r.Tick(then);
+                Assert.True(r.Done("hold"));
+            }
+        }
+
         // where leaving the post fails the stage, one step out is not the end: params.left_after_s
         [Fact]
         public void Wait_LeftAfterS_OnlySoManySecondsAwayInOneGoSetTheFlag()

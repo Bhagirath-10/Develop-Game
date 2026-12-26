@@ -154,6 +154,7 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
+            "until_objective": "foot",
             "seconds": 45
           }
         },

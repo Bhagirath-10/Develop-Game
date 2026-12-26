@@ -386,6 +386,17 @@
       ],
       "objectives": [
         {
+          "id": "road_bandits_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.road_bandits_foes",
+            "en": "Shield the carts: drive the bandits off (4).",
+            "hi": "गाड़ियों की रक्षा करो: डाकुओं को भगाओ (4)।"
+          },
+          "target": "obj_shrine_bandits",
+          "count": 4
+        },
+        {
           "id": "road_bandits_hold",
           "type": "defend",
           "hud": {
@@ -396,19 +407,9 @@
           "location": "loc_kurujangala_road_shrine",
           "radius_m": 30,
           "params": {
+            "until_objective": "road_bandits_foes",
             "seconds": 40
           }
-        },
-        {
-          "id": "road_bandits_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch17_the_blind_kings_road_k.o.road_bandits_foes",
-            "en": "Drive the bandits off (4).",
-            "hi": "डाकुओं को भगाओ (4)।"
-          },
-          "target": "obj_shrine_bandits",
-          "count": 4
         }
       ],
       "fail": [

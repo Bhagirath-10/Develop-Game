@@ -308,12 +308,13 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.the_door_hold",
-            "en": "Guard the linen at the hall door.",
-            "hi": "हॉल के द्वार पर कपड़े की रक्षा करो।"
+            "en": "Thieves at the hall door! Chase them off.",
+            "hi": "हॉल के द्वार पर चोर! उन्हें भगाओ।"
           },
           "location": "loc_maids_hall",
           "radius_m": 30,
           "params": {
+            "until_objective": "the_door_foes",
             "seconds": 30,
             "cut_to_m": 30
           }

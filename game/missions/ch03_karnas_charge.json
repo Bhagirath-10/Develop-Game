@@ -351,10 +351,13 @@
         },
         {
           "id": "hold_car",
-          "type": "survive",
+          "type": "defend",
           "hud": { "key": "m.ch03k.o.hold_car", "en": "Keep the chariot whole", "hi": "रथ को टूटने मत दो" },
           "target": "obj_bhanu_chariot",
-          "time_limit_s": 45
+          "time_limit_s": 45,
+          "params": {
+            "until_objective": "clear_roofs"
+          }
         }
       ],
       "fail": [
