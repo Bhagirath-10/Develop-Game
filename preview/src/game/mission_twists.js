@@ -90,7 +90,7 @@ export class Twists {
       H.most -= dt; if (H.on) H.left -= dt; if (H.left <= 0 || H.most <= 0 || H.own.some((x) => x.hurt)) this.release(id);
     }
     for (const [x, b] of this.banners) if (x.gone) { b.removeFromParent(); this.banners.delete(x); } else if (!b.userData.lies && (x.down || x.dead)) {          // (beside him on the ground, not a part of him: he falls)
-      b.userData.lies = true; const at = g.onGround(x.pos.clone().add(new THREE.Vector3(Math.cos(x.yaw) * 0.8, 0, -Math.sin(x.yaw) * 0.8))); g.root.add(b); b.position.copy(at).y += 0.05; b.rotation.set(Math.PI / 2, x.yaw + 0.4, 0, 'YXZ');
+      b.userData.lies = true; b.children[1].material.emissive.setHex(0); b.children[1].material.color.setHex(0x8a2018); const at = g.onGround(x.pos.clone().add(new THREE.Vector3(Math.cos(x.yaw) * 0.8, 0, -Math.sin(x.yaw) * 0.8))); g.root.add(b); b.position.copy(at).y += 0.05; b.rotation.set(Math.PI / 2, x.yaw + 0.4, 0, 'YXZ');
     }
     // who or what is carried: taken up when he comes to it
     for (const [oid, c] of this.carry) {
