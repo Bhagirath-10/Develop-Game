@@ -5,12 +5,12 @@
   "title": {
     "key": "m.side_re_deserter.title",
     "en": "The Boy in the Empty House",
-    "hi": "ख़ाली घर में लड़का"
+    "hi": "खाली घर में लड़का"
   },
   "summary": {
     "key": "m.side_re_deserter.summary",
-    "en": "In the emptied field village behind the lines, a boy of your own army hides in a grain bin. His brother died today. He begs you not to give him up.",
-    "hi": "मोर्चे के पीछे ख़ाली पड़े खेत-गाँव में, तुम्हारी अपनी सेना का एक लड़का अनाज की कोठी में छिपा है। उसका भाई आज मारा गया। वह गिड़गिड़ाता है कि उसे पकड़वाओ मत।"
+    "en": "Behind the lines, a boy of your own army hides in a grain bin. His brother died today.",
+    "hi": "मोर्चे के पीछे तुम्हारी ही सेना का एक लड़का अनाज की कोठी में छिपा है। आज उसका भाई मारा गया।"
   },
   "chapter": 14,
   "tags": [
@@ -70,7 +70,9 @@
     "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "found",
   "stages": [
     {
@@ -87,6 +89,12 @@
           "do": "set_npc_task",
           "id": "boy",
           "task": "sit"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_bins",
+          "model": "grain_bin_x4",
+          "location": "loc_grain_bins"
         }
       ],
       "objectives": [
@@ -129,7 +137,7 @@
             "flag": "re.deserter.choice",
             "equals": "hand_in"
           },
-          "goto": "to_camp"
+          "goto": "bolt"
         },
         {
           "goto": "pass"
@@ -172,6 +180,19 @@
         {
           "do": "play_dialogue",
           "conversation": "c_path"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "picket_3",
+          "npc": "npc_s_padati",
+          "model": "sentry_torch",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "picket_3",
+          "task": "walk_to",
+          "location": "loc_kshetra_grama"
         }
       ],
       "objectives": [
@@ -188,7 +209,8 @@
           "radius_m": 10,
           "params": {
             "max_gap_m": 15,
-            "stealth": true
+            "stealth": true,
+            "cut_to_m": 180
           }
         },
         {
@@ -204,9 +226,12 @@
           "params": {
             "watchers": [
               "picket_1",
-              "picket_2"
+              "picket_2",
+              "picket_3"
             ],
-            "seen_flag": "re.deserter.seen"
+            "seen_flag": "re.deserter.seen",
+            "detect_meter_s": 2.0,
+            "half_seen_flag": "re.deserter.half"
           }
         }
       ],
@@ -226,6 +251,57 @@
         }
       ],
       "next": "pass"
+    },
+    {
+      "id": "bolt",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bolt"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_boy",
+          "type": "follow",
+          "target": "npc_x_young_deserter",
+          "location": "loc_kshetra_river_path",
+          "radius_m": 4,
+          "hud": {
+            "key": "m.side_re_deserter.o.catch_boy",
+            "en": "He bolts for the river. Catch him, gently.",
+            "hi": "वह नदी की ओर भागता है। उसे धीरे से पकड़ो।"
+          },
+          "params": {
+            "head_start_m": 45,
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "re.deserter.bolted"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bolted",
+          "when": {
+            "type": "flag",
+            "flag": "re.deserter.bolted",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_deserter.f.bolted",
+            "en": "He is gone into the dark river.",
+            "hi": "वह अँधेरी नदी में चला गया।"
+          }
+        }
+      ],
+      "next": "to_camp"
     },
     {
       "id": "to_camp",
@@ -251,7 +327,10 @@
           },
           "target": "npc_x_young_deserter",
           "location": "loc_own_camp_gate",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 180
+          }
         }
       ],
       "next": "pass"
@@ -385,7 +464,7 @@
           "text": {
             "key": "d.side_re_deserter.c_found.hand_in",
             "en": "Running is running. You will answer to the captain.",
-            "hi": "भागना भागना है। तुम्हें कप्तान को जवाब देना होगा।"
+            "hi": "भागना तो भागना है। तुम्हें नायक को जवाब देना होगा।"
           },
           "effects": [
             {
@@ -440,8 +519,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_re_deserter.c_path.2",
-            "en": "There will be enough dead on this field without one more mother's son. Quiet now, the torches.",
-            "hi": "इस मैदान पर बिना एक और माँ के बेटे के भी काफ़ी मरेंगे। अब चुप, मशालें।"
+            "en": "Enough mothers will weep over this field. Quiet now. Torches.",
+            "hi": "इस मैदान पर बहुत माताएँ रोएँगी। एक कम रोए। अब चुप। मशालें।"
           }
         }
       ]
@@ -467,6 +546,22 @@
             "key": "d.side_re_deserter.c_walk.2",
             "en": "I will say you came back on your own feet. That counts for something.",
             "hi": "मैं कहूँगा कि तुम अपने पैरों से लौटे। इसका कुछ तो मोल है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bolt",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_deserter.c_bolt.1",
+            "en": "They will kill me like a thief! I cannot go!",
+            "hi": "वे मुझे चोर की तरह मार डालेंगे! मैं नहीं जा सकता!"
           }
         }
       ]
@@ -501,10 +596,54 @@
         ]
       }
     },
-    { "id": "no_blood", "text": { "key": "m.side_re_deserter.medal.no_blood", "en": "Settle it without striking the boy.", "hi": "लड़के पर हाथ उठाए बिना मामला सुलझाओ।" }, "check": { "type": "not", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_x_young_deserter" } ] } }
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.side_re_deserter.medal.no_blood",
+        "en": "Settle it without striking the boy.",
+        "hi": "लड़के पर हाथ उठाए बिना मामला सुलझाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_deserter"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_meter",
+      "text": {
+        "key": "m.side_re_deserter.medal.no_meter",
+        "en": "Pass the three pickets unnoticed.",
+        "hi": "तीनों पहरे किसी की नज़र में आए बिना पार करो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hide"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "re.deserter.half",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
   ],
   "rewards": {
-    "xp": 60
+    "xp": 75
   },
   "outcomes": [
     {
@@ -636,6 +775,17 @@
     {
       "kind": "design",
       "note": "Places: loc_kshetra_grama = settlement kshetra_grama; new loc_kshetra_grain_bin = potter's house with a grain bin in kshetra_grama; new loc_kshetra_river_path = footpath along poi hiranvati 600 m west of the village; new loc_own_camp_gate = the gate of the Sainik's own camp, resolved at run time to settlement pandava_camp or kaurava_camp by flag dharma.side."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: a third picket walks the river path; on the way to the camp the boy bolts."
     }
-  ]
+  ],
+  "fail_tips": {
+    "bolted": {
+      "key": "m.side_re_deserter.tip.bolted",
+      "en": "Cut him off before the bank.",
+      "hi": "किनारे से पहले उसका रास्ता रोको।"
+    }
+  }
 }
