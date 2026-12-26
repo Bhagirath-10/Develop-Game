@@ -22,6 +22,7 @@ import { guidance, clueArea } from '../ui/guidance.js';
 import { gpsRoute, gpsTarget } from '../ui/radar.js';
 import { GW } from '../ui/guide_words.js';
 import { STONES, ANIMALS, SECRET } from './curio_spots.js';
+import { dull } from '../render/burning.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -50,7 +51,7 @@ function leafGeometry() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
 }
 function makeLeaves(n) {
-  const mesh = new THREE.InstancedMesh(leafGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), n);
+  const mesh = new THREE.InstancedMesh(leafGeometry(), dull(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), n);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.setColorAt(0, new THREE.Color());
   mesh.frustumCulled = false; mesh.visible = false; mesh.name = 'guide_leaves';
   const list = []; for (let i = 0; i < n; i++) list.push({ p: V(), v: V(), p0: V(), base: 0, delay: 0, age: -1, life: 2.4, size: 0.15, rot: 0, spin: 0, fl: 0, tx: 0, tz: 0 });
@@ -76,7 +77,7 @@ function puffTexture() {
 function makeColumn() {
   const grp = new THREE.Group(); grp.name = 'guide_smoke'; const sprites = [];
   for (let i = 0; i < 9; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), color: 0x6f6a64, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    const s = new THREE.Sprite(dull(new THREE.SpriteMaterial({ map: puffTexture(), color: 0x6f6a64, transparent: true, depthWrite: false, opacity: 0, fog: false })));
     s.userData.p = i / 9; grp.add(s); sprites.push(s);
   }
   return { grp, sprites, k: 0, t: 0 };
@@ -379,7 +380,7 @@ export class Guide {
     if (this.marks && (this.marks.full || this.t - this.marksT < 15)) return this.marks.list;
     const list = []; let missing = 0;
     if (g.locs) for (const [id, l] of g.locs) {
-      if (!l.name || !l.name.en) continue;
+      if (!l.name || !l.name.en || l.people) continue;          // (a spot for a mission's people is no landmark: "at the women of the market")
       let k = null; try { k = g.rawLocation(id, 0); } catch { k = null; }
       if (k) list.push({ id, x: k.x, y: k.y, kind: l.kind, name: l.name }); else missing++;
     }

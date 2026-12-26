@@ -43,7 +43,8 @@
     "died": { "key": "m.ch01_school_of_arms.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "dropped_bows": { "key": "m.ch01_school_of_arms.tip.dropped_bows", "en": "Walk with the bows. Do not drop them.", "hi": "धनुष लेकर चलें। गिराएँ नहीं।" },
     "seen": { "key": "m.ch01_school_of_arms.tip.seen", "en": "Wait until the princes look away.", "hi": "राजकुमारों के मुड़ने तक रुकें।" },
-    "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" }
+    "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" },
+    "killed_bully": { "key": "m.ch01_school_of_arms.tip.killed_bully", "en": "Use fists. Let them get up.", "hi": "मुक्के चलाएँ। उन्हें उठने दें।" }
   },
 
   "replay": { "allowed": true},
@@ -80,7 +81,7 @@
         {
           "id": "deliver_bows", "type": "deliver",
           "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
-          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 30 }
         }
       ],
       "fail": [
@@ -124,7 +125,10 @@
     },
     {
       "id": "the_test",
-      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_test" } ],
+      "on_enter": [
+        { "do": "perform", "id": "princes", "act": "aim_bow", "target": "loc_school_tree_target" },
+        { "do": "play_cutscene", "conversation": "c_the_test" }
+      ],
       "objectives": [
         { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
       ],
@@ -134,6 +138,8 @@
       "id": "practice",
       "checkpoint": true,
       "on_enter": [
+        { "do": "perform", "id": "princes", "act": "shoot_bow", "seconds": 1 },
+        { "do": "perform", "id": "drona", "act": "embrace", "target": "arjuna", "seconds": 4 },
         { "do": "give_item", "item": "item_practice_bow" },
         { "do": "give_item", "item": "item_reed_arrows_5" },
         { "do": "play_dialogue", "conversation": "c_kripa_lesson" }
@@ -143,7 +149,7 @@
           "id": "shoot_straw", "type": "hit_targets",
           "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
           "target": "straw_targets", "count": 3, "minigame": "archery",
-          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits" }
+          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits", "start_at": "loc_school_range", "start_near_m": 6 }
         }
       ],
       "fail": [
@@ -179,6 +185,40 @@
           "target": "c_retainer"
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true }, "goto": "the_shove" }, { "goto": "pass" } ]
+    },
+    {
+      "id": "the_shove",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "bully", "npc": "npc_x_kaurava_bully", "model": "townsman_rough", "location": "loc_school_range" },
+        { "do": "set_npc_task", "id": "gossip", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "bully", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_shove" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch01.shove", "en": "Fists only. Block, then strike.", "hi": "केवल मुक्के। पहले रोकें, फिर मारें।" }
+        },
+        { "do": "start_timer", "timer": "shove_fast", "seconds": 40 }
+      ],
+      "objectives": [
+        {
+          "id": "beat_bullies",
+          "type": "defeat",
+          "hud": { "key": "m.ch01.o.shove", "en": "Knock both bullies down (2)", "hi": "दोनों गुंडों को गिराइए (2)" },
+          "target": "obj_gossip",
+          "count": 2,
+          "params": { "group": ["gossip", "bully"], "non_lethal": true, "fists": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_bully",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_kaurava_retainer" }, { "type": "npc_dead", "npc": "npc_x_kaurava_bully" } ] },
+          "reason": { "key": "m.ch01.f.killed_bully", "en": "You killed a man in the school.", "hi": "आपने विद्यालय में किसी को मार डाला।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "shove_fast" }, { "do": "play_dialogue", "conversation": "c_shove_after" } ],
       "next": "pass"
     }
   ],
@@ -247,15 +287,15 @@
       "id": "c_the_test",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
         { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "stop", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Tell me about the bird." } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.8", "en": "I see only its head." } },
-        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
+        { "speaker": "npc_drona", "mood": "proud", "anim": "point", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The bird's head falls. Drona embraces his pupil." } }
       ]
     },
@@ -307,6 +347,33 @@
       "id": "c_retainer_sold",
       "kind": "scripted",
       "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. More gold for more stories." } } ]
+    },
+    {
+      "id": "c_shove",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_retainer",
+          "mood": "angry",
+          "text": { "key": "d.ch01.shove.1", "en": "No word, no gold. Then learn some manners.", "hi": "न बात, न सोना। तो तमीज़ सीखो।" }
+        },
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": { "key": "d.ch01.shove.2", "en": "Not here. This is the teacher's ground.", "hi": "यहाँ नहीं। यह गुरु की भूमि है।" }
+        }
+      ]
+    },
+    {
+      "id": "c_shove_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "proud",
+          "text": { "key": "d.ch01.shove.3", "en": "Two of them, and you still stand. Good.", "hi": "दो थे, फिर भी तुम खड़े हो। अच्छा।" }
+        }
+      ]
     }
   ],
 
@@ -320,6 +387,14 @@
       "id": "unseen",
       "text": { "key": "m.ch01.medal.unseen", "en": "Place the bird unseen" },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch01.half_seen", "equals": true } ] }
+    },
+    {
+      "id": "quick_fists",
+      "text": { "key": "m.ch01.medal.fists", "en": "Refuse the gold, win in 40 seconds", "hi": "सोना ठुकराइए, 40 सेकंड में जीतिए" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "beat_bullies" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "shove_fast" } ] } ]
+      }
     }
   ],
 
