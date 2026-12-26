@@ -2,7 +2,11 @@
   "schema_version": "1.0",
   "id": "ch14_the_idle_chariot",
   "kind": "story",
-  "title": { "key": "m.ch14_the_idle_chariot.title", "en": "The Idle Chariot", "hi": "खड़ा रथ" },
+  "title": {
+    "key": "m.ch14_the_idle_chariot.title",
+    "en": "The Idle Chariot",
+    "hi": "खड़ा रथ"
+  },
   "summary": {
     "key": "m.ch14_the_idle_chariot.summary",
     "en": "Eight days of war, and Karna has not strung his bow: while Bhishma commands, he will not fight. Tonight Bhima has killed eight sons of the blind king. Take Karna's idle chariot out on the field in the truce of the night, bring the princes home, decide what to do with a wounded enemy, and drive Duryodhana to the grandsire's tent.",
@@ -10,42 +14,103 @@
   },
   "chapter": 14,
   "kingdom": "kuru",
-  "tags": ["war", "day_8", "chariot", "driver", "bhanu", "karna", "kaurava_side"],
-
-  "giver": { "npc": "npc_karna", "location": "loc_karna_tent", "blip": { "icon": "story", "letter": "A", "color": "gold" } },
-
+  "tags": [
+    "war",
+    "day_8",
+    "chariot",
+    "driver",
+    "bhanu",
+    "karna",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_karna_tent",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
   "availability": {
     "requires": [
       {
         "type": "any",
-        "of": [ { "type": "flag", "flag": "ch14_the_eighth_day_p.done", "equals": true }, { "type": "flag", "flag": "ch14_the_eighth_day_k.done", "equals": true } ]
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14_the_eighth_day_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch14_the_eighth_day_k.done",
+            "equals": true
+          }
+        ]
       }
     ],
-    "hours": { "from": 17, "to": 22 },
+    "hours": {
+      "from": 17,
+      "to": 22
+    },
     "repeatable": false,
     "max_kings_men": 0
   },
-
-  "trigger": { "type": "enter_blip", "location": "loc_karna_tent", "radius_m": 4, "ask_to_start": true },
-
-  "player": { "start_as": "p_bhanu", "outfit": "own", "loadout": ["item_drivers_goad", "item_horse_salve"], "keep_loadout_after": true },
-
-  "kings_men": { "allowed": false, "clear_on_start": true },
-
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
-
-  "replay": { "allowed": true},
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_karna_tent",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_horse_salve"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "the_tent",
-
   "stages": [
     {
       "id": "the_tent",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 18 },
-        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_karna_tent" },
-        { "do": "spawn_prop", "id": "obj_chariot", "model": "chariot_four_horse_war_anga", "location": "loc_karna_tent" },
-        { "do": "play_cutscene", "conversation": "c_idle" }
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariot",
+          "model": "chariot_four_horse_war_anga",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_idle"
+        }
       ],
       "objectives": [
         {
@@ -57,7 +122,9 @@
             "hi": "कर्ण अपने तंबू में धनुष घुटनों पर रखे बैठे हैं।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_idle" }
+          "params": {
+            "conversation": "c_idle"
+          }
         }
       ],
       "next": "to_field"
@@ -86,7 +153,10 @@
           },
           "target": "obj_chariot",
           "location": "loc_kurukshetra_middle",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 370
+          }
         }
       ],
       "next": "the_field"
@@ -95,14 +165,54 @@
       "id": "the_field",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 19 },
-        { "do": "spawn_prop", "id": "obj_prince_body", "model": "body_on_bier_banner", "location": "loc_kurukshetra_middle" },
-        { "do": "spawn_npc", "id": "vikarna", "npc": "npc_vikarna", "model": "prince", "location": "loc_kurukshetra_middle" },
-        { "do": "spawn_npc", "id": "looters", "npc": "npc_x_field_looter", "model": "camp_follower", "location": "loc_kurukshetra_middle" },
-        { "do": "set_npc_task", "id": "looters", "task": "flee" },
-        { "do": "spawn_npc", "id": "wounded", "npc": "npc_x_wounded_pandava", "model": "soldier_wounded", "location": "loc_kurukshetra_middle" },
-        { "do": "spawn_npc", "id": "stretcher", "npc": "npc_s_stretcher", "model": "stretcher", "location": "loc_kurukshetra_middle" },
-        { "do": "play_dialogue", "conversation": "c_vikarna" }
+        { "do": "spawn_prop", "id": "obj_field_torch", "model": "torch_post", "location": "loc_kurukshetra_middle" },
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_prince_body",
+          "model": "body_on_bier_banner",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vikarna",
+          "npc": "npc_vikarna",
+          "model": "prince",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "looters",
+          "npc": "npc_x_field_looter",
+          "model": "camp_follower",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "looters",
+          "task": "flee"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wounded",
+          "npc": "npc_x_wounded_pandava",
+          "model": "soldier_wounded",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "stretcher",
+          "npc": "npc_s_stretcher",
+          "model": "stretcher",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_vikarna"
+        }
       ],
       "objectives": [
         {
@@ -116,15 +226,22 @@
           "target": "obj_prince_body",
           "location": "loc_kurukshetra_middle",
           "radius_m": 40,
-          "count": 3
+          "count": 3,
+          "params": { "apart_m": 25 }
         },
         {
           "id": "looters",
           "type": "defeat",
-          "hud": { "key": "m.ch14_the_idle_chariot.o.looters", "en": "Drive off the camp followers stripping the dead (2).", "hi": "मुर्दों को लूटने वाले छावनी के लोगों को भगाओ (2)।" },
+          "hud": {
+            "key": "m.ch14_the_idle_chariot.o.looters",
+            "en": "Drive off the camp followers stripping the dead (2).",
+            "hi": "मुर्दों को लूटने वाले छावनी के लोगों को भगाओ (2)।"
+          },
           "target": "npc_x_field_looter",
           "count": 2,
-          "params": { "count_kills_in": "kills" }
+          "params": {
+            "count_kills_in": "kills"
+          }
         },
         {
           "id": "the_wounded",
@@ -135,7 +252,49 @@
             "hi": "दूसरी ओर का एक घायल आदमी टूटे पहिए के नीचे से पुकारता है।"
           },
           "target": "npc_x_wounded_pandava",
-          "params": { "conversation": "c_wounded" }
+          "params": {
+            "conversation": "c_wounded"
+          }
+        }
+      ],
+      "next": "ambush"
+    },
+    {
+      "id": "ambush",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_corpse_robber",
+          "npc": "npc_x_field_looter_chief",
+          "model": "soldier",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_corpse_robber",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ambush"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ambush_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_idle_chariot.o.ambush_win",
+            "en": "The looters' chief comes at you. Beat him.",
+            "hi": "लुटेरों का सरदार तुम पर झपटा। उसे हराओ।"
+          },
+          "target": "obj_corpse_robber",
+          "count": 1,
+          "params": {
+            "champion": true,
+            "nonlethal": true
+          }
         }
       ],
       "next": "to_camp"
@@ -144,11 +303,38 @@
       "id": "to_camp",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 21 },
-        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince_armour", "location": "loc_kaurava_camp" },
-        { "do": "spawn_npc", "id": "karna2", "npc": "npc_karna", "model": "karna", "location": "loc_kaurava_camp" },
-        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_kaurava_camp" },
-        { "do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince_armour", "location": "loc_kaurava_camp" }
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_armour",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna2",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "noble_gandhara",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duhshasana",
+          "npc": "npc_duhshasana",
+          "model": "prince_armour",
+          "location": "loc_kaurava_camp"
+        }
       ],
       "objectives": [
         {
@@ -161,7 +347,10 @@
           },
           "target": "obj_chariot",
           "location": "loc_kaurava_camp",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 370
+          }
         },
         {
           "id": "council",
@@ -172,7 +361,9 @@
             "hi": "घोड़ों के पास खड़े रहो, जब राजकुमार कर्ण से बात करते हैं।"
           },
           "show_blip": false,
-          "params": { "conversation": "c_council" }
+          "params": {
+            "conversation": "c_council"
+          }
         }
       ],
       "next": "to_bhishma"
@@ -181,9 +372,25 @@
       "id": "to_bhishma",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "bhishma", "location": "loc_bhishma_tent_k" },
-        { "do": "spawn_npc", "id": "guards", "npc": "npc_s_palace_guard", "model": "guard", "location": "loc_bhishma_tent_k" },
-        { "do": "set_npc_task", "id": "guards", "task": "stand_guard" }
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma",
+          "location": "loc_bhishma_tent_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guards",
+          "npc": "npc_s_palace_guard",
+          "model": "guard",
+          "location": "loc_bhishma_tent_k"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "guards",
+          "task": "stand_guard"
+        }
       ],
       "objectives": [
         {
@@ -197,42 +404,89 @@
           "target": "obj_chariot",
           "location": "loc_bhishma_tent_k",
           "radius_m": 10,
-          "params": { "passenger": "duryodhana" }
+          "params": {
+            "passenger": "duryodhana"
+          }
         },
         {
           "id": "grandsire",
           "type": "watch_cutscene",
-          "hud": { "key": "m.ch14_the_idle_chariot.o.grandsire", "en": "Wait at the tent door.", "hi": "तंबू के द्वार पर प्रतीक्षा करो।" },
+          "hud": {
+            "key": "m.ch14_the_idle_chariot.o.grandsire",
+            "en": "Wait at the tent door.",
+            "hi": "तंबू के द्वार पर प्रतीक्षा करो।"
+          },
           "show_blip": false,
-          "params": { "conversation": "c_bhishma" }
+          "params": {
+            "conversation": "c_bhishma"
+          }
         }
       ],
       "next": "pass"
     }
   ],
-
   "global_fail": [
     {
       "id": "hurt_people",
       "when": {
         "type": "any",
         "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_vikarna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
-          { "type": "npc_hurt_by_player", "npc": "npc_shakuni" },
-          { "type": "npc_hurt_by_player", "npc": "npc_duhshasana" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhishma" },
-          { "type": "npc_hurt_by_player", "npc": "npc_x_wounded_pandava" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_stretcher" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_palace_guard" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vikarna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_shakuni"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duhshasana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_wounded_pandava"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_stretcher"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_palace_guard"
+          }
         ]
       },
-      "reason": { "key": "m.ch14_the_idle_chariot.f.hurt_people", "en": "Bhanu struck a man during the truce of the night.", "hi": "भानु ने रात के विराम में किसी पर हाथ उठाया।" }
+      "reason": {
+        "key": "m.ch14_the_idle_chariot.f.hurt_people",
+        "en": "Bhanu struck a man during the truce of the night.",
+        "hi": "भानु ने रात के विराम में किसी पर हाथ उठाया।"
+      }
     },
-    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch14_the_idle_chariot.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_idle_chariot.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
   ],
-
   "dialogue": [
     {
       "id": "c_idle",
@@ -306,7 +560,17 @@
             "en": "(Lift the wheel and give him water. Leave him for his own stretcher men.)",
             "hi": "(पहिया उठाओ और उसे पानी दो। उसे उसके अपने डोली वालों के लिए छोड़ दो।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch14.ic_wounded", "value": "water" }, { "do": "add_dharma", "amount": 1 } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.ic_wounded",
+              "value": "water"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
         },
         {
           "id": "strip",
@@ -315,30 +579,60 @@
             "en": "(Take the gold armlet from his arm. He will not need it.)",
             "hi": "(उसकी बाँह से सोने का बाजूबंद ले लो। उसे अब इसकी ज़रूरत नहीं।)"
           },
-          "effects": [ { "do": "set_flag", "flag": "ch14.ic_wounded", "value": "stripped" }, { "do": "add_nishka", "amount": 8 }, { "do": "add_dharma", "amount": -8 }, {
-                    "do": "unlock_mission",
-                    "mission": "side_act_prayaschitta"
-                    }, {
-                    "do": "show_hint",
-                    "text": {
-                    "key": "hint.ch14_the_idle_chariot.prayaschitta.c_wounded.strip",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
-                    }
-                    } ]
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.ic_wounded",
+              "value": "stripped"
+            },
+            {
+              "do": "add_nishka",
+              "amount": 8
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch14_the_idle_chariot.prayaschitta.c_wounded.strip",
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
+              }
+            }
+          ]
         },
         {
           "id": "carry",
           "text": {
             "key": "d.ch14_the_idle_chariot.c_wounded.carry",
             "en": "(Lift him into the chariot beside the princes, and drive him to the edge of the Pandava lines under a torch.)",
-            "hi": "(उसे राजकुमारों के पास रथ में उठाओ, और मशाल के नीचे पाण्डव पंक्ति के किनारे तक छोड़ आओ।)"
+            "hi": "(उसे राजकुमारों के पास रथ में उठाओ, और मशाल के नीचे पांडव पंक्ति के किनारे तक छोड़ आओ।)"
           },
-          "requires": { "type": "dharma_at_least", "value": 21 },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 21
+          },
           "effects": [
-            { "do": "set_flag", "flag": "ch14.ic_wounded", "value": "carried" },
-            { "do": "set_flag", "flag": "ch14.ic_carried_enemy", "value": true },
-            { "do": "add_dharma", "amount": 4 }
+            {
+              "do": "set_flag",
+              "flag": "ch14.ic_wounded",
+              "value": "carried"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.ic_carried_enemy",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 4
+            }
           ]
         }
       ]
@@ -353,7 +647,7 @@
           "text": {
             "key": "d.ch14_the_idle_chariot.c_council.1",
             "en": "Eight brothers in one day, Karna. The grandsire spares the sons of Pandu. He loves them. He fights for us, and he loves them.",
-            "hi": "एक दिन में आठ भाई, कर्ण। पितामह पाण्डु के पुत्रों को छोड़ देते हैं। वे उनसे प्रेम करते हैं। वे हमारे लिए लड़ते हैं, और उनसे प्रेम करते हैं।"
+            "hi": "एक दिन में आठ भाई, कर्ण। पितामह पांडु के पुत्रों को छोड़ देते हैं। वे उनसे प्रेम करते हैं। वे हमारे लिए लड़ते हैं, और उनसे प्रेम करते हैं।"
           }
         },
         {
@@ -362,13 +656,17 @@
           "text": {
             "key": "d.ch14_the_idle_chariot.c_council.2",
             "en": "Then ask him to lay down his weapons. Let Bhishma stand aside, and I will kill the sons of Pandu with all their friends, in front of his eyes.",
-            "hi": "तो उनसे शस्त्र रखने को कहो। भीष्म एक ओर हट जाएँ, और मैं उनकी आँखों के सामने पाण्डु के पुत्रों को उनके सब मित्रों के साथ मार दूँगा।"
+            "hi": "तो उनसे शस्त्र रखने को कहो। भीष्म एक ओर हट जाएँ, और मैं उनकी आँखों के सामने पांडु के पुत्रों को उनके सब मित्रों के साथ मार दूँगा।"
           }
         },
         {
           "speaker": "npc_duryodhana",
           "mood": "proud",
-          "text": { "key": "d.ch14_the_idle_chariot.c_council.3", "en": "I will go to him now. Bhanu, the horses.", "hi": "मैं अभी उनके पास जाता हूँ। भानु, घोड़े।" }
+          "text": {
+            "key": "d.ch14_the_idle_chariot.c_council.3",
+            "en": "I will go to him now. Bhanu, the horses.",
+            "hi": "मैं अभी उनके पास जाता हूँ। भानु, घोड़े।"
+          }
         }
       ]
     },
@@ -382,7 +680,7 @@
           "text": {
             "key": "d.ch14_the_idle_chariot.c_bhishma.1",
             "en": "Grandsire, either fight the sons of Pandu with your whole strength, or give the command to Karna and let him fight them.",
-            "hi": "पितामह, या तो पाण्डु के पुत्रों से अपनी पूरी शक्ति से लड़िए, या सेनापतित्व कर्ण को दीजिए और उन्हें लड़ने दीजिए।"
+            "hi": "पितामह, या तो पांडु के पुत्रों से अपनी पूरी शक्ति से लड़िए, या सेनापतित्व कर्ण को दीजिए और उन्हें लड़ने दीजिए।"
           }
         },
         {
@@ -391,7 +689,7 @@
           "text": {
             "key": "d.ch14_the_idle_chariot.c_bhishma.2",
             "en": "I fight with my whole strength every day, child, and I am giving my life for you. But the Pandavas cannot be beaten while Krishna guards them. Tomorrow I will fight such a battle that men will speak of it as long as the earth lasts. Go and sleep.",
-            "hi": "मैं हर दिन अपनी पूरी शक्ति से लड़ता हूँ, बच्चे, और तुम्हारे लिए अपने प्राण दे रहा हूँ। पर जब तक कृष्ण उनकी रक्षा करते हैं, पाण्डवों को हराया नहीं जा सकता। कल मैं ऐसा युद्ध करूँगा कि जब तक धरती रहेगी लोग उसकी बात करेंगे। जाओ, सो जाओ।"
+            "hi": "मैं हर दिन अपनी पूरी शक्ति से लड़ता हूँ, बच्चे, और तुम्हारे लिए अपने प्राण दे रहा हूँ। पर जब तक कृष्ण उनकी रक्षा करते हैं, पांडवों को हराया नहीं जा सकता। कल मैं ऐसा युद्ध करूँगा कि जब तक धरती रहेगी लोग उसकी बात करेंगे। जाओ, सो जाओ।"
           }
         },
         {
@@ -404,9 +702,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_ambush",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_field_looter_chief",
+          "text": {
+            "en": "Those princes wear gold. Leave them to me.",
+            "hi": "उन राजकुमारों पर सोना है। उन्हें मेरे लिए छोड़ दो।"
+          },
+          "mood": "angry"
+        }
+      ]
     }
   ],
-
   "medals": [
     {
       "id": "clean_hands",
@@ -415,12 +727,34 @@
         "en": "Bring the princes home without taking anything from the dead.",
         "hi": "मुर्दों से कुछ लिए बिना राजकुमारों को घर लाओ।"
       },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch14.ic_wounded", "equals": "stripped" } ] }
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14.ic_wounded",
+            "equals": "stripped"
+          }
+        ]
+      }
     },
     {
       "id": "no_blood",
-      "text": { "key": "m.ch14_the_idle_chariot.medal.no_blood", "en": "Drive off the looters without killing any of them.", "hi": "किसी को मारे बिना लुटेरों को भगाओ।" },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "kills", "value": 1 } ] }
+      "text": {
+        "key": "m.ch14_the_idle_chariot.medal.no_blood",
+        "en": "Drive off the looters without killing any of them.",
+        "hi": "किसी को मारे बिना लुटेरों को भगाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "kills",
+            "value": 1
+          }
+        ]
+      }
     },
     {
       "id": "enemy_carried",
@@ -429,23 +763,92 @@
         "en": "Carry the wounded Panchala man to his own lines.",
         "hi": "घायल पांचाल आदमी को उसकी अपनी पंक्ति तक पहुँचाओ।"
       },
-      "check": { "type": "flag", "flag": "ch14.ic_carried_enemy", "equals": true }
+      "check": {
+        "type": "flag",
+        "flag": "ch14.ic_carried_enemy",
+        "equals": true
+      }
     }
   ],
-
-  "rewards": { "nishka": 4, "xp": 300, "skill_xp": { "ratha": 45, "bala": 15 }, "standing": { "kuru": 1 } },
-
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_kaurava_camp",
+      "ahead_m": 0,
+      "formation": "camp",
+      "size": 2405700,
+      "morale": 50,
+      "chariots": 12,
+      "elephants": 4,
+      "banners": 10
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_pandava_camp",
+      "formation": "camp",
+      "size": 1530900,
+      "morale": 55,
+      "chariots": 10,
+      "elephants": 3,
+      "banners": 8
+    },
+    "gap_m": 900,
+    "stages": {
+      "the_tent": "night",
+      "to_field": "night",
+      "the_field": "night",
+      "ambush": "night",
+      "to_camp": "night",
+      "to_bhishma": "night"
+    }
+  },
+  "rewards": {
+    "nishka": 4,
+    "xp": 300,
+    "skill_xp": {
+      "ratha": 45,
+      "bala": 15
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
   "outcomes": [
     {
       "id": "stripped",
-      "when": { "type": "flag", "flag": "ch14.ic_wounded", "equals": "stripped" },
-      "actions": [ { "do": "set_flag", "flag": "ch14_the_idle_chariot.done", "value": true }, { "do": "set_flag", "flag": "npc.vikarna.saw_bhanu_strip", "value": true } ]
+      "when": {
+        "type": "flag",
+        "flag": "ch14.ic_wounded",
+        "equals": "stripped"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_idle_chariot.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.vikarna.saw_bhanu_strip",
+          "value": true
+        }
+      ]
     },
-    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch14_the_idle_chariot.done", "value": true } ] }
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_idle_chariot.done",
+          "value": true
+        }
+      ]
+    }
   ],
-
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
   "sources": [
     {
       "kind": "fact",
@@ -455,5 +858,12 @@
       "kind": "design",
       "note": "Bhanu taking Karna's idle chariot to fetch the fallen princes, Vikarna on the field, the looters and the wounded Panchala soldier are our own design; the truce of the night follows the rules of war agreed before the battle (Bhishma Parva 1). Doc 03 does not list Karna in chapter 14, but the epic puts him in this council. Inserted after ch14_the_eighth_day_p/_k and before ch14_the_grandsires_secret_p/_k (doc 16 item 5, hero balance)."
     }
-  ]
+  ],
+  "fail_tips": {
+    "hurt_people": {
+      "en": "Strike only the looters.",
+      "hi": "केवल लुटेरों पर वार करो।"
+    }
+  },
+  "est_minutes": 8
 }
