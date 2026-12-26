@@ -6,6 +6,8 @@
 // A goal that asks for N of them has N people there, and each counts once (one drunkard tapped four times was the four at the ring rope).  So none of them
 // may be lost on the way: who sneaks up behind one, with a blade or without, cannot take him down (acts.js takedownTarget), before he is talked to or after.
 // And in a battle, where the rank and file have no names, each of them has one ("own_men" had none: only the whole id counted, not own_men_1).
+// And where some of the same kind lie there beaten from the fight before (npc_a_bandit is the robber who begs and each of the five), nearer to the hero than
+// he: the button, the mark, the robot and the picture of the talk are his (the robot asked one who lay there, and the play stood still).
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
@@ -113,7 +115,7 @@ function takenFromBehind(n, foe, blade) {
   return Acts.prototype.takedownTarget.call({ h, state: { yaw: 0, pos: v(0, 0) }, game: { sys: { isFoe: () => foe } } }) === a;
 }
 if (!takenFromBehind({ id: 'x', npcId: 'npc_x_foe' }, true, false) || !takenFromBehind({ id: 'x', npcId: null }, false, true)) { console.log('FAIL the control: a foe, and a man of no name, can be taken down from behind'); process.exit(1); }
-const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0;
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0; const fallen = [], saidBy = new Set();
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
   for (const st of m.stages) for (const g of st.objectives || []) if (TALK.has(g.type) && (!ONLY.length || ONLY.includes(`${m.id}/${st.id}`))) for (const way of ways(m, st.id)) {
@@ -132,6 +134,9 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       for (const n of them) if (!named.has(n.id)) no(`${n.localId || n.npcId}, whom it is about, has no name over him in a battle`);
       for (const n of row) if (named.has(n.id)) no('a man of the rank and file has a name over him in a battle');
     }
+    // a scene whose speaker is of a kind of whom others lie there beaten, nearer to the hero: he who is up says it (ch08's robber at the rear, the wounded man of the second assault)
+    { const conv = (m.dialogue || []).find((d) => d.id === (P(g, 'conversation') || g.target)); for (const sp of new Set((conv ? conv.lines : []).flatMap((l) => [l.speaker, l.view]).filter(Boolean))) { const L = [...W.npcs.values()].filter((n) => n.npcId === sp), U = L.filter((n) => !n.down && !n.dead); if (!U.length || L.length === U.length) continue;
+      const was = L.map((n) => n.at); for (const n of L) n.at = { x: W.hero.x, y: W.hero.y + (U.includes(n) ? 0.0025 : 0.0008) }; const x = W.game.npcByMission(sp); saidBy.add(`${m.id}/${st.id}`); if (!U.includes(x)) no(`${sp} speaks, and the picture is of ${x ? x.localId : 'nobody'}, who lies there beaten`); L.forEach((n, i) => { n.at = was[i]; }); } }
     const o = R.tracker.active.find((x) => x.def.id === g.id); if (!o) continue; if (o.state === 'waiting') R.tracker.tick(0.01);
     for (let t = 0; t < 1; t += 0.1) { if (g.type !== 'talk_to' && !o.waits) break; R.tick(0.1); }
     if (g.type !== 'talk_to' && !(o.person && !o.started && P(g, 'at') == null)) { own++; continue; }          // (it begins by itself)
@@ -153,6 +158,15 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       if (b === 'none') { if (x.task !== 'fight_player') no(`no Talk button at ${who}, who is meant as well`); } else if (!/, a tap: talked$/.test(b)) no(`the big button at ${who}, who is meant as well: ${b}`);
       x.at = { x: W.hero.x + 1, y: W.hero.y }; n.at = { x: W.hero.x, y: W.hero.y + 0.0018 };
     }
+    // and when others of the same kind lie there beaten from the fight before, one of them nearer to the hero than he: the button, the mark, the robot and
+    // the picture of the talk are still at him who is up
+    const fell = n.down ? [] : all.filter((x) => x !== n && (x.down || x.dead)); if (fell.length) {
+      fallen.push(at); fell.forEach((x, k) => { x.at = { x: W.hero.x + 0.0004 * k, y: W.hero.y + 0.0008 }; }); const name = (x) => (x ? `${x.localId || x.npcId}${x.down ? ', who lies there beaten' : ''}` : 'nobody'), up1 = (x) => all.includes(x) && !x.down && !x.dead;
+      let robot = null; const rob = { g: W.game, talkTo: (x) => { robot = x; }, near: () => {} }; if (g.type === 'talk_to') Autopilot.prototype.do_talk_to.call(rob, o); else Autopilot.prototype.conversationTarget.call(rob, o);
+      const conv = (m.dialogue || []).find((d) => d.id === (P(g, 'conversation') || g.target)), says = conv && conv.lines.map((l) => l.speaker).find((x) => x === n.npcId);
+      for (const [what, x] of [['the button is for', W.game.nearestTalkable()], ['the mark is at', W.npcs.get(o.whom())], ['the robot goes to', robot], ...(says ? [['who speaks is', W.game.npcByMission(says)]] : [])]) if (!up1(x)) no(`${fell.length} of the same kind lie before him: ${what} ${name(x)}`);
+      for (const x of fell) x.at = { x: W.hero.x + 1, y: W.hero.y };
+    }
     W.npcs.set('other', { id: 'other', npcId: 'npc_x_somebody', model: 'villager', loaded: true, hp: 100, at: { x: W.hero.x, y: W.hero.y + 0.0008 }, get pos() { return f0(this.at); } });
     if (offers() !== n.id) no('somebody who stands a metre nearer takes the button');
     W.npcs.delete('other'); if (g.type === 'talk_to' && Number(g.count) > 1) roundOfThem(W, g, o, no);
@@ -167,7 +181,8 @@ let marks = 0;
   for (const m of G.landmarks()) { marks++; if (P.has(m.id)) bad.set(m.id, 'a place for people, and the clues name it as a landmark'); const w = G.markWord(m, 'en') || '', h = G.markWord(m, 'hi') || ''; if (/^(beside|before|behind|under|by|where|more|your)\b/i.test(w) || /(के पास|के सामने|के आगे|के पीछे|के नीचे)$|^(जहाँ|जिधर) /.test(h)) bad.set(m.id, `the clues would say "north of ${w}" / "${h}": give it "people"`); }
   if (marks < 300 || P.size < 40) bad.set('the clues', `${marks} landmarks, ${P.size} places for people`); }
 fs.rmSync(dir, { recursive: true, force: true });
+if (process.env.LIST) console.log('beaten ones of the same kind lie about at:\n     ' + [...new Set(fallen)].join('\n     '));
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
 const few = !ONLY.length && (looked < 300 || rounds < groups); if (few) console.log(`FAIL only ${looked} looked at, ${rounds} of ${groups} played to the last one`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${rounds} of them played to the last one with the mark, the button, the robot and the count, ${held} times nobody is taken down from behind, ${battle} of them have a name in a battle, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him; ${marks} landmarks for the clues, none of them a place for people`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${new Set(fallen).size} where beaten ones of the same kind lie about, ${saidBy.size} scenes where one of them could have spoken, ${groups} goals that ask for several have them, ${rounds} of them played to the last one with the mark, the button, the robot and the count, ${held} times nobody is taken down from behind, ${battle} of them have a name in a battle, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him; ${marks} landmarks for the clues, none of them a place for people`); process.exit(n ? 1 : 0);
