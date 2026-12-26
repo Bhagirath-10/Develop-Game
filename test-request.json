@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzseen-1-1-1-10-1-1-ch10_the_doorkee",
+   "file": "test_zzseen.mjs",
+   "env": {
+    "STEPS": "1,1,1",
+    "N": "10,1,1",
+    "SCENE": "ch10_the_doorkeeper:the_question:loc_dice_board_sabha:10"
+   }
+  }
+ ]
+}
