@@ -1029,7 +1029,7 @@ class Tracker {
     const note = show && show.note ? this.ctx.text(show.note) : null; if (note !== (this.noteText || null)) { this.noteText = note; this.ctx.hub.hud.setObjectiveNote(note); }          // ("Day 3 of 13" beside the goal)
     for (const o of this.active) {
       const id = 'obj:' + o.def.id;
-      const want = o.state === 'active' && o.def.show_blip !== false;
+      const want = o.state === 'active' && (o.def.show_blip !== false || !!(this.turned && this.turned.o === o));
       const place = o.placeId;
       if (want && place && !this.blips.has(id)) {
         const b = this.blipOf(o); if (b) { this.ctx.hub.hud.setBlip(id, b); this.blips.add(id); }
@@ -1078,7 +1078,7 @@ class Tracker {
   turnTo(who) {
     const hud = this.ctx && this.ctx.hub.hud, t = this.turned; if (!hud || (t && t.who === who && this.blips.has(t.id)) || (!t && !who)) return;
     if (this.thing) this.thing.key = '';
-    if (t) { this.turned = null; const b = this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
+    if (t) { this.turned = null; const b = t.o.def.show_blip !== false && this.blips.has(t.id) && this.blipOf(t.o); if (b) hud.setBlip(t.id, b); else if (t.own) { hud.clearBlip(t.id); this.blips.delete(t.id); } }
     const o = who && (this.active.find((x) => x.state === 'active' && !x.def.optional) || this.active.find((x) => x.state === 'active')), id = o && 'obj:' + o.def.id;
     const heard = this.runner && this.runner.dialogue && this.runner.dialogue.current, itsTalk = !!o && o.def.type === 'watch_cutscene' && !!heard && isTalkOf(o.def, heard);          // (the scene's own talk stands still, he is too far off: "Too far. Go closer.", and no word where)
     if (!o || (o.def.show_blip === false && !itsTalk) || KEEPS_MARK.test(o.def.type) || o.durationS > 0 || isChase(o.def)) return;
