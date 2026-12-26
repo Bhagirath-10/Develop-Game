@@ -673,7 +673,7 @@ export class Army {
     if (v && (this.g.sys.inDark || this.g.sys.watching)) { v.phase = 'wait'; v.t = Math.max(v.t, 2.5); this.ring.visible = false; }          // (the road is being cut: first he sees where he is; a scene is played: no ring, no "Arrows hit you" over Sanjaya's words)
     else if (v && this.g.runner.state === 'stage') {
       v.t -= dt;
-      if (v.phase === 'wait' && v.t <= 0 && !this.hinted && this.g.hud.hintBox.classList.contains('on')) v.t = 0.3;          // (the first volley and its word wait until the mission's own hint has been read: it stood for two seconds)
+      if (v.phase === 'wait' && v.t <= 0 && !this.hinted && this.g.hud.hintBox && this.g.hud.hintBox.classList.contains('on')) v.t = 0.3;          // (the first volley and its word wait until the mission's own hint has been read: it stood for two seconds)
       if (v.phase === 'wait' && v.t <= 0) {
         const lead = this.lastHero ? flat(hero).sub(flat(this.lastHero)).multiplyScalar(1 / Math.max(dt, 1e-3)).clampLength(0, 6) : V();
         v.at.copy(hero).addScaledVector(lead, 0.8).add(V((Math.random() - 0.5) * 2, 0, (Math.random() - 0.5) * 2)); this.g.onGround(v.at);
