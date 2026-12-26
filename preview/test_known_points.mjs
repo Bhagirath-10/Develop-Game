@@ -1,5 +1,5 @@
 // The known points (known_points.mjs) forgive one place at one step up to its own limit, and nothing else.  No browser.
-import fs from 'node:fs'; import path from 'node:path'; import { KNOWN as LINES, CAP, SPEAKERS, TOUCHES, known, knownTouch, knownSpeaker, own } from './known_points.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { KNOWN as LINES, CAP, SPEAKERS, TOUCHES, known, knownTouch, knownSpeaker, own, weighed } from './known_points.mjs';
 let failed = 0; const check = (what, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d === undefined ? '' : ' ' + JSON.stringify(d)}`); };
 const KNOWN = LINES.map((k) => ({ ...k, measured: own(k.test, k.name, k.step).measured }));      // (a street's: the highest of its walks)
 const HERE = import.meta.dirname, all = (f) => KNOWN.every(f), rule = (k) => (k.test === 'street_run' && k.step === '0' ? [105, 495] : k.test === 'street_run' ? [99, 450] : [99, 495]);
@@ -17,6 +17,13 @@ const S = (x, d = {}) => { const k = { ...x, whole: 1, ...d }; return knownSpeak
 check('the speaker who is a light body in the first picture: she alone, in that shot, and whole in the second picture', SPEAKERS.every((x) => S(x) && !S(x, { whole: 0 }) && !S(x, { whole: undefined }) && !S(x, { shot: x.shot + 1 }) && !S(x, { who: 'vidura' }) && !S(x, { name: 'ch10_the_doorkeeper/the_door' }) && !S(x, { step: '2' })));
 const T = (x, d = {}, name = x.name) => knownTouch(x.test, name, { type: x.type, names: x.who, cm: x.cm, s: x.s, ...d });
 check('two bodies that touch: these two, there, as deep and as long as measured; nothing deeper, longer, between others or elsewhere', TOUCHES.every((x) => T(x) && T(x, { names: x.who.slice().reverse() }) && !T(x, { cm: x.cm * 1.05 + 0.1 }) && !T(x, { s: x.s + 0.1 }) && !T(x, { names: ['hero', x.who[1]] }) && !T(x, { type: 'person/person' }) && !T(x, {}, x.name.split('/')[0] + '/another_stage')));
+// (the ninth shot of the doorkeeper's question as it was measured on 26 Dec with everybody's models: after shots of three and of one picture; its houses went in the eighth picture)
+const NINTH = '99/492 104/516 99/492 104/516 99/492 104/516 99/492 67/301 62/278 67/301 62/278 67/301 62/278 70/324'.split(' ').map((x, i) => ({ k: i + 1, info: x.split('/').map(Number), wait: i < 7 })), shot = (d = {}, more = []) => weighed([...NINTH.map((r) => ({ ...r, ...(d[r.k] || {}) })), ...more]);
+check('a shot is weighed from the picture in which the houses have gone', !shot().red && !shot().few && shot().worst.join() === '70,324' && shot().first.length === 3 && shot().calm[0].k === 8, shot());
+check('too heavy in the picture after they have gone is red', shot({ 8: { info: [104, 516] } }).red && shot({ 9: { info: [106, 300] } }).red && shot({ 12: { info: [90, 496] } }).red);
+check('and from the eleventh picture on, whether they have gone or not', !shot({ 8: { wait: true, info: [104, 516] }, 10: { wait: true, info: [104, 516] } }).red && shot({ 11: { wait: true, info: [104, 516] } }).red && shot({}, [{ k: 15, info: [104, 516], wait: true }]).red);
+check('where no look is to come, from the fifth picture', shot({ 6: { wait: false } }).red && !shot({ 4: { wait: false } }).red);
+check('up to 105 pieces under 450,000 is the exception, one more of either is red', !shot({ 9: { info: [105, 450] } }).red && shot({ 9: { info: [105, 450] } }).few && shot({ 9: { info: [106, 450] } }).red && shot({ 9: { info: [105, 451] } }).red && !shot({ 9: { info: [99, 495] } }).red);
 // (a name that no test can ever ask would forgive nothing and say so to nobody)
 const walks = [...fs.readFileSync(path.join(HERE, 'test_street_run.mjs'), 'utf8').matchAll(/\[(['"])((?!loc_)[^\][]+)\1, L\(/g)].map((m) => m[2]), real = (k) => { if (k.test === 'street_run') return walks.includes(k.name); const [m, s] = k.name.split('/'), f = path.join(HERE, '../game/missions', m + '.json'); return fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).stages.some((x) => x.id === s); };
 check('the street walks are read out of their test', walks.length === 4, walks);
