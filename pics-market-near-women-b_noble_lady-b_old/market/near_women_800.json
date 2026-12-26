@@ -1,0 +1,1371 @@
+{
+ "parts": [
+  "near",
+  "women"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "near 1: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 4
+   }
+  },
+  {
+   "name": "near 1: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 2: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 2: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 3: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 3: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near: the same place, turn, colours and pose as before",
+   "ok": false,
+   "detail": [
+    [
+     "tt0",
+     "tt1",
+     0.15,
+     0,
+     0,
+     0.002,
+     0.008,
+     0.065
+    ],
+    [
+     "tl0",
+     "tl1",
+     0.01,
+     0,
+     0,
+     0.002,
+     0.006,
+     0.053
+    ],
+    [
+     "th1",
+     "tk0",
+     0.28,
+     0,
+     0,
+     0.002,
+     0.025,
+     0.161
+    ],
+    [
+     "tl0",
+     "tl1",
+     0.21,
+     0,
+     0,
+     0.002,
+     0.006,
+     0.11
+    ],
+    [
+     "tt0",
+     "tt1",
+     0.25,
+     0,
+     0,
+     0.002,
+     0.012,
+     0.034
+    ],
+    [
+     "t0",
+     "t1",
+     0.69,
+     0,
+     0,
+     0.002,
+     0.027,
+     0.171
+    ]
+   ]
+  },
+  {
+   "name": "near: changed well before he is there, or so that nobody can see it",
+   "ok": true,
+   "detail": {
+    "changes": 4,
+    "near": 0,
+    "seen": []
+   }
+  },
+  {
+   "name": "near: the check sees a spoiled one (turn)",
+   "ok": true,
+   "detail": {
+    "id": 118,
+    "does": "t",
+    "role": "buyer",
+    "from": "t0",
+    "to": "t1",
+    "k": 0.97,
+    "body": "b_porter",
+    "where": "Human.body",
+    "bone": 8,
+    "mean": 0.094,
+    "most": 0.239,
+    "colour": 0.002,
+    "at": [
+     0.75,
+     -0.12,
+     0.33
+    ],
+    "place": 0,
+    "turn": 0.35
+   }
+  },
+  {
+   "name": "near: the check sees a spoiled one (colour)",
+   "ok": true,
+   "detail": {
+    "id": 121,
+    "does": "tf",
+    "role": "buyer",
+    "from": "tf0",
+    "to": "tf1",
+    "k": 0.18,
+    "body": "b_porter",
+    "where": "Human.body",
+    "bone": 14,
+    "mean": 0.009,
+    "most": 0.067,
+    "colour": 0.303,
+    "at": [
+     1.16,
+     0.12,
+     -0.19
+    ],
+    "place": 0,
+    "turn": 0
+   }
+  },
+  {
+   "name": "near: there was one to spoil",
+   "ok": true
+  },
+  {
+   "name": "women: every skirt and dhoti is closed all round in every list of triangles",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_porter",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_old",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_boy_small",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_padati_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townswoman_2",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_village_woman",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_maid",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "o_shona",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "o_w_cowherd_widow",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "p_vasanti",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_girl",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_noble_lady",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_old_woman",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_widow",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "draupadi",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "kunti",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "o_gauri",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "town_sweeper_kamla",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "town_vendor_champa",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "town_water_ganga",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: chest and back are cloth, from before and from behind, in every list",
+   "ok": false,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      8
+     ]
+    ],
+    [
+     "b_townswoman_2",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    [
+     "b_village_woman",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    [
+     "b_maid",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "o_shona",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    [
+     "o_w_cowherd_widow",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    [
+     "p_vasanti",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "b_girl",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      0,
+      14
+     ]
+    ],
+    [
+     "b_noble_lady",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      0,
+      16
+     ]
+    ],
+    [
+     "b_old_woman",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    [
+     "b_widow",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      11
+     ]
+    ],
+    [
+     "draupadi",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "kunti",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      0,
+      7
+     ],
+     [
+      3,
+      26
+     ]
+    ],
+    [
+     "o_gauri",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    [
+     "town_sweeper_kamla",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      9
+     ],
+     [
+      0,
+      46
+     ],
+     [
+      0,
+      48
+     ],
+     [
+      0,
+      48
+     ]
+    ],
+    [
+     "town_vendor_champa",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     "town_water_ganga",
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: every woman the street may bring was asked",
+   "ok": true,
+   "detail": {
+    "asked": [
+     "b_townswoman_1",
+     "b_townswoman_2",
+     "b_village_woman",
+     "b_maid",
+     "o_shona",
+     "o_w_cowherd_widow",
+     "p_vasanti",
+     "b_girl",
+     "b_noble_lady",
+     "b_old_woman",
+     "b_widow",
+     "draupadi",
+     "kunti",
+     "o_gauri",
+     "town_sweeper_kamla",
+     "town_vendor_champa",
+     "town_water_ganga"
+    ],
+    "triangles": {
+     "b_townswoman_1": [
+      1737,
+      754,
+      440,
+      215,
+      122
+     ],
+     "b_townsman_1": [
+      1831,
+      736,
+      396,
+      201,
+      97
+     ],
+     "b_porter": [
+      1671,
+      697,
+      375,
+      180,
+      100
+     ],
+     "b_townsman_old": [
+      1765,
+      739,
+      395,
+      202,
+      98
+     ],
+     "b_boy_small": [
+      1672,
+      698,
+      376,
+      181,
+      100
+     ],
+     "b_padati_1": [
+      1892,
+      758,
+      414,
+      198,
+      119
+     ],
+     "b_townswoman_2": [
+      1569,
+      694,
+      409,
+      203,
+      120
+     ],
+     "b_village_woman": [
+      1637,
+      695,
+      410,
+      217,
+      120
+     ],
+     "b_maid": [
+      1747,
+      756,
+      439,
+      215,
+      121
+     ],
+     "o_shona": [
+      1570,
+      691,
+      410,
+      215,
+      120
+     ],
+     "o_w_cowherd_widow": [
+      1666,
+      781,
+      457,
+      240,
+      121
+     ],
+     "p_vasanti": [
+      1751,
+      755,
+      437,
+      215,
+      122
+     ],
+     "b_girl": [
+      1642,
+      712,
+      419,
+      196,
+      119
+     ],
+     "b_noble_lady": [
+      1780,
+      781,
+      452,
+      239,
+      120
+     ],
+     "b_old_woman": [
+      1829,
+      818,
+      482,
+      237,
+      119
+     ],
+     "b_widow": [
+      1517,
+      694,
+      410,
+      217,
+      118
+     ],
+     "draupadi": [
+      1737,
+      754,
+      438,
+      213,
+      121
+     ],
+     "kunti": [
+      1665,
+      772,
+      455,
+      238,
+      122
+     ],
+     "o_gauri": [
+      1786,
+      782,
+      455,
+      236,
+      121
+     ],
+     "town_sweeper_kamla": [
+      1779,
+      776,
+      457,
+      239,
+      121
+     ],
+     "town_vendor_champa": [
+      1522,
+      633,
+      374,
+      193,
+      107
+     ],
+     "town_water_ganga": [
+      1754,
+      754,
+      435,
+      215,
+      120
+     ]
+    }
+   }
+  },
+  {
+   "name": "women: no look puts choli, skirt, sash or shoulder cloth away",
+   "ok": true,
+   "detail": {
+    "b_townswoman_1": {
+     "hair_0_cards": 128
+    },
+    "b_townswoman_2": {},
+    "b_village_woman": {},
+    "b_maid": {
+     "hair_0_cards": 130
+    },
+    "o_shona": {},
+    "o_w_cowherd_widow": {
+     "Veil": 75
+    },
+    "p_vasanti": {
+     "Seed": 200,
+     "hair_0_cards": 135
+    },
+    "b_girl": {
+     "hair_0_cards": 129
+    },
+    "b_noble_lady": {
+     "Gold": 400,
+     "Veil": 76
+    },
+    "b_old_woman": {
+     "Veil": 71
+    },
+    "b_widow": {},
+    "draupadi": {
+     "Gold": 400,
+     "hair_0_cards": 105
+    },
+    "kunti": {
+     "Veil": 86
+    },
+    "o_gauri": {
+     "Veil": 66
+    },
+    "town_sweeper_kamla": {
+     "Veil": 93
+    },
+    "town_vendor_champa": {},
+    "town_water_ganga": {
+     "hair_0_cards": 108
+    }
+   }
+  },
+  {
+   "name": "women: veil and mantle hang straight on every full body",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ]
+   ]
+  }
+ ],
+ "errors": [
+  "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'yaw')\n    at Object.portrait (http://127.0.0.1:37135/app.js:8022:134536)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:44)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+ ],
+ "numbers": {}
+}
