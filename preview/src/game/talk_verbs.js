@@ -12,3 +12,7 @@ export function verbOf(active, n, lang) {
   const o = (active || []).find((x) => x.state === 'active' && x.def.type === 'talk_to' && x.def.params && V[x.def.params.verb] && (x.def.target === n.npcId || x.def.target === n.localId));
   if (!o) return null; const w = V[o.def.params.verb]; return w[lang] || w.en;
 }
+// "talk to three of them": the goal that counts this talk, or null; and how far it is, as at things picked up (three taps on the widows said
+// only "Talk: Widow", and nobody knew that they counted)
+export const countsTalk = (goals, ctx, n) => goals.find((o) => o.def.type === 'talk_to' && o.count() > 1 && ctx.matches(o.def.target, n.id, n.npcId, null)) || null;
+export const soFar = (o) => (o ? ` · ${o.n} / ${o.count()}` : '');

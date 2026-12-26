@@ -13,7 +13,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
-import { verbOf, nameOver } from './talk_verbs.js';
+import { verbOf, nameOver, countsTalk, soFar } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -606,7 +606,7 @@ export class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('ObjectiveEnded', (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage: Aim and Draw stood where the next fight needs Strike
+    for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) b.on(k, (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage, a round without a small game with its last hit: with arrows left Aim and Draw stood where the next fight needs Strike and the next goal Sneak
     b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
@@ -1513,7 +1513,7 @@ export class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
+    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + soFar(many), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }

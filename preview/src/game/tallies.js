@@ -66,7 +66,7 @@ export const TALLIES = {
   count_slips_in: { on: ['noise', 'left'], left_m: 10, say: 'spook' },
   // things picked up at a run, not looked at (a lame horse among the sound ones)
   wrong_pick_flag: { on: 'hasty', only: ['collect'], say: 'lame' },
-  // the objective took longer than late_after_s
+  // the objective took longer than late_after_s from its turn on
   late_flag: { on: 'late', say: 'late' },
   // a wrong press in a minigame, a wrong word
   spoiled_counter: { on: 'miss', only: ['minigame'] },
@@ -181,7 +181,9 @@ const FAMILIES = {
     Crime(t, e) { if (/^(strike|down|kill)_/.test(e.kind || '') && t.near(t.rule.within || 45)) t.tell('noise', 3); },
     MountBump(t, e) { if (e.speed >= JOLT_MS) t.tell('noise', 3); },
   },
-  late: { tick(t) { const s = Number(t.param('late_after_s')); if (s > 0 && t.o.elapsed > s) t.tell('late', 1e9); } },
+  // (all goals of a stage begin together: the seconds run from the moment this one has its turn, and not while a scene is told.  "Too late for the
+  // medal" came 3 s after the widows' goal, half of its 90 s had gone into the scene before it.  late_whole: the clock is meant for the whole stage)
+  late: { tick(t, b, dt) { const s = Number(t.param('late_after_s')), st = t.st; if (!(s > 0) || b.scene || !(st.on ||= t.param('late_whole') || t.o.myTurn())) return; st.s = (st.s || 0) + dt; if (st.s > s) t.tell('late', 1e9); } },
   miss: {
     MinigameMiss(t, e) { if (e.objectiveId === t.o.def.id) t.tell('miss' + t.time, 0); },
     ReciteMistake(t, e) { if (e.objectiveId === t.o.def.id) t.tell('miss' + t.time, 0); },
@@ -429,7 +431,7 @@ export function gameSenses(g) {
       riding, driving, gait, speed: st.speed || 0, mode: riding || driving ? 'ride' : mv.mode || 'stand',
       stamina: m.horse && m.horse.stamina !== undefined ? m.horse.stamina : 100,
       noise: riding || driving ? [0, 4, 8, 12, 20][gait] || 0 : mv.noise || 0,
-      hp: g.sys.heroHp, person: held ? st.blocked : null, talking: !!(g.runner.dialogue && g.runner.dialogue.current),
+      hp: g.sys.heroHp, person: held ? st.blocked : null, talking: !!(g.runner.dialogue && g.runner.dialogue.current), scene: !!g.cine,
       blade: !!(def && def.lethal), bow: !!(def && def.kind === 'bow') || !!g.arch,
       shots: g.arch ? (g.arch.total || 0) - (g.arch.left || 0) : 0, draw: g.lastShot ? g.lastShot.draw : 0,
       // a person of the mission: a foe, down, running away; behind: brought down from behind (acts.js: one blow of 9999)
