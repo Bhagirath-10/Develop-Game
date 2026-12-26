@@ -17,7 +17,7 @@ const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const P = (d, k) => (d && d.params ? d.params[k] : undefined);
 // the banner on a standard-bearer's back: a pole of 3.1 m and a red cloth, seen over the heads of the others
 const banner = () => {
-  const o = new THREE.Group(), wood = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 3.1, 6), new THREE.MeshLambertMaterial({ color: 0x5a3d22 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshLambertMaterial({ color: 0xb3261a, side: THREE.DoubleSide }));
+  const o = new THREE.Group(), wood = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 3.1, 6), new THREE.MeshLambertMaterial({ color: 0x5a3d22 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshLambertMaterial({ color: 0xb3261a, emissive: 0x5a120c, side: THREE.DoubleSide }));
   wood.position.y = 0.75; cloth.position.set(0.5, 1.95, 0); o.add(wood, cloth); o.name = 'banner_on_back'; o.position.set(0, 1.05, -0.24); o.rotation.x = -0.06; return o;
 };
 
@@ -27,7 +27,7 @@ export class Twists {
     g.bus.on('ObjectiveStarted', (e) => this.started(e.def));
     const ended = (e) => { this.held.delete(e.objectiveId); if (this.carry.has(e.objectiveId)) this.layDown(); this.carry.delete(e.objectiveId); for (const x of [...g.npcs.values()]) if (x.extraFor === e.objectiveId && !x.gone) g.despawnNpc(x.id); };
     g.bus.on('ObjectiveEnded', ended); g.bus.on('ObjectiveCompleted', ended);
-    const reset = () => { this.held.clear(); this.layDown(); this.carry.clear(); this.champs.clear(); this.banners.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
+    const reset = () => { this.held.clear(); this.layDown(); this.carry.clear(); this.champs.clear(); for (const b of this.banners.values()) b.removeFromParent(); this.banners.clear(); if (this.mark) this.mark.visible = false; this.markOn = null; };
     g.bus.on('MissionEnded', reset); g.bus.on('MissionRetry', reset);
   }
   started(d) {
@@ -89,7 +89,9 @@ export class Twists {
       if (sys.foes().some((x) => !H.own.includes(x) && flat(x.pos).distanceTo(flat(hero)) < 5)) H.on = true;
       H.most -= dt; if (H.on) H.left -= dt; if (H.left <= 0 || H.most <= 0 || H.own.some((x) => x.hurt)) this.release(id);
     }
-    for (const [x, b] of this.banners) if (x.gone || x.down || x.dead) { b.position.set(0.7, 0.06, 0); b.rotation.set(Math.PI / 2, 0, 0.5); this.banners.delete(x); }
+    for (const [x, b] of this.banners) if (x.gone) { b.removeFromParent(); this.banners.delete(x); } else if (!b.userData.lies && (x.down || x.dead)) {          // (beside him on the ground, not a part of him: he falls)
+      b.userData.lies = true; const at = g.onGround(x.pos.clone().add(new THREE.Vector3(Math.cos(x.yaw) * 0.8, 0, -Math.sin(x.yaw) * 0.8))); g.root.add(b); b.position.copy(at).y += 0.05; b.rotation.set(Math.PI / 2, x.yaw + 0.4, 0, 'YXZ');
+    }
     // who or what is carried: taken up when he comes to it
     for (const [oid, c] of this.carry) {
       const B = this.bear, x = B && this.body(c.target); if (!x) continue;
