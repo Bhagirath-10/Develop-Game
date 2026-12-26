@@ -232,7 +232,7 @@
             "hi": "सरदार के बेटे सरकंडों से आए। कर्ण की पीठ बचाओ।"
           },
           "target": "npc_karna",
-          "params": { "seconds": 25, "strikes_at_once": 1 }
+          "params": { "until_down": "chief_sons", "seconds": 25, "strikes_at_once": 1 }
         }
       ],
       "fail": [

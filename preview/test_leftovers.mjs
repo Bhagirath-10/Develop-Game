@@ -20,7 +20,6 @@ const { MissionCtx, ACTIONS } = await import(pathToFileURL(out)), { Leavers } = 
 // the same fight goes on, or they are the ones who come after him
 const STAYS = {
   'ch03_karnas_charge/the_roofs': [['citizens', 'panchala_archers'], 'the fight in the same streets goes on'],
-  'ch03_the_second_assault/the_flank': [['satyajit_cars'], 'the same battle, he turns from the line to its flank'],
   'ch15_outside_the_wheel_k/mace': [['obj_outrider'], 'the same fight at the mouth of the wheel'],
   'ch15_the_elephant_screen_k/bhima': [['obj_axe_captain'], 'the same fight round the elephant'],
   'ch16_the_arrow_carrier_k/cart_fire': [['pandava_skirmish'], 'the same battle, at the carts'],

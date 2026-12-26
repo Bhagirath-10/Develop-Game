@@ -57,6 +57,7 @@ export class Bearing {
     b.t += dt; this.gear(false); const hero = g.heroF0(); if (b.thing) { this.before(b, hero); return; } n.pos.copy(hero); n.yaw = h.state.yaw + Math.PI; n.speed = 0; n.obj.visible = true;
     const rig = n.rig, B = h.hero.rig.bones, s = B['DEF-upper_arm.R'], neck = B['DEF-spine.004'] || B['DEF-spine.003']; if (!rig || !s) { n.obj.position.copy(hero); return; }
     const k = smooth(Math.max(0, (this.k - 0.35) / 0.65)); if (k <= 0) return;          // (he bends down to him first)
+    rig.root.matrixWorldAutoUpdate = true;          // (crowd.js leaves it off while he is out of the picture: after the skipped road he was reckoned from where his hips had been, a kilometre off, and the hero ran on with nobody on his shoulder)
     h.hero.obj.updateMatrixWorld(true); s.getWorldPosition(_a); if (neck) _a.lerp(neck.getWorldPosition(_b), 0.18); const tall = (n.height || 1.75) / 1.75; _a.y += 0.05 + 0.13 * tall; _a.x += Math.sin(h.state.yaw) * 0.06; _a.z += Math.cos(h.state.yaw) * 0.06;          // (his hips on top of the shoulder, not behind it)
     n.obj.rotation.y = n.yaw; rig.root.rotation.x = Math.PI / 2; if (!skipped(rig)) applyPose(rig, n.obj, LIMP);
     n.obj.updateMatrixWorld(true); const hip = rig.bones['DEF-spine'] || rig.root; hip.getWorldPosition(_b); g.root.getWorldPosition(_c);

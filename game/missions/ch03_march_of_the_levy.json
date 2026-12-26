@@ -285,7 +285,8 @@
           "type": "defend",
           "hud": { "key": "m.ch03m.o.brace", "en": "They saw the signal. Guard the carts", "hi": "उन्होंने संकेत देख लिया। गाड़ियाँ बचाओ" },
           "target": "obj_grain_carts",
-          "time_limit_s": 40
+          "time_limit_s": 40,
+          "params": { "until_down": "early" }
         }
       ],
       "next": "night_raid"

@@ -488,6 +488,9 @@ export class MissionWorld {
   // who is to be carried lies there still: the road begins when he is on his shoulder.  Whoever did not lift him in three seconds was
   // set down before the camp without him, and walked 1.2 km back and the whole way with him (ch14_the_first_morning_k: 12 minutes)
   toLift(d) { const t = this.ctx.runner && this.ctx.runner.tracker, o = t && t.active.find((x) => x.def.id === d.id), b = o && o.body && o.body(); return !!b && !b.on; }
+  // he has somebody on his shoulder and the long road is not cut yet: the metres wait ("Carry the driver to the healers. 1140 m" stood
+  // there for three seconds, and 150 m were to be walked)
+  waitsForCut(id) { return !!id && this.cuts.some((k) => k.d.id === id && P(k.d, 'carry')) && !this.toLift({ id }); }
   // is what stands before this goal in its stage done?  (all goals of a stage are open at once, the file has them in their order)
   cutTurn(d) {
     const t = this.ctx.runner && this.ctx.runner.tracker; if (!t || !t.stage || t.stage.complete_when === 'any') return true;

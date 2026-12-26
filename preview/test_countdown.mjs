@@ -15,17 +15,18 @@ let n = 0, bad = 0;
 const ok = (yes, text) => { n++; if (!yes) bad++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${text}`); };
 const none = () => {}, near = (a, b) => Math.abs(a - b) < 0.35;
 
-function run(def) {
+function run(def, own = null) {          // own.out: the people of the mission exist, and these are down after fall()
+  const down = new Set(); let made = 0;
   const hub = {
     bus: new Bus(), flags: new Map(), hud: new Proxy({}, { get: () => none }), log: none, lookup: () => null, progress: { chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 },
     clock: { hour: 9, day: 1, setHour: none }, inventory: { count: () => 0, give: none, take: none, nishka: () => 0, addNishka: none },
     world: { heroId: 'p_sainik', playerPosition: () => ({ x: 0, y: 0 }), resolveLocation: () => null, position: () => null, spawnProp: none, despawn: none },
-    npcs: { spawn: none, setTask: none, position: () => null, isDead: () => false, wasHurtByPlayer: () => false, exists: () => false, despawn: none },
+    npcs: { spawn: own ? () => `b${++made}` : none, setTask: none, position: () => null, isDead: () => false, isDown: (id) => down.has(id), wasHurtByPlayer: () => false, exists: () => !!own, despawn: none },
   };
   const R = new MissionRunner(hub, { [def.id]: def });
   const tick = (s) => { for (let t = 0; t < s - 1e-9; t += 0.1) R.tick(0.1); };
   R.start(def.id); tick(0.2);
-  return { R, tick, left: (t) => R.ctx.timers.get(t).left };
+  return { R, tick, fall: () => own.out.forEach((x) => down.add(x)), left: (t) => R.ctx.timers.get(t).left };
 }
 // first stage: starts the countdown and lasts `spent` seconds; second: a checkpoint, and the countdown fails it
 const mission = (full, spent, second = {}) => ({ id: 'm', title: { en: 'm' }, start_stage: 'one', retry: { from: 'checkpoint', skip_after_fails: 0 }, stages: [
@@ -54,6 +55,11 @@ for (const [what, s, still, then] of [['a talk of 7 s: he hears its end', 1, 3, 
   const d = { id: 'm', title: { en: 'm' }, start_stage: 'one', retry: { from: 'checkpoint', skip_after_fails: 0 }, dialogue: [{ id: 'c', kind: 'scripted', lines: Array(s).fill({ speaker: 'narrator', text: { en: 'x '.repeat(18) } }) }], stages: [{ id: 'one', checkpoint: true, on_enter: s ? [{ do: 'play_dialogue', conversation: 'c' }] : [],
     objectives: [{ id: 'fight', type: 'wait', hud: { en: 'a' }, params: { seconds: 2 } }, { id: 'hold', type: 'defend', hud: { en: 'b' }, params: { seconds: 90, until_objective: 'fight' } }], next: 'two' }, { id: 'two', checkpoint: true, objectives: [{ id: 'w', type: 'wait', hud: { en: 'w' }, params: { seconds: 99 } }], next: 'pass' }] };
   const W = run(d); for (let i = 0; i < 100 && !W.R.ctx.doneObjectives.has('fight'); i++) W.tick(0.1); W.tick(still); const a = W.R.ctx.stageId, early = still > 0 && a !== 'one'; W.tick(then); ok(!early && W.R.ctx.stageId === 'two', `the hold after the last foe, ${what}`); }
+// survive and defend with params.until_down: over when the last of them is down or gone; without the word, or while one stands, by the clock
+for (const type of ['survive', 'defend']) for (const [what, out, word, left] of [['the leopard is down after 5 s', ['b1'], 'cat', false], ['one of two still stands', ['b1'], 'pack', true], ['both are out', ['b1', 'b2'], 'pack', false], ['no such word: 45 s by the clock', ['b1', 'b2'], null, true]]) {
+  const d = { id: 'm', title: { en: 'm' }, start_stage: 'one', retry: { from: 'checkpoint', skip_after_fails: 0 }, dialogue: [], stages: [{ id: 'one', checkpoint: true, on_enter: [{ do: 'spawn_npc', id: word === 'cat' ? 'cat' : 'pack_1', npc: 'npc_a' }, ...(word === 'cat' ? [] : [{ do: 'spawn_npc', id: 'pack_2', npc: 'npc_b' }])],
+    objectives: [{ id: 'hold', type, hud: { en: 'b' }, params: { seconds: 45, ...(word ? { until_down: word } : {}) } }], next: 'two' }, { id: 'two', checkpoint: true, objectives: [{ id: 'w', type: 'wait', hud: { en: 'w' }, params: { seconds: 99 } }], next: 'pass' }] };
+  const W = run(d, { out }); W.tick(5); const a = W.R.ctx.stageId; W.fall(); W.tick(3); const b = W.R.ctx.stageId; W.tick(40); ok(a === 'one' && (b === 'one') === left && W.R.ctx.stageId === 'two', `${type} until nobody is left: ${what}`); }
 // under the black bars of a scene that is no goal's own the clock stands; when they go it runs on
 { const W = run(mission(60, 55)); W.tick(2); const a = W.left('t'); let bars = true; W.R.barsOn = () => bars; W.tick(5); ok(near(W.left('t'), a), 'under the black bars of a scene the count-down stands'); bars = false; W.tick(5); ok(near(W.left('t'), a - 5), 'when they go it runs on'); }
 // the clock of a medal ("catch the boy in half the time") ends with what it measures: one that nobody stopped ran on after the
