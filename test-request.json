@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "several-zzcut-zzyard-dry",
+   "file": "test_several.mjs",
+   "env": {
+    "SEVERAL": "zzcut:zzyard:dry"
+   }
+  }
+ ]
+}
