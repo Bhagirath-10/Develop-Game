@@ -375,10 +375,10 @@ export class Game {
     return true;
   }
   perchBird(p, b) {
-    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 9).addScaledVector(this.rangePerp, 2.9)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
+    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 7).addScaledVector(this.rangePerp, 2.9)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
     const limb = (r0, r1, from, to) => { const d = to.clone().sub(from), m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), bark); m.position.copy(from).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.castShadow = true; g.add(m); };
-    limb(0.07, 0.05, V(0, -0.2, 0), V(0.05, 1.15, 0)); limb(0.05, 0.04, V(0.05, 1.1, 0), V(-0.12, 1.7, 0)); limb(0.035, 0.015, V(0.05, 1.1, 0), V(0.6, 1.5, 0)); limb(0.045, 0.035, V(-0.55, 1.7, 0), V(0.35, 1.7, 0));
-    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(1.8); b.position.set(-0.12, 1.72, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
+    limb(0.08, 0.06, V(0, -0.2, 0), V(0.05, 1.25, 0)); limb(0.06, 0.05, V(0.05, 1.2, 0), V(-0.12, 1.85, 0)); limb(0.035, 0.015, V(0.05, 1.2, 0), V(0.75, 1.6, 0)); limb(0.05, 0.04, V(-0.7, 1.85, 0), V(0.45, 1.85, 0));
+    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(2.4); b.position.set(-0.12, 1.88, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
   }
   makeTree(p) {
     const g = new THREE.Group(); g.position.copy(p);
@@ -503,7 +503,7 @@ export class Game {
     }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(), own = this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId)); p.obj.add(b); p.bird = b; this.bird = p;
-      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 9 m before him, to the right of the straw targets: clear of him and of them, before the grey wall (to the left are green trees).  In the tree 80 m
+      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 7.6 m before him, to the right of the straw targets: clear of him and of them, before the grey wall (to the left are green trees).  In the tree 80 m
       // away it was ten points on the screen, brown before the brown trunk, behind the lines of the goal.  The bird of Drona's test stays as it was shot)
       if (own) { this.headOff = false; this.perchBird(p, b); } else { b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.pos = this.tree.pos.clone(); }
       if (this.headOff) this.knockHead(true);
@@ -1086,7 +1086,7 @@ export class Game {
       a.look = (off > far || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > far && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
     }
     const L = a.look; L.left -= dt;
-    if (a.drawing || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
+    if ((a.drawing && !/bird/.test(a.target || '')) || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
     S.camYaw = lerpAngle(S.camYaw, L.yaw, 1 - Math.exp(-dt * 7)); L.last = S.camYaw; if (S.speed < 0.1) S.yaw = S.camYaw;
     if (S.camPitch < a.up) S.camPitch += (a.up - S.camPitch) * (1 - Math.exp(-dt * 7));       // and up a little: the targets stand in the middle, not under the counter of arrows
   }

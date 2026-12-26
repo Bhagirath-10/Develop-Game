@@ -265,7 +265,7 @@
           "minigame": "archery",
           "params": {
             "arrows": 1,
-            "distance_m": 9,
+            "distance_m": 7,
             "start_at": "loc_school_range",
             "start_near_m": 1,
             "focus_aim": true,
