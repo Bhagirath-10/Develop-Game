@@ -13,6 +13,7 @@ import { bigProp, BIG } from './big_scenes.js';
 import { burns } from '../render/burning.js';
 import { makeFlame } from '../render/flame.js';
 
+const HAY = [0xab8240, 0xbf9850, 0x937040];          // (warmer than STRAW: the set's paint takes a quarter of a colour's strength, and thin tan went to pale green)
 const WOOD = 0x6b4a2c, DARK = 0x4a321e, CLAY = 0x9a5b3a, JUTE = 0xb09468, STRAW = 0xc2a45c, LINEN = 0xe6dcc4, STONE = 0x8d8574, EARTH = 0x7d6242,
   IRON = 0x6a6a70, GOLD = 0xc9973a, LEAF = 0x55692f, RED = 0x9c2f22;
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, name: 'plain_prop' });
@@ -86,6 +87,16 @@ const S = {
   basket(P, x, z, fill = STRAW) { part(P, cyl(0.2, 0.26, 12, 0.29), 0xa07c48, x, 0.13, z); part(P, new THREE.SphereGeometry(0.27, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), fill, x, 0.22, z); },
   earthBasket(P, x, z) { S.basket(P, x, z, EARTH); },
   heap(P, x, z, c = EARTH) { part(P, new THREE.ConeGeometry(0.7, 0.5, 9), c, x, 0.24, z, 0, x); },
+  // a heap of cut straw: a rough mound, its layers darker and paler, loose stalks down its sides and at its foot (a smooth pale cone read as a green plate from the rider's height)
+  hay(P, x, z) {
+    const rough = (x + 9) * 1.7, g = new THREE.ConeGeometry(0.78, 0.72, 11, 3, true).toNonIndexed(), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 0.72 + 0.5, a = Math.atan2(p.getX(i), p.getZ(i)), k = (1 + 0.45 * Math.sin(Math.PI * h)) * (1 + 0.12 * Math.sin(a * 3 + rough) + 0.07 * Math.sin(a * 7 + h * 9)); p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); }
+    g.computeVertexNormals(); part(P, g, HAY[0], x, 0.32, z);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4 + rough, r = 0.22 + 0.031 * i, q = new THREE.ConeGeometry(0.022, 0.55 + 0.1 * (i % 3), 3, 1, true).toNonIndexed(); part(P, q, HAY[i % 3], x + Math.sin(a) * r, Math.max(0.03, 0.7 - 0.66 * r), z + Math.cos(a) * r, i > 20 ? 1.52 : 0.85, a + 0.6 * Math.sin(i * 5), 0);
+      const n = q.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, 0, 1, 0);          // (lit from above like the heap: no black undersides)
+    }
+  },
   logs(P, x, z, c = WOOD, len = 1.3) { for (const [dx, y] of [[-0.24, 0.1], [0, 0.1], [0.24, 0.1], [-0.12, 0.28], [0.12, 0.28], [0, 0.46]]) part(P, cyl(0.1, len, 7), c, x + dx, y, z, Math.PI / 2); },
   bundle(P, x, z, c = STRAW) { part(P, cyl(0.17, 1.1, 9), c, x, 0.17, z, Math.PI / 2, 0, 0.3); for (const d of [-0.25, 0.25]) part(P, cyl(0.18, 0.05, 9), DARK, x - Math.sin(0.3) * d, 0.17, z + Math.cos(0.3) * d, Math.PI / 2, 0, 0.3); },
   post(P, x, z, h = 1.4) { part(P, cyl(0.055, h, 7), WOOD, x, h / 2, z); },
