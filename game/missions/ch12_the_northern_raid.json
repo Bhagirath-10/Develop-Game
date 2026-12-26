@@ -111,7 +111,7 @@
           "id": "ashvatthama",
           "npc": "npc_ashvatthama",
           "model": "warrior_chariot",
-          "location": "loc_matsya_north_pastures"
+          "location": "loc_matsya_north_pastures_east"
         },
         {
           "do": "spawn_npc",
