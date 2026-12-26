@@ -149,7 +149,7 @@
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनो। जहाँ हो वहीं रहो।" },
           "location": "loc_shakuni_house_window",
           "radius_m": 4,
-          "params": { "seconds": 26, "stay_in_radius_m": 4 }
+          "params": { "seconds": 28, "stay_in_radius_m": 4 }
         }
       ],
       "next": "storehouse"
@@ -386,7 +386,7 @@
       "id": "c_overhear",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 8,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_purochana",
