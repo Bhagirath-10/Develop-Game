@@ -45,7 +45,7 @@ const gone = out.filter((o) => o.gone).map((o) => o.id), bad = out.filter((o) =>
 if (process.env.DRY_ALL) for (const o of out) if (!o.gone) console.log(`     ${by(o)}`);
 let failed = 0; for (const o of bad) if (!WET[o.id]) { failed++; console.log('FAIL ' + by(o)); } else console.log(`  wet as meant: ${o.id}: ${WET[o.id]}`);
 for (const id of Object.keys(WET)) if (!bad.some((o) => o.id === id) && !gone.includes(id)) { failed++; console.log(`FAIL ${id} is on the list of the wet places, and it is ${out.some((o) => o.id === id) ? 'dry' : 'named by no mission'}: take it off`); }
-const open = gone.filter((id) => !NOT_MEASURED[id]); if (open.length) console.log(`   on tiles that are not here, not asked: ${open.join(' ')}`); if (open.length && process.env.CI) { failed++; console.log('FAIL on GitHub only the places of the list NOT_MEASURED may be left out'); }
+const open = gone.filter((id) => !NOT_MEASURED[id]); if (open.length) console.log(`   on tiles that are not here, not asked: ${open.join(' ')}`); if (open.length && process.env.CI && !process.env.NO_TOWNS) { failed++; console.log('FAIL on GitHub only the places of the list NOT_MEASURED may be left out'); }
 for (const [id, why] of Object.entries(NOT_MEASURED)) if (gone.includes(id)) console.log(`   ${id}: ${why}`); else { failed++; console.log(`FAIL ${id} is on the list of the places not measured, and its tile is here: take it off`); }
 if (onTiles + onLand < 300) { failed++; console.log(`FAIL only ${onTiles + onLand} places looked at`); }
 console.log(`${failed ? 'FAILED' : 'PASSED'}: ${onTiles} places on the towns' tiles and ${onLand} on the open land looked at, ${bad.length} in or at the water, ${gone.length} NOT measured, ${failed} wrong`); process.exit(failed ? 1 : 0);

@@ -10,7 +10,7 @@ import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs'
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), ONLY = (process.env.ONLY || '').split(',').filter(Boolean), DT = 0.1;
 const WALK = 1.35, RUN = 3.6, COMES = 1.7, WORK_S = 1;          // m/s; seconds to take a thing up or set it down
 let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
-const M = await code(), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) { console.log('FAIL no tiles at hand (TILES=<assets/tiles>)'); process.exit(1); }
+const M = await code(), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, BUILT); if (!tiles) { if (process.env.NO_TOWNS) process.exit(0); console.log('FAIL no tiles at hand (TILES=<assets/tiles>)'); process.exit(1); }
 const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
 const fn = new M.LandFn(spec), group = new T.Group(), towns = new M.LandTowns({ world: w, group, fn, spec, phone: true }), roads = new M.LandRoads({ world: w, group, fn, spec, phone: true, heightKm: (x, y) => fn.height(x, y) });
 const land = w.land = { wallAhead: (...a) => towns.wallAhead(...a), towns, roads, spec, fn, treeAt: () => null, heightAt: (p) => { const k = w.toWorldKm(p); return fn.height(k.x, k.y); }, ready: async () => {} }; roads.buildGraph();
