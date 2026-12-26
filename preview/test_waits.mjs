@@ -41,7 +41,6 @@ const ALONE = {
 // it.  Its seconds stay, as the longest it can last.  FIRST_PLAY: these are played again with test_side_late.mjs, which measures the empty time; what is red there is
 // cured (a note tells when one has it now), CLOCK: the clock is meant.
 const ENDS = 20, CLOCK = {
-  'ch12_deed_herds_of_matsya/stampede/drums_now': 'the herd runs back through the riders for so long',
   'ch13_the_mother_at_the_river/the_bank/petitioners': 'Karna prays, and the men who ask of him come all the while',
   'ch15_the_elephant_screen_p/elephant/survive_charge': 'the elephant is no foe of the fight, he rages on',
 };
