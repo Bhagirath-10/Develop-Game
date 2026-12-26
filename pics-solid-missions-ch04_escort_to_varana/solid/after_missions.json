@@ -1,0 +1,661 @@
+{
+ "started": "2026-12-26T11:42:34.897Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch04_escort_to_varanavata": {
+    "status": "passed",
+    "stage": "contact",
+    "sim_s": 194,
+    "total": 2,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet over ground": {
+      "count": 2,
+      "seconds": 15.6,
+      "worstCm": 12.5,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc2",
+       "b": "ground",
+       "cm": 12.5,
+       "s": 1.2,
+       "from": 14.4,
+       "mission": "ch04_escort_to_varanavata",
+       "stage": "vidura_man",
+       "cine": false,
+       "where": {
+        "x_km": 8.9088,
+        "y_km": 9.5556,
+        "y": 5
+       },
+       "names": [
+        "npc_o_kshema",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 1934,
+     "hidden": 64,
+     "dark": 10
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_march_of_the_levy": {
+    "status": "passed",
+    "stage": "to_camp",
+    "sim_s": 453,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 4532,
+     "hidden": 12
+    },
+    "events": [],
+    "headway": {
+     "held": 18,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch03_the_new_border": {
+    "status": "passed",
+    "stage": "raised",
+    "sim_s": 484,
+    "total": 8,
+    "bodies": 6,
+    "measured": 2,
+    "by": {
+     "person/person": {
+      "count": 8,
+      "seconds": 3.4,
+      "worstCm": 13.8,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc1",
+       "b": "mission:npc2",
+       "cm": 13.8,
+       "s": 0.5,
+       "from": 447.7,
+       "mission": "ch03_the_new_border",
+       "stage": "to_city",
+       "cine": false,
+       "where": {
+        "x_km": 13.8018,
+        "y_km": 8.7784,
+        "y": 3.57
+       },
+       "names": [
+        "npc_o_bhadra",
+        "npc_o_kshema"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 4780,
+     "dark": 81,
+     "hidden": 46
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc2",
+      "cm": 13.8,
+      "s": 0.5,
+      "from": 447.7,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8018,
+       "y_km": 8.7784,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc2",
+      "cm": 13.3,
+      "s": 1.3,
+      "from": 450.3,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8018,
+       "y_km": 8.7803,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc3",
+      "cm": 11.8,
+      "s": 0.4,
+      "from": 445.3,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8018,
+       "y_km": 8.778,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc8",
+      "cm": 11.6,
+      "s": 0.3,
+      "from": 314.2,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.9813,
+       "y_km": 6.6103,
+       "y": 4.25
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_kripi"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "hero",
+      "b": "mission:npc1",
+      "cm": 10.9,
+      "s": 0.2,
+      "from": 315.3,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.9809,
+       "y_km": 6.6106,
+       "y": 4.25
+      },
+      "names": [
+       "hero",
+       "npc_o_bhadra"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 10.8,
+      "s": 0.2,
+      "from": 316.3,
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "cine": false,
+      "where": {
+       "x_km": 13.9803,
+       "y_km": 6.6095,
+       "y": 4.25
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc2",
+      "b": "mission:npc3",
+      "cm": 7.1,
+      "s": 0.4,
+      "from": 453.5,
+      "mission": "ch03_the_new_border",
+      "stage": "handover",
+      "cine": false,
+      "where": {
+       "x_km": 13.8014,
+       "y_km": 8.781,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc1",
+      "b": "mission:npc2",
+      "cm": 5.4,
+      "s": 0.1,
+      "from": 449.1,
+      "mission": "ch03_the_new_border",
+      "stage": "to_city",
+      "cine": false,
+      "where": {
+       "x_km": 13.8017,
+       "y_km": 8.7792,
+       "y": 3.57
+      },
+      "names": [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 2,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_the_old_kings_gifts": {
+    "status": "passed",
+    "stage": "the_ghat",
+    "sim_s": 206,
+    "total": 11,
+    "bodies": 4,
+    "measured": 1,
+    "by": {
+     "feet over ground": {
+      "count": 6,
+      "seconds": 68.5,
+      "worstCm": 174.8,
+      "worst": {
+       "type": "feet over ground",
+       "a": "mission:npc5",
+       "b": "ground",
+       "cm": 174.8,
+       "s": 33.6,
+       "from": 33.3,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "listen",
+       "cine": false,
+       "where": {
+        "x_km": 8.9978,
+        "y_km": 9.4996,
+        "y": 6.28
+       },
+       "names": [
+        "npc_bhima",
+        "ground"
+       ]
+      }
+     },
+     "mount/prop": {
+      "count": 1,
+      "seconds": 2.3,
+      "worstCm": 25.8,
+      "worst": {
+       "type": "mount/prop",
+       "a": "prop:prop9:0",
+       "b": "solid",
+       "cm": 25.8,
+       "s": 2.3,
+       "from": 70.5,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "the_road",
+       "cine": false,
+       "where": {
+        "x_km": 8.9991,
+        "y_km": 9.607,
+        "y": 5.79
+       },
+       "names": [
+        "cart_ox_gifts",
+        "solid"
+       ]
+      }
+     },
+     "person/mount": {
+      "count": 1,
+      "seconds": 0.5,
+      "worstCm": 17.4,
+      "worst": {
+       "type": "person/mount",
+       "a": "mission:npc7",
+       "b": "prop:prop9:0",
+       "cm": 17.4,
+       "s": 0.5,
+       "from": 164.4,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "grabbers",
+       "cine": false,
+       "where": {
+        "x_km": 9.662,
+        "y_km": 9.5207,
+        "y": 3.56
+       },
+       "names": [
+        "npc_x_old_treasurer",
+        "cart_ox_gifts"
+       ]
+      }
+     },
+     "person/person": {
+      "count": 3,
+      "seconds": 0.8,
+      "worstCm": 27.3,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:prop11_folk1",
+       "b": "mission:prop11_folk3",
+       "cm": 27.3,
+       "s": 0.5,
+       "from": 194.2,
+       "mission": "ch18_the_old_kings_gifts",
+       "stage": "the_ghat",
+       "cine": false,
+       "where": {
+        "x_km": 9.6669,
+        "y_km": 9.5219,
+        "y": 2.47
+       },
+       "names": [
+        "obj_gift_crowd_folk1",
+        "obj_gift_crowd_folk3"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2058,
+     "hidden": 187,
+     "dark": 2
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:prop11_folk1",
+      "b": "mission:prop11_folk3",
+      "cm": 27.3,
+      "s": 0.5,
+      "from": 194.2,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_ghat",
+      "cine": false,
+      "where": {
+       "x_km": 9.6669,
+       "y_km": 9.5219,
+       "y": 2.47
+      },
+      "names": [
+       "obj_gift_crowd_folk1",
+       "obj_gift_crowd_folk3"
+      ]
+     },
+     {
+      "type": "mount/prop",
+      "a": "prop:prop9:0",
+      "b": "solid",
+      "cm": 25.8,
+      "s": 2.3,
+      "from": 70.5,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_road",
+      "cine": false,
+      "where": {
+       "x_km": 8.9991,
+       "y_km": 9.607,
+       "y": 5.79
+      },
+      "names": [
+       "cart_ox_gifts",
+       "solid"
+      ]
+     },
+     {
+      "type": "person/mount",
+      "a": "mission:npc7",
+      "b": "prop:prop9:0",
+      "cm": 17.4,
+      "s": 0.5,
+      "from": 164.4,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "grabbers",
+      "cine": false,
+      "where": {
+       "x_km": 9.662,
+       "y_km": 9.5207,
+       "y": 3.56
+      },
+      "names": [
+       "npc_x_old_treasurer",
+       "cart_ox_gifts"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc7",
+      "b": "mission:prop11_folk5",
+      "cm": 15,
+      "s": 0.2,
+      "from": 193.8,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_ghat",
+      "cine": false,
+      "where": {
+       "x_km": 9.6643,
+       "y_km": 9.5223,
+       "y": 2.64
+      },
+      "names": [
+       "npc_x_old_treasurer",
+       "obj_gift_crowd_folk5"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:prop11_folk1",
+      "b": "mission:prop11_folk4",
+      "cm": 8.4,
+      "s": 0.1,
+      "from": 194.6,
+      "mission": "ch18_the_old_kings_gifts",
+      "stage": "the_ghat",
+      "cine": false,
+      "where": {
+       "x_km": 9.6671,
+       "y_km": 9.5222,
+       "y": 2.46
+      },
+      "names": [
+       "obj_gift_crowd_folk1",
+       "obj_gift_crowd_folk4"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 10
+ },
+ "checks": [
+  {
+   "name": "m_ch04_escort_to_varanavata: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_march_of_the_levy: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch03_the_new_border: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_the_old_kings_gifts: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 4 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch03_the_new_border": [
+     [
+      "person/person",
+      [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ],
+      13.8,
+      0.5,
+      "to_city"
+     ],
+     [
+      "person/person",
+      [
+       "npc_o_bhadra",
+       "npc_o_kshema"
+      ],
+      13.3,
+      1.3,
+      "to_city"
+     ],
+     [
+      "person/person",
+      [
+       "npc_o_bhadra",
+       "npc_ashvatthama"
+      ],
+      11.8,
+      0.4,
+      "to_city"
+     ],
+     [
+      "person/person",
+      [
+       "npc_o_bhadra",
+       "npc_kripi"
+      ],
+      11.6,
+      0.3,
+      "grove_second"
+     ],
+     [
+      "person/person",
+      [
+       "hero",
+       "npc_o_bhadra"
+      ],
+      10.9,
+      0.2,
+      "grove_second"
+     ],
+     [
+      "person/person",
+      [
+       "npc_o_kshema",
+       "npc_ashvatthama"
+      ],
+      10.8,
+      0.2,
+      "grove_second"
+     ]
+    ],
+    "ch18_the_old_kings_gifts": [
+     [
+      "person/person",
+      [
+       "obj_gift_crowd_folk1",
+       "obj_gift_crowd_folk3"
+      ],
+      27.3,
+      0.5,
+      "the_ghat"
+     ],
+     [
+      "mount/prop",
+      [
+       "cart_ox_gifts",
+       "solid"
+      ],
+      25.8,
+      2.3,
+      "the_road"
+     ],
+     [
+      "person/mount",
+      [
+       "npc_x_old_treasurer",
+       "cart_ox_gifts"
+      ],
+      17.4,
+      0.5,
+      "grabbers"
+     ],
+     [
+      "person/person",
+      [
+       "npc_x_old_treasurer",
+       "obj_gift_crowd_folk5"
+      ],
+      15,
+      0.2,
+      "the_ghat"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 170,
+ "passes": 6,
+ "failed": true
+}
