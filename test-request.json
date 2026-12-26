@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_water_for_the_womens_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_water_for_the_womens_tents:0:chapter=16/ch05_fodder_at_kampilya:0:chapter=5",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
