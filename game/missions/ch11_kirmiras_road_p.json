@@ -200,10 +200,31 @@
         },
         {
           "do": "spawn_npc",
-          "id": "followers",
+          "id": "followers_1",
           "npc": "npc_a_townsman",
           "model": "mourning_crowd",
-          "location": "loc_hastinapura_west_gate"
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_2",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_3",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_4",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
         },
         {
           "do": "spawn_npc",
@@ -257,6 +278,8 @@
           "count": 4,
           "optional": true,
           "params": {
+            "each_once": true,
+            "then_task": "idle",
             "verb": "calm",
             "count_in": "turned_home"
           }
@@ -268,6 +291,7 @@
       "id": "banyan_night",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "followers"},
         { "do": "spawn_prop", "id": "obj_night_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",

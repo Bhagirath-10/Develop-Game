@@ -172,15 +172,15 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "vidura", "task": "idle" },
-        { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old_old_man", "model": "townsman_old", "location": "loc_hastinapura_west_gate" },
+        { "do": "spawn_npc", "id": "follower_1", "npc": "npc_x_follower_old_old_man", "model": "townsman_old", "location": "loc_hastinapura_west_gate_followers" },
         {
           "do": "spawn_npc",
           "id": "follower_2",
           "npc": "npc_x_follower_old_old_woman",
           "model": "village_woman_old",
-          "location": "loc_hastinapura_west_gate_east"
+          "location": "loc_hastinapura_west_gate_followers"
         },
-        { "do": "spawn_npc", "id": "follower_3", "npc": "npc_x_follower_old_child", "model": "child_town", "location": "loc_hastinapura_west_gate_west" },
+        { "do": "spawn_npc", "id": "follower_3", "npc": "npc_x_follower_old_child", "model": "child_town", "location": "loc_hastinapura_west_gate_followers" },
         { "do": "start_timer", "timer": "followers_fast", "seconds": 60 },
         { "do": "play_dialogue", "conversation": "c_followers" }
       ],
@@ -193,10 +193,10 @@
             "en": "Turn the old and the children home (3).",
             "hi": "बूढ़ों और बच्चों को घर लौटाओ (3)।"
           },
-          "target": "npc_x_follower_old",
+          "target": "follower",
           "location": "loc_hastinapura_west_gate",
           "count": 3,
-          "params": { "verb": "calm", "count_in": "sent_home" }
+          "params": { "each_once": true, "verb": "calm", "count_in": "sent_home" }
         }
       ],
       "on_exit": [{ "do": "stop_timer", "timer": "followers_fast" }],
@@ -206,6 +206,7 @@
       "id": "jeerer",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "follower"},
         { "do": "spawn_npc", "id": "dung_thrower", "npc": "npc_x_kaurava_jeerer", "model": "s_palace_guard", "location": "loc_hastinapura_west_gate" },
         { "do": "set_npc_task", "id": "dung_thrower", "task": "flee" },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },

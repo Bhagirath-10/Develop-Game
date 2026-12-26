@@ -894,7 +894,11 @@ namespace Rathayuga.Tests.Robot
                 }
                 SpawnedEntity e = ents.Count > 0 ? ents[b.Sent % ents.Count] : null;
                 b.Set("greeted " + d.Target + " " + b.Sent + " times, the objective did not complete");
-                Hub.Bus.Publish(new TalkedTo { EntityId = e?.EntityId ?? d.Target, NpcId = e != null ? e.NpcId : (world ? d.Target : null) });
+                // a thing that stands for people ("obj_market_gossips"): the world sets down count of them, each his own person (preview: worldGroup in systems.js)
+                if (e != null && e.Kind == SpawnKind.Prop)
+                    Hub.Bus.Publish(new TalkedTo { EntityId = d.Target + "_" + (b.Sent % Math.Max(1, Math.Min(6, d.Count)) + 1), NpcId = d.Target });
+                else
+                    Hub.Bus.Publish(new TalkedTo { EntityId = e?.EntityId ?? d.Target, NpcId = e != null ? e.NpcId : (world ? d.Target : null) });
                 b.Sent++;
                 return null;
             }
