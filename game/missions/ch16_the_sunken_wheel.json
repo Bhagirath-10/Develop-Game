@@ -166,7 +166,7 @@
           "location": "loc_karna_arjuna_ground",
           "radius_m": 40,
           "params": {
-            "seconds": 60,
+            "seconds": 30,
             "stay_in_radius_m": 40,
             "not_closer_than_m": 25
           }
