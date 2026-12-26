@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch01_iron_for_the_s",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch01_iron_for_the_smith:0:chapter=1/ch04_purochanas_mule_car:0:chapter=4/ch10_the_invitation:0:chapter=10/ch14_the_news_at_night:0:chapter=14"
+   }
+  }
+ ]
+}
