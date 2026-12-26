@@ -1747,6 +1747,108 @@
    "note": "[DESIGN]"
   },
   {
+   "id": "loc_flank_fallen_1",
+   "name": {
+    "en": "The fallen beside the widow on the south flank",
+    "hi": "दक्षिणी छोर पर विधवा के पास का मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "spot": true,
+   "offset_m": [102.7, -802.6],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "One man's place in the scene here, beside her. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_fallen_2",
+   "name": {
+    "en": "The fallen to her right on the south flank",
+    "hi": "दक्षिणी छोर पर उसकी दाहिनी ओर का मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "spot": true,
+   "offset_m": [98.9, -800.2],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "One man's place in the scene here. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_fallen_3",
+   "name": {
+    "en": "The fallen behind her on the south flank",
+    "hi": "दक्षिणी छोर पर उसके पीछे का मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "spot": true,
+   "offset_m": [100.0, -804.4],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "One man's place in the scene here. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_fallen_4",
+   "name": {
+    "en": "The fallen to her left on the south flank",
+    "hi": "दक्षिणी छोर पर उसकी बाईं ओर का मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "spot": true,
+   "offset_m": [106.0, -803.4],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "One man's place in the scene here. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_covered",
+   "name": {
+    "en": "Covered dead on the south flank",
+    "hi": "दक्षिणी छोर के ढके हुए मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [95.4, -803.6],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Behind the widow, beside the way. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_way_covered",
+   "name": {
+    "en": "Covered dead on the way to the south flank",
+    "hi": "दक्षिणी छोर की राह के ढके हुए मृत"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [166.4, -699.8],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Beside the way across the field, not on it. [DESIGN]"
+  },
+  {
+   "id": "loc_flank_way_wreck",
+   "name": {
+    "en": "Broken chariot on the way to the south flank",
+    "hi": "दक्षिणी छोर की राह का टूटा रथ"
+   },
+   "at": {
+    "poi": "kshetra_view"
+   },
+   "offset_m": [148.0, -751.0],
+   "kind": "field",
+   "chapters": [17, 17],
+   "note": "Beside the way across the field, not on it. [DESIGN]"
+  },
+  {
    "id": "loc_field_south_flank",
    "name": {
     "en": "South flank of the field",
