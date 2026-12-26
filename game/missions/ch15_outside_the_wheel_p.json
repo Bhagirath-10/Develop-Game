@@ -249,11 +249,11 @@
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.shields",
-            "en": "Push at the wall: pull down Sindhu shield-men (5).",
-            "hi": "दीवार पर ज़ोर लगाओ: सिंधु ढालधारियों को गिराओ (5)।"
+            "en": "Push at the wall: pull down Sindhu shield-men (4).",
+            "hi": "दीवार पर ज़ोर लगाओ: सिंधु ढालधारियों को गिराओ (4)।"
           },
           "target": "obj_sindhu_wall",
-          "count": 5
+          "count": 4
         },
         {
           "id": "push",
