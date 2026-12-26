@@ -200,7 +200,7 @@
             "en": "Citizens come weeping. Let them say goodbye (3).",
             "hi": "नागरिक रोते हुए आते हैं। उन्हें विदा कहने दो (3)।"
           },
-          "target": "citizens",
+          "target": "npc_a_townsman",
           "count": 3,
           "params": {
             "each_once": true,

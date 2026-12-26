@@ -181,7 +181,7 @@
             "en": "Most of the grooms have run away. Find drivers for the carts (4).",
             "hi": "अधिकतर साईस भाग गए हैं। गाड़ियों के लिए चालक खोजो (4)।"
           },
-          "target": "drivers",
+          "target": "npc_s_cart_driver",
           "location": "loc_market_lane",
           "count": 4,
           "params": { "each_once": true }
@@ -301,7 +301,7 @@
             "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
             "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
           },
-          "target": "citizens",
+          "target": "npc_a_townsman",
           "count": 3,
           "params": {
             "each_once": true,

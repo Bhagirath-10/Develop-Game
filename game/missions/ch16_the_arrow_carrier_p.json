@@ -556,7 +556,7 @@
             "en": "Send away the soldiers who gather to listen (3).",
             "hi": "सुनने के लिए जुटे सैनिकों को भेज दो (3)।"
           },
-          "target": "listeners",
+          "target": "npc_s_padati",
           "count": 3,
           "params": {
             "each_once": true,

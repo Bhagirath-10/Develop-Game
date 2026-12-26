@@ -200,7 +200,7 @@
             "en": "Gather the queens and their attendants from the tents (6).",
             "hi": "तंबुओं से रानियों और उनकी सेविकाओं को एकत्र करो (6)।"
           },
-          "target": "attendants",
+          "target": "npc_s_queen_attendants",
           "count": 6,
           "location": "loc_kaurava_women_quarter",
           "radius_m": 40,

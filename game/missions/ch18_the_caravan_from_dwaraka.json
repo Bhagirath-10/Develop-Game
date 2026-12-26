@@ -279,7 +279,7 @@
             "en": "We leave in seven days. Go through the assembly and tell the families to load their carts (6).",
             "hi": "हम सात दिन में निकलेंगे। सभा में जाओ और परिवारों से गाड़ियाँ लादने को कहो (6)।"
           },
-          "target": "widows",
+          "target": "npc_a_widow",
           "count": 6,
           "location": "loc_dwaraka_assembly",
           "radius_m": 40,

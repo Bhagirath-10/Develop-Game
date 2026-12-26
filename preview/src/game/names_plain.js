@@ -211,6 +211,10 @@ export const NAMES_PLAIN = {
   npc_x_drunk_veteran: { en: 'Drunk old soldier', hi: 'नशे में धुत बूढ़ा सैनिक' },
   npc_x_envoy_servant: { en: "Envoy's servant", hi: 'दूत का सेवक' },
   npc_x_festival_bull: { en: 'Festival bull', hi: 'उत्सव का साँड़' },
+  // (groups a goal speaks to: fleeing_1, fleeing_2 ...)
+  fleeing: { en: 'Fleeing soldier', hi: 'भागता सैनिक' },
+  own_men: { en: 'Your soldier', hi: 'तुम्हारा सैनिक' },
+  follower: { en: 'Follower', hi: 'साथ चलने वाला' },
   npc_x_follower_old_old_man: { en: 'Old man of the city', hi: 'नगर का बूढ़ा' },
   npc_x_follower_old_old_woman: { en: 'Old woman of the city', hi: 'नगर की बुढ़िया' },
   npc_x_follower_old_child: { en: 'Child of the city', hi: 'नगर का बच्चा' },

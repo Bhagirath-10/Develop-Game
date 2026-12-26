@@ -325,7 +325,7 @@
             "en": "Calm the drunks at the ring rope (4).",
             "hi": "अखाड़े की रस्सी पर शराबियों को शांत करो (4)।"
           },
-          "target": "drinkers",
+          "target": "npc_a_drinker",
           "count": 4,
           "location": "loc_virata_arena",
           "radius_m": 60,

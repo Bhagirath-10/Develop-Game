@@ -214,7 +214,7 @@
             "en": "Line up the askers by the wall (5).",
             "hi": "माँगने वालों को दीवार के साथ कतार में लगाओ (5)।"
           },
-          "target": "askers",
+          "target": "npc_a_mendicant",
           "count": 5,
           "params": {
             "each_once": true,
