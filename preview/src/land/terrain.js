@@ -363,6 +363,8 @@ export class LandTerrain {
     return this.fn.height(x, y);
   }
   // the ground as it is drawn now, whatever the square's detail (for what only has to stand on it to the eye)
+  // is the finest square, the ground he walks on, drawn there?
+  fineAt(x, y) { const c = this.chunks.get(Math.floor(x) + ',' + Math.floor(y)); return !!(c && c.data && c.segs === FINE); }
   drawnHeightKm(x, y) {
     // (asked thousands of times in a row for one square, land/roads.js: the last square is kept)
     const i = Math.floor(x), j = Math.floor(y); let c = this.lastC;

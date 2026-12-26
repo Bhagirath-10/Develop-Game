@@ -57,7 +57,7 @@ import { ScenePlaces } from './scene_places.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
 import { standAt, besideCars, noteCar, whereNow } from './set_down.js';
-import { Settled } from './settled.js'; import { CampTurn } from './story_chapter.js';
+import { Settled } from './settled.js'; import { EarlyGround } from './early_ground.js'; import { CampTurn } from './story_chapter.js';
 import { WalledIn } from './walled_in.js';
 import { BowLesson } from './bow_lesson.js';
 import { OneText } from './one_text.js';
@@ -241,7 +241,7 @@ export class Game {
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
-    this.settled = new Settled(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
+    this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
     this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
@@ -1276,7 +1276,7 @@ export class Game {
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
-    const lines = conv.lines; if (!conv.from_afar) gather(this, lines);
+    const lines = conv.lines; if (!e.index && this.earlyGround) this.earlyGround.update(0, true); if (!conv.from_afar) gather(this, lines);
     // the hero speaks as 'hero' or under his own name (p_sainik): one of the three who is not here as another person is the player
     const ent = (sp) => (sp === 'hero' || sp === this.hub.world.heroId ? 'hero' : sp === 'narrator' ? null : this.npcByMission(sp) || (/^p_/.test(sp) ? 'hero' : null));
     const speaker = ent(e.speaker) || findPerson(this, e.speaker, this.heroF0());        // (the mission's lookup found nobody: the person standing there)
@@ -1390,7 +1390,7 @@ export class Game {
     this.hud.tickCard(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
-    if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.walledIn.update(); this.campTurn.update();
+    if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.earlyGround.update(gdt); this.walledIn.update(); this.campTurn.update();
     this.updateNpcs(gdt); this.swap.update(gdt);
     this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);

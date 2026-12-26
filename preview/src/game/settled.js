@@ -20,7 +20,7 @@ const _w = new THREE.Vector3();
 export class Settled {
   constructor(g) { this.g = g; this.list = new Map(); this.counts = { early: 0, fitted: 0, moved: 0, dark: 0, aside: 0 }; }
   // put down just now: a person, a thing (kind 'npc', 'prop') or a pickup; room: the metres it needs round it
-  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos) || (x.car && this.away(x.pos))) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } this.beside(x, kind); return x; }
+  put(x, kind, room = 0.4) { if (this.g.beingCleared(x.pos) || (x.car && this.away(x.pos))) { this.list.set(x, { kind, room, was: x.pos.clone(), t: 0, asked: false }); this.counts.early++; } this.beside(x, kind); if (kind !== 'pickup' && this.g.earlyGround) this.g.earlyGround.put(x); return x; }
   // who is put down on the place of a mission's chariot or cart steps beside it, and so do those who stand where one is put down;
   // not who rides, drives or is carried
   beside(x, kind) {
