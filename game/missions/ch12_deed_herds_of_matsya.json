@@ -664,30 +664,12 @@
           }
         },
         {
-          "id": "drums_now",
-          "type": "survive",
-          "hud": {
-            "key": "m.ch12_deed_herds_of_matsya.o.drums_now",
-            "en": "Three short notes: drums. Stay up on the rocks while the herd turns and runs back through the riders.",
-            "hi": "तीन छोटे स्वर: ढोल। चट्टानों पर टिके रहो जबकि झुंड मुड़कर सवारों के बीच से वापस भागता है।"
-          },
-          "location": "loc_raiders_pass",
-          "radius_m": 60,
-          "time_limit_s": 90,
-          "params": {
-            "after": "torches_up",
-            "conch": "short_short_short",
-            "stay_off_path": true,
-            "trampled_flag": "ch12.trampled"
-          }
-        },
-        {
           "id": "stragglers",
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.stragglers",
-            "en": "Unhorse the riders who come up the rocks after the drummers (6).",
-            "hi": "जो सवार ढोल वालों के पीछे चट्टानों पर चढ़ते हैं उन्हें घोड़ों से गिराओ (6)।"
+            "en": "Three short notes: drums! Unhorse the riders who come up the rocks (6).",
+            "hi": "तीन छोटे स्वर: ढोल! चट्टानों पर चढ़ते सवारों को घोड़ों से गिराओ (6)।"
           },
           "target": "npc_s_samshaptaka",
           "count": 6,
@@ -695,6 +677,25 @@
             "after": "torches_up",
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing"
+          }
+        },
+        {
+          "id": "drums_now",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.drums_now",
+            "en": "Stay up on the rocks until the last of these riders is down.",
+            "hi": "जब तक इनमें से आख़िरी सवार न गिरे, चट्टानों पर टिके रहो।"
+          },
+          "location": "loc_raiders_pass",
+          "radius_m": 60,
+          "time_limit_s": 90,
+          "params": {
+            "after": "torches_up",
+            "until_objective": "stragglers",
+            "conch": "short_short_short",
+            "stay_off_path": true,
+            "trampled_flag": "ch12.trampled"
           }
         }
       ],
@@ -892,12 +893,26 @@
           "params": { "herding": true, "with": "herd", "cut_to_m": 150 }
         },
         {
+          "id": "riders_at_ford",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.riders_at_ford",
+            "en": "Hold the ford! Turn back the riders who come for the herd (6).",
+            "hi": "घाट थामे रखो! झुंड के लिए आते सवारों को लौटाओ (6)।"
+          },
+          "target": "raiders_ford",
+          "count": 6,
+          "params": {
+            "after": "ford"
+          }
+        },
+        {
           "id": "hold",
           "type": "defend",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.hold",
-            "en": "Hold the ford until the moon rises (count 90).",
-            "hi": "चाँद निकलने तक घाट थामे रखो (90 तक गिनो)।"
+            "en": "Stay with the herd at the ford until the riders are beaten.",
+            "hi": "सवारों के हारने तक घाट पर झुंड के साथ रहो।"
           },
           "target": "npc_cow",
           "location": "loc_banganga_ford",
@@ -907,7 +922,8 @@
             "max_lost": 15,
             "lost_counter": "cows_lost",
             "waves": 3,
-            "attackers": "raiders_ford"
+            "attackers": "raiders_ford",
+            "until_objective": "riders_at_ford"
           }
         }
       ],
@@ -1393,6 +1409,7 @@
         },
         {
           "speaker": "npc_bhima",
+          "shot": "close",
           "mood": "proud",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_captured.4",
@@ -1420,6 +1437,7 @@
         },
         {
           "speaker": "npc_o_nila",
+          "shot": "close",
           "mood": "urgent",
           "text": {
             "key": "d.ch12_deed_herds_of_matsya.c_captured.7",
