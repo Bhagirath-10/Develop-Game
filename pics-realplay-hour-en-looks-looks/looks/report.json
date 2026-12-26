@@ -1,0 +1,855 @@
+{
+  "started": "2026-12-26T00:36:30.732Z",
+  "checks": [
+    {
+      "name": "hour looks: practice, 4 s after it began: light, the middle straw target in the middle part of the screen, 10 to 20 m off",
+      "ok": true,
+      "detail": {
+        "mission": "ch01_school_of_arms",
+        "stage": "practice",
+        "at_1": {
+          "s": 9.8,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 14,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 14,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 17.7,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        }
+      }
+    },
+    {
+      "name": "hour looks: still, 4 s after it began: light, the middle straw target in the middle part of the screen, 10 to 20 m off",
+      "ok": true,
+      "detail": {
+        "mission": "side_act_archery_contest",
+        "stage": "still",
+        "at_1": {
+          "s": 1.1,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 5.3,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 5.3,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 10.1,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        }
+      }
+    },
+    {
+      "name": "hour looks: swing, 4 s after it began: light, the middle straw target in the middle part of the screen, 10 to 20 m off",
+      "ok": true,
+      "detail": {
+        "mission": "side_act_archery_contest",
+        "stage": "swing",
+        "at_1": {
+          "s": 1.2,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            54,
+            43,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 5.5,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 5.5,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 9.9,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        }
+      }
+    },
+    {
+      "name": "hour looks: gust, 4 s after it began: light, the middle straw target in the middle part of the screen, 10 to 20 m off",
+      "ok": true,
+      "detail": {
+        "mission": "side_act_archery_contest",
+        "stage": "gust",
+        "at_1": {
+          "s": 81.4,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "after_1": {
+          "s": 85.9,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "at_4": {
+          "s": 85.9,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "after_4": {
+          "s": 90,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        }
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_look_practice_1s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_look_practice_4s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_03_look_still_1s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_04_look_still_4s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_05_look_swing_1s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_06_look_swing_4s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_07_look_gust_1s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_08_look_gust_4s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/looks/hour_en_01_look_practice_1s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_02_look_practice_4s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_03_look_still_1s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_04_look_still_4s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_05_look_swing_1s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_06_look_swing_4s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_07_look_gust_1s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/looks/hour_en_08_look_gust_4s.png",
+      "note": "nobody touches the screen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_look_practice_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_02_look_practice_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_03_look_still_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_04_look_still_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_05_look_swing_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_06_look_swing_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_07_look_gust_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_08_look_gust_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    }
+  ],
+  "hour": {
+    "looks": [
+      {
+        "mission": "ch01_school_of_arms",
+        "stage": "practice",
+        "at_1": {
+          "s": 9.8,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 14,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 14,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 17.7,
+          "stage": "practice",
+          "dark": false,
+          "straw_m": [
+            15,
+            15.3,
+            16.1
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            47,
+            true
+          ],
+          "says": 0
+        }
+      },
+      {
+        "mission": "side_act_archery_contest",
+        "stage": "still",
+        "at_1": {
+          "s": 1.1,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 5.3,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 5.3,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 10.1,
+          "stage": "still",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        }
+      },
+      {
+        "mission": "side_act_archery_contest",
+        "stage": "swing",
+        "at_1": {
+          "s": 1.2,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            54,
+            43,
+            true
+          ],
+          "says": 0
+        },
+        "after_1": {
+          "s": 5.5,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "at_4": {
+          "s": 5.5,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        },
+        "after_4": {
+          "s": 9.9,
+          "stage": "swing",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 0
+        }
+      },
+      {
+        "mission": "side_act_archery_contest",
+        "stage": "gust",
+        "at_1": {
+          "s": 81.4,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "after_1": {
+          "s": 85.9,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "at_4": {
+          "s": 85.9,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        },
+        "after_4": {
+          "s": 90,
+          "stage": "gust",
+          "dark": false,
+          "straw_m": [
+            15.2,
+            15,
+            15.2
+          ],
+          "middle_off_deg": 0,
+          "on_screen": [
+            49,
+            48,
+            true
+          ],
+          "says": 1
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "passes": 13,
+  "fails": 0,
+  "seconds": 1716
+}
