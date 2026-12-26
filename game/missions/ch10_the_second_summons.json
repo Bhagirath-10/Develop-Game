@@ -29,7 +29,7 @@
       "en": "Stand between the usher and the stones.",
       "hi": "हरकारे और पत्थरों के बीच खड़े रहो।"
     },
-    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Press when the wheel lines up.", "hi": "जब पहिया सीध में हो, तब दबाओ।" }
+    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Hold to lift. Let go when the hub meets the axle.", "hi": "उठाने को दबाए रखो। नाभि धुरी से मिले तो छोड़ो।" }
   },
   "replay": { "allowed": true},
   "start_stage": "stable_yard",
