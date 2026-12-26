@@ -2,7 +2,7 @@
 // ends after LONGEST_S at the latest (systems.js updateCut), the piece there or not: its files may still be in the download, or a
 // slow phone still builds it.  Its placements file (houses, trees, things; small, in the first pack) says where its walls will be.
 // So he stands on ground that stays free, and the town may come in round him; walled_in.js looks once more when it has.
-//   ready(km)            reads the plans of the pieces round km; true: read, or there is nothing to read
+//   ready(km)            reads the plans of the pieces round km that are not in; true: read, or there is nothing to read
 //   fits(km, yaw, body)  nothing will stand there: with his team or his horse, all of it
 //   free(km, yaw, body, far)   { x, y, yaw }: the nearest such spot within far metres (km itself, if it fits), or null
 import { BODY } from './set_down.js';
@@ -16,6 +16,7 @@ export class ComingGround {
   ask(t) {
     let L = this.list.get(t.id); if (L) return L;
     const base = this.g.world.base || 'assets/', url = base + t.placements; this.list.set(t.id, (L = { state: 'reading', x0: t.x * 1000, y0: t.y * 1000, S: null, marks: [] }));
+    const e = this.g.world.tileAt(t.x + 0.5, t.y + 0.5); if (e) { L.marks = marksOf(e.place); L.state = 'read'; return L; }          // (in the world already: its walls are asked there, systems.js standFree)
     if (!t.placements || !content.has(url)) { L.state = 'none'; return L; }
     this.read(url).then((place) => { L.S = new Solids(); L.marks = marksOf(place); L.fill = fillSolids(L.S, place, L.x0, L.y0); }).catch(() => { L.state = 'none'; }); return L;
   }
@@ -30,7 +31,7 @@ export class ComingGround {
   }
   // how far the nearest thing will be (m, below 0 inside one); nothing known: Infinity
   room(x, y) {
-    let d = Infinity; for (const L of this.list.values()) if (L.state === 'read') { if (x > L.x0 - 8 && x < L.x0 + 1008 && y > L.y0 - 8 && y < L.y0 + 1008) d = Math.min(d, L.S.room(x, y));
+    let d = Infinity; for (const L of this.list.values()) if (L.state === 'read') { if (x > L.x0 - 8 && x < L.x0 + 1008 && y > L.y0 - 8 && y < L.y0 + 1008 && L.S) d = Math.min(d, L.S.room(x, y));
     // (the palace on its platform and the town's wall are not among the things of the file: the squares that hold them)
     for (const m of L.marks) if (m.kind !== 'gate') d = Math.min(d, Math.max(Math.abs(x - L.x0 - m.x) - m.rx, Math.abs(-(y - L.y0) - m.z) - m.rz)); }
     return d;

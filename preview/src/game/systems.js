@@ -95,7 +95,7 @@ const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
 
-const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 0.8;          // (a cut road's dark ends then whatever is still to come; from then on nothing is waited for; so soon the plan of the ground is read)
+const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;          // (a cut road's dark ends then whatever is still to come; from then on nothing is waited for; so soon the plan of the ground is read)
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
 // Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
 // the towns were built.  A place moved since then stood in two spots, the open ground on the new one and the mission on the old

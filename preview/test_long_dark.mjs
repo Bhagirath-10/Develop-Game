@@ -60,7 +60,7 @@ for (const how of ['to come', 'slow', 'late']) {
   say(`${how}: what comes in then does not come in on top of him`, !shut.length, shut);
   say(`${how}: and once it is in he stands on its ground and can go`, l.every((r) => r.out && r.under < 0.3), { set_aside_then: names(l, (r) => r.moved > 1), wrong: names(l, (r) => !r.out || r.under >= 0.3) });
 }
-const LONGER = [['game/systems.js', 'const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 0.8;', 'const LONGEST_S = 8, BLIND_S = 99, READ_S = 99;']], was = await look(LONGER, [['slow', 20], ['quick', 1]]);
+const LONGER = [['game/systems.js', 'const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;', 'const LONGEST_S = 8, BLIND_S = 99, READ_S = 99;']], was = await look(LONGER, [['slow', 20], ['quick', 1]]);
 say('a piece that is there after a second: nothing is different', now.quick.length === was.quick.length && now.quick.every((r, i) => JSON.stringify(r) === JSON.stringify(was.quick[i])), names(now.quick, (r, i) => JSON.stringify(r) !== JSON.stringify(was.quick[now.quick.indexOf(r)])));
 const old = { longest: Math.max(...was.slow.map((r) => r.dark)), in_walls: was.slow.filter((r) => r.inWall).length }; say('without the limit and the plan it was black for 8 s, and some stood in the walls that came', old.longest > 7.5 && (old.in_walls > 0 || !!only), old);
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
