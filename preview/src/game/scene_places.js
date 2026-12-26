@@ -29,6 +29,7 @@ import { rooms } from './scene_rooms.js';
 import { wallsOfRoom } from './scene_rooms_plan.js';                  // the rooms: halls, chambers, houses, a kitchen
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
+const STEP_RUN = 1.1;          // so far (m) before a room's door the way rises to its floor
 export const C = { wood: 0x6b4a2c, dark: 0x4a321e, pale: 0x8a6a44, red: 0x9c2f22, ochre: 0xb8862f, gold: 0xc9973a, linen: 0xe6dcc4, blue: 0x2f4a6e, straw: 0xc2a45c, clay: 0x9a5b3a, sand: 0xc4a878, nut: 0x5a3a22, mat: 0xb89a5e, stone: 0x8d8574, leaf: 0x55692f };
 
 // what is made of wood or painted wood among the colours, and the grain along its longest side (y0: how high its foot is)
@@ -539,11 +540,11 @@ export class ScenePlaces {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const turn = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, tc = Math.cos(turn), ts = Math.sin(turn), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy; T.town = !!e;          // (the river's level, land/height.js)
-    if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
+    if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; const land = T.y; T.land = (x, z) => land(x, z) - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
     S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { for (const q of P) q.deleteAttribute('stuff'); const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts } : null }; this.live.set(l.id, L);
+    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts, skirt: T.skirt || 0, steps: T.steps || [] } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     // (a room on the line between two tiles is told to both: the king's house stands on x = 9 km)
@@ -566,7 +567,11 @@ export class ScenePlaces {
   // mission's frame) on the floor at y stands that much higher
   lift(v, y) {
     for (const L of this.live.values()) { const F = L.floor; if (!F) continue; const o = L.group.position; if (Math.abs(y - o.y) > (F.level ? 1.5 : 0.4)) continue; const a = v.x - o.x, b = v.z - o.z, x = a * F.c - b * F.s, z = b * F.c + a * F.s; const over = z - F.z - F.d / 2; if (F.ramp && over >= 0 && over < F.ramp && Math.abs(x - F.x) < F.w / 2) return Math.max(0, (o.y + 0.012 - y) * (1 - over / F.ramp));          // (the steps before a hall)
-      if (Math.abs(x - F.x) < F.w / 2 && Math.abs(z - F.z) < F.d / 2) return F.level ? o.y + 0.012 - y : F.lift; }
+      if (Math.abs(x - F.x) < F.w / 2 && Math.abs(z - F.z) < F.d / 2) return F.level ? o.y + 0.012 - y : F.lift;
+      // the step before a room's door ([x, +1 front or -1 back, how wide]) and the earth heaped round a floor without walls: up and down a slope, not a jump of half a man
+      const side = Math.abs(x - F.x) - F.w / 2, far = Math.abs(z - F.z) - F.d / 2, up = (d, len) => Math.max(0, (o.y + 0.012 - y) * (1 - d / len));
+      if (F.skirt && Math.max(side, far) < F.skirt) return up(Math.max(side, far, 0), F.skirt);
+      if (F.steps) for (const [sx, k, w] of F.steps) if (far >= 0 && far < STEP_RUN && (z - F.z) * k > 0 && Math.abs(x - sx) < w / 2) return up(far, STEP_RUN); }
     return 0;
   }
   // off the built tiles: does a point of the mission's frame stand in something
