@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch14_the_grandsires_secret",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch14_the_grandsires_secret_p:0:chapter=14,dharma.side=pandava/ch04_deed_the_tunnel:0:chapter=4/ch07_prep_gate_servant:0:chapter=7",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
