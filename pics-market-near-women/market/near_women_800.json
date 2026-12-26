@@ -1,0 +1,350 @@
+{
+ "parts": [
+  "near",
+  "women"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "near 1: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 1: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 2: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 6
+   }
+  },
+  {
+   "name": "near 2: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 3: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 6
+   }
+  },
+  {
+   "name": "near 3: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near: the same place, turn, colours and pose as before",
+   "ok": true,
+   "detail": [
+    [
+     "t0",
+     "t1",
+     0.78,
+     0,
+     0,
+     0.002,
+     0.017,
+     0.052
+    ],
+    [
+     "tt0",
+     "tt1",
+     0.07,
+     0,
+     0,
+     0.002,
+     0.012,
+     0.118
+    ],
+    [
+     "tp0",
+     "tp1",
+     0.14,
+     0,
+     0,
+     0.002,
+     0.005,
+     0.069
+    ],
+    [
+     "tt0",
+     "tt1",
+     1,
+     0,
+     0,
+     0.002,
+     0.001,
+     0.017
+    ],
+    [
+     "tt0",
+     "tt1",
+     0.28,
+     0,
+     0,
+     0.002,
+     0.016,
+     0.126
+    ],
+    [
+     "tt0",
+     "tk0",
+     0.72,
+     0,
+     0,
+     0.002,
+     0.014,
+     0.148
+    ]
+   ]
+  },
+  {
+   "name": "near: changed well before he is there",
+   "ok": false,
+   "detail": []
+  },
+  {
+   "name": "women: every skirt and dhoti is closed all round in every list of triangles",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_porter",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_old",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_boy_small",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: chest and back are cloth, from before and from behind, in every list",
+   "ok": false,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      3,
+      9
+     ],
+     [
+      0,
+      10
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      0,
+      8
+     ],
+     [
+      1,
+      19
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: no look puts choli, skirt, sash or shoulder cloth away",
+   "ok": true,
+   "detail": {
+    "b_townswoman_1": {
+     "hair_0_cards": 140
+    }
+   }
+  },
+  {
+   "name": "women: veil and mantle hang straight on every full body",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ]
+   ]
+  },
+  {
+   "name": "women: six of them looked at, still and full",
+   "ok": true,
+   "detail": 36
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {}
+}
