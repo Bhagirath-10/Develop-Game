@@ -57,6 +57,7 @@ export const STALLS = [
 ];
 const DHARMA_F = { cruel: 1.5, crooked: 1.2, ordinary: 1.0, upright: 0.9, righteous: 0.75 };
 const HAGGLE_B = { cruel: -0.25, crooked: -0.12, ordinary: 0, upright: 0.12, righteous: 0.25 };
+const QUIVER = 24;            // arrows in a full quiver
 const DEFAULT_KIT = () => ({ swords: ['item_sword_copper'], long: ['item_spear', 'item_mace'], shields: ['item_shield_hide'], arrows: 24 });
 
 // ---- the stall: a counter, four poles and a cloth awning, the goods on the counter (one merged mesh, vertex colours)
@@ -115,6 +116,7 @@ export class Economy {
     this.makePurse();
     g.bus.on('Crime', (c) => { this.crimes.push({ kind: c.kind, witnessed: c.witnessed, victimId: c.victimId }); });
     if (!this.h) return;
+    this.watchQuiver();
     this.panel = new ShopPanel(this.h.ui.root, { row: (i) => this.rowTap(i), tab: (t) => this.setTab(t), haggle: () => this.haggle(), close: () => this.closeShop() });
     // the mission's prompt over a keeper says Trade (and hold: steal); E with the shop open closes it
     const up = g.updatePrompt.bind(g); g.updatePrompt = () => { up(); this.prompt(); };
@@ -153,6 +155,19 @@ export class Economy {
     if (f !== this.kitStr) { try { this.kit = { ...DEFAULT_KIT(), ...JSON.parse(f) }; } catch { this.kit = DEFAULT_KIT(); } this.kitStr = f; this.applyKit(); return; }
     if (h.weapons.arrows !== this.kit.arrows) { this.kit.arrows = h.weapons.arrows; this.writeKit(); }
   }
+  // (at the first stage after the start or Retry: the hero is the mission's then, and the checkpoint's numbers are back)
+  watchQuiver() {
+    const b = this.g.bus; let due = false;
+    for (const e of ['MissionStarted', 'MissionRetry']) b.on(e, () => { due = true; });
+    b.on('StageStarted', () => { if (due) { due = false; this.fillQuiver(this.g.runner.ctx && this.g.runner.ctx.def); } });
+  }
+  // a mission that gives him arrows (its loadout) begins, or is tried again: the quiver is full.  Who bought more keeps more.
+  // (the 24 of the first day were all he ever had: a fight took 17 to 20, the next one began with five)
+  fillQuiver(def) {
+    const load = (def && def.player && def.player.loadout) || []; if (!load.some((i) => /_arrows?(_|$)/.test(i))) return false;
+    this.syncKit(); const w = this.h.weapons; if (w.arrows >= QUIVER) return false;
+    w.arrows = this.kit.arrows = QUIVER; this.writeKit(); return true;
+  }
   writeKit() { this.kitStr = JSON.stringify(this.kit); this.g.flags.set('econ.kit', this.kitStr); }
   bestOf(list, a, b) { return list.includes(b) ? b : list.includes(a) ? a : null; }
   applyKit() {
@@ -167,8 +182,8 @@ export class Economy {
       if (own && w.back !== wid && !w.horseCarries.includes(wid)) w.horseCarries.push(wid);
       if (!own) {
         w.horseCarries = w.horseCarries.filter((x) => x !== wid);
-        if (w.back === wid) { w.back = 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
-        if (w.selected === wid) { w.selected = sw ? 'sword' : 'fists'; w.drawn = false; }
+        if (w.back === wid) { w.back = w.own.length ? null : 'bow'; w.horseCarries = w.horseCarries.filter((x) => x !== 'bow'); }
+        if (w.selected === wid) { w.selected = w.main; w.drawn = false; }
       }
     }
     const sh = this.bestOf(k.shields, 'item_shield_hide', 'item_shield_studded');
@@ -220,7 +235,7 @@ export class Economy {
       const p = g.onGround(g.free(want, 14, 1.9));
       s.pos = p; s.yaw = yaw; s.front = front.clone(); s.side = side.clone();
       s.mesh = makeStall(s.goods, s.cloth); s.mesh.position.copy(p); s.mesh.rotation.y = yaw; g.root.add(s.mesh);
-      s.keeperAt = p.clone().addScaledVector(front, -0.75); s.backAt = p.clone().addScaledVector(front, -4);
+      s.keeperAt = p.clone().addScaledVector(front, -0.75);
     });
     this.built = true;
     this.log.push('market built');
@@ -272,15 +287,22 @@ export class Economy {
     }
     if (this.shop) this.render();
   }
-  // the keeper looks at the hero, then away at his goods for a while (the moment to steal), never while he serves
+  // the keeper looks at the hero, then away at his goods for a while (the moment to steal), never while he serves nor in
+  // the first 4 s after somebody has come to his counter; he turns to the side the hero is not on, so one sees his face
+  // from the side and not his back
   watch(s, dt) {
     const n = this.keeper(s); if (!n || n.down || n.dead || n.task) return;        // a keeper in a fight (struck) has other things to do
     if (s.noticeT > 0) { s.noticeT -= dt; if (s.noticeT <= 0 && this.keeperUp(s)) this.say(s, this.t('l_who_took')); }
     const angry = this.banned(s);
     s.lookT -= dt;
-    if (s.lookT <= 0) { s.away = !s.away; s.lookT = s.away ? 2.5 + this.rand() * 2 : 4 + this.rand() * 4; }
+    const p = this.g.sceneOf(n.pos), hx = this.h.state.pos.x - p.x, hz = this.h.state.pos.z - p.z, by = hx * hx + hz * hz < 9;
+    if (by && !s.by) { s.away = false; s.lookT = Math.max(s.lookT, 4); } s.by = by;
+    if (s.lookT <= 0) { s.away = !s.away; s.lookT = s.away ? 2.5 + this.rand() * 2 : 4 + this.rand() * 4; s.turned = 0; }
     const away = s.forced != null ? s.forced : (s.away && this.shop !== s && !angry) || !this.open(s);
-    n.faceTarget = away ? s.backAt : null;
+    if (away && !s.turned) {          // 115 degrees off his counter, away from the hero (he sees 60 to each side)
+      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw); s.turned = hx * c - hz * sn > 0 ? -1 : 1; const a = s.yaw + s.turned * 2; s.sideAt = s.keeperAt.clone().add(new THREE.Vector3(Math.sin(a) * 4, 0, Math.cos(a) * 4));
+    } else if (!away) s.turned = 0;
+    n.faceTarget = away ? s.sideAt : null;
     s.looking = !away;
   }
   // the hero cannot walk through a counter
@@ -370,7 +392,7 @@ export class Economy {
     if (this.tab === 'buy') return s.sells.map((id) => {
       const c = CAT[id]; const ok = this.chapterOk(id); const own = c.kind === 'weapon' && this.owns(id);
       const have = c.kind === 'weapon' ? 0 : c.kind === 'arrows' ? h.weapons.arrows : this.carried(id);
-      const note = !ok ? `${this.t('locked_ch')} ${c.ch}` : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
+      const note = !ok ? this.t('locked_ch').replace('{n}', c.ch) : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
       return { id, name: h.itemName(id), note, price: this.money(this.priceK(id, s) / 100), off: !ok || own };
     });
     const out = [];
@@ -399,7 +421,7 @@ export class Economy {
       deal: today ? { text: s.deal < 1 ? `${this.t('deal')} −${Math.round((1 - s.deal) * 100)}%` : `${this.t('dearer')} +${Math.round((s.deal - 1) * 100)}%`, bad: s.deal > 1 } : null,
       tabs: [{ id: 'buy', label: this.t('buy'), sel: this.tab === 'buy' }, { id: 'sell', label: this.t('sell'), sel: this.tab === 'sell' },
         { id: 'haggle', label: this.t('haggle'), off: s.haggleDay === this.day() }],
-      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null,
+      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null, act: dev === 'touch' ? this.t(this.tab === 'sell' ? 'sell' : 'buy') : null,
       help: this.t(dev === 'touch' ? 'shop_help_touch' : dev === 'pad' ? 'shop_help_pad' : 'shop_help'),
     });
   }
