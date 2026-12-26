@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch16_the_arrow_carrier_p-0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_arrow_carrier_p:0:chapter=16,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
