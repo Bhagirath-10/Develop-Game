@@ -498,9 +498,9 @@
       "id": "narayana",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "own_men_1", "npc": "npc_s_padati", "model": "soldier"},
-        {"do": "spawn_npc", "id": "own_men_2", "npc": "npc_s_padati", "model": "soldier"},
-        {"do": "spawn_npc", "id": "own_men_3", "npc": "npc_s_padati", "model": "soldier"},
+        {"do": "spawn_npc", "id": "own_men_1", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
+        {"do": "spawn_npc", "id": "own_men_2", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
+        {"do": "spawn_npc", "id": "own_men_3", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_middle_men"},
         {
           "do": "despawn",
           "id": "drona"

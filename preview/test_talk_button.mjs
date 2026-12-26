@@ -5,6 +5,7 @@
 // (it said "Talk" there, and the tap opened the menu of the street: nobody woke).
 // A goal that asks for N of them has N people there, and each counts once (one drunkard tapped four times was the four at the ring rope).  So none of them
 // may be lost on the way: who sneaks up behind one, with a blade or without, cannot take him down (acts.js takedownTarget), before he is talked to or after.
+// And in a battle, where the rank and file have no names, each of them has one ("own_men" had none: only the whole id counted, not own_men_1).
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
@@ -77,7 +78,14 @@ function enter(m, st, way) {
   }
   return W;
 }
-let groups = 0, held = 0;
+let groups = 0, held = 0, battle = 0;
+// the names over them in a battle, by the game's own updateTags: whom the goal is about has one, the rest of the rank and file none
+function namesInBattle(W, crew) {
+  const g = Object.create(W.game), vec = { add: () => vec, distanceTo: () => 5, project: () => vec, x: 0, y: 0, z: 0 }, tags = new Map([...W.npcs.keys(), ...crew.map((x) => x.id)].map((k) => [k, { style: {}, dataset: {}, innerHTML: '' }]));
+  for (const [k, v] of Object.entries({ npcs: new Map([...W.npcs, ...crew.map((x) => [x.id, x])]), tags, camera: { position: vec }, c: {}, army: { on: true, state: 'fight' }, sys: { race: null }, cine: null, failInfo: null, headOf: () => vec, inSight: () => true, hud: { lang: 'en', name: (n) => n || 'nobody' } })) Object.defineProperty(g, k, { value: v, configurable: true, writable: true });
+  g.updateTags(); return new Set([...tags].filter(([, e]) => e.style.display === 'block').map(([k]) => k));
+}
+
 // the game's own rule who can be taken down: he sneaks 1 m behind him, who looks the same way
 function takenFromBehind(n, foe, blade) {
   const v = (x, z) => ({ x, y: 0, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; }, sub(o) { return Object.assign(v(this.x - o.x, this.z - o.z)); }, setY() { return this; }, length() { return Math.hypot(this.x, this.z); }, divideScalar(k) { this.x /= k; this.z /= k; return this; }, dot(o) { return this.x * o.x + this.z * o.z; } });
@@ -98,6 +106,11 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       const them = [...W.npcs.values()].filter((n) => !n.dead && R.ctx.matches(g.target, n.id, n.npcId, null)); groups++;
       if (them.length < g.count) no(`it asks for ${g.count} and ${them.length} stand there`); else if (P(g, 'each_once') !== true) no(`it asks for ${g.count}, and one man tapped ${g.count} times is enough (params.each_once)`);
       for (const n of them) for (const blade of [false, true]) { held++; if (takenFromBehind(n, false, blade)) no(`${n.localId || n.npcId} can be taken down from behind${blade ? ' with a blade' : ''}, and then the goal is never done`); }
+    }
+    if (g.type === 'talk_to' && Number(g.count) > 1) {
+      const row = [1, 2].map((k) => ({ id: 'row' + k, npcId: 'npc_s_in_the_row', localId: 'in_the_row_' + k, model: 'soldier', loaded: true, hp: 100, pos: f0(W.hero) })), named = namesInBattle(W, row), them = [...W.npcs.values()].filter((n) => !n.dead && !n.down && R.ctx.matches(g.target, n.id, n.npcId, null)); battle += them.length;
+      for (const n of them) if (!named.has(n.id)) no(`${n.localId || n.npcId}, whom it is about, has no name over him in a battle`);
+      for (const n of row) if (named.has(n.id)) no('a man of the rank and file has a name over him in a battle');
     }
     const o = R.tracker.active.find((x) => x.def.id === g.id); if (!o) continue; if (o.state === 'waiting') R.tracker.tick(0.01);
     for (let t = 0; t < 1; t += 0.1) { if (g.type !== 'talk_to' && !o.waits) break; R.tick(0.1); }
@@ -131,4 +144,4 @@ fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
 const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${held} times nobody is taken down from behind, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${held} times nobody is taken down from behind, ${battle} of them have a name in a battle, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
