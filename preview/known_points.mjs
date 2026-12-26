@@ -25,3 +25,9 @@ const within = (a, most) => a[0] <= most[0] && a[1] <= most[1];
 /** Whether these [draws, thousands of triangles] are a known point's and no heavier than its own limit (and what the people in question add, where that is asked). */
 export function known(test, name, step, now, added = null, list = KNOWN) { const k = own(test, name, step, list); return !!k && within(now, k.most) && (!added || !!k.most_added && within(added, k.most_added)); }
 export const tellKnown = (test, name, step, now, list = KNOWN) => { const k = own(test, name, step, list); console.log(`KNOWN POINT, NOT REPAIRED: ${name}, step ${step}: ${now.join(' / ')},000 (its own limit ${k.most.join(' / ')},000; measured ${k.measured.join(' / ')},000${k.walks ? `, the highest of ${k.walks.length} walks` : ''}, ${k.from})`); };
+// A shot of a scene, picture by picture ({ k: the picture's number in the shot from 1, info: [pieces, thousands of triangles], wait: the look behind the walls is still to come }).
+// It is weighed when it has settled: from the fifth picture, or from the one in which the houses behind the walls have gone; from the eleventh in any case.  (After a shot of a picture or two the game takes that look later, on purpose.)
+export function weighed(L) {
+  const heavy = ([d, t]) => d > 105 || t > 495 || d > 99 && t > 450, calm = L.filter((r) => r.k > 10 || r.k > 4 && !r.wait), worst = [0, 1].map((i) => Math.max(...calm.map((r) => r.info[i]), 0));
+  return { calm, worst, red: calm.some((r) => heavy(r.info)), few: worst[0] > 99, first: L.filter((r) => !calm.includes(r) && (r.info[0] > 99 || r.info[1] > 495)) };
+}
