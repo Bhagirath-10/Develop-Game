@@ -1118,13 +1118,13 @@ export class Game {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
     const draw = a.draw; a.draw = 0; a.drawing = false; this.bowLesson.shot(draw);
     if (draw < 0.25) { audio.bowCancel(); return; }
-    a.left--; a.inFlight++;
+    a.left--; a.inFlight++; const no = a.shots = (a.shots || 0) + 1;
     const { from, vel } = this.shotVelocity(draw);
     audio.bowRelease(from, draw, true);
-    this.flight.fire(from.sub(this.root.position), vel, 'player', { onLand: (arrow, target) => this.arrowLanded(arrow, target) });
+    this.flight.fire(from.sub(this.root.position), vel, 'player', { onLand: (arrow, target) => this.arrowLanded(arrow, target, no) });
     this.lastShot = { draw, at: performance.now() };
   }
-  arrowLanded(arrow, target) {
+  arrowLanded(arrow, target, no = Infinity) {
     const a = this.arch;
     if (arrow.owner === 'player') this.hub.log(`arrow: ${target ? target.kind + ' ' + target.id : 'missed'}`);
     if (a) a.inFlight--;
@@ -1132,10 +1132,10 @@ export class Game {
     const mark = a && /bird/.test(a.target || '') ? 'bird' : 'straw';
     if (target && target.kind === mark) {
       this.hud.toast(this.hud.t('hit'), 1.5);
-      if (a) a.hits++;
+      if (a) { a.hits++; if (no < Infinity) a.hitNo = Math.max(a.hitNo || 0, no); }
       this.bus.emit('TargetHit', { target: (a && a.target) || 'straw_targets', entityId: target.id });
     } else if (target && (target.kind === 'bird' || target.kind === 'straw')) this.hud.toast(this.hud.t('wrong_target'), 2);
-    else if (!target) this.hud.toast(this.hud.t('miss'), 1.2);
+    else if (!target && !(a && no < a.hitNo)) this.hud.toast(this.hud.t('miss'), 1.2);          // (an arrow that flew past lands up to two seconds later: no "Miss" over the hit of the one after it)
     this.endRoundIfDone();
   }
   endRoundIfDone() {
