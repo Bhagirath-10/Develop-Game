@@ -344,7 +344,19 @@
           "hud": {"key": "m.ch09_the_first_honour.o.watch_crowning", "en": "A new king for Chedi.", "hi": "चेदि के लिए नया राजा।"},
           "show_blip": false,
           "params": {"conversation": "c_crowning"}
-        },
+        }
+      ],
+      "next": "to_the_gate"
+    },
+    {
+      "id": "to_the_gate",
+      "on_enter": [
+        {"do": "fade_out"},
+        {"do": "spawn_npc", "id": "sudatta", "npc": "npc_o_sudatta", "model": "steward", "location": "loc_kings_camps_ip"},
+        {"do": "spawn_npc", "id": "sudatta", "npc": "npc_o_sudatta", "model": "steward", "location": "loc_rajasuya_gate"},
+        {"do": "fade_in"}
+      ],
+      "objectives": [
         {
           "id": "to_sudatta",
           "type": "talk_to",
