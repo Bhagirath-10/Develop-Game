@@ -51,7 +51,7 @@ async function look(cut) {
   const twoTiles = [1050, 1450].map((gx) => {
     const { s, g, runner } = world({ objectives: [] }), all = new Set(['0,0']), log = []; HERO.set(500, 0, -500); runner.dialogue.cur = null; s.roads = 0; s.dark = null; g.stageFade = null;
     Object.assign(g, { locs: new Map(), world: { tileAt: (x, y) => all.has(Math.floor(x) + ',' + Math.floor(y)) || null, land: null }, f0ToKm: (v) => ({ x: v.x / 1000, y: -v.z / 1000 }), clearingNear: () => false });
-    s.builtTile = () => true; s.farthest = () => HERO.clone(); s.putOnRoad = () => { log.push(all.size); return { at: V(950, 0, -500), km: { x: 0.95, y: 0.5 } }; };
+    s.standFree = (D) => { D.blind = true; }; s.builtTile = () => true; s.farthest = () => HERO.clone(); s.putOnRoad = () => { log.push(all.size); return { at: V(950, 0, -500), km: { x: 0.95, y: 0.5 } }; };
     M.MissionWorld.prototype.cutRoad.call(s, { d: { id: 'd', type: 'go_to' }, id: 'loc_far', m: 100, goal: V(gx, 0, -500) });
     for (let t = 0; t < 3; t += 0.1) s.updateCut(0.1); const still = !!s.dark; all.add('1,0'); for (let t = 0; t < 1.5; t += 0.1) s.updateCut(0.1); return [still, !!s.dark, ...log].join(' ');
   }).join(', ');
