@@ -37,15 +37,27 @@ export class OfferClock {
 
 // ---------------------------------------------------------------- the people of an ended mission walk off (G3)
 const LEAVE_MAX_S = 45;
+// who lies there, by the mission's word (the dead, one who cannot rise) or beaten, does not walk off: when the mission was won
+// the dead stood up and walked away.  He stays, with the cloths over the dead and the bier beside him, and goes when he is out of the picture or the next mission begins
+const DOWN = /(^|_)(dead|lying|corpse|bier|litter)(_|$)|_covered/;
+export const lies = (n) => DOWN.test(n.model || '') || !!n.dead || !!(n.down && !n.fled);
 export class Leavers {
-  constructor(g) { this.g = g; this.list = new Map(); this.held = []; this.counts = { kept: 0, gone: 0, atOnce: 0 }; }
+  constructor(g) { this.g = g; this.list = new Map(); this.held = []; this.counts = { kept: 0, gone: 0, atOnce: 0 };
+    if (g.bus) for (const e of ['MissionStarted', 'MissionRetry']) g.bus.on(e, () => { for (const id of [...this.list.keys()]) { const n = this.one(id); if (!n || lies(n)) this.off(id); } }); }          // (nobody lies there twice)
+  one(id) { return this.g.npcs.get(id) || (this.g.props && this.g.props.get(id)) || null; }
+  off(id) { this.list.delete(id); this.counts.gone++; if (this.g.props && this.g.props.has(id)) this.g.despawnProp(id); else this.g.despawnNpc(id); }
+  // a thing of an ended mission: does it stay for now (a covered dead man, a bier in the picture)?
+  rests(id) {
+    const g = this.g, p = g.props.get(id); if (!p || !p.obj || !DOWN.test(p.model || '') || !p.obj.visible || g.sceneOf(p.pos).distanceTo(g.state.pos) >= 40 || !this.seen(p)) return false;
+    p.localId = null; this.list.set(id, { t: 0, walking: false }); return true;
+  }
   seen(n) { const g = this.g; return n.obj && inPicture(g.c.camera, g.sceneOf(n.pos), 1, 80); }
   // instead of taking him away now: he stays while seen within 40 m and walks off, away from the player
   retire(id) {
     const g = this.g; const n = g.npcs.get(id); if (!n || n.gone) return false;
     const near = n.loaded && n.obj.visible && g.sceneOf(n.pos).distanceTo(g.state.pos) < 40 && this.seen(n);
     if (!near) { this.counts.atOnce++; g.despawnNpc(id); return true; }
-    n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.lookUntil = 0;
+    n.retired = true; n.localId = null; n.group = null; n.escort = null; n.lead = null; n.faceTarget = null; n.faces = null; n.lookUntil = 0;          // (faces: a dead man turned on the ground after her who walked away)
     // (doc 20 #10: the last lines of a mission are often spoken after its end: he stays where he is while a talk or a
     // cutscene plays, so the speaker is still there, and walks off after it)
     n.task = null; if (n.fled && !n.dead) n.down = false;          // (who had run away walks off like the others)
@@ -74,20 +86,21 @@ export class Leavers {
   update(dt) {
     const g = this.g; if (this.held.length) this.letGo();
     for (const [id, L] of this.list) {
-      const n = g.npcs.get(id); if (!n || n.gone) { this.list.delete(id); continue; }
+      const n = this.one(id); if (!n || n.gone) { this.list.delete(id); continue; }
+      const down = lies(n);
       if (L.again && this.newOne(n)) { this.list.delete(id); this.counts.gone++; g.despawnNpc(id); continue; }
       if (g.cine || (g.runner && g.runner.dialogue && g.runner.dialogue.current)) continue;
-      if (!L.walking) {
+      if (!L.walking && !down) {
         L.walking = true;
         const away = n.pos.clone().sub(g.heroF0()).setY(0); if (away.lengthSq() < 0.01) away.set(1, 0, 0); away.normalize();
         const km = g.f0ToKm(n.pos.clone().addScaledVector(away, 60)); n.task = 'walk_to'; n.taskArgs = { x_km: km.x, y_km: km.y };
       }
       L.t += dt;
       const far = g.sceneOf(n.pos).distanceTo(g.state.pos) > 60;
-      if ((L.t > 1 && !this.seen(n)) || far || L.t > LEAVE_MAX_S) { this.list.delete(id); this.counts.gone++; g.despawnNpc(id); }
+      if ((L.t > 1 && !this.seen(n)) || !down && (far || L.t > LEAVE_MAX_S)) this.off(id);
     }
   }
-  clear() { for (const id of this.list.keys()) this.g.despawnNpc(id); this.list.clear(); }
+  clear() { for (const id of [...this.list.keys()]) this.off(id); }
 }
 
 // ---------------------------------------------------------------- nobody exists twice

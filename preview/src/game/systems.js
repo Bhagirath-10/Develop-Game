@@ -461,7 +461,7 @@ export class MissionWorld {
       // (the houses are still being taken off the ground there: that is waited for, at most CLEAR_WAIT_S on the wall's clock or the game's)
       if (there && !D.in) { D.in = now; D.inT = t; } const wait = there && (this.g.clearingNear(this.g.kmToF0(km)) || (D.goal && this.g.clearingNear(D.goal))) && now - D.in < CLEAR_WAIT_S * 1000 && t - D.inT < CLEAR_WAIT_S && !past(BLIND_S);
       if (wait) { /* dark a moment longer */ } else if (there && D.snap && !D.blind) { D.t = past(BLIND_S - 0.3) ? 0.2 : 0; this.layAgain(D); }
-      else if (t > 0.4 && (past(LONGEST_S) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
+      else if (t > 0.4 && (past(LONGEST_S) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, late: !!D.late, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
     }
     if (!this.cuts.length || !this.ctx) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three

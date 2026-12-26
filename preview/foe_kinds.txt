@@ -46,7 +46,7 @@ rider: npc_s_cavalry obj_gandhara_horse gandhara_rider
 rider: npc_s_cavalry obj_trigartas trigarta_riders_x14
 rider: npc_s_cavalry pandava_riders horseman_group
 rider: npc_s_cavalry rider gandhara
-rider: npc_s_cavalry sindhu sindhu_riders_x12
+rider: npc_s_cavalry obj_sindhu_riders sindhu_riders_x12
 rider: npc_s_samshaptaka flankers trigarta_riders_x10
 rider: npc_s_samshaptaka raiders_ford trigarta_riders_x16
 rider: npc_x_abhira_leader obj_abhira_leader horseman
