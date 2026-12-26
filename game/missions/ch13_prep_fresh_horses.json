@@ -60,7 +60,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
   "stages": [
     {
@@ -145,6 +147,7 @@
           "target": "obj_sound_horse",
           "count": 6,
           "params": {
+            "from": "obj_horse_line",
             "inspect": true,
             "horses_in_line": 9,
             "lame_hidden": 2,
@@ -158,6 +161,14 @@
       "id": "night_drive",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch13_prep_fresh_horses.string",
+            "en": "Drive gently. The road is dark, and the horses are the king's.",
+            "hi": "धीरे हाँको। रास्ता अँधेरा है, और घोड़े राजा के हैं।"
+          }
+        },
         {
           "do": "set_time",
           "hour": 21
@@ -200,14 +211,15 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.drive",
-            "en": "Drive with the string of six tied behind to the relay station on the Kampilya road.",
-            "hi": "छह घोड़ों की कतार पीछे बाँधकर कांपिल्य मार्ग के पड़ाव तक रथ चलाओ।"
+            "en": "Drive to the relay station on the Kampilya road.",
+            "hi": "कांपिल्य मार्ग के पड़ाव तक रथ चलाओ।"
           },
           "location": "loc_doab_relay",
           "radius_m": 12,
           "params": {
             "towing": "obj_horse_string",
-            "horse_stamina": true
+            "horse_stamina": true,
+            "cut_to_m": 160
           }
         },
         {
@@ -215,13 +227,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.riders",
-            "en": "Riders out of the dark try to scatter the string. Drive them off (3).",
-            "hi": "अँधेरे से आए घुड़सवार कतार को तितर-बितर करना चाहते हैं। उन्हें भगाओ (3)।"
+            "en": "Riders out of the dark want the horses. Drive them off (3).",
+            "hi": "अँधेरे से घुड़सवार घोड़े छीनने आए हैं। उन्हें भगाओ (3)।"
           },
           "target": "npc_x_ashu_rider",
           "count": 3,
           "params": {
-            "from_chariot": true
+            "from_chariot": true,
+            "charge_every_s": 9
           }
         },
         {
@@ -229,8 +242,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.keep_string",
-            "en": "Keep the string together.",
-            "hi": "कतार को एक साथ रखो।"
+            "en": "Keep the horses safe.",
+            "hi": "घोड़ों को सुरक्षित रखो।"
           },
           "target": "obj_horse_string",
           "params": {
@@ -245,12 +258,12 @@
           "when": {
             "type": "counter_at_least",
             "counter": "horses_loose",
-            "value": 3
+            "value": 5
           },
           "reason": {
             "key": "m.ch13_prep_fresh_horses.f.string_lost",
-            "en": "Three horses ran off into the fields. The relay will be short.",
-            "hi": "तीन घोड़े खेतों में भाग गए। पड़ाव पर घोड़े कम पड़ेंगे।"
+            "en": "Most of the horses ran off into the fields. The relay will be short.",
+            "hi": "ज़्यादातर घोड़े खेतों में भाग गए। पड़ाव पर घोड़े कम पड़ेंगे।"
           }
         }
       ],
@@ -295,15 +308,19 @@
         },
         {
           "id": "rub",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.rub",
             "en": "Salve the leg of the mare who kicked the rider.",
             "hi": "उस घोड़ी के पैर पर मरहम लगाओ जिसने सवार को लात मारी।"
           },
-          "target": "item_horse_salve",
           "location": "loc_doab_relay",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "after": "deliver_fodder",
+            "seconds": 8,
+            "activity": "salve_horse"
+          }
         },
         {
           "id": "tell",
@@ -591,13 +608,20 @@
       ]
     }
   ],
+  "fail_tips": {
+    "string_lost": {
+      "key": "m.ch13_prep_fresh_horses.tip.string_lost",
+      "en": "Slow down in the dark. Keep to the road.",
+      "hi": "अँधेरे में धीमे चलो। रास्ते पर रहो।"
+    }
+  },
   "medals": [
     {
       "id": "sound_horses",
       "text": {
         "key": "m.ch13_prep_fresh_horses.medal.sound_horses",
-        "en": "Pick nine sound horses with no lame one among them.",
-        "hi": "नौ स्वस्थ घोड़े चुनो, उनमें एक भी लंगड़ा न हो।"
+        "en": "Look at every horse: pick no lame one.",
+        "hi": "हर घोड़े को देखो: कोई लंगड़ा न चुनो।"
       },
       "check": {
         "type": "not",
