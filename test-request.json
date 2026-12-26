@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch18_the_white_horse-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_the_white_horse:0:chapter=18",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}

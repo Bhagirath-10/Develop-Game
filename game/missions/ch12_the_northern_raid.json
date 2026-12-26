@@ -43,6 +43,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "caught_on_field": {
+      "key": "m.ch12_the_northern_raid.tip.caught_on_field",
+      "en": "Press when the wheel lines up.",
+      "hi": "जब पहिया सीध में हो, तब दबाओ।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_conch",
   "stages": [
@@ -50,6 +57,20 @@
       "id": "the_conch",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "partha",
+          "npc": "npc_arjuna",
+          "model": "arjuna_war_white_horses",
+          "location": "loc_shami_tree"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttara_driver",
+          "npc": "npc_uttara",
+          "model": "prince_charioteer",
+          "location": "loc_shami_tree"
+        },
         {
           "do": "spawn_npc",
           "id": "karna",
@@ -134,7 +155,8 @@
           "params": {
             "variant": "calm_team",
             "seconds": 20,
-            "bolted_flag": "ch12.team_bolted"
+            "bolted_flag": "ch12.team_bolted",
+            "lost_flag": "ch12.the_northern_raid_hold_horses_lost"
           }
         }
       ],
@@ -144,20 +166,6 @@
       "id": "karna_fight",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "partha",
-          "npc": "npc_arjuna",
-          "model": "arjuna_war_white_horses",
-          "location": "loc_matsya_north_pastures"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "uttara_driver",
-          "npc": "npc_uttara",
-          "model": "prince_charioteer",
-          "location": "loc_matsya_north_pastures"
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_duel"
@@ -172,9 +180,11 @@
             "en": "Drive Karna out to meet the white horses.",
             "hi": "कर्ण को सफ़ेद घोड़ों से मिलने ले चलो।"
           },
-          "location": "loc_matsya_north_pastures",
+          "location": "loc_shami_tree",
           "radius_m": 40,
           "params": {
+            "cut_to_m": 300,
+            "passenger": "karna",
             "duel": "npc_arjuna",
             "keep_range_m": [
               40,
@@ -213,12 +223,49 @@
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 40,
-          "params": {
-            "under_fire": true,
-            "damage_counter": "chariot_hits"
+          "params": { "passenger": "karna", "under_fire": true, "damage_counter": "chariot_hits", "cut_to_m": 300 }
+        }
+      ],
+      "next": "the_wheel_off"
+    },
+    {
+      "id": "the_wheel_off",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "arrows", "seconds": 80 },
+        { "do": "start_timer", "timer": "arrows_fast", "seconds": 40 },
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_wheel" }
+      ],
+      "objectives": [
+        {
+          "id": "fit_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.fit_wheel",
+            "en": "A wheel is off under the arrows. Fit it!",
+            "hi": "बाणों के बीच पहिया निकला। लगाओ!"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3, "lost_flag": "ch12.the_northern_raid_fit_wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_on_field",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "arrows" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fit_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.caught_on_field",
+            "en": "The white horses came round again. Karna is taken.",
+            "hi": "सफ़ेद घोड़े फिर घूम आए। कर्ण पकड़े गए।"
           }
         }
       ],
+      "on_exit": [{ "do": "stop_timer", "timer": "arrows_fast" }],
       "next": "the_sleep"
     },
     {
@@ -226,11 +273,11 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 16
+          "do": "fade_out"
         },
         {
-          "do": "fade_out"
+          "do": "set_time",
+          "hour": 16
         },
         {
           "do": "fade_in"
@@ -263,7 +310,8 @@
             "hi": "तुम रथ के पास घास में जागते हो।"
           },
           "params": {
-            "seconds": 10,
+            "after": "sammohana",
+            "seconds": 8,
             "blur": true
           }
         },
@@ -308,12 +356,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.home",
-            "en": "Drive Karna home toward Hastinapura, behind the herds that are going back to Matsya.",
-            "hi": "कर्ण को हस्तिनापुर की ओर ले चलो, मत्स्य लौट रहे झुंडों के पीछे।"
+            "en": "Drive Karna home behind the herds.",
+            "hi": "झुंडों के पीछे कर्ण को घर ले चलो।"
           },
-          "location": "loc_kuru_camp_matsya",
+          "location": "loc_matsya_border_stone",
           "radius_m": 30,
           "params": {
+            "cut_to_m": 300,
+            "passenger": "karna",
             "pace": "walk"
           }
         },
@@ -327,7 +377,7 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_home"
+            "conversation": "c_home", "during": true
           }
         }
       ],
@@ -363,14 +413,17 @@
     {
       "id": "c_conch",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "partha",
+          "view_m": 11,
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_conch.1",
-            "en": "(The conch Devadatta. The horses of the whole Kuru line flatten their ears and scream, and some of the men sit down on the ground.)",
-            "hi": "(देवदत्त शंख। पूरी कुरु पंक्ति के घोड़े कान दबाकर हिनहिनाते हैं, और कुछ आदमी ज़मीन पर बैठ जाते हैं।)"
+            "en": "Arjuna blows Devadatta. The Kuru horses scream, and some men sit down on the ground.",
+            "hi": "अर्जुन देवदत्त शंख बजाते हैं। कुरु घोड़े चीख़ते हैं, और कुछ आदमी ज़मीन पर बैठ जाते हैं।"
           }
         },
         {
@@ -415,12 +468,13 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "karna",
           "mood": "afraid",
           "text": {
             "key": "d.ch12_the_northern_raid.c_karna_hurt.1",
-            "en": "(Arrows come like rain in the monsoon. One finds Karna through the armour at the shoulder, another at the thigh. He keeps shooting.)",
-            "hi": "(तीर वर्षा ऋतु की बारिश की तरह आते हैं। एक कवच के पार कंधे में लगता है, एक जाँघ में। वे तीर चलाते रहते हैं।)"
+            "en": "Arrows come like rain. One finds Karna's shoulder, another his thigh. He keeps shooting.",
+            "hi": "तीर बारिश की तरह आते हैं। कर्ण को कंधे और जाँघ में लगते हैं। वे नहीं रुकते।"
           }
         },
         {
@@ -446,14 +500,18 @@
     {
       "id": "c_sleep",
       "kind": "cutscene",
+      "from_afar": true,
       "lines": [
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
+          "view": "partha",
+          "view_m": 7,
+          "acts": [ { "id": "partha", "act": "aim_bow", "seconds": 20 } ],
           "mood": "neutral",
           "text": {
             "key": "d.ch12_the_northern_raid.c_sleep.1",
-            "en": "(Arjuna lifts the bow and a sound like the wind before sleep goes over the field. One after another, the great warriors of the Kurus lower their bows and lie down where they stand.)",
-            "hi": "(अर्जुन धनुष उठाते हैं और नींद से पहले की हवा जैसी आवाज़ मैदान पर फैलती है। एक के बाद एक, कुरुओं के महारथी धनुष नीचे करते हैं और जहाँ खड़े हैं वहीं लेट जाते हैं।)"
+            "en": "Arjuna's bow sounds like a wind before sleep. The great warriors lie down where they stand.",
+            "hi": "अर्जुन का धनुष नींद की हवा जैसा गूँजता है। महारथी जहाँ खड़े हैं, वहीं लेट जाते हैं।"
           }
         },
         {
@@ -490,19 +548,19 @@
           }
         },
         {
-          "speaker": "npc_arjuna",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_northern_raid.c_bhishma.3",
-            "en": "(From far away, three arrows land at Bhishma's feet, and two by Drona's, in greeting. Then the white horses turn away.)",
-            "hi": "(दूर से, तीन तीर भीष्म के चरणों में गिरते हैं, और दो द्रोण के पास, प्रणाम में। फिर सफ़ेद घोड़े मुड़ जाते हैं।)"
+            "en": "Arjuna's arrows land at the feet of Bhishma and Drona, in greeting. Then he turns away.",
+            "hi": "अर्जुन के बाण भीष्म और द्रोण के चरणों में गिरते हैं, प्रणाम में। फिर वे मुड़ जाते हैं।"
           }
         }
       ]
     },
     {
       "id": "c_home",
-      "kind": "cutscene",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_karna",
@@ -541,12 +599,28 @@
           }
         },
         {
-          "speaker": "p_bhanu",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch12_the_northern_raid.c_home.5",
-            "en": "(Behind you, the north herds of Matsya are walking home on their own, as cows do.)",
-            "hi": "(तुम्हारे पीछे, मत्स्य के उत्तरी झुंड अपने आप घर जा रहे हैं, जैसे गायें जाती हैं।)"
+            "en": "Behind you, the herds of Matsya walk home on their own.",
+            "hi": "तुम्हारे पीछे मत्स्य के झुंड अपने आप घर जा रहे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_wheel.1",
+            "en": "I can still hold a bow, Bhanu. Fix the wheel.",
+            "hi": "मैं अब भी धनुष थाम सकता हूँ, भानु। पहिया ठीक करो।"
           }
         }
       ]
@@ -562,10 +636,19 @@
       "id": "few_hits",
       "text": {
         "key": "m.ch12_the_northern_raid.medal.few_hits",
-        "en": "Get Karna off the field with the chariot hit fewer than 5 times.",
-        "hi": "रथ पर 5 से कम तीर खाकर कर्ण को मैदान से निकालो।"
+        "en": "Drive Karna off with at most one hit.",
+        "hi": "कर्ण को निकालो, रथ पर एक ही चोट लगे।"
       },
-      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "chariot_hits", "value": 5 } ] }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "chariot_hits", "value": 2}]}
+    },
+    {
+      "id": "quick_wheel",
+      "text": {
+        "key": "m.ch12_the_northern_raid.medal.quick_wheel",
+        "en": "Fit the wheel in under forty breaths.",
+        "hi": "चालीस साँसों में पहिया लगाओ।"
+      },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "arrows_fast" }] }
     }
   ],
   "rewards": {
@@ -609,6 +692,11 @@
     "despawn_mission_entities": true,
     "keep": []
   },
+  "army": {
+    "own": { "side": "kuru", "at": "loc_matsya_north_pastures_host", "ahead_m": 0, "formation": "line", "size": 100000, "morale": 60, "chariots": 14, "horse": 16, "elephants": 4, "banners": 10 },
+    "foe": { "side": "matsya", "at": "loc_shami_tree", "formation": "line", "size": 10, "morale": 60, "chariots": 0, "horse": 0, "elephants": 0, "banners": 0 },
+    "stages": { "the_conch": "form", "karna_fight": "form", "get_out": "form", "the_wheel_off": "none", "the_sleep": "none", "drive_home": "none" }
+  },
   "sources": [
     {
       "kind": "fact",
@@ -621,6 +709,8 @@
     {
       "kind": "design",
       "note": "Places: loc_kuru_camp_matsya = new: the Kuru army camp on the northern border of Matsya, a few kos north of Viratanagara (settlement viratanagara, region Matsya); loc_matsya_north_pastures = new: the grazing of the north herds between the camp and the city; loc_shami_tree = poi shami_tree."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the wheel that comes off as Bhanu drives Karna off the field is our invention." },
+    { "kind": "design", "note": "The Kuru host stands in ranks behind its lords in the pastures (the army block; the other side is Arjuna's car alone, no ranks), and Arjuna waits on his car at the shami tree from the first stage on, so that the conch is seen where it is blown. The size of the host is a look, not a number of the book." }
   ]
 }
