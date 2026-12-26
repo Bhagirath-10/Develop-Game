@@ -59,8 +59,8 @@ export class NearProps {
     const whole = g.scene.getObjectByName(`${id}_LOD0`);
     // its size as the eye has it: the side of a square as large as its face (a pot 0.4 m, a cot 1.1, a stall 3.1)
     const b = new THREE.Box3(); for (const { im, local } of lod[0]) { im.geometry.computeBoundingBox(); b.union(im.geometry.boundingBox.clone().applyMatrix4(local)); }
-    // a model that hangs over its own ground is set down (the sacks lay 17 cm in the air, their shadow beside them)
-    const down = new THREE.Matrix4().makeTranslation(0, b.min.y > 0.05 ? -b.min.y : 0, 0); if (b.min.y > 0.05) for (const l of new Set(lod)) for (const x of l) x.local.premultiply(down);
+    // the sacks' model hangs 17 cm over its own ground, their shadow beside them: set down (only they; another thing may hang on purpose)
+    const down = new THREE.Matrix4().makeTranslation(0, id === 'sacks' ? -b.min.y : 0, 0); if (id === 'sacks') for (const l of new Set(lod)) for (const x of l) x.local.premultiply(down);
     const d = b.getSize(new THREE.Vector3()); this.models.set(id, { lod, foot: whole && !/^cloth_line|mat$|drying/.test(id) ? footOf(whole) : null, node: whole ? whole.matrixWorld.clone().premultiply(down) : null, size: Math.sqrt(d.y * Math.max(d.x, d.z)) || 0 });
   }
 
