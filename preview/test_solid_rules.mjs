@@ -14,10 +14,10 @@ const check = (what, ok, info) => { if (ok) { pass++; console.log('PASS ' + what
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 mkdirSync('out/solid', { recursive: true });
 const file = `out/solid/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Solid } from './src/game/solid.js'; export { SolidProbe } from './src/game/solid_probe.js'; export { segDist, EXEMPT } from './src/game/solid_bodies.js'; export { declutter } from './src/ui/label_declutter.js'; export { Tactics } from './src/game/player/tactics.js';`, resolveDir: '.', loader: 'js' },
+buildSync({ stdin: { contents: `export { Solid } from './src/game/solid.js'; export { SolidProbe } from './src/game/solid_probe.js'; export { ScenePlaces } from './src/game/scene_places.js'; export { segDist, EXEMPT } from './src/game/solid_bodies.js'; export { declutter } from './src/ui/label_declutter.js'; export { Tactics } from './src/game/player/tactics.js';`, resolveDir: '.', loader: 'js' },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Solid, SolidProbe, segDist, EXEMPT, declutter, Tactics } = mod;
+const { Solid, SolidProbe, ScenePlaces, segDist, EXEMPT, declutter, Tactics } = mod;
 
 // ---- the world: one tile (x 0..1000, z 0..-1000), flat ground at 0; walls are boxes (a house 6 x 6 m at 100,-100;
 // a long wall along x at z = -120; a lane 2.4 m wide between two walls at x = 140); a trunk; a cart
@@ -81,6 +81,12 @@ const near = (v, want, tol) => Math.abs(v - want) <= tol;
   // feet over and under the ground (a walker: nothing puts him back)
   S = scene(); const w = S.walker(V(60, 0.3, -40)); check('detector: feet 30 cm over the ground', near(S.cm('feet over ground'), 30, 0.5), S.faults());
   w.obj.position.y = -0.2; check('detector: feet 20 cm under the ground', near(S.cm('feet under ground'), 20, 0.5), S.faults());
+  // a hall of the story with a level floor 1 m over the land (scene_places.js lift), and a house's floor that belongs to the tile next door: who stands on them stands on the ground,
+  // who hangs over them or stands on the land under them does not
+  { const live = new Map([['hall', { group: { position: V(200, 1, -200) }, floor: { x: 0, z: 0, w: 10, d: 10, level: true, c: 1, s: 0, steps: [] } }]]), lift = ScenePlaces.prototype.lift, R = scene(), q = R.walker(V(200, 1.012, -200)); R.state.pos.set(190, 0, -200); R.g.places = { live, lift: (v, y) => lift.call({ live }, v, y) };
+    const say = () => [R.cm('feet over ground'), R.cm('feet under ground')].map(Math.round).join(); const on = say(); q.obj.position.y = 1.312; const over = say(); q.obj.position.y = 0; const under = say(); check('detector: on a hall\'s own floor 1 m over the land he stands; 30 cm over it he hangs; on the land under it he is in it', on === '0,0' && over === '30,0' && under === '0,101', { on, over, under });
+    const T = scene(), z = (T.state.pos.set(985, 0, -300), T.walker(V(998, 0.5, -300))), next = new THREE.Mesh(new THREE.BoxGeometry(12, 0.5, 12).translate(1001, 0.25, -300), new THREE.MeshBasicMaterial()); next.updateMatrixWorld(true); T.w.tiles.set('u', { tile: { x: 1, y: 0, id: 'u' }, group: { position: V(1000, 0, 0) }, collider: next, place: {} });
+    const a = Math.round(T.cm('feet over ground')); z.obj.position.y = 0.8; const b = Math.round(T.cm('feet over ground')); check('detector: a floor that belongs to the tile next door is a floor; 30 cm over it he hangs', a === 0 && b === 30, { a, b }); }
   // the camera: in the wall, before it, in a head
   w.obj.position.y = 0;
   check('detector: the camera in a wall is found', S.probe.cameraFaults(V(100, 1.5, -98), []).some((f) => f.type === 'camera/wall'));

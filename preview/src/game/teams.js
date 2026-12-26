@@ -98,6 +98,13 @@ export class Teams {
   }
   holds(p, hero, dt) { const T = this.list.get(p); const who = T ? this.inWay(T, 0, hero) : 0; if (!who) { if (T) T.hold = 0; return false; } T.hold += dt; return (who === 2 && !!p.escort) || T.hold < HOLD_S; }
   gap(p, gap) { return this.list.has(p) ? Math.max(gap, HERO_M) : gap; }
+  // where a cart that comes with him goes to: to him; is he in a room of ours (walls, a door, a porch: scene_places.js yards; not a tent, a cave or an awning), to the free ground before
+  // its door, and there it stands until he comes out: it drove in at the door after him, against a pillar of the porch.  Only a cart whose way ends in that same house goes to him still, else it never arrives
+  aim(p, hero) {
+    const g = this.g, S = g.places; if (!p.escort || !this.list.has(p) || !S || !S.outside) return hero; const q = S.outside(hero, true); if (!q) return hero;
+    const c = this.sys.ctx, o = c && c.def && (c.def.stages || []).flatMap((s) => s.objectives || []).find((x) => x.id === p.escort && x.location), to = o && c.resolveLocation && c.resolveLocation(o.location), at = to && S.outside(g.kmToF0(to), true);
+    return at && at.pos.distanceTo(q.pos) < 7 ? hero : q.pos;          // (the ground before one door is one place, up to 6 m to the side of it)
+  }
   // every logic step, after the mission's things have moved
   update(dt) {
     const g = this.g, hero = g.heroF0(); for (const p of this.list.keys()) if (g.props.get(p.id) !== p) this.list.delete(p);
