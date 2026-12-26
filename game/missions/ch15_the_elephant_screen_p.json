@@ -191,21 +191,6 @@
       ],
       "objectives": [
         {
-          "id": "hold",
-          "type": "defend",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_p.o.hold",
-            "en": "Drona's chariots drive at the king. Hold the gap on the left for two minutes.",
-            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता दो मिनट तक रोके रखो।"
-          },
-          "location": "loc_field_pandava_front",
-          "radius_m": 20,
-          "params": {
-            "seconds": 120,
-            "stay_in_radius_m": 20
-          }
-        },
-        {
           "id": "drivers",
           "type": "defeat",
           "params": {
@@ -213,11 +198,27 @@
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Shoot the Kaurava archers on the chariots, not their drivers (4).",
-            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं (4)।"
+            "en": "Shoot the archers on Drona's chariots, not their drivers (4).",
+            "hi": "द्रोण के रथों पर खड़े धनुर्धरों को मारो, सारथियों को नहीं (4)।"
           },
           "target": "npc_s_rathin",
           "count": 4
+        },
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.hold",
+            "en": "Drona's chariots drive at the king. Hold the gap on the left.",
+            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता रोके रखो।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 20,
+          "params": {
+            "until_objective": "drivers",
+            "seconds": 120,
+            "stay_in_radius_m": 20
+          }
         }
       ],
       "on_exit": [
@@ -232,6 +233,9 @@
       "id": "elephant",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "fleeing_1", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_2", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_3", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
         {
           "do": "despawn",
           "id": "satyajit"
@@ -300,12 +304,13 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.rally",
-            "en": "Rally the fleeing men: stop three groups and bring them back to the line.",
-            "hi": "भागते लोगों को एकत्र करो: तीन टोलियों को रोककर पंक्ति में वापस लाओ।"
+            "en": "Rally the fleeing men: stop three and bring them back.",
+            "hi": "भागते लोगों को रोको: तीन को पंक्ति में वापस लाओ।"
           },
-          "target": "npc_s_padati",
+          "target": "fleeing",
           "count": 3,
           "params": {
+            "each_once": true,
             "late_after_s": 80,
             "late_flag": "ch15.es_rally_late",
             "social_verb": "calm",
@@ -344,7 +349,7 @@
             "hi": "जब सुप्रतीक पंक्ति में उत्पात मचाए, जीवित रहो।"
           },
           "params": {
-            "seconds": 90
+            "seconds": 50
           }
         }
       ],
@@ -368,6 +373,7 @@
       "id": "guard_captain",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "fleeing"},
         {
           "do": "spawn_npc",
           "id": "obj_guard_captain",
@@ -935,6 +941,8 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "supratika",
+          "view_m": 8,
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_elephant_screen_p.c_arjuna.3",
@@ -1047,8 +1055,8 @@
       "id": "rally_fast",
       "text": {
         "key": "m.ch15_the_elephant_screen_p.medal.rally_fast",
-        "en": "Rally the three groups within 80 seconds.",
-        "hi": "80 सेकंड में तीनों टोलियों को लौटाओ।"
+        "en": "Rally the three men within 80 seconds.",
+        "hi": "80 सेकंड में तीनों आदमियों को लौटाओ।"
       },
       "check": {
         "type": "not",

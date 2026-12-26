@@ -494,18 +494,6 @@
             "carry_with": "kshema",
             "cut_to_m": 183
           }
-        },
-        {
-          "id": "smoke",
-          "type": "survive",
-          "hud": {
-            "key": "m.ch14_the_eighth_day_p.o.smoke",
-            "en": "Alambusha's men throw smoke pots and beat drums. Keep your head; keep the bier moving.",
-            "hi": "अलंबुष के लोग धुएँ के घड़े फेंकते हैं और ढोल पीटते हैं। होश में रहो; डोली चलती रहे।"
-          },
-          "params": {
-            "seconds": 20
-          }
         }
       ],
       "next": "sunset"

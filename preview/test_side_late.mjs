@@ -18,6 +18,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/side_late');
 fs.mkdirSync(OUT, { recursive: true });
 const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || (process.env.CI ? 420 : 240)) * 1000, PICS = process.env.PICS !== '0';
+const EMPTY_S = 20, HOLDS_KNOWN = {};          // "<mission>/<stage>/<goal>": why he may stand there longer with nobody left to fight
 const plays = (process.env.PLAYS || '').split(/[;/]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
 if (!plays.length) { console.log('FAILED: no PLAYS given, nothing was played (PLAYS=<mission>:<answer>[:flag=value,..]/<mission>:0)'); process.exit(1); }
 const unknown = plays.filter((p) => !fs.existsSync(path.join(HERE, '../game/missions', p.id + '.json'))).map((p) => p.id); if (unknown.length) { console.log(`FAILED: no such mission: ${unknown.join(', ')}`); process.exit(1); }
@@ -84,7 +85,7 @@ for (const [n, p] of plays.entries()) {
     await page.goto(`http://127.0.0.1:${port}/?q=low&mission=${p.id}${process.env.LANG2 === 'hi' ? '&lang=hi' : ''}${process.env.SLOWCLEAR ? '&slowclear=' + process.env.SLOWCLEAR : ''}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
     // (the flags before he stands there: a job that starts with "go to the cart" chose its evening in the first second)
-    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
+    await page.evaluate((fl) => { const g = window.__preview.game._game; for (const [f, v] of fl) if (f === 'passed') g.runner.log.markPassed(v, { test: true }); else if (f !== 'chapter' && f !== 'approach') g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v); }, p.flags);
     // the land is that of the mission's own chapter before he comes there: the camps of the war have their tents from
     // chapter 13 on, and a camp once made without them stayed an empty field (the page itself starts in chapter 1)
     await page.evaluate((c) => { const g = window.__preview.game._game, n = c || (/^(story|prep|deed)$/.test(g.def.kind) ? g.def.chapter : 0); if (n) g.progress.chapter = Number(n); }, (p.flags.find(([f]) => f === 'chapter') || [])[1] || 0);
@@ -99,7 +100,7 @@ for (const [n, p] of plays.entries()) {
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw, trace, tap }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
-        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.bus.on('StageStarted', () => { const I = g.hub.inventory; if (I.nishka() < Number(v)) I.addNishka(Number(v) - I.nishka()); }); else if (f === 'seen') g.bus.on('StageStarted', () => g.runner.ctx.setFlag(v, true)); else if (f === 'plan') { const [c, x] = v.split('.'); (ap.opts.plan = ap.opts.plan || {})[c] = x; } else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
+        for (const [f, v] of fl) if (f === 'chapter') g.progress.chapter = Number(v); else if (f === 'approach') ap.opts.approach = v; else if (f === 'nishka') g.bus.on('StageStarted', () => { const I = g.hub.inventory; if (I.nishka() < Number(v)) I.addNishka(Number(v) - I.nishka()); }); else if (f === 'passed') continue; else if (f === 'seen') g.bus.on('StageStarted', () => g.runner.ctx.setFlag(v, true)); else if (f === 'plan') { const [c, x] = v.split('.'); (ap.opts.plan = ap.opts.plan || {})[c] = x; } else g.flags.set(f, v === 'true' ? true : v === 'false' ? false : v);
         const h = g.def?.availability?.hours, at = g.hub.clock.hour; if (h && !(at >= h.from && at < h.to)) g.hub.clock.setHour(h.from + 0.25);
         window.__late = { want: null, ready: null, t: 0, seen: [] };
         g.bus.on('StageStarted', (e) => { window.__late.seen.push(e.stageId); window.__late.want = e.stageId; window.__late.t = ap.simT; });
@@ -133,6 +134,17 @@ for (const [n, p] of plays.entries()) {
     await page.evaluate(() => { const g = window.__preview.game._game, L = window.__late, P = L.prana = {}; let lay = false; const of = () => { const id = g.runner.ctx && g.runner.ctx.stageId; return id ? P[id] || (P[id] = { low: 100, fell: 0, met: [] }) : null; };
       const step = g.step.bind(g); g.step = (dt) => { step(dt); const q = of(), v = g.sys.heroHp; if (!q || !Number.isFinite(v)) return; q.low = Math.min(q.low, v); if (v <= 0 && !lay) q.fell++; lay = v <= 0; };
       g.bus.on('ObjectiveCompleted', (e) => { const q = of(); if (q && g.sys.heroHp <= 0) { q.low = 0; q.met.push(e.objectiveId); } }); });
+    // a goal he has to hold (defend, survive): how long he stands there with nobody near who fights and nothing else to do, after foes were there
+    // (ch03_march_of_the_levy: the scouts were beaten in seconds and the clock ran on for 143 s; test_waits.mjs saw only that the file has foes)
+    await page.evaluate(() => { const g = window.__preview.game._game, S = g.sys, L = window.__late, H = L.holds = {}, own = { stage: null, t: 0, met: false }; let run = 0, hp = 100;
+      const step = g.step.bind(g); g.step = (dt) => { step(dt); const c = g.runner.ctx, A = (g.runner.tracker && g.runner.tracker.active || []).filter((o) => o.state === 'active'), hurt = S.heroHp < hp - 0.01; hp = S.heroHp; if (!c || !c.stageId) return;
+        if (own.stage !== c.stageId) { own.stage = c.stageId; own.t = 0; own.met = false; run = 0; } own.t += dt;
+        const h = g.heroF0(), foe = [...g.npcs.values()].some((x) => (S.isFoe(x) && x.task !== 'flee' && !x.waits && Math.hypot(x.pos.x - h.x, x.pos.z - h.z) < 40) || (!x.gone && !x.down && !x.dead && ((x.comes && !x.comes.back) || (x.charges && x.charges.left > 0))));
+        if (foe) own.met = true;
+        const lasts = A.filter((o) => !o.def.optional && /^(defend|survive)$/.test(o.def.type) && !o.ruleMet); if (!lasts.length) { run = 0; return; }
+        const does = A.some((o) => !o.def.optional && !o.ruleMet && !/^(defend|survive|wait)$/.test(o.def.type)), at = foe || hurt || does || S.crowdPress.on || S.rings.on || S.dangers.falls || S.dangers.front || S.dangers.rounds.size;
+        if (g.cine || S.dark || g.runner.dialogue.current) return;       // (while somebody speaks the seconds do not count, and do not begin again)
+        run = at ? 0 : run + dt; for (const o of lasts) { const q = H[`${c.stageId}/${o.def.id}`] || (H[`${c.stageId}/${o.def.id}`] = { s: 0, from: 0, met: false }); if (run > q.s) { q.s = run; q.from = own.t - run; q.met = own.met; } } }; });
     // where the one he follows was, every 20 s of the play; does he stand on one spot for 5 minutes of the game, it is noted what is round him and what he does in the next steps, and the play is over
     await page.evaluate(() => { const g = window.__preview.game._game, L = window.__late, T = L.trail = []; let last = -1e9, at = null, since = 0;
       const step = g.step.bind(g); let t = 0; g.step = (dt) => { step(dt); t += dt; if (L.stands) return; const o = g.runner.tracker && g.runner.tracker.active && g.runner.tracker.active.find((x) => x.state === 'active' && x.def.type === 'follow'), n = o && g.sys.entities(o.def.target)[0]; if (!n) { at = null; return; }
@@ -216,6 +228,8 @@ for (const [n, p] of plays.entries()) {
   if (process.env.HONEST === '1') for (const l of await page.evaluate(() => Object.entries(window.__late.spent).filter(([k, v]) => v > 100 && !/mark/.test(k)).map(([k]) => `${k}: ${(window.__late.trail[k] || []).join(' ')}`)).catch(() => [])) console.log(`      way of ${l}`);
   { const P = Object.entries(await page.evaluate(() => window.__late.prana).catch(() => null) || {}), hurt = P.filter(([, q]) => q.low < 99.95), n = P.reduce((a, [, q]) => a + q.fell, 0);
     if (P.length) console.log(`      prana, the lowest of each stage: ${hurt.map(([k, q]) => `${k} ${q.low <= 0 ? '0 (lay there)' : Math.max(0.1, q.low).toFixed(1)}${q.met.length ? ` GOAL MET WHILE HE LAY THERE: ${q.met.join(', ')}` : ''}`).join(', ') || 'never hurt'}${hurt.length && hurt.length < P.length ? ', the others 100' : ''}; he fell ${n} time${n === 1 ? '' : 's'}`); }
+  { const E = Object.entries(await page.evaluate(() => window.__late.holds).catch(() => null) || {}), long = E.filter(([k, q]) => q.met && q.s > EMPTY_S && !HOLDS_KNOWN[`${p.id}/${k}`]); if (long.length && process.env.HONEST === '1') bad += ok ? 1 : 0;
+    if (E.length) console.log(`      ${long.length ? 'EMPTY' : 'ok   '} ${p.id}, holds, the longest time with nobody near who fights and nothing to do (at most ${EMPTY_S} s after foes were there): ${E.map(([k, q]) => `${k} ${Math.round(q.s)} s${q.s > 1 ? ` from second ${Math.round(q.from)} of the stage` : ''}${q.met ? '' : ' (no foe had come yet)'}${HOLDS_KNOWN[`${p.id}/${k}`] ? ` (known: ${HOLDS_KNOWN[`${p.id}/${k}`]})` : ''}`).join(', ')}`); }
   // what the robot did for him that a thumb cannot do, or needs a look (he talked past somebody nearer, no answer was open): a win by it is no proof
   if (process.env.HONEST === '1') { const H = Object.entries(st.notes || {}).filter(([k]) => !/^(journey|on-foot|stealth-bolt)$/.test(k)); console.log(`      help by the robot: ${H.length ? H.map(([k, v]) => `${k} (${String(v).slice(0, 160)})`).join('; ') : 'none'}${(st.prereqs || []).length ? `; given before the start: ${st.prereqs.length}` : ''}`); }
   if (process.env.HONEST === '1') console.log(`      game time ${st.simSeconds} s; each stage from second ${JSON.stringify(st.stageAt || {})}; jumps ${st.teleports}, road skipped ${st.skippedKm} km; longest: ${(await page.evaluate(() => Object.entries(window.__late.spent).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${Math.round(v)} s ${k}`)).catch(() => [])).join(' | ')}`);
