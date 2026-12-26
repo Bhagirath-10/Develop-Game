@@ -76,7 +76,7 @@ function enter(m, st, way) {
   }
   return W;
 }
-const FEWER = { 'ch05_the_potters_guests market_ears/listen': 'one knot of gossips, three pieces of news: a garland is sold between them', 'ch04_escort_to_varanavata the_road/send_home': 'optional, one mourner there: left for now, on the list', 'ch11_kirmiras_road_p with_the_exiles/send_home': 'optional, one townsman there: left for now, on the list' }, fewer = new Set(); let groups = 0;
+const FEWER = { 'ch05_the_potters_guests market_ears/listen': 'three gossips of the world stand there (systems.js worldGroup), they are not spawned by the mission; each_once is still to be decided' }, fewer = new Set(); let groups = 0;
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));

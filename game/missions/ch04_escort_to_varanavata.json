@@ -147,10 +147,38 @@
         },
         {
           "do": "spawn_npc",
-          "id": "mourners",
+          "id": "mourners_1",
           "npc": "npc_a_townsman",
           "model": "mourning_crowd",
-          "location": "loc_hastinapura_west_gate"
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners_2",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners_3",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners_4",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners_5",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
         },
         {
           "do": "set_npc_task",
@@ -194,6 +222,7 @@
           "count": 5,
           "optional": true,
           "params": {
+            "each_once": true,
             "verb": "calm",
             "count_in": "sent_home"
           }
@@ -205,6 +234,7 @@
       "id": "the_ford",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "mourners"},
         { "do": "give_item", "item": "item_spare_wheel" },
         { "do": "start_timer", "timer": "wheel_fast", "seconds": 60 },
         { "do": "show_hint", "text": { "key": "hint.ch04_escort_to_varanavata.wheel", "en": "A wheel cracked on a stone in the road. Lift the axle, knock out the pin, fit the spare.", "hi": "राह के पत्थर पर एक पहिया चटक गया। धुरा उठाओ, कील निकालो, अतिरिक्त पहिया लगाओ।" } }
