@@ -2,7 +2,7 @@
 // they go on while the line is said and after it; who stands in the way steps aside; Bhima is beside the old man for his words
 // and goes after the others when the scene is over.      node preview/test_walk_away.mjs
 import { build } from 'esbuild';
-import { unlinkSync, readFileSync } from 'node:fs';
+import { unlinkSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -52,5 +52,8 @@ g.cine = null; run(3); check('after the scene he goes after them', b.pos.distanc
     const p = b2.pos.clone(); M.walkAway(g, talk.lines[1]); check(`${skipped ? 'scene skipped: ' : ''}nobody jumps at the next line`, b2.pos.distanceTo(p) < 1e-6); } }
 // a man right behind one of the three grows out of his head; one between two of them, or far away, or beside, does not
 { const at = V(0, 0, 0), d = V(0, 0, 1), f = (x, z) => M.behindHeads(at, d, [V(x, 0, z)]); check('whose head would be over theirs', f(0, -3) > 0 && f(1.5, -2.5) > 0 && f(-1.5, -2.5) > 0 && f(1.3, -5) < 0.02 && !f(0, -40) && !f(6, -3) && f(0, -3) > f(0, -10), [f(0, -3), f(1.5, -2.5), f(1.3, -5), f(0, -40), f(6, -3)]);
-  check('only the scene after the last words is one of theirs', !M.lastWords({ def }, 'c_end_soldier') && M.lastWords({ def, friends: { def } }, 'c_end_soldier') && !M.lastWords({ def, friends: { def: {} } }, 'c_end_soldier') && M.lastWords({ def }, M.LAST)); }
+  check('only the scene after the last words is one of theirs', !M.lastWords({ def }, 'c_end_soldier') && M.lastWords({ def, friends: { def } }, 'c_end_soldier') && !M.lastWords({ def, friends: { def: {} } }, 'c_end_soldier') && M.lastWords({ def }, M.LAST));
+  // a talk of the same name in another mission is an ordinary scene: on the blind king's road the hero and Vasanti stood in the picture, the three warriors 23 m off
+  const DIR = path.join(HERE, '../game/missions'), named = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(DIR, f), 'utf8'))).filter((m) => (m.dialogue || []).some((d) => d.id === M.LAST));
+  check('the last words are said in one mission only', named.length > 1 && named.filter((m) => M.lastWords({ def: m }, M.LAST)).map((m) => m.id).join() === def.id, named.map((m) => m.id)); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);

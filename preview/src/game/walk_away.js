@@ -51,13 +51,13 @@ export function awayShot(g) {
 // "That is the last of them, then."  The three friends stand side by side, the old soldier in the middle: they have turned back from the
 // road, the light of the low sun on their faces, and behind them those who have gone grow small.  It was said in ordinary play, over the
 // sticks and the map, Vasanti eight metres behind him.  The great choice comes after it (game.js bigChoice).
-export const LAST = 'c_three';
+export const LAST = 'c_three', LAST_IN = 'ch18_the_caravan_from_dwaraka';          // (another mission has a c_three too: the three warriors before the blind king)
 const WITH = [['p_bhanu', 1], ['p_vasanti', -1]], SHOULDER = 0.8, FAR = 45;
 // near, with a longer lens: the three from the waist up, each head a sixth of the picture's height or more (it was a sixteenth: three small
 // people in a field, and nobody saw a face at the last words of the whole story).  While the singer ends the story the camera slowly goes back.
 export const LENS = 34, NEAR = 2.4, IN = 0.2, OUT = 4.2;
 // the scene of the last words, or the one the answer leads to (c_end_...: the singer's voice, the three still stand there)
-export const lastWords = (g, conv) => conv === LAST || !!(g.friends && g.friends.def === g.def && /^c_end_/.test(conv || ''));
+export const lastWords = (g, conv) => (conv === LAST && !!g.def && g.def.id === LAST_IN) || !!(g.friends && g.friends.def === g.def && /^c_end_/.test(conv || ''));
 // how much people behind the three grow out of their heads when they stand at `at`, looking along `dir`: 0 nobody, more the nearer he is; pure
 // (one who only stands about in the picture close behind them counts a little: better the empty road, the tree and the sky)
 export function behindHeads(at, dir, people) {
