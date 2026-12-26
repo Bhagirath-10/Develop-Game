@@ -349,9 +349,12 @@ function eye(M, w, at, riding = false, game = null) {
 knownParts('ONLY', Object.keys(CHECKS));
 let pass = 0, fail = 0; const t0 = real(), M = await code(), ids = Object.keys(CHECKS).filter((k) => !ONLY || ONLY.includes(k));
 const line = (ok, text, info) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${text}${info !== undefined ? ' ' + JSON.stringify(info) : ''}`); };
-if (!(await realWorld(M))) console.log('note: the town\'s real tiles are not at hand, only the made world is asked');
+// (what only the town shows: in the job that has no tiles and says so (NO_TOWNS, tests.yml) these three are not asked; the town proves them in systems.yml, everywhere else they are red without it)
+const TOWN_ONLY = ['WALK game/game.js', 'WALK game/ways.js', 'CAM main.js'], town = !!(await realWorld(M));
+if (!town) console.log('note: the town\'s real tiles are not at hand, only the made world is asked');
 for (const id of ids) { const C = CHECKS[id]; await C.run(M, (name, ok, info) => line(!!ok, `${id} ${C.what}: ${name}`, info)); }
 if (process.env.PROVE !== '0') for (const id of ids) for (const cut of [CHECKS[id].cut, CHECKS[id].cut2]) if (cut) {
-  const O = await code(cut), bad = []; await CHECKS[id].run(O, (name, ok, info) => { if (!ok) bad.push([name, info]); }); line(bad.length > 0, `${id} with the repair taken out of ${cut[0][0]} the check fails`, bad.length ? bad[0] : 'it still passed');
+  const O = await code(cut), bad = []; await CHECKS[id].run(O, (name, ok, info) => { if (!ok) bad.push([name, info]); }); if (!bad.length && process.env.NO_TOWNS && !town && TOWN_ONLY.includes(`${id} ${cut[0][0]}`)) { console.log(`NOT ASKED ${id} with the repair taken out of ${cut[0][0]}: only the town's real tiles show it`); continue; }
+  line(bad.length > 0, `${id} with the repair taken out of ${cut[0][0]} the check fails`, bad.length ? bad[0] : 'it still passed');
 }
 console.log(`${pass} passed, ${fail} failed, ${Math.round((real() - t0) / 1000)} s`); process.exit(fail ? 1 : 0);
