@@ -1047,6 +1047,11 @@
           }
         }
       ],
+      "on_exit": [
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin_night", "location": "loc_kshetra_grama" }
+      ],
       "next": "k_dawn"
     },
     {
@@ -1103,6 +1108,11 @@
           }
         }
       ],
+      "on_exit": [
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "old_acharya_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "yadava_warrior", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin_night", "location": "loc_kshetra_grama" }
+      ],
       "next": "k_dawn"
     },
     {
@@ -1140,8 +1150,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.leave",
-            "en": "The three come out. Walk away from the gate into the grey light.",
-            "hi": "तीनों बाहर आते हैं। फाटक से दूर धूसर रोशनी में चले जाओ।"
+            "en": "The night is over. Walk back to the village in the grey light.",
+            "hi": "रात बीत गई। धूसर रोशनी में गाँव लौट जाओ।"
           },
           "location": "loc_kshetra_grama",
           "radius_m": 20,
