@@ -17,11 +17,11 @@ import { WATER_Y } from './spec.js';
 const S2L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
 const C = (r, g, b) => [S2L(r), S2L(g), S2L(b)];
 const MUD = C(176, 142, 104), MUD_D = C(140, 108, 78), LIME = C(226, 214, 190), THATCH = C(168, 136, 82), THATCH_D = C(120, 96, 58),
-  BRICK = C(152, 108, 80), TILE = C(150, 70, 48), CLOTH = C(214, 198, 168), CLOTH_R = C(160, 60, 44), WOOD = C(96, 70, 46), LEAF = C(104, 112, 62),
+  BRICK = C(152, 108, 80), TILE = C(150, 70, 48), CLOTH = C(214, 198, 168), CLOTH_R = C(160, 60, 44), WOOD = C(96, 70, 46), OLD = C(128, 104, 78), LEAF = C(104, 112, 62),
   STONE = C(150, 140, 124), EARTH = C(130, 104, 74);
 // the kind of surface of a colour (the town material draws its detail by it): 0 plaster or cloth, 1 brick, 2 thatch
 // or leaves, 3 wood, 4 roof tiles, 5 stone, 6 earth
-const SURF = new Map([[BRICK, 1], [THATCH, 2], [THATCH_D, 2], [LEAF, 2], [WOOD, 3], [TILE, 4], [STONE, 5], [EARTH, 6]]);
+const SURF = new Map([[BRICK, 1], [THATCH, 2], [THATCH_D, 2], [LEAF, 2], [WOOD, 3], [OLD, 3], [TILE, 4], [STONE, 5], [EARTH, 6]]);
 function paint(g, col) {
   const n = g.attributes.position.count, a = new Float32Array(n * 3), sf = new Float32Array(n).fill(SURF.get(col) || 0);
   for (let i = 0; i < n; i++) { a[i * 3] = col[0]; a[i * 3 + 1] = col[1]; a[i * 3 + 2] = col[2]; }
@@ -80,10 +80,12 @@ export const PIECES = {
   banner: () => merge([box(0.1, 1, 0.1, 0, 0, 0, WOOD), box(0.03, 0.32, 1.0, 0, 0.64, 0.52, CLOTH_R), box(0.035, 0.05, 1.02, 0, 0.6, 0.52, C(220, 180, 60))]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
-  // by the road: a parked bullock cart (bed, two spoked wheels as discs, the yoke pole), the stone platform round a
+  // by the road and in the camps: a parked bullock cart (bed with its boards, two solid wheels, axle, pole and yoke), stretched to 3.4 x 1.6 x 1.9 m: the
+  // wheels are drawn narrower here, so that they are round there (1.1 m; they were 2.3 m long and 1.1 m high, near by a boat in the air).  The stone platform round a
   // sacred tree, a stone seat, a milestone with an ochre top
-  cart: () => merge([box(1, 0.12, 0.5, 0, 0.42, 0, WOOD), box(1, 0.25, 0.04, 0, 0.54, 0.24, WOOD), box(1, 0.25, 0.04, 0, 0.54, -0.24, WOOD),
-    ...[-0.31, 0.31].map((z) => paint(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 10).rotateX(Math.PI / 2).translate(0.05, 0.34, z), WOOD)), box(0.9, 0.05, 0.05, 0.92, 0.38, 0, WOOD)]),
+  cart: () => merge([box(1, 0.08, 0.5, 0, 0.42, 0, WOOD), box(1, 0.2, 0.025, 0, 0.5, 0.24, OLD), box(1, 0.2, 0.025, 0, 0.5, -0.24, OLD), box(0.012, 0.2, 0.46, 0.49, 0.5, 0, OLD),
+    ...[-0.31, 0.31].flatMap((z) => [paint(new THREE.CylinderGeometry(0.34, 0.34, 0.045, 12).rotateX(Math.PI / 2).scale(1.6 / 3.4, 1, 1).translate(0.05, 0.34, z), OLD),
+      ...[-0.055, 0.055].map((x) => box(0.016, 0.56, 0.06, 0.05 + x, 0.06, z, WOOD)), box(0.04, 0.085, 0.11, 0.05, 0.297, z, WOOD)]), box(0.03, 0.06, 0.62, 0.05, 0.31, 0, WOOD), box(0.9, 0.05, 0.045, 0.92, 0.38, 0, WOOD), box(0.025, 0.05, 0.9, 1.33, 0.4, 0, WOOD)]),
   shrine: () => merge([box(1, 0.35, 1, 0, 0, 0, STONE), box(0.72, 0.3, 0.72, 0, 0.35, 0, STONE), box(0.12, 0.28, 0.12, 0.42, 0.35, 0.42, C(180, 90, 50))]),
   seat: () => merge([box(1, 0.08, 0.4, 0, 0.38, 0, STONE), box(0.12, 0.38, 0.32, 0.38, 0, 0, STONE), box(0.12, 0.38, 0.32, -0.38, 0, 0, STONE)]),
   mile: () => merge([box(0.3, 0.9, 0.22, 0, 0, 0, STONE), box(0.31, 0.18, 0.23, 0, 0.9, 0, C(190, 100, 50))]),
