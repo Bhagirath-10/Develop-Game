@@ -3,7 +3,8 @@
 # player must (test_review1.mjs clock runs, test_side_late.mjs with HONEST=1).  Reads the logs of the test runs and keeps what
 # the table already says, for the logs do not live long.
 #      python3 preview/honest_wins.py [folder of logs ...]  >  writes docs/design/23-honest-wins.md, prints the count
-# A win counts when its commit is from FROM or later and the mission's file has not changed since.
+# A win counts when its commit is from FROM or later, the mission's file has not changed since, and the log says that the robot had
+# no help ("help by the robot: none"): a log without that line (before 574b4f9, and the clock runs) proves nothing about it.
 import datetime, glob, hashlib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DOC = os.path.join(ROOT, 'docs/design/23-honest-wins.md'); FROM = '2026-12-24'
 DIRS = sys.argv[1:] or ['/tmp/gh', '/tmp/local']
@@ -81,6 +82,8 @@ def skipped(i, part):
     at = list(json.loads(t[2]).items()) + [('', int(t[1]))]; st = {x['id']: x for x in json.load(open(f'{ROOT}/game/missions/{i}.json', encoding='utf-8'))['stages']}
     acts = lambda x: any(o['type'] not in ('watch_cutscene', 'choose') and not o.get('optional') and not (o.get('params') or {}).get('switch_to') for o in st.get(x, {}).get('objectives', []))
     z = [a for (a, t0), (b, t1) in zip(at, at[1:]) if t1 - t0 <= 0 and acts(a) and (i, a) not in FINE]; return ' (0 s: ' + ', '.join(z) + ')' if z else ''
+def helped(part):          # what the robot did for him that a thumb cannot do
+    part = re.split(r'\n[^\n]*?(?:ok   |FAIL ) *\w+ \(answer', part)[0]; h = re.search(r'help by the robot: ([^\s;]+)', part); return '' if h and h[1] == 'none' else ' (help: ' + h[1] + ')' if h else ' (help not told)'
 won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):          # (a play that names no commit never takes the place of one that does)
     if i in d and row[1] == '?' and d[i][1] != '?': return
@@ -103,13 +106,13 @@ for d in DIRS:
             if h[2]: continue          # (the worktree had open changes: nobody can say what was played)
             c = git('rev-parse', h[1]).strip() or None
         env = re.search(r'^\s*EXTRA: (.*)', s, re.M); env = env[1] if env else ''; both = re.search(r'REVIEW_SIDE=(\w+)', env); plays = []
-        for x in re.finditer(r'CLOCK (\w+): (\w+) (\d+) s.*?fails (\d+)', s): plays.append((x[1], x[2] == 'passed', x[3], x[4], 'dharma.side=' + both[1] if both else ''))
+        for x in re.finditer(r'CLOCK (\w+): (\w+) (\d+) s.*?fails (\d+)', s): plays.append((x[1], x[2] == 'passed', x[3] + helped(''), x[4], 'dharma.side=' + both[1] if both else ''))
         slow = 'HONEST=1' in env or 'road skipped' in s          # (test_side_late.mjs prints the road only for the honest player)
         if slow:
             for x in re.finditer(r'(ok   |FAIL ) *(\w+) \(answer \d+([^)]*)\): (\w+) in', s):
                 part = s[x.end():x.end() + 6000]; r = re.search(r'"missionId":"%s".*?"seconds":(\d+)' % x[2], part); k = re.search(r'road skipped ([\d.]+) km', part)
                 # (FAIL with "passed": he won, and the look at the drawn faces of a scene found something; that is another list)
-                plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), (r[1] if r else '?') + (skipped(x[2], part) if x[2] in M else ''), '?', x[3]))
+                plays.append((x[2], x[4] == 'passed' and not (k and float(k[1]) > 0), (r[1] if r else '?') + (skipped(x[2], part) if x[2] in M else '') + helped(part), '?', x[3]))
         for i, ok, secs, fails, fl in plays:
             if i not in M: continue
             if slow and i in CAMP and not (c and 'the land is that of the mission' in git('show', c + ':preview/test_side_late.mjs')): continue          # (before that repair the war camps were empty fields in this test: no tents to walk round)
@@ -122,7 +125,7 @@ for i in sorted(M, key=lambda i: (M[i]['ch'], i)):
     when, c, secs, fails, sd, blob = won[i]; day = when[:10]
     if len(c) == 40: c, day = source(c)
     code = next((w for h, w, l in CODE if i in l and not has(c.strip('*'), h)), None)
-    fresh = day >= FROM and blob == M[i]['blob'] and not code and '(0 s' not in secs; (good if fresh else old).append(i); note = 'counts' if fresh else 'a stage took 0 s, it was not played' if '(0 s' in secs else 'code changed since: ' + code if day >= FROM and blob == M[i]['blob'] else 'commit not known' if day >= FROM and c == '?' else 'mission changed since' if day >= FROM else 'too old'
+    fresh = day >= FROM and blob == M[i]['blob'] and not code and '(0 s' not in secs and '(help' not in secs; (good if fresh else old).append(i); note = 'counts' if fresh else 'too old' if day < FROM else 'mission changed since' if blob != M[i]['blob'] and c != '?' else 'commit not known' if c == '?' else 'code changed since: ' + code if code else 'a stage took 0 s, it was not played' if '(0 s' in secs else 'the robot had help' if '(help: ' in secs else 'the log does not say whether the robot had help'
     if i in lost and lost[i][0] > when: note += f'; lost since ({lost[i][0]})'
     rows.append(f'| {M[i]["ch"]} | {i} | {sd} | {when} | {c} | {secs} | {fails} | {blob} | {note} |')
 head = f'''# Honest wins of the main missions
@@ -133,6 +136,7 @@ Rule before an APK is ready: every mission has an honest win on a commit of {FRO
 
 **{len(good)} of {len(M)} count.** {len(old)} are won but too old or changed since, {len(never)} were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
+Nor does one with "help" after the seconds: the robot did something for him that a thumb cannot do, or the log does not say that it did not (plays before Dec 25, 12:14, and the clock runs).
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
