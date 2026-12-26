@@ -59,7 +59,9 @@
     "loadout": [],
     "keep_loadout_after": false
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "vidura_house",
   "stages": [
     {
@@ -162,7 +164,7 @@
           "target": "npc_gandhari",
           "location": "loc_sabha_women_gallery",
           "radius_m": 5,
-          "params": {
+          "params": {"cut_to_m": 60,
             "lead_by_hand": true,
             "walk_only": true
           }
@@ -405,6 +407,11 @@
           "npc": "npc_kritavarma",
           "model": "warrior",
           "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_warn",
+          "seconds": 90
         }
       ],
       "objectives": [
@@ -436,7 +443,27 @@
           }
         }
       ],
-      "next": "the_vision"
+      "next": "the_vision",
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_warn"
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.too_late",
+            "en": "The plotters moved first.",
+            "hi": "षड्यंत्रकारी पहले चल पड़े।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_warn"
+        }
+      ]
     },
     {
       "id": "the_vision",
@@ -501,7 +528,8 @@
             ],
             "escorting": "gandhari",
             "fail_flag": "ch13.ph_kanaka_found",
-            "seen_flag": "ch13.ph_kanaka_found"
+            "seen_flag": "ch13.ph_kanaka_found",
+            "cut_to_m": 30
           }
         },
         {
@@ -512,9 +540,10 @@
             "en": "Comb and braid the queen's hair, as if you had never left.",
             "hi": "रानी के बाल सँवारो और गूँथो, जैसे तुम कभी गई ही न थीं।"
           },
+          "location": "loc_gandhari_quarters", "radius_m": 5,
           "params": {
             "activity": "braid_hair",
-            "seconds": 30,
+            "seconds": 20,
             "uses_item": "item_comb_of_ivory",
             "steady_hands_prompts": 4
           }
@@ -649,7 +678,7 @@
       "id": "c_gandhari_walk",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 5,
+      "max_distance_m": 25,
       "lines": [
         {
           "speaker": "npc_o_sharada",
@@ -1159,5 +1188,20 @@
       "kind": "design",
       "note": "Places: loc_vidura_house, loc_gandhari_quarters, loc_sabha_hall, loc_sabha_women_gallery, loc_sabha_hall_door (Hastinapura, existing). loc_sabha_side_chamber = a small council room off the servants' passage on the west side of poi sabha_hall."
     }
-  ]
+  ],
+  "fail_tips": {
+    "too_late": {
+      "en": "Go straight to Satyaki.",
+      "hi": "सीधे सात्यकि के पास जाओ।"
+    },
+    "seen_following": {
+      "en": "Keep the tray up. Stay back.",
+      "hi": "थाली ऊपर रखो। पीछे रहो।"
+    },
+    "seen_door": {
+      "en": "Wait for the doorkeeper to turn.",
+      "hi": "द्वारपाल के मुड़ने की प्रतीक्षा करो।"
+    }
+  },
+  "est_minutes": 8
 }

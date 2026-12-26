@@ -1,0 +1,10 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "camp_turn",
+   "file": "test_camp_turn.mjs",
+   "env": {}
+  }
+ ]
+}
