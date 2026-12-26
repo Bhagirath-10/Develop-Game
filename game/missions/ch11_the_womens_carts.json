@@ -300,6 +300,7 @@
           "location": "loc_kaurava_cattle_camp",
           "radius_m": 5,
           "params": {
+            "after": "what_to_say",
             "seconds": 20,
             "activity": "help_board"
           }

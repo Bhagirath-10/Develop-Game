@@ -524,6 +524,28 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "supratika"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "supratika",
+          "npc": "npc_elephant_supratika",
+          "model": "war_elephant_supratika_dead",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "despawn",
+          "id": "bhagadatta"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhagadatta",
+          "npc": "npc_bhagadatta",
+          "model": "king_old_dead",
+          "location": "loc_field_middle"
+        },
+        {
           "do": "set_npc_task",
           "id": "obj_axe_captain",
           "task": "flee"
@@ -577,18 +599,6 @@
           "show_blip": false,
           "params": {
             "conversation": "c_arjuna"
-          }
-        },
-        {
-          "id": "cover",
-          "type": "survive",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_k.o.cover",
-            "en": "The elephant dies. Keep your men behind the shields.",
-            "hi": "हाथी मर रहा है। अपने आदमियों को ढालों के पीछे रखो।"
-          },
-          "params": {
-            "seconds": 20
           }
         },
         {
@@ -980,6 +990,8 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "supratika",
+          "view_m": 8,
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_elephant_screen_k.c_arjuna.3",

@@ -1471,7 +1471,7 @@ export class Game {
       // nobody talks to a man on the ground, or to one who fights him or runs from him (unless the objective is to talk to him)
       const want = this.wantsTalk(n, wanted);
       if (n.dead || (!want && n.down) || (!want && (LYING.test(n.model || '') || n.task === 'sleep' || n.task === 'fight_player' || n.task === 'flee' || this.sys.isFoe(n)))) continue;
-      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? 1.5 : 0);
+      const score = d + (1 - fwd.dot(to.normalize())) * 0.8 - (want ? max + 2 : 0);          // (whom the goal names comes first wherever he stands in reach: with 1.5 m one had to turn round to a man who follows behind)
       if (score < bs) { bs = score; best = n; }
     }
     return best;

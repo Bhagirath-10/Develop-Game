@@ -240,6 +240,9 @@ export function plainProp(model, hc) {
   }
   const P = []; P.flames = [];
   for (const [x, z] of places(k.n, k.gap)) S[k.shape](P, x, z);
+  // (parts made by the houses' maker may carry the mark of their stuff, cloth or lime, which this plain cloth of colours does not know: some with and some
+  // without it do not become one body, and the king's tent of ch05 stopped the game)
+  for (const q of P) if (q.attributes.stuff) q.deleteAttribute('stuff');
   const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = m.receiveShadow = true; g.add(m); for (const q of P) q.dispose();
   if (/^beacon/.test(model)) g.userData.unlit = [];          // (dark until an arrow lights it: systems.js setupPieces)
   for (const [x, y, z, h] of P.flames) { const f = makeFlame(h); f.position.set(x, y, z); if (g.userData.unlit) { g.userData.unlit.push(burns(f, 'fire')); continue; } g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }

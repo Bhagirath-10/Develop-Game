@@ -28,6 +28,7 @@ const STAYS = {
 // his own son passed, Abhimanyu beside those who came for his body, Shishupala at the crowning)
 const DEAD = {
   ch09_the_first_honour: { the_son: ['shishupala'] },
+  ch14_the_eighth_day_p: { the_turn: ['iravan'] },
   ch14_the_first_morning_k: { sunset: ['shveta', 'uttara'] }, ch14_the_first_morning_p: { sunset: ['shveta', 'uttara'] },
   ch15_the_elephant_screen_p: { elephant: ['satyajit'] },
   ch15_outside_the_wheel_k: { dusk: ['abhimanyu'] }, ch15_outside_the_wheel_p: { pinned: ['abhimanyu', 'sumitra'] },
@@ -36,6 +37,8 @@ const DEAD = {
 };
 // who has fallen and stays where he fell: from this stage on he lies there by his model (acting_rules.js), not only for the seconds of a line
 const LIE = {
+  ch15_the_elephant_screen_k: { arjuna: ['bhagadatta', 'supratika'] }, ch15_the_elephant_screen_p: { arjuna: ['bhagadatta', 'supratika'] },
+  ch15_the_night_of_torches: { the_dart: ['ghatotkacha'] },
   ch16_the_sunken_wheel: { take_home: ['karna'] },
   ch16_the_search_at_the_lake_p: { after: ['duryodhana'] },
 };
