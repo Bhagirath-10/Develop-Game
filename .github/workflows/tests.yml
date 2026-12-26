@@ -168,6 +168,7 @@ jobs:
           node test_device.mjs
           node test_by_reading.mjs
           node test_apart.mjs
+          node test_goods_ground.mjs
           node test_asides.mjs
           node test_carry_cut.mjs
           node test_arrow_bed.mjs
