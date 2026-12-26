@@ -16,9 +16,9 @@ const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive
 globalThis.window ??= globalThis; globalThis.self ??= globalThis; globalThis.location ??= { search: '', href: 'http://x/' }; globalThis.addEventListener ??= () => {}; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.document ??= { hidden: false, body: any, head: any, documentElement: { lang: 'en' }, createElement: () => ({ getContext: () => any, style: {} }), createElementNS: () => any, getElementById: () => null, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 fs.mkdirSync(path.dirname(out), { recursive: true });
-await build({ stdin: { contents: "export { plainKind } from './src/game/prop_plain.js'; export { roleOf, underWay } from './src/game/acting_rules.js'; export { ACTS } from './src/game/acting_acts.js'; export { folkOf } from './src/game/folk_groups.js';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text', '.glsl': 'text' }, outfile: out, logLevel: 'error' });
+await build({ stdin: { contents: "export { plainKind } from './src/game/prop_plain.js'; export { roleOf, underWay } from './src/game/acting_rules.js'; export { ACTS } from './src/game/acting_acts.js'; export { folkOf, Folk } from './src/game/folk_groups.js'; export { Vector3 } from 'three';", resolveDir: HERE }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text', '.glsl': 'text' }, outfile: out, logLevel: 'error' });
 let M; try { M = await import(out); } finally { fs.rmSync(out, { force: true }); }
-const { plainKind, roleOf, folkOf, underWay, ACTS } = M;
+const { plainKind, roleOf, folkOf, underWay, ACTS, Folk, Vector3 } = M;
 // places the player goes to or looks at, no thing: he builds, marks or finds there (the mark and the metres show them); what
 // "look_point" and "lake_clear_spot" name is the river and the lake themselves, "barley_fields_edge" the field's edge he beats out
 const PLACE = /^(clue_marker_group|look_point|cairn_spot|path_fork|lake_clear_spot|barley_fields_edge)/;
@@ -35,7 +35,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), name = f.slice(0, -5); if (!m.stages) continue;
   const acts = []; const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.do) acts.push(o); Object.values(o).forEach(walk); } }; walk(m);
   const props = acts.filter((a) => a.do === 'spawn_prop'), people = acts.filter((a) => a.do === 'spawn_npc'), bare = (t) => t.replace(/^obj_/, '');
-  for (const a of people) if (/(^|_)lying(_|$)/.test(a.model || '')) { nLie++; const r = roleOf(a.model, a.id, a.npc); if (r.act !== 'lie' || r.mount) sits.push(`${name}/${a.id} ${a.model} ${r.act} ${r.mount || ''}`); }
+  for (const a of people) if (/(^|_)lying(_|$)/.test(a.model || '')) { nLie++; const r = roleOf(a.model, a.id, a.npc); if ((ACTS[r.act] || {}).ground !== 'lie' || r.mount)          /* (asleep, hurt or dead) */  sits.push(`${name}/${a.id} ${a.model} ${r.act} ${r.mount || ''}`); }
   for (const s of m.stages) {
     const way = (a, n) => { if (!a) return; const r = roleOf(a.model, a.id, a.npc), D = ACTS[r.act]; if (r.animal || r.mount || r.crowd) return; nLed++; if (D && D.ground && !/^(wounded|lie)$/.test(r.act) && !underWay(n, r.act)) down.push(`${name}/${s.id}/${a.id} ${a.model}: ${r.act}`); };
     const one = (id) => people.find((a) => a.id === id) || people.find((a) => a.npc === id);
@@ -53,4 +53,14 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   }
 }
 say('every thing a goal names is drawn', unseen, nThings); say('who or what is to be carried is there and can be carried', empty, nCarry); say('the hero can stand where somebody is lifted and laid down', deep, nPlaces); say('who is led or follows stands at a halt', down, nLed); say('who lies there lies', sits, nLie);
+// those who reached for the gifts are sent on into a line: from their half ring, wherever he stood when they came, nobody walks through another
+const through = []; for (let a = 0; a < 24; a++) {
+  const V = (x, z) => new Vector3(x, 0, z), h = a / 12 * Math.PI, hero = V(Math.sin(h) * 9, Math.cos(h) * 9), npcs = new Map(), props = new Map(); let k = 0, least = 9, who = '';
+  const g = { npcs, props, heroF0: () => hero, free: (v) => v, onGround: (v) => v, despawnNpc() {}, runner: null, spawnNpc: (q) => { const id = 'n' + ++k; npcs.set(id, { id, model: q.model, pos: V(0, 0), obj: { rotation: {} }, yaw: 0, speed: 0 }); return id; } };
+  const F = new Folk({ g, pickups: [], isFoe: () => false, moveThing: (n, p) => n.pos.copy(p), step: (n, to, dt, v, stop) => { const d = to.clone().sub(n.pos).setY(0), l = d.length() - stop; if (l > 1e-3) { n.pos.addScaledVector(d.normalize(), Math.min(l, v * dt)); n.speed = v; } } });
+  const p = { id: 'p', model: 'gift_crowd_x5', pos: V(0, 0) }; props.set('p', p); F.add(p); const N = [...npcs.values()];
+  for (let i = 0; i < 1500; i++) { if (i > 30 && p.pos.z < 36) p.pos.z += 1.4 / 30; F.tick(); for (const n of N) F.task(n, hero, 1 / 30); N.forEach((x, i) => N.slice(0, i).forEach((y, j) => { const d = x.pos.distanceTo(y.pos); if (d < least) { least = d; who = `${j + 1} and ${i + 1}`; } })); }
+  if (N.length !== 5 || least < 0.5) through.push(`he at ${a * 15} degrees: ${who}, ${least.toFixed(2)} m`);
+}
+say('those who are sent into a line do not walk through each other', through, 24);
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

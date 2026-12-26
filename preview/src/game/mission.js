@@ -1465,7 +1465,7 @@ export class MissionRunner {
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
     const keep = passed ? (ctx.def.cleanup?.despawn_mission_entities === false ? null : new Set(ctx.def.cleanup?.keep || [])) : new Set();
     // (a passed mission's people walk off where the player sees them: comings.js; a failed one's go at once, the fail card is up)
-    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : despawnEntity(e, this.hub)); }
+    for (const e of ctx.cleanup) if (!keep || !keep.has(e.localId)) { if (keep) (passed && e.kind === 'npc' && this.hub.npcs.retire ? this.hub.npcs.retire(e.entityId) : passed && e.kind === 'prop' && this.hub.world.rests && this.hub.world.rests(e.entityId) || despawnEntity(e, this.hub)); }
     if (!passed) for (const e of ctx.past) despawnEntity(e, this.hub);
     if (!passed && this.startCp) ctx.restoreCheckpoint(this.startCp);
     if (passed && ctx.def.player && !ctx.def.player.keep_loadout_after) for (const i of ctx.def.player.loadout || []) this.hub.inventory.take(i, 1);

@@ -381,6 +381,56 @@
         },
         {
           "do": "spawn_npc",
+          "id": "fallen_k1",
+          "npc": "npc_s_padati",
+          "model": "kaurava_soldier_dead_lying",
+          "faces": "fallen_k2",
+          "location": "loc_flank_fallen_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fallen_p1",
+          "npc": "npc_s_padati",
+          "model": "pandava_soldier_dead_lying",
+          "faces": "looter",
+          "location": "loc_flank_fallen_2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fallen_k2",
+          "npc": "npc_s_padati",
+          "model": "magadha_soldier_dead_lying",
+          "faces": "fallen_k1",
+          "location": "loc_flank_fallen_3"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fallen_p2",
+          "npc": "npc_s_padati",
+          "model": "panchala_soldier_dead_lying",
+          "faces": "fallen_p1",
+          "location": "loc_flank_fallen_4"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "fallen_covered",
+          "model": "dead_covered_x3",
+          "location": "loc_flank_covered"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "way_covered",
+          "model": "dead_covered_x3",
+          "location": "loc_flank_way_covered"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "way_wreck",
+          "model": "broken_chariot",
+          "location": "loc_flank_way_wreck"
+        },
+        {
+          "do": "spawn_npc",
           "id": "guards",
           "npc": "npc_s_palace_guard",
           "model": "guards_x2",
