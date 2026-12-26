@@ -771,6 +771,14 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "shveta"
+        },
+        {
+          "do": "despawn",
+          "id": "uttara"
+        },
+        {
           "do": "set_time",
           "hour": 18
         },

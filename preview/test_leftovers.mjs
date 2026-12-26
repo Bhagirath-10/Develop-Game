@@ -24,6 +24,16 @@ const STAYS = {
   'ch15_the_elephant_screen_k/bhima': [['obj_axe_captain'], 'the same fight round the elephant'],
   'ch16_the_arrow_carrier_k/cart_fire': [['pandava_skirmish'], 'the same battle, at the carts'],
 };
+// whose death the mission has told: he does not stand there in this stage, nor later (Drona stood beside the player while the fire of
+// his own son passed, Abhimanyu beside those who came for his body, Shishupala at the crowning)
+const DEAD = {
+  ch09_the_first_honour: { the_son: ['shishupala'] },
+  ch14_the_first_morning_k: { sunset: ['shveta', 'uttara'] }, ch14_the_first_morning_p: { sunset: ['shveta', 'uttara'] },
+  ch15_the_elephant_screen_p: { elephant: ['satyajit'] },
+  ch15_outside_the_wheel_k: { dusk: ['abhimanyu'] }, ch15_outside_the_wheel_p: { pinned: ['abhimanyu'] },
+  ch15_ashvatthama_is_dead_k: { ride: ['drupada', 'virata'], narayana: ['drona'] }, ch15_ashvatthama_is_dead_p: { elephant: ['drupada', 'virata'], narayana: ['drona'] },
+  ch16_the_search_at_the_lake_k: { the_rout: ['shalya'] }, ch16_the_search_at_the_lake_p: { shalya_duel: ['shalya'] },
+};
 const HOLDS = new Set(['defend', 'survive']), ORDERS = new Set(['spawn_npc', 'despawn', 'set_npc_task']);
 const P = (o, k) => (o.params || {})[k], list = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
@@ -39,7 +49,7 @@ const manOf = (c, target) => { const s = new Set(c.entitiesFor(target)); for (co
 const menOf = (c, o) => [...new Set([o.target, ...list(P(o, 'group')).filter((x) => typeof x === 'string')].filter(Boolean).flatMap((t) => manOf(c, t)))];          // (systems.js defeatEntities)
 const named = (c, stage) => new Set((stage.objectives || []).flatMap((o) => [...(o.type === 'defeat' ? menOf(c, o) : []), ...['attackers', 'threat'].filter((k) => typeof P(o, k) === 'string').flatMap((k) => manOf(c, P(o, k)))]));
 
-export function leftovers(def) {
+export function leftovers(def, each) {
   const stages = new Map((def.stages || []).map((s) => [s.id, s])), talks = new Map((def.dialogue || []).map((d) => [d.id, d])), found = new Map(), seen = new Set(); let ways = 0;
   const todo = [{ id: def.start_stage || def.stages[0].id, men: [], task: [], n: 0 }];
   while (todo.length) {
@@ -49,6 +59,7 @@ export function leftovers(def) {
     const act = (a) => { if (!a || !ORDERS.has(a.do)) return; ACTIONS[a.do](a, c); for (const t of task.values()) if (!t.since) t.since = S.id; };
     for (const a of stage.on_enter || []) act(a);
     const goals = stage.objectives || [];
+    if (each) each(S.id, c.cleanup.filter((e) => task.has(e.entityId)).map((e) => e.localId));
     // a goal over more than one man gives them the order to fight, where none of them has it (mission_twists.js reinforce)
     for (const o of goals) if (o.type === 'defeat' && !P(o, 'champion') && !P(o, 'scare_only') && (o.count || 1) > 1) { const m = menOf(c, o).filter((e) => task.has(e.entityId)); if (m.length && !m.some((e) => task.get(e.entityId).task === 'fight_player')) for (const e of m) if (!task.get(e.entityId).task) task.set(e.entityId, { task: 'fight_player', since: S.id }); }
     if (goals.some((o) => HOLDS.has(o.type))) {
@@ -83,7 +94,10 @@ let n = 0, bad = 0, holds = 0; const used = new Set(), ok = (yes, text) => { n++
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); if (!m.stages) continue;
   holds += m.stages.filter((s) => (s.objectives || []).some((o) => HOLDS.has(o.type))).length;
-  for (const [at, men] of leftovers(m)) { const stay = (STAYS[at] || [[]])[0]; for (const w of stay) if (men.has(w)) used.add(at + ' ' + w); const who = [...men].filter(([w]) => !stay.includes(w)); ok(!who.length, `${at}: ${who.map(([w, s]) => `${w} (of ${s})`).join(', ')} may still be there and is sent at the player; "despawn", or "set_npc_task" "flee" where he is in sight`); }
+  const T = DEAD[m.id] || {}, order = m.stages.map((x) => x.id), stand = new Set(), saw = new Set();
+  const left = leftovers(m, (id, men) => { for (const w of men) saw.add(w); for (const [from, who] of Object.entries(T)) if (order.indexOf(id) >= order.indexOf(from)) for (const w of who) if (men.includes(w)) stand.add(`${id}: ${w}`); });
+  for (const [from, who] of Object.entries(T)) { ok(order.includes(from), `${m.id}: no stage ${from}`); for (const w of who) { ok(saw.has(w), `${m.id}: ${w} of the list DEAD is not in it any more`); const at = [...stand].filter((x) => x.endsWith(': ' + w)).map((x) => x.split(':')[0]); ok(!at.length, `${m.id}: ${w} is dead since before ${from} and stands there in ${at.join(', ')}`); } }
+  for (const [at, men] of left) { const stay = (STAYS[at] || [[]])[0]; for (const w of stay) if (men.has(w)) used.add(at + ' ' + w); const who = [...men].filter(([w]) => !stay.includes(w)); ok(!who.length, `${at}: ${who.map(([w, s]) => `${w} (of ${s})`).join(', ')} may still be there and is sent at the player; "despawn", or "set_npc_task" "flee" where he is in sight`); }
 }
 for (const [at, [men]] of Object.entries(STAYS)) for (const w of men) ok(used.has(at + ' ' + w), `${at}: ${w} is in the list STAYS and is not there any more: take him out`);
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks, ${holds} stages that are to be held`); process.exit(bad ? 1 : 0);

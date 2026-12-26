@@ -485,6 +485,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "abhimanyu"
+        },
+        {
           "do": "set_time",
           "hour": 18
         },

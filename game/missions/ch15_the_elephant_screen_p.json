@@ -233,6 +233,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "satyajit"
+        },
+        {
           "do": "set_npc_task",
           "id": "drona_wave",
           "task": "flee"

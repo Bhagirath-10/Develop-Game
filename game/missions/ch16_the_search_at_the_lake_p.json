@@ -200,6 +200,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
           "do": "spawn_npc",
           "id": "obj_madra_champion",
           "npc": "npc_x_madra_champion",

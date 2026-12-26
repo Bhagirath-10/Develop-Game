@@ -352,6 +352,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "abhimanyu"
+        },
+        {
           "do": "spawn_npc",
           "id": "obj_pinned_archer",
           "npc": "npc_x_pinned_archer",

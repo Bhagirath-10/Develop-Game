@@ -170,6 +170,12 @@
     {
       "id": "the_rout",
       "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "shalya"
+        }
+      ],
       "objectives": [
         {
           "id": "rout",
