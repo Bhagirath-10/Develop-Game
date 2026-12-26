@@ -70,6 +70,15 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "tail_seen": {
+      "key": "m.ch12_thirteen_days.tip.tail_seen",
+      "en": "Stay back. Stop at the stalls when he turns.",
+      "hi": "पीछे रहो। वह मुड़े तो दुकानों पर रुको।"
+    },
+    "tail_lost": { "key": "m.ch12_thirteen_days.tip.tail_lost", "en": "Keep him in sight.", "hi": "उसे नज़र में रखो।" },
+    "back_seen": { "key": "m.ch12_thirteen_days.tip.back_seen", "en": "Use the garden wall for cover.", "hi": "बग़ीचे की दीवार की ओट लो।" }
+  },
   "replay": {
     "allowed": true
   },
@@ -189,8 +198,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_thirteen_days.o.to_garden",
-            "en": "A stranger with the dust of the Kuru road on him is asking the cooks about the sairandhri. Reach Malini in the herb garden without him seeing the queen's woman go to her.",
-            "hi": "कुरु मार्ग की धूल से सना एक अजनबी रसोइयों से सैरंध्री के बारे में पूछ रहा है। रानी की स्त्री को उसके पास जाते देखे बिना बूटियों की वाटिका में मालिनी तक पहुँचो।"
+            "en": "Reach Malini unseen by the stranger.",
+            "hi": "अजनबी से छिपकर मालिनी तक पहुँचो।"
           },
           "location": "loc_virata_kitchen_garden",
           "radius_m": 6,
@@ -204,19 +213,45 @@
           }
         }
       ],
+      "fail": [],
+      "next": [{ "if": { "type": "flag", "flag": "ch12.td_seen", "equals": true }, "goto": "stranger_tail" }, { "goto": "malini" }]
+    },
+    {
+      "id": "stranger_tail",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "stranger", "task": "walk_to", "location": "loc_virata_east_gate" },
+        { "do": "play_dialogue", "conversation": "c_tail" }
+      ],
+      "objectives": [
+        {
+          "id": "tail_stranger",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.tail_stranger",
+            "en": "He saw you. Follow him: where does he go?",
+            "hi": "उसने देख लिया। पीछा करो: वह कहाँ जाता है?"
+          },
+          "target": "npc_x_kuru_stranger",
+          "location": "loc_virata_east_gate",
+          "radius_m": 10,
+          "params": { "min_gap_m": 10, "max_gap_m": 70, "detect_meter_s": 2.5, "seen_flag": "ch12.td_tail_seen", "lost_flag": "ch12.td_tail_lost", "cut_to_m": 40 }
+        }
+      ],
       "fail": [
         {
-          "id": "seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.td_seen",
-            "equals": true
-          },
+          "id": "tail_seen",
+          "when": { "type": "flag", "flag": "ch12.td_tail_seen", "equals": true },
           "reason": {
-            "key": "m.ch12_thirteen_days.f.seen",
-            "en": "The stranger saw the queen's own woman walk straight to the sairandhri. Duryodhana's spies will carry that home.",
-            "hi": "अजनबी ने रानी की अपनी स्त्री को सीधे सैरंध्री के पास जाते देख लिया। दुर्योधन के गुप्तचर यह बात घर ले जाएँगे।"
+            "key": "m.ch12_thirteen_days.f.tail_seen",
+            "en": "He saw you twice. Now he will ask the queen.",
+            "hi": "उसने दो बार देखा। अब वह रानी से पूछेगा।"
           }
+        },
+        {
+          "id": "tail_lost",
+          "when": { "type": "flag", "flag": "ch12.td_tail_lost", "equals": true },
+          "reason": { "key": "m.ch12_thirteen_days.f.tail_lost", "en": "You lost him in the market.", "hi": "तुमने उसे बाज़ार में खो दिया।" }
         }
       ],
       "next": "malini"
@@ -233,6 +268,7 @@
             "en": "Give her the queen's message.",
             "hi": "उसे रानी का संदेश दो।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "npc_draupadi",
           "location": "loc_virata_kitchen_garden",
           "radius_m": 3
@@ -251,6 +287,36 @@
           }
         }
       ],
+      "next": "the_return"
+    },
+    {
+      "id": "the_return",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "return_watch", "npc": "npc_x_kuru_stranger_friend", "model": "traveller", "location": "loc_sudeshna_quarters" },
+        { "do": "set_npc_task", "id": "return_watch", "task": "stand_guard" }
+      ],
+      "objectives": [
+        {
+          "id": "back_unseen",
+          "type": "reach_unseen",
+          "hud": { "key": "m.ch12_thirteen_days.o.back_unseen", "en": "His friend watches the queen's door. Get in unseen.", "hi": "उसका साथी रानी के द्वार पर है। छिपकर अंदर जाओ।" },
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 5,
+          "params": { "watchers": ["return_watch"], "detect_meter_s": 2.2, "seen_flag": "ch12.td_back_seen" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "back_seen",
+          "when": { "type": "flag", "flag": "ch12.td_back_seen", "equals": true },
+          "reason": {
+            "key": "m.ch12_thirteen_days.f.back_seen",
+            "en": "The Kuru man's friend saw you come from Malini.",
+            "hi": "कुरु आदमी के साथी ने तुम्हें मालिनी से आते देखा।"
+          }
+        }
+      ],
       "next": "back"
     },
     {
@@ -258,14 +324,13 @@
       "objectives": [
         {
           "id": "to_queen",
-          "type": "go_to",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch12_thirteen_days.o.to_queen",
             "en": "Take the answer back to the queen.",
             "hi": "उत्तर रानी तक ले जाओ।"
           },
-          "location": "loc_sudeshna_quarters",
-          "radius_m": 6
+          "target": "npc_sudeshna"
         },
         {
           "id": "tell_queen",
@@ -512,6 +577,22 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_tail",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_tail.1",
+            "en": "Let him walk. Where a spy goes tells more than he asks.",
+            "hi": "उसे चलने दो। जासूस कहाँ जाता है, बहुत बताता है।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -557,6 +638,15 @@
           }
         ]
       }
+    },
+    {
+      "id": "never_seen",
+      "text": {
+        "key": "m.ch12_thirteen_days.medal.never_seen",
+        "en": "Reach Malini without the stranger seeing you.",
+        "hi": "अजनबी के देखे बिना मालिनी तक पहुँचो।"
+      },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch12.td_seen", "equals": true }] }
     }
   ],
   "rewards": {
@@ -597,6 +687,10 @@
     {
       "kind": "fact",
       "note": "After Kichaka's death Duryodhana's spies search the kingdoms for the Pandavas and bring home the news of Kichaka's killing by night, which tells Duryodhana that Bhima is in Matsya (Virata Parva, the return of the spies; see ch12_the_spies_return). The stranger at the kitchen is one of them (our invention)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: being seen by the Kuru stranger turns into a tail to the east gate; his friend watches the way back. Our invention."
     }
   ]
 }
