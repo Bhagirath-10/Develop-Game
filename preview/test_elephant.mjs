@@ -24,6 +24,7 @@ const PARTS = (process.env.ELEPHANT_PARTS || 'mount,feet,charge,mood,place,rules
 const MODELS = process.env.ELEPHANT_MODELS || '/home/user/helpers/animal_models', FIELD = (process.env.ELEPHANT_AT || '9.35,10.45').split(',').map(Number);
 const own = fs.existsSync(path.join(MODELS, 'catalogue.json')) ? JSON.parse(fs.readFileSync(path.join(MODELS, 'catalogue.json'))).animals : [];
 let failed = 0; const report = { started: new Date().toISOString(), parts: PARTS, checks: [], errors: [] };
+const KEEPER_S = 8;
 const check = (what, ok, d) => { report.checks.push({ what, ok: !!ok, d }); if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${d !== undefined ? ' ' + JSON.stringify(d).slice(0, 700) : ''}`); };
 const info = (what, d) => console.log(`INFO ${what} ${JSON.stringify(d).slice(0, 1500)}`);
 const server = await serve(Number(process.env.PORT || 0)), base = `http://127.0.0.1:${server.address().port}`;
@@ -66,7 +67,7 @@ async function open(query = '', W = 800) {
     // the hero stands still between the steps of ride(): the page draws, but his time does not run (window.go: it runs)
     for (const k of ['move', 'update']) { const f = h[k].bind(h); h[k] = (dt, r) => f(window.go || window.step ? dt : 0, r); } }); console.log(`  open in ${Date.now() - t0} ms`); return P;
 }
-const field = async (P, deg = 0) => { await P.go(...FIELD, deg); await P.E(([a, b]) => { const l = window.__preview.land; return l && l.ready ? l.ready(a, b).then(() => 1) : 0; }, FIELD); await P.go(...FIELD, deg); await P.frames(3); const ok = await P.E(() => window.__preview.hero.elephant.put()); if (!ok) check('the elephant is there', false, await P.S()); return ok; };
+const field = async (P, deg = 0) => { await P.go(...FIELD, deg); await P.E(([a, b]) => { const l = window.__preview.land; return l && l.ready ? l.ready(a, b).then(() => 1) : 0; }, FIELD); await P.go(...FIELD, deg); await P.frames(3); const ok = await P.E(async () => { const r = await window.__preview.hero.elephant.put(); window.stoodAt = performance.now(); return r; }); if (!ok) check('the elephant is there', false, await P.S()); return ok; };
 const buttons = () => [...document.querySelectorAll('.hc-touch button, .hc-touch .hc-b, .hc-touch [data-hc]')].filter((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.05 && r.width > 8; }).map((b) => { const r = b.getBoundingClientRect(); return { t: (b.textContent || b.getAttribute('aria-label') || '').trim(), x: r.left, y: r.top, w: r.width, h: r.height, wide: b.scrollWidth - b.clientWidth }; });
 
 const RUN = {
@@ -122,7 +123,11 @@ const RUN = {
   },
   async mount() {
     const P = await open(); await field(P); await P.E(() => window.__preview.hero.elephant.beside(1)); await P.frames(12);
-    let s = await P.S(); check('he stands there with his keeper', s.there && s.keeper && s.keeper.loaded && s.near, s); await P.look(-2.3); await P.shot('stand');
+    // the keeper's body is ready a moment after the elephant stands.  In play both are set down out of the picture as he comes within 170 m of
+    // the place (SEEN; a gallop is 12 m a second), so some seconds are not seen there.  The test waits for him, KEEPER_S at most, and says how long it was
+    await P.page.waitForFunction((ms) => { const E = window.__preview.hero._h.elephants.E; return (E && E.keeper && E.keeper.loaded) || performance.now() - window.stoodAt > ms; }, KEEPER_S * 1000, { timeout: 240000 }); await P.frames(1);
+    const late = await P.E(() => { const E = window.__preview.hero._h.elephants.E, n = E && E.keeper; return n && n.loaded ? Math.max(0, Math.round(n.loadedAt - window.stoodAt)) : null; });
+    let s = await P.S(); check(`he stands there with his keeper (${late === null ? 'the keeper was not there' : `the keeper ${late} ms after him`}, at most ${KEEPER_S} s)`, s.there && s.keeper && s.keeper.loaded && late !== null && late <= KEEPER_S * 1000 && s.near, s); await P.look(-2.3); await P.shot('stand');
     // the ground of the place comes after him (a slow phone): he is put on it
     for (const d of [-3, 3]) { await P.E((v) => { const h = window.__preview.hero._h, x = h.elephants.E.x; x.pos.y = h.world.heightAt(x.pos, false) + v; }, d); await P.ride(1); s = await P.S(); check(`${d} m off the ground, he is put on it, and he can climb on`, s.near && await P.E(() => { const h = window.__preview.hero._h, x = h.elephants.E.x; return Math.abs(x.pos.y - h.world.heightAt(x.pos, false)) < 0.1; }), s); }
     const pr = await P.E(() => { const h = window.__preview.hero._h; return { act: h.contextAction(), L: buttonsOf(h) }; function buttonsOf(x) { return x.ui.meaning; } }); check('the button says so', pr.act === 'ride_elephant', pr);
