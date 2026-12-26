@@ -450,7 +450,7 @@
       "on_enter": [
         { "do": "set_npc_task", "id": "rider", "task": "fight_player" },
         { "do": "set_npc_task", "id": "grooms", "task": "fight_player" },
-        { "do": "start_timer", "timer": "rider_catch", "seconds": 110 },
+        { "do": "start_timer", "timer": "rider_catch", "seconds": 115 },
         { "do": "play_dialogue", "conversation": "c_rider_wakes" },
         {
           "do": "show_hint",
