@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch18_the_turning_of_the_su",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_the_turning_of_the_sun:0:chapter=18/ch15_the_elephant_screen_p:0:chapter=15,dharma.side=pandava/ch12_the_northern_raid:0:chapter=12",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
