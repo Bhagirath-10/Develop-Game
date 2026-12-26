@@ -1,0 +1,1399 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_patti_drill",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_patti_drill.title",
+    "en": "Ten Men, One Drum",
+    "hi": "दस आदमी, एक नगाड़ा"
+  },
+  "summary": {
+    "key": "m.side_job_patti_drill.summary",
+    "en": "Suketu gives you ten men from two peoples. They cannot turn left together.",
+    "hi": "सुकेतु तुम्हें दो जनपदों के दस आदमी देता है। वे साथ मिलकर बाएँ भी नहीं मुड़ सकते।"
+  },
+  "kingdom": "pandava",
+  "tags": [
+    "job",
+    "before_the_war",
+    "upaplavya",
+    "drill",
+    "choice",
+    "repeatable"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_drill_drum",
+    "blip": {
+      "icon": "job",
+      "letter": "D",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 13
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": true,
+    "cooldown_hours": 20,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_suketu",
+    "location": "loc_drill_drum",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "ground",
+  "stages": [
+    {
+      "id": "ground",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "farmer",
+          "npc": "npc_x_young_farmer",
+          "model": "farmer_young",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "matsya",
+          "npc": "npc_x_matsya_archer",
+          "model": "archer",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala",
+          "npc": "npc_x_panchala_spearman",
+          "model": "spearman",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_4",
+          "npc": "npc_s_padati",
+          "model": "padati_young",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "man_5",
+          "npc": "npc_s_padati",
+          "model": "padati_old",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drum",
+          "npc": "npc_s_drummer",
+          "model": "drummer",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "tents",
+          "model": "camp_tent_x4",
+          "location": "loc_drill_tents"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "stacks",
+          "model": "weapon_stack_x4",
+          "location": "loc_drill_weapons"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "standard",
+          "model": "patti_standard",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "far_post",
+          "model": "drill_post",
+          "location": "loc_parade_ground_far"
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.drill.slow_today",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "job.drill.beaten",
+          "value": false
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.to",
+            "en": "Go to the drum.",
+            "hi": "नगाड़े के पास जाओ।"
+          },
+          "location": "loc_drill_drum",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.drill.turn",
+            "equals": "archers"
+          },
+          "goto": "arch_meet"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.drill.turn",
+            "equals": "quarrel"
+          },
+          "goto": "quarrel_meet"
+        },
+        {
+          "goto": "meet"
+        }
+      ]
+    },
+    {
+      "id": "meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_drill_drum"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "captain",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.captain",
+            "en": "Speak with Suketu.",
+            "hi": "सुकेतु से बात करो।"
+          },
+          "target": "npc_o_suketu",
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "calls"
+    },
+    {
+      "id": "calls",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "drum",
+          "act": "drum"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "learn",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.learn",
+            "en": "Learn the calls of the drum.",
+            "hi": "नगाड़े की बोली सीखो।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "words": [
+              "low",
+              "high",
+              "ready",
+              "north",
+              "drive",
+              "cross",
+              "home"
+            ],
+            "mistakes_counter": "missed_calls",
+            "max_mistakes": 4
+          }
+        }
+      ],
+      "next": "run"
+    },
+    {
+      "id": "run",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "walk_to",
+          "location": "loc_parade_ground_far"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "walk_to",
+          "location": "loc_parade_ground_far"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_run"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_patti_drill.hint.last",
+            "en": "Stay with the last man.",
+            "hi": "सबसे पीछे वाले के साथ रहो।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "last_man",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.last_man",
+            "en": "Bring the last man to the far post.",
+            "hi": "पिछड़े आदमी को दूसरे खंभे तक लाओ।"
+          },
+          "target": "npc_x_young_farmer",
+          "location": "loc_parade_ground_far",
+          "radius_m": 9
+        }
+      ],
+      "next": "slow"
+    },
+    {
+      "id": "slow",
+      "objectives": [
+        {
+          "id": "place",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.place",
+            "en": "Where does he stand in your line?",
+            "hi": "वह तुम्हारी पंक्ति में कहाँ खड़ा हो?"
+          },
+          "target": "npc_x_young_farmer",
+          "params": {
+            "conversation": "c_slow"
+          }
+        }
+      ],
+      "next": "mock"
+    },
+    {
+      "id": "mock",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "foe_a",
+          "npc": "npc_x_panchala_wrestler",
+          "model": "levy_staff_heavy",
+          "location": "loc_parade_ground_far"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "foe_b",
+          "npc": "npc_x_matsya_guard",
+          "model": "levy_staff",
+          "location": "loc_parade_ground_far"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "foe_a",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "foe_b",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_mock"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.hold",
+            "en": "Hold the post. Flat of the blade only.",
+            "hi": "खंभा थामे रहो। सिर्फ़ तलवार की चपटी ओर।"
+          },
+          "target": "npc_x_panchala_wrestler",
+          "count": 2,
+          "params": {
+            "group": [
+              "npc_x_panchala_wrestler",
+              "npc_x_matsya_guard"
+            ],
+            "nonlethal": true
+          }
+        }
+      ],
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "objectives": [
+        {
+          "id": "back",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.back",
+            "en": "Report to Suketu.",
+            "hi": "सुकेतु को बताओ।"
+          },
+          "target": "npc_o_suketu",
+          "location": "loc_drill_drum",
+          "params": {
+            "conversation": "c_after"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "arch_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_drill_drum"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "captain_b",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.captain_b",
+            "en": "Speak with Suketu.",
+            "hi": "सुकेतु से बात करो।"
+          },
+          "target": "npc_o_suketu",
+          "params": {
+            "conversation": "c_archers"
+          }
+        }
+      ],
+      "next": "to_post"
+    },
+    {
+      "id": "to_post",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_far",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.to_far",
+            "en": "Walk out to the far post.",
+            "hi": "दूसरे खंभे तक चलो।"
+          },
+          "location": "loc_parade_ground_far",
+          "radius_m": 9
+        }
+      ],
+      "next": "volley"
+    },
+    {
+      "id": "volley",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "idle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "idle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "idle"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_job_patti_drill.hint.volley",
+            "en": "Six arrows. Show them how.",
+            "hi": "छह बाण। करके दिखाओ।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "shoot",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.shoot",
+            "en": "Hit three straw butts. They watch you.",
+            "hi": "तीन पुतलों पर निशाना लगाओ। वे देख रहे हैं।"
+          },
+          "location": "loc_parade_ground_far",
+          "count": 3,
+          "minigame": "archery",
+          "params": {
+            "arrows": 6,
+            "distance_m": 25,
+            "count_hits_in": "straw_hits"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.drill.slow",
+            "equals": "middle"
+          },
+          "goto": "slow_middle"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.drill.slow",
+            "equals": "drum"
+          },
+          "goto": "slow_drum"
+        },
+        {
+          "goto": "slow_cook"
+        }
+      ]
+    },
+    {
+      "id": "slow_middle",
+      "objectives": [
+        {
+          "id": "see_middle",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.see_middle",
+            "en": "See how the young farmer does.",
+            "hi": "देखो, युवा किसान कैसा कर रहा है।"
+          },
+          "target": "npc_x_young_farmer",
+          "params": {
+            "conversation": "c_slow_middle"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "slow_drum",
+      "objectives": [
+        {
+          "id": "see_drum",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.see_drum",
+            "en": "See how the young farmer does.",
+            "hi": "देखो, युवा किसान कैसा कर रहा है।"
+          },
+          "target": "npc_x_young_farmer",
+          "params": {
+            "conversation": "c_slow_drum"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "slow_cook",
+      "objectives": [
+        {
+          "id": "see_cook",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.see_cook",
+            "en": "See how the young farmer does.",
+            "hi": "देखो, युवा किसान कैसा कर रहा है।"
+          },
+          "target": "npc_x_young_farmer",
+          "params": {
+            "conversation": "c_slow_cook"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "quarrel_meet",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_drill_drum"
+        },
+        {
+          "do": "perform",
+          "id": "matsya",
+          "act": "angry",
+          "target": "panchala"
+        },
+        {
+          "do": "perform",
+          "id": "panchala",
+          "act": "angry",
+          "target": "matsya"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "captain_c",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.captain_c",
+            "en": "Speak with Suketu.",
+            "hi": "सुकेतु से बात करो।"
+          },
+          "target": "npc_o_suketu",
+          "params": {
+            "conversation": "c_quarrel"
+          }
+        }
+      ],
+      "next": "quarrel"
+    },
+    {
+      "id": "quarrel",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "two",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.two",
+            "en": "Stand between the two men.",
+            "hi": "दोनों के बीच खड़े हो जाओ।"
+          },
+          "target": "npc_x_matsya_archer",
+          "params": {
+            "conversation": "c_two_words"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "job.drill.slow_today",
+            "equals": "ring"
+          },
+          "goto": "ring"
+        },
+        {
+          "goto": "march"
+        }
+      ]
+    },
+    {
+      "id": "ring",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "perform",
+          "id": "matsya",
+          "act": "wrestle",
+          "target": "panchala"
+        },
+        {
+          "do": "perform",
+          "id": "panchala",
+          "act": "wrestle",
+          "target": "matsya"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "both",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.both",
+            "en": "Throw them both, one after the other.",
+            "hi": "दोनों को बारी-बारी पटको।"
+          },
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 5,
+            "falls_to_win": 3,
+            "difficulty": 2,
+            "wins_counter": "drill_falls",
+            "lost_flag": "job.drill.beaten"
+          }
+        }
+      ],
+      "next": "march"
+    },
+    {
+      "id": "march",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "matsya",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "farmer",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_march"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "together",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.together",
+            "en": "March them to the far post, together.",
+            "hi": "उन्हें साथ-साथ दूसरे खंभे तक ले चलो।"
+          },
+          "target": "npc_x_matsya_archer",
+          "location": "loc_parade_ground_far",
+          "radius_m": 9
+        }
+      ],
+      "next": "march_end"
+    },
+    {
+      "id": "march_end",
+      "objectives": [
+        {
+          "id": "hear_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_patti_drill.o.hear_end",
+            "en": "Listen to them.",
+            "hi": "उनकी बात सुनो।"
+          },
+          "target": "npc_x_panchala_spearman",
+          "params": {
+            "conversation": "c_march_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_men",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_farmer"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_job_patti_drill.f.hurt_men",
+        "en": "You struck your own man.",
+        "hi": "तुमने अपने ही आदमी को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_job_patti_drill.c_meet.1",
+            "en": "Here are your ten. Five of Matsya, five of my own Panchalas.",
+            "hi": "ये रहे तुम्हारे दस। पाँच मत्स्य के, पाँच मेरे पांचाल।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_patti_drill.c_meet.2",
+            "en": "They look strong.",
+            "hi": "मज़बूत दिखते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_patti_drill.c_meet.3",
+            "en": "Strong, yes. When I shout left, five go left and five ask what I said.",
+            "hi": "मज़बूत हैं। मैं बाएँ चिल्लाता हूँ तो पाँच बाएँ जाते हैं, और पाँच पूछते हैं क्या कहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_meet.4",
+            "en": "So we use the drum. Low is kneel. High is rise. Learn it before they do.",
+            "hi": "इसलिए नगाड़ा। नीचा सुर यानी झुको। ऊँचा यानी उठो। उनसे पहले तुम सीखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_young_farmer",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_job_patti_drill.c_run.1",
+            "en": "I only plough, sir. I have never run from anything.",
+            "hi": "मैं तो हल चलाता हूँ, नायक। कभी किसी से भागा नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_run.2",
+            "en": "You are not running from. You are running to. Breathe.",
+            "hi": "तुम भाग नहीं रहे। तुम पहुँच रहे हो। साँस लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_slow",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_farmer",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow.1",
+            "en": "They laughed when I came in. Send me home, sir. I will get somebody killed.",
+            "hi": "मैं पहुँचा तो सब हँसे। मुझे घर भेज दो, नायक। मेरे कारण कोई मारा जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_spearman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow.2",
+            "en": "He is right. One slow man, and the wall has a door.",
+            "hi": "ठीक कहता है। एक धीमा आदमी, और दीवार में दरवाज़ा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "middle",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow.middle",
+            "en": "He stands in the middle. The line walks at his step.",
+            "hi": "वह बीच में खड़ा होगा। पंक्ति उसी की चाल से चलेगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow",
+              "value": "middle"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "drum",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow.drum",
+            "en": "He never hurries. Give him the drum.",
+            "hi": "वह कभी हड़बड़ाता नहीं। उसे नगाड़ा दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow",
+              "value": "drum"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "cook",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow.cook",
+            "en": "He goes to the cook fires. That is no shame.",
+            "hi": "वह रसोई में जाएगा। इसमें कोई लाज नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow",
+              "value": "cook"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_mock",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_patti_drill.c_mock.1",
+            "en": "Now the other patti wants your post! Hit flat, cut nobody!",
+            "hi": "अब दूसरी पत्ति को तुम्हारा खंभा चाहिए! चपटी ओर से मारो, काटो किसी को नहीं!"
+          },
+          "anim": "point"
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_after.1",
+            "en": "They turned left. All ten. I counted twice.",
+            "hi": "वे बाएँ मुड़े। दसों। मैंने दो बार गिना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_patti_drill.c_after.2",
+            "en": "And in the war?",
+            "hi": "और युद्ध में?"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_patti_drill.c_after.3",
+            "en": "In the war nobody shouts left. They look at the man beside them. That is what you made today.",
+            "hi": "युद्ध में कोई बाएँ नहीं चिल्लाता। वे बगल वाले को देखते हैं। आज तुमने वही बनाया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_archers",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_patti_drill.c_archers.1",
+            "en": "Today they hold the ground while archers shoot over them. They are afraid of the sound.",
+            "hi": "आज वे ज़मीन थामेंगे और बाण ऊपर से जाएँगे। उन्हें आवाज़ से डर लगता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_archers.2",
+            "en": "Then let them see where an arrow goes.",
+            "hi": "तो उन्हें दिखाते हैं कि बाण जाता कहाँ है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_slow_middle",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_farmer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_middle.1",
+            "en": "They walk at my step now, sir. The Panchalas even hum it.",
+            "hi": "अब सब मेरी चाल से चलते हैं, नायक। पांचाल तो उसे गुनगुनाते भी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_spearman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_middle.2",
+            "en": "It is a plough song. Eight hundred men will march to a plough song.",
+            "hi": "यह हल का गीत है। आठ सौ आदमी हल के गीत पर चलेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_slow_drum",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_farmer",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_drum.1",
+            "en": "Listen! Low. High. I do not even look at my hands.",
+            "hi": "सुनो! नीचा। ऊँचा। मैं हाथ देखता तक नहीं।"
+          },
+          "anim": "drum"
+        },
+        {
+          "speaker": "npc_x_matsya_archer",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_drum.2",
+            "en": "He beats so slowly that nobody is afraid. It is a good trick.",
+            "hi": "इतना धीरे बजाता है कि किसी को डर ही नहीं लगता। अच्छी तरकीब है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_slow_cook",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_young_farmer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_cook.1",
+            "en": "Barley with salt, sir. The line is thinner, but it is fed.",
+            "hi": "नमक वाला जौ, नायक। पंक्ति पतली है, पर पेट भरा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_spearman",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_patti_drill.c_slow_cook.2",
+            "en": "We laughed too much. Now I look for him on my left.",
+            "hi": "हम ज़्यादा ही हँसे। अब अपनी बाईं ओर उसी को ढूँढता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_patti_drill.c_quarrel.1",
+            "en": "Two days, and they fight each other! Over one word!",
+            "hi": "दो दिन हुए, और आपस में लड़ रहे हैं! एक शब्द पर!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_patti_drill.c_quarrel.2",
+            "en": "What word?",
+            "hi": "कौन-सा शब्द?"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_patti_drill.c_quarrel.3",
+            "en": "In Matsya it means brother. With us it means goat.",
+            "hi": "मत्स्य में उसका अर्थ भाई है। हमारे यहाँ बकरा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_two_words",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_matsya_archer",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_patti_drill.c_two_words.1",
+            "en": "I called him brother! He pushed me into the trough!",
+            "hi": "मैंने इसे भाई कहा! इसने मुझे नाँद में धकेल दिया!"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_spearman",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_job_patti_drill.c_two_words.2",
+            "en": "He called me a goat, before my cousins!",
+            "hi": "इसने मेरे भाइयों के सामने मुझे बकरा कहा!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "explain",
+          "text": {
+            "key": "d.side_job_patti_drill.c_two_words.explain",
+            "en": "You are both right. Say it to each other again. Slowly.",
+            "hi": "तुम दोनों सही हो। फिर से कहो। धीरे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow_today",
+              "value": "talk"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "ring",
+          "text": {
+            "key": "d.side_job_patti_drill.c_two_words.ring",
+            "en": "Into the ring, both. You fight me.",
+            "hi": "दोनों अखाड़े में। लड़ना है तो मुझसे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow_today",
+              "value": "ring"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "malla",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "goat",
+          "text": {
+            "key": "d.side_job_patti_drill.c_two_words.goat",
+            "en": "Good. From today the whole patti is called the Goats.",
+            "hi": "अच्छा है। आज से पूरी पत्ति का नाम बकरे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.drill.slow_today",
+              "value": "goats"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_march",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_patti_drill.c_march.1",
+            "en": "One drum. One foot. If one stops, all stop.",
+            "hi": "एक नगाड़ा। एक क़दम। एक रुके तो सब रुकें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_march_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_panchala_spearman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_patti_drill.c_march_end.1",
+            "en": "Goat. Keep your shield up, goat.",
+            "hi": "बकरे। ढाल ऊपर रख, बकरे।"
+          }
+        },
+        {
+          "speaker": "npc_x_matsya_archer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_patti_drill.c_march_end.2",
+            "en": "Yes, brother.",
+            "hi": "हाँ, भाई।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_patti_drill.c_march_end.3",
+            "en": "The men laugh. In nine days they will stand at Kurukshetra.",
+            "hi": "आदमी हँसते हैं। नौ दिन बाद वे कुरुक्षेत्र में खड़े होंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "drum",
+      "text": {
+        "key": "m.side_job_patti_drill.medal.drum",
+        "en": "Learn the drum without one slip.",
+        "hi": "बिना भूल नगाड़े की बोली सीखो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "stage": "calls",
+            "objective": "learn"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "missed_calls",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "marksman",
+      "text": {
+        "key": "m.side_job_patti_drill.medal.marksman",
+        "en": "Hit the straw five times out of six.",
+        "hi": "छह में से पाँच बाण निशाने पर मारो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "straw_hits",
+        "value": 5
+      }
+    },
+    {
+      "id": "one_step",
+      "text": {
+        "key": "m.side_job_patti_drill.medal.one_step",
+        "en": "Give the slow man a place in the line.",
+        "hi": "धीमे आदमी को पंक्ति में जगह दो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.drill.slow",
+            "equals": "middle"
+          },
+          {
+            "type": "flag",
+            "flag": "job.drill.slow",
+            "equals": "drum"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "skill_xp": {
+      "bala": 15,
+      "vak": 10
+    },
+    "krishnala": 60,
+    "standing": {
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "quarrel",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "job.drill.slow_today",
+            "equals": "talk"
+          },
+          {
+            "type": "flag",
+            "flag": "job.drill.slow_today",
+            "equals": "ring"
+          },
+          {
+            "type": "flag",
+            "flag": "job.drill.slow_today",
+            "equals": "goats"
+          }
+        ]
+      },
+      "rewards": {
+        "flags": {
+          "job.drill.turn": "archers"
+        }
+      }
+    },
+    {
+      "id": "archers",
+      "when": {
+        "type": "flag",
+        "flag": "job.drill.turn",
+        "equals": "archers"
+      },
+      "rewards": {
+        "flags": {
+          "job.drill.turn": "quarrel"
+        }
+      }
+    },
+    {
+      "id": "first",
+      "rewards": {
+        "flags": {
+          "job.drill.turn": "archers"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Udyoga Parva: the armies of Matsya, Panchala and others gather at Upaplavya under Yudhishthira. A patti is the smallest unit: one chariot, one elephant, three horse, five foot (Adi Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu is a captain of our roster. The ten men, the young farmer and the quarrel over one word are our invention. The mornings take turns (flag job.drill.turn); what you decide about the young farmer (job.drill.slow) is seen on the archers' morning."
+    }
+  ]
+}
