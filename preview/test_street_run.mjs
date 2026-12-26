@@ -4,7 +4,7 @@
 // a look takes the processor.  The sun's map is drawn in every second picture: of two the heavier counts.  Not one of the gate tests: it measures.
 // The limits of the worst picture: step 0 105 draws and 495,000 triangles, step 1 99 and 450,000 (LIMIT=0: only the numbers; LIMIT=105: so many draws
 // and 495,000 triangles, at any step; anything else is refused).  A walk that is known to be heavier has a limit of its own (known_points.mjs), but not where LIMIT is given.
-//   WALKS=0,1,2,3 (palace gate, west gate, royal road, Sura's house) STEP=0 SECS=80 node test_street_run.mjs       pictures: out/street_run/, the heaviest and every fifth, a: as it is, b: looked away
+//   WALKS=0,1,2,3 (palace gate, west gate, royal road, Sura's house) STEP=0 SECS=80 ALL=1 (every picture is drawn, slow) node test_street_run.mjs       pictures: out/street_run/, the heaviest and every fifth, a: as it is, b: looked away
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { known, tellKnown } from './known_points.mjs';
 const OUT = path.join(import.meta.dirname, 'out', 'street_run'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { try { pw = require('/opt/node22/lib/node_modules/playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); } }
@@ -16,11 +16,11 @@ const med = (l) => l.slice().sort((x, y) => x - y)[l.length >> 1];
 for (const w of WALKS) {
   const [name, from, to] = ALL[w], page = await (await b.newContext({ viewport: { width: 800, height: 360 }, isMobile: true, hasTouch: true })).newPage(); page.setDefaultTimeout(300000); page.on('pageerror', (e) => { bad++; console.log('PAGE ERROR', String(e.stack || e).slice(0, 300)); }); const E = (f, a) => page.evaluate(f, a);
   await page.goto(`http://127.0.0.1:${s.address().port}/?q=phone&step=${STEP}&title=0&events=0&encounters=0&dynres=0&city=on`); await page.waitForFunction(() => window.__preview && window.__preview.ready, null, { polling: 300 });
-  await E(async ([from, to]) => {
+  await E(async ([from, to, eco]) => {
     const P = window.__preview, g = P.game._game, T = P.three, R = T.renderer, H = T.townHidden, K = T.look, A = g.location(from), F = async (n) => { for (let i = 0; i < n; i++) await new Promise((q) => requestAnimationFrame(q)); };
     P.ui.skipToPlay && P.ui.skipToPlay(); P.placeKm(A.x, A.y, null, 0); if (g.world.land) await g.world.land.ready({ x: A.x, y: A.y }, 30000).catch(() => {}); await F(60);
     let at = g.f0ToKm(g.heroF0()); const way = []; for (const id of to) { const q = g.location(id), k = { x: q.x, y: q.y }, c = g.sys.ways.whole(at, k, false); for (const p of c || [k]) way.push(p); at = k; }
-    const W = window.__walk = { way: way.map((p) => g.kmToF0(p)), i: 0, t: 0, next: 2, m: 0, stuck: 0, side: 0, rows: [], over: false, planned: way.length, looks: [] };
+    const W = window.__walk = { eco, from: P.drawn, way: way.map((p) => g.kmToF0(p)), i: 0, t: 0, next: 2, m: 0, stuck: 0, side: 0, rows: [], over: false, planned: way.length, looks: [] };
     const owners = () => { const own = new Map(); for (const n of g.npcs.values()) if (n.obj) own.set(n.obj, 'people'); own.set(g.c.hero.obj, 'hero'); return own; };
     const KIND = [[/^(city_|feet_patches|person)/, 'people'], [/^near_animals|^sky_life/, 'beasts'], [/^(near_props|set:|dress|kit|prop_|joined|land_roadside|land_boats)/, 'goods'], [/^(ground$|ground_layers|land_ground|land_chunk|land_road|road_edge|land_far$|land_water|land$|water|river)/, 'ground'], [/^(near_trees|trees|land_trees|land_far_trees|green|land_cover|land_logs|ground_life)/, 'plants'], [/^(static|land_town|town_|landmarks)/, 'houses'], [/^(sky|sun|clouds|stars|dust|foot_dust|smoke|banners|night)/, 'sky'], [/^(held_|star_|mission$|curio)/, 'things of the game']], other = window.__other = {};
     const kind = (o, own) => { const names = []; for (let p = o; p; p = p.parent) { if (own.has(p)) return own.get(p); if (p.name) names.push(p.name); } for (const n of names) for (const [re, k] of KIND) if (re.test(n)) return k; const k = names.slice(0, 3).join('<') || o.type; other[k] = (other[k] || 0) + 1; return 'other'; };
@@ -34,18 +34,21 @@ for (const w of WALKS) {
       T.camera.getWorldDirection(H.d); T.camera.getWorldPosition(H.now); H.on = true; const n0 = H.stats.ms.length; try { H.look(g.world, T.camera); } finally { R.readRenderTargetPixelsAsync = read; }
       Promise.resolve().then(() => {}).then(() => {}).then(() => {
         const less = twice(a), hid = H.stats.hidden, pic2 = R.domElement.toDataURL('image/jpeg', 0.75), hole = H.missing ? H.missing(g.world, T.camera) : null; H.show(g.world, T.camera); H.on = false; I.calls = keep[0]; I.triangles = keep[1];
-        W.rows.push({ t: Math.round(W.t), m: Math.round(W.m), v: +g.state.speed.toFixed(1), as, less, hid, dots: hole && hole.dots, ms: +(H.stats.ms.at(-1) || 0).toFixed(1), heavy: !!T.crowd.heavy, off: H.stats.off, pics: [W.pic, pic2] }); W.busy = false;
+        W.rows.push({ pre: W.pre, t: Math.round(W.t), m: Math.round(W.m), v: +g.state.speed.toFixed(1), as, less, hid, dots: hole && hole.dots, ms: +(H.stats.ms.at(-1) || 0).toFixed(1), heavy: !!T.crowd.heavy, off: H.stats.off, pics: [W.pic, pic2] }); W.busy = false;
       }); return v;
     };
     // the feet: the way ahead in the middle of the picture, as a player turns it; who is held goes round
     let last = g.heroF0(); const step0 = g.step.bind(g); g.step = (dt) => { const r = step0(dt); if (W.over || !W.go) return r; const h = g.heroF0(), d = Math.hypot(h.x - last.x, h.z - last.z); last = h; W.m += d; W.t += dt;
       while (W.i < W.way.length && Math.hypot(W.way[W.i].x - h.x, W.way[W.i].z - h.z) < 2.5) W.i++; if (W.i >= W.way.length) { W.over = 'arrived'; return r; }
       W.stuck = d < 0.5 * dt ? W.stuck + dt : 0; if (W.stuck > 1) { W.side = 1.2; W.turn = -(W.turn || 1); W.stuck = 0; W.held = (W.held || 0) + 1; } if (W.side > 0) W.side -= dt;
-      const q = W.way[W.i], want = Math.atan2(q.x - h.x, q.z - h.z) + (W.side > 0 ? W.turn * 1.2 : 0); let a = want - g.state.camYaw; a = Math.atan2(Math.sin(a), Math.cos(a)); g.state.camYaw += Math.max(-2 * dt, Math.min(2 * dt, a)); if (W.t >= W.next) { W.next += 5; W.want = true; } return r; };
+      const q = W.way[W.i], want = Math.atan2(q.x - h.x, q.z - h.z) + (W.side > 0 ? W.turn * 1.2 : 0); let a = want - g.state.camYaw; a = Math.atan2(Math.sin(a), Math.cos(a)); g.state.camYaw += Math.max(-2 * dt, Math.min(2 * dt, a)); if (W.t >= W.next && (!W.eco || P.drawn - W.from >= 6)) { W.next += 5; W.want = true; W.pre = W.eco ? P.drawn - W.from : null; }
+      // (a machine without a graphics card draws one picture in a second or two: only what is drawn before each measuring, six pictures at the least, so that he gets to the end of his way.  What comes
+      // in over several pictures, a body, a house, the sun's map, has come by then; a step of the game is a quarter of a second at the most, so six pictures begin a second and a half before)
+      if (W.eco) { const rest = !W.want && !W.busy && W.next - W.t > 1.5; if (rest) P.drawLeft = 0; if (P.drawOnDemand && !rest) W.from = P.drawn; P.drawOnDemand = rest; } return r; };
     if (g.state.mode !== undefined) W.mode = g.state.mode;
-  }, [from, to]);
+  }, [from, to, process.env.ALL !== '1']);
   await E(() => { window.__walk.go = true; }); await page.keyboard.down('KeyW'); if (process.env.RUN !== '0') await page.keyboard.down('ShiftLeft');
-  for (const T0 = Date.now(); Date.now() - T0 < 420000;) { await sleep(1000); if (await E((S) => { const W = window.__walk; return W.over || W.t > S; }, SECS)) break; }
+  for (const T0 = Date.now(); Date.now() - T0 < 900000;) { await sleep(1000); if (await E((S) => { const W = window.__walk; return W.over || W.t > S; }, SECS)) break; }
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); await sleep(500);
   const W = await E(() => { const W = window.__walk, q = window.__preview.quality(); return { rows: W.rows, t: W.t, m: W.m, over: W.over, held: W.held || 0, planned: W.planned, step: q.step, other: window.__other }; }), R = W.rows; if (R.length < 6) bad++;
   const line = (f) => { const c = R.map((r) => f(r).calls), t = R.map((r) => f(r).tris); return `middle ${med(c)} / ${Math.round(med(t) / 1000)}k, worst ${Math.max(...c)} / ${Math.round(Math.max(...t) / 1000)}k, over 99 draws ${c.filter((x) => x > 99).length}, over 495k ${t.filter((x) => x > 495000).length}`; };
@@ -55,7 +58,7 @@ for (const w of WALKS) {
   console.log('      who, middle (worst): ' + tell((r) => r.as)); console.log('      who, looked away:    ' + tell((r) => r.less)); if (Object.keys(W.other).length) console.log('      other: ' + JSON.stringify(W.other).slice(0, 400));
   if (LIMIT !== '0' && R.length) { const c = Math.max(...R.map((r) => r.as.calls)), t = Math.max(...R.map((r) => r.as.tris)), now = [c, Math.ceil(t / 1000)], over = c > MOST[0] || t > MOST[1], old = over && LIMIT === '' && known('street_run', name, STEP, now), ok = !over || old; if (!ok) bad++; if (old) tellKnown('street_run', name, STEP, now); else console.log(`${ok ? 'PASS' : 'FAIL'} ${name}, step ${W.step}: the worst picture is at most ${MOST[0]} draws and ${MOST[1] / 1000},000 triangles: ${c} / ${Math.round(t / 1000)}k`); }
   const worst = R.slice().sort((x, y) => y.as.tris - x.as.tris)[0]; if (worst) console.log('      heaviest: ' + JSON.stringify({ t: worst.t, m: worst.m, calls: worst.as.calls, tris: worst.as.tris, who: worst.as.n, looked_away: [worst.less.calls, worst.less.tris], people_simplified_for_weight: worst.heavy }));
-  for (const r of R) console.log(`        ${r.t} s ${r.m} m ${r.v} m/s: ${r.as.calls}/${Math.round(r.as.tris / 1000)}k -> ${r.less.calls}/${Math.round(r.less.tris / 1000)}k  out ${r.hid} dots ${r.dots} heavy ${r.heavy}`);
+  for (const r of R) console.log(`        ${r.t} s ${r.m} m ${r.v} m/s: ${r.as.calls}/${Math.round(r.as.tris / 1000)}k -> ${r.less.calls}/${Math.round(r.less.tris / 1000)}k  out ${r.hid} dots ${r.dots} heavy ${r.heavy}${r.pre === null ? '' : `, ${r.pre} pictures drawn before it`}`);
   R.forEach((r, i) => { if (r === worst || i % 5 === 1) r.pics.forEach((x, k) => fs.writeFileSync(path.join(OUT, `${w}_step${STEP}_${String(r.t).padStart(2, '0')}s${r === worst ? '_heaviest' : ''}_${k ? 'b_looked_away' : 'a_as_it_is'}.jpg`), Buffer.from(x.split(',')[1], 'base64'))); });
   await page.context().close();
 }
