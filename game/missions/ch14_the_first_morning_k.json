@@ -754,6 +754,7 @@
             "hi": "मत्स्य के श्वेत तूफ़ान की तरह पितामह की ओर बढ़ते हैं। उनके धावे के सामने जीवित रहो।"
           },
           "params": {
+            "after": "see_turn",
             "seconds": 20
           }
         }
@@ -1372,15 +1373,6 @@
             "en": "Stand aside, soldiers. He has come for me.",
             "hi": "हटो, सैनिकों। वह मेरे लिए आया है।"
           }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch14_the_first_morning_k.c_turn.5",
-            "en": "(later) Shveta is dead. And the king of Madra killed his brother Uttara by the elephants. A bad day for Virata, a good day for us, they will say.",
-            "hi": "(बाद में) श्वेत मर गए। और मद्र के राजा ने हाथियों के पास उनके भाई उत्तर को मार दिया। वे कहेंगे विराट के लिए बुरा दिन, हमारे लिए अच्छा।"
-          }
         }
       ]
     },
@@ -1395,6 +1387,15 @@
             "key": "d.ch14_the_first_morning_k.c_sunset.1",
             "en": "The conch. The sun is down. Put up your weapons, all of you. It is over for today.",
             "hi": "शंख। सूर्य अस्त हो गया। सब अपने शस्त्र रख दो। आज के लिए समाप्त।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_first_morning_k.c_sunset.4",
+            "en": "Shveta is dead. And the king of Madra killed his brother Uttara by the elephants. A bad day for Virata, a good day for us, they will say.",
+            "hi": "श्वेत मर गए। और मद्र के राजा ने हाथियों के पास उनके भाई उत्तर को मार दिया। वे कहेंगे विराट के लिए बुरा दिन, हमारे लिए अच्छा।"
           }
         },
         {

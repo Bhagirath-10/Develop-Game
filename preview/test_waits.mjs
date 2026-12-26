@@ -42,6 +42,12 @@ const held = []; function timed(m, st, o, s, C) {
   const why = Object.keys(COMES).find((k) => P(o, k)) || (named ? 'attackers: ' + named : foe ? 'foe: ' + foe[0] : beside ? `beside: ${beside.type} ${beside.id}` : s <= talk + EMPTY ? 'short' : ''); held.push(`${at} | ${o.type} ${s} s | talk ${Math.round(talk)} s | ${why || ALONE[at] || 'NOTHING'}`);
   if (!why && !ALONE[at]) fail(`${at}: ${s} s to hold and nobody comes, the talk is over after ${Math.round(talk)} s (${(o.hud || {}).en})`); if (ALONE[at]) alone.add(at);
 }
+// the talks that stand in the stage's start behind the scene this goal waits for ("after": the goal that watches it): they come one after
+// the other, so they are spoken from the goal's first second on (the chamberlain at the door, when Sanjaya's news is told)
+function queued(st, after) {
+  const w = (st.objectives || []).find((x) => x.id === after && x.type === 'watch_cutscene'), E = (st.on_enter || []).filter((a) => /^play_(cutscene|dialogue)$/.test(a.do)), i = w ? E.findIndex((a) => a.do === 'play_cutscene' && a.conversation === (w.params || {}).conversation) : -1;
+  return i < 0 ? null : [...new Set(E.slice(i + 1).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))];
+}
 const alone = new Set(); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
 for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`)) fail(`${f} does not read ${k} any more`);
 const rule = SRC('mission.js').match(/lineSeconds\(text\) \{ (.*) \}\n/), line = rule ? new Function('text', rule[1]) : fail('mission.js has another rule for the seconds of a line'), still = SRC('mission.js').match(/STAND_S = (\d+)/); if (!still || Number(still[1]) !== STAND_S) fail('a talk "during" begins at another second');
@@ -52,7 +58,7 @@ for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
     const s = Number(P(o, 'seconds') || o.time_limit_s || T.get(P(o, 'until_timer')) || 0); if (o.type !== 'wait') timed(m, st, o, s, C); if (o.type !== 'wait' || o.optional || !s) continue; n++;
     const at = `${m.id}/${st.id}/${o.id}`, one = (g) => {
       const id = (x) => P(x, 'conversation') ?? x.target, during = (st.objectives || []).filter((x) => /^(watch_cutscene|choose)$/.test(x.type) && P(x, 'during')), first = [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].filter((c) => !during.some((x) => id(x) === c));
-      let t = first.reduce((x, c) => x + spoken(C.get(c), g), 0); const talks = P(o, 'after') || !t ? [] : [[0, t]]; if (P(o, 'after')) t = 0;
+      let t = first.reduce((x, c) => x + spoken(C.get(c), g), 0); const behind = P(o, 'after') && queued(st, P(o, 'after')); if (behind) t = behind.reduce((x, c) => x + spoken(C.get(c), g), 0); const talks = (P(o, 'after') && !behind) || !t ? [] : [[0, t]]; if (P(o, 'after') && !behind) t = 0;
       for (const x of during) { const a = t + (typeof P(x, 'during') === 'number' ? P(x, 'during') : STAND_S), l = spoken(C.get(id(x)), g); talks.push([a, a + l]); t = a + l; }
       let was = 0, longest = 0, words = 0; for (const [a, b] of talks) { if (a >= s) break; longest = Math.max(longest, a - was); words += Math.min(b, s) - a; was = b; }
       return { words, silence: Math.max(longest, s - was), cut: talks.length ? was - s : 0 };

@@ -310,6 +310,7 @@
             "hi": "तुम रथ के पास घास में जागते हो।"
           },
           "params": {
+            "after": "sammohana",
             "seconds": 8,
             "blur": true
           }
