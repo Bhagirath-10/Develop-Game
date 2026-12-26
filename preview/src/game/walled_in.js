@@ -17,7 +17,7 @@ export class WalledIn {
     const k = g.f0ToKm(g.heroF0()), key = Math.floor(k.x) + ',' + Math.floor(k.y), e = g.world.tileAt(k.x, k.y);
     if (this.old && !e) { this.oldPlace(k); return; } this.old = false;
     if (!(e && e.collider)) { this.key = g.world.m.tiles.some((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y)) ? key : null; this.late = this.key; this.job = null; return; }
-    if (this.late === key) { this.late = null; const h = g.heroF0(), y = g.ground(h); if (y !== null && y - h.y > 0.1) sys.putHero(g.onGround(h), g.state.yaw); }          // (the piece that came in is higher than the far land he stood on)
+    if (this.late === key) { this.late = null; const h = g.heroF0(); if (g.floorNew) g.floorNew(h); const y = g.ground(h); if (y !== null && y - h.y > 0.1) sys.putHero(g.onGround(h), g.state.yaw); }          // (the piece that came in is higher than the far land he stood on)
     if (sys.dark) { this.key = this.job = null; return; }          // (a mission or a cut road has put him here: it looks for his ground itself, and one who is locked in stays)
     if (this.key === null) return; if (this.key !== key) { this.key = this.job = null; return; }
     if (g.cine || (sys.cuts && sys.cuts[0] && sys.cuts[0].fade != null) || g.clearingNear(g.heroF0(), 25)) { this.job = null; return; }          // (put somewhere else just now, or houses still go)

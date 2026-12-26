@@ -310,7 +310,8 @@ let loadedOk; const loaded = new Promise((ok) => { loadedOk = ok; });       // e
 // software graphics, where a frame takes a long time, so the loading still gets about half of the time
 let sliceT = 0;
 const SOFT_GL = isSoftwareGl(tierPick.gpu);
-const slice = () => (SOFT_GL ? 60 : ui.mode === 'loading' ? 40 : ui.mode === 'play' || ui.mode === 'intro' ? 8 : 16);
+const inDark = () => (game && game.sys && game.sys.dark) || null;          // (the picture is black: a cut road, a scene elsewhere)
+const slice = () => (SOFT_GL ? 60 : ui.mode === 'loading' || inDark() ? 40 : ui.mode === 'play' || ui.mode === 'intro' ? 8 : 16);
 async function pause() {
   if (!api.live) return;
   if (performance.now() - sliceT < slice()) return;
@@ -1013,11 +1014,14 @@ let streamT = 0, dropped = 0;
 const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
 const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
 function stream(now) {
-  if (now - streamT < 1000) return; streamT = now;
+  const dark = inDark(); if (now - streamT < (dark ? 100 : 1000)) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
   // the nearest one that is missing, one at a time, in pieces between frames and with its shaders and pictures made
   // before it is put in (as after the title); not while the rest of the start streams in (loadRest brings them)
-  const next = loading.size || api.streaming ? null : manifest.tiles.filter((t) => tileNeeded(t, km.x, km.y) && !world.tiles.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE))
+  // (in the dark: the piece he is brought to, and the one his goal is on, at once, whatever else is on its way)
+  const wanted = (t) => t && !world.tiles.has(t.id) && !loading.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE);
+  const first = dark && [km, dark.also].map((k) => k && manifest.tiles.find((t) => t.x === Math.floor(k.x) && t.y === Math.floor(k.y))).find(wanted);
+  const next = first || (loading.size || api.streaming) ? first : manifest.tiles.filter((t) => tileNeeded(t, km.x, km.y) && !world.tiles.has(t.id) && !failedTiles.has(t.id) && content.tileReady(t, BASE))
     .sort((a, b) => tileKm(a, km.x, km.y) - tileKm(b, km.x, km.y))[0];
   if (next) {
     const t = next; loading.add(t.id);
