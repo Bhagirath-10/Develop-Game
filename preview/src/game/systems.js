@@ -170,6 +170,8 @@ export class MissionWorld {
     const W = this.g.world; for (const x of [-0.08, 0.08]) for (const y of [-0.08, 0.08]) { const q = { x: km.x + x, y: km.y + y }, t = this.builtTile(q); if (t && !W.tileAt(q.x, q.y) && content.tileReady(t, W.base)) return t; }
     return null;
   }
+  // a built piece whose files are still in the download (ui/content.js): the far land is drawn there, nothing comes in a moment
+  toCome(km) { const t = this.builtTile(km); return !!t && !content.tileReady(t, this.g.world.base); }
   tileName(km) { return `t_${String(Math.floor(km.x)).padStart(2, '0')}_${String(Math.floor(km.y)).padStart(2, '0')}`; }
   // A place whose spot is not on a built tile: it stands at its designed spot on the stand-in ground (recorded).
   // A place with no known spot at all: 60 m from the mission's start, in a direction from its name (recorded).
@@ -496,7 +498,7 @@ export class MissionWorld {
     const g = this.g, was = g.heroF0(), from = this.farthest(k).clone(), { at, km } = this.putOnRoad(k, from);
     const l = g.locs.get(k.id); if (l && l.name) g.hud.toast(say(g.hud.lang, 'near_place', { p: g.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en }), 3);
     const talk = this.ctx.runner.dialogue; if (talk.cur && talk.cur.conv.kind === 'scripted' && talk.speakerTooFar() && !talk.restForGoal()) g.bus.emit('SkipConversation', {});      // its speaker stayed behind
-    this.dim(km); { const q = g.f0ToKm(k.goal); if (km && flat(at).distanceTo(flat(k.goal)) < 330 && this.builtTile(q) && !g.world.tileAt(q.x, q.y)) { this.dark.also = q; this.dark.snap = true; } }          // (he drove into the palace's ground before it was there, and stood a metre under it.  Further off than a small phone loads it comes on his way there)
+    this.dim(km); { const q = g.f0ToKm(k.goal); if (km && flat(at).distanceTo(flat(k.goal)) < 330 && this.builtTile(q) && !this.toCome(q) && !g.world.tileAt(q.x, q.y)) { this.dark.also = q; this.dark.snap = true; } }          // (he drove into the palace's ground before it was there, and stood a metre under it.  Further off than a small phone loads it comes on his way there)
     const D = this.dark, houses = km && !D.snap && g.clearingNear(k.goal); if (houses) { D.snap = true; D.goal = k.goal; }          // (the houses on the goal's own ground still stood when the way was made)
     // (and the place itself: named before its town was in, it was the designed spot, inside a house; now it is the open ground beside it, where the mark is)
     if (D.snap) D.road = () => { const now = this.ctx && this.ctx.resolveLocation(k.id); if (now) k.goal = g.kmToF0(now); this.putOnRoad(k, from); };          // (the walls there are not known yet: once they are, the way is looked for again; he stood in a yard, 150 m of lanes from a place 80 m off)
@@ -579,7 +581,7 @@ export class MissionWorld {
     this.putHero(g.onGround(loaded || g.world.land ? dryStart((p) => g.ground(p), (p) => g.free(p, 3, 0.6), to, g.free(at, 8, 0.6)) : at), Math.PI, V(1, 0, 0));
     this.dim(this.builtTile(km) ? km : null); g.hub.log(`the player is brought to ${id}`);
   }
-  dim(km) { darken(this.g, 'road', true); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
+  dim(km) { if (km && this.toCome(km)) km = null; darken(this.g, 'road', true); const D = this.dark = { t: 0, at: performance.now(), km, snap: !!km && !this.g.world.tileAt(km.x, km.y) }, land = this.g.world.land;
     if (!km && land) { D.wait = true; land.ready(this.g.f0ToKm(this.g.heroF0()), 3500).catch(() => {}).then(() => { D.wait = false; }); }      // off the built tiles: until the land round him is drawn (a bank was under water for a moment)
   }
   // he was set down far from where he was (a Retry, a checkpoint, the start of a scene): dark until the houses on the open
