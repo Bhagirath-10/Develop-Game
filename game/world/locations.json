@@ -1841,6 +1841,7 @@
    },
    "offset_m": [-700, -300],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Left (south) of the Kaurava line facing west. [DESIGN]"
   },
@@ -2126,6 +2127,7 @@
    },
    "offset_m": [-796, -477],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "The Kalinga elephants run from here across the way to the rear of the wing. [DESIGN]"
   },
@@ -2140,6 +2142,7 @@
    },
    "offset_m": [-898, -598],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Past the chariot, on the other side of its way. [DESIGN]"
   },
@@ -2479,7 +2482,7 @@
    "chapters": [11, 11],
    "note": "Chapter 11: the chariot stands here, not in the room. [DESIGN]"
   },
-  {"id": "loc_karna_house_lamps", "name": {"en": "By Radha's lamps", "hi": "राधा के दीयों के पास"}, "at": {"settlement": "hastinapura"}, "offset_m": [260.5, -276], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Radha stands here in the evening. [DESIGN]"},
+  {"id": "loc_karna_house_lamps", "name": {"en": "By Radha's lamps", "hi": "राधा के दीयों के पास"}, "at": {"settlement": "hastinapura"}, "offset_m": [260.5, -276], "spot": true, "kind": "house", "people": true, "chapters": [11, 11], "note": "Chapter 11: Radha stands here in the evening. [DESIGN]"},
   {"id": "loc_karna_house_door", "name": {"en": "Inside the door of Karna's house", "hi": "कर्ण के घर के द्वार के भीतर"}, "at": {"settlement": "hastinapura"}, "offset_m": [262, -280.8], "spot": true, "kind": "house", "chapters": [11, 11], "note": "Chapter 11: Bhanu stands here in the evening; his chariot waits in the lane behind him. [DESIGN]"},
   {
    "id": "loc_hastina_child",
@@ -3300,6 +3303,7 @@
    },
    "offset_m": [75, -520],
    "kind": "field",
+   "people": true,
    "chapters": [17, 17],
    "note": "Beside the sunken wheel, toward the south flank. [DESIGN]"
   },
@@ -4226,6 +4230,7 @@
    },
    "offset_m": [-93.3, -140.9],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4240,6 +4245,7 @@
    },
    "offset_m": [-85.6, -137.6],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4268,6 +4274,7 @@
    },
    "offset_m": [-74.7, -134.9],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4310,6 +4317,7 @@
    },
    "offset_m": [-98.0, -152.3],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4338,6 +4346,7 @@
    },
    "offset_m": [-120.3, -170.8],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4352,6 +4361,7 @@
    },
    "offset_m": [-117.5, -165.0],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4366,6 +4376,7 @@
    },
    "offset_m": [-122.3, -163.9],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Day 10: who fights whom is seen by where he stands. [DESIGN]"
   },
@@ -4776,6 +4787,7 @@
    },
    "offset_m": [700, -350],
    "kind": "field",
+   "people": true,
    "chapters": [14, 14],
    "note": "Right (south) edge of the Pandava line facing east. [EPIC] Iravan on day 8; place [DESIGN]"
   },
@@ -4895,6 +4907,7 @@
    },
    "offset_m": [-1509, 6],
    "kind": "field",
+   "people": true,
    "chapters": [17, 17],
    "note": "They sit apart, not between the queen and those who speak with her. [DESIGN]"
   },
@@ -6084,6 +6097,7 @@
    "offset_m": [60.9, -489.3],
    "spot": true,
    "kind": "field",
+   "people": true,
    "chapters": [16, 16],
    "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
@@ -6099,6 +6113,7 @@
    "offset_m": [56.8, -487.2],
    "spot": true,
    "kind": "field",
+   "people": true,
    "chapters": [16, 16],
    "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
@@ -6114,6 +6129,7 @@
    "offset_m": [67, -496.5],
    "spot": true,
    "kind": "field",
+   "people": true,
    "chapters": [16, 16],
    "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
@@ -6129,6 +6145,7 @@
    "offset_m": [69.2, -495],
    "spot": true,
    "kind": "field",
+   "people": true,
    "chapters": [16, 16],
    "note": "Who stands where round the sunken wheel, so that the wheel and Karna are seen together. [EPIC]; the spots are [DESIGN]"
   },
@@ -6623,6 +6640,7 @@
   },
   "offset_m": [-603.5, 454],
   "kind": "field",
+  "people": true,
   "chapters": [12, 12],
   "note": "Bhima stands here before the fire, seen from the town's side. [DESIGN]"
  },
@@ -6637,6 +6655,7 @@
   },
   "offset_m": [-611, 453],
   "kind": "field",
+  "people": true,
   "chapters": [12, 12],
   "note": "The kinsmen stand here and run into the dark. [DESIGN]"
  },
@@ -8106,6 +8125,7 @@
   },
   "offset_m": [-158, 38],
   "kind": "field",
+  "people": true,
   "chapters": [9, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  },
@@ -8120,6 +8140,7 @@
   },
   "offset_m": [-128, 33],
   "kind": "road",
+  "people": true,
   "chapters": [7, 9],
   "note": "Scenery of the side mission, a few steps from its people. [DESIGN]"
  },
@@ -8210,6 +8231,7 @@
   "spot": true,
   "offset_m": [-129.7, -82.5],
   "kind": "hall",
+  "people": true,
   "chapters": [2, 2],
   "note": "Where one called by a guest of the hall stands. [DESIGN]"
  },
@@ -8450,6 +8472,7 @@
   "spot": true,
   "offset_m": [-1.3, 267.5],
   "kind": "road",
+  "people": true,
   "chapters": [2, 2],
   "note": "On the start line, a car's width from the next. [DESIGN]"
  },
@@ -8465,6 +8488,7 @@
   "spot": true,
   "offset_m": [-2.6, 256.4],
   "kind": "road",
+  "people": true,
   "chapters": [2, 2],
   "note": "Where Dyuman waits, clear of the horses. [DESIGN]"
  },
@@ -8705,6 +8729,7 @@
   "spot": true,
   "offset_m": [0, 1.2],
   "kind": "gate",
+  "people": true,
   "chapters": [3, 3],
   "note": "One person's place in the scenes here. [DESIGN]"
  },
@@ -8720,6 +8745,7 @@
   "spot": true,
   "offset_m": [1.7, -1.0],
   "kind": "gate",
+  "people": true,
   "chapters": [3, 3],
   "note": "One person's place in the scenes here. [DESIGN]"
  },
@@ -8735,6 +8761,7 @@
   "spot": true,
   "offset_m": [-1.5, -1.5],
   "kind": "gate",
+  "people": true,
   "chapters": [3, 3],
   "note": "One person's place in the scenes here. [DESIGN]"
  },
@@ -9759,24 +9786,24 @@
    "chapters": [18, 18],
    "note": "Seen from the water while the fire passes. [DESIGN]"
   },
-  {"id": "loc_pandava_camp_sleepers", "name": {"en": "Sleeping men in the camp", "hi": "शिविर में सोते सैनिक"}, "at": {"settlement": "pandava_camp"}, "offset_m": [9, 6], "kind": "camp", "chapters": [17, 17], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_pandava_camp_sleepers_two", "name": {"en": "Sleeping men by the tents", "hi": "तंबुओं के पास सोते सैनिक"}, "at": {"settlement": "pandava_camp"}, "offset_m": [9, -3], "kind": "camp", "chapters": [17, 17], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_kaurava_women_tents", "name": {"en": "The queens before their tents", "hi": "तंबुओं के सामने रानियाँ"}, "at": {"settlement": "kaurava_camp"}, "offset_m": [288, 5], "kind": "camp", "chapters": [16, 16], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_kaurava_women_tents_two", "name": {"en": "The attendants before the tents", "hi": "तंबुओं के सामने सेविकाएँ"}, "at": {"settlement": "kaurava_camp"}, "offset_m": [288, -4], "kind": "camp", "chapters": [16, 16], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_dwaraka_assembly_families", "name": {"en": "Families in the assembly", "hi": "सभा में परिवार"}, "at": {"settlement": "dwaraka"}, "offset_m": [58, -46], "kind": "hall", "chapters": [18, 18], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_dwaraka_assembly_families_two", "name": {"en": "Families by the assembly wall", "hi": "सभा की दीवार के पास परिवार"}, "at": {"settlement": "dwaraka"}, "offset_m": [58, -55], "kind": "hall", "chapters": [18, 18], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_market_lane_drivers", "name": {"en": "Cart drivers in the market lane", "hi": "बाज़ार की गली में गाड़ीवान"}, "at": {"settlement": "hastinapura"}, "offset_m": [87, -130], "kind": "shop", "chapters": [17, 17], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_market_lane_drivers_two", "name": {"en": "More cart drivers in the lane", "hi": "गली में और गाड़ीवान"}, "at": {"settlement": "hastinapura"}, "offset_m": [87, -121], "kind": "shop", "chapters": [17, 17], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_virata_arena_rope", "name": {"en": "The ring rope", "hi": "अखाड़े की रस्सी"}, "at": {"poi": "virata_arena"}, "offset_m": [8, 0], "kind": "arena", "chapters": [12, 12], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_virata_arena_rope_two", "name": {"en": "The ring rope, other side", "hi": "अखाड़े की रस्सी, दूसरी ओर"}, "at": {"poi": "virata_arena"}, "offset_m": [-8, 0], "kind": "arena", "chapters": [12, 12], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_hastina_steps_askers", "name": {"en": "Askers at the river steps", "hi": "घाट पर माँगने वाले"}, "at": {"poi": "hastina_steps"}, "offset_m": [-34, -3], "kind": "river", "chapters": [11, 11], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_hastina_steps_askers_two", "name": {"en": "More askers at the steps", "hi": "घाट पर और माँगने वाले"}, "at": {"poi": "hastina_steps"}, "offset_m": [-34, -10], "kind": "river", "chapters": [11, 11], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_pandava_council_tent_listeners", "name": {"en": "Before the council tent", "hi": "मंत्रणा के तंबू के सामने"}, "at": {"settlement": "pandava_camp"}, "offset_m": [-20, -9], "kind": "camp", "chapters": [16, 16], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_viratanagara_market_women", "name": {"en": "Women at the market", "hi": "बाज़ार की स्त्रियाँ"}, "at": {"settlement": "viratanagara"}, "offset_m": [8, 0], "kind": "other", "chapters": [12, 12], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_hastinapura_west_gate_followers", "name": {"en": "Where the followers stand at the west gate", "hi": "पश्चिमी द्वार पर साथ चलने वाले"}, "at": {"settlement": "hastinapura"}, "offset_m": [-599, 52], "kind": "gate", "chapters": [4, 11], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_hastinapura_west_gate_followers_two", "name": {"en": "More followers at the west gate", "hi": "पश्चिमी द्वार पर और साथ चलने वाले"}, "at": {"settlement": "hastinapura"}, "offset_m": [-607, 52], "kind": "gate", "chapters": [4, 11], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_field_middle_men", "name": {"en": "Your men beside the middle of the field", "hi": "रणभूमि के मध्य के पास आपके सैनिक"}, "at": {"poi": "kshetra_view"}, "offset_m": [109, -150], "kind": "field", "chapters": [15, 15], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_palace_corridor_women_widows", "name": {"en": "Widows before the women's quarters", "hi": "अंतःपुर के सामने विधवाएँ"}, "at": {"poi": "raja_nivesana"}, "offset_m": [-35, 24], "kind": "palace", "chapters": [17, 17], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
-  {"id": "loc_field_pandava_front_men", "name": {"en": "Behind the Pandava line", "hi": "पांडव पंक्ति के पीछे"}, "at": {"settlement": "pandava_camp"}, "offset_m": [790, 107], "kind": "field", "chapters": [15, 15], "clear_radius_m": 3, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"}
+  {"id": "loc_pandava_camp_sleepers", "name": {"en": "Sleeping men in the camp", "hi": "शिविर में सोते सैनिक"}, "at": {"settlement": "pandava_camp"}, "offset_m": [9, 6], "kind": "camp", "chapters": [17, 17], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_pandava_camp_sleepers_two", "name": {"en": "Sleeping men by the tents", "hi": "तंबुओं के पास सोते सैनिक"}, "at": {"settlement": "pandava_camp"}, "offset_m": [9, -3], "kind": "camp", "chapters": [17, 17], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_kaurava_women_tents", "name": {"en": "The queens before their tents", "hi": "तंबुओं के सामने रानियाँ"}, "at": {"settlement": "kaurava_camp"}, "offset_m": [288, 5], "kind": "camp", "chapters": [16, 16], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_kaurava_women_tents_two", "name": {"en": "The attendants before the tents", "hi": "तंबुओं के सामने सेविकाएँ"}, "at": {"settlement": "kaurava_camp"}, "offset_m": [288, -4], "kind": "camp", "chapters": [16, 16], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_dwaraka_assembly_families", "name": {"en": "Families in the assembly", "hi": "सभा में परिवार"}, "at": {"settlement": "dwaraka"}, "offset_m": [58, -46], "kind": "hall", "chapters": [18, 18], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_dwaraka_assembly_families_two", "name": {"en": "Families by the assembly wall", "hi": "सभा की दीवार के पास परिवार"}, "at": {"settlement": "dwaraka"}, "offset_m": [58, -55], "kind": "hall", "chapters": [18, 18], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_market_lane_drivers", "name": {"en": "Cart drivers in the market lane", "hi": "बाज़ार की गली में गाड़ीवान"}, "at": {"settlement": "hastinapura"}, "offset_m": [87, -130], "kind": "shop", "chapters": [17, 17], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_market_lane_drivers_two", "name": {"en": "More cart drivers in the lane", "hi": "गली में और गाड़ीवान"}, "at": {"settlement": "hastinapura"}, "offset_m": [87, -121], "kind": "shop", "chapters": [17, 17], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_virata_arena_rope", "name": {"en": "The ring rope", "hi": "अखाड़े की रस्सी"}, "at": {"poi": "virata_arena"}, "offset_m": [8, 0], "kind": "arena", "chapters": [12, 12], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_virata_arena_rope_two", "name": {"en": "The ring rope, other side", "hi": "अखाड़े की रस्सी, दूसरी ओर"}, "at": {"poi": "virata_arena"}, "offset_m": [-8, 0], "kind": "arena", "chapters": [12, 12], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_hastina_steps_askers", "name": {"en": "Askers at the river steps", "hi": "घाट पर माँगने वाले"}, "at": {"poi": "hastina_steps"}, "offset_m": [-34, -3], "kind": "river", "chapters": [11, 11], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_hastina_steps_askers_two", "name": {"en": "More askers at the steps", "hi": "घाट पर और माँगने वाले"}, "at": {"poi": "hastina_steps"}, "offset_m": [-34, -10], "kind": "river", "chapters": [11, 11], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_pandava_council_tent_listeners", "name": {"en": "Before the council tent", "hi": "मंत्रणा के तंबू के सामने"}, "at": {"settlement": "pandava_camp"}, "offset_m": [-20, -9], "kind": "camp", "chapters": [16, 16], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_viratanagara_market_women", "name": {"en": "Women at the market", "hi": "बाज़ार की स्त्रियाँ"}, "at": {"settlement": "viratanagara"}, "offset_m": [8, 0], "kind": "other", "chapters": [12, 12], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_hastinapura_west_gate_followers", "name": {"en": "Where the followers stand at the west gate", "hi": "पश्चिमी द्वार पर साथ चलने वाले"}, "at": {"settlement": "hastinapura"}, "offset_m": [-599, 52], "kind": "gate", "chapters": [4, 11], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_hastinapura_west_gate_followers_two", "name": {"en": "More followers at the west gate", "hi": "पश्चिमी द्वार पर और साथ चलने वाले"}, "at": {"settlement": "hastinapura"}, "offset_m": [-607, 52], "kind": "gate", "chapters": [4, 11], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_field_middle_men", "name": {"en": "Your men beside the middle of the field", "hi": "रणभूमि के मध्य के पास आपके सैनिक"}, "at": {"poi": "kshetra_view"}, "offset_m": [109, -150], "kind": "field", "chapters": [15, 15], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_palace_corridor_women_widows", "name": {"en": "Widows before the women's quarters", "hi": "अंतःपुर के सामने विधवाएँ"}, "at": {"poi": "raja_nivesana"}, "offset_m": [-35, 24], "kind": "palace", "chapters": [17, 17], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"},
+  {"id": "loc_field_pandava_front_men", "name": {"en": "Behind the Pandava line", "hi": "पांडव पंक्ति के पीछे"}, "at": {"settlement": "pandava_camp"}, "offset_m": [790, 107], "kind": "field", "chapters": [15, 15], "people": true, "note": "A few steps from the mark, for the people a goal asks him to go to one by one. [DESIGN]"}
 ]
 }
