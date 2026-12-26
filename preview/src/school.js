@@ -106,6 +106,7 @@ const PATCHES = [
   [-105, -20, 4, 6, 0.4, 0], [-44, 64, 6, 5, 0.45, 0], [12, 66, 9, 6, 0.4, 0],
 ];
 
+const SMALL = /^dress_(straw|plinth|timber|dark|stone|clay|rope|water|palmbark|cloth)$/;
 export class SchoolDressing {
   constructor(manifest, base) {
     this.m = manifest; this.base = base;
@@ -215,6 +216,8 @@ export class SchoolDressing {
     const meshes = bins.meshes(mats, opts.shadows);
     const root = new THREE.Group(); root.name = 'school_dressing';
     for (const m of meshes) root.add(m);
+    // (from far off its small things are not seen: jars, ropes, posts, the well's water; the roofs, walls and trees stay: world.js cull)
+    for (const m of meshes) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; m.userData.ground = [b.min.x, b.max.x, b.min.z, b.max.z]; m.userData.small = SMALL.test(m.name); m.userData.shade = m.castShadow; }
     group.add(root);
     // the camera keeps out of walls and roofs (solid enough to see through badly)
     const blockers = meshes.filter((m) => ['dress_mud', 'dress_thatch', 'dress_stone'].includes(m.name));

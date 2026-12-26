@@ -670,6 +670,37 @@ settlement" for city previews, and "one job per chapter state" for the chapter l
 
 ---
 
+## C9. The run-time land of the preview (wave 9) [DESIGN]
+
+Until every tile is built, the preview (`preview/src/land/`) makes the whole land at run time from this plan, with no
+Blender: the same `regions.json` (biomes of the 256 squares, rivers, roads, settlements, POIs) and the fords of
+`locations.json`.
+
+- **Size.** The heartland's 16 × 16 km as planned, and round it the country drawn to the same compression (about
+  1:23) out to **64 × 64 km** (x −24…40, y −20…44): the Siwalik foothills and the snow mountains to the north (to
+  about 5 km high), the desert where the Sarasvati sinks to the west, the Aravalli and the Vindhya to the south-west
+  and south, the Chambal ravines, the Ganga plain to the east with the Yamuna meeting the Ganga at Prayaga.  The far
+  realms stay journeys (B6); their four roads run on to the edge of the drawn land.
+- **Ground.** One height function of the plan (`land/height.js`): the plain at 3.6 m (the built tiles' level), the
+  hills of each biome, rivers cut at their planned widths (the Ganga's bed at −3.2 m, its surface at 0.65 m like the
+  tiles), sandy banks, **fords** where a road crosses a river under 140 m wide (wading depth) and **ferries** on the
+  wider ones (a ferryman takes the hero and his horse across), places levelled, walled towns with a moat and a
+  causeway at each gate, roads levelled across.  The built tiles stay exactly where they are; the land meets their
+  edges (sampled when a tile loads) over 130 m.
+- **Streaming.** 1 km chunks round the hero (64, 32 and 16 squares a side; the phone: 3 × 3), made in a worker,
+  with skirts; one low mesh of the whole land beyond; one sheet of water.  The walking height is read from the same
+  grid as the mesh drawn.
+- **Places.** Every settlement without a built tile is made from its kind and size (`land/towns.js`): capitals and
+  towns with walls on an earth bank, towers, four gates, the king's house north of the middle, a market square,
+  houses along a street grid; villages of thatch and round huts round a well with fields; herders' camps and pens;
+  hermitages of leaf huts round a fire altar (no temples); tents; the Kurukshetra camps from chapter 13.  About a
+  third of the farmland squares get an unnamed hamlet.  No house stands on a place a mission uses.
+- **Map.** The pause map paints the same land (relief, rivers at their width, roads like a road map, towns at street
+  level, names in English and Hindi), Bharata round it when zoomed right out (the coasts, the Himavat, the far realms
+  at their real places), a **fog** over the land not seen (kept in the save as the flag `mapseen`), the GPS along the
+  roads, and **rides** (fast travel) between found towns and camps: a chariot ride at 40 km/h, shown as a card,
+  game time passes.
+
 ## Open questions
 
 1. Is 256 km² right for phones? Test ring 1 on a mid-range phone before ring 2.

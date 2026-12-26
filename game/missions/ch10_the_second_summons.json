@@ -22,6 +22,15 @@
   "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {
+    "too_late": {"key": "m.ch10_the_second_summons.tip.too_late", "en": "Drive faster on the open road. Slow down only among people.", "hi": "खुली सड़क पर और तेज़ चलाओ। सिर्फ़ लोगों के बीच धीरे चलो।"},
+    "usher_down": {
+      "key": "m.ch10_the_second_summons.tip.usher_down",
+      "en": "Stand between the usher and the stones.",
+      "hi": "हरकारे और पत्थरों के बीच खड़े रहो।"
+    },
+    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Press when the wheel lines up.", "hi": "जब पहिया सीध में हो, तब दबाओ।" }
+  },
   "replay": { "allowed": true},
   "start_stage": "stable_yard",
   "stages": [
@@ -52,24 +61,32 @@
       "id": "the_chase",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "obj_followers", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_hastinapura_west_gate"},
         {
           "do": "spawn_npc",
           "id": "obj_pandava_column",
           "npc": "npc_s_sarathi",
           "model": "chariot_column_pandava",
-          "location": "loc_great_banyan_kuru"
+          "location": "loc_karna_krishna_halt"
         },
         {"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "obj_followers_1", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "spawn_npc", "id": "obj_followers_2", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "spawn_npc", "id": "obj_followers_3", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "spawn_npc", "id": "obj_followers_4", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "set_npc_task", "id": "obj_followers_4", "task": "walk_to", "location": "loc_hindon_ford_east"},
+        {"do": "spawn_npc", "id": "obj_followers_5", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "set_npc_task", "id": "obj_followers_5", "task": "walk_to", "location": "loc_hindon_ford_east"},
+        {"do": "spawn_npc", "id": "obj_followers_6", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_karna_krishna_halt"},
+        {"do": "set_npc_task", "id": "obj_followers_6", "task": "walk_to", "location": "loc_hindon_ford_east"},
         {"do": "play_dialogue", "conversation": "c_drive"},
-        {"do": "start_timer", "timer": "ford", "seconds": 300},
-        {"do": "start_timer", "timer": "ford_fast", "seconds": 280},
+        {"do": "start_timer", "timer": "ford", "seconds": 240},
+        {"do": "start_timer", "timer": "ford_fast", "seconds": 120},
         {
           "do": "show_hint",
           "text": {
             "key": "hint.ch10_the_second_summons.crowd",
-            "en": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still.",
-            "hi": "आधा नगर पांडवों के पीछे चल रहा है। उनके बीच से धीरे निकलो; पुकारो और रथ की घंटियाँ बजाओ, और चाबुक रोके रखो।"
+            "en": "Drive fast on the open road. Go slowly only among the people.",
+            "hi": "खुली सड़क पर रथ तेज़ दौड़ाओ। सिर्फ़ लोगों के बीच धीरे चलो।"
           }
         }
       ],
@@ -85,15 +102,16 @@
           "target": "obj_karna_chariot",
           "location": "loc_hindon_ford",
           "radius_m": 40,
-          "time_limit_s": 300,
+          "time_limit_s": 240,
           "params": {
             "road": ["road_hastina_indraprastha"],
             "chase": "obj_pandava_column",
             "catch_m": 30,
+            "cut_to_m": 1500,
+            "lead_m": 450,
+            "passenger": "usher",
             "walkers": "obj_followers",
-            "hurt_counter": "walkers_hurt",
-            "shortcut": "loc_great_banyan_kuru",
-            "shortcut_flag": "ch10.took_banyan_track"
+            "hurt_counter": "walkers_hurt"
           }
         }
       ],
@@ -107,18 +125,18 @@
           "reason": {"key": "m.ch10_the_second_summons.f.too_late", "en": "The Pandavas crossed the ford and were gone.", "hi": "पांडव घाट पार करके चले गए।"}
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "ford"}, {"do": "stop_timer", "timer": "ford_fast"}],
+      "on_exit": [{"do": "stop_timer", "timer": "ford"}, {"do": "stop_timer", "timer": "ford_fast"}, { "do": "set_npc_task", "id": "obj_pandava_column", "task": "idle" }],
       "next": "the_message"
     },
     {
       "id": "the_message",
       "on_enter": [
-        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_hindon_ford"},
-        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_hindon_ford"},
-        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_hindon_ford"},
-        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_hindon_ford"},
-        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_hindon_ford"},
-        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen"},
         {"do": "play_cutscene", "conversation": "c_recall"}
       ],
       "objectives": [
@@ -130,32 +148,119 @@
           "params": {"conversation": "c_recall"}
         }
       ],
+      "next": "angry_road"
+    },
+    {
+      "id": "angry_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "stone_men_1", "npc": "npc_x_angry_follower_tall", "model": "townsman" },
+        { "do": "spawn_npc", "id": "stone_men_2", "npc": "npc_x_angry_follower_old", "model": "townsman" },
+        { "do": "spawn_npc", "id": "stone_men_3", "npc": "npc_x_angry_follower_young", "model": "townsman" },
+        { "do": "set_npc_task", "id": "stone_men", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_stones" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_road",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.hold_road",
+            "en": "The followers stone the usher. Hold them off.",
+            "hi": "अनुयायी हरकारे पर पत्थर फेंकते हैं। रोको।"
+          },
+          "target": "npc_x_pratikamin",
+          "params": { "seconds": 45, "strikes_at_once": 1 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "usher_down",
+          "when": { "type": "npc_dead", "npc": "npc_x_pratikamin" },
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.usher_down",
+            "en": "The usher is dead. The king's call dies on the road.",
+            "hi": "हरकारा मर गया। राजा का बुलावा राह में मर गया।"
+          }
+        }
+      ],
       "next": "lead_back"
     },
     {
       "id": "lead_back",
       "checkpoint": true,
-      "on_enter": [{"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door"}, {"do": "play_dialogue", "conversation": "c_usher"}],
+      "on_enter": [
+        { "do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "usher", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_usher" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_sabha_hall_door" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_sabha_hall_door" }
+      ],
       "objectives": [
         {
           "id": "lead_column",
-          "type": "escort",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_the_second_summons.o.lead_column",
             "en": "Drive ahead of the Pandavas' chariots back to the hall.",
             "hi": "पांडवों के रथों के आगे-आगे सभा तक लौटो।"
           },
-          "target": "obj_pandava_column",
+          "target": "obj_karna_chariot",
           "location": "loc_sabha_hall_door",
           "radius_m": 20,
-          "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "lost_flag": "ch10.lost_column", "fast_travel_after_km": 3}
+          "params": {
+            "road": ["road_hastina_indraprastha"],
+            "passenger": "usher",
+            "fast_travel_after_km": 3,
+            "cut_to_m": 150
+          }
         }
       ],
+      "next": "the_wheel"
+    },
+    {
+      "id": "the_wheel",
+      "checkpoint": true,
+      "on_enter": [{ "do": "start_timer", "timer": "wheel", "seconds": 90 }, { "do": "start_timer", "timer": "wheel_fast", "seconds": 45 }],
+      "objectives": [
+        {
+          "id": "fit_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.fit_wheel",
+            "en": "A wheel cracks at the gate. Fit the spare.",
+            "hi": "द्वार पर पहिया चटका। अतिरिक्त लगाओ।"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "params": { "difficulty": 3, "lost_flag": "ch10.the_second_summons_fit_wheel_lost" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hall_waits",
+          "when": {
+            "type": "all",
+            "of": [{ "type": "timer_expired", "timer": "wheel" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "fit_wheel" }] }]
+          },
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.hall_waits",
+            "en": "The hall waited too long. Shakuni sends another driver.",
+            "hi": "सभा ने बहुत राह देखी। शकुनि ने दूसरा सारथी भेजा।"
+          }
+        }
+      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "wheel_fast" }],
       "next": "the_last_throw"
     },
     {
       "id": "the_last_throw",
       "on_enter": [
+        {"do": "set_npc_task", "id": "usher", "task": "idle"},
         {"do": "set_time", "hour": 18},
         {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_dice_board_sabha"},
         {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
@@ -299,8 +404,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch10_the_second_summons.c_drive.1",
-            "en": "Look at them all. Half the city is walking after the Pandavas, weeping.",
-            "hi": "इन सबको देखो। आधा नगर रोता हुआ पांडवों के पीछे चल रहा है।"
+            "en": "Drive fast! Half the city is walking after the Pandavas, weeping.",
+            "hi": "तेज़ चलाओ! आधा नगर रोता हुआ पांडवों के पीछे चल रहा है।"
           }
         },
         {
@@ -506,8 +611,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch10_the_second_summons.prayaschitta.c_share.take",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     }],
           "then": "c_share_take"
@@ -562,6 +667,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_stones",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_angry_follower_tall",
+          "mood": "angry",
+          "text": { "key": "d.ch10_the_second_summons.c_stones.1", "en": "Again? You call them back to lose again?", "hi": "फिर? फिर हारने को बुलाते हो?" }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": { "key": "d.ch10_the_second_summons.c_stones.2", "en": "Let the man speak. Then we will see.", "hi": "आदमी को बोलने दो। फिर देखेंगे।" }
+        }
+      ]
     }
   ],
   "medals": [
@@ -569,19 +691,24 @@
       "id": "fast_catch",
       "text": {
         "key": "m.ch10_the_second_summons.medal.fast_catch",
-        "en": "Catch the Pandavas within 200 seconds.",
-        "hi": "200 सेकंड के भीतर पांडवों को पकड़ो।"
+        "en": "Catch the Pandavas within 120 seconds.",
+        "hi": "120 सेकंड के भीतर पांडवों को पकड़ो।"
       },
       "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ford_fast"}]}
     },
     {
       "id": "shortcut",
       "text": {
-        "key": "m.ch10_the_second_summons.medal.shortcut",
-        "en": "Take the banyan track and cut the corner.",
-        "hi": "बरगद वाली पगडंडी लो और मोड़ काटो।"
+        "key": "m.ch10_the_second_summons.medal.nobody_hurt",
+        "en": "Reach the Pandavas and run nobody down.",
+        "hi": "पांडवों तक पहुँचो और किसी को रथ से न टकराओ।"
       },
-      "check": {"type": "flag", "flag": "ch10.took_banyan_track", "equals": true}
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "walkers_hurt", "value": 1}]}
+    },
+    {
+      "id": "quick_wheel",
+      "text": { "key": "m.ch10_the_second_summons.medal.quick_wheel", "en": "Fit the wheel in under 45 seconds.", "hi": "45 सेकंड से कम में पहिया लगाओ।" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "wheel_fast" }] }
     }
   ],
   "rewards": {"nishka": 8, "xp": 360, "skill_xp": {"ratha": 70, "vak": 5}, "standing": {"kuru": 1}},
@@ -614,6 +741,10 @@
     {
       "kind": "design",
       "note": "Bhanu driving the usher, the crowds on the road, the talk between two sutas, Karna's short words in the yard, Kanaka's share and the choice are our own design. Karna's inner feelings are not stated; his words in the hall are not explained away. Reused places: loc_royal_stables, loc_hastinapura_west_gate, loc_great_banyan_kuru, loc_hindon_ford, loc_sabha_hall_door, loc_dice_board_sabha, loc_sabha_hall. Extra: npc_x_pratikamin (s_herald)."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the stones on the road and the cracked wheel at the gate are our invention; the citizens' grief at the recall fits the epic (Sabha Parva)."
     }
   ]
 }
