@@ -524,6 +524,28 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "supratika"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "supratika",
+          "npc": "npc_elephant_supratika",
+          "model": "war_elephant_supratika_dead",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "despawn",
+          "id": "bhagadatta"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhagadatta",
+          "npc": "npc_bhagadatta",
+          "model": "king_old_dead",
+          "location": "loc_field_middle"
+        },
+        {
           "do": "set_npc_task",
           "id": "obj_axe_captain",
           "task": "flee"
