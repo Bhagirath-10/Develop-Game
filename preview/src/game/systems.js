@@ -665,8 +665,8 @@ export class MissionWorld {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
       if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
     }
-    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
-    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos).sort((a, b) => m(a) - m(b))[0] : null;
+    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target, defeat: P(d, 'must_catch') === true && d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
+    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos && (d.type !== 'defeat' || (e.task === 'flee' && !e.down))).sort((a, b) => m(a) - m(b))[0] : null;          // (one who is to be caught: while he runs)
     return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null;
   }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
