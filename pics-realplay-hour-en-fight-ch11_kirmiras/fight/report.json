@@ -1,0 +1,173 @@
+{
+  "started": "2026-12-26T05:24:26.935Z",
+  "checks": [
+    {
+      "name": "hour fight: it was fought",
+      "ok": false,
+      "detail": {
+        "strikes": 0,
+        "blocks": 0,
+        "signs": 0,
+        "at_first": {
+          "t": 78.7,
+          "hp": 0,
+          "lost": "You died.",
+          "near": 1,
+          "foes": [
+            [
+              "clan",
+              "bandit",
+              65,
+              65
+            ]
+          ],
+          "weapon": "sword",
+          "shield": false,
+          "bala": 100,
+          "helpers": 0
+        },
+        "end": {
+          "t": 78.7,
+          "hp": 0,
+          "lost": "You died.",
+          "near": 1,
+          "foes": [
+            [
+              "clan",
+              "bandit",
+              65,
+              65
+            ]
+          ],
+          "weapon": "sword",
+          "shield": false,
+          "bala": 100,
+          "helpers": 0
+        },
+        "s": null,
+        "blows": [],
+        "his": {}
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_fight_begin.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_fight_after_30s.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/fight/hour_en_01_fight_begin.png",
+      "note": "ch11_kirmiras_road_p",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/fight/hour_en_02_fight_after_30s.png",
+      "note": "he has blocked and struck",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_fight_begin.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_02_fight_after_30s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "hour": {
+    "fight": {
+      "strikes": 0,
+      "blocks": 0,
+      "signs": 0,
+      "at_first": {
+        "t": 78.7,
+        "hp": 0,
+        "lost": "You died.",
+        "near": 1,
+        "foes": [
+          [
+            "clan",
+            "bandit",
+            65,
+            65
+          ]
+        ],
+        "weapon": "sword",
+        "shield": false,
+        "bala": 100,
+        "helpers": 0
+      },
+      "end": {
+        "t": 78.7,
+        "hp": 0,
+        "lost": "You died.",
+        "near": 1,
+        "foes": [
+          [
+            "clan",
+            "bandit",
+            65,
+            65
+          ]
+        ],
+        "weapon": "sword",
+        "shield": false,
+        "bala": 100,
+        "helpers": 0
+      },
+      "s": null,
+      "blows": [],
+      "his": {}
+    }
+  },
+  "passed": false,
+  "passes": 3,
+  "fails": 1,
+  "seconds": 810
+}
