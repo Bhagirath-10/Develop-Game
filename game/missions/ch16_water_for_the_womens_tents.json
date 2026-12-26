@@ -199,7 +199,7 @@
           "id": "obj_water_grabbers",
           "npc": "npc_x_thirsty_deserter",
           "model": "soldier",
-          "location": "loc_hiranvati"
+          "location": "loc_kaurava_women_quarter"
         },
         {
           "do": "set_npc_task",
@@ -225,7 +225,7 @@
             "en": "Deserters grab at the water! Send them away.",
             "hi": "भगोड़े पानी छीन रहे हैं! उन्हें भगाओ।"
           },
-          "location": "loc_hiranvati",
+          "location": "loc_kaurava_women_quarter",
           "radius_m": 30,
           "params": {
             "until_objective": "jars_foes",
