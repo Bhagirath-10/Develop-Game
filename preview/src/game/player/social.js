@@ -11,11 +11,13 @@ import { PLACE } from './words.js';
 import { TW } from './talk_words.js';
 import { access } from '../../ui/access.js';
 import { aw } from '../../ui/access_words.js';
+import { turnK } from './turn.js';           // the turns of the people facing him, by time (doc 21 H2)
+import { LYING } from '../bearing.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
-const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
-const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit/;
+const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master|priest/;
+const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit|chowki|smith/;
 const DAY_S = 24 * 60;                        // a game day of the preview's daily limits (real seconds)
 
 // objective types (besides talk_to) whose target the hero talks to with E: the mission's interact, not the talk menu
@@ -71,12 +73,13 @@ export class Social {
   // the word of a choice (talk_words.js; else the hero's words)
   label(opt) { if (opt === 'hold' && access.taps) return aw(this.h.lang(), 'tap_again'); const L = TW[this.h.lang()] || TW.en; return L[opt] ?? TW.en[opt] ?? this.h.w(opt); }
   // the person to meet: close (2.6 m), in front first, not someone fighting the hero
+  // (from the saddle a mounted one up to 4 m off: horse beside horse they are no nearer)
   nearest(r = 2.6) {
-    const h = this.h, s = h.state; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+    const h = this.h, s = h.state, up = h.mount.riding || h.mount.driving; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
     let best = null, bs = 1e9;
-    for (const a of actorsNear(h, s.pos, r)) {
-      if (a.down || h.melee.isFoe(a) || !a.loaded) continue;
-      const to = a.pos(_a).sub(s.pos).setY(0); const d = to.length();
+    for (const a of actorsNear(h, s.pos, up ? Math.max(r, 4) : r)) {
+      if (a.down || h.melee.isFoe(a) || !a.loaded || (a.kind === 'mission' && LYING.test(a.ref.model || ''))) continue;          // (one who lies there is lifted, not talked to: bearing.js)
+      const to = a.pos(_a).sub(s.pos).setY(0); const d = to.length(); if (d > r && !(a.ref && a.ref.mountObj)) continue;
       const sc = d + (1 - fwd.dot(to.normalize())) * 0.8;
       if (sc < bs) { bs = sc; best = a; }
     }
@@ -89,7 +92,11 @@ export class Social {
     if (g.jobs && g.jobs.wantsInteract()) return true;                // a side activity's spot (activities.js)
     if (g.encounters && g.encounters.wantsInteract()) return true;    // a chance meeting (encounters.js)
     if (g.tales && (g.tales.offered || g.tales.telling || g.jobpost.near || g.jobpost.board)) return true;   // the suta, the job post (tales.js, jobpost.js)
-    const n = g.nearestTalkable(); if (!n) return false;
+    return this.wantsHim(g.nearestTalkable());
+  }
+  // does an objective want him to talk to this one?
+  wantsHim(n) {
+    const g = this.h.game; if (!n) return false;
     const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
     // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
     for (const o of g.runner.tracker.active || []) {
@@ -119,7 +126,7 @@ export class Social {
     if (this.menu) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
     if (this.promptAct !== 'talk' || !this.promptWho) return;
     if (h.ui.isTouch) { if (g.hud.lastPrompt) g.hud.prompt(null); return; }
-    const text = `${this.label('m_talk')}: ${this.promptWho.name()}`;
+    const text = g.hud.named(this.label('m_talk'), this.promptWho.name());
     if (g.hud.lastPrompt !== text) g.hud.prompt('E', text);
   }
   // who the person is: a market keeper, a watchman, an elder or a priest, a man at arms
@@ -204,7 +211,7 @@ export class Social {
     h.addStanding(a, standing);
     const cam = g.campaign; if (!cam || !cam.shownStanding) return;
     const key = a.rosterId || 'townsfolk'; cam.shownStanding[key] = g.progress.standing[key] || 0;
-    if (!dharma && g.hud.consequence) g.hud.consequence(`<b>${esc(this.label('respect'))} ${standing > 0 ? '+' : '−'}${Math.abs(standing)}</b>: ${esc(a.name())}`, standing > 0 ? 'info up' : 'info down', 4);
+    if (!dharma && g.hud.consequence) g.hud.consequence(`<b>${esc(this.label('respect'))} ${standing > 0 ? '+' : '−'}${Math.abs(standing)}</b>${a.name() ? `: ${esc(a.name())}` : ''}`, standing > 0 ? 'info up' : 'info down', 4);
   }
   choose(opt) {
     const h = this.h, m = this.menu; if (!m) return;
@@ -347,11 +354,11 @@ export class Social {
     const h = this.h;
     // the person of the open menu turns to face the hero
     const ma = this.menu && this.menu.a;
-    if (ma && ma.obj && !ma.sitting) { const p = ma.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - ma.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 0.02) ma.yaw += d * 0.15; }
+    if (ma && ma.obj && !ma.sitting) { const p = ma.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - ma.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 0.02) ma.yaw += d * turnK(this.poseDt); }
     for (const r of this.reacting.values()) {
       const a = r.a; if (!a.rig || skipped(a.rig)) continue;
       // the walker's people turn to the hero by themselves (main.js); the mission's people look at him (lookUntil)
-      if (a.kind === 'walker') { const p = a.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * 0.15; }
+      if (a.kind === 'walker') { const p = a.pos(_a); const want = Math.atan2(h.state.pos.x - p.x, h.state.pos.z - p.z); let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * turnK(this.poseDt); }
       if (r.kind === 'namaste') applyPose(a.rig, a.obj, MOVES.namaste);
       else if (r.kind === 'bless') applyPose(a.rig, a.obj, MOVES.bless);
       else if (r.kind === 'step_back') applyPose(a.rig, a.obj, MOVES.stepBack);
