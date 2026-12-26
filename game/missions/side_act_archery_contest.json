@@ -74,7 +74,7 @@
     "allowed": false
   },
   "retry": {
-    "from": "start",
+    "from": "checkpoint",
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
@@ -105,12 +105,6 @@
           "id": "archers",
           "npc": "npc_s_archer",
           "model": "levy_archer_x3",
-          "location": "loc_school_range"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_straw_targets",
-          "model": "straw_target_x5",
           "location": "loc_school_range"
         },
         {
@@ -147,7 +141,7 @@
             "en": "Round one: five arrows at the straw targets, 25 paces.",
             "hi": "पहला दौर: भूसे के निशानों पर पाँच बाण, 25 कदम।"
           },
-          "target": "obj_straw_targets",
+          "target": "straw_targets",
           "count": 1,
           "minigame": "archery",
           "params": {
@@ -155,7 +149,9 @@
             "distance_m": 20,
             "wind": 0.15,
             "count_hits_in": "score",
-            "rings": true
+            "rings": true,
+            "start_at": "loc_school_range",
+            "start_near_m": 1
           }
         }
       ],
@@ -180,7 +176,7 @@
             "en": "Round two: five more arrows at the straw targets.",
             "hi": "दूसरा दौर: भूसे के निशानों पर पाँच और बाण।"
           },
-          "target": "obj_straw_targets",
+          "target": "straw_targets",
           "count": 1,
           "minigame": "archery",
           "params": {
@@ -213,7 +209,7 @@
         {
           "id": "gust_round",
           "type": "hit_targets",
-          "target": "obj_straw_targets",
+          "target": "straw_targets",
           "count": 1,
           "hud": {
             "key": "m.side_act_archery_contest.o.gust_round",
@@ -239,8 +235,8 @@
         {
           "do": "spawn_prop",
           "id": "obj_wooden_bird",
-          "model": "wooden_bird_target",
-          "location": "loc_school_tree_target"
+          "model": "wooden_bird",
+          "location": "loc_school_range"
         }
       ],
       "objectives": [
@@ -261,15 +257,17 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round3",
-            "en": "Round three: one arrow at the eye of the wooden bird in the tree.",
-            "hi": "तीसरा दौर: पेड़ पर लकड़ी की चिड़िया की आँख पर एक बाण।"
+            "en": "Round three: one arrow at the wooden bird.",
+            "hi": "तीसरा दौर: लकड़ी की चिड़िया पर एक ही बाण।"
           },
           "target": "obj_wooden_bird",
           "count": 1,
           "minigame": "archery",
           "params": {
             "arrows": 1,
-            "distance_m": 30,
+            "distance_m": 7,
+            "start_at": "loc_school_range",
+            "start_near_m": 1,
             "focus_aim": true,
             "hit_value": 3,
             "count_hits_in": "score",
