@@ -644,9 +644,8 @@ export class Autopilot {
     const g = this.g; const a = g.arch;
     if (!a) { this.why = `${o.def.id}: no archery round`; return; }
     if (a.left <= 0 || a.inFlight > 0) { this.why = `${o.def.id}: arrows in flight`; return; }
-    const bird = /bird/.test(a.target || '') && g.tree && g.arrowTargets().find((t) => t.kind === 'bird');          // (the one arrow at the wooden bird: from 8 m before its tree)
+    const bird = /bird/.test(a.target || '') && g.arrowTargets().find((t) => t.kind === 'bird');          // (the one arrow at the wooden bird, 9 m before him)
     if (bird) {
-      const at = g.tree.pos.clone().addScaledVector(flat(g.rangeAt).sub(flat(g.tree.pos)).normalize(), 8); if (flat(at).distanceTo(flat(g.heroF0())) > 3 && !this.jump(at)) { this.why = `${o.def.id}: closer to the bird`; return; }
       if (!this.ready('shot', this.opts.honest ? 2 : 0.6)) return;
       const c = bird.centre.clone(), h = g.sceneOf(g.heroF0()); g.state.yaw = g.state.camYaw = Math.atan2(c.x - h.x, c.z - h.z); g.aimOverride = () => c; a.draw = 1; g.shoot(); g.aimOverride = null; this.why = `${o.def.id}: shooting at the bird`; return;
     }

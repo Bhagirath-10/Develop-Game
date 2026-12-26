@@ -4,13 +4,13 @@
 //   node preview/test_first_bow.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { code } from './doc21_world.mjs';
 let bad = 0, n = 0; const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${info === undefined ? '' : ' ' + JSON.stringify(info)}`); };
-const CURE = [['game/game.js', "this.arch && this.aimedAt && this.aimedAt.kind === 'straw'", "false && this.aimedAt && this.aimedAt.kind === 'straw'"]];
+const CURE = [['game/game.js', "this.arch && this.aimedAt && (this.aimedAt.kind === 'straw' ||", "false && this.aimedAt && (this.aimedAt.kind === 'straw' ||"]];
 
 // he stands at 0, 0 and looks along +z; the camera of the drawn bow 2.6 m behind his right shoulder
 function world(M, target, { arch = true, wall = null } = {}) {
   const T = M.THREE, V = (x, y, z) => new T.Vector3(x, y, z), g = Object.create(M.Game.prototype), root = new T.Group();
   const mesh = wall === null ? [] : [new T.Mesh(new T.BoxGeometry(4, 6, 0.2), new T.MeshBasicMaterial())]; if (mesh[0]) { mesh[0].position.set(0, 1, wall); mesh[0].updateMatrixWorld(true); }
-  Object.assign(g, { root, camera: { position: V(-0.6, 1.9, -2.6) }, state: { pos: V(0, 0, 0), yaw: 0, camYaw: 0, camPitch: 0 }, arch: arch ? { left: 5 } : null, aimOverride: null });
+  Object.assign(g, { root, camera: { position: V(-0.6, 1.9, -2.6) }, state: { pos: V(0, 0, 0), yaw: 0, camYaw: 0, camPitch: 0 }, arch: arch ? { left: 5, ...arch } : null, aimOverride: null });
   g.arrowTargets = () => [{ id: 'one', ...target, centre: target.centre.clone() }]; g.solidsAt = () => mesh; g.T = T; g.V = V; return g;
 }
 const point = (g, to) => { const d = to.clone().sub(g.camera.position); g.state.camYaw = Math.atan2(d.x, d.z); g.state.camPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); g.state.yaw = g.state.camYaw; };
@@ -25,6 +25,8 @@ async function run(cut) {
   r.middle = Object.fromEntries([12, 15, 16, 20].map((d) => [d, at(straw(d))])); r.far = at(straw(25)); r.outer = at(straw(15, 5.8));
   r.beside = [[1.0, 0], [-1.0, 0], [0, 1.4]].map(([x, y]) => at(straw(15), V(x, y, 0))); r.weak = at(straw(15), undefined, undefined, 0.3);
   r.foe = at({ kind: 'npc', radius: 0.28, centre: V(0, 1.45, 15) }); r.bird = at({ kind: 'bird', radius: 0.18, centre: V(0, 3, 15) }); r.beast = at({ ...straw(15), id: 'shot_at_0' }); r.noRound = at(straw(15), undefined, { arch: false }); r.behindWall = at(straw(15), undefined, { wall: 8 });
+  // the contest's bird on its branch, 9 m before him: the point on its body, on its head, and a hand's breadth beside it
+  const B = (c, rad) => ({ kind: 'bird', radius: rad, centre: c }), R = { arch: { target: 'obj_wooden_bird' } }; r.ownBird = [at(B(V(-1.3, 2.4, 9), 0.32), undefined, R), at(B(V(-1.3, 2.75, 9), 0.21), undefined, R), at(B(V(-1.3, 2.4, 9), 0.32), V(0.6, 0, 0), R)];
   return r;
 }
 // what counts when an arrow lands: the round's goal says whether its mark is the straw men or the wooden bird
@@ -36,7 +38,7 @@ async function lands(cut) {
   }
   // the bird set down: whole when it is the round's own mark, headless as it was when it is the one of Drona's test
   for (const [name, goal] of [['test', 'straw_targets'], ['contest', 'the_bird']]) { const g = Object.create(M.Game.prototype), T = M.THREE, V = () => new T.Vector3(); let off = 0;
-    Object.assign(g, { nextId: 1, props: new Map(), root: new T.Group(), headOff: true, tree: { perchWorld: V(), pos: V(), facing: 0 }, kmToF0: V, onGround: (p) => p, sys: {}, settled: { put() {} }, def: { stages: [{ objectives: [{ type: 'hit_targets', target: goal }] }] }, knockHead: () => { off++; } }); g.spawnProp('wooden_bird', {}, { localId: 'the_bird' }); out['set down/' + name] = [g.headOff, off, !!g.bird]; }
+    Object.assign(g, { nextId: 1, props: new Map(), root: new T.Group(), headOff: true, tree: { perchWorld: V(), pos: V(), facing: 0 }, kmToF0: V, onGround: (p) => p, sys: {}, settled: { put() {} }, def: { stages: [{ objectives: [{ type: 'hit_targets', target: goal }] }] }, knockHead: () => { off++; }, perchBird: () => { off = 'on the branch'; } }); g.spawnProp('wooden_bird', {}, { localId: 'the_bird' }); out['set down/' + name] = [g.headOff, off, !!g.bird]; }
   return out;
 }
 const now = await run(null), old = await run(CURE), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -50,7 +52,8 @@ check('with the cure taken out the check fails (16 and 20 m missed)', !old.middl
 const L = await lands(null), B = await lands([['game/game.js', "a && /bird/.test(a.target || '') ? 'bird' : 'straw'", "'straw'"]]);
 check('the round at the wooden bird: the bird counts, a straw man is "Wrong target" and counts nothing', same(L['bird/bird'], [1, 'hit', 'TargetHit obj_wooden_bird']) && same(L['bird/straw'], [0, 'wrong_target', '']) && L['bird/miss'][1] === 'miss', [L['bird/bird'], L['bird/straw'], L['bird/miss']]);
 check('every other round: straw, bird, person and miss count as before', Object.keys(L).filter((k) => !/^bird|^set/.test(k)).every((k) => same(L[k], B[k])) && L['ch01/straw'][0] === 1 && L['ch01/bird'][1] === 'wrong_target', Object.keys(L).filter((k) => !/^bird|^set/.test(k)).length);
-check("Drona's bird stays without its head, the contest's is a new one", same(L['set down/test'], [true, 1, true]) && same(L['set down/contest'], [false, 0, true]), [L['set down/test'], L['set down/contest']]);
+check('the bird of the contest, 9 m off: the point on its body and on its head hits, 60 cm beside it does not', !!now.ownBird[0].hit && !!now.ownBird[1].hit && !now.ownBird[2].hit, { now: now.ownBird, before: old.ownBird });
+check("Drona's bird stays in the tree without its head, the contest's is a new one on a branch at the range", same(L['set down/test'], [true, 1, true]) && same(L['set down/contest'], [false, 'on the branch', true]), [L['set down/test'], L['set down/contest']]);
 check('with that rule taken out straw wins the bird round again', B['bird/straw'][0] === 1 && B['bird/bird'][0] === 0, [B['bird/straw'], B['bird/bird']]);
 // the people of the school range: everybody keeps his numbered place.  A first play of every mission that sets somebody there, then the same evening twice
 const DIR = path.join(import.meta.dirname, '../game/missions'), files = fs.readdirSync(DIR).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))).filter((d) => d.stages);

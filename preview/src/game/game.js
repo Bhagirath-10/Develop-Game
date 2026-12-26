@@ -374,6 +374,12 @@ export class Game {
     for (let s = 2; s <= len; s += 2) { const g = this.ground(from.clone().addScaledVector(dir, s)); if (g === null || Math.abs(g - from.y) > 0.8) return false; }
     return true;
   }
+  perchBird(p, b) {
+    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 9).addScaledVector(this.rangePerp, 1.3)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
+    const limb = (r0, r1, from, to) => { const d = to.clone().sub(from), m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), bark); m.position.copy(from).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.castShadow = true; g.add(m); };
+    limb(0.07, 0.05, V(0, -0.2, 0), V(0.05, 1.55, 0)); limb(0.05, 0.04, V(0.05, 1.5, 0), V(-0.12, 2.1, 0)); limb(0.035, 0.015, V(0.05, 1.5, 0), V(0.6, 1.95, 0)); limb(0.045, 0.035, V(-0.55, 2.1, 0), V(0.35, 2.1, 0));
+    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(1.8); b.position.set(-0.12, 2.12, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
+  }
   makeTree(p) {
     const g = new THREE.Group(); g.position.copy(p);
     const bark = kitMaterials(this.c.base, this.manifest).bark;
@@ -496,9 +502,10 @@ export class Game {
       d.normalize(); p.pos = this.onGround(p.pos.clone().add(V(d.z, 0, -d.x).multiplyScalar(3.5)));
     }
     if (model === 'wooden_bird' && this.tree) {
-      const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
-      // (a bird that is itself the mark of a round, the archery contest, is a new one with its head on; the one of Drona's test stays as it was shot)
-      this.bird = p; if (this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId))) this.headOff = false;
+      const b = woodenBird(), own = this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId)); p.obj.add(b); p.bird = b; this.bird = p;
+      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 9 m before the shooting line.  In the tree 80 m
+      // away it was ten points on the screen, brown before the brown trunk, behind the lines of the goal.  The bird of Drona's test stays as it was shot)
+      if (own) { this.headOff = false; this.perchBird(p, b); } else { b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.pos = this.tree.pos.clone(); }
       if (this.headOff) this.knockHead(true);
     } else if (/^arrow_group_(\d+)/.test(model)) {
       const count = Number(model.match(/(\d+)/)[1]);
@@ -1100,8 +1107,8 @@ export class Game {
     const speed = 14 + 28 * draw; const from = this.launchPoint();
     const at = this.aimOverride ? this.aimOverride() : this.aimPoint();
     // the straw targets of a bow lesson or a contest, up to 20 m: the arrow comes to the point he aims at (it fell 0.6 m on 15 m, and who
-    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird
-    const near = !this.aimOverride && this.arch && this.aimedAt && this.aimedAt.kind === 'straw' && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
+    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird of the test
+    const near = !this.aimOverride && this.arch && this.aimedAt && (this.aimedAt.kind === 'straw' || (this.aimedAt.kind === 'bird' && /bird/.test(this.arch.target || ''))) && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
     const dir = this.aimOverride || near ? aimDirection(from, at, near ? 42 : speed) : at.sub(from).normalize();
     return { from, vel: dir.multiplyScalar(speed) };
   }
@@ -1143,8 +1150,8 @@ export class Game {
     if (this.bird && this.bird.bird) {
       const b = this.bird.bird; this.root.updateMatrixWorld(true);
       const head = b.userData.head;
-      if (!this.headOff) out.push({ id: 'bird_head', kind: 'bird', centre: head.getWorldPosition(V()), radius: 0.12, onHit: (arrow) => { this.knockHead(false, arrow.vel); return arrow.owner === 'player' ? true : 'pass'; } });
-      out.push({ id: 'bird', kind: 'bird', centre: b.localToWorld(V(0, 0.16, 0)), radius: 0.18, attach: b });
+      const k = b.scale.x; if (!this.headOff) out.push({ id: 'bird_head', kind: 'bird', centre: head.getWorldPosition(V()), radius: 0.12 * k, onHit: (arrow) => { this.knockHead(false, arrow.vel); return arrow.owner === 'player' ? true : 'pass'; } });
+      out.push({ id: 'bird', kind: 'bird', centre: b.localToWorld(V(0, 0.16, 0)), radius: 0.18 * k, attach: b });
     }
     for (const n of this.npcs.values()) {
       if (n.gone || !n.loaded) continue;
