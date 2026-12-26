@@ -1311,8 +1311,11 @@ export class Game {
     if (!b) return at;
     const p = b.getWorldPosition(V()).add(V(0, 0.09, 0)); if (p.distanceTo(at) > 2.2) return at;
     if (flat(p).distanceTo(flat(at)) < 0.35) { p.x = at.x; p.z = at.z; }
-    const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
-    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
+    // (it goes with the body and glides beside it: one who is set down elsewhere has his head there at once.  It came after him, and
+    // the picture was chosen for a head that was still inside another's.  A step of the ground is no such jump)
+    const was = o.faceAt, now = performance.now(); if (was) { const d = at.clone().sub(was.at); if (Math.abs(d.y) < 0.3) d.y = 0; was.p.add(d); }
+    const k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
+    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now, at: at.clone() }; return q.clone();
   }
   // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {
