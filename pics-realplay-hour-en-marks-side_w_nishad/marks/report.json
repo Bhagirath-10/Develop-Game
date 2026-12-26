@@ -1,0 +1,1088 @@
+{
+  "started": "2026-12-26T02:30:13.736Z",
+  "checks": [
+    {
+      "name": "hour marks: side_w_nishada_boy: nobody strikes him in a scene, and he is not beaten down before he has shot",
+      "ok": true,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:active"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "at_last": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:done"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "blows": []
+      }
+    },
+    {
+      "name": "hour marks: side_w_nishada_boy \"Show him: hit the gourds (3). Five arrows.\": an arrow at the thing the words name counts",
+      "ok": true,
+      "detail": {
+        "mission": "side_w_nishada_boy",
+        "goal": "show",
+        "at_first": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:active"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_gourd_targets",
+          "arrows": 5,
+          "need": 3,
+          "words": "Show him: hit the gourds (3). Five arrows.",
+          "own": [
+            {
+              "model": "gourd_target_x3",
+              "m": 15,
+              "screen": [
+                49,
+                53
+              ],
+              "at": [
+                3199.199999999999,
+                5.77342500790892,
+                -3215.5119999999993
+              ],
+              "prop": "prop2",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 15.5,
+              "screen": [
+                47,
+                48
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16,
+              "screen": [
+                51,
+                48
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 14.3,
+              "screen": [
+                48,
+                48
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 10.9,
+        "the_thing": {
+          "landed": "straw piece_3",
+          "before": [
+            0,
+            5
+          ],
+          "after": [
+            1,
+            4
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "lesson",
+            "open": [
+              "hang:done",
+              "show:active",
+              "watch_him:done"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "a_straw_man": {
+          "landed": "straw piece_3",
+          "before": [
+            1,
+            4
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "lesson",
+            "open": [
+              "hang:done",
+              "show:active",
+              "watch_him:done"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "blows": [],
+        "at_last": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:done"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        }
+      }
+    },
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya: nobody strikes him in a scene, and he is not beaten down before he has shot",
+      "ok": false,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 1,
+          "blows": 0,
+          "lost": null
+        },
+        "at_last": {
+          "hp": 0,
+          "stage": "stampede",
+          "open": [],
+          "foes": 1,
+          "nearest_m": 4,
+          "blows": 12,
+          "lost": "You died."
+        },
+        "blows": [
+          {
+            "stage": "stampede",
+            "hp": 93,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 77,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 69,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 62,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 55,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 39,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 32,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 24,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 17,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 10,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 3,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 0,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya \"Light the three beacons on the rocks (3).\": an arrow at the thing the words name counts",
+      "ok": false,
+      "detail": {
+        "mission": "ch12_deed_herds_of_matsya",
+        "goal": "torches_up",
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 1,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_beacon",
+          "arrows": 5,
+          "need": 3,
+          "words": "Light the three beacons on the rocks (3).",
+          "own": [
+            {
+              "model": "beacon_pile_x3",
+              "m": 15,
+              "screen": [
+                49,
+                57
+              ],
+              "at": [
+                -7201.702529783488,
+                6.987337260734566,
+                2384.060332740727
+              ],
+              "prop": "prop13",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 16,
+              "screen": [
+                46,
+                55
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16.9,
+              "screen": [
+                53,
+                55
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 13.7,
+              "screen": [
+                46,
+                56
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 11,
+        "the_thing": {
+          "landed": null,
+          "before": [
+            0,
+            5
+          ],
+          "after": null,
+          "state": {
+            "hp": 0,
+            "stage": "stampede",
+            "open": [],
+            "foes": 1,
+            "nearest_m": 4,
+            "blows": 12,
+            "lost": "You died."
+          }
+        },
+        "second": "the round is over",
+        "blows": [
+          {
+            "stage": "stampede",
+            "hp": 93,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 77,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 69,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 62,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 55,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 39,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 32,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 24,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 17,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 10,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 3,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 0,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          }
+        ],
+        "at_last": {
+          "hp": 0,
+          "stage": "stampede",
+          "open": [],
+          "foes": 1,
+          "nearest_m": 4,
+          "blows": 12,
+          "lost": "You died."
+        }
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_marks_show_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_marks_show_the_thing.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_03_marks_show_the_thing_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_04_marks_show_a_straw_man.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_05_marks_show_a_straw_man_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_06_marks_torches_up_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_07_marks_torches_up_the_thing.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_08_marks_torches_up_the_thing_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/marks/hour_en_01_marks_show_first_look.png",
+      "note": "what he sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_en_02_marks_show_the_thing.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_en_03_marks_show_the_thing_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_04_marks_show_a_straw_man.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_05_marks_show_a_straw_man_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_en_06_marks_torches_up_first_look.png",
+      "note": "what he sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/marks/hour_en_07_marks_torches_up_the_thing.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/marks/hour_en_08_marks_torches_up_the_thing_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_marks_show_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_en_02_marks_show_the_thing.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_en_03_marks_show_the_thing_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_04_marks_show_a_straw_man.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_05_marks_show_a_straw_man_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_06_marks_torches_up_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "hour_en_07_marks_torches_up_the_thing.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_08_marks_torches_up_the_thing_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "hour": {
+    "marks": [
+      {
+        "mission": "side_w_nishada_boy",
+        "goal": "show",
+        "at_first": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:active"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_gourd_targets",
+          "arrows": 5,
+          "need": 3,
+          "words": "Show him: hit the gourds (3). Five arrows.",
+          "own": [
+            {
+              "model": "gourd_target_x3",
+              "m": 15,
+              "screen": [
+                49,
+                53
+              ],
+              "at": [
+                3199.199999999999,
+                5.77342500790892,
+                -3215.5119999999993
+              ],
+              "prop": "prop2",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 15.5,
+              "screen": [
+                47,
+                48
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16,
+              "screen": [
+                51,
+                48
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 14.3,
+              "screen": [
+                48,
+                48
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 10.9,
+        "the_thing": {
+          "landed": "straw piece_3",
+          "before": [
+            0,
+            5
+          ],
+          "after": [
+            1,
+            4
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "lesson",
+            "open": [
+              "hang:done",
+              "show:active",
+              "watch_him:done"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "a_straw_man": {
+          "landed": "straw piece_3",
+          "before": [
+            1,
+            4
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "lesson",
+            "open": [
+              "hang:done",
+              "show:active",
+              "watch_him:done"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "blows": [],
+        "at_last": {
+          "hp": 100,
+          "stage": "lesson",
+          "open": [
+            "hang:done",
+            "show:active",
+            "watch_him:done"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        }
+      },
+      {
+        "mission": "ch12_deed_herds_of_matsya",
+        "goal": "torches_up",
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 1,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_beacon",
+          "arrows": 5,
+          "need": 3,
+          "words": "Light the three beacons on the rocks (3).",
+          "own": [
+            {
+              "model": "beacon_pile_x3",
+              "m": 15,
+              "screen": [
+                49,
+                57
+              ],
+              "at": [
+                -7201.702529783488,
+                6.987337260734566,
+                2384.060332740727
+              ],
+              "prop": "prop13",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 16,
+              "screen": [
+                46,
+                55
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16.9,
+              "screen": [
+                53,
+                55
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 13.7,
+              "screen": [
+                46,
+                56
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "then_m": 11,
+        "the_thing": {
+          "landed": null,
+          "before": [
+            0,
+            5
+          ],
+          "after": null,
+          "state": {
+            "hp": 0,
+            "stage": "stampede",
+            "open": [],
+            "foes": 1,
+            "nearest_m": 4,
+            "blows": 12,
+            "lost": "You died."
+          }
+        },
+        "second": "the round is over",
+        "blows": [
+          {
+            "stage": "stampede",
+            "hp": 93,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 77,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 69,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 62,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 55,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 39,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 32,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 24,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 17,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 10,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 3,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          },
+          {
+            "stage": "stampede",
+            "hp": 0,
+            "scene": false,
+            "hits": 0,
+            "left": 5,
+            "near": 3
+          }
+        ],
+        "at_last": {
+          "hp": 0,
+          "stage": "stampede",
+          "open": [],
+          "foes": 1,
+          "nearest_m": 4,
+          "blows": 12,
+          "lost": "You died."
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "passes": 11,
+  "fails": 2,
+  "seconds": 940
+}
