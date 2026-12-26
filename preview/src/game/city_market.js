@@ -352,10 +352,13 @@ export class Market {
     // the still one and the full one of one person in the same pose, d metres from the camera, with the eye of the phone, from the side where the
     // corner `at` is (compare()); and how many points of each picture are the person's, how many differ between the two
     const both = (p, at, d) => { const n = p.n, rig = n.rig, G = C.g.c.renderer, gl = G.getContext(), cam = C.camera.clone(), a = p.yaw + Math.atan2(at[2], at[1]), x = p.x - C.ox, z = C.oy - p.y, was = [n.obj.visible, rig.root.visible, rig.far.mesh.visible, ...rig.far.hide.map((o) => o.visible), ...(rig.detail || []).map((o) => o.visible)]; let top = C.world.root; while (top.parent) top = top.parent;
-      cam.clearViewOffset(); cam.near = d - 1.2; cam.position.set(x + Math.sin(a) * d, p.z + 1.7, z + Math.cos(a) * d); cam.lookAt(x, p.z + 0.95, z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+      // (all others are left out: nobody stands before them)
+      const lods = M.people.map((q) => q.x_.lod), seen = C.live.map((m) => m.obj.visible); M.people.forEach((q) => M.S.set(q.x_, -1)); C.live.forEach((m) => { if (m !== n) m.obj.visible = false; });
+      cam.clearViewOffset(); cam.near = d - 0.7; cam.position.set(x + Math.sin(a) * d, p.z + 1.7, z + Math.cos(a) * d); cam.lookAt(x, p.z + 0.95, z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
       for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = false; rig.root.visible = true; rig.far.mesh.visible = true;
       const take = (full, still) => { n.obj.visible = full; M.S.set(p.x_, still ? 0 : -1); if (still) M.S.put(p.x_, p.x - M.bx, p.z, M.by - p.y, p.yaw, p.a, p.b, p.k, n.head); M.S.end(); G.render(top, cam); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px, pic: G.domElement.toDataURL('image/png') }; };
       const F = take(true, false), A = take(false, true), E = take(false, false), diff = (u, v) => { let q = 0; for (let i = 0; i < u.px.length; i += 4) if (Math.abs(u.px[i] - v.px[i]) + Math.abs(u.px[i + 1] - v.px[i + 1]) + Math.abs(u.px[i + 2] - v.px[i + 2]) > 36) q++; return q; };
+      M.people.forEach((q, i) => M.S.set(q.x_, lods[i])); C.live.forEach((m, i) => { m.obj.visible = seen[i]; }); M.S.end();
       let k = 0; n.obj.visible = was[k++]; rig.root.visible = was[k++]; rig.far.mesh.visible = was[k++]; for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = was[k++];
       return { d, still: diff(A, E), full: diff(F, E), differ: diff(A, F), pics: [A.pic, F.pic] }; };
     return {
@@ -397,6 +400,11 @@ export class Market {
         const r = { id: p.id, does: p.does, role: p.role, from: KEYS[p.a], to: KEYS[p.b], k: +p.k.toFixed(2), body: K.id, where: K.parts[K.run[worst]].r ? K.parts[K.run[worst]].r.mat : K.parts[K.run[worst]].kind, bone: far.skeleton.bones[fi.getX(K.order[worst])].name, hand: +part.hand[0].toFixed(3), rest: +part.rest[0].toFixed(3), mean: +(sum / k).toFixed(3), most: +most.toFixed(3), colour: +dc.toFixed(3), at: at.map((q) => +q.toFixed(2)), place: +Math.hypot(n.obj.position.x - (p.x - C.ox), n.obj.position.z - (C.oy - p.y)).toFixed(3), turn: +Math.abs(wrap(n.obj.rotation.y - p.yaw)).toFixed(3) };
         for (const w of ['hand', 'rest']) if (made.keep && part[w][2] && part[w][0] > (made.keep[w] ? made.keep[w].off : 0)) made.keep[w] = { off: part[w][0], what: { ...r, at: part[w][2].map((q) => +q.toFixed(2)), where: K.parts[K.run[part[w][1]]].r ? K.parts[K.run[part[w][1]]].r.mat : K.parts[K.run[part[w][1]]].kind, bone: far.skeleton.bones[fi.getX(K.order[part[w][1]])].name }, ...both(p, part[w][2], 3.5) };
         return r; }),
+      // (with time paused: a full one in just this pose, his head turned by so much)
+      strike: ([id, a, b, k, head = 0]) => { const p = M.people.find((x) => x.id === id && x.n); if (!p) return false; p.a = KEY[a]; p.b = KEY[b]; p.k = k; p.tr = 1; const n = p.n; n.head = n.lookAround = p.headTo = head; n.glancing = false; n.glanceT = p.headT = 1e6; return true; },
+      // (the check's control: the forearms swing with the head, as they did before 26 December)
+      beside: ([id, at]) => { const p = M.people.find((x) => x.id === id && x.n); return p ? both(p, at, 3.5) : null; },
+      swing: (v) => { for (const k of M.kits.values()) for (const i of k.arms || []) k.turn[i] = v ? 1 : 0; },
       // from now on compare() keeps its worst pair, one of the hands and one of all the rest: both drawn at that moment
       keep: (on) => { if (on) { made.keep = {}; return null; } const k = made.keep; made.keep = null; return k; },
     };
