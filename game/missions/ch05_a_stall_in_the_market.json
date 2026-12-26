@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch05_a_stall_in_the_market.summary",
-    "en": "Every king of the land has come to Kampilya for Draupadi's svayamvara, and every king has brought his spies. Vidura's steward wants one of his own. Buy flowers at the Ganga steps, weave garlands, win a place from the market headman, and listen for talk of five brahmins and their mother.",
-    "hi": "द्रौपदी के स्वयंवर के लिए धरती का हर राजा कांपिल्य आया है, और हर राजा अपने जासूस लाया है। विदुर का कारिंदा अपना एक चाहता है। गंगा की सीढ़ियों पर फूल ख़रीदो, मालाएँ गूँथो, बाज़ार के मुखिया से जगह पाओ, और पाँच ब्राह्मणों और उनकी माता की बातें सुनो।"
+    "en": "Sell garlands in Kampilya. Listen for talk of five brahmins and their mother.",
+    "hi": "कांपिल्य में मालाएँ बेचो। पाँच ब्राह्मणों और उनकी माता की चर्चा सुनो।"
   },
   "chapter": 5,
   "kingdom": "panchala",
@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के कारिंदे की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -121,7 +121,7 @@
         {
           "do": "start_timer",
           "timer": "morning",
-          "seconds": 900
+          "seconds": 305
         }
       ],
       "objectives": [
@@ -147,7 +147,8 @@
           "target": "obj_flowers",
           "count": 3,
           "location": "loc_kampilya_steps",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"after": "to_steps"}
         },
         {
           "id": "weave",
@@ -161,7 +162,8 @@
           "radius_m": 5,
           "params": {
             "seconds": 20,
-            "activity": "weave_garland"
+            "activity": "weave_garland",
+            "after": "buy_flowers"
           }
         }
       ],
@@ -184,7 +186,11 @@
           "npc": "npc_x_flower_girl",
           "model": "village_woman",
           "location": "loc_kampilya_market"
-        }
+        },
+        { "do": "spawn_npc", "id": "spy_1", "npc": "npc_x_gandhari_blue", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "spy_2", "npc": "npc_x_gandhari_grey", "model": "gandhara", "location": "loc_kampilya_well" },
+        { "do": "set_npc_task", "id": "spy_1", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "spy_2", "task": "stand_guard" }
       ],
       "objectives": [
         {
@@ -196,7 +202,8 @@
             "hi": "बाज़ार में जगह ढूँढो।"
           },
           "location": "loc_kampilya_market",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {"cut_to_m": 110, "settle_s": 8}
         },
         {
           "id": "meet_headman",
@@ -208,7 +215,8 @@
           },
           "target": "npc_x_market_headman",
           "location": "loc_kampilya_market",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_market"}
         },
         {
           "id": "settle_fee",
@@ -219,7 +227,8 @@
             "hi": "जगह का शुल्क तय करो।"
           },
           "params": {
-            "conversation": "c_headman"
+            "conversation": "c_headman",
+            "after": "meet_headman"
           }
         },
         {
@@ -234,8 +243,22 @@
           "radius_m": 5,
           "params": {
             "seconds": 25,
-            "activity": "sell_listen"
+            "activity": "sell_listen",
+            "after": "settle_fee"
           }
+        },
+        {
+          "id": "overhear",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05s.o.overhear",
+            "en": "Optional: creep near the Gandhara men at the well",
+            "hi": "चाहो तो: कुएँ पर गांधार वालों के पास चुपके जाओ"
+          },
+          "location": "loc_kampilya_well",
+          "radius_m": 4,
+          "optional": true,
+          "params": { "watchers": ["spy_1", "spy_2"], "detect_meter_s": 1.6, "seen_flag": "ch05.sm_spies_saw", "after": "settle_fee", "sight_m": 11, "comes_and_goes": {"who": "spy_1", "at": "loc_kampilya_well", "away_m": 18, "gone_s": 10, "stay_s": 5} }
         }
       ],
       "on_exit": [
@@ -247,6 +270,40 @@
           "do": "play_dialogue",
           "conversation": "c_rumour"
         }
+      ],
+      "next": "cutpurse"
+    },
+    {
+      "id": "cutpurse",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_market_cutpurse", "model": "townsman_rough", "location": "loc_kampilya_market" },
+        { "do": "set_npc_task", "id": "cutpurse", "task": "flee" },
+        { "do": "play_dialogue", "conversation": "c_cutpurse" },
+        { "do": "start_timer", "timer": "purse_fast", "seconds": 30 }
+      ],
+      "objectives": [
+        {
+          "id": "catch_cutpurse",
+          "type": "follow",
+          "hud": { "key": "m.ch05s.o.cutpurse", "en": "A boy cut your purse! Catch him", "hi": "एक लड़का बटुआ काट ले गया! पकड़ो" },
+          "target": "obj_cutpurse",
+          "location": "loc_kampilya_streets",
+          "radius_m": 8,
+          "params": { "catch_m": 3, "lost_flag": "ch05.sm_purse_lost", "head_start_m": 28, "lose_distance_m": 95 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "purse_lost",
+          "when": { "type": "flag", "flag": "ch05.sm_purse_lost", "equals": true },
+          "reason": { "key": "m.ch05s.f.purse", "en": "He got away with your takings.", "hi": "वह तुम्हारी कमाई लेकर भाग गया।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "cutpurse", "task": "idle" },
+        { "do": "stop_timer", "timer": "purse_fast" },
+        { "do": "play_dialogue", "conversation": "c_cutpurse_after" }
       ],
       "next": "pass"
     }
@@ -299,8 +356,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.ch05_a_stall_in_the_market.c_brief.1",
-            "en": "Kampilya. Every king of the land is here for Drupada's daughter, and every king has brought his spies. My master wants one of his own.",
-            "hi": "कांपिल्य। द्रुपद की पुत्री के लिए धरती का हर राजा यहाँ है, और हर राजा अपने जासूस लाया है। मेरे स्वामी अपना एक चाहते हैं।"
+            "en": "Kampilya. Every king came for Draupadi, with his spies. My master wants one too.",
+            "hi": "कांपिल्य। द्रौपदी के लिए हर राजा आया है, अपने गुप्तचरों के साथ। मेरे स्वामी को भी एक चाहिए।"
           }
         },
         {
@@ -370,8 +427,8 @@
           "id": "gossip",
           "text": {
             "key": "d.ch05_a_stall_in_the_market.c_headman.choice.gossip",
-            "en": "Your wife was asking who the Kosala captain visits at night. Shall I find out for her, or for you?",
-            "hi": "तुम्हारी पत्नी पूछ रही थी कि कोसल का सेनापति रात को किससे मिलने जाता है। उसके लिए पता करूँ, या तुम्हारे लिए?"
+            "en": "Your scales weigh light, headman. Shall I tell your buyers?",
+            "hi": "तुम्हारा तराज़ू कम तौलता है, मुखिया। ग्राहकों को बता दूँ?"
           },
           "requires": {
             "type": "skill_at_least",
@@ -422,8 +479,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch05_a_stall_in_the_market.c_rumour.1",
-            "en": "And the potter by the east lane has five brahmins in his house, all of them as big as bulls. Brahmins! They eat like a wedding.",
-            "hi": "और पूर्वी गली के कुम्हार के घर में पाँच ब्राह्मण ठहरे हैं, सब के सब साँड़ जैसे बड़े। ब्राह्मण! ब्याह जैसा खाते हैं।"
+            "en": "The east lane potter has five brahmins, big as bulls. How they eat!",
+            "hi": "पूर्वी गली के कुम्हार के घर पाँच ब्राह्मण हैं, साँड जैसे बड़े। और खाते कितना हैं!"
           }
         },
         {
@@ -434,6 +491,33 @@
             "en": "Five, you said? Here, take a garland for your mother.",
             "hi": "पाँच, तुमने कहा? लो, अपनी माँ के लिए एक माला।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_cutpurse",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_flower_girl",
+          "mood": "urgent",
+          "text": { "key": "d.ch05s.purse.1", "en": "Sister! Your purse! That boy has it!", "hi": "बहन! तुम्हारा बटुआ! वह लड़का ले गया!" }
+        }
+      ]
+    },
+    {
+      "id": "c_cutpurse_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_market_cutpurse",
+          "mood": "afraid",
+          "text": { "key": "d.ch05s.purse.2", "en": "A man from Gandhara pays for every purse I bring!", "hi": "गांधार का एक आदमी हर बटुए के दाम देता है!" }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": { "key": "d.ch05s.purse.3", "en": "Then Gandhara reads purses here. Good to know.", "hi": "तो गांधार यहाँ बटुए टटोलता है। अच्छा हुआ, पता चल गया।" }
         }
       ]
     }
@@ -478,6 +562,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "overheard",
+      "text": { "key": "m.ch05s.medal.overhear", "en": "Creep near the Gandhara men unseen", "hi": "बिना दिखे गांधार वालों के पास जाओ" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "overhear" },
+          { "type": "not", "of": [ { "type": "flag", "flag": "ch05.sm_spies_saw", "equals": true } ] }
+        ]
+      }
+    },
+    {
+      "id": "quick_purse",
+      "text": { "key": "m.ch05s.medal.purse", "en": "Catch the cutpurse in 30 seconds", "hi": "30 सेकंड में गँठकटे को पकड़ो" },
+      "check": {
+        "type": "all",
+        "of": [
+          { "type": "objective_done", "objective": "catch_cutpurse" },
+          { "type": "not", "of": [ { "type": "timer_expired", "timer": "purse_fast" } ] }
+        ]
+      }
     }
   ],
   "rewards": {
@@ -518,5 +624,12 @@
       "kind": "design",
       "note": "Vasanti's stall, the headman and the flower girl's rumour are our invention; they lead into ch05_the_potters_guests."
     }
-  ]
+  ],
+  "fail_tips": {
+    "purse_lost": {
+      "key": "m.ch05_a_stall_in_the_market.tip.purse_lost",
+      "en": "Run at once. Cut through the stalls.",
+      "hi": "तुरंत दौड़ो। दुकानों के बीच से निकलो।"
+    }
+  }
 }
