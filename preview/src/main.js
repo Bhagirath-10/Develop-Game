@@ -288,7 +288,7 @@ const ui = createUi({
   showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
-    if (ids.length) { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); world.nearAt = null; updateFarLand(); }
+    if (ids.length) { asked++; try { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); } finally { asked--; } world.nearAt = null; updateFarLand(); }
   },
 });
 api.ui = ui.testApi();
@@ -1013,7 +1013,10 @@ const loading = new Set(), failedTiles = new Set();       // (one that failed is
 // a town that is ready while a scene plays is not put under the feet of those who speak: its ground lies up to three metres higher than the
 // far land they stand on, and the camera saw earth till the end (Karna made king of Anga, on a phone still downloading).  It waits for the
 // scene's end; not in the dark (there the scene waits for it), and not a town that stands off from him.  (Only here: play waits for loadRest's)
-const underScene = (t) => { const c = game && game.cine; if (!c || c.lent || inDark()) return false; const k = world.toWorldKm(state.pos); return tileKm(t, k.x, k.y) < 0.15; };
+// Nor while somebody waits for the ground himself, or it would be a lock: the camera up over a change of hero (the scene stands still till it is
+// down: heroes.js), a loading screen
+let asked = 0;          // (how many wait in loadAroundKm)
+const underScene = (t) => { const c = game && game.cine; if (!c || c.lent || asked || ui.mode === 'loading' || inDark()) return false; const k = world.toWorldKm(state.pos); return tileKm(t, k.x, k.y) < 0.15; };
 const sceneOver = async (t) => { while (underScene(t)) await nextFrame(); };
 let streamT = 0, dropped = 0;
 const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
