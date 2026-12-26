@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "dress_row-yudhishthira-bhima-drona-g",
+   "file": "test_dress_row.mjs",
+   "env": {
+    "ROW": "yudhishthira,bhima,drona,gandhari,arjuna,vidura,satyaki,bhishma,krishna"
+   }
+  }
+ ]
+}
