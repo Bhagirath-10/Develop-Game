@@ -603,6 +603,10 @@
     {
       "id": "fetch_vidura",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "yuyutsu", "task": "walk_to", "location": "loc_hastinapura_west_gate" },
+        { "do": "set_npc_task", "id": "bhanumati", "task": "walk_to", "location": "loc_hastinapura_west_gate" }
+      ],
       "objectives": [
         {
           "id": "fetch",
