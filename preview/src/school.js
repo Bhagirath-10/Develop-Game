@@ -106,6 +106,7 @@ const PATCHES = [
   [-105, -20, 4, 6, 0.4, 0], [-44, 64, 6, 5, 0.45, 0], [12, 66, 9, 6, 0.4, 0],
 ];
 
+const SMALL = /^dress_(straw|plinth|timber|dark|stone|clay|rope|water|palmbark|cloth)$/;
 export class SchoolDressing {
   constructor(manifest, base) {
     this.m = manifest; this.base = base;
@@ -205,6 +206,8 @@ export class SchoolDressing {
       const isBush = r2 < (d > 125 ? 0.3 : 0.45);
       if (!fits(x, y, isBush ? 2 : 3.5, 'tree')) continue;
       taken.push([x, y, isBush ? 2 : 3.5]);
+      // (none on the trodden ground before the town's houses: a green bush stood alone in the middle of the square)
+      if (isBush && blocks.some((b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])) < 30)) { bushes++; continue; }
       if (isBush) { addSolids(bush(bins, { x, y: Hy(x, y), z: -y, s: 0.8 + r3 * 0.6, seed: 300 + bushes })); bushes++; continue; }
       const model = (d > 125 ? [0, 1, 1, 3, 3, 4, 0, 1, 3, 2, 5, 6] : [2, 3, 6, 3, 2, 6])[Math.floor(r3 * (d > 125 ? 12 : 6))];
       trees.push({ pos: [x, y], z: Hy(x, y), size: 0.85 + r2 * 0.5, model, rot: r3 * 6.283, dress: true });
@@ -215,6 +218,8 @@ export class SchoolDressing {
     const meshes = bins.meshes(mats, opts.shadows);
     const root = new THREE.Group(); root.name = 'school_dressing';
     for (const m of meshes) root.add(m);
+    // (from far off its small things are not seen: jars, ropes, posts, the well's water; the roofs, walls and trees stay: world.js cull)
+    for (const m of meshes) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; m.userData.ground = [b.min.x, b.max.x, b.min.z, b.max.z]; m.userData.small = SMALL.test(m.name); m.userData.shade = m.castShadow; }
     group.add(root);
     // the camera keeps out of walls and roofs (solid enough to see through badly)
     const blockers = meshes.filter((m) => ['dress_mud', 'dress_thatch', 'dress_stone'].includes(m.name));
