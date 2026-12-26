@@ -296,6 +296,20 @@
       ],
       "objectives": [
         {
+          "id": "gap_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_k.o.gap_foes",
+            "en": "Close the gap on the left: bring down the riders (3).",
+            "hi": "बाईं दरार भरो: सवारों को गिराओ (3)।"
+          },
+          "target": "obj_naga_breakers",
+          "count": 3,
+          "params": {
+            "charge_every_s": 12
+          }
+        },
+        {
           "id": "gap_hold",
           "type": "defend",
           "hud": {
@@ -306,21 +320,8 @@
           "location": "loc_gandhara_horse_k",
           "radius_m": 30,
           "params": {
+            "until_objective": "gap_foes",
             "seconds": 45
-          }
-        },
-        {
-          "id": "gap_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_eighth_day_k.o.gap_foes",
-            "en": "Bring down the riders in the gap (3).",
-            "hi": "दरार में घुसे सवारों को गिराओ (3)।"
-          },
-          "target": "obj_naga_breakers",
-          "count": 3,
-          "params": {
-            "charge_every_s": 12
           }
         }
       ],
