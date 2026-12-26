@@ -3,7 +3,8 @@
 // that person to a hero who stands before him, also with somebody else standing a metre nearer; lying, asleep or beaten before.
 // Not only the first of them: a goal may mean several ("sleepers" stands for sleepers_1 to sleepers_5), and at each of them the button is the goal's
 // (it said "Talk" there, and the tap opened the menu of the street: nobody woke).
-// A goal that asks for N of them has N people there, and each counts once (one drunkard tapped four times was the four at the ring rope).  FEWER names the goals left as they are.
+// A goal that asks for N of them has N people there, and each counts once (one drunkard tapped four times was the four at the ring rope).  So none of them
+// may be lost on the way: who sneaks up behind one, with a blade or without, cannot take him down (acts.js takedownTarget), before he is talked to or after.
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
@@ -17,8 +18,8 @@ const load = async (f) => { const out = path.join(dir, f.replace('.js', '.mjs'))
 const { Bus, MissionRunner } = await load('mission.js'), { Game } = await load('game.js'); // ---- the hero's own part, for the big button of a phone (no page: what draws or listens is empty)
 const empty = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : empty()), apply: () => empty(), set: () => true, construct: () => empty() }), nothing = () => {};
 for (const [k, v] of Object.entries({ document: empty(), window: globalThis, matchMedia: () => ({ matches: true, addEventListener: nothing }), location: { search: '', href: 'http://x/' }, localStorage: { getItem: () => null, setItem: nothing }, addEventListener: nothing, innerWidth: 800, innerHeight: 360 })) if (globalThis[k] === undefined) globalThis[k] = v;
-const hands = path.join(dir, 'hands.mjs'); await build({ stdin: { contents: "export { HeroControl } from './player/hero.js'; export { Rides } from './player/rides.js'; export { Social } from './player/social.js'; export { Controls } from '../ui/controls.js';", resolveDir: SRC }, outfile: hands, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], logLevel: 'error' });
-const { HeroControl, Rides, Social, Controls } = await import(pathToFileURL(hands));
+const hands = path.join(dir, 'hands.mjs'); await build({ stdin: { contents: "export { HeroControl } from './player/hero.js'; export { Rides } from './player/rides.js'; export { Social } from './player/social.js'; export { Controls } from '../ui/controls.js'; export { Acts } from './player/acts.js'; export { MissionWorld } from './systems.js';", resolveDir: SRC }, outfile: hands, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], logLevel: 'error' });
+const { HeroControl, Rides, Social, Controls, Acts, MissionWorld } = await import(pathToFileURL(hands));
 // what the button says and what a tap does, with a mount that is not his at `side` metres from the hero (he looks along z)
 function bigButton(game, kind, at) {
   const did = [], v0 = game.heroF0(), pos = (x, z) => ({ x: v0.x + x, y: 0, z: v0.z + z }), h = Object.create(HeroControl.prototype), has = (o, l) => { for (const [k, v] of Object.entries(l)) Object.defineProperty(o, k, { value: v, configurable: true, writable: true }); return o; }, g = Object.create(game);
@@ -76,7 +77,14 @@ function enter(m, st, way) {
   }
   return W;
 }
-const FEWER = { 'ch05_the_potters_guests market_ears/listen': 'three gossips of the world stand there (systems.js worldGroup), they are not spawned by the mission; each_once is still to be decided' }, fewer = new Set(); let groups = 0;
+let groups = 0, held = 0;
+// the game's own rule who can be taken down: he sneaks 1 m behind him, who looks the same way
+function takenFromBehind(n, foe, blade) {
+  const v = (x, z) => ({ x, y: 0, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; }, sub(o) { return Object.assign(v(this.x - o.x, this.z - o.z)); }, setY() { return this; }, length() { return Math.hypot(this.x, this.z); }, divideScalar(k) { this.x /= k; this.z /= k; return this; }, dot(o) { return this.x * o.x + this.z * o.z; } });
+  const a = { id: n.id, kind: 'mission', ref: n, loaded: true, yaw: 0, down: false, pos: () => v(0, 1) }, h = { input: { frameNo: 1 }, moves: { crouch: true }, mount: {}, carry: {}, melee: { spars: new Map(), isFoe: () => foe }, weapons: { drawn: blade, current: 'sword' }, actorsNear: () => [a] };
+  return Acts.prototype.takedownTarget.call({ h, state: { yaw: 0, pos: v(0, 0) }, game: { sys: { isFoe: () => foe } } }) === a;
+}
+if (!takenFromBehind({ id: 'x', npcId: 'npc_x_foe' }, true, false) || !takenFromBehind({ id: 'x', npcId: null }, false, true)) { console.log('FAIL the control: a foe, and a man of no name, can be taken down from behind'); process.exit(1); }
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
@@ -85,8 +93,11 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     // what stands before it in the stage is done (its fights too), and its turn comes
     for (const o of st.objectives) { if (o === g) break; const t = R.tracker.active.find((x) => x.def.id === o.id); if (!t || o.optional || (g.optional && P(g, 'after') !== o.id)) continue; if (o.type === 'defeat' && st.complete_when !== 'any') for (const n of W.foes(o)) { n.down = true; if (n.task === 'fight_player') n.task = null; if (!mild(o)) { n.dead = true; W.fought.set(n.id, `${st.id}/${o.id}`); } } if (st.complete_when !== 'any') { t.state = 'done'; R.ctx.doneObjectives.add(o.id); } }
     if (g.type === 'talk_to' && Number(g.count) > 1) {
-      const key = `${m.id} ${st.id}/${g.id}`, there = [...W.npcs.values()].filter((n) => !n.dead && R.ctx.matches(g.target, n.id, n.npcId, null)).length; groups++;
-      if (there < g.count || P(g, 'each_once') !== true) { if (FEWER[key]) fewer.add(key); else no(there < g.count ? `it asks for ${g.count} and ${there} stand there` : `it asks for ${g.count}, and one man tapped ${g.count} times is enough (params.each_once)`); }
+      // (a group that is no person of the mission's list, the gossips of a market: the game sets them down itself, systems.js)
+      if (!/^npc_/.test(g.target) && ![...W.npcs.values()].some((n) => R.ctx.matches(g.target, n.id, n.npcId, null))) MissionWorld.prototype.worldGroup.call({ g: { spawnNpc: (r) => { W.npcs.set(r.entityId, { ...r, id: r.entityId, loaded: true, hp: 100, at: { x: W.hero.x + 1, y: W.hero.y }, get pos() { return f0(this.at); } }); return r.entityId; }, npcs: W.npcs }, ctx: { resolveLocation: () => W.hero }, gap: nothing }, g.target, g, g.location);
+      const them = [...W.npcs.values()].filter((n) => !n.dead && R.ctx.matches(g.target, n.id, n.npcId, null)); groups++;
+      if (them.length < g.count) no(`it asks for ${g.count} and ${them.length} stand there`); else if (P(g, 'each_once') !== true) no(`it asks for ${g.count}, and one man tapped ${g.count} times is enough (params.each_once)`);
+      for (const n of them) for (const blade of [false, true]) { held++; if (takenFromBehind(n, false, blade)) no(`${n.localId || n.npcId} can be taken down from behind${blade ? ' with a blade' : ''}, and then the goal is never done`); }
     }
     const o = R.tracker.active.find((x) => x.def.id === g.id); if (!o) continue; if (o.state === 'waiting') R.tracker.tick(0.01);
     for (let t = 0; t < 1; t += 0.1) { if (g.type !== 'talk_to' && !o.waits) break; R.tick(0.1); }
@@ -118,7 +129,6 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const far = bigButton(W.game, 'cart', [0, -5]); if (/took it/.test(far)) bad.set('a cart 5 m off', `the big button is "${far}"`); }
 fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
-if (!ONLY.length) for (const k of Object.keys(FEWER)) if (!fewer.has(k)) bad.set(k, 'has its people now: take it off FEWER');
 const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them (${fewer.size} left by name), ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${held} times nobody is taken down from behind, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
