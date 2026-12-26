@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-ch07_deed_captive_k",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "PLAYS": "ch07_deed_captive_kings:0:chapter=7/ch08_the_elephant_king:0:chapter=8"
+   }
+  }
+ ]
+}
