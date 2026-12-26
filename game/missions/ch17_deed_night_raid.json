@@ -403,7 +403,17 @@
             "requires_flag": "ch17.watch_set",
             "lost_flag": "ch17.deed_night_raid_blow_lost"
           }
-        },
+        }
+      ],
+      "next": "p_gate_held"
+    },
+    {
+      "id": "p_gate_held",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "ashvatthama" }
+      ],
+      "objectives": [
         {
           "id": "the_two",
           "type": "watch_cutscene",
@@ -414,7 +424,6 @@
           },
           "show_blip": false,
           "params": {
-            "after": "blow",
             "conversation": "c_p_two"
           }
         },
@@ -931,7 +940,7 @@
           "radius_m": 20,
           "params": {
             "after": "the_light_k_gate_hold",
-            "seconds": 40,
+            "seconds": 25,
             "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
@@ -1018,7 +1027,7 @@
           "location": "loc_ditch_drain",
           "radius_m": 15,
           "params": {
-            "seconds": 40,
+            "seconds": 25,
             "after": "the_drain",
             "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 3,
@@ -1092,7 +1101,7 @@
       "on_enter": [
         {
           "do": "set_time",
-          "hour": 4
+          "hour": 5
         },
         {
           "do": "set_weather",

@@ -98,6 +98,8 @@ export class Social {
   wantsHim(n) {
     const g = this.h.game; if (!n) return false;
     const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
+    // (one of a group, sleepers_1 of "sleepers": the button said "Talk" and opened the menu of the street, and nobody woke)
+    if (g.wantsTalk(n)) return true;
     // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
     for (const o of g.runner.tracker.active || []) {
       if (o.state !== 'active' || !o.def.target || (o.def.target !== n.npcId && o.def.target !== n.localId)) continue;
