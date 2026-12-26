@@ -234,7 +234,10 @@
       ]
     }
   ],
-  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
+  "replay": {
+    "allowed": false,
+    "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed."
+  },
   "start_stage": "post",
   "stages": [
     {
@@ -315,13 +318,40 @@
       "id": "p_gate_watch",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gate_fire", "model": "campfire_small", "location": "loc_pandava_gate_fire" },
         {
           "do": "spawn_npc",
           "id": "watch",
           "npc": "npc_x_gate_watchman",
           "model": "panchala_veteran",
           "location": "loc_pandava_camp_gate"
-        },
+        }
+      ],
+      "objectives": [
+        {
+          "id": "midnight",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.midnight",
+            "en": "Keep the watch at the gate. The fire burns low.",
+            "hi": "फाटक पर पहरा दो। आग धीमी जलती है।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 129,
+            "seconds": 18,
+            "stay_in_radius_m": 12,
+            "time_skip_to": 0
+          }
+        }
+      ],
+      "next": "p_gate_light"
+    },
+    {
+      "id": "p_gate_light",
+      "checkpoint": true,
+      "on_enter": [
         {
           "do": "spawn_npc",
           "id": "kripa",
@@ -346,21 +376,6 @@
       ],
       "objectives": [
         {
-          "id": "midnight",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch17_deed_night_raid.o.midnight",
-            "en": "Keep the watch. The fire burns low.",
-            "hi": "पहरा दो। आग धीमी जलती है।"
-          },
-          "location": "loc_pandava_camp_gate",
-          "radius_m": 12,
-          "params": {
-            "seconds": 60,
-            "time_skip_to": 0
-          }
-        },
-        {
           "id": "the_light",
           "type": "watch_cutscene",
           "hud": {
@@ -379,32 +394,56 @@
           "hud": {
             "key": "m.ch17_deed_night_raid.o.blow",
             "en": "Blow the conch. Blow it until the camp hears.",
-            "hi": "शंख बजाओ। तब तक बजाओ जब तक शिविर न सुन ले।"
+            "hi": "शंख बजाते रहो, जब तक शिविर न सुन ले।"
           },
           "minigame": "recite_message",
           "params": {
+            "after": "the_light",
             "mode": "conch_breath",
-            "requires_flag": "ch17.watch_set"
+            "requires_flag": "ch17.watch_set",
+            "lost_flag": "ch17.deed_night_raid_blow_lost"
+          }
+        }
+      ],
+      "next": "p_gate_held"
+    },
+    {
+      "id": "p_gate_held",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "set_weather", "value": "smoke" }
+      ],
+      "objectives": [
+        {
+          "id": "the_two",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_two",
+            "en": "Two old warriors stand in the gate.",
+            "hi": "फाटक में दो वृद्ध योद्धा खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_two"
           }
         },
         {
           "id": "pushed",
-          "type": "survive",
+          "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.pushed",
-            "en": "Two old warriors hold the gate. You cannot stand against them. Fall back alive.",
-            "hi": "दो वृद्ध योद्धा फाटक थामे हैं। तुम उनके सामने नहीं टिक सकते। जीवित पीछे हटो।"
+            "en": "You cannot stand against them. Fall back into the camp alive.",
+            "hi": "तुम उनके सामने नहीं टिक सकते। जीवित शिविर में पीछे हटो।"
           },
+          "location": "loc_pandava_camp_road",
+          "radius_m": 12,
           "params": {
-            "seconds": 45,
-            "scripted_unbreakable": true
+            "after": "the_two",
+            "stampede": {"who": "npc_s_camp_follower", "n": 4}
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_p_light"
         }
       ],
       "next": "p_fire"
@@ -433,7 +472,9 @@
           "location": "loc_pandava_horse_lines",
           "radius_m": 10,
           "params": {
+            "cut_to_m": 129,
             "seconds": 20,
+            "stay_in_radius_m": 10,
             "time_skip_to": 0
           }
         },
@@ -463,24 +504,26 @@
       "id": "p_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_four", "model": "wood_on_fire_40", "location": "loc_camp_fire_four" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
         },
-        {
-          "do": "spawn_npc",
-          "id": "followers",
-          "npc": "npc_s_camp_follower",
-          "model": "camp_people_x20",
-          "location": "loc_pandava_cook_lines"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "grooms",
-          "npc": "npc_s_ashvapala",
-          "model": "grooms_x6",
-          "location": "loc_pandava_horse_lines"
-        },
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_npc", "id": "followers", "npc": "npc_s_camp_follower", "model": "camp_people_x20", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_1", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_2", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp_road" },
+        { "do": "spawn_npc", "id": "sleepers_3", "npc": "npc_s_padati", "model": "soldier_asleep", "location": "loc_pandava_camp" },
+        { "do": "spawn_npc", "id": "sleepers_4", "npc": "npc_s_archer", "model": "archer_asleep", "location": "loc_pandava_camp" },
+        { "do": "spawn_npc", "id": "sleepers_5", "npc": "npc_x_old_cook", "model": "cook_old_asleep", "location": "loc_pandava_cook_lines" },
+        { "do": "spawn_npc", "id": "sleepers_6", "npc": "npc_x_cook_woman", "model": "cook_woman_asleep", "location": "loc_pandava_cook_lines" },
+        { "do": "spawn_npc", "id": "sleepers_7", "npc": "npc_s_ashvapala", "model": "groom_asleep", "location": "loc_pandava_horse_lines" },
+        { "do": "spawn_npc", "id": "sleepers_8", "npc": "npc_s_ashvapala", "model": "groom_asleep", "location": "loc_pandava_horse_lines" },
+        { "do": "spawn_npc", "id": "hurt_1", "npc": "npc_s_padati", "model": "soldier_wounded", "location": "loc_pandava_healers" },
+        { "do": "spawn_npc", "id": "hurt_2", "npc": "npc_s_padati", "model": "soldier_wounded", "location": "loc_pandava_healers" },
         {
           "do": "spawn_npc",
           "id": "loose_horses",
@@ -501,6 +544,11 @@
           "location": "loc_pandava_camp"
         },
         {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_p_fire"
         }
@@ -511,14 +559,16 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.wake_men",
-            "en": "Wake the sleepers in the horse lines and the cook lines (12).",
-            "hi": "अश्व-पंक्तियों और रसोई-पंक्तियों के सोने वालों को जगाओ (12)।"
+            "en": "Wake the sleepers: tents, cook lines, horse lines (6).",
+            "hi": "सोने वालों को जगाओ: तंबू, रसोई, अश्व-पंक्तियाँ (6)।"
           },
-          "target": "npc_s_camp_follower",
-          "count": 12,
+          "target": "sleepers",
+          "count": 6,
           "params": {
-            "shake": true,
-            "counter": "saved"
+            "verb": "wake",
+            "each_once": true,
+            "then_task": "follow_player",
+            "count_in": "saved"
           }
         },
         {
@@ -529,16 +579,19 @@
             "en": "Lead them out through the drain, not the gate (the gate is death).",
             "hi": "उन्हें नाली से बाहर ले चलो, फाटक से नहीं (फाटक मृत्यु है)।"
           },
-          "target": "npc_s_camp_follower",
-          "count": 8,
-          "location": "loc_hiranvati",
-          "radius_m": 20,
+          "target": "sleepers_1",
+          "count": 6,
+          "location": "loc_ditch_drain",
+          "radius_m": 10,
           "params": {
-            "via": "loc_ditch_drain",
+            "after": "wake_men",
             "fallback_if_closed": "palisade_climb",
-            "counter": "saved",
-            "bad_route": "loc_pandava_camp_gate",
-            "bad_counter": "led_to_gate"
+            "near_of": "loc_pandava_camp_gate",
+            "near_counter": {
+              "counter": "led_to_gate",
+              "meters": 30
+            },
+            "cut_to_m": 129
           }
         },
         {
@@ -559,22 +612,26 @@
         },
         {
           "id": "wounded",
-          "type": "escort",
+          "type": "talk_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.wounded",
-            "en": "Carry out two wounded men who cannot walk (2).",
-            "hi": "दो घायलों को बाहर ले जाओ जो चल नहीं सकते (2)।"
+            "en": "Help up two wounded men at the healers' tents (2).",
+            "hi": "चिकित्सकों के तंबुओं पर दो घायलों को उठाओ (2)।"
           },
-          "target": "npc_s_padati",
+          "target": "hurt",
           "count": 2,
-          "location": "loc_hiranvati",
-          "radius_m": 20,
           "params": {
-            "carry": true,
-            "counter": "saved"
+            "verb": "help_up",
+            "each_once": true,
+            "then_task": "follow_player",
+            "count_in": "saved"
           },
           "optional": true
         }
+      ],
+      "on_exit": [
+        { "do": "set_npc_task", "id": "sleepers", "task": "walk_to", "location": "loc_hiranvati", "run": true },
+        { "do": "set_npc_task", "id": "hurt", "task": "walk_to", "location": "loc_hiranvati" }
       ],
       "next": "p_charioteer"
     },
@@ -600,19 +657,25 @@
             "hi": "धारा के किनारे सरकंडों से एक आदमी पुकारता है।"
           },
           "location": "loc_pandava_gate_reeds",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "bind",
-          "type": "deliver",
+          "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.bind",
             "en": "Bind his wounds.",
             "hi": "उसके घाव बाँधो।"
           },
-          "target": "npc_x_dd_charioteer",
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 5,
           "params": {
-            "item": "item_bandage"
+            "after": "find",
+            "seconds": 8,
+            "activity": "salve_horse"
           }
         },
         {
@@ -642,9 +705,15 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "set_time",
-          "hour": 5
+          "do": "fade_out"
         },
+        {
+          "do": "set_time",
+          "hour": 4.75
+        },
+        { "do": "despawn", "id": "sleepers" },
+        { "do": "despawn", "id": "hurt" },
+        { "do": "despawn", "id": "followers" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -663,6 +732,19 @@
           "npc": "npc_x_kaurava_prisoner",
           "model": "kaurava_soldier_bound",
           "location": "loc_hiranvati"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "survivors",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "prisoner",
+          "task": "follow_player"
+        },
+        {
+          "do": "fade_in"
         },
         {
           "do": "play_dialogue",
@@ -689,6 +771,7 @@
       "id": "p_news",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "prisoner", "task": "idle"},
         {
           "do": "set_time",
           "hour": 6
@@ -746,7 +829,8 @@
           "location": "loc_oghavati_bank",
           "radius_m": 15,
           "params": {
-            "on_horse": true
+            "on_horse": true,
+            "cut_to_m": 265
           }
         },
         {
@@ -775,6 +859,9 @@
       "id": "k_gate_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_time",
           "hour": 0
@@ -825,7 +912,21 @@
       ],
       "objectives": [
         {
-          "id": "the_light",
+          "id": "stand_with",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.stand_with",
+            "en": "Stand at the gate with Kritavarma.",
+            "hi": "कृतवर्मा के साथ फाटक पर खड़े हो जाओ।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 129
+          }
+        },
+        {
+          "id": "the_light_k_gate_hold",
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_light",
@@ -848,7 +949,9 @@
           "location": "loc_pandava_camp_gate",
           "radius_m": 20,
           "params": {
-            "seconds": 150,
+            "after": "the_light_k_gate_hold",
+            "seconds": 25,
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 4,
             "strike_counter": "struck_fleeing",
             "pass_counter": "saved",
@@ -874,6 +977,9 @@
       "id": "k_ditch_hold",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -902,7 +1008,9 @@
           "location": "loc_ditch_drain",
           "radius_m": 8,
           "params": {
-            "seconds": 40,
+            "cut_to_m": 129,
+            "seconds": 15,
+            "stay_in_radius_m": 8,
             "time_skip_to": 0
           }
         },
@@ -919,7 +1027,7 @@
           }
         },
         {
-          "id": "the_running",
+          "id": "the_running_k_ditch_hold",
           "type": "defend",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_running",
@@ -929,7 +1037,9 @@
           "location": "loc_ditch_drain",
           "radius_m": 15,
           "params": {
-            "seconds": 120,
+            "seconds": 25,
+            "after": "the_drain",
+            "stampede": {"who": "npc_s_camp_follower", "n": 4},
             "fleeing_waves": 3,
             "only_if_flag": "ch17.gap_open",
             "strike_counter": "struck_fleeing",
@@ -943,6 +1053,9 @@
       "id": "k_ditch_staked",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
         {
           "do": "set_weather",
           "value": "smoke"
@@ -961,17 +1074,19 @@
       ],
       "objectives": [
         {
-          "id": "the_glow",
+          "id": "the_glow_k_ditch_staked",
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_glow",
-            "en": "Wait at the drain you staked. The fires start in three places.",
-            "hi": "खूँटों से बंद की नाली पर प्रतीक्षा करो। तीन स्थानों पर आग लगती है।"
+            "en": "The fires start in three places. Wait at the drain you staked.",
+            "hi": "तीन स्थानों पर आग लगती है। खूँटों से बंद की नाली पर प्रतीक्षा करो।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 8,
           "params": {
-            "seconds": 40,
+            "cut_to_m": 129,
+            "seconds": 15,
+            "stay_in_radius_m": 8,
             "time_skip_to": 0
           }
         },
@@ -995,8 +1110,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out"
+        },
+        {
           "do": "set_time",
-          "hour": 4
+          "hour": 4.55
         },
         {
           "do": "set_weather",
@@ -1008,6 +1126,12 @@
           "npc": "npc_p_bhanu",
           "model": "suta_with_chariot",
           "location": "loc_pandava_gate_reeds"
+        },
+        { "do": "set_npc_task", "id": "kripa", "task": "walk_to", "location": "loc_kshetra_grama" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_kshetra_grama" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" },
+        {
+          "do": "fade_in"
         }
       ],
       "objectives": [
@@ -1020,7 +1144,10 @@
             "hi": "तीनों बाहर आते हैं। फाटक से दूर धूसर रोशनी में चले जाओ।"
           },
           "location": "loc_kshetra_grama",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 129
+          }
         },
         {
           "id": "last",
@@ -1136,7 +1263,7 @@
       "reason": {
         "key": "m.ch17_deed_night_raid.f.left_post",
         "en": "You ran from the night entirely. Nila could not find you.",
-        "hi": "तुम इस रात से पूरी तरह भाग गए। नील तुम्हें खोज न सका।"
+        "hi": "तुम इस रात से पूरी तरह भाग गए। नीला तुम्हें खोज न सकी।"
       },
       "warn_first": {
         "key": "m.ch17_deed_night_raid.f.left_post.warn",
@@ -1319,12 +1446,18 @@
             "en": "Do not wait to see. Blow!",
             "hi": "देखने का इंतज़ार मत करो। बजाओ!"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_p_two",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_o_w_singing_suta",
           "mood": "sad",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.4",
+            "key": "d.ch17_deed_night_raid.c_p_two.1",
             "en": "The conch sounded once over the sleeping camp. By the time the first men sat up, Drona's son was already inside, and Kripa and Kritavarma stood in the gate with their bows drawn.",
             "hi": "सोते शिविर पर शंख एक बार गूँजा। जब तक पहले लोग उठ बैठे, द्रोणपुत्र भीतर पहुँच चुका था, और कृप और कृतवर्मा धनुष ताने फाटक में खड़े थे।"
           }
@@ -1333,7 +1466,7 @@
           "speaker": "npc_kripa",
           "mood": "stern",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.5",
+            "key": "d.ch17_deed_night_raid.c_p_two.2",
             "en": "Back, soldier. You have no part in this. Go back and live.",
             "hi": "पीछे हटो, सैनिक। इसमें तुम्हारा कोई भाग नहीं। लौटो और जियो।"
           }
@@ -1342,7 +1475,7 @@
           "speaker": "p_sainik",
           "mood": "angry",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.6",
+            "key": "d.ch17_deed_night_raid.c_p_two.3",
             "en": "Acharya! You taught us the rules of war yourself!",
             "hi": "आचार्य! युद्ध के नियम आपने ही हमें सिखाए थे!"
           }
@@ -1351,7 +1484,7 @@
           "speaker": "npc_kripa",
           "mood": "sad",
           "text": {
-            "key": "d.ch17_deed_night_raid.c_p_light.7",
+            "key": "d.ch17_deed_night_raid.c_p_two.4",
             "en": "I did. Go.",
             "hi": "सिखाए थे। जाओ।"
           }
@@ -1432,7 +1565,7 @@
           }
         },
         {
-          "speaker": "npc_s_ashvapala",
+          "speaker": "npc_s_camp_follower",
           "mood": "afraid",
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_fire.4",
@@ -1521,8 +1654,12 @@
       "choices": [
         {
           "id": "protect",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.protect",
             "en": "Stand in front of him. \"He was bound. What they did, we will not do.\"",
@@ -1548,8 +1685,12 @@
         },
         {
           "id": "stand_by",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_stood_by"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_stood_by"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.stand_by",
             "en": "Turn away. You have nothing left to say to anyone.",
@@ -1565,13 +1706,16 @@
               "flag": "ch17.night_choice",
               "value": "stood_by"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.stand_by",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1579,8 +1723,12 @@
         },
         {
           "id": "strike",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_blood"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_blood"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.strike",
             "en": "Take the spear yourself.",
@@ -1601,13 +1749,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1615,15 +1766,42 @@
         },
         {
           "id": "give_water",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.give_water",
             "en": "(Untie him and give him water from your own skin, in front of them all.) Who of you will strike a man I have given water?",
             "hi": "(उसे खोलो और सबके सामने अपनी मशक से पानी पिलाओ।) तुममें से कौन उस आदमी पर वार करेगा जिसे मैंने पानी दिया है?"
           },
-          "requires": { "type": "dharma_at_least", "value": 61 },
-          "effects": [ { "do": "add_dharma", "amount": 12 }, { "do": "set_flag", "flag": "ch17.night_choice", "value": "mercy" }, { "do": "set_flag", "flag": "ch17.gave_water", "value": true }, { "do": "add_standing", "org": "pandava", "amount": -1 } ],
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 61
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 12
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.gave_water",
+              "value": true
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            }
+          ],
           "then": "c_p_mercy"
         }
       ]
@@ -1810,8 +1988,12 @@
       "choices": [
         {
           "id": "refuse",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.refuse",
             "en": "Lower your spear. \"He asks for his life. The rules of war give it to him.\"",
@@ -1837,8 +2019,12 @@
         },
         {
           "id": "stand_by",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_stood_by"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_stood_by"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.stand_by",
             "en": "Step aside, and let Kritavarma do it.",
@@ -1854,13 +2040,16 @@
               "flag": "ch17.night_choice",
               "value": "stood_by"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.stand_by",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1868,8 +2057,12 @@
         },
         {
           "id": "strike",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_blood"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_blood"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.strike",
             "en": "Strike, as you were told.",
@@ -1890,13 +2083,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ],
@@ -1904,11 +2100,42 @@
         },
         {
           "id": "shield_him",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
-          "text": { "key": "d.ch17_deed_night_raid.c_k_gate.choice.shield_him", "en": "(Put your shield in front of the unarmed man, and face Kritavarma.) Then strike me first, son of Hridika.", "hi": "(निहत्थे आदमी के आगे अपनी ढाल लगाओ, और कृतवर्मा का सामना करो।) तो पहले मुझ पर वार करो, हृदिक के पुत्र।" },
-          "requires": { "type": "dharma_at_least", "value": 61 },
-          "effects": [ { "do": "add_dharma", "amount": 12 }, { "do": "set_flag", "flag": "ch17.night_choice", "value": "mercy" }, { "do": "set_flag", "flag": "ch17.shielded_archer", "value": true }, { "do": "add_standing", "org": "kuru", "amount": -2 } ],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.choice.shield_him",
+            "en": "(Put your shield in front of the unarmed man, and face Kritavarma.) Then strike me first, son of Hridika.",
+            "hi": "(निहत्थे आदमी के आगे अपनी ढाल लगाओ, और कृतवर्मा का सामना करो।) तो पहले मुझ पर वार करो, हृदिक के पुत्र।"
+          },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 61
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 12
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.shielded_archer",
+              "value": true
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -2
+            }
+          ],
           "then": "c_k_refuse"
         }
       ]
@@ -2002,8 +2229,12 @@
       "choices": [
         {
           "id": "let_go",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.let_go",
             "en": "Point to the stream. \"That way. Keep low.\"",
@@ -2029,8 +2260,12 @@
         },
         {
           "id": "turn_back",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_stood_by"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_stood_by"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.turn_back",
             "en": "Block the drain and send them back into the camp.",
@@ -2046,21 +2281,28 @@
               "flag": "ch17.night_choice",
               "value": "stood_by"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.turn_back",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
         },
         {
           "id": "strike",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_blood"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_blood"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.strike",
             "en": "Strike them, as the order was.",
@@ -2081,13 +2323,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.strike",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -2120,8 +2365,12 @@
       "choices": [
         {
           "id": "pull",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_mercy"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_mercy"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_staked.choice.pull",
             "en": "Tear the stakes out with your own hands.",
@@ -2152,8 +2401,12 @@
         },
         {
           "id": "stand",
-          "remember": {"who": "npc_kripa"},
-          "payoff_ids": ["po_kripa_night_stood_by"],
+          "remember": {
+            "who": "npc_kripa"
+          },
+          "payoff_ids": [
+            "po_kripa_night_stood_by"
+          ],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_staked.choice.stand",
             "en": "Stand where you were told to stand.",
@@ -2169,13 +2422,16 @@
               "flag": "ch17.night_choice",
               "value": "stood_by"
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_staked.stand",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -2263,13 +2519,13 @@
       "id": "many",
       "text": {
         "key": "m.ch17_deed_night_raid.medal.many",
-        "en": "Bring twenty people out of the night alive.",
-        "hi": "बीस लोगों को रात से जीवित निकालो।"
+        "en": "Bring eight people out of the night alive.",
+        "hi": "आठ लोगों को रात से जीवित निकालो।"
       },
       "check": {
         "type": "counter_at_least",
         "counter": "saved",
-        "value": 20
+        "value": 8
       }
     },
     {
@@ -2280,12 +2536,21 @@
         "hi": "किसी को फाटक की ओर मत ले जाओ।"
       },
       "check": {
-        "type": "not",
+        "type": "all",
         "of": [
           {
-            "type": "counter_at_least",
-            "counter": "led_to_gate",
-            "value": 1
+            "type": "objective_done",
+            "objective": "lead_out"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "led_to_gate",
+                "value": 1
+              }
+            ]
           }
         ]
       }
@@ -2422,6 +2687,9 @@
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
     },
-    { "kind": "design", "note": "Planned complication (doc 16 M11): stage p_fire. The camp burns and the gate is held by Kripa and Kritavarma (Pandava side: wake the sleepers and lead them out by the drain; Kaurava side: the staked drain, k_ditch_staked)." }
+    {
+      "kind": "design",
+      "note": "Planned complication (doc 16 M11): stage p_fire. The camp burns and the gate is held by Kripa and Kritavarma (Pandava side: wake the sleepers and lead them out by the drain; Kaurava side: the staked drain, k_ditch_staked)."
+    }
   ]
 }
