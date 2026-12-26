@@ -664,12 +664,12 @@ export class MissionWorld {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'spot_by') && !isApart(d)) return null;
     if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
-    if (d.type === 'collect' ? !placed || !isApart(d) || this.apart.near(d, m) : d.type === 'deliver') {
+    if (d.type === 'collect' ? !placed || !isApart(d) || this.apart.near(d, m) || this.pickups.some((p) => p.objectiveId === d.id && p.taken) : d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
       if (mine.length) {
         const trail = P(d, 'trail_to'), by = placed && d.type === 'collect' && !isApart(d); if (by && !this.come(d, mine, m)) return null;
         if (trail) this.marked = mine[0]; else if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; const p = this.marked;
-        if ((trail || by) && !p.led && m(p) <= TRAIL_M) return null; if (by) p.led = true; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (led: with the place far behind, the mark stays on the piece until he has it)
+        if ((trail || by) && m(p) <= TRAIL_M && !(by && flat(p.pos).distanceTo(flat(this.entityPos(d.location) || p.pos)) > TRAIL_M)) return null; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (by: with the place far behind him, the mark stays on the piece until he has it)
       }
     }
     const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
