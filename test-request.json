@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-looks-looks",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "looks",
+    "REALPLAY_OUT": "looks"
+   }
+  }
+ ]
+}
