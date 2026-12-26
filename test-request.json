@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch12_the_blood_on_the_dice",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_the_blood_on_the_dice:0:chapter=12/ch11_the_gandharva_grove:0:chapter=11,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
