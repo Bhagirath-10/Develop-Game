@@ -741,17 +741,18 @@ export class MissionWorld {
   addPickup(p) {
     const bar = /iron|bloom|ingot/.test(`${p.itemId || ''} ${p.tag || ''}`);       // iron looks like iron: a dark bar, not a glint
     const mesh = bar ? new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x55504c, roughness: 0.6, metalness: 0.5 })) : new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
-    this.g.onGround(p.pos); if (!p.drift && this.g.feet && this.g.feet.early(p.pos)) p.earlyY = p.pos.y; mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
+    this.g.onGround(p.pos); if (!p.drift && this.g.earlyGround && this.g.earlyGround.early(p.pos)) p.earlyY = p.pos.y; mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
     const own = p.trail ? plainProp(p.trail, null) : p.apart ? this.apart.mesh(p.apart) : null;
     if (own) { const m = own; m.position.copy(p.pos); this.g.root.remove(mesh); if (p.glint) { mesh.position.set(0, 0.75, 0); m.add(mesh); } this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
     const q = { ...p, mesh, taken: false }; this.pickups.push(q); if (!p.entityId && !p.drift) this.g.settled.put(q, 'pickup');
   }
   // A piece laid while he was far away has the height of the land's formula; the ground drawn where he walks is a grid, in a
   // ravine metres beside it (two baskets of fruit hung in the air, one lay under the earth).  As he comes near it is set on that
-  // ground.  Only one that still has the formula's height: what lies on a floor, a cart or a table stays there
+  // ground.  Only one that still has the formula's height, or the one it was laid with before a town's tile was in (inside
+  // a tile the formula changes when it comes): what lies on a floor, a cart or a table stays there
   toGround(p, hero) {
     const W = this.g.world, L = W.land; if (!L || !L.fn || flat(p.pos).distanceTo(flat(hero)) > 80) return; const k = this.g.f0ToKm(p.pos);
-    if (Math.abs(p.pos.y - L.fn.height(k.x, k.y)) > 0.02) return; const y = W.heightAt(this.g.sceneOf(p.pos), false); if (y === null || Math.abs(y - p.pos.y) < 0.03) return;
+    if (p.pos.y !== p.earlyY && Math.abs(p.pos.y - L.fn.height(k.x, k.y)) > 0.02) return; const y = W.heightAt(this.g.sceneOf(p.pos), false); if (y === null || Math.abs(y - p.pos.y) < 0.03) return;
     p.mesh.position.y += y - p.pos.y; p.pos.y = y;
   }
   updatePickups(t) {

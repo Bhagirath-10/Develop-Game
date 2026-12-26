@@ -9,7 +9,7 @@ import { inPicture } from './comings.js';
 const NEAR = 80, CLOSE = 40, WAIT_S = 3, STEP_S = 0.5, SAME = 0.03, FLOATS = /boat|raft|ferry|sail/;
 const same = (a, b) => Math.abs(a.x - b.x) < 0.05 && Math.abs(a.z - b.z) < 0.05 && Math.abs(a.y - b.y) < 0.02;
 
-export class Feet {
+export class EarlyGround {
   constructor(g) { this.g = g; this.list = new Map(); this.t = 0; this.counts = { early: 0, set: 0, gone: 0 }; }
   // is the ground a man will walk on not in there yet?
   early(p) {
