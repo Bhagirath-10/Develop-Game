@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**28 of 172 count.** 144 are won but too old or changed since, 0 were never won in the logs we have.
+**30 of 172 count.** 142 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 Nor does one with "help" after the seconds: the robot did something for him that a thumb cannot do, or the log does not say that it did not (plays before Dec 25, 12:14, and the clock runs).
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
@@ -29,7 +29,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 3 | ch03_wheels_for_the_levy | - | 2026-12-25 12:07 | 8f20b27 | 222 (help not told) | ? | d125225a | the log does not say whether the robot had help |
 | 3 | ch03_word_to_hastinapura | - | 2026-12-24 21:13 | 0b5cd05 | 339 (help not told) | ? | d6e6414d | the log does not say whether the robot had help |
 | 4 | ch04_ashes_of_varanavata | - | 2026-12-25 00:54 | f466984 | 222 (help not told) | ? | 264fcd2f | the log does not say whether the robot had help |
-| 4 | ch04_deed_the_tunnel | - | 2026-12-25 00:54 | f466984 | 411 (help not told) | ? | 6ffe196c | mission changed since |
+| 4 | ch04_deed_the_tunnel | - | 2026-12-26 08:57 | 2577dc3 | 423 | ? | c8975159 | counts |
 | 4 | ch04_deed_tunnel_scout | - | 2026-12-25 00:54 | f466984 | 226 (help not told) | ? | 69af172a | the log does not say whether the robot had help |
 | 4 | ch04_escort_to_varanavata | - | 2026-12-25 01:29 | b955f9a | 276 (help not told) | ? | 341b4c25 | the log does not say whether the robot had help |
 | 4 | ch04_horses_for_varanavata | - | 2026-12-25 05:30 | fda0311 | 232 (help not told) | ? | 215a34d7 | the log does not say whether the robot had help |
@@ -58,7 +58,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 7 | ch07_deed_captive_kings | - | 2026-12-25 12:50 | 7d4a204 | 726 | ? | 1888bb68 | counts |
 | 7 | ch07_deed_captive_kings_scout | - | 2026-12-26 08:46 | 2577dc3 | 423 | ? | 446c3f18 | counts |
 | 7 | ch07_gifts_for_the_hall | - | 2026-12-24 21:13 | 0b5cd05 | 449 (help not told) | ? | 8ab57cb8 | the log does not say whether the robot had help |
-| 7 | ch07_prep_gate_servant | - | 2026-12-24 12:43 | b95d745 | 332 (help not told) | ? | 1e8c334b | mission changed since |
+| 7 | ch07_prep_gate_servant | - | 2026-12-26 08:57 | 2577dc3 | 335 | ? | 72c27010 | counts |
 | 7 | ch07_prep_hill_paths | - | 2026-12-24 23:28 | 8b08879 | 252 (help not told) | ? | 0ad81824 | the log does not say whether the robot had help |
 | 7 | ch07_prep_snataka_garb | - | 2026-12-24 21:26 | 8ef7144 | 169 (help not told) | ? | 2ff21732 | the log does not say whether the robot had help |
 | 7 | ch07_the_freed_kings | - | 2026-12-25 03:06 | beb1281 | 473 (help not told) | ? | 9a703ce9 | mission changed since |
@@ -137,7 +137,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 14 | ch14_the_first_morning_k | Kaurava | 2026-12-24 22:52 | 0ca6807 | 604 (help not told) | ? | ff43861b | mission changed since |
 | 14 | ch14_the_first_morning_p | Pandava | 2026-12-25 03:01 | 4969e43 | 718 (help not told) | ? | 8031a2a5 | mission changed since |
 | 14 | ch14_the_grandsires_secret_k | Kaurava | 2026-12-24 22:58 | 0ca6807 | 562 (help not told) | ? | c64f4ee7 | mission changed since |
-| 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-24 22:58 | 0ca6807 | 688 (help not told) | ? | 2bce592d | mission changed since |
+| 14 | ch14_the_grandsires_secret_p | Pandava | 2026-12-26 08:57 | 2577dc3 | 585 | ? | a8882d6d | counts |
 | 14 | ch14_the_healers_for_the_grandsire | Pandava | 2026-12-24 11:09 | 0553a4b | 279 (help not told) | ? | ce5272cb | the log does not say whether the robot had help |
 | 14 | ch14_the_idle_chariot | - | 2026-12-25 12:50 | 7d4a204 | 395 | ? | 605e1103 | counts |
 | 14 | ch14_the_kalinga_day | Kaurava | 2026-12-25 06:12 | 335f3af | 394 (help not told) | ? | 5e80e7bd | the log does not say whether the robot had help |
@@ -161,7 +161,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 16 | ch16_the_road_of_the_women | - | 2026-12-25 05:29 | 14311b7 | 501 (help not told) | ? | 432653ce | mission changed since |
 | 16 | ch16_the_search_at_the_lake_k | Kaurava | 2026-12-24 12:56 | bebf718 | 587 (help not told) | ? | e1bfc858 | mission changed since |
 | 16 | ch16_the_search_at_the_lake_p | Pandava | 2026-12-24 18:42 | b5a2174 | 656 (help not told) | ? | 1f104e7c | mission changed since |
-| 16 | ch16_the_sunken_wheel | - | 2026-12-26 07:37 | b5cd5df | 459 | ? | a25a0df4 | counts |
+| 16 | ch16_the_sunken_wheel | - | 2026-12-26 07:37 | b5cd5df | 459 | ? | a25a0df4 | mission changed since |
 | 16 | ch16_water_for_the_womens_tents | - | 2026-12-24 19:26 | 2c4943c | 219 (help not told) | ? | 7ff2bfc5 | the log does not say whether the robot had help |
 | 17 | ch17_deed_night_raid | - | 2026-12-26 08:51 | 2577dc3 | 368 (help: choice-req:c_post) | ? | 6a5b71a8 | the robot had help |
 | 17 | ch17_deed_night_raid_scout | Kaurava | 2026-12-26 08:36 | 032a2b4 | 271 | ? | 16dfe27f | counts |
