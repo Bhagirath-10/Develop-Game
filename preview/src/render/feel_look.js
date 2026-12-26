@@ -62,7 +62,7 @@ for (const k of ['standard', 'physical', 'lambert']) THREE.ShaderLib[k].uniforms
       faceL = mix( vec3( dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * phFaceCol.rgb / max( dot( phFaceCol.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-3 ), faceL, 0.55 );          // (its own colour, the moon's or the fire's, before the skin's: a brown skin turned orange under the moon)
       float faceA = dot( faceL, vec3( 0.2126, 0.7152, 0.0722 ) ), faceO = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), faceR = max( 0.0, phFaceDir.w * ( 0.25 + 0.75 * faceN ) * clamp( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 12.0, 0.25, 0.96 ) - faceO ) * ( 1.0 - smoothstep( 0.045, 0.075, faceO ) );          // (less on the side away from it and on a black beard: with one brightness for all of him he was a man of clay)
       faceL *= faceR / ( faceA + faceR + 1e-5 );
-    }
+    } else if ( phFaceDir.w < 0.0 ) faceL *= 1.0 - smoothstep( -0.15 * phFaceDir.w, -phFaceDir.w, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) );          // by day in a hall too: what is bright gets none of it (fair skin and white cloth were burnt out, a dark man needs it)
     outgoingLight += faceL;
   }
 }

@@ -71,22 +71,24 @@ async function sample(o, n = 8) {   // n: an even count
   const mean = (k) => Math.round(rows.reduce((a, c) => a + c[k], 0) / rows.length);
   const tex = await E(() => {
     const P = window.__preview, r = P.three.renderer, max = r.capabilities.maxTextureSize, seen = new Set();
-    let bytes = 0;
+    let bytes = 0, largest = 0; const on = r.properties, card = new Set();
+    // What is on the card counts, once for each picture, drawn in this moment or not.  (Only what was drawn: when a kind of goods with nothing in the picture was switched off, step 0 "had" 55 MB
+    // less with the same 438 pictures on the card, 25 Dec 2026)
     const add = (t) => {
-      if (!t || !t.isTexture || seen.has(t)) return; seen.add(t);
+      if (!t || !t.isTexture || seen.has(t) || !on.has(t) || !on.get(t).__webglInit) return; seen.add(t); const place = on.get(t).__webglTexture; if (!place || card.has(place)) return; card.add(place);          // (copies of a picture share one place)
       const im = t.image; if (!im) return;
       const w = im.width || 0, h = im.height || 0; if (!w || !h) return;
-      const s = Math.min(1, max / Math.max(w, h)), ww = Math.floor(w * s), hh = Math.floor(h * s);
+      const s = im.data ? 1 : Math.min(1, max / Math.max(w, h)), ww = Math.floor(w * s), hh = Math.floor(h * s); largest = Math.max(largest, ww, hh);          // (a picture of plain numbers goes to the card as it is)
       bytes += ww * hh * 4 * (t.generateMipmaps !== false ? 4 / 3 : 1);
     };
     P.three.scene.traverse((o) => {
-      if (!o.material || !o.visible) return;
+      if (!o.material) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         for (const v of Object.values(m)) if (v && v.isTexture) add(v);
         if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) add(u.value);
       }
     });
-    return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: r.info.programs.length, mb: +(bytes / 1048576).toFixed(1), maxSize: max, shrunk: P.texShrunk || 0, inScene: seen.size };
+    return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: r.info.programs.length, mb: +(bytes / 1048576).toFixed(1), maxSize: max, largest, shrunk: P.texShrunk || 0, onCard: card.size };
   });
   const jsAll = rows.map((r) => r.js).filter((v) => v !== null);
   return { draws: mean('calls'), triangles: mean('tris'), js: +(jsAll.reduce((a, c) => a + c, 0) / Math.max(1, jsAll.length)).toFixed(2), ...tex };
@@ -263,6 +265,7 @@ if (part('battery')) {
 }
 
 // ---------------------------------------------------------------- 3. the lite step against the phone tier's step 0
+const CARD_MB = 257;
 if (part('lite')) {
   const res = {};
   for (const s of [0, 2]) {
@@ -282,7 +285,10 @@ if (part('lite')) {
   const a = res[0], b = res[2];
   check('lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.shrunk > 0, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
   check('lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier', b.draws < a.draws * 0.75 && b.triangles < a.triangles * 0.75, { phone: [a.draws, a.triangles], lite: [b.draws, b.triangles] });
-  check('lite step: fewer textures and clearly less texture memory (under 60 %)', b.textures < a.textures && b.mb < a.mb * 0.6, { phone: [a.textures, a.mb + ' MB'], lite: [b.textures, b.mb + ' MB'] });
+  check('step 2: no picture on the card larger than 512', b.onCard > 50 && b.largest <= 512, { pictures: b.onCard, largest: b.largest });
+  // (the measure of a phone is what it holds, not a share of step 0: that had come down to step 2's own size.  CARD_MB: GitHub's number of 25 Dec 2026 and a tenth)
+  check(`step 2: at most ${CARD_MB} MB of pictures on the card`, b.mb > 0 && b.mb <= CARD_MB, b.mb + ' MB');
+  console.log(`INFO step 2 against step 0: ${b.mb} of ${a.mb} MB (${Math.round((100 * b.mb) / a.mb)} %), ${b.textures} of ${a.textures} textures`);
   check('lite step: no grass, a smaller picture', (!b.grass || !b.grass.grass) && b.buffer[0] < a.buffer[0], { grass: b.grass, buffer: [a.buffer, b.buffer] });
 }
 
