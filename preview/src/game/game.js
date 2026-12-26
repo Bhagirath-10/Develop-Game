@@ -39,6 +39,7 @@ import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
+import { besideOthers } from './second_ring.js';
 import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
@@ -433,7 +434,8 @@ export class Game {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
-    p = this.onGround(this.spot(p, 4, 0.5)); if (!tooDeep(this, base)) p = onDry(this, p); return this.places ? this.places.yard(p, req.model) : p;
+    const set = (v) => { let q = this.onGround(this.spot(v, 4, 0.5)); if (!tooDeep(this, base)) q = onDry(this, q); return this.places ? this.places.yard(q, req.model) : q; };
+    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideOthers(this, base, p, set);          // (the 4th stood on the 1st)
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
