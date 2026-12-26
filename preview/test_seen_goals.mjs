@@ -25,6 +25,7 @@ const LEFT = {
   'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': ends,
   'ch07_deed_captive_kings/hold_the_door/hold': brief,
   'ch13_sanjayas_embassy_p/the_crowd/protect': brief,
+  'ch15_the_elephant_screen_p/hold_gap/hold': ends,
   'ch15_the_elephant_screen_p/elephant/survive_charge': fight,
   'ch06_measuring_the_city/robbers_at_ford/guard_carts': fight,
   'ch07_the_freed_kings/loyalists/guard_king': fight,

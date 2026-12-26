@@ -191,21 +191,6 @@
       ],
       "objectives": [
         {
-          "id": "hold",
-          "type": "defend",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_p.o.hold",
-            "en": "Drona's chariots drive at the king. Hold the gap on the left for two minutes.",
-            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता दो मिनट तक रोके रखो।"
-          },
-          "location": "loc_field_pandava_front",
-          "radius_m": 20,
-          "params": {
-            "seconds": 120,
-            "stay_in_radius_m": 20
-          }
-        },
-        {
           "id": "drivers",
           "type": "defeat",
           "params": {
@@ -213,11 +198,27 @@
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Shoot the Kaurava archers on the chariots, not their drivers (4).",
-            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं (4)।"
+            "en": "Drona's chariots! Shoot the archers on them, not their drivers (4).",
+            "hi": "द्रोण के रथ! उन पर खड़े धनुर्धरों को मारो, सारथियों को नहीं (4)।"
           },
           "target": "npc_s_rathin",
           "count": 4
+        },
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.hold",
+            "en": "Drona's chariots drive at the king. Hold the gap on the left.",
+            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता रोके रखो।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 20,
+          "params": {
+            "until_objective": "drivers",
+            "seconds": 120,
+            "stay_in_radius_m": 20
+          }
         }
       ],
       "on_exit": [
