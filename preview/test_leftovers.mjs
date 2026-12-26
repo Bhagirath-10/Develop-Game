@@ -10,11 +10,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import * as THREE from 'three';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = process.env.MISSIONS || path.join(HERE, '../game/missions');
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'left_')), out = path.join(dir, 'o.mjs');
 await build({ entryPoints: [path.join(HERE, 'src/game/mission.js')], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { MissionCtx, ACTIONS } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { MissionCtx, ACTIONS } = await import(pathToFileURL(out)), { Leavers } = await import('./src/game/comings.js'); fs.rmSync(dir, { recursive: true, force: true });
 
 // the same fight goes on, or they are the ones who come after him
 const STAYS = {
@@ -91,7 +92,7 @@ export function leftovers(def, each) {
   return found;
 }
 
-let n = 0, bad = 0, holds = 0; const used = new Set(), ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
+const laidAtEnd = new Map(); let n = 0, bad = 0, holds = 0; const used = new Set(), ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
 // the check itself: a man nobody has to beat comes along; one sent off by his group's name, or one of this stage's own goal, does not
 {
   const st = (id, next, on_enter, objectives) => ({ id, next, on_enter, objectives }), foe = { do: 'spawn_npc', id: 'riders_1', npc: 'npc_x', model: 'soldier', task: 'fight_player' }, hold = { id: 'h', type: 'survive' };
@@ -104,11 +105,23 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); if (!m.stages) continue;
   holds += m.stages.filter((s) => (s.objectives || []).some((o) => HOLDS.has(o.type))).length;
   const T = DEAD[m.id] || {}, order = m.stages.map((x) => x.id), stand = new Set(), saw = new Set(), up = new Set(), here = new Set();
-  const left = leftovers(m, (id, men, all) => { for (const [from, who] of Object.entries(LIE[m.id] || {})) if (order.indexOf(id) >= order.indexOf(from)) for (const w of who) for (const e of all.filter((x) => x.localId === w)) { here.add(`${from}: ${w}`); if (!LIES.test(e.model || '')) up.add(`${id}: ${w}`); }
+  const last = new Set(m.stages.filter((x) => !list(x.next).some((y) => order.includes((y && y.goto) || y))).map((x) => x.id));
+  const left = leftovers(m, (id, men, all) => { if (last.has(id)) for (const e of all) if (e.kind === 'npc' && LIES.test(e.model || '')) (laidAtEnd.get(m.id) || laidAtEnd.set(m.id, new Set()).get(m.id)).add(e.model);
+    for (const [from, who] of Object.entries(LIE[m.id] || {})) if (order.indexOf(id) >= order.indexOf(from)) for (const w of who) for (const e of all.filter((x) => x.localId === w)) { here.add(`${from}: ${w}`); if (!LIES.test(e.model || '')) up.add(`${id}: ${w}`); }
     for (const w of men) saw.add(w); for (const [from, who] of Object.entries(T)) if (order.indexOf(id) >= order.indexOf(from)) for (const w of who) if (men.includes(w)) stand.add(`${id}: ${w}`); });
   for (const [from, who] of Object.entries(T)) { ok(order.includes(from), `${m.id}: no stage ${from}`); for (const w of who) { ok(saw.has(w), `${m.id}: ${w} of the list DEAD is not in it any more`); const at = [...stand].filter((x) => x.endsWith(': ' + w)).map((x) => x.split(':')[0]); ok(!at.length, `${m.id}: ${w} is dead since before ${from} and stands there in ${at.join(', ')}`); } }
   for (const [from, who] of Object.entries(LIE[m.id] || {})) for (const w of who) { ok(here.has(`${from}: ${w}`), `${m.id}: ${w} of the list LIE is not there from ${from} on`); const at = [...up].filter((x) => x.endsWith(': ' + w)).map((x) => x.split(':')[0]); ok(!at.length, `${m.id}: ${w} has fallen before ${from} and stands in ${at.join(', ')}`); }
   for (const [at, men] of left) { const stay = (STAYS[at] || [[]])[0]; for (const w of stay) if (men.has(w)) used.add(at + ' ' + w); const who = [...men].filter(([w]) => !stay.includes(w)); ok(!who.length, `${at}: ${who.map(([w, s]) => `${w} (of ${s})`).join(', ')} may still be there and is sent at the player; "despawn", or "set_npc_task" "flee" where he is in sight`); }
+}
+// who lies there as the mission ends is not told to walk off (the people of a won mission are: comings.js Leavers): a minute long, while the player stands before him and
+// looks, he lies where he lay; when the player looks away he is gone.  A man who stands does walk off.  He is asked as the last stage has him, in every mission that ends with one
+{
+  const minute = (model, looks = true) => { const n = { id: 'n', model, pos: new THREE.Vector3(0, 0, 4), loaded: true, obj: { visible: true }, task: null }, npcs = new Map([['n', n]]); let see = true, moved = 0, next = null;
+    const g = { npcs, runner: { ctx: null, dialogue: { cur: null, queue: [] } }, state: { pos: new THREE.Vector3() }, sceneOf: (p) => p, heroF0: () => new THREE.Vector3(), f0ToKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }), despawnNpc: (id) => { npcs.delete(id); n.gone = true; }, bus: { on: (e, f) => { if (e === 'MissionStarted') next = f; } } }, L = new Leavers(g);
+    L.seen = () => see; L.retire('n'); for (let t = 0; t < 60; t += 0.1) { if (!looks && t > 5) see = false; L.update(0.1); if (n.task === 'walk_to' && !n.gone) moved += 0.14; } const gone = !!n.gone; if (next) next(); return { gone, moved: Math.round(moved), next: !!n.gone }; };
+  const stood = minute('guard'); ok(stood.gone && stood.moved > 20, `one who stands walks off and goes: ${JSON.stringify(stood)}`); let all = 0;
+  for (const [id, models] of laidAtEnd) for (const model of models) { all++; const see = minute(model), away = minute(model, false); ok(see.next, `${id}: ${model} still lies there when the next mission begins`); ok(!see.gone && !see.moved, `${id}: ${model} lies there as it ends, and is ${see.gone ? 'taken away before his eyes' : 'moved'}${see.moved ? `, drawn ${see.moved} m over the ground` : ''}`); ok(away.gone && !away.moved, `${id}: ${model} is still there when the player has looked away`); }
+  ok(laidAtEnd.size >= 12, `only ${laidAtEnd.size} missions end with one who lies there`); console.log(`${laidAtEnd.size} missions end with ${all} who lie there`);
 }
 for (const [at, [men]] of Object.entries(STAYS)) for (const w of men) ok(used.has(at + ' ' + w), `${at}: ${w} is in the list STAYS and is not there any more: take him out`);
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks, ${holds} stages that are to be held`); process.exit(bad ? 1 : 0);

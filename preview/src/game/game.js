@@ -217,6 +217,7 @@ export class Game {
         bears: (id) => (this.army ? this.army.twists.bears(id) : null),
         spawnProp: (model, pos, meta) => this.spawnProp(model, pos, meta),
         despawn: (id) => this.despawnProp(id),
+        rests: (id) => this.leavers.rests(id),          // (a covered dead man of an ended mission goes when nobody looks: comings.js)
       },
       npcs: {
         spawn: (req) => this.spawnNpc(req),
