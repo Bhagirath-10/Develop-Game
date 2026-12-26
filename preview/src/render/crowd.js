@@ -309,7 +309,7 @@ export function updateCrowd(camera) {
     return;
   }
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  camera.getWorldPosition(crowd.cam); camera.getWorldDirection(_dir); tan = Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1);
+  const hop = cameraCut(camera); camera.getWorldPosition(crowd.cam); camera.getWorldDirection(_dir); tan = Math.tan(camera.fov * Math.PI / 360) / (camera.zoom || 1);
   fullOf(); stepHorses(!!crowd.info && !crowd.plain); const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0; c.lens = 0;
   // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
   // people, a frame late: cheap, and nobody pops for more than a frame)
@@ -341,6 +341,9 @@ export function updateCrowd(camera) {
     setDetail(rig, rig.isHero && !(sceneWhole && inIt) || !plain && d < (rig.detailOn === false ? Math.min(all - 1.5, whole) : Math.min(all, whole + FULL_KEEP)));
     if (seen && !lens && inIt && !plain && rig.far && d < all) { if (!rig.isHero) _near.push(says ? -1 : rig.detailOn === false ? d : d - FULL_KEEP); if (d < all - 1.5 && rig.detailOn === false) crowd.simple++; if (crowd.scene && (rig.detailOn !== false || d < all - 1.5)) { const head = headIn(_p.x, _p.y + (rig.footY || 0) + h * 0.9, _p.z, camera); sceneNow.push([h / d * (act ? 3 : !head ? 0.2 : (rig.named || rig.isHero) && middle(rig, camera) ? 1.5 : 1), rig, d, head, beside(_p, camera)]); } }
     if (seen && !lens && crowd.scene && rig.named && !rig.isHero && rig.far && d < SHADE[1]) shadeNow.push([d, rig]);
+    // (which way his head looks is asked of its bone, and the bones are moved only when a picture is made: whoever was out of the picture, or was put here and turned round for this shot, is asked
+    // where he looks now.  He was drawn with a bare face, without brows, eyes and moustache, for he had shown his back where he stood before)
+    if (seen && rig.detailOn !== false && rig.face && (hop || !rig.faceSeen)) rig.face.head.updateWorldMatrix(true, false); rig.faceSeen = seen;
     if (seen && rig.detailOn !== false) setFace(rig, true, crowd.cam);
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
