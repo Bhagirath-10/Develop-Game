@@ -20,7 +20,7 @@ for (const mode of (process.env.SEAT_MODES || 'phone0,phone1,phone2,low').split(
     if (on.stage === BEFORE && i === 60) await E((st) => window.__preview.game.army().jump(st), ST); if (on.stage === ST && !on.dark && !on.busy && on.riders >= 2) break; await sleep(1000); }
   check(`${mode}: the fight stands, two mounted foes or more`, on.stage === ST && on.riders >= 2, on);
   await E(() => {
-    const P = window.__preview, g = P.game._game, T = P.three, V = T.camera.position.constructor, S = window.__seat = { m: 0, who: null, pictures: 0, looks: 0, left_out: 0, out: 0, nobody: 0, air: [], by: {}, worst: null, which: [], charges: 0, down: {} };
+    const P = window.__preview, g = P.game._game, T = P.three, V = T.camera.position.constructor, S = window.__seat = { m: 0, who: null, pictures: 0, looks: 0, left_out: 0, out: 0, nobody: 0, air: [], by: {}, worst: null, which: [], outs: [], charges: 0, since: new Map(), was: new Map(), down: {} };
     const riders = () => g.sys.foes().filter((n) => n.tac && n.tac.mounted && n.tac.horse && n.rig && !n.down && !n.gone);
     // how high his feet were DRAWN over the ground of his horse (the matrices of the last picture, not what is written for the next)
     S.up = (n) => n.rig.root.matrixWorld.elements[13] - n.obj.matrixWorld.elements[13] + (n.rig.footY || 0); S.riders = riders; S.at = (n) => n.obj.position.clone().add(g.root.position);
@@ -30,9 +30,9 @@ for (const mode of (process.env.SEAT_MODES || 'phone0,phone1,phone2,low').split(
     // (the state at the start of a frame is what the last one drew)
     const look = () => { S.raf = requestAnimationFrame(look); S.pictures++; if (!S.m) return;
       for (const n of riders()) { if (!seen(n)) continue; const c = n.tac, d = S.at(n).distanceTo(T.camera.position), up = S.up(n), key = d < 9 ? 'under 9 m' : d < 16 ? '9 to 16 m' : d < 24 ? '16 to 24 m' : d < 41 ? '24 to 40 m' : 'past 40 m', b = S.by[key] = S.by[key] || { looks: 0, left_out: 0, out: 0, nobody: 0 };
-        S.looks++; b.looks++; if (n.rig.lod && n.rig.lod.skipped) { S.left_out++; b.left_out++; } if (c.state === 'charge') S.charges++;
-        if (up < c.lift - 0.3) { S.out++; b.out++; if (!S.worst || up < S.worst.up) S.worst = { up: +up.toFixed(2), saddle: +c.lift.toFixed(2), d: Math.round(d) }; }
-        let body = false; if (shows(n.rig.root)) n.rig.root.traverse((o) => { if (!body && o.isMesh && o.layers.mask && !o.userData.away && o !== n.rig.contact && shows(o)) body = true; }); if (!body) { S.nobody++; b.nobody++; if (S.which.length < 10) S.which.push([n.id, Math.round(d), n.rig.root.visible ? 'body' : 'root', !!n.rig.lens, !!n.rig.bare, !!n.rig.left]); } }
+        if (!S.since.has(c.horse)) S.since.set(c.horse, S.pictures); S.last = S.pictures; S.looks++; b.looks++; if (n.rig.lod && n.rig.lod.skipped) { S.left_out++; b.left_out++; } if (c.state === 'charge') S.charges++;
+        if (up < c.lift - 0.3) { S.out++; b.out++; if (S.outs.length < 24) S.outs.push([n.id, S.pictures, S.pictures - S.since.get(c.horse), !!(n.rig.lod && n.rig.lod.skipped), !!n.rig.mounted]); if (!S.worst || up < S.worst.up) S.worst = { up: +up.toFixed(2), saddle: +c.lift.toFixed(2), d: Math.round(d) }; }
+        let body = false; if (shows(n.rig.root)) n.rig.root.traverse((o) => { if (!body && o.isMesh && o.layers.mask && !o.userData.away && o !== n.rig.contact && shows(o)) body = true; }); if (!body) { S.nobody++; b.nobody++; if (S.which.length < 10) S.which.push([n.id, S.pictures, Math.round(d), n.rig.root.visible ? 'no mesh' : 'root hidden', n.rig.lens ? 'the camera stands in him' : '', n.rig.bare || n.rig.left ? 'body is being made' : '', S.last === undefined || S.pictures - (S.was.get(n) ?? -9) > 1 ? 'was not in the last picture' : 'was in the last picture']); } S.was.set(n, S.pictures); }
       // who has got down or fallen: his feet (or he, lying) over the ground
       for (const [k, x] of Object.entries(S.down)) { x.t += 1; const n = x.n; if (n.gone || !n.rig) { x.gone = true; continue; } const y = n.obj.position.y + n.rig.root.position.y + (n.rig.footY || 0) - g.onGround(n.pos.clone()).y; x.now = +y.toFixed(2); if (performance.now() - x.at > 2500) { x.looks = (x.looks || 0) + 1; x.most = +Math.max(x.most ?? -9, y).toFixed(2); x.least = +Math.min(x.least ?? 9, y).toFixed(2); } }
     }; S.raf = requestAnimationFrame(look);
@@ -43,9 +43,9 @@ for (const mode of (process.env.SEAT_MODES || 'phone0,phone1,phone2,low').split(
   await E(() => { window.__seat.m = 12; }); await sleep(3000);
   const row = await E(() => window.__seat.row(12)); for (const [i, [u]] of row.entries()) fs.writeFileSync(path.join(OUT, `${mode}_12m_${String(i).padStart(2, '0')}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
   console.log(`  ${mode}: twelve pictures at 12 m, how high his feet were drawn and where he is in the picture ${JSON.stringify(row.map((x) => x.slice(1)))}`);
-  const s = await E(() => { const { raf, who, riders, at, up, row, down, ...S } = window.__seat; return S; });
+  const s = await E(() => { const { raf, who, riders, at, up, row, down, since, was, ...S } = window.__seat; return S; });
   check(`${mode}: they were looked at often enough, and some of it in frames in which they were left out`, s.looks >= 60 && s.left_out >= 10, { pictures: s.pictures, looks: s.looks, left_out: s.left_out, in_a_charge: s.charges });
-  check(`${mode}: every rider sits in his saddle in every picture`, s.out === 0, { out: s.out, of: s.looks, worst: s.worst, by: s.by });
+  check(`${mode}: every rider sits in his saddle in every picture`, s.out === 0, { out: s.out, of: s.looks, worst: s.worst, by: s.by, who_picture_pictures_since_his_horse_left_out_dressed: s.outs });
   check(`${mode}: no horse of a foe is drawn without its rider`, s.nobody === 0, { without: s.nobody, of: s.looks, which: s.which });
   // one gets down, one falls dead from the saddle: neither hangs in the air afterwards
   for (const how of ['down', 'fell']) {
