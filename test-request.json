@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch17_the_owl_and_the_crows",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_the_owl_and_the_crows:0:chapter=17/ch17_the_women_on_the_field:0:chapter=17,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
