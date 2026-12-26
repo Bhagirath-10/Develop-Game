@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzdead-looter-1",
+   "file": "test_zzdead.mjs",
+   "env": {
+    "PART": "looter",
+    "STEP": "1"
+   }
+  }
+ ]
+}
