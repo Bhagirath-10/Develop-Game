@@ -1,0 +1,912 @@
+{
+  "started": "2026-12-26T02:10:06.962Z",
+  "checks": [
+    {
+      "name": "hour contest still: who speaks stands near enough to be heard",
+      "ok": true,
+      "detail": [
+        [
+          "npc_o_armoury_master",
+          4
+        ],
+        [
+          "npc_o_kshema",
+          5
+        ],
+        [
+          "npc_s_archer",
+          8
+        ]
+      ]
+    },
+    {
+      "name": "hour contest still: only the three real targets, 10 to 20 m off, before his eyes, nobody in the line",
+      "ok": true,
+      "detail": {
+        "fakes": 0,
+        "straw": [
+          {
+            "d": 15.2,
+            "off_deg": 10,
+            "by": {}
+          },
+          {
+            "d": 15,
+            "off_deg": 0,
+            "by": {}
+          },
+          {
+            "d": 15.2,
+            "off_deg": -9,
+            "by": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour contest still: at least three of his arrows at the middle count as hits (of five)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "hour contest swing: who speaks stands near enough to be heard",
+      "ok": true,
+      "detail": [
+        [
+          "npc_o_armoury_master",
+          4
+        ],
+        [
+          "npc_o_kshema",
+          5
+        ],
+        [
+          "npc_s_archer",
+          8
+        ]
+      ]
+    },
+    {
+      "name": "hour contest swing: only the three real targets, 10 to 20 m off, before his eyes, nobody in the line",
+      "ok": true,
+      "detail": {
+        "fakes": 0,
+        "straw": [
+          {
+            "d": 15.2,
+            "off_deg": 13,
+            "by": {}
+          },
+          {
+            "d": 15,
+            "off_deg": 3,
+            "by": {}
+          },
+          {
+            "d": 15.2,
+            "off_deg": -7,
+            "by": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour contest swing: at least three of his arrows at the middle count as hits (of five)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "hour contest gust: who speaks stands near enough to be heard",
+      "ok": true,
+      "detail": [
+        [
+          "npc_o_armoury_master",
+          4
+        ],
+        [
+          "npc_o_kshema",
+          5
+        ],
+        [
+          "npc_s_archer",
+          8
+        ]
+      ]
+    },
+    {
+      "name": "hour contest gust: only the three real targets, 10 to 20 m off, before his eyes, nobody in the line",
+      "ok": true,
+      "detail": {
+        "fakes": 0,
+        "straw": [
+          {
+            "d": 15.2,
+            "off_deg": 13,
+            "by": {}
+          },
+          {
+            "d": 15,
+            "off_deg": 3,
+            "by": {}
+          },
+          {
+            "d": 15.2,
+            "off_deg": -7,
+            "by": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour contest gust: at least three of his arrows at the middle count as hits (in the gust one)",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "hour bird: following the words he gets near, and one arrow at its middle hits (on the shooting line)",
+      "ok": true,
+      "detail": [
+        {
+          "goes_to_m": 9,
+          "aimed_beside_m": 0,
+          "first": 8,
+          "up": 2,
+          "words": "Round three: one arrow at the wooden bird.",
+          "mark": false,
+          "on_screen": [
+            {
+              "id": "bird_head",
+              "x": 381,
+              "y": 158,
+              "px_wide": 12,
+              "under": []
+            },
+            {
+              "id": "bird",
+              "x": 389,
+              "y": 169,
+              "px_wide": 19,
+              "under": []
+            }
+          ],
+          "eye": {
+            "head_over_body_cm": 38
+          },
+          "shot": {
+            "from": {
+              "yaw": 0.05504759211419621,
+              "pitch": 0.0805169375858383,
+              "d": 212,
+              "behind": true,
+              "draw": 0,
+              "left": 1
+            },
+            "e": {
+              "yaw": -0.011872304950170975,
+              "pitch": 0.005152642469306551,
+              "d": 10,
+              "behind": false,
+              "draw": 1,
+              "left": 1
+            },
+            "drag": [
+              22,
+              -64
+            ]
+          },
+          "arrow": "bird_head",
+          "eye_flag": true,
+          "score": 13,
+          "stage": "results",
+          "lost": null
+        },
+        {
+          "goes_to_m": 10,
+          "aimed_beside_m": 1,
+          "first": 8,
+          "up": 2,
+          "words": "Round three: one arrow at the wooden bird.",
+          "mark": false,
+          "on_screen": [
+            {
+              "id": "bird_head",
+              "x": 373,
+              "y": 183,
+              "px_wide": 12,
+              "under": []
+            },
+            {
+              "id": "bird",
+              "x": 382,
+              "y": 194,
+              "px_wide": 19,
+              "under": []
+            }
+          ],
+          "eye": {
+            "head_over_body_cm": 38
+          },
+          "shot": {
+            "from": {
+              "yaw": 0.16059576908822545,
+              "pitch": 0.008009082762150566,
+              "d": 212,
+              "behind": true,
+              "draw": 0,
+              "left": 1
+            },
+            "e": {
+              "yaw": 0.007720413254563574,
+              "pitch": 0.00017472463294702922,
+              "d": 10,
+              "behind": false,
+              "draw": 1,
+              "left": 1
+            },
+            "drag": [
+              -54,
+              -3
+            ]
+          },
+          "arrow": "nothing",
+          "eye_flag": null,
+          "stage": "bird",
+          "lost": {
+            "id": "objective_round3",
+            "card": "Mission failedYou failed: Round three: one arrow at the wooden bird.TipDraw fully. Aim a little higher.RetryFrom checkpointRestartFrom startQuit"
+          },
+          "card": {
+            "reason": "You failed: Round three: one arrow at the wooden bird.",
+            "why": "You failed: Round three: one arrow at the wooden bird.",
+            "tip": "Draw fully. Aim a little higher.",
+            "checkpoint": "bird",
+            "failId": "objective_round3",
+            "canSkip": false,
+            "restart": true,
+            "fails": 1,
+            "text": "PASTIME\nArchery Contest at the School Range\n\nStraw targets, a gust off the river, a wooden bird's eye.\n\nAbout 7 minOpen until chapter 10\nMISSION FAILED\nYou failed: Round three: one arrow at the wooden bird.\n\nTIP\nDraw fully. Aim a little higher.\n\nRetry\nFrom checkpoint\nRestart\nFrom start\nQuit"
+          },
+          "again_at": "bird",
+          "bird_there": true
+        }
+      ]
+    },
+    {
+      "name": "hour bird: whoever misses tries the bird again, not round one",
+      "ok": true,
+      "detail": [
+        [
+          9,
+          "bird_head",
+          null
+        ],
+        [
+          10,
+          "nothing",
+          "bird"
+        ]
+      ]
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_01_contest_still_at_once.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_02_contest_still_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_03_contest_still_drawn.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_04_contest_swing_at_once.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_05_contest_swing_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_06_contest_swing_drawn.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_07_contest_gust_at_once.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_08_contest_gust_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_09_contest_gust_drawn.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_10_bird_first_9.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_11_bird_drawn_9.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_12_bird_after_9.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_13_bird_first_10.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_14_bird_drawn_10.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_15_bird_after_10.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_en_16_bird_lost_10.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/bird/hour_en_01_contest_still_at_once.png",
+      "note": "the round begins",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/bird/hour_en_02_contest_still_first_look.png",
+      "note": "before he touches anything",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/bird/hour_en_03_contest_still_drawn.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/bird/hour_en_04_contest_swing_at_once.png",
+      "note": "the round begins",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/bird/hour_en_05_contest_swing_first_look.png",
+      "note": "before he touches anything",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/bird/hour_en_06_contest_swing_drawn.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_07_contest_gust_at_once.png",
+      "note": "the round begins",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/bird/hour_en_08_contest_gust_first_look.png",
+      "note": "before he touches anything",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_09_contest_gust_drawn.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_10_bird_first_9.png",
+      "note": "what the screen says and shows",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_11_bird_drawn_9.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_12_bird_after_9.png",
+      "note": "after the one arrow",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/bird/hour_en_13_bird_first_10.png",
+      "note": "what the screen says and shows",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_14_bird_drawn_10.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_15_bird_after_10.png",
+      "note": "after the one arrow",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/bird/hour_en_16_bird_lost_10.png",
+      "note": "the card after a miss",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_en_01_contest_still_at_once.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_02_contest_still_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_03_contest_still_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "hour_en_04_contest_swing_at_once.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_05_contest_swing_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_06_contest_swing_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_07_contest_gust_at_once.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_en_08_contest_gust_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_09_contest_gust_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_10_bird_first_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_11_bird_drawn_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_12_bird_after_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_en_13_bird_first_10.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_14_bird_drawn_10.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_15_bird_after_10.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "hour_en_16_bird_lost_10.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "hour": {
+    "bird": [
+      {
+        "goes_to_m": 9,
+        "aimed_beside_m": 0,
+        "first": 8,
+        "up": 2,
+        "words": "Round three: one arrow at the wooden bird.",
+        "mark": false,
+        "on_screen": [
+          {
+            "id": "bird_head",
+            "x": 381,
+            "y": 158,
+            "px_wide": 12,
+            "under": []
+          },
+          {
+            "id": "bird",
+            "x": 389,
+            "y": 169,
+            "px_wide": 19,
+            "under": []
+          }
+        ],
+        "eye": {
+          "head_over_body_cm": 38
+        },
+        "shot": {
+          "from": {
+            "yaw": 0.05504759211419621,
+            "pitch": 0.0805169375858383,
+            "d": 212,
+            "behind": true,
+            "draw": 0,
+            "left": 1
+          },
+          "e": {
+            "yaw": -0.011872304950170975,
+            "pitch": 0.005152642469306551,
+            "d": 10,
+            "behind": false,
+            "draw": 1,
+            "left": 1
+          },
+          "drag": [
+            22,
+            -64
+          ]
+        },
+        "arrow": "bird_head",
+        "eye_flag": true,
+        "score": 13,
+        "stage": "results",
+        "lost": null
+      },
+      {
+        "goes_to_m": 10,
+        "aimed_beside_m": 1,
+        "first": 8,
+        "up": 2,
+        "words": "Round three: one arrow at the wooden bird.",
+        "mark": false,
+        "on_screen": [
+          {
+            "id": "bird_head",
+            "x": 373,
+            "y": 183,
+            "px_wide": 12,
+            "under": []
+          },
+          {
+            "id": "bird",
+            "x": 382,
+            "y": 194,
+            "px_wide": 19,
+            "under": []
+          }
+        ],
+        "eye": {
+          "head_over_body_cm": 38
+        },
+        "shot": {
+          "from": {
+            "yaw": 0.16059576908822545,
+            "pitch": 0.008009082762150566,
+            "d": 212,
+            "behind": true,
+            "draw": 0,
+            "left": 1
+          },
+          "e": {
+            "yaw": 0.007720413254563574,
+            "pitch": 0.00017472463294702922,
+            "d": 10,
+            "behind": false,
+            "draw": 1,
+            "left": 1
+          },
+          "drag": [
+            -54,
+            -3
+          ]
+        },
+        "arrow": "nothing",
+        "eye_flag": null,
+        "stage": "bird",
+        "lost": {
+          "id": "objective_round3",
+          "card": "Mission failedYou failed: Round three: one arrow at the wooden bird.TipDraw fully. Aim a little higher.RetryFrom checkpointRestartFrom startQuit"
+        },
+        "card": {
+          "reason": "You failed: Round three: one arrow at the wooden bird.",
+          "why": "You failed: Round three: one arrow at the wooden bird.",
+          "tip": "Draw fully. Aim a little higher.",
+          "checkpoint": "bird",
+          "failId": "objective_round3",
+          "canSkip": false,
+          "restart": true,
+          "fails": 1,
+          "text": "PASTIME\nArchery Contest at the School Range\n\nStraw targets, a gust off the river, a wooden bird's eye.\n\nAbout 7 minOpen until chapter 10\nMISSION FAILED\nYou failed: Round three: one arrow at the wooden bird.\n\nTIP\nDraw fully. Aim a little higher.\n\nRetry\nFrom checkpoint\nRestart\nFrom start\nQuit"
+        },
+        "again_at": "bird",
+        "bird_there": true
+      }
+    ]
+  },
+  "passed": true,
+  "passes": 28,
+  "fails": 0,
+  "seconds": 1630
+}
