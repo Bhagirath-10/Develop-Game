@@ -167,7 +167,9 @@
           "model": "attendant_torch",
           "location": "loc_dance_hall"
         },
-        { "do": "spawn_npc", "id": "kichaka_body", "npc": "npc_kichaka", "model": "commander_dead", "location": "loc_dance_hall_body" }
+        { "do": "spawn_npc", "id": "kichaka_body", "npc": "npc_kichaka", "model": "commander_dead", "location": "loc_dance_hall_body" },
+        { "do": "despawn", "id": "danda" },
+        { "do": "spawn_npc", "id": "danda", "npc": "npc_x_old_guard_danda", "model": "guard_night", "location": "loc_dance_hall" }
       ],
       "objectives": [
         {
