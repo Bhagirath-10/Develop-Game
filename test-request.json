@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-marks-ch12_deed_her",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "marks",
+    "HOUR_MARKS": "ch12_deed_herds_of_matsya",
+    "REALPLAY_OUT": "marks"
+   }
+  }
+ ]
+}
