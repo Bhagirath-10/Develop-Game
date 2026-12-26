@@ -521,6 +521,17 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "duryodhana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "king_wounded_lying",
+          "location": "loc_samantapanchaka"
+        },
+        {
           "do": "set_time",
           "hour": 18
         },
@@ -714,6 +725,7 @@
         {
           "speaker": "npc_balarama",
           "mood": "angry",
+          "acts": [{ "id": "duryodhana", "act": "lie", "seconds": 90 }],
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_duel.5",
             "en": "Below the navel! Is this how my pupil Bhima keeps the rules of the mace? I will...!",
