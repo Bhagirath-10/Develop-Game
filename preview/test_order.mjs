@@ -123,6 +123,16 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) {
     if (['wait', 'defend'].includes(o.type) && (p.stay_in_radius_m || p.stay_in_radius) && !o.location && !String(o.target).startsWith('loc_')) ok(!st.objectives.slice(0, i).some((x) => !x.optional), `${m.id}/${st.id}/${o.id}: he has to stay, after another goal of the stage, and no place is named`);
   }
 }
+// a time to wait that is written after a way begins at its end (params.after): it ran while he was still on the way, and what
+// he should do there was over when he came (ch07: the beam had been lifted for 6 s before he was with the carpenter).  Work of
+// the hands and a stay count at their place alone, and game days wait for their turn by themselves: they need no word.
+{ const WAY = new Set(['go_to', 'drive_chariot', 'escort', 'follow', 'race', 'reach_unseen']); let waits = 0;
+  for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json'))) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
+    for (const st of m.stages || []) for (const [i, o] of (st.objectives || []).entries()) { const p = o.params || {}, at = `${m.id}/${st.id}/${o.id}`; if (o.type !== 'wait' || o.optional || p.switch_to) continue; waits++;
+      if (p.after) { ok(st.objectives.slice(0, i).some((x) => x.id === p.after), `${at}: it comes after ${p.after}, which is no goal before it`); continue; }
+      if (st.complete_when === 'any' || (o.location && (p.activity || p.stay_in_radius_m || p.stay_in_radius))) continue; const way = st.objectives.slice(0, i).find((x) => !x.optional && WAY.has(x.type)); if (!way || p.game_days > 0) continue;
+      ok(false, `${at}: its time runs while he is still on the way (${way.id}): "after": "${way.id}"`); } }
+  ok(waits > 80, `only ${waits} waits looked at`); }
 // a stage that begins in the dark (dark.js): every one of the game's, played with the real black picture: what changes is set
 // while it is black, no goal, no count-down and no blow counts before it is light, it is short, and it never stays dark
 { const fake = (W) => { const on = new Set(), g = { runner: W.runner, npcs: new Map(), props: new Map(), heroF0: () => ({}), fadeEl: { classList: { toggle: (c, y) => { if (y) on.add(c); else on.delete(c); } } } }; W.g = g; W.black = () => on.has('on');
