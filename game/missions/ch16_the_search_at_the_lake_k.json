@@ -264,6 +264,20 @@
       ],
       "objectives": [
         {
+          "id": "last_stand_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_foes",
+            "en": "Shield the runners: unhorse the riders (3).",
+            "hi": "भागने वालों को बचाओ: सवारों को गिराओ (3)।"
+          },
+          "target": "obj_pandava_riders",
+          "count": 3,
+          "params": {
+            "charge_every_s": 12
+          }
+        },
+        {
           "id": "last_stand_hold",
           "type": "defend",
           "hud": {
@@ -274,23 +288,10 @@
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
+            "until_objective": "last_stand_foes",
             "left_m": 40,
             "left_counter": "stand_left",
             "seconds": 40
-          }
-        },
-        {
-          "id": "last_stand_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_foes",
-            "en": "Unhorse the riders (3).",
-            "hi": "सवारों को गिराओ (3)।"
-          },
-          "target": "obj_pandava_riders",
-          "count": 3,
-          "params": {
-            "charge_every_s": 12
           }
         }
       ],

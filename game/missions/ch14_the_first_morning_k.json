@@ -517,6 +517,17 @@
       ],
       "objectives": [
         {
+          "id": "the_line_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
+            "en": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hi": "भद्र के साथ पंक्ति थामो: घुसने वालों को पीछे फेंको (4)।"
+          },
+          "target": "obj_line_breakers",
+          "count": 4
+        },
+        {
           "id": "the_line_hold",
           "type": "defend",
           "hud": {
@@ -527,19 +538,9 @@
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
           "params": {
+            "until_objective": "the_line_foes",
             "seconds": 45
           }
-        },
-        {
-          "id": "the_line_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_k.o.the_line_foes",
-            "en": "Throw back the breakers (4).",
-            "hi": "घुसने वालों को पीछे फेंको (4)।"
-          },
-          "target": "obj_line_breakers",
-          "count": 4
         }
       ],
       "fail": [

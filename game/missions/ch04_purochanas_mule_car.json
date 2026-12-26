@@ -270,10 +270,13 @@
         },
         {
           "id": "keep_car",
-          "type": "survive",
+          "type": "defend",
           "hud": { "key": "m.ch04p.o.car", "en": "Keep the mule car", "hi": "खच्चर-गाड़ी बचाओ" },
           "target": "obj_mule_car",
-          "time_limit_s": 40
+          "time_limit_s": 40,
+          "params": {
+            "until_objective": "beat_thugs"
+          }
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "thugs_fast" } ],

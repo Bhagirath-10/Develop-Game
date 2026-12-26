@@ -37,6 +37,22 @@ const LEFT = {
   'ch15_ashvatthama_is_dead_k/dawn/wheels': fight,
   'ch15_outside_the_wheel_p/the_wall/push': fight,
   'ch16_the_search_at_the_lake_k/the_rout/rout': fight,
+  'ch03_karnas_charge/the_roofs/hold_car': fight,
+  'ch03_the_second_assault/the_flank/keep_line': fight,
+  'ch04_purochanas_mule_car/closed_mouths/keep_car': fight,
+  'ch05_karna_at_the_bow/the_wheel_men/keep_horses': fight,
+  'ch11_kirmiras_road_p/hold_the_carts/defend_carts': 'its line comes when the four are beaten and there are torches left to light: the fight stands before it',
+  'ch13_the_camp_ditches_p/bank_slip/bank_slip_hold': fight,
+  'ch13_the_envoys_road_k/river_toughs/river_toughs_hold': fight,
+  'ch14_the_first_morning_k/the_line/the_line_hold': fight,
+  'ch14_the_first_morning_p/breach/breach_hold': fight,
+  'ch14_the_healers_for_the_grandsire/the_rush/the_rush_hold': fight,
+  'ch15_outside_the_wheel_k/mace/mace_hold': fight,
+  'ch16_the_road_of_the_women/raid/raid_hold': fight,
+  'ch16_the_search_at_the_lake_k/last_stand/last_stand_hold': fight,
+  'ch17_the_blind_kings_road_k/road_bandits/road_bandits_hold': fight,
+  'ch17_the_last_chariot/strippers/strippers_hold': fight,
+  'side_w_nishada_boy/brawl/keep_boy_back': fight,
 };
 const m2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*1000, P=(o,k)=>(o.params||{})[k];
 // one stage from its start to its end: { t, shown: goal -> s its line stood first on the screen, done, forced }

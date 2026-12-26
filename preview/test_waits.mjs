@@ -45,13 +45,9 @@ const ENDS = 20, CLOCK = {
   'ch13_the_mother_at_the_river/the_bank/petitioners': 'Karna prays, and the men who ask of him come all the while',
   'ch15_the_elephant_screen_p/elephant/survive_charge': 'the elephant is no foe of the fight, he rages on',
 };
-const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch02_crowd_guard/both_sides/hold_again', 'ch03_karnas_charge/the_roofs/hold_car', 'ch03_march_of_the_levy/night_raid/save_carts', 'ch03_march_of_the_levy/second_wave/carts_again',
-  'ch03_the_second_assault/the_flank/keep_line', 'ch04_purochanas_mule_car/closed_mouths/keep_car', 'ch05_karna_at_the_bow/the_wheel_men/keep_horses', 'ch06_race_of_the_new_city/ashus_grooms/keep_chariot', 'ch07_deed_captive_kings/hold_the_door/hold',
-  'ch11_kirmiras_road_p/hold_the_carts/defend_carts', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch13_sanjayas_embassy_k/night_road/chariot_safe', 'ch13_sanjayas_embassy_p/the_crowd/protect', 'ch13_sanjayas_embassy_p/dawn_road/chariot_safe',
-  'ch13_the_camp_ditches_p/bank_slip/bank_slip_hold', 'ch13_the_envoys_road_k/river_toughs/river_toughs_hold', 'ch14_linen_for_the_field/the_door/the_door_hold', 'ch14_the_eighth_day_k/gap/gap_hold', 'ch14_the_first_morning_k/the_line/the_line_hold',
-  'ch14_the_first_morning_p/breach/breach_hold', 'ch14_the_healers_for_the_grandsire/the_rush/the_rush_hold', 'ch15_ashvatthama_is_dead_p/elephant/path', 'ch15_outside_the_wheel_k/mace/mace_hold', 'ch15_the_elephant_screen_p/hold_gap/hold',
-  'ch16_the_arrow_carrier_k/cart_fire/cart_fire_hold', 'ch16_the_road_of_the_women/raid/raid_hold', 'ch16_the_search_at_the_lake_k/last_stand/last_stand_hold', 'ch16_water_for_the_womens_tents/jars/jars_hold',
-  'ch17_the_blind_kings_road_k/road_bandits/road_bandits_hold', 'ch17_the_last_chariot/strippers/strippers_hold', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold', 'ch18_the_old_kings_gifts/grabbers/grabbers_hold', 'side_w_nishada_boy/brawl/keep_boy_back']);
+const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch02_crowd_guard/both_sides/hold_again', 'ch03_march_of_the_levy/night_raid/save_carts', 'ch03_march_of_the_levy/second_wave/carts_again',
+  'ch06_race_of_the_new_city/ashus_grooms/keep_chariot', 'ch07_deed_captive_kings/hold_the_door/hold', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch13_sanjayas_embassy_p/the_crowd/protect',
+  'ch14_the_eighth_day_k/gap/gap_hold', 'ch15_the_elephant_screen_p/hold_gap/hold', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold', 'ch18_the_old_kings_gifts/grabbers/grabbers_hold']);
 const byClock = new Set(); let ended = 0; function endsWithFight(m, st, o, s) {
   if (!TIMED.test(o.type) || o.optional) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = P(o, 'until_objective'), all = st.objectives || [];
   if (u && o.type !== 'defend') fail(`${at}: ${o.type} does not read until_objective, only defend does`); if (u && !all.some((x) => x !== o && x.id === u)) fail(`${at}: until_objective "${u}" is no goal of its stage`);

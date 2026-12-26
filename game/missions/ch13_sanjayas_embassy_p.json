@@ -567,6 +567,7 @@
           },
           "target": "obj_sanjaya_chariot",
           "params": {
+            "until_objective": "dasyus",
             "seconds": 60
           }
         }

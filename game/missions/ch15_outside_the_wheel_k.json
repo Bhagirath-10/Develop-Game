@@ -334,6 +334,17 @@
       ],
       "objectives": [
         {
+          "id": "mace_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_k.o.mace_foes",
+            "en": "Hold the door: bring down Bhima's mace-men (4).",
+            "hi": "द्वार थामो: भीम के गदाधारियों को गिराओ (4)।"
+          },
+          "target": "obj_bhima_men",
+          "count": 4
+        },
+        {
           "id": "mace_hold",
           "type": "defend",
           "hud": {
@@ -344,19 +355,9 @@
           "location": "loc_chakravyuha_mouth",
           "radius_m": 30,
           "params": {
+            "until_objective": "mace_foes",
             "seconds": 45
           }
-        },
-        {
-          "id": "mace_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch15_outside_the_wheel_k.o.mace_foes",
-            "en": "Bring down the mace-men (4).",
-            "hi": "गदाधारियों को गिराओ (4)।"
-          },
-          "target": "obj_bhima_men",
-          "count": 4
         }
       ],
       "fail": [

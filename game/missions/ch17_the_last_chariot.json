@@ -262,6 +262,20 @@
       ],
       "objectives": [
         {
+          "id": "strippers_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch17_the_last_chariot.o.strippers_foes",
+            "en": "Chase the looters from the fallen king (3).",
+            "hi": "लुटेरों को गिरे राजा से दूर भगाओ (3)।"
+          },
+          "target": "obj_king_strippers",
+          "count": 3,
+          "params": {
+            "scare_only": true
+          }
+        },
+        {
           "id": "strippers_hold",
           "type": "defend",
           "hud": {
@@ -272,21 +286,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 30,
           "params": {
+            "until_objective": "strippers_foes",
             "seconds": 30
-          }
-        },
-        {
-          "id": "strippers_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch17_the_last_chariot.o.strippers_foes",
-            "en": "Chase the looters away (3).",
-            "hi": "लुटेरों को भगाओ (3)।"
-          },
-          "target": "obj_king_strippers",
-          "count": 3,
-          "params": {
-            "scare_only": true
           }
         }
       ],

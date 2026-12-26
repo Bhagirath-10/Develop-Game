@@ -630,6 +630,17 @@
       ],
       "objectives": [
         {
+          "id": "breach_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.breach_foes",
+            "en": "Hold the left prong: stop the Madra spearmen (4).",
+            "hi": "बाईं नोक थामो: मद्र के भालाधारियों को रोको (4)।"
+          },
+          "target": "obj_madra_foot",
+          "count": 4
+        },
+        {
           "id": "breach_hold",
           "type": "defend",
           "hud": {
@@ -640,19 +651,9 @@
           "location": "loc_vajra_slot_p",
           "radius_m": 30,
           "params": {
+            "until_objective": "breach_foes",
             "seconds": 45
           }
-        },
-        {
-          "id": "breach_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_p.o.breach_foes",
-            "en": "Stop the Madra spearmen (4).",
-            "hi": "मद्र के भालाधारियों को रोको (4)।"
-          },
-          "target": "obj_madra_foot",
-          "count": 4
         }
       ],
       "fail": [
