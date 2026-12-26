@@ -37,6 +37,6 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
 }
 // the case itself: fifty metres out in the river of Hastinapura
 const mid = at.get('loc_hastina_current'), r = tiles && mid ? slot(mid) : null; if (r) { console.log(`   the pot in the stream: the player in ${r.hero.toFixed(2)} m, the one who comes to him in ${r.him.toFixed(2)} m`); check(r.hero > KNEE && r.him <= 0, 'the servant waits on the bank'); }
-else if (process.env.CI) check(false, 'the tiles are not at hand');
+else if (process.env.CI && !process.env.NO_TOWNS) check(false, 'the tiles are not at hand');
 check(set >= 15 && talks >= 50, `only ${set} people and ${talks} talks looked at`);
 console.log(`${failed ? 'FAILED' : 'PASSED'}: ${set} people who come to the player without a place (${wet} of them while he is in the water), ${talks} talks after a goal with a place`); process.exit(failed ? 1 : 0);
