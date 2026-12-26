@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_count-plain-1-6",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "1/6"
+   }
+  }
+ ]
+}
