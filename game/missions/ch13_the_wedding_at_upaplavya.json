@@ -316,21 +316,6 @@
           }
         },
         {
-          "id": "last_flower",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch13_the_wedding_at_upaplavya.o.last_flower",
-            "en": "Pin the last flower.",
-            "hi": "आख़िरी फूल लगाओ।"
-          },
-          "location": "loc_upaplavya_guest_house",
-          "radius_m": 5,
-          "params": {
-            "seconds": 10,
-            "activity": "dress_hair"
-          }
-        },
-        {
           "id": "watch_end",
           "type": "watch_cutscene",
           "hud": {
@@ -341,6 +326,22 @@
           "show_blip": false,
           "params": {
             "conversation": "c_end"
+          }
+        },
+        {
+          "id": "last_flower",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_wedding_at_upaplavya.o.last_flower",
+            "en": "Pin the last flower.",
+            "hi": "आख़िरी फूल लगाओ।"
+          },
+          "location": "loc_upaplavya_guest_house",
+          "radius_m": 5,
+          "params": {
+            "after": "watch_end",
+            "seconds": 10,
+            "activity": "dress_hair"
           }
         }
       ],

@@ -935,6 +935,8 @@
         },
         {
           "speaker": "npc_sanjaya",
+          "view": "supratika",
+          "view_m": 8,
           "mood": "sad",
           "text": {
             "key": "d.ch15_the_elephant_screen_p.c_arjuna.3",
