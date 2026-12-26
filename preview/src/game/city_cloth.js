@@ -4,9 +4,10 @@
 //   the skirt, the dhoti, the sash   rings all round the body, taken from the real cloth's outside with its own hold on the
 //                                    bones: closed in every pose and at every distance.  The legs under them are left out,
 //                                    so none can come through; every second fold a little darker, the hem darkest
-//   a woman's choli                  the body's own shape from the blouse's lower edge to the neck and down the upper arm, a
-//                                    centimetre outside the skin, which is left out under it: her back and shoulders
-//                                    are covered from every side, at every distance
+//   a woman's choli                  the real blouse's outside, and where that is cut out at the neck the body's own shape a
+//                                    centimetre outside the skin, sewn to it; the skin is left out under both: her back and
+//                                    shoulders are covered from every side, at every distance.  (From the skin alone it had
+//                                    holes: the files of 23 December have no skin under a tight blouse)
 //   skin, hair, turban, shoulder cloth   the real ones with fewer triangles, each from its own share
 // And the cloths made in code: a woman's veil (over the crown, open at the hairline, and a wide piece over both
 // shoulders and the upper back) and a man's shawl, both cut to the body's own size.
@@ -20,13 +21,15 @@ const boneName = (b) => (b ? (b.userData && b.userData.name) || b.name : '');
 const ARM = /upper_arm|forearm|elbow|hand|thumb|f_|palm|finger/i, HEAD = /spine\.?006|face|jaw|(^|-)ear|eye|head|lip|brow|nose|cheek|chin|teeth|tongue|temple/i;
 // triangles of each part in the five lists: the street's far body near and further off (the same as the still people's first), and three more
 const SHARE = {
-  face: [340, 130, 60, 30, 14], skin: [500, 220, 120, 66, 36], choli: [300, 130, 76, 42, 34], wrap: [150, 84, 46, 24, 0], turban: [300, 130, 64, 32, 16],
-  shell: [300, 130, 60, 26, 12], cap: [110, 60, 36, 24, 14], braid: [120, 60, 28, 0, 0], small: [60, 0, 0, 0, 0],
+  face: [340, 130, 60, 30, 14], skin: [500, 220, 120, 66, 36], choli: [150, 110, 76, 42, 34], wrap: [150, 84, 46, 24, 0], turban: [300, 130, 64, 32, 16],
+  herskin: [455, 198, 120, 66, 36], shell: [300, 130, 60, 26, 12], cap: [110, 60, 36, 24, 14], braid: [120, 60, 28, 0, 0], small: [60, 0, 0, 0, 0],
 };
 export const LISTS = 5;
 
-function simpler(ix, F, tris) {
+// first: a surface of several sheets is made one of about so many triangles before it is thinned (sheet beside sheet cannot be thinned below their edges)
+function simpler(ix, F, tris, first = 0) {
   if (ix.length / 3 <= tris) return ix;
+  if (first && ix.length / 3 > first) try { const [s] = MeshoptSimplifier.simplifySloppy(ix, F, 3, null, first * 3, 1); if (s && s.length) ix = s; } catch { /* as it is */ }
   for (const flags of [['Permissive', 'Prune'], []]) try { const [l] = MeshoptSimplifier.simplify(ix, F, 3, tris * 3, 0.3, flags); if (l && l.length) return l; } catch { /* the plain way, or as it is */ }
   return ix;
 }
@@ -122,12 +125,26 @@ function* folkSteps(rig, runs) {
   yield; const isHead = (v) => HEAD.test(main(v));
   // the skin that is seen: not the legs under a skirt or dhoti, not the back under the choli
   const legs = new Uint8Array(pos.count); if (waist) for (let v = 0; v < pos.count; v++) { const y = F[v * 3 + 1], b = main(v); if (!ARM.test(b) && y < waist.top - 0.05 && y > waist.low + 0.09) legs[v] = 1; }
-  const skinR = runs.find((r) => SKIN.test(r.mat)), skin = [], bare = [], face = [], cloth = [], choliR = runs.find((r) => CHOLI.test(r.mat));
-  for (let t = 0; t < full.length; t += 3) { const a = full[t], b = full[t + 1], c = full[t + 2]; if (!SKIN.test(runs[of[a]].mat)) continue; if (legs[a] && legs[b] && legs[c]) continue; const n = cover[a] + cover[b] + cover[c]; if (n) cloth.push(a, b, c); if (n < 3 && !(isHead(a) && isHead(b) && isHead(c))) { skin.push(a, b, c); if (!n || (!ARM.test(main(a)) && Math.min(F[a * 3 + 1], F[b * 3 + 1], F[c * 3 + 1]) < bb)) bare.push(a, b, c); } }
+  const skinR = runs.find((r) => SKIN.test(r.mat)), skin = [], bare = [], face = [], over = [], choliR = runs.find((r) => CHOLI.test(r.mat)), cloth = [];
+  for (let t = 0; t < full.length; t += 3) { const a = full[t], b = full[t + 1], c = full[t + 2]; if (!SKIN.test(runs[of[a]].mat)) continue; if (legs[a] && legs[b] && legs[c]) continue; const n = cover[a] + cover[b] + cover[c]; if (n) over.push(a, b, c); if (n < 3 && !(isHead(a) && isHead(b) && isHead(c))) { skin.push(a, b, c); if (!n || ARM.test(main(a)) || (Math.min(F[a * 3 + 1], F[b * 3 + 1], F[c * 3 + 1]) < bb)) bare.push(a, b, c); } }
+  // the choli: the real one, and the skin's shape only where the real one is neither near nor over it (the neck, the ends of the sleeves); its
+  // corners beside the real one become the real one's, so no gap is between the two
+  yield; if (woman) {
+    // (one corner in each place, and no edge of more than two triangles: else the simplifier may not take them away)
+    const place = new Map(), one = (v) => { const k = [0, 1, 2].map((e) => Math.round(F[v * 3 + e] * 5000)).join(); if (!place.has(k)) place.set(k, v); return place.get(k); }, used = new Set(), put = (l) => { const e = l.map((v, i) => v * 65536 + l[(i + 1) % 3]); if (l[0] === l[1] || l[1] === l[2] || l[2] === l[0] || e.some((x) => used.has(x))) return; for (const x of e) used.add(x); cloth.push(...l); };
+    const real = trisOf((x) => x === choliR).map(one); for (let t = 0; t < real.length; t += 3) put([real[t], real[t + 1], real[t + 2]]);
+    const own = [...new Set(cloth)], at = new Map(), look = (v) => {
+      let k = at.get(v); if (k) return k; const x = F[v * 3], y = F[v * 3 + 1], z = F[v * 3 + 2], a = nor.getX(v), b = nor.getY(v), c = nor.getZ(v); let d = 9, to = v, under = false;
+      for (const u of own) { const p = F[u * 3] - x, q = F[u * 3 + 1] - y, s = F[u * 3 + 2] - z, e = p * p + q * q + s * s, h = p * a + q * b + s * c; if (e < d) { d = e; to = u; } if (h > -0.01 && h < 0.07 && e - h * h < 0.02 * 0.02) under = true; }
+      at.set(v, (k = { to: d < 0.03 * 0.03 ? to : v, under: under || d < 0.02 * 0.02 })); return k;
+    };
+    for (let t = 0; t < over.length; t += 3) { if (t % 90 === 0) yield; const q = [look(over[t]), look(over[t + 1]), look(over[t + 2])]; if (q.every((x) => x.under)) continue; put(q.map((x) => x.to)); }
+  }
+  yield; const hers = SHARE[woman ? 'herskin' : 'skin'];
   const take = function* (r, ix, share, puff = 0, src = { F, nor, si, sw }, edge = null) {
-    let l = new Uint32Array(ix); const lists = []; for (const k of share) { if (k <= 0) { lists.push([]); continue; } l = simpler(l, src.F, k); lists.push(Array.from(l)); yield; }
+    let l = new Uint32Array(ix); const lists = []; for (const k of share) { if (k <= 0) { lists.push([]); continue; } l = r === choliR && lists.length === 3 ? simpler(new Uint32Array(ix), src.F, k, 60) : simpler(l, src.F, k); lists.push(Array.from(l)); yield; }
     const at = new Map(), P = [], N = [], SI = [], SW = [];
-    const into = (v) => { let k = at.get(v); if (k === undefined) { k = at.size; at.set(v, k); const n = [src.nor.getX(v), src.nor.getY(v), src.nor.getZ(v)]; for (let e = 0; e < 3; e++) { P.push(src.F[v * 3 + e] + n[e] * puff); N.push(n[e]); } if (edge) edge(v, P, k * 3); for (let e = 0; e < 4; e++) { SI.push(src.si.getComponent(v, e)); SW.push(src.sw.getComponent(v, e)); } } return k; };
+    const into = (v) => { let k = at.get(v); if (k === undefined) { k = at.size; at.set(v, k); const n = [src.nor.getX(v), src.nor.getY(v), src.nor.getZ(v)]; for (let e = 0; e < 3; e++) { P.push(src.F[v * 3 + e] + n[e] * (puff.call ? puff(v) : puff)); N.push(n[e]); } if (edge) edge(v, P, k * 3); for (let e = 0; e < 4; e++) { SI.push(src.si.getComponent(v, e)); SW.push(src.sw.getComponent(v, e)); } } return k; };
     add(r, P, N, SI, SW, lists.map((q) => q.map(into)));
   };
   // the head from the real one: without what lies inside it (the eyes' holes, the mouth), its light soft like a round thing's, so
@@ -142,15 +159,15 @@ function* folkSteps(rig, runs) {
     for (let t = 0; t < ix.length; t += 3) { const l = [ix[t], ix[t + 1], ix[t + 2]]; if (!l.some((v) => top[v])) continue; let x = 0, y = 0, z = 0; for (const v of l) { x += f[v * 3] / 3; y += (f[v * 3 + 1] - cy) / 3; z += (f[v * 3 + 2] - cz) / 3; } if (Math.hypot(x, y, z) < (out_.get(dir(x, y, z)) || 0) - 0.04) continue; const e = [0, 1, 2].map((q) => f[l[1] * 3 + q] - f[l[0] * 3 + q]), h = [0, 1, 2].map((q) => f[l[2] * 3 + q] - f[l[0] * 3 + q]), w = [e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0]]; if (w[0] * x + w[1] * y + w[2] * z < -0.35 * Math.hypot(...w) * Math.hypot(x, y, z)) continue; face.push(...l); }
     yield* take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight });
   }
-  // (the strip under the choli's edges only near: further off it would come through)
-  if (skinR) { yield* take(skinR, skin, SHARE.skin.map((k, i) => (i ? 0 : k))); yield* take(skinR, bare, SHARE.skin.map((k, i) => (i ? k : -1)), 0, undefined, (v, P, i) => { if (cover[v]) { P[i] -= nor.getX(v) * 0.03; P[i + 1] -= nor.getY(v) * 0.03; P[i + 2] -= nor.getZ(v) * 0.03; } }); }
+  // (what lies under the choli's edges is drawn in, further off more: else it would come through)
+  if (skinR) { const under = (arm, torso) => (v, P, i) => { if (cover[v]) { const d = ARM.test(main(v)) ? arm : torso; P[i] -= nor.getX(v) * d; P[i + 1] -= nor.getY(v) * d; P[i + 2] -= nor.getZ(v) * d; } }; yield* take(skinR, skin, hers.map((k, i) => (i ? 0 : k)), 0, undefined, under(0.012, 0.012)); yield* take(skinR, bare, hers.map((k, i) => (i ? k : -1)), 0, undefined, under(0.022, 0.03)); }
   {
     const wr = runs.find((r) => /^uttariya/i.test(r.mat)), at = wr ? corners((m) => /^uttariya/i.test(m)) : [], V = at.length > 40 ? sling(at, 20, 0.012) : null; if (V) { out.push({ mat: wr.mat, name: wr.name, c: wr.c, tint: wr.tint, shade: 0.9, V, lists: [V.tris(1), V.tris(1), V.tris(2), V.tris(2), []], mine: () => true }); doneRuns.add(wr.mat); }
     // the turban: its rolls one over the other, closed at the top
     const tr = runs.find((r) => TURBAN.test(r.mat)), tu = tr ? corners((m) => TURBAN.test(m)) : []; if (tu.length > 60 && ringed(tr, tu, 0.004, [16, [0, 0.16, 0.36, 0.55, 0.78, 1], [[1, [0, 1, 2, 3, 4, 5]], null, null, null, null]], [10, [0, 0.2, 0.6, 1], [null, [1, [0, 1, 2, 3]], [1, [0, 1, 3]], [2, [0, 1, 3]], [2, [0, 1, 3]]]], 2, 0.8)) doneRuns.add(tr.mat);
   } if (choliR && cloth.length) { 
     // (its edges drawn straight: the lower one all round, the sleeves' ends)
-    yield* take(choliR, cloth, SHARE.choli, 0.011, undefined, (v, P, i) => { if (cover[v]) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
+    yield* take(choliR, cloth, SHARE.choli, (v) => (SKIN.test(runs[of[v]].mat) ? 0.011 : 0.008), undefined, (v, P, i) => { if (cover[v] || !SKIN.test(runs[of[v]].mat)) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
   for (const r of runs) { if (SKIN.test(r.mat) || r.mat === 'far_eyes' || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
   yield;
   // what people.js leaves out of a far body: a woman's braid, and the eyes (else two holes through the head)
