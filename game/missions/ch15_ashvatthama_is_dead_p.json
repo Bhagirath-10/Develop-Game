@@ -695,7 +695,7 @@
             "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
           },
           "location": "loc_hiranvati",
-          "radius_m": 20,
+          "radius_m": 6,
           "params": {
             "cut_to_m": 183
           }
