@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1500-c_forge-ch01_iron_f",
+   "file": "test_side_late.mjs",
+   "env": {
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "LINES": "c_forge",
+    "PLAYS": "ch01_iron_for_the_smith:0:chapter=1/ch01_teacher_in_the_river:0:chapter=1"
+   }
+  }
+ ]
+}
