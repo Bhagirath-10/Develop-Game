@@ -570,8 +570,11 @@ export class Autopilot {
   }
   do_talk_to(o) {
     const d = o.def; const g = this.g;
-    const n = g.npcByMission(d.target) || [...g.npcs.values()].filter((x) => !x.gone && (x.group === d.target || g.runner.ctx.matches(d.target, x.id, x.npcId, null)))
-      .sort((a, b) => (a.apTalked || 0) - (b.apTalked || 0) || flat(a.pos).distanceTo(flat(g.heroF0())) - flat(b.pos).distanceTo(flat(g.heroF0())))[0];       // a group: each one in turn, the nearest first (there the mark is)
+    // (of several the nearest was asked again and again, also when he had been told: he goes to whom the player's mark is at, and where the mark
+    // stays at the place, to one who has not been told)
+    const mark = o.whom && g.npcs.get(o.whom()), one = !(o.count && o.count() > 1) && g.npcByMission(d.target);
+    const n = (mark && !mark.gone ? mark : null) || one || [...g.npcs.values()].filter((x) => !x.gone && !(o.had && o.had(x.id)) && (x.group === d.target || g.runner.ctx.matches(d.target, x.id, x.npcId, null)))
+      .sort((a, b) => (a.apTalked || 0) - (b.apTalked || 0) || flat(a.pos).distanceTo(flat(g.heroF0())) - flat(b.pos).distanceTo(flat(g.heroF0())))[0] || g.npcByMission(d.target);       // a group: each one in turn, the nearest first (there the mark is)
     if (!n) { this.why = `${d.id}: nobody to talk to for ${d.target}`; return; }
     this.talkTo(n, d.id);
   }
