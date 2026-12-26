@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1-world-c_consecration-a",
+   "file": "test_side_late.mjs",
+   "env": {
+    "FIRST_PACK": "1",
+    "HONEST": "1",
+    "ARRIVE": "world:c_consecration,all:560",
+    "PLAY_TIME_S": "1800",
+    "PLAYS": "ch02_karnas_challenge:0:chapter=2"
+   }
+  }
+ ]
+}
