@@ -353,6 +353,10 @@
       "on_enter": [
         {
           "do": "despawn",
+          "id": "sumitra"
+        },
+        {
+          "do": "despawn",
           "id": "abhimanyu"
         },
         {

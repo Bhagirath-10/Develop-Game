@@ -30,7 +30,7 @@ const DEAD = {
   ch09_the_first_honour: { the_son: ['shishupala'] },
   ch14_the_first_morning_k: { sunset: ['shveta', 'uttara'] }, ch14_the_first_morning_p: { sunset: ['shveta', 'uttara'] },
   ch15_the_elephant_screen_p: { elephant: ['satyajit'] },
-  ch15_outside_the_wheel_k: { dusk: ['abhimanyu'] }, ch15_outside_the_wheel_p: { pinned: ['abhimanyu'] },
+  ch15_outside_the_wheel_k: { dusk: ['abhimanyu'] }, ch15_outside_the_wheel_p: { pinned: ['abhimanyu', 'sumitra'] },
   ch15_ashvatthama_is_dead_k: { ride: ['drupada', 'virata'], narayana: ['drona'] }, ch15_ashvatthama_is_dead_p: { elephant: ['drupada', 'virata'], narayana: ['drona'] },
   ch16_the_search_at_the_lake_k: { the_rout: ['shalya'] }, ch16_the_search_at_the_lake_p: { shalya_duel: ['shalya'] },
 };
