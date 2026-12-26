@@ -5,11 +5,11 @@
 // The limits of the worst picture: step 0 105 draws and 495,000 triangles, step 1 99 and 450,000 (LIMIT=0: only the numbers; LIMIT=105: so many draws
 // and 495,000 triangles, at any step; anything else is refused).  A walk that is known to be heavier has a limit of its own (known_points.mjs), but not where LIMIT is given.
 //   WALKS=0,1,2,3 (palace gate, west gate, royal road, Sura's house) STEP=0 SECS=80 ALL=1 (every picture is drawn, slow) node test_street_run.mjs       pictures: out/street_run/, the heaviest and every fifth, a: as it is, b: looked away
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { known, tellKnown } from './known_points.mjs';
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { common, known, tellKnown } from './known_points.mjs';
 const OUT = path.join(import.meta.dirname, 'out', 'street_run'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { try { pw = require('/opt/node22/lib/node_modules/playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); } }
 const L = (x) => 'loc_hastina' + x, ALL = [['palace gate', L('pura_palace_gate'), [L('_royal_road')]], ['west gate', L('pura_west_gate_east'), [L('_royal_road')]], ['royal road', L('_royal_road'), [L('pura_palace_gate')]], ["Sura's house", L('pura_sura_house'), ['loc_market_lane', L('pura_water_gate')]]];
-const WALKS = (process.env.WALKS || '0,1,2,3').split(',').map(Number), STEP = process.env.STEP || '0', SECS = +(process.env.SECS || 80), LIMIT = process.env.LIMIT ?? '', MOST = LIMIT > 0 ? [+LIMIT, 495000] : STEP === '0' ? [105, 495000] : [99, 450000], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const WALKS = (process.env.WALKS || '0,1,2,3').split(',').map(Number), STEP = process.env.STEP || '0', SECS = +(process.env.SECS || 80), LIMIT = process.env.LIMIT ?? '', MOST = LIMIT > 0 ? [+LIMIT, 495000] : common('street_run', STEP).map((x, i) => x * (i ? 1000 : 1)), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (LIMIT !== '' && !/^(0|[1-9]\d*)$/.test(LIMIT)) { console.log(`FAILED: LIMIT=${LIMIT} is no number of draws`); process.exit(1); }
 const s = await serve(0), b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
 const med = (l) => l.slice().sort((x, y) => x - y)[l.length >> 1];
