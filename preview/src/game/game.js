@@ -595,7 +595,7 @@ export class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('ObjectiveEnded', (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage: Aim and Draw stood where the next fight needs Strike
+    for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) b.on(k, (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage, a round without a small game with its last hit: with arrows left Aim and Draw stood where the next fight needs Strike and the next goal Sneak
     b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
