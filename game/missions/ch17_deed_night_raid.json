@@ -411,7 +411,10 @@
       "id": "p_gate_held",
       "checkpoint": true,
       "on_enter": [
-        { "do": "despawn", "id": "ashvatthama" }
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
+        { "do": "spawn_prop", "id": "camp_fire_two", "model": "wood_on_fire_30", "location": "loc_camp_fire_two" },
+        { "do": "set_weather", "value": "smoke" }
       ],
       "objectives": [
         {
@@ -501,6 +504,7 @@
       "id": "p_fire",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "camp_fire_one" },
         { "do": "spawn_prop", "id": "camp_fire_one", "model": "wood_on_fire_40", "location": "loc_camp_fire_one" },
         { "do": "spawn_prop", "id": "camp_fire_four", "model": "wood_on_fire_40", "location": "loc_camp_fire_four" },
         { "do": "spawn_prop", "id": "camp_fire_three", "model": "wood_on_fire_30", "location": "loc_camp_fire_three" },
@@ -701,8 +705,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out"
+        },
+        {
           "do": "set_time",
-          "hour": 5
+          "hour": 4.75
         },
         { "do": "despawn", "id": "sleepers" },
         { "do": "despawn", "id": "hurt" },
@@ -735,6 +742,9 @@
           "do": "set_npc_task",
           "id": "prisoner",
           "task": "follow_player"
+        },
+        {
+          "do": "fade_in"
         },
         {
           "do": "play_dialogue",
@@ -1100,8 +1110,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out"
+        },
+        {
           "do": "set_time",
-          "hour": 5
+          "hour": 4.55
         },
         {
           "do": "set_weather",
@@ -1116,7 +1129,10 @@
         },
         { "do": "set_npc_task", "id": "kripa", "task": "walk_to", "location": "loc_kshetra_grama" },
         { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_kshetra_grama" },
-        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" }
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_kshetra_grama" },
+        {
+          "do": "fade_in"
+        }
       ],
       "objectives": [
         {

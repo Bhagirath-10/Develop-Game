@@ -185,7 +185,7 @@ None found.
 | ch16_the_search_at_the_lake_p | story | passed | dusk | v0 passed (outcome kshema_home) in 224 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 174 s, 7 stages — other plays: v1 passed |
 | ch16_water_for_the_womens_tents | story | passed | stores | v0 passed (outcome plain) in 82 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch17_deed_night_raid | deed | passed | p_news | v0 passed (outcome mercy) in 172 s, 7 stages — other plays: v1 passed; v2 passed; v3 passed |
+| ch17_deed_night_raid | deed | passed | p_news | v0 passed (outcome mercy) in 172 s, 8 stages — other plays: v1 passed; v2 passed; v3 passed |
 | ch17_deed_night_raid_scout | deed | passed | p_report | v0 passed (outcome pandava) in 120 s, 4 stages |
 | ch17_fuel_for_the_pyres | story | passed | fires | v0 passed (outcome plain) in 66 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch17_prep_the_ditch_gap | prep | passed | k_back | v0 passed (outcome staked) in 20 s, 3 stages — other plays: v1 passed |
