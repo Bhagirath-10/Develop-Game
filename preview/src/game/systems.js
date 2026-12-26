@@ -95,7 +95,7 @@ const VEHICLE = /chariot|cart|wagon|horse|boat|raft|mule|bullock|elephant|car\b/
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const P = (def, k) => (def && def.params && def.params[k] !== undefined ? def.params[k] : undefined);
 
-const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;          // (a cut road's dark ends then whatever is still to come; from then on nothing is waited for; so soon the plan of the ground is read)
+const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;          // (on the player's clock: a cut road's dark ends then whatever is still to come; from then on nothing is waited for; so soon the plan of the ground is read)
 const CLEAR_WAIT_S = 3;          // (a cut road stays dark so long at most for the houses on the ground there to go)
 // Where a place is, its name, kind and open ground: today's map data say it (regions.json), not the list that was written when
 // the towns were built.  A place moved since then stood in two spots, the open ground on the new one and the mission on the old
@@ -453,7 +453,7 @@ export class MissionWorld {
   updateCut(dt) {
     if (this.dark) {          // until the ground at the new place is there, and LONGEST_S at the most: what is not in the world by then comes in while he walks
       this.dark.t += dt; const { t, km } = this.dark; this.dark.all = (this.dark.all || 0) + dt;
-      const now = performance.now(), D = this.dark, T = this.g.world, land = T.land, past = (sec) => D.all > sec || now - D.at > sec * 1000; if (land && land.hurry) land.hurry();
+      const now = performance.now(), D = this.dark, T = this.g.world, land = T.land, past = (sec) => now - D.at > sec * 1000; if (land && land.hurry) land.hurry();
       const also = D.also, there = km && T.tileAt(km.x, km.y) && (!also || T.tileAt(also.x, also.y));          // (also: the goal lies on the next tile, whose houses and ground come later)
       // what is not in by BLIND_S is not waited for (and files still in the download not at all): he stands where nothing of it will stand
       if (D.spot && !D.blind && past(D.late ? 0 : READ_S)) { if (!this.coming) this.coming = new ComingGround(this.g, this); const read = this.coming.ready(D.spot);
