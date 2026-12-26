@@ -36,7 +36,6 @@ const LEFT = {
   'ch13_sanjayas_embassy_k/night_road/chariot_safe': fight,
   'ch13_sanjayas_embassy_p/dawn_road/chariot_safe': fight,
   'ch14_the_first_morning_p/clash/keep_slot': fight,
-  'ch15_ashvatthama_is_dead_p/elephant/path': fight,
   'ch15_the_elephant_screen_k/bhima/mahout_safe': fight,
   'ch03_karnas_charge/the_streets/survive_streets': 'it runs beside the bringing of the arrows through the same streets, whose line stands first',
   'ch03_word_to_hastinapura/the_trade/fresh_horses': later + ': ten seconds under the talk with the horse dealer',

@@ -169,6 +169,7 @@
           "target": "panchala_foot",
           "count": 7,
           "params": {
+            "start_at": "loc_field_middle",
             "strikes_at_once": 2
           }
         },
