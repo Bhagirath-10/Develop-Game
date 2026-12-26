@@ -356,7 +356,7 @@
         { "do": "play_dialogue", "conversation": "c_run_cart" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch05w.run", "en": "Lose them in the lanes, then come back.", "hi": "गलियों में उन्हें छकाओ, फिर लौटो।" }
+          "text": { "key": "hint.ch05w.run", "en": "Run for the ferry. Do not stop.", "hi": "नाव घाट की ओर दौड़ो। रुको मत।" }
         }
       ],
       "objectives": [
