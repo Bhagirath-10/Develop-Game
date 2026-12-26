@@ -1,8 +1,10 @@
 // Can every place of every mission be reached, and in the time the mission gives?  Without a browser: for each stage the
 // places of its objectives in order; the way from one to the next is planned with the game's own planner (ways_land.js)
 // round walls, houses and deep water, as a led person or a chariot must go; its length at the game's speeds is held
-// against the stage's timers.
+// against the stage's timers.  The stages come one after the other as the mission goes on (start_stage, next, goto), not as
+// they stand in the file; one that is entered from several places is judged from each.  Nobody comes to it: the file's order.
 //   node preview/audit_walks.mjs            AUDIT_CH=7,8 (only these chapters)   AUDIT_ONLY=<parts of mission ids>   AUDIT_JSON=<file>
+//   AUDIT_STAGES=<file>: how far one walks in each stage, from each place it is entered from   AUDIT_ORDER=file: as it was, in the file's order
 // Not looked at: the four built tiles (they have a grid of their own that needs the page; a way there counts as straight
 // on), people who stand in the way, fights.  A list, not a check, but for AUDIT_STRICT.
 import fs from 'node:fs';
@@ -42,36 +44,62 @@ function cutSpot(goal, from, m) {
   return r.value.end;
 }
 const CH = (process.env.AUDIT_CH || '').split(',').filter(Boolean).map(Number), ONLY = (process.env.AUDIT_ONLY || '').split(',').filter(Boolean), list = [];
+const inFile = process.env.AUDIT_ORDER === 'file', far = {}, judged = new Set();
 const files = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => f.endsWith('.json')).sort(); let legs = 0, missions = 0, timed = 0;
-for (const f of files) {
-  const d = json('missions/' + f); if (CH.length && !CH.includes(d.chapter)) continue; if (ONLY.length && !ONLY.some((x) => d.id.includes(x))) continue; missions++;
-  towns.places.clear(); const say = (stage, what, more) => list.push({ ch: d.chapter || 0, mission: d.id, stage, what, ...more }); const badPlace = new Set();
+const chosen = files.map((f) => json('missions/' + f)).filter((d) => !(CH.length && !CH.includes(d.chapter)) && !(ONLY.length && !ONLY.some((x) => d.id.includes(x))));
+// where a stage goes on to
+const nexts = (s) => (Array.isArray(s.next) ? s.next.map((n) => n.goto) : [s.next]).filter(Boolean);
+function judge(d, order = inFile) {
+  const list = [], told = new Set(); missions++;
+  towns.places.clear(); const say = (stage, what, more) => { const l = { ch: d.chapter || 0, mission: d.id, stage, what, ...more }, k = JSON.stringify(l); if (!told.has(k)) { told.add(k); list.push(l); } }; const badPlace = new Set();
   const check = (id, stage) => { const p = place.get(id); if (!p) return null; if (!isBuilt(p) && !badPlace.has(id)) { if (walls.at(p.x, p.y, 0.3) && !walls.free(p)) { badPlace.add(id); say(stage, 'the place is inside a wall', { to: id }); } else if (walls.wet(p.x, p.y)) { badPlace.add(id); say(stage, 'the place lies in deep water', { to: id }); } } return p; };
-  let from = (d.giver && d.giver.location) || d.trigger.location, mode = 'foot';
+  const begin = (d.giver && d.giver.location) || d.trigger.location; let mode = 'foot';
   const ends = JSON.stringify([d.global_fail || [], ...d.stages.map((s) => s.fail || [])]);
-  for (const s of d.stages) {
-    let need = 0; const did = [];
+  // one stage, entered at `from`: where he stands at its end
+  const slow = new Map();          // (of a clock the worst way in is told)
+  const stage = (s, from) => {
+    let need = 0, all = 0; const did = [];
     for (const o of s.objectives) {
       const P = o.params || {}, to = o.location || (/^loc_/.test(o.target || '') ? o.target : null); if (!to || !place.has(to)) continue; check(to, s.id);
       mode = o.type === 'drive_chariot' || (o.type === 'race' && !/foot|swim|horse/.test(JSON.stringify([P.vehicle, P.mode, P.on_foot && 'foot', P.mount]))) || /chariot|cart|ratha/.test(P.vehicle || '') ? 'chariot' : P.mount || P.on_horse || P.mounted ? 'horse' : 'foot';
       const led = ['escort', 'follow'].includes(o.type), stops = [...(o.type === 'race' ? [P.turning_post, ...(Array.isArray(P.checkpoints) ? P.checkpoints : [])].filter((x) => place.has(x)) : []), to];
+      // (a race whose road is cut begins there at once, systems.js planCut: he does not drive up to it)
+      const raced = Number(P.cut_to_m) || 0; let line = null; if (o.type === 'race' && raced && place.has(from) && hyp(place.get(from), place.get(to)) > raced + Math.min(80, 2 * raced)) line = cutSpot(place.get(to), place.get(from), raced);
       for (const t of stops) {
-        if (!from || !place.has(from) || from === t) { from = t; continue; } const a = place.get(from), b = check(t, s.id), straight = hyp(a, b); legs++;
+        if (!from || !place.has(from) || (from === t && !line)) { from = t; continue; } const a = line || place.get(from); line = null; const b = check(t, s.id), straight = hyp(a, b); legs++;
         const boat = /boat|raft|ferry|row/.test(JSON.stringify([P.vehicle, P.mount, P.rowing, P.boat_ride, o.id, d.tags])); const cut = Number(P.cut_to_m) || 0, isCut = cut && o.type !== 'race' ? straight > cut + Math.min(80, 2 * cut) : false, start = isCut ? cutSpot(b, a, cut) : a; let w = way(start, b, { swim: !!P.boat_ride });
         if (!w.ok) { const sw = way(a, b, { swim: true }); say(s.id, `${mode === 'foot' ? (led ? 'one who is led' : 'on foot') : mode}: no ${sw.ok ? 'dry ' : ''}way (${w.why})`, { from, to: t, km: +(straight / 1000).toFixed(2), left: w.left, at: w.at, objective: o.id, type: o.type, cut, from_cut: isCut ? { x: +start.x.toFixed(3), y: +start.y.toFixed(3) } : undefined, boat, optional: !!o.optional, hard: !sw.ok || mode !== 'foot' || led }); if (sw.ok) w = sw; }
-        const walked = isCut ? w.m + 150 : w.m; if (!o.optional && o.type !== 'defeat' && !(o.type === 'follow' && P.catch_m)) need += walked / V[mode]; did.push(`${t} ${Math.round(walked)} m ${mode}`); from = t;
+        const walked = isCut ? w.m + 150 : w.m; all += walked; if (!o.optional && o.type !== 'defeat' && !(o.type === 'follow' && P.catch_m)) need += walked / V[mode]; did.push(`${t} ${Math.round(walked)} m ${mode}`); from = t;
       }
     }
     const T = [...(s.on_enter || []).filter((e) => e.do === 'start_timer').map((e) => ({ id: e.timer, s: e.seconds })), ...s.objectives.filter((o) => o.time_limit_s && !['wait', 'defend', 'survive'].includes(o.type)).map((o) => ({ id: o.id, s: o.time_limit_s }))];
-    for (const t of T) { timed++; if (need > t.s * 0.75) say(s.id, need > t.s ? 'the way takes longer than the timer' : 'the way takes most of the timer', { ends_mission: ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id), timer: t.id, has_s: t.s, need_s: Math.round(need), way: did.join(', '), hard: need > t.s && (ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id)) }); }
+    if (!judged.has(d.id + s.id)) { judged.add(d.id + s.id); timed += T.length; } (far[`${d.id} | ${s.id}`] || (far[`${d.id} | ${s.id}`] = [])).push(Math.round(all));
+    for (const t of T) if (need > t.s * 0.75 && need > ((slow.get(s.id + t.id) || {}).need || 0)) slow.set(s.id + t.id, { need, stage: s.id, l: [need > t.s ? 'the way takes longer than the timer' : 'the way takes most of the timer', { ends_mission: ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id), timer: t.id, has_s: t.s, need_s: Math.round(need), way: did.join(', '), hard: need > t.s && (ends.includes(`"timer":"${t.id}"`) || s.objectives.some((o) => o.id === t.id)) }] });
+    return from;
+  };
+  if (order) { let at = begin; for (const s of d.stages) at = stage(s, at); } else {
+    const by = new Map(d.stages.map((s) => [s.id, s])), seen = new Set(), ends = new Map(), Q = [[d.start_stage || d.stages[0].id, begin]];
+    const go = () => { while (Q.length) { const [id, from] = Q.shift(), s = by.get(id); if (!s || seen.has(id + '|' + from)) continue; seen.add(id + '|' + from); const at = stage(s, from); ends.set(id, at); for (const n of nexts(s)) Q.push([n, at]); } };
+    go(); d.stages.forEach((s, i) => { if (ends.has(s.id)) return; alone.push(`${d.id} | ${s.id}`); Q.push([s.id, i ? ends.get(d.stages[i - 1].id) : begin]); go(); });
   }
+  for (const { stage: id, l } of slow.values()) say(id, ...l);
+  return list;
 }
+const alone = []; for (const d of chosen) list.push(...judge(d));
 for (const l of list) { const { ch, mission, stage, what, ...r } = l; console.log(`${ch} ${mission} | ${stage} | ${what} | ${JSON.stringify(r)}`); }
-console.log(`AUDIT: ${missions} missions, ${legs} ways, ${timed} timers; ${list.length} remarks`);
+console.log(`AUDIT: ${missions} missions, ${legs} ways, ${timed} timers; ${list.length} remarks; ${judged.size} of ${chosen.reduce((n, d) => n + d.stages.length, 0)} stages, ${Object.values(far).reduce((n, l) => n + l.length, 0)} ways in${alone.length ? '; nobody comes to: ' + alone.join(', ') : ''}`);
+if (process.env.AUDIT_STAGES) fs.writeFileSync(process.env.AUDIT_STAGES, JSON.stringify(far, null, 1));
 if (process.env.AUDIT_JSON) fs.writeFileSync(process.env.AUDIT_JSON, JSON.stringify(list, null, 1));
 // AUDIT_STRICT=side_: the missions whose id begins with this must keep it: every clock that ends the mission leaves a quarter
 // of its time to one who walks the real way at the game's own pace
 const STRICT = process.env.AUDIT_STRICT, late = STRICT ? list.filter((l) => l.mission.startsWith(STRICT) && l.ends_mission) : [];
 for (const l of late) console.log(`FAIL  ${l.mission} ${l.stage}: ${l.way} takes ${l.need_s} s of the ${l.has_s} s of ${l.timer}`);
+// and it still finds a real one: the way out for who robbed the wounded man, 184 m, put 2 km further off
+let blind = false;
+if (STRICT && !inFile && process.env.PROVE !== '0') {
+  const d = json('missions/side_re_wounded_traveller.json'), id = 'loc_doab_fields', p = place.get(id), red = () => judge(d).filter((l) => l.stage === 'flee' && l.ends_mission).map((l) => l.need_s), now = red();
+  place.set(id, { x: p.x, y: p.y + 2 }); const moved = red(); place.set(id, p); blind = !(moved[0] > (now[0] || 0) + 400);
+  console.log(`${blind ? 'FAIL ' : 'PASS '} the way out 2 km further off is found: ${moved[0] || 'nothing'} s, where it is now: ${now[0] || 'nothing to say'}`);
+}
 if (STRICT) console.log(late.length ? `FAILED: ${late.length} clocks` : `PASSED: every clock of ${STRICT}* can be won with a quarter of its time left`);
-process.exit(late.length ? 1 : 0);
+process.exit(late.length || blind ? 1 : 0);
