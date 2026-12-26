@@ -32,7 +32,7 @@ import { propLook } from './prop_looks.js';
 import { Herd, makeGharial, sweep, swimsAt } from './acting_animals.js';
 import { cast } from './cast.js';
 import { LIES_ON_ARROWS, BED_Y, layOn, bedLine } from './arrow_bed.js';
-import { RQ } from '../render/quality.js';
+import { RQ } from '../render/quality.js'; import { patchUnder } from '../render/ground_shade.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _oq = new THREE.Quaternion();
@@ -183,6 +183,7 @@ export class Acting {
       this.look(n, L, sp, hero, dt);
       this.pose(n, dt);
     }
+    for (const n of g.npcs.values()) if (n.loaded && n.rig && n.rig.contact) patchUnder(n, n.borne || LIES_ON_ARROWS.test(n.model || ''));
   }
 
   // ---------------------------------------------------------------- his part, once
