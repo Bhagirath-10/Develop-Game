@@ -303,6 +303,23 @@
       ],
       "objectives": [
         {
+          "id": "take_alive",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.take_alive",
+            "en": "Optional: take one scout alive",
+            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़िए"
+          },
+          "target": "obj_panchala_scouts",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "must_catch": true,
+            "non_lethal": true,
+            "count_in": "alive_taken"
+          }
+        },
+        {
           "id": "drive_off",
           "type": "defeat",
           "hud": {
@@ -323,23 +340,6 @@
           },
           "target": "obj_grain_carts",
           "time_limit_s": 150
-        },
-        {
-          "id": "take_alive",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.take_alive",
-            "en": "Optional: take one scout alive",
-            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़िए"
-          },
-          "target": "obj_panchala_scouts",
-          "count": 1,
-          "optional": true,
-          "params": {
-            "must_catch": true,
-            "non_lethal": true,
-            "count_in": "alive_taken"
-          }
         }
       ],
       "fail": [
