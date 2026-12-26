@@ -74,7 +74,7 @@
     "allowed": false
   },
   "retry": {
-    "from": "start",
+    "from": "checkpoint",
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
@@ -257,8 +257,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round3",
-            "en": "Go closer. One arrow at the wooden bird's eye.",
-            "hi": "पास जाओ। लकड़ी की चिड़िया की आँख पर एक ही बाण।"
+            "en": "One arrow at the wooden bird's eye. Go closer.",
+            "hi": "लकड़ी की चिड़िया की आँख पर एक ही बाण। पास जाओ।"
           },
           "target": "obj_wooden_bird",
           "location": "loc_school_tree_target",
