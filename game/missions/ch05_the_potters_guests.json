@@ -158,6 +158,7 @@
           "location": "loc_kampilya_market",
           "radius_m": 40,
           "params": {
+            "each_once": true,
             "late_after_s": 90,
             "late_flag": "ch05.market_slow",
             "rumour_counter": "rumours",

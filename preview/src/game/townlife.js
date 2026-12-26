@@ -25,6 +25,7 @@ import { inPicture } from './comings.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
+const ASIDE = [[1, 3.2, 0], [1, 2.6, 0], [1, 2.6, 1.4], [1, 2.6, -1.4], [1, 2.3, 0], [1, 2.3, 1.4], [1, 2.3, -1.4], [1, 4.1, 0], [-1, 2.6, 0], [-1, 3.2, 0]], ASIDE_ANY = [[1, 3.2, 0], [-1, 3.2, 0]];          // (stepping aside for a horse: his side or the other, how far off its line, how far on along it)
 const WALK = 1.3, RUN = 3.9;                 // m/s
 const WATER_Y = 0.65;                        // river surface (tile_build.py)
 const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|drona|kripa|guard|soldier|retainer|chowki|smith/;
@@ -536,13 +537,17 @@ export class TownLife {
     const x = m.riding ? m.horse : m.chariot; if (!x || !x.pos) return;
     const fx = Math.sin(x.yaw), fz = Math.cos(x.yaw); const reach = 7 + Math.abs(x.speed || 0) * 1.5;
     for (const n of this.people()) {
-      const s = n.tl; if (!s || n.away || n.busy || s.mode === 'report' || (s.walking && s.why === 'dodge')) continue;
+      const s = n.tl; if (!s || n.away || n.busy || s.mode === 'report') continue; const dodges = s.walking && s.why === 'dodge';
       const p = n.obj.position; const rx = p.x - x.pos.x, rz = p.z - x.pos.z;
       const along = rx * fx + rz * fz, lat = rx * fz - rz * fx;            // ahead, and to the right (+) of the line
-      if (along < -1 || along > reach || Math.abs(lat) > 2.2) continue;
-      for (const side of lat >= 0 ? [1, -1] : [-1, 1]) {
-        const off = 3.2 - side * lat;                                        // to 3.2 m off the line on that side
-        const q = V(p.x + fz * side * off, p.y, p.z - fx * side * off);
+      if (along < -1 || along > reach || Math.abs(lat) > (dodges ? 1 : 2.2)) continue;
+      // (one on his way aside is let go on, but not through the horse: pushed out of it to its other side, he walked against its flank on the spot)
+      if (dodges) { const e = s.path[s.path.length - 1]; if (!e || ((e.x - x.pos.x) * fz - (e.z - x.pos.z) * fx) * lat >= 0) continue; }
+      // to 3.2 m off the line on his side, or a little nearer or farther, where nobody stands and nobody is in between; else on the other side; else among them, for the horse comes
+      for (let k = 0; k < ASIDE.length + ASIDE_ANY.length; k++) {
+        const open = k < ASIDE.length, [side, to, on] = open ? ASIDE[k] : ASIDE_ANY[k - ASIDE.length], sd = lat >= 0 ? side : -side, off = to - sd * lat, at = (u) => V(p.x + (fz * sd * off + fx * on) * u, p.y, p.z + (fz * on - fx * sd * off) * u), q = at(1);
+        if (open && side < 0 && along < 2 + off * Math.abs(x.speed || 0) / 3) continue;          // (no time left to cross before it)
+        if (open && (this.crowded(q, n, 0.75) || (Math.abs(off) > 1.4 && to + Math.abs(lat) > 3.4 && this.crowded(at(0.5), n, 0.75)))) continue;
         if (!this.standOk(q) || !this.clear(p, q)) continue;
         if (s.spot && s.spot.taken === n) s.spot.taken = null;
         if (s.joinGroup) { const i = s.joinGroup.members.indexOf(n); if (i >= 0) s.joinGroup.members.splice(i, 1); s.joinGroup = null; }

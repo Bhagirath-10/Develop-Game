@@ -604,7 +604,10 @@ function stageFail(stage, kind) {
   return null;
 }
 class TalkTo extends Objective {
-  onStart() { this.n = 0; this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null)) return; this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
+  // params.each_once: each of them counts once (one man, tapped twelve times, was twelve sleepers); params.then_task: what he does from
+  // then on (the one who was woken gets up and comes along)
+  had(id) { return P(this.def, 'each_once') === true && this.heard.has(id); }
+  onStart() { this.n = 0; this.listen('TalkedTo', (t) => { if (!this.ctx.matches(this.def.target, t.entityId, t.npcId, null) || this.had(t.entityId)) return; const then = P(this.def, 'then_task'); if (typeof then === 'string') this.ctx.hub.npcs.setTask(t.entityId, then, {}); this.n++; this.heard.add(t.entityId); this.countInto(1, 'count_in'); if (this.n >= this.count()) this.met(); }); }
   whom() { return this.nextOf(this.def.target); }
 }
 class Collect extends Objective {

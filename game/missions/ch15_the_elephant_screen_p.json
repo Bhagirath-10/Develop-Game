@@ -233,6 +233,9 @@
       "id": "elephant",
       "checkpoint": true,
       "on_enter": [
+        {"do": "spawn_npc", "id": "fleeing_1", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_2", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
+        {"do": "spawn_npc", "id": "fleeing_3", "npc": "npc_s_padati", "model": "soldier", "location": "loc_field_pandava_front_men"},
         {
           "do": "despawn",
           "id": "satyajit"
@@ -301,12 +304,13 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.rally",
-            "en": "Rally the fleeing men: stop three groups and bring them back to the line.",
-            "hi": "भागते लोगों को एकत्र करो: तीन टोलियों को रोककर पंक्ति में वापस लाओ।"
+            "en": "Rally the fleeing men: stop three and bring them back.",
+            "hi": "भागते लोगों को रोको: तीन को पंक्ति में वापस लाओ।"
           },
-          "target": "npc_s_padati",
+          "target": "fleeing",
           "count": 3,
           "params": {
+            "each_once": true,
             "late_after_s": 80,
             "late_flag": "ch15.es_rally_late",
             "social_verb": "calm",
@@ -369,6 +373,7 @@
       "id": "guard_captain",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "fleeing"},
         {
           "do": "spawn_npc",
           "id": "obj_guard_captain",
@@ -1050,8 +1055,8 @@
       "id": "rally_fast",
       "text": {
         "key": "m.ch15_the_elephant_screen_p.medal.rally_fast",
-        "en": "Rally the three groups within 80 seconds.",
-        "hi": "80 सेकंड में तीनों टोलियों को लौटाओ।"
+        "en": "Rally the three men within 80 seconds.",
+        "hi": "80 सेकंड में तीनों आदमियों को लौटाओ।"
       },
       "check": {
         "type": "not",
