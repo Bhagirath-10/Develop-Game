@@ -755,11 +755,11 @@ Both runners (the C# `MissionRunner` and the preview's `preview/src/game/mission
 | `deliver` | player in range of `location` while holding `target` item |
 | `collect` | picked up `count` of `target` |
 | `defeat` | `count` of the `target` group are down or fled |
-| `defend` / `survive` | the timer ran out and the target or player is alive. A stay radius (`stay_in_radius_m`, or `stay_in_radius` = true for 5 m) around the location (wait: where the player stood) is a post: time only counts there, and being away sets `moved_flag` / `fail_flag` |
+| `defend` / `survive` | the timer ran out and the target or player is alive. A stay radius (`stay_in_radius_m`, or `stay_in_radius` = true for 5 m) around the location (wait: where the player stood) is a post: time only counts there, and being away sets `moved_flag` / `fail_flag` (with `left_after_s`: only after so many seconds away in one go; needed where leaving fails the stage) |
 | `race` | crossed the finish line. Place 1 sets `win_flag`, else `lost_flag` / `lose_flag`; `place_flag` gets the place. `params.place`: finishing behind it sets the lost flag, else the stage's first fail flag, else fails. `lead_flag` {flag, meters}: won that far ahead |
 | `hit_targets` | `count` hits; with a minigame the round must be over, or every arrow (`arrows`, else `max_shots`) hit. A round that ends with fewer hits than `count` fails (retry gives a new round), so `arrows` must be at least `count` |
 | `reach_unseen` | reached the place unseen (see "Unseen" below) |
-| `wait` | time passed (and `until_timer`, `switch_to`, `game_days` if given); with a stay radius, only time at the post counts |
+| `wait` | time passed (and `until_timer`, `switch_to`, `game_days` if given: the days pass by themselves, one each 2 s, after the goals before it); with a stay radius, only time at the post counts |
 | `choose` | a choice was made (in a `choice` conversation, or among `approaches`) |
 | `minigame` | the minigame reported success (sets `success_flag` / `win_flag`, adds 1 to `win_counter`). A loss with `lost_flag` / `lose_flag` sets it and counts as done; without one it fails. The score is added to `wins_counter`, `count_good_in`, `count_falls_won_in`, `count_hits_in` |
 | `drive_chariot` | reached the place by chariot; or, with `params.chase` (a thing) and `catch_m`, came within `catch_m` of it on a vehicle |
@@ -772,8 +772,45 @@ Rules for every type:
 
 - **`done_flag` / `found_flag`**: set to true when the objective is done.
 - **World incidents**: a world system reports what happened to an objective with `ObjectiveIncident {objectiveId, param, amount, value}`. A param with "flag" in its name sets the flag it names (to `value`, default true); any other param adds `amount` (default 1) to the counter it names. The param may also be an object with the name in `flag` / `counter`. This is how `jolt_counter`, `spill_flag`, `weapon_drawn_flag`, `sets_flag_on_fail` and the like are written.
+- **Tallies: what medals and fails count** (`preview/src/game/tallies.js`). For a new mission:
+  1. Give the objective a param from the table `TALLIES` with your counter's or flag's name, e.g. `"jolt_counter": "jolts"` (also `hurt_counter`, `noise_counter`, `rule_counter`, `left_flag` with `left_m`, `late_flag` with `late_after_s`). The game then counts it, tells the player in a word ("A jolt!") and puts the count back at a retry. A name that nothing tells leaves its medal always or never won: `tests/test_medals_true.py` refuses it.
+  2. Test that name in the medal (`not` + `counter_at_least`). The text says what is counted, in 9 English words at most.
+  3. A timed medal has a round time: 5 or 10 s steps up to two minutes, then half minutes. The clock (`start_timer` or `late_after_s`), the English and the Hindi text say the same, and it is shorter than the mission's own time limit. `late_after_s` runs from the moment its goal has its turn (the goals before it are done), and not while a scene is told; where the medal means the whole stage, add `"late_whole": true`.
+  4. A count that ends the mission (`counter_at_least` in `fail` or `global_fail`) needs a hint or goal that says so before, and its own line in `fail_tips`. At the last but one the player reads "One more and it is over!" by itself; no `warn_first` is needed (a count never goes down, so it would come too late).
+  5. Set such a limit well above the medal's, for a thumb on a phone: 12 to 15 knocks of a chariot, 5 people hurt or shoved.
 - **`obj_` targets**: an `obj_x` id is first the entity the mission spawned as `obj_x`; if there is none, the one spawned as `x`, or with model `x`; else a world group named `obj_x`.
 - **Unseen**: `reach_unseen` always; `follow` / `escort` with a seen or half-seen flag, `watchers`, `patrols`, `detect_meter_s` or `stay_hidden`; any other type with `watchers`, `patrols`, `detect_meter_s`, `stay_hidden` or a seen flag. Watchers: `params.watchers`, else `params.patrols`, else (follow) the target, else anyone. A full detect meter sets `seen_flag` / `detect_flag` / (reach_unseen, follow) `fail_flag`, else the stage's first fail flag; with none of these it adds 1 to the counter of the stage's first `counter_at_least` fail (sightings, not frames); `count_spotted_in` counts sightings too. Seen with nothing to set, the objective fails. A partly filled meter sets `half_seen_flag` / `half_flag` / `glance_flag`, else `<first part of the seen flag>.half_seen`.
+
+### What a mission file can ask of a scene (params of any objective)
+
+`after` and the wait rules are in both runtimes; the rest is shown by the preview (`preview/src/game/`), the C# rules do not need it: a mission is won the same way without it.
+
+| Param | What the player gets |
+|---|---|
+| `after`: an objective of the same stage | It begins only when that one is done |
+| `cut_to_m`, `settle_s`, `start_at`: a place | A long road goes dark after `settle_s` and goes on `cut_to_m` before its end; or the scene starts at that place |
+| `during`: true, or seconds (`watch_cutscene`, `choose`) | A talk on the way or while he stands guard. Without it a talk waits until every goal written before it is done, also where `on_enter` names it. With it the talk begins some way into the ride (25 m or 20 s; 4 s when he stands; or that many seconds). With a person as `target`: when he comes by him. A talk with a place (`at`) begins there and waits for nothing |
+| `passenger`: a person, or a list of up to three (any goal on the chariot) | Who stands on the floor of the player's chariot: two at the sides, the third behind them. He steps up when he is within 4.5 m, and steps down for a scene, a fight or when the player gets off (`preview/src/game/aboard.js`) |
+| `head_start_m`, `lose_distance_m` (a chase) | How far ahead the runner is, and when he is lost |
+| `looks_back_s`, `lead_m` (a follow) | He looks back every so many seconds: stand still |
+| `comes_and_goes`: { who, at, away_m, gone_s, stay_s }, `sight_m` | A watcher comes, looks round and goes again |
+| `carry_to`: a place or a spawned thing (`collect`) | One thing at a time in his arms; `walk_only`: running makes it slip; more than 80 m from the pile to the place: nothing is carried, it counts when picked up |
+| `trail_to`, `trail_from`, `short_m`, `trail_look` (`collect`) | The things lie in a line, as a trail to follow `trail_way` (a list of `[x, y]` in km): the corners of the streets between the two, for a cart's trail through a town. |
+| `apart_m`, `apart_to`, `apart_from`, `apart_at`, `apart_look`, `apart_done` (`collect`) | The things of one goal stand apart, `apart_m` metres from one to the next: on the way to a place (`apart_to`, or `[x, y]` in km), or in a ring round it; or one at each place of the list `apart_at`. The mark goes from one to the next. `apart_look` is what one looks like, `apart_done` what stands there when he has done it (`preview/src/game/apart.js`) |
+| `spot_by`, `see_m` (`collect`) | Seen in passing, not picked up |
+| `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
+| `press`: { who, n, limit, lost_flag } (`defend`, `survive`) | People push forward; he stands in their way. `count_in`: each who gets through counts there (a medal, a fail). `at`: whom or what they go for, else the goal's target or place. `from`: a place, they come from its side only. `from_m`: how far off they begin (13). `own`: `who` is somebody of the mission who is there already, he tries again from another side. `words`: gate, lamps, nets. Nobody sets out before the player is there |
+| `attackers`: an id, `waves`: 2, 3 (`defend`, `survive`) | Who attacks while the goal lasts, also if the mission gave him no task. Whoever stands far off is brought to 60 to 90 m and comes by himself. Men: as one falls the next comes, three at the most. Elephants: so many charges, and the goal is done in the preview when the last one has turned; the C# rules wait for the clock (a few seconds more, the same result) |
+| `each_once`, `then_task`, `verb` (`talk_to` with a `count`) | Each person counts once; what he does from then on (the sleeper who was woken: `follow_player`); the word on the button (wake, help_up, pour ...) |
+| `stampede`: { who, model, n } | A crowd, or deer, run across his way |
+| `shadow`: { who, gap_m, lose_m, seen_flag } | Somebody walks behind him and must be lost |
+| `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |
+| `sparks`: { limit, around_m, lost_flag } | Fires to beat out, each in its ring |
+| `falling_branches`: { at, within_m, every_s } | A red ring, then burning wood falls |
+| `fire_front`: { model, speed, behind_m } | A line of fire comes after him |
+| `tow`: a boat, `boat_ride`: { boat, with, load, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks. `with`: who sits in it, each a person of his own (up to four). `load`: { kind: pots or goats, count, from }, `from`: what stood on the bank and is now aboard. What the goal says must be in the boat (test_boat_loads) |
+
+A line of a cutscene can show a thing or a person: `view` (an id or a place), `view_m`, `acts`: [{ id, act, target }]. Big things to spawn: `lac_house_new`, `lac_house_burning`, `lac_house_ashes`, `wood_on_fire_70` (metres), `drupada_device_turning`, `drupada_device_hit`.
 
 ### Why data files
 
