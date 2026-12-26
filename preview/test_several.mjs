@@ -15,6 +15,9 @@ const play = (t) => new Promise((ok) => {
   // (a group of its own, so that a browser it leaves behind ends with it)
   const p = spawn(process.execPath, [`test_${t.key}.mjs`], { cwd: HERE, env: { ...clean, ...t.env }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }), say = (d) => { if (t.text === undefined) process.stdout.write(d); else t.text += d; }; let late = false;
   const stop = () => { try { process.kill(-p.pid, 'SIGKILL'); } catch { /* it is gone */ } }, clock = setTimeout(() => { late = true; stop(); }, +EACH_MIN * 60000);
+  // ('close' comes only when nobody holds its output any more: a test that crashed and left its little server behind kept the job till EACH_MIN.
+  //  2 s for its last words, then what it left ends with it; what still holds on after 2 s more, in a group of its own, is not waited for.  Its own exit code counts)
+  p.on('exit', () => setTimeout(() => { stop(); setTimeout(() => { p.stdout.destroy(); p.stderr.destroy(); }, 2000).unref(); }, 2000).unref());
   p.stdout.on('data', say); p.stderr.on('data', say); p.on('close', (c, sig) => { clearTimeout(clock); stop(); end(late ? 1 : c ?? 1, late ? `stopped, it took longer than ${EACH_MIN} min` : sig ? `ended by ${sig}` : ''); });
 });
 await Promise.all(Array.from({ length: Math.max(1, +AT_ONCE) }, async () => { while (todo.length) await play(todo.shift()); }));
