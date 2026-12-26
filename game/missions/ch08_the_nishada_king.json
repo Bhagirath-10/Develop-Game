@@ -100,7 +100,7 @@
         { "do": "play_dialogue", "conversation": "c_raid" }
       ],
       "objectives": [
-        { "id": "defend_carts", "type": "defend", "hud": { "key": "m.ch08_the_nishada_king.o.defend", "en": "Robbers out of the gullies! Defend the carts.", "hi": "खड्डों से लुटेरे! गाड़ियों की रक्षा करो।" }, "target": "obj_south_carts", "time_limit_s": 90, "params": { "enemy_waves": 2, "scripted_loss": "obj_pearl_cart" } }
+        { "id": "defend_carts", "type": "defend", "hud": { "key": "m.ch08_the_nishada_king.o.defend", "en": "Robbers out of the gullies! Defend the carts.", "hi": "खड्डों से लुटेरे! गाड़ियों की रक्षा करो।" }, "target": "obj_south_carts", "time_limit_s": 90, "params": { "until_down": "robbers", "enemy_waves": 2, "scripted_loss": "obj_pearl_cart" } }
       ],
       "on_exit": [
         { "do": "despawn", "id": "obj_pearl_cart" },

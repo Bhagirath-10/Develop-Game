@@ -738,10 +738,17 @@ export class Post {
 // With a stay radius, time only counts while the player is at his post (Post).
 // until_objective: the last foe is down, but what was said as the stage began is still heard to its end (END_TALK_S at most): Krishna
 // praised him for the held door in the middle of the jailer's sentence.  Not where the speaker was left behind (paused).
+// params.until_down (defend and survive; a person or a group of the mission, or a list of them): when the last of them is down, driven off or gone,
+// nobody is left to hold out against and the goal is done, after the same talk.  The time stays, as the longest it can last.
 const END_TALK_S = 20;
 function stageTalks(c) {
   const D = c.runner && c.runner.dialogue; if (!D || D.paused) return false;
   return ((c.stage && c.stage.on_enter) || []).some((a) => a.do === 'play_dialogue' && D.isQueuedOrPlaying(a.conversation));
+}
+function beaten(o) {
+  const w = P(o.def, 'until_down'), names = Array.isArray(w) ? w : typeof w === 'string' ? [w] : []; if (!names.length || o.elapsed <= 1) return false;
+  const c = o.ctx, N = c.hub.npcs, list = names.flatMap((id) => c.entitiesFor(id)); if (!list.length || !list.every((e) => c.isOut(e.entityId) || !N.exists(e.entityId))) return false;
+  if (o.talkTo == null) o.talkTo = o.elapsed + END_TALK_S; return o.elapsed >= o.talkTo || !stageTalks(c);
 }
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
@@ -754,21 +761,15 @@ class Defend extends Objective {
     const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
     const fought = uo && c.doneObjectives.has(uo); if (fought && this.talkTo == null) this.talkTo = this.elapsed + END_TALK_S;
     const untilMet = (fought && (this.elapsed >= this.talkTo || !stageTalks(c))) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
-    if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
+    if (timeOver || untilMet || beaten(this) || (need <= 0 && uo == null && u == null)) this.met();
   }
 }
 // survive: the time ran out and the target (if any) is alive.
-// params.until_down (a person or a group of the mission): when the last of them is down, driven off or gone, nobody is left to hold out against and
-// the goal is done; what was said as the stage began is heard to its end first, as with a defend.  The time stays, as the longest it can last.
+// params.until_down: as with a defend, above.
 class Survive extends Objective {
   onStart() { this.check(); }
   onTick(dt) { if (this.ctx.lying) this.elapsed -= dt; this.check(); }
-  beaten() {
-    const who = P(this.def, 'until_down'); if (typeof who !== 'string') return false; const c = this.ctx, N = c.hub.npcs, list = c.entitiesFor(who); if (!list.length) return false;
-    if (!list.every((e) => c.isOut(e.entityId) || !(N.exists(e.entityId)))) return false;
-    if (this.talkTo == null) this.talkTo = this.elapsed + END_TALK_S; return this.elapsed >= this.talkTo || !stageTalks(c);
-  }
-  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS || (this.elapsed > 1 && this.beaten())) this.met(); }
+  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS || beaten(this)) this.met(); }
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
 // caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it

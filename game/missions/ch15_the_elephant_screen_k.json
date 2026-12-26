@@ -335,6 +335,7 @@
             "hi": "सुप्रतीक पांडव पंक्ति में घुस जाती है। भीम का रथ उसकी ओर आता है। साथ रहो और जीवित रहो।"
           },
           "params": {
+            "until_down": "pandava_archers",
             "seconds": 90
           }
         },
@@ -348,6 +349,7 @@
           },
           "target": "npc_s_mahout",
           "params": {
+            "until_down": "pandava_archers",
             "seconds": 90
           }
         }

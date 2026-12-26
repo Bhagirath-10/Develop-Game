@@ -193,7 +193,7 @@
         { "do": "play_dialogue", "conversation": "c_gate" }
       ],
       "objectives": [
-        { "id": "hold_gate", "type": "defend", "hud": { "key": "m.ch08_the_western_march.o.hold", "en": "Hold the open gate until Nakula's horsemen are through.", "hi": "जब तक नकुल के घुड़सवार भीतर न आ जाएँ, खुला द्वार थामे रहो।" }, "target": "obj_side_gate", "time_limit_s": 90, "params": { "enemy_waves": 2 } }
+        { "id": "hold_gate", "type": "defend", "hud": { "key": "m.ch08_the_western_march.o.hold", "en": "Hold the open gate until Nakula's horsemen are through.", "hi": "जब तक नकुल के घुड़सवार भीतर न आ जाएँ, खुला द्वार थामे रहो।" }, "target": "obj_side_gate", "time_limit_s": 90, "params": { "until_down": "trigarta_warriors", "enemy_waves": 2 } }
       ],
       "next": "the_young_trigarta"
     },
@@ -257,7 +257,7 @@
         { "do": "spawn_npc", "id": "wall_archers_2", "npc": "npc_x_trigarta_archer_old", "model": "hill_archer", "location": "loc_prasthala_east" }
       ],
       "objectives": [
-        {"id": "hold_breach", "type": "defend", "hud": {"key": "m.ch08_the_western_march.o.hold_breach", "en": "Hold the broken gate for the riders.", "hi": "घुड़सवारों के लिए टूटा द्वार थामे रहो।"}, "target": "obj_broken_gate", "time_limit_s": 90, "params": {"enemy_waves": 3}},
+        {"id": "hold_breach", "type": "defend", "hud": {"key": "m.ch08_the_western_march.o.hold_breach", "en": "Hold the broken gate for the riders.", "hi": "घुड़सवारों के लिए टूटा द्वार थामे रहो।"}, "target": "obj_broken_gate", "time_limit_s": 90, "params": {"until_down": ["trigarta_warriors", "wall_archers"],"enemy_waves": 3}},
         {
           "id": "wall_archers",
           "type": "defeat",

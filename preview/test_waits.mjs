@@ -52,14 +52,28 @@ const byClock = new Set(); let ended = 0; function endsWithFight(m, st, o, s) {
   const fights = all.filter((x) => x.type === 'defeat' && !x.optional && P(x, 'after') === P(o, 'after')); if (!(s > ENDS) || !fights.length) return; if (u && o.type === 'defend') { ended++; return; }
   byClock.add(at); if (!CLOCK[at] && !FIRST_PLAY.has(at)) fail(`${at}: ${s} s by the clock beside the fight "${fights[0].id}": when the last man is down nobody is left (params.until_objective, or a name with its reason)`);
 }
-// A "survive" with nothing else to do and with foes of its own is over when the last of them is down (params.until_down: who they are, the ones the stage
-// sends against him): the leopard was dead after ten seconds, and he held out 35 s more in the empty night.
-let down = 0; function endsWithFoes(m, st, o, s) {
-  const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = P(o, 'until_down'), group = (id) => String(id || '').replace(/_\d+$/, ''), all = (st.objectives || []).filter((x) => x !== o && !x.optional);
-  if (u && o.type !== 'survive') fail(`${at}: ${o.type} does not read until_down, only survive does`); if (o.type !== 'survive' || o.optional) return;
-  const foes = [...new Set((st.on_enter || []).filter((a) => /^(spawn_npc|set_npc_task)$/.test(a.do) && a.task === 'fight_player').map((a) => group(a.id)))];
-  if (u) { if (foes.length === 1 && foes[0] === u) down++; else fail(`${at}: until_down "${u}", but against him come: ${foes.join(', ') || 'nobody'}`); return; }
-  if (s > ENDS && foes.length && !all.length && !P(o, 'waves')) fail(`${at}: ${s} s by the clock, and nobody comes after ${foes.join(', ')} (params.until_down)`);
+// A "defend" or "survive" whose only foes come once is over when the last of them is down: params.until_down says who they are (one name or a list).
+// The leopard was dead after ten seconds and he held out 35 s more in the empty night; the cars before the levy's line were broken at second 26 of 90.
+// Asked of everyone with more than 20 s left after the stage's talk who has no work beside it (BESIDE), whom nobody presses (COMES), and whose foes
+// do not come again by themselves: a wild beast (params.attackers, threat) does, and so do elephants in params.waves.  ONCE: by name, with the reason.
+const ONCE = {
+  'ch01_ekalavya/the_boar/guard_dog': 'the boar fights to the end of it (three plays: 17 s of nothing at the most)',
+  'ch13_prep_check_fords/mugger/scare': 'the crocodile goes back at 40 % and comes again (params.threat)',
+  'ch14_the_grandsires_secret_k/day9/hold': 'Krishna leaps down in the middle of it, 40 s after the start, and the raiders on the left are his medal',
+  'ch15_ashvatthama_is_dead_p/dawn/panchala_line': 'the two kings fall in the scene of it (three plays: 15 s of nothing at the most)',
+  'ch18_the_caravan_from_dwaraka/abhiras/defend': 'he has a way, a scene and a choice in it, and they are many (played: never empty)',
+  'ch03_the_second_assault/hold_the_line/hold': 'the cars become a goal, and the hold ends with it (fix/assault-hold)',
+};
+const WILD = /wolf|dog/, group = (id) => String(id || '').replace(/_\d+$/, ''); let down = 0;
+function endsWithFoes(m, st, o, s) {
+  if (!TIMED.test(o.type) || o.optional) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = [P(o, 'until_down') || []].flat(), all = st.objectives || [];
+  const foes = [...new Set((st.on_enter || []).filter((a) => /^(spawn_npc|set_npc_task)$/.test(a.do) && a.task === 'fight_player').map((a) => group(a.id)))], also = all.filter((x) => x.type === 'defeat').map((x) => String(x.target).replace(/^obj_/, ''));
+  for (const x of u) if (!foes.includes(x) && !also.includes(x)) fail(`${at}: until_down "${x}", but against him come: ${[...foes, ...also].join(', ') || 'nobody'}`);
+  if (u.length) { down++; const left = foes.filter((x) => !u.includes(x)); if (left.length) fail(`${at}: over with ${u.join(', ')}, but ${left.join(', ')} may still stand`); return; }
+  if (P(o, 'until_objective') || CLOCK[at] || FIRST_PLAY.has(at) || !foes.length || WILD.test(P(o, 'attackers') || '') || Object.keys(COMES).some((k) => P(o, k)) || (P(o, 'waves') && foes.every((x) => /elephant/.test(x)))) return;
+  const talk = Math.max(...['en', 'hi'].map((g) => (st.on_enter || []).filter((a) => a.do === 'play_dialogue').reduce((q, a) => q + spoken((m.dialogue || []).find((d) => d.id === a.conversation), g), 0) + all.filter((x) => x.type === 'watch_cutscene' && P(x, 'conversation')).reduce((q, x) => q + spoken((m.dialogue || []).find((d) => d.id === P(x, 'conversation')), g), 0)));
+  if (s - talk <= ENDS || all.some((x) => x !== o && !x.optional && BESIDE.test(x.type)) || ONCE[at]) return;
+  fail(`${at}: ${s} s by the clock, and nobody comes after ${foes.join(', ')} (params.until_down, or a name in ONCE with its reason)`);
 }
 const held = []; function timed(m, st, o, s, C) {
   if (!TIMED.test(o.type) || o.optional || !s) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, talk = Math.max(...['en', 'hi'].map((g) => [...new Set((st.on_enter || []).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))].reduce((x, c) => x + spoken(C.get(c), g), 0) + (st.objectives || []).filter((x) => x !== o && x.type === 'watch_cutscene' && (P(x, 'during') || !P(x, 'after'))).reduce((q, x) => q + spoken(C.get(P(x, 'conversation')), g), 0)));
@@ -95,7 +109,7 @@ for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
 }
 for (const k of [...Object.keys(QUIET), ...Object.keys(OPEN), ...Object.keys(LIMIT)]) if (!quiet.has(k)) fail(`${k} is no longer a quiet wait: take it off the list`);
 for (const k of [...Object.keys(CLOCK), ...FIRST_PLAY]) if (!byClock.has(k)) console.log(`note: ${k} no longer lasts by the clock beside a fight: take it off the list`); if (ended + byClock.size < 40) fail(`only ${ended + byClock.size} holds beside a fight looked at`);
-for (const k of Object.keys(ALONE)) if (!alone.has(k)) fail(`${k} has something in it now: take it off the list`); if (down < 9) fail(`only ${down} goals that last are over with the last foe`); if (held.length < 100) fail(`only ${held.length} goals of defend and survive looked at`);
+for (const k of Object.keys(ALONE)) if (!alone.has(k)) fail(`${k} has something in it now: take it off the list`); if (down < 16) fail(`only ${down} goals that last are over with the last foe`); if (held.length < 100) fail(`only ${held.length} goals of defend and survive looked at`);
 if (n < 60) fail(`only ${n} waits looked at`);
 if (process.env.LIST) for (const x of held) console.log(x); if (process.env.LIST) for (const x of rows) console.log(`${x.at} | ${x.s} s | spoken ${x.words} | silent at a stretch ${x.silence} | ${QUIET[x.at] ? 'quiet: ' + QUIET[x.at] : x.why}${x.talk_after ? ` | the talk is ${x.talk_after} s longer than the wait` : ''}`);
 console.log(bad ? `FAILED: ${bad}` : `PASSED: ${n} waits, ${held.length} goals to hold, ${ended} of them over with their fight and ${byClock.size} by the clock (${FIRST_PLAY.size} to be played again), ${Object.keys(QUIET).length} quiet ones by name, ${Object.keys(OPEN).length} open`); process.exit(bad ? 1 : 0);
