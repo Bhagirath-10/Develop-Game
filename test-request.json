@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-5-ch12_deed_herds_of_",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "5",
+    "BALANCE_FIGHTS": "ch12_deed_herds_of_matsya/stampede"
+   }
+  }
+ ]
+}
