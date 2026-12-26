@@ -67,7 +67,7 @@ public final class ContentPacks {
             for (String line; (line = r.readLine()) != null; ) {
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] f = line.split("\t");
-                if (f.length < 4 || !f[0].matches("[a-z0-9_]+") || !f[2].matches("[0-9a-f]{64}") || !f[3].startsWith("http")) continue;
+                if (f.length < 4 || !f[0].matches("[a-z0-9_]+") || !f[2].matches("[0-9a-f]{64}") || !safe(f[3])) continue;
                 packs.add(new Pack(root, f[0], Long.parseLong(f[1]), f[2], f[3]));
             }
         }
@@ -77,6 +77,9 @@ public final class ContentPacks {
         }
         cleanup();
     }
+
+    /** Packs come over https only; plain http only from this same machine (the desktop test, preview/test_download.mjs). */
+    static boolean safe(String url) { return url.startsWith("https://") || url.matches("http://127\\.0\\.0\\.1:[0-9]+/.*"); }
 
     public boolean allReady() { for (Pack p : packs) if (!p.ready()) return false; return true; }
 

@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "shalya",
   "stages": [
     {
@@ -134,6 +136,10 @@
           "npc": "npc_bhima",
           "model": "warrior_prince",
           "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya_leads"
         }
       ],
       "objectives": [
@@ -148,7 +154,7 @@
           "location": "loc_field_pandava_front",
           "radius_m": 25,
           "params": {
-            "seconds": 120
+            "seconds": 45
           }
         },
         {
@@ -159,8 +165,12 @@
             "en": "Turn back the Madra foot (12).",
             "hi": "मद्र पैदल सेना को लौटाओ (12)।"
           },
-          "target": "npc_s_padati",
-          "count": 12
+          "target": "madra_foot",
+          "count": 12,
+          "params": {
+            "strikes_at_once": 2,
+            "wave_of": 5
+          }
         },
         {
           "id": "fall",
@@ -172,7 +182,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_shalya"
+            "conversation": "c_shalya",
+            "start_at": "loc_field_pandava_front"
           }
         }
       ],
@@ -180,6 +191,49 @@
         {
           "do": "play_cutscene",
           "conversation": "c_shalya"
+        }
+      ],
+      "next": "shalya_duel"
+    },
+    {
+      "id": "shalya_duel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_madra_champion",
+          "npc": "npc_x_madra_champion",
+          "model": "soldier",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_madra_champion",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya_duel"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "shalya_duel_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_p.o.shalya_duel_win",
+            "en": "Shalya's bodyguard calls you out. Face him.",
+            "hi": "शल्य का अंगरक्षक तुम्हें ललकारता है। उसका सामना करो।"
+          },
+          "target": "obj_madra_champion",
+          "count": 1,
+          "params": {
+            "champion": true
+          }
         }
       ],
       "next": "hunters"
@@ -207,6 +261,11 @@
           "location": "loc_hunters_hut"
         },
         {
+          "do": "set_npc_task",
+          "id": "hunter_chief",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_hunters"
         }
@@ -221,7 +280,10 @@
             "hi": "उत्तर में झीलों के पास शिकारियों की झोपड़ियों तक जाओ।"
           },
           "location": "loc_hunters_hut",
-          "radius_m": 15
+          "radius_m": 15,
+          "params": {
+            "cut_to_m": 78
+          }
         },
         {
           "id": "ask",
@@ -246,7 +308,9 @@
           "minigame": "tracking",
           "location": "loc_dvaipayana_reeds",
           "params": {
-            "difficulty": 3
+            "mistakes_counter": "track_lost",
+            "difficulty": 3,
+            "lost_flag": "ch16.the_search_at_the_lake_p_track_lost"
           }
         }
       ],
@@ -279,6 +343,11 @@
       "id": "water",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_npc_task", "id": "hunter_chief", "task": "walk_to", "location": "loc_hunters_hut"},
+        { "do": "despawn", "id": "yudhishthira" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_dvaipayana_lake" },
+        { "do": "despawn", "id": "bhima" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_dvaipayana_lake" },
         {
           "do": "set_time",
           "hour": 15
@@ -320,8 +389,9 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
-          "location": "loc_dvaipayana_lake"
-        }
+          "location": "loc_dvaipayana_water"
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }
       ],
       "objectives": [
         {
@@ -335,7 +405,7 @@
           "location": "loc_dvaipayana_lake",
           "radius_m": 30,
           "params": {
-            "seconds": 60
+            "seconds": 20
           }
         },
         {
@@ -381,7 +451,13 @@
           "npc": "npc_s_padati",
           "model": "soldiers_watching_ring",
           "location": "loc_samantapanchaka"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_samantapanchaka" }
       ],
       "objectives": [
         {
@@ -396,7 +472,8 @@
           "location": "loc_samantapanchaka",
           "radius_m": 30,
           "params": {
-            "walk_only": true
+            "walk_only": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -410,8 +487,10 @@
           "location": "loc_samantapanchaka",
           "radius_m": 25,
           "params": {
-            "seconds": 90,
-            "crowd_push": true
+            "seconds": 40,
+            "after": "walk",
+            "crowd_push": true,
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
           }
         },
         {
@@ -424,7 +503,8 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_duel"
+            "conversation": "c_duel",
+            "after": "hold_ring"
           }
         }
       ],
@@ -440,6 +520,17 @@
       "id": "after",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "duryodhana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "king_wounded_lying",
+          "location": "loc_samantapanchaka"
+        },
         {
           "do": "set_time",
           "hour": 18
@@ -475,7 +566,10 @@
             "hi": "सांझ को शिविर की ओर लौटो।"
           },
           "location": "loc_pandava_camp",
-          "radius_m": 30
+          "radius_m": 30,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "next": "dusk"
@@ -484,6 +578,16 @@
       "id": "dusk",
       "checkpoint": false,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "suketu",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_kshema"
@@ -544,7 +648,10 @@
             "type": "npc_hurt_by_player",
             "npc": "npc_sahadeva"
           },
-          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" }
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          }
         ]
       },
       "reason": {
@@ -618,6 +725,7 @@
         {
           "speaker": "npc_balarama",
           "mood": "angry",
+          "acts": [{ "id": "duryodhana", "act": "lie", "seconds": 90 }],
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_duel.5",
             "en": "Below the navel! Is this how my pupil Bhima keeps the rules of the mace? I will...!",
@@ -645,21 +753,28 @@
       ]
     },
     {
-      "id": "c_shalya",
-      "kind": "cutscene",
+      "id": "c_shalya_leads",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_o_suketu",
           "mood": "stern",
           "text": {
-            "key": "d.ch16_the_search_at_the_lake_p.c_shalya.1",
+            "key": "d.ch16_the_search_at_the_lake_p.c_shalya_leads.1",
             "en": "Shalya leads them now, and he leads from the front. The king of Madra wants to die like a king.",
             "hi": "अब शल्य उनका नेतृत्व करते हैं, और आगे रहकर करते हैं। मद्र के राजा राजा की तरह मरना चाहते हैं।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_shalya",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
+          "view": "yudhishthira",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_shalya.2",
             "en": "O king, Yudhishthira, who had been gentle all his life, took up a spear that day, and threw it, and Shalya fell.",
@@ -798,6 +913,9 @@
       "lines": [
         {
           "speaker": "npc_yudhishthira",
+          "shot": "two",
+          "view": "npc_duryodhana",
+          "view_m": 5.5,
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_water.1",
@@ -816,6 +934,8 @@
         },
         {
           "speaker": "npc_yudhishthira",
+          "view": "duryodhana",
+          "shot": "two",
           "mood": "stern",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_p.c_water.3",
@@ -918,13 +1038,16 @@
               "do": "add_dharma",
               "amount": -8
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch16_the_search_at_the_lake_p.prayaschitta.c_jeer.join",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -995,6 +1118,21 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c_shalya_duel",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_madra_champion",
+          "text": {
+            "en": "Madra does not run. Come, Pandava!",
+            "hi": "मद्र भागता नहीं। आओ, पांडव!"
+          },
+          "mood": "proud"
+        }
+      ]
     }
   ],
   "medals": [
@@ -1048,6 +1186,39 @@
       }
     }
   ],
+  "army": {
+    "own": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 656100,
+      "morale": 76,
+      "chariots": 20,
+      "horse": 40,
+      "elephants": 2,
+      "banners": 12
+    },
+    "foe": {
+      "side": "madra",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 218700,
+      "morale": 50,
+      "chariots": 12,
+      "horse": 20,
+      "elephants": 2,
+      "banners": 8
+    },
+    "stages": {
+      "shalya": "clash",
+      "shalya_duel": "clash",
+      "hunters": {
+        "state": "rout",
+        "foe_morale": 5
+      },
+      "water": "none"
+    }
+  },
   "rewards": {
     "nishka": 18,
     "xp": 900,
@@ -1134,5 +1305,12 @@
       "kind": "design",
       "note": "Chapter 17 (ch17_the_owl_and_the_crows) has Bhanu drive Kripa, Ashvatthama and Kritavarma back to the fallen king and carry the water for the anointing; here the Sainik (Kaurava side) only keeps watch, so the two missions fit together. Places: loc_hunters_hut = the hunters' huts on the north edge of the field, near poi dvaipayana_lake; loc_dvaipayana_lake = poi dvaipayana_lake; loc_dvaipayana_reeds = the reed bank on the west side of the lake; loc_samantapanchaka = poi samantapanchaka; loc_field_pandava_front, loc_field_kaurava_front, loc_field_middle, loc_field_north_flank = parts of the battlefield as in chapter 15; loc_pandava_camp = settlement pandava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "hurt_hunter": {
+      "en": "Ask, do not threaten.",
+      "hi": "पूछो, धमकाओ मत।"
+    }
+  },
+  "est_minutes": 12
 }
