@@ -566,7 +566,7 @@
       "id": "c_answer",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 12,
+      "max_distance_m": 20,
       "lines": [
         {
           "speaker": "npc_vidura",
