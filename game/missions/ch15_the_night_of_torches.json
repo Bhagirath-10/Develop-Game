@@ -155,15 +155,14 @@
         },
         {
           "id": "dark_attack",
-          "type": "survive",
+          "type": "defeat",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.dark_attack",
-            "en": "Warriors come out of the dark at the torches. Stay alive and keep moving.",
-            "hi": "योद्धा अँधेरे से मशालों की ओर आते हैं। जीवित रहो और चलते रहो।"
+            "en": "Warriors come out of the dark at the torches. Stop them (4).",
+            "hi": "योद्धा अँधेरे से मशालों की ओर आते हैं। उन्हें रोको (4)।"
           },
-          "params": {
-            "seconds": 120
-          }
+          "target": "night_raiders",
+          "count": 4
         }
       ], "on_exit": [{"do": "despawn", "id": "karna_driver"}],
       "fail": [

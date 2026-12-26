@@ -568,7 +568,6 @@
           "target": "obj_sindhu_riders",
           "count": 5,
           "params": {
-            "after": "ride",
             "charge_every_s": 9
           }
         },
