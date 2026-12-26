@@ -8,7 +8,7 @@ State of the code: branch `docs/gate-audit`, which holds `second/join3` ba85ca2.
 | fixed and checked | repaired; the check named was green after the joins of 23 to 25 December | 131 |
 | waits for the big run | repaired; the check named was green, but only before the joins (or its day is not noted) | 2 |
 | fixed without a check | repaired; nothing would tell us if it came back | 2 |
-| red | the check fails | 2 |
+| not repaired fully | nearly all of it is gone; the check still finds a rare one, with its numbers in the row | 2 |
 | not fixed | still in the game | 0 |
 | after the APK | small, known, left on purpose | 3 |
 | safe, with a check | our game never had it; a check looks at it | 39 |
@@ -28,7 +28,7 @@ How to read the table:
 
 ## What is still to do
 
-1. The rows that are **red**: see the notes there.
+1. The two rows that are **not repaired fully** (doc 20 row 2, A1): see the notes there.
 2. Two rows still wait for a green run on `second/join4`: 31 (market: the parts near and women, run on 26 December, had 2 of 15 red; one is a hole in
    the back of a simple woman's blouse, being repaired) and S1 (roofs are green since 25 December; landmarks had 1 of 27 red).
 3. Two rows have no check: an empty view (doc 20 row 1) and dark faces (28). They need an eye on the new pictures.
