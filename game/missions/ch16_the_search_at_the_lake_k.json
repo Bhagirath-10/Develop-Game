@@ -70,7 +70,9 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "shalya",
   "stages": [
     {
@@ -120,6 +122,13 @@
           "model": "horseman_group",
           "location": "loc_field_middle",
           "task": "fight_player"
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_field_middle" },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shalya_leads"
         }
       ],
       "objectives": [
@@ -138,7 +147,8 @@
             "keep_distance_m": [
               10,
               60
-            ]
+            ],
+            "cut_to_m": 59
           }
         },
         {
@@ -160,6 +170,12 @@
     {
       "id": "the_rout",
       "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "shalya"
+        }
+      ],
       "objectives": [
         {
           "id": "rout",
@@ -183,12 +199,112 @@
           },
           "target": "npc_s_cavalry",
           "count": 6
+        },
+        {
+          "id": "drag",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.drag",
+            "en": "Optional: drag a wounded man along.",
+            "hi": "वैकल्पिक: एक घायल को साथ घसीट लाओ।"
+          },
+          "target": "npc_s_padati",
+          "location": "loc_dvaipayana_lake",
+          "optional": true,
+          "params": {
+            "cut_to_m": 183
+          }
         }
       ],
       "on_exit": [
         {
           "do": "play_cutscene",
           "conversation": "c_shalya"
+        }
+      ],
+      "next": "last_stand"
+    },
+    {
+      "id": "last_stand",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_pandava_riders",
+          "npc": "npc_x_pandava_horseman",
+          "model": "horseman",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_pandava_riders",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "t_last_stand",
+          "seconds": 85
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhadra",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_last_stand"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "last_stand_hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_hold",
+            "en": "Shield the runners at the ditch.",
+            "hi": "खाई पर भागने वालों को बचाओ।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 30,
+          "params": {
+            "left_m": 40,
+            "left_counter": "stand_left",
+            "seconds": 40
+          }
+        },
+        {
+          "id": "last_stand_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.last_stand_foes",
+            "en": "Unhorse the riders (3).",
+            "hi": "सवारों को गिराओ (3)।"
+          },
+          "target": "obj_pandava_riders",
+          "count": 3,
+          "params": {
+            "charge_every_s": 12
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "last_stand_broke",
+          "when": {
+            "type": "timer_expired",
+            "timer": "t_last_stand"
+          },
+          "reason": {
+            "key": "m.ch16_the_search_at_the_lake_k.f.last_stand_broke",
+            "en": "The riders cut down the runners.",
+            "hi": "सवारों ने भागने वालों को काट दिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_last_stand"
         }
       ],
       "next": "sanjaya"
@@ -270,7 +386,7 @@
           "id": "duryodhana",
           "npc": "npc_duryodhana",
           "model": "warrior_prince_wounded",
-          "location": "loc_dvaipayana_lake"
+          "location": "loc_dvaipayana_water"
         },
         {
           "do": "spawn_npc",
@@ -278,7 +394,9 @@
           "npc": "npc_s_hunter",
           "model": "forest_tracker",
           "location": "loc_dvaipayana_reeds"
-        }
+        },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_dvaipayana_lake" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "walk_to", "location": "loc_dvaipayana_lake" }
       ],
       "objectives": [
         {
@@ -291,7 +409,10 @@
           },
           "target": "npc_kripa",
           "location": "loc_dvaipayana_lake",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "watch_bank",
@@ -304,6 +425,7 @@
           "location": "loc_dvaipayana_lake",
           "radius_m": 30,
           "params": {
+            "after": "to_lake",
             "seconds": 40
           }
         },
@@ -317,7 +439,9 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_bank"
+            "conversation": "c_bank",
+            "during": true,
+            "after": "to_lake"
           }
         }
       ],
@@ -333,6 +457,21 @@
       "id": "reeds",
       "checkpoint": false,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunters",
+          "task": "flee"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_hunters"
@@ -363,6 +502,7 @@
           "count": 2,
           "optional": true,
           "params": {
+            "must_catch": true,
             "nonlethal_if_flag": "ch16.sl_hunters=caught"
           }
         }
@@ -376,6 +516,11 @@
         {
           "do": "set_time",
           "hour": 15.5
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
         },
         {
           "do": "play_dialogue",
@@ -422,7 +567,10 @@
           "npc": "npc_s_camp_follower",
           "model": "camp_followers_x12",
           "location": "loc_dvaipayana_lake"
-        }
+        },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "flee" },
+        { "do": "set_npc_task", "id": "kripa", "task": "flee" },
+        { "do": "set_npc_task", "id": "kritavarma", "task": "flee" }
       ],
       "objectives": [
         {
@@ -436,7 +584,9 @@
           "location": "loc_dvaipayana_reeds",
           "radius_m": 20,
           "params": {
-            "seen_flag": "ch16.sl_seen"
+            "half_seen_flag": "ch16.sl_half_seen",
+            "seen_flag": "ch16.sl_seen",
+            "cut_to_m": 30
           }
         }
       ],
@@ -460,6 +610,13 @@
     {
       "id": "the_duel",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_samantapanchaka" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_samantapanchaka" }
+      ],
       "objectives": [
         {
           "id": "crowd",
@@ -474,7 +631,8 @@
           "radius_m": 40,
           "params": {
             "outfit": "porter",
-            "stay_unnoticed": true
+            "stay_unnoticed": true,
+            "cut_to_m": 183
           }
         },
         {
@@ -524,7 +682,31 @@
         },
         {
           "do": "set_weather",
-          "value": "clear_night"
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "despawn",
+          "id": "yudhishthira"
+        },
+        {
+          "do": "despawn",
+          "id": "bhima"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "despawn",
+          "id": "balarama"
+        },
+        {
+          "do": "despawn",
+          "id": "followers"
         },
         {
           "do": "spawn_npc",
@@ -570,7 +752,7 @@
           "location": "loc_samantapanchaka",
           "radius_m": 60,
           "params": {
-            "seconds": 60,
+            "seconds": 20,
             "stay_unseen": true
           }
         }
@@ -581,6 +763,12 @@
       "id": "appoint",
       "checkpoint": false,
       "on_enter": [
+        { "do": "despawn", "id": "kripa" },
+        { "do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru_armoured", "location": "loc_samantapanchaka" },
+        { "do": "despawn", "id": "kritavarma" },
+        { "do": "spawn_npc", "id": "kritavarma", "npc": "npc_kritavarma", "model": "warrior", "location": "loc_samantapanchaka" },
+        { "do": "despawn", "id": "ashvatthama" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "warrior_brahmin", "location": "loc_samantapanchaka" },
         {
           "do": "play_cutscene",
           "conversation": "c_commander"
@@ -607,6 +795,16 @@
       "id": "friend",
       "checkpoint": false,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_kshema"
@@ -763,18 +961,24 @@
       ]
     },
     {
-      "id": "c_shalya",
-      "kind": "cutscene",
+      "id": "c_shalya_leads",
+      "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_o_bhadra",
           "mood": "stern",
           "text": {
-            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.1",
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya_leads.1",
             "en": "Shalya leads us now. Madra, Kuru, what is left of Gandhara: one army, the last.",
             "hi": "अब शल्य हमारा नेतृत्व करते हैं। मद्र, कुरु, गांधार का जो बचा: एक सेना, अंतिम।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_shalya",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_sanjaya",
           "mood": "sad",
@@ -888,6 +1092,9 @@
       "lines": [
         {
           "speaker": "npc_ashvatthama",
+          "shot": "two",
+          "view": "npc_duryodhana",
+          "view_m": 5.5,
           "mood": "urgent",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.1",
@@ -906,6 +1113,8 @@
         },
         {
           "speaker": "npc_kripa",
+          "view": "duryodhana",
+          "shot": "two",
           "mood": "calm",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_bank.3",
@@ -1009,13 +1218,16 @@
               "counter": "fair_war_broken",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch16_the_search_at_the_lake_k.prayaschitta.c_hunters.kill",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1122,8 +1334,15 @@
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_commander.1",
-            "en": "Kripa. Water. Bring water from your pot.",
-            "hi": "कृप। जल। अपने कलश से जल लाओ।"
+            "en": "Kripa. Bring water in a pot.",
+            "hi": "कृप। घड़े में जल लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "text": {
+            "en": "Karna's suta has filled it at the lake, clean, from beyond the blood.",
+            "hi": "कर्ण का सूत सरोवर से भर लाया है, स्वच्छ, रक्त के पार से।"
           }
         },
         {
@@ -1145,13 +1364,29 @@
           }
         },
         {
-          "speaker": "npc_kritavarma",
+          "speaker": "narrator",
+          "view": "kritavarma",
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_search_at_the_lake_k.c_commander.4",
-            "en": "(He says nothing. He looks towards the Pandava camp, where the lamps are going out one by one.)",
-            "hi": "(वे कुछ नहीं कहते। वे पांडव शिविर की ओर देखते हैं, जहाँ दीपक एक-एक कर बुझ रहे हैं।)"
+            "en": "Kritavarma says nothing. In the Pandava camp the lamps go out one by one.",
+            "hi": "कृतवर्मा कुछ नहीं कहते। पांडव शिविर में दीपक एक-एक कर बुझ रहे हैं।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_last_stand",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "text": {
+            "en": "Make them pay for every step!",
+            "hi": "हर कदम की कीमत लो!"
+          },
+          "mood": "urgent"
         }
       ]
     }
@@ -1179,8 +1414,8 @@
       "id": "unseen",
       "text": {
         "key": "m.ch16_the_search_at_the_lake_k.medal.unseen",
-        "en": "Reach Samantapanchaka without being recognised.",
-        "hi": "बिना पहचाने समंतपंचक पहुँचो।"
+        "en": "Reach the reeds without anyone growing suspicious.",
+        "hi": "किसी को शक हुए बिना सरकंडों तक पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -1197,21 +1432,73 @@
       "id": "patti",
       "text": {
         "key": "m.ch16_the_search_at_the_lake_k.medal.patti",
-        "en": "Get every man of your patti off the field in the rout.",
-        "hi": "भगदड़ में अपनी पत्ति का हर आदमी मैदान से निकालो।"
+        "en": "Never leave your men in the last stand.",
+        "hi": "आख़िरी मोर्चे में अपने साथियों को न छोड़ो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "patti_lost",
+            "counter": "stand_left",
             "value": 1
           }
         ]
       }
+    },
+    {
+      "id": "dragged",
+      "text": {
+        "key": "m.ch16_the_search_at_the_lake_k.medal.dragged",
+        "en": "Left no wounded behind",
+        "hi": "किसी घायल को नहीं छोड़ा"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "drag"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "line",
+      "size": 218700,
+      "morale": 40,
+      "chariots": 10,
+      "horse": 20,
+      "elephants": 2,
+      "banners": 8
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "ardhachandra",
+      "size": 656100,
+      "morale": 80,
+      "chariots": 20,
+      "horse": 40,
+      "elephants": 2,
+      "banners": 12
+    },
+    "stages": {
+      "shalya": "clash",
+      "the_rout": {
+        "state": "fall_back",
+        "own_morale": 10,
+        "foe_morale": 90,
+        "fall": 2
+      },
+      "sanjaya": "night",
+      "bank": "none",
+      "last_stand": {
+        "state": "fall_back",
+        "own_morale": 8,
+        "foe_morale": 92
+      }
+    }
+  },
   "rewards": {
     "nishka": 18,
     "xp": 900,
@@ -1298,5 +1585,16 @@
       "kind": "design",
       "note": "Chapter 17 (ch17_the_owl_and_the_crows) has Bhanu drive Kripa, Ashvatthama and Kritavarma back to the fallen king and carry the water for the anointing; here the Sainik (Kaurava side) only keeps watch, so the two missions fit together. Places: loc_hunters_hut = the hunters' huts on the north edge of the field, near poi dvaipayana_lake; loc_dvaipayana_lake = poi dvaipayana_lake; loc_dvaipayana_reeds = the reed bank on the west side of the lake; loc_samantapanchaka = poi samantapanchaka; loc_field_pandava_front, loc_field_kaurava_front, loc_field_middle, loc_field_north_flank = parts of the battlefield as in chapter 15; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "last_stand_broke": {
+      "en": "Hold the ditch. The men need time.",
+      "hi": "खाई थामो। लोगों को समय चाहिए।"
+    },
+    "seen": {
+      "en": "Stay low in the reeds.",
+      "hi": "सरकंडों में नीचे रहो।"
+    }
+  },
+  "est_minutes": 12
 }
