@@ -84,13 +84,6 @@
         },
         {
           "do": "spawn_npc",
-          "id": "obj_horses",
-          "npc": "npc_horse_chariot",
-          "model": "horse_pair_grey",
-          "location": "loc_samantapanchaka"
-        },
-        {
-          "do": "spawn_npc",
           "id": "ashvatthama",
           "npc": "npc_ashvatthama",
           "model": "warrior_brahmin",
@@ -555,7 +548,7 @@
       "id": "left_horses",
       "when": {
         "type": "distance_greater",
-        "entity": "obj_horses",
+        "entity": "chariot",
         "meters": 250
       },
       "reason": {
@@ -1194,9 +1187,7 @@
   ],
   "cleanup": {
     "despawn_mission_entities": true,
-    "keep": [
-      "obj_horses"
-    ]
+    "keep": []
   },
   "sources": [
     {
