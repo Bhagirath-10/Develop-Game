@@ -53,6 +53,7 @@ const LEFT = {
   'ch17_the_blind_kings_road_k/road_bandits/road_bandits_hold': fight,
   'ch17_the_last_chariot/strippers/strippers_hold': fight,
   'side_w_nishada_boy/brawl/keep_boy_back': fight,
+  'ch14_the_first_morning_k/clash/hold_line': fight,
 };
 const m2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*1000, P=(o,k)=>(o.params||{})[k];
 // one stage from its start to its end: { t, shown: goal -> s its line stood first on the screen, done, forced }

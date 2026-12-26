@@ -426,6 +426,22 @@
       ],
       "objectives": [
         {
+          "id": "followers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_k.o.followers",
+            "en": "Abhimanyu attacks! Hold the line: drive back his foot soldiers (7).",
+            "hi": "अभिमन्यु का धावा! पंक्ति थामो: उसके पैदल सैनिकों को पीछे धकेलो (7)।"
+          },
+          "target": "obj_enemy_foot",
+          "count": 7,
+          "params": {
+            "rule_counter": "rule_breaks", "wave_of": 4,
+            "fair_war": true,
+            "enemy_side": "pandava"
+          }
+        },
+        {
           "id": "hold_line",
           "type": "defend",
           "hud": {
@@ -440,22 +456,6 @@
             "seconds": 120,
             "slot_leave_warn_s": 30,
             "fail_flag": "ch14.d1_left_slot"
-          }
-        },
-        {
-          "id": "followers",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch14_the_first_morning_k.o.followers",
-            "en": "Drive back the foot soldiers who come in behind the chariots (7).",
-            "hi": "रथों के पीछे आने वाले पैदल सैनिकों को पीछे धकेलो (7)।"
-          },
-          "target": "obj_enemy_foot",
-          "count": 7,
-          "params": {
-            "rule_counter": "rule_breaks", "wave_of": 4,
-            "fair_war": true,
-            "enemy_side": "pandava"
           }
         }
       ],
