@@ -54,6 +54,13 @@ g.cine = null; run(3); check('after the scene he goes after them', b.pos.distanc
 { const at = V(0, 0, 0), d = V(0, 0, 1), f = (x, z) => M.behindHeads(at, d, [V(x, 0, z)]); check('whose head would be over theirs', f(0, -3) > 0 && f(1.5, -2.5) > 0 && f(-1.5, -2.5) > 0 && f(1.3, -5) < 0.02 && !f(0, -40) && !f(6, -3) && f(0, -3) > f(0, -10), [f(0, -3), f(1.5, -2.5), f(1.3, -5), f(0, -40), f(6, -3)]);
   check('only the scene after the last words is one of theirs', !M.lastWords({ def }, 'c_end_soldier') && M.lastWords({ def, friends: { def } }, 'c_end_soldier') && !M.lastWords({ def, friends: { def: {} } }, 'c_end_soldier') && M.lastWords({ def }, M.LAST));
   // a talk of the same name in another mission is an ordinary scene: on the blind king's road the hero and Vasanti stood in the picture, the three warriors 23 m off
-  const DIR = path.join(HERE, '../game/missions'), named = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(DIR, f), 'utf8'))).filter((m) => (m.dialogue || []).some((d) => d.id === M.LAST));
-  check('the last words are said in one mission only', named.length > 1 && named.filter((m) => M.lastWords({ def: m }, M.LAST)).map((m) => m.id).join() === def.id, named.map((m) => m.id)); }
+  const DIR = path.join(HERE, '../game/missions'), SRC = path.join(HERE, 'src'), all = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(DIR, f), 'utf8')));
+  const named = all.filter((m) => (m.dialogue || []).some((d) => d.id === M.LAST)), of = named.filter((m) => M.lastWords({ def: m }, M.LAST)).map((m) => m.id);
+  check('the last words are said in one mission only', of.length === 1 && of[0] === def.id, named.map((m) => m.id));
+  // every talk, stage and goal the page's code asks for by its name (... === 'c_x'): one mission has it, or it is here with what binds it
+  const BOUND = { c_fall: 'Bhishma in the field', c_water: 'who lies on the arrows', c_pillow: 'who lies on the arrows', intro: 'the giver of the mission goes to his place after a Retry, in each' };
+  const own = new Map(); for (const m of all) for (const id of [...(m.dialogue || []).map((d) => d.id), ...m.stages.flatMap((s) => [s.id, ...(s.objectives || []).map((o) => o.id)])]) own.set(id, (own.get(id) || new Set()).add(m.id));
+  const asked = new Set(); for (const f of readdirSync(SRC, { recursive: true })) if (/\.js$/.test(f)) for (const x of readFileSync(path.join(SRC, f), 'utf8').matchAll(/(?:conversation|\bconv|stageId|objectiveId|\.def\.id) *[!=]== *'(\w+)'|=== *'(c_\w+)'|\bLAST = '(\w+)', LAST_IN = /g)) asked.add(x[1] || x[2] || x[3]);
+  const more = [...asked].filter((id) => own.has(id) && own.get(id).size > 1 && id !== M.LAST), open = more.filter((id) => !BOUND[id]), old = Object.keys(BOUND).filter((id) => !more.includes(id));
+  check('a name the code asks for is one mission\'s own, or bound', asked.has(M.LAST) && asked.size > 8 && !open.length && !old.length, { open, old, asked: [...asked] }); }
 console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
