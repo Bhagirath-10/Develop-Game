@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch07_deed_captive_kings_sc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings_scout:0:chapter=7",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
