@@ -122,10 +122,10 @@ const LAND = P.get('land') !== '0';         // the land round the built tiles (s
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, LAND ? 48000 : 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
 const townHidden = new TownHidden(renderer);
-const governor = new FpsGovernor((tier, fps, dir) => {
+const governor = new FpsGovernor((tier, fps) => {
   if (!tierPick.auto) return;
   setQuality(tier); tierPick.autoTier = tier;
-  api.tierLog.push(`${Math.round(fps)} FPS${dir === 'up' ? ' without the cap' : ''}: ${tier}`);
+  api.tierLog.push(`${Math.round(fps)} FPS: ${tier}`);
 });
 api.tierLog = [`start ${tierPick.tier} (${tierPick.why})`].concat(RQ.phone ? [`step ${T0.stepName} (${stepPick.why})`] : []);
 // dynamic resolution of the phone tier (not under a test driver unless ?dynres=1: the pictures keep their size)
@@ -1106,8 +1106,8 @@ const frameMs = [];             // the time between the last frames drawn
 function frame(now) {
   requestAnimationFrame(frame);
   // the phone tier draws at most 30 frames a second (cooler phone, a steady pace; on a 60, 90 or 120 Hz screen every
-  // 2nd, 3rd or 4th refresh), not while the governor probes how fast the phone is
-  const cap = governor.probing() ? 0 : thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0);
+  // 2nd, 3rd or 4th refresh)
+  const cap = thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0);
   if (cap && now - last < 1000 / cap - 4 && !resized) return;
   resized = false;
   const rawDt = (now - last) / 1000;
@@ -1184,9 +1184,9 @@ function frame(now) {
   // (not while the rest streams in: its work between frames is not the phone's drawing speed)
   if (!frozen && !skip && !api.streaming) {
     governor.update(drawDt, looks.tier);
-    if (looks.T.phone && DYNRES && !api.drawOnDemand && !governor.probing() && dynres.update(drawDt, 1 / (cap || 60))) looks.setDynamicScale(dynres.scale);
+    if (looks.T.phone && DYNRES && !api.drawOnDemand && dynres.update(drawDt, 1 / (cap || 60))) looks.setDynamicScale(dynres.scale);
     // the phone tier's low step when even the lowest drawing size is too slow (quality.js StepWatch)
-    if (looks.T.phone && looks.phoneStep < MAX_STEP && tierPick.auto && qmode === 'auto' && !api.drawOnDemand && !governor.probing() &&
+    if (looks.T.phone && looks.phoneStep < MAX_STEP && tierPick.auto && qmode === 'auto' && !api.drawOnDemand &&
       stepWatch.update(drawDt, !DYNRES || dynres.scale <= dynres.min + 1e-3, 1 / (cap || 30))) {
       const why = `${Math.round(1 / Math.max(drawDt, 1e-3))} FPS at the lowest size`;
       thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
@@ -1262,7 +1262,7 @@ Object.assign(api, {
     const b = renderer.getDrawingBufferSize(new THREE.Vector2());
     return { tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
       ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio(), buffer: [b.x, b.y], dynScale: dynres.scale, antialias: renderer.getContextAttributes().antialias,
-      cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
+      cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)),
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
       frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null, frameMed: frameMs.length ? +frameMs.slice().sort((a, c) => a - c)[frameMs.length >> 1].toFixed(1) : null,

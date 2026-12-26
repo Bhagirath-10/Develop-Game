@@ -104,7 +104,7 @@ async function pace(o, secs) {
     const P = window.__preview, t = []; let d = P.drawn; const end = performance.now() + s * 1000;
     while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { t.push([P.drawn, P.drawnAt ?? performance.now()]); d = P.drawn; } }
     const gaps = []; for (let i = 1; i < t.length; i++) if (t[i][0] === t[i - 1][0] + 1) gaps.push(t[i][1] - t[i - 1][1]);
-    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null };
+    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null, gaps: gaps.length };
   }, secs);
 }
 
@@ -247,12 +247,13 @@ if (part('battery')) {
   const auto = await sample(o, 10); const autoQ = await Q(); const autoPace = await pace(o, 6);
   await page.screenshot({ path: path.join(OUT, 'battery_0_auto.png') }); report.shots.push('out/thermal/battery_0_auto.png');
   const mode = await E(() => { const P = window.__preview; return P.qualityMode('battery'); });
-  const bat = await sample(o, 10); const batQ = await Q(); const batPace = await pace(o, 6);
+  const bat = await sample(o, 10); const batQ = await Q(); let batPace = await pace(o, 6);
+  for (let i = 0; i < 15 && batPace.gaps < 3; i++) batPace = await pace(o, 20);          // (too few gaps to judge the cap by: once more, longer)
   await page.screenshot({ path: path.join(OUT, 'battery_1_on.png') }); report.shots.push('out/thermal/battery_1_on.png');
   report.battery = { auto: { ...auto, cap: autoQ.cap, buffer: autoQ.buffer, pace: autoPace }, battery: { ...bat, cap: batQ.cap, buffer: batQ.buffer, pace: batPace } };
   console.log('  auto   ', JSON.stringify(report.battery.auto));
   console.log('  battery', JSON.stringify(report.battery.battery));
-  check('Battery mode: on, 30 fps cap, frames never closer than the cap allows', mode === 'battery' && batQ.battery && batQ.cap === 30 && (batPace.minGap === null || batPace.minGap >= 28), { mode, cap: batQ.cap, pace: batPace });
+  check('Battery mode: on, 30 fps cap, frames never closer than the cap allows', mode === 'battery' && batQ.battery && batQ.cap === 30 && batPace.gaps >= 3 && batPace.minGap >= 28, { mode, cap: batQ.cap, pace: batPace });
   check('Battery mode draws a smaller picture', batQ.buffer[0] * batQ.buffer[1] < autoQ.buffer[0] * autoQ.buffer[1] * 0.8, { auto: autoQ.buffer, battery: batQ.buffer });
   check('Battery mode: fewer draws and triangles than Auto at step 0', bat.draws < auto.draws * 0.85 && bat.triangles < auto.triangles * 0.9, { auto: [auto.draws, auto.triangles], battery: [bat.draws, bat.triangles] });
   // (on a fast runner a frame's JS is mostly fixed work and two samples of it differ by a quarter: 13.6 against 17.1 ms

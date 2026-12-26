@@ -125,7 +125,7 @@
             "en": "Get under the window of Shakuni's house without the doorkeeper seeing you.",
             "hi": "शकुनि के घर की खिड़की के नीचे पहुँचो, द्वारपाल की नज़र में आए बिना।"
           },
-          "location": "loc_shakuni_house",
+          "location": "loc_shakuni_house_window",
           "radius_m": 3,
           "params": {
             "watchers": ["doorkeeper"],
@@ -147,7 +147,9 @@
           "id": "listen",
           "type": "wait",
           "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनो। जहाँ हो वहीं रहो।" },
-          "params": { "seconds": 26, "stay_in_radius_m": 4 }
+          "location": "loc_shakuni_house_window",
+          "radius_m": 4,
+          "params": { "seconds": 28, "stay_in_radius_m": 4 }
         }
       ],
       "next": "storehouse"
@@ -157,7 +159,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "doorkeeper", "task": "fight_player" },
-        { "do": "start_timer", "timer": "door_catch", "seconds": 60 },
+        { "do": "start_timer", "timer": "door_catch", "seconds": 70 },
         { "do": "play_dialogue", "conversation": "c_run" },
         {
           "do": "show_hint",
@@ -384,7 +386,7 @@
       "id": "c_overhear",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 8,
+      "max_distance_m": 15,
       "lines": [
         {
           "speaker": "npc_purochana",
