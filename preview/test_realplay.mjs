@@ -1018,7 +1018,7 @@ async function partHour() {
 
   await does('fists', async () => {          // no. 6
     check('hour fists: the bullies stand up', (await begin('ch01_school_of_arms', 'the_shove', 'loc_school_range')) === 'the_shove'); await shot('fists_begin', 'the two bullies');
-    const foes = () => E(() => { const g = window.__preview.game._game, me = g.heroF0(); return { hp: Math.round(g.sys.heroHp), foes: g.sys.foes().map((f) => ({ d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), st: f.tac && f.tac.state, open: !!(f.tac && f.tac.openUntil > performance.now() / 1000) })).sort((a, b) => a.d - b.d) }; });
+    const foes = () => E(() => { const g = window.__preview.game._game, me = g.heroF0(); return { hp: Math.round(g.sys.heroHp), foes: g.sys.foes().map((f) => ({ d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), st: f.fair && f.fair.phase === 'wind' ? 'windup' : f.fair ? f.fair.phase : f.tac && f.tac.state, open: !!(f.tac && f.tac.openUntil > performance.now() / 1000) })).sort((a, b) => a.d - b.d) }; });
     const near = () => { const g = window.__preview.game._game, me = g.heroF0(), f = g.sys.foes().sort((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) - Math.hypot(b.pos.x - me.x, b.pos.z - me.z))[0]; return f ? { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw } : null; };
     const r = { blocks: 0, strikes: 0, signs: 0, held: 0 }, t0 = Date.now(); let pic = false;
     // (this computer draws a few pictures a second: the fight is slowed by as much, or a sign of half a second falls between two of them)
@@ -1026,11 +1026,11 @@ async function partHour() {
     while (await open('beat_bullies') && Date.now() - t0 < 600000 * SLOW) {
       const f = await foes(); if (!f.foes.length) { await frames(2); continue; }
       if (f.foes.some((x) => x.st === 'windup' && x.d < 3.5)) { r.signs++; const b = await P.btn('second'); if (b) { await T('touchStart', b.x, b.y); await frames(1); if (await E(() => window.__preview.hero.state().blocking ?? window.__preview.game._game.c.heroControls.melee.blocking)) r.held++;
-        if (!pic) { pic = true; await shot('fists_block', 'the gold sign, Block held'); } await page.waitForFunction(() => !window.__preview.game._game.sys.foes().some((x) => x.tac && ['windup', 'strike'].includes(x.tac.state)), null, { timeout: 8000 * SLOW, polling: 50 }).catch(() => {}); await T('touchEnd'); r.blocks++; } continue; }
+        if (!pic) { pic = true; await shot('fists_block', 'the gold sign, Block held'); } await page.waitForFunction(() => !window.__preview.game._game.sys.foes().some((x) => (x.fair ? x.fair.phase === 'wind' : x.tac && ['windup', 'strike'].includes(x.tac.state))), null, { timeout: 8000 * SLOW, polling: 50 }).catch(() => {}); await T('touchEnd'); r.blocks++; } continue; }
       if (f.foes[0].d > 2) { await walkTo(P, near, 8, 1.8); continue; } await tapBtn('attack', 0, 3000); r.strikes++;
     }
-    await E(() => { window.__preview.game._game.timeScale = 1; }); r.s = Math.round((Date.now() - t0) / 1000); r.hp = (await foes()).hp; r.melee = await E(() => window.__preview.game._game.c.heroControls.melee.log.slice(-12)); await shot('fists_end', 'after the fight');
-    check('hour fists: both bullies down by Block and Strike', !(await open('beat_bullies')) && !(await E(() => !!window.__preview.game._game.failInfo)), r); check('hour fists: Block is up when it is held at the gold sign', r.signs === 0 || r.held > 0, r); if (!r.signs) step('hour fists: no gold sign came: nothing proven of Block'); return r;
+    await E(() => { window.__preview.game._game.timeScale = 1; }); r.s = Math.round((Date.now() - t0) / 1000); r.hp = (await foes()).hp; r.lesson = await E(() => { const q = window.__preview.game._game.c.heroControls.fair; return q ? { stopped: q.stopped, downs: q.downs } : null; }); r.melee = await E(() => window.__preview.game._game.c.heroControls.melee.log.slice(-12)); await shot('fists_end', 'after the fight');
+    check('hour fists: both bullies down by Block and Strike', !(await open('beat_bullies')) && !(await E(() => !!window.__preview.game._game.failInfo)), r); check('hour fists: Block is up when it is held at the gold sign', r.signs === 0 || r.held > 0, r); check('hour fists: the gold sign came, he blocked it and the man was open', r.signs > 0 && r.blocks > 0, r); return r;
   });
 
   await does('cart', async () => {          // no. 9
