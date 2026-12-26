@@ -159,7 +159,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "doorkeeper", "task": "fight_player" },
-        { "do": "start_timer", "timer": "door_catch", "seconds": 60 },
+        { "do": "start_timer", "timer": "door_catch", "seconds": 70 },
         { "do": "play_dialogue", "conversation": "c_run" },
         {
           "do": "show_hint",
