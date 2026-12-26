@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-0-1-2-ch10_the_second_su",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "STEP": "0,1,2",
+    "SCENES": "ch10_the_second_summons:stable_yard*the_message*lead_back*the_last_throw:loc_sabha_hall_door:c_last_throw"
+   }
+  }
+ ]
+}
