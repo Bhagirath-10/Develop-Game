@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thermal-lite",
+   "file": "test_thermal.mjs",
+   "env": {
+    "THERMAL_ONLY": "lite"
+   }
+  }
+ ]
+}
