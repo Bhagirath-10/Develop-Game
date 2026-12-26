@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-marks-marks",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "marks",
+    "REALPLAY_OUT": "marks"
+   }
+  }
+ ]
+}
