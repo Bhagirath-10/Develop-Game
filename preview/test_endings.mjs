@@ -268,6 +268,9 @@ try {
     // the Dharma and the two bonds the whole game left
     await E((r) => { const g = window.__preview.game._game; g.progress.dharma = r.dharma; g.progress.standing.pandava = r.pa; g.progress.standing.kuru = r.ku; }, run);
     check(`${run.ending}: at the last gate (the night remembered: "${note && note.text}")`, st.ok && st.stage === 'the_departure' && note && /Kripa will remember this/.test(note.text), { st, note });
+    // (one ending with the scene before the last choice skipped before the memory looked, as on a slow phone: his line
+    // came after the choice, and the choice ends the mission)
+    if (run.ending === 'kuru') await E(() => { const m = window.__preview.game._game.memory, D = window.__preview.game._game.runner.dialogue; const t = m.tick.bind(m); m.tick = (dt) => { if (D.current === 'c_three' || (m.last && m.last.id === 'po_kripa_night_stood_by')) { delete m.tick; t(dt); } }; });
     // Kripa at the gate names the night
     await waitFor(`${run.ending}: Kripa is at the gate`, () => E(() => window.__preview.game.teleport('kripa', 2, 11)), 60000);     // (spawned by the stage: may take a moment)
     // (the gate is near: the sons of Pandu leave at once; the scene is skipped as a player can, the line comes after it)
@@ -306,7 +309,7 @@ try {
     keys.push(vs.join('|'));
     const cr = await E(() => ({ credits: !!(window.__preview.ui.ending() || {}).credits, because: [...document.querySelectorAll('.en-because li')].map((x) => x.textContent) }));
     check(`${run.ending}: "Because you…" names the last walk and the bonds`, cr.credits && run.because.every((re) => cr.because.some((x) => re.test(x))) && cr.because.length <= 7, cr.because);
-    if (run.ending === 'shadow') { await E(() => { const r = document.querySelector('.en-because'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(400); await page.screenshot({ path: path.join(OUT, '14_because.png') }); }
+    if (run.ending === 'shadow') { await E(() => { const r = document.querySelector('.en-because'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(4000); await page.screenshot({ path: path.join(OUT, '14_because.png') }); }
     await E(() => window.__preview.ui.endingDone(true));
     await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 }).catch(() => {});
   }
