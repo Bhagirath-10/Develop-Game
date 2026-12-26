@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "market-near-women-b_noble_lady-b_old",
+   "file": "test_market.mjs",
+   "env": {
+    "MARKET_PARTS": "near,women",
+    "MARKET_WOMEN": "b_noble_lady.b_old_woman.b_widow.draupadi.kunti.o_gauri.town_sweeper_kamla.town_vendor_champa.town_water_ganga"
+   }
+  }
+ ]
+}

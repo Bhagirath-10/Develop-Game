@@ -1,0 +1,356 @@
+# Release bundle: the app bundle (.aab) for the Play Store, signed with the owner's own upload key.  Started by hand only.
+# It publishes nothing: at the end there is a file to download, and the owner uploads it in the Play Console himself.
+# The steps for the owner are in docs/release/02-build-and-key.md.
+#
+# The preview app (android.yml) stays as it is.  Different here (android/, gradle -Pstore):
+#   - Android 16 (API 36), its own app id (com.rathayuga.game), its own name and icon, not debuggable;
+#   - the whole game is in the bundle: the page is an install-time asset pack that the store installs with the app.  The
+#     packs of the release android-preview are not used: they are deleted two weeks after the last build that used them;
+#   - the version code is the number of minutes since 1 January 2026: it rises by itself, whatever repository or
+#     workflow builds.  The version name is "<name>.<run number>".
+#
+# The jobs:
+#   key     is the owner's key there?  Without it (the secrets are empty) everything below is skipped, with a message.
+#   build   takes the tested page of a passing "Review preview" run and makes the test app: the same files, app id and
+#           Android level as the store's, but debuggable and signed with a throwaway test key, so a test can play it.
+#   phone   installs that set of APKs on an emulated phone as the store would, without a network, and plays it.
+#   bundle  only when it was played: builds the release bundle, signs it with the owner's key, checks it, keeps it 7 days.
+#
+# The key: two secrets in the environment "play-release" of the public repository (Settings, Environments), which only
+# the branch named there may use.  They reach two steps in all, as environment variables, are never printed (GitHub also
+# hides them in the log), and the file made from them is deleted when the job ends, passed or failed.
+# Next to them are two open values, DEVELOPER_NAME and CONTACT_EMAIL, which players read in the privacy policy.
+name: Release bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run:
+        description: 'id of a passing "Review preview" run whose tested page (artifact preview-site, kept 7 days) goes into the store app'
+        required: true
+      version_name:
+        description: 'version the players see; the run number is added (1.0 becomes 1.0.<run>)'
+        required: true
+        default: '1.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-bundle
+  cancel-in-progress: false
+
+env:
+  APP_ID: com.rathayuga.game
+  BUNDLETOOL_VERSION: "1.18.3"
+  BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+
+jobs:
+  key:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Is the owner's key there
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: play-release
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      have: ${{ steps.key.outputs.have }}
+      code: ${{ steps.version.outputs.code }}
+      name: ${{ steps.version.outputs.name }}
+      sha: ${{ steps.run.outputs.sha }}
+      maker: ${{ steps.who.outputs.maker }}
+      mail: ${{ steps.who.outputs.mail }}
+    steps:
+      - name: The key's secrets (only whether they are set)
+        id: key
+        env:
+          HAVE: ${{ secrets.RATHAYUGA_KEYSTORE_B64 != '' && secrets.RATHAYUGA_KEYSTORE_PASSWORD != '' && 'yes' || 'no' }}
+        run: |
+          echo "have=$HAVE" >> "$GITHUB_OUTPUT"
+          if [ "$HAVE" != yes ]; then
+            echo "::notice title=No release bundle was made::The owner's signing key is not set up yet, so the release is skipped. This is not an error. How to set it up: docs/release/02-build-and-key.md"
+            { echo '### No release bundle was made'; echo
+              echo "The owner's signing key is not set up yet, so the release is skipped. This is not an error."; echo
+              echo 'How to set it up: `docs/release/02-build-and-key.md`.'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Who makes the game (stands in the privacy policy inside the app; the store asks for it)
+        id: who
+        if: ${{ steps.key.outputs.have == 'yes' }}
+        env:
+          MAKER: ${{ vars.DEVELOPER_NAME }}
+          MAIL: ${{ vars.CONTACT_EMAIL }}
+        run: |
+          set -e
+          [[ -n "$MAKER" && "$MAKER" != *[\<\>\&\|\\]* ]] || { echo "::error::the variable DEVELOPER_NAME is not set, or has one of < > & | \\ in it (docs/release/02-build-and-key.md, part C)"; exit 1; }
+          [[ "$MAIL" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || { echo "::error::the variable CONTACT_EMAIL is not set or not an e-mail address (docs/release/02-build-and-key.md, part C)"; exit 1; }
+          echo "maker=$MAKER" >> "$GITHUB_OUTPUT"
+          echo "mail=$MAIL" >> "$GITHUB_OUTPUT"
+      - name: The version of this build
+        id: version
+        env:
+          NAME: ${{ inputs.version_name }}
+        run: |
+          set -e
+          [[ "$NAME" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo "::error::version_name must be numbers with dots, for example 1.0"; exit 1; }
+          CODE=$(( ( $(date +%s) - $(date -u -d 2026-01-01 +%s) ) / 60 ))
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Version $NAME.$GITHUB_RUN_NUMBER (code $CODE)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The preview run must have passed (its commit is the one built here)
+        id: run
+        if: ${{ steps.key.outputs.have == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.preview_run }}
+        run: |
+          set -e
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::preview_run must be the number of a run (the end of its web address)"; exit 1; }
+          IFS=$'\t' read -r NAME DONE SHA < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[.name, (.conclusion // "still running"), .head_sha] | @tsv')
+          echo "Run $RUN: $NAME, $DONE, commit $SHA"
+          [ "$NAME" = "Review preview" ] || { echo "::error::run $RUN is \"$NAME\", not a \"Review preview\" run"; exit 1; }
+          [ "$DONE" = success ] || { echo "::error::run $RUN did not pass ($DONE): only a tested page goes to the store"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  build:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.key.outputs.have == 'yes') }}
+    name: Page and test app
+    needs: [key]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          ref: ${{ needs.key.outputs.sha }}
+      - name: The tested page (artifact preview-site of the given preview run)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: preview-site
+          path: res/site
+          run-id: ${{ inputs.preview_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Phone pack (as in android.yml), the licences of others' work, the privacy policy
+        working-directory: preview
+        env:
+          MAKER: ${{ needs.key.outputs.maker }}
+          MAIL: ${{ needs.key.outputs.mail }}
+        run: |
+          set -e
+          test -f licences.mjs || { echo "::error::the tested commit is older than the release setup: test a newer one"; exit 1; }
+          npm ci
+          npm run build            # only so that licences.mjs can read what is in the bundle; the page is the tested one
+          node mobile_pack.mjs ../res/site ../res/page --report ../res/pack_report.json | sed -n '/^phone pack/,$p'
+          node licences.mjs ../res/page
+          sed -e "s|{{DEVELOPER_NAME}}|$MAKER|g" -e "s|{{CONTACT_EMAIL}}|$MAIL|g" -e "s|{{POLICY_DATE}}|$(date -u +%Y-%m-%d)|g" ../docs/release/privacy.html > ../res/page/privacy.html
+          if grep -q '{{' ../res/page/privacy.html; then echo "::error::the privacy policy still has an empty place in it"; exit 1; fi
+          test -f ../res/page/fonts/noto-sans-devanagari.woff2 && test -f ../res/page/assets/manifest.json
+          rm -f ../res/page/sw.js      # the browser's offline store: the app never uses it (src/ui/offline.js)
+          find ../res/page -name '*.map' -delete
+          # nothing may be left to download: a store app must not depend on the preview's release files
+          test ! -e ../res/page/assets/content.txt && test ! -e ../res/page/assets/content.json
+          mkdir -p ../android/page/src/main/assets && mv ../res/page ../android/page/src/main/assets/site
+          echo "The page: $(du -sh ../android/page/src/main/assets/site | cut -f1), $(find ../android/page/src/main/assets/site -type f | wc -l) files" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
+        with:
+          gradle-version: "8.14.3"
+      - name: Build the test app (gradle -Pstore bundleDebug)
+        working-directory: android
+        env:
+          CODE: ${{ needs.key.outputs.code }}
+          VERSION: ${{ needs.key.outputs.name }}
+        run: gradle --no-daemon --stacktrace -Pstore bundleDebug "-PversionCode=$CODE" "-PversionName=$VERSION" "-PstoreId=$APP_ID"
+      - name: bundletool (Google's tool that turns a bundle into APKs, as the store does)
+        run: |
+          set -e
+          curl -sSfL -o bundletool.jar "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar"
+          echo "$BUNDLETOOL_SHA256  bundletool.jar" | sha256sum -c -
+      - name: The APKs a phone gets, and their size against the store's limits
+        # the store's limits (docs/release/01-play-store.md): app itself 200 MB, one pack 1.5 GB, all together 4 GB
+        run: |
+          set -e
+          AAB=android/app/build/outputs/bundle/debug/app-debug.aab
+          java -jar bundletool.jar validate --bundle="$AAB" > /dev/null
+          unzip -l "$AAB" | grep -q ' page/assets/site/index.html$'
+          mkdir -p out
+          # signed with the test key Gradle made on this machine for debug builds: good for a test, refused by the store
+          java -jar bundletool.jar build-apks --bundle="$AAB" --output=out/test.apks --ks="$HOME/.android/debug.keystore" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+          cp bundletool.jar out/
+          PAGE=$(unzip -lv "$AAB" | awk '$NF ~ "^page/assets/" { s += $3 } END { print s + 0 }')
+          MAX=$(java -jar bundletool.jar get-size total --apks=out/test.apks | tail -1 | cut -d, -f2 | tr -dc 0-9)
+          printf '### Size\n\n- the game files (pack "page"): %d MB\n- what a phone downloads: %d MB\n' $((PAGE / 1000000)) $((MAX / 1000000)) | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$PAGE" -lt 1500000000 ] || { echo "::error::the pack is over the store's 1.5 GB for one pack: split it (docs/release/01-play-store.md)"; exit 1; }
+          [ "$MAX" -lt 200000000 ] || echo "::warning::a phone downloads more than 200 MB: allowed, but many people will wait for Wi-Fi or give up"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: release-test-app
+          path: out/
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: release-page
+          path: android/page/src/main/assets/
+          retention-days: 7
+          compression-level: 1
+
+  phone:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.key.outputs.have == 'yes' && needs.build.result == 'success') }}
+    name: Phone test (Android API ${{ matrix.api }})
+    needs: [key, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # 34: the phone the preview app is tested on; 36: Android 16, whose new rules only bind apps made for it
+        api: [34, 36]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          ref: ${{ needs.key.outputs.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: release-test-app
+          path: out
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Pillow (the phone test checks its pictures show a drawn world)
+        run: pip install -q pillow==11.0.0
+      - name: Hardware acceleration for the emulator (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install as the store does, start and play
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2.38.0
+        env:
+          WHOLE: "1"
+          BUNDLETOOL: out/bundletool.jar
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disk-size: 8000M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash android/test/phone_test.sh out/test.apks phone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: release-phone-test-${{ matrix.api }}
+          path: phone/
+          retention-days: 14
+      - name: Phone test result
+        run: |
+          test "$(cat phone/code 2>/dev/null)" = "0" || { echo "The phone test failed (see report.json and the pictures in the artifact release-phone-test-${{ matrix.api }})."; exit 1; }
+
+  bundle:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.key.outputs.have == 'yes' && needs.phone.result == 'success') }}
+    name: The signed bundle
+    needs: [key, build, phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: play-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          ref: ${{ needs.key.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: release-page
+          path: android/page/src/main/assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: release-test-app
+          path: tools
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4.4.3
+        with:
+          gradle-version: "8.14.3"
+          cache-disabled: true         # nothing from a job that sees the key goes into the shared cache
+      - name: The key opens, with this password, and holds the key "upload"
+        env:
+          KEY_B64: ${{ secrets.RATHAYUGA_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.RATHAYUGA_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          umask 077
+          printf '%s' "$KEY_B64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.p12" 2>/dev/null || { echo "::error::the secret RATHAYUGA_KEYSTORE_B64 is not base64 text (docs/release/02-build-and-key.md, part B)"; exit 1; }
+          # its answer holds the name written into the key: thrown away, only yes or no is kept
+          keytool -list -keystore "$RUNNER_TEMP/upload.p12" -storepass:env KEY_PASS -alias upload > /dev/null 2>&1 || { echo "::error::the key does not open: wrong password, a damaged file, or its name is not \"upload\" (docs/release/02-build-and-key.md, part B)"; exit 1; }
+          echo "The key opens."
+      - name: Build and sign (gradle -Pstore bundleRelease)
+        working-directory: android
+        env:
+          CODE: ${{ needs.key.outputs.code }}
+          VERSION: ${{ needs.key.outputs.name }}
+          RATHAYUGA_KEYSTORE_FILE: ${{ runner.temp }}/upload.p12
+          RATHAYUGA_KEYSTORE_PASSWORD: ${{ secrets.RATHAYUGA_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon -Pstore bundleRelease "-PversionCode=$CODE" "-PversionName=$VERSION" "-PstoreId=$APP_ID"
+      - name: Take the key away
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+      - name: Check the bundle
+        env:
+          CODE: ${{ needs.key.outputs.code }}
+          VERSION: ${{ needs.key.outputs.name }}
+        run: |
+          set -e
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          B="java -jar tools/bundletool.jar"
+          $B validate --bundle="$AAB" > /dev/null
+          jarsigner -verify "$AAB" 2>/dev/null | grep -q '^jar verified' || { echo "::error::the bundle is not signed"; exit 1; }
+          at() { $B dump manifest --bundle="$AAB" --module="$1" --xpath="$2"; }
+          is() { [ "$2" = "$3" ] || { echo "::error::the bundle's $1 is \"$2\", not \"$3\""; exit 1; }; }
+          is 'app id' "$(at base /manifest/@package)" "$APP_ID"
+          is 'version code' "$(at base /manifest/@android:versionCode)" "$CODE"
+          is 'Android level' "$(at base /manifest/uses-sdk/@android:targetSdkVersion)" 36
+          case "$(at base /manifest/application/@android:debuggable)" in ''|false) ;; *) echo "::error::the bundle is debuggable"; exit 1 ;; esac
+          $B dump manifest --bundle="$AAB" --module=page | grep -q 'install-time'
+          unzip -l "$AAB" | grep -q ' page/assets/site/index.html$'
+          unzip -l "$AAB" | grep -q ' page/assets/site/licences.txt$'
+          unzip -l "$AAB" | grep -q ' page/assets/site/privacy.html$'
+          if unzip -l "$AAB" | grep -E '\.(map|p12|jks|keystore)$'; then echo "::error::a file that must not be in the bundle"; exit 1; fi
+          mkdir -p out && cp "$AAB" "out/rathayuga-$VERSION.aab"
+          { echo '### The bundle is ready'; echo
+            echo "- \`rathayuga-$VERSION.aab\`, version $VERSION (code $CODE), $(du -h "$AAB" | cut -f1)"
+            echo "- Nothing was published. Download it below (Artifacts) within 7 days and upload it in the Play Console: \`docs/release/03-upload-and-test.md\`."; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: rathayuga-release
+          path: out/*.aab
+          retention-days: 7
+          compression-level: 0
