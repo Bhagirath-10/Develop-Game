@@ -18,6 +18,11 @@ async function look(cut) {
   const y = g.face(n).y; go(n.pos.x, n.pos.y + 0.12, n.pos.z); t += 16; r.step = g.face(n).y - y;
   // (out of the picture: crowd.js leaves his root alone, and he is set 1.6 m aside and turned; asked for the first time in a while)
   rest(); body.updateMatrixWorld(true); root.matrixWorldAutoUpdate = false; t += 2000; go(n.pos.x + 1.6, n.pos.y, n.pos.z); r.unseen = off(); const m = root.matrixWorld.elements[12]; t += 600; r.unseen = Math.max(r.unseen, off()); r.drawn = Math.abs(root.matrixWorld.elements[12] - m);
+  // (in every place a man can have: standing, on a saddle or a cart that turns, lying across a shoulder, a small one; moved and turned out of the picture)
+  r.places = 0; for (const [seat, tilt, size] of [[0, 0, 1], [1.3, 0, 1], [0.9, -0.4, 1.06], [1.4, Math.PI / 2, 1], [0, -Math.PI / 2, 1], [0, 0, 0.7]]) for (const under of [0, 1]) {
+    const o = new M.THREE.Object3D(), car = new M.THREE.Object3D(), R = new M.THREE.Object3D(), h = new M.THREE.Object3D(); o.add(car); (under ? car : o).add(R); R.add(h); h.position.set(0.05, 1.5, 0.1); R.position.y = seat; R.rotation.x = tilt; R.scale.setScalar(size); car.position.set(0, 0, 0.6); car.rotation.y = 0.5; g.root.add(o);
+    const x = { pos: new V(3, 0, 3), obj: o, height: 1.75, rig: { root: R, bones: { 'DEF-spine.006': h } } }; o.position.copy(x.pos); o.updateMatrixWorld(true); R.matrixWorldAutoUpdate = false; t += 2000; g.face(x);
+    x.pos.set(4.1, 0.2, 2.2); o.position.copy(x.pos); o.rotation.y = 1.9; car.rotation.y = -0.8; t += 2000; const a = g.face(x); t += 600; const b = g.face(x); R.matrixWorldAutoUpdate = true; o.updateMatrixWorld(true); t += 600; const want = g.face(x); r.places = Math.max(r.places, a.distanceTo(want), b.distanceTo(want)); }
   return r;
 }
 const r = await look(null); for (const k in r) r[k] = +r[k].toFixed(3);
@@ -25,6 +30,7 @@ say('set 1.2 m aside: his head is over his body at once', r.aside < 0.01, r.asid
 say('he walks, or rides fast with uneven pictures: his head stays over him', r.walk < 0.01 && r.ride < 0.01, [r.walk, r.ride]);
 say('he bows: the camera follows softly, and gets there', r.bow < 0.08 && r.bowed < 0.02, [r.bow, r.bowed]); say('a step of the ground does not nod', r.step < 0.02, r.step);
 say('out of the picture and set 1.6 m aside: his head is over his body, and what is drawn is not touched', r.unseen < 0.01 && r.drawn === 0, [r.unseen, r.drawn]);
-const u = await look([['game/game.js', 'if (R && R.parent && !R.matrixWorldAutoUpdate) {', 'if (0) {']]); say('without that line his head is where he was drawn last', u.unseen > 1.5, +u.unseen.toFixed(2));
+say('standing, on a saddle, on a cart, over a shoulder, lying, a child: moved and turned out of the picture, his head is where it will be drawn', r.places < 0.01, r.places);
+const u = await look([['game/game.js', 'if (R && R.parent && !R.matrixWorldAutoUpdate) {', 'if (0) {']]); say('without that line his head is where he was drawn last', u.unseen > 1.5 && u.places > 0.5, [+u.unseen.toFixed(2), +u.places.toFixed(2)]);
 const c = await look([['game/game.js', 'was.p.add(d); }', '}']]); say('without the line his head is still where he stood', c.aside > 1, +c.aside.toFixed(2));
 performance.now = real; console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
