@@ -3,7 +3,9 @@
 // keeps in its own files.
 //
 //   node pack_split.mjs <phone site> <out> [--url-base https://github.com/OWNER/REPO/releases/download/android-preview/]
-//                       [--report split_report.json] [--budget-mb 15]
+//                       [--report split_report.json] [--budget-mb 18]
+//   node pack_split.mjs <site> --list <file.json> [--first-tiles t_08_09,t_08_10]     only the list (content.json) of what is still
+//                       to come, for a page that has everything (first_pack.mjs: the tests play it as the APK has it at the first start)
 //   -> <out>/base/       the page for the APK (assets/content.json and assets/content.txt say what is still to come)
 //      <out>/packs/      rathayuga-<pack>-<hash>.zip, one per pack of the rest (release assets)
 //
@@ -11,13 +13,14 @@
 // shared ground and wall pictures; the tile under the start (the school of arms and the west gate of Hastinapura, where
 // the cold open is played) and every tile whose models are small (the town quarters around it, the far places); the
 // map picture, placements and ground colours of every tile (the map and the radar show the whole world from the start);
-// the hero and every person of the cold open and chapter 1 (PEOPLE in src/game/game.js), and one woman's body for
-// stand-ins; the horse (chapter 1 lends one); the archery targets and weapon racks of the school's range and armoury;
+// the hero and every person of the cold open and chapter 1 (PEOPLE in src/game/game.js), and a few ordinary bodies
+// (FIRST_BODIES: soldiers, townspeople, whoever's own body is still to come); the horse (chapter 1 lends one); the archery targets and weapon racks of the school's range and armoury;
 // the bark and leaf pictures of the far trees.
-// The rest, in two packs in the order they are fetched:
-//   world   the big tiles (the palace quarter, the fields west of the gate), the near tree models, the village props
-//           and animals;
-//   people  every other character.
+// The rest, in the order they are fetched:
+//   town     the other ordinary bodies (game/characters/bodies.json): the crowd;
+//   world    the other tiles, the near tree models, the village props and animals;
+//   people1  the persons who first appear in chapters 1 to 4 (and any the chapters do not say), people2 chapters 5 to
+//            10, people3 the rest: each is here long before the story needs it.
 // Until a pack is in, the page (src/ui/content.js) plays without it: a missing tile is not loaded (the far land covers
 // it), a missing person is played by a body of the first pack in their own clothes colours, missing props, animals and
 // tree models come in when their pack does. The zips are made byte for byte the same from the same files (fixed times,
@@ -33,18 +36,19 @@ const argv = process.argv.slice(2);
 const opt = (k, d = null) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const URL_BASE = opt('--url-base', '');
 const REPORT = opt('--report');
-const BUDGET_MB = Number(opt('--budget-mb', '15'));
+const BUDGET_MB = Number(opt('--budget-mb', '18')), LIST = opt('--list'), FIRST_TILES = (opt('--first-tiles', '') || '').split(',').filter(Boolean);
 const [SRC, OUT] = argv.map((p) => p && path.resolve(p));
-if (!SRC || !OUT) { console.error('usage: node pack_split.mjs <phone site> <out> [--url-base URL/] [--report file.json] [--budget-mb 15]'); process.exit(2); }
+if (!SRC || (!OUT && !LIST)) { console.error('usage: node pack_split.mjs <phone site> <out> [--url-base URL/] [--report file.json] [--budget-mb 15]'); process.exit(2); }
 if (!fs.existsSync(path.join(SRC, 'assets/manifest.json'))) { console.error(`${SRC}: no assets/manifest.json (not a built page)`); process.exit(2); }
-if (OUT === SRC || OUT.startsWith(SRC + path.sep) || SRC.startsWith(OUT + path.sep)) { console.error('the output must be outside the page folder'); process.exit(2); }
-if (fs.existsSync(OUT) && fs.readdirSync(OUT).length && !fs.existsSync(path.join(OUT, 'base/assets/content.json'))) {
+if (LIST ? false : OUT === SRC || OUT.startsWith(SRC + path.sep) || SRC.startsWith(OUT + path.sep)) { console.error('the output must be outside the page folder'); process.exit(2); }
+if (!LIST && fs.existsSync(OUT) && fs.readdirSync(OUT).length && !fs.existsSync(path.join(OUT, 'base/assets/content.json'))) {
   console.error(`${OUT} is not empty and was not made by this script: not touching it`); process.exit(2);
 }
-fs.rmSync(OUT, { recursive: true, force: true });
+if (!LIST) fs.rmSync(OUT, { recursive: true, force: true });
 
 // ---------------------------------------------------------------- settings
-const SMALL_TILE_MB = 1.0;          // a tile whose two models are under this (zipped) is in the first pack
+const SMALL_TILE_MB = 0.45;         // a tile beside the first one whose two models are under this (zipped) is in the first pack
+const FIRST_BODIES = ['b_padati_1', 'b_townswoman_1', 'b_townswoman_2', 'b_townsman_old'];   // who stands in while the rest is downloaded
 const FIRST_PROPS = ['archery_target', 'weapon_rack'];   // chapter 1's range and armoury
 const FIRST_ANIMALS = ['horse'];                          // the horse chapter 1 lends (and every ride)
 const STORED = new Set(['.jpg', '.jpeg', '.png', '.webp', '.woff2', '.ktx2', '.ogg', '.mp3']);   // as android/app/build.gradle noCompress
@@ -79,10 +83,17 @@ function missionChars() {
   return [...new Set([...block[1].matchAll(/^\s*npc_\w+: \{ char: '(\w+)'/gm)].map((m) => m[1]))];
 }
 const chars = manifest.characters || [];
-const want = new Set([manifest.hero, ...missionChars()]);
+const want = new Set([manifest.hero, ...missionChars(), ...FIRST_BODIES]);
 // one woman's body for the stand-ins (the smallest file)
 const women = chars.filter((c) => c.sex === 'female' && fs.existsSync(path.join(SRC, 'assets', c.glb))).sort((a, b) => bytesOf('assets/' + a.glb) - bytesOf('assets/' + b.glb));
 if (women.length && !chars.some((c) => want.has(c.id) && c.sex === 'female')) want.add(women[0].id);
+// the chapter each person first appears in: the missions that name him (npc_<id>)
+const firstChapter = {};
+for (const f of files.filter((r) => /^assets\/game\/missions\/.*\.json$/.test(r))) {
+  const t = fs.readFileSync(path.join(SRC, f), 'utf8'); const ch = Number((/"chapter":\s*(\d+)/.exec(t) || [0, 1])[1]);
+  for (const m of t.matchAll(/"npc_([a-z0-9_]+)"/g)) firstChapter[m[1]] = Math.min(firstChapter[m[1]] || 99, ch);
+}
+const charPack = new Map(chars.map((c) => ['assets/' + c.glb, /^(b|town)_/.test(c.id) ? 'town' : (firstChapter[c.id] || 1) <= 4 ? 'people1' : firstChapter[c.id] <= 10 ? 'people2' : 'people3']));
 const firstChars = new Set(chars.filter((c) => want.has(c.id)).map((c) => 'assets/' + c.glb));
 
 // tiles: the one under the start and every small one; the others' two models (ground and town) wait
@@ -91,8 +102,8 @@ const later = new Set();
 const tileInfo = [];
 for (const t of manifest.tiles) {
   const models = [t.terrain, t.static_pbr || t.static].filter(Boolean).map((f) => 'assets/' + f).filter((f) => fs.existsSync(path.join(SRC, f)));
-  const mb = models.reduce((s, f) => s + zippedSize(f), 0) / 1e6;
-  const first = (t.x === sx && t.y === sy) || mb < SMALL_TILE_MB;
+  const mb = FIRST_TILES.length ? 0 : models.reduce((s, f) => s + zippedSize(f), 0) / 1e6;
+  const first = FIRST_TILES.length ? FIRST_TILES.includes(t.id) : (t.x === sx && t.y === sy) || (Math.abs(t.x - sx) + Math.abs(t.y - sy) === 1 && mb < SMALL_TILE_MB);
   if (!first) for (const f of models) later.add(f);
   tileInfo.push({ id: t.id, first, models_mb: +mb.toFixed(2) });
 }
@@ -106,7 +117,7 @@ function packOf(r) {
   if (r === 'assets/content.json' || r === 'assets/content.txt') return 'base';
   if (r.startsWith('assets/chars/')) {
     if (!r.endsWith('.glb')) return 'base';
-    return firstChars.has(r) ? 'base' : 'people';
+    return firstChars.has(r) ? 'base' : charPack.get(r) || 'people1';
   }
   if (later.has(r)) return 'world';
   if (treesGlb && r === treesGlb) return 'world';
@@ -114,9 +125,14 @@ function packOf(r) {
   if (r.startsWith(animalsDir) && r.endsWith('.glb')) return FIRST_ANIMALS.includes(path.basename(r, '.glb')) ? 'base' : 'world';
   return 'base';
 }
-const PACK_ORDER = ['world', 'people'];
+const PACK_ORDER = ['town', 'world', 'people1', 'people2', 'people3'];
 const groups = { base: [] };
 for (const r of files) { const p = packOf(r); (groups[p] = groups[p] || []).push(r); }
+if (LIST) {
+  const packs = PACK_ORDER.filter((id) => (groups[id] || []).length).map((id) => ({ id, bytes: groups[id].reduce((s, r) => s + bytesOf(r), 0), files: groups[id].length }));
+  fs.writeFileSync(LIST, JSON.stringify({ version: 1, packs, rest: Object.fromEntries(packs.flatMap((p) => groups[p.id].map((r) => [r, p.id]))) }));
+  console.log(`still to come at the first start: ${packs.map((p) => `${p.id} ${p.files} files`).join(', ')}; tiles here: ${tileInfo.filter((t) => t.first).map((t) => t.id).join(' ')}; people here: ${[...want].sort().join(' ')}`); process.exit(0);
+}
 
 // ---------------------------------------------------------------- zip (deterministic: fixed time, sorted names)
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
