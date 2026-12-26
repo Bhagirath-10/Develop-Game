@@ -78,6 +78,13 @@
     "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
+  "fail_tips": {
+    "left_carts": {
+      "key": "m.ch11_kirmiras_road_p.tip.left_carts",
+      "en": "Fight between the carts and the trees.",
+      "hi": "गाड़ियों और पेड़ों के बीच लड़ो।"
+    }
+  },
   "replay": { "allowed": true},
   "start_stage": "the_gate",
   "stages": [
@@ -193,10 +200,31 @@
         },
         {
           "do": "spawn_npc",
-          "id": "followers",
+          "id": "followers_1",
           "npc": "npc_a_townsman",
           "model": "mourning_crowd",
-          "location": "loc_hastinapura_west_gate"
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_2",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_3",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers_4",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate_followers_two"
         },
         {
           "do": "spawn_npc",
@@ -213,7 +241,16 @@
         {
           "do": "play_dialogue",
           "conversation": "c_road"
-        }
+        },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "dhaumya", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "followers", "task": "walk_to", "location": "loc_pramana_banyan" },
+        { "do": "set_npc_task", "id": "brahmins", "task": "walk_to", "location": "loc_pramana_banyan" }
       ],
       "objectives": [
         {
@@ -227,10 +264,7 @@
           "target": "obj_exile_carts",
           "location": "loc_pramana_banyan",
           "radius_m": 25,
-          "params": {
-            "max_gap_m": 40,
-            "walk_speed": "slow"
-          }
+          "params": { "max_gap_m": 40, "walk_speed": "slow", "cut_to_m": 150 }
         },
         {
           "id": "send_home",
@@ -244,6 +278,8 @@
           "count": 4,
           "optional": true,
           "params": {
+            "each_once": true,
+            "then_task": "idle",
             "verb": "calm",
             "count_in": "turned_home"
           }
@@ -255,19 +291,23 @@
       "id": "banyan_night",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "followers"},
+        { "do": "spawn_prop", "id": "obj_night_fire", "model": "campfire_large", "location": "loc_pramana_banyan" },
         {
           "do": "set_time",
           "hour": 18
-        },
-        {
-          "do": "give_item",
-          "item": "item_water_jar"
         },
         {
           "do": "spawn_prop",
           "id": "obj_dry_wood",
           "model": "deadwood_pile_x6",
           "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bilva_tree",
+          "model": "bilva_tree",
+          "location": "loc_pramana_bilva"
         },
         {
           "do": "show_hint",
@@ -290,19 +330,23 @@
           "target": "obj_dry_wood",
           "count": 6,
           "location": "loc_pramana_banyan",
-          "radius_m": 150
+          "radius_m": 150,
+          "params": { "apart_m": 16 }
         },
         {
           "id": "water",
           "type": "deliver",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.water",
-            "en": "Fill the water jar at the Ganga and bring it to the brahmins' fire.",
-            "hi": "गंगा से घड़ा भरकर ब्राह्मणों की आग तक लाओ।"
+            "en": "Bring Ganga water to the fire.",
+            "hi": "गंगाजल आग तक लाओ।"
           },
           "target": "item_water_jar",
           "location": "loc_pramana_banyan",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {
+            "fill_at": "loc_pramana_bank"
+          }
         },
         {
           "id": "fruit",
@@ -312,6 +356,7 @@
             "en": "Optional: shake down bilva fruit for the hungry followers (5).",
             "hi": "वैकल्पिक: भूखे साथियों के लिए बेल के फल तोड़ो (5)।"
           },
+          "params": { "from": "obj_bilva_tree" },
           "target": "item_fruit_bilva",
           "count": 5,
           "optional": true
@@ -359,20 +404,17 @@
       "id": "forest_road",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_torch"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_cart_torch",
-          "model": "cart_torch_x3",
-          "location": "loc_kamyaka_forest_road"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_forest"
-        }
+        { "do": "give_item", "item": "item_torch" },
+        { "do": "spawn_prop", "id": "obj_cart_torch", "model": "cart_torch_x3", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "dhaumya", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_forest" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_kamyaka_forest_road" },
+        { "do": "set_npc_task", "id": "brahmins", "task": "walk_to", "location": "loc_kamyaka_forest_road" }
       ],
       "objectives": [
         {
@@ -380,17 +422,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.to_kamyaka",
-            "en": "Three days' walk west. Bring the carts to the edge of Kamyaka forest.",
-            "hi": "पश्चिम की ओर तीन दिन की यात्रा। गाड़ियों को काम्यक वन के किनारे तक लाओ।"
+            "en": "Bring the carts to Kamyaka forest.",
+            "hi": "गाड़ियाँ काम्यक वन तक लाओ।"
           },
           "target": "obj_exile_carts",
           "location": "loc_kamyaka_forest_road",
           "radius_m": 30,
-          "params": {
-            "fast_travel_after_km": 3,
-            "road": "road_hastina_kurukshetra",
-            "arrive_hour": 21
-          }
+          "params": { "fast_travel_after_km": 3, "road": "road_hastina_kurukshetra", "arrive_hour": 21, "cut_to_m": 150 }
         },
         {
           "id": "torches",
@@ -454,35 +492,23 @@
       "id": "hold_the_carts",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_npc_task",
-          "id": "clan",
-          "task": "fight_player"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_fight"
-        }
+        { "do": "set_npc_task", "id": "clan", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "nakula", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "sahadeva", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_fight" }
       ],
       "objectives": [
         {
-          "id": "defend_carts",
-          "type": "defend",
+          "id": "down_warriors",
+          "type": "defeat",
           "hud": {
-            "key": "m.ch11_kirmiras_road_p.o.defend_carts",
-            "en": "Bhima fights the clan chief. Keep his warriors off the carts and the brahmins (90 s).",
-            "hi": "भीम वंश-प्रमुख से लड़ रहे हैं। उसके योद्धाओं को गाड़ियों और ब्राह्मणों से दूर रखो (90 से.)।"
+            "key": "m.ch11_kirmiras_road_p.o.down_warriors",
+            "en": "Keep the clan off the carts! Knock down the warriors (4).",
+            "hi": "कबीले को गाड़ियों से दूर रखो! योद्धाओं को गिराओ (4)।"
           },
-          "target": "obj_exile_carts",
-          "time_limit_s": 90,
-          "params": {
-            "attackers": "clan",
-            "waves": 3,
-            "helpers": [
-              "nakula",
-              "sahadeva"
-            ]
-          }
+          "target": "obj_clan",
+          "count": 4,
+          "params": { "count_kills_in": "clan_killed" }
         },
         {
           "id": "keep_light",
@@ -498,6 +524,41 @@
           "params": {
             "count_in": "torches_relit"
           }
+        },
+        {
+          "id": "defend_carts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.defend_carts",
+            "en": "The clan is beaten off. Relight the fallen torches (3).",
+            "hi": "कबीला पीछे हटा। गिरी हुई मशालें फिर जलाओ (3)।"
+          },
+          "target": "obj_exile_carts",
+          "time_limit_s": 90,
+          "params": {
+            "until_objective": "keep_light",
+            "left_m": 30,
+            "left_counter": "carts_left",
+            "attackers": "clan",
+            "waves": 3,
+            "helpers": [
+              "nakula",
+              "sahadeva"
+            ]
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_carts",
+          "when": { "type": "distance_greater", "location": "loc_kamyaka_forest_road", "meters": 300 },
+          "reason": {
+            "key": "m.ch11_kirmiras_road_p.f.left_carts",
+            "en": "You left the brahmins' carts to the clan.",
+            "hi": "तुमने ब्राह्मणों की गाड़ियाँ कबीले पर छोड़ दीं।"
+          },
+          "warn_first": { "key": "m.ch11_kirmiras_road_p.w.left_carts", "en": "Back to the carts!", "hi": "गाड़ियों के पास लौटो!" },
+          "warn_seconds": 10
         }
       ],
       "next": "after_the_fight"
@@ -573,6 +634,7 @@
             "en": "Cut reeds at the forest pool for the huts (8).",
             "hi": "झोंपड़ियों के लिए वन-सरोवर से सरकंडे काटो (8)।"
           },
+          "params": { "cut_to_m": 150 },
           "target": "item_mat_reed_bundle",
           "count": 8,
           "location": "loc_kamyaka_pool",
@@ -840,12 +902,12 @@
           }
         },
         {
-          "speaker": "p_sainik",
+          "speaker": "narrator",
           "mood": "calm",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_vessel.3",
-            "en": "(The eldest son of Pandu stands in the Ganga until the Sun is high. You will tell it all your life: the light on the water was very bright that morning.)",
-            "hi": "(पांडु के ज्येष्ठ पुत्र सूर्य ऊपर चढ़ने तक गंगा में खड़े रहे। तुम जीवन भर यही कहोगे: उस सुबह जल पर प्रकाश बहुत तेज़ था।)"
+            "en": "Yudhishthira stands in the Ganga until the Sun is high. The water shines very bright.",
+            "hi": "सूर्य ऊपर चढ़ने तक युधिष्ठिर गंगा में खड़े रहते हैं। जल बहुत तेज़ चमकता है।"
           }
         },
         {
@@ -944,21 +1006,23 @@
           }
         },
         {
-          "speaker": "npc_draupadi",
+          "speaker": "narrator",
+          "view": "draupadi",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_kirmira.4",
-            "en": "(She closes her eyes and holds the cart rail.)",
-            "hi": "(वे आँखें बंद करके गाड़ी की रेलिंग पकड़ लेती हैं।)"
+            "en": "Draupadi closes her eyes and holds the rail of the cart.",
+            "hi": "द्रौपदी आँखें बंद करके गाड़ी की रेलिंग पकड़ लेती हैं।"
           }
         },
         {
-          "speaker": "npc_dhaumya",
+          "speaker": "narrator",
+          "view": "dhaumya",
           "mood": "stern",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_kirmira.5",
-            "en": "(Dhaumya raises his hand and begins the old verses against the terrors of the night. His voice does not shake.)",
-            "hi": "(धौम्य हाथ उठाकर रात के भय के विरुद्ध पुराने मंत्र पढ़ने लगते हैं। उनका स्वर नहीं काँपता।)"
+            "en": "Dhaumya speaks the old verses against the night. His voice does not shake.",
+            "hi": "धौम्य रात के विरुद्ध पुराने मंत्र पढ़ते हैं। उनका स्वर नहीं काँपता।"
           }
         },
         {
@@ -1021,12 +1085,34 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_sainik",
-          "mood": "sad",
+          "speaker": "narrator",
+          "mood": "stern",
+          "view": "kirmira",
+          "view_m": 6,
+          "shake": true,
+          "acts": [
+            {"id": "bhima", "act": "wrestle", "target": "kirmira", "near": 1.1, "hold": "tree"},
+            {"id": "kirmira", "act": "wrestle", "target": "bhima"}
+          ],
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_end.1",
-            "en": "(The fight of the two big men breaks young trees. Then it is quiet. The clan chief does not rise.)",
-            "hi": "(दोनों बलवानों की लड़ाई में नए पेड़ टूट गए। फिर सन्नाटा छा गया। वंश-प्रमुख उठा नहीं।)"
+            "en": "Bhima tears up a young tree. The two fight chest to chest.",
+            "hi": "भीम एक नया पेड़ उखाड़ लेते हैं। दोनों छाती से छाती भिड़ते हैं।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "mood": "sad",
+          "view": "kirmira",
+          "view_m": 5,
+          "acts": [
+            {"id": "kirmira", "act": "dead"},
+            {"id": "bhima", "act": "proud"}
+          ],
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.1b",
+            "en": "Kirmira does not rise again.",
+            "hi": "किर्मीर फिर नहीं उठता।"
           }
         },
         {
@@ -1063,12 +1149,13 @@
       "kind": "choice",
       "lines": [
         {
-          "speaker": "npc_x_wounded_clansman",
+          "speaker": "narrator",
+          "view": "npc_x_wounded_clansman",
           "mood": "afraid",
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_fleeing.1",
-            "en": "(A young clan warrior with a broken arm drags himself away from the firelight. He sees you and freezes.)",
-            "hi": "(टूटी बाँह वाला एक युवा योद्धा आग की रोशनी से दूर घिसट रहा है। तुम्हें देखकर वह ठिठक जाता है।)"
+            "en": "A young warrior with a broken arm crawls from the firelight. He sees you and stops.",
+            "hi": "टूटी बाँह वाला युवा योद्धा रोशनी से दूर रेंग रहा है। तुम्हें देखकर वह रुक जाता है।"
           }
         },
         {
@@ -1147,8 +1234,8 @@
               "do": "show_hint",
               "text": {
                 "key": "hint.ch11_kirmiras_road_p.prayaschitta.c_fleeing.finish",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -1174,7 +1261,7 @@
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_nila.2",
             "en": "Nila! The Nishada from the burning of Khandava. What are you doing in this forest?",
-            "hi": "नील! खांडव की आग वाला निषाद। तुम इस वन में क्या कर रहे हो?"
+            "hi": "नीला! खांडव की आग वाली निषाद स्त्री। तुम इस वन में क्या कर रही हो?"
           }
         },
         {
@@ -1183,7 +1270,7 @@
           "text": {
             "key": "d.ch11_kirmiras_road_p.c_nila.3",
             "en": "My cousins live two valleys west. The clan of the dead man will hate you for a year, then forget. I can show you their paths so you never meet.",
-            "hi": "मेरे भाई-बंधु दो घाटी पश्चिम में रहते हैं। मरे हुए प्रमुख का वंश एक वर्ष तुमसे घृणा करेगा, फिर भूल जाएगा। मैं उनके रास्ते दिखा दूँगा ताकि तुम कभी न टकराओ।"
+            "hi": "मेरे भाई-बंधु दो घाटी पश्चिम में रहते हैं। मरे हुए प्रमुख का वंश एक वर्ष तुमसे घृणा करेगा, फिर भूल जाएगा। मैं उनके रास्ते दिखा दूँगी ताकि तुम कभी न टकराओ।"
           }
         },
         {
@@ -1247,19 +1334,15 @@
       "id": "no_cart_lost",
       "text": {
         "key": "m.ch11_kirmiras_road_p.medal.no_cart_lost",
-        "en": "Do not let a single cart catch fire.",
-        "hi": "एक भी गाड़ी में आग न लगने दो।"
+        "en": "Stay by the carts through the whole fight.",
+        "hi": "पूरी लड़ाई में गाड़ियों के पास रहो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "carts_burned",
-            "value": 1
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "carts_left", "value": 1}]}
+    },
+    {
+      "id": "spared_clan",
+      "text": { "key": "m.ch11_kirmiras_road_p.medal.spared_clan", "en": "Hold the carts without a death.", "hi": "बिना मौत के गाड़ियाँ बचाओ।" },
+      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "clan_killed", "value": 1 }] }
     }
   ],
   "rewards": {
@@ -1363,6 +1446,10 @@
     {
       "kind": "design",
       "note": "Places: loc_hastinapura_west_gate (Hastinapura); loc_pramana_banyan = the great banyan on the Ganga bank north of Hastinapura, near hastina_ghat; loc_kamyaka_forest_road = where the road from Kurukshetra enters Kamyaka, east edge of region kamyaka; loc_kirmira_glade = poi kirmira_glade; loc_kamyaka_pool = poi kamyaka_pool; loc_exile_ashrama = settlement exile_ashrama."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8: the warriors who reach the carts while Bhima fights Kirmira, and the leave-the-carts warning, are our design."
     }
   ]
 }
