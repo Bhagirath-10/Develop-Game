@@ -225,7 +225,9 @@ export class HeroControl {
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
-    const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
+    // a horse or cart that is not his (nearer than his own); but whom the mission wants comes first, as on the keys (rides.js missionFirst):
+    // on a phone a carter's cart behind his back took the Talk button, and the tap stole it
+    const tk = !this.rides.missionFirst() && this.rides.contextAction(); if (tk) return tk;
     // a thing to pick up that is nearer (or the one he faces) wins over his own horse or chariot standing by: a pot at his
     // feet is picked up, not the horse two steps away mounted
     if (hN || cN) {
