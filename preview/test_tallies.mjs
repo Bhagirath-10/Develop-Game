@@ -9,9 +9,9 @@ import { build } from 'esbuild';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'tallies_')), entry = path.join(dir, 'e.js'), out = path.join(dir, 'o.mjs');
-fs.writeFileSync(entry, `export * from ${JSON.stringify(path.join(HERE, 'src/game/mission.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/tallies.js'))};`);
+fs.writeFileSync(entry, `export * from ${JSON.stringify(path.join(HERE, 'src/game/mission.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/tallies.js'))}; export * from ${JSON.stringify(path.join(HERE, 'src/game/talk_verbs.js'))};`);
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'neutral', logLevel: 'error' });
-const { Bus, MissionRunner, Tallies, TALLIES, tallyWord } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner, Tallies, TALLIES, tallyWord, countsTalk, soFar } = await import(pathToFileURL(out)); fs.rmSync(dir, { recursive: true, force: true });
 
 const DT = 0.1;
 // a world of points: places and people by name (km), the hero's body as the page would report it
@@ -133,6 +133,32 @@ family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', 
   W = make(3); W.runner.ctx.addCounter('x.told', 2); W.tick(); ok(lasts(W) === 1, `counted by the runner, not by a tally: told (${lasts(W)})`);
   W = make(1); blow(W); ok(lasts(W) === 0 && W.runner.state === 'failed', `a limit of 1: nothing before it (${lasts(W)}, ${W.runner.state})`);
   W = make(0, { type: 'all', of: [{ type: 'counter_at_least', counter: 'x.told', value: 2 }, { type: 'flag', flag: 'never', equals: true }] }); blow(W); ok(lasts(W) === 0, `a fail that asks for more than the count: not told (${lasts(W)})`);
+}
+// a goal with a clock of its own (late_after_s) behind a scene, and behind another goal: its seconds run from its turn on.  All of the story that stand
+// behind another goal of their stage, as they are in the files; and the one that is meant for the whole stage (late_whole)
+const FILES = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8')));
+{
+  const real = FILES.flatMap((m) => m.stages.flatMap((s) => (s.objectives || []).map((o, i) => ({ m: m.id, o, i })))).filter((x) => x.i > 0 && x.o.params && x.o.params.late_after_s);
+  ok(real.length >= 9, `goals with a clock that are not the first of their stage: ${real.length}`);
+  for (const { m, o } of real) {
+    const s = o.params.late_after_s, whole = !!o.params.late_whole, run = (before, scene, own) => {
+      const W = world({ id: 'm', title: 'x', start_stage: 'one', stages: [{ id: 'one', objectives: [{ id: 'first', type: 'go_to', hud: 'x', location: 'loc_b' }, { id: 'late', type: 'go_to', hud: 'x', location: 'loc_post', params: { late_after_s: s, late_flag: 'x.told' } }], next: 'pass' }], medals: [] });
+      if (whole) W.runner.tracker.active[1].def.params.late_whole = true; const told = () => W.flags.get('x.told') === true;
+      W.body.scene = true; W.tick(scene); W.body.scene = false; const a = told(); W.tick(before); const b = told(); W.hero = { ...W.places.loc_b }; W.tick(0.3); W.hero = { x: 0, y: 0 }; W.tick(own); return [a, b, told()]; };
+    const slow = run(s + 5, s + 5, s - 3), late = run(3, 3, s + 1);
+    ok(whole ? slow[1] : !slow.some(Boolean), `${m} ${o.id}: a scene and another goal longer than its ${s} s, then in time: ${whole ? 'late, its clock is for the whole stage' : 'the medal stays'} (${slow})`);
+    ok(!late[0] && !late[1] && late[2], `${m} ${o.id}: too slow in its own turn: too late for the medal (${late})`);
+  }
+}
+// "talk to three of them": every goal of the story that counts talks says how far it is after each of them, and is done after the last
+{
+  const real = FILES.flatMap((m) => m.stages.flatMap((s) => (s.objectives || []).filter((o) => o.type === 'talk_to' && o.count > 1).map((o) => ({ m: m.id, o })))); ok(real.length >= 18, `goals that count talks: ${real.length}`);
+  for (const { m, o } of real) {
+    const W = world({ id: 'm', title: 'x', start_stage: 'one', stages: [{ id: 'one', objectives: [{ id: o.id, type: 'talk_to', hud: 'x', target: o.target, count: o.count }, { id: 'stay', type: 'go_to', hud: 'x', location: 'loc_b' }], next: 'pass' }], medals: [] });
+    const n = { id: 'mission:somebody', npcId: o.target }, G = W.runner.tracker.active, words = [], open = () => G.filter((x) => x.state === 'active' && x.def.type === 'talk_to');
+    for (let k = 0; k < o.count; k++) { const g = countsTalk(open(), W.runner.ctx, n); W.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); words.push(soFar(g)); }
+    ok(words.every((w, k) => w === ` · ${k + 1} / ${o.count}`) && !open().length && countsTalk(open(), W.runner.ctx, n) === null && soFar(null) === '', `${m} ${o.id}: "Talk: ...${words.join('", "')}"`);
+  }
 }
 const all = new Set(Object.values(TALLIES).flatMap((r) => [r.on, ...Object.values(r.by || {})].flat())); const left = [...all].filter((f) => !seen.has(f));
 ok(!left.length, `every family has a case here${left.length ? ', but not: ' + left.join(', ') : ''}`);

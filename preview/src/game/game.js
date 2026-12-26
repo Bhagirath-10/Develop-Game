@@ -13,7 +13,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
-import { verbOf, nameOver } from './talk_verbs.js';
+import { verbOf, nameOver, countsTalk, soFar } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -1498,7 +1498,7 @@ export class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
+    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + soFar(many), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
