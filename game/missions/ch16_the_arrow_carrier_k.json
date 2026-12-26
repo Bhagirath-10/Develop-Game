@@ -442,6 +442,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "pandava_skirmish"
+        },
+        {
           "do": "set_time",
           "hour": 21
         },

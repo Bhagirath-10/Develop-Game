@@ -513,6 +513,15 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "obj_driver_hunters",
+          "task": "flee"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_chariots"
+        },
+        {
           "do": "set_time",
           "hour": 14
         },

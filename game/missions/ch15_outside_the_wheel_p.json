@@ -577,6 +577,10 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "sindhu_archers"
+        },
+        {
           "do": "set_time",
           "hour": 20
         },

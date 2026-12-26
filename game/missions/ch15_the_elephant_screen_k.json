@@ -524,6 +524,16 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "set_npc_task",
+          "id": "obj_axe_captain",
+          "task": "flee"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pandava_archers",
+          "task": "flee"
+        },
+        {
           "do": "set_time",
           "hour": 15
         },
