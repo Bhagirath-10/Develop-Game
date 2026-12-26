@@ -44,7 +44,8 @@ namespace Rathayuga.Missions
         }
     }
 
-    /// <summary>defeat: count (default 1) of the target group are down or fled.</summary>
+    /// <summary>defeat: count (default 1) of the target group are down or fled. params.must_catch: he is to be caught,
+    /// so who gets away does not count; the stage's clock ends it.</summary>
     public sealed class DefeatObjective : Objective
     {
         private int _n;
@@ -53,7 +54,7 @@ namespace Rathayuga.Missions
         {
             Listen<NpcDown>(d =>
             {
-                if (!Matches(d)) return;
+                if (!Matches(d) || (d.Fled && Def.PBool("must_catch"))) return;
                 _n++;
                 CountInto(1, "count_in");
                 if (d.Killed) CountInto(1, "kill_counter", "count_kills_in");
