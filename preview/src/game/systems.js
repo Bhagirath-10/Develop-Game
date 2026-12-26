@@ -980,7 +980,7 @@ export class MissionWorld {
     const dark = !!x.look.userData.unlit; this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(dark ? 12 : 15, Number(P(d, 'distance_m')) || 15) } }, x); if (dark) x.look.scale.setScalar(2); x.look.updateMatrixWorld(true);          // (a camp fire's few sticks, dark in the dry grass, were not seen 15 m off)
     const g = this.g; for (const s of g.straw) g.root.remove(s.mesh);
     g.straw = piecesOf(x.model).map(([px, up, pz], i) => {
-      const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up - 1.25, pz)))); g.root.add(m);
+      const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up, pz)))); m.position.y -= 1.25; g.root.add(m);          // (arrowTargets: 1.25 m up)
       const flame = (x.look.userData.unlit || [])[i]; return { id: 'piece_' + (i + 1), mesh: m, pos: m.position.clone(), temp: true, light: flame && (() => x.look.add(flame)) };
     });
   }
