@@ -4,11 +4,29 @@
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
+// And on a phone the big button is that talk also when a carter's cart or a tied horse stands within his reach behind his back (it said "Take cart",
+// and the tap stole it): the button's word and what a tap does, by the real hero.js, rides.js, social.js and controls.js layout().
+// With nobody there whom a goal wants, he takes the cart as before.
 //   node preview/test_talk_button.mjs        ONLY=mission/stage,...   LIST=1: every goal looked at
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = process.env.SRC || path.join(HERE, 'src/game'), dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'talkb_'));
 const load = async (f) => { const out = path.join(dir, f.replace('.js', '.mjs')); await build({ entryPoints: [path.join(SRC, f)], outfile: out, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], logLevel: 'error' }); return import(pathToFileURL(out)); };
-const { Bus, MissionRunner } = await load('mission.js'), { Game } = await load('game.js'); fs.rmSync(dir, { recursive: true, force: true });
+const { Bus, MissionRunner } = await load('mission.js'), { Game } = await load('game.js'); // ---- the hero's own part, for the big button of a phone (no page: what draws or listens is empty)
+const empty = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : empty()), apply: () => empty(), set: () => true, construct: () => empty() }), nothing = () => {};
+for (const [k, v] of Object.entries({ document: empty(), window: globalThis, matchMedia: () => ({ matches: true, addEventListener: nothing }), location: { search: '', href: 'http://x/' }, localStorage: { getItem: () => null, setItem: nothing }, addEventListener: nothing, innerWidth: 800, innerHeight: 360 })) if (globalThis[k] === undefined) globalThis[k] = v;
+const hands = path.join(dir, 'hands.mjs'); await build({ stdin: { contents: "export { HeroControl } from './player/hero.js'; export { Rides } from './player/rides.js'; export { Social } from './player/social.js'; export { Controls } from '../ui/controls.js';", resolveDir: SRC }, outfile: hands, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], logLevel: 'error' });
+const { HeroControl, Rides, Social, Controls } = await import(pathToFileURL(hands));
+// what the button says and what a tap does, with a mount that is not his at `side` metres from the hero (he looks along z)
+function bigButton(game, kind, at) {
+  const did = [], v0 = game.heroF0(), pos = (x, z) => ({ x: v0.x + x, y: 0, z: v0.z + z }), h = Object.create(HeroControl.prototype), has = (o, l) => { for (const [k, v] of Object.entries(l)) Object.defineProperty(o, k, { value: v, configurable: true, writable: true }); return o; }, g = Object.create(game);
+  const hud = { lang: 'en', lastPrompt: null, t: (k) => k, name: (n) => n, item: (n) => n, named: (a, b) => `${a}: ${b}`, prompt(k, t) { this.lastPrompt = k ? t : null; } };
+  has(g, { hud, triggers: { offered: null }, heat: { canYield: () => false }, inputLocked: () => false, getOffHint: nothing, travelNow: () => null, interact: () => { did.push('talked'); return true; }, economy: null, curio: null, choice: null, c: { heroControls: null } });
+  const cl = { add: nothing, remove: nothing, toggle: nothing, contains: () => false }, w = { current: 'fists', drawn: false, melee: true, bowReady: false };
+  has(h, { game: g, weapons: w, mount: { riding: false, driving: false, horseNear: () => false, chariotNear: () => false }, bear: { on: false }, acts: { contextFirst: () => null, contextLast: () => null, doContext: () => false, wheel: { open: false }, layout: nothing }, state: { pos: pos(0, 0), yaw: 0, camYaw: 0 }, carry: { held: null, nearest: () => null }, moves: { swim: false, crouch: false }, bow: { aiming: false }, melee: { foes: () => [] }, satchel: { quick: [], count: () => 0 }, wheelOpen: false, ctxNow: 'foot', w: (k) => k });
+  const social = has(Object.create(Social.prototype), { h, menu: null, nearest: () => null }), rides = has(Object.create(Rides.prototype), { h, off: false, list: kind ? [{ kind, x: { pos: pos(...at) } }] : [], take: () => { did.push('took it'); return true; } }); has(h, { social, rides }); rides.init();
+  const act = h.contextNow(); g.updatePrompt(); const ui = has(Object.create(Controls.prototype), { h, set: null, touch: { classList: cl }, t: (k) => k, subZone: nothing, patraBtn: () => null, placeRound: nothing, placeButtons(L) { ui.word = L.context && L.context[2]; }, btn: { more: { classList: cl, setAttribute: nothing } }, lastKey: '' });
+  ui.layout(act, null); h.doContext(); return `${ui.word}, a tap: ${did.join(' and ') || 'nothing'}`;
+}
 const json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f), 'utf8')), LOC = new Map(json('locations.json').locations.map((l) => [l.id, l])), POI = new Map(), none = () => {};
 for (const r of json('regions.json').regions) for (const p of [...(r.poi || []), ...(r.settlements || [])]) POI.set(p.id, { x: p.pos_km[0], y: p.pos_km[1] });
 const place = (id, n = 0) => { const l = LOC.get(id); if (!l || n > 6) return POI.get(id) || null; const a = l.at || {}, own = l.pos_km ? { x: l.pos_km[0], y: l.pos_km[1] } : place(a.location ?? a.poi ?? a.settlement, n + 1), o = l.offset_m || [0, 0]; return own && { x: own.x + o[0] / 1000, y: own.y + o[1] / 1000 }; };
@@ -55,7 +73,7 @@ function enter(m, st, way) {
   }
   return W;
 }
-const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0;
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
   for (const st of m.stages) for (const g of st.objectives || []) if (TALK.has(g.type) && (!ONLY.length || ONLY.includes(`${m.id}/${st.id}`))) for (const way of ways(m, st.id)) {
@@ -73,11 +91,18 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     const offers = () => { const b = W.game.nearestTalkable(); return b && b.id; };
     if (process.env.LIST) console.log(`     ${at}: ${how}`);
     if (offers() !== n.id) { no(`no Talk button: he ${how}`); continue; }
+    // a cart or a horse of the land behind him or at his side: the big button of a phone is still this talk
+    const alone = bigButton(W.game, null); if (!/, a tap: talked$/.test(alone)) no(`the big button: ${alone}`);
+    for (const [kind, at2] of [['cart', [0, -3]], ['cart', [2.2, 2]], ['pack', [0, -2]], ['war', [-1.5, 1]]]) { const b = bigButton(W.game, kind, at2); buttons++; if (b !== alone) no(`with a ${kind} in reach the big button is "${b}", without it "${alone}"`); }
     W.npcs.set('other', { id: 'other', npcId: 'npc_x_somebody', model: 'villager', loaded: true, hp: 100, at: { x: W.hero.x, y: W.hero.y + 0.0008 }, get pos() { return f0(this.at); } });
     if (offers() !== n.id) no('somebody who stands a metre nearer takes the button');
   }
 }
+// nobody there whom a goal wants: he takes it as before
+{ const W = world({ id: 'nobody', stages: [] }); for (const [kind, at, says] of [['cart', [0, -3], 'take_cart'], ['cart', [0, 2], 'take_cart'], ['pack', [0, -2], 'take_horse'], ['war', [1, 1], 'take_horse']]) { const b = bigButton(W.game, kind, at); if (b !== `${says}, a tap: took it`) bad.set(`a ${kind} and nobody to talk to`, `the big button is "${b}"`); }
+  const far = bigButton(W.game, 'cart', [0, -5]); if (/took it/.test(far)) bad.set('a cart 5 m off', `the big button is "${far}"`); }
+fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
 const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${own} begin by themselves or are with people of the town`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
