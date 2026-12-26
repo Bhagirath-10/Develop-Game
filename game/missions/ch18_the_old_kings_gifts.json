@@ -274,7 +274,7 @@
           },
           "target": "obj_gift_carts",
           "location": "loc_ganga_rites_meadow",
-          "radius_m": 8,
+          "radius_m": 10,
           "params": {
             "cut_to_m": 183
           }
