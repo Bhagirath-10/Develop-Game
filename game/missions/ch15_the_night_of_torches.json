@@ -158,8 +158,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.dark_attack",
-            "en": "Warriors come out of the dark at the torches. Stop them (4).",
-            "hi": "योद्धा अँधेरे से मशालों की ओर आते हैं। उन्हें रोको (4)।"
+            "en": "Stop the warriors who come out of the dark at the torches (4).",
+            "hi": "अँधेरे से मशालों की ओर आते योद्धाओं को रोको (4)।"
           },
           "target": "night_raiders",
           "count": 4
