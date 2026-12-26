@@ -243,6 +243,20 @@
       ],
       "objectives": [
         {
+          "id": "wood_thieves_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch17_water_for_karna.o.wood_thieves_foes",
+            "en": "Guard Karna's body: chase off the wood thieves (2).",
+            "hi": "कर्ण के शरीर की रक्षा करो: लकड़ी चोरों को भगाओ (2)।"
+          },
+          "target": "obj_wood_thieves",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        },
+        {
           "id": "wood_thieves_hold",
           "type": "defend",
           "hud": {
@@ -253,21 +267,8 @@
           "location": "loc_karna_fall",
           "radius_m": 30,
           "params": {
+            "until_objective": "wood_thieves_foes",
             "seconds": 30
-          }
-        },
-        {
-          "id": "wood_thieves_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch17_water_for_karna.o.wood_thieves_foes",
-            "en": "Chase off the wood thieves (2).",
-            "hi": "लकड़ी चोरों को भगाओ (2)।"
-          },
-          "target": "obj_wood_thieves",
-          "count": 2,
-          "params": {
-            "nonlethal": true
           }
         }
       ],

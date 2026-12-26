@@ -418,6 +418,21 @@
           }
         },
         {
+          "id": "hired",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.hired",
+            "en": "Guard the ropes: drive Kanaka's men off the bank (8). Do not strike a man who drops his knife.",
+            "hi": "रस्सियाँ बचाओ: कनक के आदमियों को किनारे से भगाओ (8)। जो चाकू फेंक दे, उसे मत मारो।"
+          },
+          "target": "npc_x_hired_ferryhand",
+          "count": 8,
+          "params": {
+            "mercy_allowed": true,
+            "kill_counter": "killed_on_kuru_soil"
+          }
+        },
+        {
           "id": "ropes",
           "type": "defend",
           "hud": {
@@ -427,24 +442,10 @@
           },
           "target": "obj_ferry_ropes",
           "params": {
+            "until_objective": "hired",
             "left_m": 25,
             "seconds": 90,
             "cut_counter": "ropes_cut"
-          }
-        },
-        {
-          "id": "hired",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch13_deed_envoys_road.o.hired",
-            "en": "Men who throw down their knives are not to be struck. Drive the hired men off the bank (8).",
-            "hi": "जो चाकू फेंक दें, उन्हें मारना नहीं। भाड़े के आदमियों को किनारे से भगाओ (8)।"
-          },
-          "target": "npc_x_hired_ferryhand",
-          "count": 8,
-          "params": {
-            "mercy_allowed": true,
-            "kill_counter": "killed_on_kuru_soil"
           }
         },
         {

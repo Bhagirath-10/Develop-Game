@@ -66,6 +66,9 @@ const LEFT = {
   'ch17_the_last_chariot/strippers/strippers_hold': fight,
   'side_w_nishada_boy/brawl/keep_boy_back': fight,
   'ch14_the_first_morning_k/clash/hold_line': fight,
+  'ch13_deed_envoys_road/ferry_bank/ropes': fight,
+  'ch17_water_for_karna/wood_thieves/wood_thieves_hold': fight,
+  'ch18_the_old_kings_gifts/grabbers/grabbers_hold': fight,
 };
 const near = 'it counts only once he has been there, and the goal before it brings him there', there = 'the fight before it is at that very place, and honest plays win the medal', stays = 'who is led keeps to him and does not go ahead while he does the goal before', told = 'the fight before it tells him itself what he guards ("Guard the last cart: ..."), so he is not to leave it from the first second';
 const FAIR = {

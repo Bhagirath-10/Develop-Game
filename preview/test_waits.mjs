@@ -46,8 +46,7 @@ const ENDS = 20, CLOCK = {
   'ch15_the_elephant_screen_p/elephant/survive_charge': 'the elephant is no foe of the fight, he rages on',
 };
 // (won as they are now: the fight goes on for nearly the whole time)
-const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field', 'ch13_deed_envoys_road/ferry_bank/ropes', 'ch17_water_for_karna/wood_thieves/wood_thieves_hold',
-  'ch18_the_old_kings_gifts/grabbers/grabbers_hold']);
+const FIRST_PLAY = new Set(['ch02_crowd_guard/mace_bout/hold_field']);
 const byClock = new Set(); let ended = 0; function endsWithFight(m, st, o, s) {
   if (!TIMED.test(o.type) || o.optional) return; const P = (x, k) => (x.params || {})[k], at = `${m.id}/${st.id}/${o.id}`, u = P(o, 'until_objective'), all = st.objectives || [];
   if (u && o.type !== 'defend') fail(`${at}: ${o.type} does not read until_objective, only defend does`); if (u && !all.some((x) => x !== o && x.id === u)) fail(`${at}: until_objective "${u}" is no goal of its stage`);

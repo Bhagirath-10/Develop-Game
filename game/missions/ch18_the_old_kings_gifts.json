@@ -337,6 +337,20 @@
       ],
       "objectives": [
         {
+          "id": "grabbers_foes",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch18_the_old_kings_gifts.o.grabbers_foes",
+            "en": "Guard the gift carts: send the grabbers off (2).",
+            "hi": "उपहार-गाड़ियों की रक्षा करो: छीनने वालों को भगाओ (2)।"
+          },
+          "target": "obj_gift_grabbers",
+          "count": 2,
+          "params": {
+            "nonlethal": true
+          }
+        },
+        {
           "id": "grabbers_hold",
           "type": "defend",
           "hud": {
@@ -347,21 +361,8 @@
           "location": "loc_ganga_rites_meadow",
           "radius_m": 30,
           "params": {
+            "until_objective": "grabbers_foes",
             "seconds": 30
-          }
-        },
-        {
-          "id": "grabbers_foes",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch18_the_old_kings_gifts.o.grabbers_foes",
-            "en": "Send the grabbers off (2).",
-            "hi": "छीनने वालों को भगाओ (2)।"
-          },
-          "target": "obj_gift_grabbers",
-          "count": 2,
-          "params": {
-            "nonlethal": true
           }
         }
       ],
