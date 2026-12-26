@@ -231,6 +231,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 4 },
+        { "do": "despawn", "id": "obj_weak_king" },
         { "do": "spawn_prop", "id": "obj_kings_cart", "model": "covered_cart_two_horse", "location": "loc_girivraja_stable_yard" },
         {
           "do": "show_hint",
