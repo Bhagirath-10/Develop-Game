@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-1-1-1800-ch01_ekalavya-0-c",
+   "file": "test_side_late.mjs",
+   "env": {
+    "FIRST_PACK": "1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "PLAYS": "ch01_ekalavya:0:chapter=1/ch01_iron_for_the_smith:0:chapter=1"
+   }
+  }
+ ]
+}

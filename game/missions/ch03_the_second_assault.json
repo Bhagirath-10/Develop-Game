@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch03_the_second_assault.summary",
-    "en": "Now the sons of Pandu go in. March behind Bhima to the gate, hold the spear line when Satyajit's chariots come, see Drupada taken, and keep the levy's hands off the city that surrendered.",
-    "hi": "अब पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलो, सत्यजित के रथ आएँ तो भालों की पंक्ति थामो, द्रुपद को पकड़े जाते देखो, और हार मान चुके नगर पर दल के हाथ मत उठने दो।"
+    "en": "The sons of Pandu go in. Follow Bhima to the gate and hold the line.",
+    "hi": "पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलिए और पंक्ति थामिए।"
   },
   "chapter": 3,
   "kingdom": "kuru",
@@ -74,7 +74,14 @@
     "hurt_princes": { "key": "m.ch03_the_second_assault.tip.hurt_princes", "en": "Strike only enemy soldiers.", "hi": "केवल शत्रु सैनिकों पर वार करें।" },
     "fled": { "key": "m.ch03_the_second_assault.tip.fled", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
     "died": { "key": "m.ch03_the_second_assault.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "kshema_down": { "key": "m.ch03_the_second_assault.tip.kshema_down", "en": "Fight beside Kshema.", "hi": "क्षेम के साथ लड़ें।" }
+    "kshema_down": { "key": "m.ch03_the_second_assault.tip.kshema_down", "en": "Fight beside Kshema.", "hi": "क्षेम के साथ लड़ें।" },
+    "gate_barred": {
+      "key": "m.ch03_the_second_assault.tip.gate_barred",
+      "en": "Stay with Bhima. Fight at the gate, fast.",
+      "hi": "भीम के साथ रहो। द्वार पर जल्दी लड़ो।"
+    },
+    "kshema_down_flank": { "key": "m.ch03_the_second_assault.tip.kshema_down_flank", "en": "Turn to the left. Keep Kshema near.", "hi": "बाएँ मुड़ो। क्षेम को पास रखो।" },
+    "killed_own": { "key": "m.ch03_the_second_assault.tip.killed_own", "en": "Fists and the spear butt only.", "hi": "केवल मुक्के और भाले का कुंदा।" }
   },
   "replay": { "allowed": true},
   "start_stage": "orders",
@@ -88,49 +95,49 @@
           "id": "arjuna",
           "npc": "npc_arjuna",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_lord"
         },
         {
           "do": "spawn_npc",
           "id": "bhima",
           "npc": "npc_bhima",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_left"
         },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
           "npc": "npc_yudhishthira",
           "model": "prince",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_right"
         },
         {
           "do": "spawn_npc",
           "id": "nakula",
           "npc": "npc_nakula",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_left"
         },
         {
           "do": "spawn_npc",
           "id": "sahadeva",
           "npc": "npc_sahadeva",
           "model": "prince_armoured",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_edge"
         },
         {
           "do": "spawn_npc",
           "id": "bhadra",
           "npc": "npc_o_bhadra",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_far_right"
         },
         {
           "do": "spawn_npc",
           "id": "kshema",
           "npc": "npc_o_kshema",
           "model": "guard",
-          "location": "loc_levy_camp"
+          "location": "loc_levy_camp_near_right"
         },
         {
           "do": "play_cutscene",
@@ -158,6 +165,7 @@
       "id": "the_gate",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
         {
           "do": "set_npc_task",
           "id": "bhima",
@@ -179,6 +187,11 @@
           "do": "set_npc_task",
           "id": "gate_guards",
           "task": "fight_player"
+        },
+        { "do": "start_timer", "timer": "gate_barred", "seconds": 210 },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch03s.bar", "en": "Clear the gate before the bar falls.", "hi": "अर्गला गिरने से पहले द्वार साफ़ कीजिए।" }
         }
       ],
       "objectives": [
@@ -194,12 +207,13 @@
           "location": "loc_kampilya_gate",
           "radius_m": 15,
           "params": {
+            "cut_to_m": 140,
             "max_gap_m": 35
           }
         },
         {
           "id": "clear_gate",
-          "type": "defeat",
+          "type": "defeat", "params": {"rule_counter": "unfair_blows"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.clear_gate",
             "en": "Clear the gatehouse with the levy (6).",
@@ -221,9 +235,15 @@
             "en": "Kshema fell at the gate.",
             "hi": "क्षेम फाटक पर गिर पड़ा।"
           }
+        },
+        {
+          "id": "gate_barred",
+          "when": { "type": "timer_expired", "timer": "gate_barred" },
+          "reason": { "key": "m.ch03s.f.barred", "en": "They dropped the bar. The gate is shut.", "hi": "अर्गला गिर गई। द्वार बंद हो गया।" }
         }
       ],
-      "next": "hold_the_line"
+      "next": "hold_the_line",
+      "on_exit": [ { "do": "stop_timer", "timer": "gate_barred" } ]
     },
     {
       "id": "hold_the_line",
@@ -256,24 +276,61 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_the_second_assault.brace",
-            "en": "Brace your spear (aim + block) when a chariot comes. Do not strike the horses or the drivers: it is not fair war.",
-            "hi": "रथ आए तो भाला जमाओ (निशाना + बचाव)। घोड़ों या सारथियों पर वार मत करो: यह धर्मयुद्ध नहीं है।"
+            "en": "Chariot! Aim and block. Spare the horses.",
+            "hi": "रथ! निशाना और बचाव। घोड़ों को छोड़िए।"
           }
         }
       ],
       "objectives": [
         {
           "id": "hold",
-          "type": "defend",
+          "type": "defend", "params": {"rule_counter": "unfair_blows", "left_m": 40, "left_flag": "ch03.left_the_line", "start_at": "loc_kampilya_streets"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.hold",
-            "en": "Hold the spear line in the street until Arjuna's chariot comes through.",
-            "hi": "अर्जुन का रथ आने तक गली में भालों की पंक्ति थामो।"
+            "en": "Hold the line until Arjuna comes",
+            "hi": "अर्जुन के आने तक पंक्ति थामिए"
           },
           "target": "obj_levy_line",
           "time_limit_s": 90,
           "location": "loc_kampilya_streets",
           "radius_m": 25
+        }
+      ],
+      "next": "the_flank"
+    },
+    {
+      "id": "the_flank",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "flank_1", "npc": "npc_x_spearman_white", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "spawn_npc", "id": "flank_2", "npc": "npc_x_spearman_old", "model": "panchala_guard", "location": "loc_kampilya_well" },
+        { "do": "spawn_npc", "id": "flank_3", "npc": "npc_x_spearman_tall", "model": "panchala_guard", "location": "loc_kampilya_market" },
+        { "do": "set_npc_task", "id": "flank_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "flank_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "flank_3", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_flank" }
+      ],
+      "objectives": [
+        {
+          "id": "turn_flank",
+          "type": "defeat", "params": {"rule_counter": "unfair_blows"},
+          "hud": { "key": "m.ch03s.o.flank", "en": "Spearmen from the market! Turn them (3)", "hi": "बाज़ार से भालेबाज़! मोड़िए (3)" },
+          "target": "obj_flank",
+          "count": 3
+        },
+        {
+          "id": "keep_line",
+          "type": "defend",
+          "hud": { "key": "m.ch03s.o.keep_line", "en": "Keep the levy line whole", "hi": "दल की पंक्ति बनाए रखो" },
+          "target": "obj_levy_line",
+          "time_limit_s": 45
+        }
+      ],
+      "fail": [
+        {
+          "id": "kshema_down_flank",
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch03s.f.kshema2", "en": "Kshema fell in the street.", "hi": "क्षेम गली में गिर पड़ा।" }
         }
       ],
       "next": "drupada_taken"
@@ -351,6 +408,39 @@
           "radius_m": 12
         }
       ],
+      "next": [ { "if": { "type": "flag", "flag": "ch03.stopped_loot", "equals": true }, "goto": "stop_looters" }, { "goto": "pass" } ]
+    },
+    {
+      "id": "stop_looters",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "looter_1", "npc": "npc_x_levy_gopa", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "spawn_npc", "id": "looter_2", "npc": "npc_x_levy_ugra", "model": "soldier", "location": "loc_kampilya_streets" },
+        { "do": "set_npc_task", "id": "looter_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "looter_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_looters" }
+      ],
+      "objectives": [
+        {
+          "id": "stop_them",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03s.o.looters",
+            "en": "Stop the two looters, no blades",
+            "hi": "दो लुटेरों को रोकिए, बिना शस्त्र"
+          },
+          "target": "obj_looter",
+          "count": 2,
+          "params": { "non_lethal": true, "fists": "mine", "weapons_allowed": ["spear"] }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_own",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_levy_gopa" }, { "type": "npc_dead", "npc": "npc_x_levy_ugra" } ] },
+          "reason": { "key": "m.ch03s.f.own", "en": "You killed a man of your own levy.", "hi": "तुमने अपने ही दल का आदमी मार डाला।" }
+        }
+      ],
       "next": "pass"
     }
   ],
@@ -388,8 +478,8 @@
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.hurt_princes",
-        "en": "You raised your spear against a prince or a captive king.",
-        "hi": "तुमने किसी राजकुमार या बंदी राजा पर भाला उठाया।"
+        "en": "You struck a prince or a captive king.",
+        "hi": "आपने राजकुमार या बंदी राजा पर वार किया।"
       }
     },
     {
@@ -427,14 +517,24 @@
     {
       "id": "c_order",
       "kind": "cutscene",
+      "hero_at": "loc_levy_camp_hero",
       "lines": [
         {
           "speaker": "npc_arjuna",
           "mood": "calm",
           "text": {
             "key": "d.ch03_the_second_assault.c_order.1",
-            "en": "The sons of Dhritarashtra have tried. Now we go. Elder brother, stay here with the teacher. You will not fight today.",
-            "hi": "धृतराष्ट्र के पुत्रों ने प्रयास कर लिया। अब हम चलेंगे। बड़े भैया, आप यहीं गुरुदेव के साथ रहिए। आज आप युद्ध नहीं करेंगे।"
+            "en": "The sons of Dhritarashtra have tried. Now we go.",
+            "hi": "धृतराष्ट्र के पुत्रों ने प्रयास कर लिया। अब हम चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.1b",
+            "en": "Elder brother, stay here with the teacher. You will not fight today.",
+            "hi": "बड़े भैया, आप यहीं गुरुदेव के साथ रहिए। आज आप युद्ध नहीं करेंगे।"
           }
         },
         {
@@ -469,8 +569,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_the_second_assault.c_order.5",
-            "en": "Levy! You heard the prince. We follow Bhima to the gate. Spears low, shields up.",
-            "hi": "दल! राजकुमार की बात सुनी। हम भीम के पीछे द्वार तक चलेंगे। भाले नीचे, ढाल ऊपर।"
+            "en": "Levy! You heard the prince. We follow Bhima to the gate.",
+            "hi": "दल! राजकुमार की बात सुनी। हम भीम के पीछे द्वार तक चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.5b",
+            "en": "Spears low, shields up.",
+            "hi": "भाले नीचे, ढाल ऊपर।"
           }
         },
         {
@@ -590,8 +699,17 @@
           "mood": "stern",
           "text": {
             "key": "d.ch03_the_second_assault.c_capture.6",
-            "en": "Stop, Bhima! The king of Panchala is kin to the Kurus. We came for the teacher's fee, not for his people. Spare his army.",
-            "hi": "रुको, भीम! पांचालराज कुरुओं के संबंधी हैं। हम गुरु की दक्षिणा लेने आए हैं, उनकी प्रजा को मारने नहीं। उनकी सेना को छोड़ दो।"
+            "en": "Stop, Bhima! The king of Panchala is kin to the Kurus.",
+            "hi": "रुको, भीम! पांचालराज कुरुओं के संबंधी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.6b",
+            "en": "We came for the teacher's fee, not for his people. Spare his army.",
+            "hi": "हम गुरु की दक्षिणा लेने आए हैं, उनकी प्रजा को मारने नहीं। उनकी सेना को छोड़ दो।"
           }
         },
         {
@@ -614,8 +732,17 @@
           "mood": "amused",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.1",
-            "en": "This house is empty. The owners ran. There is a gold neck-piece in the chest. Nobody will miss it.",
-            "hi": "यह घर खाली है। मालिक भाग गए। संदूक में सोने का निष्क है। किसी को पता नहीं चलेगा।"
+            "en": "This house is empty. The owners ran.",
+            "hi": "यह घर खाली है। मालिक भाग गए।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.1b",
+            "en": "There is a gold neck-piece in the chest. Nobody will miss it.",
+            "hi": "संदूक में सोने का निष्क है। किसी को पता नहीं चलेगा।"
           }
         },
         {
@@ -623,8 +750,17 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.2",
-            "en": "That is my mother's house. Take what you want. Only do not burn it.",
-            "hi": "यह मेरी माँ का घर है। जो चाहो ले लो। बस इसे जलाना मत।"
+            "en": "That is my mother's house. Take what you want.",
+            "hi": "यह मेरी माँ का घर है। जो चाहो ले लो।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.2b",
+            "en": "Only do not burn it.",
+            "hi": "बस इसे जलाना मत।"
           }
         },
         {
@@ -642,8 +778,8 @@
           "id": "stop",
           "text": {
             "key": "d.ch03_the_second_assault.c_loot.choice.stop",
-            "en": "Put it back, Kshema. Arjuna said spare his people. That means their houses too.",
-            "hi": "वापस रख दो, क्षेम। अर्जुन ने कहा प्रजा को छोड़ दो। उसका अर्थ उनके घर भी है।"
+            "en": "Put it back, Kshema. Arjuna said, spare his people. Their houses too.",
+            "hi": "वापस रख दो, क्षेम। अर्जुन ने कहा प्रजा को छोड़ दो। उनके घर भी।"
           },
           "effects": [
             {
@@ -706,7 +842,7 @@
         },
         {
           "id": "take_all",
-          "text": { "key": "d.ch03_the_second_assault.c_loot.choice.take_all", "en": "All of it. The chest, and the armlet on this spearman too. He will not need it where he is going.", "hi": "सब कुछ। संदूक भी, और इस भालाधारी का बाजूबंद भी। जहाँ वह जा रहा है, वहाँ उसे इसकी ज़रूरत नहीं।" },
+          "text": { "key": "d.ch03_the_second_assault.c_loot.choice.take_all", "en": "All of it. The chest, and this dead man's armlet too.", "hi": "सब कुछ। संदूक भी, और इस मरे हुए का बाजूबंद भी।" },
           "requires": { "type": "dharma_at_most", "value": -21 },
           "effects": [ { "do": "add_dharma", "amount": -8 }, { "do": "add_nishka", "amount": 4 }, { "do": "set_flag", "flag": "ch03.looted", "value": true }, { "do": "set_flag", "flag": "ch03.stripped_spearman", "value": true }, {
                     "do": "unlock_mission",
@@ -715,10 +851,37 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch03_the_second_assault.prayaschitta.c_loot.take_all",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ]
+        }
+      ]
+    },
+    {
+      "id": "c_flank",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": { "key": "d.ch03s.flank.1", "en": "Spears on our left! From the market!", "hi": "बाएँ भाले! बाज़ार की ओर से!" }
+        }
+      ]
+    },
+    {
+      "id": "c_looters",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_levy_gopa",
+          "mood": "amused",
+          "text": { "key": "d.ch03s.looters.1", "en": "The city gave up. Its houses are ours.", "hi": "नगर हार गया। इसके घर हमारे हैं।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": { "key": "d.ch03s.looters.2", "en": "The prince said spare them. Put it down.", "hi": "राजकुमार ने कहा छोड़ दो। नीचे रखो।" }
         }
       ]
     }
@@ -728,37 +891,24 @@
       "id": "fast_line",
       "text": {
         "key": "m.ch03_the_second_assault.medal.line",
-        "en": "Hold the line without losing a man of the levy.",
-        "hi": "सेना का एक भी आदमी खोए बिना पंक्ति थामे रखो।"
+        "en": "Never leave the levy line in the street",
+        "hi": "गली में सेना की पंक्ति कभी न छोड़िए"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.levy_man_lost",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch03.left_the_line", "equals": true}]}
     },
     {
       "id": "clean_war",
       "text": {
         "key": "m.ch03_the_second_assault.medal.clean",
-        "en": "Strike no driver, horse or fleeing man.",
-        "hi": "किसी सारथी, घोड़े या भागते आदमी पर वार मत करो।"
+        "en": "Strike no bystander and no fallen or fleeing man.",
+        "hi": "किसी राहगीर, गिरे या भागते आदमी को न मारो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.unfair_blow",
-            "equals": true
-          }
-        ]
-      }
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "unfair_blows", "value": 1}]}
+    },
+    {
+      "id": "stopped_looters",
+      "text": { "key": "m.ch03s.medal.looters", "en": "Stop the levy men from looting", "hi": "दल के लोगों को लूट से रोको" },
+      "check": { "type": "objective_done", "objective": "stop_them" }
     }
   ],
   "rewards": {
@@ -864,6 +1014,7 @@
     {
       "kind": "design",
       "note": "The levy's spear line, Kshema, the wounded spearman and the loot choice are our own invention. Yudhishthira's line is our invention."
-    }
+    },
+    { "kind": "design", "note": "The command tent and what blocks the street of Kampilya are our invention." }
   ]
 }
