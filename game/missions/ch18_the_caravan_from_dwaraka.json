@@ -341,8 +341,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.vasanti_houses",
-            "en": "As Vasanti: lead the last women and children out before the tide (8).",
-            "hi": "वसंती के रूप में: ज्वार से पहले अंतिम स्त्रियों और बच्चों को निकालो (8)।"
+            "en": "Lead the last women and children out before the tide.",
+            "hi": "ज्वार से पहले अंतिम स्त्रियों और बच्चों को बाहर ले जाओ।"
           },
           "target": "npc_a_child",
           "count": 8,
@@ -399,8 +399,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.bhanu_cart",
-            "en": "As Bhanu: drive the lead cart along the shore road.",
-            "hi": "भानु के रूप में: तट-मार्ग पर अगली गाड़ी चलाओ।"
+            "en": "Drive the lead cart along the shore road.",
+            "hi": "तट-मार्ग पर सबसे आगे की गाड़ी चलाओ।"
           },
           "location": "loc_dwaraka_west_arrival",
           "radius_m": 30,
