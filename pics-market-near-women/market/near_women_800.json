@@ -1,0 +1,1150 @@
+{
+ "parts": [
+  "near",
+  "women"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "near 1: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 1: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 2: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 2: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near 3: the nearest are full people",
+   "ok": true,
+   "detail": {
+    "full": 2,
+    "pool": 5
+   }
+  },
+  {
+   "name": "near 3: and still ones again when he has gone on",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "near: in every pose, the head turned, the still one stands as the full one",
+   "ok": true,
+   "detail": {
+    "poses": 36,
+    "worst": {
+     "off": [
+      0.001,
+      0.042,
+      0.013
+     ],
+     "id": 8,
+     "body": "b_townswoman_1",
+     "pose": [
+      "tl0",
+      "tl1",
+      0
+     ],
+     "bone": "DEF-spine006",
+     "at": [
+      1.41,
+      0.28,
+      0
+     ]
+    },
+    "hand": 0.012,
+    "rest": 0.042,
+    "mean": 0.013
+   }
+  },
+  {
+   "name": "near: the check sees forearms that swing with the head",
+   "ok": true,
+   "detail": {
+    "worst": {
+     "off": [
+      0.336,
+      0.022,
+      0.019
+     ],
+     "id": 8,
+     "body": "b_townswoman_1",
+     "pose": [
+      "tw0",
+      "tw1",
+      1
+     ],
+     "bone": "DEF-forearmR",
+     "at": [
+      1.34,
+      0.24,
+      -0.28
+     ]
+    },
+    "rest": 0.037,
+    "mean": 0.019
+   }
+  },
+  {
+   "name": "near: the same place, turn, colours and pose as before",
+   "ok": true,
+   "detail": [
+    [
+     "tt0",
+     "tt1",
+     0,
+     0,
+     0,
+     0.002,
+     0.001,
+     0.003
+    ],
+    [
+     "tt0",
+     "tt1",
+     0.06,
+     0,
+     0,
+     0.002,
+     0.01,
+     0.027
+    ],
+    [
+     "th0",
+     "th1",
+     0.11,
+     0,
+     0,
+     0.002,
+     0.008,
+     0.023
+    ],
+    [
+     "t0",
+     "t1",
+     0,
+     0,
+     0,
+     0.002,
+     0.008,
+     0.022
+    ],
+    [
+     "st0",
+     "st1",
+     0.29,
+     0,
+     0,
+     0.002,
+     0.006,
+     0.021
+    ],
+    [
+     "tf0",
+     "tf1",
+     0.09,
+     0,
+     0,
+     0.002,
+     0.013,
+     0.037
+    ]
+   ]
+  },
+  {
+   "name": "near: the worst pair is really drawn, still and full (hand)",
+   "ok": true,
+   "detail": {
+    "off_m": 0.163,
+    "at_m": 3.5,
+    "points": {
+     "still": 6368,
+     "full": 6496,
+     "differ": 4344
+    },
+    "id": 72,
+    "does": "tl",
+    "role": "buyer",
+    "from": "tl1",
+    "to": "tp0",
+    "k": 0.99,
+    "body": "b_townswoman_1",
+    "where": "Human.body",
+    "bone": "DEF-f_ring03L",
+    "hand": 0.163,
+    "rest": 0.152,
+    "mean": 0.073,
+    "most": 0.163,
+    "colour": 0.002,
+    "at": [
+     0.69,
+     0.24,
+     0.15
+    ],
+    "place": 0,
+    "turn": 0
+   }
+  },
+  {
+   "name": "near: the worst pair is really drawn, still and full (rest)",
+   "ok": true,
+   "detail": {
+    "off_m": 0.152,
+    "at_m": 3.5,
+    "points": {
+     "still": 6349,
+     "full": 6388,
+     "differ": 4039
+    },
+    "id": 72,
+    "does": "tl",
+    "role": "buyer",
+    "from": "tl1",
+    "to": "tp0",
+    "k": 0.99,
+    "body": "b_townswoman_1",
+    "where": "hair_cap_plain",
+    "bone": "DEF-spine006",
+    "hand": 0.163,
+    "rest": 0.152,
+    "mean": 0.073,
+    "most": 0.163,
+    "colour": 0.002,
+    "at": [
+     1.59,
+     0.3,
+     0.08
+    ],
+    "place": 0,
+    "turn": 0
+   }
+  },
+  {
+   "name": "near: changed well before he is there, or so that nobody can see it",
+   "ok": true,
+   "detail": {
+    "changes": 3,
+    "near": 0,
+    "seen": []
+   }
+  },
+  {
+   "name": "near: the check sees a spoiled one (turn)",
+   "ok": true,
+   "detail": {
+    "id": 90,
+    "does": "t",
+    "role": "seller",
+    "from": "t0",
+    "to": "tw0",
+    "k": 0.01,
+    "body": "b_townswoman_1",
+    "where": "Dhoti",
+    "bone": "skirt_front001",
+    "hand": 0.192,
+    "rest": 0.269,
+    "mean": 0.103,
+    "most": 0.269,
+    "colour": 0.002,
+    "at": [
+     0.1,
+     0.1,
+     0.38
+    ],
+    "place": 0,
+    "turn": 0.35
+   }
+  },
+  {
+   "name": "near: the check sees a spoiled one (colour)",
+   "ok": true,
+   "detail": {
+    "id": 91,
+    "does": "tw",
+    "role": "seller",
+    "from": "tw0",
+    "to": "tw1",
+    "k": 1,
+    "body": "b_townsman_1",
+    "where": "Dhoti",
+    "bone": "skirt_front001",
+    "hand": 0.018,
+    "rest": 0.022,
+    "mean": 0.01,
+    "most": 0.022,
+    "colour": 0.304,
+    "at": [
+     0.37,
+     0.24,
+     0.01
+    ],
+    "place": 0,
+    "turn": 0
+   }
+  },
+  {
+   "name": "near: there was one to spoil",
+   "ok": true
+  },
+  {
+   "name": "women: every skirt and dhoti is closed all round in every list of triangles",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_porter",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townsman_old",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_padati_1",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_townswoman_2",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_village_woman",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_maid",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "o_shona",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "o_w_cowherd_widow",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "p_vasanti",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "b_girl",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    [
+     "town_sweeper_kamla",
+     [
+      300,
+      0
+     ],
+     [
+      108,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      24,
+      0
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: chest and back are cloth, from before and from behind, in every list",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      7,
+      177
+     ],
+     [
+      0,
+      0,
+      6,
+      177
+     ]
+    ],
+    [
+     "b_townswoman_2",
+     [
+      0,
+      0,
+      0,
+      174
+     ],
+     [
+      0,
+      0,
+      0,
+      174
+     ],
+     [
+      0,
+      0,
+      0,
+      174
+     ],
+     [
+      0,
+      0,
+      6,
+      174
+     ],
+     [
+      0,
+      0,
+      6,
+      174
+     ]
+    ],
+    [
+     "b_village_woman",
+     [
+      0,
+      0,
+      0,
+      166
+     ],
+     [
+      0,
+      0,
+      0,
+      166
+     ],
+     [
+      0,
+      0,
+      0,
+      166
+     ],
+     [
+      0,
+      0,
+      0,
+      166
+     ],
+     [
+      0,
+      0,
+      0,
+      166
+     ]
+    ],
+    [
+     "b_maid",
+     [
+      0,
+      0,
+      0,
+      175
+     ],
+     [
+      0,
+      0,
+      0,
+      175
+     ],
+     [
+      0,
+      0,
+      0,
+      175
+     ],
+     [
+      0,
+      0,
+      0,
+      175
+     ],
+     [
+      0,
+      0,
+      0,
+      175
+     ]
+    ],
+    [
+     "o_shona",
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      0,
+      177
+     ],
+     [
+      0,
+      0,
+      3,
+      177
+     ],
+     [
+      0,
+      0,
+      3,
+      177
+     ]
+    ],
+    [
+     "o_w_cowherd_widow",
+     [
+      0,
+      0,
+      0,
+      182
+     ],
+     [
+      0,
+      0,
+      0,
+      182
+     ],
+     [
+      0,
+      0,
+      2,
+      182
+     ],
+     [
+      0,
+      0,
+      0,
+      182
+     ],
+     [
+      0,
+      0,
+      1,
+      182
+     ]
+    ],
+    [
+     "p_vasanti",
+     [
+      0,
+      0,
+      0,
+      172
+     ],
+     [
+      0,
+      0,
+      0,
+      172
+     ],
+     [
+      0,
+      0,
+      0,
+      172
+     ],
+     [
+      0,
+      0,
+      2,
+      172
+     ],
+     [
+      0,
+      0,
+      2,
+      172
+     ]
+    ],
+    [
+     "b_girl",
+     [
+      0,
+      0,
+      0,
+      135
+     ],
+     [
+      0,
+      0,
+      1,
+      135
+     ],
+     [
+      0,
+      0,
+      1,
+      135
+     ],
+     [
+      0,
+      0,
+      12,
+      135
+     ],
+     [
+      0,
+      0,
+      14,
+      135
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "women: the check sees the torn one (her shoulders come off the blouse in shapes 3 to 5; nobody in the street has her body)",
+   "ok": true,
+   "detail": [
+    "town_sweeper_kamla",
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     5
+    ],
+    [
+     0,
+     0,
+     52
+    ],
+    [
+     0,
+     0,
+     55
+    ],
+    [
+     8,
+     0,
+     55
+    ]
+   ]
+  },
+  {
+   "name": "women: every woman the street may bring was asked",
+   "ok": true,
+   "detail": {
+    "asked": [
+     "b_townswoman_1",
+     "b_townswoman_2",
+     "b_village_woman",
+     "b_maid",
+     "o_shona",
+     "o_w_cowherd_widow",
+     "p_vasanti",
+     "b_girl",
+     "town_sweeper_kamla"
+    ],
+    "triangles": {
+     "b_townswoman_1": [
+      1737,
+      754,
+      440,
+      215,
+      122
+     ],
+     "b_townsman_1": [
+      1831,
+      736,
+      396,
+      201,
+      97
+     ],
+     "b_porter": [
+      1671,
+      697,
+      375,
+      180,
+      100
+     ],
+     "b_townsman_old": [
+      1765,
+      739,
+      395,
+      202,
+      98
+     ],
+     "b_padati_1": [
+      1892,
+      758,
+      414,
+      198,
+      119
+     ],
+     "b_townswoman_2": [
+      1569,
+      694,
+      409,
+      203,
+      120
+     ],
+     "b_village_woman": [
+      1637,
+      695,
+      410,
+      217,
+      120
+     ],
+     "b_maid": [
+      1747,
+      756,
+      439,
+      215,
+      121
+     ],
+     "o_shona": [
+      1570,
+      691,
+      410,
+      215,
+      120
+     ],
+     "o_w_cowherd_widow": [
+      1666,
+      781,
+      457,
+      240,
+      121
+     ],
+     "p_vasanti": [
+      1751,
+      755,
+      437,
+      215,
+      122
+     ],
+     "b_girl": [
+      1642,
+      712,
+      419,
+      196,
+      119
+     ],
+     "town_sweeper_kamla": [
+      1779,
+      776,
+      457,
+      239,
+      121
+     ]
+    }
+   }
+  },
+  {
+   "name": "women: no look puts choli, skirt, sash or shoulder cloth away",
+   "ok": true,
+   "detail": {
+    "b_townswoman_1": {
+     "hair_0_cards": 134
+    },
+    "b_townswoman_2": {},
+    "b_village_woman": {},
+    "b_maid": {
+     "hair_0_cards": 127
+    },
+    "o_shona": {},
+    "o_w_cowherd_widow": {
+     "Veil": 74
+    },
+    "p_vasanti": {
+     "Seed": 200,
+     "hair_0_cards": 126
+    },
+    "b_girl": {
+     "hair_0_cards": 109
+    },
+    "town_sweeper_kamla": {
+     "Veil": 79
+    }
+   }
+  },
+  {
+   "name": "women: veil and mantle hang straight on every full body",
+   "ok": true,
+   "detail": [
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "veil",
+     0
+    ],
+    [
+     "b_townswoman_1",
+     "mantle",
+     0
+    ]
+   ]
+  },
+  {
+   "name": "women: six of them looked at, still and full",
+   "ok": true,
+   "detail": 36
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {}
+}
