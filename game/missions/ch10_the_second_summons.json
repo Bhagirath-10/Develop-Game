@@ -23,12 +23,13 @@
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
+    "too_late": {"key": "m.ch10_the_second_summons.tip.too_late", "en": "Drive faster on the open road. Slow down only among people.", "hi": "खुली सड़क पर और तेज़ चलाओ। सिर्फ़ लोगों के बीच धीरे चलो।"},
     "usher_down": {
       "key": "m.ch10_the_second_summons.tip.usher_down",
       "en": "Stand between the usher and the stones.",
       "hi": "हरकारे और पत्थरों के बीच खड़े रहो।"
     },
-    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Press when the wheel lines up.", "hi": "जब पहिया सीध में हो, तब दबाओ।" }
+    "hall_waits": { "key": "m.ch10_the_second_summons.tip.hall_waits", "en": "Hold to lift. Let go when the hub meets the axle.", "hi": "उठाने को दबाए रखो। नाभि धुरी से मिले तो छोड़ो।" }
   },
   "replay": { "allowed": true},
   "start_stage": "stable_yard",
@@ -84,8 +85,8 @@
           "do": "show_hint",
           "text": {
             "key": "hint.ch10_the_second_summons.crowd",
-            "en": "Half the city is walking after the Pandavas. Drive slowly among them and hurt nobody.",
-            "hi": "आधा नगर पांडवों के पीछे चल रहा है। उनके बीच से धीरे निकलो; किसी को चोट न लगे।"
+            "en": "Drive fast on the open road. Go slowly only among the people.",
+            "hi": "खुली सड़क पर रथ तेज़ दौड़ाओ। सिर्फ़ लोगों के बीच धीरे चलो।"
           }
         }
       ],
@@ -403,8 +404,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch10_the_second_summons.c_drive.1",
-            "en": "Look at them all. Half the city is walking after the Pandavas, weeping.",
-            "hi": "इन सबको देखो। आधा नगर रोता हुआ पांडवों के पीछे चल रहा है।"
+            "en": "Drive fast! Half the city is walking after the Pandavas, weeping.",
+            "hi": "तेज़ चलाओ! आधा नगर रोता हुआ पांडवों के पीछे चल रहा है।"
           }
         },
         {
