@@ -5,19 +5,26 @@
 // planned over the built tiles' walk grid (src/game/nav.js) a few ms at a time and planned again as the hero moves.
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
 import * as THREE from 'three';
-import { Nav } from '../game/nav.js';
+import { Nav, groundOf } from '../game/nav.js';
+import { TileWays } from '../game/ways_tile.js';
+import { LandNav } from '../game/nav_land.js';
+import { overTiles } from '../game/ways_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
+import { mapLand } from './mapland.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
 const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
 const REPLAN_MS = 1500, REPLAN_M = 10;     // the route is planned again after 1.5 s of moving, or 10 m
 const ARRIVED_M = 8;
+const MOST_MS = 2000;                      // a search that has worked this long ends without a way (20 s at 3 ms a picture, less with the time between them)
 let current = null;                         // the one radar (the pause map asks it for the route)
 
 export function gpsRoute() { return current ? current.route : null; }
+// was a way found (false: the line is only the direction, drawn dashed)
+export function gpsRouteOk() { return current ? !!current.routeOk : true; }
 // where the GPS goes now ({ x, y } km or null): the HUD's compass strip (hudmode.js)
 export function gpsTarget() { return current ? current.target : null; }
 export function heatCircle() { return current ? current.heatKm() : null; }
@@ -31,13 +38,13 @@ export class Radar {
     this.cv.style.borderRadius = '50%';
     // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
     this.painter = new TileMapPainter(o.world, o.manifest);
-    this.nav = new Nav(o.world);
+    this.nav = new Nav(o.world); this.landNav = new LandNav(o.world); this.felt = null;
     this.route = null; this.job = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
     this.R = R_WALK; this.speed = 0; this.last = null;
     this.heading = 0;                         // compass bearing of the camera (0 north, +pi/2 east)
     this.foes = []; this.foesT = 0;
-    this.drawMs = []; this.planMs = 0;
+    this.drawMs = []; this.planMs = 0; this.jobMs = 0;       // (the work of the search that runs, without the grids of the tiles)
     this._dir = new THREE.Vector3();
     current = this;
   }
@@ -48,6 +55,9 @@ export class Radar {
   targetKm() {
     const wp = this.o.waypoint && this.o.waypoint(); if (wp) return { x: wp.x, y: wp.y, kind: 'waypoint' };
     const g = this.game(); if (!g || !g.hud) return null;
+    // (the goal whose words and metres stand on the screen comes first.  A goal that waits for another one has the newest mark: the line of the
+    // night raid led away from the drain, to the healers' tents of the goal one may leave, while the metres beside the words grew)
+    const own = g.hud.metresOf && g.hud.metresOf(), at = own && blipSpec(own.kind).route === 1 && g.blipPos(own); if (at) return { x: at.x, y: at.y, kind: own.kind };
     let best = null, rank = 1e9;
     for (const b of g.hud.blips.values()) {
       const r = blipSpec(b.kind).route; if (r === undefined || r >= rank) continue;
@@ -61,6 +71,11 @@ export class Radar {
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
 
+  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second)
+  hurry(now) { this.picture(); if (this.job && !this.route) this.pump(now, 4); }
+  // how long after the last picture this one comes (a phone's radar is drawn on every third only: hurry counts the others)
+  picture() { const t = performance.now(); this.gapMs = t - (this.pictureAt ?? -1e9); this.pictureAt = t; return t; }
+
   // the route: planned again when the target moves, after 1.5 s or 10 m of the hero's moving; the plan runs a few ms
   // a call; between plans the route's start follows the hero and the points he has passed drop off
   pump(now, budgetMs, force = false) {
@@ -69,25 +84,29 @@ export class Radar {
     const P = this.planAt;
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
-    const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= (P.far ? 3 : 1) * REPLAN_M || (now - P.t >= (P.far ? 4 : 1) * REPLAN_MS && moved > 1.5) || !this.route);
+    // another goal: no line to the old one while the new one is looked for (one who walks on takes his line with him)
+    if (this.route && (tMoved > 30 || (tg.kind !== P.kind && !(tMoved < 6)))) this.route = null; P.kind = tg.kind;
+    // a town's walls came in, a story's place was set up: the line made without them ran straight at the wall, planned again at once
+    const built = groundOf(this.o.world), fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
-    if (this.job && moved > 50) this.job = null;
-    if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
-      this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now;
+    // (twice at most: on a galloping horse and a slow phone it never came to an end)
+    if (this.job && moved > 50 && (this.again = (this.again || 0) + 1) <= 2) this.job = null;
+    if (!this.job && (want || fresh) && (now - P.t > 400 || !(tMoved < 6) || force || fresh)) {
+      // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
+      const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
+      const lr = far ? land.route(me, tg) : null;
+      const open = land && !this.o.world.tileAt(me.x, me.y) && !this.o.world.tileAt(tg.x, tg.y);      // both on the open land: straight over it
+      const people = this.game() && this.game().sys && this.game().sys.ways, feel = people && people.planner.tiles && people.planner.tiles.open;
+      if (feel && (!this.felt || this.felt.open !== feel)) { this.felt = new TileWays(this.nav, feel, people.planner.tiles.wall); this.nav.far = true; }
+      P.far = !!(lr || open || (land && Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2));          // (no road helps: straight over the land and through the streets; the town's planner alone looks 1.3 km far and said "No road")
+      if (P.far) { this.job = this.overLand(lr || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }], { x: me.x, y: me.y }, feel ? this.felt : null); this.jobT = now; } else {       // (through the gates and streets of the places on the way: nav_land.js)
+        // (as the people go, ways_tile.js: out of a yard, a lane or a house whose cells are shut the way is felt; the plan
+        // alone failed there and the line was drawn straight through the houses)
+        this.job = (feel ? this.felt : this.nav).plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now; }
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
     }
-    if (this.job) {
-      const t0 = performance.now();
-      for (;;) {
-        const r = this.job.next();
-        if (r.done) {
-          this.job = null; this.planMs = this.nav.stats.lastMs;
-          this.route = r.value || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }];    // no way found: straight
-          this.routeOk = !!r.value; break;
-        }
-        if (performance.now() - t0 > budgetMs) break;
-      }
-    }
+    this.search(budgetMs, me, tg);
     // the route's start is the hero; points he has come near drop off
     const rt = this.route;
     if (rt && rt.length >= 2) {
@@ -95,6 +114,37 @@ export class Radar {
       while (rt.length > 2 && Math.hypot(rt[1].x - me.x, rt[1].y - me.y) * 1000 < 4) rt.splice(1, 1);
       const end = rt[rt.length - 1]; if (Math.hypot(end.x - tg.x, end.y - tg.y) * 1000 > 25) rt.push({ x: tg.x, y: tg.y });
     }
+  }
+  // a far way: by the land's roads, and what of it lies on built tiles through their streets (the road's line ran through the
+  // houses of a town until he was 1.2 km from the goal)
+  *overLand(line, me, tiles) { const p = yield* this.landNav.plan(line, me), o = {}; if (!p || !tiles) return p; const q = yield* overTiles(this.o.world, tiles, p, o); return o.shut ? null : q; }          // (shut in where he stands: no road)
+  // the search goes on for so many ms.  It always ends: with a way, or (none found, or MOST_MS of work without the grids) with none
+  search(ms, me = this.heroKm(), tg = this.target) {
+    if (!this.job || !tg) return; const t0 = performance.now(), S = this.nav.stats, b0 = S.buildMs; if (this.jobOf !== this.job) { this.jobOf = this.job; this.jobMs = 0; }
+    for (let end = null; ;) {
+      const r = this.job.next(), t = performance.now(); if (r.done) end = r; else if (this.jobMs + t - t0 - (S.buildMs - b0) > MOST_MS) end = { value: null };
+      if (end) { this.job = null; this.planMs = S.lastMs; this.route = end.value || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }]; this.routeOk = !!end.value; this.again = 0; break; }          // no way found: straight
+      if (t - t0 > ms) break;
+    }
+    this.jobMs += performance.now() - t0 - (S.buildMs - b0);
+  }
+  // the grid of the nearest loaded tile that has none yet, one slice; is there more to do?  (Made ahead, before there is a goal:
+  // a town tile is half a second's work, at 3 ms a picture the line came ten seconds late.)
+  ahead() {
+    const me = this.heroKm(); let best = null, least = 1.2; for (const e of this.o.world.tiles.values()) { if (!e.collider || (this.o.world.land && !e.cleared) || this.nav.grid(e).done) continue; const d = Math.hypot(e.tile.x + 0.5 - me.x, e.tile.y + 0.5 - me.y); if (d < least) { least = d; best = e; } }
+    if (best) this.nav.make(this.nav.grid(best), best); return !!best;
+  }
+  // time to spare?  The last picture came in time (30 a second), nobody fights him or looks for him, he does not ride or drive,
+  // and no piece of the land is coming in or being cleared
+  calm() {
+    const o = this.o, g = this.game(), mt = g && g.c && g.c.heroControls && g.c.heroControls.mount;
+    return this.gapMs < 36 && !this.foes.length && !(mt && (mt.riding || mt.driving)) && !(g && g.sys && g.sys.vehicle) && !(o.streaming && o.streaming()) && !(o.world.land && [...o.world.tiles.values()].some((e) => e.collider && !e.cleared));
+  }
+  // between two pictures, when there is time to spare: the search and the grids go on there too
+  idle() {
+    if (this.idleOn || typeof requestIdleCallback !== 'function' || !this.calm()) return; this.idleOn = true;
+    requestIdleCallback((dl) => { this.idleOn = false; if (!this.calm()) return; const ms = Math.min(12, dl.timeRemaining() - 1); if (ms <= 0.7) return; const t0 = performance.now();
+      if (this.job) this.search(ms); let more = !!this.job; while (!this.job && performance.now() - t0 < ms) if (!(more = this.ahead())) break; if (more) this.idle(); });
   }
   routeLengthM() { const r = this.route; if (!r) return 0; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y); return s * 1000; }
 
@@ -113,7 +163,7 @@ export class Radar {
   }
 
   draw(now = performance.now()) {
-    const t0 = performance.now();
+    const t0 = this.picture();
     const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast
@@ -131,7 +181,7 @@ export class Radar {
     // km -> canvas pixels, turned with the camera
     const S = (xKm, yKm, out) => { const u = (xKm * 1000 - mx) * k, v = -(yKm * 1000 - my) * k; out[0] = c + u * cs + v * sn; out[1] = c - u * sn + v * cs; return out; };
     const q = this._q || (this._q = [0, 0]);
-    this.pump(now, o.phone ? 3 : 5);
+    this.pump(now, o.phone ? 3 : 5); if (this.job || (this.warmT = (this.warmT || 0) + 1) % 30 === 0) this.idle();
     this.updateFoes(now);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -144,6 +194,7 @@ export class Radar {
     ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
     ctx.imageSmoothingEnabled = true;
     const reach = this.R * 1.5;
+    const ml = mapLand(); if (ml) ml.drawRadar(ctx, mx, my, reach);          // the land round the tiles (src/ui/mapland.js)
     for (const e of o.world.tiles.values()) {
       const t = e.tile; const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
       if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
@@ -187,8 +238,11 @@ export class Radar {
     if (rt && rt.length >= 2 && showsRoute()) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+      // no way found (doc 21 N2): a dashed line, not a road through the walls
+      ctx.setLineDash(this.routeOk ? [] : [16, 12]);
       ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
       ctx.strokeStyle = GOLD; ctx.lineWidth = 6.5; ctx.stroke();
+      ctx.setLineDash([]);
     }
     // foes and the watch: red dots (only those in view)
     for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], 1, f, now); }
@@ -226,10 +280,17 @@ export class Radar {
         dx *= edge / d; dy *= edge / d;
         const a = Math.atan2(dy, dx);
         ctx.save(); ctx.translate(c + dx, c + dy); ctx.rotate(a);
-        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
+        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : b.shape ? b.color : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
         drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
       } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);
+    }
+    // "No road": the GPS found no way there (the dashed line is only the direction)
+    if (rt && rt.length >= 2 && showsRoute() && !this.routeOk && !this.job) {
+      const L = (document.documentElement.lang || '').startsWith('hi') ? 'कोई मार्ग नहीं' : 'No road';
+      ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = DARK; ctx.strokeText(L, c, W - 34); ctx.fillStyle = GOLD; ctx.fillText(L, c, W - 34);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
     // the hero: the arrow turned by where he faces against the camera
     const face = Math.PI - o.state.yaw;
@@ -246,7 +307,7 @@ export class Radar {
       state: () => {
         const me = this.heroKm(); const tg = this.target;
         return { heading: this.heading, R: this.R, speed: this.speed, target: tg, hero: me, route: this.route ? this.route.map((p) => ({ x: p.x, y: p.y })) : null, routeOk: !!this.routeOk,
-          routeM: this.routeLengthM(), straightM: tg ? Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 : 0, planning: !!this.job, planMs: this.planMs, drawMs: avg(this.drawMs), drawMax: this.drawMs.length ? Math.max(...this.drawMs) : 0,
+          routeM: this.routeLengthM(), straightM: tg ? Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 : 0, planning: !!this.job, doing: !this.job ? null : this.nav.making ? `the grid of ${this.nav.making}` : 'looking', jobMs: Math.round(this.jobMs), planMs: this.planMs, drawMs: avg(this.drawMs), drawMax: this.drawMs.length ? Math.max(...this.drawMs) : 0,
           nav: { ...this.nav.stats, grids: this.nav.grids.size }, heat: this.heatKm(), foes: this.foes.length, planAt: { ...this.planAt } };
       },
       blockedKm: (x, y) => this.nav.blockedKm(x, y),
@@ -275,3 +336,4 @@ export class Radar {
     };
   }
 }
+const o_land = (r) => r.o.world && r.o.world.land;
