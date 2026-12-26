@@ -5595,6 +5595,72 @@
    "animals": {"d": 0.56, "w": {"ox_draught": 30, "donkey": 15, "horse_chariot": 15, "horse_riding": 15, "crow": 10, "dog_village": 10, "camel": 5}}
   },
   {
+   "id": "manipura_market",
+   "region": "magadha",
+   "kind": "market",
+   "place": "manipura",
+   "area_ha": 3.1,
+   "slots": [
+    {"d": 0.35, "w": {"a_dice_player": 34, "a_drinker": 34, "s_palace_guard": 23, "s_spy": 9}},
+    {"d": 0.21, "w": {"s_palace_guard": 73, "s_spy": 27}},
+    {"d": 1.4, "w": {"a_porter": 25, "a_cook": 11, "a_garland_seller": 9, "a_townsman": 9, "a_townswoman": 9, "a_milk_seller": 8, "a_water_carrier": 6, "a_barber": 4, "a_mendicant": 4, "a_sweeper": 4, "s_palace_guard": 3, "a_caravan": 2, "a_elder": 2, "s_malla": 2, "a_brahmin_student": 1, "s_spy": 1}},
+    {"d": 4.2, "w": {"a_merchant": 23, "a_townsman": 15, "a_townswoman": 15, "a_porter": 8, "a_child": 5, "a_cook": 5, "a_garland_seller": 4, "a_milk_seller": 4, "a_elder": 3, "a_water_carrier": 3, "s_palace_guard": 3, "a_barber": 2, "a_brahmin_student": 2, "a_mendicant": 2, "a_sweeper": 2, "s_spy": 2, "a_caravan": 1, "s_malla": 1}},
+    {"d": 9.8, "w": {"a_merchant": 23, "a_townsman": 15, "a_townswoman": 15, "a_porter": 9, "a_child": 5, "a_cook": 5, "a_garland_seller": 4, "a_milk_seller": 4, "a_elder": 3, "a_water_carrier": 3, "a_barber": 2, "a_brahmin_student": 2, "a_mendicant": 2, "a_sweeper": 2, "s_palace_guard": 2, "s_spy": 2, "a_caravan": 1, "s_malla": 1}},
+    {"d": 11.2, "w": {"a_merchant": 23, "a_townsman": 15, "a_townswoman": 15, "a_porter": 9, "a_child": 5, "a_cook": 5, "a_garland_seller": 4, "a_milk_seller": 4, "a_elder": 3, "s_palace_guard": 3, "a_barber": 2, "a_brahmin_student": 2, "a_dice_player": 2, "a_mendicant": 2, "s_spy": 2, "a_bard": 1, "a_caravan": 1, "a_musician": 1, "s_malla": 1}},
+    {"d": 5.6, "w": {"a_merchant": 43, "a_porter": 16, "a_cook": 10, "s_palace_guard": 5, "a_barber": 4, "a_brahmin_student": 4, "a_dice_player": 4, "a_mendicant": 4, "a_bard": 2, "a_caravan": 2, "a_musician": 2, "s_malla": 2, "s_spy": 2}},
+    {"d": 5.6, "w": {"a_merchant": 22, "a_townsman": 14, "a_townswoman": 14, "a_porter": 8, "a_child": 5, "a_cook": 5, "a_garland_seller": 4, "a_milk_seller": 4, "a_elder": 3, "a_water_carrier": 3, "s_palace_guard": 3, "a_barber": 2, "a_brahmin_student": 2, "a_dice_player": 2, "a_mendicant": 2, "a_sweeper": 2, "a_bard": 1, "a_caravan": 1, "a_musician": 1, "s_malla": 1, "s_spy": 1}},
+    {"d": 9.8, "w": {"a_merchant": 25, "a_townsman": 15, "a_townswoman": 15, "a_porter": 9, "a_child": 6, "a_cook": 6, "a_elder": 3, "a_water_carrier": 3, "s_palace_guard": 3, "a_barber": 2, "a_brahmin_student": 2, "a_dice_player": 2, "a_drinker": 2, "a_mendicant": 2, "a_bard": 1, "a_caravan": 1, "a_musician": 1, "s_malla": 1, "s_spy": 1}},
+    {"d": 8.4, "w": {"a_merchant": 24, "a_townsman": 15, "a_townswoman": 15, "a_porter": 9, "a_child": 6, "a_cook": 6, "a_elder": 3, "a_water_carrier": 3, "a_barber": 2, "a_brahmin_student": 2, "a_dice_player": 2, "a_drinker": 2, "a_mendicant": 2, "a_sweeper": 2, "s_palace_guard": 2, "a_bard": 1, "a_caravan": 1, "a_musician": 1, "s_malla": 1, "s_spy": 1}},
+    {"d": 2.8, "w": {"a_porter": 34, "a_cook": 21, "a_mendicant": 9, "a_dice_player": 8, "a_drinker": 8, "s_palace_guard": 6, "a_bard": 4, "a_caravan": 4, "a_musician": 4, "s_spy": 2}},
+    {"d": 0.7, "w": {"a_dice_player": 26, "a_drinker": 25, "s_palace_guard": 17, "a_bard": 13, "a_musician": 13, "s_spy": 6}}
+   ],
+   "animals": {"d": 0.7, "w": {"ox_draught": 20, "cow": 15, "crow": 15, "dog_village": 15, "donkey": 10, "pigeon": 10, "bull": 5, "kite": 5, "rhesus_monkey": 5}}
+  },
+  {
+   "id": "manipura_homes",
+   "region": "magadha",
+   "kind": "homes",
+   "place": "manipura",
+   "area_ha": 7.4,
+   "slots": [
+    {"d": 0.35, "w": {"s_palace_guard": 67, "s_spy": 33}},
+    {"d": 0.21, "w": {"s_palace_guard": 67, "s_spy": 33}},
+    {"d": 1.4, "w": {"a_townswoman": 15, "a_water_carrier": 15, "a_townsman": 11, "a_sweeper": 10, "a_elder": 8, "a_mendicant": 7, "a_milk_seller": 7, "a_washer": 7, "a_cook": 5, "a_physician": 5, "a_brahmin_student": 3, "a_priest": 3, "s_palace_guard": 3, "s_spy": 1}},
+    {"d": 4.2, "w": {"a_townswoman": 21, "a_child": 16, "a_townsman": 16, "a_elder": 11, "a_water_carrier": 7, "a_brahmin_student": 4, "a_priest": 4, "a_sweeper": 4, "a_mendicant": 3, "a_milk_seller": 3, "a_washer": 3, "a_cook": 2, "a_physician": 2, "s_palace_guard": 2, "s_spy": 2}},
+    {"d": 3.5, "w": {"a_townswoman": 22, "a_child": 16, "a_townsman": 16, "a_elder": 11, "a_water_carrier": 7, "a_brahmin_student": 4, "a_priest": 4, "a_sweeper": 4, "a_mendicant": 3, "a_milk_seller": 3, "a_washer": 3, "a_cook": 2, "a_physician": 2, "s_spy": 2, "s_palace_guard": 1}},
+    {"d": 2.8, "w": {"a_townswoman": 23, "a_child": 18, "a_townsman": 18, "a_elder": 12, "a_brahmin_student": 5, "a_priest": 5, "a_mendicant": 3, "a_milk_seller": 3, "a_washer": 3, "a_cook": 2, "a_physician": 2, "a_water_carrier": 2, "s_palace_guard": 2, "a_sweeper": 1, "s_spy": 1}},
+    {"d": 2.1, "w": {"a_brahmin_student": 14, "a_priest": 14, "a_mendicant": 11, "a_washer": 11, "s_palace_guard": 8, "a_cook": 7, "a_physician": 7, "a_townswoman": 7, "a_child": 5, "a_townsman": 5, "a_elder": 4, "a_sweeper": 2, "a_water_carrier": 2, "s_spy": 2, "a_milk_seller": 1}},
+    {"d": 2.8, "w": {"a_townswoman": 22, "a_child": 16, "a_townsman": 16, "a_elder": 11, "a_water_carrier": 7, "a_brahmin_student": 4, "a_priest": 4, "a_sweeper": 4, "a_mendicant": 3, "a_milk_seller": 3, "a_washer": 3, "a_cook": 2, "a_physician": 2, "s_palace_guard": 2, "s_spy": 1}},
+    {"d": 4.2, "w": {"a_townswoman": 23, "a_child": 17, "a_townsman": 17, "a_elder": 11, "a_water_carrier": 7, "a_brahmin_student": 5, "a_priest": 5, "a_mendicant": 3, "a_washer": 3, "a_cook": 2, "a_physician": 2, "s_palace_guard": 2, "a_milk_seller": 1, "a_sweeper": 1, "s_spy": 1}},
+    {"d": 4.2, "w": {"a_townswoman": 23, "a_child": 17, "a_townsman": 17, "a_elder": 11, "a_water_carrier": 7, "a_brahmin_student": 5, "a_sweeper": 5, "a_priest": 4, "a_mendicant": 3, "a_cook": 2, "a_physician": 2, "a_milk_seller": 1, "a_washer": 1, "s_palace_guard": 1, "s_spy": 1}},
+    {"d": 1.4, "w": {"a_mendicant": 20, "a_cook": 13, "a_townswoman": 13, "a_child": 10, "a_townsman": 10, "a_elder": 7, "s_palace_guard": 7, "a_water_carrier": 4, "s_spy": 4, "a_brahmin_student": 3, "a_priest": 3, "a_sweeper": 3, "a_washer": 2, "a_physician": 1}},
+    {"d": 0.42, "w": {"s_palace_guard": 59, "s_spy": 29, "a_cook": 12}}
+   ],
+   "animals": {"d": 0.56, "w": {"dog_village": 20, "cow": 15, "crow": 15, "goat": 15, "cat": 10, "pigeon": 10, "koel": 5, "mongoose": 5, "rhesus_monkey": 5}}
+  },
+  {
+   "id": "manipura_gate",
+   "region": "magadha",
+   "kind": "gate",
+   "place": "manipura",
+   "area_ha": 1.2,
+   "slots": [
+    {"d": 1.05, "w": {"s_palace_guard": 72, "s_doorkeeper": 16, "s_cavalry": 12}},
+    {"d": 1.05, "w": {"s_palace_guard": 72, "s_doorkeeper": 16, "s_cavalry": 12}},
+    {"d": 2.1, "w": {"s_cart_driver": 21, "a_porter": 15, "a_farmer": 9, "s_palace_guard": 9, "s_courier": 7, "a_caravan": 6, "a_farmwoman": 6, "a_pilgrim": 6, "a_mendicant": 5, "a_milk_seller": 4, "s_tax_collector": 4, "a_townsman": 3, "s_cavalry": 3, "s_doorkeeper": 2}},
+    {"d": 5.6, "w": {"s_cart_driver": 16, "s_palace_guard": 14, "a_porter": 12, "a_farmer": 7, "a_merchant": 7, "a_townsman": 7, "s_courier": 6, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "s_tax_collector": 4, "a_milk_seller": 3, "s_doorkeeper": 3, "s_cavalry": 2}},
+    {"d": 7.0, "w": {"s_cart_driver": 19, "a_porter": 13, "a_farmer": 8, "a_merchant": 8, "a_townsman": 8, "s_palace_guard": 8, "s_courier": 6, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "a_milk_seller": 4, "s_tax_collector": 4, "s_doorkeeper": 2, "s_cavalry": 1}},
+    {"d": 5.6, "w": {"s_cart_driver": 16, "s_palace_guard": 14, "a_porter": 12, "a_farmer": 7, "a_merchant": 7, "a_townsman": 7, "s_courier": 6, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "a_milk_seller": 4, "s_tax_collector": 4, "s_doorkeeper": 3, "s_cavalry": 1}},
+    {"d": 4.2, "w": {"s_cart_driver": 19, "s_palace_guard": 16, "a_porter": 14, "a_farmer": 8, "a_merchant": 8, "s_courier": 7, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "s_doorkeeper": 4, "s_tax_collector": 4, "s_cavalry": 1}},
+    {"d": 4.9, "w": {"s_cart_driver": 16, "s_palace_guard": 14, "a_porter": 12, "a_farmer": 7, "a_merchant": 7, "a_townsman": 7, "s_courier": 6, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "s_tax_collector": 4, "a_milk_seller": 3, "s_doorkeeper": 3, "s_cavalry": 2}},
+    {"d": 6.3, "w": {"s_cart_driver": 17, "s_palace_guard": 15, "a_porter": 12, "a_farmer": 7, "a_merchant": 7, "a_townsman": 7, "s_courier": 6, "a_caravan": 5, "a_farmwoman": 5, "a_pilgrim": 5, "a_mendicant": 4, "s_tax_collector": 4, "s_cavalry": 3, "s_doorkeeper": 3}},
+    {"d": 4.2, "w": {"s_cart_driver": 20, "a_porter": 14, "a_farmer": 8, "a_merchant": 8, "a_townsman": 8, "s_palace_guard": 8, "s_courier": 7, "a_caravan": 6, "a_farmwoman": 6, "a_pilgrim": 6, "a_mendicant": 4, "s_cavalry": 3, "s_doorkeeper": 2}},
+    {"d": 1.4, "w": {"a_porter": 38, "s_palace_guard": 23, "a_caravan": 15, "a_mendicant": 11, "s_cavalry": 8, "s_doorkeeper": 5}},
+    {"d": 1.05, "w": {"s_palace_guard": 72, "s_doorkeeper": 16, "s_cavalry": 12}}
+   ],
+   "animals": {"d": 0.56, "w": {"ox_draught": 35, "donkey": 15, "horse_chariot": 15, "horse_riding": 15, "crow": 10, "dog_village": 10}}
+  },
+  {
    "id": "kamboja_camp",
    "region": "gandhara",
    "kind": "herders_camp",
