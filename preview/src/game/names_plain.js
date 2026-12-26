@@ -488,4 +488,6 @@ export const NAMES_PLAIN = {
   npc_x_still_soldier: { en: 'Wounded soldier', hi: 'घायल सैनिक' },
   // a group of the world whom a goal wants spoken to (systems.worldGroup): the name of each of them
   obj_market_gossips: { en: 'Gossip', hi: 'बातूनी' },
+  sleepers: { en: 'Sleeper', hi: 'सोने वाला' },
+  hurt: { en: 'Wounded man', hi: 'घायल' },
 };
