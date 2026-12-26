@@ -1,0 +1,789 @@
+{
+  "started": "2026-12-26T15:37:33.849Z",
+  "checks": [
+    {
+      "name": "timber: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 217,
+        "lost": 0
+      }
+    },
+    {
+      "name": "timber: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/timber_01_timber_reach_beam_0.png",
+      "note": "A beam has fallen on a carpenter. Run to him. · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_02_timber_look_9s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[5.504,7.1],\"y\":7,\"v\":0,\"line\":{\"ok\":true,\"m\":28,\"to\":[5.522,7.122],\"by\":\"5.504/7.1 5.522/7.122\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_03_timber_reach_beam_4s.png",
+      "note": "A beam has fallen on a carpenter. Run to him. · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_04_timber_look_22s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-1.29,2.81,-4.93],\"blocked\":\"\",\"km\":[5.5175,7.1135],\"y\":7,\"v\":0,\"line\":{\"ok\":true,\"m\":10,\"to\":[5.522,7.122],\"by\":\"5.5175/7.1135 5.522/7.122\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_05_timber_lift_beam_0.png",
+      "note": "Lift the beam while the others pull him free (hold).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_06_timber_lift_beam_4s.png",
+      "note": "Lift the beam while the others pull him free (hold).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_07_timber_carry_mace_0.png",
+      "note": "Carry the mace to Bhima. Keep in step. · 30 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_08_timber_look_36s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[5.5215,7.121],\"y\":6,\"v\":0,\"line\":{\"ok\":true,\"m\":30,\"to\":[5.5,7.1],\"by\":\"5.5215/7.121 5.5/7.1\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_09_timber_carry_mace_4s.png",
+      "note": "Carry the mace to Bhima. Keep in step. · 30 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_10_timber_look_48s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.28,2.71,-4.11],\"blocked\":\"\",\"km\":[5.5148,7.1053],\"y\":7,\"v\":0,\"line\":{\"ok\":true,\"m\":16,\"to\":[5.5,7.1],\"by\":\"5.5148/7.1053 5.5/7.1\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_11_timber_look_62s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.29,2.7,-4.14],\"blocked\":\"\",\"km\":[5.5074,7.1039],\"y\":7,\"v\":0,\"line\":{\"ok\":true,\"m\":8,\"to\":[5.5,7.1],\"by\":\"5.5074/7.1039 5.5/7.1\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_12_timber_hear_merchant_0.png",
+      "note": "A timber merchant wants a word about the spare beams.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_13_timber_look_126s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.35,2.71,-2.3],\"blocked\":\"\",\"km\":[5.5035,7.1018],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_14_timber_hear_merchant_4s.png",
+      "note": "A timber merchant wants a word about the spare beams.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_15_timber_look_135s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.35,2.71,-2.3],\"blocked\":\"\",\"km\":[5.5025,7.1013],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_16_timber_choice.png",
+      "note": "Every beam has a place in the hall. Go, before I tell the builder. | Three nishka. And you were never here.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Every beam has a place in the hall. Go, before I tell the builder."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_17_timber_stop_thieves_0.png",
+      "note": "Stop the men taking beams (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_18_timber_look_156s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.31,2.76,-2.37],\"blocked\":\"\",\"km\":[5.5025,7.1013],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young beam thief\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_19_timber_stop_thieves_4s.png",
+      "note": "Stop the men taking beams (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_20_fight_stop_thieves.png",
+      "note": "3 foes, the nearest 1.5 m, hp 82",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_21_timber_look_173s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.35,2.71,-2.3],\"blocked\":\"\",\"km\":[5.5033,7.1018],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_22_timber_look_187s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.35,2.71,-2.3],\"blocked\":\"\",\"km\":[5.5028,7.0935],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_23_timber_look_195s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,3.35,2.71,-2.3],\"blocked\":\"\",\"km\":[5.5167,7.1145],\"y\":7,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_24_timber_look_203s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,2.5,2.72,-2.18],\"blocked\":\"\",\"km\":[5.5331,7.1211],\"y\":6.1,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_25_timber_look_212s.png",
+      "note": "{\"cam\":[-0.28,-1.09,4.2,2.5,2.74,-2.19],\"blocked\":\"\",\"km\":[5.5517,7.1254],\"y\":6.6,\"v\":0,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_26_timber_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "timber_01_timber_reach_beam_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_02_timber_look_9s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_03_timber_reach_beam_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_04_timber_look_22s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_05_timber_lift_beam_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_06_timber_lift_beam_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_07_timber_carry_mace_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_08_timber_look_36s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_09_timber_carry_mace_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_10_timber_look_48s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_11_timber_look_62s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_12_timber_hear_merchant_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "timber_13_timber_look_126s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "timber_14_timber_hear_merchant_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "timber_15_timber_look_135s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_16_timber_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Every beam has a place in the hall. Go, before I tell the builder."
+      ],
+      "n": 6
+    },
+    {
+      "file": "timber_17_timber_stop_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_18_timber_look_156s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young beam thief\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_19_timber_stop_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_20_fight_stop_thieves.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "timber_21_timber_look_173s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "timber_22_timber_look_187s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_23_timber_look_195s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "timber_24_timber_look_203s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_25_timber_look_212s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_26_timber_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    }
+  ],
+  "plays": {
+    "timber": {
+      "goals": [
+        {
+          "id": "reach_beam",
+          "stage": "the_beam",
+          "first": {
+            "says": "A beam has fallen on a carpenter. Run to him. · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Indraprastha",
+            "timers": [
+              "Time1:00"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A beam has fallen on a carpenter. Run to him. · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:51"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "beam": 37
+          },
+          "s": 22
+        },
+        {
+          "id": "lift_beam",
+          "stage": "the_beam",
+          "first": {
+            "says": "Lift the beam while the others pull him free (hold).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:35"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lift the beam while the others pull him free (hold).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:31"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "beam": 30
+          },
+          "s": 4
+        },
+        {
+          "id": "carry_mace",
+          "stage": "the_mace",
+          "first": {
+            "says": "Carry the mace to Bhima. Keep in step. · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Carry the mace to Bhima. Keep in step. · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "A stumble! Walk."
+          ],
+          "s": 31
+        },
+        {
+          "id": "hear_merchant",
+          "stage": "the_merchant",
+          "first": {
+            "says": "A timber merchant wants a word about the spare beams.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A timber merchant wants a word about the spare beams.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Merchant",
+            "Talk: Vishvaka"
+          ],
+          "s": 20
+        },
+        {
+          "id": "stop_thieves",
+          "stage": "beam_thieves",
+          "first": {
+            "says": "Stop the men taking beams (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the men taking beams (3).",
+            "hint": "Gold sign: he strikes. Block as it fills.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "He is open. Strike now!",
+            "Copper sword",
+            "Parry!",
+            "Counter!"
+          ],
+          "hp": 38,
+          "fight": {
+            "taps": 19,
+            "blocks": 6,
+            "foes": 3,
+            "rolls": 1
+          },
+          "did": "strike",
+          "s": 65
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Every beam has a place in the hall. Go, before I tell the builder."
+      ],
+      "games": [],
+      "seen": {
+        "the_beam/reach_beam": {
+          "shown": 22.1,
+          "done": 25.2
+        },
+        "the_beam/lift_beam": {
+          "shown": 7.1
+        },
+        "the_mace/carry_mace": {
+          "shown": 32.8,
+          "done": 67.5
+        },
+        "the_mace/watch_mace": {
+          "shown": 0
+        },
+        "the_mace/hear_merchant": {
+          "shown": 0
+        },
+        "the_mace/report": {
+          "shown": 0
+        },
+        "the_merchant/hear_merchant": {
+          "shown": 23.1
+        },
+        "the_merchant/report": {
+          "shown": 0,
+          "done": 132.9
+        },
+        "beam_thieves/stop_thieves": {
+          "shown": 66.1
+        }
+      },
+      "passed": true,
+      "card": "Mission completeTimber for the HallSilverLoad all six stones within three minutes.NewBring the cart down without cracking a stone.NewCarry the mace without a single misstep.Stop the beam thieves without a death.Clear the track in half the time.New+4 Nishka+4 Dharma+220 XPNew on your mapChariot Race on the Arena RoadChapter 71 / 10Story 28%ReplayContinue",
+      "s": 217
+    }
+  },
+  "passed": true,
+  "seconds": 1933
+}
