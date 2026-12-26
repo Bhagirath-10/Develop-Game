@@ -142,13 +142,25 @@ namespace Rathayuga.Tests.Missions
             W.Take(null, "item_reed_arrows_5", 1);
         }
 
-        /// <summary>report: talk to the armoury master and answer the retainer (choice).</summary>
+        /// <summary>report: talk to the armoury master and answer the retainer (choice). A refusal makes the retainer
+        /// and a friend start a scuffle (the_shove): both are knocked down with fists.</summary>
         public void Report(string choice)
         {
             Assert.Equal("report", Stage);
             W.Publish(new TalkedTo { NpcId = "npc_o_armoury_master", EntityId = "npc_o_armoury_master" });
             RunUntil(() => ChoiceOffers.Exists(c => c.Conversation == "c_retainer"), 60, "retainer's question");
             W.Publish(new PlayerChoseOption { Conversation = "c_retainer", ChoiceId = choice });
+            RunUntil(() => Runner.State == MissionState.Idle || Stage == "the_shove", 5, "mission end or the scuffle");
+            if (Runner.State == MissionState.Idle) return;
+            Shove();
+        }
+
+        /// <summary>the_shove: the retainer and his friend fight; both go down (defeat, non-lethal).</summary>
+        public void Shove()
+        {
+            Assert.Equal("the_shove", Stage);
+            W.Publish(new NpcDown { EntityId = Entity("gossip"), NpcId = "npc_x_kaurava_retainer" });
+            W.Publish(new NpcDown { EntityId = Entity("bully"), NpcId = "npc_x_kaurava_bully" });
             RunUntil(() => Runner.State == MissionState.Idle, 5, "mission end");
         }
 
