@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "roadedge-phone",
+   "file": "test_roadedge.mjs",
+   "env": {
+    "EDGE_Q": "phone"
+   }
+  }
+ ]
+}

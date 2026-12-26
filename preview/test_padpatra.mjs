@@ -125,8 +125,8 @@ async function run(name, opts, url) {
     for (let i = 0; i < 3 && (await U()).screen !== 'main'; i++) await mtap('B');
     u = await U();
     check('B back to the main menu', u.screen === 'main', u);
-    // Settings: a row changed with the d-pad and back
-    check('menu: the d-pad reaches Settings', await focusTo('settings'), await U());
+    // Settings: a row changed with the d-pad and back (the ring stands on Journey, where he left the menu; the list has an end and does not go round, and Settings stands above it)
+    check('menu: the d-pad reaches Settings', await focusTo('settings', 'UP') || await focusTo('settings'), await U());
     await mtap('A');
     u = await until('A opens Settings', async () => { const x = await U(); return x.screen === 'settings' ? x : null; });
     const s0 = await E(() => window.__preview.ui.settings());
