@@ -288,7 +288,7 @@ const ui = createUi({
   showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
-    if (ids.length) { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); world.nearAt = null; updateFarLand(); }
+    if (ids.length) { asked++; try { await world.load(ids, { ...OPT, pause, warm: (g) => warm(g) }, onProgress); } finally { asked--; } world.nearAt = null; updateFarLand(); }
   },
 });
 api.ui = ui.testApi();
@@ -1010,6 +1010,14 @@ function tileNeeded(t, x, y) {
   return !v || tileKm(t, x, y) < (v + 150) / 1000;
 }
 const loading = new Set(), failedTiles = new Set();       // (one that failed is asked for again after 20 s)
+// a town that is ready while a scene plays is not put under the feet of those who speak: its ground lies up to three metres higher than the
+// far land they stand on, and the camera saw earth till the end (Karna made king of Anga, on a phone still downloading).  It waits for the
+// scene's end; not in the dark (there the scene waits for it), and not a town that stands off from him.  (Only here: play waits for loadRest's)
+// Nor while somebody waits for the ground himself, or it would be a lock: the camera up over a change of hero (the scene stands still till it is
+// down: heroes.js), a loading screen
+let asked = 0;          // (how many wait in loadAroundKm)
+const underScene = (t) => { const c = game && game.cine; if (!c || c.lent || asked || ui.mode === 'loading' || inDark()) return false; const k = world.toWorldKm(state.pos); return tileKm(t, k.x, k.y) < 0.15; };
+const sceneOver = async (t) => { while (underScene(t)) await nextFrame(); };
 let streamT = 0, dropped = 0;
 const STREAM_DROP = P.get('drop') !== '0';         // ?drop=0: the tiles stay once loaded
 const DROP_MS = Number(P.get('dropms')) || 30000;   // (a test lets them go sooner)
@@ -1025,7 +1033,7 @@ function stream(now) {
     .sort((a, b) => tileKm(a, km.x, km.y) - tileKm(b, km.x, km.y))[0];
   if (next) {
     const t = next; loading.add(t.id);
-    world.load([t.id], { ...OPT, pause, warm: (g) => warm(g) }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => { loading.delete(t.id); failedTiles.add(t.id); setTimeout(() => failedTiles.delete(t.id), 20000); errors.push(`tile ${t.id}: ${e.message || e}`); });
+    world.load([t.id], { ...OPT, pause, warm: async (g) => { await warm(g); await sceneOver(t); } }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => { loading.delete(t.id); failedTiles.add(t.id); setTimeout(() => failedTiles.delete(t.id), 20000); errors.push(`tile ${t.id}: ${e.message || e}`); });
   }
   // a tile over 2 km from him for half a minute is let go (world.unload; doc 21 O2); not while the rest streams in
   if (api.streaming || !STREAM_DROP) return;
