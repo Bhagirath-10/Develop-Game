@@ -119,6 +119,8 @@ try {
     } else {
       const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10], town: [AT.town, 9], village: [AT.village, 9], road: [AT.road, 10] }[part]; await hour(run[1]); await go(run[0]);
       let s = await until((x) => x.live >= Math.max(2, x.want - 1), 25000); await frames(6); await shot(part + '_1'); const seen1 = await inView(); console.log('  ' + JSON.stringify(s)); await watch(true);
+      // (the ride comes after the night: in the morning the stalls from 75 m on stood open with goods and nobody all day)
+      if (/^(market|horse)$/.test(part)) { const l = await E(() => { const F = window.__preview.game._game.city.folk, o = [...F.sites.values()].filter((q) => q.open && !q.shut); return { stalls: o.length, nobody: o.filter((q) => !q.people.some((p) => p.role === 'seller')).map((q) => [Math.round(q.x), Math.round(q.y)]) }; }); check(`${part}: every open stall has its seller`, l.stalls > 5 && !l.nobody.length, l); }
       if (part === 'horse') {
         const ok = await E(async () => { const h = window.__preview.game._game.city.h, m = h.mount; if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(h.state.pos); m.horse.yaw = h.state.yaw; m.horse.state = 'waiting'; m.mount(); m.gait = 2; return !!m.riding; }); check('horse: he is on the horse', ok);
       }

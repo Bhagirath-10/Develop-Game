@@ -122,7 +122,9 @@ export class Market {
     for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome -= keeps(s); if (made >= (fresh ? 99 : 3)) break; if (!fresh) for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
     // open or closed: changed where nobody looks, or when the picture is new
-    const open = this.open(); for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) this.set(s, open);
+    // (as with new ones: each keeps places for those still to change.  In the morning the first dozen took all the places, and the stalls from 75 m on stood open with goods and nobody for the whole day)
+    const open = this.open(), turn = []; for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) { s.d = R.hyp(s.x - hx, s.y - hy); turn.push(s); this.toCome += keeps(s); }
+    for (const s of turn.sort((a, b) => a.d - b.d)) { this.toCome -= keeps(s); for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; this.set(s, open); }
     // (the trade system's own stalls came in after ours)
     const E = this.C.g.economy; if (E && E.built && !this.eco) { this.eco = true; for (const [k, s] of this.sites) if (this.traders(s.x, s.y, 3.6)) { this.drop(s); this.sites.delete(k); } for (const p of [...this.people]) if (this.traders(p.x, p.y, 3)) this.gone(p); } if (E && !E.built) this.eco = false;
   }
