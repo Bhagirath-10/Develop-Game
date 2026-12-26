@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch08_the_nishada_king-0-ch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_nishada_king:0:chapter=8/ch17_prep_the_ditch_gap:0:chapter=17",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}

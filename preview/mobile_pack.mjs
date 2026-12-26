@@ -5,7 +5,7 @@
 //   e.g. node mobile_pack.mjs site /tmp/site_phone            (then serve it: SITE_DIR=/tmp/site_phone node serve.mjs)
 //
 // What it does:
-//   - characters (chars/*/*.glb): meshes simplified to a phone budget (about 32k triangles a person; the skin mesh,
+//   - characters (chars/*/*.glb): meshes simplified to a phone budget (about 32k triangles a person, 20k an ordinary one; the skin mesh,
 //     i.e. face and hands, kept finer than the clothes; hair cards, brows, lashes and eyes kept), animation keys that
 //     change nothing dropped, textures WebP at most 1024 px (cut-out hair textures 512 px);
 //   - animals, props: textures WebP at 512 px; nothing simplified (the props are also the camera's blockers);
@@ -31,6 +31,8 @@ import sharp from 'sharp';
 // ---------------------------------------------------------------- settings
 const CHAR_TRIANGLES = 32000;     // a person on the phone (all meshes); the desktop .glb has about 200k
 const SKIN_ERROR = 0.0008;        // metres: the skin mesh (face, hands, feet) moves at most 0.8 mm
+// the ordinary people (game/characters/bodies.json: crowds, seen by the dozen and seldom close up)
+const BODY_TRIANGLES = 20000, BODY_CUTOUT = 256;
 const CLOTHES_MIN = 10000;        // the clothes and the rest keep at least this many triangles
 const SIMPLIFY_MAX_ERROR = 0.005; // metres: clothes never move more than 5 mm, even if that is over the budget
 const TIGHT = /^(choli|blouse|sash|strap|belt|leather|bracer|bangle|armlet|necklace|mala|circlet|gold|silver|steel)/i;
@@ -40,6 +42,7 @@ const STRAND_TRIS = 12000;        // a strand mesh (long beard, moustache, long 
 const SIMPLIFY_MIN_TRIS = 400;    // smaller meshes (arrows, quiver parts) stay as they are
 const SIMPLIFY_FLOOR_TRIS = 300, SIMPLIFY_FLOOR_RATIO = 0.06, SIMPLIFY_FLOOR_CAP = 3000;   // a simplified mesh keeps at least this much
 const TEX = { char: 1024, animal: 512, prop: 512 };   // largest texture side (px) in the phone pack
+const TEX_BIG = /\/elephant[^/]*\.glb$/;             // a beast that fills the screen: 1024
 const TEX_CUTOUT = 512;           // hair cards, brows, lashes (textures with alpha on cut-out / blended materials)
 const WEBP_QUALITY = 82, WEBP_ALPHA_QUALITY = 70;
 const SNAP_POSITIONS = new Set(['char', 'animal', 'prop', 'tree']);
@@ -74,7 +77,7 @@ const unusedStatic = new Set(manifest.tiles.filter((t) => t.static_pbr && t.stat
 function dropReason(rel) {
   if (rel.endsWith('.map')) return 'sourcemap';
   if (/^assets\/chars\/[^/]+\/[^/]+_portrait\.jpg$/.test(rel)) return 'character portrait (the page shows none)';
-  if (/^assets\/tiles\/[^/]+\/[^/]+_view\.jpg$/.test(rel)) return 'tile review render (not loaded)';
+  if (/^assets\/tiles\/[^/]+\/[^/]+_(view|map)\.jpg$/.test(rel)) return 'tile review render (not loaded: the map is painted in the page)';
   if (unusedStatic.has(rel)) return 'plain tile mesh (the page loads <id>_static_pbr.glb)';
   return null;
 }
@@ -285,7 +288,7 @@ function triCount1(p) { return p.getMode() === TRIANGLES ? (p.getIndices() ? p.g
 
 // Textures to WebP (EXT_texture_webp), at most `max` px; textures with alpha on cut-out or blended materials (hair, brows,
 // lashes) at most TEX_CUTOUT px with lossy alpha; alpha dropped where no material uses it.
-async function webpTextures(doc, max) {
+async function webpTextures(doc, max, cut = TEX_CUTOUT) {
   const root = doc.getRoot();
   const cutout = new Set();
   for (const m of root.listMaterials()) if (m.getAlphaMode() !== 'OPAQUE' && m.getBaseColorTexture()) cutout.add(m.getBaseColorTexture());
@@ -294,7 +297,7 @@ async function webpTextures(doc, max) {
     const img = t.getImage(); if (!img || t.getName().startsWith('__external_')) continue;
     const meta = await sharp(img).metadata();
     const alpha = cutout.has(t) && meta.hasAlpha;
-    const side = alpha ? Math.min(max, TEX_CUTOUT) : max;
+    const side = alpha ? Math.min(max, cut) : max;
     let p = sharp(img);
     if (Math.max(meta.width, meta.height) > side) p = p.resize({ width: side, height: side, fit: 'inside' });
     if (meta.hasAlpha && !alpha) p = p.removeAlpha();
@@ -360,6 +363,7 @@ function quantizeRepeatUVs(doc) {
 const PLACEHOLDER = await sharp({ create: { width: 1, height: 1, channels: 3, background: '#808080' } }).png().toBuffer();
 
 async function packGlb(src, dst, kind) {
+  const body = kind === 'char' && /^(b|town)_/.test(path.basename(src));
   const doc = await io.read(src);
   const root = doc.getRoot();
   const sig0 = signature(doc), tris0 = triCount(doc);
@@ -377,7 +381,7 @@ async function packGlb(src, dst, kind) {
     for (const m of root.listMeshes()) for (const p of m.listPrimitives()) {     // extra vertex layers three.js never reads
       for (const s of p.listSemantics()) if (/^COLOR_[1-9]$/.test(s)) { const a = p.getAttribute(s); p.setAttribute(s, null); if (!a.listParents().some((x) => x !== root)) a.dispose(); }
     }
-    err = simplifyCharacter(doc, CHAR_TRIANGLES);
+    err = simplifyCharacter(doc, body ? BODY_TRIANGLES : CHAR_TRIANGLES);
   }
   // Positions of things that are only drawn (people, animals, props, tree models) on a 1/16384 m grid (0.06 mm): still
   // float32 as the code expects, but the low bits are zero, which meshopt packs far better. The tiles (ground, town),
@@ -387,7 +391,7 @@ async function packGlb(src, dst, kind) {
     if (v instanceof Float32Array) for (let i = 0; i < v.length; i++) v[i] = Math.round(v[i] * 16384) / 16384;
   }
   if (root.listAnimations().length) await doc.transform(resample({ cleanup: false }));
-  if (TEX[kind] && root.listTextures().length) await webpTextures(doc, TEX[kind]);
+  if (TEX[kind] && root.listTextures().length) await webpTextures(doc, TEX_BIG.test(src) ? 1024 : TEX[kind], body ? BODY_CUTOUT : TEX_CUTOUT);
   // (not the tree models: their bark and leaf pictures are put on by world.js, the glTF's materials have none; without
   // their UVs every leaf card read the empty corner of the leaf picture and was cut away: bare trees on the phone)
   if (kind !== 'tree') dropUnusedUVs(doc);
@@ -525,7 +529,7 @@ async function work(j) {
     let data = JSON.parse(fs.readFileSync(j.src, 'utf8'));
     if (j.rel === 'assets/manifest.json') {
       for (const c of data.characters || []) delete c.portrait;
-      for (const t of data.tiles || []) if (t.static_pbr) delete t.static;
+      for (const t of data.tiles || []) { if (t.static_pbr) delete t.static; delete t.map; }
       data.phone_pack = { note: 'phone copy made by preview/mobile_pack.mjs: meshopt, WebP, simplified characters' };
     }
     fs.writeFileSync(j.dst, JSON.stringify(data));
