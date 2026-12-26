@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch06_colts_for_the_race.summary",
-    "en": "Vegavat, master of the arena, has paid for two Sindhu colts, and they wait in the Gandhara stables. Bring them out past a groom who sells more than fodder, put them to the light chariot, and run them round the turning post to see whether they have the heart for next season's races.",
-    "hi": "अखाड़े के स्वामी वेगवत ने दो सिंधु बछेड़ों के दाम चुकाए हैं, और वे गांधार के अस्तबल में खड़े हैं। उन्हें एक ऐसे साईस के आगे से निकालो जो चारे से ज़्यादा कुछ बेचता है, हल्के रथ में जोतो, और मोड़ के खंभे के चारों ओर दौड़ाकर देखो कि अगले मौसम की दौड़ों के लिए उनमें दम है या नहीं।"
+    "en": "Fetch Vegavat's two Sindhu colts, and test them in the light chariot.",
+    "hi": "वेगवत के दो सिंधु बछेड़े लाओ, और हल्के रथ में दौड़ाकर परखो।"
   },
   "chapter": 6,
   "kingdom": "kuru",
@@ -128,7 +128,7 @@
         {
           "do": "spawn_npc",
           "id": "colts",
-          "npc": "npc_s_ashvapala",
+          "npc": "npc_horse_riding",
           "model": "horse_riding_bay",
           "location": "loc_gandhara_stable"
         },
@@ -145,10 +145,11 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.to_stable",
             "en": "Go to the Gandhara stables.",
-            "hi": "गांधार के अस्तबल जाओ।"
+            "hi": "गांधार की अश्वशाला जाओ।"
           },
           "location": "loc_gandhara_stable",
-          "radius_m": 8
+          "radius_m": 8,
+          "params": {"cut_to_m": 120, "settle_s": 8}
         },
         {
           "id": "find_groom",
@@ -160,7 +161,8 @@
           },
           "target": "npc_x_gandhara_groom",
           "location": "loc_gandhara_stable",
-          "radius_m": 3
+          "radius_m": 3,
+          "params": {"after": "to_stable"}
         },
         {
           "id": "deal",
@@ -171,20 +173,59 @@
             "hi": "साईस को उत्तर दो।"
           },
           "params": {
-            "conversation": "c_groom"
+            "conversation": "c_groom",
+            "after": "find_groom"
           }
+        }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch06.cr_powder", "equals": "refuse" }, "goto": "stable_gate" }, { "goto": "lead_home" } ]
+    },
+    {
+      "id": "stable_gate",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "stable_1", "npc": "npc_x_stableman_rope", "model": "gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "stable_2", "npc": "npc_x_stableman_whip", "model": "gandhara", "location": "loc_gandhara_stable" },
+        { "do": "set_npc_task", "id": "stable_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "stable_2", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_gate" },
+        { "do": "start_timer", "timer": "gate_fast", "seconds": 40 }
+      ],
+      "objectives": [
+        {
+          "id": "clear_gate",
+          "type": "defeat",
+          "hud": { "key": "m.ch06c.o.gate", "en": "His friends block the gate! Clear it (2)", "hi": "उसके साथी द्वार रोकते हैं! हटाओ (2)" },
+          "target": "obj_stable",
+          "count": 2,
+          "params": { "non_lethal": true, "fists": "all" }
         },
         {
-          "id": "lead_colts",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch06_colts_for_the_race.o.lead_colts",
-            "en": "Lead the colts to the start line of the arena road.",
-            "hi": "बछेड़ों को अखाड़े की सड़क की आरंभ-रेखा तक ले जाओ।"
-          },
-          "target": "npc_s_ashvapala",
-          "location": "loc_arena_road_start",
-          "radius_m": 8
+          "id": "keep_colts",
+          "type": "defend",
+          "hud": { "key": "m.ch06c.o.colts", "en": "Keep hold of the colts", "hi": "बछेड़ों को थामे रखो" },
+          "target": "obj_colts",
+          "params": { "until_objective": "clear_gate" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_stableman",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_stableman_rope" }, { "type": "npc_dead", "npc": "npc_x_stableman_whip" } ] },
+          "reason": { "key": "m.ch06c.f.killed", "en": "A man died at the stable gate.", "hi": "अश्वशाला के द्वार पर एक आदमी मर गया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "gate_fast" } ],
+      "next": "lead_home"
+    },
+    {
+      "id": "lead_home",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "lead_colts", "type": "escort", "target": "npc_horse_riding", "location": "loc_arena_road_start", "radius_m": 8,
+          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it!", "hi": "बछेड़ों को घर ले चलो। बिदके तो शांत करो!" },
+          "params": { "calm_animals": ["colts"], "cut_to_m": 130, "settle_s": 24 }
         }
       ],
       "next": "laps"
@@ -200,7 +241,7 @@
         {
           "do": "start_timer",
           "timer": "lap",
-          "seconds": 300
+          "seconds": 240
         }
       ],
       "objectives": [
@@ -226,7 +267,8 @@
           },
           "target": "obj_light_chariot",
           "location": "loc_arena_road_start",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {"after": "to_post"}
         }
       ],
       "next": "cool_down"
@@ -317,8 +359,8 @@
           "mood": "proud",
           "text": {
             "key": "d.ch06_colts_for_the_race.c_brief.1",
-            "en": "Two Sindhu colts, Bhanu, the finest I ever paid for. They are in the Gandhara stables, and the Gandhara grooms think they own them.",
-            "hi": "दो सिंधु बछेड़े, भानु, जिनसे अच्छे के लिए मैंने कभी दाम नहीं चुकाया। वे गांधार के अस्तबल में हैं, और गांधार के साईस समझते हैं कि वे उनके हैं।"
+            "en": "Two Sindhu colts, Bhanu, my finest. The Gandhara grooms think they own them.",
+            "hi": "दो सिंधु बछेड़े, भानु, मेरे सबसे अच्छे। गांधार के साईस उन्हें अपना समझते हैं।"
           }
         },
         {
@@ -359,8 +401,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch06_colts_for_the_race.c_groom.1",
-            "en": "Vegavat's colts. Nice. A pinch of this in the water and they run like the wind of Gandhara. For a friend, cheap.",
-            "hi": "वेगवत के बछेड़े। बढ़िया। पानी में इसकी चुटकी डालो और ये गांधार की हवा जैसे दौड़ेंगे। दोस्त के लिए, सस्ता।"
+            "en": "Vegavat's colts. A pinch of this, and they run like the wind. Cheap.",
+            "hi": "वेगवत के बछेड़े। इसकी एक चुटकी, और ये हवा से बातें करेंगे। मित्र के लिए सस्ता।"
           }
         }
       ],
@@ -412,7 +454,7 @@
           "text": {
             "key": "d.ch06_colts_for_the_race.c_groom.choice.report",
             "en": "I'll take it, to show Vegavat what is sold in his stables.",
-            "hi": "मैं ले लेता हूँ, वेगवत को दिखाने के लिए कि उसके अस्तबल में क्या बिकता है।"
+            "hi": "मैं ले लेता हूँ, वेगवत को दिखाने के लिए कि उसकी अश्वशाला में क्या बिकता है।"
           },
           "effects": [
             {
@@ -468,6 +510,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_gandhara_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06c.gate.1",
+            "en": "Too good for Gandhara powder? Then walk them past us.",
+            "hi": "गांधार का चूर्ण नहीं चाहिए? तो हमसे बचकर दिखाओ।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -509,6 +566,14 @@
             "timer": "lap"
           }
         ]
+      }
+    },
+    {
+      "id": "quick_gate",
+      "text": { "key": "m.ch06c.medal.gate", "en": "Clear the stable gate in 40 seconds", "hi": "40 सेकंड में अश्वशाला का द्वार साफ़ करो" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "clear_gate" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "gate_fast" } ] } ]
       }
     }
   ],
@@ -565,5 +630,8 @@
       "kind": "design",
       "note": "Vegavat's colts, the Gandhara groom and the trial laps are our invention."
     }
-  ]
+  ],
+  "fail_tips": {
+    "killed_stableman": { "key": "m.ch06_colts_for_the_race.tip.killed_stableman", "en": "Fists only. They are only grooms.", "hi": "केवल मुक्के। वे बस साईस हैं।" }
+  }
 }
