@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch06_the_half_kingdom-0-se",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch06_the_half_kingdom:0:seen=ch06.seen_in_stable",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
