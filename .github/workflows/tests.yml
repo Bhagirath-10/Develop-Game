@@ -169,6 +169,7 @@ jobs:
           node test_disguise.mjs
           node test_labels.mjs
           node test_rings.mjs
+          node test_known_points.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

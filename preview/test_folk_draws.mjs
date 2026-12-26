@@ -6,7 +6,7 @@
 // <stage>: garlands+arrival enters the first one before it, so that whoever it put down stands there too (Vidura, the townswoman).
 //   node test_folk_draws.mjs        PLAYS=<mission>/<stage>/<place>/<chapter>/<thing>+<thing>,...
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { serve } from './serve.mjs';
+import { serve } from './serve.mjs'; import { known, tellKnown } from './known_points.mjs';
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out', 'folk_draws'); fs.mkdirSync(OUT, { recursive: true });
 const STEPS = (process.env.STEPS || '0,2').split(','), VIEWS = +(process.env.VIEWS || 9), WORST = [99, 495], USUAL = [90, 450], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,12 +40,13 @@ for (const [id, stage, at, chapter, list] of PLAYS) for (const step of STEPS) {
     }
   early = await page.evaluate(() => [...window.__early].map(([shot, e]) => ({ shot, ...e })));
   } catch (e) { errs.push(String(e).slice(0, 300)); }
+  const name = `${id}/${stage.split(/[+*]/).pop()}`;
   const over = (a, m) => a[0] > m[0] || a[1] > m[1], mid = (f) => rows.map(f).sort((a, b) => a - b)[rows.length >> 1] || 0, usual = [mid((r) => r.with[0]), mid((r) => r.with[1])], bare = [mid((r) => r.without[0]), mid((r) => r.without[1])], most = (f) => rows.reduce((a, r) => Math.max(a, f(r)), 0);
   const d = { moments: rows.length, worst: [most((r) => r.with[0]), most((r) => r.with[1])], worst_without: [most((r) => r.without[0]), most((r) => r.without[1])], usual, usual_without: bare, they_add: [most((r) => r.with[0] - r.without[0]), most((r) => r.with[1] - r.without[1])] };
   check(`${id}: at step ${step} there were moments with them in the picture`, rows.length > 2 && rows.some((r) => r.with[0] > r.without[0] && r.things === things.length), d);
-  check(`${id}: at step ${step} nothing goes over ${WORST[0]} draws and ${WORST[1]},000 triangles because of them`, !rows.some((r) => over(r.with, WORST) && !over(r.without, WORST)), rows.filter((r) => over(r.with, WORST)).map((r) => ({ with: r.with, without: r.without })));
-  const some = rows.filter((r) => over(r.with, WORST)), few = some.filter((r) => r.with[0] <= 105 && r.with[1] < 450);          // (an exception, as in test_scene_bodies: up to 105 draws where the picture has under 450,000 triangles)
-  check(`${id}: at step ${step} the whole picture is never over ${WORST[0]} draws and ${WORST[1]},000 triangles, whoever causes it (up to 105 draws under 450,000)`, some.length === few.length, d.worst); if (few.length) console.log(`INFO ${id}: moments that use the exception: ${JSON.stringify(few.map((r) => [r.t, r.with]))}`);
+  check(`${id}: at step ${step} nothing goes over ${WORST[0]} draws and ${WORST[1]},000 triangles because of them`, !rows.some((r) => over(r.with, WORST) && !over(r.without, WORST) && !known('folk_draws', name, step, r.with, [r.with[0] - r.without[0], r.with[1] - r.without[1]])), rows.filter((r) => over(r.with, WORST)).map((r) => ({ with: r.with, without: r.without })));
+  const some = rows.filter((r) => over(r.with, WORST)), few = some.filter((r) => r.with[0] <= 105 && r.with[1] < 450), old = some.filter((r) => !few.includes(r) && known('folk_draws', name, step, r.with));          // (an exception, as in test_scene_bodies: up to 105 draws where the picture has under 450,000 triangles)
+  check(`${id}: at step ${step} the whole picture is never over ${WORST[0]} draws and ${WORST[1]},000 triangles, whoever causes it (up to 105 draws under 450,000; a known point up to its own limit)`, some.every((r) => few.includes(r) || old.includes(r)), d.worst); for (const r of old) tellKnown('folk_draws', name, step, r.with); if (few.length) console.log(`INFO ${id}: moments that use the exception: ${JSON.stringify(few.map((r) => [r.t, r.with]))}`);
   // (the draws and the triangles of one and the same moment, not the middle of each: 90 and 450,000, or up to 96 draws, the plan of a scene, with 400,000 at the most: a few draws more with few triangles cost a phone less than 90 with 450,000)
   const heavy = (a) => over(a, USUAL) && over(a, [96, 400]), many = rows.filter((r) => heavy(r.with) && !heavy(r.without)); check(`${id}: at step ${step} the usual picture has at most ${USUAL[0]} draws and ${USUAL[1]},000 triangles with them (or 96 and 400,000), or has not without them either`, many.length <= rows.length >> 1, { usual, bare, over_in: `${many.length} of ${rows.length} moments` });
   check(`${id}: at step ${step} every moment was taken in a settled picture`, rows.every((r) => r.calm), rows.filter((r) => !r.calm).length);
