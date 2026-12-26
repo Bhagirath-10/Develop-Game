@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-timber-the_beam-loc_maya_s",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "timber",
+    "THUMB_FROM": "the_beam:loc_maya_sabha",
+    "THUMB_EVERY": "8",
+    "THUMB_FIGHT": "1"
+   }
+  }
+ ]
+}
