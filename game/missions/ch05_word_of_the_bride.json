@@ -352,11 +352,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_npc_task", "id": "gandhara_men", "task": "fight_player" },
-        { "do": "start_timer", "timer": "caught_at_steps", "seconds": 50 },
+        { "do": "start_timer", "timer": "caught_at_steps", "seconds": 65 },
         { "do": "play_dialogue", "conversation": "c_run_cart" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch05w.run", "en": "Lose them in the lanes, then come back.", "hi": "गलियों में उन्हें छकाओ, फिर लौटो।" }
+          "text": { "key": "hint.ch05w.run", "en": "Run for the ferry. Do not stop.", "hi": "नाव घाट की ओर दौड़ो। रुको मत।" }
         }
       ],
       "objectives": [
@@ -1149,6 +1149,6 @@
     }
   ],
   "fail_tips": {
-    "caught_at_steps": { "key": "m.ch05_word_of_the_bride.tip.caught_at_steps", "en": "Run for the market at once.", "hi": "तुरंत बाज़ार की ओर दौड़ो।" }
+    "caught_at_steps": { "key": "m.ch05_word_of_the_bride.tip.caught_at_steps", "en": "Run for the ferry at once.", "hi": "तुरंत नाव घाट की ओर दौड़ो।" }
   }
 }
