@@ -272,6 +272,8 @@
       "id": "curtain",
       "checkpoint": true,
       "on_enter": [
+        { "do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "blind_king_mourning", "location": "loc_gandhari_quarters" },
+        { "do": "set_npc_task", "id": "krishna", "task": "walk_to", "location": "loc_gandhari_quarters" },
         {
           "do": "set_npc_task",
           "id": "vidura",
