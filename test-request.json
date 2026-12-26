@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "realplay-hour-en-fight-ch11_kirmiras",
+   "file": "test_realplay.mjs",
+   "env": {
+    "REALPLAY_PARTS": "hour",
+    "HOUR_LANG": "en",
+    "HOUR_ONLY": "fight",
+    "HOUR_FIGHT": "ch11_kirmiras_road_p/kirmira/loc_kamyaka_forest_road",
+    "REALPLAY_OUT": "fight"
+   }
+  }
+ ]
+}
