@@ -226,7 +226,10 @@
             "hi": "रसोई की आगों के पास शोर है। देखो क्या है।"
           },
           "location": "loc_cook_lines_ip",
-          "radius_m": 12
+          "radius_m": 12,
+          "params": {
+            "cut_to_m": 60
+          }
         },
         {
           "id": "decide",
