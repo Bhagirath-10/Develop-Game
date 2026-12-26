@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-low-0-ch18_the_forest_fi",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "Q": "low",
+    "STEP": "0",
+    "SCENES": "ch18_the_forest_fire:hermitage*the_fire:loc_elders_hermitage:c_stay/ch15_the_elephant_screen_p:mercy*arjuna*dusk:loc_field_pandava_front:c_dusk"
+   }
+  }
+ ]
+}
