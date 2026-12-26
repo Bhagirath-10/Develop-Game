@@ -451,14 +451,14 @@ function councilTent(T, cloth, edge, rug) {
 function stable(T, colour, n) {
   const w = n * 2.6 + 0.8, z0 = -5.6; T.shed(0, z0, w, 4.4, 0, { h: 2.8 }); const y = T.y(0, z0) + 0.2;
   for (let i = 0; i <= n; i++) { const x = -w / 2 + 0.4 + i * 2.6; T.box('timber', 0.1, 1.15, 2.7, x, y, z0 - 0.5); T.solids.push([x, z0 - 1.4, 0.3], [x, z0, 0.3]); }
-  T.box('timber', w - 0.6, 0.45, 0.6, 0, y + 0.25, z0 - 1.75); T.box(C.straw, w - 0.9, 0.2, 0.45, 0, y + 0.62, z0 - 1.75);
-  for (let i = 0; i < n; i++) { const x = -w / 2 + 1.7 + i * 2.6; T.beast('horse', x, z0 - 0.35, Math.PI + 0.08 * (i % 3 - 1), i); T.box(colour, 1.5, 0.5, 0.04, x, y + 2.0, z0 + 2.02); T.box(C.straw, 1.9, 0.05, 2.6, x, y, z0 - 0.2); }
+  T.box('timber', w - 0.6, 0.45, 0.6, 0, y + 0.25, z0 - 1.75); T.box(0xa87a38, w - 0.9, 0.2, 0.45, 0, y + 0.62, z0 - 1.75);
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 1.7 + i * 2.6; T.beast('horse', x, z0 - 0.35, Math.PI + 0.08 * (i % 3 - 1), i); T.box(colour, 1.5, 0.5, 0.04, x, y + 2.0, z0 + 2.02); T.box(0x7d5a2c, 1.9, 0.05, 2.6, x, y, z0 - 0.2); }
   T.solids.push(...Array.from({ length: Math.floor(w) }, (_, i) => [-w / 2 + 0.5 + i, z0 - 1.7, 0.45]));
   for (const x of [-w / 2 - 0.5, w / 2 + 0.5]) T.lamp(x, z0 + 2.6, 1.6);
   // the harness rail and what lies about
   const hx = w / 2 + 1.6; for (const k of [-0.9, 0.9]) T.stick(C.wood, [hx + k, T.y(hx, -4.6), -4.6], [hx + k, T.y(hx, -4.6) + 1.3, -4.6], 0.05); T.stick(C.wood, [hx - 1.1, T.y(hx, -4.6) + 1.25, -4.6], [hx + 1.1, T.y(hx, -4.6) + 1.25, -4.6], 0.045);
   for (let i = 0; i < 3; i++) { part(T.P, new THREE.TorusGeometry(0.2, 0.03, 5, 14), i % 2 ? C.dark : colour, hx - 0.6 + i * 0.6, T.y(hx, -4.6) + 1.02, -4.52); } T.hang(colour, 0.7, 0.55, hx + 0.5, T.y(hx, -4.6) + 1.27, -4.55);
-  const lx = -w / 2 - 1.8; T.thing('heap', lx, -5.6, 0, null, C.straw); T.thing('heap', lx - 0.7, -4.9, 1, null, C.straw); T.thing('jar', lx + 0.4, -3.7); T.thing('jar', lx + 0.9, -3.4); T.thing('bundle', lx - 0.2, -3.6, 0.4); T.wheel(hx + 0.2, -6.2, 0.2, 0.24);
+  const lx = -w / 2 - 1.8; T.thing('hay', lx, -5.6); T.thing('hay', lx - 0.8, -4.7, 1); T.thing('jar', lx + 0.4, -3.7); T.thing('jar', lx + 0.9, -3.4); T.thing('bundle', lx - 0.2, -3.6, 0.4); T.wheel(hx + 0.2, -6.2, 0.2, 0.24);
 }
 // a throw of vibhitaka nuts: small, brown, five-sided
 export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i * 2.4, r = 0.03 + 0.045 * Math.sqrt(i); part(T.P, new THREE.OctahedronGeometry(0.03, 0).scale(1, 0.8, 1), i % 3 ? C.nut : C.wood, x + Math.cos(a) * r * 1.6, y + 0.02 + (i < 8 ? 0.035 : 0), z + Math.sin(a) * r, a, a * 2, 0); } }
