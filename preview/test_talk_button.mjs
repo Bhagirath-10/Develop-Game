@@ -1,6 +1,8 @@
 // Whom a goal wants the player to talk to, he CAN talk to: for every talk_to, watch_cutscene and choose of every mission whose
 // person he has to tap, when it is its turn, the game's own nearestTalkable() (game.js: the Talk button and its prompt) offers
 // that person to a hero who stands before him, also with somebody else standing a metre nearer; lying, asleep or beaten before.
+// Not only the first of them: a goal may mean several ("sleepers" stands for sleepers_1 to sleepers_5), and at each of them the button is the goal's
+// (it said "Talk" there, and the tap opened the menu of the street: nobody woke).
 // The one it waits for cannot have been killed on the way either (a fight that a goal asks for, without "non_lethal").
 // Wounded men lay there without a button, a soldier who "fights" had none (ch09_the_first_honour stood still there), nor had
 // the chief run down before he comes to talk; only the tests' robot got on, it sent the talk itself.  No browser.
@@ -73,7 +75,7 @@ function enter(m, st, way) {
   }
   return W;
 }
-const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0;
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), D = path.join(HERE, '../game/missions'), bad = new Map(); let looked = 0, own = 0, buttons = 0, others = 0;
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
   for (const st of m.stages) for (const g of st.objectives || []) if (TALK.has(g.type) && (!ONLY.length || ONLY.includes(`${m.id}/${st.id}`))) for (const way of ways(m, st.id)) {
@@ -94,6 +96,13 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     // a cart or a horse of the land behind him or at his side: the big button of a phone is still this talk
     const alone = bigButton(W.game, null); if (!/, a tap: talked$/.test(alone)) no(`the big button: ${alone}`);
     for (const [kind, at2] of [['cart', [0, -3]], ['cart', [2.2, 2]], ['pack', [0, -2]], ['war', [-1.5, 1]]]) { const b = bigButton(W.game, kind, at2); buttons++; if (b !== alone) no(`with a ${kind} in reach the big button is "${b}", without it "${alone}"`); }
+    // and each of the others who are meant as well ("sleepers" are sleepers_1, sleepers_2 ...; one role may stand at two places): the same button
+    // at him, and it is he who is talked to
+    for (const x of up) if (x !== n && !(x.down && !n.down)) {
+      n.at = { x: W.hero.x + 1, y: W.hero.y }; x.at = { x: W.hero.x, y: W.hero.y + 0.0018 }; others++; const who = x.localId || x.npcId, b = offers() === x.id ? bigButton(W.game, null) : 'none';
+      if (b === 'none') { if (x.task !== 'fight_player') no(`no Talk button at ${who}, who is meant as well`); } else if (!/, a tap: talked$/.test(b)) no(`the big button at ${who}, who is meant as well: ${b}`);
+      x.at = { x: W.hero.x + 1, y: W.hero.y }; n.at = { x: W.hero.x, y: W.hero.y + 0.0018 };
+    }
     W.npcs.set('other', { id: 'other', npcId: 'npc_x_somebody', model: 'villager', loaded: true, hp: 100, at: { x: W.hero.x, y: W.hero.y + 0.0008 }, get pos() { return f0(this.at); } });
     if (offers() !== n.id) no('somebody who stands a metre nearer takes the button');
   }
@@ -105,4 +114,4 @@ fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
 const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him`); process.exit(n ? 1 : 0);
