@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch17_deed_night_raid-0-cha",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_deed_night_raid:0:chapter=17,dharma.side=pandava,passed=ch17_prep_the_ditch_gap/ch17_deed_night_raid:0:chapter=17,dharma.side=kaurava,ch17.gap_open=true,passed=ch17_prep_the_ditch_gap/ch17_deed_night_raid:0:chapter=17,dharma.side=kaurava,passed=ch17_prep_the_ditch_gap",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
