@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "side_late-ch17_the_blind_kings_road_",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_the_blind_kings_road_k:0:chapter=17,dharma.side=kaurava/ch07_prep_hill_paths:0:chapter=7",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}
