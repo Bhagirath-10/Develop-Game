@@ -1,0 +1,150 @@
+{
+ "started": "2026-12-25T23:38:15.639Z",
+ "parts": [
+  "far"
+ ],
+ "tier": "phone",
+ "checks": [
+  {
+   "what": "by night the far trees are as they were: before step 0 foot",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: before step 0 meadow",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: before step 0 east",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 0 foot",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 0 meadow",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 0 east",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: before step 1 foot",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: before step 1 meadow",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: before step 1 east",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 1 foot",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 1 meadow",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "by night the far trees are as they were: after step 1 east",
+   "ok": true,
+   "d": 0
+  },
+  {
+   "what": "no draw and no triangle more at step 0",
+   "ok": true,
+   "d": {
+    "before": {
+     "calls": 30,
+     "tris": 140490
+    },
+    "after": {
+     "calls": 30,
+     "tris": 140490
+    }
+   }
+  },
+  {
+   "what": "no draw and no triangle more at step 1",
+   "ok": true,
+   "d": {
+    "before": {
+     "calls": 27,
+     "tris": 125903
+    },
+    "after": {
+     "calls": 27,
+     "tris": 125903
+    }
+   }
+  },
+  {
+   "what": "no page errors",
+   "ok": true,
+   "d": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "by day 1, by night 0, through the day": "4:0 4.25:0 4.5:0.201 4.75:0.74 5:1 5.25:1 5.5:1 5.75:1 6:1 6.25:1 6.5:1 6.75:1 7:1 7.25:1 7.5:1 7.75:1 8:1 8.25:1 8.5:1 8.75:1 9:1 9.25:1 9.5:1 9.75:1 10:1 10.25:1 10.5:1 10.75:1 11:1 11.25:1 11.5:1 11.75:1 12:1 12.25:1 12.5:1 12.75:1 13:1 13.25:1 13.5:1 13.75:1 14:1 14.25:1 14.5:1 14.75:1 15:1 15.25:1 15.5:1 15.75:1 16:1 16.25:1 16.5:1 16.75:1 17:1 17.25:1 17.5:1 17.75:1 18:0.998 18.25:0.853 18.5:0.706 18.75:0.485 19:0.213 19.25:0 19.5:0 19.75:0 20:0 20.25:0 20.5:0 20.75:0 21:0",
+  "a picture takes (ms, median of 40, two pages each) at step 0": {
+   "ms": {
+    "before": [
+     33,
+     36
+    ],
+    "after": [
+     33,
+     33
+    ]
+   },
+   "cost": {
+    "before": {
+     "calls": 30,
+     "tris": 140490
+    },
+    "after": {
+     "calls": 30,
+     "tris": 140490
+    }
+   }
+  },
+  "a picture takes (ms, median of 40, two pages each) at step 1": {
+   "ms": {
+    "before": [
+     36,
+     33
+    ],
+    "after": [
+     33,
+     36
+    ]
+   },
+   "cost": {
+    "before": {
+     "calls": 27,
+     "tris": 125903
+    },
+    "after": {
+     "calls": 27,
+     "tris": 125903
+    }
+   }
+  }
+ }
+}
