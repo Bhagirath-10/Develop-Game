@@ -168,7 +168,7 @@ for (const f of fs.readdirSync(D).filter((x) => x.endsWith('.json')).sort()) {
   ok(tip({ seconds: 120 }) === 'Do not stop. Keep turning.' && tip({}) === 'Block first, then strike.', `the tip after a battle from the chariot: ${tip({ seconds: 120 })}`); }
 // the last piece ends the goal, and the goal's end clears its things: the count said "0 / 0" there in every mission
 for (const carry of [false, true]) {
-  const said = [], hero = V(0, 0, 0), own = new THREE.Group(), mw = Object.create(MissionWorld.prototype), g = { root: new THREE.Group(), c: { hero: { obj: own } }, state: { speed: 1 }, onGround: (p) => p, heroF0: () => hero.clone(), hub: { inventory: { give() {} } }, hud: { lang: 'en', toast: (t) => said.push(t) },
+  const said = [], hero = V(0, 0, 0), own = new THREE.Group(), mw = Object.create(MissionWorld.prototype), g = { root: new THREE.Group(), world: {}, c: { hero: { obj: own } }, state: { speed: 1 }, onGround: (p) => p, heroF0: () => hero.clone(), hub: { inventory: { give() {} } }, hud: { lang: 'en', toast: (t) => said.push(t) },
     bus: { emit: (e) => { if (e === 'ItemPicked' && ++got === 3) { mw.loads.end('c'); mw.pickups = mw.pickups.filter((p) => p.objectiveId !== 'c'); } } } }; let got = 0;
   Object.assign(mw, { g, pickups: [1, 2, 3].map((i) => ({ objectiveId: 'c', pos: V(i * 4, 0, 0), taken: false, mesh: new THREE.Object3D() })), entities: () => [{ pos: V(0, 0, 0) }] }); mw.loads = new Loads(mw); if (carry) mw.loads.def = { id: 'c', params: { carry_to: 'obj_cart' } };
   for (const i of [1, 2, 3]) { hero.set(i * 4, 0, 0); mw.updatePickups(0); if (carry) { hero.set(0, 0, 0); mw.loads.update(0.1); } }
