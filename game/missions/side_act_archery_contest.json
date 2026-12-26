@@ -262,6 +262,7 @@
           },
           "target": "obj_wooden_bird",
           "location": "loc_school_tree_target",
+          "radius_m": 8,
           "count": 1,
           "minigame": "archery",
           "params": {
