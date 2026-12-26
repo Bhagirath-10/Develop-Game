@@ -36,6 +36,12 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') report.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => report.errors.push(String(e)));
   page.on('response', (r) => { if (r.status() >= 400) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  // the pace of the page: the last frame's time and the five longest waits for one, with the second they came in
+  await page.addInitScript(() => {
+    const B = window.__beat = { last: 0, long: [], n: -1 };
+    const go = () => { requestAnimationFrame(go); const P = window.__preview, f = P && P.frames; if (!f || f === B.n) return; const t = performance.now(); if (B.n > 0) { B.long.push({ s: Math.round((t - B.last) / 100) / 10, at: Math.round(t / 1000), frame: f }); B.long.sort((a, b) => b.s - a.s); B.long.length = Math.min(5, B.long.length); } B.last = t; B.n = f; };
+    requestAnimationFrame(go);
+  });
   // nothing from the internet (the phone app is offline): a request to any other host is an error
   page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') report.errors.push(`request outside the page: ${r.url()}`); });
 
@@ -54,19 +60,30 @@ try {
   const S = () => page.evaluate(() => window.__preview.game.state());
   const G = (fn, ...args) => page.evaluate(([fn, args]) => window.__preview.game[fn](...args), [fn, args]);
   const A = () => page.evaluate(() => window.__preview.audio.state());
-  const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 }); };
+  // n more frames.  How long one takes says nothing (software drawing: seconds, on a busy runner half a minute); the page is
+  // judged to stand still when not one new frame came in 4 minutes, and then it says where it stands.
+  const beat = () => page.evaluate(() => { const P = window.__preview, B = window.__beat; return { frames: P.frames, ui: P.ui.mode(), screen: P.ui.screen(), hidden: document.hidden, stage: P.game.state().stage, since_last_s: Math.round((performance.now() - B.last) / 1000), longest: B.long, js: P.quality().js, frameMed: P.quality().frameMed }; });
+  const frames = async (n) => {
+    let f = await page.evaluate(() => window.__preview.frames); const goal = f + n; let end = Date.now() + 240000;
+    while (f < goal) {
+      const g = await page.waitForFunction((x) => window.__preview.frames > x && window.__preview.frames, f, { timeout: Math.max(1000, end - Date.now()) }).then((h) => h.jsonValue()).catch(() => null);
+      if (g === null) { report.still = await beat().catch((e) => String(e)); throw new Error('the page stands still: no new frame in 4 minutes ' + JSON.stringify(report.still)); }
+      f = g; end = Date.now() + 240000;
+    }
+  };
   // wait until the mission state matches (checked once a frame)
   const until = async (what, fn, timeout = 240000) => {
     const end = Date.now() + timeout * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
     for (;;) {
       const s = await S();
-      if (fn(s)) return s;
+      if (await fn(s)) return s;
       if (Date.now() > end) { check(`reached: ${what}`, false, { stage: s.stage, mission: s.mission, objective: s.objective, conv: s.conversation, prompt: s.prompt, items: s.items, npcs: s.npcs, log: s.log }); throw new Error('timeout: ' + what); }
       await frames(1);
     }
   };
   const shot = async (name, note) => { await frames(2); const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); console.log('  screenshot', name); };
-  const step = (s) => { report.steps.push({ t: Math.round((Date.now() - t0) / 1000), step: s }); console.log(`[${Math.round((Date.now() - t0) / 1000)} s] ${s}`); };
+  // (a step says the frame it begins at: the time of a step over its frames is the runner's drawing speed)
+  const step = async (s) => { const f = await page.evaluate(() => window.__preview.frames); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), frame: f, step: s }); console.log(`[${Math.round((Date.now() - t0) / 1000)} s, frame ${f}] ${s}`); };
   const key = async (k) => { await page.keyboard.press(k); await frames(1); };
   // skip a conversation that is playing (Space), wait until it is gone
   const skipConv = async (id) => { await until(`conversation ${id} playing`, (s) => s.conversation === id); await key('Space'); await until(`conversation ${id} over`, (s) => s.conversation !== id); };
@@ -82,7 +99,7 @@ try {
   const walkerLabels = () => page.evaluate(() => [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && !e.classList.contains('g-tag') && !e.classList.contains('g-place')).map((e) => e.textContent));
 
   // ---- 1. the start blip
-  step('start: the giver blip of the armoury master');
+  await step('start: the giver blip of the armoury master');
   let s = await S();
   check('mission is idle and offered nowhere at the start', s.mission === 'idle' && !s.offered, { mission: s.mission });
   await G('teleport', 'loc_school_armoury', 1, 9); await G('face', 'loc_school_armoury');
@@ -93,7 +110,21 @@ try {
   await shot('m02_prompt.png', 'standing in the blip: "E Start: The School of Arms"');
 
   // ---- 2. start, card, intro cutscene
-  step('E: start the mission');
+  await step('E: start the mission');
+  // every line of the intro as it was on the screen: who, what, and the sound's state (one entry a line, the last frame of it)
+  await page.evaluate(() => {
+    const P = window.__preview, log = window.__intro = [];
+    const look = () => {
+      const g = P.game._game, d = g.runner.dialogue, sub = g.hud.render.sub;
+      if (d.current === 'c_intro' && sub && d.line < d.cur.conv.lines.length) {
+        const a = P.audio.state(); let e = log.find((x) => x.line === d.line);
+        if (!e) log.push(e = { line: d.line });
+        Object.assign(e, { speaker: sub.speaker, text: sub.text, duck: !!a.dialogue, music: !!(a.music && a.music.on) });
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
   await key('KeyE');
   s = await until('stage intro', (x) => x.stage === 'intro');
   check('mission started at stage intro', s.mission === 'stage', s.stage);
@@ -101,18 +132,21 @@ try {
   check('sound: the audio context runs after the first key press', a.context === 'running', a.context);
   check('sound: the mission start stinger played', (a.counts.ui_start || 0) >= 1, a.counts);
   await shot('m03_start_card.png', 'mission start card over the intro cutscene');
-  await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
-  await key('Enter');
-  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 1);
-  check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
-  a = await A();
-  check('sound: the music steps back under the cutscene', a.dialogue === true && a.music.on === true, { dialogue: a.dialogue, music: a.music });
-  await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name');
+  // The scene runs on while a picture is taken: on a slow GitHub runner (12 s a frame) it was over before the test looked.
+  // So what was shown is read from the page's own record, kept in every frame since before E; Enter only while line 1 is up.
+  const intro = () => page.evaluate(() => window.__intro);
+  if (await page.evaluate(() => { const d = window.__preview.game._game.runner.dialogue; return d.current === 'c_intro' && d.line === 0; })) await key('Enter');
+  await until('hero line of the intro', async () => (await intro()).some((e) => e.line >= 1));
+  const seen = await intro();
+  const hero = seen.find((e) => e.line >= 1);
+  check('cutscene: the master speaks first, then the hero, each subtitle with its speaker', seen[0].line === 0 && !!seen[0].text && !!seen[0].speaker && !!hero.text && hero.speaker === 'p_sainik' && seen[0].speaker !== hero.speaker, seen);
+  check('sound: the music steps back under the cutscene', seen.every((e) => e.duck && e.music), seen.map((e) => [e.line, e.duck, e.music]));
+  await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name (on a slow machine it may be over)');
   await key('KeyH');
   await until('Hindi on', (x) => x.lang === 'hi');
   await shot('m04_cutscene_hi.png', 'the same line in Hindi (H)');
   await key('KeyH');
-  await key('Space');
+  if ((await S()).conversation === 'c_intro') await key('Space');
 
   // ---- 3. carry the bows (and drop them once on purpose)
   s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
@@ -133,7 +167,7 @@ try {
   check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step, speed_mps: Math.round(run.speed * 100) / 100, voices: a.voices, last: a.last, made: a.made, toMake: a.toMake, hero: a.hero });
   check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
   await shot('m05_carry.png', 'carrying the bundle, the master walks along and talks, objective and waypoint');
-  step('G: drop the bows on purpose');
+  await step('G: drop the bows on purpose');
   await key('KeyG');
   s = await until('mission failed (dropped bows)', (x) => x.mission === 'failed' && x.fail);
   check('fail reason: lost the bows', /lost the bows/.test(s.fail.reason), s.fail);
@@ -146,7 +180,7 @@ try {
   check('the bundle is given again after the retry', s.items.item_bow_bundle === 1, s.items);
 
   // ---- 4. deliver
-  step('take the bows to the range');
+  await step('take the bows to the range');
   await G('teleport', 'loc_school_range', 1.0);
   s = await until('stage set_target', (x) => x.stage === 'set_target');
   check('bows delivered and taken', !s.items.item_bow_bundle && s.items.item_wooden_bird === 1, s.items);
@@ -174,7 +208,7 @@ try {
   await key('Space');
 
   // ---- 5. place the bird unseen
-  step('place the bird on the tree');
+  await step('place the bird on the tree');
   await G('teleport', 'tree', 0, 4); await G('face', 'tree');
   s = await S();
   check('the objective place has its label (the tree), no walker labels', /tree/i.test(s.placeLabel || '') && (await walkerLabels()).length === 0, { placeLabel: s.placeLabel, shown: s.placeLabelShown, labels: s.labels });
@@ -184,7 +218,7 @@ try {
   check('bird placed without being seen', s.birdPlaced && !s.flags['ch01.seen_placing'], { half_seen: !!s.flags['ch01.half_seen'] });
 
   // ---- 6. the test (cutscene): Arjuna shoots the head off the bird
-  step('the test: advance the cutscene line by line to "Shoot."');
+  await step('the test: advance the cutscene line by line to "Shoot."');
   await until('test cutscene', (x) => x.conversation === 'c_the_test' && x.cine);
   // slow motion during the cutscene: a screenshot takes seconds with software WebGL and the lines are short
   await G('slow', 0.02);
@@ -216,7 +250,7 @@ try {
   await G('teleport', 'shooting_line', 0.3);
   const bow0 = { ...(await A()).counts };
   for (let i = 1; i <= 5; i++) {
-    step(`shot ${i}`);
+    await step(`shot ${i}`);
     await G('aimAt', String(((i - 1) % 3) + 1));
     await frames(1);
     await page.mouse.move(640, 360);
@@ -236,17 +270,50 @@ try {
   check('sound: arrows thunk into the straw butts', bow.arrow_straw >= 3, bow);
 
   // ---- 9. report and the retainer's question
-  step('report to the armoury master (he stayed at the range)');
+  await step('report to the armoury master (he stayed at the range)');
   const mst = (await S()).npcs.find((n) => n.npc === 'npc_o_armoury_master');
   check('the master stands at the range (near the hero on the shooting line), not back at the armoury', mst && mst.dist < 40, mst);
   await G('teleport', 'npc_o_armoury_master', 1.2); await G('face', 'npc_o_armoury_master');
   await key('KeyE');
   await until('talked to the master', (x) => x.objective !== 'Talk to the armoury master');
-  step('the retainer');
+  await step('the retainer');
   await G('teleport', 'gossip', 1.2); await G('face', 'gossip');
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
   await shot('m15_choice.png', "the retainer's question and the two answers");
   await page.click('.g-choice[data-choice="refuse"]');
+  // ---- 10. the retainer does not take no: a scuffle with him and a friend, fists only (stage the_shove)
+  await step('the scuffle: the retainer and his friend');
+  s = await until('the scuffle starts', (x) => x.stage === 'the_shove' || x.passShown);
+  check('refusing the gossip starts the scuffle (the_shove)', s.stage === 'the_shove', { stage: s.stage });
+  // fought as the game teaches it (Block, then strike), one hand for the whole fight: in the page, in every frame, the guard
+  // is up; when a man stands open after his blow it goes down and he is struck.  The mouse events are the browser's own
+  // kinds on the 3D view; a round trip from here takes three or four frames on a slow runner, longer than he stays open
+  // (only striking took 100 to 160 rounds, 19 to 48 minutes there).
+  await page.evaluate(() => {
+    const P = window.__preview, g = P.game._game, cv = document.querySelector('canvas#view'), R = window.__scuffle = { strikes: 0, guards: 0, f0: P.frames, frames: 0, t0: performance.now(), s: 0, over: false, last: null };
+    const ev = (t, b, to) => to.dispatchEvent(new MouseEvent(t, { button: b, buttons: t === 'mousedown' ? (b === 2 ? 2 : 1) : 0, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true }));
+    let guard = false, cool = 0, seen = P.frames;
+    const go = () => {
+      const s = P.game.state(); R.frames = P.frames - R.f0; R.s = Math.round((performance.now() - R.t0) / 1000);
+      if (s.stage !== 'the_shove') { if (guard) ev('mouseup', 2, window); R.over = true; return; }
+      requestAnimationFrame(go); if (P.frames === seen || s.conversation) return; seen = P.frames; cool--;
+      const F = P.hero._h.fair, men = F.men.filter((n) => !n.down && !n.gone), open = men.find((n) => n.fair.phase === 'open'), who = open || men.find((n) => n.fair.phase === 'wind') || F.turn;
+      R.last = { hp: Math.round(g.sys.heroHp), men: men.map((n) => [n.localId, Math.round(n.hp), n.fair.phase]) };
+      if (who) P.game.face(who.id);
+      if (!open) { if (!guard) { ev('mousedown', 2, cv); guard = true; R.guards++; } } else if (guard) { ev('mouseup', 2, window); guard = false; } else if (cool <= 0) { ev('mousedown', 0, cv); ev('mouseup', 0, window); R.strikes++; cool = 2; }
+    };
+    requestAnimationFrame(go);
+  });
+  await G('teleport', 'gossip', 2.5);
+  for (let f0 = null, n = 0; ; n++) {
+    const x = await S(), f = await page.evaluate(() => window.__scuffle); if (x.passShown || x.stage !== 'the_shove') break;
+    if (f0 === null && !x.conversation) f0 = f.frames;
+    if (f.frames - (f0 ?? f.frames) > 1200 || n > 2400) break;          // five minutes of the game's time
+    if (x.conversation) await key('Enter'); else await frames(4);
+  }
+  report.scuffle = await page.evaluate(() => window.__scuffle); console.log('  the scuffle:', JSON.stringify(report.scuffle));
+  s = await S();
+  check('the scuffle won with fists (both down, nobody killed)', s.passShown || s.stage !== 'the_shove', { stage: s.stage, objective: s.objective });
   for (let i = 0; i < 6; i++) { const x = await S(); if (x.passShown) break; if (x.conversation) await key('Enter'); else await frames(1); }
   s = await until('mission passed screen', (x) => x.passShown);
   await shot('m16_passed.png', '"Mission passed": medals and rewards');
