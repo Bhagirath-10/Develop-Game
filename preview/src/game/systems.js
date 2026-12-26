@@ -38,7 +38,7 @@ import { PlanCard } from './approach.js';      // the plan card of a mission's a
 import { drawCourse, forSport, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
-import { plainProp, MUGGER_DEEP } from './prop_plain.js';
+import { plainProp, piecesOf, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
@@ -104,6 +104,7 @@ export function placesOfNow(manifest, regions) {
   const all = (regions.regions || []).flatMap((r) => r.poi || []).filter((p) => p.pos_km && built.has(Math.floor(p.pos_km[0]) + ',' + Math.floor(p.pos_km[1])));
   manifest.pois.splice(0, manifest.pois.length, ...all.map((p) => Object.assign(was.get(p.id) || {}, { id: p.id, name: p.name, kind: p.kind, pos_km: [...p.pos_km], clear_m: p.clear_radius_m ?? (was.get(p.id) || {}).clear_m ?? 0 })));
 }
+const TRAIL_M = 12;          // the next piece of a trail farther off than this has the mark, a nearer one is found with the eyes (markOf)
 const HEAP_S = 1.2, HEAP_FAST_S = 0.5;          // one piece of a heap after the other (updatePickups); under eyes or against the clock his hands are quicker
 export class MissionWorld {
   constructor(game) {
@@ -136,6 +137,7 @@ export class MissionWorld {
     const g = this.g, b = g.bus;
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
+    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); if (!g.straw.length) g.stopArchery(); else if (g.arch) g.arch.look = undefined; } });          // (setupPieces: a beacon lit; the view turns to the next: game.js turnToTargets; after the last the round is over: with arrows left Aim and Draw stood where he needed Strike)
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
     b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) { this.caughtNow(o); this.getOn(o); } this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
@@ -632,7 +634,7 @@ export class MissionWorld {
     const spots = [], end = P(d, 'trail_to') && this.entityPos(P(d, 'trail_to')), from = end && this.entityPos(P(d, 'trail_from')) || g.heroF0(), apart = this.apart.lay(d, ents);
     if (apart) spots.push(...apart);
     else if (end) {      // params.trail_to: a trail of dropped things from the hero (or trail_from) to a place, the last one shortly before it
-      for (const q of this.trailSpots(d, from, end)) spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap' });
+      let q0 = from; for (const q of this.trailSpots(d, from, end)) { spots.push({ pos: q, itemId: d.target.startsWith('item_') ? d.target : null, entityId: ents[0] && ents[0].id, tag: d.target, trail: P(d, 'trail_look') || 'heap', glint: !d.location && !P(d, 'spot_by') && flat(q).distanceTo(flat(q0)) > TRAIL_M }); q0 = q; }          // (glint: the pieces lie far apart, and each is small)
     } else if (ents.length) {
       const on = P(d, 'on') && ents.length === 1 && this.entities(P(d, 'on')).find((x) => this.isProp(x) && x.look), per = Math.ceil(n / ents.length);
       // params.on (a chariot): the marks are at its two wheels and at the end of its axle pole, not strewn over it
@@ -656,18 +658,29 @@ export class MissionWorld {
     void c;
   }
   // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
-  // arms the place it goes to; the one who is chased, led or brought something.  Not a trail, nor what is counted as he drives past
+  // arms the place it goes to; the one who is chased, led or brought something.  Of a trail the next piece in its order while it is far
+  // off (the cakes of lac lay 90 m apart round four corners: nobody could find even the first), none when he can see it; not what is
+  // counted as he drives past.  A goal with a place too, once he has come there: the mark stayed at the first of eight pegs, 139 m behind him
   markOf(d, placed) {
-    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'trail_to') || (P(d, 'spot_by') && !isApart(d))) return null;
+    const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'spot_by') && !isApart(d)) return null;
     if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
-    if ((d.type === 'collect' && (!placed || this.apart.near(d, m))) || d.type === 'deliver') {
+    if (d.type === 'collect' ? !placed || !isApart(d) || this.apart.near(d, m) || this.pickups.some((p) => p.objectiveId === d.id && p.taken) : d.type === 'deliver') {
       const mine = this.pickups.filter((p) => p.objectiveId === d.id && !p.taken);
-      if (mine.length) { if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; return { key: 'p' + this.pickups.indexOf(this.marked), pos: g.f0ToKm(this.marked.pos) }; }
+      if (mine.length) {
+        const trail = P(d, 'trail_to'), by = placed && d.type === 'collect' && !isApart(d); if (by && (mine[0].drift || !this.come(d, mine, m))) return null;          // (what floats down the river comes by the place)
+        if (trail) this.marked = mine[0]; else if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; const p = this.marked;
+        if ((trail || by) && m(p) <= TRAIL_M && !(by && flat(p.pos).distanceTo(flat(this.entityPos(d.location) || p.pos)) > TRAIL_M)) return null; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (by: with the place far behind him, the mark stays on the piece until he has it)
+      }
     }
-    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
-    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos).sort((a, b) => m(a) - m(b))[0] : null;
+    const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target, defeat: P(d, 'must_catch') === true && d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;
+    const x = id && !placed && !id.startsWith('item_') ? this.entities(id).filter((e) => !e.gone && e.pos && (d.type !== 'defeat' || (e.task === 'flee' && !e.down))).sort((a, b) => m(a) - m(b))[0] : null;          // (one who is to be caught: while he runs)
     return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null;
+  }
+  // has he come to the place of the goal (or taken one of its things)
+  come(d, mine, m) {
+    if (mine.some((p) => p.come) || this.pickups.some((p) => p.objectiveId === d.id && p.taken)) return true; const at = this.entityPos(d.location);
+    return mine[0].come = !at || m({ pos: at }) < Math.max(TRAIL_M, Math.min(d.radius_m || 0, 30));
   }
   // where the pieces of a trail lie: on the line from -> end, or through the corners of params.trail_way (km points: a
   // cart keeps to the streets; laid straight through the houses, a piece lay in a walled yard)
@@ -703,7 +716,7 @@ export class MissionWorld {
     const mesh = bar ? new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x55504c, roughness: 0.6, metalness: 0.5 })) : new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xfff2b0 }));
     this.g.onGround(p.pos); mesh.position.copy(p.pos).add(V(0, 0.35, 0)); this.g.root.add(mesh);
     const own = p.trail ? plainProp(p.trail, null) : p.apart ? this.apart.mesh(p.apart) : null;
-    if (own) { const m = own; m.position.copy(p.pos); this.g.root.remove(mesh); this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
+    if (own) { const m = own; m.position.copy(p.pos); this.g.root.remove(mesh); if (p.glint) { mesh.position.set(0, 0.75, 0); m.add(mesh); } this.g.root.add(m); p.still = true; this.pickups.push(this.g.settled.put({ ...p, mesh: m, taken: false }, 'pickup')); return; }
     const q = { ...p, mesh, taken: false }; this.pickups.push(q); if (!p.entityId && !p.drift) this.g.settled.put(q, 'pickup');
   }
   updatePickups(t) {
@@ -944,6 +957,7 @@ export class MissionWorld {
     const g = this.g; if (this.warriorsShots(d)) return;
     if (P(d, 'shot_at')) { this.setupShotAt(d); if (!d.minigame) this.armTargets(d); return; }
     const device = this.entities(d.target).find((x) => this.isProp(x) && x.look && x.look.userData.mark); if (device) { this.setupDevice(d, device); if (!d.minigame) this.armTargets(d); return; }
+    const thing = this.entities(d.target).find((x) => this.isProp(x) && x.look && !x.car && piecesOf(x.model)); if (thing) { this.setupPieces(d, thing); if (!d.minigame) this.armTargets(d); return; }
     const far = !g.rangeAt || flat(g.rangeAt).distanceTo(flat(g.heroF0())) > 60;
     if (far) {
       this.clearTargets();                   // one set at a time
@@ -968,8 +982,19 @@ export class MissionWorld {
     const g = this.g, hero = g.heroF0(), m = Number(P(d, 'distance_m')) || 20, W = this.ways; this.clearTargets(); let dir = null;
     for (let i = 0; i < 16; i++) { const a = g.state.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, w = V(Math.sin(a), 0, Math.cos(a)); if (!dir) dir = w; if (!W || !W.on || W.clear(hero, hero.clone().addScaledVector(w, m + 3), 2)) { dir = w; break; } }
     const at = g.onGround(hero.clone().addScaledVector(dir, m)), mark = new THREE.Object3D(); x.pos = at; x.look.position.copy(at); x.look.rotation.y = Math.atan2(-dir.x, -dir.z);
-    const pos = at.clone().add(V(0, x.look.userData.mark - 1.25, 0)); mark.position.copy(pos); g.root.add(mark);          // (arrowTargets: 1.25 m up)
+    const pos = at.clone().add(V(0, (x.look.userData.mark || 1.25) - 1.25, 0)); mark.position.copy(pos); g.root.add(mark);          // (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [{ id: 'device_mark', mesh: mark, pos, temp: true }]; this.targetSpot = hero.clone(); this.targetsFor = d.id;
+  }
+  // a drawn thing the goal names ("hit the gourds", "light the three beacons"): its own pieces are the marks, and no straw men are set up (only those
+  // counted, and who followed the words shot in vain).  It is brought before him like the device, 15 m at most: up to there a thumb hits what it aims at.
+  // A beacon is dark until it is hit, then it burns and is no mark any more
+  setupPieces(d, x) {
+    const dark = !!x.look.userData.unlit; this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(dark ? 12 : 15, Number(P(d, 'distance_m')) || 15) } }, x); if (dark) x.look.scale.setScalar(2); x.look.updateMatrixWorld(true);          // (a camp fire's few sticks, dark in the dry grass, were not seen 15 m off)
+    const g = this.g; for (const s of g.straw) g.root.remove(s.mesh);
+    g.straw = piecesOf(x.model).map(([px, up, pz], i) => {
+      const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up, pz)))); m.position.y -= 1.25; g.root.add(m);          // (arrowTargets: 1.25 m up)
+      const flame = (x.look.userData.unlit || [])[i]; return { id: 'piece_' + (i + 1), mesh: m, pos: m.position.clone(), temp: true, light: flame && (() => x.look.add(flame)) };
+    });
   }
   // params.shot_at (a spawned id): the arrows are for him, not for straw butts.  He and params.beside (ids) are put
   // distance_m from the player toward params.toward (a place: out in the river), and the player looks at them.

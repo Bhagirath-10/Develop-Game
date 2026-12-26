@@ -644,6 +644,11 @@ export class Autopilot {
     const g = this.g; const a = g.arch;
     if (!a) { this.why = `${o.def.id}: no archery round`; return; }
     if (a.left <= 0 || a.inFlight > 0) { this.why = `${o.def.id}: arrows in flight`; return; }
+    const bird = /bird/.test(a.target || '') && g.arrowTargets().find((t) => t.kind === 'bird');          // (the one arrow at the wooden bird)
+    if (bird) {
+      if (!this.ready('shot', this.opts.honest ? 2 : 0.6)) return;
+      const c = bird.centre.clone(), h = g.sceneOf(g.heroF0()); g.state.yaw = g.state.camYaw = Math.atan2(c.x - h.x, c.z - h.z); g.aimOverride = () => c; a.draw = 1; g.shoot(); g.aimOverride = null; this.why = `${o.def.id}: shooting at the bird`; return;
+    }
     const near = g.rangeAt && flat(g.rangeAt).distanceTo(flat(g.heroF0())) < 60 && !g.straw.some((s) => s.temp);
     if (near && flat(g.rangeAt).distanceTo(flat(g.heroF0())) > 3 && !this.jump(g.rangeAt.clone().addScaledVector(g.rangePerp, -1.2))) { this.why = `${o.def.id}: to the line`; return; }
     // stand-in butts: back to the line they were set up from (another objective may have moved the hero since)
