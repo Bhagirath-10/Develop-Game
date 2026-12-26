@@ -58,17 +58,18 @@ const manOf = (c, target) => { const s = new Set(c.entitiesFor(target)); for (co
 const menOf = (c, o) => [...new Set([o.target, ...list(P(o, 'group')).filter((x) => typeof x === 'string')].filter(Boolean).flatMap((t) => manOf(c, t)))];          // (systems.js defeatEntities)
 const named = (c, stage) => new Set((stage.objectives || []).flatMap((o) => [...(o.type === 'defeat' ? menOf(c, o) : []), ...['attackers', 'threat'].filter((k) => typeof P(o, k) === 'string').flatMap((k) => manOf(c, P(o, k)))]));
 
-export function leftovers(def, each) {
+export function leftovers(def, each, scenes) {
   const stages = new Map((def.stages || []).map((s) => [s.id, s])), talks = new Map((def.dialogue || []).map((d) => [d.id, d])), found = new Map(), seen = new Set(); let ways = 0;
   const todo = [{ id: def.start_stage || def.stages[0].id, men: [], task: [], n: 0 }];
   while (todo.length) {
     const S = todo.pop(), stage = stages.get(S.id); if (!stage) continue;
-    const key = S.id + '|' + S.men.map((e) => `${e.localId}:${JSON.stringify(S.task.find((t) => t[0] === e.entityId) || 0)}`).join(','); if (seen.has(key)) continue; seen.add(key); if (++ways > 20000) throw new Error(def.id + ': too many ways');
+    const key = S.id + '|' + S.men.map((e) => `${e.localId}:${JSON.stringify(S.task.find((t) => t[0] === e.entityId) || 0)}`).join(',') + JSON.stringify([S.approach, S.side]); if (seen.has(key)) continue; seen.add(key); if (++ways > 20000) throw new Error(def.id + ': too many ways');
     const W = ctxOf(def, S), { c, task } = W; c.stageId = S.id;
     const act = (a) => { if (!a || !ORDERS.has(a.do)) return; ACTIONS[a.do](a, c); for (const t of task.values()) if (!t.since) t.since = S.id; };
     for (const a of stage.on_enter || []) act(a);
     const goals = stage.objectives || [];
     if (each) each(S.id, c.cleanup.filter((e) => task.has(e.entityId)).map((e) => e.localId), c.cleanup);
+    if (scenes) scenes(stage, new Set(c.cleanup.filter((e) => task.has(e.entityId)).flatMap((e) => [e.localId, e.npcId])), S.way || S.id);
     // a goal over more than one man gives them the order to fight, where none of them has it (mission_twists.js reinforce)
     for (const o of goals) if (o.type === 'defeat' && !P(o, 'champion') && !P(o, 'scare_only') && (o.count || 1) > 1) { const m = menOf(c, o).filter((e) => task.has(e.entityId)); if (m.length && !m.some((e) => task.get(e.entityId).task === 'fight_player')) for (const e of m) if (!task.get(e.entityId).task) task.set(e.entityId, { task: 'fight_player', since: S.id }); }
     if (goals.some((o) => HOLDS.has(o.type))) {
@@ -81,14 +82,32 @@ export function leftovers(def, each) {
     // an answer of a talk may send somebody away: every answer is a way of its own
     const said = [...new Set([...goals.map((o) => P(o, 'conversation') || o.target), ...[...(stage.on_enter || []), ...(stage.on_exit || [])].map((a) => a.conversation)])].map((id) => talks.get(id)).filter(Boolean);
     const answers = said.flatMap((d) => d.choices || []).map((x) => (x.effects || []).filter((a) => ORDERS.has(a.do))).filter((x) => x.length);
-    const next = [...list(stage.next), ...goals.flatMap((o) => [o.goto, o.on_fail])].map((x) => (x && x.goto) || x).filter((x) => stages.has(x));
+    // (the plan he chose and the side he is on stay the same: who rode for the drums does not come by the road of the open battle)
+    const next = [], once = { approach: S.approach, side: S.side }; let more = true;
+    for (const x of [...goals.flatMap((o) => [o.goto, o.on_fail]), ...list(stage.next)]) { const id = (x && x.goto) || x, c0 = x && x.if, k = !c0 ? null : c0.type === 'approach_is' ? ['approach', c0.approach] : c0.type === 'flag' && c0.flag === 'dharma.side' ? ['side', c0.equals] : null; if (!stages.has(id)) continue;
+      if (!k) { if (more) next.push({ id, ...once }); continue; } const has = once[k[0]] || { not: [] }; if (!more || (has.is ? has.is !== k[1] : has.not.includes(k[1]))) continue;
+      next.push({ id, ...once, [k[0]]: { is: k[1] } }); if (has.is) more = false; else once[k[0]] = { not: [...has.not, k[1]] }; }
     const keep = () => ({ men: c.cleanup.map((e) => ({ ...e })), task: [...task].map(([k, v]) => [k, { ...v }]), n: W.n }), now = keep();
     for (const ans of [[], ...answers]) {
       const X = ctxOf(def, now); X.c.stageId = S.id; for (const a of [...ans, ...(stage.on_exit || []).filter((x) => ORDERS.has(x.do))]) { ACTIONS[a.do](a, X.c); for (const t of X.task.values()) if (!t.since) t.since = S.id; }
-      for (const id of next) todo.push({ id, men: X.c.cleanup, task: [...X.task], n: X.n });
+      for (const { id, approach, side } of next) todo.push({ id, approach, side, men: X.c.cleanup, task: [...X.task], n: X.n, way: `${S.way || S.id} > ${id}` });
     }
   }
   return found;
+}
+
+// Whoever speaks in a scene, or is shown in it, stands there on EVERY way to it: Kripa spoke at dawn and only Nila was in the picture, for he had been
+// set down at the gate and the player came from the drain (ch17_deed_night_raid).  Not asked: who gives the mission, and who tells of far things
+const TELLERS = new Set(['npc_sanjaya', 'npc_o_w_singing_suta']);
+export function unseen(m, k = {}) {
+  const D = new Map((m.dialogue || []).map((d) => [d.id, d])), out = new Map(), walk = (x, f) => { if (Array.isArray(x)) x.forEach((y) => walk(y, f)); else if (x && typeof x === 'object') { f(x); Object.values(x).forEach((y) => walk(y, f)); } };
+  const called = (x) => { const o = new Set(); walk(x, (a) => { if (a.do === 'spawn_npc') { o.add(a.id); o.add(a.npc); } }); return o; }, known = called(m);
+  const talksOf = (st) => { const o = new Set(), add = (v) => { if (!D.has(v) || o.has(v)) return; o.add(v); for (const c of D.get(v).choices || []) add(c.then); }; walk(st, (x) => { for (const v of Object.values(x)) if (typeof v === 'string') add(v); }); return [...o].map((v) => D.get(v)); };
+  leftovers(m, null, (stage, men, way) => { const said = talksOf(stage), more = called([stage.on_exit || [], said]);
+    for (const d of said) if (d.kind === 'cutscene') for (const who of new Set((d.lines || []).flatMap((l) => [l.speaker, l.view]))) {
+      if (!who || TELLERS.has(who) || !(/^npc_/.test(who) || known.has(who)) || (m.giver && m.giver.npc === who)) continue; k.looked = (k.looked || 0) + 1;
+      if (!men.has(who) && !more.has(who)) { const key = `${m.id}/${stage.id} ${d.id}: ${who}`; if (!out.has(key)) out.set(key, new Set()); out.get(key).add(way); } } });
+  return out;
 }
 
 let n = 0, bad = 0, holds = 0; const used = new Set(), ok = (yes, text) => { n++; if (!yes) { bad++; console.log('FAIL ' + text); } };
@@ -111,4 +130,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   for (const [at, men] of left) { const stay = (STAYS[at] || [[]])[0]; for (const w of stay) if (men.has(w)) used.add(at + ' ' + w); const who = [...men].filter(([w]) => !stay.includes(w)); ok(!who.length, `${at}: ${who.map(([w, s]) => `${w} (of ${s})`).join(', ')} may still be there and is sent at the player; "despawn", or "set_npc_task" "flee" where he is in sight`); }
 }
 for (const [at, [men]] of Object.entries(STAYS)) for (const w of men) ok(used.has(at + ' ' + w), `${at}: ${w} is in the list STAYS and is not there any more: take him out`);
+{ const k = {}, all = []; for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) { const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); if (m.stages) for (const [what, ways] of unseen(m, k)) all.push(`${what}, on the way ${[...ways].sort((a, b) => a.length - b.length)[0]} (${ways.size})`); }
+  { const m = JSON.parse(fs.readFileSync(path.join(DIR, 'ch17_deed_night_raid.json'), 'utf8')); for (const st of m.stages) if (/^k_ditch/.test(st.id)) delete st.on_exit; ok(unseen(m).size === 1, 'the check finds Kripa at dawn, set down on the way by the gate only'); }
+  ok(k.looked > 1000, `too few speakers looked at (${k.looked})`); ok(!all.length, `${all.length} speak or are shown in a scene and stand nowhere:\n   ${all.join('\n   ')}`); }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `PASSED: ${n} checks, ${holds} stages that are to be held`); process.exit(bad ? 1 : 0);
