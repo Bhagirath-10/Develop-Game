@@ -58,6 +58,8 @@ body.title2-on .g-feed, body.title2-on .g-dharma, body.title2-on .g-hint, body.t
 #ob6 span { font: italic 500 15px/1.3 var(--serif, serif); color: #f3d08a; text-shadow: 0 1px 4px #000, 0 0 12px rgba(0,0,0,0.9); }
 #ob6.hi span { font-family: var(--deva, "Noto Sans Devanagari", serif); font-style: normal; }
 body.hero-touch #ob6 { top: max(9vh, 34px); } body.hero-touch #ob6 .wh { width: 44px; height: 44px; } body.hero-touch #ob6 span { font-size: 13px; }
+#ob6.row { flex-direction: row; gap: 8px; padding: 2px 10px; border-radius: 14px; background: rgba(10, 6, 3, 0.6); } #ob6.row .wh, body.hero-touch #ob6.row .wh { width: 26px; height: 26px; }
+body.ob6-over #game-ui .g-top { visibility: hidden; }
 .en-btns { flex-wrap: wrap; padding-bottom: 18px; }     /* (a padding: the roll's own is lost at the end of the scroll) */
 .en-credits { inset: 10vh 0; }      /* the credits scroll between the letterbox bars: the buttons are never under one */
 .ui-btn.eve { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -95,6 +97,8 @@ export class EndCards {
     this.t = (this.t || 0) + dt;
     this.gate.t += dt; if (this.gate.t >= 0.2) { this.watchGate(); this.gate.t = 0; }
     if (this.wheel.dropAt != null && this.t >= this.wheel.dropAt) this.dropWheel();
+    // (an answer that ends the mission: "Mission passed" comes in the same place)
+    if (this.wheel.el && (this.g.passResult || this.g.passShown || this.g.failInfo)) { const el = this.wheel.el; this.dropWheel(); el.remove(); }
     if (this.wheel.el && this.gate.t === 0) this.placeWheel();
     this.afterWar(dt);
   }
@@ -164,12 +168,18 @@ export class EndCards {
   placeWheel() {
     const el = this.wheel.el, cb = this.g.hud.choiceBox; if (!el || !cb || !cb.classList.contains('on')) return;
     const r = cb.getBoundingClientRect(); if (!r.height) return;
-    el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
+    el.style.left = `${Math.round(r.left + r.width / 2)}px`; el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
+    // room between the objective line and the answers: on a small phone with a two-line objective the wheel stood on it.
+    // Then the wheel is small, beside its words; with no room even for that the objective waits till the answer
+    const ob = this.g.hud.objBox, o = ob && ob.classList.contains('on') ? ob.getBoundingClientRect().bottom : 0;
+    const room = r.top - 6 - o, need = document.body.classList.contains('hero-touch') ? 66 : 82;
+    el.classList.toggle('row', !!o && room < need);
+    document.body.classList.toggle('ob6-over', !!o && room < 28);
   }
   needle(v) { const el = this.wheel.el; if (!el) return; const a = `${Math.round((Math.max(-100, Math.min(100, v)) / 100) * 1500) / 10}deg`; el.style.setProperty('--a', a); this.wheel.a = a; }
   // after the answer the needle moves (the campaign's Dharma event), then the wheel goes (2.6 s of play later)
   afterChoice() { if (this.wheel.el) this.wheel.dropAt = (this.t || 0) + 2.6; }
-  dropWheel() { const el = this.wheel.el; if (!el) return; this.wheel.el = null; this.wheel.dropAt = null; el.classList.add('out'); setTimeout(() => el.remove(), 800); }
+  dropWheel() { const el = this.wheel.el; if (!el) return; this.wheel.el = null; document.body.classList.remove('ob6-over'); this.wheel.dropAt = null; el.classList.add('out'); setTimeout(() => el.remove(), 800); }
 
   // ---------------------------------------------------------------- CE5: after the war
   afterWar(dt) {
