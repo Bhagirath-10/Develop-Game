@@ -4,17 +4,27 @@
 // weapons are small made meshes (one draw each, one shared material with vertex colours): no new asset files.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { holdMesh } from '../../render/held.js';
 import { RQ } from '../../render/quality.js';
+import { MOVES } from './body.js';
 
-// doc 08 C5.2 (light / heavy damage, reach m, seconds a light strike, bala light / heavy), C5.7
+// doc 08 C5.2 (light / heavy damage, reach m, seconds a light strike, bala light / heavy), C5.7; the foes' health is doc
+// 08 C14.1's (tactics.js: a bandit 70, four cuts of the sword).  PREVIEW: the fists strike 12 / 24, not 4 / 10: bare
+// fists against a man of 70-100 took 20 to 30 blows (a play-tester's 32 blows downed no one); now six or seven
 export const WEAPONS = {
-  fists: { id: 'fists', kind: 'melee', dmg: [4, 10], reach: 0.95, speed: 0.45, bala: [4, 10], lethal: false, moves: ['jabR', 'jabL', 'hook'], heavy: 'hook', guard: 'guardFists', ready: 'readyFists', oneHand: false },
+  fists: { id: 'fists', kind: 'melee', dmg: [12, 24], reach: 0.95, speed: 0.45, bala: [4, 10], lethal: false, moves: ['jabR', 'jabL', 'hook'], heavy: 'hook', guard: 'guardFists', ready: 'readyFists', oneHand: false },
   sword: { id: 'sword', item: 'item_sword_copper', slot: 'waist', kind: 'melee', dmg: [20, 34], reach: 1.25, speed: 0.55, bala: [8, 18], lethal: true, moves: ['cut', 'cut', 'thrust'], heavy: 'chop', guard: 'guardBlade', ready: 'readyBlade', oneHand: true },
   mace: { id: 'mace', item: 'item_mace', slot: 'back', kind: 'melee', dmg: [30, 55], reach: 1.4, speed: 0.9, bala: [12, 26], lethal: true, moves: ['cut', 'chop'], heavy: 'smash', guard: 'guardStaff', ready: 'readyStaff', breaksBlock: true, oneHand: false },
   spear: { id: 'spear', item: 'item_spear', slot: 'back', kind: 'melee', dmg: [26, 38], reach: 2.4, speed: 0.7, bala: [9, 20], lethal: true, moves: ['thrust', 'thrust'], heavy: 'sweep', guard: 'guardStaff', ready: 'readyStaff', oneHand: true },
   bow: { id: 'bow', item: 'item_practice_bow', slot: 'back', kind: 'bow' },
+  // the small ones of Bhanu and Vasanti (heroes_rules.js KIT; the numbers of items.json)
+  dagger: { id: 'dagger', item: 'item_dagger', slot: 'belt', kind: 'melee', dmg: [14, 24], reach: 0.9, speed: 0.4, bala: [5, 12], lethal: true, moves: ['stab', 'cut', 'stab'], heavy: 'chop', guard: 'guardBlade', ready: 'readyBlade', oneHand: true },
+  goad: { id: 'goad', item: 'item_goad', slot: 'belt', kind: 'melee', dmg: [6, 12], reach: 1.5, speed: 0.5, bala: [5, 10], lethal: false, moves: ['cut', 'cut'], heavy: 'chop', guard: 'guardBlade', ready: 'readyBlade', oneHand: true },
 };
-export const WHEEL_ORDER = ['fists', 'sword', 'bow', 'spear', 'mace', 'shield'];
+// a short thrust with one hand (the spear's takes both)
+MOVES.stab = [[0, MOVES.readyBlade], [0.32, { armR: [0.4, -0.45, -0.5, 0.05, 0.1, 1, 1], blade: [0, 0.15, 1, 1], spine: [-0.3, 0, 0] }],
+  [0.58, { armR: [0.05, -0.1, 1, 0, 0, 1, 1], blade: [0, 0.05, 1, 1], spine: [0.35, 0.12, 0] }], [1, MOVES.readyBlade]];
+export const WHEEL_ORDER = ['fists', 'sword', 'dagger', 'goad', 'bow', 'spear', 'mace', 'shield'];
 const LONG = ['bow', 'spear', 'mace'];
 
 // ---- meshes (built along +y from the grip; the hand holds the origin)
@@ -33,9 +43,19 @@ function material() {
   return MAT;
 }
 // (the phone tier: no sun shadow of these small things, each would be one more draw in the shadow map)
-function mesh(parts, name) { const m = new THREE.Mesh(mergeGeometries(parts, false), material()); m.name = name; m.castShadow = !RQ.phone; m.frustumCulled = false; return m; }
+function mesh(parts, name) { const m = new THREE.Mesh(mergeGeometries(parts, false), material()); m.name = name; m.castShadow = !RQ.phone; m.frustumCulled = false; return holdMesh(m); }
 
 const COPPER = 0xa0643a, WOOD = 0x5a3b22, GRIP = 0x2e1c10, IRON = 0x55524e, HIDE = 0x8a6a45, CANE = 0x9c7d4d, BAMBOO = 0x9b8452;
+// one side of a round hide: brown, not one colour: darker toward the boss, in patches, the hair worn off at the rim (a flat disc of orange was most of the picture of the first lesson)
+function hide(z, back) {
+  const g = prep(new THREE.RingGeometry(0, 0.32, 26, 8)), P = g.attributes.position; paint(g, col(HIDE));
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y) / 0.32, n = Math.sin(x * 21 + 2.5 * Math.sin(y * 15)) * Math.sin(y * 23 + 1 + 2 * Math.sin(x * 13));
+    const k = (0.8 + 0.2 * r + 0.55 * n) * (back ? 0.75 : 1), w = Math.max(0, r - 0.62) * 2.6 * Math.max(0, 0.55 + 0.6 * Math.sin(Math.atan2(y, x) * 5 + 2 * n));
+    g.attributes.color.setXYZ(i, 0.155 * k + 0.2 * w, 0.098 * k + 0.145 * w, 0.054 * k + 0.09 * w);
+  }
+  if (back) g.rotateY(Math.PI); return g.translate(0, 0, z);
+}
 export function makeWeaponMesh(id) {
   if (id === 'sword') {
     // a straight copper sword (doc 08 C5.2, item_sword_copper): leather grip, a small guard, a leaf blade with a point
@@ -57,7 +77,7 @@ export function makeWeaponMesh(id) {
   }
   if (id === 'shield') {
     // hide stretched on a cane hoop, a wooden boss; held on the forearm, the face along +z
-    return mesh([part(new THREE.CylinderGeometry(0.32, 0.32, 0.025, 18), HIDE, M(0, 0, 0, Math.PI / 2)), part(new THREE.TorusGeometry(0.32, 0.016, 4, 20), CANE, M(0, 0, 0.012)),
+    return mesh([hide(0.0125), hide(-0.0125, true), part(new THREE.CylinderGeometry(0.32, 0.32, 0.025, 18, 1, true), GRIP, M(0, 0, 0, Math.PI / 2)), part(new THREE.TorusGeometry(0.32, 0.016, 4, 20), CANE, M(0, 0, 0.012)),
       part(new THREE.SphereGeometry(0.06, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), WOOD, M(0, 0, 0.012, Math.PI / 2)), part(new THREE.TorusGeometry(0.2, 0.006, 3, 16), GRIP, M(0, 0, 0.014))], 'weapon_shield');
   }
   if (id === 'scabbard') {
@@ -65,6 +85,17 @@ export function makeWeaponMesh(id) {
       part(new THREE.BoxGeometry(0.1, 0.02, 0.03), COPPER, M(0, 0.005, 0))], 'weapon_scabbard');
   }
   if (id === 'scabbard_empty') return mesh([part(new THREE.CylinderGeometry(0.02, 0.03, 0.66, 6), 0x3a2414, M(0, -0.33, 0)), part(new THREE.TorusGeometry(0.03, 0.008, 3, 8), COPPER, M(0, 0, 0, Math.PI / 2))], 'weapon_scabbard');
+  if (id === 'dagger') {
+    const blade = new THREE.CylinderGeometry(0.003, 0.02, 0.24, 4, 1); blade.scale(1, 1, 0.25);
+    return mesh([part(new THREE.CylinderGeometry(0.013, 0.015, 0.11, 6), GRIP, M(0, 0, 0)), part(new THREE.SphereGeometry(0.018, 6, 4), COPPER, M(0, -0.06, 0)),
+      part(new THREE.BoxGeometry(0.06, 0.014, 0.024), COPPER, M(0, 0.06, 0)), part(blade, IRON, M(0, 0.185, 0, 0, Math.PI / 4))], 'weapon_dagger');
+  }
+  if (id === 'goad') {
+    // the driver's goad: a cane stick with an iron point and a small hook, the whip's thong wound round it
+    return mesh([part(new THREE.CylinderGeometry(0.009, 0.013, 0.95, 6), CANE, M(0, 0.32, 0)), part(new THREE.ConeGeometry(0.012, 0.07, 6), IRON, M(0, 0.83, 0)),
+      part(new THREE.TorusGeometry(0.03, 0.006, 4, 8, Math.PI * 1.2), IRON, M(0.03, 0.77, 0, 0, 0, -0.6)), part(new THREE.TorusGeometry(0.017, 0.006, 4, 8), GRIP, M(0, 0.1, 0, Math.PI / 2)),
+      part(new THREE.TorusGeometry(0.017, 0.006, 4, 8), GRIP, M(0, 0.13, 0, Math.PI / 2)), part(new THREE.CylinderGeometry(0.015, 0.016, 0.14, 6), GRIP, M(0, 0, 0))], 'weapon_goad');
+  }
   if (id === 'stone') return mesh([part(new THREE.DodecahedronGeometry(0.06, 0), 0x6e675c)], 'stone');
   if (id === 'pot') return mesh([part(new THREE.SphereGeometry(0.13, 10, 7), 0x8c4a2a, M(0, 0.12, 0, 0, 0, 0)), part(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 10), 0x7a3e22, M(0, 0.26, 0))], 'pot');
   return null;
@@ -76,7 +107,17 @@ export function makeWeaponMesh(id) {
 // +x (up from the fist when the arm hangs); at the moment of a strike the wrist turns it toward +y (out along the arm).
 const THUMB = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -Math.PI / 2));
 const ALONG = new THREE.Quaternion();
-const HAND = { sword: [0, 0, -Math.PI / 2], mace: [0, 0, -Math.PI / 2], spear: [0, 0, -Math.PI / 2], stone: [0, 0, 0], pot: [0, 0, 0] };
+const HAND = { sword: [0, 0, -Math.PI / 2], mace: [0, 0, -Math.PI / 2], spear: [0, 0, -Math.PI / 2], dagger: [0, 0, -Math.PI / 2], goad: [0, 0, -Math.PI / 2], stone: [0, 0, 0], pot: [0, 0, 0] };
+
+// What hangs on the body goes with it: a frame in the hero's object that stands still while he stands upright and moves as
+// the bone moves from there.  So a place given for a standing man is right when he sits, kneels, bows, rolls or lies.
+// (It hung at a standing man's height: he sat down and his shield stayed in the air over his head.)
+const HANGS = { back: ['DEF-spine.002', 'DEF-spine.003', 'DEF-spine.001'], waist: ['DEF-spine', 'DEF-spine.001'] };
+const SHIELD_R = 0.34;                    // m: the shield's half height
+const _rest = new THREE.Matrix4(), _obj = new THREE.Matrix4();
+function restInverse(rig, bone) {         // of the bone, in the standing body (riding.js restOf)
+  let m = null; rig.root.traverse((o) => { if (m || !o.isSkinnedMesh) return; const i = o.skeleton.bones.indexOf(bone); if (i >= 0) m = o.skeleton.boneInverses[i]; }); return m;
+}
 
 export class Weapons {
   constructor(h) {
@@ -84,6 +125,7 @@ export class Weapons {
     // the preview's outfit of the Sainik (doc 08 C5.6): bow on the back, sword at the waist, shield; spear and mace on the horse
     this.back = 'bow'; this.waist = 'sword'; this.hasShield = true; this.horseCarries = ['spear', 'mace'];
     this.selected = 'sword'; this.drawn = false; this.shieldOn = false;
+    this.own = []; this.hidden = false; this.size = 1;        // the small ones at the waist, kept out of sight, the body's height against the Sainik's (heroes.js)
     this.arrows = 24;
     this.meshes = {}; this.attached = {};
     this.wheel = null;          // { open, pick, at }
@@ -101,24 +143,27 @@ export class Weapons {
   get def() { return WEAPONS[this.current] || WEAPONS.fists; }
   get melee() { return this.def.kind === 'melee'; }
   get bowReady() { return this.drawn && this.selected === 'bow'; }
-  carried(id) { return id === 'fists' || (id === 'shield' ? this.hasShield : id === this.waist || id === this.back); }
+  carried(id) { return id === 'fists' || (id === 'shield' ? this.hasShield : id === this.waist || id === this.back || this.own.includes(id)); }
+  // the blade he draws by himself
+  get main() { return this.waist === 'sword' ? 'sword' : this.own.includes('dagger') ? 'dagger' : this.own[0] || 'fists'; }
   onHorse(id) { return this.horseCarries.includes(id); }
 
   // ---- the wheel (doc 11 C12: hold the weapon button; time slows to 20%)
   wheelItems() {
     const horseNear = this.h.mount.horseNear(6);
-    return WHEEL_ORDER.map((id) => ({ id, carried: this.carried(id), onHorse: this.onHorse(id), can: this.carried(id) || (this.onHorse(id) && horseNear),
+    // the Sainik's wheel shows every place of his outfit, the others' what they have
+    return WHEEL_ORDER.filter((id) => this.carried(id) || this.onHorse(id) || (!this.own.length && id !== 'dagger' && id !== 'goad')).map((id) => ({ id, carried: this.carried(id), onHorse: this.onHorse(id), can: this.carried(id) || (this.onHorse(id) && horseNear),
       current: id === 'shield' ? this.shieldOn : (this.drawn ? this.selected : 'fists') === id }));
   }
   choose(id) {
     if (this.h.moves.swim) { this.h.say('no_weapons_water'); return false; }
-    if (id === 'shield') { if (!this.hasShield) return false; this.shieldOn = !this.shieldOn; if (this.shieldOn && this.selected === 'bow') this.selected = 'sword'; this.refresh(); this.h.say(this.shieldOn ? 'shield_on' : 'shield_off', 1.2); return true; }
+    if (id === 'shield') { if (!this.hasShield) return false; this.shieldOn = !this.shieldOn; if (this.shieldOn && this.selected === 'bow') this.selected = this.main; this.refresh(); this.h.say(this.shieldOn ? 'shield_on' : 'shield_off', 1.2); return true; }
     if (id === 'fists') { this.drawn = false; this.refresh(); return true; }
     if (!this.carried(id)) {
       if (!this.onHorse(id)) return false;
       if (!this.h.mount.horseNear(6)) { this.h.say('call_horse_first', 2); return false; }
       // take it from the horse: the long thing on the back goes onto the horse
-      this.horseCarries = this.horseCarries.filter((x) => x !== id).concat(this.back);
+      this.horseCarries = this.horseCarries.filter((x) => x !== id).concat(this.back || []);
       this.back = id;
     }
     this.selected = id; this.drawn = true;
@@ -129,24 +174,27 @@ export class Weapons {
   }
   toggleDraw() {
     if (this.h.moves.swim) { this.h.say('no_weapons_water'); return; }
-    this.drawn = !this.drawn; if (this.drawn && this.selected === 'fists') this.selected = 'sword';
+    this.drawn = !this.drawn; if (this.drawn && (this.selected === 'fists' || !this.carried(this.selected))) this.selected = this.main;
+    if (this.selected === 'fists') this.drawn = false;
     this.refresh(); this.h.audioDraw(this.drawn ? this.selected : null);
     if (!this.drawn) this.h.say('holstered', 1);
   }
   holster() { if (this.drawn) { this.drawn = false; this.refresh(); } }
 
+  // off the body that goes (heroes.js): nothing of the weapons hangs on its bones any more
+  letGo() { for (const k of Object.keys(this.attached)) this.put(k, null); this.hand = null; }
   // the meshes where they belong now: in the hand, at the waist, on the back, the shield on the arm or the back
   get(id) { if (!this.meshes[id]) this.meshes[id] = makeWeaponMesh(id); return this.meshes[id]; }
   put(key, id, bone, pos, rot, scaleFix = true) {
     const cur = this.attached[key];
     if (cur && cur.id === id && cur.bone === bone) return;
-    if (cur && cur.mesh.parent) cur.mesh.parent.remove(cur.mesh);
+    if (cur && cur.mesh.parent === cur.bone) cur.bone.remove(cur.mesh);        // (gone to the hand from the back or the belt: it stays there)
     this.attached[key] = null;
     if (!id || !bone) return;
     const m = this.get(id); if (!m) return;
     bone.add(m);
     m.position.set(...pos); m.rotation.set(...rot);
-    if (scaleFix) { bone.updateWorldMatrix(true, false); const s = new THREE.Vector3(); bone.getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x)); }
+    if (scaleFix) { bone.updateWorldMatrix(true, false); const s = new THREE.Vector3(); bone.getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x)); } else m.scale.setScalar(1);
     this.attached[key] = { id, bone, mesh: m };
   }
   // the wrist: 0 = the weapon up from the fist, 1 = out along the arm (strikes, the spear's thrust)
@@ -161,21 +209,51 @@ export class Weapons {
     const pq = a.bone.getWorldQuaternion(new THREE.Quaternion());
     a.mesh.quaternion.copy(pq.invert().multiply(q));
   }
+  frameOf(key) {
+    const F = this.frames || (this.frames = {}); let g = F[key];
+    if (!g) { g = F[key] = new THREE.Group(); g.name = 'hangs_' + key; g.matrixAutoUpdate = false; }
+    if (g.parent !== this.h.hero.obj) this.h.hero.obj.add(g);
+    return g;
+  }
+  // every frame, after the pose (hero.js)
+  follow() {
+    const obj = this.h.hero.obj, rig = this.h.hero.rig; if (!this.frames || !rig || !rig.bones) return;
+    obj.updateWorldMatrix(true, false); _obj.copy(obj.matrixWorld).invert();
+    for (const key in this.frames) {
+      const g = this.frames[key]; if (!g.children.length) continue;
+      if (g.userData.rig !== rig) { g.userData.rig = rig; const b = g.userData.bone = HANGS[key].map((n) => rig.bones[n]).find(Boolean) || null; g.userData.inv = b && restInverse(rig, b); }
+      const { bone, inv } = g.userData; if (!bone || !inv) { g.matrix.identity(); g.matrixWorldNeedsUpdate = true; continue; }
+      bone.updateWorldMatrix(true, false); const s = rig.root.scale;
+      _rest.makeScale(s.x, s.y, s.z).setPosition(0, -rig.footY, 0).invert();                       // the standing body in the hero's object
+      g.matrix.copy(_obj).multiply(bone.matrixWorld).multiply(inv).multiply(_rest); g.matrixWorldNeedsUpdate = true;
+      // he sits on the ground: the shield stands on it behind him, not half in it
+      const a = this.attached.shield, e = g.matrix.elements;
+      if (a && a.bone === g && e[5] > 0.8) { const p = a.mesh.position, y = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13]; if (y < SHIELD_R) e[13] += SHIELD_R - y; }
+    }
+  }
+  // how far the shield on the back is from the back (m), for the tests
+  shieldOff() {
+    const a = this.attached.shield, g = this.frames && this.frames.back, b = g && g.userData.bone; if (!a || a.bone !== g || !b) return null;
+    a.mesh.updateWorldMatrix(true, false); const p = new THREE.Vector3().setFromMatrixPosition(a.mesh.matrixWorld); return +p.distanceTo(new THREE.Vector3().setFromMatrixPosition(b.matrixWorld)).toFixed(2);
+  }
   handMesh() { const a = this.attached.hand; return a ? a.mesh : null; }
   refresh() {
     const h = this.h; if (!this.hand) return;
     const inHand = this.drawn && WEAPONS[this.selected] && WEAPONS[this.selected].kind === 'melee' ? this.selected : null;
     const carry = h.carry && h.carry.held ? h.carry.held.kind : null;
+    const k = this.size, at = (x, y, z) => [x * k, y * k, z * k];
     this.put('hand', carry || inHand, this.hand, [0, 0, 0], HAND[carry || inHand] || [0, 0, 0]);
     // the waist: the scabbard on the left hip, the hilt in it unless the sword is drawn
-    this.put('waist', this.waist === 'sword' ? (inHand === 'sword' ? 'scabbard_empty' : 'scabbard') : null, h.hero.obj, [0.17, 0.98, 0.02], [0.25, 0, -0.35], false);
+    this.put('waist', this.waist === 'sword' ? (inHand === 'sword' ? 'scabbard_empty' : 'scabbard') : null, this.frameOf('waist'), at(0.17, 0.98, 0.02), [0.25, 0, -0.35], false);
+    // the small ones: the dagger at the right hip, the goad through the sash at the back (a hidden dagger is not seen)
+    for (const id of ['dagger', 'goad']) this.put('belt_' + id, this.own.includes(id) && inHand !== id && !(id === 'dagger' && this.hidden) ? id : null, this.frameOf('waist'), id === 'dagger' ? at(-0.16, 1.02, 0.05) : at(-0.2, 0.86, -0.15), id === 'dagger' ? [2.75, 0, 0.25] : [0.05, 0, -0.55], false);
     // the back: a spear or mace across the back (the bow is part of the character and shows only while it is carried)
     const backThing = this.back !== 'bow' && inHand !== this.back ? this.back : null;
-    this.put('back', backThing, h.hero.obj, [0.05, 1.25, -0.2], [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
+    this.put('back', backThing, this.frameOf('back'), at(0.05, 1.25, -0.2), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
     for (const m of this.bowMeshes) m.visible = this.back === 'bow';
     // the shield: on the left forearm when on, else on the back (doc 08 C5.7)
     const shieldArm = this.hasShield && this.shieldOn && this.drawn && this.selected !== 'bow';
-    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : h.hero.obj, shieldArm ? [0, 0.02, 0.04] : [0.1, 1.05, -0.21], shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
+    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : this.frameOf('back'), shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, -0.21), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
     else this.put('shield', null);
     if (h.mount) h.mount.loadHorse && h.mount.loadHorse(this.horseCarries);
   }
