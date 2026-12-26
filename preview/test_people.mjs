@@ -38,7 +38,7 @@ if (PARTS.includes('all')) {
   // (twelve at a time, never the same person twice among them: nobody exists twice, the game sends the first one away: comings.js onlyOnce)
   const lots = []; for (const q of list) { let l = lots.find((x) => x.length < 12 && !x.some((y) => y.npcId && y.npcId === q.npcId)); if (!l) lots.push((l = [])); l.push(q); }
   const himself = []; try {
-    for (const some of lots) {
+    for (const some of lots) { const had = bad.length;
       const got = await P.E(async (L) => {
         const g = window.__preview.game._game, ids = L.map((r, k) => { try { return g.spawnNpc({ npcId: r.npcId, model: r.model, localId: `people_${k}`, entityId: `people_${k}_${Math.random().toString(36).slice(2)}` }); } catch (e) { return { error: String(e).slice(0, 200) }; } }), out = [], t0 = performance.now();
         const N = ids.map((id) => (typeof id === 'string' ? g.npcs.get(id) : null)); while (N.some((n) => n && !n.loaded && !n.gone) && performance.now() - t0 < 120000) await new Promise((r) => setTimeout(r, 50));
@@ -50,6 +50,7 @@ if (PARTS.includes('all')) {
         return out;
       }, some);
       got.forEach((r, k) => { const q = some[k]; if (r.himself) { himself.push(`${q.npcId}/${q.model}`); heights.push(1); return; } const low = (LOW.find(([re]) => re.test(q.model || '')) || [0, 0.3])[1]; heights.push(r.h || 0); if (r.error || !r.loaded || r.none || r.man || !(r.meshes > 0) || !(r.h >= low)) bad.push({ ...q, ...r }); });
+      console.log(`      ${heights.length} of ${list.length} looked at, not right: ${bad.length}`); for (const b of bad.slice(had)) console.log('FAIL so far', JSON.stringify(b));          // (a run that is stopped still tells something)
     }
   } catch (e) { check('the round over everybody ran to its end', false, String(e).slice(0, 300)); }
   check(`everybody a mission puts there is drawn (${heights.length} looked at)`, heights.length === list.length && !bad.length, { bad: bad.length }); for (const b of bad) console.log('     ', JSON.stringify(b)); if (himself.length) console.log('      not drawn a second time, the player is he himself:', himself.join(' ')); heights.sort((a, b) => a - b); console.log('      the lowest:', heights.slice(0, 5).join(' '), 'the highest:', heights.slice(-3).join(' '));

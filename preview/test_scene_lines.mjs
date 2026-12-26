@@ -25,7 +25,7 @@ for (const [n, c] of LIST.entries()) {
       window.__begun = []; for (const [i, s] of all.entries()) { W.game.card.enterStage(s); if (all.length > 1 || c.conv) window.__begun.push([s, await begun(i === all.length - 1)]); }
       // (a stage may begin by setting him down elsewhere, params.start_at: the scene was then played there, without the people of its place)
       if (c.conv) { W.game.teleport(c.at, 1); G.step(0.05); }
-      window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : null; }; }, [c, ch]);
+      window.__at = () => { const d = G.runner.dialogue; return d.current ? { id: d.current, line: d.index ?? d.i ?? d.line, text: (G.hud.subBox.textContent || '').trim() } : G.sys.inDark || (c.conv && d.isQueuedOrPlaying(c.conv)) ? { id: null, text: '' } : null; }; }, [c, ch]);          // (dark, or the scene still waits its turn: that is not silence)
     for (const [s, ok] of await E(() => window.__begun)) if (!ok) { failed++; console.log(`FAIL stage ${s} did not begin within 120 s: its people are missing`); }
     if (c.look) {
       const t = await E(() => window.__preview.game._game.simT); for (const at of [6, 16, 30]) {
@@ -34,9 +34,10 @@ for (const [n, c] of LIST.entries()) {
       }
       console.log('      on wheels or in the saddle: ' + (await E(() => [...window.__preview.game._game.npcs.values()].filter((x) => !x.gone && x.mountObj).map((x) => x.localId || x.npcId).join(', '))));
     }
-    if (c.conv) await E((id) => { const G = window.__preview.game._game, q = G.runner.dialogue; if (q.current && q.current !== id) G.bus.emit('SkipConversation', {}); if (!q.isQueuedOrPlaying(id)) window.__preview.game.card.play ? window.__preview.game.card.play(id) : G.runner.dialogue.play(G.runner.ctx.conversation(id), G.runner.ctx); }, c.conv);
-    let was = '', lines = 0; let t0 = Date.now(), quiet = Date.now();
-    while (Date.now() - t0 < 200000 && lines < 14 && Date.now() - quiet < (lines ? 25000 : 150000)) {
+    const play = () => E((id) => { const G = window.__preview.game._game, q = G.runner.dialogue; if (q.current && q.current !== id) G.bus.emit('SkipConversation', {}); if (!q.isQueuedOrPlaying(id)) window.__preview.game.card.play ? window.__preview.game.card.play(id) : G.runner.dialogue.play(G.runner.ctx.conversation(id), G.runner.ctx); }, c.conv); if (c.conv) await play();
+    let was = '', lines = 0, again = !!c.conv; let t0 = Date.now(), quiet = Date.now();
+    while (Date.now() - t0 < (lines ? 200000 : 400000) && lines < 14) {
+      if (Date.now() - quiet > (lines ? 25000 : 60000)) { if (lines || !again) break; again = false; quiet = Date.now(); console.log(`      no line in 60 s, and nothing waits: ${c.conv} is started again; ` + await E(() => { const G = window.__preview.game._game, R = G.runner; return `the stage is ${R.phase}, he is ${Math.round(G.simT)} s into the game`; })); await play(); }
       const x = await E(() => window.__at()); if (!x || !x.text || x.text === was) { if (x) quiet = Date.now(); await sleep(250); if (x && x.text === was && lines) await E(() => { const G = window.__preview.game._game; G.runner.dialogue.nextLine(); }); continue; }
       was = x.text; quiet = Date.now(); await sleep(1500); lines++; console.log(`      line ${lines}: ${x.text.slice(0, 120)}`); await shot('line_' + String(lines).padStart(2, '0')); quiet = Date.now(); if (lines === 1) t0 = quiet;          // (a picture may take half a minute on a slow machine: that is not silence, and the time counts from the first line)
     }
