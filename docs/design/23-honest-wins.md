@@ -4,22 +4,22 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**97 of 172 count.** 75 are won but too old or changed since, 0 were never won in the logs we have.
+**100 of 172 count.** 72 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
 
 | Ch | Mission | Side | Won | Commit | Seconds | Lost | File | Today |
 |---|---|---|---|---|---|---|---|---|
-| 1 | ch01_ekalavya | - | 2026-12-24 14:03 | 3369656 | 473 | ? | c4e157f9 | mission changed since |
-| 1 | ch01_iron_for_the_smith | - | 2026-12-25 06:20 | db73b26 | 424 | ? | 6b6ca5ee | counts |
+| 1 | ch01_ekalavya | - | 2026-12-26 06:51 | 7ae4488 | 499 | ? | 932763c4 | counts |
+| 1 | ch01_iron_for_the_smith | - | 2026-12-26 05:05 | d4e8e75 | 419 | ? | 6b6ca5ee | counts |
 | 1 | ch01_raising_the_arena | - | 2026-12-25 06:34 | 0b5769a | 371 | ? | b33ba7a6 | counts |
 | 1 | ch01_school_of_arms | Pandava | 2026-12-26 00:18 | 501b2af | 136 | ? | f40bf8fc | counts |
-| 1 | ch01_teacher_in_the_river | - | 2026-12-25 02:13 | b955f9a | 334 | ? | 5e50acbf | mission changed since |
+| 1 | ch01_teacher_in_the_river | - | 2026-12-26 05:05 | d4e8e75 | 396 | ? | 8b0e5446 | counts |
 | 2 | ch02_crowd_guard | - | 2026-12-25 12:50 | 7d4a204 | 359 | ? | 6ff9d963 | counts |
 | 2 | ch02_karnas_challenge | - | 2026-12-25 06:38 | 8feccc7 | 574 | ? | d19bcd91 | counts |
 | 2 | ch02_race_for_anga | - | 2026-12-25 06:38 | 8feccc7 | 473 | ? | 9c3ee462 | counts |
-| 2 | ch02_sons_of_the_reins | - | 2026-12-25 22:10 | 0f65916 | 726 | ? | 3deac70f | counts |
+| 2 | ch02_sons_of_the_reins | - | 2026-12-26 06:51 | 7ae4488 | 789 | ? | 3deac70f | counts |
 | 2 | ch02_the_dice_hall | - | 2026-12-25 07:01 | 8feccc7 | 327 | ? | 4375fbdf | counts |
 | 3 | ch03_karnas_charge | - | 2026-12-25 05:50 | 15af028 | 578 | ? | eb342d44 | counts |
 | 3 | ch03_march_of_the_levy | - | 2026-12-25 12:02 | 8f20b27 | 543 | ? | 0dcc27f8 | counts |
@@ -36,7 +36,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 4 | ch04_prep_guard_watches | - | 2026-12-24 02:29 | 6074396 | 166 | 0 | 31bfc101 | counts |
 | 4 | ch04_prep_hide_the_boat | - | 2026-12-25 00:54 | f466984 | 221 | ? | 5ed659b9 | mission changed since |
 | 4 | ch04_purochanas_mule_car | - | 2026-12-24 15:57 | a960bb2 | 371 | 0 | cf09856d | counts |
-| 4 | ch04_the_buyers_of_lac | - | 2026-12-24 21:52 | 6f085d6 | 334 | ? | 9c098bef | counts |
+| 4 | ch04_the_buyers_of_lac | - | 2026-12-26 06:24 | 77f6069 | 308 | ? | 452008b0 | counts |
 | 4 | ch04_the_cart_for_baka | - | 2026-12-24 11:50 | 2be237b | 420 | ? | 42eba338 | counts |
 | 4 | ch04_words_in_a_strange_tongue | - | 2026-12-25 04:22 | cbd5263 | 170 | ? | a71723f5 | counts |
 | 5 | ch05_a_stall_in_the_market | - | 2026-12-25 00:39 | f466984 | 166 | ? | fb3d3865 | counts |
@@ -45,14 +45,14 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 5 | ch05_the_bow_contest | - | 2026-12-24 10:46 | 9fbc1ce | 482 | ? | ea6dc2b6 | mission changed since |
 | 5 | ch05_the_kings_camp | - | 2026-12-25 05:30 | fda0311 | 309 | ? | e0fea40e | counts |
 | 5 | ch05_the_potters_guests | - | 2026-12-25 00:39 | f466984 | 335 | ? | a1c3964f | mission changed since |
-| 5 | ch05_word_of_the_bride | - | 2026-12-25 00:54 | f466984 | 540 | ? | 91d0f9f6 | counts |
+| 5 | ch05_word_of_the_bride | - | 2026-12-26 05:35 | 855a354 | 579 | ? | b349f055 | counts |
 | 6 | ch06_a_bride_comes_to_hastinapura | - | 2026-12-25 02:49 | 3252a36 | 209 | ? | 61dd5d85 | counts |
 | 6 | ch06_colts_for_the_race | - | 2026-12-24 21:02 | dd6adb7 | 396 | ? | b88f8076 | mission changed since |
 | 6 | ch06_measuring_the_city | - | 2026-12-25 01:29 | b955f9a | 377 | ? | e3636904 | counts |
 | 6 | ch06_picket_at_the_fire | - | 2026-12-25 00:21 | 8b4a27b | 467 | ? | 688c0f68 | counts |
 | 6 | ch06_prep_dugouts_for_the_nagas | - | 2026-12-24 20:43 | 0b5cd05 | 86 | ? | 33307077 | counts |
 | 6 | ch06_race_of_the_new_city | - | 2026-12-24 17:12 | 5f961f1 | 694 | ? | 27592cea | mission changed since |
-| 6 | ch06_the_half_kingdom | - | 2026-12-25 00:39 | f466984 | 392 | ? | 2c42b1c3 | counts |
+| 6 | ch06_the_half_kingdom | - | 2026-12-26 05:44 | 855a354 | 477 | ? | 044408ce | counts |
 | 6 | ch06_warn_the_naga_village | - | 2026-12-25 01:21 | f95605f | 369 | ? | b12c88c3 | counts |
 | 7 | ch07_deed_captive_kings | - | 2026-12-25 12:50 | 7d4a204 | 726 | ? | 1888bb68 | counts |
 | 7 | ch07_deed_captive_kings_scout | - | 2026-12-25 03:17 | beb1281 | 380 | ? | 5beeefca | mission changed since |
@@ -86,7 +86,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 10 | ch10_the_eve_of_the_game | - | 2026-12-25 00:10 | 75d32ac | 317 | ? | 4f6f1889 | counts |
 | 10 | ch10_the_invitation | - | 2026-12-25 06:00 | 15af028 | 506 | ? | 65829ece | counts |
 | 10 | ch10_the_jackal_in_the_fire_house | - | 2026-12-24 20:13 | d0a9775 | 604 | ? | d839579b | counts |
-| 10 | ch10_the_pale_prince | - | 2026-12-25 03:29 | cde3f1f | 474 | ? | af0e1fa1 | counts |
+| 10 | ch10_the_pale_prince | - | 2026-12-26 06:33 | 77f6069 | 468 | ? | 9904f84c | counts |
 | 10 | ch10_the_road_to_exile | - | 2026-12-24 20:43 | 0b5cd05 | 550 | ? | 37efcc70 | mission changed since |
 | 10 | ch10_the_second_summons | - | 2026-12-25 05:29 | 14311b7 | 490 | ? | a2f71dbd | mission changed since |
 | 11 | ch11_karnas_conquest | Kaurava | 2026-12-25 13:01 | 36d126b | 406 | ? | a6e3525b | counts |
@@ -95,12 +95,12 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 11 | ch11_the_armour_and_the_earrings | - | 2026-12-24 10:36 | ac3bbbc* | 625 | 0 | 1f2eb6cf | mission changed since |
 | 11 | ch11_the_cattle_expedition | - | 2026-12-24 11:34 | da695b3 | 593 (0 s: battle) | ? | 08c7a405 | a stage took 0 s, it was not played |
 | 11 | ch11_the_gandharva_grove | Pandava | 2026-12-25 05:10 | b819ca6 | 330 | ? | 480733d0 | mission changed since |
-| 11 | ch11_the_golden_plough | - | 2026-12-25 03:35 | cde3f1f | 353 | ? | c05b0c87 | counts |
+| 11 | ch11_the_golden_plough | - | 2026-12-26 06:33 | 77f6069 | 398 | ? | 25f21b33 | counts |
 | 11 | ch11_the_kings_regret | - | 2026-12-24 08:34 | 5ee5060 | 440 | ? | 87d77013 | counts |
 | 11 | ch11_the_sindhu_kings_raid | - | 2026-12-24 21:26 | 8ef7144 | 323 | ? | cd573471 | mission changed since |
 | 11 | ch11_the_womens_carts | - | 2026-12-25 06:21 | 15af028 | 280 | ? | 7e7ae07c | counts |
 | 11 | ch11_vidura_sent_away | - | 2026-12-24 07:36 | 17068b7 | 288 | ? | e37387f9 | counts |
-| 12 | ch12_deed_herds_of_matsya | - | 2026-12-24 21:39 | 8ef7144 | 829 | ? | 79d920d1 | mission changed since |
+| 12 | ch12_deed_herds_of_matsya | - | 2026-12-26 04:14 | 09c6a4e | 494 | ? | 3b7d2c02 | counts |
 | 12 | ch12_deed_herds_scout | - | 2026-12-24 11:34 | da695b3 | 328 | ? | d08aa584 | mission changed since |
 | 12 | ch12_prep_chariot_wheels | - | 2026-12-25 07:35 | 43f6ab6 | 423 | ? | d2b5d6c6 | counts |
 | 12 | ch12_prep_drums_and_torches | - | 2026-12-25 04:35 | cbd5263 | 256 | ? | f9110f76 | mission changed since |
@@ -177,7 +177,7 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 17:10 | af873c8 | 416 | 0 | b3bc9a0f | counts |
 | 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-26 00:50 | 2cec115 | 829 | ? | 0e3932bd | counts |
 | 18 | ch18_the_forest_fire | - | 2026-12-26 00:10 | ff807b8 | 630 | ? | 94b3495c | counts |
-| 18 | ch18_the_old_kings_gifts | - | 2026-12-25 02:49 | 3252a36 | 286 | ? | 72c5757d | counts |
+| 18 | ch18_the_old_kings_gifts | - | 2026-12-26 06:24 | 77f6069 | 310 | ? | 18aac923 | counts |
 | 18 | ch18_the_old_kings_vow | - | 2026-12-25 00:39 | f466984 | 235 | ? | 4e8c67ab | counts |
 | 18 | ch18_the_son_at_manipura | - | 2026-12-25 07:35 | 43f6ab6 | 584 | ? | 248ca326 | counts |
 | 18 | ch18_the_song_for_karna | - | 2026-12-24 18:36 | 9004851 | 120 | ? | 100267b6 | counts |
