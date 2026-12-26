@@ -37,6 +37,8 @@ export class TileMapPainter {
   pump(budgetMs, near) {
     const t0 = performance.now();
     if (this.w.tiles.size === this.stats.painted && this.maps.size === this.stats.painted) return false;     // all done (the usual frame)
+    // (the pictures of tiles let go are let go too)
+    for (const [id, r] of this.maps) if (!this.w.tiles.has(id)) { if (r.done) this.stats.painted--; this.maps.delete(id); }
     for (const e of this.w.tiles.values()) {
       const r = this.maps.get(e.tile.id);
       // a tile loaded again (its entry is new): painted again from its new meshes
@@ -150,6 +152,22 @@ export class TileMapPainter {
       if (pass === 1) yield;
     }
     for (const d of place.dressTrees || []) { const [a, b] = P(d.x, d.y); x.fillStyle = C.tree; x.beginPath(); x.arc(a, b, d.r * k, 0, Math.PI * 2); x.fill(); }
+    // houses that reach over the edge (the palace stands on two pieces, its walls belong to one): each two pictures that
+    // meet give each other what hangs over, whichever is painted last
+    r.painted = true; r.met = new Set();
+    for (const o of this.maps.values()) {
+      if (o === r || !o.painted || o.met.has(r) || r.met.has(o) || Math.max(Math.abs(o.e.tile.x - t.x), Math.abs(o.e.tile.y - t.y)) > 1) continue;
+      o.met.add(r); r.met.add(o); yield* this.over(o.e, r); yield* this.over(r.e, o);
+    }
+  }
+  // what of e's houses stands on the ground of r's picture
+  * over(e, r) {
+    const st = e.group.getObjectByName('static'); if (!st || !r.cv) return; const N = r.cv.width, k = N / 1000, x = r.cv.getContext('2d'), by = new Map();
+    st.traverse((o) => { const n = o.isMesh && !o.userData.chunk && o.geometry && (o.material.name || 'mud'); if (n && (WALL.has(n) || ROOF[n])) by.set(n, [...(by.get(n) || []), o]); });
+    e.group.updateMatrixWorld(true); r.e.group.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(r.e.group.matrixWorld).invert();
+    x.shadowColor = C.shadow; x.shadowBlur = 2; x.shadowOffsetX = x.shadowOffsetY = 1.5;
+    for (const [n, l] of [...by].sort((a, b) => !!ROOF[a[0]] - !!ROOF[b[0]])) { x.fillStyle = ROOF[n] || C.wall; for (const mesh of l) yield* tris(mesh, inv, k, x, ROOF[n] ? 0.2 : 0.25, N); }
+    x.shadowColor = 'transparent'; x.shadowBlur = x.shadowOffsetX = x.shadowOffsetY = 0;
   }
 
   // the ground: the tile's own ground colours (brighter, a little more colour), a soft hill shade, water below the river line
@@ -287,7 +305,8 @@ function biomeColour(b) {
 // the triangles of a mesh seen from above, filled into the picture (tile pixels); skips the upright ones (walls seen
 // edge-on) and the tiny ones; a few thousand a step
 const _m = new THREE.Matrix4();
-function* tris(mesh, inv, k, x, minArea) {
+// (N: only those that touch a picture of N pixels)
+function* tris(mesh, inv, k, x, minArea, N = 0) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index; if (!pos) return;
   _m.multiplyMatrices(inv, mesh.matrixWorld); const e = _m.elements;
   const nv = pos.count, PX = new Float32Array(nv), PY = new Float32Array(nv);
@@ -307,6 +326,7 @@ function* tris(mesh, inv, k, x, minArea) {
       const ax = PX[a], ay = PY[a], bx = PX[b], by = PY[b], cx = PX[c], cy = PY[c];
       const cr = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
       if (cr < min2 && cr > -min2) continue;
+      if (N && ((ax <= 0 && bx <= 0 && cx <= 0) || (ay <= 0 && by <= 0 && cy <= 0) || (ax >= N && bx >= N && cx >= N) || (ay >= N && by >= N && cy >= N))) continue;
       // all one way round: overlapping faces (a roof's top and its underside) add up instead of cancelling
       if (cr > 0) { x.moveTo(ax, ay); x.lineTo(bx, by); x.lineTo(cx, cy); } else { x.moveTo(ax, ay); x.lineTo(cx, cy); x.lineTo(bx, by); }
       x.closePath(); any = true;
