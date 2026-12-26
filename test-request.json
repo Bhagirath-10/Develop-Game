@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-low-0-ch05_the_bow_conte",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "Q": "low",
+    "STEP": "0",
+    "SCENES": "ch05_the_bow_contest:the_contest*peace:loc_svayamvara_field:c_peace/ch13_the_plot_in_the_hall:the_hall:loc_sabha_hall:c_hall"
+   }
+  }
+ ]
+}
