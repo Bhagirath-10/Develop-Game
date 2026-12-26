@@ -674,6 +674,7 @@
           "radius_m": 60,
           "time_limit_s": 90,
           "params": {
+            "after": "torches_up",
             "conch": "short_short_short",
             "stay_off_path": true,
             "trampled_flag": "ch12.trampled"
@@ -690,6 +691,7 @@
           "target": "npc_s_samshaptaka",
           "count": 6,
           "params": {
+            "after": "torches_up",
             "spare_fleeing": true,
             "on_kill_flag": "ch12.struck_fleeing"
           }

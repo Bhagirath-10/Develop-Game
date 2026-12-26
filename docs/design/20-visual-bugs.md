@@ -100,6 +100,29 @@ the small map (`[dev] realplay/small_16_pause_map.png`); "Message from A pilgrim
   owl, the crows and their branches are 3,640 of the triangles, in one draw. (`?q=low` is the weak computer's setting,
   not a phone's: there the same pictures have 498,000 to 619,000. Measure with `q=phone`.)
 
+## People and horses looked like a cartoon (25 December 2026)
+
+Skin, cloth, hair, metal and coat were each one smooth colour. Now they have what the eye expects of them, in the
+shader alone: no new models, pictures or draws.
+
+- **What is where** (`render/people_look.js`): skin with pores, shaded hollows and a soft shine, cloth with threads and
+  folds, hair in strands, gold and silver with a real edge between light and dark, a coat with hair. All of it fades
+  with the distance.
+- **Marks** (`render/people_marks.js`): four bytes for each corner of a body: how red, how near an edge, how deep in a
+  hollow, what it is. They draw the hairline, which was a hard step of the cap's own corners.
+- **Nobody waits for his marks** (`render/people_work.js`): a body is worn at once with the plain look. The marks are made
+  in a worker and grow in over a third of a second. The one who speaks is first, then the nearest in the picture. A
+  worker that fails, or is silent for 10 s, is not asked again: then the page makes them, 12 ms at a time.
+- **By night** skin and metal are as they were (`LOOK.w`): under the moon the new ones were 5 to 15 of 255 darker.
+- **White, yellow and gold cloth** keeps its folds in full sun: the brightest part is pressed below white. Skin is left out
+  of that rule. Bright dyes in full sun give up a third of their strength to dust; white, ochre and yellow keep theirs.
+- **The hero's shield** (`game/player/weapons.js`) is hide with patches and a worn rim, not one flat brown.
+- **The one number for an emergency**: `LOOK.w = 1` in `main.js` takes the new skin and metal back at every hour.
+- **Still open**: hair seen from behind is a smooth cap, the shields of the armies are flat discs, a horse's mane has a
+  jagged edge. These need work on the models.
+- **The light on a speaker's face in a hall by day** (`render/face_light.js`, `enough`) gives only what is missing, as by
+  night. It gave everybody the same, and fair men were burnt out by it while Krishna needed all of it.
+
 ## So that it does not happen again
 
 1. A picture run is not done when it is green: one person or agent opens the new pictures, six to a sheet, and writes

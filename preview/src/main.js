@@ -25,11 +25,13 @@ import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
-import { TownHidden } from './render/town_hidden.js';
+import { TownHidden } from './render/town_hidden.js'; import { roofNow } from './render/face_light.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bodiesReady } from './render/crowd.js';
 import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
+import { speaker } from './render/people_work.js';
+import { LOOK } from './render/people_look.js';
 import { GroundLife } from './render/groundlife.js';
 import { ShaderWarmer } from './render/warmup.js';
 import { createUi } from './ui/ui.js';
@@ -1129,6 +1131,8 @@ function frame(now) {
     crowd.between = !!(ctl && !(ctl.mount && (ctl.mount.riding || ctl.mount.driving)) && !(game && game.sys.vehicle));
     crowd.mine = (ctl && ctl.mount.horse && ctl.mount.horse.H && ctl.mount.horse.H.o) || null;      // (his own horse is always the full one)
     speaks(game && game.acting && game.acting.line && (game.acting.line.kind === 'scripted' || crowd.scene) ? game.acting.line : null);      // (never a simplified face that speaks)
+    LOOK.w = looks.byDay === undefined ? 0 : 1 - looks.byDay;          // (their skin and metal by night: render/people_look.js)
+    { const l = game && game.acting && game.acting.line, w = game && game.cine && game.cine.who; speaker.rig = (l && l.n && l.n.rig) || (w && w.speaker && w.speaker.rig) || null; }          // (the first to get his marks: render/people_work.js)
     crowd.keep = keepInLine; crowd.info = looks.T.phone ? renderer.info.render : null;
     updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   };
@@ -1154,6 +1158,7 @@ function frame(now) {
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
   world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  if (ground && ground.s && !ground.s.off) { const R = crowd.scene && looks.T.phone && roofNow(); ground.group.visible = !(R && R.on && Math.hypot(R.x - camera.position.x, R.z - camera.position.z) < 15); }          // (a scene in a hall: no tufts and stones for four draws, the few seen through the door are dots)
   if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
@@ -1257,7 +1262,7 @@ Object.assign(api, {
     const b = renderer.getDrawingBufferSize(new THREE.Vector2());
     return { tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
       ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio(), buffer: [b.x, b.y], dynScale: dynres.scale, antialias: renderer.getContextAttributes().antialias,
-      cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
+      cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), probing: governor.probing(), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
       frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null, frameMed: frameMs.length ? +frameMs.slice().sort((a, c) => a - c)[frameMs.length >> 1].toFixed(1) : null,

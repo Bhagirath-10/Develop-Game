@@ -13,7 +13,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
-import { verbOf, nameOver } from './talk_verbs.js';
+import { verbOf, nameOver, countsTalk, soFar } from './talk_verbs.js';
 import { cast, castFor } from './cast.js';
 import { BodySwap } from './swap.js';
 import { Preload } from './preload.js';
@@ -374,6 +374,12 @@ export class Game {
     for (let s = 2; s <= len; s += 2) { const g = this.ground(from.clone().addScaledVector(dir, s)); if (g === null || Math.abs(g - from.y) > 0.8) return false; }
     return true;
   }
+  perchBird(p, b) {
+    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 7).addScaledVector(this.rangePerp, 2.9)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
+    const limb = (r0, r1, from, to) => { const d = to.clone().sub(from), m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), bark); m.position.copy(from).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.castShadow = true; g.add(m); };
+    limb(0.08, 0.06, V(0, -0.2, 0), V(0.05, 1.25, 0)); limb(0.06, 0.05, V(0.05, 1.2, 0), V(-0.12, 1.85, 0)); limb(0.035, 0.015, V(0.05, 1.2, 0), V(0.75, 1.6, 0)); limb(0.05, 0.04, V(-0.7, 1.85, 0), V(0.45, 1.85, 0));
+    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(2.4); b.position.set(-0.12, 1.88, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
+  }
   makeTree(p) {
     const g = new THREE.Group(); g.position.copy(p);
     const bark = kitMaterials(this.c.base, this.manifest).bark;
@@ -398,7 +404,7 @@ export class Game {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = req.char ? { char: req.char } : castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
-    const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
+    const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, slot: req.slot, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, faces: req.faces || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -418,8 +424,10 @@ export class Game {
     let p;
     if (loc === 'loc_school_range' && this.rangeDir) {
       // princes along the shooting line, teachers a few steps behind them
-      if (req.model === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * k.prince++);
-      else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * k.other++);
+      // (the first place nobody has: counted on through a whole evening, the people of the next contest stood 26 m off, too far to be heard)
+      const row = req.model === 'prince' ? 'prince' : 'other'; let i = 0; while ([...this.npcs.values()].some((n) => !n.gone && n.slot === row + i)) i++; req.slot = row + i;
+      if (row === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * i);
+      else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * i);
     } else {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
@@ -494,8 +502,11 @@ export class Game {
       d.normalize(); p.pos = this.onGround(p.pos.clone().add(V(d.z, 0, -d.x).multiplyScalar(3.5)));
     }
     if (model === 'wooden_bird' && this.tree) {
-      const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
-      this.bird = p; if (this.headOff) this.knockHead(true);
+      const b = woodenBird(), own = this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId)); p.obj.add(b); p.bird = b; this.bird = p;
+      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 7.6 m before him, to the right of the straw targets: clear of him and of them, before the grey wall (to the left are green trees).  In the tree 80 m
+      // away it was ten points on the screen, brown before the brown trunk, behind the lines of the goal.  The bird of Drona's test stays as it was shot)
+      if (own) { this.headOff = false; this.perchBird(p, b); } else { b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.pos = this.tree.pos.clone(); }
+      if (this.headOff) this.knockHead(true);
     } else if (/^arrow_group_(\d+)/.test(model)) {
       const count = Number(model.match(/(\d+)/)[1]);
       for (let i = 0; i < count; i++) {
@@ -595,7 +606,7 @@ export class Game {
       this.choiceBefore = null;
     });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('ObjectiveEnded', (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage: Aim and Draw stood where the next fight needs Strike
+    for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) b.on(k, (e) => { if (this.arch && !this.arch.done && this.arch.objectiveId === e.objectiveId) this.stopArchery(); });      // a shot that was only offered goes with its stage, a round without a small game with its last hit: with arrows left Aim and Draw stood where the next fight needs Strike and the next goal Sneak
     b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; for (const w of s.watchers) if (e.sight) w.sight = e.sight; else delete w.sight; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
     const endStealth = (e) => {
@@ -1066,15 +1077,17 @@ export class Game {
     if (a.look === null) return;
     const S = this.state, h = this.sceneOf(this.heroF0());
     if (a.look === undefined) {
-      const all = this.arrowTargets(), own = all.filter((t) => (/bird/.test(a.target || '') ? t.kind === 'bird' : t.kind === 'straw')), T = own.length ? own : all;
+      const all = this.arrowTargets(), own = all.filter((t) => (/bird/.test(a.target || '') ? t.kind === 'bird' : t.kind === 'straw')), dark = this.straw.some((x) => x.light), turn = (t) => { const q = Math.atan2(t.centre.x - h.x, t.centre.z - h.z) - S.camYaw; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))); };
+      const T = !own.length ? all : dark ? [own.reduce((p, t) => (turn(t) < turn(p) ? t : p))] : own;          // (beacons, each to be hit once: the next dark one)
       if (!T.length) { a.look = null; return; }
       const c = T.reduce((v, t) => v.add(flat(t.centre).sub(flat(h))), V()).divideScalar(T.length); const yaw = Math.atan2(c.x, c.z);
       const off = Math.abs(Math.atan2(Math.sin(yaw - S.camYaw), Math.cos(yaw - S.camYaw)));
       const up = Math.atan2(T.reduce((v, t) => v + t.centre.y, 0) / T.length - h.y - 2.2, c.length() + 4); a.up = up > 0.12 ? Math.min(0.4, up) : -0.08;          // (a mark high over him)
-      a.look = (off > 0.35 || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > 0.35 && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
+      const far = dark || /bird/.test(a.target || '') ? 0.05 : 0.35;          // (the one bird, a dark beacon: always to the middle; from Draw at the edge of the screen a thumb has no room to turn right)
+      a.look = (off > far || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > far && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
     }
     const L = a.look; L.left -= dt;
-    if (a.drawing || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
+    if ((a.drawing && !/bird/.test(a.target || '')) || L.left <= 0 || Math.abs(S.camYaw - L.last) > 0.004) { a.look = null; return; }
     S.camYaw = lerpAngle(S.camYaw, L.yaw, 1 - Math.exp(-dt * 7)); L.last = S.camYaw; if (S.speed < 0.1) S.yaw = S.camYaw;
     if (S.camPitch < a.up) S.camPitch += (a.up - S.camPitch) * (1 - Math.exp(-dt * 7));       // and up a little: the targets stand in the middle, not under the counter of arrows
   }
@@ -1086,15 +1099,19 @@ export class Game {
   }
   aimPoint() {
     const cam = this.camera.position, dir = this.aimDir();
-    let best = 200;
-    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) best = s; }
+    let best = 200; this.aimedAt = null;
+    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) { best = s; this.aimedAt = t; } }
     const ray = new THREE.Raycaster(cam, dir, 0, best); ray.firstHitOnly = true;
-    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0];
+    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0]; if (hit && this.aimedAt && hit.distance < best - this.aimedAt.radius) this.aimedAt = null;          // (something stands before it)
     return cam.clone().addScaledVector(dir, hit ? hit.distance : best);
   }
   shotVelocity(draw) {
     const speed = 14 + 28 * draw; const from = this.launchPoint();
-    const dir = this.aimOverride ? aimDirection(from, this.aimOverride(), speed) : this.aimPoint().sub(from).normalize();
+    const at = this.aimOverride ? this.aimOverride() : this.aimPoint();
+    // the straw targets of a bow lesson or a contest, up to 20 m: the arrow comes to the point he aims at (it fell 0.6 m on 15 m, and who
+    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird of the test
+    const near = !this.aimOverride && this.arch && this.aimedAt && (this.aimedAt.kind === 'straw' || (this.aimedAt.kind === 'bird' && /bird/.test(this.arch.target || ''))) && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
+    const dir = this.aimOverride || near ? aimDirection(from, at, near ? 42 : speed) : at.sub(from).normalize();
     return { from, vel: dir.multiplyScalar(speed) };
   }
   shoot() {
@@ -1111,11 +1128,13 @@ export class Game {
     const a = this.arch;
     if (arrow.owner === 'player') this.hub.log(`arrow: ${target ? target.kind + ' ' + target.id : 'missed'}`);
     if (a) a.inFlight--;
-    if (target && target.kind === 'straw') {
+    // the mark of the round: the straw targets, or the wooden bird when the goal names it (a hit on it read "Wrong target", and straw won the round)
+    const mark = a && /bird/.test(a.target || '') ? 'bird' : 'straw';
+    if (target && target.kind === mark) {
       this.hud.toast(this.hud.t('hit'), 1.5);
       if (a) a.hits++;
       this.bus.emit('TargetHit', { target: (a && a.target) || 'straw_targets', entityId: target.id });
-    } else if (target && target.kind === 'bird') this.hud.toast(this.hud.t('wrong_target'), 2);
+    } else if (target && (target.kind === 'bird' || target.kind === 'straw')) this.hud.toast(this.hud.t('wrong_target'), 2);
     else if (!target) this.hud.toast(this.hud.t('miss'), 1.2);
     this.endRoundIfDone();
   }
@@ -1133,8 +1152,8 @@ export class Game {
     if (this.bird && this.bird.bird) {
       const b = this.bird.bird; this.root.updateMatrixWorld(true);
       const head = b.userData.head;
-      if (!this.headOff) out.push({ id: 'bird_head', kind: 'bird', centre: head.getWorldPosition(V()), radius: 0.12, onHit: (arrow) => { this.knockHead(false, arrow.vel); return arrow.owner === 'player' ? true : 'pass'; } });
-      out.push({ id: 'bird', kind: 'bird', centre: b.localToWorld(V(0, 0.16, 0)), radius: 0.18, attach: b });
+      const k = b.scale.x; if (!this.headOff) out.push({ id: 'bird_head', kind: 'bird', centre: head.getWorldPosition(V()), radius: 0.12 * k, onHit: (arrow) => { this.knockHead(false, arrow.vel); return arrow.owner === 'player' ? true : 'pass'; } });
+      out.push({ id: 'bird', kind: 'bird', centre: b.localToWorld(V(0, 0.16, 0)), radius: 0.18 * k, attach: b });
     }
     for (const n of this.npcs.values()) {
       if (n.gone || !n.loaded) continue;
@@ -1494,7 +1513,7 @@ export class Game {
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
-    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)), 1.5); return true; }
+    if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + soFar(many), 1.5); return true; }
     const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
