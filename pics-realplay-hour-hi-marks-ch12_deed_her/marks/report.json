@@ -1,0 +1,928 @@
+{
+  "started": "2026-12-26T04:50:50.594Z",
+  "checks": [
+    {
+      "name": "hour marks: the riders wait 15 m off or more, his own stay by him",
+      "ok": true,
+      "detail": [
+        [
+          "nila",
+          2.6
+        ],
+        [
+          "gopas",
+          2.2
+        ],
+        [
+          "dhenuka",
+          2.2
+        ],
+        [
+          "rides_owner",
+          12.7
+        ],
+        [
+          "trigartas",
+          20
+        ],
+        [
+          "herd",
+          3.4
+        ]
+      ]
+    },
+    {
+      "name": "hour marks: nobody vanishes before his eyes",
+      "ok": true,
+      "detail": [
+        {
+          "frame": 79,
+          "made_in_frame": 79,
+          "body": false,
+          "from": 2,
+          "to": 20,
+          "cine": true,
+          "dark": false,
+          "on_screen": true,
+          "stage": "stampede"
+        }
+      ]
+    },
+    {
+      "name": "hour marks: ch12_deed_herds_of_matsya: nobody strikes him in a scene, nor before he has shot",
+      "ok": true,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "at_last": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:done",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 5,
+          "blows": 0,
+          "lost": null
+        },
+        "blows": []
+      }
+    },
+    {
+      "name": "hour marks: the thumb lights three of three with five arrows, and only then the drums and the riders begin",
+      "ok": true,
+      "detail": {
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "first": {
+          "strike": true,
+          "block": true,
+          "draw": false,
+          "s": 5.1,
+          "hp": 100,
+          "down": null,
+          "lost": null,
+          "riders_m": [
+            5,
+            12,
+            7
+          ],
+          "open": [
+            "torches_up:done",
+            "drums_now:active",
+            "stragglers:active"
+          ]
+        }
+      }
+    },
+    {
+      "name": "hour marks: with the last beacon the bow buttons go, Strike and Block are there",
+      "ok": true,
+      "detail": {
+        "strike": true,
+        "block": true,
+        "draw": false,
+        "s": 5.1,
+        "hp": 100,
+        "down": null,
+        "lost": null,
+        "riders_m": [
+          5,
+          12,
+          7
+        ],
+        "open": [
+          "torches_up:done",
+          "drums_now:active",
+          "stragglers:active"
+        ]
+      }
+    },
+    {
+      "name": "hour marks: the first blow falls 5 s or later after the last fire",
+      "ok": false,
+      "detail": {
+        "riders_m": [
+          5,
+          12,
+          7
+        ],
+        "blows": [
+          [
+            1.1,
+            1,
+            "light"
+          ],
+          [
+            1.9,
+            1,
+            "light"
+          ],
+          [
+            3,
+            1,
+            "light"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "hour marks: he lives after 20 s of Block and Strike",
+      "ok": false,
+      "detail": {
+        "strikes": 69,
+        "blocks": 9,
+        "signs": 9,
+        "at_first": {
+          "t": 87.3,
+          "hp": 78,
+          "lost": null,
+          "near": 3,
+          "foes": [
+            [
+              "trigartas",
+              "soldier",
+              65,
+              65
+            ],
+            [
+              "npc_s_samshaptaka",
+              "soldier",
+              65,
+              65
+            ],
+            [
+              "npc_s_samshaptaka",
+              "soldier",
+              65,
+              65
+            ]
+          ],
+          "weapon": "sword",
+          "shield": false,
+          "bala": 100,
+          "helpers": 1
+        },
+        "after": -1,
+        "end": {
+          "t": 107.6,
+          "hp": 18,
+          "lost": null,
+          "near": 1,
+          "foes": [
+            [
+              "trigartas",
+              "soldier",
+              65,
+              65
+            ]
+          ],
+          "weapon": "sword",
+          "shield": false,
+          "bala": 100,
+          "helpers": 1
+        },
+        "s": 20.3,
+        "blows": [
+          [
+            1.1,
+            1,
+            "light"
+          ],
+          [
+            1.9,
+            1,
+            "light"
+          ],
+          [
+            3,
+            1,
+            "light"
+          ],
+          [
+            3.9,
+            7,
+            "light"
+          ],
+          [
+            4.9,
+            7,
+            "light"
+          ],
+          [
+            5.7,
+            7,
+            "light"
+          ],
+          [
+            8.4,
+            7,
+            "light"
+          ],
+          [
+            11.4,
+            16,
+            "heavy"
+          ],
+          [
+            14.8,
+            7,
+            "light"
+          ],
+          [
+            15.6,
+            7,
+            "light"
+          ],
+          [
+            16.3,
+            7,
+            "light"
+          ],
+          [
+            18.9,
+            1,
+            "light"
+          ]
+        ],
+        "his": {
+          "hit": 16,
+          "blocked": 4,
+          "hurt": 8,
+          "foe_open": 4
+        },
+        "buttons": {
+          "strike": true,
+          "block": true,
+          "draw": false,
+          "s": 5.1,
+          "hp": 100,
+          "down": null,
+          "lost": null,
+          "riders_m": [
+            5,
+            12,
+            7
+          ],
+          "open": [
+            "torches_up:done",
+            "drums_now:active",
+            "stragglers:active"
+          ]
+        },
+        "riders_m": [
+          5,
+          12,
+          7
+        ]
+      }
+    },
+    {
+      "name": "hour marks: after Retry the riders wait off again, his own stay by him",
+      "ok": true,
+      "detail": {
+        "s": 0,
+        "hp": 100,
+        "down": null,
+        "lost": null,
+        "riders_m": [],
+        "open": [
+          "torches_up:active",
+          "drums_now:waiting",
+          "stragglers:waiting"
+        ],
+        "people": [
+          [
+            "rides_owner",
+            12.7
+          ],
+          [
+            "nila",
+            2.5
+          ],
+          [
+            "gopas",
+            2
+          ],
+          [
+            "dhenuka",
+            1.4
+          ],
+          [
+            "trigartas",
+            20
+          ],
+          [
+            "herd",
+            2.2
+          ]
+        ],
+        "moved": [
+          {
+            "frame": 1182,
+            "made_in_frame": 1182,
+            "body": false,
+            "from": 2,
+            "to": 20,
+            "cine": false,
+            "dark": false,
+            "on_screen": true,
+            "stage": "stampede"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_01_marks_torches_up_first_look.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_02_marks_torches_up_the_thing.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_03_marks_torches_up_the_thing_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_04_marks_torches_up_second.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_05_marks_torches_up_second_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_06_marks_torches_up_third.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_07_marks_torches_up_third_after.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_08_marks_torches_up_end.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_09_marks_first_strike.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_10_marks_after_20s.png",
+      "ok": false,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"संशप्तक\" x i.fw.heavy \"!!\""
+        ]
+      }
+    },
+    {
+      "name": "hour: nothing cut, off the screen or over each other: hour_hi_11_marks_after_retry.png",
+      "ok": true,
+      "detail": {
+        "cut": [],
+        "off": [],
+        "overlap": []
+      }
+    },
+    {
+      "name": "hour: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/marks/hour_hi_01_marks_torches_up_first_look.png",
+      "note": "what he sees",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_02_marks_torches_up_the_thing.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_03_marks_torches_up_the_thing_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_04_marks_torches_up_second.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_05_marks_torches_up_second_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_06_marks_torches_up_third.png",
+      "note": "Draw held, the target under the point",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_07_marks_torches_up_third_after.png",
+      "note": "the counter",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_08_marks_torches_up_end.png",
+      "note": "the third one lit: drums and riders",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_09_marks_first_strike.png",
+      "note": "they are there",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_10_marks_after_20s.png",
+      "note": "he has blocked and struck",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"संशप्तक\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/marks/hour_hi_11_marks_after_retry.png",
+      "note": "after Retry",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "hour_hi_01_marks_torches_up_first_look.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_hi_02_marks_torches_up_the_thing.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "hour_hi_03_marks_torches_up_the_thing_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_hi_04_marks_torches_up_second.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_hi_05_marks_torches_up_second_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_hi_06_marks_torches_up_third.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "hour_hi_07_marks_torches_up_third_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "hour_hi_08_marks_torches_up_end.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "hour_hi_09_marks_first_strike.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "hour_hi_10_marks_after_20s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"संशप्तक\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "hour_hi_11_marks_after_retry.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "hour": {
+    "marks": [
+      {
+        "mission": "ch12_deed_herds_of_matsya",
+        "goal": "torches_up",
+        "at_first": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:active",
+            "drums_now:waiting",
+            "stragglers:waiting"
+          ],
+          "foes": 0,
+          "nearest_m": null,
+          "blows": 0,
+          "lost": null
+        },
+        "see": {
+          "target": "obj_beacon",
+          "arrows": 5,
+          "need": 3,
+          "words": "दो छोटे स्वर: मशालें। चट्टानों पर तीन मशाल-ढेर जलाओ (3)।",
+          "own": [
+            {
+              "model": "beacon_pile_x3",
+              "m": 12,
+              "screen": [
+                55,
+                57
+              ],
+              "at": [
+                -7203,
+                7.340892024993907,
+                2386.0800000000004
+              ],
+              "prop": "prop11",
+              "people": [],
+              "ground_free": 0,
+              "burning": 0
+            }
+          ],
+          "marks": [
+            {
+              "id": "piece_1",
+              "m": 14.2,
+              "screen": [
+                49,
+                51
+              ]
+            },
+            {
+              "id": "piece_2",
+              "m": 16.1,
+              "screen": [
+                65,
+                50
+              ]
+            },
+            {
+              "id": "piece_3",
+              "m": 9.6,
+              "screen": [
+                48,
+                53
+              ]
+            }
+          ],
+          "hour": null,
+          "riding": false
+        },
+        "people": [
+          [
+            "nila",
+            2.6
+          ],
+          [
+            "gopas",
+            2.2
+          ],
+          [
+            "dhenuka",
+            2.2
+          ],
+          [
+            "rides_owner",
+            12.7
+          ],
+          [
+            "trigartas",
+            20
+          ],
+          [
+            "herd",
+            3.4
+          ]
+        ],
+        "moved": [
+          {
+            "frame": 79,
+            "made_in_frame": 79,
+            "body": false,
+            "from": 2,
+            "to": 20,
+            "cine": true,
+            "dark": false,
+            "on_screen": true,
+            "stage": "stampede"
+          }
+        ],
+        "then_m": 12,
+        "the_thing": {
+          "landed": "straw piece_3",
+          "before": [
+            0,
+            5
+          ],
+          "after": [
+            1,
+            4
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "second": {
+          "landed": "straw piece_1",
+          "before": [
+            1,
+            4
+          ],
+          "after": [
+            2,
+            3
+          ],
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:active",
+              "drums_now:waiting",
+              "stragglers:waiting"
+            ],
+            "foes": 0,
+            "nearest_m": null,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "third": {
+          "landed": "straw piece_2",
+          "before": [
+            2,
+            3
+          ],
+          "after": null,
+          "state": {
+            "hp": 100,
+            "stage": "stampede",
+            "open": [
+              "torches_up:done",
+              "drums_now:active",
+              "stragglers:active"
+            ],
+            "foes": 3,
+            "nearest_m": 18,
+            "blows": 0,
+            "lost": null
+          }
+        },
+        "fourth": "the round is over",
+        "blows": [],
+        "at_last": {
+          "hp": 100,
+          "stage": "stampede",
+          "open": [
+            "torches_up:done",
+            "drums_now:active",
+            "stragglers:active"
+          ],
+          "foes": 3,
+          "nearest_m": 5,
+          "blows": 0,
+          "lost": null
+        }
+      }
+    ]
+  },
+  "passed": false,
+  "passes": 17,
+  "fails": 3,
+  "seconds": 1336
+}
