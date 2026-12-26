@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**96 of 172 count.** 76 are won but too old or changed since, 0 were never won in the logs we have.
+**97 of 172 count.** 75 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
 "File" is a short mark of the mission as it was played: its file and the spots of its places, without words, camera, medals and rewards (the list with the reasons is at the top of the script). When it differs from today's, the win no longer counts.
@@ -14,12 +14,12 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 1 | ch01_ekalavya | - | 2026-12-24 14:03 | 3369656 | 473 | ? | c4e157f9 | mission changed since |
 | 1 | ch01_iron_for_the_smith | - | 2026-12-25 06:20 | db73b26 | 424 | ? | 6b6ca5ee | counts |
 | 1 | ch01_raising_the_arena | - | 2026-12-25 06:34 | 0b5769a | 371 | ? | b33ba7a6 | counts |
-| 1 | ch01_school_of_arms | - | 2026-12-25 12:57 | 3bb0c20 | 149 | ? | f3583d97 | counts |
+| 1 | ch01_school_of_arms | Pandava | 2026-12-26 00:18 | 501b2af | 136 | ? | f40bf8fc | counts |
 | 1 | ch01_teacher_in_the_river | - | 2026-12-25 02:13 | b955f9a | 334 | ? | 5e50acbf | mission changed since |
 | 2 | ch02_crowd_guard | - | 2026-12-25 12:50 | 7d4a204 | 359 | ? | 6ff9d963 | counts |
 | 2 | ch02_karnas_challenge | - | 2026-12-25 06:38 | 8feccc7 | 574 | ? | d19bcd91 | counts |
 | 2 | ch02_race_for_anga | - | 2026-12-25 06:38 | 8feccc7 | 473 | ? | 9c3ee462 | counts |
-| 2 | ch02_sons_of_the_reins | - | 2026-12-25 06:39 | 8feccc7 | 602 | ? | e44989a0 | mission changed since |
+| 2 | ch02_sons_of_the_reins | - | 2026-12-25 22:10 | 0f65916 | 726 | ? | 3deac70f | counts |
 | 2 | ch02_the_dice_hall | - | 2026-12-25 07:01 | 8feccc7 | 327 | ? | 4375fbdf | counts |
 | 3 | ch03_karnas_charge | - | 2026-12-25 05:50 | 15af028 | 578 | ? | eb342d44 | counts |
 | 3 | ch03_march_of_the_levy | - | 2026-12-25 12:02 | 8f20b27 | 543 | ? | 0dcc27f8 | counts |
@@ -173,10 +173,10 @@ A stage in brackets after the seconds took 0 s: a goal was done in the moment it
 | 17 | ch17_the_last_chariot | Kaurava | 2026-12-25 05:03 | b819ca6 | 289 | ? | 75829444 | counts |
 | 17 | ch17_the_owl_and_the_crows | - | 2026-12-24 21:13 | 0b5cd05 | 612 | ? | 62eb829e | mission changed since |
 | 17 | ch17_the_women_on_the_field | Pandava | 2026-12-24 20:47 | 2429a9c | 300 | ? | a26bd79b | mission changed since |
-| 17 | ch17_water_for_karna | - | 2026-12-25 05:27 | d47bfd1 | 438 | ? | a45ad815 | counts |
+| 17 | ch17_water_for_karna | - | 2026-12-25 15:40 | 96f2c71 | 465 | ? | a45ad815 | counts |
 | 18 | ch18_a_month_by_the_ganga | - | 2026-12-24 17:10 | af873c8 | 416 | 0 | b3bc9a0f | counts |
-| 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-25 06:52 | 096f9e6 | 776 | ? | 0e3932bd | counts |
-| 18 | ch18_the_forest_fire | - | 2026-12-25 08:51 | 16854c3 | 590 | ? | 94b3495c | counts |
+| 18 | ch18_the_caravan_from_dwaraka | - | 2026-12-26 00:50 | 2cec115 | 829 | ? | 0e3932bd | counts |
+| 18 | ch18_the_forest_fire | - | 2026-12-26 00:10 | ff807b8 | 630 | ? | 94b3495c | counts |
 | 18 | ch18_the_old_kings_gifts | - | 2026-12-25 02:49 | 3252a36 | 286 | ? | 72c5757d | counts |
 | 18 | ch18_the_old_kings_vow | - | 2026-12-25 00:39 | f466984 | 235 | ? | 4e8c67ab | counts |
 | 18 | ch18_the_son_at_manipura | - | 2026-12-25 07:35 | 43f6ab6 | 584 | ? | 248ca326 | counts |
