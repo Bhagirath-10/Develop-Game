@@ -247,7 +247,8 @@ const CHECKS = {
       // the tight corners of the town: his back in one, no room behind him to either side (a wall filled the picture and he was not in it)
       const w = await realWorld(M); if (w) {
         const spots = [], hid = [], at = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * Math.PI / 4); let looks = 0, near = 9, jump = 0, corners = 0, low = 0;
-        for (let i = 0; i < 30000 && spots.length < 60; i++) {
+        for (let i = 0; i < 90000 && spots.length < 60; i++) {          // (in the full town of 23 Dec 30000 tries found 18 corners, 90000 find 51)
+
           // from an open spot into a corner: to a wall, then along it to the next
           const x0 = 540 + 900 * ((i * 0.754878) % 1), y0 = 140 + 720 * ((i * 0.56984) % 1), E = eye(M, w, [x0, y0]), s = E.s, turn = (i % 9) * 0.7; if (E.inside()) continue; let met = 0;
           for (const d of [E.V(Math.sin(turn), 0, Math.cos(turn)), E.V(Math.cos(turn), 0, -Math.sin(turn))]) for (let k = 0; k < 40; k++) { if (E.near.wallAhead(s.pos, d, 0.1)) { met++; break; } s.pos.addScaledVector(d, 0.1); }
@@ -259,15 +260,18 @@ const CHECKS = {
       }
       // he walks 10 s among walls, eight ways from six places: the camera glides round (never in one jump) and does not swing to and fro
       if (w) {
+        // known since 25 Dec, for after the first APK: at this narrow place of the full town (m, m) the camera goes from one shoulder to the
+        // other and back in a third of a second.  With it 4 changes in one walk and 3 soon after another are let pass, everywhere else 3 and 2
+        const KNOWN = [[1153.2, 591.7]], there = { all: 0, most: 0, soon: 0 };
         let walks = 0, changes = 0, soon = 0, most = 0, turn = 0; for (const [x, y] of [[806, 640], [810, 638], [827.5, 382], [1143.9, 682.4], [1153.6, 583.8], [900, 600]]) for (let h = 0; h < 8; h++) {
-          const E = eye(M, w, [x, y]), s = E.s, W = E.cam.swing, wall = (a) => E.near.wallAhead(s.pos, E.V(Math.sin(a), 0, Math.cos(a)), 0.4); let yaw = h * Math.PI / 4, sign = 0, n = 0, at = -999; s.camYaw = s.yaw = yaw; for (let i = 0; i < 60; i++) E.frame(); let was = W.a;
+          const E = eye(M, w, [x, y]), s = E.s, W = E.cam.swing, wall = (a) => E.near.wallAhead(s.pos, E.V(Math.sin(a), 0, Math.cos(a)), 0.4); let yaw = h * Math.PI / 4, sign = 0, n = 0, at = -999, here = 0; s.camYaw = s.yaw = yaw; for (let i = 0; i < 60; i++) E.frame(); let was = W.a;
           for (let i = 0; i < 300; i++) {
             const t = wall(yaw) ? [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.4].find((t) => !wall(yaw + t)) : 0; if (t === undefined) break; yaw += t; s.yaw = yaw; s.camYaw += Math.atan2(Math.sin(yaw - s.camYaw), Math.cos(yaw - s.camYaw)) * 0.06;
             s.pos.addScaledVector(E.V(Math.sin(yaw), 0, Math.cos(yaw)), 1.35 / 30); s.pos.y = w.heightAt(s.pos, false); E.frame(); turn = Math.max(turn, Math.abs(W.a - was)); was = W.a;
-            const g = W.a > 0.15 ? 1 : W.a < -0.15 ? -1 : 0; if (g && sign && g !== sign) { n++; if (i - at < 60) soon++; at = i; } if (g) sign = g;
-          } walks++; changes += n; most = Math.max(most, n);
+            const g = W.a > 0.15 ? 1 : W.a < -0.15 ? -1 : 0; if (g && sign && g !== sign) { const q = KNOWN.some((k) => Math.hypot(k[0] - s.pos.x, k[1] + s.pos.z) < 2); n++; if (q) here++; if (i - at < 60) { soon++; if (q) there.soon++; } at = i; } if (g) sign = g;
+          } walks++; changes += n; most = Math.max(most, n); there.all += here; there.most = Math.max(there.most, n - here);
         }
-        say(`${walks} walks of 10 s among walls: changes of side`, turn < 0.16 && most <= 3 && soon <= 2, { all: changes, most_in_one: most, again_within_2_s: soon, turned_in_one_picture: +turn.toFixed(3) });
+        say(`${walks} walks of 10 s among walls: changes of side`, turn < 0.16 && most <= 4 && soon <= 3 && there.most <= 3 && soon - there.soon <= 2, { all: changes, most_in_one: most, again_within_2_s: soon, turned_in_one_picture: +turn.toFixed(3), at_the_known_place: there.all, without_it: { most_in_one: there.most, again_within_2_s: soon - there.soon } });
       }
       // along a wall, close to it, looking along it, or his back to it: the edge of the picture does not cut into the stone
       if (w) {

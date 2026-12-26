@@ -369,6 +369,11 @@ export class Controls {
   }
 
 
+  // the thumb that rests on the glass steers nothing until it moves: where it lies now is the middle (seen_speaker.js)
+  restStick() {
+    const k = this.h.input.stick; k.x = k.y = 0; k.edge = false; for (const s of this.touches.values()) if (s.stick) { s.x0 = s.x; s.y0 = s.y; this.stickEl.style.left = s.x + 'px'; this.stickEl.style.top = s.y + 'px'; }
+    this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint');
+  }
   // ---- the 3D view's touches: the stick (left 45 %), the look (the rest), a swipe (a dodge in a fight), a tap (dhyana marks)
   setupTouch() {
     const cv = this.h.c.canvas;

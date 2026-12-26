@@ -168,7 +168,7 @@ export class ShaderWarmer {
     const visit = (o) => {
       // (the light body of a person, hidden while the whole one is drawn: its shader is asked for as soon as he is there, or he stays whole for the first pictures of a scene and changes before one's eyes)
       if (!o.visible && o.name === 'far_body' && !this.known.has(o)) { this.known.add(o); if (!this.done.has(ShaderWarmer.key(o, o.material))) this.run({ traverse: (f) => f(o) }).catch(() => null); }
-      if (!o.visible || o.isBone) return;
+      if (!o.visible || o.isBone) return; if (o.userData.facePart && !o.layers.mask && !this.known.has(o) && !this.asked.has(o)) { this.asked.add(o); this.run({ traverse: (f) => f(o) }).catch(() => null); }          // (the brows of one who shows his back: asked for now, not when he turns round)
       if (o.material && o.layers.mask && !this.known.has(o)) {
         this.known.add(o);
         const mats = Array.isArray(o.material) ? o.material : [o.material];

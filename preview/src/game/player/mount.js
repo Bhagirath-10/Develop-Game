@@ -15,6 +15,7 @@ import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { covered } from '../set_down.js';
+import { coatLook } from '../../render/people_look.js';
 import { trackHorse } from '../../render/crowd.js';
 import { bolt } from './loose.js';
 import { isWhite, whiten } from '../white_coat.js';
@@ -40,7 +41,7 @@ export function loadHorse(base, world) {
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
   o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
-  trackHorse(o);
+  trackHorse(o); coatLook(o);
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
@@ -329,11 +330,14 @@ export class Mount {
     // shut in on all sides turns all the same after two seconds (never held for good)
     // (a race rival's car beside him is such a thing too: he does not swing his team into it: race_lane.js)
     const race = h.game && h.game.sys && h.game.sys.race, lanes = race && (!isHorse || race.horses) && race.lanes, into = (yaw, look) => !!lanes && lanes.turns(x.pos.clone().sub(h.game.root.position), x.yaw, yaw, look), backs = (m) => backFree(h, x, isHorse, m) && !(lanes && lanes.stops(x.pos.clone().sub(h.game.root.position), x.yaw, -m) !== null);
-    const stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) || into(x.yaw + turn) ? 'side' : null), room = !!held && stand && backs(0.05);
+    const reach = Math.max(0.05, dt), stand = x.speed < 0.7, held = Math.abs(turn) > 1e-5 && (noseIn(h, x, turn, len, isHorse) ? 'nose' : turnBlocked(h, x, x.yaw, x.yaw + turn, isHorse, len) || into(x.yaw + turn) ? 'side' : null), room = !!held && stand && backs(reach);
     // (the side the stick asks for first: always left, against his thumb, it swung to and fro on the river's edge and rolled on into the deep)
+    // (reach: as far as the step back of this picture goes; asked for 5 cm at 15 pictures a second it said yes, did not move, and stood there for good)
     // the stick pulled back in a tight place: round to the side where there is room, else straight back as long as he holds it
     this.tight = held || was === 'wall' ? 2.5 : Math.max(0, (this.tight || 0) - dt);
-    const pull = this.tight > 0 && stand && steer.dir && steer.mag > 0.6 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75, side = pull ? roundFree(h, x, isHorse, len, turn, (yaw) => into(yaw, true)) : 0, rear = pull && !side && backs(0.05);
+    // (once begun he goes on to that side as long as the next step of it is free: asked anew in every picture he swung to and fro on the spot)
+    const goes = (k) => k && !noseIn(h, x, k * maxTurn * dt, len, isHorse) && !turnBlocked(h, x, x.yaw, x.yaw + k * maxTurn * dt, isHorse, len) && !into(x.yaw + k * maxTurn * dt);
+    const pull = this.tight > 0 && stand && steer.dir && steer.mag > 0.6 && Math.cos(Math.atan2(steer.dir.x, steer.dir.z) - x.yaw) < -0.75, side = this.sideTo = !pull ? 0 : goes(this.sideTo) ? this.sideTo : roundFree(h, x, isHorse, len, turn, (yaw) => into(yaw, true)), rear = pull && !side && backs(reach);
     this.heldT = held && stand && !room && !side ? (this.heldT || 0) + dt : Math.max(0, (this.heldT || 0) - dt * 0.2);
     if (side) turn = side * maxTurn * dt;
     else if (rear) { this.back = Math.max(this.back || 0, 0.35); this.tight = 2.5; turn = 0; }
@@ -413,7 +417,7 @@ export class Mount {
   }
   update(dt) {
     const h = this.h, s = h.state;
-    const cine = !!(h.game && h.game.cine); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
+    const cine = !!(h.game && h.game.cine && !h.game.cine.lent); if (cine !== !!this.cineWas) { this.cineWas = cine; this.sceneStops(cine); }
     if (this.saddleUp) this.takeSaddle();
     const x = this.horse;
     if (x) {

@@ -46,6 +46,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
+import { SeenSpeaker } from './seen_speaker.js';
 import { setSight } from '../render/sightcut.js';
 import { faceLight } from '../render/face_light.js'; import { shadeUnder } from '../render/ground_shade.js';
 import { cartReady, sceneShot, cameraAt, freeBack, roomFill, sunBehind, tellerOf, pictured, stepApart, stepApartTwo, carBack, toldOf, aboutOf, findPerson, shotFault, shotCamera, lensOf, headPart, handShot, showsThing } from './scene_shot.js';
@@ -1085,15 +1086,19 @@ export class Game {
   }
   aimPoint() {
     const cam = this.camera.position, dir = this.aimDir();
-    let best = 200;
-    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) best = s; }
+    let best = 200; this.aimedAt = null;
+    for (const t of this.arrowTargets()) { const s = t.centre.clone().sub(cam).dot(dir); if (s > 0 && cam.clone().addScaledVector(dir, s).distanceTo(t.centre) < t.radius && s < best) { best = s; this.aimedAt = t; } }
     const ray = new THREE.Raycaster(cam, dir, 0, best); ray.firstHitOnly = true;
-    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0];
+    const hit = ray.intersectObjects(this.solidsAt(cam), false)[0]; if (hit && this.aimedAt && hit.distance < best - this.aimedAt.radius) this.aimedAt = null;          // (something stands before it)
     return cam.clone().addScaledVector(dir, hit ? hit.distance : best);
   }
   shotVelocity(draw) {
     const speed = 14 + 28 * draw; const from = this.launchPoint();
-    const dir = this.aimOverride ? aimDirection(from, this.aimOverride(), speed) : this.aimPoint().sub(from).normalize();
+    const at = this.aimOverride ? this.aimOverride() : this.aimPoint();
+    // the straw targets of a bow lesson or a contest, up to 20 m: the arrow comes to the point he aims at (it fell 0.6 m on 15 m, and who
+    // aimed at the middle missed).  Reckoned for a full draw, so a weak one still falls short.  Never a foe, a beast or the bird
+    const near = !this.aimOverride && this.arch && this.aimedAt && this.aimedAt.kind === 'straw' && !/^shot_at_/.test(this.aimedAt.id) && from.distanceTo(at) <= 20;
+    const dir = this.aimOverride || near ? aimDirection(from, at, near ? 42 : speed) : at.sub(from).normalize();
     return { from, vel: dir.multiplyScalar(speed) };
   }
   shoot() {
@@ -1161,6 +1166,7 @@ export class Game {
 
   // ------------------------------------------------------------ cutscenes: camera shots, staging Drona's test
   startCine(conv) {
+    if (this.seen) this.seen.stop();
     this.sys.aboard.leave();          // who rides with him steps down: the camera needs people who stand apart
     this.cine = { conv, shot: null };
     this.hud.letterboxOn(true);
@@ -1173,6 +1179,7 @@ export class Game {
       const x = mt && [mt.chariot, mt.horse].find((q) => q && q.pos && q.pos.distanceTo(this.sceneOf(at)) < 14); if (x && n) { const b = at.clone().sub(n.pos).setY(0).normalize(); x.pos.copy(this.sceneOf(this.onGround(at.clone().addScaledVector(b, 9).add(V(b.z * 5, 0, -b.x * 5))))); const f = def.car_away ? 1 : -1; x.yaw = Math.atan2(f * b.x, f * b.z); mt.beforeDoor(x); } }
   }
   endCine(silent) {
+    if (this.cine && this.cine.lent) { this.seen.stop(); return; }
     if (!this.cine) return;
     const conv = this.cine.conv; this.cine = null; this.hud.letterboxOn(false);
     const hero = this.c.heroControls; if (hero && hero.gesture) hero.gesture.t = Math.max(hero.gesture.t, hero.gesture.dur * 0.96);       // what he did with his arms in the scene ends with it
@@ -1238,12 +1245,17 @@ export class Game {
     if (!this.fadeEl) { fn(); return; }
     const me = {}; darken(this, me, true); setTimeout(() => { try { fn(); } finally { darken(this, me, false); } }, 260);
   }
+  // a talk whose speaker stands where the player cannot see him, and that says so ("show_speaker"): seen_speaker.js
+  speakerSeen(e) {
+    const c = this.def && (this.def.dialogue || []).find((d) => d.id === e.conversation); if (c && c.show_speaker && !this.seen) this.seen = new SeenSpeaker(this);
+    if (this.seen) this.seen.begin(e);
+  }
   onLine(e) {
-    if (!this.cine || this.cine.conv !== e.conversation) {
+    if (!this.cine || this.cine.lent || this.cine.conv !== e.conversation) {
       // scripted talk: the speaker looks at the player
       const n = e.speaker && e.speaker !== 'hero' && e.speaker !== 'narrator' ? this.npcByMission(e.speaker) : null;
       if (n) n.lookUntil = performance.now() + 4000;
-      return;
+      this.speakerSeen(e); return;
     }
     this.cine.line = e;
     const conv = this.def.dialogue.find((d) => d.id === e.conversation);
@@ -1501,6 +1513,7 @@ export class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
+    if (this.seen) this.seen.tick(dt);
     if (this.lens && (!this.cine || this.camOverride)) this.setLens(null); if (this.c.looks && this.c.looks.fillFaces) this.c.looks.fillFaces(this.cine ? roomFill(this) : 1, !!this.cine, this.cine ? sunBehind(this) : 0); faceLight(this, this.cine ? roomFill(this) : 1);
     if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
     if (this.bigChoice && this.bigChoice.ang != null && !(this.cine && this.friends && this.friends.cine === this.cine)) {          // (the last words: the three friends stay in the picture, walk_away.js)

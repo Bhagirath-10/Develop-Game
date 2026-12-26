@@ -67,21 +67,24 @@ function dwaraka(M, S) {
 // ---- a chariot in the lanes
 const VIEWS = [[-0.28, 4.2], [-0.6, 7], [-0.3, 7]], TURNS = [0, 0.35, -0.35, 1.2, -1.2, 2.4, -2.4, 3.14];
 function drives(M, S, X, spots) {
-  const { V, eye, first } = S, { w, wall, drawn } = X, dir = (a) => V(Math.sin(a), 0, Math.cos(a)), [cx, cy, R] = X.at, bad = {}, ex = []; let got = 0, looks = 0, all = 0, long = 0;
+  // a team stops where its horses' noses would come under a roof or floor lower than 2.1 m (mount.js atDoor).  The test set him with his horses
+  // in under one that lies 2.0 m high, and the camera he turned round hung under it: such a place is none for a team, it goes on to the next
+  const mt = Object.create(M.Mount.prototype), G = { root: { position: new M.THREE.Vector3() }, onGround: (p) => { const q = p.clone(); q.y = X.w.heightAt(q, false) ?? p.y; return q; }, sceneOf: (p) => p.clone(), solidsAt: X.town ? undefined : (p) => X.near.solidsNear(p) }; mt.h = { game: G }; const NOSE = 4.0 /* CHARIOT.poleTo 2.5 + 1.2, and the 0.3 m it looks ahead */, low = (p, f, far) => { for (let k = 0.5; k < far + 0.5; k += 0.5) if (mt.atDoor(p, p.clone().addScaledVector(f, Math.min(k, far)))) return true; return false; };
+  const { V, eye, first } = S, { w, wall, drawn } = X, dir = (a) => V(Math.sin(a), 0, Math.cos(a)), [cx, cy, R] = X.at, bad = {}, ex = []; let got = 0, looks = 0, all = 0, stopped = 0, closed = 0, long = 0;
   for (let q = 0; q < 60000 && got < spots; q++) {
     const k = (q * SEED) % 60000, r = Math.sqrt((k + 0.5) / 60000) * R, t = q * 2.39996 + 0.7, p = w.toLocal(cx + r * Math.cos(t), cy + r * Math.sin(t)); p.y = w.heightAt(p, false); if (p.y === null || !(p.y > -50)) continue; if (X.town && p.y < 0.8) continue;
     const roof = first(drawn(p), V(p.x, p.y + 60, p.z), V(0, -1, 0), 80); if (roof && roof.point.y > p.y + 0.4) continue; if (X.blocked && X.blocked(p)) continue; if ([0, 1, 2, 3, 4, 5, 6, 7].some((i) => wall(p, dir(i * Math.PI / 4), 0.95))) continue;
     // (a lane: a house within 4 m at one side, and room for the team before it)
-    let yaw = null; for (let i = 0; i < 8 && yaw === null; i++) if (wall(p, dir(i * Math.PI / 4), 4) && !wall(p, dir((i + 2) * Math.PI / 4), 5)) yaw = (i + 2) * Math.PI / 4; if (yaw === null) continue; got++; const f = dir(yaw), sides = [dir(yaw + Math.PI / 2), dir(yaw - Math.PI / 2)];
+    let yaw = null; for (let i = 0; i < 8 && yaw === null; i++) if (wall(p, dir(i * Math.PI / 4), 4) && !wall(p, dir((i + 2) * Math.PI / 4), 5)) yaw = (i + 2) * Math.PI / 4; if (yaw === null) continue; if (low(p, dir(yaw), NOSE)) { closed++; continue; } got++; const f = dir(yaw), sides = [dir(yaw + Math.PI / 2), dir(yaw - Math.PI / 2)];
     for (const dt of [1 / 30, 0.2]) for (const off of TURNS) for (const [pi, di] of VIEWS) {
       const E = eye(X, p, yaw, -0.28, 4.2, 'car', drawn); for (let i = 0; i < 20; i++) E.frame(); let m = 0, run = 0, shown = false;
       for (let time = 0; time < 3.4; time += dt) {
-        const go = m < 12 && !wall(E.s.pos, f, 5) && !sides.some((d) => wall(E.s.pos, d, 0.75)); if (go) { E.s.pos.addScaledVector(f, 6 * dt); E.s.pos.y = w.heightAt(E.s.pos, false) ?? E.s.pos.y; m += 6 * dt; } E.s.speed = go ? 6 : 0; if (m >= 3 || !go) { E.s.camYaw = yaw + off; E.s.camPitch = pi; E.s.camDist = di; }
-        E.frame(dt); looks++; const b = E.ask(); if (!b) { run = 0; continue; } all++; run += dt; bad[b] = (bad[b] || 0) + 1; if (run > 0.5) { long++; if (!shown) { shown = true; const K = w.toWorldKm(E.s.pos), at = [K.x.toFixed(4), K.y.toFixed(4), off, pi, +dt.toFixed(2), b]; ex.push(at); E.shot(`car_${at.join('_').replace(/ /g, '')}`); } }
+        const free = m < 12 && !wall(E.s.pos, f, 5) && !sides.some((d) => wall(E.s.pos, d, 0.75)), go = free && !low(E.s.pos, f, NOSE + 6 * dt); if (free && !go) stopped++; if (go) { E.s.pos.addScaledVector(f, 6 * dt); E.s.pos.y = w.heightAt(E.s.pos, false) ?? E.s.pos.y; m += 6 * dt; } E.s.speed = go ? 6 : 0; if (m >= 3 || !go) { E.s.camYaw = yaw + off; E.s.camPitch = pi; E.s.camDist = di; }
+        E.frame(dt); looks++; const b = E.ask(); if (!b) { run = 0; continue; } run += dt; all++; bad[b] = (bad[b] || 0) + 1; if (run > 0.5) { long++; if (!shown) { shown = true; const K = w.toWorldKm(E.s.pos), at = [K.x.toFixed(4), K.y.toFixed(4), off, pi, +dt.toFixed(2), b]; ex.push(at); E.shot(`car_${at.join('_').replace(/ /g, '')}`); } }
       }
     }
   }
-  return { spots: got, looks, bad: all, ...bad, longer_than_half_a_second: long, where: ex.slice(0, 6) };
+  return { spots: got, looks, bad: all, ...bad, longer_than_half_a_second: long, stopped_before_a_low_roof: stopped, places_with_a_low_roof_before_him: closed, where: ex.slice(0, 6) };
 }
 async function CAR(M, tell, few = false) {
   const S = stage(M), n = few ? Math.ceil(SPOTS / 3) : SPOTS;
@@ -135,7 +138,8 @@ async function DOOR(M, tell) {
       const E = eye(Y, put(a * 0.3, b + way * 2.4), yaw + k * Math.PI / 4 + 0.17, pi, di, 'foot', drawn); for (let i = 0; i < 8; i++) E.frame(); let run = 0;
       for (let t = 0; t < 2.9; t += 1 / 15) { const m = Math.max(0, 1 - t / 1.5); E.s.pos.copy(put(a * (1 - 0.7 * m), b + way * 2.4 * m)); E.s.speed = m ? 1.6 : 0; E.frame(1 / 15); looks++; const f = E.ask(); if (!f) { run = 0; continue; } all++; run += 1 / 15; if (run > 0.5) { long++; if (run < 0.58) { bad[name] = (bad[name] || 0) + 1; ex.push([name, f, +a.toFixed(2), b, way, k, pi]); E.shot(['door', name, f, a.toFixed(2), b, way, k].join('_')); } } }
     } };
-  { const l = list.find((x) => x.id === 'loc_sabha_hall'), B = build({ l, Z: M.SETS.court_hall, at: spot.get(l.id), here: true }); g.ground = M.Game.prototype.ground;
+  // (built on the ground of the game, the hall's own stone floor, as scene_places.js build does in a play: on the bare earth under it, 1.7 m lower, all that hangs on its walls stood in the way of his head)
+  { g.ground = M.Game.prototype.ground; const l = list.find((x) => x.id === 'loc_sabha_hall'), B = build({ l, Z: M.SETS.court_hall, at: spot.get(l.id), here: true });
     for (const e of w.tiles.values()) for (const d of e.place.doors || []) { const half = 1.5, put = (a, b) => { const v = { x: e.tile.x + (d.x + d.dy * a - d.dx * b) / 1000, y: e.tile.y + (d.y - d.dx * a - d.dy * b) / 1000 }, p = w.toLocal(v.x, v.y); p.y = g.sceneOf(g.onGround(g.kmToF0(v))).y; return p; }; door(d.dy ? 'the hall, south' : 'the hall, east', half, V(-d.dx, 0, d.dy), put, X, B.drawn); }
     g.ground = own; B.gone(); }
   for (const [set, q] of kinds) { const B = build(q); if (!B) continue; const D0 = { x: 0, w: 3.2, ...(q.Z.plan.door || {}) }; B.L.deep = false; SP.walls(); door(set, D0.w / 2, V(B.n, 0, B.c), (a, b) => B.put(D0.x + a, B.D + 0.18 + b), B.Y, B.drawn); B.gone(); }
