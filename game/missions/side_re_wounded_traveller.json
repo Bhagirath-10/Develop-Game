@@ -221,6 +221,7 @@
             "hi": "लुटेरे पीछे आए! उन्हें उससे दूर रखो।"
           },
           "params": {
+            "until_down": "robber",
             "attackers": "npc_a_bandit",
             "count": 2
           }

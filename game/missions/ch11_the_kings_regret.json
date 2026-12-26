@@ -255,7 +255,7 @@
           "id": "lose_guard",
           "type": "survive",
           "hud": { "key": "m.ch11_the_kings_regret.o.lose_guard", "en": "A Gandhara guard is after you. Run!", "hi": "एक गांधार पहरेदार पीछे है। भागो!" },
-          "params": { "seconds": 30 }
+          "params": { "until_down": "roof_guard", "seconds": 30 }
         }
       ],
       "next": "tell_vidura"

@@ -427,7 +427,7 @@
             "en": "Two hill riders are after you. Outride them.",
             "hi": "दो पहाड़ी सवार पीछे हैं। उनसे आगे निकलो।"
           },
-          "params": { "seconds": 30 }
+          "params": { "until_down": "pursuers", "seconds": 30 }
         }
       ],
       "next": "the_message"

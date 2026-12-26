@@ -494,7 +494,7 @@
             "en": "The clan hunts you through the trees. Stay alive.",
             "hi": "कबीला पेड़ों में तुम्हें ढूँढता है। जीवित रहो।"
           },
-          "params": { "seconds": 40 }
+          "params": { "until_down": "hunters", "seconds": 40 }
         }
       ],
       "next": "ride_back"

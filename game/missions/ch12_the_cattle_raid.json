@@ -123,7 +123,7 @@
             "en": "The cowherds throw stones with slings. Keep moving.",
             "hi": "ग्वाले गोफन से पत्थर मारते हैं। चलते रहो।"
           },
-          "params": { "passenger": "karna", "seconds": 40 }
+          "params": { "passenger": "karna", "until_down": "slingers", "seconds": 40 }
         }
       ],
       "next": "the_prince"
