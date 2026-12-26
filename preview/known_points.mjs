@@ -8,7 +8,7 @@ export const KNOWN = [
   { test: 'scene_bodies', name: 'ch18_the_white_horse/release', step: '0', measured: [106, 477], from: '25 Dec 2026, late in the first shot, one picture' },
   { test: 'street_run', name: 'palace gate', step: '0', walks: [[123, 400]], from: '26 Dec 2026' },
   { test: 'street_run', name: 'west gate', step: '0', walks: [[154, 587]], cap: 600, from: '26 Dec 2026, two pictures of sixteen, at 42 and 47 s: a chariot and ox carts in the lane between the shops' },
-  { test: 'street_run', name: 'royal road', step: '0', walks: [[137, 525], [148, 524], [142, 539], [133, 535], [144, 530]], from: '26 Dec 2026' },
+  { test: 'street_run', name: 'royal road', step: '0', walks: [[137, 525], [148, 524], [142, 539], [133, 535], [144, 530], [142, 576], [143, 541], [134, 593], [133, 532], [134, 541], [147, 530]], cap: 600, from: '26 Dec 2026; 593 at 91 m, where two passers-by in full can stand beside the camera' },
   { test: 'street_run', name: "Sura's house", step: '0', walks: [[147, 523], [148, 506], [148, 520], [147, 531]], from: '26 Dec 2026, beside the market' },
   { test: 'street_run', name: "Sura's house", step: '1', walks: [[124, 386]], from: '26 Dec 2026, too many pieces, not too many triangles' },
 ];
