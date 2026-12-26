@@ -484,8 +484,9 @@ export class Game {
   npcByMission(id) {
     const ctx = this.runner.ctx || this.runner.lastCtx;
     // one role spawned at two places: the one near the hero is meant (mission.js speakerTooFar)
+    // (one who lies there beaten counts as 30 m farther: the robber who kneels and begs is meant, not the one of the five who fell nearer)
     if (ctx && id && id.startsWith('npc_') && ctx.cleanup.filter((e) => e.npcId === id).length > 1) {
-      const h = this.heroF0(); let best = null, m = Infinity; for (const n of this.npcs.values()) if (n.npcId === id && !n.retired && !n.gone) { const d = flat(n.pos).distanceTo(flat(h)); if (d < m) { m = d; best = n; } } if (best) return best;
+      const h = this.heroF0(); let best = null, m = Infinity; for (const n of this.npcs.values()) if (n.npcId === id && !n.retired && !n.gone) { const d = flat(n.pos).distanceTo(flat(h)) + (n.down || n.dead ? 30 : 0); if (d < m) { m = d; best = n; } } if (best) return best;
     }
     const ent = ctx ? ctx.entityIdOf(id) : id; return this.npcs.get(ent) || [...this.npcs.values()].find((n) => !n.retired && (n.npcId === id || n.localId === id)) || null;
   }

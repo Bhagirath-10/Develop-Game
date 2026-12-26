@@ -625,7 +625,8 @@ export class Autopilot {
     const d = o.def; const c = this.g.runner.ctx;
     const conv = P(d, 'conversation') ?? (c.conversation(d.target) ? d.target : null);
     if (!conv || c.finishedConversations.has(conv) || c.choices.has(conv) || c.runner.dialogue.isQueuedOrPlaying(conv)) return false;
-    if (d.target && d.target !== conv && (d.target.startsWith('npc_') || c.findSpawned(d.target))) { const n = this.g.npcByMission(d.target); if (n) { this.talkTo(n, d.id); return true; } }
+    // (to him the player's mark is at, as in do_talk_to: beside the robber who kneels and begs lay one of the five beaten before him, nearer, and he asked that one)
+    if (d.target && d.target !== conv && (d.target.startsWith('npc_') || c.findSpawned(d.target))) { const mark = o.whom && this.g.npcs.get(o.whom()), n = mark && !mark.gone ? mark : this.g.npcByMission(d.target); if (n) { this.talkTo(n, d.id); return true; } }
     if (P(d, 'at') != null) { this.near(P(d, 'at'), 2, d.id); return true; }
     return false;
   }
