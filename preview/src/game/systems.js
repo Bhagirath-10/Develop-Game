@@ -136,7 +136,7 @@ export class MissionWorld {
     const g = this.g, b = g.bus;
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
-    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); } });          // (setupPieces: a beacon lit)
+    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); if (g.arch) g.arch.look = undefined; } });          // (setupPieces: a beacon lit; the view turns to the next: game.js turnToTargets)
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
     b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) { this.caughtNow(o); this.getOn(o); } this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
@@ -977,7 +977,7 @@ export class MissionWorld {
   // counted, and who followed the words shot in vain).  It is brought before him like the device, 15 m at most: up to there a thumb hits what it aims at.
   // A beacon is dark until it is hit, then it burns and is no mark any more
   setupPieces(d, x) {
-    this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(15, Number(P(d, 'distance_m')) || 15) } }, x); x.look.updateMatrixWorld(true);
+    const dark = !!x.look.userData.unlit; this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(dark ? 12 : 15, Number(P(d, 'distance_m')) || 15) } }, x); if (dark) x.look.scale.setScalar(2); x.look.updateMatrixWorld(true);          // (a camp fire's few sticks, dark in the dry grass, were not seen 15 m off)
     const g = this.g; for (const s of g.straw) g.root.remove(s.mesh);
     g.straw = piecesOf(x.model).map(([px, up, pz], i) => {
       const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up - 1.25, pz)))); g.root.add(m);

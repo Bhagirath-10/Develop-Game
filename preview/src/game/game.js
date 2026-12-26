@@ -1077,12 +1077,13 @@ export class Game {
     if (a.look === null) return;
     const S = this.state, h = this.sceneOf(this.heroF0());
     if (a.look === undefined) {
-      const all = this.arrowTargets(), own = all.filter((t) => (/bird/.test(a.target || '') ? t.kind === 'bird' : t.kind === 'straw')), T = own.length ? own : all;
+      const all = this.arrowTargets(), own = all.filter((t) => (/bird/.test(a.target || '') ? t.kind === 'bird' : t.kind === 'straw')), dark = this.straw.some((x) => x.light), turn = (t) => { const q = Math.atan2(t.centre.x - h.x, t.centre.z - h.z) - S.camYaw; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))); };
+      const T = !own.length ? all : dark ? [own.reduce((p, t) => (turn(t) < turn(p) ? t : p))] : own;          // (beacons, each to be hit once: the next dark one)
       if (!T.length) { a.look = null; return; }
       const c = T.reduce((v, t) => v.add(flat(t.centre).sub(flat(h))), V()).divideScalar(T.length); const yaw = Math.atan2(c.x, c.z);
       const off = Math.abs(Math.atan2(Math.sin(yaw - S.camYaw), Math.cos(yaw - S.camYaw)));
       const up = Math.atan2(T.reduce((v, t) => v + t.centre.y, 0) / T.length - h.y - 2.2, c.length() + 4); a.up = up > 0.12 ? Math.min(0.4, up) : -0.08;          // (a mark high over him)
-      const far = /bird/.test(a.target || '') ? 0.05 : 0.35;          // (the one bird: always to the middle; from Draw at the edge of the screen a thumb has no room to turn right)
+      const far = dark || /bird/.test(a.target || '') ? 0.05 : 0.35;          // (the one bird, a dark beacon: always to the middle; from Draw at the edge of the screen a thumb has no room to turn right)
       a.look = (off > far || S.camPitch < a.up - 0.1) && a.up > 0 && c.length() > 3 ? { yaw, left: 1.4, last: S.camYaw } : off > far && c.length() > 3 ? { yaw, left: 0.9, last: S.camYaw } : S.camPitch < -0.12 ? { yaw: S.camYaw, left: 0.9, last: S.camYaw } : null; if (!a.look) return;
     }
     const L = a.look; L.left -= dt;
