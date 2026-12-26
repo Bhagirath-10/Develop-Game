@@ -414,7 +414,8 @@ export class Tallies {
     this.bus.emit('ObjectiveIncident', { objectiveId: t.o.def.id, param: t.name, amount: 1 });
     this.log.push(`${t.o.def.id}:${t.name}`); if (this.log.length > 60) this.log.shift();
     const last = !flag && this.atEdge(t.what);
-    if (!had) this.word(t.rule.say || FAMILIES[t.family].say, last && 'last');
+    // (left alone, the herd is not driven too fast: "One strayed! Go slower." was said to him while he stood 100 m off)
+    if (!had) this.word((t.family === 'away' && FAMILIES.away.say) || t.rule.say || FAMILIES[t.family].say, last && 'last');
   }
   word(...ks) { const w = ks.map((k) => k && tallyWord(this.lang(), k)).filter(Boolean).join(' '); if (w) this.show(w, 2); }
 }
