@@ -3,7 +3,7 @@
 // keeps in its own files.
 //
 //   node pack_split.mjs <phone site> <out> [--url-base https://github.com/OWNER/REPO/releases/download/android-preview/]
-//                       [--report split_report.json] [--budget-mb 18]
+//                       [--report split_report.json] [--budget-mb 19]
 //   -> <out>/base/       the page for the APK (assets/content.json and assets/content.txt say what is still to come)
 //      <out>/packs/      rathayuga-<pack>-<hash>.zip, one per pack of the rest (release assets)
 //
@@ -12,11 +12,12 @@
 // the cold open is played) and every tile whose models are small (the town quarters around it, the far places); the
 // map picture, placements and ground colours of every tile (the map and the radar show the whole world from the start);
 // the hero and every person of the cold open and chapter 1 (PEOPLE in src/game/game.js), and a few ordinary bodies
-// (FIRST_BODIES: soldiers, townspeople, whoever's own body is still to come); the horse (chapter 1 lends one); the archery targets and weapon racks of the school's range and armoury;
+// (FIRST_BODIES: soldiers, townspeople, whoever's own body is still to come); the beasts chapters 1 and 2 tell of (FIRST_ANIMALS: the lent horse, the cart's oxen, the hunt's dog, boar and deer); the archery targets and weapon racks of the school's range and armoury;
 // the bark and leaf pictures of the far trees.
 // The rest, in the order they are fetched:
+//   world    the other tiles, the near tree models, the village props and animals: first, for a goal that says "the river
+//            steps" on an empty plain is worse than a crowd of borrowed bodies;
 //   town     the other ordinary bodies (game/characters/bodies.json): the crowd;
-//   world    the other tiles, the near tree models, the village props and animals;
 //   people1  the persons who first appear in chapters 1 to 4 (and any the chapters do not say), people2 chapters 5 to
 //            10, people3 the rest: each is here long before the story needs it.
 // Until a pack is in, the page (src/ui/content.js) plays without it: a missing tile is not loaded (the far land covers
@@ -34,7 +35,7 @@ const argv = process.argv.slice(2);
 const opt = (k, d = null) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const URL_BASE = opt('--url-base', '');
 const REPORT = opt('--report');
-const BUDGET_MB = Number(opt('--budget-mb', '18'));
+const BUDGET_MB = Number(opt('--budget-mb', '19'));
 const [SRC, OUT] = argv.map((p) => p && path.resolve(p));
 if (!SRC || !OUT) { console.error('usage: node pack_split.mjs <phone site> <out> [--url-base URL/] [--report file.json] [--budget-mb 15]'); process.exit(2); }
 if (!fs.existsSync(path.join(SRC, 'assets/manifest.json'))) { console.error(`${SRC}: no assets/manifest.json (not a built page)`); process.exit(2); }
@@ -48,7 +49,10 @@ fs.rmSync(OUT, { recursive: true, force: true });
 const SMALL_TILE_MB = 0.45;         // a tile beside the first one whose two models are under this (zipped) is in the first pack
 const FIRST_BODIES = ['b_padati_1', 'b_townswoman_1', 'b_townswoman_2', 'b_townsman_old'];   // who stands in while the rest is downloaded
 const FIRST_PROPS = ['archery_target', 'weapon_rack'];   // chapter 1's range and armoury
-const FIRST_ANIMALS = ['horse'];                          // the horse chapter 1 lends (and every ride)
+// The beasts the missions of chapters 1 and 2 are about (test_first_beasts.mjs): the horse chapter 1 lends (and every ride), the oxen of
+// its carts, the dog of the hunt, the calf (the boar is made of it) and the doe (the whole herd is does until the stag is in).  Without
+// them the cart rolled with an empty yoke, and the player kept a boar nobody saw off a dog nobody saw: that is what 19 MB instead of 18 pay for.
+const FIRST_ANIMALS = ['horse', 'bullock', 'dog', 'calf', 'chital_doe'];
 const STORED = new Set(['.jpg', '.jpeg', '.png', '.webp', '.woff2', '.ktx2', '.ogg', '.mp3']);   // as android/app/build.gradle noCompress
 const FILE_OVERHEAD = 120;          // bytes an APK (zip) adds for each file (local and central headers)
 const APK_OVERHEAD = 120000;        // the app's code, resources and signature
@@ -123,7 +127,7 @@ function packOf(r) {
   if (r.startsWith(animalsDir) && r.endsWith('.glb')) return FIRST_ANIMALS.includes(path.basename(r, '.glb')) ? 'base' : 'world';
   return 'base';
 }
-const PACK_ORDER = ['town', 'world', 'people1', 'people2', 'people3'];
+const PACK_ORDER = ['world', 'town', 'people1', 'people2', 'people3'];
 const groups = { base: [] };
 for (const r of files) { const p = packOf(r); (groups[p] = groups[p] || []).push(r); }
 

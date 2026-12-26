@@ -1,7 +1,7 @@
 // Small first download, stream the rest (doc 18 MO4), on a desktop browser as the Android app plays it:
 //   PHONE_SITE=/tmp/site_phone node test_download.mjs        (a phone pack of mobile_pack.mjs; default: site/, the desktop page)
 // 1. pack_split.mjs splits the phone pack (with this commit's code) into the APK's first pack and the download packs;
-//    the first pack's size as an APK is measured (a phone pack must be under 15 MB).
+//    the first pack's size as an APK is measured (a phone pack must be under 19 MB).
 // 2. The app is played by the test: one server is the app's private address (MainActivity.serve: the first pack, then
 //    the packs that are in, from the files folder); the app's real downloader (android/ ContentPacks.java, compiled here
 //    with javac) runs on the desktop JVM (android/test/ContentPacksRun.java); a second server is the release that holds
@@ -106,7 +106,7 @@ report.split = sp;
 const BASE = path.join(WORK, 'split', 'base');
 const content = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/content.json'), 'utf8'));
 check('the split makes the first pack and the download packs', content.packs.length >= 1 && sp.packs.every((p) => fs.existsSync(path.join(WORK, 'split', 'packs', p.file))), sp.packs.map((p) => `${p.file} ${p.mb} MB`));
-if (isPhonePack) check(`the first pack as an APK is under 18 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 18, sp.first_pack);
+if (isPhonePack) check(`the first pack as an APK is under 19 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 19, sp.first_pack);
 else log(`(not a phone pack: the first pack would be ${sp.first_pack.apk_estimate_mb} MB; give PHONE_SITE for the real sizes)`);
 const restOf = (pack) => Object.entries(content.rest).filter(([, id]) => id === pack).map(([r]) => r);
 const laterTiles = sp.tiles.filter((t) => !t.first).map((t) => t.id);
