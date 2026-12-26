@@ -17,7 +17,7 @@ import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
 const turnBy = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), aim = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
-export const GAP = 7.8, KEEP = 6.8, NEAR_M = 12, FAR_M = 150;          // m: from axle to axle in a column; from the axle to the hero it follows; the full bullock; no team is drawn further off
+export const GAP = 7.8, KEEP = 6.8, HERO_M = 7.6, NEAR_M = 12, FAR_M = 150;          // m: from axle to axle in a column; from the axle to a cart that waits before it; to the hero it follows (the noses are 4 m before the axle, and who walks with him keeps 2.6 m behind him: with 6.8 they were in his back); the full bullock; no team is drawn further off
 const HOLD_S = 4, JUMP_M = 6;                                           // so long a cart waits for who stands before it; a step this long is no step, it was set down anew
 const GOES = new Set(['escort', 'follow']), CART = /^(ox_cart|settler_cart|caravan_carts|cart)/, NOT = /wheel|broken|torch|mule|chariot/;
 const _d = V();
@@ -97,7 +97,7 @@ export class Teams {
     return 0;
   }
   holds(p, hero, dt) { const T = this.list.get(p); const who = T ? this.inWay(T, 0, hero) : 0; if (!who) { if (T) T.hold = 0; return false; } T.hold += dt; return (who === 2 && !!p.escort) || T.hold < HOLD_S; }
-  gap(p, gap) { return this.list.has(p) ? Math.max(gap, KEEP) : gap; }
+  gap(p, gap) { return this.list.has(p) ? Math.max(gap, HERO_M) : gap; }
   // every logic step, after the mission's things have moved
   update(dt) {
     const g = this.g, hero = g.heroF0(); for (const p of this.list.keys()) if (g.props.get(p.id) !== p) this.list.delete(p);

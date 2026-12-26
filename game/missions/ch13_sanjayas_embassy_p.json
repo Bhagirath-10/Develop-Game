@@ -283,7 +283,7 @@
           "target": "obj_sanjaya_chariot",
           "params": {
             "left_counter": "envoy_left",
-            "seconds": 75
+            "seconds": 20
           }
         }
       ],
