@@ -206,7 +206,7 @@ async function sightHits(E) {
     const keep = { o: rc.ray.origin.clone(), d: rc.ray.direction.clone(), far: rc.far, near: rc.near };
     rc.set(from, dir); rc.far = len; rc.near = 0;
     let hits = []; try { hits = rc.intersectObjects(cands, false); } finally { rc.ray.origin.copy(keep.o); rc.ray.direction.copy(keep.d); rc.far = keep.far; rc.near = keep.near; }
-    const cut = (o) => { const m = o.material; return !!(m && typeof m.customProgramCacheKey === 'function' && /\|sight$/.test(m.customProgramCacheKey())) && sg.on; };
+    const cut = (o) => { const m = o.material; return !!(m && typeof m.customProgramCacheKey === 'function' && /\|sight(\||$)/.test(m.customProgramCacheKey())) && sg.on; };
     return { cands: cands.length, camToHead: Math.round(len * 100) / 100, on: sg.on, hits: hits.map((x) => ({ what: x.object.name || x.object.material.name || (x.object.parent && x.object.parent.name), at: Math.round(x.distance * 100) / 100, cut: cut(x.object) })) };
   });
 }
@@ -393,8 +393,15 @@ async function partHindi(P) {
   // the side mission (side_courier_palace) in Hindi: the words to say back in Hindi; the objective in the new language at once
   await E(() => window.__preview.game._game.hud.setLang('hi'));
   await E(async () => { await window.__preview.game.campaign().start('side_courier_palace'); });
-  const mg = await waitFor(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), buttons: [...el.querySelectorAll('button')].map((b) => b.textContent.replace(/^\d+\.\s*/, '')), text: el.textContent } : null; }, null, 120000);
-  check('in Hindi the words to say back are Hindi words', mg && mg.buttons.length >= 2 && mg.buttons.every(deva), mg);
+  // first the words to learn with one button, then the choices to say back
+  const page = () => E(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { learn: !!m.learn, words: m.words.slice(), buttons: [...el.querySelectorAll('button')].map((b) => b.textContent.replace(/^\d+\.\s*/, '')), text: el.textContent.replace(/\d+\./g, '') } : null; });
+  await waitFor(() => !!(window.__preview.game._game.sys.mg && document.querySelector('.g-minigame button')), null, 120000);
+  const learn = await page();
+  check('in Hindi the words to learn are Hindi words', !!learn && learn.learn && deva(learn.text), learn);
+  await shot('learn_hindi', 'the words to learn, in Hindi');
+  await waitFor(() => { const m = window.__preview.game._game.sys.mg; if (m && m.learn) { const b = document.querySelector('.g-minigame button'); if (b) b.click(); return false; } return document.querySelectorAll('.g-minigame button').length >= 2; }, null, 60000).catch(() => null);
+  const mg = await page();
+  check('in Hindi the words to say back are Hindi words', !!mg && !mg.learn && mg.buttons.length >= 2 && mg.buttons.every(deva), mg);
   await shot('recite_hindi', 'say it back, in Hindi');
   const obj = await E(() => { const g = window.__preview.game._game; g.hud.setLang('en'); const en = g.hud.render.objective; g.hud.setLang('hi'); const hi = g.hud.render.objective; return { en, hi }; });
   check('a mission\'s objective is in the new language at once (the pause menu shows it before the next step)', obj.en && obj.hi && !/[ऀ-ॿ]/.test(obj.en) && /[ऀ-ॿ]/.test(obj.hi), obj);
