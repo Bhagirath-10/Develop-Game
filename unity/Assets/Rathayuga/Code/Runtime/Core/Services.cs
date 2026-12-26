@@ -131,6 +131,15 @@ namespace Rathayuga.Core
         void Restore(JObject body);
     }
 
+    /// <summary>
+    /// A system whose save goes on from an earlier moment than now (a mission: its last checkpoint). The save system
+    /// lets every system capture inside AsSaved, where the hero has what he had at that moment.
+    /// </summary>
+    public interface ISaveFrame
+    {
+        void AsSaved(System.Action capture);
+    }
+
     /// <summary>The save system (doc 11 C11, doc 14 B10).</summary>
     public interface ISaveService
     {
