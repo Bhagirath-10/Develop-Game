@@ -106,6 +106,13 @@ try {
       }); await frames(8); await shot('sit_1');
       await E(() => { const q = window.__sit[0]; if (q) q.e.place.life = q.e.place.life.filter((l) => l !== q.l); }); await frames(20); await shot('sit_2');
       const now = await E(() => window.__sit.map((q) => ({ sits: q.n.sitting, mode: q.n.tl.mode, onIt: q.n.tl.post === q.p, live: q.n.inUse, root: +q.n.rig.root.position.y.toFixed(2) })));
+      const lost = await E(async () => {          // (a thing put into the town makes its walls again: nobody may stand in the wall meanwhile)
+        const C = window.__preview.game._game.city, l = []; const e = [...C.tiles.values()].find((t) => t.e.place && R0(C, t)).e; function R0(c, t) { const x = c.wx(c.state.pos) - t.x0, y = c.wy(c.state.pos) - t.y0; return x >= 0 && y >= 0 && x < 1000 && y < 1000; }
+        (e.place.dressSolids || (e.place.dressSolids = [])).push({ x: 1, y: 1, r: 0.1 }); let made = 0;
+        for (let i = 0; i < 12; i++) { await new Promise((r) => { const f0 = window.__preview.frames, w = () => (window.__preview.frames > f0 ? r() : setTimeout(w, 4)); w(); }); for (const t of C.tiles.values()) if (t.e === e && !t.done) made++; if (C.net.room(C.wx(C.state.pos), C.wy(C.state.pos)) === -1) l.push(i); }
+        return { pictures_it_was_made_in: made, pictures_without_walls: l };
+      });
+      check('sit: the walls stay while the town is made again', lost.pictures_without_walls.length === 0, lost);
       check('sit: two sit on their cots', sat.sitting.length === 2 && sat.sitting.every((q) => q[0] && q[1] === 'post'), sat); check('sit: his cot goes and he stands up; the other one stays seated', now.length === 2 && !now[0].sits && !now[0].onIt && now[0].mode !== 'post' && now[1].sits && now[1].onIt, now);
     } else {
       const run = { market: [AT.market, 9], lane: [AT.lane, 10], gate: [AT.gate, 9], night: [AT.market, 22], horse: [AT.market, 10], fear: [AT.lane, 10], scene: [AT.lane, 10], town: [AT.town, 9], village: [AT.village, 9], road: [AT.road, 10] }[part]; await hour(run[1]); await go(run[0]);

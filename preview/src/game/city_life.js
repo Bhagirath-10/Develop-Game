@@ -58,7 +58,7 @@ export class CityLife extends TownLife {
     this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
 this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; this.strip = null; this.sort = 'town';
     this.net = new R.StreetNet((x, y) => {
-      const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : null;
+      const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : t.was;          // (a town made again, because a scene's things were put into it: the walls of before hold until the new ones are in; without them all stood in the wall for some pictures)
       for (let i = 0; i < this.lands.length; i++) { const L = this.lands[i]; if (Math.abs(x - L.x0) < L.R && Math.abs(y - L.y0) < L.R) return L.done ? L.S : null; }
       return this.strip;
     });
@@ -111,11 +111,11 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // (new, or its placements were changed: a dressed place put in later)
       // (who sits on a cot that has gone with its house gets up: land/open_ground.js)
       if (t && t.posts) for (const n of this.live) { const p = n.tl.post; if (p && p.seat && t.posts.includes(p) && !(pl.life || []).some((l) => l.id === p.id && R.hyp(l.pos[0] + x0 - p.ex, l.pos[1] + y0 - p.ey) < 0.1)) this.resume(n); }
-      t = { e, sum, done: false, S: new R.Solids(), x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
+      t = { e, sum, done: false, S: new R.Solids(), was: t && t.e === e ? t.done ? t.S : t.was : null, x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
       this.net.cells.clear(); if (!work) work = t;
     }
     if (this.world.land) work = this.landPlaces(hx, hy) || work;
-    if (work) { const t0 = performance.now(); do { if (work.gen.next().done) { work.done = true; work.gen = null; if (work.lay) this.layPosts(work); else this.findPosts(work); this.postsT = -99; break; } } while (performance.now() - t0 < 1.2 || this.t < this.fillUntil); }
+    if (work) { const t0 = performance.now(); do { if (work.gen.next().done) { work.done = true; work.gen = null; if (work.was) { work.was = null; this.net.cells.clear(); } if (work.lay) this.layPosts(work); else this.findPosts(work); this.postsT = -99; break; } } while (performance.now() - t0 < 1.2 || this.t < this.fillUntil); }
     // (the points far behind are forgotten)
     if (this.net.cells.size > 1800) this.net.prune(hx, hy, 160);
   }
