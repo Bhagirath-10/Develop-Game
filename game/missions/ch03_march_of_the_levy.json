@@ -303,6 +303,29 @@
       ],
       "objectives": [
         {
+          "id": "drive_off",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.drive_off",
+            "en": "Drive off the Panchala scouts (4).",
+            "hi": "पांचाल गुप्तचरों को खदेड़ो (4)।"
+          },
+          "target": "obj_panchala_scouts",
+          "count": 4,
+          "params": { "non_lethal": true }
+        },
+        {
+          "id": "save_carts",
+          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "drive_off"},
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.save_carts",
+            "en": "Keep the grain carts from burning.",
+            "hi": "अनाज की गाड़ियों को जलने से बचाओ।"
+          },
+          "target": "obj_grain_carts",
+          "time_limit_s": 150
+        },
+        {
           "id": "take_alive",
           "type": "defeat",
           "hud": {
@@ -318,28 +341,6 @@
             "non_lethal": true,
             "count_in": "alive_taken"
           }
-        },
-        {
-          "id": "drive_off",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.drive_off",
-            "en": "Drive off the Panchala scouts (4).",
-            "hi": "पांचाल गुप्तचरों को खदेड़ो (4)।"
-          },
-          "target": "obj_panchala_scouts",
-          "count": 4
-        },
-        {
-          "id": "save_carts",
-          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "drive_off"},
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.save_carts",
-            "en": "Keep the grain carts from burning.",
-            "hi": "अनाज की गाड़ियों को जलने से बचाओ।"
-          },
-          "target": "obj_grain_carts",
-          "time_limit_s": 150
         }
       ],
       "fail": [
