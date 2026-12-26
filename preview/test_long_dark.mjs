@@ -38,7 +38,9 @@ async function look(cut = null, hows = [['to come', 20], ['slow', 20], ['late', 
     const now = w.tiles; w.tiles = new Map(all); const p = lit.clone(); inWall = body !== 'boat' && !M.setDown.roomFor(g, p, g.state.yaw, 'foot', 9); w.tiles = now;
     for (let t = clock / 1000; t < at + 3; t += 0.1) tick(0.1); for (let i = 0; i < 40; i++) tick(0.1);
     const h = g.heroF0(), q = g.f0ToKm(h); y = g.ground(h) - h.y; const e = w.tileAt(q.x, q.y); let out = true; if (e && body !== 'boat') { const N = planner.nav.grid(e); while (planner.nav.make(N, e)); out = !!(run(planner.exit(q)) || run(planner.exit(q, null, 0.5))); }
-    return { dark: +dark.toFixed(1), body, here, inWall, out, under: +y.toFixed(2), moved: Math.round(Math.hypot(lit.x - h.x, lit.z - h.z)), at: [+k.x.toFixed(4), +k.y.toFixed(4)] };
+    // and the way he still has to go, with the walls that came: none, or how many metres
+    const goal = to, c = body === 'boat' ? null : (body !== 'foot' && s.ways.whole(q, goal, false)) || s.ways.whole(q, goal, true); let way = c ? 0 : null; if (c) { let a = q; for (const r of c) { way += Math.hypot(r.x - a.x, r.y - a.y) * 1000; a = r; } way = Math.round(way); }
+    return { dark: +dark.toFixed(1), m: r.m, way, wayless: body !== 'boat' && way === null, body, here, inWall, out, under: +y.toFixed(2), moved: Math.round(Math.hypot(lit.x - h.x, lit.z - h.z)), at: [+k.x.toFixed(4), +k.y.toFixed(4)] };
   };
   const list = [], seen = new Set();
   for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) {
@@ -58,7 +60,8 @@ for (const how of ['to come', 'slow', 'late']) {
   const l = now[how], long = Math.max(...l.map((r) => r.dark)), shut = names(l, (r) => r.inWall);
   say(`${how}: the picture is light again after 3.5 s at the latest`, l.length === n && n > (only ? 0 : 20) && long <= LONG, { roads: l.length, longest: long });
   say(`${how}: what comes in then does not come in on top of him`, !shut.length, shut);
-  say(`${how}: and once it is in he stands on its ground and can go`, l.every((r) => r.out && r.under < 0.3), { set_aside_then: names(l, (r) => r.moved > 1), wrong: names(l, (r) => !r.out || r.under >= 0.3) });
+  say(`${how}: and once it is in he stands on its ground and can go`, l.every((r) => r.out && r.under < 0.15), { set_aside_then: names(l, (r) => r.moved > 1), wrong: names(l, (r) => !r.out || r.under >= 0.15) });
+  say(`${how}: there is a way from there to his goal`, l.every((r) => !r.wayless), { none: names(l, (r) => r.wayless), long_way_round: l.filter((r) => r.way > r.m * 1.6 && r.way > r.m + 80).map((r) => `${r.name} ${r.m} -> ${r.way} m`) });
 }
 const LONGER = [['game/systems.js', 'const LONGEST_S = 3.5, BLIND_S = 3.1, READ_S = 1.2;', 'const LONGEST_S = 8, BLIND_S = 99, READ_S = 99;']], was = await look(LONGER, [['slow', 20], ['quick', 1]]);
 say('a piece that is there after a second: nothing is different', now.quick.length === was.quick.length && now.quick.every((r, i) => JSON.stringify(r) === JSON.stringify(was.quick[i])), names(now.quick, (r, i) => JSON.stringify(r) !== JSON.stringify(was.quick[now.quick.indexOf(r)])));
