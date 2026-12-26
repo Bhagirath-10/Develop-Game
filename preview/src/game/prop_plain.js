@@ -223,6 +223,10 @@ function sunkCar(model, hc) {
   if (hc && hc.base) animal('horse', hc).then((a) => { for (const s of [-1, 1]) { const h = makeHorse(a); if (isWhite(model)) whiten(h.o); h.mixer.update(0.5 + s * 0.4); h.o.position.set(s * CHARIOT.horseX - CHARIOT.track / 2, 0, CHARIOT.horseZ - h.minZ); all.add(h.o); } }).catch(() => {});
   return g;
 }
+// the single pieces of a thing an arrow may be asked to hit, each at its middle (systems.js setupPieces); null: nothing of the kind
+export function piecesOf(model) {
+  const k = plainKind(model), up = { target: 1.05, fire: 0.45 }[k.shape]; return up ? places(k.n, k.gap).map(([x, z]) => [x, up, z]) : null;
+}
 export function plainProp(model, hc) {
   if (/chariot.*_sunk_left/.test(model)) return sunkCar(model, hc);
   const k = plainKind(model), g = new THREE.Group(); g.name = 'plain:' + model;
@@ -237,7 +241,8 @@ export function plainProp(model, hc) {
   const P = []; P.flames = [];
   for (const [x, z] of places(k.n, k.gap)) S[k.shape](P, x, z);
   const m = new THREE.Mesh(mergeGeometries(P, false), mat); m.castShadow = m.receiveShadow = true; g.add(m); for (const q of P) q.dispose();
-  for (const [x, y, z, h] of P.flames) { const f = makeFlame(h); f.position.set(x, y, z); g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
+  if (/^beacon/.test(model)) g.userData.unlit = [];          // (dark until an arrow lights it: systems.js setupPieces)
+  for (const [x, y, z, h] of P.flames) { const f = makeFlame(h); f.position.set(x, y, z); if (g.userData.unlit) { g.userData.unlit.push(burns(f, 'fire')); continue; } g.add(burns(f, h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand')); }
   return g;
 }
 

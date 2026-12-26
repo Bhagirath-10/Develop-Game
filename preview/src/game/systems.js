@@ -38,7 +38,7 @@ import { PlanCard } from './approach.js';      // the plan card of a mission's a
 import { drawCourse, forSport, removeCourse } from './race_course.js';      // flags along a race's course
 import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
-import { plainProp, MUGGER_DEEP } from './prop_plain.js';
+import { plainProp, piecesOf, MUGGER_DEEP } from './prop_plain.js';
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
@@ -136,6 +136,7 @@ export class MissionWorld {
     const g = this.g, b = g.bus;
     b.on('ObjectiveStarted', (e) => this.onObjective(e));
     b.on('ObjectiveEnded', (e) => this.onObjectiveEnd(e));
+    b.on('TargetHit', (e) => { const g = this.g, s = (g.straw || []).find((q) => q.light && q.id === e.entityId); if (s) { s.light(); g.straw = g.straw.filter((q) => q !== s); } });          // (setupPieces: a beacon lit)
     // a done objective takes its board, pickups, escort and race with it at once (not only when the stage ends)
     b.on('ObjectiveCompleted', (e) => { const o = this.ctx?.stage?.objectives?.find((x) => x.id === e.objectiveId); if (o) { this.caughtNow(o); this.getOn(o); } this.onObjectiveEnd({ objectiveId: e.objectiveId, type: o ? o.type : null }); });
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
@@ -944,6 +945,7 @@ export class MissionWorld {
     const g = this.g; if (this.warriorsShots(d)) return;
     if (P(d, 'shot_at')) { this.setupShotAt(d); if (!d.minigame) this.armTargets(d); return; }
     const device = this.entities(d.target).find((x) => this.isProp(x) && x.look && x.look.userData.mark); if (device) { this.setupDevice(d, device); if (!d.minigame) this.armTargets(d); return; }
+    const thing = this.entities(d.target).find((x) => this.isProp(x) && x.look && !x.car && piecesOf(x.model)); if (thing) { this.setupPieces(d, thing); if (!d.minigame) this.armTargets(d); return; }
     const far = !g.rangeAt || flat(g.rangeAt).distanceTo(flat(g.heroF0())) > 60;
     if (far) {
       this.clearTargets();                   // one set at a time
@@ -968,8 +970,19 @@ export class MissionWorld {
     const g = this.g, hero = g.heroF0(), m = Number(P(d, 'distance_m')) || 20, W = this.ways; this.clearTargets(); let dir = null;
     for (let i = 0; i < 16; i++) { const a = g.state.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, w = V(Math.sin(a), 0, Math.cos(a)); if (!dir) dir = w; if (!W || !W.on || W.clear(hero, hero.clone().addScaledVector(w, m + 3), 2)) { dir = w; break; } }
     const at = g.onGround(hero.clone().addScaledVector(dir, m)), mark = new THREE.Object3D(); x.pos = at; x.look.position.copy(at); x.look.rotation.y = Math.atan2(-dir.x, -dir.z);
-    const pos = at.clone().add(V(0, x.look.userData.mark - 1.25, 0)); mark.position.copy(pos); g.root.add(mark);          // (arrowTargets: 1.25 m up)
+    const pos = at.clone().add(V(0, (x.look.userData.mark || 1.25) - 1.25, 0)); mark.position.copy(pos); g.root.add(mark);          // (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [{ id: 'device_mark', mesh: mark, pos, temp: true }]; this.targetSpot = hero.clone(); this.targetsFor = d.id;
+  }
+  // a drawn thing the goal names ("hit the gourds", "light the three beacons"): its own pieces are the marks, and no straw men are set up (only those
+  // counted, and who followed the words shot in vain).  It is brought before him like the device, 15 m at most: up to there a thumb hits what it aims at.
+  // A beacon is dark until it is hit, then it burns and is no mark any more
+  setupPieces(d, x) {
+    this.setupDevice({ ...d, params: { ...(d.params || {}), distance_m: Math.min(15, Number(P(d, 'distance_m')) || 15) } }, x); x.look.updateMatrixWorld(true);
+    const g = this.g; for (const s of g.straw) g.root.remove(s.mesh);
+    g.straw = piecesOf(x.model).map(([px, up, pz], i) => {
+      const m = new THREE.Object3D(); m.position.copy(g.root.worldToLocal(x.look.localToWorld(new THREE.Vector3(px, up - 1.25, pz)))); g.root.add(m);
+      const flame = (x.look.userData.unlit || [])[i]; return { id: 'piece_' + (i + 1), mesh: m, pos: m.position.clone(), temp: true, light: flame && (() => x.look.add(flame)) };
+    });
   }
   // params.shot_at (a spawned id): the arrows are for him, not for straw butts.  He and params.beside (ids) are put
   // distance_m from the player toward params.toward (a place: out in the river), and the player looks at them.

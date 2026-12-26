@@ -398,7 +398,7 @@ export class Game {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = onlyOnce(this, req, req.location ? this.locF0(req.location) : this.heroF0()) || this.laidHere(req) || this.slotFor(req);       // (nobody exists twice: comings.js)
     const spec = req.char ? { char: req.char } : castFor(this, req, PEOPLE[req.npcId] || this.sys.specFor({ ...req, at: pos }), pos);      // who plays him (cast.js)
-    const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
+    const n = { id, npcId: req.npcId, localId: req.localId, at: req.location, model: req.model, slot: req.slot, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, faces: req.faces || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
     else if (req.location === 'loc_school_range') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -418,8 +418,10 @@ export class Game {
     let p;
     if (loc === 'loc_school_range' && this.rangeDir) {
       // princes along the shooting line, teachers a few steps behind them
-      if (req.model === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * k.prince++);
-      else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * k.other++);
+      // (the first place nobody has: counted on through a whole evening, the people of the next contest stood 26 m off, too far to be heard)
+      const row = req.model === 'prince' ? 'prince' : 'other'; let i = 0; while ([...this.npcs.values()].some((n) => !n.gone && n.slot === row + i)) i++; req.slot = row + i;
+      if (row === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * i);
+      else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * i);
     } else {
       const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
@@ -495,7 +497,9 @@ export class Game {
     }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(); b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.obj.add(b); p.bird = b; p.pos = this.tree.pos.clone();
-      this.bird = p; if (this.headOff) this.knockHead(true);
+      // (a bird that is itself the mark of a round, the archery contest, is a new one with its head on; the one of Drona's test stays as it was shot)
+      this.bird = p; if (this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId))) this.headOff = false;
+      if (this.headOff) this.knockHead(true);
     } else if (/^arrow_group_(\d+)/.test(model)) {
       const count = Number(model.match(/(\d+)/)[1]);
       for (let i = 0; i < count; i++) {
@@ -1115,11 +1119,13 @@ export class Game {
     const a = this.arch;
     if (arrow.owner === 'player') this.hub.log(`arrow: ${target ? target.kind + ' ' + target.id : 'missed'}`);
     if (a) a.inFlight--;
-    if (target && target.kind === 'straw') {
+    // the mark of the round: the straw targets, or the wooden bird when the goal names it (a hit on it read "Wrong target", and straw won the round)
+    const mark = a && /bird/.test(a.target || '') ? 'bird' : 'straw';
+    if (target && target.kind === mark) {
       this.hud.toast(this.hud.t('hit'), 1.5);
       if (a) a.hits++;
       this.bus.emit('TargetHit', { target: (a && a.target) || 'straw_targets', entityId: target.id });
-    } else if (target && target.kind === 'bird') this.hud.toast(this.hud.t('wrong_target'), 2);
+    } else if (target && (target.kind === 'bird' || target.kind === 'straw')) this.hud.toast(this.hud.t('wrong_target'), 2);
     else if (!target) this.hud.toast(this.hud.t('miss'), 1.2);
     this.endRoundIfDone();
   }
