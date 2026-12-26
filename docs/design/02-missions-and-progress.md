@@ -801,6 +801,7 @@ Rules for every type:
 | `activity` with a place (`wait`) | Work with a bar; it goes on only there and only while he stands still |
 | `press`: { who, n, limit, lost_flag } (`defend`, `survive`) | People push forward; he stands in their way. `count_in`: each who gets through counts there (a medal, a fail). `at`: whom or what they go for, else the goal's target or place. `from`: a place, they come from its side only. `from_m`: how far off they begin (13). `own`: `who` is somebody of the mission who is there already, he tries again from another side. `words`: gate, lamps, nets. Nobody sets out before the player is there |
 | `attackers`: an id, `waves`: 2, 3 (`defend`, `survive`) | Who attacks while the goal lasts, also if the mission gave him no task. Whoever stands far off is brought to 60 to 90 m and comes by himself. Men: as one falls the next comes, three at the most. Elephants: so many charges, and the goal is done in the preview when the last one has turned; the C# rules wait for the clock (a few seconds more, the same result) |
+| `each_once`, `then_task`, `verb` (`talk_to` with a `count`) | Each person counts once; what he does from then on (the sleeper who was woken: `follow_player`); the word on the button (wake, help_up, pour ...) |
 | `stampede`: { who, model, n } | A crowd, or deer, run across his way |
 | `shadow`: { who, gap_m, lose_m, seen_flag } | Somebody walks behind him and must be lost |
 | `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |
