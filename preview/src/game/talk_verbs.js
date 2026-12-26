@@ -22,3 +22,6 @@ export function verbOf(active, n, lang) {
 // only "Talk: Widow", and nobody knew that they counted)
 export const countsTalk = (goals, ctx, n) => goals.find((o) => o.def.type === 'talk_to' && o.count() > 1 && ctx.matches(o.def.target, n.id, n.npcId, null) && !(o.had && o.had(n.id))) || null;
 export const soFar = (o) => (o ? ` · ${o.n} / ${o.count()}` : '');
+// one of them tapped again, who counts only once: the name alone looked like one more ("Talk: Widow")
+const TOLD = { en: 'told already', hi: 'इनसे बात हो चुकी' };
+export const toldWord = (goals, ctx, n, lang) => (goals.some((o) => o.def.type === 'talk_to' && o.had && o.had(n.id) && ctx.matches(o.def.target, n.id, n.npcId, null)) ? ` · ${TOLD[lang] || TOLD.en}` : '');

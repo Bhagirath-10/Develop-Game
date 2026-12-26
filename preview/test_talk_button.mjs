@@ -23,6 +23,7 @@ const empty = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toP
 for (const [k, v] of Object.entries({ document: empty(), window: globalThis, matchMedia: () => ({ matches: true, addEventListener: nothing }), location: { search: '', href: 'http://x/' }, localStorage: { getItem: () => null, setItem: nothing }, addEventListener: nothing, innerWidth: 800, innerHeight: 360 })) if (globalThis[k] === undefined) globalThis[k] = v;
 const hands = path.join(dir, 'hands.mjs'); await build({ stdin: { contents: "export { HeroControl } from './player/hero.js'; export { Rides } from './player/rides.js'; export { Social } from './player/social.js'; export { Controls } from '../ui/controls.js'; export { Acts } from './player/acts.js'; export { MissionWorld } from './systems.js';", resolveDir: SRC }, outfile: hands, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], logLevel: 'error' });
 const { HeroControl, Rides, Social, Controls, Acts, MissionWorld } = await import(pathToFileURL(hands));
+const { Autopilot } = await load('autopilot.js'), { toldWord } = await load('talk_verbs.js');
 // what the button says and what a tap does, with a mount that is not his at `side` metres from the hero (he looks along z)
 function bigButton(game, kind, at) {
   const did = [], v0 = game.heroF0(), pos = (x, z) => ({ x: v0.x + x, y: 0, z: v0.z + z }), h = Object.create(HeroControl.prototype), has = (o, l) => { for (const [k, v] of Object.entries(l)) Object.defineProperty(o, k, { value: v, configurable: true, writable: true }); return o; }, g = Object.create(game);
@@ -80,7 +81,24 @@ function enter(m, st, way) {
   }
   return W;
 }
-let groups = 0, held = 0, battle = 0;
+let groups = 0, held = 0, battle = 0, rounds = 0;
+// A goal that asks for several, played to its end: they stand round their places as the game sets them down (2.2 m off, some of them on one spot).  Each
+// time the mark is at one who has not been told, the button there is his, the tests' robot goes to the same one (it asked the first widow of Dwaraka for
+// 15 minutes: she was the nearest), the line counts, and one who is tapped again counts nothing and says so.
+function roundOfThem(W, g, o, no) {
+  const R = W.runner, G = W.game, said = new Set(), them = [...W.npcs.values()].filter((n) => !n.dead && !n.down && R.ctx.matches(g.target, n.id, n.npcId, null)), base = { ...((g.location && place(g.location)) || (them[0] && them[0].at) || W.hero) };
+  them.forEach((n, k) => { const at = Math.hypot(n.at.x - base.x, n.at.y - base.y) < 0.3 ? n.at : base, a = Math.floor(k / 2) * 1.1; n.at = { x: at.x + Math.sin(a) * 0.0022, y: at.y + Math.cos(a) * 0.0022 }; }); W.hero = { x: base.x + 0.008, y: base.y };
+  const name = (x) => (x ? x.localId || x.npcId || x.id : 'nobody'), town = !R.ctx.cleanup.some((e) => W.npcs.has(e.entityId) && R.ctx.matches(g.target, e.entityId, e.npcId, null));          // (a group of the town, the gossips of a market: its mark stays at the place, they stand there together)
+  for (let k = 1; k <= g.count; k++) {
+    let robot = null; Autopilot.prototype.do_talk_to.call({ g: G, talkTo: (x) => { robot = x; x.apTalked = (x.apTalked || 0) + 1; } }, o);
+    const n = town ? robot : W.npcs.get(o.whom()), mark = n && n.id; if (!n) return no(`talk ${k} of ${g.count}: the mark is at nobody`); if (said.has(mark)) return no(`talk ${k} of ${g.count}: the mark is at ${name(n)}, who has been told`);
+    if (robot !== n) return no(`talk ${k} of ${g.count}: the mark is at ${name(n)}, and the robot goes to ${name(robot)}${robot && said.has(robot.id) ? ', who has been told' : ''}`);
+    W.hero = { x: n.at.x, y: n.at.y - 0.0013 }; const b = G.nearestTalkable(); if (!b || b.id !== mark) return no(`talk ${k} of ${g.count}: he stands before ${name(n)}, and the button is for ${name(b)}`);
+    R.ctx.hub.bus.emit('TalkedTo', { entityId: mark, npcId: n.npcId }); said.add(mark); const note = o.note; if (o.n !== k || !note || note.en !== `${k} / ${g.count}` || !note.hi || !note.way) return no(`talk ${k} of ${g.count}: the line says ${note ? note.en : 'nothing'}`);
+    if (k < g.count) { R.ctx.hub.bus.emit('TalkedTo', { entityId: mark, npcId: n.npcId }); if (o.n !== k) return no(`${name(n)} counts twice`); for (const l of ['en', 'hi']) if (!toldWord(G.talkGoals(), R.ctx, n, l)) return no(`${name(n)} is tapped again, and nothing says that he has been told (${l})`); }
+  }
+  rounds++;
+}
 // the names over them in a battle, by the game's own updateTags: whom the goal is about has one, the rest of the rank and file none
 function namesInBattle(W, crew) {
   const g = Object.create(W.game), vec = { add: () => vec, distanceTo: () => 5, project: () => vec, x: 0, y: 0, z: 0 }, tags = new Map([...W.npcs.keys(), ...crew.map((x) => x.id)].map((k) => [k, { style: {}, dataset: {}, innerHTML: '' }]));
@@ -137,6 +155,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     }
     W.npcs.set('other', { id: 'other', npcId: 'npc_x_somebody', model: 'villager', loaded: true, hp: 100, at: { x: W.hero.x, y: W.hero.y + 0.0008 }, get pos() { return f0(this.at); } });
     if (offers() !== n.id) no('somebody who stands a metre nearer takes the button');
+    W.npcs.delete('other'); if (g.type === 'talk_to' && Number(g.count) > 1) roundOfThem(W, g, o, no);
   }
 }
 // nobody there whom a goal wants: he takes it as before
@@ -149,6 +168,6 @@ let marks = 0;
   if (marks < 300 || P.size < 40) bad.set('the clues', `${marks} landmarks, ${P.size} places for people`); }
 fs.rmSync(dir, { recursive: true, force: true });
 for (const [k, v] of bad) console.log(`FAIL ${k}: ${v}`);
-const few = !ONLY.length && looked < 300; if (few) console.log(`FAIL only ${looked} looked at`);
+const few = !ONLY.length && (looked < 300 || rounds < groups); if (few) console.log(`FAIL only ${looked} looked at, ${rounds} of ${groups} played to the last one`);
 const rob = fs.readFileSync(path.join(SRC, 'autopilot.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), hand = !/!this\.opts\.honest[^\n]*\n?[^\n]*emit\('TalkedTo'/.test(rob); if (hand) console.log('FAIL the robot sends the talk itself in an honest play');
-const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${held} times nobody is taken down from behind, ${battle} of them have a name in a battle, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him; ${marks} landmarks for the clues, none of them a place for people`); process.exit(n ? 1 : 0);
+const n = bad.size + (few ? 1 : 0) + (hand ? 1 : 0); console.log(n ? `FAILED: ${n} (${looked} looked at)` : `PASSED: ${looked} looked at, ${others} more who are meant as well, ${groups} goals that ask for several have them, ${rounds} of them played to the last one with the mark, the button, the robot and the count, ${held} times nobody is taken down from behind, ${battle} of them have a name in a battle, ${own} begin by themselves or are with people of the town; the big button ${buttons} times with a cart or a horse beside him; ${marks} landmarks for the clues, none of them a place for people`); process.exit(n ? 1 : 0);

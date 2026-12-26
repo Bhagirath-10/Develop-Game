@@ -81,8 +81,8 @@ export class Hud {
   // the blip whose metres stand beside the goal: the shown goal's own, and none when what it asks for is here ("Soldiers crowd
   // round the fallen king. 1923 m" read the next goal's); a job's or a match's goal has one blip
   metresOf() { const own = this.objId && this.objId !== 'job' && [...this.blips.keys()].some((k) => k.startsWith('obj:')); if (own) return this.blips.get('obj:' + this.objId) || this.blips.get('small:' + this.objId) || null; return [...this.blips.values()].find((b) => b.kind === 'objective') || null; }
-  setObjectiveNote(t) { this.objNote = t || null; }          // what the goal counts, in the place of its metres ("Day 3 of 13")
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (d) d.textContent = this.objNote ? ` · ${this.objNote}` : m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; }      // (no "· 0 m" where he stands: under 5 m the place is here)
+  setObjectiveNote(t, way = false) { this.objNote = t || null; this.noteWay = !!t && way; }          // what the goal counts, in the place of its metres ("Day 3 of 13"); with `way` before them ("2 / 6 · 14 m")
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
