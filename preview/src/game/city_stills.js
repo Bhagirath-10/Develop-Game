@@ -103,7 +103,8 @@ export function toolAt(id, rig, obj, use, out) {
 export const TOOLS = ['fan', 'cloth', 'ware'];
 
 export const BONES = 38, CORNERS = 1200;
-const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
+// DEEP, NECK: the bones that turn with the head, wholly and by half (an ear at the name's beginning only: "forearm" has one too, and the forearms swung with the head)
+const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|(^|-)ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
 // a body: { nv, P, N, SI, SW: its corners, lists: [Uint16Array x 4], run: which part each corner is of, parts, nb, M: the bones' twelve numbers for each pose }
 export function* makeKit(n) {
   const rig = n.rig, ward = n.ward, far = rig.far.mesh, runs = ward.runs, src = far.geometry.attributes, sk = far.skeleton, si = src.skinIndex, sw = src.skinWeight;
@@ -157,6 +158,7 @@ export function* makeKit(n) {
   }
   const to = (j) => { while (into.has(j)) j = into.get(j); return j; }, num = new Map(live.map((h, i) => [h.j, i])), nb = (kit.nb = live.length + extra.length); kit.M = new Float32Array(KEYS.length * nb * 12); kit.turn = new Float32Array(nb);
   live.forEach((h, i) => { const nm = boneName(sk.bones[h.j]); kit.turn[i] = DEEP.test(nm) ? 1 : NECK.test(nm) ? 0.5 : 0; for (let k = 0; k < KEYS.length; k++) kit.M.set(E.get(h.j).subarray(k * 12, k * 12 + 12), (k * nb + i) * 12); });
+  kit.arms = live.flatMap((h, i) => (/forearm/i.test(boneName(sk.bones[h.j])) ? [i] : []));      // (for the check alone)
   extra.forEach((e, i) => { kit.turn[live.length + i] = e.kind === 'veil' ? 1 : 0; for (let k = 0; k < KEYS.length; k++) kit.M.set(X[i].subarray(k * 12, k * 12 + 12), (k * nb + live.length + i) * 12); });
   corners(kit); const w4 = [0, 0, 0, 0], b4 = [0, 0, 0, 0];
   order.forEach((o, i) => { let q = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(o, k); if (w <= 0.02) continue; const b = num.get(to(si.getComponent(o, k))); let f = -1; for (let e = 0; e < q; e++) if (b4[e] === b) f = e; if (f < 0) { b4[q] = b; w4[q] = 0; f = q++; } w4[f] += w; } corner(kit, i, F0[o * 3], F0[o * 3 + 1], F0[o * 3 + 2], src.normal.getX(o), src.normal.getY(o), src.normal.getZ(o), b4, w4, q); });
