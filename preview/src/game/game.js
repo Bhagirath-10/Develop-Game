@@ -375,10 +375,10 @@ export class Game {
     return true;
   }
   perchBird(p, b) {
-    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 9).addScaledVector(this.rangePerp, 1.3)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
+    const at = this.onGround(this.rangeAt.clone().addScaledVector(this.rangeDir, 7).addScaledVector(this.rangePerp, -3.2)), bark = kitMaterials(this.c.base, this.manifest).bark, g = new THREE.Group();
     const limb = (r0, r1, from, to) => { const d = to.clone().sub(from), m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), bark); m.position.copy(from).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.castShadow = true; g.add(m); };
-    limb(0.07, 0.05, V(0, -0.2, 0), V(0.05, 1.55, 0)); limb(0.05, 0.04, V(0.05, 1.5, 0), V(-0.12, 2.1, 0)); limb(0.035, 0.015, V(0.05, 1.5, 0), V(0.6, 1.95, 0)); limb(0.045, 0.035, V(-0.55, 2.1, 0), V(0.35, 2.1, 0));
-    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(1.8); b.position.set(-0.12, 2.12, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
+    limb(0.07, 0.05, V(0, -0.2, 0), V(0.05, 1.15, 0)); limb(0.05, 0.04, V(0.05, 1.1, 0), V(-0.12, 1.7, 0)); limb(0.035, 0.015, V(0.05, 1.1, 0), V(0.6, 1.5, 0)); limb(0.045, 0.035, V(-0.55, 1.7, 0), V(0.35, 1.7, 0));
+    g.position.copy(at); g.rotation.y = Math.atan2(-this.rangeDir.x, -this.rangeDir.z); b.scale.setScalar(1.8); b.position.set(-0.12, 1.72, 0); b.rotation.y = -Math.PI / 2; g.add(b); p.obj.add(g); p.pos = at.clone();
   }
   makeTree(p) {
     const g = new THREE.Group(); g.position.copy(p);
@@ -503,7 +503,7 @@ export class Game {
     }
     if (model === 'wooden_bird' && this.tree) {
       const b = woodenBird(), own = this.def.stages.some((x) => (x.objectives || []).some((o) => o.type === 'hit_targets' && o.target === meta.localId)); p.obj.add(b); p.bird = b; this.bird = p;
-      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 9 m before the shooting line.  In the tree 80 m
+      // (the mark of a round, the archery contest: a bigger one, side on, its head on, on a cut branch 7.7 m before him, alone to the left of the straw.  In the tree 80 m
       // away it was ten points on the screen, brown before the brown trunk, behind the lines of the goal.  The bird of Drona's test stays as it was shot)
       if (own) { this.headOff = false; this.perchBird(p, b); } else { b.position.copy(this.tree.perchWorld); b.rotation.y = this.tree.facing; p.pos = this.tree.pos.clone(); }
       if (this.headOff) this.knockHead(true);
