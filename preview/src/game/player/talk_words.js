@@ -11,7 +11,7 @@ export const TW = {
   },
   hi: {
     m_talk: 'बात', m_greet: 'नमस्कार', m_ask: 'पूछें', m_more: 'और…', m_back: 'वापस',
-    m_directions: 'रास्ता', m_news: 'समाचार', m_alms: 'दान', m_help: 'मदद', m_blessing: 'आशीर्वाद',
+    m_directions: 'रास्ता', m_news: 'समाचार', m_alms: 'दान', m_help: 'सहायता', m_blessing: 'आशीर्वाद',
     m_spar: 'अभ्यास', m_intimidate: 'धमकाएँ', m_shop: 'व्यापार', m_yield: 'समर्पण', m_leave: 'जाएँ',
     hold: 'दबाए रखें', respect: 'मान', close: 'बंद',
   },
