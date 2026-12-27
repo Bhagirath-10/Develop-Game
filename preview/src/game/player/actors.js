@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 
 const _v = new THREE.Vector3();
+// the epic's elders, teachers and queens, and Krishna: outside a fight of the story no blow, shove, stone or takedown
+// touches them, and it costs nothing (review of the first hour, Dec 22). In a fight of the story they are foes as ever.
+export const REVERED = /^(npc_)?(krishna|balarama|vyasa|narada|bhishma|drona|kripa|vidura|dhritarashtra|yudhishthira|kunti|gandhari|draupadi|subhadra)(\d+|_(white|young|old|bed|arrow_bed))?$/;
 export class Actor {
   constructor(h, kind, ref) { this.h = h; this.kind = kind; this.ref = ref; this.id = kind + ':' + (ref.id || ref.c?.id || Math.random()); }
   get rig() { return this.ref.rig; }
@@ -32,6 +35,7 @@ export class Actor {
   get yaw() { return this.kind === 'mission' ? this.ref.yaw : this.ref.obj.rotation.y; }
   set yaw(v) { if (this.kind === 'mission') { this.ref.yaw = v; this.ref.obj.rotation.y = v; } else this.ref.obj.rotation.y = v; }
   head(out = new THREE.Vector3()) { return this.pos(out).add(_v.set(0, this.height * (this.sitting ? 0.6 : 0.93), 0)); }
+  get revered() { return REVERED.test(this.rosterId || '') && !this.h.melee.isFoe(this); }
   // a mission person the fight systems count as a foe (defeat target or fight_player)
   isMissionFoe() { const g = this.h.game; return this.kind === 'mission' && !!g && g.sys.isFoe(this.ref); }
 }
