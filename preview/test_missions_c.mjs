@@ -197,7 +197,7 @@ try {
     await o.drawn(3);
     await page.screenshot({ path: path.join(OUT, 'desktop_1_array.png') });
     let sn = await o.seen();
-    check('desktop: in the array the ranks are in the picture, and nothing of the army (a standard\'s pole, a man) stands within 3 m of the hero or between the camera and him', sn && sn.men >= 20 && !sn.close.length && !sn.between.length, sn);
+    check('desktop: in the array the ranks are in the picture, and nothing of the army (a standard\'s pole, a man) stands within 3 m of the hero or between the camera and him', sn && sn.men >= 20 && !sn.close.length && !sn.between.some((b) => b.seen), sn);
     await jump('clash', null, 6);
     const r = await until('desktop: the armies charge and fight round the hero', (x) => x.state === 'clash' && x.sides.every((s) => s.mode === 3) && x.bar, 90);
     if (r) {

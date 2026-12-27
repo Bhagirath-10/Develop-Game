@@ -271,6 +271,8 @@ try {
     // (one ending with the scene before the last choice skipped before the memory looked, as on a slow phone: his line
     // came after the choice, and the choice ends the mission)
     if (run.ending === 'kuru') await E(() => { const m = window.__preview.game._game.memory, D = window.__preview.game._game.runner.dialogue; const t = m.tick.bind(m); m.tick = (dt) => { if (D.current === 'c_three' || (m.last && m.last.id === 'po_kripa_night_stood_by')) { delete m.tick; t(dt); } }; });
+    // (that scene begins at the gate: from beside Kripa he may stand a step outside its ring)
+    if (run.ending === 'kuru') await E(() => window.__preview.game.teleport('loc_hastinapura_west_gate', 2)), await frames(3);
     // Kripa at the gate names the night
     await waitFor(`${run.ending}: Kripa is at the gate`, () => E(() => window.__preview.game.teleport('kripa', 2, 11)), 60000);     // (spawned by the stage: may take a moment)
     // (the gate is near: the sons of Pandu leave at once; the scene is skipped as a player can, the line comes after it)

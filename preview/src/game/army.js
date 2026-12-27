@@ -771,7 +771,7 @@ export class Army {
       if (d < 3) close.push({ k: f.k, d: +d.toFixed(1) });
       if (g.cine && f.k === 'foot' && flat(f.p).distanceTo(flat(camF0)) < 9) continue;          // (not drawn in a scene: army_look.js uFootM)
       seg.closestPointToPoint(V(f.p.x, 0, f.p.z), true, cp);
-      if (cp.distanceTo(V(f.p.x, 0, f.p.z)) < (f.k === 'banner' ? 0.6 : 0.5) && d > 0.6 && flat(f.p).distanceTo(flat(camF0)) > 0.3) between.push({ k: f.k, d: +d.toFixed(1) });
+      if (cp.distanceTo(V(f.p.x, 0, f.p.z)) < (f.k === 'banner' ? 0.6 : 0.5) && d > 0.6 && flat(f.p).distanceTo(flat(camF0)) > 0.3) between.push({ k: f.k, d: +d.toFixed(1), eye: +flat(f.p).distanceTo(flat(camF0)).toFixed(1), seen: fr.intersectsSphere(new THREE.Sphere(g.sceneOf(f.p).add(V(0, 0.9, 0)), 0.9)) });
     }
     return { inPic, men: (inPic.foot || 0) + (inPic.near || 0), nearest: nearest == null ? null : +nearest.toFixed(1), close: close.slice(0, 5), between: between.slice(0, 5),
       offs: this.sides.map((s) => [Math.round(s.off.x), Math.round(s.off.z)]), goals: this.sides.map((s) => [Math.round(s.goal.x), Math.round(s.goal.z)]), latS: Math.round(this.latS || 0), fwd: this.F ? [+this.F.fwd.x.toFixed(2), +this.F.fwd.z.toFixed(2)] : null, front: this.F ? [Math.round(this.F.front.x - hero.x), Math.round(this.F.front.z - hero.z)] : null };

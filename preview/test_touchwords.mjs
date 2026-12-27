@@ -114,7 +114,8 @@ try {
       await at(L('ending ' + id)); await H((i) => { window.__preview.ui.holdEnding(true); window.__preview.ui.playEnding(i); }, id); await page.waitForFunction(() => window.__preview.ui.ending());
       for (let k = 0; k < 14; k++) { await phoneKey(); await look(L(`ending ${id}`), k === 0 && lang === 'en'); const e = await H(() => window.__preview.ui.ending()); if (!e || e.credits) break; await H(() => window.__preview.ui.endingNext()); await sleep(60); }
       const end = await H(() => window.__preview.ui.ending()); check(`${lang}: the ending ${id} was read to its credits`, end && end.credits, end);
-      await H(() => { window.__preview.ui.holdEnding(false); window.__preview.ui.endingDone(false); }); await sleep(120); await E(() => window.__preview.ui.skipToPlay()); await draw(2);
+      await H(() => { window.__preview.ui.holdEnding(false); window.__preview.ui.endingDone(false); }); await page.waitForFunction(() => !window.__preview.ui.ending() && window.__preview.ui.mode() === 'title'); await sleep(120);          // (faded out: the next one began while this one still went, and was closed with it)
+      await E(() => window.__preview.ui.skipToPlay()); await draw(2);
     }
     const r = await E(() => window.__words.take()); report.seen[lang] = r.seen;
     check(`${lang}: every place had words to read`, ['weapon wheel', 'satchel', 'gestures', 'patra msgs', 'talk', 'shop', 'archery', 'failed card', 'passed card', 'pause/map', 'ending dharma'].every((k) => r.seen[L(k)] > 0) && Object.keys(r.seen).length >= 40, { places: Object.keys(r.seen).length, texts: Object.values(r.seen).reduce((a, b) => a + b, 0) });
