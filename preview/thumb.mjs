@@ -285,6 +285,10 @@ async function page_fail(P, tag, out, s, cur) {
 export async function markHand(P, me, s, cur, o = {}) {
   const m = await P.E(mark); if (!m) { await P.sec(0.6); return; } const w = (s.btn.find((b) => b[0] === 'context') || [])[1]; if (cur && w && m.d < 8 && !(cur.words ||= []).includes(w)) cur.words.push(w);
   if (w && m.d < (o.reach || 3)) { await P.tapBtn('context', 0, 3000); await P.sec(0.5); const n = await P.E(see); if (n.goal !== s.goal || n.talk || n.choice || n.game) return; }
+  // (the gold line ends inside a house: its last bend is the door.  Near the place there is no line, and he ran against the wall beside the open door: he goes to the door first)
+  if (cur) { const L = await P.E(() => { const R = window.__preview.radar.state(); return R.route && R.routeOk && R.route.length > 2 ? { ...R.route[R.route.length - 2] } : null; }); if (L) cur.door = L; cur.wall = m.d < 9 && Math.abs(m.d - (cur.lastD ?? 99)) < 0.5 ? (cur.wall || 0) + 1 : 0; cur.lastD = m.d;
+    if (cur.wall >= 2 && cur.door && m.d > 2) { cur.wall = 0; const G = s.goal, door = await P.E((k) => { const g = window.__preview.game._game, p = g.kmToF0(k); g.__door = p; return Math.hypot(p.x - g.heroF0().x, p.z - g.heroF0().z); }, cur.door); step(`${G}: ${m.d.toFixed(1)} m from the mark and no nearer, to the door ${door.toFixed(1)} m off`);
+      if (door < 12) await steer(P, { push: 48, near: 0.5, max: 5, stop: (n) => n.goal !== G || n.talk || !!n.game, target: () => { const g = window.__preview.game._game, p = g.__door, h = g.heroF0(); return { d: Math.hypot(p.x - h.x, p.z - h.z), bearing: Math.atan2(p.x - h.x, p.z - h.z), camYaw: g.state.camYaw }; } }); } }
   const g = s.goal; await steer(P, { push: o.push || (m.d > 25 || (s.timers.length && m.d > 4) ? 78 : 48), near: o.near ?? 0.7, max: o.max || 4, stop: (n) => n.goal !== g || n.talk || n.fail || n.choice || !!n.game });
 }
 // A trail: along the mark while there is one, then with the eyes: what lies on the picture before him, in no wall's shadow (px: how high it is drawn).
@@ -310,7 +314,7 @@ export async function creepHand(P, me, s, cur, o = {}) {
 }
 // Into a stage that he reaches in the story's order by a long walk: he stands where the stage before leaves him (at: a place, on: the car he drives)
 export async function stageAt(P, mission, stage, at, o = {}) {
-  await start(P, mission); await P.clock(true); await P.E(([st, a, off]) => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); const k = g.location(a), p = g.kmToF0(k); p.x += off; g.placeHero(g.onGround(g.free ? g.free(p, 6, 0.6) : p), 0); g.runner.enterStage(st); }, [stage, at, o.off ?? 2]); await P.frames(4);
+  await start(P, mission); await P.clock(true); await P.E(([st, a, off]) => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); const q = a.split(',').map(Number), k = q.length === 2 ? { x: q[0], y: q[1] } : g.location(a), p = g.kmToF0(k); p.x += q.length === 2 ? 0 : off;          /* (a place, or x,y in km) */  g.placeHero(g.onGround(g.free ? g.free(p, 6, 0.6) : p), 0); g.runner.enterStage(st); }, [stage, at, o.off ?? 2]); await P.frames(4);
 }
 // Driving, or riding when the game has put him in the saddle: on the car by the round button, Faster or Slower until it goes as fast as he wants, the stick along the gold line.  o.gait: 1 walk, 2 trot,
 // 3 canter; o.crowd: at a walk while somebody stands or walks before him (what he sees within 22 m; o.room: another distance, o.slowly: another gait); o.bends: slower before a bend of the line; o.slow: seconds until he has understood that he may go faster
