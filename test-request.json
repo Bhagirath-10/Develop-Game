@@ -1,0 +1,18 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-any-ch15_the_elephant_scre",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch15_the_elephant_screen_p",
+    "THUMB_FROM": "guard_captain:loc_field_middle",
+    "THUMB_MAX": "200",
+    "THUMB_FIGHT": "1",
+    "THUMB_BLOWS": "1",
+    "THUMB_READY": "1.2"
+   }
+  }
+ ]
+}
