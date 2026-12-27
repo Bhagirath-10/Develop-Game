@@ -12,7 +12,7 @@ import { inHours } from './mission.js';
 import { NAMES, ITEMS } from './text.js';
 import { TALES, TW, TALE_NAMES, TALE_ITEMS } from './tales_words.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
-import { awayFromStalls } from './jobpost.js';
+import { awayFromStalls, townAt } from './jobpost.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -49,7 +49,12 @@ export class Tales {
   spotF0(s) {
     const g = this.g; const base = g.locF0(s.loc); if (!base) return null;
     const eb = !!(g.economy && g.economy.built);
-    if (!s.f0 || s.f0base.distanceToSquared(base) > 1 || s.eb !== eb) { s.f0base = base.clone(); s.eb = eb; s.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(s.off[0], 0, -s.off[1])), 12, 0.6))); if (this.person && this.spot === s && !this.telling) { this.g.placeNpc(this.person, s.f0.clone()); this.person.home = s.f0.clone(); } }
+    const town = townAt(g, base);
+    if (!s.f0 || (!(this.telling && this.spot === s) && (s.f0base.distanceToSquared(base) > 1 || s.eb !== eb || town > s.town))) {
+      if (this.person && this.spot === s) this.clearPerson();          // (he comes at the new place, tick; standing there he would be in his own way)
+      s.f0base = base.clone(); s.eb = eb; s.town = town;
+      s.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(s.off[0], 0, -s.off[1])), 12, 1.2)));          // (1.2 m: room for the hero beside him)
+    }
     return s.f0.clone();
   }
   spotKm(s) { const p = this.spotF0(s); return p ? this.g.f0ToKm(p) : null; }

@@ -212,7 +212,7 @@
             "hi": "घास के किनारे भेड़िए! झुंड के साथ रहो।"
           },
           "target": "obj_kuru_herd",
-          "time_limit_s": 45,
+          "time_limit_s": 26,
           "params": {
             "attackers": "npc_wolf",
             "count": 3,

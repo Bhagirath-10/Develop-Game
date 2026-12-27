@@ -46,6 +46,9 @@ export function houseOf(id, tags = []) {
   if (t.has('temple') || t.has('priest') || t.has('pilgrim') || t.has('healer')) return 'temple';
   return 'kuru';
 }
+// how much of the town is there at a spot: 0 nothing, 1 the tile, 2 its walls.  Before the walls are in, every spot looks
+// open (main.js clearAround), so a place chosen then is chosen again: the storyteller stood in a stall of the market
+export function townAt(g, p) { const km = g.f0ToKm(p), e = g.world.tileAt(km.x, km.y); return e ? (e.collider ? 2 : 1) : 0; }
 // a spot of ours kept 6 m from the market's stalls (economy.js), so a stall's Trade and our Read / Listen never meet
 export function awayFromStalls(g, p) {
   const st = g.economy && g.economy.built ? g.economy.stalls : null; if (!st) return p;
@@ -114,7 +117,8 @@ export class JobPost {
   postF0(p) {
     const g = this.g; const base = g.locF0(p.loc); if (!base) return null;
     const eb = !!(g.economy && g.economy.built);
-    if (!p.f0 || p.f0base.distanceToSquared(base) > 1 || p.eb !== eb) { p.f0base = base.clone(); p.eb = eb; p.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8))); if (this.meshes.has(p.id)) this.meshes.get(p.id).position.copy(p.f0); }
+    const town = townAt(g, base);
+    if (!p.f0 || p.f0base.distanceToSquared(base) > 1 || p.eb !== eb || town > p.town) { p.f0base = base.clone(); p.eb = eb; p.town = town; p.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8))); if (this.meshes.has(p.id)) this.meshes.get(p.id).position.copy(p.f0); }
     return p.f0.clone();
   }
   build(p, at) {
