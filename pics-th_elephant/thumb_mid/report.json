@@ -1,0 +1,382 @@
+{
+  "started": "2026-12-27T11:02:34.979Z",
+  "checks": [
+    {
+      "name": "any: by the thumb as far as guard_captain",
+      "ok": true,
+      "detail": {
+        "s": 137,
+        "lost": 0
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_any_rally_0.png",
+      "note": "Rally the fleeing men: stop three and bring them back.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_rally_4s.png",
+      "note": "Rally the fleeing men: stop three and bring them back.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_any_torches_0.png",
+      "note": "Light torches from the fire pots behind the line (3). · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_any_torches_4s.png",
+      "note": "Light torches from the fire pots behind the line (3). · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_any_foot_guard_0.png",
+      "note": "Break the foot guards of the elephant so it cannot turn on the line (8).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+        ],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_foot_guard_4s.png",
+      "note": "Break the foot guards of the elephant so it cannot turn on the line (8).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_fight_foot_guard.png",
+      "note": "3 foes, the nearest 3.7 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_08_any_guard_captain_win_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_09_any_guard_captain_win_4s.png",
+      "note": "The elephant's guard captain comes at Kshema. Stop him.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_any_rally_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_02_any_rally_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_03_any_torches_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_04_any_torches_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_05_any_foot_guard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+      ],
+      "n": 16
+    },
+    {
+      "file": "any_06_any_foot_guard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+      ],
+      "n": 18
+    },
+    {
+      "file": "any_07_fight_foot_guard.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "15 words: Break the foot guards of the elephant so it cannot turn on the line (8)."
+      ],
+      "n": 18
+    },
+    {
+      "file": "any_08_any_guard_captain_win_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_09_any_guard_captain_win_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "rally",
+          "stage": "elephant",
+          "first": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 7,
+          "said": [
+            "Talk: Foot soldier · 1 / 3",
+            "Talk: Foot soldier · 2 / 3"
+          ],
+          "s": 22
+        },
+        {
+          "id": "torches",
+          "stage": "elephant",
+          "first": {
+            "says": "Light torches from the fire pots behind the line (3). · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Foot soldier · 3 / 3",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Light torches from the fire pots behind the line (3). · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 2.2109120059411547,
+          "words": [
+            "Talk"
+          ],
+          "s": 17
+        },
+        {
+          "id": "foot_guard",
+          "stage": "elephant",
+          "first": {
+            "says": "Break the foot guards of the elephant so it cannot turn on the line (8).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "3 / 3",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Break the foot guards of the elephant so it cannot turn on the line (8).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 5,
+          "fight": {
+            "taps": 37,
+            "blocks": 25,
+            "foes": 3,
+            "rolls": 11
+          },
+          "did": "strike",
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Gold sign: he strikes. Block as it fills.",
+            "He is open. Strike now!",
+            "Guard broken",
+            "Out of breath"
+          ],
+          "s": 85
+        },
+        {
+          "id": "guard_captain_win",
+          "stage": "guard_captain",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The elephant's guard captain comes at Kshema. Stop him.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "elephant/rally": {
+          "shown": 22.3,
+          "done": 23.5
+        },
+        "elephant/torches": {
+          "shown": 17.7,
+          "done": 45.1
+        },
+        "elephant/foot_guard": {
+          "shown": 89.9
+        },
+        "elephant/survive_charge": {
+          "shown": 0,
+          "done": 95.1
+        },
+        "guard_captain/guard_captain_win": {
+          "shown": 5.4
+        }
+      },
+      "s": 137
+    }
+  },
+  "passed": true,
+  "seconds": 839
+}
