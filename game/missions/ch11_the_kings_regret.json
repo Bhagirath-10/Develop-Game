@@ -263,6 +263,9 @@
     {
       "id": "tell_vidura",
       "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "roof_guard", "task": "flee" }
+      ],
       "objectives": [
         {
           "id": "back",

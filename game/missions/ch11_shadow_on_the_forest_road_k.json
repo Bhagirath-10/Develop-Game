@@ -502,7 +502,7 @@
     {
       "id": "ride_back",
       "checkpoint": true,
-      "on_enter": [ { "do": "start_timer", "timer": "ride_fast", "seconds": 510 }, { "do": "give_item", "item": "item_water_skin" } ],
+      "on_enter": [ { "do": "set_npc_task", "id": "hunters", "task": "flee" }, { "do": "start_timer", "timer": "ride_fast", "seconds": 510 }, { "do": "give_item", "item": "item_water_skin" } ],
       "objectives": [
         {
           "id": "ride",
