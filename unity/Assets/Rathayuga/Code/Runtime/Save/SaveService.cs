@@ -229,7 +229,17 @@ namespace Rathayuga.Save
             SaveKind kind = SaveSlots.KindOf(slot);
             if (Current == null) StartNewGame();
 
-            foreach (ISaveable s in _saveables) s.Capture(Current.Body.Root);
+            Action capture = () =>
+            {
+                foreach (ISaveable s in _saveables) s.Capture(Current.Body.Root);
+            };
+            foreach (ISaveable s in _saveables)
+            {
+                if (!(s is ISaveFrame frame)) continue;
+                Action inner = capture;
+                capture = () => frame.AsSaved(inner);
+            }
+            capture();
 
             SaveFile file = Current.Clone();
             file.Format = SaveFile.FormatName;
