@@ -1,0 +1,654 @@
+{
+  "started": "2026-12-27T08:57:23.204Z",
+  "checks": [
+    {
+      "name": "any: by the thumb as far as the_banner",
+      "ok": false,
+      "detail": {
+        "s": 147,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_any_the_line_foes_0.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_the_line_foes_4s.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_fight_the_line_foes.png",
+      "note": "3 foes, the nearest 1.8 m, hp 64",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_any_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_any_the_line_foes_0.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_the_line_foes_4s.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_fight_the_line_foes.png",
+      "note": "3 foes, the nearest 1.1 m, hp 46",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_08_any_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_09_any_the_line_foes_0.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_10_any_the_line_foes_4s.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_11_fight_the_line_foes.png",
+      "note": "3 foes, the nearest 3.3 m, hp 68",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_12_any_lost_2.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_13_any_the_line_foes_0.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_14_any_the_line_foes_4s.png",
+      "note": "Hold the line with Bhadra: throw back the breakers (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_15_fight_the_line_foes.png",
+      "note": "3 foes, the nearest 1.7 m, hp 82",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_16_any_lost_3.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_any_the_line_foes_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_02_any_the_line_foes_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_03_fight_the_line_foes.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_04_any_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "any_05_any_the_line_foes_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_06_any_the_line_foes_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_07_fight_the_line_foes.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_08_any_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "any_09_any_the_line_foes_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_10_any_the_line_foes_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_11_fight_the_line_foes.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_12_any_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "any_13_any_the_line_foes_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_14_any_the_line_foes_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_15_fight_the_line_foes.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_16_any_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "the_line_foes",
+          "stage": "the_line",
+          "first": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [
+              "Time2:30"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "Gold sign: he strikes. Block as it fills.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:25"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_the_line": 129
+          },
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He is open. Strike now!"
+          ],
+          "wall": 0,
+          "lastD": 3.9124517866786763,
+          "hp": 19,
+          "fight": {
+            "taps": 1,
+            "blocks": 5,
+            "foes": 3,
+            "rolls": 3
+          },
+          "did": "block",
+          "s": 20
+        },
+        {
+          "id": "the_line_foes",
+          "stage": "the_line",
+          "first": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time2:29"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:25"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_the_line": 129
+          },
+          "wall": 0,
+          "lastD": 3.872062811104086,
+          "hp": 7,
+          "fight": {
+            "taps": 0,
+            "blocks": 4,
+            "foes": 3,
+            "rolls": 1
+          },
+          "did": "block",
+          "said": [
+            "Parry!"
+          ],
+          "s": 20
+        },
+        {
+          "id": "the_line_foes",
+          "stage": "the_line",
+          "first": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time2:29"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:25"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_the_line": 100
+          },
+          "wall": 1,
+          "lastD": 4.341294323595822,
+          "hp": 1,
+          "fight": {
+            "taps": 3,
+            "blocks": 6,
+            "foes": 3,
+            "rolls": 10
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Parry!"
+          ],
+          "s": 49
+        },
+        {
+          "id": "the_line_foes",
+          "stage": "the_line",
+          "first": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time2:29"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_the_line": 117
+          },
+          "wall": 0,
+          "lastD": 5.369828738160784,
+          "four": {
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:23"
+            ],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 1,
+          "fight": {
+            "taps": 2,
+            "blocks": 13,
+            "foes": 3,
+            "rolls": 3
+          },
+          "did": "block",
+          "said": [
+            "Parry!"
+          ],
+          "s": 32
+        }
+      ],
+      "fails": [
+        {
+          "stage": "the_line",
+          "goal": "the_line_foes",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "the_line",
+            "goal": "the_line_foes",
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "timers": [
+              "Time2:29"
+            ],
+            "clocks": [
+              [
+                "t_the_line",
+                149
+              ]
+            ],
+            "m": 4,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_line",
+          "goal": "the_line_foes",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_line",
+            "goal": "the_line_foes",
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "timers": [
+              "Time2:29"
+            ],
+            "clocks": [
+              [
+                "t_the_line",
+                149
+              ]
+            ],
+            "m": 4,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_line",
+          "goal": "the_line_foes",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_line",
+            "goal": "the_line_foes",
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "timers": [
+              "Time2:29"
+            ],
+            "clocks": [
+              [
+                "t_the_line",
+                149
+              ]
+            ],
+            "m": 4,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_line",
+          "goal": "the_line_foes",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_line",
+            "goal": "the_line_foes",
+            "says": "Hold the line with Bhadra: throw back the breakers (4).",
+            "timers": [
+              "Time2:29"
+            ],
+            "clocks": [
+              [
+                "t_the_line",
+                149
+              ]
+            ],
+            "m": 4,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_line/the_line_foes": {
+          "shown": 140.5
+        },
+        "the_line/the_line_hold": {
+          "shown": 0,
+          "done": 98
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 147
+    }
+  },
+  "passed": false,
+  "seconds": 1553
+}
