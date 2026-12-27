@@ -53,7 +53,8 @@ export function kitMaterials(base, manifest) {
     blob: new THREE.MeshStandardMaterial({ color: 0x33492a, roughness: 0.9, vertexColors: true }),
   };
   for (const [k, m] of Object.entries(MATS)) m.name = 'kit_' + k;
-  for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k]);     // the camera sees through the big trees' crowns (sightcut.js)
+  for (const k of ['timber', 'straw', 'stone', 'clay', 'dark', 'rope', 'water']) { MATS[k].vertexColors = true; MATS[k].userData.white = true; }      // (their corners are white: the same shader as the coloured ones)
+  for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k], /bark/.test(k) ? 'false' : 'true');     // the camera sees through the big trees' crowns (sightcut.js)
   return MATS;
 }
 
@@ -102,7 +103,8 @@ export class Bins {
     for (const [key, list] of this.lists) {
       const geo = mergeGeometries(list); list.length = 0;
       const mat = mats[key];
-      if (mat.vertexColors !== true && key !== 'fig' && key !== 'frond' && key !== 'blob') geo.deleteAttribute('color');
+      if (mat.userData.white) geo.attributes.color.array.fill(1);
+      else if (mat.vertexColors !== true && key !== 'fig' && key !== 'frond' && key !== 'blob') geo.deleteAttribute('color');
       const mesh = new THREE.Mesh(geo, mat); mesh.name = 'dress_' + key;
       mesh.castShadow = shadows; mesh.receiveShadow = true;
       out.push(mesh);
@@ -378,7 +380,7 @@ export function bush(bins, o) {
     const a = R() * Math.PI * 2, d = R() * 0.8 * s;
     const c = base.clone().add(V(Math.cos(a) * d, (0.5 + R() * 0.55) * s, Math.sin(a) * d));
     if (i < 3) stick(bins, 'bark', base.clone().add(V((R() - 0.5) * 0.3, -0.1, (R() - 0.5) * 0.3)), c, 0.05 * s, 0.02, 4, [1, 0.5]);
-    leafCards(bins, c, 0.7 * s, 8, 0.85 * s, R, [0.55, 0.66, 0.4]);
+    leafCards(bins, c, 0.7 * s, 8, 0.85 * s, R, [0.62, 0.56, 0.36]);          // (times the leaves' own colour: the dusty olive of the tree library's crowns, world.js)
   }
   crownBlob(bins, base.clone().add(V(0, 0.5 * s, 0)), 0.55 * s, R, 0.7);
   return [{ p: base.clone(), r: 0.6 * s }];
