@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-lac-1-follow_buyer-loc_mar",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "lac",
+    "CITY": "1",
+    "THUMB_FROM": "follow_buyer:loc_market_lane",
+    "THUMB_TO": "the_wall",
+    "THUMB_MAX": "240"
+   }
+  }
+ ]
+}
