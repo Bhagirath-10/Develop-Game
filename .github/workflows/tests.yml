@@ -162,6 +162,7 @@ jobs:
           node test_town_hidden.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
+          node test_hold_left.mjs
           node test_seen_goals.mjs
           node test_sightcut.mjs
           node test_wait_ends.mjs

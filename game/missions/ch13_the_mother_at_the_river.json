@@ -234,7 +234,7 @@
           },
           "target": "obj_bhanu_chariot",
           "location": "loc_suta_quarter",
-          "radius_m": 10,
+          "radius_m": 14,
           "params": {
             "passenger": "karna",
             "gentle": true,

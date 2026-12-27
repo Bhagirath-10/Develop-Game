@@ -303,7 +303,7 @@
         {
           "id": "drive_home", "type": "drive_chariot",
           "hud": { "key": "m.ch02k.o.home", "en": "Drive Adhiratha home", "hi": "अधिरथ को घर ले जाइए" },
-          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 12,
+          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 16,
           "params": { "passenger": "npc_adhiratha", "max_speed": "walk", "follow": "obj_lamp_line" }
         }
       ],
