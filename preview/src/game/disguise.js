@@ -15,12 +15,12 @@ export const HIDDEN = {
   ch12_the_night_watch: { who: { ...COURT, npc_bhima: N('Gandharva', 'गन्धर्व') } },
   ch12_the_blood_on_the_dice: { who: COURT, until: { npc_draupadi: ['third_day'], '*': ['thrones', 'c_reveal', 1] } },
 };
-// And his clothes: one of the five, their wife or their mother who hides among poor people (the model in his mission says as whom), or who goes into exile in a deerskin: his own body without crown, gold, bow and quiver.  A bow that an act
+// And his clothes: one of the five, their wife, their mother or Krishna who hides among poor people (the model in his mission says as whom), or who goes into exile in a deerskin and one cloth: his own body without crown, gold, bow and quiver.  A bow that an act
 // of a scene needs is the act's own (acting_acts.js).  ARMED: missions in which one of them takes up his weapons again on the way, and models of him in armour, named in test_disguise.mjs
 export const HIDING = new Set(['brahmin_disguise', 'brahmin_disguise_big', 'brahmin', 'brahmin_woman', 'kanka', 'brihannala', 'dancer', 'porter', 'horse_master', 'cowherd_master', 'attendant', 'attendant_torch', 'sairandhri', 'gandharva_shadow',
-  'exile_deerskin', 'snataka_bhima', 'snataka_arjuna']);
+  'exile_deerskin', 'queen_exile', 'snataka_bhima', 'snataka_arjuna', 'snataka_krishna']);
 export const ARMED = new Set(['ch12_the_cattle_raid']);
-export const inHiding = (n, mission) => /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti)$/.test(n.npcId || '') && HIDING.has(n.model) && !ARMED.has(mission);
+export const inHiding = (n, mission) => /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti|krishna)$/.test(n.npcId || '') && HIDING.has(n.model) && !ARMED.has(mission);
 const told = new Set();          // `mission stage` whose telling line has been said
 const ruleOf = (m) => HIDDEN[m] || (/^ch12_/.test(m || '') ? { who: COURT } : null);
 // the name he hides behind in this mission, told already or not (the storyteller's words may use either), or null

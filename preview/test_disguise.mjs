@@ -27,18 +27,18 @@ is('the bow', name('npc_arjuna', at('ch05_the_bow_contest', 'the_contest')), 'Yo
 const OPEN = [/^ch12_the_cattle_raid the_prince npc_arjuna brihannala$/,          // (he takes his bow from the shami tree and is Arjuna again)
   /^ch12_deed_herds_of_matsya \w+ npc_\w+ (kanka|ballava|tantipala|granthika)_armoured$/,          // (the king has put them in armour)
   /^ch12_the_blood_on_the_dice thrones npc_\w+ (royal_white|draupadi_royal)$/];          // (they sit there as kings, and are named a line later)
-const used = new Set(), seven = /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti)$/; let hiding = 0;
+const used = new Set(), seven = /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti|krishna)$/; let hiding = 0;
 for (const f of fs.readdirSync(M).filter((x) => /^ch.*\.json$/.test(x)).sort()) {
   const d = JSON.parse(fs.readFileSync(path.join(M, f))), who = new Map(); if (!d.stages) continue;
   const spawns = (o, st) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc' && seven.test(o.npc || '')) { const n = { npcId: o.npc, model: o.model }, h = inHiding(n, d.id), key = `${d.id} ${st} ${o.npc} ${o.model}`;
-      if (h) { hiding++; who.set(o.id, o.npc); } else { const x = OPEN.findIndex((r) => r.test(key)); if (x >= 0) used.add(x); else is(`${key}: his name is hidden, his crown is not`, name(o.npc, { mission: d.id, stage: st, stages: d.stages.map((q) => q.id), talk: null, line: 0 }), null); if (x < 0) is(`${key}: a disguise that the list of models does not know`, /disguise|^kanka|^brihann|^ballava|^granthika|^tantipala|porter|dancer|attendant|sairandhri|_master$|^snataka_|deerskin/.test(o.model || ''), false); } }
+      if (h) { hiding++; who.set(o.id, o.npc); } else { const x = OPEN.findIndex((r) => r.test(key)); if (x >= 0) used.add(x); else is(`${key}: his name is hidden, his crown is not`, name(o.npc, { mission: d.id, stage: st, stages: d.stages.map((q) => q.id), talk: null, line: 0 }), null); if (x < 0) is(`${key}: a disguise that the list of models does not know`, /disguise|^kanka|^brihann|^ballava|^granthika|^tantipala|porter|dancer|attendant|sairandhri|_master$|^snataka_|_exile$|deerskin/.test(o.model || ''), false); } }
     for (const v of Object.values(o)) spawns(v, st); };
   for (const s of d.stages) spawns(s, s.id);
   // a weapon that a scene puts into his hand is the act's own, not the one on his back
   for (const c of convs(d)) for (const l of c.lines || []) for (const a of l.acts || []) if (who.has(a.id) && /bow$|^(aim|shoot|hold)_|fight|spar/.test(a.act) && a.act !== 'bow_head') is(`${d.id} ${c.id}: ${a.id} ${a.act} brings what he holds`, !!(ACTS[a.act] && (ACTS[a.act].props || !/bow/.test(a.act))), true);
 }
 is('every one left out is still there', used.size, OPEN.length); is('people in hiding', hiding > 20, true);
-is('a king is not in hiding', inHiding({ npcId: 'npc_yudhishthira', model: 'king' }, 'ch08_the_nishada_king'), false); is('nor is a real brahmin', inHiding({ npcId: 'npc_dhaumya', model: 'brahmin' }, 'ch12_the_festival_of_brahma'), false); is('the raid', ARMED.has('ch12_the_cattle_raid') && HIDING.has('brihannala'), true);
+is('Krishna elsewhere is himself', inHiding({ npcId: 'npc_krishna', model: 'krishna' }, 'ch05_the_bow_contest'), false); is('a king is not in hiding', inHiding({ npcId: 'npc_yudhishthira', model: 'king' }, 'ch08_the_nishada_king'), false); is('nor is a real brahmin', inHiding({ npcId: 'npc_dhaumya', model: 'brahmin' }, 'ch12_the_festival_of_brahma'), false); is('the raid', ARMED.has('ch12_the_cattle_raid') && HIDING.has('brihannala'), true);
 { // (townsfolk.js wants the page's workers, which only a built page has: left empty)
   const empty = { name: 'e', setup: (b) => b.onResolve({ filter: /\.gen\.txt$/ }, (a) => ({ path: a.path, namespace: 'e' })) || b.onLoad({ filter: /./, namespace: 'e' }, () => ({ contents: '', loader: 'text' })) }, file = path.join(path.dirname(fileURLToPath(import.meta.url)), `.zz_disguise_${process.pid}.mjs`);
   await build({ stdin: { contents: "export { plainClothes } from './src/game/townsfolk.js';", resolveDir: path.dirname(file) }, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, plugins: [empty], outfile: file, logLevel: 'error' });
