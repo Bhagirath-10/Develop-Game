@@ -5,7 +5,7 @@
 // fail of the whole mission, a great choice, a stage that ends the mission.        node preview/test_skip_part.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'skip_')), out = path.join(dir, 'o.mjs'), J = (f) => JSON.stringify(path.join(HERE, 'src/game', f)), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8'));
-fs.writeFileSync(path.join(dir, 'e.js'), `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { partSkipped, keepFood, fateOf, against, endOf, eaten } from ${J('skipped.js')}; export { onlyOnce, Leavers } from ${J('comings.js')}; export * as THREE from 'three';`);
+fs.writeFileSync(path.join(dir, 'e.js'), `export * from ${J('mission.js')}; export { Beside } from ${J('beside.js')}; export { partSkipped, keepFood, fateOf, against, endOf, eaten } from ${J('skipped.js')}; export { onlyOnce, Leavers } from ${J('comings.js')}; export { Satchel } from ${J('player/satchel.js')}; export * as THREE from 'three';`);
 await build({ entryPoints: [path.join(dir, 'e.js')], outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.txt': 'text', '.glsl': 'text' } });
 const M = await import(pathToFileURL(out)), { THREE } = M; fs.rmSync(dir, { recursive: true, force: true });
 let bad = 0; const check = (ok, name, got) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${got === undefined || (ok && Array.isArray(got)) ? '' : '  ' + (Array.isArray(got) ? got.length + '\n        ' + got.slice(0, 40).join('\n        ') : got)}`); };
@@ -22,7 +22,7 @@ function world(def) {
     clock: { hour: 9, day: 1, setHour: none, restDay() { this.day++; } }, inventory: { count: (i) => bag.get(i) || 0, give: (i, n) => bag.set(i, (bag.get(i) || 0) + n), take: (i, n) => bag.set(i, Math.max(0, (bag.get(i) || 0) - n)), nishka: () => 99, addNishka: none },
     world: { heroId: 'p_sainik', playerPosition: () => km(hero), resolveLocation: (l) => place(l), position: (l) => { const x = npcs.get(l) || props.get(l); return x ? km(x.pos) : place(l); }, spawnProp: (model, at, r) => make(props, { ...r, model }, at), despawn: (e) => props.delete(e) },
     npcs: { spawn: (r) => { M.onlyOnce(g, r, V(r.position)); return make(npcs, r, r.position); }, setTask: (e, task) => { const n = npcs.get(e); if (n) { if (n.down && !n.dead) n.down = false; n.task = task; } }, position: (e) => { const n = npcs.get(e); return n ? km(n.pos) : null; }, isDead: (e) => !!(npcs.get(e) || {}).dead, isDown: (e) => !!(npcs.get(e) || {}).down, wasHurtByPlayer: () => false, exists: (e) => npcs.has(e), despawn: (e) => npcs.delete(e), perform: none } };
-  const runner = new M.MissionRunner(hub, { [def.id]: def }), satchel = { waterUses: 5, eating: null, count: hub.inventory.count, give: hub.inventory.give };
+  const runner = new M.MissionRunner(hub, { [def.id]: def }), satchel = new M.Satchel({ game: { hub }, mount: {}, sound: none, say: none });
   const g = { bus, runner, npcs, props, hub, heroHp: 100, state: { yaw: 0.7, pos: hero }, c: { heroControls: { mount: {}, satchel, fell: { ownK: 0 }, tactics: { release: none } } }, world: { heightAt: () => 4 }, ground: () => 4, heroF0: () => hero.clone(), sceneOf: (v) => v.clone(), onGround: (v) => v, free: (v) => v.clone(), flash: none, placeHero: (p) => hero.copy(p), f0ToKm: km, kmToF0: V, despawnNpc: (e) => npcs.delete(e) };
   g.leavers = new M.Leavers(g); const sys = g.sys = { g, moveThing: (x, to) => { x.pos.copy(to); }, startAt: (l) => { hero.copy(V(place(l))); }, entities: (t) => (runner.ctx ? runner.ctx.entitiesFor(t).map((e) => npcs.get(e.entityId) || props.get(e.entityId)).filter(Boolean) : []) }; g.beside = sys.beside = new M.Beside(g);
   bus.on('MissionSkipped', (e) => { g.heroHp = 100; M.partSkipped(sys, e.stageId); }); M.keepFood(sys);
@@ -42,17 +42,19 @@ function go(W, way, from = null) { const R = W.runner; for (const id of way.slic
 const start = (m, W, way) => { W.hero.copy(V(place((m.trigger || {}).location) || place((m.giver || {}).location) || { x: 0, y: 0 })); W.runner.start(m.id); go(W, way); };
 const die = (W) => { const R = W.runner; W.g.heroHp = 0; if ((R.ctx.def.global_fail || []).some((f) => f.when.type === 'player_dead')) { W.bus.emit('PlayerDied', {}); R.tick(0.1); } else R.failMission('player_down', 'x', false); W.g.c.heroControls.fell.ownK = 1; };
 
+const eat = (W, id = 'item_apupa', n = 1) => { for (let i = 0; i < n; i++) { W.satchel.eating = null; W.satchel.use(id); } };
+
 const all = fs.readdirSync(path.join(GAME, 'missions')).filter((f) => f.endsWith('.json')).sort().map((f) => read('missions/' + f)), L = all.filter((m) => m.retry && m.retry.skip_after_fails === 2);
 const res = { stages: 0, fights: 0, offered: 0, great: 0, first: [], not: [], dead: [], lost: [], foes: [], needed: [], far: [], mates: [], food: [], down: 0, calm: 0, stay: 0, gone: 0 };
 for (const m of L) {
   const def = { ...m, dialogue: m.dialogue, stages: m.stages.map((s) => ({ ...s, on_enter: (s.on_enter || []).filter((a) => !QUIET.test(a.do)), on_exit: (s.on_exit || []).filter((a) => !QUIET.test(a.do)) })) };
   for (const s of m.stages) {
     const way = wayTo(def, s.id), at = `${m.id}/${s.id}`; if (!way) continue; res.stages++; if (fights(s)) res.fights++;
-    const W = world(def), R = W.runner; W.bag.set('item_apupa', 2); start(m, W, way); if (R.state !== 'stage') { res.lost.push(`${at}: lost on the way there: ${R.lastResult && R.lastResult.failId}`); continue; }
-    W.bag.set('item_apupa', 1); W.satchel.waterUses = 3; die(W); if (R.state !== 'failed' || R.canSkip) { res.first.push(`${at}: ${R.state}, Skip ${R.canSkip}`); continue; }
+    const W = world(def), R = W.runner; W.bag.set('item_apupa', 2); W.bag.set('item_water_skin', 1); start(m, W, way); if (R.state !== 'stage') { res.lost.push(`${at}: lost on the way there: ${R.lastResult && R.lastResult.failId}`); continue; }
+    eat(W); eat(W, 'item_water_skin', 2); die(W); if (R.state !== 'failed' || R.canSkip) { res.first.push(`${at}: ${R.state}, Skip ${R.canSkip}`); continue; }
     const cp = R.ctx.checkpointStage; R.retry(); go(W, way, cp);
     // the second time he is somewhere on the way, his bread is eaten and every clock has run out
-    const own = JSON.stringify(m.global_fail || []); for (const [n, t] of R.ctx.timers) if (t.running && !own.includes(`"${n}"`)) { t.left = 0; t.running = false; } W.bag.set('item_apupa', 0); W.satchel.waterUses = 1; const from = W.hero.clone();
+    const own = JSON.stringify(m.global_fail || []); for (const [n, t] of R.ctx.timers) if (t.running && !own.includes(`"${n}"`)) { t.left = 0; t.running = false; } eat(W, 'item_apupa', 2); eat(W, 'item_water_skin', 4); const from = W.hero.clone();
     die(W); if (great(s)) { res.great++; if (R.canSkip) res.not.push(`${at}: Skip over a great choice`); continue; }
     if (!R.canSkip) { res.not.push(at); continue; } res.offered++;
     const c = R.ctx, foes = c.cleanup.filter((e) => { const x = W.npcs.get(e.entityId); return x && !e.past && (x.task === 'fight_player' || M.against(c.stage).some((t) => c.matches(t, e.entityId, e.npcId, null))); }).map((e) => [e, W.npcs.get(e.entityId), M.fateOf(c, c.stage, e)]);
@@ -85,4 +87,17 @@ check(!res.needed.length, 'whom the next part needs is there', res.needed); chec
     for (let i = 0; i < 3; i++) { const ev = M.CONDITIONS[f.when.type]; M.CONDITIONS[f.when.type] = () => true; try { R.tick(0.1); } finally { M.CONDITIONS[f.when.type] = ev; } if (R.state !== 'failed') { wrong.push(`${m.id} ${f.id}: ${R.state}`); break; } if (i === 2 && R.canSkip !== own) wrong.push(`${m.id} ${f.id} (${k}): Skip ${R.canSkip}`); R.retry(); } }
   check(!wrong.length, 'only his own death counts, of all the fails of a whole mission', wrong); console.log('        ' + [...kinds].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')); }
 check(/failMission\('player_down', [^)]*\), false\)/.test(fs.readFileSync(path.join(HERE, 'src/game/player/tactics.js'), 'utf8')), 'his death in a mission without a rule for it counts too (tactics.js getUp)');
+// What he ate comes back with a Retry too, however often he dies; what he sold or gave away does not, and nothing makes it more than he came with
+{ const m = L.find((x) => x.stages.length > 3 && x.stages[1].checkpoint && !great(x.stages[1]) && !/item_(apupa|saktu|honey|herb_paste|water_skin)/.test(JSON.stringify(x)) && typeof x.stages[0].next === 'string' && !x.stages[1].on_enter?.some((a) => QUIET.test(a.do))), A = 'item_apupa';
+  const def = { ...m, retry: { ...m.retry, from: 'checkpoint' }, stages: m.stages.map((s, i) => ({ ...s, checkpoint: i === 1, on_enter: [], on_exit: [] })) }, way = [m.stages[0].id, m.stages[1].id], has = (W) => `${W.bag.get(A) || 0} cakes, ${W.satchel.waterUses} draughts`;
+  const at = (n = 3) => { const W = world(def); W.bag.set(A, n); W.bag.set('item_water_skin', 1); start(def, W, way); return W; }, lose = (W, how = 'retry') => { die(W); return W.runner[how](); };
+  console.log(`his food, in ${m.id}, checkpoint ${way[1]}`); let W = at(), seen = [];
+  for (let i = 0; i < 4; i++) { eat(W, A, 3); eat(W, 'item_water_skin', 4); if (!lose(W) || W.runner.ctx.stageId !== way[1]) seen.push('no Retry'); seen.push(has(W)); } check(seen.every((x) => x === '3 cakes, 5 draughts') && seen.length === 4, 'eaten, and died: a Retry gives it back, four times', seen.join(' / '));
+  W = at(); W.satchel.take(A, 2); lose(W); check(W.bag.get(A) === 1, 'sold or given away, and died: a Retry does not give it back', has(W)); eat(W); W.satchel.take(A, 0); lose(W); check(W.bag.get(A) === 1, 'then the last one eaten: that one comes back', has(W));
+  W = at(); W.satchel.take(A, 2); lose(W); W.satchel.take(A, 1); die(W); W.runner.skip(); check(W.bag.get(A) === 0, 'sold or given away, and the part skipped: it does not come back', has(W));
+  W = at(); W.satchel.give(A, 2); eat(W, A, 5); lose(W); check(W.bag.get(A) === 3, 'more got on the way and all of it eaten: he has what he came with', has(W));
+  W = at(); W.satchel.give(A, 2); eat(W, A, 1); lose(W); check(W.bag.get(A) === 4, 'more got on the way, one eaten: none is added', has(W));
+  W = world(def); W.bag.set(A, 3); W.bag.set('item_water_skin', 1); start(def, W, [way[0]]); eat(W, A, 1); go(W, way, way[0]); eat(W, A, 1); lose(W); const cp = W.bag.get(A); eat(W, A, 1); lose(W, 'restart'); check(cp === 2 && W.bag.get(A) === 3 && W.runner.ctx.stageId === way[0], 'from the checkpoint: what he had there; Restart: what he had as it began', `${cp}, ${W.bag.get(A)}`);
+  W.satchel.take(A, 1); eat(W, A, 1); lose(W); check(W.bag.get(A) === 2, 'after the Restart one sold and one eaten: the eaten one is back', has(W));
+  const own = { ...def, stages: def.stages.map((s, i) => (i ? s : { ...s, on_exit: [{ do: 'take_item', item: A, amount: 1 }] })) }; W = world(own); W.bag.set(A, 3); start(own, W, way); eat(W, A, 1); lose(W); check(W.bag.get(A) === 2, 'food the mission itself names: the count of its checkpoint, not added twice', has(W)); }
 console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
