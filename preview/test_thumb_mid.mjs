@@ -1,6 +1,6 @@
 // Three missions by the thumb (chapters 4, 7 and 10), 800 x 360, touch only, each from its giver to its last card, with what the screen says at each
 // new kind of goal and what losing looks like: thumb.mjs.   THUMB_ONLY=lac,timber,summons   node test_thumb_mid.mjs      pictures in out/thumb_mid/
-// THUMB_FROM=<stage>:<place>  begins there instead of at the giver (one mission at a time), THUMB_MAX=<seconds of the game>  ends the play there
+// THUMB_FROM=<stage>:<place or x,y in km>  begins there instead of at the giver (one mission at a time), THUMB_MAX=<seconds of the game>  ends the play there
 // THUMB_TO=<stage>  ends it well as soon as a goal of that stage is his (a long mission in parts, each within the time of a job)
 import { cityOn } from './town_people.mjs';          // (CITY=1: with the town's own people)
 process.env.THUMB_OUT ||= 'thumb_mid'; const T = await import('./thumb.mjs'); const { openPhone, start, play, check, report, done, step } = T;

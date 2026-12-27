@@ -314,7 +314,7 @@ export async function creepHand(P, me, s, cur, o = {}) {
 }
 // Into a stage that he reaches in the story's order by a long walk: he stands where the stage before leaves him (at: a place, on: the car he drives)
 export async function stageAt(P, mission, stage, at, o = {}) {
-  await start(P, mission); await P.clock(true); await P.E(([st, a, off]) => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); const k = g.location(a), p = g.kmToF0(k); p.x += off; g.placeHero(g.onGround(g.free ? g.free(p, 6, 0.6) : p), 0); g.runner.enterStage(st); }, [stage, at, o.off ?? 2]); await P.frames(4);
+  await start(P, mission); await P.clock(true); await P.E(([st, a, off]) => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); const q = a.split(',').map(Number), k = q.length === 2 ? { x: q[0], y: q[1] } : g.location(a), p = g.kmToF0(k); p.x += q.length === 2 ? 0 : off;          /* (a place, or x,y in km) */  g.placeHero(g.onGround(g.free ? g.free(p, 6, 0.6) : p), 0); g.runner.enterStage(st); }, [stage, at, o.off ?? 2]); await P.frames(4);
 }
 // Driving, or riding when the game has put him in the saddle: on the car by the round button, Faster or Slower until it goes as fast as he wants, the stick along the gold line.  o.gait: 1 walk, 2 trot,
 // 3 canter; o.crowd: at a walk while somebody stands or walks before him (what he sees within 22 m; o.room: another distance, o.slowly: another gait); o.bends: slower before a bend of the line; o.slow: seconds until he has understood that he may go faster
