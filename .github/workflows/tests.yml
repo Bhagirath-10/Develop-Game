@@ -167,6 +167,7 @@ jobs:
           node test_talk_button.mjs
           node test_plan_card.mjs
           node test_fires.mjs
+          node test_no_veil.mjs
           node test_device.mjs
           node test_by_reading.mjs
           node test_apart.mjs

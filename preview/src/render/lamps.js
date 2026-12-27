@@ -79,8 +79,9 @@ export class LampField {
       vertexShader: /* glsl */ `
         uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
         void main() {
-          // (vS.y: the glow is thin air lit by the flame: with the lens inside it there is hardly any between; three torches 1 m off made a whole scene white. From 2.8 m it is whole)
-          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0, smoothstep(0.3, 2.8, d)); vT = time * 6.0 + kind.z; vG = 1.0;
+          // (vS.y: the glow is thin air lit by the flame: with the lens inside it there is hardly any between; three torches 1 m off made a whole scene white. From 2.8 m it is whole;
+          // a glow wider than that of a torch fades over its own size: that of a camp fire reaches 4.2 m, and 2 m off, before the faces round it, it lay over the whole night)
+          vec4 mv = viewMatrix * vec4(at.xyz, 1.0); float d = length(mv.xyz); vS = vec2(0.0, smoothstep(max(0.3, 0.8 * (kind.y - 1.85)), max(2.8, kind.y), d)); vT = time * 6.0 + kind.z; vG = 1.0;
           if (position.z > 0.5) {
             float H = kind.w, W = H > 1.5 ? 0.27 : 0.17, a = 1.0 - smoothstep(${(STAND * 0.8).toFixed(1)}, ${STAND.toFixed(1)}, d);
             if (H <= 0.0 || a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vQ = vec2(0.0); vK = vec4(0.0, 1.0, 0.0, 1.0); return; }
