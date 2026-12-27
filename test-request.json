@@ -1,0 +1,13 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzhide-horse_master-cowherd_master-b",
+   "file": "test_zzhide.mjs",
+   "env": {
+    "ONLY": "horse_master,cowherd_master,brahmin_woman,queen_exile",
+    "HOW": "after"
+   }
+  }
+ ]
+}
