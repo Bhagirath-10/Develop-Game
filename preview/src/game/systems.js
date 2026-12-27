@@ -1134,9 +1134,15 @@ export class MissionWorld {
   get talking() { const D = this.g.runner.dialogue; return !!(this.g.cine || this.g.choice || (D && !D.paused && (D.current || D.queue.length))); }
   // near enough to put a hand to it (6 m); while he is not, a marker stands there
   atHand(w) {
-    const d = w.at ? this.ctx.playerDistanceTo(w.at) : null; if (d === null || d <= 6) return true;
+    if (w.at) this.whereHisStands(w.at); const d = w.at ? this.ctx.playerDistanceTo(w.at) : null; if (d === null || d <= 6) return true;
     if (!w.blip) { w.blip = 'small:' + w.objectiveId; this.g.hud.setBlip(w.blip, { pos: this.ctx.positionOf(w.at), follow: w.at, kind: 'objective', radius: 0 }); }
     return false;
+  }
+  // the car to be mended is the one he drives, or has just got off: only his own is seen, the mission's hidden copy came 6 m behind it (keepNear), and
+  // the wheel waited there for a man who stood on it, till the clock ran out.  The copy goes to where his own stands
+  whereHisStands(id) {
+    const g = this.g, m = g.c.heroControls && g.c.heroControls.mount, c = m && m.chariot; if (!c || c.vehicleId !== id) return; const p = this.entities(id).find((x) => this.isProp(x) && x.driven); if (!p) return;
+    const at = flat(c.pos).sub(flat(g.root.position)); if (at.distanceTo(flat(g.heroF0())) < 25 && at.distanceTo(flat(p.pos)) > 0.5) this.moveThing(p, g.onGround(at));
   }
   unmark(w) { if (w.blip) { this.g.hud.clearBlip(w.blip); w.blip = null; } }
   nextMinigame(now) {

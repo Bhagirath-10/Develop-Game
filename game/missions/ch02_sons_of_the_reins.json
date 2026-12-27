@@ -216,7 +216,7 @@
         {
           "id": "drive_home", "type": "drive_chariot",
           "hud": { "key": "m.ch02r.o.home", "en": "Drive Karna home gently", "hi": "कर्ण को धीरे से घर ले जाइए" },
-          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 12,
+          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 16,
           "params": { "passenger": "npc_karna", "bump_counter": "bumps", "max_speed": "trot" }
         }
       ],
