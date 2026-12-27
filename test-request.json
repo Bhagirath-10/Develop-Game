@@ -1,0 +1,195 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat",
+   "file": "test_combat.mjs",
+   "env": {}
+  },
+  {
+   "name": "roofs",
+   "file": "test_roofs.mjs",
+   "env": {}
+  },
+  {
+   "name": "sayback",
+   "file": "test_sayback.mjs",
+   "env": {}
+  },
+  {
+   "name": "smallgames",
+   "file": "test_smallgames.mjs",
+   "env": {}
+  },
+  {
+   "name": "market",
+   "file": "test_market.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  },
+  {
+   "name": "openworld",
+   "file": "test_openworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "ground",
+   "file": "test_ground.mjs",
+   "env": {}
+  },
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {}
+  },
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  },
+  {
+   "name": "moments",
+   "file": "test_moments.mjs",
+   "env": {}
+  },
+  {
+   "name": "clearing",
+   "file": "test_clearing.mjs",
+   "env": {}
+  },
+  {
+   "name": "dark",
+   "file": "test_dark.mjs",
+   "env": {}
+  },
+  {
+   "name": "set_ways",
+   "file": "test_set_ways.mjs",
+   "env": {}
+  },
+  {
+   "name": "drive_out",
+   "file": "test_drive_out.mjs",
+   "env": {}
+  },
+  {
+   "name": "cover",
+   "file": "test_cover.mjs",
+   "env": {}
+  },
+  {
+   "name": "whole_houses",
+   "file": "test_whole_houses.mjs",
+   "env": {}
+  },
+  {
+   "name": "street_lanes",
+   "file": "test_street_lanes.mjs",
+   "env": {}
+  },
+  {
+   "name": "reach",
+   "file": "test_reach.mjs",
+   "env": {}
+  },
+  {
+   "name": "dry",
+   "file": "test_dry.mjs",
+   "env": {}
+  },
+  {
+   "name": "cut_roads",
+   "file": "test_cut_roads.mjs",
+   "env": {}
+  },
+  {
+   "name": "long_dark",
+   "file": "test_long_dark.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk_free",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "joined_dress",
+   "file": "test_joined_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "put_down",
+   "file": "test_put_down.mjs",
+   "env": {}
+  },
+  {
+   "name": "carts_come",
+   "file": "test_carts_come.mjs",
+   "env": {}
+  },
+  {
+   "name": "cart_room",
+   "file": "test_cart_room.mjs",
+   "env": {}
+  },
+  {
+   "name": "people",
+   "file": "test_people.mjs",
+   "env": {}
+  },
+  {
+   "name": "bearing",
+   "file": "test_bearing.mjs",
+   "env": {}
+  },
+  {
+   "name": "packed_places",
+   "file": "test_packed_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "old_place",
+   "file": "test_old_place.mjs",
+   "env": {}
+  },
+  {
+   "name": "line_ends",
+   "file": "test_line_ends.mjs",
+   "env": {}
+  },
+  {
+   "name": "doc21",
+   "file": "test_doc21.mjs",
+   "env": {}
+  },
+  {
+   "name": "mappaint",
+   "file": "test_mappaint.mjs",
+   "env": {}
+  },
+  {
+   "name": "city_rules",
+   "file": "test_city_rules.mjs",
+   "env": {}
+  },
+  {
+   "name": "city_sim",
+   "file": "test_city_sim.mjs",
+   "env": {}
+  },
+  {
+   "name": "sidespots",
+   "file": "test_sidespots.mjs",
+   "env": {}
+  }
+ ]
+}
