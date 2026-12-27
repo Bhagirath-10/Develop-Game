@@ -1,0 +1,242 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "bad_line",
+   "file": "test_bad_line.mjs",
+   "env": {}
+  },
+  {
+   "name": "camp_turn",
+   "file": "test_camp_turn.mjs",
+   "env": {}
+  },
+  {
+   "name": "city",
+   "file": "test_city.mjs",
+   "env": {
+    "X": "1"
+   }
+  },
+  {
+   "name": "elephant",
+   "file": "test_elephant.mjs",
+   "env": {}
+  },
+  {
+   "name": "face_light",
+   "file": "test_face_light.mjs",
+   "env": {}
+  },
+  {
+   "name": "faces_1",
+   "file": "test_faces.mjs",
+   "env": {
+    "SHARD": "1/3"
+   }
+  },
+  {
+   "name": "faces_2",
+   "file": "test_faces.mjs",
+   "env": {
+    "SHARD": "2/3"
+   }
+  },
+  {
+   "name": "faces_3",
+   "file": "test_faces.mjs",
+   "env": {
+    "SHARD": "3/3"
+   }
+  },
+  {
+   "name": "finger_games",
+   "file": "test_finger_games.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk_draws",
+   "file": "test_folk_draws.mjs",
+   "env": {
+    "STEPS": "0,1,2"
+   }
+  },
+  {
+   "name": "ground_pieces",
+   "file": "test_ground_pieces.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "heroes",
+   "file": "test_heroes.mjs",
+   "env": {}
+  },
+  {
+   "name": "leaves",
+   "file": "test_leaves.mjs",
+   "env": {}
+  },
+  {
+   "name": "menus",
+   "file": "test_menus.mjs",
+   "env": {}
+  },
+  {
+   "name": "multi_look",
+   "file": "test_multi_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "multi_ui",
+   "file": "test_multi_ui.mjs",
+   "env": {
+    "X": "1"
+   }
+  },
+  {
+   "name": "near_men",
+   "file": "test_near_men.mjs",
+   "env": {
+    "NEAR_HOURS": "10,17.6"
+   }
+  },
+  {
+   "name": "near_riders",
+   "file": "test_near_riders.mjs",
+   "env": {}
+  },
+  {
+   "name": "race_way",
+   "file": "test_race_way.mjs",
+   "env": {}
+  },
+  {
+   "name": "rider",
+   "file": "test_rider.mjs",
+   "env": {}
+  },
+  {
+   "name": "river_edges",
+   "file": "test_river_edges.mjs",
+   "env": {
+    "RIVER_PICS": "1"
+   }
+  },
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene_bodies",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "1",
+    "WHO": "1",
+    "NEXT": "14",
+    "SECS": "1500"
+   }
+  },
+  {
+   "name": "count_1",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "1/6"
+   }
+  },
+  {
+   "name": "count_2",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "2/6"
+   }
+  },
+  {
+   "name": "count_3",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "3/6"
+   }
+  },
+  {
+   "name": "count_4",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "4/6"
+   }
+  },
+  {
+   "name": "count_5",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "5/6"
+   }
+  },
+  {
+   "name": "count_6",
+   "file": "test_scene_count.mjs",
+   "env": {
+    "COUNT_SET": "plain",
+    "COUNT_PART": "6/6"
+   }
+  },
+  {
+   "name": "seen_speaker",
+   "file": "test_seen_speaker.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "tallies_live",
+   "file": "test_tallies_live.mjs",
+   "env": {}
+  },
+  {
+   "name": "touchwords",
+   "file": "test_touchwords.mjs",
+   "env": {}
+  },
+  {
+   "name": "town_roads",
+   "file": "test_town_roads.mjs",
+   "env": {
+    "TOWN_PARTS": "line"
+   }
+  },
+  {
+   "name": "war_camps",
+   "file": "test_war_camps.mjs",
+   "env": {
+    "PICS": "1"
+   }
+  },
+  {
+   "name": "white_horse",
+   "file": "test_white_horse.mjs",
+   "env": {}
+  },
+  {
+   "name": "wild",
+   "file": "test_wild.mjs",
+   "env": {}
+  },
+  {
+   "name": "lens_free",
+   "file": "test_lens_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "mercy",
+   "file": "test_mercy.mjs",
+   "env": {}
+  }
+ ]
+}
