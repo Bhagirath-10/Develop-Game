@@ -146,7 +146,7 @@ if (!OFF && !RACES) {
 // the hermitage Bhima's chariot stood before two metres of it for ten minutes, 18 m from the place (the look said straight on, every step said no).
 // Into a river nobody goes this way, and the watch and the foes stay on their bank before a strip as well
 if (!OFF && !RACES) {
-  const ford = spec.spots.find((q) => q[3] === 'loc_ganga_hermitage_ford'), F = { x: ford[0], y: ford[1] }, wet = (k) => fn.height(k.x, k.y) < 0.65 - 1.1; towns.places.clear();
+  const d2x = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ford = spec.spots.find((q) => q[3] === 'loc_ganga_hermitage_ford'), F = { x: ford[0], y: ford[1] }, wet = (k) => fn.height(k.x, k.y) < 0.65 - 1.1; towns.places.clear();
   const go = (g, a, F, speed, o = {}, thing = false, secs = 90) => { const n = person(g, a, { task: 'walk_to', ...o }), to = g.onGround(g.kmToF0(F)); if (thing) { g.npcs.delete(n.id); g.props.set(n.id, n); delete n.rig; n.kind = 'prop'; n.model = 'ox_cart'; } let t = 0, off = 0; for (; t < secs && n.pos.distanceTo(to) > 2; t += DT) { g.sys.ways.tick(DT); g.sys.step(n, to, DT, speed, 0); if (wet(g.f0ToKm(n.pos))) off += DT; } return { t, left: n.pos.distanceTo(to), wet: off }; };
   const near = (a, f) => { const g = game(); setHero(g, a, 1.2); g.sys.ways.seen = g.sys.ways.nearlySeen = () => true; if (f) f(g); return g; }, far = () => { const g = game(); setHero(g, { x: F.x + 3, y: F.y }, 0); return g; };
   const out = { car: [], cart: [], man: [], foe: [] }; let strips = 0;
@@ -164,6 +164,12 @@ if (!OFF && !RACES) {
   // the last guard: he who leads and is held by something nobody foresaw (here every step is taken back) is set on along his way after 45 s
   const held = (lead) => { const a = { x: F.x + 0.01, y: F.y + 0.06 }, b = { x: F.x + 0.01, y: F.y + 0.02 }, g = near(a); g.sys.headway = { spot: (n, goal) => g.sys.ways.past(n, goal, 0, () => true), watch: () => false, tick: 1 }; const p = person(g, a, lead ? { lead: { goal: b, speed: 1.35 } } : { task: 'walk_to' }), at = p.pos.clone(), to = g.onGround(g.kmToF0(b)); g.moveToward = () => false; g.sys.ways.clear = () => true; let t = 0; const put = g.sys.ways.put.bind(g.sys.ways); g.sys.ways.put = (n, q, s, v, dx, dz) => { if (v === 0) put(n, q, s, v, dx, dz); }; for (; t < 70 && p.pos.distanceTo(at) < 2.5; t += DT) { g.sys.ways.tick(DT); g.sys.ways.walk(p, to, DT, 1.35, 0); } return Math.round(t); };
   check('one who leads and gets no nearer for 45 s is set some metres on along his way', held(true) >= 44 && held(true) <= 56, { after_s: held(true) });
+  // the covered carts of the women stood 98 m behind him for 15 minutes in a yard with no way out (the way he was told went through its wall):
+  // they come beside him; and who keeps up with one who walks on is never set anywhere
+  const s = places.find((q) => q.walled), at2 = (m) => game().sys.ways.walls.free({ x: s.x + (s.wallS * 1000 + m) / 1000, y: s.y + s.wallS * 0.35 }); open(s); const inn = at2(-9), out2 = at2(60); const follows = (walks) => { const g = game(), W = g.sys.ways, from = walks ? { x: out2.x + 0.004, y: out2.y } : inn; setHero(g, out2, 0); g.sys.headway = { spot: (n, goal) => W.past(n, goal, 0, () => true), watch: () => false, tick: 1 }; W.seen = W.nearlySeen = (p) => !!p && d2x(p, g.heroF0()) > 14;
+    const n = person(g, from, { escort: 'home' }); g.npcs.delete(n.id); g.props.set(n.id, n); delete n.rig; n.kind = 'prop'; n.model = 'ox_cart'; if (!walks) W.planner.plan = function* (f, t) { return { ok: true, more: false, loose: true, path: [f, t], end: t }; };
+    let t = 0, x = out2.x; const jumps = () => W.counts.led || 0; for (; t < 100 && (walks || !jumps()); t += DT) { if (walks) { x += 1.3 * DT / 1000; setHero(g, { x, y: out2.y }, Math.PI / 2); } W.tick(DT); W.follow(n, g.heroF0(), DT, 4, 1.5); } return { t: Math.round(t), jumps: jumps(), from_him_m: Math.round(d2x(n.pos, g.heroF0())) }; };
+  const shut = follows(false), keeps = follows(true); check('an escorted cart with no way out is beside the player after 45 s; one that keeps up is never moved', shut.jumps === 1 && shut.t >= 44 && shut.t <= 50 && shut.from_him_m < 15 && keeps.jumps === 0 && keeps.from_him_m < 15, { shut, keeps });
 }
 // ---------------------------------------------------------------- 6. the rivals of the races on the land: the whole car, 5.5 m by 1.6 m
 if (!OFF) {

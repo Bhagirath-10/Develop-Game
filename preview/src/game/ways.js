@@ -18,7 +18,7 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
-const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5;          // so wide a strip of deep water is waded; one who leads and is not 5 m nearer to his place in 45 s is moved on
+const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5, LEAD_R = 12;          // so wide a strip of deep water is waded; when one who leads or is escorted and gets nowhere is moved on
 const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
@@ -135,6 +135,7 @@ export class Ways {
   // ------------------------------------------------------------------ one step.  true: moved (or he waits) here
   walk(n, goal, dt, speed, stopAt = 0) {
     const g = this.g, sys = g.sys, prop = sys.isProp(n); if (!this.on || !(dt > 0) || (prop && AFLOAT.test(`${n.localId || ''} ${n.id || ''} ${n.model || ''}`))) return false;
+    if ((n.lead || n.escort) && speed >= 0.3 && d2(n.pos, goal) > stopAt + 1 && this.leads(n, dt, goal)) return true;
     const c = this.turn(n, n.pos, goal, dt), w = n.way; if (!c) { n.speed = 0; if (w.asked && !w.none && !prop && !w.swim) this.lean(n, goal, dt, speed); if (!w.at) this.headway(n, dt, w.none || w.asked ? 0 : speed, goal); return true; }
     let dx = c.x - n.pos.x, dz = c.z - n.pos.z, len = Math.hypot(dx, dz); const go = len - (c === goal ? stopAt : 0); if (go <= 1e-3) return true;
     let s = Math.min(go, speed * dt); if (!(s > 0)) return true; dx /= len; dz /= len;
@@ -168,18 +169,20 @@ export class Ways {
   put(n, to, swims, speed, dx, dz) { const g = this.g, sys = g.sys, at = g.onGround(to); sys.moveThing(n, (swims || n.escort) && !sys.isProp(n) && sys.afloat ? sys.afloat(at) : at); n.speed = speed; n.walkDir = new THREE.Vector3(dx, 0, dz); }
   inWater(p) { const k = this.km(p); if (p.y < DEEP_Y) return true; return this.walls.wet(k.x, k.y); }
   headway(n, dt, speed, goal) {
-    if (n.lead && speed >= 0.3 && this.leads(n, dt, goal)) return;
     const w = n.way, A = w.anchor; if (!A || d2(A, n.pos) > 1.2) { w.anchor = { x: n.pos.x, z: n.pos.z, t: 0, k: 0 }; return; } if (speed < 0.3) return; A.t += dt;
     if (A.t > STUCK_S && A.k === 0) { A.k = 1; w.path = null; w.straight = false; w.none = false; if (!w.asked) this.ask(n, n.pos, goal, w.swim); }
     else if (A.t > STUCK_S + 2 && A.k === 1) { A.k = 2; this.aside(n, goal); }
     else if (A.t > STUCK_S + 5) { if (!this.moveOn(n, goal)) { A.t = STUCK_S - 2; A.k = 0; } }
   }
-  // the last guard for one whom the player follows and whose arrival ends the goal: whatever holds him, he is set some metres on along his
-  // own way, to a free spot (the steps aside above begin the count of STUCK_S anew each time)
+  // the last guard for one the goal waits for, who leads the player or is escorted by him: whatever holds him, he is set some metres on
+  // along his own way to a free spot, or beside the player he goes with.  (The steps aside above begin the count of STUCK_S anew each
+  // time.  Not nearer by LEAD_M, and still within LEAD_R of one spot: who goes behind a player who walks on is never nearer)
   leads(n, dt, goal) {
-    const L = n.lead, d = d2(n.pos, goal); if (L.near === undefined || d < L.near - LEAD_M) { L.near = d; L.still = 0; return false; } L.still += dt; if (L.still < LEAD_S) return false; L.still = LEAD_S - 10;
-    const w = n.way, hw = this.g.sys.headway; if (!w || !hw) return false; const had = w.swim; w.swim = true; const at = hw.spot(n, goal, 0); w.swim = had; if (!at) return false;
-    this.put(n, at, false, 0, 0, 1); n.way = null; this.counts.led = (this.counts.led || 0) + 1; return true;
+    const L = n.lead || (n.guard || (n.guard = {})), d = d2(n.pos, goal);
+    if (L.near === undefined || d < L.near - LEAD_M || d2(L.at, n.pos) > LEAD_R) { L.near = d; L.at = { x: n.pos.x, z: n.pos.z }; L.still = 0; return false; }
+    L.still += dt; if (L.still < LEAD_S) return false; L.still = LEAD_S - 10; const w = n.way, hw = this.g.sys.headway; if (!w || w.at || !hw) return false;
+    const had = w.swim; w.swim = true; const at = hw.spot(n, goal, 0); w.swim = had; if (at) { this.put(n, at, false, 0, 0, 1); n.way = null; } else if (n.lead || !this.rejoin(n, goal, 3)) return false;
+    L.near = undefined; this.counts.led = (this.counts.led || 0) + 1; return true;
   }
   aside(n, goal) {
     const w = n.way, a0 = Math.atan2(goal.x - n.pos.x, goal.z - n.pos.z), left = Math.random() < 0.5 ? 1 : -1;
