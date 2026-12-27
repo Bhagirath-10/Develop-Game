@@ -1,0 +1,29 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission"
+   }
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  },
+  {
+   "name": "multi",
+   "file": "test_multi.mjs",
+   "env": {}
+  },
+  {
+   "name": "tallies_live",
+   "file": "test_tallies_live.mjs",
+   "env": {}
+  }
+ ]
+}
