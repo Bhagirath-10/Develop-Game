@@ -56,6 +56,7 @@ import { darken } from './dark.js';
 import { ComingGround } from './coming_ground.js';      // what will stand on a piece of the map that is not in yet
 import { content } from '../ui/content.js';
 import { besideFire } from './fire_round.js';      // nobody walks into a camp fire
+import { partSkipped, keepFood } from './skipped.js';      // "Skip this part", also after his death
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -150,6 +151,7 @@ export class MissionWorld {
     b.on('MinigameRequested', (e) => { if (e.minigame !== 'archery') this.startMinigame(e); });
     b.on('MissionEnded', () => this.reset());
     b.on('MissionRetry', () => { this.reset(true); this.heroHp = 100; });
+    b.on('MissionSkipped', (e) => { this.reset(true); this.heroHp = 100; partSkipped(this, e.stageId); }); keepFood(this);
     b.on('StageStarted', () => { this.heroHp = Math.max(this.heroHp, 60); });
   }
   // the open board (approaches, crew, hero switch): one at a time, in the order the objectives started

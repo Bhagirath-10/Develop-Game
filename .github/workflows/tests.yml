@@ -107,6 +107,7 @@ jobs:
           node test_held_team.mjs
           node test_places.mjs
           node test_beside.mjs
+          node test_skip_part.mjs
           node test_army_dry.mjs
           node test_scene_men.mjs
           node test_fight_on_foot.mjs

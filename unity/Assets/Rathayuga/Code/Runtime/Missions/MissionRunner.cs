@@ -439,9 +439,11 @@ namespace Rathayuga.Missions
                     _warnLeft.Remove(key);
                     continue;
                 }
+                // The player's own death counts like a fail of the stage: after enough of them Skip is offered.
+                bool never = global && (string)f.When?["type"] != "player_dead";
                 if (f.WarnFirst == null)
                 {
-                    FailMission(f.Id, Ctx.Text(f.Reason), global);
+                    FailMission(f.Id, Ctx.Text(f.Reason), never);
                     return true;
                 }
                 if (!_warnLeft.TryGetValue(key, out double left))
@@ -453,7 +455,7 @@ namespace Rathayuga.Missions
                 left -= dt;
                 if (left <= 0)
                 {
-                    FailMission(f.Id, Ctx.Text(f.Reason), global);
+                    FailMission(f.Id, Ctx.Text(f.Reason), never);
                     return true;
                 }
                 _warnLeft[key] = left;
@@ -499,7 +501,8 @@ namespace Rathayuga.Missions
         }
 
         // Skip is offered after skip_after_fails fails at the same checkpoint, never for a global
-        // fail (death, leaving, hurting someone), and never over a story-critical choice.
+        // fail (leaving, hurting someone; the player's own death is not one: CheckFailList), and
+        // never over a story-critical choice.
         private bool ComputeCanSkip(MissionCtx ctx, int fails)
         {
             int need = ctx.Def.Retry.SkipAfterFails;
@@ -588,6 +591,8 @@ namespace Rathayuga.Missions
             State = MissionState.Stage;
             CanSkip = false;
             _warnLeft.Clear();
+            Ctx.PlayerDead = false;
+            Ctx.ClocksForSkip();
             BeginExit();
             if (_queue.Idle && !LastScene(0)) GoNext();
             return true;

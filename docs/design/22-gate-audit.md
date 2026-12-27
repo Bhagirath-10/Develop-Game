@@ -154,7 +154,7 @@ What the check for bodies in bodies still found in whole missions, one by one:
 | D8 | Skipping the drive does not work | fixed and checked | openworld (24 Dec) **x** | – |  |
 | D9 | Too far from the one he follows: failed without a word | fixed and checked | openworld (24 Dec) **x** | – |  |
 | D10 | Fails with no reason given | safe, with a check | by_reading (25 Dec) | – | 877 ways to fail, each with a reason in English and Hindi |
-| D11 | A difficulty spike stops the story | safe, with a check | by_reading (25 Dec) | – | the reading was wrong for one: ch10_the_road_to_exile had no Skip; it has it now after two fails, but not over the great choice |
+| D11 | A difficulty spike stops the story | safe, with a check | by_reading (25 Dec) | – | the reading was wrong twice. ch10_the_road_to_exile had no Skip; it has it now after two fails, but not over the great choice. And nobody was offered Skip after his own death (172 of the 206 missions that promise it after two fails), so a fight that is too hard stopped the story; since 27 Dec two deaths at a checkpoint count like two other fails (checked: preview/test_skip_part.mjs, every stage of the 206) |
 | D12 | A partner decides if you win (Big Smoke's aim) | safe, with a check | by_reading (25 Dec) | – | see B2: a friend's blow counts for nothing |
 | D13 | The mission's vehicle is not where he is | fixed and checked | openworld (24 Dec) **x** | – | two guards do the same work; the check fails only when both are out |
 | D14 | Back from a save or Retry the horse he rode is gone | fixed and checked | saves (25 Dec) | – |  |
