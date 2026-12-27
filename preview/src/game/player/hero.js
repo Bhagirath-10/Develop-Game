@@ -483,7 +483,7 @@ export class HeroControl {
       if (P('p:7') && ctx === 'melee') mel.heavy();
       if (P('t:heavy')) { mel.log.push('heavy_tap'); mel.queued = false; if (mel.canAct()) mel.heavy(); else mel.queuedHeavy = true; }      // Tap, not hold: a double tap of Strike (controls.js)
       if (ctx === 'melee') {
-        mel.setBlock(D('m:2') || D('p:4') || D('t:block')); if (inp.device === 'touch' && mel.lock && aimAssist()) mel.guardTurn();
+        mel.setBlock(D('m:2') || D('p:4') || D('t:block')); mel.guardTurn(inp.device === 'touch' && !!mel.lock && !!aimAssist());
         if (P('k:Space') || P('p:1') || P('t:dodge') || this.ui.swipe) { const dir = Math.hypot(f, r) > 0.2 ? this.moveDir(f, r) : (this.ui.swipe ? this.ui.swipeDir() : V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw))); mel.startDodge(dir); }
         if ((P('k:KeyF') && kickMode) || (P('p:3') && kickMode) || P('t:kick')) mel.kick();
       } else mel.setBlock(false);
