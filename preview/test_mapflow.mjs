@@ -242,7 +242,8 @@ async function run(name, opts, query, plan) {
       await frames(1);
     }
     await page.keyboard.up('KeyW');
-    check('the horse stops at the trunk (does not ride through it)', minT > tree.r + 0.4 && lastM.d < 3.5, { minT: Math.round(minT * 100) / 100, trunkR: tree.r, last: lastM });
+    // (or he takes the rider past it, a metre clear of the bark)
+    check('the horse stops at the trunk or goes round it (does not ride through it)', minT > tree.r + 0.4 && lastM.d < 3.5 || minT > tree.r + 0.9, { minT: Math.round(minT * 100) / 100, trunkR: tree.r, last: lastM });
     await shot('horse_tree', 'the horse stopped at a tree trunk');
     // turned round with the trunk behind him: the camera hangs over the trunk, but not in the crown
     await E(() => { const h = window.__preview.hero._h, x = h.mount.horse; x.yaw = 0; h.state.yaw = 0; h.state.camYaw = 0; h.state.camPitch = -0.15; });

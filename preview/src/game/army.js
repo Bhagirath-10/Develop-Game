@@ -769,6 +769,7 @@ export class Army {
       const head = g.sceneOf(f.p).add(V(0, f.k === 'banner' ? 3 : 1.2, 0));
       if (d < 400 && fr.containsPoint(head)) { inPic[f.k] = (inPic[f.k] || 0) + 1; if (f.k === 'foot' || f.k === 'near') nearest = Math.min(nearest ?? 1e9, d); }
       if (d < 3) close.push({ k: f.k, d: +d.toFixed(1) });
+      if (g.cine && f.k === 'foot' && flat(f.p).distanceTo(flat(camF0)) < 9) continue;          // (not drawn in a scene: army_look.js uFootM)
       seg.closestPointToPoint(V(f.p.x, 0, f.p.z), true, cp);
       if (cp.distanceTo(V(f.p.x, 0, f.p.z)) < (f.k === 'banner' ? 0.6 : 0.5) && d > 0.6 && flat(f.p).distanceTo(flat(camF0)) > 0.3) between.push({ k: f.k, d: +d.toFixed(1) });
     }
