@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch11_the_kings_regr",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch11_the_kings_regret/roof_chase,ch08_the_elephant_king/hold_the_line,ch08_the_western_march/the_gate_fight,ch07_prep_hill_paths/leopard,ch03_march_of_the_levy/signal_seen,ch01_ekalavya/the_boar,ch11_kirmiras_road_p/hold_the_carts"
+   }
+  }
+ ]
+}
