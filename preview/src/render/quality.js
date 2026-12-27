@@ -14,18 +14,18 @@
 //           weak phone GPUs get the tier's low step (PHONE_STEPS below)
 //
 // ?q=phone|low|medium|high picks one; without it (or ?q=auto) the page starts at high (phone on phones and tablets,
-// low with software WebGL) and steps down while the frame rate stays under 24 FPS; the phone tier steps up to low
-// only when the phone is clearly fast (60 frames a second without the 30 cap), and never again once it came back.
+// low with software WebGL) and steps down while the frame rate stays under 24 FPS; a phone never steps up (FpsGovernor).
 export const TIERS = {
   phone: {
     name: 'phone', phone: true, pixelRatio: 1.5, targetWidth: 1120, minScale: 0.72, fpsCap: 30, cascades: 0, sunShadow: { map: 1024, box: 26, every: 2 },
     shadowMap: 1024, shadowFar: 0, ao: false, aoHalf: true, bloom: false, smaa: false, dof: false,
-    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearAnimals: 5,
+    grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearGoods: 60, nearAnimals: 5,
     viewDist: 520,
   },
   low: {
-    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 1024, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
+    name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 2048 /* (15 cm a point at 1024: wider than an ankle, the shadow began beside the feet) */, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
     dof: false, grass: { radius: 18, cell: 1.4 }, motes: 0, footDust: true, nearTrees: 60, nearProps: 60, nearAnimals: 8,
+    viewDist: 900, crowdShadows: 22,      // (with the phone's lighter building of the world and the people, RQ.light: whole tiles of desktop trees and town were 7 million triangles a frame)
   },
   medium: {
     name: 'medium', pixelRatio: 1.25, cascades: 2, shadowMap: 1024, shadowFar: 140, ao: true, aoHalf: true, bloom: true, smaa: true,
@@ -53,11 +53,11 @@ export const PHONE_STEPS = [
   { step: 0, stepName: 'phone' },
   {
     step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearAnimals: 3, crowd: 'low',
+    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearGoods: 60, nearAnimals: 3, crowd: 'low',
   },
   {
     step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, targetWidth: 860, minScale: 0.6, motes: 0, groundDetail: 'min',
-    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearAnimals: 1, crowd: 'lite',
+    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearGoods: 60, nearAnimals: 1, crowd: 'lite',
   },
 ];
 export const MAX_STEP = PHONE_STEPS.length - 1;
@@ -105,7 +105,7 @@ export function gpuStep(gpu, params, memory) {
 // lighter versions (simple far trees, standard instead of physical cloth, ground and town in pieces that can be left
 // out, people culled and animated less often).  A later change of tier keeps what was loaded; the pieces are shown or
 // hidden by the tier (world.js setPhone).
-export const RQ = { phone: false, aniso: 8, low: false, lite: false };   // low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
+export const RQ = { phone: false, light: false, aniso: 8, low: false, lite: false };   // light: the phone or the low tier at the start (the world in pieces, a lighter far body for each person); low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
 
 export const isPhoneAgent = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') ||
   (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);     // iPadOS reports a Mac
@@ -141,33 +141,22 @@ export function pickTier(renderer, params) {
 }
 
 // Watches the frame rate and asks for a lower tier while it stays low (auto mode only).  It does not step back up,
-// so it does not flip between two tiers, with one exception: the phone tier asks for low once when a probe without the
-// 30 frames cap (probe(): a few seconds after play starts) shows the phone keeps 57+ frames a second; if low then comes
-// back down, it stays at phone.
+// so it does not flip between two tiers.  A phone stays at the phone tier, however fast it is: until 26 Dec 2026 one that
+// kept 57 frames a second without the cap was lifted to low for good, and there one scene is 2.1 million triangles in
+// 235 draws (the phone tier's limit: 495,000 in 99), with no frame cap, no smaller drawing size and no step down by heat.
 export class FpsGovernor {
-  constructor(onChange) { this.onChange = onChange; this.reset(); this.cameDown = new Set(); this.probe = null; this.probed = false; }
-  reset() { this.t = 0; this.frames = 0; this.cool = 3; this.playT = 0; }
+  constructor(onChange) { this.onChange = onChange; this.reset(); }
+  reset() { this.t = 0; this.frames = 0; this.cool = 3; }
   // dt: seconds of this frame (between frames really drawn); tier: the current tier name
   update(dt, tier) {
     if (dt > 1) return;                           // a hitch (tab in the background, shader compile): not a frame rate
-    this.t += dt; this.frames++; this.playT += dt;
-    if (this.probe) {                             // the phone's probe without the cap
-      const p = this.probe; p.t += dt; p.n++;
-      if (p.t >= 3) {
-        const fps = p.n / p.t; this.probe = null; this.probeFps = fps;
-        if (fps >= 57 && tier === 'phone' && !this.cameDown.has('phone')) { this.cool = 4; this.t = 0; this.frames = 0; this.onChange('low', fps, 'up'); }
-      }
-      return;
-    }
+    this.t += dt; this.frames++;
     if (this.cool > 0) { this.cool -= dt; if (this.cool <= 0) { this.t = 0; this.frames = 0; } return; }
-    if (tier === 'phone' && !this.probed && this.playT > 8) { this.probed = true; this.probe = { t: 0, n: 0 }; return; }
     if (this.t < 4) return;
     const fps = this.frames / this.t; this.t = 0; this.frames = 0;
     const i = ORDER.indexOf(tier);
-    if (fps < 24 && i > 0) { this.cool = 4; this.cameDown.add(ORDER[i - 1]); this.onChange(ORDER[i - 1], fps, 'down'); }
+    if (fps < 24 && i > 0) { this.cool = 4; this.onChange(ORDER[i - 1], fps); }
   }
-  // true while the probe runs (the frame cap is off)
-  probing() { return !!this.probe; }
 }
 
 // Dynamic resolution of the phone tier: the drawing size goes down a step while frames come slower than the cap
