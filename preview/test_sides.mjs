@@ -222,7 +222,11 @@ async function missions(P) {
         await frames(3); if (!left) break;
       }
     } else {
-      await E((npc) => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => x.npcId === npc && !x.gone); if (n) g.placeHero(n.pos.clone().add({ x: 0.8, y: 0, z: 0 })); }, who.npc);
+      // (he is not caught in his first metres: the hero stays at his heels, as a player does)
+      for (let i = 0; i < 12; i++) {
+        await E((npc) => { const g = window.__preview.game._game; const n = [...g.npcs.values()].find((x) => x.npcId === npc && !x.gone); if (n) g.placeHero(n.pos.clone().add({ x: 0.8, y: 0, z: 0 })); }, who.npc);
+        await frames(3); if (await E((st) => { const r = window.__preview.game._game.runner; return !r.ctx || r.ctx.stageId !== st; }, stage)) break;
+      }
     }
     m = await waitM(`${id}: the twist done, the mission goes on (${nextStage})`, (x) => (nextStage === 'pass' ? (x.state !== 'stage' || x.stage !== stage) : x.stage === nextStage));
     if (m) check(`${id}: ${stage} finished ${how === 'down' ? 'by putting them down' : 'by the catch'}, on to ${nextStage}`, true);

@@ -85,6 +85,9 @@ try {
   s = await until('at midday he is in the market lane', T, (x) => x.spot === 'loc_market_lane');
   await tales('goTo');
   s = await until('found at the market lane', T, (x) => x.person && x.offered);
+  // (a stall of the full town may leave him at the very edge of the talk, 3.2 m: one step nearer, as a player goes)
+  await E(() => { const g = window.__preview.game._game, p = g.tales.person.pos, h = g.heroF0(), d = Math.hypot(h.x - p.x, h.z - p.z); if (d > 2.4) g.placeHero(g.onGround(h.clone().lerp(p, 1 - 2.2 / d)), Math.atan2(p.x - h.x, p.z - h.z)); }); await frames(3);
+  s = await until('he can still be heard from there', T, (x) => x.person && x.offered);
 
   // ---------------------------------------------------------------- a tale told by E, line by line
   step('a tale');
