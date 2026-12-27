@@ -38,6 +38,8 @@ import numpy as np
 # city.py imports bpy and bmesh at the top, but the builders we call only do maths.  Give it empty stand-ins.
 for _name in ('bpy', 'bmesh'):
     if _name not in sys.modules: sys.modules[_name] = types.ModuleType(_name)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hide_skin             # the skin under a blouse is left out of the page's copy
 import tile_build as TB      # pure-Python parts only (Blender is imported inside its build())
 import tile_export as TX
 import city
@@ -70,7 +72,7 @@ TEXTURE = {'mud': ('plaster', 2.2), 'lime': ('plaster', 2.8), 'ochre': ('plaster
            'timber': ('wood', 1.1), 'thatch': ('straw', 1.6), 'road': ('sand', 4.8), 'yard': ('sand', 3.7), 'sand': ('sand', 5.2),
            'street': ('sand', 3.0), 'earthwork': ('sand', 2.5), 'cloth': ('wool', 0.15), 'crop': ('sand', 6.0)}
 WATER = ('river', 'water', 'moat')
-TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand_albedo.jpg', 'wool': 'wool_albedo.jpg', 'straw': 'WoodFloor050_Color.jpg'}
+TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand.jpg', 'wool': 'wool.jpg', 'straw': 'WoodFloor050_Color.jpg'}
 
 def palette_colour(mat, t):
     P = PALETTES.get(mat, [(0.3, 0.3, 0.3)])
@@ -415,6 +417,8 @@ def short_name(name):
 def main():
     t0 = time.time(); W = TB.load_world()
     roster = {c['id']: c for c in json.load(open(os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))['characters']}
+    bodies = os.path.join(REPO, 'game', 'characters', 'bodies.json')             # the ordinary people (crowd, soldiers, workers)
+    if os.path.exists(bodies): roster.update({c['id']: c for c in json.load(open(bodies, encoding='utf-8'))['bodies']})
     only = [a for a in sys.argv[1:] if a.startswith('t_')]
     os.makedirs(ASSETS, exist_ok=True); make_textures(); trees = export_trees(); pbr_tex = copy_pbr_textures()
     tiles = []
@@ -452,12 +456,13 @@ def main():
     for cid in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
         glb = os.path.join(cdir, cid, cid + '.glb')
         if not os.path.exists(glb): continue
-        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True); shutil.copy(glb, dst)
+        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True)
+        cut, gone, _ = hide_skin.hide(open(glb, 'rb').read()); open(os.path.join(dst, cid + '.glb'), 'wb').write(cut)
         c = roster.get(cid, {}); por = os.path.join(cdir, cid, cid + '_portrait.jpg')
         if os.path.exists(por): shutil.copy(por, dst)
         chars.append(dict(id=cid, name=c.get('name', cid), short=short_name(c.get('name', cid)), sex=c.get('sex'), height_cm=c.get('height_cm'),
                           glb='chars/%s/%s.glb' % (cid, cid), colours=char_colours(c) if c else {}, portrait=('chars/%s/%s_portrait.jpg' % (cid, cid)) if os.path.exists(por) else None,
-                          mb=round(os.path.getsize(glb) / 1e6, 1)))
+                          skin_left_out=gone, mb=round(os.path.getsize(glb) / 1e6, 1)))
     # start: the school of arms (doc 14 C1) if its tile is built, else the middle of the first tile
     start = None
     for r in W.get('regions', []):
