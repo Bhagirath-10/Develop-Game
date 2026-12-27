@@ -1,0 +1,691 @@
+{
+ "parts": [
+  "mission",
+  "vasanti",
+  "inside",
+  "wheel",
+  "saves",
+  "others",
+  "far",
+  "looks",
+  "close",
+  "measure"
+ ],
+ "size": [
+  800,
+  360
+ ],
+ "lang": "en",
+ "checks": [
+  {
+   "what": "a new game: the Sainik, alone",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "body": "p_sainik",
+    "unlocked": [
+     "p_sainik"
+    ]
+   }
+  },
+  {
+   "what": "ch02_race_for_anga starts: Bhanu at once, his own purse and bag",
+   "ok": true,
+   "detail": {
+    "money": 1,
+    "items": {
+     "item_meal_odana": 2,
+     "item_apupa": 2,
+     "item_saktu": 1,
+     "item_fruit_jujube": 3,
+     "item_water_skin": 1,
+     "item_herb_paste": 1,
+     "item_honey": 1,
+     "item_fodder_green": 2,
+     "item_drivers_goad": 1
+    },
+    "dharma": 0
+   }
+  },
+  {
+   "what": "the camera goes up, the HUD steps aside",
+   "ok": true,
+   "detail": {
+    "flying": "up",
+    "card": "Bhanu\nYou are Bhanu of Anga, a charioteer who grew up beside Karna.\nHorses and chariots obey him. Focus slows time in the saddle."
+   }
+  },
+  {
+   "what": "his body, his goad and dagger",
+   "ok": true,
+   "detail": {
+    "body": "p_bhanu",
+    "height": 1.78,
+    "attached": {
+     "belt_dagger": "dagger",
+     "belt_goad": "goad"
+    }
+   }
+  },
+  {
+   "what": "the change is logged",
+   "ok": true,
+   "detail": [
+    {
+     "id": "p_bhanu",
+     "ms": 13063,
+     "top": 5541,
+     "ready": 6338,
+     "down": 9450,
+     "read": 6316,
+     "km": 0
+    }
+   ]
+  },
+  {
+   "what": "lines of the hero are his; the loadout is with him",
+   "ok": true,
+   "detail": {
+    "hero": "Bhanu",
+    "goad": 1,
+    "acting": "p_bhanu"
+   }
+  },
+  {
+   "what": "Retry: still Bhanu, with what he had at the checkpoint",
+   "ok": true,
+   "detail": {
+    "active": "p_bhanu",
+    "money": 1
+   }
+  },
+  {
+   "what": "the mission left: he goes on as Bhanu; the Sainik's things wait",
+   "ok": true,
+   "detail": {
+    "rec": {
+     "money": 5.5,
+     "dharma": 7
+    }
+   }
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 104,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "a Vasanti mission of chapter 4",
+   "ok": true,
+   "detail": {
+    "body": "p_vasanti",
+    "height": 1.632,
+    "card": "Vasanti\nYou are Vasanti, a maid of the queens, and Vidura's secret eyes.\nFew notice her. Come from behind and take a man down."
+   }
+  },
+  {
+   "what": "her hands are quicker, she is seen from less far",
+   "ok": true,
+   "detail": {
+    "hit": 0.9,
+    "hurt": 1.1,
+    "choke": 1.2,
+    "seen": 0.75,
+    "noise": 0.75,
+    "horseTire": 1,
+    "horseTurn": 1,
+    "carTurn": 1,
+    "focus": false,
+    "seeM": 33.75,
+    "turnK": 1
+   }
+  },
+  {
+   "what": "Restart: still Vasanti",
+   "ok": true
+  },
+  {
+   "what": "Bhanu stands there as a person",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc19",
+     "npc": "npc_p_bhanu",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": true,
+     "d": 3938.5
+    }
+   ]
+  },
+  {
+   "what": "the prompt asks for him",
+   "ok": true,
+   "detail": "Play: Bhanu"
+  },
+  {
+   "what": "now he is Bhanu, and Bhanu does not stand there twice",
+   "ok": true,
+   "detail": [
+    {
+     "id": "npc19",
+     "npc": "npc_p_bhanu",
+     "asHero": true,
+     "gone": true,
+     "shown": false,
+     "rig": true,
+     "d": 0
+    },
+    {
+     "id": "hero_other_p_sainik",
+     "npc": "npc_p_sainik",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": true,
+     "d": 3938.6
+    }
+   ]
+  },
+  {
+   "what": "Retry goes back to the checkpoint's hero",
+   "ok": true,
+   "detail": {
+    "cp": {
+     "active": "p_bhanu",
+     "ids": [
+      "p_sainik",
+      "p_bhanu",
+      "p_vasanti"
+     ]
+    },
+    "active": "p_bhanu"
+   }
+  },
+  {
+   "what": "never two of him, never none",
+   "ok": true,
+   "detail": {
+    "frames": 560,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "the hero button is there",
+   "ok": true
+  },
+  {
+   "what": "three heroes on it, each with a place",
+   "ok": true,
+   "detail": [
+    "Sainik: Now",
+    "Bhanu: Where you left off",
+    "Vasanti: Where you left off"
+   ]
+  },
+  {
+   "what": "Bhanu, at his place",
+   "ok": true,
+   "detail": {
+    "km": 3.939,
+    "times": {
+     "id": "p_bhanu",
+     "ms": 7479,
+     "top": 3433,
+     "ready": 3452,
+     "down": 6240,
+     "read": 13,
+     "km": 3.939
+    },
+    "jump": 0.5
+   }
+  },
+  {
+   "what": "the Sainik again: where he was left, with his purse and wounds",
+   "ok": true,
+   "detail": {
+    "money": 3.25,
+    "hp": 70.71976000000001,
+    "m": 0
+   }
+  },
+  {
+   "what": "the time runs at a fifth under the wheel",
+   "ok": true,
+   "detail": 0.2
+  },
+  {
+   "what": "not while wanted, on a horse, in a room, before she is met",
+   "ok": true,
+   "detail": {
+    "heat": "danger",
+    "went": false,
+    "horse": "get_off",
+    "early": "not_met",
+    "room": "not_in_room"
+   }
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 1279,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "a change of hero, a house close behind him",
+   "ok": true,
+   "detail": {
+    "dark": false,
+    "clear": true,
+    "m": 3.7
+   }
+  },
+  {
+   "what": "a change of hero, under the thatch of its veranda",
+   "ok": true,
+   "detail": {
+    "dark": true,
+    "clear": true,
+    "m": 0.6
+   }
+  },
+  {
+   "what": "each save names its hero",
+   "ok": true,
+   "detail": [
+    [
+     "auto_1",
+     "p_bhanu"
+    ],
+    [
+     "auto_2",
+     "p_bhanu"
+    ],
+    [
+     "auto_3",
+     "p_sainik"
+    ],
+    [
+     "manual_01",
+     "p_bhanu"
+    ],
+    [
+     "manual_02",
+     "p_vasanti"
+    ],
+    [
+     "manual_03",
+     "p_sainik"
+    ]
+   ]
+  },
+  {
+   "what": "manual_02: loads on p_vasanti with what is his",
+   "ok": true,
+   "detail": {
+    "active": "p_vasanti",
+    "body": "p_vasanti",
+    "money": 13,
+    "recs": [
+     "p_sainik",
+     "p_bhanu"
+    ],
+    "dharma": 3
+   }
+  },
+  {
+   "what": "manual_01: loads on p_bhanu with what is his",
+   "ok": true,
+   "detail": {
+    "active": "p_bhanu",
+    "body": "p_bhanu",
+    "money": 12.5,
+    "recs": [
+     "p_sainik",
+     "p_vasanti"
+    ],
+    "dharma": 2
+   }
+  },
+  {
+   "what": "manual_03: loads on p_sainik with what is his",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "body": "p_sainik",
+    "money": 11,
+    "recs": [
+     "p_bhanu",
+     "p_vasanti"
+    ],
+    "dharma": 1
+   }
+  },
+  {
+   "what": "an old save: loads on the Sainik, nothing of his lost",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "money": 11,
+    "arms": "{\"swords\":[\"item_sword_iron\"],\"long\":[\"item_mace\"],\"shields\":[],\"arrows\":9}"
+   }
+  },
+  {
+   "what": "a broken entry: loads on the Sainik, nothing of his lost",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "money": 11,
+    "arms": "{\"swords\":[\"item_sword_copper\"],\"long\":[\"item_spear\",\"item_mace\"],\"shields\":[\"item_shield_hide\"],\"arrows\":24}"
+   }
+  },
+  {
+   "what": "an unknown hero: loads on the Sainik, nothing of his lost",
+   "ok": true,
+   "detail": {
+    "active": "p_sainik",
+    "money": 11,
+    "arms": "{\"swords\":[\"item_sword_copper\"],\"long\":[\"item_spear\",\"item_mace\"],\"shields\":[\"item_shield_hide\"],\"arrows\":24}"
+   }
+  },
+  {
+   "what": "a save inside his mission: Bhanu, at the checkpoint",
+   "ok": true,
+   "detail": {
+    "active": "p_bhanu",
+    "stage": "night_check",
+    "goad": 1,
+    "sainik": 11
+   }
+  },
+  {
+   "what": "an old save inside his mission: it goes on as Bhanu, the Sainik keeps what is his",
+   "ok": true,
+   "detail": {
+    "active": "p_bhanu",
+    "stage": "night_check",
+    "goad": 1,
+    "sainik": {
+     "money": 11,
+     "items": {
+      "item_meal_odana": 2,
+      "item_apupa": 2,
+      "item_saktu": 1,
+      "item_fruit_jujube": 3,
+      "item_water_skin": 1,
+      "item_herb_paste": 1,
+      "item_honey": 4,
+      "item_levy_spear": 1,
+      "item_hide_shield": 1,
+      "item_linchpin_kit": 1,
+      "item_curd": 1
+     }
+    }
+   }
+  },
+  {
+   "what": "chapter 12: the Sainik is in Viratanagara",
+   "ok": true,
+   "detail": "Sainik: Viratanagara"
+  },
+  {
+   "what": "the ground is there before the camera comes down",
+   "ok": true,
+   "detail": {
+    "x": 1.8,
+    "y": 1.6059999999999999,
+    "off": 0,
+    "ground": "land 64",
+    "height": 3.5
+   }
+  },
+  {
+   "what": "he stands on it",
+   "ok": true,
+   "detail": {
+    "q": {
+     "x": 1.8,
+     "y": 1.6059999999999999,
+     "off": 0,
+     "ground": "land 64",
+     "height": 3.5
+    },
+    "times": {
+     "id": "p_sainik",
+     "ms": 7940,
+     "top": 2225,
+     "ready": 4143,
+     "down": 6733,
+     "read": 12,
+     "km": 10.733
+    }
+   }
+  },
+  {
+   "what": "Vasanti in the city again",
+   "ok": true,
+   "detail": {
+    "x": 8.99852,
+    "y": 9.45188,
+    "off": 0,
+    "ground": "tile",
+    "height": 4.3
+   }
+  },
+  {
+   "what": "the save out on the land: he stands there again",
+   "ok": true,
+   "detail": {
+    "x": 1.7999999999999998,
+    "y": 1.6059999999999999,
+    "off": 0,
+    "ground": "land 64",
+    "height": 3.5
+   }
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 4116,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  },
+  {
+   "what": "Bhanu sees the Sainik where he was left",
+   "ok": true,
+   "detail": [
+    {
+     "id": "hero_other_p_sainik",
+     "npc": "npc_p_sainik",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": true,
+     "d": 11
+    }
+   ]
+  },
+  {
+   "what": "now he is him: Bhanu stands there instead, the Sainik once",
+   "ok": true,
+   "detail": [
+    {
+     "id": "hero_other_p_bhanu",
+     "npc": "npc_p_bhanu",
+     "asHero": false,
+     "gone": false,
+     "shown": true,
+     "rig": true,
+     "d": 11
+    }
+   ]
+  },
+  {
+   "what": "Bhanu in the saddle: the focus button",
+   "ok": true
+  },
+  {
+   "what": "focus: half speed, the horse turns tighter and tires less",
+   "ok": true,
+   "detail": {
+    "focus": true,
+    "time": 0.5,
+    "turn": 1.2,
+    "meter": 96,
+    "tire": {
+     "max": 100,
+     "gallop": 2.5600000000000005,
+     "canter": 0.48,
+     "regen": 5
+    }
+   }
+  },
+  {
+   "what": "after some seconds it is over",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "what": "20 changes leave nothing behind",
+   "ok": true,
+   "detail": {
+    "before": {
+     "heapMB": 703,
+     "geometries": 360,
+     "textures": 418,
+     "programs": 106,
+     "bodies": 40,
+     "heroes": 5
+    },
+    "after": {
+     "heapMB": 703,
+     "geometries": 361,
+     "textures": 418,
+     "programs": 106,
+     "bodies": 40,
+     "heroes": 5
+    }
+   }
+  },
+  {
+   "what": "a change is short",
+   "ok": true,
+   "detail": [
+    2661,
+    2661,
+    2669,
+    2679,
+    2679,
+    2681,
+    2682,
+    2682,
+    2685,
+    2686,
+    2687,
+    2688,
+    2695,
+    2704,
+    2704,
+    2718,
+    2724,
+    2729,
+    2734,
+    2739
+   ]
+  },
+  {
+   "what": "no frame without a body, with two, or beside himself",
+   "ok": true,
+   "detail": {
+    "frames": 9120,
+    "none": 0,
+    "two": 0,
+    "twice": 0
+   }
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "mission_change": {
+   "id": "p_bhanu",
+   "ms": 13063,
+   "top": 5541,
+   "ready": 6338,
+   "down": 9450,
+   "read": 6316,
+   "km": 0
+  },
+  "wheel_change": {
+   "id": "p_bhanu",
+   "ms": 7479,
+   "top": 3433,
+   "ready": 3452,
+   "down": 6240,
+   "read": 13,
+   "km": 3.939
+  },
+  "far_change": {
+   "id": "p_sainik",
+   "ms": 7940,
+   "top": 2225,
+   "ready": 4143,
+   "down": 6733,
+   "read": 12,
+   "km": 10.733
+  },
+  "first_read": {
+   "p_bhanu": {
+    "ms": 474,
+    "kept": true
+   },
+   "p_vasanti": {
+    "ms": 559,
+    "kept": true
+   }
+  },
+  "twenty": {
+   "before": {
+    "heapMB": 703,
+    "geometries": 360,
+    "textures": 418,
+    "programs": 106,
+    "bodies": 40,
+    "heroes": 5
+   },
+   "after": {
+    "heapMB": 703,
+    "geometries": 361,
+    "textures": 418,
+    "programs": 106,
+    "bodies": 40,
+    "heroes": 5
+   },
+   "change_ms": {
+    "min": 2661,
+    "median": 2687,
+    "max": 2739
+   },
+   "work_at_the_top_ms": {
+    "min": 17,
+    "median": 18,
+    "max": 26
+   }
+  }
+ },
+ "ok": true
+}
