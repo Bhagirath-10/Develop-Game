@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "combat-balance-1-ch03_march_of_the_l",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "1",
+    "BALANCE_FIGHTS": "ch03_march_of_the_levy/night_raid,ch03_march_of_the_levy/second_wave,ch03_the_new_border/ambush,ch03_the_new_border/grove_second,ch03_the_second_assault/stop_looters,ch03_the_second_assault/the_flank,ch03_word_to_hastinapura/road_block"
+   }
+  }
+ ]
+}
