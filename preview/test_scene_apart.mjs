@@ -24,6 +24,8 @@ function world() {
   G.task = (a) => { for (const n of G.npcs.values()) if (n.localId === a.id || (n.localId || '').replace(/_\d+$/, '') === a.id) { n.moved = !['idle', 'stand_guard', 'talk', 'pray', 'sit'].includes(a.task) || n.moved; } };
   return G;
 }
+// what is said between two only: who stood in that room in an earlier stage has gone (the queen heard them whisper about her own brother)
+const ALONE = { 'ch12_the_new_sairandhri/night': ['draupadi', 'kichaka'] }, alone = new Set(Object.keys(ALONE)), hears = new Set();
 let scenes = 0, looked = 0; const bad = new Map(), D = path.join(HERE, '../game/missions');
 for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
   const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')), at = new Map(m.stages.map((s) => [s.id, s])), from = new Map([[m.start_stage, null]]), q = [m.start_stage];
@@ -37,6 +39,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       for (const id of again ? way.slice(-1) : way) { const s = at.get(id); if (id === st.id && !again) before = [...G.npcs.values()].map((n) => ({ a: n.a, moved: n.moved })); for (const a of s.on_enter || []) if (a.do === 'spawn_npc') G.put(a); else if (a.do === 'set_npc_task') G.task(a); else if (a.do === 'despawn') for (const [k, n] of [...G.npcs]) if (n.localId === a.id || (n.localId || '').replace(/_\d+$/, '') === a.id) G.npcs.delete(k);
         if (id !== st.id) { for (const a of s.on_exit || []) if (a.do === 'spawn_npc') G.put(a); else if (a.do === 'set_npc_task') G.task(a); else if (a.do === 'despawn') for (const [k, n] of [...G.npcs]) if (n.localId === a.id) G.npcs.delete(k); for (const o of s.objectives || []) if (!o.optional && o.location && place(o.location)) G.hero = V(place(o.location)); } }
       const says = new Set(convs.flatMap((c) => ((m.dialogue || []).find((d) => d.id === c) || { lines: [] }).lines).flatMap((l) => [l.speaker, l.view])), L = [...G.npcs.values()].filter((n) => !n.moved && !APART.test(`${n.model} ${n.localId}`)), S = L.filter((n) => says.has(n.npcId) || says.has(n.localId)); scenes++;
+      const words = ALONE[`${m.id}/${st.id}`]; if (words) { alone.delete(`${m.id}/${st.id}`); for (const n of G.npcs.values()) if (!words.includes(n.localId) && S.some((s) => s !== n && flat(s.pos, n.pos) < 15)) hears.add(`${m.id}/${st.id}: ${n.localId} stands with them and hears it${again ? ', after a Retry' : ''}`); }
       for (const [i, a] of L.entries()) for (const b of L.slice(i + 1)) { looked++; const d = flat(a.pos, b.pos); if (d >= MIN || !S.some((s) => s === a || s === b || flat(s.pos, a.pos) < 8)) continue; const key = `${m.id}/${st.id}`, l = bad.get(key) || new Map(); if (!l.has(`${a.localId} + ${b.localId}`)) l.set(`${a.localId} + ${b.localId}`, `${d.toFixed(2)} m at ${a.at}${again ? ', after a Retry' : ''}${flat(a.pos, G.hero) > 20 ? `, ${Math.round(flat(a.pos, G.hero))} m from the hero` : ''}`); bad.set(key, l); }
     }
   }
@@ -44,5 +47,6 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
 const red = [...bad].filter(([k]) => !LATER.has(k)), gone = [...LATER].filter((k) => !bad.has(k));
 for (const [k, l] of process.env.LIST ? bad : red) console.log(`${LATER.has(k) ? 'LATER' : 'FAIL '} ${k}: ${[...l].map((x) => x.join(' ')).join('; ')}`);
 for (const k of gone) console.log(`FAIL  ${k} is on the list of what is left for later and is in order: take it off`);
+for (const x of alone) hears.add(`${x} is no longer a stage that begins with a scene`); for (const x of hears) console.log(`FAIL  ${x}`);
 const few = scenes < 300; if (few) console.log(`FAIL  only ${scenes} scenes looked at`);
-console.log(red.length || gone.length || few ? `FAILED: ${red.length + gone.length + (few ? 1 : 0)}` : `PASSED: ${scenes} beginnings of scenes, ${looked} pairs, none new nearer than ${MIN} m; ${LATER.size} left for later by name`); process.exit(red.length || gone.length || few ? 1 : 0);
+console.log(red.length || gone.length || few || hears.size ? `FAILED: ${red.length + gone.length + (few ? 1 : 0) + hears.size}` : `PASSED: ${scenes} beginnings of scenes, ${looked} pairs, none new nearer than ${MIN} m; ${LATER.size} left for later by name`); process.exit(red.length || gone.length || few || hears.size ? 1 : 0);

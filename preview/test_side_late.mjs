@@ -3,7 +3,7 @@
 // (between plays: ; or / ; the test machines of GitHub take only letters, digits and . , : = * / -)
 //   PLAYS="side_a;side_b:1;side_c:0:job.water.turn=voice,dharma.side=pandava" node test_side_late.mjs
 // Each play: the mission, the answer the robot picks (default 0), flags set before it starts (a repeatable job shows
-// another evening); chapter=16 sets the chapter (a story mission has its own); approach=down_river takes that way of a deed; nishka=5 puts money in his purse, plan=c_ashu.pay gives that answer to that talk.  seen=ch06.seen_in_stable: this flag is true in every stage (the robot is never seen, so it never came to the stage in which who was seen runs for it).  Env: PICS=0 (no pictures), LINES=c_a,c_b (every line of these scenes), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), OPTIONAL=1 (he also fetches what is only offered: "Optional: fetch the harness"), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage), TAP=archer,ask (at these talk goals the robot stands still and a real finger presses the Talk button on the screen).
+// another evening); chapter=16 sets the chapter (a story mission has its own); approach=down_river takes that way of a deed; nishka=5 puts money in his purse, plan=c_ashu.pay gives that answer to that talk.  seen=ch06.seen_in_stable: this flag is true in every stage (the robot is never seen, so it never came to the stage in which who was seen runs for it).  Env: PICS=0 (no pictures), LINES=c_a,c_b (every line of these scenes), BACK=goal_a,goal_b (on the way to these goals the picture looks behind him: who follows), TRACE=1 (where he is at every look), LANG2=hi (Hindi words), SIZE=800x360, PLAY_TIME_S (default 240, on GitHub's slower machines 420), SLOWCLEAR=s (the houses on a story place's ground go that much later), SLOW=ms (every body comes that much later, as on a slow phone), HONEST=1 (the slow honest player: walks every metre, watches every scene to its end, reads every answer), LOSE=play_dice (the small games he loses), OPTIONAL=1 (he also fetches what is only offered: "Optional: fetch the harness"), AT=9.2401,9.2491 and AT_YAW=2.7 (a team is put there), STICK=1 (and can a player drive it out), WHO=1 (who stands where, in every stage), TAP=archer,ask (at these talk goals the robot stands still and a real finger presses the Talk button on the screen).
 // Pictures: out/side_late/<mission>_<n>_<stage>.jpg, and ..._scene-<conversation>.jpg as each scene with its own camera begins; ..._mid-<goal>.jpg in the middle of a goal that lasts longer than about 40 s, as the player sees it.  Exit code 1 when a play does not end in MISSION PASSED.
 import { watchFaces, drawnFault } from './face_check.mjs';
 import { cityOn, townNow } from './town_people.mjs';          // (CITY=1: with the town's own people)
@@ -19,6 +19,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/side_late');
 fs.mkdirSync(OUT, { recursive: true });
 const [VW, VH] = (process.env.SIZE || '800x360').split('x').map(Number), LIMIT = Number(process.env.PLAY_TIME_S || (process.env.CI ? 420 : 240)) * 1000, PICS = process.env.PICS !== '0';
+const BACK = (process.env.BACK || '').split(',').filter(Boolean);
 const EMPTY_S = 20, HOLDS_KNOWN = {};          // "<mission>/<stage>/<goal>": why he may stand there longer with nobody left to fight
 const plays = (process.env.PLAYS || '').split(/[;/]/).map((s) => s.trim()).filter(Boolean).map((s) => { const [id, choice, flags] = s.split(':'); return { id, choice: Number(choice || 0), flags: (flags || '').split(',').filter(Boolean).map((f) => f.split('=')) }; });
 if (!plays.length) { console.log('FAILED: no PLAYS given, nothing was played (PLAYS=<mission>:<answer>[:flag=value,..]/<mission>:0)'); process.exit(1); }
@@ -56,14 +57,14 @@ for (const [n, p] of plays.entries()) {
       // (in a scene nobody is turned: its people and its camera stay as the player sees them)
       // a wide look at the people of the scene, without the title card over them; a moment for bodies still loading
       // (a "mid-" picture is what the player sees: nobody turns the camera, it stands behind him as always)
-      await page.evaluate((low) => window.__preview.game.autopilot().peek((g, ap) => {
-        if (low === 'mid') { const s = g.state; ap.paused = true; s.camYaw = s.yaw; s.camDist = 4.2; s.camPitch = -0.28; ap.renderLeft = 3; return; }
+      await page.evaluate(([low, back]) => window.__preview.game.autopilot().peek((g, ap) => {
+        if (low === 'mid') { const s = g.state; ap.paused = true; s.camYaw = s.yaw + (back ? Math.PI : 0); s.camDist = 4.2; s.camPitch = -0.28; ap.renderLeft = 3; return; }
         ap.paused = true; const s = g.state, near = [...g.npcs.values()].filter((n) => n.pos && !n.gone && Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) < 25);
         const far = near.filter((n) => Math.hypot(n.pos.x - s.pos.x, n.pos.z - s.pos.z) > 0.7), m = far.length ? far : near;
         if (m.length && !g.cine) { const x = m.reduce((a, n) => a + n.pos.x, 0) / m.length - s.pos.x, z = m.reduce((a, n) => a + n.pos.z, 0) / m.length - s.pos.z; const M = g.c.heroControls && g.c.heroControls.mount, seat = M && (M.driving || M.riding); if (Math.hypot(x, z) > 0.3) { s.camYaw = Math.atan2(x, z) + 0.35; if (!seat) s.yaw = s.camYaw; } }          // (on his chariot only the camera turns: the robot's car goes where he looks, and it stood with its nose in the stables)
         s.camDist = 7; s.camPitch = low ? -0.6 : -0.3; ap.renderLeft = 3;
         if (!document.getElementById('late-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'late-css', textContent: '.mc{display:none!important}' }));
-      }), tag.startsWith('mid-') ? 'mid' : tag.startsWith('at-'));
+      }), [tag.startsWith('mid-') ? 'mid' : tag.startsWith('at-'), BACK.includes(tag.slice(4))]);
       if (!process.env.SLOW) await page.waitForFunction(() => window.__preview.game.autopilot().peek((g) => [...g.npcs.values()].every((n) => n.gone || n.loaded || Math.hypot(n.pos.x - g.heroF0().x, n.pos.z - g.heroF0().z) > 30)), null, { timeout: 30000 }).catch(() => {});
       // (a scene behind a stage's black picture: the robot stands still at its first line, so the light would never come)
       await page.evaluate(() => window.__preview.game.autopilot().peek((g) => { for (let i = 0; i < 40 && g.stageFade && g.stageFade.on; i++) g.stageFade.tick(0.1); }));
