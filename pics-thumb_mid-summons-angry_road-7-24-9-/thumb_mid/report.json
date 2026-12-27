@@ -1,0 +1,426 @@
+{
+  "started": "2026-12-27T06:12:02.901Z",
+  "checks": [
+    {
+      "name": "summons: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 156,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "summons: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/summons_01_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.6 m, hp 91",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_02_summons_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_03_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.8 m, hp 91",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_04_summons_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_05_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.7 m, hp 91",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_06_summons_lost_2.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_07_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.6 m, hp 91",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Tall stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_08_summons_lost_3.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "summons_01_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "summons_02_summons_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "summons_03_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_04_summons_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "summons_05_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "summons_06_summons_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "summons_07_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Tall stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "summons_08_summons_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "plays": {
+    "summons": {
+      "goals": [
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He slipped away",
+            "Out of breath"
+          ],
+          "hp": 6,
+          "fight": {
+            "taps": 14,
+            "blocks": 8,
+            "foes": 3,
+            "rolls": 8
+          },
+          "did": "block",
+          "s": 38
+        },
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 0,
+          "fight": {
+            "taps": 9,
+            "blocks": 9,
+            "foes": 3,
+            "rolls": 5
+          },
+          "did": "roll",
+          "said": [
+            "Parry!"
+          ],
+          "s": 30
+        },
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 8,
+          "fight": {
+            "taps": 11,
+            "blocks": 11,
+            "foes": 3
+          },
+          "did": "block",
+          "said": [
+            "Parry!"
+          ],
+          "s": 31
+        },
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 15,
+          "fight": {
+            "taps": 13,
+            "blocks": 8,
+            "foes": 3,
+            "rolls": 2
+          },
+          "did": "roll",
+          "said": [
+            "Parry!"
+          ],
+          "s": 29
+        }
+      ],
+      "fails": [
+        {
+          "stage": "angry_road",
+          "goal": "hold_road",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "angry_road",
+            "goal": "hold_road",
+            "says": "The followers stone the usher. Hold them off.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "angry_road",
+          "goal": "hold_road",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "angry_road",
+            "goal": "hold_road",
+            "says": "The followers stone the usher. Hold them off.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "angry_road",
+          "goal": "hold_road",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "angry_road",
+            "goal": "hold_road",
+            "says": "The followers stone the usher. Hold them off.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "angry_road",
+          "goal": "hold_road",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "angry_road",
+            "goal": "hold_road",
+            "says": "The followers stone the usher. Hold them off.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "angry_road/hold_road": {
+          "shown": 149.6
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 156
+    }
+  },
+  "passed": false,
+  "seconds": 1066
+}
