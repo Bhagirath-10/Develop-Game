@@ -19,6 +19,7 @@ import { inPicture } from './comings.js';
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
 const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5, LEAD_R = 12;          // so wide a strip of deep water is waded; when one who leads or is escorted and gets nowhere is moved on
+const ROAD_M = 60;                    // so far back on his own track one who has caught up may stand
 const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
@@ -94,7 +95,7 @@ export class Ways {
   got(q, r) {
     const w = q.w; w.asked = false; if (q.n.way !== w) return;
     if (r && !r.ok && !q.swim && !this.dry(q.n)) { w.swim = true; this.counts.swam++; this.ask(q.n, q.n.pos, q.goal, true); return; }       // no dry way: he swims it, as the player does
-    w.fails = r && r.ok ? 0 : (w.fails || 0) + 1; w.none = !(r && r.ok); w.failAt = this.t; if (w.none) { this.counts.none++; if (this.noWay.length < 40) this.noWay.push({ id: q.n.npcId || q.n.localId || q.n.id, why: r ? r.why : 'error', from: q.from, to: q.to }); }
+    w.fails = r && r.ok ? 0 : (w.fails || 0) + 1; w.none = !(r && r.ok); w.loose = !!(r && r.ok && r.loose); w.failAt = this.t; if (w.none) { this.counts.none++; if (this.noWay.length < 40) this.noWay.push({ id: q.n.npcId || q.n.localId || q.n.id, why: r ? r.why : 'error', from: q.from, to: q.to }); }
     // (no way and not a step nearer: he waits, and looks again after a while)
     w.path = r ? r.path.slice(1).map((k) => this.f0(k)) : null; if (w.none && w.path && !w.path.some((p) => d2(p, q.n.pos) > 1)) w.path = null; w.goal = q.goal;
     w.more = !!(r && r.more); w.short = r && r.ok && !r.more ? Math.hypot(r.end.x - q.to.x, r.end.y - q.to.y) * 1000 : 0; w.at = false; w.look = 0.2;
@@ -108,7 +109,7 @@ export class Ways {
     w.px = pos.x; w.pz = pos.z; w.look -= dt; w.since += dt; const off = w.goal ? d2(w.goal, goal) : 1e9;
     if (w.look <= 0 || (off > 6 && !w.path && !w.straight)) {
       w.look = LOOK_S * (0.8 + Math.random() * 0.4); const far = d2(pos, goal);
-      if (far < 160 && this.clear(pos, goal, 0.55, w.swim)) { w.straight = true; w.path = null; w.none = false; w.at = false; w.fails = 0; w.goal = { x: goal.x, z: goal.z }; if (w.swim && !this.walls.river(this.km(pos), this.km(goal)) && !this.walls.wet(this.km(pos).x, this.km(pos).y)) w.swim = false; }
+      if (far < 160 && this.clear(pos, goal, 0.55, w.swim)) { w.straight = true; w.path = null; w.none = w.loose = false; w.at = false; w.fails = 0; w.goal = { x: goal.x, z: goal.z }; if (w.swim && !this.walls.river(this.km(pos), this.km(goal)) && !this.walls.wet(this.km(pos).x, this.km(pos).y)) w.swim = false; }
       else {
         w.straight = false; const p = w.path, end = p && p.length ? p[p.length - 1] : null;
         if (end && !w.none && !w.more && off > 1.5 && p.length < 16 && far < 160 && this.clear({ x: end.x, y: pos.y, z: end.z }, goal, 0.55, w.swim)) { p.push({ x: goal.x, z: goal.z }); w.goal = { x: goal.x, z: goal.z }; w.short = 0; }
@@ -212,8 +213,11 @@ export class Ways {
 
   // ------------------------------------------------------------------ one who goes with the player and is far behind
   follow(n, hero, dt, gap, speed) {
+    // (a road was cut and the walls of the town are not there yet: he stands there for the moment only and is set on the road when they
+    // come, systems.js layAgain.  Nobody catches up before: the women's carts did, into a yard shut in by houses, and stayed there)
+    const D = this.g.sys.dark; if (D && D.snap) { n.speed = 0; return true; }
     const far = d2(n.pos, hero); n.farT = (n.farT || 0) + dt;
-    if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; if ((far > 90 || !this.nearlySeen(n.pos)) && this.onward(n, hero, gap, far)) return true; }
+    if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; const w = n.way, lost = w && w.loose && w.path && far > 30; if ((far > 90 || !this.nearlySeen(n.pos) || (lost && !this.clear(hero, n.pos, 0.1, true))) && this.onward(n, hero, gap, far)) return true; }          // (lost: in the picture's frame, but there are houses between)
     // (several who come after him do not all run for one spot: each for his own place in the row, where nothing is in between)
     const own = this.g.sys.followSpot && this.g.sys.followSpot(n, hero);
     return this.walk(n, own && own !== hero && this.clear(n.pos, own, 0.3) ? own : hero, dt, speed, gap);
@@ -225,6 +229,9 @@ export class Ways {
   onward(n, hero, gap, far) {
     const w = n.way; if (!w || w.none || !(w.straight || (w.path && w.path.length))) return false;
     if (far > 300) return this.rejoin(n, hero, gap);
+    // (his line is drawn through the houses, for the town has no way from where he stands: that is no way.  He is beside him again, if he
+    // stands in the open)
+    if (w.loose && w.path) return this.open(hero) && this.rejoin(n, hero, gap, true);
     let at = { x: n.pos.x, y: n.pos.y, z: n.pos.z }, best = null, gone = 0, used = 0; const pts = w.straight ? [hero] : w.path;
     for (let i = 0; i < pts.length && gone < 300; i++) for (;;) {
       const p = pts[i], d = d2(at, p); if (d < 0.05) { used = i + 1; break; } const s = Math.min(4, d), q = { x: at.x + (p.x - at.x) * s / d, y: at.y, z: at.z + (p.z - at.z) * s / d };
@@ -234,9 +241,11 @@ export class Ways {
   }
   // on the player's own track, or round him where nothing stands between them
   rejoin(n, hero, gap, firm) {
-    const g = this.g, H = this.km(hero), swims = this.walls.wet(H.x, H.y) && !this.dry(n), ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.nearlySeen(p) || !this.alone(n, p) || (firm && this.deep(p))) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && (swims || !this.walls.wet(k.x, k.y)) && this.clear(hero, p, 0.1, swims); };      // (the player swims: beside him in the water)
+    const g = this.g, cart = g.sys.isProp(n), H = this.km(hero), swims = this.walls.wet(H.x, H.y) && !this.dry(n), ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.nearlySeen(p) || !this.alone(n, p) || (firm && this.deep(p))) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && (swims || !this.walls.wet(k.x, k.y)) && this.clear(hero, p, 0.1, swims) && (!cart || !this.onTile(k) || this.roomy(hero, p)); };      // (the player swims: beside him in the water.  A cart is not set behind a gap it cannot come out by)
     let at = null; const T = g.trail || []; for (let i = T.length - 1; i >= Math.max(0, T.length - 40) && !at; i -= 2) if (ok(T[i])) at = T[i].clone();
     for (let r = Math.max(gap, 2.5); r < 13 && !at; r += 2.5) for (let k = 0; k < 10 && !at; k++) { const a = g.state.yaw + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.63, q = new THREE.Vector3(hero.x + Math.sin(a) * r, hero.y, hero.z + Math.cos(a) * r); if (ok(q)) at = q; }
+    // (no room round him: the next free spot on the road he came by, where he walked himself; never in water, on a roof or in a house)
+    const was = d2(n.pos, hero); for (let i = T.length - 2; i >= 0 && !at; i--) { const p = T[i], d = d2(p, hero), k = this.km(p); if (d > ROAD_M) break; if (d > 14 && d < was && !this.nearlySeen(p) && this.alone(n, p) && this.open(p) && !this.walls.at(k.x, k.y, 0.5) && d2(p, T[i + 1]) < 4 && (cart ? this.roomy(p, T[i + 1]) : this.clear(p, T[i + 1], 0.1))) at = p.clone(); }
     if (!at) return false; g.onGround(at); n.path = null; g.sys.moveThing(n, at); n.way = null; this.counts.rejoined++; return true;
   }
   // where one who runs from the player runs to: away from him, along what stands there, never into a wall
