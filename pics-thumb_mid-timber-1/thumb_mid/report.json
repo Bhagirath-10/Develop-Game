@@ -1,0 +1,941 @@
+{
+  "started": "2026-12-27T02:43:54.991Z",
+  "checks": [
+    {
+      "name": "timber: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 454,
+        "lost": 0
+      }
+    },
+    {
+      "name": "timber: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/timber_01_timber_watch_intro_0.png",
+      "note": "Hear the builder.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_02_timber_load_stone_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_03_timber_load_stone_4s.png",
+      "note": "Load the dressed stones onto the cart (6).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_04_timber_clear_rocks_0.png",
+      "note": "Clear the fallen rocks off the track (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_05_timber_clear_rocks_4s.png",
+      "note": "Clear the fallen rocks off the track (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_06_trail_sees_4.png",
+      "note": "{\"d\":4.606193998838497,\"px\":45,\"x\":478,\"y\":187,\"bearing\":2.260199739928509,\"camYaw\":2.799999999999944}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_07_trail_sees_2.png",
+      "note": "{\"d\":11.79510867537261,\"px\":25,\"x\":129,\"y\":155,\"bearing\":-2.645195617686378,\"camYaw\":2.799999999999944}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_08_trail_sees_1.png",
+      "note": "{\"d\":9.378264094929188,\"px\":25,\"x\":339,\"y\":154,\"bearing\":2.9541571453005657,\"camYaw\":2.799999999999944}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_09_timber_bring_cart_0.png",
+      "note": "Drive the ox cart down the ridge to the hall site. · 1275 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Too fast and the cart runs away; every hard jolt cracks a stone."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_10_timber_bring_cart_4s.png",
+      "note": "Drive the ox cart down the ridge to the hall site. · 1263 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: and the water like floor. A man will not know where to step."
+        ],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_11_drive_bring_cart.png",
+      "note": "[\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: and the water like floor. A man will not know where to step."
+        ],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_12_timber_reach_beam_0.png",
+      "note": "A beam has fallen on a carpenter. Run to him. · 37 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_13_timber_reach_beam_4s.png",
+      "note": "A beam has fallen on a carpenter. Run to him. · 37 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_14_timber_lift_beam_0.png",
+      "note": "Lift the beam while the others pull him free (hold).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_15_timber_lift_beam_4s.png",
+      "note": "Lift the beam while the others pull him free (hold).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_16_timber_carry_mace_0.png",
+      "note": "Carry the mace to Bhima. Keep in step. · 30 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_17_timber_carry_mace_4s.png",
+      "note": "Carry the mace to Bhima. Keep in step. · 30 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_18_timber_hear_merchant_0.png",
+      "note": "A timber merchant wants a word about the spare beams.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_19_timber_hear_merchant_4s.png",
+      "note": "A timber merchant wants a word about the spare beams.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_20_timber_choice.png",
+      "note": "Every beam has a place in the hall. Go, before I tell the builder. | Three nishka. And you were never here.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Every beam has a place in the hall. Go, before I tell the builder."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_21_timber_stop_thieves_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_22_timber_stop_thieves_4s.png",
+      "note": "Stop the men taking beams (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_23_fight_stop_thieves.png",
+      "note": "3 foes, the nearest 1.5 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_24_timber_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "timber_01_timber_watch_intro_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "timber_02_timber_load_stone_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_03_timber_load_stone_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "timber_04_timber_clear_rocks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_05_timber_clear_rocks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_06_trail_sees_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "timber_07_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_08_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_09_timber_bring_cart_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Too fast and the cart runs away; every hard jolt cracks a stone."
+      ],
+      "n": 18
+    },
+    {
+      "file": "timber_10_timber_bring_cart_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: and the water like floor. A man will not know where to step."
+      ],
+      "n": 15
+    },
+    {
+      "file": "timber_11_drive_bring_cart.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: and the water like floor. A man will not know where to step."
+      ],
+      "n": 15
+    },
+    {
+      "file": "timber_12_timber_reach_beam_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_13_timber_reach_beam_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_14_timber_lift_beam_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_15_timber_lift_beam_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_16_timber_carry_mace_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_17_timber_carry_mace_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "timber_18_timber_hear_merchant_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "timber_19_timber_hear_merchant_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "timber_20_timber_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Every beam has a place in the hall. Go, before I tell the builder."
+      ],
+      "n": 6
+    },
+    {
+      "file": "timber_21_timber_stop_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "timber_22_timber_stop_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_23_fight_stop_thieves.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_24_timber_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    }
+  ],
+  "plays": {
+    "timber": {
+      "goals": [
+        {
+          "id": "watch_intro",
+          "stage": "intro",
+          "first": {
+            "says": "Hear the builder.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Quarry camp on the ridge",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "load_stone",
+          "stage": "load_cart",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "load_fast": 118
+          },
+          "said": [
+            "The stones are heavy. Walk with them; if you run, they slip.",
+            "1 / 6"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "four": {
+            "says": "Load the dressed stones onto the cart (6).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 62
+        },
+        {
+          "id": "clear_rocks",
+          "stage": "rockfall",
+          "first": {
+            "says": "Clear the fallen rocks off the track (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:40"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Clear the fallen rocks off the track (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:34"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "rocks": 74,
+            "rocks_fast": 24
+          },
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 4,
+              "d": 5,
+              "px": 45
+            },
+            {
+              "left": 2,
+              "d": 12,
+              "px": 25
+            },
+            {
+              "left": 1,
+              "d": 9,
+              "px": 25
+            }
+          ],
+          "at": 1,
+          "said": [
+            "1 / 4",
+            "2 / 4",
+            "3 / 4"
+          ],
+          "lost": 0,
+          "s": 26
+        },
+        {
+          "id": "bring_cart",
+          "stage": "down_the_ridge",
+          "first": {
+            "says": "Drive the ox cart down the ridge to the hall site. · 1275 m",
+            "hint": "On the steep track, hold back the oxen.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the ox cart down the ridge to the hall site. · 1263 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "rocks": 2
+          },
+          "drove": true,
+          "gaits": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "v": 1.2,
+          "stuck": 0,
+          "said": [
+            "Found: Indraprastha"
+          ],
+          "s": 90
+        },
+        {
+          "id": "reach_beam",
+          "stage": "the_beam",
+          "first": {
+            "says": "A beam has fallen on a carpenter. Run to him. · 37 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time0:59"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A beam has fallen on a carpenter. Run to him. · 37 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:50"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "beam": 43
+          },
+          "s": 15
+        },
+        {
+          "id": "lift_beam",
+          "stage": "the_beam",
+          "first": {
+            "says": "Lift the beam while the others pull him free (hold).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:40"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lift the beam while the others pull him free (hold).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:36"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "beam": 35
+          },
+          "s": 4
+        },
+        {
+          "id": "carry_mace",
+          "stage": "the_mace",
+          "first": {
+            "says": "Carry the mace to Bhima. Keep in step. · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Carry the mace to Bhima. Keep in step. · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "s": 27
+        },
+        {
+          "id": "hear_merchant",
+          "stage": "the_merchant",
+          "first": {
+            "says": "A timber merchant wants a word about the spare beams.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A timber merchant wants a word about the spare beams.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Merchant",
+            "Talk: Vishvaka"
+          ],
+          "s": 18
+        },
+        {
+          "id": "stop_thieves",
+          "stage": "beam_thieves",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the men taking beams (3).",
+            "hint": "Gold sign: he strikes. Block as it fills.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Copper sword",
+            "He slipped away",
+            "Parry!"
+          ],
+          "hp": 45,
+          "fight": {
+            "taps": 19,
+            "blocks": 4,
+            "foes": 3,
+            "rolls": 6
+          },
+          "did": "strike",
+          "s": 67
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Every beam has a place in the hall. Go, before I tell the builder."
+      ],
+      "games": [],
+      "seen": {
+        "intro/watch_intro": {
+          "shown": 0
+        },
+        "load_cart/load_stone": {
+          "shown": 62.3
+        },
+        "rockfall/clear_rocks": {
+          "shown": 29.7
+        },
+        "down_the_ridge/bring_cart": {
+          "shown": 93.5
+        },
+        "the_beam/reach_beam": {
+          "shown": 17.9,
+          "done": 267.9
+        },
+        "the_beam/lift_beam": {
+          "shown": 7.9
+        },
+        "the_mace/carry_mace": {
+          "shown": 28.6,
+          "done": 304.3
+        },
+        "the_mace/watch_mace": {
+          "shown": 0
+        },
+        "the_mace/hear_merchant": {
+          "shown": 0
+        },
+        "the_mace/report": {
+          "shown": 0
+        },
+        "the_merchant/hear_merchant": {
+          "shown": 21.5
+        },
+        "the_merchant/report": {
+          "shown": 0,
+          "done": 371.3
+        },
+        "beam_thieves/stop_thieves": {
+          "shown": 66.7
+        }
+      },
+      "passed": true,
+      "card": "Mission completeTimber for the HallSilverLoad all six stones within three minutes.NewBring the cart down without cracking a stone.NewCarry the mace without a single misstep.Stop the beam thieves without a death.Clear the track in half the time.New+4 Nishka+4 Dharma+220 XPNew on your mapChariot Race on the Arena RoadChapter 71 / 10Story 28%ReplayContinue",
+      "s": 454
+    }
+  },
+  "passed": true,
+  "seconds": 1798
+}
