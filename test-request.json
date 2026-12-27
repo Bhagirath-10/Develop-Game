@@ -1,0 +1,39 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "tallies_live",
+   "file": "test_tallies_live.mjs",
+   "env": {}
+  },
+  {
+   "name": "thumb_back",
+   "file": "test_thumb_back.mjs",
+   "env": {}
+  },
+  {
+   "name": "sides_m",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "missions"
+   }
+  },
+  {
+   "name": "wild",
+   "file": "test_wild.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon of the store app as an adaptive icon (Android 8 and newer): the phone cuts its own shape (circle,
+     rounded square) out of the dark earth, and the gold wheel stays whole inside the safe middle (66 of 108). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_earth" />
+    <foreground android:drawable="@drawable/ic_wheel" />
+    <monochrome android:drawable="@drawable/ic_wheel" />
+</adaptive-icon>
