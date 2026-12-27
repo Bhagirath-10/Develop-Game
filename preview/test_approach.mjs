@@ -167,6 +167,8 @@ async function partDesktop() {
   before = (await M()).dharma;
   await page.click('.pc-way[data-way="storm_gate"]');
   await waitFor('the storm begins', async () => (await M()).stage === 'storm_ride', 30000);
+  // (the stage has its name a moment before its own actions are done: the hour and the riders come with them)
+  await waitFor('dawn, and the riders are there', async () => { const x = await M(); return x.hour < 6 && x.npcs.some((n) => n.id === 'nakula_riders'); }, 30000);
   m = await M();
   check('Storm the gate: dawn, Nakula\'s riders, −3 Dharma; no warning on the ride there', m.approach === 'storm_gate' && m.hour >= 4.9 && m.hour < 6 && m.npcs.some((n) => n.id === 'nakula_riders') && m.dharma - before === -3 && !/Back to the gate/.test(m.warn),
     { hour: m.hour, d: m.dharma - before, warn: m.warn, ids: m.npcs.map((n) => n.id) });

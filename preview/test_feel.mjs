@@ -73,7 +73,7 @@ async function partTitle() {
       const T = await P.E(() => window.__taps.slice()), gap = T.length > 1 ? Math.round(T[1] - T[0]) : null; console.log('  the two taps are', gap, 'ms apart'); if (gap !== null && gap < 400) break;
       await again(); await P.E(() => { if (!window.__taps) { window.__taps = []; window.addEventListener('pointerdown', (e) => window.__taps.push(e.timeStamp), true); } }); await sleep(500);
     }
-    await sleep(1200); const s = await at(); if (s.mode !== 'menu') s.hit = await P.E(() => (window.__hit || []).slice(-6));      // (one tap in thirteen did nothing on a slow machine: what it hit is written down)
+    await sleep(1200); await P.page.waitForFunction(() => window.__preview.ui.mode() === 'menu', null, { polling: 100, timeout: 6000 }).catch(() => {}); const s = await at(); if (s.mode !== 'menu') s.hit = await P.E(() => (window.__hit || []).slice(-6));      // (the click comes with the next picture, 1.7 s later on a slow machine: up to 6 s for it; what a tap hit that did nothing is written down)
     check(`title: a ${twice ? 'double ' : ''}tap at ${fx} ${fy} opens the menu and nothing in it`, s.mode === 'menu' && !s.panel, s);
     if (fx === 0.5 && fy === 0.5) await P.shot('menu', 'after one tap in the middle of the title');
     await again();

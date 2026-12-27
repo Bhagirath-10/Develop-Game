@@ -8,9 +8,14 @@ let bad = 0; const ok = (yes, text) => { if (!yes) bad++; console.log(`${yes ? '
 const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions/ch05_the_bow_contest.json'), 'utf8')), s = m.stages.find((q) => q.id === 'turning_target'), d = s.objectives[0], put = s.on_enter.find((a) => a.id === d.target);
 const look = M.bigProp(put.model); ok(look && look.userData.mark > 6, `${put.model}: its mark hangs ${look && look.userData.mark} m high`);
 let tris = 0; look.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); ok(tris < 6000, `${tris} triangles`);
+// nobody stands between him and the marks: with men ahead he is turned to the next free way, with men all round to the way with the fewest
+{ const men = (L) => new Map(L.map((p, i) => [i, { pos: p }])), W = Object.create(M.MissionWorld.prototype), hero = V(10, 0, 20), way = (L) => { Object.assign(W, { ways: null, g: { state: { yaw: 0 }, npcs: men(L) } }); const w = W.aimWay(hero, 15, 3.8); return Math.round(Math.atan2(w.x, w.z) * 180 / Math.PI); };
+  const ring = Array.from({ length: 16 }, (_, i) => V(10 + Math.sin(i * Math.PI / 8) * 12, 0, 20 + Math.cos(i * Math.PI / 8) * 12));
+  ok(way([]) === 0 && way([V(10, 0, 8)]) === 0, 'targets: straight ahead when nobody stands there'); const a = way([V(10, 0, 30)]); ok(Math.abs(a) >= 22, `targets: a man 10 m ahead, so ${a} degrees aside`);
+  const b = way([V(10, 0, 42)]); ok(Math.abs(b) >= 22, `targets: a man 7 m behind them, so ${b} degrees aside`); ok(Number.isFinite(way(ring)), 'targets: men on every side, he still gets a way'); }
 for (const yaw of [0, 1, 2.5, -2]) {
   const hero = V(100, 3, 50), root = new T.Group(), x = { obj: new T.Group(), pickups: [], look, model: put.model, pos: V() }; root.add(x.obj); x.obj.add(look);
-  const g = { state: { yaw }, root, straw: [], heroF0: () => hero.clone(), onGround: (p) => { p.y = 3; return p; } }, W = Object.create(M.MissionWorld.prototype); Object.assign(W, { g, ways: null, saveStraw: null });
+  const g = { npcs: new Map(), state: { yaw }, root, straw: [], heroF0: () => hero.clone(), onGround: (p) => { p.y = 3; return p; } }, W = Object.create(M.MissionWorld.prototype); Object.assign(W, { g, ways: null, saveStraw: null });
   W.setupDevice(d, x); root.updateMatrixWorld(true); const t = g.straw[0], mark = t.pos.clone().add(V(0, 1.25, 0)), away = Math.hypot(mark.x - hero.x, mark.z - hero.z);
   const wheel = look.children[1], hub = wheel.getWorldPosition(V()), face = V(0, 0, 1).applyQuaternion(wheel.getWorldQuaternion(new T.Quaternion())), to = hero.clone().sub(mark).setY(0).normalize();
   let hits = 0, through = 0; for (const draw of [0.6, 1]) {

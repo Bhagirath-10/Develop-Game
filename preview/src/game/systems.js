@@ -1007,9 +1007,8 @@ export class MissionWorld {
     const far = !g.rangeAt || flat(g.rangeAt).distanceTo(flat(g.heroF0())) > 60;
     if (far) {
       this.clearTargets();                   // one set at a time
-      const hero = g.heroF0(); const fwd = V(Math.sin(g.state.yaw), 0, Math.cos(g.state.yaw)); const right = V(-fwd.z, 0, fwd.x);
-      const dist = Number(P(d, 'distance_m')) || 15;
-      this.saveStraw = g.straw; g.straw = [];
+      const hero = g.heroF0(), dist = Number(P(d, 'distance_m')) || 15, fwd = this.aimWay(hero, dist, 3.8), right = V(-fwd.z, 0, fwd.x);
+      this.saveStraw = g.straw; g.straw = []; g.state.yaw = g.state.camYaw = Math.atan2(fwd.x, fwd.z);
       for (let i = 0; i < 3; i++) {
         const p = g.onGround(hero.clone().addScaledVector(fwd, dist).addScaledVector(right, (i - 1) * 2.6));
         const m = strawTarget();
@@ -1022,11 +1021,22 @@ export class MissionWorld {
     }
     if (!d.minigame) this.armTargets(d);
   }
+  // which way he shoots: ahead of him, or the next way round where no wall and nobody is between him and the marks nor 10 m behind
+  // them (half: how wide the row is, to each side).  With people on every side the way with the fewest.  (The riders' trial of ch13:
+  // the butts stood behind the riders, the arrow struck one, "You struck a man", and each retry looked the same way again)
+  aimWay(hero, m, half) {
+    const g = this.g, W = this.ways, H = flat(hero); let best = null, few = Infinity;
+    for (let i = 0; i < 16; i++) {
+      const a = g.state.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, w = V(Math.sin(a), 0, Math.cos(a)); let n = !W || !W.on || W.clear(hero, hero.clone().addScaledVector(w, m + 3), 2) ? 0 : 100;
+      for (const x of g.npcs.values()) { if (x.gone || !x.pos) continue; const v = flat(x.pos).sub(H), on = v.x * w.x + v.z * w.z, off = Math.abs(v.x * w.z - v.z * w.x); if (on > 0.5 && on < m + 10 && off < half + (x.riding || x.mounted || x.horse ? 1.6 : 0.8)) n++; }
+      if (n < few) { few = n; best = w; } if (!n) break;
+    }
+    return best;
+  }
   // a turning device to shoot at (big_scenes.js deviceCopy: its look says how high its mark is): it stands distance_m before him on
   // open ground, its face to him.  (Three straw butts stood there while the words spoke of a turning wheel.)
   setupDevice(d, x) {
-    const g = this.g, hero = g.heroF0(), m = Number(P(d, 'distance_m')) || 20, W = this.ways; this.clearTargets(); let dir = null;
-    for (let i = 0; i < 16; i++) { const a = g.state.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, w = V(Math.sin(a), 0, Math.cos(a)); if (!dir) dir = w; if (!W || !W.on || W.clear(hero, hero.clone().addScaledVector(w, m + 3), 2)) { dir = w; break; } }
+    const g = this.g, hero = g.heroF0(), m = Number(P(d, 'distance_m')) || 20; this.clearTargets(); const dir = this.aimWay(hero, m, 2);
     const at = g.onGround(hero.clone().addScaledVector(dir, m)), mark = new THREE.Object3D(); x.pos = at; x.look.position.copy(at); x.look.rotation.y = Math.atan2(-dir.x, -dir.z);
     const pos = at.clone().add(V(0, (x.look.userData.mark || 1.25) - 1.25, 0)); mark.position.copy(pos); g.root.add(mark);          // (arrowTargets: 1.25 m up)
     this.saveStraw = g.straw; g.straw = [{ id: 'device_mark', mesh: mark, pos, temp: true }]; this.targetSpot = hero.clone(); this.targetsFor = d.id;
