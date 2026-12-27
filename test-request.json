@@ -1,0 +1,34 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {
+    "ENDINGS_ONLY": "1"
+   }
+  },
+  {
+   "name": "touchwords",
+   "file": "test_touchwords.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_c",
+   "file": "test_missions_c.mjs",
+   "env": {
+    "MISSIONS_C_PARTS": "desktop"
+   }
+  },
+  {
+   "name": "go_on",
+   "file": "test_go_on.mjs",
+   "env": {}
+  },
+  {
+   "name": "thumb_back",
+   "file": "test_thumb_back.mjs",
+   "env": {}
+  }
+ ]
+}

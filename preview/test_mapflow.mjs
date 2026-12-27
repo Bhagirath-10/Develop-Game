@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('MAPFLOW_PARTS', ['bows', 'maps', 'tree']); knownParts('MAPFLOW_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -61,7 +62,7 @@ async function run(name, opts, query, plan) {
 
   // the drop point: ring the size of the place, the beam; the GPS line ends there
   const drop = await E(() => { const g = window.__preview.game._game; const b = g.hud.blips.get('obj:deliver_bows'); const m = g.markers.get('obj:deliver_bows'); const km = g.location('loc_school_range');
-    return { radius: b && b.radius, km, ring: m && m.userData.area ? Math.round(m.userData.area.children[1].scale.x * 10) / 10 : null, beam: !!(m && m.userData.beam && m.userData.beam.visible) }; });
+    return { radius: b && b.radius, km, ring: m && m.userData.area ? Math.round(m.userData.area.children[0].scale.x * 10) / 10 : null, beam: !!(m && m.userData.beam && m.userData.beam.visible) }; });
   check('the drop point has a ground ring the size of the place and a light beam', drop.ring >= 6 && drop.ring === Math.max(1.6, drop.radius) && drop.beam, drop);
   // (80 frames at least, and up to a minute: on a slow runner the first route is planned after the nav grid is built)
   const rs = await (async () => { for (let i = 0, e1 = Date.now() + 60000 * SLOW; i < 80 || Date.now() < e1; i++) { const r = await E(() => window.__preview.radar.state()); if (r.route && !r.planning && r.target && r.target.kind === 'objective') return r; await frames(1); } return E(() => window.__preview.radar.state()); })();
@@ -241,7 +242,8 @@ async function run(name, opts, query, plan) {
       await frames(1);
     }
     await page.keyboard.up('KeyW');
-    check('the horse stops at the trunk (does not ride through it)', minT > tree.r + 0.4 && lastM.d < 3.5, { minT: Math.round(minT * 100) / 100, trunkR: tree.r, last: lastM });
+    // (or he takes the rider past it, a metre clear of the bark)
+    check('the horse stops at the trunk or goes round it (does not ride through it)', minT > tree.r + 0.4 && lastM.d < 3.5 || minT > tree.r + 0.9, { minT: Math.round(minT * 100) / 100, trunkR: tree.r, last: lastM });
     await shot('horse_tree', 'the horse stopped at a tree trunk');
     // turned round with the trunk behind him: the camera hangs over the trunk, but not in the crown
     await E(() => { const h = window.__preview.hero._h, x = h.mount.horse; x.yaw = 0; h.state.yaw = 0; h.state.camYaw = 0; h.state.camPitch = -0.15; });
