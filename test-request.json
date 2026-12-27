@@ -1,0 +1,105 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "hw_elephant",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch15_the_elephant_screen_p:0:chapter=15,dharma.side=pandava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hw_escort_riders",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch13_prep_escort_riders,side_job_patti_drill,side_w_nishada_boy,ch01_school_of_arms,ch05_the_bow_contest,ch08_the_nishada_king"
+   }
+  },
+  {
+   "name": "controls_phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "playtest",
+   "file": "test_playtest.mjs",
+   "env": {}
+  },
+  {
+   "name": "sound",
+   "file": "test_sound.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamqa",
+   "file": "test_roamqa.mjs",
+   "env": {}
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "approach",
+   "file": "test_approach.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_b",
+   "file": "test_missions_b.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "moments",
+   "file": "test_moments.mjs",
+   "env": {}
+  },
+  {
+   "name": "city_sim",
+   "file": "test_city_sim.mjs",
+   "env": {}
+  },
+  {
+   "name": "ground_pieces",
+   "file": "test_ground_pieces.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "leaves",
+   "file": "test_leaves.mjs",
+   "env": {}
+  }
+ ]
+}
