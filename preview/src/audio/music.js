@@ -26,6 +26,7 @@ const RAGAS = {
   noon: { name: 'Brindavani Sarang', up: [0, 2, 5, 7, 11], down: [0, 2, 5, 7, 10], rest: [0, 7, 2] },
   afternoon: { name: 'Bhimpalasi', up: [0, 3, 5, 7, 10], down: [0, 2, 3, 5, 7, 9, 10], rest: [0, 5, 7] },
   evening: { name: 'Yaman', up: [-1, 2, 4, 6, 7, 9, 11], down: [0, 2, 4, 6, 7, 9, 11], rest: [0, 4, 11] },
+  night: { name: 'Malkauns', up: [-2, 0, 3, 5, 8, 10], down: [0, 3, 5, 8, 10], rest: [0, 5, 8] },
 };
 export const MOODS = ['calm', 'explore', 'tension', 'chase', 'combat'];
 const LAYERS = ['drone', 'flute', 'vina', 'soft', 'pulse', 'drive', 'battle'];
@@ -99,7 +100,7 @@ export class Music {
   // what the player is doing -> the mood
   decide(dt) {
     const s = this.s, c = s.c, now = performance.now() / 1000, R = this.reason;
-    const time = c.timeName(); this.raga = RAGAS[time] || RAGAS.afternoon; this.night = time === 'evening';
+    const time = c.timeName(); this.raga = RAGAS[time] || RAGAS.afternoon; this.night = time === 'evening' || time === 'night';
     const g = c.game && c.game(), ctl = (c.ctl && c.ctl()) || (g && g.c && g.c.heroControls) || null;
     if (c.ui.mode !== 'play' && !this.forced) return;          // paused, a menu: the mood holds
     {
