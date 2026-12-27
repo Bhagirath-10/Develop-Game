@@ -1,0 +1,1083 @@
+{
+  "started": "2026-12-27T03:15:37.673Z",
+  "checks": [
+    {
+      "name": "summons: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1018,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "summons: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/summons_01_summons_catch_column_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold on to the rail. If they had any sense they would turn"
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_02_summons_catch_column_4s.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1403 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_03_drive_catch_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_04_summons_lost_0.png",
+      "note": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_05_summons_catch_column_0.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1394 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold on to the rail. If they had any sense they would turn"
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_06_summons_catch_column_4s.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1400 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_07_drive_catch_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_08_summons_lost_1.png",
+      "note": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_09_summons_catch_column_0.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1396 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold on to the rail. If they had any sense they would turn"
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_10_summons_catch_column_4s.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1403 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_11_drive_catch_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_12_stands_catch_column_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_13_summons_lost_2.png",
+      "note": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_14_summons_catch_column_0.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1392 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold on to the rail. If they had any sense they would turn"
+        ],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_15_summons_catch_column_4s.png",
+      "note": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1400 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_16_drive_catch_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_17_stands_catch_column_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_18_summons_lost_3.png",
+      "note": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "summons_01_summons_catch_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold on to the rail. If they had any sense they would turn"
+      ],
+      "n": 22
+    },
+    {
+      "file": "summons_02_summons_catch_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "summons_03_drive_catch_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "summons_04_summons_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "summons_05_summons_catch_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold on to the rail. If they had any sense they would turn"
+      ],
+      "n": 19
+    },
+    {
+      "file": "summons_06_summons_catch_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_07_drive_catch_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_08_summons_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "summons_09_summons_catch_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold on to the rail. If they had any sense they would turn"
+      ],
+      "n": 19
+    },
+    {
+      "file": "summons_10_summons_catch_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_11_drive_catch_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_12_stands_catch_column_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_13_summons_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "summons_14_summons_catch_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold on to the rail. If they had any sense they would turn"
+      ],
+      "n": 20
+    },
+    {
+      "file": "summons_15_summons_catch_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_16_drive_catch_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_17_stands_catch_column_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_18_summons_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "summons": {
+      "goals": [
+        {
+          "id": "catch_column",
+          "stage": "the_chase",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time4:00"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1403 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:53"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "ford": 1
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "Found: Varanavata"
+          ],
+          "s": 239
+        },
+        {
+          "id": "catch_column",
+          "stage": "the_chase",
+          "first": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1394 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time3:59"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1400 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:52"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "ford": 1
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1,
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 238
+        },
+        {
+          "id": "catch_column",
+          "stage": "the_chase",
+          "first": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1396 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time3:59"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1403 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:51"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "ford": 1
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            0,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "said": [
+            "Near: Hindon ford"
+          ],
+          "round": 1,
+          "s": 238
+        },
+        {
+          "id": "catch_column",
+          "stage": "the_chase",
+          "first": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1392 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time3:59"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1400 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:51"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "ford": 1
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            0,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 11,
+          "stuck": 0,
+          "said": [
+            "Near: Hindon ford"
+          ],
+          "round": 1,
+          "s": 237
+        }
+      ],
+      "fails": [
+        {
+          "stage": "the_chase",
+          "goal": "catch_column",
+          "text": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "the_chase",
+            "goal": "catch_column",
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1394 m",
+            "timers": [
+              "Time3:59"
+            ],
+            "clocks": [
+              [
+                "ford",
+                239
+              ],
+              [
+                "ford_fast",
+                119
+              ]
+            ],
+            "m": 2414,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_chase",
+          "goal": "catch_column",
+          "text": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_chase",
+            "goal": "catch_column",
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1396 m",
+            "timers": [
+              "Time3:59"
+            ],
+            "clocks": [
+              [
+                "ford",
+                239
+              ],
+              [
+                "ford_fast",
+                119
+              ]
+            ],
+            "m": 2414,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_chase",
+          "goal": "catch_column",
+          "text": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_chase",
+            "goal": "catch_column",
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1392 m",
+            "timers": [
+              "Time3:59"
+            ],
+            "clocks": [
+              [
+                "ford",
+                239
+              ],
+              [
+                "ford_fast",
+                119
+              ]
+            ],
+            "m": 2414,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_chase",
+          "goal": "catch_column",
+          "text": "Mission failedThe Pandavas crossed the ford and were gone.TipDrive faster on the open road. Slow down only among people.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_chase",
+            "goal": "catch_column",
+            "says": "Catch the Pandavas' chariots before they reach the Hindon ford. · 1394 m",
+            "timers": [
+              "Time3:59"
+            ],
+            "clocks": [
+              [
+                "ford",
+                239
+              ],
+              [
+                "ford_fast",
+                119
+              ]
+            ],
+            "m": 2414,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "stable_yard/watch_yard": {
+          "shown": 0
+        },
+        "the_chase/catch_column": {
+          "shown": 945.7
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 1018
+    }
+  },
+  "passed": false,
+  "seconds": 5028
+}
