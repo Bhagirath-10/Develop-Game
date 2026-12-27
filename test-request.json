@@ -1,0 +1,147 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "hs_0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_ascetic:0/side_tale_churning_rope:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_archery_contest:0/side_job_palagala_relay:0/side_re_eyes_of_the_road:0/side_tale_banyan_vow:0/side_w_nishada_boy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_chariot_race:0/side_job_patti_drill:0/side_re_flood_at_the_ferry:0/side_tale_garland_witness:0/side_w_old_charioteer:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_prayaschitta:0/side_job_suta_driver:0/side_re_funeral_wood:0/side_tale_half_cloth:0/side_w_physician:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_4",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_raivataka_road_race:0/side_job_virata_night_watch:0/side_re_loose_horse:0/side_w_dead_mans_bundle:0/side_w_singing_suta:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_5",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_wrestling_bout:0/side_job_water_after_sunset:0/side_re_lost_child:0/side_w_fire_from_the_hearth:0/side_w_snake_catcher:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_6",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_act_wrestling_by_the_river:0/side_job_wheels_before_dawn:0/side_re_pot_thief:0/side_w_first_furrow:0/side_w_the_old_envoy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_7",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_courier_palace:0/side_re_atithi_guest:0/side_re_runaway_bull:0/side_w_gambler:0/side_w_two_bowls:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_8",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_gate_steward:0/side_re_cattle_thief:0/side_re_stuck_wheel:0/side_w_horse_trader:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_9",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_gopa:0/side_re_deer_on_the_field:0/side_re_supper_for_the_wrong_side:0/side_w_last_deer:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_10",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_gudhapurusha:0/side_re_deserter:0/side_re_sura_brawl:0/side_w_mare_that_stays:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "hs_11",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_navika:0/side_re_dice_cheat:0/side_re_wounded_traveller:0/side_w_midwife:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "sides_m",
+   "file": "test_sides.mjs",
+   "env": {
+    "SIDES_ONLY": "missions"
+   }
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "tallies_live",
+   "file": "test_tallies_live.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_c",
+   "file": "test_missions_c.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_PARTS": "title"
+   }
+  }
+ ]
+}
