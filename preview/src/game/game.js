@@ -7,7 +7,7 @@ import { dyeRig, dressOne } from './dye.js';
 import { dropMarker, makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
-import { hideNames } from './disguise.js';
+import { hideNames, inHiding } from './disguise.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
@@ -446,6 +446,7 @@ export class Game {
     n.standIn = !own; n.charId = ch ? ch.id : null; n.dye = own ? n.spec.dye || null : fb.colours || null;
     n.plain = !own && !(ch && cast.isBody(ch.id)) && !ROYAL_PART.test(`${n.model || ''} ${n.localId || ''} ${n.npcId || ''}`.toLowerCase());     // a borrowed body in plain clothes (townsfolk.js)
     if (inBark(n)) { n.plain = true; n.dye = BARK_CLOTHES; }          // (he has left the world: bark clothes, no crown, no gold, no bow)
+    n.hides = inHiding(n, this.runner && this.runner.ctx && this.runner.ctx.def.id); if (n.hides) n.plain = true;          // (he hides: nobody would take a man with a crown for a poor brahmin)
     if (!own) this.hub.log(`${n.npcId}: character ${n.spec.char || '?'} not built, stand-in on ${n.charId || 'a plain body'}`);
     let rig = null;
     if (ch) {
@@ -480,7 +481,7 @@ export class Game {
     return rig;
   }
   // (his gold and crown go here, not where he is first loaded: they came back with his own body, when its download was in)
-  wear(n, rig) { if (n.plain) n.plainAway = plainClothes(rig, inBark(n)); const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
+  wear(n, rig) { if (n.plain) n.plainAway = plainClothes(rig, n.hides || inBark(n)); const big = tallness(n.npcId); rig.root.scale.multiplyScalar(big); rig.root.position.y = -rig.footY * big; n.obj.add(rig.root); n.rig = rig; n.height = rig.height * big; }
   // one just laid down at the goal (bearing.js), whom the next stage sets there anew: he lies where he was laid
   laidHere(req) { const L = this.wasLaid; if (!L || L.npc !== req.npcId || performance.now() - L.t > 1500 || !req.location) return null; const at = this.locF0(req.location); this.wasLaid = null; return at && Math.hypot(at.x - L.pos.x, at.z - L.pos.z) < 25 ? L.pos : null; }
   despawnNpc(id) { const n = this.npcs.get(id); if (!n) return; if (n.laid) this.wasLaid = { npc: n.npcId, pos: n.pos.clone(), t: performance.now() }; n.gone = true; this.root.remove(n.obj); releaseBody(n.rig); releaseBody(n.rig2); this.npcs.delete(id); const t = this.tags.get(id); if (t) { t.remove(); this.tags.delete(id); } }
