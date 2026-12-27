@@ -236,7 +236,7 @@ try {
     for (const [vw, vh] of [[640, 360], [915, 412]]) {
       await page.setViewportSize({ width: vw, height: vh }); await sleep(300); await frames(3);
       await food(false); await frames(3); const no = await boxes(); await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
-      await food(true); await frames(3); const yes = await boxes(); await shot(`places_${vw}_food.png`, `${vw}x${vh}: food has come`);
+      await food(true); await frames(3); let yes = await boxes(); for (const e1 = Date.now() + 20000; !yes.quick && Date.now() < e1;) { await frames(2); yes = await boxes(); } await shot(`places_${vw}_food.png`, `${vw}x${vh}: food has come`);
       const moved = Object.keys(no).filter((k) => yes[k] && (yes[k][0] !== no[k][0] || yes[k][1] !== no[k][1]));
       check(`${vw}x${vh}: food comes and no button moves (the satchel stays where it was)`, !no.quick && !!yes.quick && !!no.satchel && moved.length === 0, { moved, no, yes });
     }

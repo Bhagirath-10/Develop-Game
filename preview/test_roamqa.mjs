@@ -276,8 +276,10 @@ async function partMinigame() {
   while (Date.now() < end) { mg = await E(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), options: m.options.slice(), text: el.textContent } : null; }); if (mg) break; await frames(2); }
   // (first he hears it: the words stand there to be read, with one button; then he says them back)
   const heard = mg && mg.text; if (await E(() => window.__preview.game._game.sys.mg?.learn)) {
-    check('the palace courier: first the message is there to be read', /twenty boats/i.test(heard) && !/preview|_|undefined/.test(heard), heard); await page.click('.g-minigame button');
-    const end2 = Date.now() + 60000 * SLOW; while (Date.now() < end2 && await E(() => !!window.__preview.game._game.sys.mg?.learn)) await frames(2);
+    check('the palace courier: first the message is there to be read', /twenty boats/i.test(heard) && !/preview|_|undefined/.test(heard), heard);
+    // (while somebody speaks the box steps aside: the button is pressed as soon as it is there)
+    const end2 = Date.now() + 60000 * SLOW; while (Date.now() < end2 && await E(() => { const m = window.__preview.game._game.sys.mg; if (m && m.learn) document.querySelector('.g-minigame button')?.click(); return !m || !!m.learn; })) await frames(2);
+    if (!(await E(() => !!window.__preview.game._game.sys.mg))) console.log('INFO the small game is gone', JSON.stringify(await E(() => { const g = window.__preview.game._game; return { hidden: g.sys.mgHidden, stage: g.runner.ctx?.stageId, state: g.runner.state, fail: g.failInfo, talk: g.runner.dialogue?.current }; })));
     mg = await E(() => { const m = window.__preview.game._game.sys.mg, el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), options: m.options.slice(), text: el.textContent } : null; });
   }
   const gaps = await E(() => Object.keys(window.__preview.game.gaps().systems || {}).filter((k) => /recite/.test(k)));
