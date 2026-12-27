@@ -230,9 +230,9 @@ export class Ways {
   onward(n, hero, gap, far) {
     const w = n.way; if (!w || w.none || !(w.straight || (w.path && w.path.length))) return false;
     if (far > 300) return this.rejoin(n, hero, gap);
-    // (his line is drawn through the houses, for the town has no way from where he stands: that is no way.  He is beside him again, if he
-    // stands in the open)
-    if (w.loose && w.path) return this.open(hero) && this.rejoin(n, hero, gap, true);
+    // (his line is drawn through the houses, for the town has no way from where he stands: that is no way.  He is beside him again, and
+    // where he stands in a room or on the water on the road he came there by, before the door)
+    if (w.loose && w.path) return this.rejoin(n, hero, gap, true, !this.open(hero));
     let at = { x: n.pos.x, y: n.pos.y, z: n.pos.z }, best = null, gone = 0, used = 0; const pts = w.straight ? [hero] : w.path;
     for (let i = 0; i < pts.length && gone < 300; i++) for (;;) {
       const p = pts[i], d = d2(at, p); if (d < 0.05) { used = i + 1; break; } const s = Math.min(4, d), q = { x: at.x + (p.x - at.x) * s / d, y: at.y, z: at.z + (p.z - at.z) * s / d };
@@ -241,14 +241,14 @@ export class Ways {
     if (!best || best.gone < 3) return false; this.put(n, new THREE.Vector3(best.q.x, best.q.y, best.q.z), !!w.swim, 0, 0, 1); if (w.path) w.path = w.path.slice(best.i); this.counts.rejoined++; return true;
   }
   // a piece of the town that is on the phone and is being built, its walls are not known yet
-  unbuilt(k) { const s = this.g.sys; return !!(s.builtTile && s.toCome && s.builtTile(k) && !this.onTile(k) && !s.toCome(k)); }
+  unbuilt(k) { const s = this.g.sys; return !!(this.g.manifest && s.builtTile && s.toCome && s.builtTile(k) && !this.onTile(k) && !s.toCome(k)); }
   // on the player's own track, or round him where nothing stands between them
-  rejoin(n, hero, gap, firm) {
+  rejoin(n, hero, gap, firm, road) {
     const g = this.g, cart = g.sys.isProp(n), H = this.km(hero), swims = this.walls.wet(H.x, H.y) && !this.dry(n), ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.nearlySeen(p) || !this.alone(n, p) || (firm && this.deep(p))) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && (swims || !this.walls.wet(k.x, k.y)) && this.clear(hero, p, 0.1, swims) && (!cart || !this.onTile(k) || this.roomy(hero, p)); };      // (the player swims: beside him in the water.  A cart is not set behind a gap it cannot come out by)
-    let at = null; const T = g.trail || []; for (let i = T.length - 1; i >= Math.max(0, T.length - 40) && !at; i -= 2) if (ok(T[i])) at = T[i].clone();
-    for (let r = Math.max(gap, 2.5); r < 13 && !at; r += 2.5) for (let k = 0; k < 10 && !at; k++) { const a = g.state.yaw + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.63, q = new THREE.Vector3(hero.x + Math.sin(a) * r, hero.y, hero.z + Math.cos(a) * r); if (ok(q)) at = q; }
+    let at = null; const T = g.trail || []; if (!road) for (let i = T.length - 1; i >= Math.max(0, T.length - 40) && !at; i -= 2) if (ok(T[i])) at = T[i].clone();
+    if (!road) for (let r = Math.max(gap, 2.5); r < 13 && !at; r += 2.5) for (let k = 0; k < 10 && !at; k++) { const a = g.state.yaw + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.63, q = new THREE.Vector3(hero.x + Math.sin(a) * r, hero.y, hero.z + Math.cos(a) * r); if (ok(q)) at = q; }
     // (no room round him: the next free spot on the road he came by, where he walked himself; never in water, on a roof or in a house)
-    const was = d2(n.pos, hero); for (let i = T.length - 2; i >= 0 && !at; i--) { const p = T[i], d = d2(p, hero), k = this.km(p); if (d > ROAD_M) break; if (d > 14 && d < was && !this.nearlySeen(p) && this.alone(n, p) && this.open(p) && !this.walls.at(k.x, k.y, 0.5) && d2(p, T[i + 1]) < 4 && (cart ? this.roomy(p, T[i + 1]) : this.clear(p, T[i + 1], 0.1))) at = p.clone(); }
+    const was = d2(n.pos, hero); for (let i = T.length - 2; i >= 0 && !at; i--) { const p = T[i], d = d2(p, hero), k = this.km(p); if (d > ROAD_M) break; if (d > (road ? Math.max(gap, 2.5) : 14) && d < was && !this.nearlySeen(p) && this.alone(n, p) && this.open(p) && !this.walls.at(k.x, k.y, 0.5) && d2(p, T[i + 1]) < 4 && (cart ? this.roomy(p, T[i + 1]) : this.clear(p, T[i + 1], 0.1))) at = p.clone(); }
     if (!at) return false; g.onGround(at); n.path = null; g.sys.moveThing(n, at); n.way = null; this.counts.rejoined++; return true;
   }
   // where one who runs from the player runs to: away from him, along what stands there, never into a wall
