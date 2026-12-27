@@ -111,6 +111,7 @@ export function placesOfNow(manifest, regions) {
   manifest.pois.splice(0, manifest.pois.length, ...all.map((p) => Object.assign(was.get(p.id) || {}, { id: p.id, name: p.name, kind: p.kind, pos_km: [...p.pos_km], clear_m: p.clear_radius_m ?? (was.get(p.id) || {}).clear_m ?? 0 })));
 }
 const TRAIL_M = 12;          // the next piece of a trail farther off than this has the mark, a nearer one is found with the eyes (markOf)
+const EYES_M = 5, EYES_S = 15;          // (a trail without a place of its own: the mark stays until he is as near as this, and comes back when he has not found the piece in so many seconds)
 const HEAP_S = 1.2, HEAP_FAST_S = 0.5;          // one piece of a heap after the other (updatePickups); under eyes or against the clock his hands are quicker
 export class MissionWorld {
   constructor(game) {
@@ -690,7 +691,7 @@ export class MissionWorld {
   }
   // where a goal without a place of its own is (mission.js toThing): the nearest thing still to be taken, kept until he has it; with full
   // arms the place it goes to; the one who is chased, led or brought something.  Of a trail the next piece in its order while it is far
-  // off (the cakes of lac lay 90 m apart round four corners: nobody could find even the first), none when he can see it; not what is
+  // off (the cakes of lac lay 90 m apart round four corners: nobody could find even the first), none when it lies before him; not what is
   // counted as he drives past.  A goal with a place too, once he has come there: the mark stayed at the first of eight pegs, 139 m behind him
   markOf(d, placed) {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'spot_by') && !isApart(d)) return null;
@@ -701,7 +702,8 @@ export class MissionWorld {
       if (mine.length) {
         const trail = P(d, 'trail_to'), by = placed && d.type === 'collect' && !isApart(d); if (by && (mine[0].drift || !this.come(d, mine, m))) return null;          // (what floats down the river comes by the place)
         if (trail) this.marked = mine[0]; else if (!mine.includes(this.marked)) this.marked = mine.sort((a, b) => m(a) - m(b))[0]; const p = this.marked;
-        if ((trail || by) && m(p) <= TRAIL_M && !(by && flat(p.pos).distanceTo(flat(this.entityPos(d.location) || p.pos)) > TRAIL_M)) return null; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (by: with the place far behind him, the mark stays on the piece until he has it)
+        const lone = trail && !by; if (!lone || m(p) > EYES_M) this.eyesOn = null; else if (!this.eyesOn || this.eyesOn.p !== p) this.eyesOn = { p, t: g.simT };
+        if ((trail || by) && m(p) <= (lone ? EYES_M : TRAIL_M) && !(lone && g.simT - this.eyesOn.t > EYES_S) && !(by && flat(p.pos).distanceTo(flat(this.entityPos(d.location) || p.pos)) > TRAIL_M)) return null; return { key: 'p' + this.pickups.indexOf(p), pos: g.f0ToKm(p.pos) };          // (by: with the place far behind him, the mark stays on the piece until he has it)
       }
     }
     const whom = placed ? null : { follow: P(d, 'chase'), drive_chariot: P(d, 'chase'), escort: d.target, deliver: P(d, 'deliver_to') || d.target, defeat: P(d, 'must_catch') === true && d.target }[d.type], id = typeof whom === 'string' ? whom : d.type === 'follow' ? d.target : null;

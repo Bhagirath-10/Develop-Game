@@ -17,7 +17,7 @@ const person = async (P, me, s, cur) => {
   if (m && m.d > 1.6) { const g = s.goal; await T.steer(P, { near: 1.5, max: 3, stop: (n) => n.goal !== g || n.talk }); return; } await P.sec(0.4); if (!await P.tapBtn('context', 0, 2000)) await P.sec(0.5); await P.sec(0.5);
 };
 const mark = (push) => (P, me, s, cur) => T.markHand(P, me, s, cur, { push }), trail = (P, me, s, cur) => T.trailHand(P, me, s, cur), drive = (gait, crowd = false) => (P, me, s, cur) => T.driveHand(P, me, s, cur, { gait, crowd }), fight = (P, me, s, cur) => T.fightHand(P, me, s, cur);
-await mission('lac', 'ch04_the_buyers_of_lac', { reach_wall: creep });
+await mission('lac', 'ch04_the_buyers_of_lac', { follow: trail, reach_wall: creep });
 await mission('timber', 'ch07_timber_for_the_hall', { load_stone: mark(40), clear_rocks: trail, bring_cart: drive(1), reach_beam: mark(78), report: person, stop_thieves: fight });
 await mission('summons', 'ch10_the_second_summons', { catch_column: drive(+(process.env.THUMB_GAIT || 2), true), hold_road: fight, lead_column: drive(2), to_stables: drive(2) });
 // Free roam by the thumb with no mission, from THUMB_HOUR (18.5) by the game's own clock (an hour in 90 s): THUMB_ONLY=roam THUMB_MAX=190 THUMB_STEP=0 THUMB_EVERY=10 THUMB_WALK=30.  From the market lane along the gold line to his
@@ -49,6 +49,7 @@ if (only.includes('roam')) {          // (city=on: the town's own people stay aw
 // any other mission: THUMB_ONLY=any THUMB_MISSION=<id>; the hand follows the kind of each goal
 if (only.includes('any')) { const id = process.env.THUMB_MISSION, def = JSON.parse((await import('node:fs')).readFileSync(new URL(`../game/missions/${id}.json`, import.meta.url))), hands = {}; for (const g of def.stages.flatMap((q) => q.objectives)) { const p = g.params || {};
     if (['defeat', 'survive', 'defend', 'protect'].includes(g.type)) hands[g.id] = async (P, me, s, cur) => { const m = await P.E(T.mark); if (m && m.d > Math.max(3, (g.radius_m || 0) * 0.7)) return mark(78)(P, me, s, cur); return fight(P, me, s, cur); };
+    else if (g.type === 'collect' && p.trail_to && !p.spot_by) hands[g.id] = trail;          // (near a piece the mark goes away: the hand that only follows the mark stood 1.7 m from the lac for six minutes)
     else if (g.type === 'talk_to') hands[g.id] = person; else if (g.type === 'drive_chariot' || (g.type === 'race' && !p.on_foot)) hands[g.id] = drive(2); else if (g.type === 'go_to' || g.type === 'race') hands[g.id] = mark(78); else if (p.walk_only || p.walk_pace || g.type === 'escort') hands[g.id] = mark(48); }
   await mission(process.env.THUMB_NAME || 'any', id, hands, process.env.THUMB_CHOOSE ? { choose: new RegExp(process.env.THUMB_CHOOSE, 'i') } : {}); }
 await done();

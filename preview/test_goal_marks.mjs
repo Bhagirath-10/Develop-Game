@@ -12,22 +12,24 @@ if (!Sys || !Tracker) { check('the rules of the marks are found', false); proces
 // no mark, on purpose: by the kind of the goal
 const KIND = { watch_cutscene: 'the scene comes to him', choose: 'the question comes to him', recite: 'he says it where he stands', minigame: 'he does it where he stands', wait: 'it happens where he stands', defend: 'he stands there', survive: 'they come to him', defeat: 'they come to him, a red dot each', hit_targets: 'he stands at the line and the targets are before him' };
 // and one by one
-const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'trail': 'the pieces of a trail are followed by the eye when they lie close, the next one has the mark when it is far (below)', 'spot_by': 'counted while he drives past' };
-const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
+const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'spot_by': 'counted while he drives past' };
+const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = [], lone = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
 for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`, /_\d+$/.test(a.id || '') && a.id.replace(/_\d+$/, '')]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
   for (const s of m.stages || []) for (const o of s.objectives || []) {
-    n++; if (!o.hud) continue; const p = o.params || {}, key = `${m.id}/${o.id}`;
+    n++; { const w = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => true }, come: () => true, entities: () => [], entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: o.id, pos: V(3, 0) }] }; Sys.prototype.markOf.call(w, o, !!o.location); if (w.eyesOn) lone.push(`${m.id}/${o.id}`); }
+    if (!o.hud) continue; const p = o.params || {}, key = `${m.id}/${o.id}`;
     // (a goal of the kind drive or follow may keep its place in the params)
     if (o.location) { at.place++; continue; }
     if (['talk_to', 'deliver', 'reach_unseen', 'go_to'].includes(o.type) && (/^(npc_|loc_|obj_|p_)/.test(o.target || '') || o.type === 'talk_to' && put.has(o.target))) { at.person++; continue; }
     const fake = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
     if (Sys.prototype.markOf.call(fake, o, false)) { at.thing++; continue; }
-    const why = o.show_blip === false && o.type === 'collect' ? null : KIND[o.type] ? o.type : p.trail_to ? 'trail' : p.spot_by ? 'spot_by' : ONE[key] ? key : null;
+    const why = o.show_blip === false && o.type === 'collect' ? null : KIND[o.type] ? o.type : p.spot_by ? 'spot_by' : ONE[key] ? key : null;
     if (why) used.add(why); else none.push(`${key} (${o.type}): ${o.hud.en}`);
   }
 }
 check(`every goal has a mark or a reason (${n} goals: ${at.place} at a place, ${at.person} at a person, ${at.thing} at a thing)`, n > 1500 && at.thing > 50 && !none.length, none.join('\n   '));
+check('the piece to be found with the eyes (EYES_M, EYES_S) is only on the trails without a place of their own', lone.join() === 'ch04_the_buyers_of_lac/follow,ch05_fodder_at_kampilya/follow_straw', lone.join());
 check('no reason is left over', [...Object.keys(KIND), ...Object.keys(ONE)].every((k) => used.has(k)), [...Object.keys(KIND), ...Object.keys(ONE)].filter((k) => !used.has(k)).join(', '));
 // the mark itself: at the pile, then with full arms at the herd, then at the pile again; it goes with the goal, and is back after a speaker had it
 const blips = new Map(), hud = { blips, setBlip: (id, b) => blips.set(id, b), clearBlip: (id) => blips.delete(id) }, def = { id: 'haul', type: 'collect', target: 'obj_jars', params: { carry_to: 'loc_herd' } }; let full = false;
@@ -39,8 +41,11 @@ check('at the nearest thing, then where it goes, then the next; at a speaker and
 // it until he comes there, then piece after piece; and things that all stand close by leave it at the place
 { let me = V(0, 0); const world = (id, list) => Object.assign(Object.create(Sys.prototype), { g: { heroF0: () => me.clone(), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => false }, entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: 'other', pos: V(1, 0) }, ...list.map(([x, z]) => ({ objectiveId: id, pos: V(x, z), taken: false }))] });
   const run = (def, list, steps) => { const w = world(def.id, list); return steps.map(([x, z, take]) => { me = V(x, z); if (take) w.pickups[take].taken = true; const k = Sys.prototype.markOf.call(w, def, !!def.location); return k ? `${k.pos.x},${k.pos.y}` : 'none'; }).join(' '); };
-  const far = [[50, 0], [130, 0], [130, 70]], a = run({ id: 'f', type: 'collect', params: { trail_to: 'loc_a' } }, far, [[0, 0], [45, 0], [50, 0, 1], [130, 70, 3], [0, 0, 2]]);
-  check('a trail: the mark at the next piece while it is far, by the eye when near, back to one he passed by', a === '50,0 none 130,0 130,0 none', a);
+  const far = [[50, 0], [130, 0], [130, 70]], a = run({ id: 'f', type: 'collect', params: { trail_to: 'loc_a' } }, far, [[0, 0], [41, 0], [46, 0], [50, 0, 1], [130, 70, 3], [0, 0, 2]]);
+  check('a trail: the mark at the next piece while it is far, by the eye when near, back to one he passed by', a === '50,0 50,0 none 130,0 130,0 none', a);
+  // (the first straw at Kampilya lay 9 m off, outside the picture, and nothing said where: a piece near him that he does not find has the mark again after 15 s, until he has it)
+  { const w = world('f', far), at = (t, x, take) => { me = V(x, 0); w.g.simT = t; if (take) w.pickups[take].taken = true; const k = Sys.prototype.markOf.call(w, { id: 'f', type: 'collect', params: { trail_to: 'loc_a' } }, false); return k ? k.pos.x : 'none'; }, got = [at(0, 47), at(14, 48), at(16, 48), at(40, 49), at(41, 128, 1), at(50, 128), at(57, 128), at(58, 120), at(59, 128)].join(' ');
+    check('a piece of a trail near him that he does not find has the mark again after 15 s; the next one begins anew', got === 'none none 50 50 none none 130 130 none', got); }
   const b = run({ id: 'f', type: 'collect', location: 'loc_a', params: { trail_to: 'loc_b' } }, far, [[-300, 0], [-5, 0], [48, 0], [50, 0, 1], [130, 0, 2], [130, 70, 3]]);
   check('a trail with a place: the place first, then piece after piece, on each until he has it', b === 'none 50,0 50,0 130,0 130,70 none', b);
   const c = run({ id: 'f', type: 'collect', location: 'loc_a' }, [[2, 0], [0, 3], [-3, 0]], [[-300, 0], [0, 0], [2, 0, 1], [0, 3, 2]]); check('things close by: the mark stays at the place', c === 'none none none none', c); }
