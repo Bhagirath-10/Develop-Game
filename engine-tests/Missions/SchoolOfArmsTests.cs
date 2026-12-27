@@ -104,7 +104,7 @@ namespace Rathayuga.Tests.Missions
                 MissionResult r = h.Runner.LastResult;
                 Assert.True(r.Passed);
                 Assert.Equal("honest_boy", r.OutcomeId);
-                Assert.Equal(new[] { "five_hits", "unseen" }, r.Medals.OrderBy(x => x));
+                Assert.Equal(new[] { "five_hits", "quick_fists", "unseen" }, r.Medals.OrderBy(x => x));
                 Assert.Contains("passed honest_boy", h.Events);
                 Assert.True(h.Log.IsPassed(SchoolOfArmsHarness.Id));
                 Assert.Equal("honest_boy", h.Log.GetPassed(SchoolOfArmsHarness.Id).Outcome);
@@ -144,7 +144,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.DoesNotContain(w.Blips.Keys, k => k.StartsWith("act:") || k.StartsWith("obj:"));
 
                 // Saves: a checkpoint at each checkpoint stage, one auto save after the pass.
-                Assert.Equal(new[] { "intro", "set_target", "practice" },
+                Assert.Equal(new[] { "intro", "set_target", "practice", "the_shove" },
                     w.Checkpoints.Select(c => (string)c["checkpoint_stage"]));
                 Assert.Single(w.AutoSaves);
 

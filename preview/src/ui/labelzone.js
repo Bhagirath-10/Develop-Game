@@ -30,3 +30,17 @@ export function inFeed(x, y) {
   }
   return !!fBox && x > fBox.left - 60 && x < fBox.right + 60 && y > fBox.top - 6 && y < fBox.bottom + NAME_H;
 }
+
+// The lock-on ring over a foe's head lay on the first lesson's words ("Tap Strike"): where the top column's words are, it
+// goes down onto his chest, under them.  -> the y for a sign of radius r at (x, y)
+let wAt = -1, words = [];
+export function underWords(x, y, r) {
+  const now = performance.now();
+  if (now - wAt > 150) {
+    wAt = now; const c = document.querySelector('#game-ui .g-top'); words = [];
+    if (c) for (const e of c.children) { if (!e.offsetHeight) continue; const b = e.getBoundingClientRect(); if (b.height) words.push({ x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }); }
+    words.sort((a, b) => a.y0 - b.y0);
+  }
+  for (const b of words) if (x + r > b.x0 && x - r < b.x1 && y + r > b.y0 && y - r - 6 < b.y1) y = b.y1 + r + 8;
+  return y;
+}
