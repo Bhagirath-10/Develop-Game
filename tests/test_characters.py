@@ -19,6 +19,22 @@ for c in chars:
         check(ok, '%s: plan %s, %s, %s, %.0f cm' % (c['id'], p['model'], p['body'], p['style'], p['height']))
     except Exception as e:
         check(False, '%s: plan failed: %s' % (c['id'], e))
+# the ordinary people (bodies.json): the same build plan; what they wear and who they play
+bodies = json.load(open(os.path.join(REPO, 'game', 'characters', 'bodies.json'), encoding='utf-8'))['bodies']
+bid = [b['id'] for b in bodies]
+check(len(set(bid)) == len(bid) and not set(bid) & set(ids) and all(re.match(r'^(b|town)_[a-z0-9_]+$', i) for i in bid), 'bodies: %d ordinary people, ids b_* and town_*, none a roster id' % len(bid))
+for b in bodies:
+    try: p = CB.plan(b); ok = p['model'] in ('mb_male', 'mb_female') and 110 <= p['height'] <= 200 and all(0 < v < 1 for v in p['skin']) and bool(re.compile(b.get('suits') or 'x')) and b['plays']
+    except Exception as e: ok = False; p = {'body': e}
+    check(ok, '%s: plan %s, plays %s' % (b['id'], p['body'], ', '.join(b['plays'])))
+for sex in ('male', 'female'):
+    for lo, hi, name in ((0, 15, 'child'), (15, 55, 'grown'), (55, 120, 'old')):
+        check(any(b['sex'] == sex and lo <= b['age'] < hi for b in bodies), 'bodies: a %s %s' % (sex, name))
+import cast_plan as CAST, page_build as PB
+use = CAST.chars(); named = [i for i, u in use.items() if u['named']]
+check(len(named) >= 100 and all(i in use for i in bid) and all(i in named for i in ('karna', 'krishna', 'draupadi', 'vidura', 'nakula', 'sahadeva')), 'cast_plan: %d named people and %d bodies ship' % (len(named), len(bid)))
+T = CAST.pick_tiles(); check(all(t in T for t in ('t_08_08', 't_09_08', 't_08_09', 't_09_09', 't_07_09')) and len(T) <= 12, 'cast_plan: tiles %s' % ' '.join(T))
+kk = [PB.key('char:' + i) for i in use]; check(len(set(kk)) == len(kk) and kk == [PB.key('char:' + i) for i in use], 'page_build: a key of his own for each of %d characters' % len(kk))
 sys.argv = ['char_plan.py']
 try: chosen = CP.pick(CP.request(), chars); check(len(chosen) >= 1, 'characters.txt chooses %d characters' % len(chosen))
 except SystemExit as e: check(False, 'characters.txt: %s' % e)
