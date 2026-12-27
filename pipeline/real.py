@@ -86,7 +86,7 @@ def thatch(m):
     except Exception: pass
 
 def upgrade(M):
-    P = 'PaintedPlaster017_Color.jpg'; S = 'sand_albedo.jpg'
+    P = 'PaintedPlaster017_Color.jpg'; S = 'sand.jpg'
     photo(M['mud'], P, 0.45, 1.0, bump=0.45, dist=0.03, streaks=0.3)
     photo(M['lime'], P, 0.35, 1.0, bump=0.35, dist=0.02, streaks=0.28)
     photo(M['ochre'], P, 0.35, 1.0, bump=0.3, dist=0.02, streaks=0.2)
@@ -96,7 +96,7 @@ def upgrade(M):
     for k, sc in (('road', 0.21), ('yard', 0.27), ('sand', 0.19)): photo(M[k], S, sc, 1.0, bump=0.4, dist=0.02)
     photo(M['ground'], S, 0.11, 1.0, bump=0.3, dist=0.05)
     photo(M['earthwork'], S, 0.4, 1.0, bump=0.5, dist=0.03)
-    photo(M['cloth'], 'wool_albedo.jpg', 7.0, 1.0, bump=0.25, dist=0.002)
+    photo(M['cloth'], 'wool.jpg', 7.0, 1.0, bump=0.25, dist=0.002)
     photo(M['pot'], P, 2.0, 1.0, bump=0.2, dist=0.004)
     thatch(M['thatch'])
     # cloth lets some light through, so awnings glow from below
