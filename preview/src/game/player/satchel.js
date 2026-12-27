@@ -26,6 +26,7 @@ export class Satchel {
   constructor(h) {
     this.h = h; this.local = new Map(); this.quick = ['item_apupa', 'item_meal_odana', 'item_water_skin', 'item_herb_paste'];
     this.waterUses = 5; this.eating = null; this.open = false; this.log = [];
+    this.ate = new Map();          // how many of each he has eaten; a Retry gives back what he ate since the checkpoint (../skipped.js)
   }
   init() { for (const [k, n] of Object.entries(START)) if (this.count(k) === 0) this.give(k, n); }
   inv() { return this.h.game ? this.h.game.hub.inventory : null; }
@@ -40,7 +41,7 @@ export class Satchel {
     if (!f || this.count(id) <= 0 || this.eating) return false;
     if (h.mount.driving) return false;
     if (f.horse && !(h.mount.horse && h.mount.horseNear(6))) { h.say('horse_first', 1.5); return false; }
-    if (id === 'item_water_skin') { if (this.waterUses <= 0) return false; this.waterUses--; } else this.take(id, 1);
+    if (id === 'item_water_skin') { if (this.waterUses <= 0) return false; this.waterUses--; } else { this.take(id, 1); this.ate.set(id, (this.ate.get(id) || 0) + 1); }
     this.eating = { id, t: 0 };
     h.sound(f.kind === 'drink' ? 'drink' : 'eat');
     this.log.push('use ' + id);

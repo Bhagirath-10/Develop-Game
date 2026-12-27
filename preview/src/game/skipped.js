@@ -6,7 +6,8 @@
 //   hero      full of life and on his feet, on dry open ground; at the end of the part, when that is far off: the next one begins
 //             there (its clock, its men), and his horse or car comes with him.  Who goes with him is set beside him as it begins (beside.js)
 //   carried   who was to be carried lies where he was to be carried to; whom he was to follow is where that way ends
-//   food      what he ate since the checkpoint is in his bag again (not what the mission itself gives and takes)
+//   food      what he ate since the checkpoint is in his bag again (not what the mission itself gives and takes); after a Retry too.
+//             Only what he ate: what he sold or gave away stays away, and he never has more than he came there with
 import { FOOD } from './player/satchel.js';
 import { onDry } from './dry_ground.js';
 
@@ -32,8 +33,14 @@ export function fateOf(ctx, st, e) {
 export function endOf(st) {
   const o = (st.objectives || []).filter((x) => !x.optional).map((x) => [x.location ?? (/^loc_/.test(x.target || '') ? x.target : null), x.radius_m > 0 ? x.radius_m : 5]).filter(([id]) => id).pop(); return o ? { id: o[0], r: o[1] } : null;
 }
-// what he ate since then: { food id: how many are missing }.  used: what the mission's file names
-export function eaten(before, count, used) { const l = {}; for (const id of Object.keys(FOOD)) { const n = (before[id] || 0) - count(id); if (n > 0 && !used.includes(id)) l[id] = n; } return l; }
+// what he gets back: { food id: how many }.  before: his bag then, ate: how many he has eaten since, used: what the mission's file names
+export function eaten(before, count, ate, used) { const l = {}; for (const id of Object.keys(FOOD)) { const n = Math.min(ate(id), (before[id] || 0) - count(id)); if (n > 0 && !used.includes(id)) l[id] = n; } return l; }
+// ... from what is written down of the checkpoint (F: keepFood); after it he has eaten nothing since then
+function foodBack(sys, F) {
+  const g = sys.g, c = g.runner.ctx, h = g.c.heroControls; if (!h || !c || !F || F.mission !== c.def.id || F.hero !== g.hub.world.heroId) return; const S = h.satchel;
+  for (const [id, n] of Object.entries(eaten(F.items, (id) => S.count(id), (id) => (S.ate.get(id) || 0) - (F.ate.get(id) || 0), c.itemsUsed()))) S.give(id, n);
+  S.ate = new Map(F.ate); if (F.water > S.waterUses) S.waterUses = F.water;
+}
 
 export function partSkipped(sys, stageId) {
   const g = sys.g, c = g.runner.ctx, h = g.c.heroControls, st = c && c.def.stages.find((s) => s.id === stageId); if (!st) return;
@@ -51,17 +58,18 @@ export function partSkipped(sys, stageId) {
     const at = (o.type === 'follow' || (o.type === 'deliver' && P(o, 'carry'))) && o.location && c.resolveLocation(o.location); if (!at) continue; const p = g.kmToF0(at);
     for (const x of sys.entities(o.target)) if (!x.gone && flat(x.pos, p) > 4) { x.path = null; sys.moveThing(x, g.onGround(g.free(p.clone(), 3, 0.5))); }
   }
-  // the food
-  const F = sys.foodAt; if (!h || !F || F.mission !== c.def.id || F.hero !== g.hub.world.heroId) return;
-  const S = h.satchel; for (const [id, n] of Object.entries(eaten(F.items, (id) => S.count(id), c.itemsUsed()))) S.give(id, n); if (F.water > S.waterUses) S.waterUses = F.water;
+  foodBack(sys, sys.foodAt);
 }
-// what is in his bag as he comes to a checkpoint.  Retry takes the checkpoint anew, with what he has left then: the first time counts
+// what is in his bag as he comes to a checkpoint (sys.foodAt), and as the mission began (sys.foodFirst: Restart).  Retry takes the
+// checkpoint anew, with what he has left then: the first time counts
 export function keepFood(sys) {
-  const g = sys.g, b = g.bus; let again = false;
-  b.on('MissionRetry', () => { again = true; });
+  const g = sys.g, b = g.bus; let again = null;
+  b.on('MissionStarted', () => { sys.foodAt = sys.foodFirst = again = null; });
+  b.on('MissionRetry', (e) => { again = [sys.foodAt, sys.foodFirst].find((F) => F && F.mission === e.missionId && F.stage === e.stageId) || null; if (again) foodBack(sys, sys.foodAt = again); });
   b.on('StageStarted', (e) => {
-    const c = g.runner.ctx, h = g.c.heroControls, F = sys.foodAt, back = again && F && F.mission === e.missionId && F.stage === e.stageId; again = false; if (back || !c || !h || !(e.checkpoint || e.stageId === c.def.start_stage)) return;
-    sys.foodAt = { mission: e.missionId, stage: e.stageId, hero: g.hub.world.heroId, items: Object.fromEntries(Object.keys(FOOD).map((id) => [id, h.satchel.count(id)])), water: h.satchel.waterUses };
+    const c = g.runner.ctx, h = g.c.heroControls, back = again && again.stage === e.stageId, first = c && e.stageId === c.def.start_stage; again = null; if (back || !h || !c || !(e.checkpoint || first)) return;
+    sys.foodAt = { mission: e.missionId, stage: e.stageId, hero: g.hub.world.heroId, items: Object.fromEntries(Object.keys(FOOD).map((id) => [id, h.satchel.count(id)])), ate: new Map(h.satchel.ate), water: h.satchel.waterUses };
+    if (first && !sys.foodFirst) sys.foodFirst = sys.foodAt;
   });
 }
 function foesGo(g, c, st) {
