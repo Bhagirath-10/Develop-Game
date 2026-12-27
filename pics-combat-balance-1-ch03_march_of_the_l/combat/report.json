@@ -1,0 +1,202 @@
+{
+ "started": "2026-12-27T04:02:29.975Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch03_march_of_the_levy/night_raid, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_march_of_the_levy",
+      "stage": "night_raid",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       84
+      ],
+      "median": 84
+     }
+    },
+    {
+     "name": "balance ch03_march_of_the_levy/second_wave, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch03_march_of_the_levy",
+      "stage": "second_wave",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch03_the_new_border/ambush, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_new_border",
+      "stage": "ambush",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       81
+      ],
+      "median": 81
+     }
+    },
+    {
+     "name": "balance ch03_the_new_border/grove_second, normal: 0 of 1 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch03_the_new_border",
+      "stage": "grove_second",
+      "diff": "normal",
+      "wins": 0,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch03_the_second_assault/stop_looters, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_second_assault",
+      "stage": "stop_looters",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       80
+      ],
+      "median": 80
+     }
+    },
+    {
+     "name": "balance ch03_the_second_assault/the_flank, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_the_second_assault",
+      "stage": "the_flank",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       48
+      ],
+      "median": 48
+     }
+    },
+    {
+     "name": "balance ch03_word_to_hastinapura/road_block, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_word_to_hastinapura",
+      "stage": "road_block",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       10
+      ],
+      "median": 10
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch03_march_of_the_levy/night_raid": {
+     "mission": "ch03_march_of_the_levy",
+     "stage": "night_raid",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      84
+     ],
+     "median": 84
+    },
+    "ch03_march_of_the_levy/second_wave": {
+     "mission": "ch03_march_of_the_levy",
+     "stage": "second_wave",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch03_the_new_border/ambush": {
+     "mission": "ch03_the_new_border",
+     "stage": "ambush",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      81
+     ],
+     "median": 81
+    },
+    "ch03_the_new_border/grove_second": {
+     "mission": "ch03_the_new_border",
+     "stage": "grove_second",
+     "diff": "normal",
+     "wins": 0,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch03_the_second_assault/stop_looters": {
+     "mission": "ch03_the_second_assault",
+     "stage": "stop_looters",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      80
+     ],
+     "median": 80
+    },
+    "ch03_the_second_assault/the_flank": {
+     "mission": "ch03_the_second_assault",
+     "stage": "the_flank",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      48
+     ],
+     "median": 48
+    },
+    "ch03_word_to_hastinapura/road_block": {
+     "mission": "ch03_word_to_hastinapura",
+     "stage": "road_block",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      10
+     ],
+     "median": 10
+    }
+   }
+  }
+ },
+ "passed": false
+}
