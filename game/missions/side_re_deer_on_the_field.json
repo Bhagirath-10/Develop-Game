@@ -1,0 +1,577 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_deer_on_the_field",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_deer_on_the_field.title",
+    "en": "Something Moves on the Field",
+    "hi": "मैदान में कुछ हिलता है"
+  },
+  "summary": {
+    "key": "m.side_re_deer_on_the_field.summary",
+    "en": "On the empty field a deer hangs in a dead chariot's harness. A hungry boy has seen her too.",
+    "hi": "सूने मैदान में एक हिरनी टूटे रथ के साज में फँसी है। एक भूखे लड़के ने भी उसे देखा है।"
+  },
+  "chapter": 18,
+  "tags": [
+    "random_event",
+    "after_the_war",
+    "kurukshetra",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_x_hungry_boy",
+    "location": "loc_kshetra_river_path",
+    "blip": {
+      "icon": "random",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 18
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 17
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_kshetra_river_path",
+    "radius_m": 80,
+    "spawn_chance": 0.35,
+    "ask_to_start": false
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "see",
+  "stages": [
+    {
+      "id": "see",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "doe",
+          "npc": "npc_x_chital_mother",
+          "model": "chital_doe",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "car",
+          "model": "broken_chariot",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dogs",
+          "npc": "npc_jackal",
+          "model": "jackal_pack_x4",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.deer.end",
+          "value": ""
+        },
+        {
+          "do": "set_flag",
+          "flag": "re.deer.kicked",
+          "value": false
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_see"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dogs",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.dogs",
+            "en": "Drive off the jackals.",
+            "hi": "सियारों को भगाओ।"
+          },
+          "target": "npc_jackal",
+          "count": 3,
+          "params": {
+            "scare_only": true,
+            "count_in": "jackals_gone"
+          }
+        }
+      ],
+      "next": "free"
+    },
+    {
+      "id": "free",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.side_re_deer_on_the_field.hint.calm",
+            "en": "Move when she breathes out.",
+            "hi": "वह साँस छोड़े, तब हाथ बढ़ाओ।"
+          },
+          "seconds": 6
+        }
+      ],
+      "objectives": [
+        {
+          "id": "strap",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.strap",
+            "en": "Loose the straps without scaring her.",
+            "hi": "उसे डराए बिना पट्टे खोलो।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "rounds": 5,
+            "need_wins": 3,
+            "difficulty": 2,
+            "wins_counter": "straps_loosed",
+            "lost_flag": "re.deer.kicked"
+          }
+        }
+      ],
+      "next": "boy"
+    },
+    {
+      "id": "boy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_hungry_boy",
+          "model": "village_boy",
+          "location": "loc_kshetra_river_path"
+        },
+        {
+          "do": "perform",
+          "id": "boy",
+          "act": "idle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "choose",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.choose",
+            "en": "A boy stands there with a bow.",
+            "hi": "धनुष लिए एक लड़का खड़ा है।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_boy"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.deer.end",
+            "equals": "shot"
+          },
+          "goto": "end_shot"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.deer.herd",
+            "equals": true
+          },
+          "goto": "end_herd"
+        },
+        {
+          "goto": "end_free"
+        }
+      ]
+    },
+    {
+      "id": "end_free",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "doe",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.watch",
+            "en": "Watch her go.",
+            "hi": "उसे जाते देखो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_free"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "end_herd",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "doe",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_h",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.watch_h",
+            "en": "Watch her go.",
+            "hi": "उसे जाते देखो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_herd"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "end_shot",
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "doe"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "silent",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_deer_on_the_field.o.silent",
+            "en": "Help him carry her.",
+            "hi": "उसे उठाने में मदद करो।"
+          },
+          "target": "npc_x_hungry_boy",
+          "params": {
+            "conversation": "c_shot"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_hungry_boy"
+      },
+      "reason": {
+        "key": "m.side_re_deer_on_the_field.f.hurt_boy",
+        "en": "You struck a hungry child.",
+        "hi": "तुमने एक भूखे बच्चे को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_see",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_see.1",
+            "en": "A harness hangs on the pole. Something in it is alive!",
+            "hi": "साज बल्ली पर लटका है। उसमें कुछ ज़िंदा है!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_boy.1",
+            "en": "I saw her first. We have had no meat since the armies came.",
+            "hi": "मैंने पहले देखी। जब से सेनाएँ आईं, हमने मांस नहीं खाया।"
+          }
+        },
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_boy.2",
+            "en": "They ate the cows. They ate the dog. You are a soldier. You know.",
+            "hi": "वे गायें खा गए। कुत्ता भी। आप सैनिक हैं। आपको पता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "barley",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_boy.barley",
+            "en": "Take my barley, all of it. Let one thing walk off this field.",
+            "hi": "मेरा सारा जौ लो। इस मैदान से कोई एक तो चलकर जाए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.deer.end",
+              "value": "barley"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "goat",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_boy.goat",
+            "en": "Two nishka. Buy goats. They come when you call.",
+            "hi": "दो निष्क लो। बकरियाँ ख़रीदो। बुलाने पर आती हैं।"
+          },
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 2
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.deer.end",
+              "value": "goats"
+            },
+            {
+              "do": "add_nishka",
+              "amount": -2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "id": "shoot",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_boy.shoot",
+            "en": "You are hungry. I will not stop you.",
+            "hi": "तुम भूखे हो। मैं नहीं रोकूँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.deer.end",
+              "value": "shot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_free",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_free.1",
+            "en": "She did not look back.",
+            "hi": "उसने मुड़कर नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_free.2",
+            "en": "No. She is the only one here who is right.",
+            "hi": "नहीं। यहाँ बस वही सही है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herd",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_herd.1",
+            "en": "Look! Two more, by the reeds. They have come from the west.",
+            "hi": "देखो! नरकट के पास दो और। पश्चिम से आई हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_herd.2",
+            "en": "From Dvaita. I know that limp.",
+            "hi": "द्वैत वन से। यह लँगड़ाना मैं पहचानता हूँ।"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "view": "doe",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_herd.3",
+            "en": "\"They are seed,\" the old hunter said. Here is the first green of it.",
+            "hi": "\"ये बीज हैं,\" बूढ़े शिकारी ने कहा था। यह रही पहली कोंपल।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shot",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_boy",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_shot.1",
+            "en": "Thank you. My sister will eat. I do not feel happy. Is that wrong?",
+            "hi": "धन्यवाद। बहन खाएगी। पर मुझे ख़ुशी नहीं हो रही। क्या यह ग़लत है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deer_on_the_field.c_shot.2",
+            "en": "No. Keep that. Many here lost it.",
+            "hi": "नहीं। इसे सँभालकर रखना। यहाँ बहुतों ने इसे खो दिया।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "straps",
+      "text": {
+        "key": "m.side_re_deer_on_the_field.medal.straps",
+        "en": "Loose five straps without one kick.",
+        "hi": "बिना लात खाए पाँच पट्टे खोलो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "straps_loosed",
+        "value": 5
+      }
+    },
+    {
+      "id": "alive",
+      "text": {
+        "key": "m.side_re_deer_on_the_field.medal.alive",
+        "en": "Let her walk off the field alive.",
+        "hi": "उसे मैदान से ज़िंदा जाने दो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.deer.end",
+            "equals": "barley"
+          },
+          {
+            "type": "flag",
+            "flag": "re.deer.end",
+            "equals": "goats"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_gone",
+      "text": {
+        "key": "m.side_re_deer_on_the_field.medal.all_gone",
+        "en": "Drive off three jackals.",
+        "hi": "तीन सियार भगाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "jackals_gone",
+        "value": 3
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 75
+  },
+  "outcomes": [
+    {
+      "id": "shot",
+      "when": {
+        "type": "flag",
+        "flag": "re.deer.end",
+        "equals": "shot"
+      },
+      "rewards": {}
+    },
+    {
+      "id": "free",
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "forest": 1
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "The deer in the harness and the boy are our invention. If the deer of Dvaita were spared (wan.deer.herd of side_w_last_deer), two more come with her. The hunger of the villages after the armies passed is likely, not told in the epic."
+    }
+  ]
+}
