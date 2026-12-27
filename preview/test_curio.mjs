@@ -17,6 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('CURIO_PARTS', ['audit', 'stone', 'climb', 'animals', 'all', 'save', 'phone']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -58,9 +59,11 @@ async function run(name, opts) {
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const C = () => E(() => window.__preview.curio.state());
   const H = () => E(() => window.__preview.hero.state());
-  const until = async (what, fn, ms = 90000, poll = null) => {
-    const end = Date.now() + ms * SLOW;
-    for (;;) { if (poll) await poll(); const s = await C(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { near: s.near, animals: s.animals, pan: s.pan, log: s.log.slice(-6) }); return null; } await frames(1); }
+  // (minFrames: a long walk is given at least so many frames, however long the machine takes to draw them)
+  const until = async (what, fn, ms = 90000, poll = null, minFrames = 0) => {
+    const f0 = minFrames ? await E(() => window.__preview.frames) : 0; const end = Date.now() + ms * SLOW, last = end + 2400000;
+    const over = async () => Date.now() > end && (!minFrames || Date.now() > last || (await E(() => window.__preview.frames)) - f0 >= minFrames);
+    for (;;) { if (poll) await poll(); const s = await C(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (await over()) { check(what, false, { near: s.near, animals: s.animals, pan: s.pan, log: s.log.slice(-6) }); return null; } await frames(1); }
   };
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(1500); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
@@ -211,7 +214,7 @@ async function run(name, opts) {
       await E((x) => window.__preview.curio.near(x, 4.5, 2.2), id); await E((x) => { const a = window.__preview.curio.animal(x); return a; }, id);
       await frames(3); await shot(`${id}_leads`, `the ${id} leads, the hero behind it`);
       // follow: stand a few metres behind it (each time it waits at a point it goes on)
-      s = await until(`${id}: followed to the end, the find is there`, (x) => { const a = x.animals.find((b) => b.id === id); return a && a.cache; }, 240000, async () => { await E((x) => window.__preview.curio.near(x, 6), id); });
+      s = await until(`${id}: followed to the end, the find is there`, (x) => { const a = x.animals.find((b) => b.id === id); return a && a.cache; }, 240000, async () => { await E((x) => window.__preview.curio.near(x, 6), id); }, 400);
       if (id === 'crow') await shot('crow_end', 'the white crow at the cremation grove, the clay pot it found');
       if (id === 'kingfisher') await shot('kingfisher_end', 'the kingfisher on the bank, the bronze bowl');
       const m0 = (await C()).money; const r0 = await E(() => (window.__preview.game.echoes ? window.__preview.game.echoes().state().rumour : null));
