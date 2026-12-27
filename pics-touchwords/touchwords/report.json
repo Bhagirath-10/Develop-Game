@@ -1,0 +1,367 @@
+{
+ "checks": [
+  {
+   "what": "en: the language is set",
+   "ok": true
+  },
+  {
+   "what": "en: map at 700 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "Assembly hall (dice hall of chapter 10)",
+     "School of arms of Drona",
+     "Palace courier",
+     "Wrestling bout",
+     "Archery contest",
+     "Horse race",
+     "Bandit bounty",
+     "Kirtiman the suta",
+     "Job post"
+    ],
+    "left": [
+     "Job post"
+    ],
+    "over": []
+   }
+  },
+  {
+   "what": "en: map at 1600 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "School of arms of Drona",
+     "Palace courier",
+     "Wrestling bout",
+     "Archery contest",
+     "Horse race",
+     "Bandit bounty",
+     "Kirtiman the suta",
+     "Job post",
+     "Job post"
+    ],
+    "left": [],
+    "over": []
+   }
+  },
+  {
+   "what": "en: map at 5000 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "School of arms of Drona",
+     "Palace courier",
+     "Wrestling bout",
+     "Archery contest",
+     "Horse race",
+     "Bandit bounty",
+     "Kirtiman the suta",
+     "Job post",
+     "Job post"
+    ],
+    "left": [],
+    "over": []
+   }
+  },
+  {
+   "what": "en: a person with no name: the prompt has no \":\" at its end",
+   "ok": true
+  },
+  {
+   "what": "en: the shop is open",
+   "ok": true
+  },
+  {
+   "what": "en: the ending dharma was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "dharma",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "en: the ending kuru was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "kuru",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "en: the ending soldier was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "soldier",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "en: the ending shadow was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "shadow",
+    "step": 7,
+    "cards": 7,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "en: every place had words to read",
+   "ok": true,
+   "detail": {
+    "places": 44,
+    "texts": 19192
+   }
+  },
+  {
+   "what": "en: no key or mouse word on any of them",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "what": "en: no label ends with \":\" and no name behind it",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "what": "hi: the language is set",
+   "ok": true
+  },
+  {
+   "what": "hi: map at 700 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "सभा-भवन",
+     "द्रोण का शस्त्र-विद्यालय",
+     "सूत कीर्तिमान",
+     "काम-स्तंभ",
+     "काम-स्तंभ",
+     "राजमहल का दूत",
+     "कुश्ती",
+     "धनुष प्रतियोगिता",
+     "घुड़दौड़",
+     "दस्यु पर पुरस्कार"
+    ],
+    "left": [],
+    "over": []
+   }
+  },
+  {
+   "what": "hi: map at 1600 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "द्रोण का शस्त्र-विद्यालय",
+     "सूत कीर्तिमान",
+     "काम-स्तंभ",
+     "काम-स्तंभ",
+     "राजमहल का दूत",
+     "कुश्ती",
+     "धनुष प्रतियोगिता",
+     "घुड़दौड़",
+     "दस्यु पर पुरस्कार"
+    ],
+    "left": [],
+    "over": []
+   }
+  },
+  {
+   "what": "hi: map at 5000 px a km: no name over another",
+   "ok": true,
+   "detail": {
+    "shown": [
+     "द्रोण का शस्त्र-विद्यालय",
+     "सूत कीर्तिमान",
+     "काम-स्तंभ",
+     "काम-स्तंभ",
+     "राजमहल का दूत",
+     "कुश्ती",
+     "धनुष प्रतियोगिता",
+     "घुड़दौड़",
+     "दस्यु पर पुरस्कार"
+    ],
+    "left": [],
+    "over": []
+   }
+  },
+  {
+   "what": "hi: a person with no name: the prompt has no \":\" at its end",
+   "ok": true
+  },
+  {
+   "what": "hi: the shop is open",
+   "ok": true
+  },
+  {
+   "what": "hi: the ending dharma was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "dharma",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "hi: the ending kuru was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "kuru",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "hi: the ending soldier was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "soldier",
+    "step": 6,
+    "cards": 6,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "hi: the ending shadow was read to its credits",
+   "ok": true,
+   "detail": {
+    "id": "shadow",
+    "step": 7,
+    "cards": 7,
+    "credits": true,
+    "found": []
+   }
+  },
+  {
+   "what": "hi: every place had words to read",
+   "ok": true,
+   "detail": {
+    "places": 43,
+    "texts": 8934
+   }
+  },
+  {
+   "what": "hi: no key or mouse word on any of them",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "what": "hi: no label ends with \":\" and no name behind it",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "what": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "seen": {
+  "en": {
+   "loading": 891,
+   "title": 1116,
+   "en menu/main": 120,
+   "en menu/chapters": 183,
+   "en menu/settings": 237,
+   "en menu/credits": 72,
+   "en menu/load": 30,
+   "en menu/controls": 465,
+   "en play": 267,
+   "en pause/pause": 69,
+   "en pause/map": 814,
+   "en pause/journal": 316,
+   "en pause/path": 116,
+   "en pause/journey": 248,
+   "en pause/settings": 258,
+   "en pause/save": 48,
+   "en pause/load": 65,
+   "en pause/controls": 404,
+   "en weapon wheel": 67,
+   "en satchel": 141,
+   "en patra msgs": 80,
+   "en patra contacts": 105,
+   "en patra tasks": 152,
+   "en gestures": 66,
+   "en talk": 256,
+   "en nameless": 48,
+   "en shop": 2643,
+   "en mission": 105,
+   "en word game": 475,
+   "en small game 0 forge": 684,
+   "en small game 1 forge": 704,
+   "en small game 2 dice": 704,
+   "en small game 3 wrestling": 692,
+   "en small game 4 tracking": 747,
+   "en small game 5 wheel_fitting": 648,
+   "en small game 6 recite_message": 689,
+   "en archery": 301,
+   "en bow lesson": 540,
+   "en failed card": 673,
+   "en passed card": 161,
+   "en ending dharma": 494,
+   "en ending kuru": 735,
+   "en ending soldier": 794,
+   "en ending shadow": 769
+  },
+  "hi": {
+   "en ending shadow": 4,
+   "hi menu/main": 114,
+   "hi menu/chapters": 248,
+   "hi menu/settings": 385,
+   "hi menu/credits": 72,
+   "hi menu/load": 42,
+   "hi menu/controls": 913,
+   "hi play": 101,
+   "hi pause/pause": 69,
+   "hi pause/map": 555,
+   "hi pause/journal": 316,
+   "hi pause/path": 87,
+   "hi pause/journey": 186,
+   "hi pause/settings": 336,
+   "hi pause/save": 48,
+   "hi pause/load": 63,
+   "hi pause/controls": 503,
+   "hi weapon wheel": 82,
+   "hi satchel": 84,
+   "hi patra msgs": 80,
+   "hi patra contacts": 140,
+   "hi patra tasks": 136,
+   "hi gestures": 82,
+   "hi talk": 122,
+   "hi nameless": 80,
+   "hi shop": 287,
+   "hi mission": 96,
+   "hi word game": 38,
+   "hi small game 0 forge": 84,
+   "hi small game 1 forge": 52,
+   "hi small game 2 dice": 36,
+   "hi small game 3 wrestling": 32,
+   "hi small game 4 tracking": 36,
+   "hi small game 5 wheel_fitting": 24,
+   "hi small game 6 recite_message": 89,
+   "hi archery": 151,
+   "hi bow lesson": 72,
+   "hi failed card": 232,
+   "hi passed card": 70,
+   "hi ending dharma": 620,
+   "hi ending kuru": 763,
+   "hi ending soldier": 699,
+   "hi ending shadow": 705
+  }
+ }
+}
