@@ -131,6 +131,8 @@
     {
       "id": "the_message",
       "on_enter": [
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "duhshasana"},
         {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated"},
         {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince"},
         {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince"},
