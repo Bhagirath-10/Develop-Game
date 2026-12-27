@@ -1,0 +1,531 @@
+{
+  "started": "2026-12-27T06:34:15.122Z",
+  "checks": [
+    {
+      "name": "three turns seen",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/turn_01_turn1_0_before.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Tall stone thrower\" x div.g-hint.on \"Gold sign: he strikes. Block as it fills\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-hint.on \"Gold sign: he strikes. Block as it fills\"",
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+          "div.g-hint.on \"Gold sign: he strikes. Block as it fills\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_02_turn1_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_03_turn1_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_04_turn1_6.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_05_turn1_9.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_06_turn1_12.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_07_turn1_after.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_08_turn2_0_before.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_09_turn2_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_10_turn2_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_11_turn2_6.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_12_turn2_9.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_13_turn2_12.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_14_turn2_after.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_15_turn3_0_before.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_16_turn3_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_17_turn3_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_18_turn3_6.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+          "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_19_turn3_9.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+          "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_20_turn3_12.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+          "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/turn_21_turn3_after.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "turn_01_turn1_0_before.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Tall stone thrower\" x div.g-hint.on \"Gold sign: he strikes. Block as it fills\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-hint.on \"Gold sign: he strikes. Block as it fills\"",
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+        "div.g-hint.on \"Gold sign: he strikes. Block as it fills\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "turn_02_turn1_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_03_turn1_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "turn_04_turn1_6.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_05_turn1_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_06_turn1_12.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_07_turn1_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_08_turn2_0_before.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_09_turn2_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_10_turn2_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_11_turn2_6.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_12_turn2_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "turn_13_turn2_12.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "turn_14_turn2_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "turn_15_turn3_0_before.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "turn_16_turn3_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "turn_17_turn3_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "turn_18_turn3_6.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+        "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_19_turn3_9.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+        "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_20_turn3_12.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x div.g-toastline \"Parry!\"",
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\"",
+        "div.g-toastline \"Parry!\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "turn_21_turn3_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {},
+  "passed": true,
+  "seconds": 348
+}
