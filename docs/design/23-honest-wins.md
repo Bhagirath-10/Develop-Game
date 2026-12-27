@@ -4,7 +4,7 @@ Made by `python3 preview/honest_wins.py`; do not edit the table by hand, the scr
 An honest win: the robot walks, rides and drives the whole mission as a player must; nothing is skipped. Its fights prove only that they begin and end: it strikes past guard, dodge and armour (34 of 90 to 200 health every half second). Whether a player can win a fight, and how hard it is, says only 24-fight-measures.md.
 Rule before an APK is ready: every mission has an honest win on a commit of 2026-12-24 or later that has its last change.
 
-**171 of 172 count.** 1 are won but too old or changed since, 0 were never won in the logs we have.
+**172 of 172 count.** 0 are won but too old or changed since, 0 were never won in the logs we have.
 A stage in brackets after the seconds took 0 s: a goal was done in the moment it began, so the win does not count.
 Nor does one with "help" after the seconds: the robot did something for him that a thumb cannot do, or the log does not say that it did not (plays before Dec 25, 12:14, and the clock runs).
 "Lost" is how often he failed and tried again in that run ("?": the test does not say). A commit with a star is only the test's own snapshot.
@@ -149,7 +149,7 @@ Nor does one with "help" after the seconds: the robot did something for him that
 | 15 | ch15_outside_the_wheel_k | Kaurava | 2026-12-26 13:50 | e327af4 | 446 | ? | ec5deeb1 | counts |
 | 15 | ch15_outside_the_wheel_p | Pandava | 2026-12-27 08:51 | 4248cd1 | 690 | ? | e2acc7d8 | counts |
 | 15 | ch15_the_elephant_screen_k | Kaurava | 2026-12-26 20:54 | 01f4c0a | 524 | ? | 54e11f0b | counts |
-| 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-27 09:02 | ecc0db7 | 331 | ? | 8ef74200 | mission changed since |
+| 15 | ch15_the_elephant_screen_p | Pandava | 2026-12-27 12:46 | 8276d2f | 342 | ? | 9bfe860b | counts |
 | 15 | ch15_the_horse_lines_at_night | - | 2026-12-27 08:51 | 34bc5dd | 204 | ? | b486de09 | counts |
 | 15 | ch15_the_needles_eye | - | 2026-12-27 08:51 | 22f5f84 | 400 | ? | 9462e5fa | counts |
 | 15 | ch15_the_night_of_torches | - | 2026-12-26 16:20 | 016ab59 | 294 | ? | a67254e3 | counts |
