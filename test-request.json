@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-ch05_the_potters_guests-",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "SCENES": "ch05_the_potters_guests:watch_alms:loc_potter_house:c_alms/ch12_the_blood_on_the_dice:the_dice:loc_virata_sabha:c_dice/ch12_wine_from_kichakas_house:empty_hall:loc_virata_sabha:c_hall/ch05_the_bow_contest:the_contest:loc_svayamvara_field:c_contest",
+    "STEP": "0",
+    "WHO": "1"
+   }
+  }
+ ]
+}

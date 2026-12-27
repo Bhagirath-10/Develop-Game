@@ -8,6 +8,12 @@
 // the floating origin shifts.
 import * as THREE from 'three';
 import { phoneUniforms } from './phone.js';
+import { GROUND_U, SOIL } from './terrain.js';
+import { wear } from './wear.js';
+import { averageColour } from '../people.js';
+
+// the colour of the ground round him (linear): what grows there takes it at its foot
+export const SOIL_AT = { value: new THREE.Color(0.17, 0.135, 0.085) };
 
 const THIN = new Set(['sand', 'earthwork']);
 
@@ -26,22 +32,33 @@ function noise(x, z, scale, k) {
 }
 
 // ---------------------------------------------------------------- textures drawn on a canvas
+// (thin blades, 3 to 5 mm of a tuft 60 cm wide, bent over at their tips.  The empty points take the blades' mean colour and the small steps of
+// the picture are made here: black from between the blades ran into them, so far tufts were dark cut paper, and each step keeps
+// as much of the tuft as the first one shows, else thin blades melt away)
 function grassTexture() {
   const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
-  const g = cv.getContext('2d');
+  const g = cv.getContext('2d', { willReadFrequently: true });
   let seed = 7; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 46; i++) {
-    const x0 = S * (0.3 + R() * 0.4), lean = (R() - 0.5) * S * 0.7, h = S * (0.45 + R() * 0.53), w = 2.5 + R() * 4.5;
-    const shade = 0.55 + R() * 0.45;
-    const grad = g.createLinearGradient(0, S, 0, S - h);
-    grad.addColorStop(0, `rgba(${Math.round(150 * shade)},${Math.round(135 * shade)},${Math.round(95 * shade)},1)`);
-    grad.addColorStop(1, `rgba(${Math.round(255 * shade)},${Math.round(245 * shade)},${Math.round(200 * shade)},1)`);
-    g.fillStyle = grad;
-    g.beginPath(); g.moveTo(x0 - w, S); g.quadraticCurveTo(x0 + lean * 0.3, S - h * 0.6, x0 + lean, S - h);
-    g.quadraticCurveTo(x0 + lean * 0.3 + w * 0.3, S - h * 0.6, x0 + w, S); g.closePath(); g.fill();
+  for (let i = 0; i < 120; i++) {
+    const t = i / 120, x0 = S * (0.5 + (R() - 0.5) * 0.52), lean = ((x0 / S - 0.5) * 0.9 + (R() - 0.5) * 0.5) * S, h = S * (0.28 + R() * R() * 0.68), w = 1.1 + R() * 1.3, tip = Math.min(S * 0.98, Math.max(S * 0.02, x0 + lean)), sag = R() < 0.3 ? h * 0.16 : 0;
+    const s = 0.66 + 0.34 * (0.4 * t + 0.6 * R()), dry = R() < 0.3 ? 1 : 0.94;
+    const grad = g.createLinearGradient(0, S, 0, S - h); grad.addColorStop(0, `rgb(${Math.round(206 * s)},${Math.round(194 * s)},${Math.round(152 * s)})`); grad.addColorStop(1, `rgb(${Math.round(255 * s)},${Math.round(250 * s * dry)},${Math.round(214 * s * dry)})`);
+    g.fillStyle = grad; const mx = x0 + lean * 0.25, my = S - h * 0.72;
+    g.beginPath(); g.moveTo(x0 - w, S); g.quadraticCurveTo(mx - w * 0.6, my, tip, S - h + sag); g.quadraticCurveTo(mx + w * 0.8, my, x0 + w, S); g.closePath(); g.fill();
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.anisotropy = 4;
-  return t;
+  return cutTexture(g, S, 0.42);
+}
+function cutTexture(g, S, cut) {
+  const D = g.getImageData(0, 0, S, S).data, out = new Uint8Array(S * S * 4); let m = [0, 0, 0], n = 1e-6;
+  for (let i = 0; i < D.length; i += 4) if (D[i + 3] > 128) { for (let c = 0; c < 3; c++) m[c] += D[i + c]; n++; } m = m.map((v) => v / n);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((S - 1 - y) * S + x) * 4, o = (y * S + x) * 4, a = D[i + 3]; for (let c = 0; c < 3; c++) out[o + c] = a < 24 ? m[c] : D[i + c]; out[o + 3] = a; }
+  const share = n / (S * S), mips = [{ data: out, width: S, height: S }]; let a = out;
+  for (let w = S / 2; w >= 1; w /= 2) {
+    const q = new Uint8Array(w * w * 4), A = w * 8; for (let y = 0, o = 0; y < w; y++) for (let x = 0; x < w; x++, o += 4) { const i = y * 2 * A + x * 8; for (let c = 0; c < 4; c++) q[o + c] = (a[i + c] + a[i + c + 4] + a[i + c + A] + a[i + c + A + 4] + 2) >> 2; }
+    const u = q.slice(); if (w >= 8) { const H = new Uint32Array(256); for (let i = 3; i < q.length; i += 4) H[q[i]]++; let left = share * w * w, t = 255; while (t > 1 && (left -= H[t]) > 0) t--; const k = Math.min(6, Math.max(1, (cut * 255 + 1) / t)); for (let i = 3; i < q.length; i += 4) u[i] = Math.min(255, q[i] * k); }
+    mips.push({ data: u, width: w, height: w }); a = q;
+  }
+  const t = new THREE.DataTexture(out, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 // wild flowers: thin stems with small heads of yellow, white and mauve
 function flowerTexture() {
@@ -100,24 +117,25 @@ function mergeSimple(geos) {
 }
 
 // wind sway and growing out of the ground with distance, for an instanced material
-function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
+export function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
   // (uGust, uGustO: the wind's gust of Settings > Guide > Wind, src/game/guide.js: a band of bent grass that runs out
   // from uGustO along the direction uGust.xy; uGust.z its strength, 0 at rest; uGust.w how far the band has run, m)
-  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() } };
+  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() }, uSway: { value: sway }, uSoil: SOIL_AT, uOrigin: GROUND_U.uOrigin, uNoise: GROUND_U.uNoise };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform float uSway;\nuniform vec4 uGust;\nuniform vec2 uGustO;' + (flat ? '' : '\nuniform vec3 uSoil;\nuniform vec2 uOrigin;\nuniform sampler2D uNoise;\nvarying vec3 vSoil;\nvarying float vUp;' + SOIL))
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         {
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
           float dc = distance(ip.xz, cameraPosition.xz);
           float grow = 1.0 - smoothstep(uRadius * 0.62, uRadius, dc);
-          ${flat ? '' : `float hgt = pow(max(position.y, 0.0), 1.5);
+          ${flat ? '' : `vUp = abs(position.y); vec2 ga = vec2(ip.x, -ip.z) + uOrigin; vSoil = uSoil * gSoil(textureLod(uNoise, ga / 240.0, 0.0), textureLod(uNoise, G_TURN * ga / 67.0, 0.0));
+          float hgt = pow(max(position.y, 0.0), 1.5);
           float gust = 0.6 + 0.4 * sin(uTime * 0.35 + ip.x * 0.02);
           float w = sin(uTime * 1.9 + ip.x * 0.31 + ip.z * 0.23) + 0.45 * sin(uTime * 3.7 + ip.x * 0.83 - ip.z * 0.61);
-          transformed.x += w * ${sway.toFixed(3)} * gust * hgt;
-          transformed.z += 0.5 * w * ${sway.toFixed(3)} * gust * hgt;`}
+          transformed.x += w * uSway * gust * hgt;
+          transformed.z += 0.5 * w * uSway * gust * hgt;`}
           transformed *= grow;
         }`);
     if (!flat) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
@@ -133,9 +151,10 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
     // both sides of a blade lit like the ground it grows from (no dark back faces)
-    if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
+    // at its foot it has the colour of the ground there, further up some of it: no hard dark line where it comes out
+    if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSoil;\nvarying float vUp;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(vSoil, mix(vSoil, diffuseColor.rgb * 0.7, 0.82), 0.12 + 0.88 * smoothstep(0.0, 0.42, vUp));').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
   };
-  mat.customProgramCacheKey = () => 'groundlife-' + key;
+  mat.customProgramCacheKey = () => 'groundlife-' + (flat ? 'flat' : 'sway');       // (one shader for the grass and the flowers)
   return mat;
 }
 
@@ -219,7 +238,20 @@ function* tileMapSteps(e) {
   // trees: leaves lie under the crowns
   const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }))
     .concat(e.place.dressTrees || []);
-  e.groundLife = { mask, N, H, n, step, trees };
+  e.groundLife = { mask, N, H, n, step, trees }; coverFloors(e);
+}
+// The floors laid on the ground of the town after its tile was built (the rooms of the story, src/game/scene_places.js):
+// nothing grows through them.  list: { at: km, c, s: its turn, w, d: half its size in metres }
+let floors = [], floorsAt = 0;
+export function setFloors(world, list) { floors = list; floorsAt++; for (const e of world.tiles.values()) if (e.groundLife) coverFloors(e); }
+function coverFloors(e) {
+  const { mask, N } = e.groundLife;
+  for (const f of floors) {
+    const cx = (f.at.x - e.tile.x) * 1000, cy = (f.at.y - e.tile.y) * 1000, r = Math.hypot(f.w, f.d) + 1; if (cx < -r || cy < -r || cx > N + r || cy > N + r) continue;
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(N - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(N - 1, cx + r); x++) {
+      const a = x + 0.5 - cx, b = cy - y - 0.5; if (Math.abs(a * f.c - b * f.s) < f.w + 0.5 && Math.abs(b * f.c + a * f.s) < f.d + 0.5) mask[y * N + x] = 2;
+    }
+  }
 }
 function heightIn(m, x, y) {          // tile-local metres east / north
   const fx = Math.min(m.n - 1.001, Math.max(0, x / m.step)), fy = Math.min(m.n - 1.001, Math.max(0, y / m.step));
@@ -323,6 +355,9 @@ export class GroundLife {
     }
   }
 
+  // the worn ground where he stands, in one go behind a loading screen (wear.js whole): the paths are there at the first look
+  whole(world, centre, most) { return wear.whole(world, centre, most); }
+
   // the same in pieces with a break between them (pause: async), for streaming after the title
   async prepareAsync(world, centre, pause) {
     const km = world.toWorldKm(centre), r = (this.s.radius + 60) / 1000;
@@ -336,13 +371,23 @@ export class GroundLife {
     this.t += dt;
     for (const m of Object.values(this.mats)) m.userData.uniforms.uTime.value = this.t;
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
-    this.updatePuffs(dt);
+    this.updatePuffs(dt); wear.update(world, centre, dt, this.busy, this.dark); world.wear = wear; this.soil(world, centre);
     if (this.s.off) return;
-    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
-    this.at = centre.clone(); this.originSeen = `${world.origin.x},${world.origin.y}`;
+    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.floorsSeen === floorsAt && this.originSeen === `${world.origin.x},${world.origin.y}` && this.wearSeen === wear.stats.made) return;
+    this.at = centre.clone(); this.wearSeen = wear.stats.made; this.floorsSeen = floorsAt; this.originSeen = `${world.origin.x},${world.origin.y}`;
     this.place(world, centre);
   }
 
+  // the ground's colour under him, twice a second
+  soil(world, centre) {
+    if (this.t < (this.soilT || 0)) return; this.soilT = this.t + 0.5; const km = world.toWorldKm(centre), e = world.tileAt(km.x, km.y), C = SOIL_AT.value;
+    if (e) { if (!e.soil && e.ground) { e.soil = averageColour([].concat(e.ground.material)[0]); if (![].concat(e.ground.material)[0].map) e.soil.setRGB(0.17, 0.14, 0.085); } if (e.soil) C.copy(e.soil).multiplyScalar(0.85); return; }
+    const c = world.land && world.land.terrain.chunks.get(Math.floor(km.x) + ',' + Math.floor(km.y)), D = c && c.data; if (!D || !D.col) return;
+    // (the mean of the ground 30 m round him where grass can stand, not the road he walks on: the feet of every tuft in the wood were as pale as the road)
+    const n = D.segs, r = Math.max(1, Math.round(0.03 * n)), i0 = Math.round((km.x - c.x) * n), j0 = Math.round((km.y - c.y) * n); let w = 0, a = 0, b = 0, d = 0;
+    for (let j = Math.max(0, j0 - r); j <= Math.min(n, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(n, i0 + r); i++) { const k = j * (n + 1) + i, q = Math.max(0, 1 - D.aux[k * 4 + 2] / 90); w += q; a += D.col[k * 3] * q; b += D.col[k * 3 + 1] * q; d += D.col[k * 3 + 2] * q; }
+    if (w > 0.5) C.setRGB(a / w * 0.85, b / w * 0.85, d / w * 0.85);
+  }
   place(world, centre) {
     const s = this.s, R = s.radius, C = s.cell;
     const ox = world.origin.x * 1000, oz = -world.origin.y * 1000;        // scene -> absolute metres (x east, z = -north)
@@ -373,6 +418,7 @@ export class GroundLife {
       let underTree = false;
       for (const t of tm.trees) { if ((t.x - lx) ** 2 + (t.y - ly) ** 2 < t.r * t.r) { underTree = true; break; } }
       let thin = mk === 1 ? 0.35 : mk === 3 ? 0.07 : 1;
+      thin *= Math.max(0, 1 - 1.3 * wear.wornAt(ax_, -az_));
       const pt = paintAt ? paintAt(ax_, -az_) : null;
       if (pt) thin *= Math.max(0, 1 - 1.5 * Math.max(pt[0], pt[2]));
       const r = h2;
