@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-turn-ch10_the_second_summo",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "turn",
+    "THUMB_MISSION": "ch10_the_second_summons",
+    "THUMB_FROM": "angry_road:7.24,9.12"
+   }
+  }
+ ]
+}
