@@ -1,0 +1,168 @@
+{
+  "started": "2026-12-27T05:35:25.445Z",
+  "checks": [
+    {
+      "name": "timber: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 91,
+        "lost": 0
+      }
+    },
+    {
+      "name": "timber: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/timber_01_timber_stop_thieves_0.png",
+      "note": "Stop the men taking beams (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_02_timber_stop_thieves_4s.png",
+      "note": "Stop the men taking beams (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_03_fight_stop_thieves.png",
+      "note": "3 foes, the nearest 1.6 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/timber_04_timber_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "timber_01_timber_stop_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "timber_02_timber_stop_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_03_fight_stop_thieves.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "timber_04_timber_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    }
+  ],
+  "plays": {
+    "timber": {
+      "goals": [
+        {
+          "id": "stop_thieves",
+          "stage": "beam_thieves",
+          "first": {
+            "says": "Stop the men taking beams (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Indraprastha",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the men taking beams (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 6,
+          "fight": {
+            "taps": 15,
+            "blocks": 12,
+            "foes": 3,
+            "rolls": 2
+          },
+          "did": "strike",
+          "said": [
+            "Parry!",
+            "Put away",
+            "Copper sword",
+            "He slipped away"
+          ],
+          "s": 86
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "beam_thieves/watch_intro": {
+          "shown": 0
+        },
+        "beam_thieves/stop_thieves": {
+          "shown": 87.1
+        }
+      },
+      "passed": true,
+      "card": "Mission completeTimber for the HallSilverLoad all six stones within three minutes.NewBring the cart down without cracking a stone.NewCarry the mace without a single misstep.NewStop the beam thieves without a death.Clear the track in half the time.New+4 Nishka+220 XPNew on your mapChariot Race on the Arena RoadChapter 71 / 10Story 28%ReplayContinue",
+      "s": 91
+    }
+  },
+  "passed": true,
+  "seconds": 664
+}
