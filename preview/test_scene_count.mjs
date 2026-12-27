@@ -3,7 +3,7 @@
 // times slower).  The scenes are put on one after the other: the stages before are entered, their people stood there, the scene
 // begun.  Only the pictures with a fault are drawn, into out/scene_count.
 //   node test_scene_count.mjs       (after: npm run build)   COUNT_PART=1/20 (this part of all scenes)
-//        COUNT_LIST=1 (only the names)   COUNT=mission:stage:conversation/mission:stage:conversation   COUNT_DRAW=1 (every picture)   COUNT_MS=150 (on a shared machine; the made-up yard of test_scene_beasts.mjs keeps to 50)
+//        COUNT_LIST=1 (only the names)   COUNT=mission:stage:conversation/mission:stage:conversation   COUNT_DRAW=1 (every picture)   COUNT_BLOCK=1 (the test of the test: somebody is set before the speaker of every line, each must be found)   COUNT_MS=150 (on a shared machine; the made-up yard of test_scene_beasts.mjs keeps to 50)
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { serve } from './serve.mjs'; import { roleOf, taskAct } from './src/game/acting_rules.js';
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'scene_count'), E = process.env, MS = Number(E.COUNT_MS || 150); fs.mkdirSync(OUT, { recursive: true });
@@ -54,9 +54,13 @@ for (const [id, stage, conv] of LIST) {
     while (Date.now() - t0 < 120000) {
       await new Promise((r) => setTimeout(r, 200)); const s = await page.evaluate(() => { if (window.LINE && window.LINE.i !== window.PRESSED) window.G.runner.dialogue.lineLeft = 60; return { l: window.LINE, over: window.OVER, now: performance.now() }; });
       if (s.over) break; if (!s.l || s.l.i === last || s.now - s.l.t < 900) continue; last = s.l.i;
-      const x = await page.evaluate(async () => {
+      const x = await page.evaluate(async (block) => {
         const g = window.G, w = g.cine && g.cine.who; if (!w || !w.speaker) return null; const V = g.camera.position, name = (n) => (n === 'hero' ? n : n.npcId || n.id);
         for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r)); let ms = 0; if (!g.staged) { w.way = null; w.fault = null; w.again = 0; const t = performance.now(); g.shot(); ms = performance.now() - t; } for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+        // (a line that shows something else while he speaks, by the mission's data: its view (the target that falls, the burning forest) or the hand of
+        // somebody.  Then nobody "stands before him".  Not where the view is the speaker himself, nor "two", he before a thing, nor where the picture did not come)
+        const conv = g.def.dialogue.find((d) => d.id === w.e.conversation), l = (conv && conv.lines[w.e.index]) || {}, shows = l.view && l.shot !== 'two' && w.view && g.npcByMission(l.view) !== w.speaker ? l.view : l.hand && w.hand ? `the hand of ${l.hand}` : null;
+        if (block) { const n = [...g.npcs.values()].find((q) => q !== w.speaker && !q.gone && q.loaded && q.pos && !q.animalObj), f = g.face(w.speaker); if (n) { const at = V.clone().lerp(f, 0.6).sub(g.root.position); g.placeNpc(n, g.onGround(at)); } }
         // (heads cut off, counted here and not by the game's own rule: in the picture beside him, and not whole up to the crown)
         const cam = g.camera, cut = []; for (const n of ['hero', ...g.npcs.values()]) { if (n === w.speaker || (n !== 'hero' && (n.gone || !n.loaded || !n.pos || n.animalObj))) continue; const h = g.face(n); if (Math.hypot(h.x - V.x, h.z - V.z) > 8) continue;
           const a = h.clone(); a.y = Math.min(h.y - 0.35, V.y); const deep = -a.clone().applyMatrix4(cam.matrixWorldInverse).z; a.project(cam); const top = h.clone(); top.y += 0.2; top.project(cam); if (deep > 0.1 && Math.abs(a.x) < 1 + 0.32 * cam.projectionMatrix.elements[0] / Math.max(0.2, deep) && top.y > 0.82) cut.push(name(n)); }
@@ -67,8 +71,8 @@ for (const [id, stage, conv] of LIST) {
           const q = F0.clone().addScaledVector(across, (i / 4 - 0.5) * 2 * wide); q.y += from + (to - from) * j / 3; const d = q.clone().sub(V), len = Math.hypot(d.x, d.z);
           for (const o of others) { const t = ((o.h.x - V.x) * d.x + (o.h.z - V.z) * d.z) / (len * len); if (t < 0.02 || t > 0.93) continue; const y = V.y + d.y * t, away = Math.hypot(V.x + d.x * t - o.h.x, V.z + d.z * t - o.h.z); if (y > o.foot && y < o.h.y + 0.16 && away < (y > o.h.y - 0.16 ? 0.1 : 0.2)) { hide[part]++; by.add(name(o.n)); break; } } }
         const turned = w.speaker === 'hero' ? null : (w.speaker.yaw || 0) + ((w.speaker.rig && w.speaker.rig.root && w.speaker.rig.root.rotation.y) || 0), back = turned === null ? false : (Math.sin(turned) * (V.x - F0.x) + Math.cos(turned) * (V.z - F0.z)) / Math.hypot(V.x - F0.x, V.z - F0.z) < -0.35;
-        const f = g.face(w.speaker), low = w.speaker !== 'hero' && f.y - g.sceneOf(w.speaker.pos).y < 1.3; return { who: name(w.speaker), sits: low, ms: +ms.toFixed(1), cut, before: hide[0] > 4 || hide[1] > 12 ? [...by].join('+') : null, back, fault: g.sceneFault(false), ill: g.sceneFault(false, true) };
-      });
+        const f = g.face(w.speaker), low = w.speaker !== 'hero' && f.y - g.sceneOf(w.speaker.pos).y < 1.3; return { who: name(w.speaker), sits: low, ms: +ms.toFixed(1), cut, shows, before: !shows && (hide[0] > 4 || hide[1] > 12) ? [...by].join('+') : null, back: !shows && back, fault: g.sceneFault(false), ill: g.sceneFault(false, true) };
+      }, !!E.COUNT_BLOCK);
       if (!x) { seen++; told++; }          // (a line of a teller who is not there in body: a wide picture)
       if (x) { seen++; const wrong = x.cut.length || x.ill || x.before || x.back, line = { id, conv, i: last, ...x }; R.push(line); if (wrong || E.COUNT_DRAW) { console.log((wrong ? 'SEE  ' : 'line ') + JSON.stringify(line)); await page.evaluate(async () => { window.DRAW = true; for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); }); await page.screenshot({ path: path.join(OUT, `${id}_${conv}_${last}.jpg`), type: 'jpeg', quality: 70 }); await page.evaluate(() => { window.DRAW = false; }); } }
       await page.evaluate(() => { const D = window.G.runner.dialogue; window.PRESSED = window.LINE.i; D.page = 99; D.lineLeft = 0; });
@@ -78,5 +82,5 @@ for (const [id, stage, conv] of LIST) {
 }
 await b.close(); server.close?.(); fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ lines: R, open }, null, 1));
 const n = (f) => R.filter(f).length, slow = [...R].sort((a, c) => c.ms - a.ms)[0], beast = (x) => /beast|cart|horse|cow|bullock/.test(x.ill || ''), name = (x) => `${x.id} ${x.conv} ${x.i}`;
-console.log(`COUNT ${R.length} lines and ${told} of a teller who is not there; ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; somebody stands before him ${n((x) => x.before)}; he is seen from behind ${n((x) => x.back)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
+console.log(`COUNT ${R.length} lines and ${told} of a teller who is not there; ${n((x) => x.sits)} by one who sits; heads cut off ${n((x) => x.cut.length)} (sitting ${n((x) => x.sits && x.cut.length)}); a beast or a cart before him ${n(beast)}; somebody stands before him ${n((x) => x.before)}; he is seen from behind ${n((x) => x.back)}; the line shows something else ${n((x) => x.shows)}; the speaker not seen ${n((x) => x.fault)}; ${((Date.now() - T0) / 60000 / Math.max(1, LIST.length)).toFixed(2)} minutes a scene; longest choice ${slow ? `${slow.ms} ms (${name(slow)})` : '-'}; scenes without a line seen ${open.length}: ${open.join(' ')}`);
 const bad = R.filter((x) => x.cut.length || x.before || x.fault || x.ms >= MS || beast(x)); console.log(bad.length || !R.length ? `SCENE COUNT: ${bad.length} FAILED` : 'SCENE COUNT: PASSED'); process.exit(bad.length || !R.length ? 1 : 0);
