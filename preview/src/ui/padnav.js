@@ -24,7 +24,7 @@ export class PadNav {
   find() {
     for (const L of LAYERS) {
       const r = document.querySelector(L.root); if (!shown(r)) continue;
-      const items = [...r.querySelectorAll(L.items)].filter((b) => shown(b) && !b.disabled);
+      const all = [...r.querySelectorAll(L.items)].filter(shown), up = all.filter((b) => !b.disabled), items = up.length ? up : all;      // (all asleep, deaf.js: the ring stands already, A does nothing and goes nowhere else)
       if (items.length) return { L, r, items };
       if (L.self) return { L, r, items: [r] };
     }
@@ -34,6 +34,7 @@ export class PadNav {
   step(inp, lang, play) {
     if (!play || !padOn()) { this.clear(); return false; }
     const f = this.find(); if (!f) { this.clear(); return false; }
+    if (f.r.sgPad && f.r.sgPad(inp)) { this.clear(); for (const n of EAT) inp.eat(n); return true; }      // a small game that is held or struck, not chosen (smallgames/index.js)
     const { L, items } = f;
     let i = items.indexOf(this.el);
     if (i < 0) { const pf = L.first && f.r.querySelector(L.first); i = pf ? Math.max(0, items.indexOf(pf)) : 0; }
