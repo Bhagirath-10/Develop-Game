@@ -1,0 +1,316 @@
+{
+  "started": "2026-12-27T05:53:27.788Z",
+  "checks": [
+    {
+      "name": "any: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 207,
+        "lost": 0,
+        "stuck": {
+          "stage": "arjuna",
+          "goal": "see_fall",
+          "says": "",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_any_guard_captain_win_0.png",
+      "note": "The elephant's guard captain comes at Kshema. Stop him.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_guard_captain_win_4s.png",
+      "note": "The elephant's guard captain comes at Kshema. Stop him.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_fight_guard_captain_win.png",
+      "note": "1 foes, the nearest 2.2 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_any_decide_boy_0.png",
+      "note": "Decide.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_any_decide_boy_4s.png",
+      "note": "Decide.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: (Lower your spear.) Go. Back to your own side, and do not come again."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_choice.png",
+      "note": "(Lower your spear.) Go. Back to your own side, and do not come again. | (Bind him.) He is a prisoner. Take him to the camp. | (Strike.)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: (Lower your spear.) Go. Back to your own side, and do not come again."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_any_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_any_guard_captain_win_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_02_any_guard_captain_win_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_03_fight_guard_captain_win.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_04_any_decide_boy_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_05_any_decide_boy_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: (Lower your spear.) Go. Back to your own side, and do not come again."
+      ],
+      "n": 7
+    },
+    {
+      "file": "any_06_any_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: (Lower your spear.) Go. Back to your own side, and do not come again."
+      ],
+      "n": 7
+    },
+    {
+      "file": "any_07_any_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "guard_captain_win",
+          "stage": "guard_captain",
+          "first": {
+            "says": "The elephant's guard captain comes at Kshema. Stop him.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The elephant's guard captain comes at Kshema. Stop him.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 30,
+          "fight": {
+            "taps": 13,
+            "blocks": 6,
+            "foes": 1
+          },
+          "did": "strike",
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Gold sign: he strikes. Block as it fills.",
+            "Counter!",
+            "He turned your blow"
+          ],
+          "s": 24
+        },
+        {
+          "id": "find_boy",
+          "stage": "mercy",
+          "first": {
+            "says": "Someone is crying out among the fallen foot guards. · 848 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Someone is crying out among the fallen foot guards. · 848 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Checkpoint",
+            "Put away"
+          ],
+          "wall": 0,
+          "lastD": 24.680670645166664,
+          "s": 131
+        },
+        {
+          "id": "decide_boy",
+          "stage": "mercy",
+          "first": {
+            "says": "Decide.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Decide.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "(Lower your spear.) Go. Back to your own side, and do not come again."
+      ],
+      "games": [],
+      "seen": {
+        "guard_captain/guard_captain_win": {
+          "shown": 23.6
+        },
+        "mercy/find_boy": {
+          "shown": 131,
+          "done": 157.4
+        },
+        "mercy/decide_boy": {
+          "shown": 8.3
+        },
+        "arjuna/see_fall": {
+          "shown": 0
+        },
+        "arjuna/carry_wounded": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "stage": "arjuna",
+        "goal": "see_fall",
+        "says": "",
+        "why": "time"
+      },
+      "s": 207
+    }
+  },
+  "passed": false,
+  "seconds": 995
+}
