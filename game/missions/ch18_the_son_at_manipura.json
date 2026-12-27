@@ -389,7 +389,25 @@
         {
           "do": "play_cutscene",
           "conversation": "c_fall"
-        }
+        },
+        { "do": "fade_out", "seconds": 0.6 },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince_older",
+          "location": "loc_manipura_field",
+          "task": "sleep"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "babhruvahana",
+          "npc": "npc_babhruvahana",
+          "model": "young_king_manipura",
+          "location": "loc_manipura_field",
+          "task": "sleep"
+        },
+        { "do": "fade_in", "seconds": 0.6 }
       ],
       "next": "the_horses"
     },
@@ -513,7 +531,17 @@
           "params": {
             "conversation": "c_gem"
           }
-        },
+        }
+      ],
+      "next": "the_song"
+    },
+    {
+      "id": "the_song",
+      "on_enter": [
+        { "do": "set_npc_task", "id": "arjuna", "task": "sit" },
+        { "do": "set_npc_task", "id": "babhruvahana", "task": "sit" }
+      ],
+      "objectives": [
         {
           "id": "song",
           "type": "choose",
@@ -747,7 +775,11 @@
             "key": "d.ch18_the_son_at_manipura.c_fall.1",
             "en": "An arrow from the son struck the father in the chest, and Arjuna fell from his chariot and lay still. Babhruvahana, seeing it, fell too, as if the arrow had gone through both of them.",
             "hi": "पुत्र का एक बाण पिता की छाती में लगा, और अर्जुन अपने रथ से गिरकर निश्चल पड़े रहे। यह देखकर बभ्रुवाहन भी गिर पड़ा, मानो बाण दोनों के पार हो गया हो।"
-          }
+          },
+          "acts": [
+            { "id": "arjuna", "act": "lie", "seconds": 60 },
+            { "id": "babhruvahana", "act": "lie", "seconds": 60 }
+          ]
         },
         {
           "speaker": "npc_chitrangada",
@@ -798,7 +830,10 @@
             "key": "d.ch18_the_son_at_manipura.c_gem.3",
             "en": "The tellers say she took a jewel of her people, laid it on his chest, and he breathed again, like a man waking from a long sleep.",
             "hi": "कथाकार कहते हैं कि उन्होंने अपने लोगों की एक मणि ली, उनकी छाती पर रखी, और वे फिर साँस लेने लगे, जैसे कोई लंबी नींद से जागता है।"
-          }
+          },
+          "acts": [
+            { "id": "arjuna", "act": "sit", "seconds": 120 }
+          ]
         },
         {
           "speaker": "npc_arjuna",
@@ -807,7 +842,10 @@
             "key": "d.ch18_the_son_at_manipura.c_gem.4",
             "en": "Babhruvahana. You fought well. Come to the sacrifice at Hastinapura, with both your mothers.",
             "hi": "बभ्रुवाहन। तुम अच्छे से लड़े। अपनी दोनों माताओं के साथ हस्तिनापुर के यज्ञ में आना।"
-          }
+          },
+          "acts": [
+            { "id": "babhruvahana", "act": "sit", "seconds": 120 }
+          ]
         },
         {
           "speaker": "p_bhanu",
