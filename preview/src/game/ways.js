@@ -19,6 +19,7 @@ import { inPicture } from './comings.js';
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
 const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5, LEAD_R = 12;          // so wide a strip of deep water is waded; when one who leads or is escorted and gets nowhere is moved on
+const NO_WALLS_S = 30;                // so long, at the most, those who follow wait for the walls of a town where he is
 const ROAD_M = 60;                    // so far back on his own track one who has caught up may stand
 const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
@@ -215,7 +216,7 @@ export class Ways {
   follow(n, hero, dt, gap, speed) {
     // (a road was cut and the walls of the town are not there yet: he stands there for the moment only and is set on the road when they
     // come, systems.js layAgain.  Nobody catches up before: the women's carts did, into a yard shut in by houses, and stayed there)
-    const D = this.g.sys.dark; if (D && D.snap) { n.speed = 0; return true; }
+    const D = this.g.sys.dark; if (!(D && D.snap) && !this.unbuilt(this.km(hero))) n.noWalls = 0; else if ((n.noWalls = (n.noWalls || 0) + dt) < NO_WALLS_S) { n.speed = 0; return true; }
     const far = d2(n.pos, hero); n.farT = (n.farT || 0) + dt;
     if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; const w = n.way, lost = w && w.loose && w.path && far > 30; if ((far > 90 || !this.nearlySeen(n.pos) || (lost && !this.clear(hero, n.pos, 0.1, true))) && this.onward(n, hero, gap, far)) return true; }          // (lost: in the picture's frame, but there are houses between)
     // (several who come after him do not all run for one spot: each for his own place in the row, where nothing is in between)
@@ -239,6 +240,8 @@ export class Ways {
     }
     if (!best || best.gone < 3) return false; this.put(n, new THREE.Vector3(best.q.x, best.q.y, best.q.z), !!w.swim, 0, 0, 1); if (w.path) w.path = w.path.slice(best.i); this.counts.rejoined++; return true;
   }
+  // a piece of the town that is on the phone and is being built, its walls are not known yet
+  unbuilt(k) { const s = this.g.sys; return !!(s.builtTile && s.toCome && s.builtTile(k) && !this.onTile(k) && !s.toCome(k)); }
   // on the player's own track, or round him where nothing stands between them
   rejoin(n, hero, gap, firm) {
     const g = this.g, cart = g.sys.isProp(n), H = this.km(hero), swims = this.walls.wet(H.x, H.y) && !this.dry(n), ok = (p) => { const d = d2(p, hero); if (d < Math.max(1.5, gap * 0.8) || d > 14 || this.nearlySeen(p) || !this.alone(n, p) || (firm && this.deep(p))) return false; const k = this.km(p); return !this.walls.at(k.x, k.y, 0.5) && (swims || !this.walls.wet(k.x, k.y)) && this.clear(hero, p, 0.1, swims) && (!cart || !this.onTile(k) || this.roomy(hero, p)); };      // (the player swims: beside him in the water.  A cart is not set behind a gap it cannot come out by)
