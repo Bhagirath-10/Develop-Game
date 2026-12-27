@@ -1,0 +1,258 @@
+{
+  "started": "2026-12-27T07:07:45.387Z",
+  "checks": [
+    {
+      "name": "lac: by the thumb as far as storehouse",
+      "ok": true,
+      "detail": {
+        "s": 92,
+        "lost": 0
+      }
+    },
+    {
+      "name": "lac: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/lac_01_lac_reach_wall_0.png",
+      "note": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 19 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_02_lac_reach_wall_4s.png",
+      "note": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 19 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_03_lac_listen_0.png",
+      "note": "Listen at the window. Stay where you are.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_04_lac_listen_4s.png",
+      "note": "Listen at the window. Stay where you are.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_05_lac_count_jars_0.png",
+      "note": "Look over the jars. Find what does not belong (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_06_lac_count_jars_4s.png",
+      "note": "Look over the jars. Find what does not belong (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "lac_01_lac_reach_wall_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_02_lac_reach_wall_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_03_lac_listen_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_04_lac_listen_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_05_lac_count_jars_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "lac_06_lac_count_jars_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "lac": {
+      "goals": [
+        {
+          "id": "reach_wall",
+          "stage": "the_wall",
+          "first": {
+            "says": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 19 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 19 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "bent": true,
+          "sneak": "Sneak",
+          "meter": 0,
+          "door": {
+            "x": 8.7671875,
+            "y": 9.5890625
+          },
+          "wall": 0,
+          "lastD": 3.4790974676287245,
+          "s": 50
+        },
+        {
+          "id": "listen",
+          "stage": "listen",
+          "first": {
+            "says": "Listen at the window. Stay where you are.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Listen at the window. Stay where you are.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 24,
+          "lastD": 0.6379548783027522,
+          "s": 28
+        },
+        {
+          "id": "count_jars",
+          "stage": "storehouse",
+          "first": {
+            "says": "Look over the jars. Find what does not belong (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Look over the jars. Find what does not belong (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_wall/reach_wall": {
+          "shown": 51.3
+        },
+        "listen/listen": {
+          "shown": 29
+        },
+        "storehouse/count_jars": {
+          "shown": 8
+        }
+      },
+      "s": 92
+    }
+  },
+  "passed": true,
+  "seconds": 1064
+}
