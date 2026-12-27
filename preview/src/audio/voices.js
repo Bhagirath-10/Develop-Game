@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 
 const VIOLENT = /^(strike|down|kill)_/;
-const DAY = { morning: 0.8, noon: 0.75, afternoon: 1, evening: 0.25 };      // how many are about to talk, by the hour
+const DAY = { morning: 0.8, noon: 0.75, afternoon: 1, evening: 0.35, night: 0.12 };      // how many are about to talk, by the hour
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _c = new THREE.Vector3();
 
 export class Voices {
