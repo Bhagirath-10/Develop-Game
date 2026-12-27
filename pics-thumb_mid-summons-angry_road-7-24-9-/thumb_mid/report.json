@@ -1,0 +1,171 @@
+{
+  "started": "2026-12-27T06:52:00.159Z",
+  "checks": [
+    {
+      "name": "summons: by the thumb as far as lead_back",
+      "ok": true,
+      "detail": {
+        "s": 42,
+        "lost": 0
+      }
+    },
+    {
+      "name": "summons: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/summons_01_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.4 m, hp 80",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_02_summons_lead_column_0.png",
+      "note": "Drive ahead of the Pandavas' chariots back to the hall. · 1800 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_03_summons_lead_column_4s.png",
+      "note": "Drive ahead of the Pandavas' chariots back to the hall. · 1793 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "summons_01_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_02_summons_lead_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "summons_03_summons_lead_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "summons": {
+      "goals": [
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The followers stone the usher. Hold them off.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He is open. Strike now!",
+            "He slipped away",
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!"
+          ],
+          "hp": 57,
+          "fight": {
+            "taps": 17,
+            "blocks": 5,
+            "foes": 3,
+            "rolls": 3
+          },
+          "did": "to the ringed one",
+          "s": 29
+        },
+        {
+          "id": "lead_column",
+          "stage": "lead_back",
+          "first": {
+            "says": "Drive ahead of the Pandavas' chariots back to the hall. · 1800 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive ahead of the Pandavas' chariots back to the hall. · 1793 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 8
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "angry_road/hold_road": {
+          "shown": 30
+        },
+        "lead_back/lead_column": {
+          "shown": 8.1
+        }
+      },
+      "s": 42
+    }
+  },
+  "passed": true,
+  "seconds": 162
+}
