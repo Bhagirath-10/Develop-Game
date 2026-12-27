@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Rathayuga.Core;
 
@@ -16,6 +17,17 @@ namespace Rathayuga.Missions
         public bool Expired => Left <= 0;
 
         public MissionTimer Copy() => new MissionTimer { Seconds = Seconds, Left = Left, Running = Running };
+
+        /// <summary>
+        /// The copy a checkpoint keeps. Retry gives a countdown that runs on over the checkpoint what was left when
+        /// the stage began, but never less than half of its full time: who came with 5 seconds could not win.
+        /// </summary>
+        public MissionTimer ForCheckpoint()
+        {
+            MissionTimer t = Copy();
+            if (t.Running) t.Left = Math.Max(t.Left, t.Seconds / 2);
+            return t;
+        }
     }
 
     /// <summary>
@@ -377,23 +389,66 @@ namespace Rathayuga.Missions
             _journal.Add(new ProgressChange { Kind = "kings_men", Amount = level, Previous = old });
         }
 
+        // Counts a change again (sign 1) or takes it back (sign -1).
+        private void Count(ProgressChange c, int sign)
+        {
+            if (Progress == null) return;
+            switch (c.Kind)
+            {
+                case "dharma": Progress.AddDharma(HeroId, sign * c.Amount); break;
+                case "standing": Progress.AddStanding(HeroId, c.Key, sign * c.Amount); break;
+                case "skill": Progress.AddSkillXp(HeroId, c.Key, sign * c.Amount); break;
+                case "xp": Progress.AddXp(HeroId, sign * c.Amount); break;
+                case "cattle": Progress.AddCattle(HeroId, sign * c.Amount); break;
+                case "grain": Progress.AddGrain(HeroId, sign * c.Amount); break;
+                case "kings_men": Progress.SetKingsMenLevel(HeroId, sign > 0 ? c.Amount : c.Previous); break;
+            }
+        }
+
+        // Things and money of the hero as given.
+        private void SetThings(Dictionary<string, int> items, double nishka)
+        {
+            if (Hub.Inventory == null) return;
+            foreach (var kv in items)
+            {
+                int now = Hub.Inventory.Count(HeroId, kv.Key);
+                if (now > kv.Value) Hub.Inventory.Take(HeroId, kv.Key, now - kv.Value);
+                else if (now < kv.Value) Hub.Inventory.Give(HeroId, kv.Key, kv.Value - now);
+            }
+            double money = Hub.Inventory.Nishka(HeroId);
+            if (Math.Abs(money - nishka) > 1e-9) Hub.Inventory.AddNishka(HeroId, nishka - money);
+        }
+
+        /// <summary>
+        /// Runs an action (a save) while the hero's numbers, things and money and the flags this mission wrote are as they
+        /// were at the checkpoint; then everything is as before.
+        /// </summary>
+        public void AsAtCheckpoint(MissionCheckpoint cp, Action act)
+        {
+            var flags = new Dictionary<string, JToken>(StringComparer.Ordinal);
+            foreach (string f in _flagOriginals.Keys) flags[f] = Flags.Get(f)?.DeepClone();
+            var items = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (Hub.Inventory != null) foreach (string item in cp.Items.Keys) items[item] = Hub.Inventory.Count(HeroId, item);
+            double nishka = Hub.Inventory?.Nishka(HeroId) ?? 0;
+
+            for (int i = _journal.Count - 1; i >= cp.JournalMark; i--) Count(_journal[i], -1);
+            foreach (var kv in _flagOriginals) Flags.Set(kv.Key, cp.Flags.TryGetValue(kv.Key, out JToken v) ? v : kv.Value);
+            SetThings(cp.Items, cp.Nishka);
+            try
+            {
+                act();
+            }
+            finally
+            {
+                for (int i = cp.JournalMark; i < _journal.Count; i++) Count(_journal[i], 1);
+                foreach (var kv in flags) Flags.Set(kv.Key, kv.Value);
+                SetThings(items, nishka);
+            }
+        }
+
         private void UndoJournal(int mark)
         {
-            for (int i = _journal.Count - 1; i >= mark; i--)
-            {
-                ProgressChange c = _journal[i];
-                if (Progress == null) break;
-                switch (c.Kind)
-                {
-                    case "dharma": Progress.AddDharma(HeroId, -c.Amount); break;
-                    case "standing": Progress.AddStanding(HeroId, c.Key, -c.Amount); break;
-                    case "skill": Progress.AddSkillXp(HeroId, c.Key, -c.Amount); break;
-                    case "xp": Progress.AddXp(HeroId, -c.Amount); break;
-                    case "cattle": Progress.AddCattle(HeroId, -c.Amount); break;
-                    case "grain": Progress.AddGrain(HeroId, -c.Amount); break;
-                    case "kings_men": Progress.SetKingsMenLevel(HeroId, c.Previous); break;
-                }
-            }
+            for (int i = _journal.Count - 1; i >= mark; i--) Count(_journal[i], -1);
             if (mark < _journal.Count) _journal.RemoveRange(mark, _journal.Count - mark);
         }
 
@@ -411,7 +466,7 @@ namespace Rathayuga.Missions
         public MissionCheckpoint TakeCheckpoint(string stageId)
         {
             var cp = new MissionCheckpoint { StageId = stageId, JournalMark = _journal.Count, Approach = Approach };
-            foreach (var kv in Timers) cp.Timers[kv.Key] = kv.Value.Copy();
+            foreach (var kv in Timers) cp.Timers[kv.Key] = kv.Value.ForCheckpoint();
             foreach (var kv in Counters) cp.Counters[kv.Key] = kv.Value;
             foreach (string f in _flagOriginals.Keys) cp.Flags[f] = Flags.Get(f)?.DeepClone();
             foreach (var kv in Crew) cp.Crew[kv.Key] = kv.Value;
@@ -471,18 +526,7 @@ namespace Rathayuga.Missions
             Choices.Clear();
             foreach (var kv in cp.Choices) Choices[kv.Key] = kv.Value;
 
-            if (Hub.Inventory != null)
-            {
-                foreach (var kv in cp.Items)
-                {
-                    int now = Hub.Inventory.Count(HeroId, kv.Key);
-                    if (now > kv.Value) Hub.Inventory.Take(HeroId, kv.Key, now - kv.Value);
-                    else if (now < kv.Value) Hub.Inventory.Give(HeroId, kv.Key, kv.Value - now);
-                }
-                double money = Hub.Inventory.Nishka(HeroId);
-                if (Math.Abs(money - cp.Nishka) > 1e-9) Hub.Inventory.AddNishka(HeroId, cp.Nishka - money);
-            }
-
+            SetThings(cp.Items, cp.Nishka);
             UndoJournal(cp.JournalMark);
             PlayerDead = false;
             Destroyed.Clear();
@@ -511,6 +555,20 @@ namespace Rathayuga.Missions
             };
         }
 
+        /// <summary>The seconds the mission starts this timer with (0 when no stage starts it).</summary>
+        private double FullTime(string timer)
+        {
+            double full = 0;
+            foreach (StageDef stage in Def.Stages)
+            {
+                foreach (JToken t in stage.OnEnter.Concat(stage.OnExit))
+                {
+                    if (t is JObject a && (string)a["do"] == "start_timer" && (string)a["timer"] == timer) full = Math.Max(full, (double?)a["seconds"] ?? 0);
+                }
+            }
+            return full;
+        }
+
         /// <summary>Reads timers and counters back from body.missions.active (resume after loading a save).</summary>
         public void ApplyActiveJson(JObject active)
         {
@@ -520,7 +578,8 @@ namespace Rathayuga.Missions
                 foreach (JProperty p in t.Properties())
                 {
                     double left = p.Value.Type == JTokenType.Integer || p.Value.Type == JTokenType.Float ? (double)p.Value : 0;
-                    Timers[p.Name] = new MissionTimer { Seconds = left, Left = left, Running = left > 0 };
+                    // the file keeps only the seconds left; the full time stands in the mission
+                    Timers[p.Name] = new MissionTimer { Seconds = Math.Max(left, FullTime(p.Name)), Left = left, Running = left > 0 }.ForCheckpoint();
                 }
             }
             Counters.Clear();

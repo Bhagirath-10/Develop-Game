@@ -29,6 +29,9 @@
   "replay": { "allowed": true },
   "start_stage": "the_ferry",
 
+  "fail_tips": {
+    "died": {"key": "m.ch06_prep_dugouts_for_the_nagas.tip.died", "en": "Steer early. Pass beside the trunks.", "hi": "पहले से नाव मोड़ो। तनों के बगल से निकलो।"}
+  },
   "stages": [
     {
       "id": "the_ferry",
@@ -41,7 +44,7 @@
       ],
       "objectives": [
         {"id": "watch_ferryman", "type": "watch_cutscene", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.ferryman", "en": "The Yamuna ferryman.", "hi": "यमुना का मल्लाह।"}, "show_blip": false, "params": {"conversation": "c_ferryman"}},
-        {"id": "haul_nets", "type": "collect", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.nets", "en": "Haul in the ferryman's nets (3).", "hi": "मल्लाह के जाल खींचो (3)।"}, "target": "obj_fish_nets", "location": "loc_ip_ferry", "count": 3}
+        {"id": "haul_nets", "type": "collect", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.nets", "en": "Haul in the ferryman's nets (3).", "hi": "मल्लाह के जाल खींचो (3)।"}, "target": "obj_fish_nets", "location": "loc_ip_ferry", "count": 3, "params": {"after": "watch_ferryman"}}
       ],
       "next": "the_ford"
     },
@@ -50,10 +53,11 @@
       "checkpoint": true,
       "on_enter": [
         {"do": "spawn_prop", "id": "obj_dugouts", "model": "dugout_boats_3", "location": "loc_ip_ferry"},
-        {"do": "play_dialogue", "conversation": "c_boats"}
+        {"do": "play_dialogue", "conversation": "c_boats"},
+        {"do": "spawn_prop", "id": "my_dugout", "model": "boat_dugout", "location": "loc_ip_ferry"}
       ],
       "objectives": [
-        {"id": "take_dugouts", "type": "escort", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.dugouts", "en": "Take the dugouts up to the reed ford.", "hi": "डोंगियाँ सरकंडा घाट तक ले जाओ।"}, "target": "obj_dugouts", "location": "loc_khandava_reed_ford", "radius_m": 12, "params": {"max_gap_m": 30}}
+        {"id": "take_dugouts", "type": "go_to", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.dugouts", "en": "Row up to the reed ford, round the tree trunks!", "hi": "पेड़ के तनों से बचकर सरकंडे वाले घाट तक नाव खेओ!"}, "location": "loc_khandava_reed_ford", "radius_m": 16, "params": {"by_boat": true, "cut_to_m": 260, "settle_s": 16, "boat_ride": {"boat": "my_dugout", "logs": 4}}}
       ],
       "next": "pass"
     }
