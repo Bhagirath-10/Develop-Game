@@ -1,0 +1,195 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "look",
+   "file": "test_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "encounters",
+   "file": "test_encounters.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {}
+  },
+  {
+   "name": "thermal",
+   "file": "test_thermal.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamqa",
+   "file": "test_roamqa.mjs",
+   "env": {}
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "curio",
+   "file": "test_curio.mjs",
+   "env": {}
+  },
+  {
+   "name": "assist",
+   "file": "test_assist.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "download",
+   "file": "test_download.mjs",
+   "env": {}
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "kirti",
+   "file": "test_kirti.mjs",
+   "env": {}
+  },
+  {
+   "name": "witness",
+   "file": "test_witness.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {}
+  },
+  {
+   "name": "approach",
+   "file": "test_approach.mjs",
+   "env": {}
+  },
+  {
+   "name": "mystery",
+   "file": "test_mystery.mjs",
+   "env": {}
+  },
+  {
+   "name": "padpatra",
+   "file": "test_padpatra.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay3",
+   "file": "test_realplay3.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  },
+  {
+   "name": "pose",
+   "file": "test_pose.mjs",
+   "env": {}
+  },
+  {
+   "name": "blank",
+   "file": "test_blank.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {}
+  },
+  {
+   "name": "comings",
+   "file": "test_comings.mjs",
+   "env": {}
+  },
+  {
+   "name": "cards",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk_places",
+   "file": "test_walk_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "cast",
+   "file": "test_cast.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "sides",
+   "file": "test_sides.mjs",
+   "env": {}
+  },
+  {
+   "name": "world",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "multi",
+   "file": "test_multi.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_b",
+   "file": "test_missions_b.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_c",
+   "file": "test_missions_c.mjs",
+   "env": {}
+  }
+ ]
+}
