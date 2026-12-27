@@ -2,7 +2,7 @@
 // (melee.js guardTurn, called by hero.js).  Before, the ring held him on one man and the blows of the others went past the block.
 //   node test_block_turns.mjs        (no page: the real melee.js with a hero and foes of straw; the men of angry_road, a blow 0.7 s after the arm goes up)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { buildSync } from 'esbuild'; process.chdir(path.dirname(fileURLToPath(import.meta.url)));
-const file = `.block_turns_${process.pid}.mjs`; buildSync({ entryPoints: ['src/game/player/melee.js'], bundle: true, format: 'esm', platform: 'node', outfile: file, external: ['three'], logLevel: 'error', loader: { '.txt': 'text' } });
+const file = `.block_turns_${process.pid}.mjs`; buildSync({ entryPoints: [path.resolve('src/game/player/melee.js')], absWorkingDir: process.cwd(), bundle: true, format: 'esm', platform: 'node', outfile: file, external: ['three'], logLevel: 'error', loader: { '.txt': 'text' } });
 let mod; try { mod = await import('./' + file); } finally { fs.rmSync(file, { force: true }); } const { Melee } = mod, THREE = await import('three');
 let bad = 0, n = 0; const check = (what, ok, more = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${more}`); };
 const src = fs.readFileSync('src/game/player/hero.js', 'utf8'), turns = /mel\.guardTurn\(inp\.device === 'touch' && !!mel\.lock && !!aimAssist\(\)\);/.test(src) && /const faces = this\.melee\.guardOn \|\| this\.melee\.lock, lockYaw = faces && !this\.bow\.aiming;\s+if \(lockYaw\) \{ const p = faces\.pos\(_a\); s\.yaw = this\.melee\.guardYaw\(s\.yaw, lerpAngle\(s\.yaw, [^;]+Math\.min\(1, dt \* 10\)\), dt\)/.test(src);
