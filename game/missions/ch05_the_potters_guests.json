@@ -387,6 +387,13 @@
       "id": "kanaka_asks",
       "checkpoint": true,
       "on_enter": [
+        { "do": "fade_out" },
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
         {"do": "despawn", "id": "sumukha"},
         {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "minister", "location": "loc_kampilya_well"},
         {
@@ -396,6 +403,7 @@
           "model": "gandhara",
           "location": "loc_potter_house"
         },
+        { "do": "fade_in" },
         {
           "do": "play_dialogue",
           "conversation": "c_kanaka"
