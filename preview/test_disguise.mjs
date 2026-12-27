@@ -24,7 +24,8 @@ const B = 'ch12_the_blood_on_the_dice';
 is('dice', name('npc_yudhishthira', at(B, 'the_dice')), 'Kanka'); is('third day', name('npc_draupadi', at(B, 'third_day')), null); is('on the thrones, before', name('npc_bhima', at(B, 'thrones', 'c_reveal', 0)), 'Ballava'); is('told', name('npc_bhima', at(B, 'thrones', 'c_reveal', 1)), null); is('told, another', name('npc_nakula', at(B, 'thrones')), null);
 is('the bow', name('npc_arjuna', at('ch05_the_bow_contest', 'the_contest')), 'Young brahmin'); is('the alms', name('npc_bhima', at('ch05_the_potters_guests', 'watch_alms')), null); is('the market', name('npc_bhima', at('ch05_the_potters_guests', 'follow_bhima')), 'Big brahmin');
 // ---- and his clothes: whose name is hidden when he comes wears no crown, no gold, no bow (disguise.js inHiding, game.js).  All missions, by their data; who is left out stands here by name
-const OPEN = [/^ch12_the_cattle_raid the_prince npc_arjuna brihannala$/,          // (he takes his bow from the shami tree and is Arjuna again)
+const OPEN = [/^ch07_deed_captive_kings the_challenge npc_krishna snataka_krishna$/,          // (Krishna keeps his crown until he has been looked at from near without it)
+  /^ch12_the_cattle_raid the_prince npc_arjuna brihannala$/,          // (he takes his bow from the shami tree and is Arjuna again)
   /^ch12_deed_herds_of_matsya \w+ npc_\w+ (kanka|ballava|tantipala|granthika)_armoured$/,          // (the king has put them in armour)
   /^ch12_the_blood_on_the_dice thrones npc_\w+ (royal_white|draupadi_royal)$/];          // (they sit there as kings, and are named a line later)
 const used = new Set(), seven = /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti|krishna)$/; let hiding = 0;
