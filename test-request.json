@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-lac-1-the_wall-8-7766-9-57",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "lac",
+    "CITY": "1",
+    "THUMB_FROM": "the_wall:8.7766,9.5791",
+    "THUMB_TO": "storehouse",
+    "THUMB_MAX": "220"
+   }
+  }
+ ]
+}
