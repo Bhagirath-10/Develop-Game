@@ -1,0 +1,371 @@
+{
+  "started": "2026-12-27T05:51:35.469Z",
+  "checks": [
+    {
+      "name": "any: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 405,
+        "lost": 0,
+        "stuck": {
+          "stage": "pinned",
+          "goal": "pinned_reach",
+          "says": "Get to him, fast! · 24 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_fight_shields.png",
+      "note": "4 foes, the nearest 1.6 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "i.fw.call \"…\" x i.fws \"To me!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_hold_mouth_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_any_hold_mouth_4s.png",
+      "note": "Hold your ground at the mouth while the chariots try again. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_fight_hold_mouth.png",
+      "note": "1 foes, the nearest 15.7 m, hp 97",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_any_pinned_reach_0.png",
+      "note": "Get to him, fast! · 200 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_pinned_reach_4s.png",
+      "note": "Get to him, fast! · 78 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_any_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_fight_shields.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "i.fw.call \"…\" x i.fws \"To me!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_02_any_hold_mouth_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_03_any_hold_mouth_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_04_fight_hold_mouth.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "any_05_any_pinned_reach_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_06_any_pinned_reach_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "any_07_any_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "shields",
+          "stage": "the_wall",
+          "first": {
+            "says": "Push at the wall: pull down Sindhu shield-men (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Push at the wall: pull down Sindhu shield-men (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "The man with the flag leads them.",
+            "You are hit!",
+            "Gold sign: he strikes. Block as it fills.",
+            "He slipped away",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Out of breath",
+            "He is open. Strike now!",
+            "Their leader fell. They lose heart.",
+            "Parry!"
+          ],
+          "hp": 49,
+          "fight": {
+            "taps": 33,
+            "blocks": 9,
+            "foes": 4,
+            "rolls": 8
+          },
+          "did": "strike",
+          "s": 63
+        },
+        {
+          "id": "hold_mouth",
+          "stage": "outside",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "An archer aims. Keep moving, or raise the shield.",
+            "Put away",
+            "Copper sword",
+            "Arrows hit you"
+          ],
+          "wall": 0,
+          "lastD": 18.208845784742174,
+          "four": {
+            "says": "Hold your ground at the mouth while the chariots try again. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 80,
+          "fight": {
+            "taps": 0,
+            "blocks": 0,
+            "foes": 1
+          },
+          "did": "to the ringed one",
+          "s": 71
+        },
+        {
+          "id": "pull_wounded",
+          "stage": "outside",
+          "first": {
+            "says": "Drag your wounded back out of the arrow-fall (2). · 200 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drag your wounded back out of the arrow-fall (2). · 200 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 17.12877778944921,
+          "said": [
+            "Arrows hit you"
+          ],
+          "s": 168
+        },
+        {
+          "id": "pinned_reach",
+          "stage": "pinned",
+          "first": {
+            "says": "Get to him, fast! · 200 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Locked on",
+            "timers": [
+              "Time2:29"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Get to him, fast! · 78 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [
+              "Time2:21"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_pinned": 135
+          },
+          "said": [
+            "Arrows hit you"
+          ],
+          "wall": 0,
+          "lastD": 50.609999997867,
+          "s": 14
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_wall/shields": {
+          "shown": 62.7
+        },
+        "the_wall/push": {
+          "shown": 0
+        },
+        "outside/hold_mouth": {
+          "shown": 71.4,
+          "done": 163.5
+        },
+        "outside/pull_wounded": {
+          "shown": 168.8,
+          "done": 335.5
+        },
+        "outside/hear_inside": {
+          "shown": 0
+        },
+        "pinned/pinned_reach": {
+          "shown": 16.5
+        }
+      },
+      "stuck": {
+        "stage": "pinned",
+        "goal": "pinned_reach",
+        "says": "Get to him, fast! · 24 m",
+        "why": "time"
+      },
+      "s": 405
+    }
+  },
+  "passed": false,
+  "seconds": 2446
+}
