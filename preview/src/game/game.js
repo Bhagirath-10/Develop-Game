@@ -1311,10 +1311,16 @@ export class Game {
   face(x) {
     const at = x === 'hero' ? this.heroHead() : this.headOf(x), rig = x === 'hero' ? this.c.hero.rig : x.animalObj ? null : x.rig, b = rig && rig.bones && rig.bones['DEF-spine.006'], o = x === 'hero' ? this : x;
     if (!b) return at;
-    const p = b.getWorldPosition(V()).add(V(0, 0.09, 0)); if (p.distanceTo(at) > 2.2) return at;
+    // (out of the picture his bones keep the place where he was drawn last, crowd.js: from there to where his body is now)
+    const p = b.getWorldPosition(V()), R = rig.root; if (R && R.parent && !R.matrixWorldAutoUpdate) { R.parent.updateWorldMatrix(true, false); R.updateMatrix(); p.applyMatrix4(R.matrixWorld.clone().invert()).applyMatrix4(R.matrix).applyMatrix4(R.parent.matrixWorld); }
+    p.y += 0.09;
+    if (p.distanceTo(at) > 2.2) return at;
     if (flat(p).distanceTo(flat(at)) < 0.35) { p.x = at.x; p.z = at.z; }
-    const was = o.faceAt, now = performance.now(), k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
-    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now }; return q.clone();
+    // (it goes with the body and glides beside it: one who is set down elsewhere has his head there at once.  It came after him, and
+    // the picture was chosen for a head that was still inside another's.  A step of the ground is no such jump)
+    const was = o.faceAt, now = performance.now(); if (was) { const d = at.clone().sub(was.at); if (Math.abs(d.y) < 0.3 && Math.hypot(d.x, d.z) < 0.4) d.y = 0; was.p.add(d); }
+    const k = was && now - was.t < 500 && was.p.distanceTo(p) < 2.5 ? Math.min(1, (now - was.t) / 350) : 1;
+    const q = k < 1 ? was.p.clone().lerp(p, k) : p; o.faceAt = { p: q, t: now, at: at.clone() }; return q.clone();
   }
   // the camera of a cutscene line (scene_shot.js); wide and bird shots in Drona's test
   shot() {

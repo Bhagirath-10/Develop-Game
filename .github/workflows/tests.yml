@@ -170,6 +170,7 @@ jobs:
           node test_by_reading.mjs
           node test_apart.mjs
           node test_goods_ground.mjs
+          node test_head_at_once.mjs
           node test_feet_ground.mjs
           node test_second_ring.mjs
           node test_town_after_scene.mjs
