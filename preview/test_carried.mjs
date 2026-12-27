@@ -8,7 +8,8 @@
 //   4. where he lies, and where he is to be laid down, the hero can stand: no water deeper than 1.1 m (from 1.15 m he swims and
 //      cannot lift anybody; the child in the river lay on its bed, 1.3 m under him), on the land and on the town's real tiles.
 //   5. nobody who is led, escorted or follows sits down at each halt as his part has it (the blind king sat on the road).
-//   node test_carried.mjs
+//   6. who joins a group from those who stand there: only the ones he leads away.
+//   node test_carried.mjs        LIST=1: whom each group has
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.join(HERE, '../game/missions'), out = path.join(HERE, 'out', `carried_${process.pid}.mjs`);
@@ -63,4 +64,27 @@ const through = []; for (let a = 0; a < 24; a++) {
   if (N.length !== 5 || least < 0.5) through.push(`he at ${a * 15} degrees: ${who}, ${least.toFixed(2)} m`);
 }
 say('those who are sent into a line do not walk through each other', through, 24);
+// a group for whom the people stand there already (folk_groups.js: "escort_group_2") takes only those the player leads away, also after a Retry: the
+// captain of the picket walked along with the family he had told him to turn back.  LIST=1: whom each group thing of the game has
+const taken = []; let nGroups = 0;
+for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
+  const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), at = new Map((m.stages || []).map((s) => [s.id, s])), from = new Map([[m.start_stage, null]]), q = [m.start_stage];
+  while (q.length) { const s = q.shift(), n = (at.get(s) || {}).next; for (const x of (typeof n === 'string' ? [n] : (n || []).map((b) => b.goto))) if (at.has(x) && !from.has(x)) { from.set(x, s); q.push(x); } }
+  const led = [...new Set((m.stages || []).flatMap((s) => (s.objectives || []).flatMap((o) => (o.params && Array.isArray(o.params.escort) ? o.params.escort : []))))].sort().join(' ');
+  for (const st of m.stages || []) for (const a of (st.on_enter || []).filter((x) => x.do === 'spawn_prop' && folkOf(x.model))) {
+    const way = []; for (let k = from.has(st.id) ? st.id : null; k; k = from.get(k)) way.unshift(k);
+    for (const again of [false, true]) {
+      const npcs = new Map(), props = new Map(); let n = 0, kept = []; const pos = (id) => { const k = spot.get(id) || { x: 0, y: 0 }, i = n % 3; return new Vector3(k.x * 1000 + Math.sin(i * 2.1) * 2.2, 0, -k.y * 1000 + Math.cos(i * 2.1) * 2.2); };
+      const put = (x) => { for (const [k, v] of [...npcs]) if (v.localId === x.id) npcs.delete(k); const id = 'n' + ++n; npcs.set(id, { id, localId: x.id, model: x.model || '', pos: pos(x.location), obj: { rotation: {} }, x }); };
+      const g = { npcs, props, heroF0: () => new Vector3(0, 0, 0), free: (v) => v, onGround: (v) => v, despawnNpc() {}, runner: null, spawnNpc: (o) => { const id = 'f' + ++n; npcs.set(id, { id, localId: o.localId, model: o.model, npcId: o.npcId, pos: new Vector3(0, 0, 0), obj: { rotation: {} } }); return id; } };
+      const enter = (id) => { for (const x of [...(at.get(id).on_enter || []), ...(id === st.id ? [] : at.get(id).on_exit || [])]) if (x.do === 'spawn_npc') put(x); else if (x.do === 'despawn') { for (const [k, v] of [...npcs]) if (v.localId === x.id) npcs.delete(k); } else if (x === a) return; };
+      const back = way.reduce((l, id, i) => (at.get(id).checkpoint ? i : l), 0);          // (a Retry goes back to the last checkpoint: who was there comes again, then the stages from there)
+      for (const [i, id] of way.entries()) { if (i === back) kept = [...npcs.values()].map((v) => v.x); enter(id); } if (again) { npcs.clear(); kept.forEach(put); for (const id of way.slice(back)) enter(id); }
+      const F = new Folk({ g, pickups: [], isFoe: () => false, moveThing: (v, k) => v.pos.copy(k) }), p = { id: 'p', localId: a.id, model: a.model, pos: (n = 0, pos(a.location)) }; F.add(p); const who = F.groups.get('p').who.map((v) => v.localId.replace(/^p_/, a.id + '_')).sort().join(' '); nGroups++;
+      if (process.env.LIST) console.log(`GROUP ${m.id}/${st.id}/${a.id} ${a.model}${again ? ' (after a Retry)' : ''}: ${who}`);
+      if (!folkOf(a.model).length && (!led || who !== led)) taken.push(`${m.id}/${st.id}${again ? ' after a Retry' : ''}: ${who || 'nobody'}, not ${led || '(nobody is named in params.escort)'}`);
+    }
+  }
+}
+say('a group of those who stand there already takes only whom he leads away', taken, nGroups);
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

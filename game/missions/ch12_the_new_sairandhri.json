@@ -494,6 +494,8 @@
           "do": "set_time",
           "hour": 22
         },
+        {"do": "despawn", "id": "sudeshna"},
+        {"do": "despawn", "id": "vrishabha"},
         {
           "do": "spawn_npc",
           "id": "draupadi",

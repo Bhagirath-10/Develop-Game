@@ -36,7 +36,8 @@ export class Folk {
       this.sys.moveThing(n, g.onGround(g.free(p.pos.clone().add(slot(i, G.yaw)), 3, 0.5))); G.who.push(n);
     });
     if (RING.test(p.model)) G.ring = G.who.map((_, i) => { const wide = /^street/.test(p.model), a = G.yaw + (/^gift/.test(p.model) ? Math.PI : 0) + (i - (G.who.length - 1) / 2) * (wide ? 1.05 : 0.55), r = wide ? 9.6 + (i % 3) * 0.5 : 3.4; return g.onGround(g.free(p.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)), 3, 0.5)); });
-    if (!who.length) for (const n of g.npcs.values()) if (!n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); }
+    if (!who.length) { const near = [...g.npcs.values()].filter((n) => !n.gone && !n.down && !n.folk && !n.ai && !this.sys.isFoe(n) && far(n.pos, p.pos) < 10), k = Number((/_(\d+)$/.exec(p.model) || [])[1]) || near.length;
+      for (const n of near.slice(-k)) { n.folk = { G, i: G.who.length, own: true }; G.who.push(n); } }          // (as many as its name says, those who came last: the captain of the picket walked along with the family he had told him to turn back)
   }
   // the boat they lie low in: put down beside them in the same stage
   boat(G) { for (const b of this.sys.g.props.values()) if (b !== G.p && /boat/.test(b.model || '') && far(b.pos, G.at) < 8 && far(b.pos, G.p.pos) < 40) return b; return null; }
