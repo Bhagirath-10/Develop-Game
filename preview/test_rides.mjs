@@ -262,7 +262,8 @@ try {
     W.at(8.69, 9.28, 0); const x = W.on(false, 0); m.gait = 2; x.speed = 3.6; m.update(0.05); g.startCine('test'); m.update(0.05); r.scene = [m.riding, +x.pos.distanceTo(h.state.pos).toFixed(1)]; g.endCine(); m.update(0.05); r.after = m.riding; if (m.riding) m.dismount(true); return r; });
   check('put somewhere else by the story while he rides, he is there and his horse beside him (he was drawn back to it)', w6.off < 1 && w6.horse < 8, w6);
   check('a scene that begins while he rides: he stands, the horse behind him; then he is in the saddle again (it trotted on through the scene)', w6.scene[0] === false && w6.scene[1] > 2 && w6.after === true, w6);
-  await E(() => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); const x = m.horse; x.state = 'waiting'; x.pos.copy(h.state.pos); m.mount(); x.pos.copy(h.state.pos); m.dismount(true); }); await frames(4);
+  // (in the ring on the ground: beside the giver on his far side he stands up to 1.6 m outside it, and nothing is offered there)
+  await E(() => { const P = window.__preview, h = P.hero._h, g = P.game._game, m = h.mount; if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); g.placeHero(g.free(g.locF0(g.triggers.place(g.def)), 1, 0.3)); const x = m.horse; x.state = 'waiting'; x.pos.copy(h.state.pos); m.mount(); x.pos.copy(h.state.pos); m.dismount(true); }); await frames(4);
   let w7 = await E(() => { const h = window.__preview.hero._h, x = h.mount.horse, a = h.contextAction(); h.state.yaw = Math.atan2(x.pos.x - h.state.pos.x, x.pos.z - h.state.pos.z); return { off: a, turned: h.contextAction(), offered: !!window.__preview.game._game.triggers.offered }; });
   check('off the horse beside the one who gives the mission: the button starts it; turned to the horse it mounts (it only mounted)', w7.off === 'mission' && w7.turned === 'mount', w7);
   }
