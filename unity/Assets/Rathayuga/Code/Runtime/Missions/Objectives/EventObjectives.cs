@@ -1,20 +1,26 @@
 using System;
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
 namespace Rathayuga.Missions
 {
     // Objectives that wait for events from the world, the UI or a minigame.
 
-    /// <summary>talk_to: the player greeted the target with Namaskara (count times, default 1).</summary>
+    /// <summary>talk_to: the player greeted the target with Namaskara (count times, default 1). params.each_once: each
+    /// person counts once; params.then_task: what he does from then on (the one who was woken comes along).</summary>
     public sealed class TalkToObjective : Objective
     {
         private int _n;
+        private readonly HashSet<string> _heard = new HashSet<string>();
 
         protected override void OnStart()
         {
             Listen<TalkedTo>(t =>
             {
                 if (!Ctx.Matches(Def.Target, t.EntityId, t.NpcId, null)) return;
+                if (t.EntityId != null && !_heard.Add(t.EntityId) && Def.PBool("each_once")) return;
+                string then = Def.P("then_task");
+                if (then != null && t.EntityId != null) Ctx.Hub.Npcs.SetTask(t.EntityId, then, new JObject());
                 _n++;
                 CountInto(1, "count_in");
                 if (_n >= Count()) RuleMet();
@@ -44,7 +50,8 @@ namespace Rathayuga.Missions
         }
     }
 
-    /// <summary>defeat: count (default 1) of the target group are down or fled.</summary>
+    /// <summary>defeat: count (default 1) of the target group are down or fled. params.must_catch: he is to be caught,
+    /// so who gets away does not count; the stage's clock ends it.</summary>
     public sealed class DefeatObjective : Objective
     {
         private int _n;
@@ -53,7 +60,7 @@ namespace Rathayuga.Missions
         {
             Listen<NpcDown>(d =>
             {
-                if (!Matches(d)) return;
+                if (!Matches(d) || (d.Fled && Def.PBool("must_catch"))) return;
                 _n++;
                 CountInto(1, "count_in");
                 if (d.Killed) CountInto(1, "kill_counter", "count_kills_in");
