@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-1-1-0-1-2-ch04_the_buyer",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "CITY": "1",
+    "WHO": "1",
+    "STEP": "0,1,2",
+    "SCENES": "ch04_the_buyers_of_lac:market:loc_market_lane:c_seller/ch05_the_bow_contest:the_contest*peace:loc_svayamvara_field:c_peace"
+   }
+  }
+ ]
+}
