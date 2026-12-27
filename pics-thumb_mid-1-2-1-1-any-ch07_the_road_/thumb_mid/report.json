@@ -1,0 +1,243 @@
+{
+  "started": "2026-12-27T06:55:05.281Z",
+  "checks": [
+    {
+      "name": "any: by the thumb as far as the_beggar",
+      "ok": true,
+      "detail": {
+        "s": 86,
+        "lost": 1
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_fight_beat_robbers.png",
+      "note": "3 foes, the nearest 3.1 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "i.fw.call \"…\" x i.fws \"Over here!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_lost_0.png",
+      "note": "Mission failedYou died.TipKeep low and wide of the scouts.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_fight_beat_robbers.png",
+      "note": "3 foes, the nearest 1.4 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.g-toastline \"You are hit!\" x i.fw.lead \"⚑\"",
+          "i.fw.lead \"⚑\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_fight_beat_robbers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "i.fw.call \"…\" x i.fws \"Over here!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_02_any_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "any_03_fight_beat_robbers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.g-toastline \"You are hit!\" x i.fw.lead \"⚑\"",
+        "i.fw.lead \"⚑\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "beat_robbers",
+          "stage": "night_camp",
+          "first": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "Stand at the door. A guard hears everything and repeats nothing.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "Stand at the door. A guard hears everything and repeats nothing.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 8,
+          "said": [
+            "The man with the flag leads them.",
+            "You are hit!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He is open. Strike now!",
+            "Parry!",
+            "Out of breath"
+          ],
+          "hp": 8,
+          "fight": {
+            "taps": 5,
+            "blocks": 8,
+            "foes": 3,
+            "row": 0,
+            "rolls": 12
+          },
+          "did": "block",
+          "s": 38
+        },
+        {
+          "id": "beat_robbers",
+          "stage": "night_camp",
+          "first": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 51,
+          "hp": 51,
+          "fight": {
+            "taps": 19,
+            "blocks": 10,
+            "foes": 3,
+            "rolls": 1,
+            "row": 1
+          },
+          "did": "strike",
+          "said": [
+            "Parry!",
+            "He slipped away",
+            "You are hit!"
+          ],
+          "s": 39
+        },
+        {
+          "id": "judge",
+          "stage": "the_beggar",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 60,
+          "s": 1
+        }
+      ],
+      "fails": [
+        {
+          "stage": "night_camp",
+          "goal": "beat_robbers",
+          "text": "Mission failedYou died.TipKeep low and wide of the scouts.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "night_camp",
+            "goal": "beat_robbers",
+            "says": "Robbers at the camp! Drive them off (5).",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "night_camp/beat_robbers": {
+          "shown": 83.7
+        },
+        "night_camp/guard_shona": {
+          "shown": 0
+        },
+        "the_beggar/judge": {
+          "shown": 1.2
+        }
+      },
+      "s": 86
+    }
+  },
+  "passed": true,
+  "seconds": 416
+}
