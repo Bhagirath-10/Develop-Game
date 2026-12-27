@@ -1,0 +1,119 @@
+{
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "title: a tap at 0.5 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.5 0.8 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.4 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.6 opens the menu and nothing in it",
+   "ok": false,
+   "detail": {
+    "mode": "title",
+    "panel": null,
+    "hit": [
+     [
+      "pointerdown",
+      127771,
+      131949,
+      "t-mid",
+      true,
+      "title"
+     ],
+     [
+      "click",
+      133079,
+      133079,
+      "t-mid",
+      true,
+      "title"
+     ],
+     [
+      "pointerup",
+      132014,
+      133086,
+      "t-mid",
+      false,
+      "menu"
+     ],
+     [
+      "pointerdown",
+      134857,
+      136227,
+      "t-name pressed",
+      true,
+      "title"
+     ],
+     [
+      "pointerup",
+      136289,
+      137442,
+      "t-name",
+      true,
+      "title"
+     ],
+     [
+      "click",
+      136289,
+      137443,
+      "t-rule",
+      true,
+      "title"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "title: a tap at 0.4 0.6 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a double tap at 0.2 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "title_en_800_01_menu.jpg",
+   "note": "after one tap in the middle of the title"
+  }
+ ],
+ "errors": []
+}
