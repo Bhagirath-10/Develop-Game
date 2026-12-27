@@ -281,8 +281,7 @@
           "id": "foot_guards",
           "npc": "npc_s_elephant_crew",
           "model": "pragjyotisha_foot_x12",
-          "location": "loc_field_pandava_front",
-          "task": "fight_player"
+          "location": "loc_field_pandava_front"
         },
         {
           "do": "spawn_npc",

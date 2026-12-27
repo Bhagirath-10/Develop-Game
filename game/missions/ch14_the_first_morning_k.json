@@ -512,7 +512,7 @@
         {
           "do": "start_timer",
           "timer": "t_the_line",
-          "seconds": 90
+          "seconds": 150
         }
       ],
       "objectives": [

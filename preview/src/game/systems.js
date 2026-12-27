@@ -11,6 +11,7 @@
 //     hit_targets away from the school range, approach and crew boards, hero switch and rest days for wait.
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
+import { mercy, lostHere } from './mercy.js';
 import { Aboard, notYet } from './aboard.js';
 import { Teams } from './teams.js';
 import { fleePace, roundTrunks } from './chase_way.js';
@@ -1320,7 +1321,7 @@ export class MissionWorld {
   get watching() { const r = this.g.runner, c = r && r.inScene && (r.dialogue.cur || r.dialogue.queue[0]); return !!(this.g.cine || (c && c.conv.kind !== 'scripted')); }
   hurtHero(amount) {
     if (this.heroHp <= 0 || this.inDark || this.watching) return;
-    this.heroHp -= amount;
+    this.heroHp -= amount * mercy(lostHere(this.g.runner, this.ctx), typeof document !== 'undefined' && document.body.dataset.difficulty === 'maharathi');      // (mercy.js)
     if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }
   }
