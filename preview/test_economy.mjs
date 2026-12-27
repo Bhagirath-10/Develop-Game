@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { knownParts } from './part_names.mjs'; knownParts('ECON_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -62,6 +63,7 @@ async function run(name, opts) {
 
   // ---------------------------------------------------------------- the market
   const km = await E(() => window.__preview.econ.marketKm());
+  for (let k = 0; k < 60 && !(await S()).blip; k++) await sleep(500);      // (the sign is set by the market's own step, a moment after the page is up)
   check('the market lane has a place (loc_market_lane) and a map blip of kind shop', !!km && (await S()).blip?.kind === 'shop', { km, blip: (await S()).blip });
   await E((k) => { window.__preview.teleportKm(k.x + 0.02, k.y); window.__preview.face(270); }, km);
   let s = await until('the stalls are built and their four keepers come', (x) => x.built && x.keepers.every((k) => k.keeper && k.loaded));
