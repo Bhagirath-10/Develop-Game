@@ -1,0 +1,994 @@
+{
+ "started": "2026-12-27T12:18:59.416Z",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the default HUD mode is Fade",
+   "ok": true
+  },
+  {
+   "name": "Fade, free roam at rest: the bars, the weapon line and the radar are away",
+   "ok": true,
+   "detail": {
+    "s": {
+     "radar": false,
+     "bars": false,
+     "status": false
+    },
+    "op": {
+     "bars": "0",
+     "map": "0",
+     "wpn": "0"
+    }
+   }
+  },
+  {
+   "name": "Fade: a hit brings the bars back at once",
+   "ok": true,
+   "detail": {
+    "radar": false,
+    "bars": true,
+    "status": false
+   }
+  },
+  {
+   "name": "Fade: the bars stay while the last change is under 4 s old",
+   "ok": false,
+   "detail": []
+  },
+  {
+   "name": "Fade: the bars fade 4 s after the last change (within 2 s)",
+   "ok": true,
+   "detail": {
+    "gone": [
+     9117,
+     false
+    ],
+    "hid": {
+     "age": 4969.199999999953,
+     "prev": 0
+    }
+   }
+  },
+  {
+   "name": "Fade: the radar's corner can be tapped while it is away",
+   "ok": true,
+   "detail": {
+    "x": 781.5,
+    "y": 62.5,
+    "w": 101
+   }
+  },
+  {
+   "name": "Fade: a tap on the corner shows the radar",
+   "ok": true,
+   "detail": {
+    "r": {
+     "radar": true,
+     "o": 1,
+     "n": 10
+    },
+    "o": "1"
+   }
+  },
+  {
+   "name": "Fade: the radar goes away again after a while",
+   "ok": true
+  },
+  {
+   "name": "Fade: a way mark brings the radar",
+   "ok": true
+  },
+  {
+   "name": "Fade: riding brings the radar",
+   "ok": true
+  },
+  {
+   "name": "the context button shows a sign and one word (Talk), 72 px",
+   "ok": true,
+   "detail": {
+    "svg": true,
+    "word": "Talk",
+    "s": 72
+   }
+  },
+  {
+   "name": "the main button (Strike) is 72 px",
+   "ok": true,
+   "detail": {
+    "x": 780,
+    "y": 326,
+    "s": 72,
+    "o": "0.72"
+   }
+  },
+  {
+   "name": "Always on: the radar, the bars and the weapon line are shown",
+   "ok": true,
+   "detail": {
+    "radar": true,
+    "bars": true,
+    "status": true
+   }
+  },
+  {
+   "name": "classic 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 640x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 740x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 740x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 740x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 844x390: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 844x390: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 844x390: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 932x430: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "classic 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "Compass: the strip is shown, the radar is not",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "marks": [
+     "t",
+     "t",
+     "q n:N",
+     "q e:E",
+     "q w:W",
+     "pl side",
+     "pl giver",
+     "pl side"
+    ]
+   }
+  },
+  {
+   "name": "Compass: the quarters on the strip move as the view turns",
+   "ok": true,
+   "detail": {
+    "a": [
+     "t",
+     "t",
+     "q n:N",
+     "q e:E",
+     "q w:W",
+     "pl side",
+     "pl giver",
+     "pl side"
+    ],
+    "b": [
+     "t",
+     "t",
+     "q e:E",
+     "q s:S",
+     "q w:W",
+     "sun",
+     "pl side"
+    ]
+   }
+  },
+  {
+   "name": "compass 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 640x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 740x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 740x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 740x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 844x390: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 844x390: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 844x390: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 932x430: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "compass 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "640x360: food comes and no button moves (the satchel stays where it was)",
+   "ok": true,
+   "detail": {
+    "moved": [],
+    "no": {
+     "attack": [
+      540,
+      260
+     ],
+     "second": [
+      460,
+      288
+     ],
+     "third": [
+      568,
+      180
+     ],
+     "context": [
+      462,
+      182
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      366,
+      12
+     ],
+     "whistle": [
+      422,
+      12
+     ],
+     "more": [
+      478,
+      12
+     ],
+     "patra": [
+      254,
+      12
+     ]
+    },
+    "yes": {
+     "attack": [
+      540,
+      260
+     ],
+     "second": [
+      460,
+      288
+     ],
+     "third": [
+      568,
+      180
+     ],
+     "context": [
+      462,
+      182
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      366,
+      12
+     ],
+     "quick": [
+      310,
+      12
+     ],
+     "whistle": [
+      422,
+      12
+     ],
+     "more": [
+      478,
+      12
+     ],
+     "patra": [
+      254,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "915x412: food comes and no button moves (the satchel stays where it was)",
+   "ok": true,
+   "detail": {
+    "moved": [],
+    "no": {
+     "attack": [
+      812,
+      309
+     ],
+     "second": [
+      729,
+      338
+     ],
+     "third": [
+      841,
+      226
+     ],
+     "context": [
+      732,
+      229
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      628,
+      12
+     ],
+     "whistle": [
+      684,
+      12
+     ],
+     "more": [
+      740,
+      12
+     ],
+     "patra": [
+      460,
+      12
+     ]
+    },
+    "yes": {
+     "attack": [
+      812,
+      309
+     ],
+     "second": [
+      729,
+      338
+     ],
+     "third": [
+      841,
+      226
+     ],
+     "context": [
+      732,
+      229
+     ],
+     "weapon": [
+      68,
+      12
+     ],
+     "satchel": [
+      628,
+      12
+     ],
+     "quick": [
+      572,
+      12
+     ],
+     "whistle": [
+      684,
+      12
+     ],
+     "more": [
+      740,
+      12
+     ],
+     "patra": [
+      460,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "name": "editor at 640x360: the size panel lies on none of the buttons it is about",
+   "ok": true,
+   "detail": {
+    "seen": 26,
+    "over": []
+   }
+  },
+  {
+   "name": "the editor opens from Settings with the On foot set",
+   "ok": true,
+   "detail": {
+    "set": "foot",
+    "sel": null,
+    "places": {
+     "attack": {
+      "x": 780,
+      "y": 326,
+      "s": 72,
+      "o": null
+     },
+     "second": {
+      "x": 692,
+      "y": 346,
+      "s": 56,
+      "o": null
+     },
+     "third": {
+      "x": 800,
+      "y": 238,
+      "s": 56,
+      "o": null
+     },
+     "context": {
+      "x": 702,
+      "y": 248,
+      "s": 72,
+      "o": null
+     }
+    }
+   }
+  },
+  {
+   "name": "editor: Strike dragged to a new place (kept)",
+   "ok": true,
+   "detail": {
+    "place": {
+     "x": 610,
+     "y": 286,
+     "s": 72,
+     "o": null
+    },
+    "to": {
+     "x": 610,
+     "y": 286
+    },
+    "rec": {
+     "attack": {
+      "ax": "r",
+      "x": 234,
+      "ay": "b",
+      "y": 104,
+      "k": 1,
+      "o": null
+     }
+    }
+   }
+  },
+  {
+   "name": "editor: a tap chooses the button (its size and opacity)",
+   "ok": true
+  },
+  {
+   "name": "editor: Strike made bigger (120 %) and more see-through (50 %)",
+   "ok": true,
+   "detail": {
+    "rec": {
+     "ax": "r",
+     "x": 234,
+     "ay": "b",
+     "y": 104,
+     "k": 1.2,
+     "o": 0.5
+    },
+    "s": 86
+   }
+  },
+  {
+   "name": "editor: a drop on another button is refused (it goes back)",
+   "ok": true,
+   "detail": {
+    "third": {
+     "x": 800,
+     "y": 238,
+     "s": 56,
+     "o": null
+    },
+    "was": {
+     "x": 800,
+     "y": 238,
+     "s": 56,
+     "o": null
+    }
+   }
+  },
+  {
+   "name": "editor: the next set (Fight) has its own buttons",
+   "ok": true
+  },
+  {
+   "name": "editor: Done closes it",
+   "ok": true
+  },
+  {
+   "name": "in play: Strike where it was put, bigger, see-through",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "to": {
+     "x": 610,
+     "y": 286
+    }
+   }
+  },
+  {
+   "name": "in play with the moved Strike: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in play with the moved Strike: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "in play with the moved Strike: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "after a reload: Strike still where it was put",
+   "ok": true,
+   "detail": {
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "a2": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "the player playing keeps the layout made before",
+   "ok": true,
+   "detail": {
+    "p1": "pf_xx4kf0tyd",
+    "a3": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "a second player has the default layout",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a4": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    }
+   }
+  },
+  {
+   "name": "back to the first player: his layout comes back",
+   "ok": true,
+   "detail": {
+    "a1": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    },
+    "a5": {
+     "x": 610,
+     "y": 286,
+     "s": 86,
+     "o": "0.5"
+    }
+   }
+  },
+  {
+   "name": "Reset: the On foot set back to the defaults",
+   "ok": true,
+   "detail": {
+    "v": 1,
+    "sets": {}
+   }
+  },
+  {
+   "name": "after Reset, in play: Strike in its default place",
+   "ok": true,
+   "detail": {
+    "a0": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    },
+    "a6": {
+     "x": 780,
+     "y": 326,
+     "s": 72,
+     "o": "0.72"
+    }
+   }
+  },
+  {
+   "name": "notch 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 640x360: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 844x390: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: every piece on the screen and inside the safe area",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "notch: the pause button 12 px clear of the notch",
+   "ok": true,
+   "detail": {
+    "x": 80,
+    "y": 36,
+    "w": 48
+   }
+  },
+  {
+   "name": "notch: the editor refuses a drop in the notch",
+   "ok": true
+  },
+  {
+   "name": "Hindi: the HUD text a size bigger (16 px), line height 1.4, button words 12 px",
+   "ok": true,
+   "detail": {
+    "hi": true,
+    "fs": "16px",
+    "lh": 1.4,
+    "btn": "12px"
+   }
+  },
+  {
+   "name": "hindi 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "hindi 640x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "hindi 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "hindi 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "hindi 932x430: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "hindi 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 640x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 640x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 640x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 740x360: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 740x360: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 740x360: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 844x390: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 844x390: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 844x390: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 932x430: no two HUD pieces overlap",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 932x430: every piece on the screen",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fade 932x430: every touch target at least 44 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/hudmode/fade_rest.png",
+   "note": "Fade: free roam at rest (only the controls)"
+  },
+  {
+   "file": "out/hudmode/fade_hit.png",
+   "note": "Fade: the bars after a hit"
+  },
+  {
+   "file": "out/hudmode/fade_peek.png",
+   "note": "Fade: the radar after a tap on its corner"
+  },
+  {
+   "file": "out/hudmode/fade_ride.png",
+   "note": "Fade: on horseback (the radar back)"
+  },
+  {
+   "file": "out/hudmode/context_talk.png",
+   "note": "the context button with its sign: Talk"
+  },
+  {
+   "file": "out/hudmode/classic_640x360.png",
+   "note": "Always on: on foot (640x360)"
+  },
+  {
+   "file": "out/hudmode/classic_740x360.png",
+   "note": "Always on: on foot (740x360)"
+  },
+  {
+   "file": "out/hudmode/classic_844x390.png",
+   "note": "Always on: on foot (844x390)"
+  },
+  {
+   "file": "out/hudmode/classic_932x430.png",
+   "note": "Always on: on foot (932x430)"
+  },
+  {
+   "file": "out/hudmode/compass_640x360.png",
+   "note": "Compass: the strip in place of the radar (640x360)"
+  },
+  {
+   "file": "out/hudmode/compass_740x360.png",
+   "note": "Compass: the strip in place of the radar (740x360)"
+  },
+  {
+   "file": "out/hudmode/compass_844x390.png",
+   "note": "Compass: the strip in place of the radar (844x390)"
+  },
+  {
+   "file": "out/hudmode/compass_932x430.png",
+   "note": "Compass: the strip in place of the radar (932x430)"
+  },
+  {
+   "file": "out/hudmode/places_640_nofood.png",
+   "note": "640x360: no food: its place is empty"
+  },
+  {
+   "file": "out/hudmode/places_640_food.png",
+   "note": "640x360: food has come"
+  },
+  {
+   "file": "out/hudmode/places_915_nofood.png",
+   "note": "915x412: no food: its place is empty"
+  },
+  {
+   "file": "out/hudmode/places_915_food.png",
+   "note": "915x412: food has come"
+  },
+  {
+   "file": "out/hudmode/places_editor_640.png",
+   "note": "the editor at 640x360: Roll chosen, the panel at the far side"
+  },
+  {
+   "file": "out/hudmode/editor_open.png",
+   "note": "the touch layout editor: On foot"
+  },
+  {
+   "file": "out/hudmode/editor_resized.png",
+   "note": "the editor: Strike moved, 120 %, 50 % opacity"
+  },
+  {
+   "file": "out/hudmode/editor_fight.png",
+   "note": "the editor: the Fight set"
+  },
+  {
+   "file": "out/hudmode/play_moved.png",
+   "note": "in play: Strike moved, bigger and see-through"
+  },
+  {
+   "file": "out/hudmode/notch_640x360.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (640x360)"
+  },
+  {
+   "file": "out/hudmode/notch_844x390.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (844x390)"
+  },
+  {
+   "file": "out/hudmode/notch_932x430.png",
+   "note": "a notch on the left (44 px), round corners (24 px), the home bar (18 px) (932x430)"
+  },
+  {
+   "file": "out/hudmode/notch_editor.png",
+   "note": "the editor with a notch: the kept places hatched"
+  },
+  {
+   "file": "out/hudmode/hindi_640x360.png",
+   "note": "Hindi: Always on, on foot (640x360)"
+  },
+  {
+   "file": "out/hudmode/hindi_932x430.png",
+   "note": "Hindi: Always on, on foot (932x430)"
+  },
+  {
+   "file": "out/hudmode/fade_640x360.png",
+   "note": "Fade: just hit (the bars shown) (640x360)"
+  },
+  {
+   "file": "out/hudmode/fade_740x360.png",
+   "note": "Fade: just hit (the bars shown) (740x360)"
+  },
+  {
+   "file": "out/hudmode/fade_844x390.png",
+   "note": "Fade: just hit (the bars shown) (844x390)"
+  },
+  {
+   "file": "out/hudmode/fade_932x430.png",
+   "note": "Fade: just hit (the bars shown) (932x430)"
+  }
+ ],
+ "errors": [],
+ "passed": false,
+ "seconds": 1229
+}

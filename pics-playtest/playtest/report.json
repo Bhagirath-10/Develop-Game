@@ -1,0 +1,370 @@
+{
+ "started": "2026-12-27T11:42:31.462Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "ch01 reached \"Take the bows to the range\" with Enter through the lines",
+     "ok": true,
+     "detail": "carry_bows"
+    },
+    {
+     "name": "HUD 100 %: the Dharma wheel is on neither the hero's bars nor the map",
+     "ok": true,
+     "detail": {
+      "map": {
+       "l": 1088,
+       "t": 10,
+       "r": 1270,
+       "b": 192,
+       "w": 182
+      },
+      "bars": {
+       "l": 1090,
+       "t": 196,
+       "r": 1270,
+       "b": 201,
+       "w": 180
+      },
+      "dharma": {
+       "l": 169,
+       "t": 15,
+       "r": 269,
+       "b": 49,
+       "w": 99
+      }
+     }
+    },
+    {
+     "name": "HUD 100 %: the feed starts under the Dharma wheel",
+     "ok": true,
+     "detail": {
+      "dharma": {
+       "l": 169,
+       "t": 15,
+       "r": 269,
+       "b": 49,
+       "w": 99
+      },
+      "feed": {
+       "l": 10,
+       "t": 62,
+       "r": 350,
+       "b": 62,
+       "w": 340
+      }
+     }
+    },
+    {
+     "name": "HUD 150 %: the Dharma wheel is on neither the hero's bars nor the map",
+     "ok": true,
+     "detail": {
+      "map": {
+       "l": 998,
+       "t": 10,
+       "r": 1270,
+       "b": 282,
+       "w": 272
+      },
+      "bars": {
+       "l": 1000,
+       "t": 286,
+       "r": 1270,
+       "b": 294,
+       "w": 270
+      },
+      "dharma": {
+       "l": 241,
+       "t": 18,
+       "r": 390,
+       "b": 69,
+       "w": 149
+      }
+     }
+    },
+    {
+     "name": "HUD 150 %: the feed starts under the Dharma wheel",
+     "ok": true,
+     "detail": {
+      "dharma": {
+       "l": 241,
+       "t": 18,
+       "r": 390,
+       "b": 69,
+       "w": 149
+      },
+      "feed": {
+       "l": 10,
+       "t": 84,
+       "r": 452,
+       "b": 84,
+       "w": 442
+      }
+     }
+    },
+    {
+     "name": "the armoury master is a man of 1.6-2.1 m (his spear not counted), the others too",
+     "ok": true,
+     "detail": {
+      "npc_o_armoury_master": 1.85,
+      "npc_drona": 1.83,
+      "npc_kripa": 1.8,
+      "npc_arjuna": 1.82,
+      "npc_yudhishthira": 1.83,
+      "npc_duryodhana": 1.95,
+      "npc_bhima": 1.92,
+      "npc_o_ashvapala": 1.7,
+      "npc_o_sadi": 1.82,
+      "npc_o_shakatika": 1.69
+     }
+    },
+    {
+     "name": "the armoury master's name tag is close over his head (< 0.45 m over the head bone)",
+     "ok": true,
+     "detail": 0.17
+    },
+    {
+     "name": "walk and talk: the armoury master is not between the camera and the hero while the hero walks",
+     "ok": true,
+     "detail": [
+      {
+       "moved": 4.5,
+       "between": false,
+       "off": 0.69,
+       "toHero": 6.08,
+       "speed": 1.39
+      },
+      {
+       "moved": 5.6,
+       "between": false,
+       "off": 0.11,
+       "toHero": 4.55,
+       "speed": 1.39
+      },
+      {
+       "moved": 7.1,
+       "between": true,
+       "off": 0.92,
+       "toHero": 2.67,
+       "speed": 1.39
+      },
+      {
+       "moved": 9,
+       "between": true,
+       "off": 1.2,
+       "toHero": 1.48,
+       "speed": 1.39
+      },
+      {
+       "moved": 10.1,
+       "between": true,
+       "off": 1.24,
+       "toHero": 1.38,
+       "speed": 1.39
+      },
+      {
+       "moved": 12.2,
+       "between": true,
+       "off": 1.25,
+       "toHero": 1.36,
+       "speed": 1.39
+      }
+     ]
+    },
+    {
+     "name": "walk and talk: he catches up and keeps up (within 3 m of the hero)",
+     "ok": true,
+     "detail": [
+      [
+       4.5,
+       6.08
+      ],
+      [
+       5.6,
+       4.55
+      ],
+      [
+       7.1,
+       2.67
+      ],
+      [
+       9,
+       1.48
+      ],
+      [
+       10.1,
+       1.38
+      ],
+      [
+       12.2,
+       1.36
+      ]
+     ]
+    },
+    {
+     "name": "Esc pauses and Esc again goes back to play",
+     "ok": true,
+     "detail": "pause"
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/playtest/desktop_hud.png",
+     "note": "the bars under the map, the Dharma wheel under them"
+    },
+    {
+     "file": "out/playtest/desktop_walk_and_talk.png",
+     "note": "walking the bows to the range: the armoury master beside the hero, the view clear"
+    },
+    {
+     "file": "out/playtest/desktop_pause.png",
+     "note": "the pause menu over the walk"
+    }
+   ]
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "ch01 reached \"Take the bows to the range\" with Enter through the lines",
+     "ok": true,
+     "detail": "carry_bows"
+    },
+    {
+     "name": "phone HUD 100 %: the Dharma wheel overlaps neither the bars, the map nor a button",
+     "ok": true,
+     "detail": {
+      "dh": {
+       "l": 248,
+       "t": 22,
+       "r": 276,
+       "b": 50,
+       "w": 28
+      },
+      "bars": {
+       "l": 757,
+       "t": 112,
+       "r": 851,
+       "b": 117,
+       "w": 94
+      },
+      "map": {
+       "l": 755,
+       "t": 12,
+       "r": 851,
+       "b": 108,
+       "w": 96
+      }
+     }
+    },
+    {
+     "name": "phone HUD 150 %: the Dharma wheel overlaps neither the bars, the map nor a button",
+     "ok": true,
+     "detail": {
+      "dh": {
+       "l": 302,
+       "t": 15,
+       "r": 344,
+       "b": 57,
+       "w": 42
+      },
+      "bars": {
+       "l": 751,
+       "t": 118,
+       "r": 851,
+       "b": 126,
+       "w": 100
+      },
+      "map": {
+       "l": 749,
+       "t": 12,
+       "r": 851,
+       "b": 114,
+       "w": 102
+      }
+     }
+    },
+    {
+     "name": "the armoury master is a man of 1.6-2.1 m (his spear not counted), the others too",
+     "ok": true,
+     "detail": {
+      "npc_o_armoury_master": 1.85,
+      "npc_drona": 1.83,
+      "npc_kripa": 1.8,
+      "npc_arjuna": 1.82,
+      "npc_yudhishthira": 1.83,
+      "npc_duryodhana": 1.95,
+      "npc_bhima": 1.92,
+      "npc_o_ashvapala": 1.7,
+      "npc_o_sadi": 1.82,
+      "npc_o_shakatika": 1.69
+     }
+    },
+    {
+     "name": "the armoury master's name tag is close over his head (< 0.45 m over the head bone)",
+     "ok": true,
+     "detail": 0.18
+    },
+    {
+     "name": "phone: the carry chip (and the context button, when there is one) are on screen and overlap no button, the bars or the map",
+     "ok": true,
+     "detail": {
+      "hits": [],
+      "info": [
+       {
+        "l": 169.734375,
+        "t": 21,
+        "r": 239.75,
+        "b": 51,
+        "w": 70.015625,
+        "n": "g-carry"
+       },
+       {
+        "l": 685,
+        "t": 182,
+        "r": 757,
+        "b": 254,
+        "w": 72,
+        "n": "hc-btn:context"
+       }
+      ]
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/playtest/phone_hud.png",
+     "note": "the bars under the map, the Dharma wheel under them"
+    },
+    {
+     "file": "out/playtest/phone_play.png",
+     "note": "phone in play: the Dharma wheel top left, the bars under the map"
+    }
+   ]
+  }
+ },
+ "passed": true
+}
