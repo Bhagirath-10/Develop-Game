@@ -15,6 +15,7 @@ import android.webkit.JavascriptInterface;
  *   status    PowerManager.getCurrentThermalStatus(): 0 none, 1 light, 2 moderate, 3 severe, 4 critical, 5 emergency,
  *             6 shutdown (0 before Android 10)
  *   saver     the battery saver is on (PowerManager.isPowerSaveMode())
+ *   font      the font size set on the phone (1 normal, up to 2): from 1.15 on a new player starts with large text
  *   battery   the charge in percent (-1 not known); charging: on the charger
  * Called on the WebView's own bridge thread, never the UI thread. Android answers the headroom with NaN when it is
  * asked more often than about once a second, so it is asked at most every 2 s here and the last value kept between.
@@ -22,10 +23,12 @@ import android.webkit.JavascriptInterface;
 final class DeviceBridge {
     private final PowerManager power;
     private final BatteryManager battery;
+    private final Context context;
     private long headroomAt = -10_000;
     private float headroom = -1f;
 
     DeviceBridge(Context c) {
+        context = c;
         power = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         battery = (BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
     }
@@ -61,8 +64,10 @@ final class DeviceBridge {
                 level = -1;
             }
         }
+        float font = context.getResources().getConfiguration().fontScale;
         return "{\"headroom\":" + (headroom >= 0 ? String.format(java.util.Locale.ROOT, "%.3f", headroom) : "-1")
                 + ",\"status\":" + status + ",\"saver\":" + saver + ",\"battery\":" + level + ",\"charging\":" + charging
+                + ",\"font\":" + String.format(java.util.Locale.ROOT, "%.2f", font > 0 ? font : 1f)
                 + ",\"sdk\":" + Build.VERSION.SDK_INT + "}";
     }
 }
