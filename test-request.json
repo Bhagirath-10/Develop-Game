@@ -1,0 +1,14 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "scene_lines-ch02_the_dice_hall-go_ha",
+   "file": "test_scene_lines.mjs",
+   "env": {
+    "SCENES": "ch02_the_dice_hall:go_hall:loc_dice_hall:c_krita/ch02_the_dice_hall:shakuni:loc_dice_hall_lane:c_shakuni/ch03_wheels_for_the_levy:wheel:loc_market_lane::obj_pins",
+    "STEP": "0,1,2",
+    "CITY": "1"
+   }
+  }
+ ]
+}
