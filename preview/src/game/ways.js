@@ -19,7 +19,7 @@ import { inPicture } from './comings.js';
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
 const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5, LEAD_R = 12;          // so wide a strip of deep water is waded; when one who leads or is escorted and gets nowhere is moved on
-const NO_WALLS_S = 30;                // so long, at the most, those who follow wait for the walls of a town where he is
+const NEAR_BY_M = 40, NO_WALLS_S = 30;                // so long, at the most, those who follow wait for the walls of a town where he is
 const ROAD_M = 60;                    // so far back on his own track one who has caught up may stand
 const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
@@ -215,8 +215,9 @@ export class Ways {
   // ------------------------------------------------------------------ one who goes with the player and is far behind
   follow(n, hero, dt, gap, speed) {
     // (a road was cut and the walls of the town are not there yet: he stands there for the moment only and is set on the road when they
-    // come, systems.js layAgain.  Nobody catches up before: the women's carts did, into a yard shut in by houses, and stayed there)
-    const D = this.g.sys.dark; if (!(D && D.snap) && !this.unbuilt(this.km(hero))) n.noWalls = 0; else if ((n.noWalls = (n.noWalls || 0) + dt) < NO_WALLS_S) { n.speed = 0; return true; }
+    // come, systems.js layAgain.  Nobody catches up before: the women's carts did, into a yard shut in by houses, and stayed there.
+    // In the light he who is near walks on beside him)
+    const D = this.g.sys.dark; if (!(D && D.snap) && !(d2(n.pos, hero) > NEAR_BY_M && this.unbuilt(this.km(hero)))) n.noWalls = 0; else if ((n.noWalls = (n.noWalls || 0) + dt) < NO_WALLS_S) { n.speed = 0; return true; }
     const far = d2(n.pos, hero); n.farT = (n.farT || 0) + dt;
     if ((far > 40 || n.farT > 2.5) && (n.joinT = (n.joinT || 0) - dt) <= 0) { n.joinT = 0.5; const w = n.way, lost = w && w.loose && w.path && far > 30; if ((far > 90 || !this.nearlySeen(n.pos) || (lost && !this.clear(hero, n.pos, 0.1, true))) && this.onward(n, hero, gap, far)) return true; }          // (lost: in the picture's frame, but there are houses between)
     // (several who come after him do not all run for one spot: each for his own place in the row, where nothing is in between)
