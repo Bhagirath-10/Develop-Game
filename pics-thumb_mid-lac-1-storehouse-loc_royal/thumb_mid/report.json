@@ -1,0 +1,694 @@
+{
+  "started": "2026-12-27T07:27:53.784Z",
+  "checks": [
+    {
+      "name": "lac: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 105,
+        "lost": 0
+      }
+    },
+    {
+      "name": "lac: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/lac_01_lac_count_jars_0.png",
+      "note": "Look over the jars. Find what does not belong (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_02_lac_count_jars_4s.png",
+      "note": "Look over the jars. Find what does not belong (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_03_trail_sees_3.png",
+      "note": "{\"d\":3.509563454971611,\"px\":60,\"x\":571,\"y\":228,\"bearing\":-1.7396859241930238,\"camYaw\":-0.52}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_04_trail_sees_2.png",
+      "note": "{\"d\":0.9217396069054691,\"px\":71,\"x\":419,\"y\":237,\"bearing\":-1.264754804543443,\"camYaw\":-0.52}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_05_lac_go_home_0.png",
+      "note": "Take the news to Vidura's house. · 325 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_06_lac_go_home_4s.png",
+      "note": "Take the news to Vidura's house. · 74 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_07_lac_game.png",
+      "note": "Listen wellLacResinHempGheeIn the clay of the wallsAt VaranavataPurochana builds itBefore ",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word.",
+          "18 words: Lac Resin Hemp Ghee In the clay of the walls At Varanavata Purochana builds it Before the "
+        ],
+        "n": 4
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_08_lac_game.png",
+      "note": "Say it back Round 1 / 8 …ResinLacIn the clay of the walls",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_09_lac_game.png",
+      "note": "Say it back Round 2 / 8lac …ResinLacIn the clay of the walls",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_10_lac_game.png",
+      "note": "Say it back Round 3 / 8resin …In the clay of the wallsLacHemp",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_11_lac_game.png",
+      "note": "Say it back Round 4 / 8hemp …LacGheeIn the clay of the walls",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_12_lac_game.png",
+      "note": "Say it back Round 5 / 8ghee …In the clay of the wallsLacGhee",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_13_lac_game.png",
+      "note": "Say it back Round 6 / 8in the clay of the walls …GheeLacAt Varanavata",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_14_lac_game.png",
+      "note": "Say it back Round 7 / 8at Varanavata …LacPurochana builds itGhee",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_15_lac_game.png",
+      "note": "Say it back Round 8 / 8Purochana builds it …Before the festivalLacGhee",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Tell Vidura what the house is to be made of, word for word."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_16_lac_vidura_asks_0.png",
+      "note": "Vidura has one more question. · 7 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_17_lac_vidura_asks_4s.png",
+      "note": "Vidura has one more question.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_18_lac_choice.png",
+      "note": "The doorkeeper looked my way once. I do not think he knew me. | No one, master.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: The doorkeeper looked my way once. I do not think he knew me."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_19_lac_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "lac_01_lac_count_jars_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "lac_02_lac_count_jars_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_03_trail_sees_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_04_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_05_lac_go_home_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "lac_06_lac_go_home_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_07_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word.",
+        "18 words: Lac Resin Hemp Ghee In the clay of the walls At Varanavata Purochana builds it Before the "
+      ],
+      "n": 4
+    },
+    {
+      "file": "lac_08_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_09_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_10_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_11_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_12_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_13_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_14_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_15_lac_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Tell Vidura what the house is to be made of, word for word."
+      ],
+      "n": 7
+    },
+    {
+      "file": "lac_16_lac_vidura_asks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "lac_17_lac_vidura_asks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_18_lac_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: The doorkeeper looked my way once. I do not think he knew me."
+      ],
+      "n": 6
+    },
+    {
+      "file": "lac_19_lac_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "lac": {
+      "goals": [
+        {
+          "id": "count_jars",
+          "stage": "storehouse",
+          "first": {
+            "says": "Look over the jars. Find what does not belong (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Look over the jars. Find what does not belong (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "pieces": 2,
+          "seen": [
+            {
+              "left": 3,
+              "d": 4,
+              "px": 60
+            },
+            {
+              "left": 2,
+              "d": 1,
+              "px": 71
+            }
+          ],
+          "at": 2,
+          "said": [
+            "1 / 3"
+          ],
+          "lost": 0,
+          "s": 14
+        },
+        {
+          "id": "go_home",
+          "stage": "to_vidura",
+          "first": {
+            "says": "Take the news to Vidura's house. · 325 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the news to Vidura's house. · 74 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.916,
+            "y": 9.556000000000001
+          },
+          "wall": 0,
+          "lastD": 73.6949222328022,
+          "s": 7
+        },
+        {
+          "id": "vidura_asks",
+          "stage": "to_vidura",
+          "first": {
+            "says": "Vidura has one more question. · 7 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 6.745801442907975,
+          "four": {
+            "says": "Vidura has one more question.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Vidura"
+          ],
+          "s": 22
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The doorkeeper looked my way once. I do not think he knew me."
+      ],
+      "games": [
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Listen wellLacResinHempGheeIn the clay of the wallsAt VaranavataPurochana builds itBefore the festivalI know it"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 1 / 8 …ResinLacIn the clay of the walls"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 2 / 8lac …ResinLacIn the clay of the walls"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 3 / 8resin …In the clay of the wallsLacHemp"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 4 / 8hemp …LacGheeIn the clay of the walls"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 5 / 8ghee …In the clay of the wallsLacGhee"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 6 / 8in the clay of the walls …GheeLacAt Varanavata"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 7 / 8at Varanavata …LacPurochana builds itGhee"
+        },
+        {
+          "says": "Tell Vidura what the house is to be made of, word for word.",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 8 / 8Purochana builds it …Before the festivalLacGhee"
+        }
+      ],
+      "seen": {
+        "storehouse/count_jars": {
+          "shown": 15.1
+        },
+        "to_vidura/go_home": {
+          "shown": 9.5,
+          "done": 43.2
+        },
+        "to_vidura/say_it": {
+          "shown": 42.9,
+          "done": 70.4
+        },
+        "to_vidura/vidura_asks": {
+          "shown": 25.1
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe Buyers of LacSilverReach Shakuni's window unnoticed by the doorkeeper.NewTell Vidura what you learned without a single mistake.NewSet the lac seller's stall up again.+5 Nishka+2 Dharma+260 XPChapter 40 / 12Story 10%ReplayContinue",
+      "s": 105
+    }
+  },
+  "passed": true,
+  "seconds": 1116
+}
