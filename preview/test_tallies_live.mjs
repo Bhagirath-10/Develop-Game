@@ -71,6 +71,7 @@ try {
   check('ch04: a wall stands across the way', wall); await frames(2);
   for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyW'); await frames(2); }
   await page.waitForFunction(() => (window.__preview.game._game.runner.ctx?.counters.get('jars_broken') || 0) > 0, null, { timeout: 90000 * SLOW }).catch(() => {});
+  console.log('  the car: ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, m = g.c.heroControls.mount, c = m.chariot; return { driving: m.driving, at: c && [+c.pos.x.toFixed(1), +c.pos.z.toFixed(1)], yaw: c && +c.yaw.toFixed(2), speed: c && +(c.speed || 0).toFixed(2), gait: c && c.gait, cine: !!g.cine, choice: !!g.choice, talk: g.runner.dialogue && g.runner.dialogue.current, blocked: g.state.blocked, frames: window.__preview.frames, mode: window.__preview.ui.mode() }; })));
   s = await look(); const hit = await E(() => window.__bumps); check('ch04: the car runs into something at speed: a jar is broken, told on the screen', s.jars > 0 && hit.some((x) => x[1] >= 2.5) && s.said.includes('Something cracked!'), { ...s, hit }); await shot('ch04_jar'); await E(() => window.__wallGone());
   await E(() => { const g = window.__preview.game._game; g.runner.failMission('test', 'test', false); }); await frames(3);
   await E(() => { const g = window.__preview.game._game; g.hud.failScreen(null); g.failInfo = null; g.runner.retry(); }); await frames(4);

@@ -89,7 +89,10 @@ try {
   // ---------------------------------------------------------------- a tale told by E, line by line
   step('a tale');
   const wp0 = await waypoint();
-  await key('KeyE');
+  // (who stands where when he presses E: said with the check, so a miss names its cause)
+  const near = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(), t = g.tales, c = g.c.heroControls, d = (p) => +Math.hypot(p.x - h.x, p.z - h.z).toFixed(1); return { hero: [+h.x.toFixed(1), +h.y.toFixed(1), +h.z.toFixed(1)], suta: t.person && [+t.person.pos.x.toFixed(1), +t.person.pos.y.toFixed(1), +t.person.pos.z.toFixed(1)], d: t.person && d(t.person.pos), blocked: t.blocked(), enc: !!(g.encounters && g.encounters.active), job: !!(g.jobs && g.jobs.offered), trig: !!g.triggers.offered, menu: !!(c && c.social && c.social.menu), ctx: c && c.ctx, mode: window.__preview.ui.mode(), prompt: (document.querySelector('.g-prompt') || {}).textContent, people: [...g.npcs.values()].filter((n) => n.pos && d(n.pos) < 5).map((n) => [n.npcId || n.id, d(n.pos)]) }; });
+  const n0 = await near();
+  await key('KeyE'); console.log('  E: ' + JSON.stringify({ before: n0, after: await near() }).slice(0, 1800));
   s = await until('the tale starts on E', T, (x) => !!x.telling && !!x.subtitle);
   check('the first tale is Nala\'s', s.telling.tale === 'nala', s.telling);
   const seen = [];

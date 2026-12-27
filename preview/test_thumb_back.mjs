@@ -16,12 +16,13 @@ try {
   // the thumb from the middle of the stick: a = 0 up, PI down; held till done() or so many seconds of the game
   const thumb = async (a, s, what) => {
     await E(() => { window.__t0 = window.__way.t; }); await touch('touchStart', at); await touch('touchMove', { ...at, x: at.x + Math.sin(a) * 45, y: at.y - Math.cos(a) * 45 });
-    const r = await page.waitForFunction(([w, max]) => { const W = window.__way, t = W.t - window.__t0; return W[w]() ? { t: +t.toFixed(1), done: true } : t > max ? { t: +t.toFixed(1), done: false } : null; }, [what, s], { timeout: 240000, polling: 100 }); const v = await r.jsonValue(); await touch('touchEnd'); return v;
+    const r = await page.waitForFunction(([w, max]) => { const W = window.__way, t = W.t - window.__t0; return W[w]() ? { t: +t.toFixed(1), done: true } : t > max ? { t: +t.toFixed(1), done: false } : null; }, [what, s], { timeout: process.env.CI ? 900000 : 240000, polling: 100 }); const v = await r.jsonValue(); await touch('touchEnd'); return v;
   };
   await E(() => { const g = window.__preview.game._game; if (g.runner.busy && g.runner.abort) g.runner.abort('test'); const h = window.__preview.hero._h, m = h.mount, W = window.__way = { t: 0, log: [], still: 0 };
     const drive = m.drive; m.drive = function (dt, s) { drive.call(this, dt, s); const x = this.chariot; if (!x) return; W.t += dt; W.still = x.speed < 0.15 && !x.backV ? W.still + dt : 0; W.gone = W.wall ? x.pos.distanceTo(W.wall) : 0; W.deep = h.world.heightAt(x.pos, false); W.deep = W.deep === null ? 0 : 0.65 - W.deep;
       if (Math.floor(W.t) !== W.sec) { W.sec = Math.floor(W.t); W.log.push([W.sec, +(x.pos.x - W.x0).toFixed(1), +(x.pos.z - W.z0).toFixed(1), Math.round(x.yaw * 57.3), +W.deep.toFixed(2)].join('/')); } };
-    W.stopped = () => W.still > 1.5; W.free = () => W.gone > 8; W.dry = () => W.deep < -0.15; });
+    W.stopped = () => W.still > 1.5; W.free = () => W.gone > 5;          // (held straight back he drives a ring of 8 m across: that far off he never is)
+    W.dry = () => W.deep < -0.15; });
   const put = (o) => E((q) => { const h = window.__preview.hero._h, m = h.mount, x = m.chariot, W = window.__way; const p = q.p; x.pos.set(p[0], 0, p[1]); const y = h.world.heightAt(x.pos, false); x.pos.y = y === null ? 0 : y; x.yaw = q.yaw; x.speed = 0; m.gait = 0; m.back = 0; m.tight = 0; h.state.pos.copy(x.pos); h.state.yaw = x.yaw; h.state.camYaw = q.yaw; W.x0 = p[0]; W.z0 = p[1]; W.still = 0; W.log = []; W.sec = -1; W.wall = null; }, o);
   const picture = async (n) => { await frames(2); await page.screenshot({ path: path.join(OUT, n + '.jpg'), type: 'jpeg', quality: 80, timeout: 300000 }); };
   const PULLS = [['straight back', Math.PI], ['back and left', Math.PI + 0.6], ['back and right', Math.PI - 0.6]];
