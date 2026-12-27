@@ -1,0 +1,136 @@
+{
+  "started": "2026-12-27T07:39:57.056Z",
+  "checks": [
+    {
+      "name": "any: by the thumb as far as the_beggar",
+      "ok": true,
+      "detail": {
+        "s": 41,
+        "lost": 0
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_fight_beat_robbers.png",
+      "note": "3 foes, the nearest 2.1 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_fight_beat_robbers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "beat_robbers",
+          "stage": "night_camp",
+          "first": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Robbers at the camp! Drive them off (5).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 56,
+          "said": [
+            "The man with the flag leads them.",
+            "You are hit!",
+            "He is open. Strike now!",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Gold sign: he strikes. Block as it fills."
+          ],
+          "hp": 56,
+          "fight": {
+            "taps": 26,
+            "blocks": 7,
+            "foes": 3,
+            "row": 1,
+            "rolls": 2
+          },
+          "did": "strike",
+          "s": 40
+        },
+        {
+          "id": "judge",
+          "stage": "the_beggar",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 70,
+          "s": 0
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "night_camp/beat_robbers": {
+          "shown": 39.7
+        },
+        "night_camp/guard_shona": {
+          "shown": 0
+        },
+        "the_beggar/judge": {
+          "shown": 0.5
+        }
+      },
+      "s": 41
+    }
+  },
+  "passed": true,
+  "seconds": 408
+}
