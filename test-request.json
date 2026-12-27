@@ -1,0 +1,12 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "zzsets-arena_road",
+   "file": "test_zzsets.mjs",
+   "env": {
+    "ONLY": "arena_road"
+   }
+  }
+ ]
+}

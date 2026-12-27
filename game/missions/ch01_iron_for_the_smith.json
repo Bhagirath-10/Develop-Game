@@ -41,7 +41,8 @@
     "left_city": { "key": "m.ch01_iron_for_the_smith.tip.left_city", "en": "Stay inside the city walls.", "hi": "नगर की दीवारों के भीतर रहें।" },
     "died": { "key": "m.ch01_iron_for_the_smith.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "runner_gone": { "key": "m.ch01_iron_for_the_smith.tip.runner_gone", "en": "Chase the runner first. Sprint.", "hi": "पहले भागने वाले का पीछा करें।" },
-    "killed_thief": { "key": "m.ch01_iron_for_the_smith.tip.killed_thief", "en": "Knock him down. Do not kill.", "hi": "उसे गिराएँ, मारें नहीं।" }
+    "killed_thief": { "key": "m.ch01_iron_for_the_smith.tip.killed_thief", "en": "Knock him down. Do not kill.", "hi": "उसे गिराएँ, मारें नहीं।" },
+    "forge_cold": { "key": "m.ch01_iron_for_the_smith.tip.forge_cold", "en": "Go straight to the smith.", "hi": "सीधे लोहार के पास जाएँ।" }
   },
 
   "replay": { "allowed": true},
@@ -72,9 +73,9 @@
       ],
       "objectives": [
         {
-          "id": "drive_cart", "type": "go_to",
+          "id": "drive_cart", "type": "drive_chariot",
           "hud": { "key": "m.ch01i.o.river", "en": "Drive the cart to the river", "hi": "गाड़ी नदी तक ले जाइए" },
-          "location": "loc_hastina_ghat", "radius_m": 15, "params": { "vehicle": "obj_iron_cart" }
+          "target": "obj_iron_cart", "location": "loc_hastina_ghat", "radius_m": 15, "params": { "cart": true, "cut_to_m": 100 }
         }
       ],
       "next": "load_iron"
@@ -91,6 +92,7 @@
         {
           "id": "load_bars", "type": "collect",
           "hud": { "key": "m.ch01i.o.load", "en": "Load the iron bars (8)", "hi": "लोहे की छड़ें लादिए (8)" },
+          "params": { "from": "obj_iron_boat" },
           "target": "item_iron_bar", "count": 8
         }
       ],
@@ -103,13 +105,24 @@
         { "do": "spawn_npc", "id": "thief_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
         { "do": "spawn_npc", "id": "thief_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
         { "do": "spawn_npc", "id": "thief_3", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "runner", "npc": "npc_x_iron_runner", "model": "townsman_rough", "location": "loc_market_lane" }
+        { "do": "spawn_npc", "id": "runner", "npc": "npc_x_iron_runner", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "cart_boy", "npc": "npc_x_cart_boy", "model": "townsman", "location": "loc_market_lane" },
+        { "do": "set_npc_task", "id": "cart_boy", "task": "flee" }
       ],
       "objectives": [
         {
-          "id": "cart_to_lane", "type": "escort",
+          "id": "cart_to_lane", "type": "drive_chariot",
           "hud": { "key": "m.ch01i.o.market", "en": "Drive through the market to the smith", "hi": "बाज़ार से लोहार तक जाइए" },
-          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10
+          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10, "params": { "cart": true, "cut_to_m": 100 }
+        },
+        {
+          "id": "catch_cart_boy",
+          "type": "defeat",
+          "hud": { "key": "m.ch01i.o.cart_boy", "en": "Optional: catch the boy at the cart", "hi": "वैकल्पिक: गाड़ी वाले लड़के को पकड़िए" },
+          "target": "obj_cart_boy",
+          "count": 1,
+          "optional": true,
+          "params": { "must_catch": true, "non_lethal": true }
         }
       ],
       "next": "ambush"
@@ -137,7 +150,8 @@
         {
           "id": "catch_runner", "type": "defeat",
           "hud": { "key": "m.ch01i.o.runner", "en": "Catch the running thief", "hi": "भागते चोर को पकड़िए" },
-          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75
+          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75,
+          "params": {"must_catch": true}
         }
       ],
       "fail": [
@@ -171,11 +185,25 @@
         }
       ],
       "on_exit": [
+        { "do": "stop_timer", "timer": "forge_cools" },
+        { "do": "stop_timer", "timer": "forge_fast" },
         { "do": "take_item", "item": "item_iron_bars_8" },
         { "do": "spawn_npc", "id": "smith", "npc": "npc_s_karmara", "model": "smith", "location": "loc_smith_quarter" },
         { "do": "play_cutscene", "conversation": "c_forge" }
       ],
-      "next": "forge"
+      "next": "forge",
+      "on_enter": [
+        { "do": "start_timer", "timer": "forge_cools", "seconds": 170 },
+        { "do": "start_timer", "timer": "forge_fast", "seconds": 95 },
+        { "do": "show_hint", "text": { "key": "hint.ch01i.forge", "en": "The forge is hot now. Hurry.", "hi": "भट्ठी अभी गरम है। जल्दी करें।" } }
+      ],
+      "fail": [
+        {
+          "id": "forge_cold",
+          "when": { "type": "timer_expired", "timer": "forge_cools" },
+          "reason": { "key": "m.ch01i.f.forge_cold", "en": "The smith's fire went cold.", "hi": "लोहार की आग ठंडी हो गई।" }
+        }
+      ]
     },
     {
       "id": "forge",
@@ -345,13 +373,26 @@
   "medals": [
     {
       "id": "quick_catch",
-      "text": { "key": "m.ch01i.medal.catch", "en": "Catch the runner within 30 seconds.", "hi": "भागने वाले चोर को 30 क्षण में पकड़ो।" },
+      "text": { "key": "m.ch01i.medal.catch", "en": "Catch the runner in 45 seconds", "hi": "भागने वाले चोर को 45 सेकंड में पकड़िए" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "runner_fast" } ] }
     },
     {
       "id": "clean_forge",
       "text": { "key": "m.ch01i.medal.forge", "en": "Spoil no iron at the forge.", "hi": "भट्ठी पर ज़रा भी लोहा मत बिगाड़ो।" },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "spoiled", "value": 1 } ] }
+    },
+    {
+      "id": "hot_iron",
+      "text": { "key": "m.ch01i.medal.hot", "en": "Reach the smith in 95 seconds", "hi": "95 सेकंड में लोहार तक पहुँचिए" },
+      "check": {
+        "type": "all",
+        "of": [ { "type": "objective_done", "objective": "deliver_iron" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "forge_fast" } ] } ]
+      }
+    },
+    {
+      "id": "cart_boy",
+      "text": { "key": "m.ch01i.medal.cart_boy", "en": "Catch the boy at the cart", "hi": "गाड़ी वाले लड़के को पकड़िए" },
+      "check": { "type": "objective_done", "objective": "catch_cart_boy" }
     }
   ],
 
@@ -394,6 +435,7 @@
     { "kind": "fact", "note": "Iron ('dark metal') appears in later Vedic texts around 1000 BCE beside copper and bronze; iron arrowheads are known at Hastinapura, Atranjikhera and Jakhera. Iron is new and costly (docs/research/story.txt, section 4; docs/research/society.txt)." },
     { "kind": "fact", "note": "Prices follow doc 02, B8: an iron sword or spear costs 15 nishka; there are no coins, gold is counted by weight." },
     { "kind": "guess", "note": "Iron comes up the Ganga by boat from the east; the source of iron for the Kuru country is not known." },
-    { "kind": "design", "note": "The whole mission is our invention: the boat, the thieves, the smith of the east lane and his offer, Kshema's dream. The chapter table of doc 02 (B2) names 'ch01_iron_for_the_smith' as an example story mission. No epic event is claimed." }
+    { "kind": "design", "note": "The whole mission is our invention: the boat, the thieves, the smith of the east lane and his offer, Kshema's dream. The chapter table of doc 02 (B2) names 'ch01_iron_for_the_smith' as an example story mission. No epic event is claimed." },
+    { "kind": "design", "note": "The river landing and the smith's yard with goatskin bellows are our invention." }
   ]
 }

@@ -24,6 +24,8 @@ import { ENC_W } from './encounters_words.js';
 import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
+import { dull } from '../render/burning.js';
+import { trackHorse } from '../render/crowd.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -138,7 +140,7 @@ const NEAR_M = [60, 120], HINT_M = 40, MEET_M = 16, TALK_M = 4.2, AWAY_M = 60, G
 
 // ------------------------------------------------------------ cheap shared things: the props and animals, the plume
 const cache = new Map();
-function loadGlb(url) { if (!cache.has(url)) cache.set(url, new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no))); return cache.get(url); }
+function loadGlb(url) { if (!cache.has(url)) { const p = new Promise((ok, no) => gltfLoader().load(url, ok, undefined, no)); cache.set(url, p); p.catch(() => cache.delete(url)); } return cache.get(url); }
 let puffTex = null;
 function puffTexture() {
   if (puffTex) return puffTex;
@@ -152,7 +154,7 @@ function makePlume(kind) {
   const smoke = kind === 'smoke'; const grp = new THREE.Group(); grp.name = 'enc_plume';
   const n = 8; const sprites = [];
   for (let i = 0; i < n; i++) {
-    const m = new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0, fog: false });
+    const m = dull(new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0, fog: false }));
     const s = new THREE.Sprite(m); s.userData.p = i / n; grp.add(s); sprites.push(s);
   }
   return { grp, sprites, smoke, h: smoke ? 26 : 7, w: smoke ? 7 : 5, k: 1 };
@@ -242,7 +244,10 @@ export class Encounters {
   attempt() {
     const ids = SCENE_IDS.filter((id) => !this.recent.includes(id) && !this.refusal(id));
     if (!ids.length) { this.lastRefusal = this.refusal(SCENE_IDS[0]) || 'none'; return null; }
-    return this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (this.g.offers && !this.g.offers.may('encounter')) { this.lastRefusal = 'offer_clock'; return null; }     // one clock for the world's offers (comings.js)
+    const id = this.start(ids[Math.floor(Math.random() * ids.length)]);
+    if (id && this.g.offers) this.g.offers.took('encounter');
+    return id;
   }
 
   // ------------------------------------------------------------ a scene starts: its spot, people, animals, props, cue
@@ -260,7 +265,7 @@ export class Encounters {
       const dq = flatD(q, hero); if (dq < NEAR_M[0] || dq > NEAR_M[1]) continue;
       const cand = { at: q, d: dq, off: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yawTo(hero, q) - way), Math.cos(yawTo(hero, q) - way)))), inView: this.inView(q) };
       if (!cand.inView) return cand;
-      fallback = fallback || cand;
+      if (!fallback && !g.lineOfSight(g.camera.position.clone(), g.sceneOf(q).setY(g.sceneOf(q).y + 1.5))) fallback = cand;      // in the picture, but behind a house
     }
     return fallback;
   }
@@ -307,7 +312,8 @@ export class Encounters {
     (have ? Promise.resolve(have.g) : loadGlb(g.c.base + 'animals/' + aid + '.glb')).then((src) => {
       if (this.live !== L || A.gone) return;
       const o = cloneSkinned(src.scene);
-      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; if (c.name.endsWith('_LOD1')) c.visible = false; } });
+      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; } });
+      trackHorse(o);        // (on a phone the light model farther off, nothing of it behind the camera)
       A.o = o; A.mixer = new THREE.AnimationMixer(o);
       for (const k of ['idle', 'walk', 'trot', 'graze', 'sniff']) { const c = THREE.AnimationClip.findByName(src.animations, k); if (c) A.acts[k] = A.mixer.clipAction(c); }
       this.animClip(A, aid === 'dog' ? 'sniff' : aid === 'cow' || aid === 'goat' ? 'graze' : 'idle');
@@ -351,7 +357,7 @@ export class Encounters {
       if (A.goal) {
         const to = _v.copy(A.goal).sub(A.pos).setY(0); const d = to.length();
         if (d < 0.6) { A.goal = null; this.animClip(A, 'idle'); if (A.hideAtGoal) { A.o.visible = false; } }
-        else { A.pos.addScaledVector(to.normalize(), Math.min(d, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
+        else { const c = g.sys.ways.turn(A, A.pos, A.goal, dt); if (c) to.copy(c).sub(A.pos).setY(0); const l = to.length(); if (l > 1e-3 && c !== null) A.pos.addScaledVector(to.multiplyScalar(1 / l), Math.min(l, A.speed * dt)); g.onGround(A.pos); A.yaw = Math.atan2(to.x, to.z); }
       }
       A.o.position.copy(A.pos); A.o.rotation.y = A.yaw;
       if (flatD(A.pos, g.heroF0()) < 90) A.mixer.update(dt);
@@ -371,7 +377,10 @@ export class Encounters {
   slow(L, s) {
     const g = this.g; L.age += s; const hero = g.heroF0(); const d = flatD(hero, L.at);
     // a mission, a scene or the wanted level before he came: the scene goes quietly
-    if (L.phase === 'cue' && this.blocked()) { this.end('blocked'); return; }
+    if (L.phase === 'cue' && this.blocked()) {
+      const h = this.hc;       // (what stopped it, for the state and the test's report)
+      this.end('blocked', { by: this.blocked(), mission: g.runner.busy ? g.runner.state : null, cine: !!g.cine, choice: !!g.choice, fail: !!g.failInfo, pass: !!g.passShown, heat: g.heat?.level || 0, job: !!(g.jobs && g.jobs.run), event: !!(g.campaign && g.campaign.live), swim: !!(h && h.moves && h.moves.swim) }); return;
+    }
     // the hint on the mini-map, only close
     const hint = d < HINT_M && L.phase !== 'after';
     if (hint !== L.hint) { L.hint = hint; if (hint) g.hud.setBlip('enc:stir', { pos: g.f0ToKm(L.at), kind: 'stir' }); else g.hud.clearBlip('enc:stir'); }
@@ -581,7 +590,7 @@ export class Encounters {
   }
 
   // ------------------------------------------------------------ the end: everything taken away, the cooldown
-  end(why) {
+  end(why, detail = null) {
     const L = this.live; if (!L) return;
     const g = this.g; this.live = null; this.closeMenu();
     const h = this.hc;
@@ -593,7 +602,7 @@ export class Encounters {
     g.hud.clearBlip('enc:stir'); this.clearSub();
     // the next one: after the cooldown (a scene he never came to: sooner)
     this.nextAt = this.freeT + (why === 'missed' || why === 'blocked' ? rnd(60, 90) : rnd(COOL[0], COOL[1]));
-    this.lastEnd = { id: L.id, why, result: L.result };
+    this.lastEnd = { id: L.id, why, result: L.result, ...detail };
     this.note(`${L.id}: ended (${why})`);
   }
   note(s) { this.log.push(s); if (this.log.length > 40) this.log.shift(); this.g.hub.log('encounter ' + s); }

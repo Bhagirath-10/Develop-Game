@@ -53,6 +53,7 @@ export function kitMaterials(base, manifest) {
     blob: new THREE.MeshStandardMaterial({ color: 0x33492a, roughness: 0.9, vertexColors: true }),
   };
   for (const [k, m] of Object.entries(MATS)) m.name = 'kit_' + k;
+  for (const k of ['timber', 'straw', 'stone', 'clay', 'dark', 'rope', 'water']) { MATS[k].vertexColors = true; MATS[k].userData.white = true; }      // (their corners are white: the same shader as the coloured ones)
   for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k]);     // the camera sees through the big trees' crowns (sightcut.js)
   return MATS;
 }
@@ -102,7 +103,8 @@ export class Bins {
     for (const [key, list] of this.lists) {
       const geo = mergeGeometries(list); list.length = 0;
       const mat = mats[key];
-      if (mat.vertexColors !== true && key !== 'fig' && key !== 'frond' && key !== 'blob') geo.deleteAttribute('color');
+      if (mat.userData.white) geo.attributes.color.array.fill(1);
+      else if (mat.vertexColors !== true && key !== 'fig' && key !== 'frond' && key !== 'blob') geo.deleteAttribute('color');
       const mesh = new THREE.Mesh(geo, mat); mesh.name = 'dress_' + key;
       mesh.castShadow = shadows; mesh.receiveShadow = true;
       out.push(mesh);

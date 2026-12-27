@@ -110,6 +110,13 @@
           "location": "loc_matsya_ghosha_2"
         },
         {
+          "do": "spawn_npc",
+          "id": "gopala",
+          "npc": "npc_x_gopala_wrestler",
+          "model": "young_cowherd_wrestler",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_cowherds"
         }
@@ -157,13 +164,6 @@
       "id": "wrestle",
       "on_enter": [
         {
-          "do": "spawn_npc",
-          "id": "gopala",
-          "npc": "npc_x_gopala_wrestler",
-          "model": "young_cowherd_wrestler",
-          "location": "loc_matsya_ghosha_2"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_wrestle"
         }
@@ -174,8 +174,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.bout",
-            "en": "Wrestle their strongest young man, Gopala, on the threshing floor. Only a throw counts.",
-            "hi": "खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो। केवल पटकना गिना जाएगा।"
+            "en": "Only a throw counts. Wrestle their strongest young man, Gopala, on the threshing floor.",
+            "hi": "केवल पटकना गिना जाएगा। खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो।"
           },
           "target": "npc_x_gopala_wrestler",
           "minigame": "wrestling",
@@ -210,6 +210,12 @@
           "npc": "npc_a_priest",
           "model": "village_priest",
           "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_torch_store",
+          "model": "torch_bundle_pile",
+          "location": "loc_matsya_ghosha_2_store"
         }
       ],
       "objectives": [
@@ -224,26 +230,24 @@
           "target": "obj_cattle_drum",
           "count": 5,
           "location": "loc_matsya_ghosha_2",
-          "radius_m": 80
+          "radius_m": 80,
+          "params": { "apart_m": 18 }
         },
         {
           "id": "torches",
-          "type": "deliver",
+          "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.torches",
-            "en": "Bring a bundle of torches and a flask of oil from the city stores.",
-            "hi": "नगर के भंडार से मशालों का गट्ठर और तेल की कुप्पी लाओ।"
+            "en": "Carry the torches and the oil over from the headman's store (2).",
+            "hi": "मुखिया के भंडार से मशालें और तेल उठा लाओ (2)।"
           },
-          "target": "npc_x_gopa_dhenuka",
+          "target": "obj_torch_store",
           "location": "loc_matsya_ghosha_2",
           "radius_m": 4,
+          "count": 2,
           "params": {
-            "collect_from": "loc_viratanagara",
-            "collect_items": [
-              "item_torch",
-              "item_oil_flask"
-            ],
-            "limit_cart": true
+            "after": "drums",
+            "carry_to": "loc_matsya_ghosha_2"
           }
         },
         {
@@ -251,8 +255,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.conch",
-            "en": "Optional: borrow a conch from the shrine at the herd station. The priest will want to know why.",
-            "hi": "वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ। पुजारी जानना चाहेंगे क्यों।"
+            "en": "The priest will want to know why. Optional: borrow a conch from the shrine at the herd station.",
+            "hi": "पुजारी जानना चाहेंगे क्यों। वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ।"
           },
           "target": "obj_shrine_conch",
           "count": 1,
@@ -318,10 +322,7 @@
           "count": 3,
           "location": "loc_raiders_pass",
           "radius_m": 120,
-          "params": {
-            "unseen_from": "loc_trigarta_night_camp",
-            "seen_flag": "ch12.drums_seen"
-          }
+          "params": { "unseen_from": "loc_trigarta_night_camp", "seen_flag": "ch12.drums_seen", "cut_to_m": 150, "apart_m": 30, "apart_to": [0.65, 6.9], "apart_done": "bend_marker" }
         },
         {
           "id": "dry_run",
@@ -329,7 +330,7 @@
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.dry_run",
             "en": "Nila looks over the bends.",
-            "hi": "नीला मोड़ों को देखता है।"
+            "hi": "नीला मोड़ों को देखती है।"
           },
           "show_blip": false,
           "params": {
@@ -383,8 +384,7 @@
           "do": "spawn_npc",
           "id": "runner",
           "npc": "npc_x_bahu_runner",
-          "model": "townsman",
-          "location": "loc_banganga_ford"
+          "model": "townsman"
         },
         {
           "do": "play_dialogue",
@@ -397,8 +397,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.k_tell",
-            "en": "On the way back, a man steps out of the trees at the ford.",
-            "hi": "लौटते हुए, घाट पर पेड़ों से एक आदमी निकलता है।"
+            "en": "On the way back, a man steps out of the trees.",
+            "hi": "लौटते हुए, पेड़ों से एक आदमी निकलता है।"
           },
           "params": {
             "conversation": "c_k_drums"

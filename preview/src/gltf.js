@@ -47,6 +47,12 @@ const decoder = {
 // (tiles/textures/*.jpg, by relative path), and each file read on its own made its own copy of each, decoded and sent
 // to the GPU again (141 textures for 51 pictures round the start).  This plugin hands every file the one texture of a
 // picture file (with the same sampler), so it is decoded and uploaded once.
+// A bad line: a file that did not come is asked for twice more, these ms later, before whoever wanted it is told that there is none.  Not
+// one the server does not have (404 and the like): there the stand-in comes at once.
+export const AGAIN = [1000, 4000];
+const later = (ms) => new Promise((ok) => setTimeout(ok, ms));
+export const lineLost = (e) => { const s = e && e.response && e.response.status; return !s || s >= 500 || s === 429; };
+
 const SHARED = new Map();
 class SharedTextures {
   constructor(parser) { this.parser = parser; this.name = 'RY_shared_textures'; }
@@ -58,7 +64,12 @@ class SharedTextures {
     let url; try { url = new URL(img.uri, new URL(p.options.path || '', location.href)).href; } catch { return null; }
     const key = url + '|' + JSON.stringify((json.samplers || [])[def.sampler] || {});
     let t = SHARED.get(key);
-    if (!t) { t = p.loadTextureImage(index, def.source, p.textureLoader); SHARED.set(key, t); }
+    if (!t) {
+      // (a picture that did not come is null, for this file and, kept here, for every later one: walls without their pattern until the page
+      // was loaded anew.  Asked for again; if it still does not come the next file asks)
+      const go = (n) => p.loadTextureImage(index, def.source, p.textureLoader).then((x) => (x || n >= AGAIN.length ? x : later(AGAIN[n]).then(() => { delete p.sourceCache[def.source]; delete p.textureCache[`${img.uri || img.bufferView}:${def.sampler}`]; return go(n + 1); })));
+      t = go(0); SHARED.set(key, t); t.then((x) => { if (!x) SHARED.delete(key); }, () => SHARED.delete(key));
+    }
     return t;
   }
 }
@@ -66,7 +77,7 @@ class SharedTextures {
 // A model still to come in the phone app's download (src/ui/content.js) is read once its pack is in, not before.
 export function gltfLoader() {
   const l = new GLTFLoader().setMeshoptDecoder(decoder).register((parser) => new SharedTextures(parser));
-  const load = l.load.bind(l);
+  const once = l.load.bind(l), load = (url, ok, progress, fail, n = 0) => once(url, ok, progress, (e) => { if (n < AGAIN.length && lineLost(e)) later(AGAIN[n]).then(() => load(url, ok, progress, fail, n + 1)); else if (fail) fail(e); else console.error(e); });
   l.load = (url, ok, progress, fail) => { const w = content.wait(url); if (w) w.then(() => load(url, ok, progress, fail)); else load(url, ok, progress, fail); };
   return l;
 }

@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_re_sura_brawl.summary",
-    "en": "Two carters have drunk too much sura over a debt of three krishnala, and the sura house is about to lose its pots. Calm them, or join in.",
-    "hi": "दो गाड़ीवानों ने तीन कृष्णल के क़र्ज़ पर बहुत सुरा पी ली है, और सुरा-घर के घड़े टूटने वाले हैं। उन्हें शांत करो, या ख़ुद भी कूद पड़ो।"
+    "en": "Two carters fight over three krishnala. Calm them, or join in.",
+    "hi": "तीन कृष्णल के लिए दो गाड़ीवान लड़ रहे हैं। उन्हें शांत करो, या तुम भी कूद पड़ो।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -101,6 +101,18 @@
         {
           "do": "play_dialogue",
           "conversation": "c_shout"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_jars",
+          "model": "sura_jars_x6",
+          "location": "loc_sura_house_jars"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "set_bench",
+          "model": "wooden_bench_x2",
+          "location": "loc_sura_house_bench"
         }
       ],
       "objectives": [
@@ -138,7 +150,7 @@
           "goto": "fight"
         },
         {
-          "goto": "settle"
+          "goto": "knife"
         }
       ]
     },
@@ -170,6 +182,70 @@
           "params": {
             "nonlethal": true
           }
+        }
+      ],
+      "next": "knife"
+    },
+    {
+      "id": "knife",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "knifeman",
+          "npc": "npc_x_knife_drinker",
+          "model": "drunk_carter",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "knifeman",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "knife_fast",
+          "seconds": 30
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_knife"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "disarm",
+          "type": "defeat",
+          "target": "npc_x_knife_drinker",
+          "count": 1,
+          "params": {
+            "nonlethal": true
+          },
+          "hud": {
+            "key": "m.side_re_sura_brawl.o.disarm",
+            "en": "A third man pulls a knife! Take it off him.",
+            "hi": "तीसरे आदमी ने छुरा निकाला! छीन लो।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "knifeman_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_knife_drinker"
+          },
+          "reason": {
+            "key": "m.side_re_sura_brawl.f.knifeman_dead",
+            "en": "You killed a drunk in the sura house.",
+            "hi": "तुमने सुरा-घर में एक शराबी को मार दिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "knife_fast"
         }
       ],
       "next": "settle"
@@ -286,8 +362,8 @@
           "id": "pay",
           "text": {
             "key": "d.side_re_sura_brawl.c_brawl.choice.pay",
-            "en": "(Put three krishnala on the board.) There. The debt is paid. Drink to it and go home.",
-            "hi": "(तख़्ते पर तीन कृष्णल रख दो।) लो। क़र्ज़ चुक गया। इसके नाम पर पियो और घर जाओ।"
+            "en": "(Put down three krishnala.) There. The debt is paid. Go home.",
+            "hi": "(तीन कृष्णल रख दो।) लो। ऋण चुक गया। अब घर जाओ।"
           },
           "effects": [
             {
@@ -355,6 +431,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_knife",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_sura_seller",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_sura_brawl.c_knife.1",
+            "en": "Behind you! He has a knife!",
+            "hi": "पीछे! उसके पास छुरा है!"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -363,7 +455,7 @@
       "text": {
         "key": "m.side_re_sura_brawl.medal.no_blow",
         "en": "End it without a blow.",
-        "hi": "बिना एक भी घूँसे के इसे ख़त्म करो।"
+        "hi": "बिना एक भी घूँसे के झगड़ा निपटाओ।"
       },
       "check": {
         "type": "flag",
@@ -375,18 +467,35 @@
       "id": "paid",
       "text": {
         "key": "m.side_re_sura_brawl.medal.paid",
-        "en": "Pay the debt yourself (Upright or better).",
-        "hi": "क़र्ज़ ख़ुद चुकाओ (सज्जन या उससे ऊपर)।"
+        "en": "Pay the debt yourself.",
+        "hi": "ऋण अपनी ओर से चुका दो।"
       },
       "check": {
         "type": "flag",
         "flag": "re.brawl.paid",
         "equals": true
       }
+    },
+    {
+      "id": "knife_fast",
+      "text": {
+        "key": "m.side_re_sura_brawl.medal.knife_fast",
+        "en": "Disarm the knifeman within 30 seconds.",
+        "hi": "छुरे वाले से 30 सेकंड में छुरा छीनो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "knife_fast"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "xp": 35,
+    "xp": 50,
     "skill_xp": {
       "malla": 10
     }
@@ -433,6 +542,17 @@
     {
       "kind": "design",
       "note": "Places: loc_hastinapura_sura_house = the sura house of the market quarter."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: whatever you did, a third drinker pulls a knife."
     }
-  ]
+  ],
+  "fail_tips": {
+    "knifeman_dead": {
+      "key": "m.side_re_sura_brawl.tip.knifeman_dead",
+      "en": "Block, then strike with fists.",
+      "hi": "रोको, फिर मुक्के से मारो।"
+    }
+  }
 }

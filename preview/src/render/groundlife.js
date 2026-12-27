@@ -100,14 +100,14 @@ function mergeSimple(geos) {
 }
 
 // wind sway and growing out of the ground with distance, for an instanced material
-function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
+export function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
   // (uGust, uGustO: the wind's gust of Settings > Guide > Wind, src/game/guide.js: a band of bent grass that runs out
   // from uGustO along the direction uGust.xy; uGust.z its strength, 0 at rest; uGust.w how far the band has run, m)
-  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() } };
+  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() }, uSway: { value: sway } };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform float uSway;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         {
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -116,8 +116,8 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
           ${flat ? '' : `float hgt = pow(max(position.y, 0.0), 1.5);
           float gust = 0.6 + 0.4 * sin(uTime * 0.35 + ip.x * 0.02);
           float w = sin(uTime * 1.9 + ip.x * 0.31 + ip.z * 0.23) + 0.45 * sin(uTime * 3.7 + ip.x * 0.83 - ip.z * 0.61);
-          transformed.x += w * ${sway.toFixed(3)} * gust * hgt;
-          transformed.z += 0.5 * w * ${sway.toFixed(3)} * gust * hgt;`}
+          transformed.x += w * uSway * gust * hgt;
+          transformed.z += 0.5 * w * uSway * gust * hgt;`}
           transformed *= grow;
         }`);
     if (!flat) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
@@ -135,7 +135,7 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
     // both sides of a blade lit like the ground it grows from (no dark back faces)
     if (!flat) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
   };
-  mat.customProgramCacheKey = () => 'groundlife-' + key;
+  mat.customProgramCacheKey = () => 'groundlife-' + (flat ? 'flat' : 'sway');       // (one shader for the grass and the flowers)
   return mat;
 }
 
@@ -219,7 +219,20 @@ function* tileMapSteps(e) {
   // trees: leaves lie under the crowns
   const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }))
     .concat(e.place.dressTrees || []);
-  e.groundLife = { mask, N, H, n, step, trees };
+  e.groundLife = { mask, N, H, n, step, trees }; coverFloors(e);
+}
+// The floors laid on the ground of the town after its tile was built (the rooms of the story, src/game/scene_places.js):
+// nothing grows through them.  list: { at: km, c, s: its turn, w, d: half its size in metres }
+let floors = [], floorsAt = 0;
+export function setFloors(world, list) { floors = list; floorsAt++; for (const e of world.tiles.values()) if (e.groundLife) coverFloors(e); }
+function coverFloors(e) {
+  const { mask, N } = e.groundLife;
+  for (const f of floors) {
+    const cx = (f.at.x - e.tile.x) * 1000, cy = (f.at.y - e.tile.y) * 1000, r = Math.hypot(f.w, f.d) + 1; if (cx < -r || cy < -r || cx > N + r || cy > N + r) continue;
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(N - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(N - 1, cx + r); x++) {
+      const a = x + 0.5 - cx, b = cy - y - 0.5; if (Math.abs(a * f.c - b * f.s) < f.w + 0.5 && Math.abs(b * f.c + a * f.s) < f.d + 0.5) mask[y * N + x] = 2;
+    }
+  }
 }
 function heightIn(m, x, y) {          // tile-local metres east / north
   const fx = Math.min(m.n - 1.001, Math.max(0, x / m.step)), fy = Math.min(m.n - 1.001, Math.max(0, y / m.step));
@@ -338,8 +351,8 @@ export class GroundLife {
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
     this.updatePuffs(dt);
     if (this.s.off) return;
-    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
-    this.at = centre.clone(); this.originSeen = `${world.origin.x},${world.origin.y}`;
+    if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.floorsSeen === floorsAt && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
+    this.at = centre.clone(); this.floorsSeen = floorsAt; this.originSeen = `${world.origin.x},${world.origin.y}`;
     this.place(world, centre);
   }
 

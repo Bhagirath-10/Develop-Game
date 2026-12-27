@@ -23,6 +23,14 @@
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "fence_saw": { "key": "m.ch11_the_golden_plough.tip.fence_saw", "en": "Stay back. Stop when he looks round.", "hi": "पीछे रहो। वह मुड़े तो रुको।" },
+    "fence_lost": {
+      "key": "m.ch11_the_golden_plough.tip.fence_lost",
+      "en": "Closer than sixty steps. Keep him in sight.",
+      "hi": "साठ कदम के भीतर रहो। नज़र में रखो।"
+    }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "brief",
@@ -63,13 +71,15 @@
             "en": "A queen's attendant may stand and watch the gold of the queens. Nobody asks what she is counting.",
             "hi": "रानी की सेविका रानियों का सोना खड़ी होकर देख सकती है। कोई नहीं पूछता कि वह क्या गिन रही है।"
           }
-        }
+        },
+        { "do": "spawn_prop", "id": "gold_bead", "model": "gold_bead", "location": "loc_market_lane" }
       ],
       "objectives": [
         {
           "id": "to_market",
           "type": "go_to",
           "hud": { "key": "m.ch11_the_golden_plough.o.to_market", "en": "Go to the goldsmiths' row in the market lane.", "hi": "बाज़ार की गली में सुनारों की पंक्ति तक जाओ।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_market_lane",
           "radius_m": 10
         },
@@ -84,6 +94,20 @@
           "target": "npc_x_master_goldsmith",
           "location": "loc_market_lane",
           "radius_m": 3
+        },
+        {
+          "id": "find_bead",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.find_bead",
+            "en": "Pick up the gold bead under the bench.",
+            "hi": "बेंच के नीचे का सोने का दाना उठाओ।"
+          },
+          "target": "obj_gold_bead",
+          "location": "loc_market_lane",
+          "count": 1,
+          "optional": true,
+          "show_blip": false
         }
       ],
       "next": "weighing"
@@ -97,10 +121,14 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.watch_scales",
-            "en": "Stand by the scales and watch the tribute gold weighed into the crucible.",
-            "hi": "तराज़ू के पास खड़ी होकर भेंट के सोने को घड़िया में तौला जाता देखो।"
+            "en": "Watch the gold being weighed.",
+            "hi": "सोने की तौल देखो।"
           },
-          "params": { "seconds": 40, "stay_in_radius_m": 5, "moved_flag": "ch11.gp_moved" }
+          "params": {
+            "seconds": 20,
+            "stay_in_radius_m": 5,
+            "moved_flag": "ch11.gp_moved"
+          }
         }
       ],
       "next": "follow_boy"
@@ -118,8 +146,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.follow",
-            "en": "The apprentice slips out with something in his waistcloth. Follow him, not too close.",
-            "hi": "शागिर्द अपनी धोती में कुछ छिपाकर खिसकता है। उसके पीछे चलो, बहुत पास नहीं।"
+            "en": "Follow the apprentice, not too close.",
+            "hi": "शागिर्द के पीछे चलो, बहुत पास नहीं।"
           },
           "target": "npc_x_goldsmith_boy",
           "location": "loc_milk_sellers_yard",
@@ -132,6 +160,58 @@
           "hud": { "key": "m.ch11_the_golden_plough.o.the_boy", "en": "Speak to the boy before the buyer comes.", "hi": "ख़रीदार के आने से पहले लड़के से बात करो।" },
           "target": "npc_x_goldsmith_boy",
           "params": { "conversation": "c_boy" }
+        }
+      ],
+      "next": "the_fence"
+    },
+    {
+      "id": "the_fence",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "fence", "task": "walk_to", "location": "loc_lodging_lane_well" },
+        { "do": "play_dialogue", "conversation": "c_fence" }
+      ],
+      "objectives": [
+        {
+          "id": "tail_fence",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.tail_fence",
+            "en": "Follow the buyer to his house. Unseen.",
+            "hi": "ख़रीदार के पीछे उसके घर तक चलो। छिपकर।"
+          },
+          "target": "npc_x_gold_buyer",
+          "location": "loc_lodging_lane_well",
+          "radius_m": 10,
+          "params": {
+            "min_gap_m": 10,
+            "max_gap_m": 60,
+            "detect_meter_s": 2.2,
+            "seen_flag": "ch11.gp_fence_seen",
+            "half_seen_flag": "ch11.gp_fence_half",
+            "lost_flag": "ch11.gp_fence_lost",
+            "cut_to_m": 30
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "fence_saw",
+          "when": { "type": "flag", "flag": "ch11.gp_fence_seen", "equals": true },
+          "reason": {
+            "key": "m.ch11_the_golden_plough.f.fence_saw",
+            "en": "The buyer saw you and melted the gold that night.",
+            "hi": "ख़रीदार ने तुम्हें देखा, रात में सोना गला दिया।"
+          }
+        },
+        {
+          "id": "fence_lost",
+          "when": { "type": "flag", "flag": "ch11.gp_fence_lost", "equals": true },
+          "reason": {
+            "key": "m.ch11_the_golden_plough.f.fence_lost",
+            "en": "You lost the buyer in the lanes.",
+            "hi": "तुमने ख़रीदार को गलियों में खो दिया।"
+          }
         }
       ],
       "next": "the_plough"
@@ -155,9 +235,10 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.to_field",
-            "en": "Go out to the barley field by the city, where the ground of the sacrifice is to be ploughed.",
-            "hi": "नगर के पास जौ के खेत पर जाओ, जहाँ यज्ञ की भूमि जोती जानी है।"
+            "en": "Go to the barley field.",
+            "hi": "जौ के खेत जाओ।"
           },
+          "params": { "cut_to_m": 150 },
           "location": "loc_kuru_pasture_barley",
           "radius_m": 15
         },
@@ -184,6 +265,7 @@
           "id": "go_vidura",
           "type": "go_to",
           "hud": { "key": "m.ch11_the_golden_plough.o.go_vidura", "en": "Take Bhima's answer to Vidura.", "hi": "भीम का उत्तर विदुर तक ले जाओ।" },
+          "params": { "cut_to_m": 150 },
           "location": "loc_vidura_house",
           "radius_m": 5
         },
@@ -193,7 +275,7 @@
           "hud": {
             "key": "m.ch11_the_golden_plough.o.say_it",
             "en": "Tell Vidura, word for word, what the son of Pandu sent back.",
-            "hi": "विदुर को शब्दशः बताओ कि पाण्डु के पुत्र ने क्या उत्तर भेजा।"
+            "hi": "विदुर को शब्दशः बताओ कि पांडु के पुत्र ने क्या उत्तर भेजा।"
           },
           "params": {
             "minigame": "recite_message",
@@ -334,8 +416,8 @@
                     "do": "show_hint",
                     "text": {
                     "key": "hint.ch11_the_golden_plough.prayaschitta.c_boy.share",
-                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    "en": "To atone, see the old river priest.",
+                    "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
                     }
                     } ]
         },
@@ -453,6 +535,22 @@
           "effects": [ { "do": "set_flag", "flag": "ch11.gp_vidura", "value": "lied" }, { "do": "add_dharma", "amount": -2 } ]
         }
       ]
+    },
+    {
+      "id": "c_fence",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_fence.1",
+            "en": "The boy is only the hand. The buyer is the mouth.",
+            "hi": "लड़का तो बस हाथ है। ख़रीदार मुँह है।"
+          }
+        }
+      ]
     }
   ],
 
@@ -475,6 +573,15 @@
       "id": "drops_back",
       "text": { "key": "m.ch11_the_golden_plough.medal.drops_back", "en": "Let the boy put the gold back himself.", "hi": "लड़के को सोना ख़ुद वापस रखने दो।" },
       "check": { "type": "flag", "flag": "ch11.gp_kept_secret", "equals": true }
+    },
+    {
+      "id": "the_bead",
+      "text": {
+        "key": "m.ch11_the_golden_plough.medal.the_bead",
+        "en": "Find the gold bead in the goldsmiths' row.",
+        "hi": "सुनारों की गली में सोने का दाना ढूँढो।"
+      },
+      "check": { "type": "objective_done", "objective": "find_bead" }
     }
   ],
 
@@ -499,6 +606,7 @@
     {
       "kind": "design",
       "note": "Vasanti watching the weighing, the goldsmith's apprentice and her report to Vidura are our own design. Duhshasana's question and the exact place of the ploughing (the barley field by the city) are ours. Inserted after ch11_karnas_conquest and before ch11_the_sindhu_kings_raid (doc 16 item 5, hero balance)."
-    }
+    },
+    { "kind": "design", "note": "Wave 8: the buyer of the stolen gold and the bead under the bench are our invention." }
   ]
 }

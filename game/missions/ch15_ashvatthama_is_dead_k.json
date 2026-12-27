@@ -70,7 +70,10 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
+  "replay": {
+    "allowed": false,
+    "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed."
+  },
   "start_stage": "dawn",
   "stages": [
     {
@@ -140,6 +143,18 @@
           "model": "panchala_footmen_x16",
           "location": "loc_field_pandava_front",
           "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_driver_hunters",
+          "npc": "npc_x_panchala_footman",
+          "model": "soldier",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_driver_hunters",
+          "task": "fight_player"
         }
       ],
       "objectives": [
@@ -155,6 +170,8 @@
           "location": "loc_field_middle",
           "radius_m": 15,
           "params": {
+            "left_m": 40,
+            "left_counter": "drona_left",
             "seconds": 120
           }
         },
@@ -163,11 +180,14 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
-            "en": "Turn back the Panchala footmen (10).",
-            "hi": "पांचाल पैदल सैनिकों को लौटाओ (10)।"
+            "en": "Turn back the Panchala footmen (7).",
+            "hi": "पांचाल पैदल सैनिकों को लौटाओ (7)।"
           },
-          "target": "npc_s_padati",
-          "count": 10
+          "target": "panchala_foot",
+          "count": 7,
+          "params": {
+            "strikes_at_once": 2
+          }
         },
         {
           "id": "kings",
@@ -179,7 +199,24 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_dawn"
+            "conversation": "c_dawn",
+            "during": true
+          }
+        },
+        {
+          "id": "driver_guard",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_k.o.driver_guard",
+            "en": "Optional: stop the men going for Drona's driver (3).",
+            "hi": "वैकल्पिक: द्रोण के सारथी पर झपटने वालों को रोको (3)।"
+          },
+          "target": "obj_driver_hunters",
+          "count": 3,
+          "optional": true,
+          "params": {
+            "comes_after_felled": 7,
+            "comes_side_m": 18
           }
         }
       ],
@@ -216,11 +253,7 @@
         {
           "do": "start_timer",
           "timer": "ride_gold",
-          "seconds": 255
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_cry"
+          "seconds": 270
         },
         {
           "do": "spawn_npc",
@@ -255,8 +288,12 @@
           "id": "panchala_chariots",
           "npc": "npc_s_rathin",
           "model": "panchala_chariots_x6",
-          "location": "loc_field_north_flank",
+          "location": "loc_field_north_flank_east",
           "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cry"
         }
       ],
       "objectives": [
@@ -269,7 +306,10 @@
             "hi": "पंक्ति के पीछे से एक घोड़ा लो।"
           },
           "location": "loc_field_kaurava_front",
-          "radius_m": 10
+          "radius_m": 10,
+          "params": {
+            "cut_to_m": 78
+          }
         }
       ],
       "fail": [
@@ -305,7 +345,8 @@
           "time_limit_s": 110,
           "params": {
             "checkpoints": 7,
-            "mounted": true
+            "mounted": true,
+            "cut_to_m": 507
           }
         },
         {
@@ -341,6 +382,45 @@
           "conversation": "c_found"
         }
       ],
+      "next": "barred"
+    },
+    {
+      "id": "barred",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_panchala_rider",
+          "npc": "npc_x_panchala_rider",
+          "model": "horseman",
+          "location": "loc_field_north_flank"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_panchala_rider",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_barred"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "barred_win",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_k.o.barred_win",
+            "en": "A Panchala rider bars the way back. Get past him.",
+            "hi": "एक पांचाल सवार ने लौटने का रास्ता रोका। उसे पार करो।"
+          },
+          "target": "obj_panchala_rider",
+          "count": 1,
+          "params": {
+            "champion": true
+          }
+        }
+      ],
       "next": "ride_back"
     },
     {
@@ -361,7 +441,8 @@
           "params": {
             "checkpoints": 7,
             "mounted": true,
-            "scripted_late": true
+            "scripted_late": true,
+            "cut_to_m": 240
           }
         }
       ],
@@ -446,6 +527,11 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
+        },
+        {
           "do": "play_dialogue",
           "conversation": "c_narayana"
         }
@@ -503,7 +589,10 @@
           "npc": "npc_karna",
           "model": "karna",
           "location": "loc_kaurava_council_tent"
-        }
+        },
+        { "do": "set_npc_task", "id": "bhadra", "task": "walk_to", "location": "loc_kaurava_council_tent" },
+        { "do": "set_npc_task", "id": "kshema", "task": "walk_to", "location": "loc_kaurava_council_tent" },
+        { "do": "set_npc_task", "id": "patti", "task": "walk_to", "location": "loc_kaurava_council_tent" }
       ],
       "objectives": [
         {
@@ -515,7 +604,10 @@
             "hi": "सूर्यास्त पर शिविर लौटो।"
           },
           "location": "loc_kaurava_council_tent",
-          "radius_m": 20
+          "radius_m": 20,
+          "params": {
+            "cut_to_m": 183
+          }
         },
         {
           "id": "karna",
@@ -744,12 +836,13 @@
           }
         },
         {
-          "speaker": "npc_drona",
+          "speaker": "narrator",
+          "view": "drona",
           "mood": "calm",
           "text": {
             "key": "d.ch15_ashvatthama_is_dead_k.c_end.2",
-            "en": "(He lays down his bow and sits in his chariot with closed eyes.)",
-            "hi": "(वे अपना धनुष रख देते हैं और बंद आँखों से रथ में बैठ जाते हैं।)"
+            "en": "Drona lays down his bow and sits in his chariot with closed eyes.",
+            "hi": "द्रोण अपना धनुष रख देते हैं। वे आँखें बंद करके रथ में बैठते हैं।"
           }
         },
         {
@@ -874,13 +967,16 @@
               "org": "kuru",
               "amount": 1
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.ch15_ashvatthama_is_dead_k.prayaschitta.c_narayana.charge",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
@@ -928,6 +1024,21 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_barred",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_ashvatthama",
+          "text": {
+            "en": "Go! Tell my father I live!",
+            "hi": "जाओ! पिता से कहो मैं जीवित हूँ!"
+          },
+          "mood": "urgent"
+        }
+      ]
     }
   ],
   "medals": [
@@ -935,8 +1046,8 @@
       "id": "fast_ride",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_k.medal.fast_ride",
-        "en": "Ride there and back in under three minutes.",
-        "hi": "तीन मिनट से कम में वहाँ जाकर लौटो।"
+        "en": "Ride both ways within four and a half minutes.",
+        "hi": "साढ़े चार मिनट में जाकर लौट आओ।"
       },
       "check": {
         "type": "not",
@@ -965,21 +1076,75 @@
       "id": "wheel",
       "text": {
         "key": "m.ch15_ashvatthama_is_dead_k.medal.wheel",
-        "en": "The teacher's chariot takes no damage at dawn.",
-        "hi": "भोर में आचार्य के रथ को कोई क्षति न हो।"
+        "en": "Never leave the teacher's chariot at dawn.",
+        "hi": "भोर में आचार्य का रथ कभी न छोड़ो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "counter_at_least",
-            "counter": "drona_chariot_hits",
+            "counter": "drona_left",
             "value": 1
           }
         ]
       }
+    },
+    {
+      "id": "driver",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_k.medal.driver",
+        "en": "Kept Drona's driver safe",
+        "hi": "द्रोण के सारथी को बचाया"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "driver_guard"
+      }
     }
   ],
+  "army": {
+    "own": {
+      "side": "kuru",
+      "at": "loc_field_kaurava_front",
+      "formation": "shakata",
+      "size": 1530900,
+      "morale": 64,
+      "chariots": 26,
+      "horse": 40,
+      "elephants": 8,
+      "banners": 14
+    },
+    "foe": {
+      "side": "pandava",
+      "at": "loc_field_pandava_front",
+      "formation": "krauncha",
+      "size": 1093500,
+      "morale": 58,
+      "chariots": 22,
+      "horse": 30,
+      "elephants": 4,
+      "banners": 12
+    },
+    "stages": {
+      "dawn": "clash",
+      "ride": "hold",
+      "north": "hold",
+      "barred": "clash",
+      "ride_back": "clash",
+      "the_end": {
+        "state": "fall_back",
+        "foe_morale": 85
+      },
+      "narayana": {
+        "state": "push",
+        "own_morale": 85,
+        "foe_morale": 20,
+        "volleys": false
+      },
+      "dusk": "withdraw"
+    }
+  },
   "rewards": {
     "nishka": 15,
     "xp": 800,
@@ -1076,5 +1241,16 @@
       "kind": "design",
       "note": "Places: loc_field_pandava_front = the Pandava front before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_field_north_flank = the north part of the field towards poi dvaipayana_lake; loc_kaurava_council_tent = the council tent in kaurava_camp. All region kurukshetra."
     }
-  ]
+  ],
+  "fail_tips": {
+    "wheel_broken": {
+      "en": "Stay at the left wheel.",
+      "hi": "बाएँ पहिये पर रहो।"
+    },
+    "lost_horse": {
+      "en": "Do not ride into the spears.",
+      "hi": "भालों में घोड़ा मत डालो।"
+    }
+  },
+  "est_minutes": 12
 }

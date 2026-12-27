@@ -1,7 +1,7 @@
 // The plan card (docs/design/18-gta-research.md MS9): before a big mission, two or three ways to do it on one short,
 // phone-first card. Each way shows its name, one line of what it changes, its Dharma lean and its prep: a prep mission
 // (kind "prep") done in free roam first. A way whose `requires` do not hold yet is locked; the card says what to do
-// first, and "Prep first" leaves the mission so the player can go and do it (its white P is on the map).
+// first, and "Prep first" leaves the mission so the player can go and do it (its P is on the map, in the colour of the hero who does it).
 // The data is the mission's own `approaches` (schema: id, title, change, description, dharma, prep_missions, requires);
 // a choose objective with params.from "approaches" opens the card (systems.js showBoard), the runner keeps the choice
 // (ApproachChosen: the flag "approach", stage branches with approach_is) and adds the way's Dharma (mission.js Choose).
@@ -30,14 +30,15 @@ export class PlanCard {
   }
   prepTitle(id) {
     const g = this.g; const def = (g.runner.missions && g.runner.missions[id]) || (g.campaign && g.campaign.meta && g.campaign.meta(id));
-    return def && def.title ? shortTitle(g.text(def.title)) : aw(this.lang, 'locked');
+    return def && def.title ? shortTitle(g.text(def.title)) : '';
   }
 
   // open the card for a board of systems.js; false while the briefing still plays (the caller asks again next frame)
   show(board) {
     const g = this.g;
     if (this.el && this.objectiveId === board.objectiveId) return true;
-    if (g.choice || g.cine || (g.runner.dialogue && g.runner.dialogue.current)) return false;
+    // (a scene that is still to begin counts too: the stage opens in the dark, and the card lay over Nakula's council before he had said a word)
+    const D = g.runner.dialogue; if (g.choice || g.cine || (g.sys && g.sys.dark) || (D && (D.current || D.queue.length))) return false;
     this.close();
     this.objectiveId = board.objectiveId; this.list = this.ways();
     this.focus = Math.max(0, this.list.findIndex((w) => w.ok));
@@ -53,7 +54,7 @@ export class PlanCard {
     const need = locked.flatMap((w) => w.preps.filter((p) => !p.done));
     wrap.innerHTML = `<div class="pc" role="dialog"><small class="pc-k">${esc(aw(lang, 'head'))}</small><h2>${esc(c ? g.text(c.def.title) : '')}</h2>` +
       `<div class="pc-row n${this.list.length}">${this.list.map((w, i) => this.wayHtml(w, i, touch)).join('')}</div>` +
-      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span><b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'} ${esc(aw(lang, 'find'))}</span>` +
+      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span>${need[0].title ? `<b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'}` : `<b>${esc(aw(lang, 'prep_do'))}</b>`} ${esc(aw(lang, 'find'))}</span>` +
         `<button type="button" class="pc-prep-btn" data-ui="plan_prep">${esc(aw(lang, 'prep_first'))}</button></div>` : '') +
       `</div>`;
     for (const b of wrap.querySelectorAll('.pc-way')) b.addEventListener('click', (e) => { e.stopPropagation(); this.pick(b.dataset.way); });
@@ -64,8 +65,8 @@ export class PlanCard {
   }
   wayHtml(w, i, touch) {
     const lang = this.lang;
-    const prep = w.preps.length ? (w.ok ? `<i class="pc-prep ok">✓ ${esc(aw(lang, 'prep_done'))}</i>`
-      : `<i class="pc-prep need"><u></u>${esc(aw(lang, 'do_first'))} ${esc(w.preps.filter((p) => !p.done).map((p) => p.title).join(', ') || aw(lang, 'locked'))}</i>`) : '';
+    // (what is to be done first stands once, in the line below; a locked way says only that it is locked)
+    const prep = !w.ok ? `<i class="pc-prep need"><u></u>${esc(aw(lang, 'locked'))}</i>` : w.preps.length ? `<i class="pc-prep ok">✓ ${esc(aw(lang, 'prep_done'))}</i>` : '';
     return `<button type="button" class="pc-way${w.ok ? '' : ' locked'}${i === this.focus ? ' focus' : ''}" data-way="${esc(w.id)}" data-ui="plan_way" data-ok="${w.ok ? 1 : 0}">` +
       `<span class="pc-t">${touch ? '' : `<kbd>${w.n}</kbd>`}<b>${esc(w.title)}</b></span>` +
       `<span class="pc-c">${esc(w.change)}</span>` +
@@ -77,7 +78,7 @@ export class PlanCard {
     if (!w.ok) {
       const b = this.el.querySelector(`.pc-way[data-way="${id}"]`); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
       const f = this.el.querySelector('.pc-foot'); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); }
-      this.g.hud.toast(aw(this.lang, 'locked'), 2);
+      this.g.hud.toast(aw(this.lang, 'prep_do'), 2);
       return false;
     }
     this.close();
@@ -87,6 +88,8 @@ export class PlanCard {
   // leave the mission to do the prep in free roam (the giver's blip stays; the mission is offered again there)
   prepFirst() {
     const g = this.g, r = g.runner; if (!r.ctx) return false;
+    // the Next line, the Next card and the gold marker go to the prep the card named (campaign.js next)
+    const need = this.list.filter((w) => !w.ok).flatMap((w) => w.preps.filter((p) => !p.done)); if (g.campaign && need[0]) g.campaign.prefer = need[0].id;
     this.close();
     r.dialogue.stopAll(); r.quit();
     g.hud.toast(aw(this.lang, 'find'), 4);
@@ -183,7 +186,7 @@ function css() {
   @media (max-height: 500px) {
     .pc { padding: 9px 12px 8px; } .pc h2 { font-size: 19px; margin: 2px 0 7px; } .pc-k { font-size: 10px; }
     .pc-row { gap: 8px; } .pc-way { min-height: 0; padding: 8px 9px 7px; gap: 4px; } .pc-t b { font-size: 15px; } .pc-c { font-size: 13px; }
-    .pc-tags i { font-size: 11px; } .pc-foot { margin-top: 7px; font-size: 12px; gap: 8px; } .pc-prep-btn { min-height: 40px; padding: 4px 12px; font-size: 13px; }
+    .pc-tags i { font-size: 11px; } .pc-foot { margin-top: 7px; font-size: 12px; gap: 8px; } .pc-prep-btn { min-height: 44px; padding: 4px 12px; font-size: 13px; }
   }
   @media (max-width: 520px) { .pc-row { flex-direction: column; } .pc-way { max-width: none; min-height: 0; } }
   `;
