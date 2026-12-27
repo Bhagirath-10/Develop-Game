@@ -1,0 +1,442 @@
+{
+  "started": "2026-12-27T07:24:15.634Z",
+  "checks": [
+    {
+      "name": "any: by the thumb as far as guard_captain",
+      "ok": false,
+      "detail": {
+        "s": 100,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_fight_rally.png",
+      "note": "3 foes, the nearest 1.9 m, hp 39",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_fight_rally.png",
+      "note": "3 foes, the nearest 1.5 m, hp 1",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_any_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_fight_rally.png",
+      "note": "3 foes, the nearest 1.8 m, hp 1",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_lost_2.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_fight_rally.png",
+      "note": "3 foes, the nearest 1.5 m, hp 42",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_08_any_lost_3.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_fight_rally.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_02_any_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "any_03_fight_rally.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "any_04_any_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "any_05_fight_rally.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_06_any_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "any_07_fight_rally.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_08_any_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "rally",
+          "stage": "elephant",
+          "first": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 15,
+          "tries": 25,
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Talk: Foot soldier · 1 / 3",
+            "Talk: Foot soldier · 2 / 3",
+            "He is open. Strike now!",
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!"
+          ],
+          "hp": 15,
+          "fight": {
+            "taps": 2,
+            "blocks": 2,
+            "foes": 3,
+            "row": 0,
+            "rolls": 2
+          },
+          "did": "block",
+          "s": 21
+        },
+        {
+          "id": "rally",
+          "stage": "elephant",
+          "first": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 1,
+          "tries": 25,
+          "said": [
+            "Talk: Foot soldier · 1 / 3",
+            "Talk: Foot soldier · 2 / 3"
+          ],
+          "hp": 1,
+          "fight": {
+            "taps": 0,
+            "blocks": 1,
+            "foes": 3,
+            "row": 0
+          },
+          "did": "block",
+          "s": 16
+        },
+        {
+          "id": "rally",
+          "stage": "elephant",
+          "first": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 1,
+          "tries": 25,
+          "said": [
+            "Talk: Foot soldier · 1 / 3",
+            "Talk: Foot soldier · 2 / 3"
+          ],
+          "hp": 1,
+          "fight": {
+            "taps": 0,
+            "blocks": 0,
+            "foes": 3
+          },
+          "did": "to the ringed one",
+          "s": 14
+        },
+        {
+          "id": "rally",
+          "stage": "elephant",
+          "first": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "low": 2,
+          "tries": 24,
+          "said": [
+            "Talk: Foot soldier · 1 / 3",
+            "Talk: Foot soldier · 2 / 3",
+            "Parry!"
+          ],
+          "hp": 2,
+          "fight": {
+            "taps": 1,
+            "blocks": 4,
+            "foes": 3,
+            "row": 0,
+            "rolls": 1
+          },
+          "did": "block",
+          "s": 19
+        }
+      ],
+      "fails": [
+        {
+          "stage": "elephant",
+          "goal": "rally",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "elephant",
+            "goal": "rally",
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "elephant",
+          "goal": "rally",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "elephant",
+            "goal": "rally",
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "elephant",
+          "goal": "rally",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "elephant",
+            "goal": "rally",
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "elephant",
+          "goal": "rally",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "elephant",
+            "goal": "rally",
+            "says": "Rally the fleeing men: stop three and bring them back.",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "elephant/rally": {
+          "shown": 92.9
+        },
+        "elephant/torches": {
+          "shown": 0
+        },
+        "elephant/foot_guard": {
+          "shown": 0
+        },
+        "elephant/survive_charge": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 100
+    }
+  },
+  "passed": false,
+  "seconds": 508
+}
