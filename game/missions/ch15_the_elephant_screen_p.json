@@ -294,7 +294,7 @@
           "do": "spawn_prop",
           "id": "obj_fire_pots",
           "model": "fire_pot_group_4",
-          "location": "loc_field_pandava_front"
+          "location": "loc_field_pandava_front_pots"
         }
       ],
       "objectives": [
@@ -336,6 +336,9 @@
             "en": "Break the foot guards of the elephant so it cannot turn on the line (8).",
             "hi": "हाथी के पैर-रक्षकों को तोड़ो ताकि वह पंक्ति पर मुड़ न सके (8)।"
           },
+          "params": {
+            "after": "torches"
+          },
           "target": "npc_s_elephant_crew",
           "count": 8
         },
@@ -348,6 +351,7 @@
             "hi": "जब सुप्रतीक पंक्ति में उत्पात मचाए, जीवित रहो।"
           },
           "params": {
+            "after": "torches",
             "seconds": 50
           }
         }

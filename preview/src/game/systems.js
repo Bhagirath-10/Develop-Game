@@ -1321,7 +1321,7 @@ export class MissionWorld {
   get watching() { const r = this.g.runner, c = r && r.inScene && (r.dialogue.cur || r.dialogue.queue[0]); return !!(this.g.cine || (c && c.conv.kind !== 'scripted')); }
   hurtHero(amount) {
     if (this.heroHp <= 0 || this.inDark || this.watching) return;
-    this.heroHp -= amount * mercy(lostHere(this.g.runner, this.ctx), typeof document !== 'undefined' && document.body.dataset.difficulty === 'maharathi');      // (mercy.js)
+    this.heroHp -= amount * mercy(lostHere(this.g.runner, this.ctx), typeof document !== 'undefined' && document.body.dataset.difficulty === 'katha' ? 'easy' : 'normal');      // (mercy.js)
     if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }
   }

@@ -88,6 +88,9 @@ won, lost = {}, {}          # id -> (when, commit, secs, fails, side, blob)
 def take(d, i, row):          # (a play that names no commit never takes the place of one that does)
     if i in d and row[1] == '?' and d[i][1] != '?': return
     if i in d and d[i][1] == '?' and row[1] != '?': d[i] = row; return
+    if i in d and d[i][5] == row[5] and ('(help' in row[2]) != ('(help' in d[i][2]):          # (the same mission file: a win without help stands before one whose log does not say so, whichever is newer)
+        if '(help' in d[i][2]: d[i] = row
+        return
     if i in M and (i not in d or d[i][0] <= row[0]): d[i] = row
 if os.path.exists(DOC):
     for l in open(DOC, encoding='utf-8'):

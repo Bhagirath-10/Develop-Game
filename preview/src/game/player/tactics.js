@@ -20,6 +20,7 @@
 // through systems.strike and takes a third of the damage.  ?diff=easy|normal|hard sets the difficulty for a test page.
 import { inTopBand } from '../../ui/labelzone.js';
 import * as THREE from 'three';
+import { softer, lostHere } from '../mercy.js';
 import { MOVES, track, applyPose, addPoses, scalePose, skipped } from './body.js';
 import { makeWeaponMesh, WEAPONS } from './weapons.js';
 import { holdMesh } from '../../render/held.js';
@@ -786,7 +787,7 @@ export class Tactics {
     const g = this.g; if (!g || g.coldFight) return;
     CLOCK += dt;
     const D = this.D; const h = this.h;
-    this.diff = difficulty();
+    this.diff = softer(difficulty(), lostHere(g.runner, g.sys.ctx));      // (he lost here twice: as on Easy, mercy.js)
     const foes = g.sys.foes().filter((n) => n.tac && n.task === 'fight_player' && !n.down);
     const hero = g.heroF0(); this.wavePause(dt, foes);
     // ---- bands and leaders

@@ -108,6 +108,9 @@ async function run(name, opts) {
     if (p) await touchAt(p);
     s = await until('the gesture wheel opens', (x) => x.wheel);
     await shot('gesture_wheel', 'the gesture wheel (the context button while standing still; tap one)');
+    await sleep(400); await touchAt({ x: 60, y: vp.height - 60 });
+    s = await until('a touch beside the wheel puts it away', (x) => !x.wheel); check('phone: a touch beside the wheel puts it away', !s.wheel, { wheel: s.wheel });
+    await sleep(400); { const q = await btn('context'); if (q) await touchAt(q); } s = await until('the wheel opens again', (x) => x.wheel);
     const slot = await E(() => window.__preview.hero.gestureSlot('g_wave'));
     await sleep(400); await touchAt(slot);
     s = await until('waving', (x) => x.busy === 'g_wave');

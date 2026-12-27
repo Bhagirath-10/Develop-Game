@@ -155,13 +155,15 @@ export class Acts {
     if (this.takedownTarget()) return this.blade() ? 'takedown_kill' : 'takedown';
     return null;
   }
+  // a thing the goal wants taken lies near: he walks into it, and the big button must not offer something else for it
+  pieceNear() { const g = this.h.game, sys = g && g.sys; if (!sys || !sys.pickups || !sys.pickups.length) return false; const p0 = g.heroF0(); return sys.pickups.some((p) => !p.taken && p.pos && Math.hypot(p.pos.x - p0.x, p.pos.z - p0.z) < 6); }
   // last: a seat, a shrine, a well or the river; on a touch screen, standing still with nothing else: the gestures
   contextLast() {
     const h = this.h;
     if (this.busy) return null;
     const sn = this.spotNear(); this.spotNow = sn;
     if (sn) return sn.kind;
-    if (h.input.device === 'touch' && h.ctxNow === 'foot' && h.state.speed < 0.3 && !h.moves.crouch && !h.moves.air && !h.carry.held) return 'gesture';
+    if (h.input.device === 'touch' && h.ctxNow === 'foot' && h.state.speed < 0.3 && !h.moves.crouch && !h.moves.air && !h.carry.held && !this.pieceNear()) return 'gesture';
     return null;
   }
   doContext(act) {
