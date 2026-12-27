@@ -1,0 +1,445 @@
+{
+  "started": "2026-12-27T06:40:56.118Z",
+  "checks": [
+    {
+      "name": "lac: by the thumb as far as the_wall",
+      "ok": true,
+      "detail": {
+        "s": 194,
+        "lost": 0
+      }
+    },
+    {
+      "name": "lac: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/lac_01_lac_follow_0.png",
+      "note": "Follow the trail (6). · 50 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_02_lac_follow_4s.png",
+      "note": "Follow the trail (6). · 50 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_03_trail_sees_6.png",
+      "note": "{\"d\":4.434801715335026,\"px\":56,\"x\":653,\"y\":231,\"bearing\":-1.3477641004332053,\"camYaw\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_04_trail_nothing_5_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_05_trail_nothing_5_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_06_trail_nothing_5_3.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_07_trail_sees_5.png",
+      "note": "{\"d\":4.500444656364516,\"px\":50,\"x\":122,\"y\":222,\"bearing\":-3.0677593821414515,\"camYaw\":1.9800000000000009}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_08_trail_sees_4.png",
+      "note": "{\"d\":6.012536363922221,\"px\":38,\"x\":44,\"y\":208,\"bearing\":-3.020975214716874,\"camYaw\":1.9800000000000009}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_09_trail_nothing_3_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_10_trail_nothing_3_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_11_trail_sees_3.png",
+      "note": "{\"d\":4.597697919156451,\"px\":46,\"x\":187,\"y\":200,\"bearing\":-2.010900242185555,\"camYaw\":3.300000000000002}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_12_trail_sees_2.png",
+      "note": "{\"d\":4.671949138015851,\"px\":48,\"x\":115,\"y\":218,\"bearing\":-1.7696321846065226,\"camYaw\":3.300000000000002}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_13_trail_sees_1.png",
+      "note": "{\"d\":6.41845683065832,\"px\":31,\"x\":413,\"y\":158,\"bearing\":-3.1184393446191376,\"camYaw\":3.300000000000002}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_14_lac_reach_wall_0.png",
+      "note": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 18 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_15_lac_reach_wall_4s.png",
+      "note": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 18 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "lac_01_lac_follow_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "lac_02_lac_follow_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "lac_03_trail_sees_6.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_04_trail_nothing_5_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_05_trail_nothing_5_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_06_trail_nothing_5_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_07_trail_sees_5.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_08_trail_sees_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_09_trail_nothing_3_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_10_trail_nothing_3_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_11_trail_sees_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_12_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_13_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_14_lac_reach_wall_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "lac_15_lac_reach_wall_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "lac": {
+      "goals": [
+        {
+          "id": "follow",
+          "stage": "follow_buyer",
+          "first": {
+            "says": "Follow the trail (6). · 50 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Follow the trail (6). · 50 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 6,
+              "d": 4,
+              "px": 56
+            },
+            {
+              "left": 5,
+              "d": 5,
+              "px": 50
+            },
+            {
+              "left": 4,
+              "d": 6,
+              "px": 38
+            },
+            {
+              "left": 3,
+              "d": 5,
+              "px": 46
+            },
+            {
+              "left": 2,
+              "d": 5,
+              "px": 48
+            },
+            {
+              "left": 1,
+              "d": 6,
+              "px": 31
+            }
+          ],
+          "at": 1,
+          "said": [
+            "1 / 6",
+            "2 / 6",
+            "3 / 6",
+            "4 / 6",
+            "5 / 6"
+          ],
+          "lost": 0,
+          "s": 182
+        },
+        {
+          "id": "reach_wall",
+          "stage": "the_wall",
+          "first": {
+            "says": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 18 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Get under the window of Shakuni's house without the doorkeeper seeing you. · 18 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "follow_buyer/follow": {
+          "shown": 183.5
+        },
+        "the_wall/reach_wall": {
+          "shown": 9.1
+        }
+      },
+      "s": 194
+    }
+  },
+  "passed": true,
+  "seconds": 1445
+}
