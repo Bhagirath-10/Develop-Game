@@ -453,9 +453,9 @@ export const SETS_MID = {
       T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
     },
     people(T) {
-      T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch(k * 8.6, -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
+      T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch((k > 0 && !i ? 13.6 : k * 10.8), -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
       for (const [x, z] of [[-3.4, -12.4], [3.4, -12.4], [-9.2, 9], [9.2, 9]]) T.watch(x, z, x < 0 ? x + 1 : x - 1, z + 6, 'attend');
-      for (const [x, z, tx, tz, k] of [[-14.4, 1.6, -15.6, 0.4, 'talk'], [-15.8, 0.2, -14.6, 1.4, 'talk'], [14.8, -4.6, 15.8, -3.2, 'talk'], [16, -3, 15, -4.4, 'attend'], [-14.8, -9.6, 0, -4, 'attend'], [14.8, 7, 0, 0, 'attend']]) T.watch(x, z, tx, tz, k);
+      for (const [x, z, tx, tz, k] of [[-14.4, 1.6, -15.6, 0.4, 'talk'], [-15.8, 0.2, -14.6, 1.4, 'talk'], [14.8, -4.6, 15.8, -3.2, 'talk'], [16, -3, 15, -4.4, 'attend'], [-19.4, -3.4, 0, -4, 'attend'], [14.8, 7, 0, 0, 'attend']]) T.watch(x, z, tx, tz, k);
     }, open: (h) => h >= 6.5 && h < 21,
   },
 
