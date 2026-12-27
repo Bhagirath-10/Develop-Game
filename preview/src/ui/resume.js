@@ -5,6 +5,7 @@
 // thread.  On the next start the title offers it as Continue (saves.js latestSave), and the wanted level comes back
 // with it (a player cannot escape the watch by closing the app).
 //   window.__rathayugaSuspend(): the Android app calls it from onPause (android/.../MainActivity.java).
+import { activeEntry } from '../game/heroes_rules.js';
 import * as SV from './saves.js';
 import { HEAT } from '../game/player/heat.js';
 
@@ -24,7 +25,7 @@ export function installSuspend(ui) {
 }
 
 export function suspendSave(ui, why = 'test') {
-  if (!(ui.mode === 'play' || ui.mode === 'pause') || ui.restoring) return null;        // in the game only
+  if (!(ui.mode === 'play' || ui.mode === 'pause') || ui.restoring || ui.noAutosave) return null;        // in the game only
   if (ui.direct && navigator.webdriver && ui.P.get('autosave') !== '1') return null;      // the older tests keep their storage clean
   const t0 = performance.now();
   try {
@@ -37,7 +38,7 @@ export function suspendSave(ui, why = 'test') {
     if (ok) ui.prof.noteSave(save);
     if (ok && navigator.storage && navigator.storage.persist && !ui.persistAsked) { ui.persistAsked = true; navigator.storage.persist().catch(() => {}); }
     ui.lastSuspend = { why, ok, ms: Math.round((performance.now() - t0) * 10) / 10, position: pos, mission: header.mission, checkpoint: header.checkpoint,
-      time: body.world.time, money: body.heroes.p_sainik.purse, items: body.heroes.p_sainik.inventory.length, heat: lvl, saved_at: save.header.saved_at };
+      time: body.world.time, hero: header.active_hero, money: activeEntry(save).purse, items: (activeEntry(save).inventory || []).length, heat: lvl, saved_at: save.header.saved_at };
     return ui.lastSuspend;
   } catch (e) {
     console.warn('suspend save', e);
