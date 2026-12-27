@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.side_job_gudhapurusha.summary",
-    "en": "Vidura's steward wants to know what the city is saying tonight. Listen unseen at the well, the sura house and the dice-hall lane, follow the man who is listening for the other side, and bring back what you heard, word for word.",
-    "hi": "विदुर के प्रबंधक जानना चाहते हैं कि आज रात शहर क्या कह रहा है। कुएँ, सुरा-घर और जुआघर की गली में छिपकर सुनो, दूसरे पक्ष के लिए सुनने वाले आदमी का पीछा करो, और जो सुना वह शब्दशः वापस लाओ।"
+    "en": "Listen unseen to the city for Vidura. Find the other listener. Report word for word.",
+    "hi": "विदुर के लिए छिपकर नगर की बातें सुनो। दूसरे गुप्तचर का पीछा करो। सब ज्यों का त्यों सुनाओ।"
   },
   "kingdom": "kuru",
   "tags": [
@@ -81,7 +81,9 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "brief",
   "stages": [
     {
@@ -161,8 +163,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_job_gudhapurusha.o.well",
-            "en": "Listen at the lane well, where the water carriers talk.",
-            "hi": "गली के कुएँ पर सुनो, जहाँ पनिहारिनें बातें करती हैं।"
+            "en": "Optional: listen at the lane well.",
+            "hi": "चाहो तो: गली के कुएँ पर भी सुनो।"
           },
           "location": "loc_lodging_lane_well",
           "radius_m": 6,
@@ -170,7 +172,8 @@
             "eavesdrop_conversation": "c_well",
             "listen_s": 20,
             "seen_flag": "job.gudha.seen"
-          }
+          },
+          "optional": true
         },
         {
           "id": "sura",
@@ -178,14 +181,15 @@
           "hud": {
             "key": "m.side_job_gudhapurusha.o.sura",
             "en": "Listen behind the sura house, where the retainers drink.",
-            "hi": "सुरा-घर के पीछे सुनो, जहाँ सरदारों के आदमी पीते हैं।"
+            "hi": "सुरा-घर के पीछे सुनो, जहाँ सामंतों के आदमी पीते हैं।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 6,
           "params": {
             "eavesdrop_conversation": "c_sura",
             "listen_s": 25,
-            "seen_flag": "job.gudha.seen"
+            "seen_flag": "job.gudha.seen",
+            "cut_to_m": 150
           }
         },
         {
@@ -201,7 +205,8 @@
           "params": {
             "eavesdrop_conversation": "c_lane",
             "listen_s": 20,
-            "seen_flag": "job.gudha.seen"
+            "seen_flag": "job.gudha.seen",
+            "cut_to_m": 150
           }
         }
       ],
@@ -269,6 +274,84 @@
           }
         }
       ],
+      "next": "trap"
+    },
+    {
+      "id": "trap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thug_1",
+          "npc": "npc_x_gandhara_thug",
+          "model": "guard",
+          "location": "loc_shakuni_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "thug_2",
+          "npc": "npc_x_gandhara_thug",
+          "model": "guard",
+          "location": "loc_shakuni_house"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thug_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trap"
+        }
+      ],
+      "complete_when": "any",
+      "objectives": [
+        {
+          "id": "slip_away",
+          "type": "go_to",
+          "location": "loc_vidura_house",
+          "radius_m": 6,
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.slip_away",
+            "en": "A trap! Slip away to Vidura's house...",
+            "hi": "जाल! विदुर के घर की ओर खिसको..."
+          }
+        },
+        {
+          "id": "beat_thugs",
+          "type": "defeat",
+          "target": "npc_x_gandhara_thug",
+          "count": 2,
+          "params": {
+            "nonlethal": true,
+            "fists": "all"
+          },
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.beat_thugs",
+            "en": "...or put both of them down, quietly.",
+            "hi": "...या दोनों को चुपचाप गिराओ।"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "thug_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_gandhara_thug"
+          },
+          "reason": {
+            "key": "m.side_job_gudhapurusha.f.thug_dead",
+            "en": "A man lies dead at Shakuni's door.",
+            "hi": "शकुनि के द्वार पर एक आदमी मरा पड़ा है।"
+          }
+        }
+      ],
       "next": "report"
     },
     {
@@ -297,7 +380,7 @@
           "target": "npc_o_sumukha",
           "minigame": "recite_message",
           "params": {
-            "message_text": "the|gandhara|man|pays|the|dice|keeper|his|watcher|went|to|the|house|of|shakuni",
+            "message_text": "the_gandhara_man|pays_the_dice_keeper|his_watcher|went_to_the_house|of_shakuni",
             "mistakes_counter": "mistakes",
             "show_words_s": 0
           }
@@ -335,8 +418,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_job_gudhapurusha.c_brief.1",
-            "en": "My master wants to know what the city says tonight. Not what the court says. What the city says.",
-            "hi": "मेरे स्वामी जानना चाहते हैं कि आज रात शहर क्या कह रहा है। सभा नहीं, शहर।"
+            "en": "My master asks what the city says tonight. Not the court. The city.",
+            "hi": "मेरे स्वामी जानना चाहते हैं, आज रात नगर क्या कहता है। सभा नहीं, नगर।"
           }
         },
         {
@@ -345,7 +428,7 @@
           "text": {
             "key": "d.side_job_gudhapurusha.c_brief.2",
             "en": "The city says many things after the second cup.",
-            "hi": "दूसरे प्याले के बाद शहर बहुत कुछ कहता है।"
+            "hi": "दूसरे प्याले के बाद नगर बहुत कुछ कहता है।"
           }
         },
         {
@@ -380,8 +463,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_job_gudhapurusha.c_brief.6",
-            "en": "I have never heard of you already, steward.",
-            "hi": "मैंने आपका नाम पहले से ही कभी नहीं सुना, प्रबंधकजी।"
+            "en": "What steward? I never met one.",
+            "hi": "कौन प्रबंधक? मैं तो किसी से मिली ही नहीं।"
           }
         }
       ]
@@ -396,8 +479,8 @@
           "mood": "calm",
           "text": {
             "key": "d.side_job_gudhapurusha.c_well.1",
-            "en": "The queen's washerwoman says Prince Duryodhana did not eat at all yesterday. Sulking, she says.",
-            "hi": "रानी की धोबिन कहती है कि राजकुमार दुर्योधन ने कल कुछ खाया ही नहीं। रूठे हुए, वह कहती है।"
+            "en": "Prince Duryodhana ate nothing yesterday, the queen's washerwoman says. He is sulking.",
+            "hi": "रानी की धोबिन कहती है, राजकुमार दुर्योधन ने कल कुछ खाया ही नहीं। रूठे बैठे हैं।"
           }
         },
         {
@@ -421,8 +504,8 @@
           "mood": "amused",
           "text": {
             "key": "d.side_job_gudhapurusha.c_sura.1",
-            "en": "The Gandhara man paid for the whole bench again. Third night this month.",
-            "hi": "गांधार वाले ने फिर पूरी बेंच का पैसा दिया। इस महीने तीसरी रात।"
+            "en": "The Gandhara man paid for everyone's cups again. Third night this month.",
+            "hi": "गांधार वाले ने फिर सबकी सुरा का दाम दिया। इस महीने तीसरी रात।"
           }
         },
         {
@@ -446,8 +529,8 @@
           "mood": "neutral",
           "text": {
             "key": "d.side_job_gudhapurusha.c_lane.1",
-            "en": "Nothing tonight. The same men, the same debts. I am going to report.",
-            "hi": "आज रात कुछ नहीं। वही आदमी, वही कर्ज़। मैं ख़बर देने जा रहा हूँ।"
+            "en": "Nothing tonight. Same men, same debts. I go to report.",
+            "hi": "आज रात कुछ नहीं। वही आदमी, वही ऋण। मैं ख़बर देने जा रहा हूँ।"
           }
         }
       ]
@@ -504,8 +587,8 @@
           "id": "protect",
           "text": {
             "key": "d.side_job_gudhapurusha.c_names.protect",
-            "en": "They are gossips, not spies. Leave the washerwoman to me; I will warn her.",
-            "hi": "वे गपशप करने वाली हैं, जासूस नहीं। धोबिन को मुझ पर छोड़िए; मैं उसे समझा दूँगी।"
+            "en": "They are gossips, not spies. I will warn the washerwoman myself.",
+            "hi": "वे गपशप करती हैं, गुप्तचर नहीं हैं। धोबिन को मैं समझा दूँगी।"
           },
           "effects": [
             {
@@ -536,16 +619,35 @@
               "flag": "job.gudha.false_name",
               "value": true
             },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "unlock_mission",
+              "mission": "side_act_prayaschitta"
+            },
             {
               "do": "show_hint",
               "text": {
                 "key": "hint.side_job_gudhapurusha.prayaschitta.c_names.invent",
-                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
-                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "c_trap",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kanaka_watcher",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_trap.1",
+            "en": "You walk well, friend. Now walk into my friends.",
+            "hi": "दबे पाँव चलना आता है तुम्हें! अब मेरे मित्रों से मिलो।"
+          }
         }
       ]
     }
@@ -593,11 +695,37 @@
           }
         ]
       }
+    },
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.side_job_gudhapurusha.medal.ghost",
+        "en": "Slip out of the trap without a fight.",
+        "hi": "बिना लड़े जाल से निकल जाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "slip_away"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "objective_done",
+                "objective": "beat_thugs"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "rewards": {
-    "nishka": 6,
-    "xp": 60,
+    "nishka": 8,
+    "xp": 75,
     "skill_xp": {
       "gudha": 30,
       "vak": 15
@@ -669,6 +797,17 @@
     {
       "kind": "design",
       "note": "Places: loc_vidura_house = Vidura's house in Hastinapura; loc_lodging_lane_well = lane well in the servants' quarter; loc_hastinapura_sura_house = sura house in the market quarter; loc_dice_hall_lane = lane behind the dice hall; loc_shakuni_house = Shakuni's house in Hastinapura."
+    },
+    {
+      "kind": "design",
+      "note": "Wave 8 twist: the tailed man knew he was followed and leads the spy into a trap; escape or fight."
     }
-  ]
+  ],
+  "fail_tips": {
+    "thug_dead": {
+      "key": "m.side_job_gudhapurusha.tip.thug_dead",
+      "en": "No blades in the city at night.",
+      "hi": "रात को नगर में कोई शस्त्र नहीं।"
+    }
+  }
 }
