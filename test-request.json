@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-summons-lead_back-9-0194-9",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "summons",
+    "THUMB_FROM": "lead_back:9.0194,9.4",
+    "THUMB_TO": "the_last_throw",
+    "THUMB_MAX": "300"
+   }
+  }
+ ]
+}
