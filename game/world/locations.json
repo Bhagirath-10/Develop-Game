@@ -2482,7 +2482,7 @@
    "at": {
     "poi": "maya_sabha"
    },
-   "offset_m": [12, -4],
+   "offset_m": [12, 1.8],
    "kind": "hall",
    "chapters": [7, 9],
    "note": "[EPIC]"
