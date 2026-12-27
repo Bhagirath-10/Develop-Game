@@ -1,0 +1,422 @@
+{
+  "started": "2026-12-26T23:38:16.584Z",
+  "checks": [
+    {
+      "name": "roam: the horse comes at the whistle and he mounts",
+      "ok": true,
+      "detail": {
+        "t": 47.3833000000004,
+        "at": [
+          1038,
+          -308
+        ],
+        "hour": 19.02,
+        "draws": 119,
+        "k": 555,
+        "step": 0,
+        "riding": true,
+        "gait": 0,
+        "horse": "ridden",
+        "near": 0,
+        "town": 11,
+        "wanted": 11,
+        "seen": [
+          5,
+          13,
+          19
+        ],
+        "who": "houses 29, goods 19, ground 15, shadows 12, plants 9, people 9, sky 8, hero 7, things of the game 7, his horse 2, beasts 1, ground_shade 1"
+      }
+    },
+    {
+      "name": "roam: by the thumb from the market to the west gate",
+      "ok": true,
+      "detail": [
+        [
+          "loc_hastinapura_west_gate_east",
+          "672 m away",
+          "time up, 114 m left"
+        ]
+      ]
+    },
+    {
+      "name": "roam: the clock ran from 18.5 to 20.11, a picture every 10 s",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "name": "roam: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/roam_01_000s.png",
+      "note": "{\"t\":2.2833,\"at\":[1079,-269],\"hour\":18.52,\"draws\":111,\"k\":509,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":5,\"town\":0,\"wanted\":12,\"seen\":[],\"who\":\"houses 29, goods 15, ground 14, shadows 11, plants 9, people 9, sky 7, things of the game 7, hero 5, beasts 4, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_02_012s.png",
+      "note": "{\"t\":13.883299999999966,\"at\":[1092,-300],\"hour\":18.65,\"draws\":109,\"k\":420,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":0,\"town\":6,\"wanted\":6,\"seen\":[6,7,8,9,87],\"who\":\"houses 28, goods 16, ground 15, shadows 14, plants 8, sky 7, people 7, hero 5, beasts 5, things of the game 3, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_03_021s.png",
+      "note": "{\"t\":22.883300000000055,\"at\":[1057,-301],\"hour\":18.75,\"draws\":134,\"k\":495,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":0,\"town\":7,\"wanted\":7,\"seen\":[28,28,34],\"who\":\"goods 31, houses 31, shadows 18, ground 12, plants 10, things of the game 10, sky 8, people 7, hero 5, beasts 1, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_04_031s.png",
+      "note": "{\"t\":33.383300000000204,\"at\":[1035,-304],\"hour\":18.87,\"draws\":120,\"k\":572,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":null,\"near\":0,\"town\":11,\"wanted\":11,\"seen\":[1,1,4,16,22,36],\"who\":\"houses 29, goods 21, ground 15, people 13, shadows 11, plants 9, sky 8, things of the game 7, hero 5, beasts 1, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_05_040s.png",
+      "note": "{\"t\":42.38330000000033,\"at\":[1038,-306],\"hour\":18.97,\"draws\":124,\"k\":566,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":\"coming\",\"near\":0,\"town\":11,\"wanted\":11,\"seen\":[1,2,9,14,25],\"who\":\"houses 29, goods 20, ground 15, people 13, shadows 12, plants 9, sky 8, hero 7, things of the game 7, his horse 2, beasts 1, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_06_horse.png",
+      "note": "{\"t\":44.08330000000036,\"at\":[1038,-306],\"hour\":18.98,\"draws\":121,\"k\":564,\"step\":0,\"riding\":false,\"gait\":0,\"horse\":\"waiting\",\"near\":0,\"town\":11,\"wanted\":11,\"seen\":[1,3,7,14,24],\"who\":\"houses 29, goods 20, ground 15, shadows 12, people 10, plants 9, sky 8, hero 7, things of the game 7, his horse 2, beasts 1, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_07_drive_ride.png",
+      "note": "[\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\",\"Patra1\"]",
+      "audit": {
+        "cut": [],
+        "off": [
+          "div.hc-bubble \"Out of the way, out of the way!\" [-15,327 239x28]"
+        ],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_08_051s.png",
+      "note": "{\"t\":53.58330000000049,\"at\":[1033,-307],\"hour\":19.09,\"draws\":125,\"k\":475,\"step\":0,\"riding\":true,\"gait\":1,\"horse\":\"ridden\",\"near\":0,\"town\":10,\"wanted\":10,\"seen\":[12,12,17],\"who\":\"houses 33, goods 30, ground 14, things of the game 11, sky 8, people 8, beasts 7, plants 6, hero 5, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_09_061s.png",
+      "note": "{\"t\":62.78330000000062,\"at\":[993,-306],\"hour\":19.19,\"draws\":126,\"k\":463,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":10,\"wanted\":10,\"seen\":[25,26,101],\"who\":\"houses 34, goods 33, ground 15, things of the game 11, people 10, sky 8, hero 5, plants 4, beasts 3, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_10_073s.png",
+      "note": "{\"t\":74.78330000000003,\"at\":[913,-305],\"hour\":19.33,\"draws\":119,\"k\":390,\"step\":0,\"riding\":true,\"gait\":2,\"horse\":\"ridden\",\"near\":0,\"town\":9,\"wanted\":9,\"seen\":[13,15,60,62,81,105],\"who\":\"goods 27, houses 25, plants 13, ground 12, things of the game 11, people 11, sky 8, hero 5, beasts 4, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_11_082s.png",
+      "note": "{\"t\":83.88329999999951,\"at\":[856,-305],\"hour\":19.43,\"draws\":146,\"k\":445,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":10,\"wanted\":10,\"seen\":[3,12,29,50,52,83],\"who\":\"shadows 30, houses 24, goods 19, plants 16, people 13, ground 12, things of the game 11, sky 8, hero 5, beasts 5, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_12_090s.png",
+      "note": "{\"t\":92.48329999999902,\"at\":[803,-332],\"hour\":19.52,\"draws\":120,\"k\":453,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":5,\"wanted\":10,\"seen\":[57,62,62],\"who\":\"goods 21, shadows 20, houses 15, things of the game 14, plants 11, sky 8, ground 8, people 7, far_body 6, hero 5, beasts 2, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_13_102s.png",
+      "note": "{\"t\":104.38329999999834,\"at\":[730,-376],\"hour\":19.65,\"draws\":101,\"k\":362,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":2,\"wanted\":9,\"seen\":[72,90],\"who\":\"shadows 19, goods 17, plants 15, houses 15, sky 8, ground 8, things of the game 7, hero 5, beasts 2, his horse 2, people 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_14_110s.png",
+      "note": "{\"t\":112.58329999999788,\"at\":[675,-365],\"hour\":19.75,\"draws\":100,\"k\":249,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":3,\"wanted\":8,\"seen\":[84,96],\"who\":\"houses 24, goods 20, things of the game 13, plants 11, ground 10, sky 8, hero 5, beasts 3, people 3, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_15_123s.png",
+      "note": "{\"t\":125.18329999999716,\"at\":[586,-369],\"hour\":19.89,\"draws\":90,\"k\":242,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":8,\"wanted\":8,\"seen\":[8],\"who\":\"goods 22, houses 16, ground 10, plants 8, sky 8, beasts 7, people 7, hero 5, things of the game 4, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_16_131s.png",
+      "note": "{\"t\":133.68329999999668,\"at\":[529,-371],\"hour\":19.98,\"draws\":92,\"k\":231,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":7,\"wanted\":7,\"seen\":[4],\"who\":\"houses 15, shadows 14, goods 13, ground 11, plants 10, sky 8, people 8, hero 5, things of the game 5, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/roam_17_141s.png",
+      "note": "{\"t\":143.18329999999614,\"at\":[487,-393],\"hour\":20.09,\"draws\":75,\"k\":200,\"step\":0,\"riding\":true,\"gait\":3,\"horse\":\"ridden\",\"near\":0,\"town\":7,\"wanted\":7,\"seen\":[48,52,88],\"who\":\"ground 15, houses 15, goods 11, sky 8, plants 5, hero 5, beasts 5, things of the game 4, people 4, his horse 2, ground_shade 1\"}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "roam_01_000s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_02_012s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "roam_03_021s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_04_031s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_05_040s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "roam_06_horse.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "roam_07_drive_ride.png",
+      "cut": [],
+      "off": [
+        "div.hc-bubble \"Out of the way, out of the way!\" [-15,327 239x28]"
+      ],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "roam_08_051s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_09_061s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_10_073s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "roam_11_082s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "roam_12_090s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_13_102s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_14_110s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_15_123s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_16_131s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "roam_17_141s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {},
+  "passed": true,
+  "seconds": 2437
+}
