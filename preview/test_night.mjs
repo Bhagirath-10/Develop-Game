@@ -147,8 +147,9 @@ async function mission() {
     const ctx = await open(`&title=0`); await frames(10); await page.waitForFunction(() => window.__preview.game && window.__preview.game.campaign && window.__preview.game.campaign(), null, { timeout: 200000 });
     await E((x) => window.__preview.game.campaign().jumpToMission(x), id); await frames(10); await E((x) => window.__preview.game.campaign().start(x), id);
     // the stages by the autopilot until the mission's own clock says night; then a player's view of it
-    await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); auto = true; const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name }; });
-    let s; for (let i = 0; i < 120; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle') break; await page.waitForTimeout(1000); }
+    await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); auto = true; const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name, stage: g.runner.ctx && g.runner.ctx.stageId }; });
+    let s; for (let i = 0; i < 420; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle' && (!/night_watch/.test(id) || ['procession', 'cremation_ground'].includes(s.stage))) break;          // (its first stages are in the palace by lamplight, warm and rightly so: the blue night is judged on the way out to the burning ground)
+      await page.waitForTimeout(1000); }
     // (out of a scene's flight over the place: a player's view, the hero in the picture)
     for (let i = 0; i < 60; i++) { await frames(3); const m = await marks(); if (m.head[2] < 1 && m.head[0] > 0 && m.head[0] < W && m.head[1] > 0 && m.foot[1] < H && m.foot[1] - m.head[1] > 40) break; await page.waitForTimeout(1000); }
     await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));

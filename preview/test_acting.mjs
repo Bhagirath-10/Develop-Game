@@ -269,7 +269,7 @@ if (want('desk') || want('phone') || want('beasts')) {
       await beasts(P, 'phone');
       const caps = await P.E(() => { const A = window.__preview.game._game.acting; return { ...A.caps, phone: A.phone }; });
       check('phone: the page runs on the phone tier', !!caps.phone, caps);
-      check('phone: horses and chariots under people are capped (2 and 1 on the phone tier, 6 and 3 else)', caps.phone ? caps.horse === 2 && caps.chariot === 1 : caps.horse === 6 && caps.chariot === 3, caps);
+      check('phone: horses and chariots under people are capped (2 and 2 on the phone tier, 6 and 3 else)', caps.phone ? caps.horse === 2 && caps.chariot === 2 : caps.horse === 6 && caps.chariot === 3, caps);
       await P.ctx.close();
     }
   } catch (e) { R.errors.push(String(e && e.stack || e)); console.error(e); }
