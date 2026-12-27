@@ -941,7 +941,7 @@ export class Tactics {
       if (h.fair && (h.fair.down || (h.fair.on && h.fair.on()))) { this.downInMission = 0; return; }      // a fight without killing gets him up itself (fair_fight.js)
       if (g.runner.state === 'stage' && !g.failInfo) {
         this.downInMission = (this.downInMission || 0) + dt;
-        if (this.downInMission >= 2) { this.downInMission = 0; this.log.push('fell_in_mission ' + g.runner.ctx.def.id); g.runner.failMission('player_down', h.w('t_fell'), true); }
+        if (this.downInMission >= 2) { this.downInMission = 0; this.log.push('fell_in_mission ' + g.runner.ctx.def.id); g.runner.failMission('player_down', h.w('t_fell'), false); }
       }
       return;
     }

@@ -63,7 +63,7 @@ export class Heat {
     b.on('Crime', (e) => this.onCrime(e));
     b.on('NpcHurt', (e) => { const n = this.watchman(e.entityId); if (n) this.crimeOnWatch('strike_guard', n); });
     b.on('NpcDown', (e) => { const n = this.watchman(e.entityId); if (n && !e.fled) this.crimeOnWatch(e.killed ? 'kill_guard' : 'down_guard', n); });
-    b.on('MissionRetry', () => this.reset());
+    for (const k of ['MissionRetry', 'MissionSkipped']) b.on(k, () => this.reset());
     b.on('MissionStarted', () => this.clear(true));
     // a watchman's blow that would drop the hero while he is wanted: seized, not dead (the hero's own block and parry
     // wrap this again in hero.js bridge(), so they come first)

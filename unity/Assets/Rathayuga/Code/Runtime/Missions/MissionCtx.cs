@@ -166,6 +166,34 @@ namespace Rathayuga.Missions
         /// <summary>True once the timer ran out. A timer that never started is not expired.</summary>
         public bool TimerExpired(string name) => name != null && Timers.TryGetValue(name, out MissionTimer t) && t.Expired;
 
+        /// <summary>
+        /// The part is skipped: a clock that runs on into a stage still to come (a fail of it, or of the mission,
+        /// asks for it) has half of its time at least, as after Retry. Run out, it would fail the next stage at once.
+        /// </summary>
+        public void ClocksForSkip()
+        {
+            var named = new HashSet<string>(StringComparer.Ordinal);
+            foreach (FailDef f in Def.GlobalFail) ClocksOf(f.When, named);
+            foreach (StageDef s in Def.Stages)
+            {
+                if (StagesReached.Contains(s.Id)) continue;
+                foreach (FailDef f in s.Fail) ClocksOf(f.When, named);
+            }
+            foreach (string name in named)
+            {
+                if (!Timers.TryGetValue(name, out MissionTimer t) || (!t.Running && !t.Expired)) continue;
+                t.Left = Math.Max(t.Left, t.Seconds / 2);
+                t.Running = true;
+            }
+        }
+
+        private static void ClocksOf(JObject c, HashSet<string> named)
+        {
+            if (c == null) return;
+            if ((string)c["type"] == "timer_expired" && c["timer"] != null) named.Add((string)c["timer"]);
+            if (c["of"] is JArray of) foreach (JToken x in of) ClocksOf(x as JObject, named);
+        }
+
         public void TickTimers(double dt)
         {
             foreach (MissionTimer t in Timers.Values)

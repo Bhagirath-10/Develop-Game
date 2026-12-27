@@ -150,6 +150,13 @@ export class MissionCtx {
   startTimer(n, s) { if (n) this.timers.set(n, { seconds: s, left: s, running: true }); }
   stopTimer(n) { const t = this.timers.get(n); if (t) t.running = false; }
   timerExpired(n) { const t = this.timers.get(n); return !!t && t.left <= 0; }
+  // the part is skipped: a clock that runs on into a part still to come (one of its fails, or one of the mission, asks for it) has half of
+  // its time at least, as after Retry; run out, it would lose him the next part in its first second
+  clocksForSkip() {
+    const named = new Set(), look = (w) => { if (!w) return; if (w.type === 'timer_expired') named.add(w.timer); for (const x of w.of || []) look(x); };
+    for (const s of [this.def.global_fail, ...this.def.stages.filter((x) => !this.stagesReached.has(x.id)).map((x) => x.fail)]) for (const f of s || []) look(f.when);
+    for (const n of named) { const t = this.timers.get(n); if (t && (t.running || t.left <= 0)) { t.left = Math.max(t.left, t.seconds / 2); t.running = true; } }
+  }
   tickTimers(dt) { for (const t of this.timers.values()) { if (!t.running) continue; t.left -= dt; if (t.left <= 0) { t.left = 0; t.running = false; } } }
 
   // hero numbers are journaled so Retry can undo them
@@ -1384,15 +1391,17 @@ export class MissionRunner {
     for (const f of list) {
       const key = prefix + f.id;
       if (!this.ctx.eval(f.when)) { if (this.warnLeft.has(key)) this.hub.hud.showWarning(null); this.warnLeft.delete(key); continue; }
-      if (!f.warn_first) { this.failMission(f.id, this.ctx.text(f.reason), global); return true; }
+      const ever = global && (f.when || {}).type !== 'player_dead';          // (his own death counts like a fail of the stage: after two of them he may skip it)
+      if (!f.warn_first) { this.failMission(f.id, this.ctx.text(f.reason), ever); return true; }
       if (!this.warnLeft.has(key)) { this.warnLeft.set(key, f.warn_seconds ?? 0); this.hub.hud.showWarning(this.ctx.text(f.warn_first), f.warn_seconds ?? 0); continue; }
       const left = this.warnLeft.get(key) - dt;
-      if (left <= 0) { this.failMission(f.id, this.ctx.text(f.reason), global); return true; }
+      if (left <= 0) { this.failMission(f.id, this.ctx.text(f.reason), ever); return true; }
       this.warnLeft.set(key, left); this.hub.hud.showWarning(this.ctx.text(f.warn_first), left);
     }
     return false;
   }
   warnSecondsLeft(id) { return this.warnLeft.get('g:' + id) ?? this.warnLeft.get('s:' + id) ?? -1; }
+  // global: never skipped (somebody he must protect or must not strike, the disguise, leaving); not his own death
   failMission(failId, reason, global) {
     const ctx = this.ctx; if (this.ending) return;          // (he has done it all: the last scene plays)
     this.state = 'failed'; this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
@@ -1424,8 +1433,9 @@ export class MissionRunner {
   }
   skip() {
     if (this.state !== 'failed' || !this.canSkip || !this.ctx) return false;
-    for (const o of this.ctx.stage.objectives || []) this.ctx.doneObjectives.add(o.id);
-    this.state = 'stage'; this.canSkip = false; this.warnLeft.clear();
+    const c = this.ctx; for (const o of c.stage.objectives || []) c.doneObjectives.add(o.id);
+    this.state = 'stage'; this.canSkip = false; this.warnLeft.clear(); c.playerDead = c.lying = false; c.clocksForSkip();
+    this.hub.bus.emit('MissionSkipped', { missionId: c.def.id, stageId: c.stageId });          // (the page gets him up and clears the field: skipped.js)
     this.beginExit(); if (this.queue.idle && !this.lastScene(0)) this.goNext();
     return true;
   }

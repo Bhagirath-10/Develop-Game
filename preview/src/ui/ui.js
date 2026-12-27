@@ -1036,7 +1036,7 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
-    b.on('MissionRetry', () => setTimeout(() => horseBack(g), 400));      // his horse, left far behind, beside him again (saves_safe.js)
+    for (const k of ['MissionRetry', 'MissionSkipped']) b.on(k, () => setTimeout(() => horseBack(g), 400));      // his horse, left far behind, beside him again (saves_safe.js)
     // a big choice is sealed at once (doc 18 CE7); game.js marks it big when it is offered
     let bigNow = false;
     b.on('ChoiceOffered', () => { bigNow = !!g.bigChoice; });
