@@ -40,6 +40,7 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { laid as fireLaid, byFire } from './fire_round.js';          // nobody stands in a camp fire
 import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
@@ -538,7 +539,7 @@ export class Game {
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.root.add(p.obj); this.props.set(id, p); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
@@ -877,7 +878,7 @@ export class Game {
       else if (n.scan && !(n.speed > 0.05)) {
         n.scan.left -= dt; if (n.scan.left <= 0) { n.scan.k++; n.scan.left = n.scan.every; }
         face = this.scanYaw(n);
-      }
+      } else if (n.byFire && !(n.speed > 0.05) && byFire(this, n)) face = yawTo(n.pos, n.byFire.pos);
       if (face !== null) n.yaw = lerpAngle(n.yaw, face, Math.min(1, dt * 4));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw; if (!n.borne && LYING.test(n.model || '')) afloat(n);
       if (n.rig) { n.phase += dt * (n.speed > 0.05 ? 2 + n.speed * 1.2 : 0); this.c.animate(n.rig, n.phase, n.speed / 1.4, n.breath); }

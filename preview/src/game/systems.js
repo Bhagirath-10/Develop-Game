@@ -55,6 +55,7 @@ import { stepDownForFight, holdsOnFoot } from './fight_on_foot.js';      // off 
 import { darken } from './dark.js';
 import { ComingGround } from './coming_ground.js';      // what will stand on a piece of the map that is not in yet
 import { content } from '../ui/content.js';
+import { besideFire } from './fire_round.js';      // nobody walks into a camp fire
 import { wallBetween } from './player/sight.js';      // no blow through a wall (doc 21 C3)
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -1364,7 +1365,7 @@ export class MissionWorld {
     if (n.lead && n.lead.back && this.lookBack(n, hero, dt)) return true;
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, this.paceOf(n, n.lead.speed, hero), n.lead.location);
     const a = n.taskArgs || {};
-    if (n.task === 'walk_to' && a.x_km != null && !(a.location && this.g.runner && notYet(this.g.runner.tracker, a.location))) return this.walkTo(n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km })), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
+    if (n.task === 'walk_to' && a.x_km != null && !(a.location && this.g.runner && notYet(this.g.runner.tracker, a.location))) return this.walkTo(n, besideFire(this.g, n, this.g.onGround(this.g.kmToF0({ x: a.x_km, y: a.y_km }))), dt, this.paceOf(n, a.run ? SPEED.run : SPEED.walk, hero), a.location);
     if (n.task === 'fight_player' && !n.loaded) return true;             // nobody strikes before he can be seen
     if (n.task === 'fight_player') {
       if ((n.comes || n.charges) && this.foesCome.walk(n, hero, dt)) return true;
@@ -1460,7 +1461,7 @@ export class MissionWorld {
   }
   walkTo(n, goal, dt, speed, locationId) {
     const d = flat(n.pos).distanceTo(flat(goal));
-    if (d < 1.0 || this.ways.atEnd(n, goal)) {          // (or as near as a man can stand: the place is a well, a door)
+    if (d < (n.task === 'walk_to' && n.taskArgs && n.taskArgs.near || 1.0) || this.ways.atEnd(n, goal)) {          // (or as near as a man can stand: the place is a well, a door)
       if (!n.arrived || n.arrivedAt !== locationId) { n.arrived = true; n.arrivedAt = locationId; this.g.bus.emit('NpcArrived', { entityId: n.id, locationId: locationId ?? null }); }
       if (n.task === 'walk_to') n.task = null;
       return true;

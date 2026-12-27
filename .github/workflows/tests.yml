@@ -83,6 +83,7 @@ jobs:
           AUDIT_ONLY=side_ AUDIT_STRICT=side_ node audit_walks.mjs
           node test_scene_cast.mjs
           node test_scene_apart.mjs
+          node test_fire_round.mjs
           node test_mappaint.mjs
           node test_roads_ground.mjs
           node test_whole_houses.mjs
