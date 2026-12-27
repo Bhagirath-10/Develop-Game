@@ -31,7 +31,7 @@ const used = new Set(), seven = /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva
 for (const f of fs.readdirSync(M).filter((x) => /^ch.*\.json$/.test(x)).sort()) {
   const d = JSON.parse(fs.readFileSync(path.join(M, f))), who = new Map(); if (!d.stages) continue;
   const spawns = (o, st) => { if (!o || typeof o !== 'object') return; if (o.do === 'spawn_npc' && seven.test(o.npc || '')) { const n = { npcId: o.npc, model: o.model }, h = inHiding(n, d.id), key = `${d.id} ${st} ${o.npc} ${o.model}`;
-      if (h) { hiding++; who.set(o.id, o.npc); } else { const x = OPEN.findIndex((r) => r.test(key)); if (x >= 0) used.add(x); else is(`${key}: his name is hidden, his crown is not`, name(o.npc, { mission: d.id, stage: st, stages: d.stages.map((q) => q.id), talk: null, line: 0 }), null); if (x < 0) is(`${key}: a disguise that the list of models does not know`, /disguise|^kanka|^brihann|^ballava|^granthika|^tantipala|porter|dancer|attendant|sairandhri|_master$/.test(o.model || ''), false); } }
+      if (h) { hiding++; who.set(o.id, o.npc); } else { const x = OPEN.findIndex((r) => r.test(key)); if (x >= 0) used.add(x); else is(`${key}: his name is hidden, his crown is not`, name(o.npc, { mission: d.id, stage: st, stages: d.stages.map((q) => q.id), talk: null, line: 0 }), null); if (x < 0) is(`${key}: a disguise that the list of models does not know`, /disguise|^kanka|^brihann|^ballava|^granthika|^tantipala|porter|dancer|attendant|sairandhri|_master$|^snataka_|deerskin/.test(o.model || ''), false); } }
     for (const v of Object.values(o)) spawns(v, st); };
   for (const s of d.stages) spawns(s, s.id);
   // a weapon that a scene puts into his hand is the act's own, not the one on his back
