@@ -212,7 +212,7 @@
           },
           "target": "obj_karna_chariot",
           "location": "loc_sabha_hall_door",
-          "radius_m": 20,
+          "radius_m": 26,
           "params": {
             "road": ["road_hastina_indraprastha"],
             "passenger": "usher",
