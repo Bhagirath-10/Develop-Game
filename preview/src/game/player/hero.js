@@ -387,8 +387,8 @@ export class HeroControl {
         hold: (K('KeyW') || K('ArrowUp') || (dir && Math.hypot(f, r) > 0.6)), mag: Math.hypot(f, r), turn: kbTurn, dir });
     } else {
       const S = this.manifest.speeds_mps;
-      const lockYaw = this.melee.lock && !this.bow.aiming;
-      if (lockYaw) { const p = this.melee.lock.pos(_a); s.yaw = lerpAngle(s.yaw, Math.atan2(p.x - s.pos.x, p.z - s.pos.z), Math.min(1, dt * 10)); }
+      const faces = this.melee.guardOn || this.melee.lock, lockYaw = faces && !this.bow.aiming;
+      if (lockYaw) { const p = faces.pos(_a); s.yaw = this.melee.guardYaw(s.yaw, lerpAngle(s.yaw, Math.atan2(p.x - s.pos.x, p.z - s.pos.z), Math.min(1, dt * 10)), dt); }
       let cap = g && !s.fast ? g.speedCap(S) : Infinity;
       if (this.melee.attack || this.melee.blocking) cap = Math.min(cap, 1.0);
       if (this.weapons.shieldOn && this.melee.blocking) cap = Math.min(cap, S.walk * 0.6);
@@ -483,7 +483,7 @@ export class HeroControl {
       if (P('p:7') && ctx === 'melee') mel.heavy();
       if (P('t:heavy')) { mel.log.push('heavy_tap'); mel.queued = false; if (mel.canAct()) mel.heavy(); else mel.queuedHeavy = true; }      // Tap, not hold: a double tap of Strike (controls.js)
       if (ctx === 'melee') {
-        mel.setBlock(D('m:2') || D('p:4') || D('t:block'));
+        mel.setBlock(D('m:2') || D('p:4') || D('t:block')); mel.guardTurn(inp.device === 'touch' && !!mel.lock && !!aimAssist());
         if (P('k:Space') || P('p:1') || P('t:dodge') || this.ui.swipe) { const dir = Math.hypot(f, r) > 0.2 ? this.moveDir(f, r) : (this.ui.swipe ? this.ui.swipeDir() : V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw))); mel.startDodge(dir); }
         if ((P('k:KeyF') && kickMode) || (P('p:3') && kickMode) || P('t:kick')) mel.kick();
       } else mel.setBlock(false);
