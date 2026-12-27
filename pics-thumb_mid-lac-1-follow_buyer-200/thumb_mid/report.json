@@ -1,0 +1,403 @@
+{
+  "started": "2026-12-27T06:19:35.129Z",
+  "checks": [
+    {
+      "name": "lac: by the thumb as far as follow_buyer",
+      "ok": true,
+      "detail": {
+        "s": 103,
+        "lost": 0
+      }
+    },
+    {
+      "name": "lac: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/lac_01_lac_watch_brief_0.png",
+      "note": "Hear Sumukha, Vidura's steward.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_02_lac_to_market_0.png",
+      "note": "Go to the market lane with your comb box. · 332 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_03_lac_to_market_4s.png",
+      "note": "Go to the market lane with your comb box. · 93 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_04_lac_meet_seller_0.png",
+      "note": "Find the lac seller's empty stall. · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_05_lac_meet_seller_4s.png",
+      "note": "Find the lac seller's empty stall. · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_06_lac_ask_seller_0.png",
+      "note": "Ask her who bought all her lac.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_07_lac_ask_seller_4s.png",
+      "note": "Ask her who bought all her lac.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_08_lac_choice.png",
+      "note": "(Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggle is a strange buyer. | (Give her a nishka for her loss.) Who bought it, sister?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_09_lac_follow_0.png",
+      "note": "Follow the trail (6). · 52 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/lac_10_lac_follow_4s.png",
+      "note": "Follow the trail (6). · 52 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "lac_01_lac_watch_brief_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "lac_02_lac_to_market_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_03_lac_to_market_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_04_lac_meet_seller_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_05_lac_meet_seller_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "lac_06_lac_ask_seller_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "lac_07_lac_ask_seller_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "lac_08_lac_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "24 words: (Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggl"
+      ],
+      "n": 6
+    },
+    {
+      "file": "lac_09_lac_follow_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "lac_10_lac_follow_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "lac": {
+      "goals": [
+        {
+          "id": "watch_brief",
+          "stage": "brief",
+          "first": {
+            "says": "Hear Sumukha, Vidura's steward.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "to_market",
+          "stage": "market",
+          "first": {
+            "says": "Go to the market lane with your comb box. · 332 m",
+            "hint": "Walk openly. A sairandhri is welcome everywhere.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the market lane with your comb box. · 93 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.0953125,
+            "y": 9.2796875
+          },
+          "wall": 0,
+          "lastD": 30.370624023766666,
+          "s": 27
+        },
+        {
+          "id": "meet_seller",
+          "stage": "market",
+          "first": {
+            "says": "Find the lac seller's empty stall. · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Find the lac seller's empty stall. · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture",
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 7.730434386308279,
+          "s": 10
+        },
+        {
+          "id": "ask_seller",
+          "stage": "market",
+          "first": {
+            "says": "Ask her who bought all her lac.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Lac seller",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "four": {
+            "says": "Ask her who bought all her lac.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Lac seller",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Talk: Lac seller"
+          ],
+          "s": 19
+        },
+        {
+          "id": "follow",
+          "stage": "follow_buyer",
+          "first": {
+            "says": "Follow the trail (6). · 52 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Follow the trail (6). · 52 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "(Sit by her and comb out her hair while she talks.) Who was he? A buyer who does not haggle is a strange buyer."
+      ],
+      "games": [],
+      "seen": {
+        "brief/watch_brief": {
+          "shown": 0
+        },
+        "market/to_market": {
+          "shown": 30,
+          "done": 57.3
+        },
+        "market/meet_seller": {
+          "shown": 15.1,
+          "done": 67.9
+        },
+        "market/ask_seller": {
+          "shown": 20.1
+        },
+        "follow_buyer/follow": {
+          "shown": 12.2
+        }
+      },
+      "s": 103
+    }
+  },
+  "passed": true,
+  "seconds": 1119
+}
