@@ -26,7 +26,7 @@ namespace Rathayuga.Tests.Robot
             sb.AppendLine("(Dharma set to the lowest `dharma_at_most` value of the file, replies that only low Dharma offers taken).");
             sb.AppendLine("The `loc_` places are laid out on a 12 m grid.");
             sb.AppendLine();
-            sb.AppendLine("Result of a mission: **exception** if any play threw (the only thing that fails the test), else **stuck** if");
+            sb.AppendLine("Result of a mission: **exception** if any play threw (always fails the test; stuck and failed do too, unless listed with a reason in MissionRobotTests.cs), else **stuck** if");
             sb.AppendLine("any play got stuck, else **passed** if any play passed (a reply may fail a mission on purpose), else **failed**.");
             sb.AppendLine();
             sb.AppendLine("## Summary");
