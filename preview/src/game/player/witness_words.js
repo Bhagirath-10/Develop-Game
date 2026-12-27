@@ -13,17 +13,17 @@ export const WIT_WORDS = {
     scare: 'Scare him off',
     let_go: 'Let him go',
     paid: 'He takes it. He saw nothing.',
-    scared: 'He runs home. He will not tell.',
+    scared: 'He runs home. He keeps quiet.',
     stopped: 'He will not tell now.',
     told: 'He told the guards!',
-    told_gone: 'He told the guards. They search there.',
+    told_gone: 'Told! The guards search there.',
     conch: 'A guard blows the conch!',
     unseen: 'No one saw',
     blip: 'Witness', post: 'Watch post',
     plead: ['Please, let me go!', 'I saw nothing!'],
   },
   hi: {
-    runs: 'एक गवाह प्रहरियों के पास भागा!',
+    runs: 'एक साक्षी प्रहरियों की ओर भागा!',
     hint: 'पहुँचने से पहले उसे पकड़ो',
     shout: ['प्रहरी! प्रहरी!', 'बचाओ! मैंने देखा!', 'चौकी चलो!'],
     caught: 'तुमने उसे पकड़ लिया।',
@@ -37,7 +37,7 @@ export const WIT_WORDS = {
     told_gone: 'उसने बता दिया। प्रहरी वहाँ ढूँढते हैं।',
     conch: 'प्रहरी ने शंख फूँका!',
     unseen: 'किसी ने नहीं देखा',
-    blip: 'गवाह', post: 'चौकी',
+    blip: 'साक्षी', post: 'चौकी',
     plead: ['छोड़ दो मुझे!', 'मैंने कुछ नहीं देखा!'],
   },
 };
@@ -49,5 +49,5 @@ export const ww = (lang, k, n) => {
 
 // the Dharma feed's reasons (hero.addDharma(n, why) looks up why_<why>)
 const add = (o, k, v) => { if (o && !(k in o)) o[k] = v; };
-add(W.en, 'why_paid_a_witness', 'you paid a witness'); add(W.hi, 'why_paid_a_witness', 'तुमने गवाह को पैसे दिए');
-add(W.en, 'why_scared_a_witness', 'you scared a witness'); add(W.hi, 'why_scared_a_witness', 'तुमने गवाह को डराया');
+add(W.en, 'why_paid_a_witness', 'you paid a witness'); add(W.hi, 'why_paid_a_witness', 'साक्षी को धन दिया');
+add(W.en, 'why_scared_a_witness', 'you scared a witness'); add(W.hi, 'why_scared_a_witness', 'साक्षी को डराया');
