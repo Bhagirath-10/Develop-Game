@@ -1,0 +1,29 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "economy",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "jobs",
+   "file": "test_jobs.mjs",
+   "env": {}
+  },
+  {
+   "name": "tales",
+   "file": "test_tales.mjs",
+   "env": {}
+  },
+  {
+   "name": "hs_gopa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_job_gopa:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500"
+   }
+  }
+ ]
+}

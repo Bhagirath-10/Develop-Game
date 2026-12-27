@@ -85,11 +85,17 @@ try {
   s = await until('at midday he is in the market lane', T, (x) => x.spot === 'loc_market_lane');
   await tales('goTo');
   s = await until('found at the market lane', T, (x) => x.person && x.offered);
+  // (a stall of the full town may leave him at the very edge of the talk, 3.2 m: one step nearer, as a player goes)
+  await E(() => { const g = window.__preview.game._game, p = g.tales.person.pos, h = g.heroF0(), d = Math.hypot(h.x - p.x, h.z - p.z); if (d > 2.4) g.placeHero(g.onGround(h.clone().lerp(p, 1 - 2.2 / d)), Math.atan2(p.x - h.x, p.z - h.z)); }); await frames(3);
+  s = await until('he can still be heard from there', T, (x) => x.person && x.offered);
 
   // ---------------------------------------------------------------- a tale told by E, line by line
   step('a tale');
   const wp0 = await waypoint();
-  await key('KeyE');
+  // (who stands where when he presses E: said with the check, so a miss names its cause)
+  const near = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(), t = g.tales, c = g.c.heroControls, d = (p) => +Math.hypot(p.x - h.x, p.z - h.z).toFixed(1); return { hero: [+h.x.toFixed(1), +h.y.toFixed(1), +h.z.toFixed(1)], suta: t.person && [+t.person.pos.x.toFixed(1), +t.person.pos.y.toFixed(1), +t.person.pos.z.toFixed(1)], d: t.person && d(t.person.pos), round: t.person && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const p = g.sceneOf(t.person.pos), V = p.constructor, f = new V(Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)); for (let l = 0.5; l <= 3; l += 0.5) if (g.c.wallAhead(p, f, l)) return l; return 9; }), stalls: g.economy && g.economy.stalls.map((x) => x.pos && d(x.pos)), town: t.spot && t.spot.town, blocked: t.blocked(), enc: !!(g.encounters && g.encounters.active), job: !!(g.jobs && g.jobs.offered), trig: !!g.triggers.offered, menu: !!(c && c.social && c.social.menu), ctx: c && c.ctx, mode: window.__preview.ui.mode(), prompt: (document.querySelector('.g-prompt') || {}).textContent, people: [...g.npcs.values()].filter((n) => n.pos && d(n.pos) < 5).map((n) => [n.npcId || n.id, d(n.pos)]) }; });
+  const n0 = await near();
+  await key('KeyE'); console.log('  E: ' + JSON.stringify({ before: n0, after: await near() }).slice(0, 1800));
   s = await until('the tale starts on E', T, (x) => !!x.telling && !!x.subtitle);
   check('the first tale is Nala\'s', s.telling.tale === 'nala', s.telling);
   const seen = [];
