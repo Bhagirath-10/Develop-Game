@@ -1,0 +1,15 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-lac-1-storehouse-loc_royal",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "lac",
+    "CITY": "1",
+    "THUMB_FROM": "storehouse:loc_royal_storehouse",
+    "THUMB_MAX": "240"
+   }
+  }
+ ]
+}

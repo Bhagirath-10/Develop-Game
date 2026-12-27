@@ -47,6 +47,33 @@
           "description": "Ground in metres round this place that the world builder keeps free of houses, for a hand-made set piece.",
           "type": "number", "minimum": 0, "maximum": 300
         },
+        "trodden_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "So many metres round it the ground is trodden bare: no grass, no bushes (green_place.js)."
+        },
+        "in_water": {
+          "description": "The place lies in the river and stays under water: the drawn land makes no dry spot for it (preview/src/land/height.js).",
+          "type": "boolean"
+        },
+        "set": {
+          "description": "The set piece that stands here (preview/src/game/scene_places.js SETS), built when the player is near.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "set_turn": {
+          "description": "A quarter turn of the set piece, in degrees (90, 180, 270): its door looks south without it, east with 90.",
+          "enum": [90, 180, 270]
+        },
+        "spot": {
+          "description": "true: a place for one person (a seat at the dice mat); the first who is put here stands exactly on it, not in the ring round it.",
+          "type": "boolean"
+        },
+        "people": {
+          "description": "true: a spot where a mission sets its people down, named for them or for what they stand beside. It is no landmark: the clues on the way do not name it (preview/src/game/guide.js).",
+          "type": "boolean"
+        },
         "offset_m": {
           "description": "[east, north] in metres from the anchor's pos_km. Height comes from the terrain.",
           "type": "array",
