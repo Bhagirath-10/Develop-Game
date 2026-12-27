@@ -352,7 +352,7 @@
           },
           "params": {
             "after": "torches",
-            "seconds": 50
+            "seconds": 26
           }
         }
       ],

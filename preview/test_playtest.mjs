@@ -109,6 +109,7 @@ async function run(name, opts, query) {
   if (name === 'desktop') {
     const start = await E(() => { const s = window.__preview.state(); return { x: s.x_km, y: s.y_km }; });
     const samples = [];
+    console.log('INFO the walk begins', JSON.stringify(await E(() => { const g = window.__preview.game._game, n = g.npcs.get('npc_o_armoury_master'), h = g.heroF0(); return { apart: +Math.hypot(n.pos.x - h.x, n.pos.z - h.z).toFixed(1), task: n.task, trail: g.trail.length, at: n.trailAt }; })));
     await page.keyboard.down('KeyW');
     for (let i = 0; i < 400 && samples.length < 6; i++) {
       await frames(2);
@@ -130,7 +131,9 @@ async function run(name, opts, query) {
     await page.keyboard.up('KeyW');
     const inView = samples.filter((s) => s.between && s.off < 0.7);
     check('walk and talk: the armoury master is not between the camera and the hero while the hero walks', samples.length >= 4 && inView.length === 0, samples);
-    check('walk and talk: he keeps up (within 3 m of the hero)', samples.length >= 4 && samples.every((s) => s.toHero < 3), samples.map((s) => s.toHero));
+    // (he begins some 6 m off, where the scene before left him, and has caught up by the hero's seventh metre)
+    const later = samples.filter((s) => s.moved > 7);
+    check('walk and talk: he catches up and keeps up (within 3 m of the hero)', later.length >= 3 && later.every((s) => s.toHero < 3), samples.map((s) => [s.moved, s.toHero]));
 
     // pause and back (Esc), as a player checks the menu
     await page.keyboard.press('Escape'); await sleep(800);

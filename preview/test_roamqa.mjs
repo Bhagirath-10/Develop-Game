@@ -274,6 +274,12 @@ async function partMinigame() {
   const started = await E(async () => { const C = window.__preview.game.campaign(); const ok = await C.start('side_courier_palace'); return ok; });
   const end = Date.now() + 120000 * SLOW; let mg = null;
   while (Date.now() < end) { mg = await E(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), options: m.options.slice(), text: el.textContent } : null; }); if (mg) break; await frames(2); }
+  // (first he hears it: the words stand there to be read, with one button; then he says them back)
+  const heard = mg && mg.text; if (await E(() => window.__preview.game._game.sys.mg?.learn)) {
+    check('the palace courier: first the message is there to be read', /twenty boats/i.test(heard) && !/preview|_|undefined/.test(heard), heard); await page.click('.g-minigame button');
+    const end2 = Date.now() + 60000 * SLOW; while (Date.now() < end2 && await E(() => !!window.__preview.game._game.sys.mg?.learn)) await frames(2);
+    mg = await E(() => { const m = window.__preview.game._game.sys.mg, el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), options: m.options.slice(), text: el.textContent } : null; });
+  }
   const gaps = await E(() => Object.keys(window.__preview.game.gaps().systems || {}).filter((k) => /recite/.test(k)));
   const name = await E(() => window.__preview.game._game.hud.name('npc_s_old_chamberlain'));
   check('the palace courier: the words to say back are the chamberlain\'s message (not placeholder words), shown plainly',

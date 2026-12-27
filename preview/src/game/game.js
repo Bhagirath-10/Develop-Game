@@ -968,14 +968,15 @@ export class Game {
       const side = flat(n.pos).sub(flat(hero)).dot(right) >= 0 ? 1 : -1;
       const slot = this.onGround(hero.clone().addScaledVector(right, 1.3 * side).addScaledVector(fwd, -0.4));
       const gap = flat(slot).distanceTo(flat(n.pos));
-      if (gap > 0.05) this.moveToward(n, slot, dt, Math.min(3.2, sp * (gap > 0.6 ? 1.5 : 1.05)));
+      if (gap > 0.05) this.moveToward(n, slot, dt, gap > 0.6 ? sp + Math.min(1.9, 0.5 + gap * 0.5) : sp * 1.05);
       if (!n.blocked) { n.trailAt = Math.max(n.trailAt ?? 0, this.trail.length - 2); return; }
     }
     if (d < 2.4) return;
     while ((n.trailAt ?? 0) < this.trail.length - 1) {
       const next = this.trail[n.trailAt + 1];
       if (flat(next).distanceTo(flat(hero)) < 2.0) break;
-      if (this.moveToward(n, next, dt, this.state.speed > 1.6 ? 2.2 : 1.45)) n.trailAt++; else break;
+      // (who is left behind hurries: at his own walk he never came up with a hero who walks with the bows, and told his story from 9 m behind)
+      if (this.moveToward(n, next, dt, Math.max(sp > 1.6 ? 2.2 : 1.45, d > 3 ? sp + Math.min(2.2, (d - 2) * 0.6) : 0))) n.trailAt++; else break;
     }
   }
   walkPath(n, dt) { if (this.moveToward(n, n.path[0], dt)) n.path.shift(); }

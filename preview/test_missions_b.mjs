@@ -181,7 +181,9 @@ async function partDesktop() {
       const s0 = await start(id, sid);
       if (!s0.ok || !s0.entered) { bad.push(`${sid}: not entered ${JSON.stringify(s0)}`); continue; }
       await P.frames(3);
-      const inf = await stageInfo(E, sid);
+      let inf = await stageInfo(E, sid);
+      // (some stages dim the picture first and set their people out after it: half a second of the game, long on a slow machine)
+      for (const end = Date.now() + 20000 * SLOW; inf && inf.stage === sid && inf.missing.length && Date.now() < end;) { await P.frames(3); inf = await stageInfo(E, sid); }
       nStages++;
       if (!inf) {          // the stage ended the mission at once (its last chase, entered without the one before): passed is fine
         const r = await M(); if (!r.passed) bad.push(`${sid}: the mission ended (${r.failId})`); continue;

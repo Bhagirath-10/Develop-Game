@@ -237,8 +237,8 @@ for (const [tag, dir] of sites) {
         let id = P.check(true);
         // (one came already in this run: the latest, as if it came now)
         if (!id && P.st.got.length) { const r = P.st.got[P.st.got.length - 1]; r.read = false; id = r.id; window.__preview.game._game.bus.emit('PatraLetter', { id, from: P.view(r).from }); }
-        await new Promise((r) => setTimeout(r, 300));
-        const st = window.__preview.feel.state();
+        // (it waits until no card is up and nobody speaks: feel.js callFree.  The card of the job just won still stood there)
+        const until = performance.now() + 60000; let st; do { await new Promise((r) => setTimeout(r, 100)); st = window.__preview.feel.state(); } while (!st.call && performance.now() < until);
         return { id, call: st.call, n: st.n.call };
       });
       check(`${tier}: a letter while riding comes as a call`, !!call.id && call.n === 1 && call.call && call.call.id === call.id && call.call.page.length > 0, call);
