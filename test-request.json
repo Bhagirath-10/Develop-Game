@@ -1,0 +1,16 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "thumb_mid-summons-angry_road-7-24-9-",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "summons",
+    "THUMB_FROM": "angry_road:7.24,9.12",
+    "THUMB_FIGHT": "1",
+    "THUMB_BLOWS": "1",
+    "THUMB_READY": "1.2"
+   }
+  }
+ ]
+}
