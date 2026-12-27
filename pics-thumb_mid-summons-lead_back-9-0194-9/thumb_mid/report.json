@@ -1,0 +1,322 @@
+{
+  "started": "2026-12-27T06:33:54.158Z",
+  "checks": [
+    {
+      "name": "summons: by the thumb as far as the_last_throw",
+      "ok": false,
+      "detail": {
+        "s": 307,
+        "lost": 0,
+        "stuck": {
+          "stage": "lead_back",
+          "goal": "lead_column",
+          "says": "Drive ahead of the Pandavas' chariots back to the hall. · 74 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "summons: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/summons_01_summons_lead_column_0.png",
+      "note": "Drive ahead of the Pandavas' chariots back to the hall. · 77 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_02_summons_lead_column_4s.png",
+      "note": "Drive ahead of the Pandavas' chariots back to the hall. · 77 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_03_drive_lead_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_04_stands_lead_column_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_05_stands_lead_column_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_06_stands_lead_column_3.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_07_stands_lead_column_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_08_stands_lead_column_5.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_09_summons_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "summons_01_summons_lead_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "summons_02_summons_lead_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_03_drive_lead_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_04_stands_lead_column_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_05_stands_lead_column_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_06_stands_lead_column_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_07_stands_lead_column_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "summons_08_stands_lead_column_5.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_09_summons_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "summons": {
+      "goals": [
+        {
+          "id": "lead_column",
+          "stage": "lead_back",
+          "first": {
+            "says": "Drive ahead of the Pandavas' chariots back to the hall. · 77 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive ahead of the Pandavas' chariots back to the hall. · 77 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "v": 1.1,
+          "stuck": 0,
+          "round": 23,
+          "s": 297
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "lead_back/lead_column": {
+          "shown": 298.2
+        }
+      },
+      "stuck": {
+        "stage": "lead_back",
+        "goal": "lead_column",
+        "says": "Drive ahead of the Pandavas' chariots back to the hall. · 74 m",
+        "why": "time"
+      },
+      "s": 307
+    }
+  },
+  "passed": false,
+  "seconds": 6186
+}
