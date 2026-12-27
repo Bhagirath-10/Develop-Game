@@ -18,11 +18,12 @@ import { inPicture } from './comings.js';
 
 const LOOK_S = 0.55, STUCK_S = 5, ASIDE_S = 1.2, FAIL_S = 6, NEAR_M = 0.8;
 const BUDGET_MS = 1.5, BUDGET_TEST_MS = 12;
+const BROOK_M = 6, LEAD_S = 45, LEAD_M = 5;          // so wide a strip of deep water is waded; one who leads and is not 5 m nearer to his place in 45 s is moved on
 const LOOK_M = 30;                    // so far a level look over a tile's ground is trusted
 const SHOULDER = 0.3;                 // a felt way has this much room to both sides (m)
 const AFLOAT = /boat|raft|ferry|dugout|barge|canoe|float/i;          // things that go on the water: their way is the water
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const _a = new THREE.Vector3(), _d = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Ways {
   constructor(g) {
@@ -142,13 +143,20 @@ export class Ways {
     if (!prop && s < 1.5 && !swims && g.world.heightAt(g.sceneOf(n.pos), false) !== null) {
       g.moveToward(n, to, dt, speed);
       if (this.bars({ x, y, z }, n.pos)) { n.pos.set(x, y, z); n.speed = 0; }
-      if (Math.hypot(n.pos.x - x, n.pos.z - z) < s * 0.2) { w.held = (w.held || 0) + dt; if (w.held > 1.5 && this.clear({ x, y, z }, to, 0.1)) { this.put(n, to, false, speed, dx, dz); this.counts.held++; } } else w.held = 0;      // (a man or a trunk in the way for long: past him; never a wall)
+      if (Math.hypot(n.pos.x - x, n.pos.z - z) < s * 0.2) { w.held = (w.held || 0) + dt; if (w.held > 1.5 && (this.clear({ x, y, z }, to, 0.1) || this.brook(n, to, dx, dz))) { this.put(n, to, false, speed, dx, dz); this.counts.held++; } } else w.held = 0;      // (a man or a trunk in the way for long: past him; never a wall)
     } else {
       // a thing, a big step, a swimmer: in pieces, each looked at
       const k = Math.ceil(s / 0.5); let px = x, pz = z; for (let i = 1; i <= k; i++) { const q = { x: x + dx * s * i / k, y, z: z + dz * s * i / k }; if (!this.clear({ x: px, y, z: pz }, q, 0.1, swims)) break; px = q.x; pz = q.z; }
-      if (px !== x || pz !== z) this.put(n, new THREE.Vector3(px, y, pz), swims, speed, dx, dz); else n.speed = 0;
+      if (px !== x || pz !== z) this.put(n, new THREE.Vector3(px, y, pz), swims, speed, dx, dz), w.held = 0; else { n.speed = 0; w.held = (w.held || 0) + dt; if (!swims && w.held > 1.5 && this.brook(n, to, dx, dz)) this.put(n, to, false, speed, dx, dz); }
     }
     w.px = n.pos.x; w.pz = n.pos.z; this.headway(n, dt, speed, goal); return true;
+  }
+  // the next step (to) goes into a strip of deep water the long look has missed (it looks every 4 m): he wades through it if there is
+  // ground to stand on again within BROOK_M straight on, and no wall; the watch and foes do not (dry).  Bhima's chariot stood for ten
+  // minutes before two metres of it, "straight on" said the look and "no" said every step
+  brook(n, to, dx, dz) {
+    if (this.dry(n) || !this.clear(n.pos, to, 0.1, true)) return false; const g = this.g, wet = (m) => { const p = _b.set(n.pos.x + dx * m, 0, n.pos.z + dz * m), k = this.km(p), h = g.world.heightAt(g.sceneOf(p.clone()), false); return this.walls.wet(k.x, k.y) || (h !== null && h < DEEP_Y); };
+    let on = false; for (let m = 0.1; m <= BROOK_M; m += 0.2) { const w = wet(m); if (on && !w) return true; on = on || w; } return false;
   }
   // his way is still being looked for (a slow phone: seconds): he turns to where he will go and walks on that way while it
   // is open.  (He stood and stared at the player beside him: Kanaka, who is followed unseen, had seen him in 1.5 s)
@@ -160,10 +168,18 @@ export class Ways {
   put(n, to, swims, speed, dx, dz) { const g = this.g, sys = g.sys, at = g.onGround(to); sys.moveThing(n, (swims || n.escort) && !sys.isProp(n) && sys.afloat ? sys.afloat(at) : at); n.speed = speed; n.walkDir = new THREE.Vector3(dx, 0, dz); }
   inWater(p) { const k = this.km(p); if (p.y < DEEP_Y) return true; return this.walls.wet(k.x, k.y); }
   headway(n, dt, speed, goal) {
+    if (n.lead && speed >= 0.3 && this.leads(n, dt, goal)) return;
     const w = n.way, A = w.anchor; if (!A || d2(A, n.pos) > 1.2) { w.anchor = { x: n.pos.x, z: n.pos.z, t: 0, k: 0 }; return; } if (speed < 0.3) return; A.t += dt;
     if (A.t > STUCK_S && A.k === 0) { A.k = 1; w.path = null; w.straight = false; w.none = false; if (!w.asked) this.ask(n, n.pos, goal, w.swim); }
     else if (A.t > STUCK_S + 2 && A.k === 1) { A.k = 2; this.aside(n, goal); }
     else if (A.t > STUCK_S + 5) { if (!this.moveOn(n, goal)) { A.t = STUCK_S - 2; A.k = 0; } }
+  }
+  // the last guard for one whom the player follows and whose arrival ends the goal: whatever holds him, he is set some metres on along his
+  // own way, to a free spot (the steps aside above begin the count of STUCK_S anew each time)
+  leads(n, dt, goal) {
+    const L = n.lead, d = d2(n.pos, goal); if (L.near === undefined || d < L.near - LEAD_M) { L.near = d; L.still = 0; return false; } L.still += dt; if (L.still < LEAD_S) return false; L.still = LEAD_S - 10;
+    const w = n.way, hw = this.g.sys.headway; if (!w || !hw) return false; const had = w.swim; w.swim = true; const at = hw.spot(n, goal, 0); w.swim = had; if (!at) return false;
+    this.put(n, at, false, 0, 0, 1); n.way = null; this.counts.led = (this.counts.led || 0) + 1; return true;
   }
   aside(n, goal) {
     const w = n.way, a0 = Math.atan2(goal.x - n.pos.x, goal.z - n.pos.z), left = Math.random() < 0.5 ? 1 : -1;
