@@ -1,0 +1,202 @@
+{
+ "started": "2026-12-27T04:02:06.709Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch11_the_kings_regret/roof_chase, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_the_kings_regret",
+      "stage": "roof_chase",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       82
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "balance ch08_the_elephant_king/hold_the_line, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch08_the_elephant_king",
+      "stage": "hold_the_line",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch08_the_western_march/the_gate_fight, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch08_the_western_march",
+      "stage": "the_gate_fight",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       92
+      ],
+      "median": 92
+     }
+    },
+    {
+     "name": "balance ch07_prep_hill_paths/leopard, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_prep_hill_paths",
+      "stage": "leopard",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch03_march_of_the_levy/signal_seen, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch03_march_of_the_levy",
+      "stage": "signal_seen",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       92
+      ],
+      "median": 92
+     }
+    },
+    {
+     "name": "balance ch01_ekalavya/the_boar, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch01_ekalavya",
+      "stage": "the_boar",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "balance ch11_kirmiras_road_p/hold_the_carts, normal: 1 of 1 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch11_kirmiras_road_p",
+      "stage": "hold_the_carts",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 1,
+      "lows": [
+       64
+      ],
+      "median": 64
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch11_the_kings_regret/roof_chase": {
+     "mission": "ch11_the_kings_regret",
+     "stage": "roof_chase",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      82
+     ],
+     "median": 82
+    },
+    "ch08_the_elephant_king/hold_the_line": {
+     "mission": "ch08_the_elephant_king",
+     "stage": "hold_the_line",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch08_the_western_march/the_gate_fight": {
+     "mission": "ch08_the_western_march",
+     "stage": "the_gate_fight",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      92
+     ],
+     "median": 92
+    },
+    "ch07_prep_hill_paths/leopard": {
+     "mission": "ch07_prep_hill_paths",
+     "stage": "leopard",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch03_march_of_the_levy/signal_seen": {
+     "mission": "ch03_march_of_the_levy",
+     "stage": "signal_seen",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      92
+     ],
+     "median": 92
+    },
+    "ch01_ekalavya/the_boar": {
+     "mission": "ch01_ekalavya",
+     "stage": "the_boar",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      100
+     ],
+     "median": 100
+    },
+    "ch11_kirmiras_road_p/hold_the_carts": {
+     "mission": "ch11_kirmiras_road_p",
+     "stage": "hold_the_carts",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 1,
+     "lows": [
+      64
+     ],
+     "median": 64
+    }
+   }
+  }
+ },
+ "passed": true
+}
