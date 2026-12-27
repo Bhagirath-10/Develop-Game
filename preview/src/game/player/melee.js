@@ -12,6 +12,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 export const DODGE = { dur: 0.38, iframes: 0.22, dist: 2.6, bala: 15 };
+const GUARD = { reach: 3, arm: ['windup', 'strike'], turn: 14 };          // whom a held Block turns to on the phone (guardTurn), and how fast (radians a second)
 export const BLOCK = { cut: 0.2, shieldCut: 0.15, parry: 0.25, stagger: 1.0, counter: 0.8, counterX: 1.5 };
 const HEAVY_WIND = 0.6;
 
@@ -20,7 +21,7 @@ export class Melee {
     this.h = h;
     this.attack = null;           // { kind: light|heavy|kick, move, t, dur, hitAt, done, weapon }
     this.combo = 0; this.comboT = 0;
-    this.blocking = false; this.blockT0 = -9; this.counterUntil = 0;
+    this.blocking = false; this.guardOn = null; this.guardT = -9; this.blockT0 = -9; this.counterUntil = 0;
     this.dodge = null;            // { t, dir }
     this.charge = 0;              // heavy wind-up (s)
     this.lock = null;             // an Actor
@@ -133,8 +134,19 @@ export class Melee {
   }
   setBlock(on) {
     if (on && !this.blocking) this.blockT0 = this.now();
-    this.blocking = on && !this.dodge;
+    this.blocking = on && !this.dodge; if (!this.blocking) this.guardOn = null;
   }
+  // the phone, Block held, two or more men about: he turns to the nearest one within reach who lifts his arm at him, also to one at his side or
+  // behind him, and stays on that one until the blow has fallen.  The ring, which the game itself sets on one man, stays where it is, and he
+  // turns back to it when nobody lifts his arm (the men who walked round him struck past every block: 15 of 35)
+  guardTurn() {
+    if (!this.blocking) return; const all = this.foes().filter((a) => !a.down && !a.gone && a.kind === 'mission' && a.ref.tac), at = flat(this.h.state.pos), far = (a) => flat(a.pos(_a)).distanceTo(at);
+    if (this.guardOn) this.guardT = this.now();
+    const blow = (a) => GUARD.arm.includes(a.ref.tac.state) && far(a) < GUARD.reach; if (this.guardOn && all.some((a) => a.id === this.guardOn.id) && blow(this.guardOn)) return;
+    this.guardOn = (all.length > 1 && all.filter(blow).sort((a, b) => far(a) - far(b))[0]) || null;
+  }
+  // that turn and the one back are quick but to be seen: half round in a quarter of a second, not in one picture of a slow phone
+  guardYaw(from, to, dt) { if (!this.guardOn && this.now() - this.guardT > 0.6) return to; const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)), most = GUARD.turn * dt; return Math.abs(d) > most ? from + Math.sign(d) * most : to; }
   iframes() { return this.dodge && this.dodge.t < DODGE.iframes; }
 
   // ---- a blow aimed at the hero (by a practice partner, or a mission foe through systems.hurtHero): returns the damage.
