@@ -1,0 +1,106 @@
+{
+ "q": "phone",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "mission ch12_the_night_watch: its own clock says night and the night is shown",
+   "ok": true,
+   "detail": {
+    "hour": 1,
+    "state": "stage",
+    "light": "night",
+    "stage": "procession",
+    "now": "night"
+   }
+  },
+  {
+   "name": "mission ch12_the_night_watch: the dark of the moon: no moon",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "mission ch12_the_night_watch: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 48.6,
+    "dark": 0.001,
+    "hot": 0.0002,
+    "rgb": [
+     31.2,
+     51.4,
+     72.3
+    ],
+    "hero": 33.5,
+    "heroSpread": 20,
+    "beside": 54.2,
+    "ground": 60.8
+   }
+  },
+  {
+   "name": "mission ch12_the_night_watch: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    31.2,
+    51.4,
+    72.3
+   ]
+  },
+  {
+   "name": "mission ch12_the_night_watch: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 60.8
+  },
+  {
+   "name": "mission ch12_the_night_watch: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 33.5,
+    "spread": 20,
+    "beside": 54.2
+   }
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "mission_ch12_the_night_watch": {
+   "mean": 48.6,
+   "dark": 0.001,
+   "hot": 0.0002,
+   "rgb": [
+    31.2,
+    51.4,
+    72.3
+   ],
+   "hero": 33.5,
+   "heroSpread": 20,
+   "beside": 54.2,
+   "ground": 60.8,
+   "light": {
+    "name": "night",
+    "hour": 1,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 5,
+     "live": 3,
+     "ms": 0.109,
+     "todo": false
+    }
+   }
+  }
+ }
+}
