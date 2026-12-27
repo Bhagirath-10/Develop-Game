@@ -1,0 +1,609 @@
+{
+  "started": "2026-12-27T10:34:44.990Z",
+  "checks": [
+    {
+      "name": "page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the defaults: aim assist High, the Access settings off",
+      "ok": true,
+      "detail": {
+        "language": "en",
+        "subtitles": "on",
+        "subtitle_size": "M",
+        "subtitle_bg_opacity": 60,
+        "speaker_names": true,
+        "quality": "auto",
+        "hud_scale": 100,
+        "camera_shake": 100,
+        "invert_look": false,
+        "mount_camera": "on",
+        "touch_button_opacity": 60,
+        "touch_button_scale": 100,
+        "hud_mode": "classic",
+        "guidance": "path",
+        "master_volume": 80,
+        "music": true,
+        "music_volume": 70,
+        "sfx_volume": 80,
+        "ambience_volume": 80,
+        "difficulty": "yoddha",
+        "show_perf": false,
+        "big_text": false,
+        "reduce_motion": false,
+        "color_marks": false,
+        "hold_to_toggle": false,
+        "aim_assist": "high"
+      }
+    },
+    {
+      "name": "Settings has Aim assist and the Access rows (Large text, Less motion, Colour-safe marks, Tap, not hold) next to the subtitle size and shade",
+      "ok": true,
+      "detail": [
+        "Aim assist = ‹High›",
+        "Large text = Off",
+        "Less motion = Off",
+        "Colour-safe marks = Off",
+        "Tap, not hold = Off",
+        "Subtitle size = ‹M›",
+        "Subtitle shade = 60%"
+      ]
+    },
+    {
+      "name": "Large text: a tap turns it on, the menu's words grow (18 px)",
+      "ok": true,
+      "detail": {
+        "on": true,
+        "body": true,
+        "label": "18px"
+      }
+    },
+    {
+      "name": "Aim assist cycles High > Off > Low > High",
+      "ok": true,
+      "detail": [
+        "off",
+        "low",
+        "high"
+      ]
+    },
+    {
+      "name": "Hindi: the rows in Devanagari",
+      "ok": true,
+      "detail": [
+        "निशाना सहायता",
+        "बड़े अक्षर",
+        "कम हलचल",
+        "रंग-सुरक्षित चिह्न",
+        "दबाए रखने की जगह एक बार छुएँ"
+      ]
+    },
+    {
+      "name": "subtitle size S -> XL grows the words; shade 0 -> 100 darkens the box",
+      "ok": true,
+      "detail": {
+        "s1": {
+          "size": 12.92,
+          "bg": "rgba(8, 6, 4, 0)"
+        },
+        "s2": {
+          "size": 24.32,
+          "bg": "rgb(8, 6, 4)"
+        }
+      }
+    },
+    {
+      "name": "Large text: the HUD type 14 px -> 17 px",
+      "ok": true,
+      "detail": {
+        "fs0": "14px",
+        "fs1": "17px"
+      }
+    },
+    {
+      "name": "Less motion: no widening of the view when running (55 deg), the hit flash gone",
+      "ok": true,
+      "detail": {
+        "m0": {
+          "fov": 63.71628217908065,
+          "speed": 6.6
+        },
+        "m1": {
+          "fov": 55.00851199431551,
+          "speed": 6.6
+        },
+        "calm": {
+          "body": true,
+          "flash": "none"
+        }
+      }
+    },
+    {
+      "name": "Less motion: the drums do not blink (animation ends at once)",
+      "ok": true,
+      "detail": "0.001s"
+    },
+    {
+      "name": "Colour-safe marks: the radar's marks change (shapes)",
+      "ok": true,
+      "detail": {
+        "a": 21130,
+        "b": 21202
+      }
+    },
+    {
+      "name": "Tap, not hold: a tap of Block keeps the guard up (still after 1 s, the button lit), a second tap lowers it",
+      "ok": true,
+      "detail": {
+        "b1": true,
+        "lit1": true,
+        "b2": false
+      }
+    },
+    {
+      "name": "Tap, not hold: a double tap of Strike is the heavy blow (chop)",
+      "ok": true,
+      "detail": {
+        "attack": "chop",
+        "log": [
+          "heavy_tap",
+          "hit assist_foe_2 20 hp 80",
+          "heavy"
+        ]
+      }
+    },
+    {
+      "name": "Tap, not hold: one tap draws and holds the bow, the next tap looses the arrow",
+      "ok": true,
+      "detail": {
+        "d1": [
+          true,
+          1
+        ],
+        "shots": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "Tap, not hold: a hostile talk row says \"Tap again\" and acts on the second tap",
+      "ok": true,
+      "detail": {
+        "t1": {
+          "r": false,
+          "label": "Tap again",
+          "menu": true
+        },
+        "t2": {
+          "r": true,
+          "log": [
+            "menu Champa",
+            "m_intimidate Champa",
+            "says: Why threaten me?"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Low: a foe 4 deg off the aim pulls it in (under 1.5 deg)",
+      "ok": true,
+      "detail": {
+        "mode": "low",
+        "off": 4,
+        "before": 4,
+        "after": 0,
+        "override": false,
+        "secs": 11.087
+      }
+    },
+    {
+      "name": "Low: a foe 9 deg off (outside its 6 deg cone) does not pull",
+      "ok": true,
+      "detail": {
+        "mode": "low",
+        "off": 9,
+        "before": 9,
+        "after": 9,
+        "override": false,
+        "secs": 11.226
+      }
+    },
+    {
+      "name": "High: a foe 8 deg off pulls it in",
+      "ok": true,
+      "detail": {
+        "mode": "high",
+        "off": 8,
+        "before": 8,
+        "after": 0,
+        "override": true,
+        "secs": 10.772
+      }
+    },
+    {
+      "name": "High: a foe 15 deg off (outside its 10 deg cone) does not pull",
+      "ok": true,
+      "detail": {
+        "mode": "high",
+        "off": 15,
+        "before": 15,
+        "after": 15,
+        "override": false,
+        "secs": 10.289
+      }
+    },
+    {
+      "name": "Off: no pull at all",
+      "ok": true,
+      "detail": {
+        "mode": "off",
+        "off": 4,
+        "before": 4,
+        "after": 4,
+        "override": false,
+        "secs": 11.805
+      }
+    },
+    {
+      "name": "High bends the arrow onto a foe the reticle is on; Low does not",
+      "ok": true,
+      "detail": {
+        "high": true,
+        "low": false
+      }
+    },
+    {
+      "name": "the pull is gentle: a 50 ms frame closes at most 0.9 deg on Low, 2 deg on High (of a 5 deg gap)",
+      "ok": true,
+      "detail": {
+        "low": {
+          "before": 5,
+          "after": 4.37,
+          "closed": 0.62
+        },
+        "high": {
+          "before": 5,
+          "after": 3.75,
+          "closed": 1.25
+        }
+      }
+    },
+    {
+      "name": "lock-on prefers the attacker facing the hero over a nearer one turned away (and follows when they turn)",
+      "ok": true,
+      "detail": {
+        "A": "assist_foe_4",
+        "B": "assist_foe_5",
+        "p1": "assist_foe_4",
+        "p2": "assist_foe_5"
+      }
+    },
+    {
+      "name": "Aim assist Off: no lock by itself in a fight",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "a tap on a foe locks him",
+      "ok": true,
+      "detail": {
+        "tl": "assist_foe_4",
+        "A": "assist_foe_4",
+        "at": {
+          "x": 345.07158821716763,
+          "y": 206.7195035482159
+        }
+      }
+    },
+    {
+      "name": "Aim assist High: the phone locks by itself, onto the one facing him",
+      "ok": true,
+      "detail": {
+        "al": "assist_foe_5",
+        "B": "assist_foe_5"
+      }
+    },
+    {
+      "name": "level 1: the watch notes the look (a man, the copper sword)",
+      "ok": true,
+      "detail": {
+        "desc": {
+          "who": "tall_man",
+          "parts": [
+            "w_sword"
+          ]
+        },
+        "matching": [
+          "w_sword"
+        ],
+        "chip": "Seen: copper sword",
+        "lines": [
+          "Look for a tall man with a copper sword."
+        ],
+        "queued": 1,
+        "hot": [
+          {
+            "id": 2,
+            "dist": 0,
+            "r": 45,
+            "day": 1,
+            "hour": 9.17853111111129
+          }
+        ],
+        "inHot": true,
+        "knownT": 0,
+        "log": [
+          "hot 1",
+          "hot 1"
+        ]
+      }
+    },
+    {
+      "name": "the guards call it out as a short line (subtitle): \"Look for a tall man with a copper sword.\"",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "Look for a tall man with a copper sword."
+        ],
+        "subText": "Guard: Look for a tall man with a copper sword."
+      }
+    },
+    {
+      "name": "the chip under the drums: \"Seen: copper sword\"",
+      "ok": true,
+      "detail": "Seen: copper sword"
+    },
+    {
+      "name": "the HUD: drums (not staves), one lit",
+      "ok": true,
+      "detail": {
+        "bg": "linear-gradient(rgb(224, 96, 62), rgb(156, 42, 23) 70%, rgb(",
+        "w": 17,
+        "border": "solid",
+        "chip": "Seen: copper sword"
+      }
+    },
+    {
+      "name": "the war drum quickens with the level: 60 bpm at 1 -> 112 bpm at 4",
+      "ok": true,
+      "detail": {
+        "w1": {
+          "level": 1,
+          "seen": true,
+          "bpm": 60,
+          "beats": 32,
+          "gain": 0.62
+        },
+        "w4": {
+          "level": 4,
+          "seen": true,
+          "bpm": 112,
+          "beats": 35,
+          "gain": 0.62
+        }
+      }
+    },
+    {
+      "name": "no siren: the beat is the dundubhi and the dhol (the watch's drum strokes counted)",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "ui_pause": 1,
+          "ui_confirm": 1,
+          "ui_tick": 4,
+          "crowd": 1,
+          "mynah": 5,
+          "call_trader": 13,
+          "sparrow": 4,
+          "koel": 2,
+          "step_hero": 38,
+          "ui_pickup": 1,
+          "music_drive": 1724,
+          "music_battle": 1325,
+          "music_soft": 77,
+          "music_pulse": 114,
+          "music_vina": 34,
+          "hero_punch": 3,
+          "scream": 12,
+          "shout_halt": 3,
+          "watch_drum": 35,
+          "sting_victory": 12,
+          "hero_swish": 9,
+          "crow": 6,
+          "hero_cut": 1,
+          "bow_draw": 1,
+          "bow_release": 1,
+          "arrow_whoosh": 1,
+          "arrow_ground": 1,
+          "ui_back": 1,
+          "watch_call": 2,
+          "step_npc": 15,
+          "watch_dhol": 5
+        },
+        "mood": "chase"
+      }
+    },
+    {
+      "name": "the place of the crime is hot (on the radar, round the hero now)",
+      "ok": true,
+      "detail": [
+        {
+          "id": 2,
+          "dist": 0,
+          "r": 45,
+          "day": 1,
+          "hour": 9.240566666666854
+        }
+      ]
+    },
+    {
+      "name": "searching: the drums grey and dashed (shape and colour)",
+      "ok": true,
+      "detail": {
+        "border": "dashed",
+        "bg": "linear-gradient(rgb(167, 161, 153), rgb(106, 100, "
+      }
+    },
+    {
+      "name": "the sword put away: the part drops off the chip; the watch loses him faster",
+      "ok": true,
+      "detail": {
+        "desc": {
+          "who": "tall_man",
+          "parts": [
+            "w_sword"
+          ]
+        },
+        "matching": [],
+        "chip": "",
+        "lines": [
+          "Look for a tall man with a copper sword.",
+          "Watch here till dawn.",
+          "Look for a tall man with a copper sword."
+        ],
+        "queued": 0,
+        "hot": [
+          {
+            "id": 2,
+            "dist": 311,
+            "r": 45,
+            "day": 1,
+            "hour": 9.240566666666854
+          }
+        ],
+        "inHot": false,
+        "knownT": 0,
+        "log": [
+          "hot 1",
+          "hot 1"
+        ]
+      }
+    },
+    {
+      "name": "a searching watchman goes to the hot place first",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "name": "back in the hot place with the sword out: people know him again, the watch comes (\"That's the one!\")",
+      "ok": true,
+      "detail": {
+        "level": 1,
+        "log": [
+          "spawn 40 m unseen",
+          "cleared",
+          "strike_person seen",
+          "spawn 44 m unseen",
+          "spawn 36 m unseen",
+          "strike_guard seen",
+          "down_guard seen",
+          "down_guard seen",
+          "spawn 42 m unseen",
+          "lost",
+          "recognised seen",
+          "spawn 48 m unseen"
+        ],
+        "eyes": [
+          "hot 1",
+          "hot 1",
+          "known"
+        ]
+      }
+    },
+    {
+      "name": "the sword away: not known in the hot place",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "eyes": [
+          "hot 1",
+          "hot 1",
+          "known",
+          "hot 1"
+        ]
+      }
+    },
+    {
+      "name": "the next dawn: the hot places end",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": []
+      }
+    },
+    {
+      "name": "no longer wanted: the drums stop",
+      "ok": true,
+      "detail": {
+        "level": 0,
+        "seen": false,
+        "bpm": 0,
+        "beats": 112,
+        "gain": 0.14
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "out/assist/settings_access.png",
+      "note": "Settings: Aim assist and the Access group"
+    },
+    {
+      "file": "out/assist/settings_big_text.png",
+      "note": "Settings with Large text"
+    },
+    {
+      "file": "out/assist/settings_hindi.png",
+      "note": "Settings in Hindi (Large text on)"
+    },
+    {
+      "file": "out/assist/sub_small_clear.png",
+      "note": "subtitle S, no shade"
+    },
+    {
+      "file": "out/assist/sub_xl_shade.png",
+      "note": "subtitle XL, full shade"
+    },
+    {
+      "file": "out/assist/big_text_play.png",
+      "note": "Large text in play"
+    },
+    {
+      "file": "out/assist/marks_colour.png",
+      "note": "radar marks by colour (objective, person, chance meeting, foe)"
+    },
+    {
+      "file": "out/assist/marks_shapes.png",
+      "note": "Colour-safe marks: diamond objective, triangle person, cross foe"
+    },
+    {
+      "file": "out/assist/taps_draw.png",
+      "note": "Tap, not hold: the bow drawn after one tap (Draw lit)"
+    },
+    {
+      "file": "out/assist/aim_assist.png",
+      "note": "the bow aimed (High): the reticle pulled onto the foe"
+    },
+    {
+      "file": "out/assist/lock_tap.png",
+      "note": "a tap on the foe: the lock ring on him"
+    },
+    {
+      "file": "out/assist/wanted_level1.png",
+      "note": "wanted: one drum, what the watch seeks, the guard's line"
+    },
+    {
+      "file": "out/assist/wanted_search.png",
+      "note": "searching: grey dashed drums, the hot place hatched on the radar"
+    }
+  ]
+}

@@ -1,0 +1,1337 @@
+{
+ "started": "2026-12-27T12:09:56.822Z",
+ "checks": [
+  {
+   "name": "[desktop] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[phone] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[third] page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "A makes a room (a five-letter code)",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "VYU2M",
+    "id": "604690da8372"
+   }
+  },
+  {
+   "name": "A starts at the Sabha",
+   "ok": true,
+   "detail": {
+    "me": [
+     9004,
+     9441,
+     4.25
+    ],
+    "sabha": [
+     9000,
+     9441
+    ]
+   }
+  },
+  {
+   "name": "the panel on a phone: nothing overlaps or runs off the screen, no key letters",
+   "ok": true,
+   "detail": {
+    "n": 13,
+    "over": 0,
+    "out": 0,
+    "kbd": 0
+   }
+  },
+  {
+   "name": "B joins by the code (taps)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "code": "VYU2M",
+    "log": [
+     "welcome VYU2M"
+    ]
+   }
+  },
+  {
+   "name": "C joins by the code",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "code": "VYU2M",
+    "id": "361eb4ff501b"
+   }
+  },
+  {
+   "name": "three players in the room, on every page",
+   "ok": true,
+   "detail": {
+    "A": [
+     "Veer",
+     "Bala",
+     "Chandra"
+    ],
+    "C": 3
+   }
+  },
+  {
+   "name": "A walked (keys)",
+   "ok": true,
+   "detail": {
+    "moved": 3.030000000000655
+   }
+  },
+  {
+   "name": "B draws A where A is (within 0.8 m) with his body",
+   "ok": true,
+   "detail": {
+    "drawn": {
+     "x": 9004,
+     "y": 9444.029999984756,
+     "rig": true,
+     "visible": true
+    },
+    "after": [
+     9004,
+     9444.03,
+     4.26
+    ]
+   }
+  },
+  {
+   "name": "A's name over his head on B's screen",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Veer",
+     "vis": true
+    },
+    {
+     "text": "Chandra",
+     "vis": true
+    }
+   ]
+  },
+  {
+   "name": "B is asked (a card with Accept and Decline)",
+   "ok": true
+  },
+  {
+   "name": "the bout begins on both pages, judged by Drona in the arena",
+   "ok": true,
+   "detail": {
+    "id": "d1",
+    "foe": "b5e1496ea571",
+    "kind": "sword",
+    "bout": true,
+    "ring": null,
+    "win": 2,
+    "wins": {
+     "604690da8372": 0,
+     "b5e1496ea571": 0
+    },
+    "n": 1,
+    "till": 0
+   }
+  },
+  {
+   "name": "a blow at a man with his sword put away is refused (adharma)",
+   "ok": true,
+   "detail": [
+    "welcome VYU2M",
+    "resume VYU2M",
+    "banner Back in the room",
+    "fix travel",
+    "fix start",
+    "banner Bout begins",
+    "hit b5e1496ea571",
+    "no hit adharma_unarmed"
+   ]
+  },
+  {
+   "name": "B's prana is whole and he is told",
+   "ok": true
+  },
+  {
+   "name": "C's blow into the bout is refused (one fights one)",
+   "ok": true,
+   "detail": [
+    "welcome VYU2M",
+    "fix travel",
+    "fix start",
+    "hit b5e1496ea571",
+    "no hit adharma_one"
+   ]
+  },
+  {
+   "name": "the bout is best of three: a round, a breath, the next round",
+   "ok": true
+  },
+  {
+   "name": "A wins the bout on every page; B fell (spared)",
+   "ok": true,
+   "detail": {
+    "A": [
+     "banner You won the round",
+     "banner Round 2",
+     "hit b5e1496ea571",
+     "hit b5e1496ea571",
+     "hit b5e1496ea571",
+     "banner You won the bout"
+    ],
+    "B": [
+     "fix start",
+     "banner Bout begins",
+     "banner Take up your weapon! 5 s",
+     "banner You lost the round",
+     "banner Round 2",
+     "banner You lost the bout"
+    ]
+   }
+  },
+  {
+   "name": "B rises after the bout",
+   "ok": true
+  },
+  {
+   "name": "the phone offers \"Again\"",
+   "ok": true
+  },
+  {
+   "name": "A is asked again at once",
+   "ok": true,
+   "detail": {
+    "s": 49.052
+   }
+  },
+  {
+   "name": "wrestling: a heavy blow drives the other back",
+   "ok": true,
+   "detail": {
+    "b0": [
+     8250,
+     9692.1,
+     3.91
+    ],
+    "b1": [
+     8250,
+     9693.6,
+     3.91
+    ],
+    "log": [
+     "hit b5e1496ea571",
+     "banner You won the bout",
+     "banner Bout begins",
+     "hit b5e1496ea571"
+    ]
+   }
+  },
+  {
+   "name": "the sun sets: the bout stops on both pages, no one wins",
+   "ok": true
+  },
+  {
+   "name": "C's speed hack (40 m/s) is put back by the server: no further than a sprint's budget",
+   "ok": false,
+   "detail": {
+    "fixes": 2,
+    "moved": 44,
+    "allowed": 54.040499999999994,
+    "claimed": 105.03999999999999
+   }
+  },
+  {
+   "name": "A never sees C further than that budget",
+   "ok": true,
+   "detail": {
+    "jump": 52.68000000000029,
+    "allowed": 54.040499999999994
+   }
+  },
+  {
+   "name": "C's fake blow at A from far off is refused",
+   "ok": true,
+   "detail": [
+    "hit b5e1496ea571",
+    "no hit adharma_one",
+    "banner Sunset. All fights stop.",
+    "no hit far"
+   ]
+  },
+  {
+   "name": "C's claim of money is refused; his purse stays",
+   "ok": true
+  },
+  {
+   "name": "he can walk at the start line (keys)",
+   "ok": true
+  },
+  {
+   "name": "the race lobby: Ready on the phone",
+   "ok": true
+  },
+  {
+   "name": "the conch: the race starts on all pages",
+   "ok": true
+  },
+  {
+   "name": "the race ends with the server's order, the shorter time first: A and B; C (too fast) is out",
+   "ok": false,
+   "detail": {
+    "kind": "race",
+    "order": [
+     {
+      "id": "361eb4ff501b",
+      "t": 106.82,
+      "score": 0
+     },
+     {
+      "id": "b5e1496ea571",
+      "t": 147.65,
+      "score": 0
+     },
+     {
+      "id": "604690da8372",
+      "t": 214.78,
+      "score": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "every page shows the same order",
+   "ok": true,
+   "detail": [
+    [
+     "361eb4ff501b",
+     "b5e1496ea571",
+     "604690da8372"
+    ],
+    [
+     "361eb4ff501b",
+     "b5e1496ea571",
+     "604690da8372"
+    ],
+    [
+     "361eb4ff501b",
+     "b5e1496ea571",
+     "604690da8372"
+    ]
+   ]
+  },
+  {
+   "name": "C was put out of the race for riding faster than a horse",
+   "ok": false
+  },
+  {
+   "name": "A is paid from the room's purse",
+   "ok": true
+  },
+  {
+   "name": "the archery begins (Drona: only the eye)",
+   "ok": true
+  },
+  {
+   "name": "the server scored the nine arrows, the bird still and swinging",
+   "ok": true,
+   "detail": {
+    "kind": "archery",
+    "order": [
+     {
+      "id": "604690da8372",
+      "score": 84,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "the phone near is offered to join",
+   "ok": true
+  },
+  {
+   "name": "the first riddle on both pages",
+   "ok": true
+  },
+  {
+   "name": "seven riddles to the end: the same points on both pages",
+   "ok": true,
+   "detail": {
+    "kind": "riddle",
+    "order": [
+     {
+      "id": "b5e1496ea571",
+      "score": 45,
+      "t": 0
+     },
+     {
+      "id": "604690da8372",
+      "score": 27,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "the raid begins for all three (they stood in the Sabha)",
+   "ok": true
+  },
+  {
+   "name": "the phone is offered to go there",
+   "ok": true
+  },
+  {
+   "name": "the bandits are there (the server's)",
+   "ok": true,
+   "detail": [
+    {
+     "id": "b4",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8283.37,
+      9901.34,
+      4.08
+     ]
+    },
+    {
+     "id": "b5",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8277.65,
+      9899.81,
+      4.08
+     ]
+    },
+    {
+     "id": "b6",
+     "st": "fight",
+     "hp": 75,
+     "kind": "man",
+     "act": "",
+     "p": [
+      8282.78,
+      9893.73,
+      4.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the bandits strike",
+   "ok": true
+  },
+  {
+   "name": "A's blows land on a bandit (the server's word)",
+   "ok": true,
+   "detail": [
+    "fix start",
+    "fix start",
+    "hit b4",
+    "hit b5",
+    "hit b4",
+    "hit b4"
+   ]
+  },
+  {
+   "name": "B loses the line: the others see him go away",
+   "ok": true
+  },
+  {
+   "name": "B is back by itself within 10 s: the same id, purse and team (doc 21 Q6)",
+   "ok": true,
+   "detail": {
+    "s": 1,
+    "id": "b5e1496ea571",
+    "purse": [
+     6,
+     6
+    ],
+    "work": {
+     "kind": "raid",
+     "at": [
+      8300,
+      9900
+     ],
+     "wave": 1,
+     "of": 5
+    },
+    "log": [
+     "fix start",
+     "closed 4999",
+     "retry 1",
+     "resume VYU2M",
+     "banner Back in the room"
+    ]
+   }
+  },
+  {
+   "name": "the others see him again",
+   "ok": true
+  },
+  {
+   "name": "the second wave holds a herdsman",
+   "ok": true,
+   "detail": {
+    "wave": 2
+   }
+  },
+  {
+   "name": "he is there on the pages, on the ground",
+   "ok": true
+  },
+  {
+   "name": "two untie him: he is free, and he goes",
+   "ok": true
+  },
+  {
+   "name": "nothing of him is left",
+   "ok": true
+  },
+  {
+   "name": "defend: the work begins for the two in the Sabha",
+   "ok": true,
+   "detail": {
+    "team": 2
+   }
+  },
+  {
+   "name": "defend: desktop is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: phone is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: both are there, on the ground",
+   "ok": true,
+   "detail": [
+    [
+     8199.86,
+     9203.2,
+     4.17
+    ],
+    [
+     8202.27,
+     9201.96,
+     4.15
+    ]
+   ]
+  },
+  {
+   "name": "defend: the first bandits come",
+   "ok": true,
+   "detail": {
+    "wave": 1
+   }
+  },
+  {
+   "name": "defend: the third comes late and is offered to join",
+   "ok": true,
+   "detail": {
+    "wave": 2,
+    "log": [
+     "banner They hold a herdsman",
+     "banner It failed",
+     "left",
+     "welcome VYU2M"
+    ]
+   }
+  },
+  {
+   "name": "defend: third is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: he stands by the others, where the store is now",
+   "ok": true,
+   "detail": {
+    "him": [
+     8198.26,
+     9202.45,
+     4.17
+    ],
+    "thing": [
+     8200,
+     9200,
+     0
+    ]
+   }
+  },
+  {
+   "name": "defend: he who does not guard himself falls",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "defend: the phone reads \"Raise him\" by the fallen",
+   "ok": true
+  },
+  {
+   "name": "defend: his friend raises him",
+   "ok": true,
+   "detail": {
+    "s": 6.428,
+    "hp": 50
+   }
+  },
+  {
+   "name": "defend: won, on all three pages",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "work",
+     "won": true,
+     "why": "held",
+     "caps": 35,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "a47aefed301f",
+       "bound",
+       14
+      ],
+      [
+       "604690da8372",
+       "beat",
+       15
+      ]
+     ]
+    },
+    {
+     "kind": "work",
+     "won": true,
+     "why": "held",
+     "caps": 35,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "a47aefed301f",
+       "bound",
+       14
+      ],
+      [
+       "604690da8372",
+       "beat",
+       15
+      ]
+     ]
+    },
+    {
+     "kind": "work",
+     "won": true,
+     "why": "held",
+     "caps": 35,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "a47aefed301f",
+       "bound",
+       14
+      ],
+      [
+       "604690da8372",
+       "beat",
+       15
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "defend: all three are paid what the server says",
+   "ok": true,
+   "detail": [
+    24,
+    22,
+    16
+   ]
+  },
+  {
+   "name": "defend: the card at the end has a word for each",
+   "ok": true,
+   "detail": {
+    "rows": 3,
+    "has": 1,
+    "of": 3,
+    "text": "Done well · 5:05 · +16 nishka✧ One against one✦ Mercy✧ Grain savedyouFriends raised: 1ChandraBound, not struck: 14VeerBandits beaten: 15AgainGood"
+   }
+  },
+  {
+   "name": "defend: the chief called one of them out: he saw the card, all saw the ring",
+   "ok": true,
+   "detail": {
+    "asked": [
+     false,
+     false,
+     true
+    ],
+    "duel": {
+     "jobs": [
+      {
+       "kind": "well",
+       "parts": 2,
+       "rig": false,
+       "label": false
+      }
+     ],
+     "pots": 0,
+     "ring": {
+      "r": 6
+     },
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    },
+    "seen": {
+     "jobs": [
+      {
+       "kind": "well",
+       "parts": 2,
+       "rig": false,
+       "label": false
+      }
+     ],
+     "pots": 0,
+     "ring": {
+      "r": 6
+     },
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    },
+    "honours": [
+     "mercy"
+    ]
+   }
+  },
+  {
+   "name": "defend: the thatch caught fire",
+   "ok": true,
+   "detail": {
+    "fire": {
+     "jobs": [
+      {
+       "kind": "well",
+       "parts": 2,
+       "rig": false,
+       "label": true
+      },
+      {
+       "kind": "fire",
+       "parts": 10,
+       "rig": false,
+       "label": true
+      }
+     ],
+     "pots": 0,
+     "ring": null,
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    },
+    "pot": {
+     "jobs": [
+      {
+       "kind": "well",
+       "parts": 2,
+       "rig": false,
+       "label": true
+      },
+      {
+       "kind": "fire",
+       "parts": 10,
+       "rig": false,
+       "label": false
+      }
+     ],
+     "pots": 0,
+     "ring": null,
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    }
+   }
+  },
+  {
+   "name": "defend: desktop is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: phone is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: third is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "defend: left alone, the store is lost: they read it, no pay",
+   "ok": true,
+   "detail": {
+    "kind": "work",
+    "won": false,
+    "why": "store",
+    "caps": 0,
+    "honours": [],
+    "tally": []
+   }
+  },
+  {
+   "name": "defend: afterwards nothing of it is left on the pages, and all are whole",
+   "ok": true,
+   "detail": {
+    "hp": 100,
+    "st": "ok",
+    "p": [
+     8219.44,
+     9208.06,
+     4.15
+    ]
+   }
+  },
+  {
+   "name": "defend: nobody and nothing stood in the earth, in the air, in a wall or a tree (4111 looks)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "escort: the work begins for the two in the Sabha",
+   "ok": true,
+   "detail": {
+    "team": 2
+   }
+  },
+  {
+   "name": "escort: desktop is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: phone is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: both are there, on the ground",
+   "ok": true,
+   "detail": [
+    [
+     8039.26,
+     9610.91,
+     4.22
+    ],
+    [
+     8037.05,
+     9608.55,
+     4.22
+    ]
+   ]
+  },
+  {
+   "name": "escort: the first bandits come",
+   "ok": true,
+   "detail": {
+    "wave": 1
+   }
+  },
+  {
+   "name": "escort: the third comes late and is offered to join",
+   "ok": true,
+   "detail": {
+    "wave": 2,
+    "log": [
+     "banner Wave 1 of 5",
+     "banner It failed",
+     "left",
+     "welcome VYU2M"
+    ]
+   }
+  },
+  {
+   "name": "escort: third is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: he stands by the others, where the cart is now",
+   "ok": true,
+   "detail": {
+    "him": [
+     8275.62,
+     9525.56,
+     4.35
+    ],
+    "thing": [
+     8278.041927969298,
+     9527.329378813773,
+     0
+    ]
+   }
+  },
+  {
+   "name": "escort: he who does not guard himself falls",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "escort: the phone reads \"Raise him\" by the fallen",
+   "ok": true
+  },
+  {
+   "name": "escort: his friend raises him",
+   "ok": true,
+   "detail": {
+    "s": 9.672,
+    "hp": 50
+   }
+  },
+  {
+   "name": "escort: won, on all three pages",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "work",
+     "won": true,
+     "why": "arrived",
+     "caps": 19,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "604690da8372",
+       "hands",
+       1
+      ],
+      [
+       "40aa1984365d",
+       "bound",
+       2
+      ]
+     ]
+    },
+    {
+     "kind": "work",
+     "won": true,
+     "why": "arrived",
+     "caps": 19,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "604690da8372",
+       "hands",
+       1
+      ],
+      [
+       "40aa1984365d",
+       "bound",
+       2
+      ]
+     ]
+    },
+    {
+     "kind": "work",
+     "won": true,
+     "why": "arrived",
+     "caps": 19,
+     "honours": [
+      "mercy"
+     ],
+     "tally": [
+      [
+       "b5e1496ea571",
+       "raised",
+       1
+      ],
+      [
+       "604690da8372",
+       "hands",
+       1
+      ],
+      [
+       "40aa1984365d",
+       "bound",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "escort: all three are paid what the server says",
+   "ok": true,
+   "detail": [
+    40,
+    38,
+    16
+   ]
+  },
+  {
+   "name": "escort: the card at the end has a word for each",
+   "ok": true,
+   "detail": {
+    "rows": 3,
+    "has": 1,
+    "of": 3,
+    "text": "Done well · 5:30 · +16 nishka✧ One against one✦ Mercy✧ Carts wholeyouFriends raised: 1VeerHelping hands: 1ChandraBound, not struck: 2AgainGood"
+   }
+  },
+  {
+   "name": "escort: the chief called one of them out: he saw the card, all saw the ring",
+   "ok": true,
+   "detail": {
+    "asked": [
+     true,
+     false,
+     false
+    ],
+    "duel": {
+     "jobs": [],
+     "pots": 0,
+     "ring": {
+      "r": 6
+     },
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    },
+    "seen": {
+     "jobs": [],
+     "pots": 0,
+     "ring": {
+      "r": 6
+     },
+     "tilt": 0,
+     "card": false,
+     "leaving": 0,
+     "ask": false
+    },
+    "honours": [
+     "mercy"
+    ]
+   }
+  },
+  {
+   "name": "escort: the wheel came off, the cart leaned, and they lifted it",
+   "ok": true,
+   "detail": {
+    "jobs": [
+     {
+      "kind": "wheel",
+      "parts": 0,
+      "rig": false,
+      "label": true
+     }
+    ],
+    "pots": 0,
+    "ring": null,
+    "tilt": 0.15,
+    "card": false,
+    "leaving": 0,
+    "ask": false
+   }
+  },
+  {
+   "name": "escort: desktop is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: phone is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: third is offered to go there, and goes",
+   "ok": true
+  },
+  {
+   "name": "escort: left alone, the cart is lost: they read it, no pay",
+   "ok": true,
+   "detail": {
+    "kind": "work",
+    "won": false,
+    "why": "cart",
+    "caps": 0,
+    "honours": [],
+    "tally": []
+   }
+  },
+  {
+   "name": "escort: afterwards nothing of it is left on the pages, and all are whole",
+   "ok": true,
+   "detail": {
+    "hp": 100,
+    "st": "ok",
+    "p": [
+     8296.9,
+     9537.21,
+     4.35
+    ]
+   }
+  },
+  {
+   "name": "escort: nobody and nothing stood in the earth, in the air, in a wall or a tree (3567 looks)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "C leaves: the others see him go",
+   "ok": true
+  },
+  {
+   "name": "and his name is still known to them (the card at the end)",
+   "ok": true
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "shots": [
+  {
+   "file": "out/multi/phone_panel.png",
+   "note": "the phone: Play together (name, kingdom, server, New room, the code, Join, the rules)"
+  },
+  {
+   "file": "out/multi/phone_sees_a.png",
+   "note": "the phone sees A's Sainik (Kuru colours) and his name"
+  },
+  {
+   "file": "out/multi/desktop_sabha.png",
+   "note": "the desktop at the Sabha with B and C"
+  },
+  {
+   "file": "out/multi/phone_asked.png",
+   "note": "the phone: a bout is asked"
+  },
+  {
+   "file": "out/multi/phone_bout.png",
+   "note": "the phone in the bout: the two prana bars, Drona's line"
+  },
+  {
+   "file": "out/multi/phone_round.png",
+   "note": "the phone between two rounds: the score, the seconds left"
+  },
+  {
+   "file": "out/multi/desktop_won.png",
+   "note": "the desktop: You won the bout"
+  },
+  {
+   "file": "out/multi/phone_again.png",
+   "note": "the phone after the bout: Again"
+  },
+  {
+   "file": "out/multi/desktop_wrestle.png",
+   "note": "the desktop: wrestling in the ring"
+  },
+  {
+   "file": "out/multi/phone_sunset.png",
+   "note": "the phone: sunset, the bout stops"
+  },
+  {
+   "file": "out/multi/phone_race.png",
+   "note": "the phone in the race"
+  },
+  {
+   "file": "out/multi/desktop_race_end.png",
+   "note": "the desktop: the race won"
+  },
+  {
+   "file": "out/multi/desktop_archery.png",
+   "note": "the desktop: the bird swings, the score"
+  },
+  {
+   "file": "out/multi/phone_call.png",
+   "note": "the phone: Join the riddles"
+  },
+  {
+   "file": "out/multi/phone_riddle.png",
+   "note": "the phone: a riddle, four answers"
+  },
+  {
+   "file": "out/multi/phone_riddle_answer.png",
+   "note": "the phone: the right answer in gold"
+  },
+  {
+   "file": "out/multi/phone_riddle_hi.png",
+   "note": "the phone: a riddle in Hindi"
+  },
+  {
+   "file": "out/multi/desktop_raid.png",
+   "note": "the desktop: the bandit raid at the great banyan"
+  },
+  {
+   "file": "out/multi/phone_raid.png",
+   "note": "the phone: the bandit raid"
+  },
+  {
+   "file": "out/multi/desktop_raid_herdsman.png",
+   "note": "the desktop: the herdsman tied"
+  },
+  {
+   "file": "out/multi/phone_raid_herdsman.png",
+   "note": "the phone: the herdsman tied"
+  },
+  {
+   "file": "out/multi/desktop_raid_freed.png",
+   "note": "the desktop: he is free"
+  },
+  {
+   "file": "out/multi/desktop_defend_start.png",
+   "note": "the desktop: at the start of the work"
+  },
+  {
+   "file": "out/multi/phone_defend_start.png",
+   "note": "the phone: at the start of the work"
+  },
+  {
+   "file": "out/multi/phone_defend_first.png",
+   "note": "the phone: the first bandits"
+  },
+  {
+   "file": "out/multi/desktop_defend_fire.png",
+   "note": "fire"
+  },
+  {
+   "file": "out/multi/phone_defend_raise.png",
+   "note": "the phone: a friend lies, Raise him"
+  },
+  {
+   "file": "out/multi/phone_defend_pot.png",
+   "note": "pot"
+  },
+  {
+   "file": "out/multi/phone_defend_pour.png",
+   "note": "pour"
+  },
+  {
+   "file": "out/multi/desktop_defend_fight.png",
+   "note": "the desktop: in the middle of it"
+  },
+  {
+   "file": "out/multi/third_defend_fight.png",
+   "note": "the one who came late"
+  },
+  {
+   "file": "out/multi/third_defend_call.png",
+   "note": "call"
+  },
+  {
+   "file": "out/multi/third_defend_duel.png",
+   "note": "duel"
+  },
+  {
+   "file": "out/multi/desktop_defend_duel_seen.png",
+   "note": "duel_seen"
+  },
+  {
+   "file": "out/multi/phone_defend_end.png",
+   "note": "the phone: the work is done"
+  },
+  {
+   "file": "out/multi/phone_defend_lost.png",
+   "note": "the phone: it is lost"
+  },
+  {
+   "file": "out/multi/desktop_escort_start.png",
+   "note": "the desktop: at the start of the work"
+  },
+  {
+   "file": "out/multi/phone_escort_start.png",
+   "note": "the phone: at the start of the work"
+  },
+  {
+   "file": "out/multi/phone_escort_first.png",
+   "note": "the phone: the first bandits"
+  },
+  {
+   "file": "out/multi/phone_escort_wheel.png",
+   "note": "wheel"
+  },
+  {
+   "file": "out/multi/phone_escort_raise.png",
+   "note": "the phone: a friend lies, Raise him"
+  },
+  {
+   "file": "out/multi/desktop_escort_fight.png",
+   "note": "the desktop: in the middle of it"
+  },
+  {
+   "file": "out/multi/third_escort_fight.png",
+   "note": "the one who came late"
+  },
+  {
+   "file": "out/multi/desktop_escort_duel.png",
+   "note": "duel"
+  },
+  {
+   "file": "out/multi/phone_escort_end.png",
+   "note": "the phone: the work is done"
+  },
+  {
+   "file": "out/multi/phone_escort_lost.png",
+   "note": "the phone: it is lost"
+  }
+ ],
+ "round": 1,
+ "server": {
+  "conns": 6,
+  "msgs": 17440,
+  "dropped": 0,
+  "kicked": 0,
+  "skipped": 0,
+  "errors": 0
+ },
+ "finished": "2026-12-27T12:37:22.653Z"
+}
