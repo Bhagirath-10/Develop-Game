@@ -1,0 +1,30 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "world",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "radar0",
+   "file": "test_radar.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode0",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  }
+ ]
+}

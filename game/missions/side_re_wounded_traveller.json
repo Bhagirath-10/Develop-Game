@@ -329,8 +329,8 @@
           "type": "recite",
           "hud": {
             "key": "m.side_re_wounded_traveller.o.say",
-            "en": "Say the courier's message to the gate steward, word for word.",
-            "hi": "दूत का संदेश द्वार के प्रबंधक को शब्दशः सुनाओ।"
+            "en": "Tell the steward the message, word for word.",
+            "hi": "द्वार के अधिकारी को संदेश वैसा ही सुनाओ।"
           },
           "target": "npc_s_old_chamberlain",
           "minigame": "recite_message",
@@ -377,8 +377,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_wounded_traveller.o.away",
-            "en": "A carter saw you. Get away over the fields before the road watch comes.",
-            "hi": "एक गाड़ीवान ने तुम्हें देख लिया। सड़क के पहरे के आने से पहले खेतों से होकर भाग निकलो।"
+            "en": "Get away over the fields. A man saw you.",
+            "hi": "खेतों से भागो। एक आदमी ने देख लिया।"
           },
           "location": "loc_doab_fields",
           "radius_m": 15

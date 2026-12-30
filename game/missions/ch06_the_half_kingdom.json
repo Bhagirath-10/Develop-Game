@@ -103,8 +103,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.carry_jar",
-            "en": "Take the water jar to the king's council in the assembly hall.",
-            "hi": "जलपात्र सभा-भवन में राजा की मंत्रणा तक ले जाओ।"
+            "en": "Take the water jar to the king's hall.",
+            "hi": "पानी का घड़ा राजा की सभा में ले जाओ।"
           },
           "target": "item_water_jar",
           "location": "loc_sabha_hall_door",
@@ -321,8 +321,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.tail",
-            "en": "Follow Kanaka to the stables. He looks back: stand still!",
-            "hi": "कनक के पीछे अश्वशाला तक चलो। वह मुड़े तो रुको!"
+            "en": "Follow Kanaka. Stand still when he looks back!",
+            "hi": "कनक के पीछे चलो। वह मुड़े तो रुक जाओ!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_gandhara_stable",
@@ -403,8 +403,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.loose_horse",
-            "en": "The rider sleeps. Cut his horse loose when the groom goes!",
-            "hi": "सवार सोया है। साईस जाए तब उसका घोड़ा खोल दो!"
+            "en": "Cut the rider's horse loose. Hide from the groom!",
+            "hi": "सवार का घोड़ा खोल दो। साईस से छिपो!"
           },
           "target": "obj_rider_horse",
           "location": "loc_gandhara_stable",

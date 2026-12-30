@@ -120,8 +120,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.offer",
-            "en": "Malini looks at the gold jar as if it were a snake.",
-            "hi": "मालिनी सोने के घड़े को ऐसे देखती है जैसे वह साँप हो।"
+            "en": "Malini fears the gold jar. Choose.",
+            "hi": "मालिनी सोने के घड़े से डरती है। चुनो।"
           },
           "params": {
             "conversation": "c_offer"
@@ -303,8 +303,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.salve",
-            "en": "Bring salve and water to Malini in the women's quarters.",
-            "hi": "रनिवास में मालिनी के लिए लेप और पानी लाओ।"
+            "en": "Bring salve and water to Malini.",
+            "hi": "मालिनी को लेप और पानी दो।"
           },
           "target": "item_herb_paste",
           "location": "loc_sudeshna_quarters",
@@ -370,8 +370,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.lure",
-            "en": "Draw the old chamberlain away.",
-            "hi": "बूढ़े प्रबंधक को दूर ले जाओ।"
+            "en": "Talk to the old doorman. Lead him away.",
+            "hi": "बूढ़े द्वारपाल से बात करो। उसे दूर ले जाओ।"
           },
           "target": "npc_s_old_chamberlain",
           "params": {
@@ -409,7 +409,7 @@
           "hud": {
             "key": "m.ch12_wine_from_kichakas_house.o.hear",
             "en": "Optional: creep close enough to hear one word.",
-            "hi": "वैकल्पिक: इतना पास सरको कि एक शब्द सुन सको।"
+            "hi": "चाहो तो: इतना पास सरको कि एक शब्द सुन सको।"
           },
           "optional": true,
           "show_blip": false,
