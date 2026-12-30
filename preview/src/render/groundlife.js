@@ -460,7 +460,7 @@ export class GroundLife {
         q.setFromAxisAngle(up, h3 * 6.283); ax.set(h0 - 0.5, 0.2, h1 - 0.5).normalize(); tilt.setFromAxisAngle(ax, h2 * 0.6); q.premultiply(tilt);
         const k = h0 < 0.85 ? 0.035 + 0.06 * h1 : 0.12 + 0.12 * h3; sc.set(k, k, k);
         this.meshes.stone.setMatrixAt(counts.stone, m4.compose(p, q, sc));
-        const g = 0.42 + 0.22 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
+        const g = 0.2 + 0.12 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
         this.meshes.stone.setColorAt(counts.stone++, col);
       }
     }
