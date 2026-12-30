@@ -163,13 +163,17 @@ namespace Rathayuga.Missions
     /// (an objective id, a timer or a flag) is met. The target dying fails the objective.
     /// With a stay radius, time only counts while the player is at his post (StayPost).
     /// until_objective: what was said as the stage began is still heard to its end (EndTalkS at most).
+    /// params.until_down (defend and survive; a person or a group of the mission, or a list of them): when the
+    /// last of them is down, driven off or gone, the goal is done, after the same talk. The time stays as the
+    /// longest it can last. While the player lies at 0 prana no time counts.
     /// </summary>
     public sealed class DefendObjective : Objective
     {
-        private const double EndTalkS = 20;
+        internal const double EndTalkS = 20;
         private StayPost _post;
         private double _held;
         private double _talkTo = -1;
+        private readonly LastFoes _foes = new LastFoes();
 
         protected override void OnStart()
         {
@@ -179,7 +183,7 @@ namespace Rathayuga.Missions
 
         protected override void OnTick(float dt)
         {
-            if (_post.Inside(dt)) _held += dt;
+            if (_post.Inside(dt) && !Ctx.PlayerLying) _held += dt;
             Check();
         }
 
@@ -190,7 +194,7 @@ namespace Rathayuga.Missions
             bool timeOver = need > 0 && _held >= need;
             bool untilMet = UntilMet();
             bool hasUntil = Def.P("until_objective") != null || Def.P("until") != null;
-            if (timeOver || untilMet || (need <= 0 && !hasUntil)) RuleMet();
+            if (timeOver || untilMet || _foes.AllDown(this, Ctx) || (need <= 0 && !hasUntil)) RuleMet();
         }
 
         private bool UntilMet()
@@ -199,7 +203,7 @@ namespace Rathayuga.Missions
             if (obj != null && Ctx.DoneObjectives.Contains(obj))
             {
                 if (_talkTo < 0) _talkTo = Elapsed + EndTalkS;
-                if (Elapsed >= _talkTo || !StageTalks()) return true;
+                if (Elapsed >= _talkTo || !StageTalks(Ctx)) return true;
             }
             string until = Def.P("until");
             if (until == null) return false;
@@ -209,15 +213,15 @@ namespace Rathayuga.Missions
         }
 
         /// <summary>True while a talk that the start of this stage began is still spoken or waits its turn.</summary>
-        private bool StageTalks()
+        internal static bool StageTalks(MissionCtx ctx)
         {
-            StageDef stage = Ctx.Stage;
-            if (stage == null || Ctx.Dialogue == null) return false;
+            StageDef stage = ctx.Stage;
+            if (stage == null || ctx.Dialogue == null) return false;
             foreach (JToken t in stage.OnEnter)
             {
                 if (!(t is JObject a) || (string)a["do"] != "play_dialogue") continue;
                 string conv = (string)a["conversation"];
-                if (conv != null && Ctx.Dialogue.IsQueuedOrPlaying(conv)) return true;
+                if (conv != null && ctx.Dialogue.IsQueuedOrPlaying(conv)) return true;
             }
             return false;
         }
@@ -231,17 +235,49 @@ namespace Rathayuga.Missions
         }
     }
 
-    /// <summary>survive: the time (time_limit_s / params.seconds) ran out and the target (if any) is alive.</summary>
+    /// <summary>params.until_down of a defend or survive: the last of those who came against him is down, fled or gone.</summary>
+    internal sealed class LastFoes
+    {
+        private double _talkTo = -1;
+
+        public bool AllDown(Objective o, MissionCtx ctx)
+        {
+            JToken who = o.Def.Params?["until_down"];
+            if (who == null || o.Elapsed <= 1) return false;
+            bool any = false;
+            foreach (JToken t in who is JArray list ? (System.Collections.Generic.IEnumerable<JToken>)list : new[] { who })
+            {
+                foreach (SpawnedEntity e in ctx.EntitiesFor((string)t))
+                {
+                    if (!ctx.IsOut(e.EntityId)) return false;
+                    any = true;
+                }
+            }
+            if (!any) return false;
+            if (_talkTo < 0) _talkTo = o.Elapsed + DefendObjective.EndTalkS;
+            return o.Elapsed >= _talkTo || !DefendObjective.StageTalks(ctx);
+        }
+    }
+
+    /// <summary>survive: the time (time_limit_s / params.seconds) ran out and the target (if any) is alive.
+    /// params.until_down: as with a defend, above.</summary>
     public sealed class SurviveObjective : Objective
     {
+        private readonly LastFoes _foes = new LastFoes();
+        private double _lay;
+
         protected override void OnStart() => Check();
 
-        protected override void OnTick(float dt) => Check();
+        protected override void OnTick(float dt)
+        {
+            if (Ctx.PlayerLying) _lay += dt;
+            Check();
+        }
 
         private void Check()
         {
             if (DefendObjective.TargetLost(this, Ctx)) { Fail(); return; }
-            if (Elapsed >= DurationS) RuleMet();
+            if (Elapsed - _lay >= DurationS || _foes.AllDown(this, Ctx)) RuleMet();
         }
     }
 }

@@ -700,6 +700,47 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        // the hold ends with the last who came against him (params.until_down), one down and one gone; the clock is only the longest it can last
+        [Theory]
+        [InlineData("defend", "'raiders'")]
+        [InlineData("survive", "[ 'raiders_1', 'raiders_2' ]")]
+        public void Hold_UntilDown_EndsWithTheLastFoe(string type, string who)
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'raiders_1', 'npc': 'npc_x', 'location': 'loc_a' }, { 'do': 'spawn_npc', 'id': 'raiders_2', 'npc': 'npc_x', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'hold', 'type': '" + type + "', 'hud': { 'en': 'Hold.' }, 'params': { 'seconds': 90, 'until_down': " + who + " } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Tick(3);
+                r.W.Publish(new NpcDown { EntityId = r.W.SpawnedNpcs[0].EntityId, NpcId = "npc_x" });
+                r.Tick(2);
+                Assert.False(r.Done("hold"));
+                ((INpcService)r.W).Despawn(r.W.SpawnedNpcs[1].EntityId);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
+        // nobody holds out lying on the ground at 0 prana
+        [Theory]
+        [InlineData("defend")]
+        [InlineData("survive")]
+        public void Hold_WhileHeLies_NoTimeCounts(string type)
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ { 'id': 'hold', 'type': '" + type + "', 'hud': { 'en': 'Hold.' }, 'params': { 'seconds': 5 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Tick(3);
+                r.Runner.Ctx.PlayerLying = true;
+                r.Tick(5);
+                Assert.False(r.Done("hold"));
+                r.Runner.Ctx.PlayerLying = false;
+                r.Tick(0.5);
+                Assert.False(r.Done("hold"));
+                r.Tick(1);
+                Assert.True(r.Passed);
+            }
+        }
+
         // where leaving the post fails the stage, one step out is not the end: params.left_after_s
         [Fact]
         public void Wait_LeftAfterS_OnlySoManySecondsAwayInOneGoSetTheFlag()
