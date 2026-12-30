@@ -23,6 +23,7 @@ import { gpsRoute, gpsTarget } from '../ui/radar.js';
 import { GW } from '../ui/guide_words.js';
 import { STONES, ANIMALS, SECRET } from './curio_spots.js';
 import { dull } from '../render/burning.js';
+import { GoalCard } from '../ui/goal_card.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -91,7 +92,7 @@ function stepColumn(S, dt, k) {
   }
 }
 
-export function attachGuide(g, h, opts = {}) { const gd = new Guide(g, h, opts); g.guide = gd; return gd; }
+export function attachGuide(g, h, opts = {}) { const gd = new Guide(g, h, opts); g.guide = gd; g.goalCard = gd.goal = new GoalCard(g, h); if (window.__preview) window.__preview.goal = gd.goal.testApi(); return gd; }
 
 export class Guide {
   constructor(g, h, o) {
@@ -123,10 +124,11 @@ export class Guide {
 
   // ---------------------------------------------------------------- every frame (hero.update)
   update(dt) {
-    this.t += dt;
+    this.t += dt; if (this.goal) this.goal.update(dt);
     const inp = this.h.input;
     const swipe = inp.pressed('t:gust');
     if (swipe || inp.pressed('k:KeyY') || inp.pressed('p:12')) this.gust(swipe ? 'swipe' : inp.pressed('p:12') ? 'pad' : 'key');
+    if (this.goal && inp.pressed('k:Slash')) this.goal.ask();          // "?" on a keyboard: what do I do? (goal_card.js)
     if (this.gustS) this.stepGust(dt);
     if (this.flock) this.stepFlock(dt);
     this.stepSmoke(dt);

@@ -122,7 +122,7 @@ namespace Rathayuga.Tests.Missions
             Assert.Equal(3, m.Trigger.RadiusM);
             Assert.True(m.Trigger.AskToStart);
             Assert.Equal("intro", m.StartStage);
-            Assert.Equal(new[] { "intro", "carry_bows", "set_target", "the_test", "practice", "report", "the_shove" }, m.Stages.Select(s => s.Id));
+            Assert.Equal(new[] { "intro", "the_shove", "carry_bows", "practice", "set_target", "the_test", "report" }, m.Stages.Select(s => s.Id));
             Assert.Equal(3, m.GlobalFail.Count);
             Assert.Equal(3, m.Medals.Count);
             Assert.Equal(2, m.Outcomes.Count);
@@ -155,7 +155,7 @@ namespace Rathayuga.Tests.Missions
                 ["reason"] = new JObject { ["en"] = "x" },
             });
             stages[2]["objectives"][0]["type"] = "levitate";
-            m["dialogue"][5]["choices"][0]["then"] = "c_nothing";
+            m["dialogue"].First(c => (string)c["id"] == "c_retainer")["choices"][0]["then"] = "c_nothing";
             m["trigger"]["type"] = "telepathy";
 
             MissionDb db = MissionDb.FromObjects(new[] { m });

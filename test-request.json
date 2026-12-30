@@ -1,0 +1,22 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "iron_join",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "fight1",
+   "file": "test_combat.mjs",
+   "env": {
+    "BALANCE": "1"
+   }
+  }
+ ]
+}

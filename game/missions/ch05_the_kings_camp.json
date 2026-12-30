@@ -168,8 +168,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.board",
-            "en": "Lead the oxen of the gift carts onto the ferry raft.",
-            "hi": "भेंट की गाड़ियों के बैलों को बेड़े पर चढ़ाओ।"
+            "en": "Go with the oxen onto the ferry.",
+            "hi": "बैलों के साथ नाव पर जाओ।"
           },
           "target": "obj_ferry_raft",
           "location": "loc_ganga_raft",
@@ -181,8 +181,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.crossing",
-            "en": "Keep the oxen calm on the raft: stand in the ring.",
-            "hi": "बेड़े पर बैल शांत रखो: घेरे में खड़े रहो।"
+            "en": "Stand in the ring. Keep the oxen calm.",
+            "hi": "घेरे में खड़े रहो। बैलों को शांत रखो।"
           },
           "params": {
             "seconds": 25,
@@ -258,8 +258,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.escort",
-            "en": "Bring the gift carts down the Kampilya road to the kings' camp.",
-            "hi": "भेंट की गाड़ियों को कांपिल्य मार्ग से राजाओं के शिविर तक पहुँचाओ।"
+            "en": "Bring the gift carts to the kings' camp.",
+            "hi": "उपहार की गाड़ियाँ राजाओं के शिविर तक लाओ।"
           },
           "target": "obj_gift_cart_1",
           "location": "loc_kings_camp_kampilya",
@@ -280,8 +280,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.lift_wheel",
-            "en": "A cart is in the ditch. Lift the wheel out.",
-            "hi": "एक गाड़ी गड्ढे में है। पहिया उठाओ।"
+            "en": "Lift the cart's wheel out of the ditch.",
+            "hi": "गाड़ी का पहिया गड्ढे से उठाओ।"
           },
           "optional": true,
           "params": {
@@ -302,8 +302,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.poles",
-            "en": "Carry the tent poles to the king's square (6), one by one.",
-            "hi": "तंबू के खंभे राजा के चौक तक ले जाओ (6), एक-एक कर।"
+            "en": "Carry the tent poles to the king's square (6).",
+            "hi": "तंबू के बाँस राजा के चौक तक ले जाओ (6)।"
           },
           "target": "obj_tent_poles",
           "count": 6,
@@ -361,8 +361,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.calm_grooms",
-            "en": "Calm the grooms at the well (Defuse).",
-            "hi": "कुएँ पर साईसों को शांत करो।"
+            "en": "Talk to the grooms at the well. Calm them.",
+            "hi": "कुएँ पर साईसों से बात करो। उन्हें शांत करो।"
           },
           "target": "npc_s_ashvapala",
           "location": "loc_kings_camp_well",
@@ -376,8 +376,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.beat_grooms",
-            "en": "Or push the grooms back (4). Bare hands, no iron.",
-            "hi": "या साईसों को पीछे धकेलो (4)। खाली हाथ, हथियार नहीं।"
+            "en": "Or push the grooms back with bare hands (4).",
+            "hi": "या साईसों को ख़ाली हाथ पीछे हटाओ (4)।"
           },
           "target": "obj_chedi_grooms",
           "count": 4,
