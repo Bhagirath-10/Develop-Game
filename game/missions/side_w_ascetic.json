@@ -144,8 +144,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_ascetic.o.rope",
-            "en": "The well rope has rotted through. Get a new rope from the well-tank village.",
-            "hi": "कुएँ की रस्सी सड़ गई है। कुंड वाले गाँव से नई रस्सी लाओ।"
+            "en": "Get a new rope from the village.",
+            "hi": "गाँव से नई रस्सी लाओ।"
           },
           "target": "item_rope",
           "count": 1,
@@ -162,8 +162,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.side_w_ascetic.o.draw",
-            "en": "Draw water at the well and bring it to the ascetic.",
-            "hi": "कुएँ से पानी निकालो और तपस्वी के पास लाओ।"
+            "en": "Bring water from the well to the holy man.",
+            "hi": "कुएँ से साधु के लिए पानी लाओ।"
           },
           "target": "item_water_pot",
           "location": "loc_doab_station_well",
@@ -288,8 +288,8 @@
           "type": "wait",
           "hud": {
             "key": "m.side_w_ascetic.o.snake",
-            "en": "A cobra lies across the path in the sun. Wait for it to go.",
-            "hi": "रास्ते पर धूप में एक नाग पड़ा है। उसके जाने की प्रतीक्षा करो।"
+            "en": "Wait. A snake lies on the path.",
+            "hi": "रुको। रास्ते पर साँप है।"
           },
           "time_limit_s": 20,
           "show_blip": false,

@@ -1,0 +1,83 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission,rules,look"
+   }
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud1",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud2",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud3",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "mf1",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "mf2",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "mf3",
+   "file": "test_mapflow.mjs",
+   "env": {
+    "MAPFLOW_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "mf4",
+   "file": "test_mapflow.mjs",
+   "env": {
+    "MAPFLOW_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "world1",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamcam",
+   "file": "test_roamfix.mjs",
+   "env": {
+    "ROAMFIX_PARTS": "camera"
+   }
+  },
+  {
+   "name": "radar",
+   "file": "test_radar.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "raceway",
+   "file": "test_race_way.mjs",
+   "env": {}
+  }
+ ]
+}

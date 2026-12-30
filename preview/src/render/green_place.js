@@ -334,7 +334,8 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
   tint(r, g, b, k) { const G = this.g; this.r = r + (G.r * 2.1 - r) * k; this.gg = g + (G.g * 2.1 - g) * k; this.b = b + (G.b * 2.1 - b) * k; }
   // grass between straw (0) and green (1)
   grass(l, r, k) { const t = clamp(l * 0.9 + (r - 0.5) * 0.45, 0, 1); this.tint(0.45 + (0.235 - 0.45) * t, 0.36 + (0.315 - 0.36) * t, 0.165 + (0.085 - 0.165) * t, k); }
-  rock(r) { const k = 0.24 + 0.16 * r; this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
+  rock(r) { const k = 0.1 + 0.07 * r;          // (0.24 to 0.4, as light as lime wash: the rocks lay in the grass like sheets of paper)
+    this.tint(k * 1.06, k * 0.95, k * 0.8, 0.25); }
 
   // every plant within r of a point (absolute metres): [draw, x, z, y, width, height, how far it is seen]
   list(x, z, r) {
