@@ -233,6 +233,7 @@ export class ActsChain {
       if (t >= LEAST_S && f.ready) { f.step = 'set'; f.t1 = now; if (f.el) f.el.classList.add('go'); this.set(f).then(() => { f.done = true; }, (e) => { f.done = true; this.note('not begun', { why: String(e && e.message) }); }); }
       return;
     }
+    if (r.ctx) r.ctx.elapsed = Math.max(0, r.ctx.elapsed - dt);          // (nor are those in which his body and the ground come)
     if (f.done || (now - f.t1) / 1000 > SET_S) { if (r.busy) this.close(); else this.later('not begun'); }
   }
   // in the dark: who plays it, at its place, what he rode beside him, and it begins
