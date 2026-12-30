@@ -334,8 +334,8 @@
           "radius_m": 8,
           "hud": {
             "key": "m.side_re_atithi_guest.o.slip_out",
-            "en": "They search the well. Lead him out the back way.",
-            "hi": "वे कुएँ पर ढूँढते हैं। उसे पीछे के रास्ते निकालो।"
+            "en": "Lead him out the back way, unseen.",
+            "hi": "उसे पीछे से छिपाकर बाहर ले जाओ।"
           },
           "params": {
             "watchers": [
