@@ -1,0 +1,37 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "small",
+   "file": "test_smallgames.mjs",
+   "env": {}
+  },
+  {
+   "name": "prog",
+   "file": "test_progress.mjs",
+   "env": {
+    "PROGRESS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "idle",
+   "file": "test_idle_goals.mjs",
+   "env": {}
+  },
+  {
+   "name": "talkseen",
+   "file": "test_seen_speaker.mjs",
+   "env": {}
+  },
+  {
+   "name": "sound",
+   "file": "test_sound.mjs",
+   "env": {}
+  }
+ ]
+}

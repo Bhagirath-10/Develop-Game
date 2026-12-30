@@ -168,8 +168,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.escort",
-            "en": "Ride beside Sanjaya's chariot on the road south to the Yamuna.",
-            "hi": "संजय के रथ के साथ दक्षिण की ओर यमुना तक घोड़ा चलाओ।"
+            "en": "Ride beside Sanjaya's chariot to the river.",
+            "hi": "संजय के रथ के साथ नदी तक चलो।"
           },
           "target": "obj_sanjaya_chariot",
           "location": "loc_ip_ferry",
@@ -219,8 +219,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.ferryman",
-            "en": "The ferrymen of Indraprastha will not hurry for a Kuru banner.",
-            "hi": "इंद्रप्रस्थ के मल्लाह कुरु ध्वज के लिए जल्दी नहीं करेंगे।"
+            "en": "The boatmen will not hurry. Choose what to do.",
+            "hi": "नाविक जल्दी नहीं करते। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_ferry"
@@ -294,8 +294,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_the_envoys_road_k.o.river_toughs_hold",
-            "en": "Toughs rush the chariot at the ghat. Hold.",
-            "hi": "घाट पर गुंडे रथ पर टूटे। डटे रहो।"
+            "en": "Guard the chariot at the river steps.",
+            "hi": "घाट पर रथ की रक्षा करो।"
           },
           "location": "loc_ip_ghat",
           "radius_m": 30,
@@ -396,8 +396,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.wait",
-            "en": "Wait at the gate with the horses while Sanjaya is in the hall.",
-            "hi": "जब तक संजय सभा में हैं, घोड़ों के साथ द्वार पर प्रतीक्षा करो।"
+            "en": "Wait at the gate with the horses.",
+            "hi": "घोड़ों के साथ द्वार पर रुको।"
           },
           "params": {
             "seconds": 20,
@@ -464,8 +464,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.learn",
-            "en": "Learn the answer of the sons of Pandu as Sanjaya speaks it.",
-            "hi": "पांडु-पुत्रों का उत्तर सीखो, जैसे संजय बोलते हैं।"
+            "en": "Learn the Pandavas' answer by heart.",
+            "hi": "पांडवों का उत्तर याद कर लो।"
           },
           "params": {
             "minigame": "recite_message",

@@ -226,12 +226,14 @@ export class LampField {
     const carried = this.live, a = this.fa.array, b = this.fb.array; let k = 0, any = 0;
     this.paintT -= dt; const now = paint || (carried.length && this.paintT <= 0);
     if (now) { this.paintT = 0.14; this.I.set(this.base[0]); this.X.set(this.base[1]); this.Z.set(this.base[2]); this.H.set(this.base[3]); }
+    const lit = k;          // (from here on: the carried flames that glow, crowd() below)
     for (const c of carried) {
       if (!c.o.parent) continue; let on = true; for (let q = c.o; q; q = q.parent) if (!q.visible) { on = false; break; } if (!on) continue;
       const m = c.o.matrixWorld.elements, x = m[12], y = m[13], z = m[14], d = Math.hypot(x - p.x, z - p.z); if (d > 90) continue; any++;
       if (now && d < SPAN / 2) this.add([this.I, this.X, this.Z, this.H], x, y + 0.2, z, c.k.r, c.k.p);
       if (c.k.g && k < MAX) { const i = k++ * 4; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = 1; b[i] = 0; b[i + 1] = c.k.g; b[i + 2] = c.o.id % 40; b[i + 3] = -this.over(c, x, y, z); }
     }
+    this.crowd(lit, k);
     if (now && (paint || any || this.hadAny)) { this.encode([this.I, this.X, this.Z, this.H]); this.hadAny = any > 0; }
     if (paint || k || this.hadK) {
       for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = K.stand ? K.y - 0.04 : -K.y; }
@@ -239,6 +241,15 @@ export class LampField {
     }
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
+  }
+  // Flames that stand close together share one glow: each adds its light to the air before it, and five torches round a bier
+  // (the night watch, in the hall) made the wall behind them white.  Two side by side are still brighter than one
+  crowd(from, to) {
+    const a = this.fa.array, b = this.fb.array;
+    for (let i = from; i < to; i++) {
+      let n = 1; for (let j = from; j < to; j++) if (j !== i) { const d = Math.hypot(a[i * 4] - a[j * 4], a[i * 4 + 1] - a[j * 4 + 1], a[i * 4 + 2] - a[j * 4 + 2]), r = b[j * 4 + 1] * 1.6; if (d < r) n += 1 - d / r; }
+      a[i * 4 + 3] = Math.pow(n, -0.8);
+    }
   }
   // the fire that burns nearest to a place, within so many metres: { x, z, d } or null (face_light.js)
   fireNear(p, most) {
