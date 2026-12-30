@@ -1,3 +1,0 @@
-# Scenes where two people are set down on one spot as they begin (test_scene_apart.mjs), known and left for later, one "mission/stage" a line.
-# Empty since 26 December: who would stand in another is set beside him (src/game/second_ring.js; 136 scenes were on it).
-# A new scene may not join it without a reason written here.

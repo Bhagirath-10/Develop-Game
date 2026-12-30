@@ -38,8 +38,6 @@ import numpy as np
 # city.py imports bpy and bmesh at the top, but the builders we call only do maths.  Give it empty stand-ins.
 for _name in ('bpy', 'bmesh'):
     if _name not in sys.modules: sys.modules[_name] = types.ModuleType(_name)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hide_skin             # the skin under a blouse is left out of the page's copy
 import tile_build as TB      # pure-Python parts only (Blender is imported inside its build())
 import tile_export as TX
 import city
@@ -72,7 +70,7 @@ TEXTURE = {'mud': ('plaster', 2.2), 'lime': ('plaster', 2.8), 'ochre': ('plaster
            'timber': ('wood', 1.1), 'thatch': ('straw', 1.6), 'road': ('sand', 4.8), 'yard': ('sand', 3.7), 'sand': ('sand', 5.2),
            'street': ('sand', 3.0), 'earthwork': ('sand', 2.5), 'cloth': ('wool', 0.15), 'crop': ('sand', 6.0)}
 WATER = ('river', 'water', 'moat')
-TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand.jpg', 'wool': 'wool.jpg', 'straw': 'WoodFloor050_Color.jpg'}
+TEX_SRC = {'plaster': 'PaintedPlaster017_Color.jpg', 'wood': 'Wood049_Color.jpg', 'sand': 'sand_albedo.jpg', 'wool': 'wool_albedo.jpg', 'straw': 'WoodFloor050_Color.jpg'}
 
 def palette_colour(mat, t):
     P = PALETTES.get(mat, [(0.3, 0.3, 0.3)])
@@ -180,8 +178,6 @@ def pbr_from_export(src, dst):
     return sum(len(m['attrs']['POSITION'][0]) for m in meshes), sorted(by)
 
 PBR_PREVIEW_PX = int(os.environ.get('PBR_PREVIEW_PX', '512'))     # the page's copies: half size (GPU memory of software WebGL)
-PBR_SHARP = ('lime_plaster', 'mud_plaster', 'ground_earth', 'ground_town', 'ground_grass', 'timber', 'thatch')     # what he stands on and beside all day:
-#   their colour picture stays as made (1024 px), so cracks and straw are seen from near (about 1 MB more to download, 30 MB more on the graphics chip)
 
 def copy_pbr_textures():
     """pipeline/out/world/textures (made by pbr_lib.ensure if missing) -> assets/tiles/textures, scaled down to at most
@@ -189,19 +185,18 @@ def copy_pbr_textures():
     import pbr_lib
     from PIL import Image
     src = pbr_lib.ensure(os.path.join(OUT, 'world', 'textures')); dst = os.path.join(ASSETS, 'tiles', 'textures'); os.makedirs(dst, exist_ok=True); out = []
-    stamp = os.path.join(dst, 'SIZE.txt'); size = f"{PBR_PREVIEW_PX}, whole: {' '.join(PBR_SHARP)}"; same = os.path.exists(stamp) and open(stamp).read().strip() == size
+    stamp = os.path.join(dst, 'SIZE.txt'); same = os.path.exists(stamp) and open(stamp).read().strip() == str(PBR_PREVIEW_PX)
     for n in pbr_lib.SETS:
-        for what, f in pbr_lib.files(n).items():
-            whole = n in PBR_SHARP and what == 'basecolor'
+        for f in pbr_lib.files(n).values():
             a, b = os.path.join(src, f), os.path.join(dst, f)
             if not same or not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a):
                 im = Image.open(a)
-                if PBR_PREVIEW_PX and not whole and max(im.size) > PBR_PREVIEW_PX:
+                if PBR_PREVIEW_PX and max(im.size) > PBR_PREVIEW_PX:
                     k = PBR_PREVIEW_PX / max(im.size); im = im.resize((max(1, round(im.size[0] * k)), max(1, round(im.size[1] * k))), Image.LANCZOS)
                     im.save(b, **({'quality': 90} if f.endswith('.jpg') else {'optimize': True}))
                 else: shutil.copy(a, b)
             out.append(f)
-    open(stamp, 'w').write(size)
+    open(stamp, 'w').write(str(PBR_PREVIEW_PX))
     return out
 
 def static_meshes(prims):
@@ -420,8 +415,6 @@ def short_name(name):
 def main():
     t0 = time.time(); W = TB.load_world()
     roster = {c['id']: c for c in json.load(open(os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))['characters']}
-    bodies = os.path.join(REPO, 'game', 'characters', 'bodies.json')             # the ordinary people (crowd, soldiers, workers)
-    if os.path.exists(bodies): roster.update({c['id']: c for c in json.load(open(bodies, encoding='utf-8'))['bodies']})
     only = [a for a in sys.argv[1:] if a.startswith('t_')]
     os.makedirs(ASSETS, exist_ok=True); make_textures(); trees = export_trees(); pbr_tex = copy_pbr_textures()
     tiles = []
@@ -459,13 +452,12 @@ def main():
     for cid in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
         glb = os.path.join(cdir, cid, cid + '.glb')
         if not os.path.exists(glb): continue
-        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True)
-        cut, gone, _ = hide_skin.hide(open(glb, 'rb').read()); open(os.path.join(dst, cid + '.glb'), 'wb').write(cut)
+        dst = os.path.join(ASSETS, 'chars', cid); os.makedirs(dst, exist_ok=True); shutil.copy(glb, dst)
         c = roster.get(cid, {}); por = os.path.join(cdir, cid, cid + '_portrait.jpg')
         if os.path.exists(por): shutil.copy(por, dst)
         chars.append(dict(id=cid, name=c.get('name', cid), short=short_name(c.get('name', cid)), sex=c.get('sex'), height_cm=c.get('height_cm'),
                           glb='chars/%s/%s.glb' % (cid, cid), colours=char_colours(c) if c else {}, portrait=('chars/%s/%s_portrait.jpg' % (cid, cid)) if os.path.exists(por) else None,
-                          skin_left_out=gone, mb=round(os.path.getsize(glb) / 1e6, 1)))
+                          mb=round(os.path.getsize(glb) / 1e6, 1)))
     # start: the school of arms (doc 14 C1) if its tile is built, else the middle of the first tile
     start = None
     for r in W.get('regions', []):

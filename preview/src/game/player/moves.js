@@ -4,7 +4,6 @@
 // (the same floor, wall, people and tree tests, given by main.js) and keeps its rule: a step up of at most 0.65 m
 // without jumping; deep water no longer stops him, he swims (no weapons in the water).
 import * as THREE from 'three';
-import { ClosedIn } from './closed_in.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const WATER_Y = 0.65;         // river surface (tile_build.py, main.js)
@@ -27,7 +26,7 @@ export class Moves {
     this.action = null;            // { kind: 'vault' | 'climb', t, dur, from, to, top }
     this.swim = false; this.wade = false; this.mode = 'stand';      // stand | walk | run | sprint | sneak | swim | air
     this.noise = 0; this.sprintTaps = []; this.sprinting = false; this.fences = [];
-    this.lastLanding = 0; this.closedIn = new ClosedIn(this);
+    this.lastLanding = 0;
   }
   get state() { return this.h.state; }
 
@@ -77,7 +76,7 @@ export class Moves {
     if (f) {
       const land = s.pos.clone().addScaledVector(dir, f.dist + 0.75);
       const fy = h.floorAt(land, s.pos.y + 0.4);
-      if (fy !== null && Math.abs(fy - s.pos.y) < 1.0 && this.landClear(land.setY(fy))) return { kind: 'vault', top: f.seg.top, land, fence: true };
+      if (fy !== null && Math.abs(fy - s.pos.y) < 1.0) return { kind: 'vault', top: f.seg.top, land: land.setY(fy), fence: true };
     }
     // a wall: the low ray (knee) hits, find its top with a ray down from above, just past the face
     const hitLow = h.wallAhead(s.pos, dir, 0.7); if (!hitLow) return null;
@@ -93,31 +92,12 @@ export class Moves {
       // vault: land on the far side (the floor there within a metre of here), or on top when it is deep (a ledge)
       const land = s.pos.clone().addScaledVector(dir, face.distance + 1.0);
       const fy = h.floorAt(land, top + 0.1);
-      if (fy !== null && fy < top - 0.3 && !h.wallAhead(V(over.x, top + 0.05, over.z), dir, 0.6) && this.landClear(land.setY(fy))) return { kind: 'vault', top, land };
-      return this.ledge(over, dir, top);
+      if (fy !== null && fy < top - 0.3 && !h.wallAhead(V(over.x, top + 0.05, over.z), dir, 0.6)) return { kind: 'vault', top, land: land.setY(fy) };
+      return { kind: 'climb', top, land: over.clone().addScaledVector(dir, 0.3).setY(top) };
     }
     // a ledge he can pull himself onto: room on top (nothing at head height there)
     if (h.wallAhead(V(over.x, top + 0.05, over.z), dir, 0.4)) return null;
-    return this.ledge(over, dir, top);
-  }
-  // up onto what is under his feet there, as deep on it as it goes and clear; on a thin wall he stood in the air behind
-  // it and fell into the trunk or the man there (doc 21 A14)
-  ledge(over, dir, top) {
-    for (const on of [0.3, 0.05, -0.1]) {
-      const land = over.clone().addScaledVector(dir, on).setY(top), f = this.h.floorAt(land, top + 0.1);
-      if (f !== null && f > top - 0.15 && this.landClear(land)) return { kind: 'climb', top, land };
-    }
-    return null;
-  }
-
-  // where a vault ends: not in a trunk, a prop, a wall or a person (game/solid.js); else there is no vault
-  landClear(p) { const so = this.h.game && this.h.game.solid; return !so || !so.on || so.clearAt(p, { self: this.state }); }
-
-  // the water he stands in: none on a deck, a ferry or a bridge whose floor under his feet is at the water or over it
-  // (the river bed alone said "deep": he swam on the planks)
-  depthUnder() {
-    const s = this.state; const d = this.waterDepth(s.pos); if (d <= 0) return 0;
-    const f = this.h.floorAt(s.pos, s.pos.y); return f !== null && f > WATER_Y - 0.08 && f - (WATER_Y - d) > 0.3 ? 0 : d;
+    return { kind: 'climb', top, land: over.clone().addScaledVector(dir, 0.3).setY(top) };
   }
 
   waterDepth(p) {
@@ -140,9 +120,9 @@ export class Moves {
     this.frameNo = (this.frameNo || 0) + 1;
     if (inp.sprintTap) { const t = performance.now(); this.sprintTaps = this.sprintTaps.filter((x) => t - x.t < 600 || this.frameNo - x.f <= 10); this.sprintTaps.push({ t, f: this.frameNo }); }
     const wantSprint = moving && (inp.sprintEdge || (inp.sprintHeld && this.sprintTaps.length >= 2) || (inp.sprintHeld && inp.sprintAlways));
-    if (!inp.sprintHeld && !inp.sprintEdge && this.sprintTaps.length > 1) this.sprintTaps = this.sprintTaps.slice(-1);          // (the newest: with the oldest kept, who ran and then tapped twice did not sprint)
+    if (!inp.sprintHeld && !inp.sprintEdge) this.sprintTaps.length = Math.min(this.sprintTaps.length, 1);
     if (wantSprint && this.crouch) this.crouch = false;
-    const depth = this.depthUnder();
+    const depth = this.waterDepth(s.pos);
     this.swim = depth > SWIM_DEPTH; this.wade = !this.swim && depth > WADE_DEPTH;
     if (this.swim) this.crouch = false;
     let target, mode;
@@ -190,7 +170,7 @@ export class Moves {
     }
     // stand on the floor, fall when it is lower, float in deep water
     const floor = s.fast ? h.world.heightAt(s.pos, true) : h.floorAt(s.pos, s.pos.y);
-    const depthHere = this.depthUnder();
+    const depthHere = this.waterDepth(s.pos);
     if (floor !== null) {
       if (!s.fast && depthHere > SWIM_DEPTH) {
         // afloat: the feet under the surface, a gentle bob
@@ -213,19 +193,7 @@ export class Moves {
 
   dash(dir, dist, dur) { this.dashState = { dir: dir.clone().setY(0).normalize(), speed: dist / dur, t: 0, dur, left: dist }; }
   // one step along dir: slide along walls and fences, stop at people and trunks, climb at most STEP_UP, never off the tiles
-  // A long step (a sprint at a low frame rate is 1.6 m) is cut into pieces of 0.3 m at most, each tested: he does not
-  // pass through a man or a trunk between two frames.
   stepMove(dir, stepLen, dash) {
-    const s = this.state;
-    if (s.fast || stepLen <= 0.3) this.stepOne(dir, stepLen, dash); else this.stepLong(dir, stepLen, dash);
-    if (this.closedIn) this.closedIn.tried(stepLen);          // (solid things closed round him: out)
-  }
-  stepLong(dir, stepLen, dash) {
-    const s = this.state;
-    const n = Math.ceil(stepLen / 0.3);
-    for (let i = 0; i < n; i++) { const x = s.pos.x, z = s.pos.z; this.stepOne(dir.clone(), stepLen / n, dash); if (s.pos.x === x && s.pos.z === z) break; }
-  }
-  stepOne(dir, stepLen, dash) {
     const h = this.h, s = this.state;
     if (!s.fast) {
       const n = h.wallAhead(s.pos, dir, stepLen) || (this.fenceAhead(s.pos, dir, stepLen)?.normal);
@@ -237,7 +205,7 @@ export class Moves {
     }
     const next = s.pos.clone().addScaledVector(dir, stepLen);
     if (!s.fast && stepLen > 0) {
-      const who = h.bumpInto(next, s.pos);
+      const who = h.bumpInto(next);
       if (who) { stepLen = 0; next.copy(s.pos); s.blocked = who; if (dash && this.dashState) this.dashState.left = 0; }
     }
     if (stepLen <= 0) return;

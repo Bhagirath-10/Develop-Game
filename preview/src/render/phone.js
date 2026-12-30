@@ -12,13 +12,10 @@ export const PH = {
   haze1: { x: 0, y: 0, z: 0, w: 0 },                   // sun colour of the glow, glow strength
   haze2: { x: 0, y: 1, z: 0, w: 0.4 },                 // sun direction (world), haze over the sky at the horizon
   haze3: { x: 0, y: 1 / 70, z: 260, w: 520 },          // haze base height, fall-off with height, the far fade from .. to (m)
-  hazeMark: { x: 0, y: 0, z: 0, w: 1e6 },              // the landmark whose near version is drawn (landmarks.js): its middle x, z, half its side, its foot (m)
-  hazeWall: { x: 0, y: 0, z: 0, w: 1e6 },              // the same for the town wall: the middle x, z of its square, half its side, its foot (m)
   grade0: { x: 1, y: 1, z: 0, w: 0.28 },               // saturation, contrast, on (1), vignette
   grade1: { x: 0, y: 0, z: 0, w: 1 },                  // warm highlights, 1 / drawing width
   grade2: { x: 0, y: 0, z: 0, w: 1 },                  // cool shadows, 1 / drawing height
   grade3: { x: 1, y: 1, z: 1, w: 0 },                  // gain
-  hazeSharp: { x: 0, y: 0, z: 0, w: 0 },               // x: how much sharper a copy of a picture is read (look.js resize; below)
 };
 const PH_NAMES = Object.keys(PH).map((k) => 'ph' + k[0].toUpperCase() + k.slice(1));
 // the uniforms for a ShaderMaterial of ours (sky, clouds, dust)
@@ -38,12 +35,6 @@ vec3 phScatter( vec3 rd ) {
   float mu = max( dot( rd, phHaze2.xyz ), 0.0 );
   return phHaze0.rgb + phHaze1.rgb * phHaze1.w * ( 0.75 * pow( mu, 10.0 ) + 0.18 * mu * mu );
 }
-// a great landmark (the palace, a gate: landmarks.js) keeps its shape past the far fade and is gone at 1 500 m
-float phMarkFade( float dist ) {
-  float w = phHaze3.w;
-  float s = 0.25 * smoothstep( phHaze3.z, w, dist ) + 0.3 * clamp( ( dist - w ) / ( 2.0 * w ), 0.0, 1.0 );
-  return mix( s, 1.0, smoothstep( w * 2.0, max( 1500.0, w * 2.5 ), dist ) );
-}
 vec3 phHazeApply( vec3 col, vec3 d ) {
   float dist = max( length( d ), 1e-3 );
   vec3 rd = d / dist;
@@ -51,15 +42,7 @@ vec3 phHazeApply( vec3 col, vec3 d ) {
   float k = rd.y * fall * dist;
   float h = max( cameraPosition.y - phHaze3.x, 0.0 );
   float integ = phHaze0.w * exp( - fall * h ) * ( abs( k ) > 1e-4 ? ( 1.0 - exp( - k ) ) / ( rd.y * fall ) : dist );
-  vec3 p = cameraPosition + d;
-  #ifdef LANDMARK_FAR
-    float far = phMarkFade( dist );
-  #else
-    bool mark = p.y > phHazeMark.w && max( abs( p.x - phHazeMark.x ), abs( p.z - phHazeMark.y ) ) < phHazeMark.z;
-    mark = mark || ( p.y > phHazeWall.w && abs( max( abs( p.x - phHazeWall.x ), abs( p.z - phHazeWall.y ) ) - phHazeWall.z ) < 7.5 );
-    float far = mark ? phMarkFade( dist ) : smoothstep( phHaze3.z, phHaze3.w, dist );
-  #endif
-  float amount = max( 1.0 - exp( - integ ), far );
+  float amount = max( 1.0 - exp( - integ ), smoothstep( phHaze3.z, phHaze3.w, dist ) );
   return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );
 }
 // the same haze over the sky (rd: the view direction)
@@ -104,42 +87,6 @@ vec3 CustomToneMapping( vec3 color ) {
   c *= 1.0 - phGrade0.w * smoothstep( 0.1, 0.75, dot( vd, vd ) * 2.2 );
   return pow( clamp( c, 0.0, 1.0 ), vec3( 2.2 ) );
 }`);
-// Sharp pictures.  The GPU chooses the smaller copy of a picture (mipmap) by the points it draws, not by the points of the screen: drawn 1920 across and shown on
-// 2400, everything was one third of a step too soft.  hazeSharp.x puts that back.
-C.map_fragment = C.map_fragment.replace('vec4 sampledDiffuseColor = texture2D( map, vMapUv );', `#ifdef USE_FOG
-    vec4 sampledDiffuseColor = texture2D( map, vMapUv, phHazeSharp.x );
-  #else
-    vec4 sampledDiffuseColor = texture2D( map, vMapUv );
-  #endif`);
-// A wall or the earth close to the eye: their pictures have a point every 5 to 12 mm, and the screen one every 2: what is nearer than some 8 m was
-// a blur.  There a grain of its own is laid over it, as fine as the screen (one more read; not on weak GPUs).  GRAIN: how many times its 0.64 m go into one repeat of the picture
-const GRAIN = { value: null };
-for (const k of ['standard', 'physical']) THREE.ShaderLib[k].uniforms.phGrain = GRAIN;
-C.map_pars_fragment += '\n#if defined( GRAIN ) && defined( USE_FOG )\nuniform sampler2D phGrain;\n#endif\n';
-C.map_fragment += `
-#if defined( GRAIN ) && defined( USE_FOG )
-  { vec4 gr = texture2D( phGrain, vMapUv * GRAIN ); float gn = 1.0 - smoothstep( 3.0, 10.0, length( vViewPosition ) ); diffuseColor.rgb *= 1.0 + gn * ( 1.0 - 0.6 * min( 1.0, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ) ) * ( ( gr.r - 0.5 ) * 0.95 + ( gr.g - 0.5 ) * 0.35 ); }
-#endif`;
-// m: a material with a picture that repeats every so many metres
-export function grain(m, repeat, picture) {
-  if (!m.map || m.defines && m.defines.GRAIN) return m;
-  GRAIN.value ||= picture();
-  m.defines = { ...(m.defines || {}), GRAIN: (repeat / 0.64).toFixed(3) }; return m;
-}
-// What the sharp picture is paid with (three times as many points as before, each of them cheaper):
-// - dull things (earth, walls, cloth, leaves: rough 0.86 and more) mirror nothing: the sky's light on them is the light they have from it already, not a second look at it
-C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `#if defined( USE_FOG ) && defined( RE_IndirectDiffuse ) && defined( STANDARD ) && defined( ENVMAP_TYPE_CUBE_UV )
-      if ( material.roughness > 0.86 ) radiance += iblIrradiance * RECIPROCAL_PI; else
-    #endif
-    radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );`);
-// - the sun's shadow: 9 reads of its map instead of 17 (only the phone has this kind of shadow map), weighed by where between them the point is, so its edge is smooth, not in steps
-C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \)\n)[\s\S]*?(\n\t\t#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/, `$1
-      vec2 ts = 1.0 / shadowMapSize, su = shadowCoord.xy * shadowMapSize, sn = floor( su ), sd = su - sn - 0.5, sc = ( sn + 0.5 ) * ts;          // (the nearest point of the map, and how far from its middle)
-      vec3 wx = vec3( 0.5 * ( 0.5 - sd.x ) * ( 0.5 - sd.x ), 0.75 - sd.x * sd.x, 0.5 * ( 0.5 + sd.x ) * ( 0.5 + sd.x ) ), wy = vec3( 0.5 * ( 0.5 - sd.y ) * ( 0.5 - sd.y ), 0.75 - sd.y * sd.y, 0.5 * ( 0.5 + sd.y ) * ( 0.5 + sd.y ) );
-      #define PH_S( X, Y ) texture2DCompare( shadowMap, sc + vec2( X, Y ) * ts, shadowCoord.z )
-      #define PH_R( Y ) dot( wx, vec3( PH_S( - 1.0, Y ), PH_S( 0.0, Y ), PH_S( 1.0, Y ) ) )
-      shadow = dot( wy, vec3( PH_R( - 1.0 ), PH_R( 0.0 ), PH_R( 1.0 ) ) );
-$2`);
 // for our own ShaderMaterials (sky, clouds, dust): the declarations and the haze, then the tone mapping as above
 export const PH_SHADER = `#ifdef USE_FOG\n${PH_DECL}\n${PH_HAZE}\n#endif\n`;
 

@@ -9,14 +9,14 @@
 //     slowDown() here) and the Battery Status API, where there is one (not charging and 15 % or less: battery saver);
 //   - the tests: sim({ heat, saver }) (window.__preview.thermal) stands in for the phone.
 //
-// What it decides (read every frame by main.js; the saver in Auto only, the level in every mode but Battery, the warm cap in every mode):
-//   level  the phone tier's step: the most of the step the mode starts from (floor: main.js setQualityMode), the heat's step and the frame
+// What it decides (read every frame by main.js, applied in Auto only; the warm cap in every mode):
+//   level  the phone tier's step: the most of the step the phone started at (floor), the heat's step and the frame
 //          time's step.  Heat: headroom 0.7 or more for 2 s -> step 1, 0.85 or more -> step 2 (at once, the hot steps
 //          are quick); back up one step after 20 s under 0.55 (step 1) or 0.75 (step 2), then another 20 s for the
 //          next; heating up again within a minute of a step back up doubles that wait (up to 160 s).  Frame time:
 //          slowDown() takes a step down; after 90 s at the cooler level, cool, it tries the step above once more; slow
 //          again within 30 s of that try and it goes back down and waits twice as long; after three such tries it stays.
-//   hot    the frame cap goes to 24 a second and the picture is drawn smaller (quality.js WIDTHS.hot): headroom 0.9 or more for 2 s; off after 20 s under 0.8.  The first
+//   hot    the frame cap goes to 24 a second: headroom 0.9 or more for 2 s; off after 20 s under 0.8.  The first
 //          time, a quiet note ("Phone warm: quality lowered").
 //   saver  the battery overlay (quality.js BATTERY) in Auto: on 1 s after the saver comes on, off 5 s after it goes.
 // the quiet note the first time the phone is warm (hud toast; short words, doc wave-2 text rules)
@@ -122,8 +122,6 @@ export class Thermal {
     return changed;
   }
 
-  // another mode of the Settings: the step it starts from, and what slow frames had taught is tried anew (main.js setQualityMode)
-  base(step) { this.floor = Math.min(this.maxStep, step); this.slowLevel = 0; this.tries = 0; this.retryWait = SLOW_RETRY; this.retryAt = -1e9; this.level = Math.max(this.floor, this.heatLevel); }
   // frames stay slow at the lowest drawing size (main.js StepWatch): one step lighter than `step`
   slowDown(step, why) {
     const t = this.t;

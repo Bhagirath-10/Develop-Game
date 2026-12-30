@@ -22,7 +22,6 @@ import { Ambience } from './ambience.js';
 import { Music, MOODS } from './music.js';
 import { Voices } from './voices.js';
 import { Hooves } from './hooves.js';
-import { spoken } from './spoken.js';
 import { groundKind } from '../render/groundlife.js';
 import SYNTH_SRC from '../workers/synth.worker.gen.txt';
 
@@ -50,14 +49,13 @@ class Sound {
     this.buffers = new Map(); this.queue = []; this.made = 0; this.toMake = 0;
     this.voices = []; this.pool = { pos: [], flat: [] }; this.nPool = { pos: 0, flat: 0 };
     this.counts = {}; this.last = []; this.walk = new WeakMap(); this.lastUi = {};
-    this.world_ = { level: -1, lp: -1 }; this.duckNow = { music: 1, amb: 1, sfx: 1 }; this.stingUntil = 0;
+    this.world_ = { level: -1, lp: -1 }; this.duckNow = { music: 1, amb: 1 }; this.stingUntil = 0;
     this.cpu = { ms: 0, frames: 0 }; this.prevT = 0; this.genMs = 0;
-    spoken.attach(this);                       // the lines said aloud (spoken.js), on a bus of their own beside the world
     this._p = new THREE.Vector3(); this._f = new THREE.Vector3(); this._u = new THREE.Vector3(); this._n = new THREE.Vector3();
   }
 
   // ---------------------------------------------------------------- set up (main.js)
-  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds(), ctl() the hero's controls, walkers(), market() are the stalls open? }
+  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds(), ctl() the hero's controls, walkers() }
   init(c) {
     this.c = c;
     const go = () => this.gesture();
@@ -99,10 +97,10 @@ class Sound {
     this.master = G(); this.master.connect(this.limiter);
     this.musicBus = G(0); this.musicDuck = G(1); this.musicBus.connect(this.musicDuck).connect(this.master);
     this.uiBus = G(); this.uiBus.connect(this.master);
-    this.sfxBus = G(); this.ambBus = G(); this.ambDuck = G(1); this.sfxDuck = G(1);
+    this.sfxBus = G(); this.ambBus = G(); this.ambDuck = G(1);
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.Q.value = 0.5;
     this.worldOut = G(1);
-    this.sfxBus.connect(this.sfxDuck).connect(this.lp); this.ambBus.connect(this.ambDuck).connect(this.lp); this.lp.connect(this.worldOut).connect(this.master);
+    this.sfxBus.connect(this.lp); this.ambBus.connect(this.ambDuck).connect(this.lp); this.lp.connect(this.worldOut).connect(this.master);
     // the space round the listener: one convolver, a little of the world and more of the music
     this.verb = ctx.createConvolver(); this.verb.normalize = false;
     const worker = synthWorker();
@@ -185,7 +183,6 @@ class Sound {
   // ---------------------------------------------------------------- volumes (the settings screen: ui.js)
   setVolumes(s) {
     this.vol = { master: s.master_volume ?? 80, music: s.music_volume ?? 70, sfx: s.sfx_volume ?? 80, ambience: s.ambience_volume ?? 80, musicOn: s.music !== false };
-    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90 });
     this.applyVolumes();
   }
   applyVolumes() {
@@ -236,7 +233,7 @@ class Sound {
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!o.loop;
     if (o.rate) src.playbackRate.value = o.rate;
     src.connect(ch.g);
-    const t = Math.max(0, o.at ?? ctx.currentTime + (o.delay || 0));          // (the first beat of the music lies up to 5 ms before its time: while the clock still stood at 0 that was before nought, and the browser threw)
+    const t = o.at ?? ctx.currentTime + (o.delay || 0);
     ch.g.gain.cancelScheduledValues(0); ch.g.gain.setValueAtTime(o.gain ?? 1, Math.max(ctx.currentTime, t - 0.001));
     if (o.pos) {
       const p = ch.p; p.refDistance = o.ref ?? 3; p.rolloffFactor = o.roll ?? 1;
@@ -287,8 +284,6 @@ class Sound {
   // ---------------------------------------------------------------- every frame (main.js)
   update() {
     const now = performance.now(); const dt = this.prevT ? Math.min(1, (now - this.prevT) / 1000) : 0; this.prevT = now;
-    // (which language is spoken: the app is told once the player has chosen, not while the first screen still asks him)
-    const u = this.c && this.c.ui; if (u && u.lang && (u.lang !== spoken.lang || !spoken.told) && !/^(boot|title|who)$/.test(u.mode)) spoken.set({ lang: u.lang });
     const ctx = this.ctx; if (!ctx || ctx.state !== 'running' || !this.music) return;
     const c = this.c, t = ctx.currentTime, gen0 = this.genMs;
     // the listener is the camera
@@ -308,13 +303,10 @@ class Sound {
     // dialogue and cutscenes: music steps back, the ambience a little
     const g = c.game();
     const talk = !!(g && (g.cine || (g.runner && g.runner.dialogue.current)));
-    spoken.update(frozen);
-    const said = spoken.speaking && !frozen;          // (somebody speaks aloud: the music, the birds, the crowd and the clatter step well back)
-    const mDuck = (said ? 0.17 : talk ? 0.3 : 1) * (now < this.stingUntil ? 0.35 : 1), aDuck = said ? 0.4 : talk ? 0.75 : 1, sDuck = said ? 0.6 : 1;
+    const mDuck = (talk ? 0.3 : 1) * (now < this.stingUntil ? 0.35 : 1), aDuck = talk ? 0.75 : 1;
     if (mDuck !== this.duckNow.music) { this.musicDuck.gain.setTargetAtTime(mDuck, t, 0.35); this.duckNow.music = mDuck; }
     if (aDuck !== this.duckNow.amb) { this.ambDuck.gain.setTargetAtTime(aDuck, t, 0.6); this.duckNow.amb = aDuck; }
-    if (sDuck !== this.duckNow.sfx) { this.sfxDuck.gain.setTargetAtTime(sDuck, t, 0.25); this.duckNow.sfx = sDuck; }
-    this.dialogue = talk || said;
+    this.dialogue = talk;
     if (!frozen && mode !== 'loading') this.footsteps();
     this.ambience.update(dt, t, frozen || mode === 'loading');
     this.folk.update(frozen ? 0 : dt, t, frozen || mode === 'loading');
@@ -388,7 +380,6 @@ class Sound {
         const p = { ...payload }; if (p.pos && !p.pos.isVector3) p.pos = new THREE.Vector3(p.pos.x, p.pos.y || 0, p.pos.z);
         g.bus.emit(name, p); return true;
       },
-      spoken: () => spoken.state(), voice: spoken,
       resetCpu: () => { s.cpu.ms = 0; s.cpu.frames = 0; },
     };
   }

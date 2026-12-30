@@ -8,7 +8,7 @@
 //   battery  Settings Graphics = Battery: 30 fps cap, a smaller drawing, fewer draws and triangles, less JS a frame
 //            than Auto at step 0 (the same spot and view)
 //   lite     ?step=2 (a 3 GB phone): draws, triangles, textures and texture memory clearly below the phone tier's step 0
-//   desktop  the Graphics row in the pause Settings (Auto / Clear picture / Smooth play / Save battery) works on the desktop
+//   desktop  the Graphics row in the pause Settings (Auto / High / Balanced / Battery (30 fps)) works on the desktop
 //            tiers, and the desktop picture at Auto is drawn as before (a picture to look at; DESKTOP_BASE_SITE=<a
 //            build of dev> also compares it with the page before)
 //   node preview/test_thermal.mjs           (after: npm run build)
@@ -71,25 +71,22 @@ async function sample(o, n = 8) {   // n: an even count
   const mean = (k) => Math.round(rows.reduce((a, c) => a + c[k], 0) / rows.length);
   const tex = await E(() => {
     const P = window.__preview, r = P.three.renderer, max = r.capabilities.maxTextureSize, seen = new Set();
-    let bytes = 0, largest = 0; const made = [], on = r.properties, card = new Set();
-    // What is on the card counts, once for each picture, drawn in this moment or not.  (Only what was drawn: when a kind of goods with nothing in the picture was switched off, step 0 "had" 55 MB
-    // less with the same 438 pictures on the card, 25 Dec 2026)
+    let bytes = 0;
     const add = (t) => {
-      if (!t || !t.isTexture || seen.has(t) || !on.has(t) || !on.get(t).__webglInit) return; seen.add(t); const place = on.get(t).__webglTexture; if (!place || card.has(place)) return; card.add(place);          // (copies of a picture share one place)
+      if (!t || !t.isTexture || seen.has(t)) return; seen.add(t);
       const im = t.image; if (!im) return;
       const w = im.width || 0, h = im.height || 0; if (!w || !h) return;
-      const s = im.data ? 1 : Math.min(1, max / Math.max(w, h)), ww = Math.floor(w * s), hh = Math.floor(h * s);          // (a picture of plain numbers goes to the card as it is)
-      if (im.data) { if (ww * hh > 512 * 256 || Math.max(ww, hh) > 512) made.push([ww, hh]); } else largest = Math.max(largest, ww, hh);
+      const s = Math.min(1, max / Math.max(w, h)), ww = Math.floor(w * s), hh = Math.floor(h * s);
       bytes += ww * hh * 4 * (t.generateMipmaps !== false ? 4 / 3 : 1);
     };
     P.three.scene.traverse((o) => {
-      if (!o.material) return;
+      if (!o.material || !o.visible) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         for (const v of Object.values(m)) if (v && v.isTexture) add(v);
         if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) add(u.value);
       }
     });
-    return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: r.info.programs.length, mb: +(bytes / 1048576).toFixed(1), maxSize: max, largest, made, shrunk: P.texShrunk || 0, onCard: card.size };
+    return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: r.info.programs.length, mb: +(bytes / 1048576).toFixed(1), maxSize: max, shrunk: P.texShrunk || 0, inScene: seen.size };
   });
   const jsAll = rows.map((r) => r.js).filter((v) => v !== null);
   return { draws: mean('calls'), triangles: mean('tris'), js: +(jsAll.reduce((a, c) => a + c, 0) / Math.max(1, jsAll.length)).toFixed(2), ...tex };
@@ -104,7 +101,7 @@ async function pace(o, secs) {
     const P = window.__preview, t = []; let d = P.drawn; const end = performance.now() + s * 1000;
     while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { t.push([P.drawn, P.drawnAt ?? performance.now()]); d = P.drawn; } }
     const gaps = []; for (let i = 1; i < t.length; i++) if (t[i][0] === t[i - 1][0] + 1) gaps.push(t[i][1] - t[i - 1][1]);
-    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null, gaps: gaps.length };
+    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null };
   }, secs);
 }
 
@@ -124,22 +121,16 @@ if (part('heat')) {
   const gapMax = () => E(() => (window.__gaps ? +(window.__gaps.max / 1000).toFixed(1) : 0));
   // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null.  It gives up after maxS seconds
   // and at least 4 drawn frames (the reading is taken on one frame, the change made on a later one)
-  // the wait ends when the time is up on the wall clock AND on the game's own clock (thermal.t, the frame times the
-  // thermal logic saw) AND it ran at least 4 times since: on GitHub a page stalled ~20 s, then drew 5 frames within
-  // 0.1 s of its own time, and the 1 s hold of the battery saver had not passed for it yet (saverT 448.62, t 448.7)
+  // the wait ends when the time is up AND the thermal logic itself has run at least 4 times since (its own count of
+  // frames it saw, thermal.updates, and its own clock): drawn frames alone did not prove it had seen the change
   const until = async (what, fn, maxS) => {
-    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const q0 = (await Q()).thermal; const u0 = q0.updates || 0, t0 = q0.t || 0;
-    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; }
-      const ts = +((q.thermal.t || 0) - t0).toFixed(1);
-      if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1), ts };
+    const a = Date.now(); const d0 = await E(() => window.__preview.drawn); const u0 = (await Q()).thermal.updates || 0;
+    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) };
       const seen = (q.thermal.updates || 0) - u0;
-      if (Date.now() - a > maxS * 1000 && seen >= 4 && ts >= maxS / SLOW) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), game_s: ts, updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
+      if (Date.now() - a > maxS * 1000 && seen >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), updates: seen, drawn: (await E(() => window.__preview.drawn)) - d0, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
       await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes
-  // where the light comes from: the sun's side of the sky on every step (on the steps without a shadow map it stood straight above him, at every hour)
-  const sunCheck = async (n) => { const r = await E(() => { const L = window.__preview.game._game.c.looks, d = L.sun.position.clone().sub(L.sun.target.position).normalize(), az = (v) => Math.atan2(v.x, v.z) * 180 / Math.PI, up = (v) => +(Math.asin(v.y) * 180 / Math.PI).toFixed(1); let off = Math.abs(az(d) - az(L.sunDir)); off = Math.min(off, 360 - off); return { off: +off.toFixed(1), light: up(d), sun: up(L.sunDir) }; });
-    check(`step ${n}: the light comes from where the sun is (a low sun's from a little higher)`, r.off < 1 && r.light >= r.sun - 1 && (r.sun >= 38 ? Math.abs(r.light - r.sun) < 1 : r.light < 39), r); };
   const steps = []; let lastStep = null;
   const watch = async (secs, feed) => {
     const a = Date.now(); let i = 0;
@@ -152,24 +143,17 @@ if (part('heat')) {
   let q = await Q();
   lastStep = q.step;
   check('starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay', q.tier === 'phone' && q.step === 0 && q.mode === 'auto' && q.cap === 30 && !q.battery, { tier: q.tier, step: q.step, mode: q.mode, cap: q.cap });
-  await sunCheck(0);
   // the rest of the world streams in after the start (minutes on a slow runner): the draws are counted once it is all there
   await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 600000, polling: 1000 });
   const before = await sample(o, 4);
   await page.screenshot({ path: path.join(OUT, 'heat_0_cool.png') }); report.shots.push('out/thermal/heat_0_cool.png');
 
-  // (a step is made on frames: where a runner draws one every 10-27 s, as the cooling checks below saw, the limit
-  // gets two of its longest frame gaps on top, as those checks do)
-  await gapStart(); await sim({ heat: 0.75 });
+  await sim({ heat: 0.75 });
   let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6 * SLOW);
-  let gap = await gapMax();
-  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
-  if (r) await sunCheck(1);
-  await gapStart(); await sim({ heat: 0.88 });
+  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
+  await sim({ heat: 0.88 });
   r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6 * SLOW);
-  gap = await gapMax();
-  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW + 2 * gap, { seconds: r.s, game_s: r.ts, frameGap: gap, step: r.q.stepName });
-  if (r) await sunCheck(2);
+  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
   await sim({ heat: 0.93 });
   r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6 * SLOW);
   if (r) {
@@ -208,18 +192,13 @@ if (part('heat')) {
   const changes = steps.slice(n0);
   const st = await T();
   check('a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up', changes.length <= 1 && (await Q()).step === 1, { changes, log: st.log.slice(-4) });
-  // a relapse is a step down within 60 s of the game's own clock after the step back up (thermal.js RELAPSE): where a
-  // runner draws a frame only every ~27 s the step down came later than that, and the game rightly kept 20 s
-  const upT = [...st.log].reverse().find((x) => /^cooled 0\.45: step 0/.test(x.what))?.t, downT = [...st.log].reverse().find((x) => /^heat .*: step 1/.test(x.what))?.t;
-  const relapse = upT == null || downT == null || downT - upT < 60;
-  check(relapse ? 'heating again within a minute of a step back up doubles the wait before the next step up (40 s)' : 'heating again more than a minute (game time) after the step up keeps the wait at 20 s',
-    st.upHold === (relapse ? 40 : 20), { upHold: st.upHold, upT, downT, log: st.log.slice(-4) });
+  check('heating again within a minute of a step back up doubles the wait before the next step up (40 s)', st.upHold === 40, { upHold: st.upHold, log: st.log.slice(-4) });
 
   // cool again: back to step 0 after the doubled wait, then it draws as before the heat
   step('cooling to 0.45 again: step 1 -> 0 after the doubled wait (about 40 s)');
   await gapStart(); at = await sim({ heat: 0.45 });
   r = await until('cooled to 0.45 again: step 0 after ~40 s', (x) => x.step === 0, 70 * SLOW);
-  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check(relapse ? 'after the relapse the step back up waits about 40 s' : 'with no relapse the step back up waits about 20 s', s !== null && (relapse ? s >= 35 && s <= 55 + 2 * gap : s >= 15 && s <= 35 + 2 * gap), { seconds: s, wall: r.s, frameGap: gap, relapse }); }
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check('after the relapse the step back up waits about 40 s', s !== null && s >= 35 && s <= 55 + 2 * gap, { seconds: s, wall: r.s, frameGap: gap }); }
   const back = await sample(o, 4);
   check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
   await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');
@@ -230,7 +209,7 @@ if (part('heat')) {
   if (r) check('the phone\'s battery saver turns the battery overlay on in Auto (30 fps, label Battery)', r.q.battery && r.q.cap === 30 && r.q.label === 'battery', { seconds: r.s, label: r.q.label, cap: r.q.cap, buffer: r.q.buffer });
   await sim({ saver: false });
   r = await until('battery saver off: the overlay goes after ~5 s', (x) => !x.battery, 12 * SLOW);
-  if (r) check('battery saver off: the overlay goes (after 5 s of the game\'s time)', !r.q.battery && r.ts >= 3, { seconds: r.s, game_s: r.ts });
+  if (r) check('battery saver off: the overlay goes (after 5 s)', !r.q.battery && r.s >= 3, { seconds: r.s });
   await sim(null);
   report.heat_steps = steps;
   report.heat_log = (await T()).log;
@@ -247,18 +226,15 @@ if (part('battery')) {
   const auto = await sample(o, 10); const autoQ = await Q(); const autoPace = await pace(o, 6);
   await page.screenshot({ path: path.join(OUT, 'battery_0_auto.png') }); report.shots.push('out/thermal/battery_0_auto.png');
   const mode = await E(() => { const P = window.__preview; return P.qualityMode('battery'); });
-  const bat = await sample(o, 10); const batQ = await Q(); let batPace = await pace(o, 6);
-  for (let i = 0; i < 15 && batPace.gaps < 3; i++) batPace = await pace(o, 20);          // (too few gaps to judge the cap by: once more, longer)
+  const bat = await sample(o, 10); const batQ = await Q(); const batPace = await pace(o, 6);
   await page.screenshot({ path: path.join(OUT, 'battery_1_on.png') }); report.shots.push('out/thermal/battery_1_on.png');
   report.battery = { auto: { ...auto, cap: autoQ.cap, buffer: autoQ.buffer, pace: autoPace }, battery: { ...bat, cap: batQ.cap, buffer: batQ.buffer, pace: batPace } };
   console.log('  auto   ', JSON.stringify(report.battery.auto));
   console.log('  battery', JSON.stringify(report.battery.battery));
-  check('Battery mode: on, 30 fps cap, frames never closer than the cap allows', mode === 'battery' && batQ.battery && batQ.cap === 30 && batPace.gaps >= 3 && batPace.minGap >= 28, { mode, cap: batQ.cap, pace: batPace });
+  check('Battery mode: on, 30 fps cap, frames never closer than the cap allows', mode === 'battery' && batQ.battery && batQ.cap === 30 && (batPace.minGap === null || batPace.minGap >= 28), { mode, cap: batQ.cap, pace: batPace });
   check('Battery mode draws a smaller picture', batQ.buffer[0] * batQ.buffer[1] < autoQ.buffer[0] * autoQ.buffer[1] * 0.8, { auto: autoQ.buffer, battery: batQ.buffer });
   check('Battery mode: fewer draws and triangles than Auto at step 0', bat.draws < auto.draws * 0.85 && bat.triangles < auto.triangles * 0.9, { auto: [auto.draws, auto.triangles], battery: [bat.draws, bat.triangles] });
-  // (on a fast runner a frame's JS is mostly fixed work and two samples of it differ by a quarter: 13.6 against 17.1 ms
-  // was seen with Battery drawing a third fewer things; the draws and triangles above are the hard measure)
-  check('Battery mode: no more JS a frame than Auto at step 0 (within the noise)', bat.js <= auto.js * 1.25 + 2, { auto: auto.js, battery: bat.js });
+  check('Battery mode: less JS a frame than Auto at step 0', bat.js < auto.js, { auto: auto.js, battery: bat.js });
   await E(() => window.__preview.qualityMode('auto'));
   const q = await Q();
   check('back to Auto: step 0, no overlay', q.mode === 'auto' && !q.battery && q.step === 0, { mode: q.mode, battery: q.battery, step: q.step });
@@ -267,7 +243,6 @@ if (part('battery')) {
 }
 
 // ---------------------------------------------------------------- 3. the lite step against the phone tier's step 0
-const CARD_MB = 257;
 if (part('lite')) {
   const res = {};
   for (const s of [0, 2]) {
@@ -287,13 +262,7 @@ if (part('lite')) {
   const a = res[0], b = res[2];
   check('lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.shrunk > 0, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
   check('lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier', b.draws < a.draws * 0.75 && b.triangles < a.triangles * 0.75, { phone: [a.draws, a.triangles], lite: [b.draws, b.triangles] });
-  check('step 2: no picture on the card larger than 512', b.onCard > 50 && b.largest <= 512, { pictures: b.onCard, largest: b.largest });
-  // (what the game paints itself and hands over as plain numbers three.js never makes smaller: the leaves' sheet, 1024 x 512, and the ten far trees side by side, 1280 x 128
-  // (render/crowns.js), 3.5 MB together.  Such a picture has the points of that sheet at most, and there are few of them)
-  check('step 2: pictures the game paints itself: none with more points than 1024 x 512, six large ones at most', b.made.length <= 6 && b.made.every(([w, h]) => w * h <= 1024 * 512 && Math.max(w, h) <= 2048), b.made);
-  // (the measure of a phone is what it holds, not a share of step 0: that had come down to step 2's own size.  CARD_MB: GitHub's number of 25 Dec 2026 and a tenth)
-  check(`step 2: at most ${CARD_MB} MB of pictures on the card`, b.mb > 0 && b.mb <= CARD_MB, b.mb + ' MB');
-  console.log(`INFO step 2 against step 0: ${b.mb} of ${a.mb} MB (${Math.round((100 * b.mb) / a.mb)} %), ${b.textures} of ${a.textures} textures`);
+  check('lite step: fewer textures and clearly less texture memory (under 60 %)', b.textures < a.textures && b.mb < a.mb * 0.6, { phone: [a.textures, a.mb + ' MB'], lite: [b.textures, b.mb + ' MB'] });
   check('lite step: no grass, a smaller picture', (!b.grass || !b.grass.grass) && b.buffer[0] < a.buffer[0], { grass: b.grass, buffer: [a.buffer, b.buffer] });
 }
 
@@ -324,11 +293,11 @@ if (part('desktop')) {
     if (x.mode === 'battery') { await sleep(1500); await page.screenshot({ path: path.join(OUT, 'desktop_settings_battery.png') }); report.shots.push('out/thermal/desktop_settings_battery.png'); }
   }
   report.desktop_modes = { seen, tiers };
-  check('the Graphics row: Auto -> Clear picture -> Smooth play -> Save battery -> Auto', seen.join('|') === 'Auto|Clear picture|Smooth play|Save battery|Auto', seen);
+  check('the Graphics row: Auto -> High -> Balanced -> Battery (30 fps) -> Auto', seen.join('|') === 'Auto|High|Balanced|Battery (30 fps)|Auto', seen);
   check('desktop: High = high tier, Balanced = medium, Battery = low with the overlay at 30 fps, Auto = the low tier of the URL again',
     tiers[0].tier === 'high' && tiers[1].tier === 'medium' && tiers[2].tier === 'low' && tiers[2].battery && tiers[2].cap === 30 && tiers[3].tier === 'low' && !tiers[3].battery && tiers[3].mode === 'auto', tiers);
   const note = await E(() => { const r = document.querySelector('[data-ui="set_quality"]'); r.focus(); r.dispatchEvent(new Event('focus')); return document.querySelector('.set-note').textContent; });
-  check('the row\'s quiet note says what is on now', /Now: ((Full HD · )?\d+ × \d+|Low|High|Balanced|Save battery)/.test(note), note);
+  check('the row\'s quiet note says what is on now', /now: (Low|High|Balanced|Battery)/.test(note), note);
   await page.keyboard.press('Escape'); await sleep(400); await page.keyboard.press('Escape'); await sleep(600);
   await E(() => window.__preview.ui.skipToPlay());
   check('no page error (desktop low)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));

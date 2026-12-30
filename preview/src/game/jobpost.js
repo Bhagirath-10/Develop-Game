@@ -9,7 +9,6 @@
 // Cheap: two small meshes made once the hero comes within 200 m, a look twice a second; the list is made on opening.
 // Test hooks: testApi() (window.__preview.game.jobpost(), test_tales.mjs).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { SIDE } from './campaign.js';
 import { estMinutes } from './mission_card.js';
 import { TW } from './tales_words.js';
@@ -46,9 +45,6 @@ export function houseOf(id, tags = []) {
   if (t.has('temple') || t.has('priest') || t.has('pilgrim') || t.has('healer')) return 'temple';
   return 'kuru';
 }
-// how much of the town is there at a spot: 0 nothing, 1 the tile, 2 its walls.  Before the walls are in, every spot looks
-// open (main.js clearAround), so a place chosen then is chosen again: the storyteller stood in a stall of the market
-export function townAt(g, p) { const km = g.f0ToKm(p), e = g.world.tileAt(km.x, km.y); return e ? (e.collider ? 2 : 1) : 0; }
 // a spot of ours kept 6 m from the market's stalls (economy.js), so a stall's Trade and our Read / Listen never meet
 export function awayFromStalls(g, p) {
   const st = g.economy && g.economy.built ? g.economy.stalls : null; if (!st) return p;
@@ -117,23 +113,19 @@ export class JobPost {
   postF0(p) {
     const g = this.g; const base = g.locF0(p.loc); if (!base) return null;
     const eb = !!(g.economy && g.economy.built);
-    const town = townAt(g, base);
-    if (!p.f0 || p.f0base.distanceToSquared(base) > 1 || p.eb !== eb || town > p.town) { p.f0base = base.clone(); p.eb = eb; p.town = town; p.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8))); if (this.meshes.has(p.id)) this.meshes.get(p.id).position.copy(p.f0); }
+    if (!p.f0 || p.f0base.distanceToSquared(base) > 1 || p.eb !== eb) { p.f0base = base.clone(); p.eb = eb; p.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8))); if (this.meshes.has(p.id)) this.meshes.get(p.id).position.copy(p.f0); }
     return p.f0.clone();
   }
   build(p, at) {
-    // one mesh, the colours in its corners (it was nine draws and three materials for eighty triangles)
-    const wood = 0x6b4a2b, parts = [], m4 = new THREE.Matrix4(), e = new THREE.Euler();
-    const put = (geo, colour, x, y, z, ry = 0, rz = 0) => {
-      const g = geo.toNonIndexed(), n = g.attributes.position.count, c = new THREE.Color(colour), a = new Float32Array(n * 3); g.deleteAttribute('uv');
-      for (let i = 0; i < n; i++) c.toArray(a, i * 3);
-      g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.applyMatrix4(m4.makeRotationFromEuler(e.set(0, ry, rz)).setPosition(x, y, z)); parts.push(g);
-    };
-    put(new THREE.CylinderGeometry(0.07, 0.09, 2.5, 8), wood, 0, 1.25, 0); put(new THREE.BoxGeometry(1.3, 0.08, 0.08), wood, 0, 2.1, 0);
-    put(new THREE.ConeGeometry(0.85, 0.35, 4), 0x8a6a3a, 0, 2.55, 0, Math.PI / 4);
-    for (let i = 0; i < 6; i++) put(new THREE.PlaneGeometry(0.16, 0.6), 0xd8c07a, -0.55 + i * 0.22, 1.78 - (i % 2) * 0.06, 0.05, 0, (i % 3 - 1) * 0.08);
-    const grp = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, side: THREE.DoubleSide, name: 'jobpost' }));
-    grp.name = 'jobpost_' + p.id; grp.castShadow = true;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.95 });
+    const leafM = new THREE.MeshStandardMaterial({ color: 0xd8c07a, roughness: 0.9, side: THREE.DoubleSide });
+    const grp = new THREE.Group(); grp.name = 'jobpost_' + p.id;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.5, 8), wood); pole.position.y = 1.25; pole.castShadow = true;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.08), wood); bar.position.y = 2.1;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.35, 4), new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 1 })); roof.position.y = 2.55; roof.rotation.y = Math.PI / 4;
+    grp.add(pole, bar, roof);
+    const leaf = new THREE.PlaneGeometry(0.16, 0.6);
+    for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(leaf, leafM); m.position.set(-0.55 + i * 0.22, 1.78 - (i % 2) * 0.06, 0.05); m.rotation.z = (i % 3 - 1) * 0.08; grp.add(m); }
     grp.position.copy(at);
     const me = this.g.heroF0(); grp.rotation.y = Math.atan2(me.x - at.x, me.z - at.z);
     this.g.root.add(grp); this.meshes.set(p.id, grp);

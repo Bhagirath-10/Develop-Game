@@ -25,8 +25,6 @@ export class GestureWheel {
     this.el = document.createElement('div'); this.el.className = 'hc-wheel'; this.el.dataset.hc = 'gesture_wheel';
     ui.root.appendChild(this.el);
     addEventListener('mousemove', (e) => { if (this.open && !this.sticky) this.point(e.clientX, e.clientY); });
-    // on a phone a touch beside it puts it away (the stick is hidden under it: who opened it by mistake stood and could not walk)
-    addEventListener('pointerdown', (e) => { if (this.open && this.sticky && !this.el.contains(e.target) && performance.now() - this.openedAt >= 300) this.show(false); }, true);
   }
   // on: open or close; sticky: stays open until a gesture is tapped (touch), else it is held
   show(on, sticky = false) {

@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के प्रबंधक की बात सुनो।"
+            "hi": "विदुर के कारिंदे की बात सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -121,7 +121,7 @@
         {
           "do": "start_timer",
           "timer": "before_them",
-          "seconds": 150
+          "seconds": 900
         },
         {
           "do": "spawn_npc",
@@ -150,8 +150,7 @@
           "target": "obj_garlands",
           "count": 3,
           "location": "loc_market_lane",
-          "radius_m": 8,
-          "params": {"cut_to_m": 130, "settle_s": 6}
+          "radius_m": 8
         },
         {
           "id": "hang_garlands",
@@ -163,8 +162,20 @@
           },
           "target": "obj_garlands",
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 8,
-          "params": {"after": "buy_garlands"}
+          "radius_m": 8
+        },
+        {
+          "id": "watch_arrival",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_arrival",
+            "en": "The sons of Pandu come home.",
+            "hi": "पांडु के पुत्र घर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arrival"
+          }
         }
       ],
       "on_exit": [
@@ -173,28 +184,6 @@
           "timer": "before_them"
         }
       ],
-      "next": "arrival"
-    },
-    {
-      "id": "arrival",
-      "on_enter": [
-        {"do": "spawn_prop", "id": "street_crowd", "model": "street_crowd", "location": "loc_hastinapura_palace_gate"},
-        {"do": "spawn_prop", "id": "street_front", "model": "street_front", "location": "loc_hastinapura_palace_gate"},
-        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "royal", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "mourning", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate" },
-        { "do": "spawn_prop", "id": "home_chariot", "model": "chariot_two_horse", "location": "loc_hastinapura_palace_gate_car" }
-      ],
-      "objectives": [
-        {
-          "id": "watch_arrival", "type": "watch_cutscene",
-          "hud": { "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_arrival", "en": "The sons of Pandu come home.", "hi": "पांडु के पुत्र घर आते हैं।" },
-          "params": { "conversation": "c_arrival" }, "show_blip": false
-        }
-      ],
-      "on_exit": [ {"do": "despawn", "id": "street_crowd"}, {"do": "despawn", "id": "street_front"} ],
       "next": "cut_garlands"
     },
     {
@@ -214,7 +203,7 @@
           "target": "obj_cutter",
           "location": "loc_market_lane",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch06.br_cutter_gone", "head_start_m": 26, "lose_distance_m": 95 }
+          "params": { "catch_m": 3, "lost_flag": "ch06.br_cutter_gone" }
         }
       ],
       "fail": [
@@ -235,7 +224,6 @@
       "id": "rooms",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "draupadi"},
         {
           "do": "set_time",
           "hour": 17
@@ -261,17 +249,15 @@
             "hi": "महल के अतिथि-कक्षों में जाओ।"
           },
           "location": "loc_raja_nivesana",
-          "radius_m": 6,
-          "params": {"cut_to_m": 110, "settle_s": 5}
+          "radius_m": 6
         },
         {
           "id": "move_lamps",
           "type": "collect",
-          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "चाहो तो: दीपक पर्दों से हटाओ (3)" },
+          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "वैकल्पिक: दीपक पर्दों से हटाओ (3)" },
           "target": "obj_lamps",
           "count": 3,
-          "optional": true,
-          "params": {"after": "to_rooms"}
+          "optional": true
         },
         {
           "id": "ready_rooms",
@@ -286,8 +272,7 @@
           "radius_m": 5,
           "params": {
             "seconds": 15,
-            "activity": "arrange",
-            "after": "to_rooms"
+            "activity": "arrange"
           }
         },
         {
@@ -303,8 +288,7 @@
           "radius_m": 3,
           "params": {
             "service": "hair",
-            "listen": true,
-            "after": "to_rooms"
+            "listen": true
           }
         },
         {
@@ -316,8 +300,7 @@
             "hi": "द्रौपदी को उत्तर दो।"
           },
           "params": {
-            "conversation": "c_draupadi",
-            "after": "dress_hair"
+            "conversation": "c_draupadi"
           }
         },
         {
@@ -330,8 +313,7 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_end",
-            "after": "answer_bride"
+            "conversation": "c_end"
           }
         }
       ],
@@ -421,10 +403,7 @@
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_arrival.1",
             "en": "They live! They live! The sons of Pandu have come back from the fire!",
             "hi": "वे जीवित हैं! वे जीवित हैं! पांडु के पुत्र आग से लौट आए!"
-          },
-          "view": "yudhishthira",
-          "view_m": 8.5,
-          "acts": [{"id": "crowd", "act": "cheer"}, {"id": "yudhishthira", "act": "namaste"}, {"id": "bhima", "act": "wave"}]
+          }
         },
         {
           "speaker": "npc_vidura",
@@ -433,10 +412,7 @@
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_arrival.2",
             "en": "Hastinapura, your princes. And the daughter of Panchala, their wife.",
             "hi": "हस्तिनापुर, ये तुम्हारे राजकुमार। और पांचाल की पुत्री, इनकी पत्नी।"
-          },
-          "view": "draupadi",
-          "view_m": 4.5,
-          "acts": [{"id": "draupadi", "act": "namaste"}, {"id": "arjuna", "act": "proud"}]
+          }
         }
       ]
     },
@@ -460,7 +436,7 @@
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.elders",
             "en": "The grandsire, the teacher, and my master Vidura. Count on them.",
-            "hi": "पितामह, आचार्य, और मेरे स्वामी विदुर। इन पर भरोसा कीजिएगा।"
+            "hi": "पितामह, आचार्य, और मेरे स्वामी विदुर। इन पर भरोसा करना।"
           },
           "effects": [
             {
@@ -479,7 +455,7 @@
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.warn",
             "en": "Fewer than are smiling today, queen. Watch the uncle from Gandhara.",
-            "hi": "जितने आज मुस्करा रहे हैं, उनसे कम, रानी। गांधार वाले मामा पर नज़र रखिएगा।"
+            "hi": "जितने आज मुस्करा रहे हैं, उनसे कम, रानी। गांधार वाले मामा पर नज़र रखना।"
           },
           "effects": [
             {
@@ -529,8 +505,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_a_bride_comes_to_hastinapura.c_end.1",
-            "en": "I know whom to trust, and whom to watch. Come again tomorrow, sairandhri.",
-            "hi": "तो मैं जान गई, किस पर भरोसा करूँ और किस पर नज़र रखूँ। कल फिर आना, सैरंध्री।"
+            "en": "Then I know whom to thank, and whom to watch. Come again tomorrow, sairandhri. My hair is long and this house is longer.",
+            "hi": "तो मैं जानती हूँ किसे धन्यवाद देना है, और किस पर नज़र रखनी है। कल फिर आना, सैरंध्री। मेरे केश लंबे हैं और यह घर उनसे भी लंबा।"
           }
         }
       ]
@@ -542,7 +518,7 @@
         {
           "speaker": "npc_x_townswoman",
           "mood": "angry",
-          "text": { "key": "d.ch06b.cut.1", "en": "The garland! That boy cut it with a knife!", "hi": "माला! उस लड़के ने छुरी से काट दी!" }
+          "text": { "key": "d.ch06b.cut.1", "en": "The garland! That boy cut it with a knife!", "hi": "माला! उस लड़के ने चाकू से काट दी!" }
         }
       ]
     },
@@ -568,8 +544,8 @@
       "id": "before_them",
       "text": {
         "key": "m.ch06_a_bride_comes_to_hastinapura.medal.before_them",
-        "en": "Hang the garlands before the procession comes.",
-        "hi": "शोभायात्रा आने से पहले मालाएँ टाँग दो।"
+        "en": "Have the garlands up before the procession arrives.",
+        "hi": "जुलूस आने से पहले मालाएँ टाँग दो।"
       },
       "check": {
         "type": "not",
@@ -656,7 +632,7 @@
     "garland_shame": {
       "key": "m.ch06_a_bride_comes_to_hastinapura.tip.garland_shame",
       "en": "Run at once. He makes for the market.",
-      "hi": "तुरंत दौड़ो। वह बाज़ार की ओर भाग रहा है।"
+      "hi": "तुरंत दौड़ो। वह बाज़ार की ओर भागता है।"
     }
   }
 }

@@ -1,0 +1,29 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "world1",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "world2",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamcam",
+   "file": "test_roamfix.mjs",
+   "env": {
+    "ROAMFIX_PARTS": "camera"
+   }
+  },
+  {
+   "name": "roamcam2",
+   "file": "test_roamfix.mjs",
+   "env": {
+    "ROAMFIX_PARTS": "horse,camera"
+   }
+  }
+ ]
+}

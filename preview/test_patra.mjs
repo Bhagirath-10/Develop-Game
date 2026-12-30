@@ -10,7 +10,6 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { knownParts } from './part_names.mjs'; knownParts('PATRA_ONLY', ['desktop', 'phone'], true);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -65,11 +64,6 @@ async function run(name, opts) {
   let badgeVisible = await badgeSeen();
   for (const e1 = Date.now() + 30000 * (process.env.CI ? 3 : 1); !badgeVisible && Date.now() < e1;) { await frames(1); badgeVisible = await badgeSeen(); }
   check(touch ? 'the leaf button of the top bar carries the badge' : 'the leaf chip of the HUD carries the badge', badgeVisible);
-  if (touch) {
-    // (a leaf in the middle of the row pushed the whistle aside just as a finger came down on it: the letters opened)
-    const row = await E(() => Object.fromEntries(['patra', 'satchel', 'quick', 'whistle', 'more'].map((n) => { const r = document.querySelector(`#hero-ui [data-hc="${n}"]`)?.getBoundingClientRect(); return [n, r && r.width ? Math.round(r.left) : null]; })));
-    check('a coming letter moves no other button: its leaf is at the outer end of the row', row.patra != null && Object.entries(row).every(([n, x]) => n === 'patra' || x == null || x > row.patra), row);
-  }
   await shot('badge', 'a letter came: the toast and the unread badge');
 
   if (!touch) {
@@ -89,7 +83,6 @@ async function run(name, opts) {
     await key('e');
     s = await P();
     check('E goes to the Contacts tab', s.tab === 'contacts', s.tab);
-    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('the line below says what works here', /^U or Esc/.test(help), help); }
     await shot('contacts', 'Contacts: horse, charioteer, the friend\'s advice, a meeting');
     // ask the friend for advice (third row)
     await key('ArrowDown'); await key('ArrowDown'); await key('Enter');
@@ -198,19 +191,10 @@ async function run(name, opts) {
     await tapAt(row);
     s = await P();
     check('phone: a tap reads Drona\'s letter, the way mark is set', s.reading === 'drona_range' && s.lastMark === 'loc_school_range' && !!(await E(() => window.__preview.ui.waypoint())), { reading: s.reading, mark: s.lastMark });
-    // read by itself (the rider's card): his own mark stays, and in a job no letter comes
-    const own = await E(() => {
-      const h = window.__preview.hero._h, p = h.patra, ui = h.c.ui, g = p.g, rec = p.st.got.find((x) => x.id === 'drona_range'), was = [ui.waypoint, p.reading, g.jobs.run];
-      ui.setWaypoint({ x: 9.2, y: 9.2 }); rec.read = false; p.read('drona_range', true); const kept = ui.waypoint && ui.waypoint.x === 9.2;
-      const q0 = p.quiet(); g.jobs.run = { kind: 'race' }; const q1 = p.quiet(); g.jobs.run = was[2];
-      ui.setWaypoint(was[0]); p.reading = was[1]; p.render(); return { kept, q0, q1 };
-    });
-    check('phone: a letter read in the saddle leaves his own mark; none comes in a job', own.kept && !own.q1, own);
     await shot('letter', 'phone: the palm leaf');
     await tapAt(await centre('.pt-tab[data-pt="tab_contacts"]'));
     s = await P();
     check('phone: the Contacts tab by a tap', s.tab === 'contacts', s.tab);
-    { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('phone: the line below says what works here', /choose/.test(help), help); }
     await shot('contacts', 'phone: Contacts');
     await tapAt(await centre('.pt-x'));
     s = await P();

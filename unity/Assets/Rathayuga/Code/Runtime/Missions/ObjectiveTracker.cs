@@ -10,8 +10,6 @@ namespace Rathayuga.Missions
         Active,
         Done,
         Failed,
-        /// <summary>params.after names another objective of the stage that is not done yet.</summary>
-        Waiting,
     }
 
     /// <summary>
@@ -38,23 +36,10 @@ namespace Rathayuga.Missions
         private readonly List<IDisposable> _subs = new List<IDisposable>();
         private bool _ruleMet;
 
-        /// <summary>params.after (the id of an objective of the same stage): this one begins only when that one is done.</summary>
-        internal void Prepare(ObjectiveDef def, MissionCtx ctx)
-        {
-            Def = def;
-            Ctx = ctx;
-            string after = def.P("after");
-            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.DoneObjectives.Contains(after)) State = ObjectiveState.Waiting;
-        }
-
-        /// <summary>The objective this one waited for is done: it may begin.</summary>
-        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.DoneObjectives.Contains(Def.P("after"));
-
         internal void Begin(ObjectiveDef def, MissionCtx ctx)
         {
             Def = def;
             Ctx = ctx;
-            State = ObjectiveState.Active;
             // Done before (an earlier try of a checkpoint that was restored as done)? Then stay done.
             if (ctx.DoneObjectives.Contains(def.Id))
             {
@@ -163,8 +148,6 @@ namespace Rathayuga.Missions
         private void CheckDone()
         {
             if (State != ObjectiveState.Active || !_ruleMet) return;
-            // He lies at 0 prana: the clock ran out, or a friend felled the last foe, but that is no win.
-            if (Ctx.PlayerLying && (Def.Type == "survive" || Def.Type == "defend" || Def.Type == "defeat")) return;
             if (Def.DoneWhen != null && !Ctx.Eval(Def.DoneWhen)) return;
             State = ObjectiveState.Done;
             Ctx.DoneObjectives.Add(Def.Id);
@@ -177,20 +160,10 @@ namespace Rathayuga.Missions
         /// <summary>The place of the objective: "location", else a loc_ target. Null if none.</summary>
         protected string PlaceId => Def.Location ?? (Def.Target != null && Def.Target.StartsWith("loc_", StringComparison.Ordinal) ? Def.Target : null);
 
-        /// <summary>
-        /// True when the player is within radius of a place or thing. Somebody who stands at two places
-        /// of the mission (one roster id, two local ids): the nearer one counts.
-        /// </summary>
+        /// <summary>True when the player is within radius of a place or thing.</summary>
         protected bool PlayerNear(string id, double radiusM)
         {
-            if (id == null) return false;
-            if (Ctx.TryPlayerDistanceTo(id, out double d) && d <= radiusM) return true;
-            if (!id.StartsWith("npc_", StringComparison.Ordinal)) return false;
-            foreach (SpawnedEntity e in Ctx.Cleanup.Items)
-            {
-                if (e.NpcId == id && Ctx.TryPlayerDistanceTo(e.EntityId, out double near) && near <= radiusM) return true;
-            }
-            return false;
+            return id != null && Ctx.TryPlayerDistanceTo(id, out double d) && d <= radiusM;
         }
 
         protected double Radius(double fallback) => Def.RadiusM > 0 ? Def.RadiusM : fallback;
@@ -227,13 +200,8 @@ namespace Rathayuga.Missions
 
         /// <summary>
         /// A chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase
-        /// (a thing) or, for follow and escort, of the target. Who stands within reach as the chase
-        /// begins has a start: he is not caught before he was once out of reach, or before
-        /// ChaseStartSeconds are over ("Catch it!" was done in the moment it was said).
+        /// (a thing) or, for follow and escort, of the target.
         /// </summary>
-        protected const double ChaseStartSeconds = 5;
-        private bool _gotAway;
-
         protected bool Caught()
         {
             bool followOrEscort = Def.Type == "follow" || Def.Type == "escort";
@@ -241,14 +209,12 @@ namespace Rathayuga.Missions
             if (m <= 0) return false;
             string who = Def.P("chase") ?? (followOrEscort ? Def.Target : null);
             if (who == null) return false;
-            bool near = false, seen = false;
-            if (Ctx.TryPlayerDistanceTo(who, out double d)) { seen = true; near = d <= m; }
+            if (Ctx.TryPlayerDistanceTo(who, out double d) && d <= m) return true;
             foreach (SpawnedEntity e in Ctx.EntitiesFor(who))
             {
-                if (Ctx.TryPlayerDistanceTo(e.EntityId, out d)) { seen = true; near |= d <= m; }
+                if (Ctx.TryPlayerDistanceTo(e.EntityId, out d) && d <= m) return true;
             }
-            if (seen && !near) _gotAway = true;
-            return near && (_gotAway || Elapsed >= ChaseStartSeconds);
+            return false;
         }
 
         /// <summary>Is this minigame result for this objective?</summary>
@@ -358,18 +324,13 @@ namespace Rathayuga.Missions
                 defs.Add(def);
             }
             // Begin after all are made, so the list is complete when the first one starts.
-            for (int i = 0; i < _active.Count; i++) _active[i].Prepare(defs[i], ctx);
-            for (int i = 0; i < _active.Count; i++) if (_active[i].State != ObjectiveState.Waiting) _active[i].Begin(defs[i], ctx);
+            for (int i = 0; i < _active.Count; i++) _active[i].Begin(defs[i], ctx);
             UpdateHud();
         }
 
         public void Tick(float dt)
         {
-            for (int i = 0; i < _active.Count; i++)
-            {
-                if (_active[i].MayBegin) _active[i].Begin(_active[i].Def, _ctx);
-                _active[i].Tick(dt);
-            }
+            for (int i = 0; i < _active.Count; i++) _active[i].Tick(dt);
             UpdateHud();
         }
 
