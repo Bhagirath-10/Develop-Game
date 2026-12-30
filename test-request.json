@@ -1,0 +1,24 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "school_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "school_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:1",
+    "PLAY_TIME_S": "1200",
+    "LANG2": "hi"
+   }
+  }
+ ]
+}

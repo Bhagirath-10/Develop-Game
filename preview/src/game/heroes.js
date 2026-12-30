@@ -289,7 +289,7 @@ export class Heroes {
     const sp = (st.on_enter || []).find((a) => /^spawn/.test(a.type || '') && (a.location || a.at)); const l = sp && g.locF0(sp.location || sp.at);
     return l ? { pos: g.free(l.clone(), 6, 0.6) } : null;
   }
-  nextObjectives(ctx, st) { const n = typeof st.next === 'string' ? ctx.def.stages.find((s) => s.id === st.next) : null; return (n && n.objectives) || []; }
+  nextObjectives(ctx, st) { const n = typeof st.next === 'string' ? ctx.def.stages.find((s) => s.id === st.next) : null; return n ? ctx.goalsOf(n) : []; }
   switchWanted() { const b = this.g.runner.busy && this.g.sys.boards.find((x) => x.kind === 'switch'); return b ? heroOf(b.hero) : null; }
 
   // ======================================================================= the wheel: free roam

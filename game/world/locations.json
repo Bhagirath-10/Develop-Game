@@ -4844,7 +4844,7 @@
     "poi": "maya_sabha"
    },
    "set": "maya_hall",
-   "offset_m": [0, 0],
+   "clear_radius_m": 22, "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [7, 10],
    "note": "[EPIC]"
@@ -4932,7 +4932,7 @@
     "settlement": "naga_village"
    },
    "set": "naga_hamlet",
-   "clear_radius_m": 14,
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 6],
@@ -5923,6 +5923,20 @@
    "kind": "other",
    "chapters": [1, 2],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_school_bundle",
+   "name": {
+    "en": "Door of the armoury",
+    "hi": "शस्त्रागार का द्वार"
+   },
+   "at": {
+    "poi": "school_of_arms"
+   },
+   "offset_m": [20.5, 13],
+   "kind": "other",
+   "chapters": [1, 1],
+   "note": "Krita's boys kick the new boy's bundle about here (ch01 school, the first fist fight). [DESIGN]"
   },
   {
    "id": "loc_school_kennels",

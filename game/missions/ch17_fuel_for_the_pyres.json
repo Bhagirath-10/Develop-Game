@@ -133,8 +133,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.to_carts",
-            "en": "Go to the supply carts in the middle of the field.",
-            "hi": "मैदान के बीच रसद की गाड़ियों तक जाओ।"
+            "en": "Go to the carts on the field.",
+            "hi": "मैदान में खड़ी गाड़ियों तक जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 15,
@@ -160,8 +160,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.bring_fuel",
-            "en": "Bring them to the pyre grounds on the Hiranvati.",
-            "hi": "उन्हें हिरण्वती के किनारे चिता-भूमि तक लाओ।"
+            "en": "Bring the wood to the funeral ground.",
+            "hi": "लकड़ी चिता-भूमि तक लाओ।"
           },
           "target": "obj_fuel",
           "location": "loc_kurukshetra_pyre_grounds",
@@ -240,8 +240,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.smoke_carry",
-            "en": "A widow fainted in the smoke. Carry her to the river.",
-            "hi": "एक विधवा धुएँ में बेहोश हो गई। उसे नदी तक ले चलो।"
+            "en": "Carry the widow to the river.",
+            "hi": "विधवा को नदी तक ले जाओ।"
           },
           "target": "obj_fainted_widow",
           "location": "loc_hiranvati",
@@ -300,8 +300,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.learn_names",
-            "en": "Learn the names the widows give you, and pass them to the priests.",
-            "hi": "विधवाओं के बताए नाम याद करो, और पुरोहितों तक पहुँचाओ।"
+            "en": "Stand still and learn the names of the dead.",
+            "hi": "स्थिर रहो और मृतकों के नाम याद करो।"
           },
           "location": "loc_kurukshetra_pyre_grounds",
           "radius_m": 5,
