@@ -1,0 +1,46 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "fo-iron",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_iron_for_the_smith/ambush",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "fo-mule",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_purochanas_mule_car/closed_mouths",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "fo-clash",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch14_the_first_morning_p/clash",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "fo-brawl",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch09_gates_of_the_rajasuya/brawl",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "fo-hud",
+   "file": "test_hud.mjs",
+   "env": {}
+  }
+ ]
+}

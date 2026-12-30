@@ -154,8 +154,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.march_in",
-            "en": "Lead your men into the great Kaurava camp on the field.",
-            "hi": "अपने आदमियों को रणभूमि पर कौरवों के विशाल शिविर में ले चलो।"
+            "en": "Lead your men into the Kaurava camp.",
+            "hi": "अपने सैनिकों को कौरव शिविर में ले जाओ।"
           },
           "location": "loc_kaurava_camp",
           "radius_m": 30,
@@ -212,8 +212,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.logs",
-            "en": "Walk beside your elephant as it drags sal logs from the wood pile to the camp line (4).",
-            "hi": "अपने हाथी के साथ चलो जब वह लकड़ी के ढेर से शिविर की रेखा तक साल के लट्ठे खींचे (4)।"
+            "en": "Walk with the elephant. It pulls the logs (4).",
+            "hi": "हाथी के साथ चलो। वह लट्ठे खींचता है (4)।"
           },
           "target": "npc_elephant_war",
           "location": "loc_kaurava_camp_ditch",
@@ -230,8 +230,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.posts",
-            "en": "Set the posts with your foot soldiers.",
-            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो।"
+            "en": "Stand still and set the posts.",
+            "hi": "स्थिर रहो और खंभे गाड़ो।"
           },
           "location": "loc_kaurava_camp_ditch",
           "radius_m": 8,
@@ -463,8 +463,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.ride_out",
-            "en": "He carries the prince's message. Ride with Uluka across the field to the Pandava ditch.",
-            "hi": "वे राजकुमार का संदेश ले जा रहे हैं। उलूक के साथ रणभूमि पार करके पांडवों की खाई तक जाओ।"
+            "en": "Ride with Uluka to the Pandava camp ditch.",
+            "hi": "उलूक के साथ पांडव शिविर की खाई तक जाओ।"
           },
           "target": "npc_uluka",
           "location": "loc_pandava_camp_ditch",
@@ -486,8 +486,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.wait",
-            "en": "Wait at the ditch while Uluka is inside. Do not answer the men on the bank.",
-            "hi": "जब तक उलूक भीतर हैं, खाई पर प्रतीक्षा करो। किनारे के आदमियों को उत्तर मत दो।"
+            "en": "Wait at the ditch for Uluka.",
+            "hi": "खाई पर उलूक की प्रतीक्षा करो।"
           },
           "params": {
             "seconds": 18,
@@ -507,8 +507,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.ride_back",
-            "en": "Uluka comes out pale. Bring him back to the camp.",
-            "hi": "उलूक पीले चेहरे के साथ बाहर आते हैं। उन्हें शिविर वापस लाओ।"
+            "en": "Bring Uluka back to the camp.",
+            "hi": "उलूक को वापस शिविर तक लाओ।"
           },
           "target": "npc_uluka",
           "location": "loc_kaurava_camp",
@@ -562,8 +562,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_k.o.to_tent",
-            "en": "Night. A chariot is being unharnessed. Pass Karna's tent on your rounds.",
-            "hi": "रात। एक रथ खोला जा रहा है। पहरे पर कर्ण के तंबू के पास से जाओ।"
+            "en": "Walk past Karna's tent.",
+            "hi": "कर्ण के तंबू के पास से निकलो।"
           },
           "location": "loc_karna_tent",
           "radius_m": 10,

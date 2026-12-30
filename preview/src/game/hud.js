@@ -11,6 +11,8 @@ import { keyCap, inputMode } from '../ui/padmode.js';
 import { deafAtFirst } from '../ui/deaf.js';
 import { spoken } from '../audio/spoken.js';      // what the subtitle shows is said aloud
 import { subtitlePages, shortObjective, asides } from './subpages.js';      // a long hint in pages, a long objective's last sentence
+import { say } from './goal_say.js';
+const farText = (m, h) => (m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${h.t('km')}` : `${Math.round(m)}\u00a0${h.t('m')}`);          // (one way of saying it on the line, the mark and the card)
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
@@ -18,6 +20,13 @@ const el = (tag, cls, parent, html) => { const e = document.createElement(tag); 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const fmtTime = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+// (the two ways: gold and blue, and the word on each: nobody has to tell them apart by the colour)
+const WAY_CSS = `#game-ui .g-way2 { margin-top: -3px; } #game-ui .g-way2 small { font-size: 0.85em; opacity: 0.9; } #game-ui .g-way2 .w-b .t::before, #game-ui .g-objective.way-b > .t::before { background: #7cc7ff; } #game-ui .g-way2 .w-b .d, #game-ui .g-objective.way-b > .d { color: #a8daff; } #game-ui.cine .g-way2 { display: none; }
+body:has(#game-ui.two-ways) .gg-pin { display: none !important; }
+.g-wpin { position: fixed; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; z-index: 3; --c: #ffce4a; } .g-wpin.w-b { --c: #7cc7ff; } .g-wpin.on { display: block; } #game-ui.cine .g-wpin { display: none; }
+.g-wpin i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; background: var(--c); border: 2px solid #1b140d; transform: rotate(45deg) scale(0.72); box-shadow: 0 0 0 1.5px rgba(255, 250, 235, 0.85), 0 2px 8px rgba(0, 0, 0, 0.7); }
+.g-wpin svg { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; display: none; overflow: visible; } .g-wpin path { fill: var(--c); stroke: #1b140d; stroke-width: 2; } .g-wpin.off i { display: none; } .g-wpin.off svg { display: block; }
+.g-wpin b { position: absolute; left: 0; top: 14px; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: 13px; line-height: 1.3; color: #fff; background: rgba(20, 14, 8, 0.72); border-bottom: 2px solid var(--c); border-radius: 4px; padding: 1px 7px; }`;
 export class Hud {
   constructor(root, opts = {}) {
     this.root = root; this.lang = opts.lang || 'en'; this.heroColour = opts.heroColour || '#E3A72F';
@@ -29,6 +38,7 @@ export class Hud {
     // context button); what is carried is a chip in the status, top left
     this.top = el('div', 'g-top', root);
     this.objBox = el('div', 'g-objective', this.top);
+    this.wayBox = el('div', 'g-objective g-way2', this.top); this.wayPins = null;
     this.archBox = el('div', 'g-archery', this.top);
     this.timerBox = el('div', 'g-timers', this.top);
     this.warnBox = el('div', 'g-warning', this.top);
@@ -75,7 +85,7 @@ export class Hud {
   setObjective(text, id, along) {
     this.objId = text && !along ? id || null : null;          // (whose metres are read: metresOf; along: a talk on the way, the metres are the way's)
     this.render.objective = text; this.objNote = null;
-    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span>` : '';     // (a long one: what to do, subpages.js)
+    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span><button type="button" class="gg-q" data-ui="goal_help"></button>` : '';     // (a long one: what to do, subpages.js)
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
@@ -83,7 +93,24 @@ export class Hud {
   // round the fallen king. 1923 m" read the next goal's); a job's or a match's goal has one blip
   metresOf() { const own = this.objId && this.objId !== 'job' && [...this.blips.keys()].some((k) => k.startsWith('obj:')); if (own) return this.blips.get('obj:' + this.objId) || this.blips.get('small:' + this.objId) || null; return [...this.blips.values()].find((b) => b.kind === 'objective') || null; }
   setObjectiveNote(t, way = false) { this.objNote = t || null; this.noteWay = !!t && way; }          // what the goal counts, in the place of its metres ("Day 3 of 13"); with `way` before them ("2 / 6 · 14 m")
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${farText(m, this)}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
+  // two ways to choose from by doing (two_ways.js): w = { first: 'a' | 'b' (whose line is the goal's own), or, rest: [{ way, text, note }] }, or null
+  setWays(w) {
+    if (w && !this.wayCss) { this.wayCss = document.createElement('style'); this.wayCss.textContent = WAY_CSS; document.head.appendChild(this.wayCss); }
+    this.root.classList.toggle('two-ways', !!w); this.objBox.classList.toggle('way-b', !!w && w.first === 'b');
+    this.wayBox.innerHTML = w ? w.rest.map((q) => `<div class="w-${q.way}"><small>${esc(w.or)}</small> <span class="t">${esc(shortObjective(q.text))}</span>${q.note ? `<span class="d"> · ${esc(q.note)}</span>` : ''}</div>`).join('') : ''; this.wayBox.classList.toggle('on', !!w && w.rest.length > 0);
+  }
+  // their two marks in the picture: [{ way, word, m, x, y, seen, rot }]; two that lie on each other stand side by side
+  wayMarks(list) {
+    if (!list || !list.length) { if (this.wayPins) for (const k of ['a', 'b']) this.wayPins[k].classList.remove('on'); return; }
+    if (!this.wayPins) { this.wayPins = {}; for (const k of ['a', 'b']) this.wayPins[k] = el('div', 'g-wpin w-' + k, this.root, '<i></i><svg viewBox="-22 -22 44 44"><path d="M0 -20 L13 6 L0 0 L-13 6 Z"/></svg><b></b>'); }
+    const foot = this.top.getBoundingClientRect ? this.top.getBoundingClientRect().bottom + 30 : 60, q = list.map((m) => ({ ...m, y: Math.max(m.y, foot) })).sort((a, b) => a.x - b.x || (a.way < b.way ? -1 : 1));
+    for (let i = 1; i < q.length; i++) { const l = q[i - 1], r = q[i], over = 104 - (r.x - l.x); if (over > 0 && Math.abs(l.y - r.y) < 46) { l.x -= over / 2; r.x += over / 2; } }
+    for (const k of ['a', 'b']) {
+      const m = q.find((n) => n.way === k), e = this.wayPins[k]; e.classList.toggle('on', !!m); if (!m) continue; const t = m.m < 5 ? m.word : `${m.word} · ${farText(m.m, this)}`, b = e.querySelector('b'); if (b.textContent !== t) b.textContent = t;
+      e.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`; e.classList.toggle('off', !m.seen); if (!m.seen) e.querySelector('svg').style.transform = `rotate(${m.rot.toFixed(3)}rad)`;
+    }
+  }
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     spoken.line(speaker, text, info);
@@ -167,7 +194,7 @@ export class Hud {
     if (!info) { this.archBox.classList.remove('on'); this.reticle.classList.remove('on'); return; }
     const dots = Array.from({ length: info.total }, (_, i) => `<i class="${i < info.left ? 'full' : ''}"></i>`).join('');
     this.archBox.innerHTML = `<div class="row"><span>${esc(this.t('arrows'))}</span><span class="dots">${dots}</span></div>` +
-      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${info.hits} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
+      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${Math.min(info.hits, info.need)} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
     this.archBox.classList.add('on');
     this.reticle.classList.toggle('on', !!info.aiming);
     this.reticle.style.setProperty('--draw', String(info.draw || 0));
@@ -178,7 +205,7 @@ export class Hud {
   startCard(def, text, chapterName) {
     // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
     const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');
-    startCard(this.card, def, text, this.lang, [def.chapter != null ? `${this.t('chapter')} ${def.chapter}` : '', where].filter(Boolean).join(' · '));
+    startCard(this.card, def, text, this.lang, [def.chapter != null ? say(this.lang, 'chapter', { n: def.chapter }) : '', where].filter(Boolean).join(' · '));
     this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {
@@ -187,7 +214,7 @@ export class Hud {
     this.choiceBox.classList.toggle('big', !!list && big);
     document.body.classList.toggle('asking', !!list && !big && !!(opts && opts.ask));       // a question of the story: nobody moves till it is answered (site/index.html)
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
-    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
+    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : opts && opts.q ? `<p class="g-asked">${esc(opts.q)}</p>` : '';          // (q: the question over its answers, as long as they are up)
     list.forEach((c, i) => {
       const b = el('button', 'g-choice', this.choiceBox, `${keyCap(String(i + 1), null)}${inputMode() === 'kb' ? ' ' : ''}${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
@@ -265,10 +292,10 @@ export class Hud {
   setNext(text, letter) {
     if (text === this._next && letter === this._nextL) return;
     this._next = text; this._nextL = letter; const pre = `${this.t('next')}: `;
-    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span>` : '';
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span><button type="button" class="gg-q" data-ui="goal_help"></button>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : farText(m, this); if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);
