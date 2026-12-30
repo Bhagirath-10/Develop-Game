@@ -67,13 +67,13 @@ try {
     await tap('#goal-card'); await frames(2); check('roam: a tap shuts it', !(await card()));
   }
   if (PARTS.has('mission')) {
-    await open('&mission=ch01_school_of_arms&autopilot=1');
+    await open('&mission=ch01_school_of_arms');          // (the robot is made below: one from the address would play on before we can hold it)
     // the robot plays to the first deed, then stands still; at("place_bird") goes on to that goal
     await page.waitForFunction(() => window.__preview.game && window.__preview.game.autopilot); await E(() => {
       const g = window.__preview.game._game, a = window.__preview.game.autopilot({ simPerFrame: 1 }); window.__want = 'deliver_bows';
       const fr = g.autopilot.frame.bind(g.autopilot); g.autopilot.frame = (dt) => { if (window.__want && g.hud.objId === window.__want && !g.cine && g.hud.render.objective && !a.paused) { window.__want = null; a.pause(true); } if (g.autopilot.paused) g.autopilot.renderLeft = 6; fr(dt); }; window.__at = (id) => { window.__want = id; a.pause(false); };
     });
-    const at = (id, ms = 600000) => until('the goal ' + id, () => E((x) => window.__preview.game._game.hud.objId === x && window.__preview.game._game.autopilot.paused, id), ms);
+    const at = async (id, ms = +(process.env.AT_MS || 400000)) => { const v = await until('the goal ' + id, () => E((x) => window.__preview.game._game.hud.objId === x && window.__preview.game._game.autopilot.paused, id), ms); if (!v) { console.log('  ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, r = g.runner; return { obj: g.hud.objId, state: r.state, paused: g.autopilot.paused, cine: !!g.cine, talk: r.dialogue && r.dialogue.current, frames: window.__preview.frames, want: window.__want, goal: r.tracker && r.tracker.active && r.tracker.active.map && r.tracker.active.map((o) => o.def && o.def.id) }; }))); await shot('stuck'); } return v; };
     check('mission: the robot is at the first goal', !!(await at('deliver_bows')));
     let c = await until('the card of the start', card, 90000), s = await S(); await frames(3); await shot('4_start');
     check('start: the card comes by itself at the first goal', !!c && s.log.some((x) => /^start ch01_school_of_arms/.test(x)), { c, log: s.log });

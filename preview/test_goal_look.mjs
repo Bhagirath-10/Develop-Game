@@ -26,7 +26,7 @@ for (const id of IDS) {
   page.on('pageerror', (e) => R.errors.push(String(e)));
   const E = (f, a) => page.evaluate(f, a);
   try {
-    await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${id}&autopilot=1`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=${id}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length) && window.__preview.game && window.__preview.game.autopilot, null, { timeout: 400000 });
     await E((hi) => {
       const P = window.__preview, g = P.game._game, a = P.game.autopilot({ simPerFrame: 1 }); if (hi) { P.ui.profiles.setSetting('language', 'hi'); g.hud.setLang('hi'); }
