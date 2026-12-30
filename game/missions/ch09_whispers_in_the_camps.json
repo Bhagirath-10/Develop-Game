@@ -74,8 +74,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.enter_camp",
-            "en": "Walk through the kings' camps to the camp of Chedi.",
-            "hi": "राजाओं के डेरों से होकर चेदि के डेरे तक चलो।"
+            "en": "Walk to the camp of Chedi.",
+            "hi": "चेदि के शिविर तक जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_chedi_camp",
@@ -101,8 +101,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.dress_hair",
-            "en": "Dress the hair of the Chedi lady and let her talk.",
-            "hi": "चेदि की स्त्री के केश सँवारो और उसे बोलने दो।"
+            "en": "Comb the Chedi lady's hair. Let her talk.",
+            "hi": "चेदि की रानी के बाल सँवारो। उसे बोलने दो।"
           },
           "target": "npc_x_chedi_lady",
           "location": "loc_chedi_ladies_tent",
@@ -151,8 +151,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.reach_wall",
-            "en": "Get to the back wall of the council tent unseen.",
-            "hi": "बिना दिखे मंत्रणा-तंबू की पिछली दीवार तक पहुँचो।"
+            "en": "Sneak to the back of the council tent.",
+            "hi": "मंत्रणा के तंबू के पीछे छिपकर जाओ।"
           },
           "location": "loc_chedi_council_tent",
           "radius_m": 3,
@@ -216,8 +216,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.slip_away",
-            "en": "A guard heard you. Slip back to the ladies' tent.",
-            "hi": "पहरेदार ने सुन लिया। छिपकर स्त्रियों के तंबू लौटो।"
+            "en": "A guard heard you. Sneak back to the ladies' tent.",
+            "hi": "पहरेदार ने सुन लिया। स्त्रियों के तंबू में लौटो।"
           },
           "location": "loc_chedi_ladies_tent",
           "radius_m": 4,

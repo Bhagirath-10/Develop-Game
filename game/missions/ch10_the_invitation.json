@@ -78,8 +78,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch10_the_invitation.o.escort_vidura",
-            "en": "Ride beside Vidura's chariot down the king's road to the Hindon ford.",
-            "hi": "राजमार्ग पर हिंडन घाट तक विदुर के रथ के साथ घोड़ा चलाओ।"
+            "en": "Ride beside Vidura's chariot to the river.",
+            "hi": "विदुर के रथ के साथ नदी तक चलो।"
           },
           "target": "obj_vidura_chariot",
           "location": "loc_hindon_ford",
@@ -238,8 +238,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_invitation.o.gallop",
-            "en": "Ride ahead to Hastinapura and tell Sumukha the Pandavas are coming.",
-            "hi": "आगे घोड़ा दौड़ाकर हस्तिनापुर जाओ और सुमुख को बताओ कि पांडव आ रहे हैं।"
+            "en": "Ride to Hastinapura. The Pandavas are coming.",
+            "hi": "हस्तिनापुर जाओ। पांडव आ रहे हैं।"
           },
           "location": "loc_vidura_house",
           "radius_m": 8,

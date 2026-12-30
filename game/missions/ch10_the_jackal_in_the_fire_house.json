@@ -89,8 +89,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch10_the_jackal_in_the_fire_house.o.bring_kusha",
-            "en": "The jackal scattered the fire. Bring dry kusha (3).",
-            "hi": "सियार ने अग्नि बिखेरी। सूखी कुशा लाओ (3)।"
+            "en": "Bring dry grass for the fire (3).",
+            "hi": "आग के लिए सूखी कुशा लाओ (3)।"
           },
           "target": "obj_dry_kusha",
           "location": "loc_palace_store",
@@ -219,8 +219,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch10_the_jackal_in_the_fire_house.o.fetch_wrap",
-            "en": "Fetch a fresh wrap for the queen from the guest rooms.",
-            "hi": "अतिथि-कक्षों से रानी के लिए नया वस्त्र लाओ।"
+            "en": "Fetch a cloth for the queen.",
+            "hi": "रानी के लिए वस्त्र लाओ।"
           },
           "target": "item_cl_wrap_silk_f",
           "count": 1,
@@ -232,8 +232,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch10_the_jackal_in_the_fire_house.o.give_wrap",
-            "en": "Bring it to her at the palace gate before the Pandavas leave.",
-            "hi": "पांडवों के जाने से पहले इसे महल के द्वार पर रानी तक पहुँचाओ।"
+            "en": "Bring it to her at the palace gate.",
+            "hi": "इसे राजद्वार पर उन्हें दो।"
           },
           "target": "item_cl_wrap_silk_f",
           "location": "loc_hastinapura_palace_gate",

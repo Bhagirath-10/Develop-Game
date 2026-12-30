@@ -132,8 +132,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.break_it_up",
-            "en": "Break up the fight before the king's men come with spears (5).",
-            "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको (5)।"
+            "en": "Stop the fight with bare hands (5).",
+            "hi": "ख़ाली हाथ झगड़ा रोको (5)।"
           },
           "target": "jeerers",
           "count": 5,
@@ -216,7 +216,7 @@
         {
           "id": "jeerer_go",
           "type": "wait",
-          "hud": { "key": "m.ch10_the_road_to_exile.o.jeerer_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch10_the_road_to_exile.o.jeerer_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
@@ -297,8 +297,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.to_banyan",
-            "en": "Go to the great banyan at the crossroads at dusk.",
-            "hi": "साँझ को चौराहे के बड़े बरगद पर जाओ।"
+            "en": "Go to the great banyan tree.",
+            "hi": "बड़े बरगद तक जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_great_banyan_kuru",
@@ -359,8 +359,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.to_levy_hall",
-            "en": "Go with Bhadra to the levy hall by the palace.",
-            "hi": "भद्र के साथ महल के पास सेना-भवन जाओ।"
+            "en": "Go to the soldiers' hall by the palace.",
+            "hi": "महल के पास सैनिकों के भवन जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_kuru_levy_hall",

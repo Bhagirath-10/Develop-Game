@@ -220,8 +220,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.treat_leg",
-            "en": "Rub the salve into the lame leg and bind it.",
-            "hi": "लंगड़ी टाँग पर लेप मलो और पट्टी बाँधो।"
+            "en": "Stand still and treat the horse's leg.",
+            "hi": "स्थिर रहो और घोड़े के पैर पर लेप करो।"
           },
           "location": "loc_doab_relay",
           "radius_m": 5,
@@ -254,8 +254,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.catch_horse",
-            "en": "The lame horse bolts! Catch its halter.",
-            "hi": "लंगड़ा घोड़ा भागा! लगाम पकड़ो।"
+            "en": "The lame horse runs! Catch it.",
+            "hi": "लँगड़ा घोड़ा भागा! उसे पकड़ो।"
           },
           "target": "npc_horse_riding",
           "location": "loc_doab_road_bend",

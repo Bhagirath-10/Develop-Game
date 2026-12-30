@@ -85,7 +85,7 @@
         { "do": "spawn_npc", "id": "pickpocket_2", "npc": "npc_x_cart_pickpocket_old", "model": "townsman", "location": "loc_ip_royal_road_east" }
       ],
       "objectives": [
-        { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Take the tribute carts along the royal road through the crowd.", "hi": "कर की गाड़ियों को भीड़ के बीच राजमार्ग पर ले चलो।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt", "cut_to_m": 150 } },
+        { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Lead the gift carts along the royal road.", "hi": "भेंट की गाड़ियाँ राजमार्ग से ले जाओ।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt", "cut_to_m": 150 } },
         { "id": "pull_boy", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.boy", "en": "Pull the boy from under the oxen!", "hi": "लड़के को बैलों के नीचे से खींचो!" }, "target": "npc_a_child", "location": "loc_ip_royal_road", "radius_m": 2 },
         {
           "id": "pickpockets",
@@ -123,8 +123,8 @@
           "id": "fit_wheel", "type": "minigame", "minigame": "wheel_fitting",
           "hud": {
             "key": "m.ch08_the_treasure_home.o.wheel",
-            "en": "Fit a new linchpin, fast.",
-            "hi": "जल्दी नई कील लगाओ।"
+            "en": "Fit a new wheel pin, fast.",
+            "hi": "पहिए में जल्दी नई कील लगाओ।"
           },
           "target": "obj_broken_cart",
           "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true, "lost_flag": "ch08.the_treasure_home_fit_wheel_lost" }
@@ -171,7 +171,7 @@
       ],
       "objectives": [
         { "id": "watch_kanaka", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_treasure_home.o.kanaka", "en": "A face you know from the east road.", "hi": "पूर्वी सड़क से पहचाना हुआ एक चेहरा।" }, "show_blip": false, "params": { "conversation": "c_kanaka" } },
-        { "id": "bhanu_choice", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.choice", "en": "Kanaka wants your help to get into the storehouse yard.", "hi": "कनक भंडार के आँगन में घुसने के लिए तुम्हारी मदद चाहता है।" }, "target": "npc_o_kanaka", "params": { "conversation": "c_kanaka_ask" } }
+        { "id": "bhanu_choice", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.choice", "en": "Kanaka asks for help. Choose your answer.", "hi": "कनक मदद माँगता है। उत्तर चुनो।" }, "target": "npc_o_kanaka", "params": { "conversation": "c_kanaka_ask" } }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch08.bhanu_kanaka", "equals": "helped" }, "goto": "bhanu_helps" },
@@ -296,7 +296,7 @@
         { "do": "fade_in" }
       ],
       "objectives": [
-        { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house in the potters' village of Hastinapura.", "hi": "हस्तिनापुर के कुम्हारों के गाँव में अपनी माँ के घर जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_potter_house", "radius_m": 8 },
+        { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house.", "hi": "घोड़े पर माँ के घर लौटो।" }, "params": { "cut_to_m": 150 }, "location": "loc_potter_house", "radius_m": 8 },
         { "id": "talk_mother", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.mother", "en": "Your mother is at her wheel.", "hi": "तुम्हारी माँ अपने चाक पर है।" }, "target": "npc_o_gauri", "params": { "conversation": "c_gauri" } }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_gauri_end" } ],
