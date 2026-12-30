@@ -126,7 +126,7 @@ for (let i = 0; i < 600 && st.stage !== 'carry_bows'; i++) {
 check('the first mission reaches "carry the bows"', st.stage === 'carry_bows', { stage: st.stage });
 await sleep(1500); await collect('first objective');
 st = await G();
-check('first objective: "Carry the bows to the practice field" (7 words)', st.objective === 'Take the bows to the range', st.objective);
+check('first objective: "Carry the bows to the practice field" (7 words)', st.objective === 'Carry the bows to the practice field', st.objective);
 check('the carry hint is short and English', /^Walk while carrying$/.test(st.hint || ''), st.hint);
 await shot('04_first_objective.png', 'the first objective, the hint and the carried bows');
 const once = await E(() => { const g = window.__preview.game._game; const before = g.hud.lastHint; g.hud.showHint(null);
