@@ -1,0 +1,393 @@
+{
+ "run": "2",
+ "branch": "build34/acts",
+ "sha": "a61d62afe43ec15edc6da063d10f0fb6252f9de1",
+ "built": 12,
+ "total": 304,
+ "edges_checked": 14,
+ "edge_problems": [],
+ "tiles": [
+  {
+   "tile": "t_04_06",
+   "x": 4,
+   "y": 6,
+   "map": "heartland",
+   "region": "matsya_hills",
+   "biome": "scrub",
+   "biome_name": "aravalli_scrub",
+   "bbox_km": [
+    4.0,
+    6.0,
+    5.0,
+    7.0
+   ],
+   "trees": 1125,
+   "buildings": 8,
+   "fields": 36,
+   "roads": [
+    "road_indraprastha_virata"
+   ],
+   "markers": 0,
+   "settlements": [
+    "Quarry camp on the ridge"
+   ],
+   "glb_mb": 1.04,
+   "static_mb": 0.11,
+   "collision_mb": 0.0,
+   "static_meshes": 7,
+   "static_triangles": 2230,
+   "colliders": 8,
+   "seconds": 196
+  },
+  {
+   "tile": "t_04_07",
+   "x": 4,
+   "y": 7,
+   "map": "heartland",
+   "region": "dvaita",
+   "biome": "forest",
+   "biome_name": "dry_deciduous_forest",
+   "bbox_km": [
+    4.0,
+    7.0,
+    5.0,
+    8.0
+   ],
+   "trees": 2448,
+   "buildings": 10,
+   "fields": 0,
+   "roads": [],
+   "markers": 1,
+   "settlements": [
+    "Kaurava cattle camp (ghosha-yatra)"
+   ],
+   "glb_mb": 1.11,
+   "static_mb": 0.07,
+   "collision_mb": 0.0,
+   "static_meshes": 5,
+   "static_triangles": 1440,
+   "colliders": 10,
+   "seconds": 216
+  },
+  {
+   "tile": "t_05_06",
+   "x": 5,
+   "y": 6,
+   "map": "heartland",
+   "region": "indraprastha",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    5.0,
+    6.0,
+    6.0,
+    7.0
+   ],
+   "trees": 359,
+   "buildings": 120,
+   "fields": 6,
+   "roads": [
+    "road_hastina_indraprastha",
+    "road_indraprastha_mathura",
+    "road_indraprastha_virata"
+   ],
+   "markers": 2,
+   "settlements": [
+    "Indraprastha"
+   ],
+   "glb_mb": 1.14,
+   "static_mb": 7.6,
+   "collision_mb": 0.74,
+   "static_meshes": 777,
+   "static_triangles": 695666,
+   "colliders": 4257,
+   "seconds": 117
+  },
+  {
+   "tile": "t_05_07",
+   "x": 5,
+   "y": 7,
+   "map": "heartland",
+   "region": "indraprastha",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    5.0,
+    7.0,
+    6.0,
+    8.0
+   ],
+   "trees": 1224,
+   "buildings": 66,
+   "fields": 1,
+   "roads": [
+    "road_indraprastha_kurukshetra"
+   ],
+   "markers": 1,
+   "settlements": [
+    "Indraprastha"
+   ],
+   "glb_mb": 1.33,
+   "static_mb": 4.95,
+   "collision_mb": 0.4,
+   "static_meshes": 440,
+   "static_triangles": 392260,
+   "colliders": 2274,
+   "seconds": 240
+  },
+  {
+   "tile": "t_06_06",
+   "x": 6,
+   "y": 6,
+   "map": "heartland",
+   "region": "indraprastha",
+   "biome": "farmland",
+   "biome_name": "riverine_farmland",
+   "bbox_km": [
+    6.0,
+    6.0,
+    7.0,
+    7.0
+   ],
+   "trees": 100,
+   "buildings": 0,
+   "fields": 4,
+   "roads": [
+    "road_hastina_indraprastha"
+   ],
+   "markers": 1,
+   "settlements": [],
+   "glb_mb": 1.08,
+   "static_mb": 0.31,
+   "collision_mb": 0.0,
+   "static_meshes": 4,
+   "static_triangles": 5515,
+   "colliders": 0,
+   "seconds": 96
+  },
+  {
+   "tile": "t_06_07",
+   "x": 6,
+   "y": 7,
+   "map": "heartland",
+   "region": "indraprastha",
+   "biome": "farmland",
+   "biome_name": "riverine_farmland",
+   "bbox_km": [
+    6.0,
+    7.0,
+    7.0,
+    8.0
+   ],
+   "trees": 643,
+   "buildings": 0,
+   "fields": 30,
+   "roads": [
+    "road_hastina_indraprastha"
+   ],
+   "markers": 1,
+   "settlements": [],
+   "glb_mb": 1.28,
+   "static_mb": 0.34,
+   "collision_mb": 0.0,
+   "static_meshes": 4,
+   "static_triangles": 6177,
+   "colliders": 0,
+   "seconds": 117
+  },
+  {
+   "tile": "t_08_08",
+   "x": 8,
+   "y": 8,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    8.0,
+    8.0,
+    9.0,
+    9.0
+   ],
+   "trees": 65,
+   "buildings": 42,
+   "fields": 23,
+   "roads": [],
+   "markers": 0,
+   "settlements": [
+    "Hastinapura",
+    "Cattle pens of the Kurus"
+   ],
+   "glb_mb": 0.85,
+   "static_mb": 1.08,
+   "collision_mb": 0.06,
+   "static_meshes": 74,
+   "static_triangles": 45695,
+   "colliders": 324,
+   "seconds": 144
+  },
+  {
+   "tile": "t_08_09",
+   "x": 8,
+   "y": 9,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    8.0,
+    9.0,
+    9.0,
+    10.0
+   ],
+   "trees": 227,
+   "buildings": 86,
+   "fields": 12,
+   "roads": [
+    "road_hastina_indraprastha",
+    "road_hastina_kurukshetra",
+    "path_gangadvara"
+   ],
+   "markers": 3,
+   "settlements": [
+    "Hastinapura"
+   ],
+   "glb_mb": 0.88,
+   "static_mb": 6.06,
+   "collision_mb": 0.5,
+   "static_meshes": 584,
+   "static_triangles": 513063,
+   "colliders": 2863,
+   "seconds": 210
+  },
+  {
+   "tile": "t_08_10",
+   "x": 8,
+   "y": 10,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "farmland",
+   "biome_name": "riverine_farmland",
+   "bbox_km": [
+    8.0,
+    10.0,
+    9.0,
+    11.0
+   ],
+   "trees": 476,
+   "buildings": 23,
+   "fields": 54,
+   "roads": [
+    "road_hastina_kurukshetra",
+    "path_gangadvara"
+   ],
+   "markers": 0,
+   "settlements": [
+    "Potters' village"
+   ],
+   "glb_mb": 1.01,
+   "static_mb": 0.22,
+   "collision_mb": 0.01,
+   "static_meshes": 7,
+   "static_triangles": 4574,
+   "colliders": 23,
+   "seconds": 114
+  },
+  {
+   "tile": "t_09_08",
+   "x": 9,
+   "y": 8,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    9.0,
+    8.0,
+    10.0,
+    9.0
+   ],
+   "trees": 1322,
+   "buildings": 11,
+   "fields": 5,
+   "roads": [
+    "road_hastina_kampilya"
+   ],
+   "markers": 2,
+   "settlements": [
+    "Hastinapura",
+    "Ferry hamlet at the river steps"
+   ],
+   "glb_mb": 1.35,
+   "static_mb": 0.99,
+   "collision_mb": 0.06,
+   "static_meshes": 67,
+   "static_triangles": 43616,
+   "colliders": 314,
+   "seconds": 222
+  },
+  {
+   "tile": "t_09_09",
+   "x": 9,
+   "y": 9,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "city",
+   "biome_name": "city",
+   "bbox_km": [
+    9.0,
+    9.0,
+    10.0,
+    10.0
+   ],
+   "trees": 809,
+   "buildings": 100,
+   "fields": 0,
+   "roads": [
+    "road_hastina_ahichchhatra"
+   ],
+   "markers": 5,
+   "settlements": [
+    "Hastinapura",
+    "Ferry hamlet at the river steps"
+   ],
+   "glb_mb": 1.41,
+   "static_mb": 6.85,
+   "collision_mb": 0.58,
+   "static_meshes": 665,
+   "static_triangles": 594761,
+   "colliders": 3304,
+   "seconds": 132
+  },
+  {
+   "tile": "t_09_10",
+   "x": 9,
+   "y": 10,
+   "map": "heartland",
+   "region": "hastinapura",
+   "biome": "farmland",
+   "biome_name": "riverine_farmland",
+   "bbox_km": [
+    9.0,
+    10.0,
+    10.0,
+    11.0
+   ],
+   "trees": 920,
+   "buildings": 0,
+   "fields": 9,
+   "roads": [
+    "path_gangadvara"
+   ],
+   "markers": 0,
+   "settlements": [],
+   "glb_mb": 1.28,
+   "static_mb": 0.11,
+   "collision_mb": 0.0,
+   "static_meshes": 4,
+   "static_triangles": 1936,
+   "colliders": 0,
+   "seconds": 227
+  }
+ ]
+}
