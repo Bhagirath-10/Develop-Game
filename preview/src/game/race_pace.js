@@ -14,7 +14,7 @@ export function breathe(x, gait, ST, racing, dt) {
 export const maySprint = (x) => x.stamina >= (x.spent ? SPENT_TO : 10);
 export const spentSlow = (x, gait) => (x.spent && gait === 3 ? 0.8 : 1);
 // the other rider: m/s at a gallop and at a canter, how long each lasts (s); a little faster after each win of the hero
-export const RIVAL = { gallop: 10.4, canter: 6.8, runS: 17, restS: 10, win: 0.015, level: { katha: 0.88, yoddha: 1, maharathi: 1.05 } };
+export const RIVAL = { gallop: 11.1, canter: 6.8, runS: 17, restS: 10, win: 0.008, level: { katha: 0.88, yoddha: 1, maharathi: 1.05 } };
 export function rivalPace(r, dt, wins, level) {
   const c = RIVAL.runS + RIVAL.restS; r.paceT = (r.paceT || 0) + dt; r.rests = r.paceT % c > RIVAL.runS;
   return (r.rests ? RIVAL.canter : RIVAL.gallop) * (1 + RIVAL.win * Math.min(4, wins)) * (RIVAL.level[level] || 1) * (r.whipK || 1);

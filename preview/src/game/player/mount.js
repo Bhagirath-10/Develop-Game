@@ -140,6 +140,13 @@ export class Mount {
     }
     this.spawnChariot('chariot', 18).then(() => { if (this.driving || !this.chariot) return; this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); });
   }
+  // which side of the hero a called car comes to stand on (1: his right, 3 m off; 2.2: farther off)
+  carSide() {
+    const h = this.h, s = h.state, right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw)), x = this.horse, on = x && x.state !== 'coming' && ((k) => this.carOnHorse(s.pos.clone().addScaledVector(right, 3 * k), s.yaw, x.pos, x.yaw));
+    const ok = (k) => !h.wallAhead(s.pos, right.clone().multiplyScalar(Math.sign(k)), 3 * Math.abs(k) + 0.9) && !(on && on(k));
+    const fits = (k) => ok(k) && this.carFits(s.pos.clone().addScaledVector(right, 3 * k), s.yaw);
+    return [1, -1, 1.6, -1.6, 2.2, -2.2].find(fits) || [1, -1, 1.6, -1.6].find(ok) || (h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1);
+  }
   // where a called animal starts: out of sight behind the camera, on open ground
   startSpot(dist) {
     const h = this.h, s = h.state; const back = V(-Math.sin(s.camYaw), 0, -Math.cos(s.camYaw));
@@ -153,8 +160,8 @@ export class Mount {
   spawnHorse() { return this.horseP || (this.horseP = this.newHorse().finally(() => { this.horseP = null; })); }
   // (a called car: behind the camera and to the hero's right, where it will come up to him)
   carStart(dist) {
-    const h = this.h, s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw));
-    for (const k of [1, -1]) { const q = s.pos.clone().addScaledVector(f, -dist).addScaledVector(V(-f.z, 0, f.x), CAR_ASIDE * k), y = h.world.heightAt(q, false); if (y === null || Math.abs(y - s.pos.y) > 2) continue; q.y = y; if (!thingAt(h.world, q, 1.6) && h.moves.waterDepth(q) < 0.5 && !h.wallAhead(q, f, 6)) return q; }
+    const h = this.h, s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)), to = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw)).multiplyScalar(this.carSide()), k0 = to.x * -f.z + to.z * f.x < 0 ? -1 : 1;      // (on the side it will stand on: it crossed over behind the glass)
+    for (const k of [k0, -k0]) { const q = s.pos.clone().addScaledVector(f, -dist).addScaledVector(V(-f.z, 0, f.x), CAR_ASIDE * k), y = h.world.heightAt(q, false); if (y === null || Math.abs(y - s.pos.y) > 2) continue; q.y = y; if (!thingAt(h.world, q, 1.6) && h.moves.waterDepth(q) < 0.5 && !h.wallAhead(q, f, 6)) return q; }
     return this.startSpot(dist);
   }
   spawnChariot(id, dist = 6) { return this.chariotP || (this.chariotP = this.newChariot(id, dist).finally(() => { this.chariotP = null; })); }
@@ -464,10 +471,7 @@ export class Mount {
         // the stable hand drives it up beside the hero: the car 3 m to his right, the team ahead
         const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
         if (!c.side || c.side0 !== s.yaw) {          // (a wall there, or his own horse: to his left; a horse on both sides of him: farther off)
-          c.side0 = s.yaw; const x = this.horse, on = x && x.state !== 'coming' && ((k) => this.carOnHorse(s.pos.clone().addScaledVector(right, 3 * k), s.yaw, x.pos, x.yaw));
-          const ok = (k) => !h.wallAhead(s.pos, right.clone().multiplyScalar(Math.sign(k)), 3 * Math.abs(k) + 0.9) && !(on && on(k));
-          const fits = (k) => ok(k) && this.carFits(s.pos.clone().addScaledVector(right, 3 * k), s.yaw);
-          c.side = [1, -1, 1.6, -1.6, 2.2, -2.2].find(fits) || [1, -1, 1.6, -1.6].find(ok) || (h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1);
+          c.side0 = s.yaw; c.side = this.carSide();
         }
         const end = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side)), goal = c.far ? end : this.roundCamera(c, end);
         const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
