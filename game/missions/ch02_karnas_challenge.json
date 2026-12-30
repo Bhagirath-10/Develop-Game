@@ -247,7 +247,7 @@
       "id": "answer",
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_answer" } ],
       "objectives": [
-        { "id": "answer_crowd", "type": "choose", "hud": { "key": "m.ch02k.o.answer", "en": "The crowd laughs at the sutas.", "hi": "भीड़ सूतों पर हँस रही है।" }, "params": { "conversation": "c_answer" } }
+        { "id": "answer_crowd", "type": "choose", "hud": { "key": "m.ch02k.o.answer", "en": "Answer the man who laughs.", "hi": "हँसने वाले को उत्तर दो।" }, "params": { "conversation": "c_answer" } }
       ],
       "next": "the_lane"
     },
