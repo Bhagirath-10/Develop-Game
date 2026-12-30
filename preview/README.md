@@ -709,7 +709,7 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   of the time of day shared by all materials); the sky and clouds get the haze over the horizon in their shaders.
 - One 1024 sun shadow map 26 m each way round the hero (snapped to its texels, drawn every other frame); only the
   hero, the near trees, the props and the dressed school throw shadows; the other people keep their contact shadow.
-- A short view: everything fades into the haze from 260 to 520 m and nothing farther is drawn (tiles, far trees);
+- A short view: everything fades into the haze from 310 to 520 m and nothing farther is drawn (tiles, far trees);
   the town's big meshes are drawn in pieces of 250 m (100 m for the fine timber beams, pots and gold work, drawn only
   within 140-160 m), so the pieces behind the camera or far off cost nothing; far trees are a simple model of three
   clumps and the trunk in one draw; the props within 70 m (their full model within 14 m), the real trees within 46 m.

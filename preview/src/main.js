@@ -1255,7 +1255,7 @@ report.ctx = {
   game: () => game, mode: () => ui.mode,
   where: () => { const m = missionHere(), k = world ? world.toWorldKm(state.pos) : null; return { mission: m ? m.def.id : null, part: m ? m.stageId : null, km: k ? [+k.x.toFixed(3), +k.y.toFixed(3)] : null }; },
   goal: () => { const m = missionHere(); return m ? `${m.def.id} ${m.stageId} ${m.doneObjectives.size}` : ''; },
-  device: () => { const q = api.quality(), c = content.state(); return { app: about(), browser: (navigator.userAgent.match(/Chrome\/[\d.]+|Firefox\/[\d.]+|Version\/[\d.]+/) || [''])[0], screen: `${innerWidth}x${innerHeight} x${devicePixelRatio}`, memory_gb: navigator.deviceMemory || null, cores: navigator.hardwareConcurrency || null,
+  device: () => { const q = api.quality(), c = content.state(); return { app: about(), browser: (navigator.userAgent.match(/Chrome\/[\d.]+|Firefox\/[\d.]+|Version\/[\d.]+/) || [''])[0], screen: `${innerWidth}x${innerHeight} x${devicePixelRatio}`, drawn: q.buffer && q.buffer.join('x'), memory_gb: navigator.deviceMemory || null, cores: navigator.hardwareConcurrency || null,
     gpu: q.gpu, tier: q.tier, step: q.stepName, mode: q.mode, battery: q.battery, heat: q.thermal && q.thermal.heat, frame_ms: q.frameMs, draws: q.calls, triangles: q.triangles, memory: q.memory, load_ms: q.load, long_tasks: { ...perf.long }, lang: ui.lang, difficulty: ui.settings.difficulty,
     packs: c.split ? c.packs.map((p) => `${p.id}:${p.state}${p.error ? ' ' + p.error : ''}`) : null }; },
 };

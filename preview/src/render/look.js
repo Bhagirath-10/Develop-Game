@@ -571,7 +571,7 @@ export class Look {
     if (this.T.phone) {
       PH.haze0.w = U.get('fogDensity').value; PH.haze3.x = U.get('fogBase').value;
       // the far fade: at the phone's view distance (much farther in the high overview and the wide opening shot)
-      const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.5; PH.haze3.w = far;
+      const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.6; PH.haze3.w = far;
       if (this.sun.castShadow && this.T.sunShadow) this.followShadow(focusPos);
       else { if (this.sun.castShadow) this.clearShadow(); this.sun.target.position.copy(focusPos); this.sun.position.copy(focusPos).addScaledVector(this.lightDir, 300); }      // (without a shadow nobody moved it: on the low steps it stood straight above him all day)
       this.renderer.render(this.scene, cam);
