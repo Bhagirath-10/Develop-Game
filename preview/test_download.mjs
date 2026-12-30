@@ -294,6 +294,8 @@ try {
   // the world fills in: the big tiles near the hero (stream()), every prop and animal model, the near trees
   await page.waitForFunction((later) => { const w = window.__preview.content().world; return later.every((t) => w.tiles.includes(t)) && w.trees; }, laterTiles.filter((t) => sp.tiles.find((x) => x.id === t)), { timeout: 300000, polling: 1000 }).catch(() => {});
   await sleep(3000);
+  // (on a phone a kind of goods is read when one of it comes near, life.js: here each is asked for, so that all of them are proven to come)
+  await E(async () => { const W = window.__preview.game._game.world.props; if (W && W.lazy) await Promise.all([...W.known].map((id) => W.fetch(id))); });
   c = await C(P);
   const man = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/manifest.json'), 'utf8'));
   const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.filter((a) => STREET.has(a.id)).length : 0;
@@ -318,6 +320,7 @@ try {
   await startJava();
   P = await open('c_offline', 'title=0&events=0');
   ({ E, page } = P);
+  await E(async () => { const W = window.__preview.game._game.world.props; if (W && W.lazy) await Promise.all([...W.known].map((id) => W.fetch(id))); });
   c = await C(P);
   check('C: everything is there from the start, offline', (await E(() => window.__preview.ready)) && c.ready && c.packs.every((p) => p.state === 'ready'), { ready: c.ready, packs: c.packs });
   const startNear = laterTiles.filter((id) => { const t = man.tiles.find((x) => x.id === id); return t && Math.abs(t.x - Math.floor(man.start.x_km)) <= 1 && Math.abs(t.y - Math.floor(man.start.y_km)) <= 1; });

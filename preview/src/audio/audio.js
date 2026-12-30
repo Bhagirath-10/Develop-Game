@@ -16,6 +16,7 @@
 // the people's shouts, screams and calls and the crowd (voices.js, on the game's Crime / Commotion / HeatChanged /
 // MoneyChanged events).  window.__preview.audio.state() is the test hook.
 import * as THREE from 'three';
+import { memory } from '../render/memory.js';
 import { SR, impulse, tanpuraJobs, withRate } from './synth.js';
 import { RECIPES } from './recipes.js';
 import { Ambience } from './ambience.js';
@@ -35,7 +36,7 @@ function synthWorker() {
     let next = 0, dead = false; const jobs = new Map();
     w.onmessage = ({ data }) => { const j = jobs.get(data.id); if (!j) return; jobs.delete(data.id); if (data.error) j.no(new Error(data.error)); else j.ok(data); };
     w.onerror = () => { dead = true; for (const j of jobs.values()) j.no(new Error('synth worker failed')); jobs.clear(); };
-    return { make: (name, i) => new Promise((ok, no) => { if (dead) { no(new Error('synth worker failed')); return; } const id = ++next; jobs.set(id, { ok, no }); w.postMessage({ id, name, i }); }) };
+    return { end: () => w.terminate(), make: (name, i) => new Promise((ok, no) => { if (dead) { no(new Error('synth worker failed')); return; } const id = ++next; jobs.set(id, { ok, no }); w.postMessage({ id, name, i }); }) };
   } catch { return null; }
 }
 
@@ -136,7 +137,7 @@ class Sound {
       for (const [name, R] of Object.entries(RECIPES)) if (!!R.big === big) for (let i = 0; i < R.n; i++) order.push([name, i]);
       if (!big) order.push(['tanpura', 0]);
     }
-    this.toMake = order.length;
+    this.toMake = order.length; let left = order.length; const over = () => { if (!--left) worker.end(); };          // (all made: its thread and memory go)
     for (const [name, i] of order) {
       const key = name + ':' + i;
       worker.make(name, i).then((d) => { if (!this.buffers.has(key)) this.buffers.set(key, this.makeBuffer(d.chans, d.rate)); this.made++; })
@@ -147,7 +148,7 @@ class Sound {
             else this.buffers.set(key, this.make(RECIPES[name], i));
           });
           if (this.queue.length === 1) this.pump();
-        });
+        }).finally(over);
     }
   }
   pump() {
@@ -169,6 +170,8 @@ class Sound {
       for (let i = 0; i < n; i++) { const x = i * k, j = Math.floor(x), f = x - j; o[i] = c[j] * (1 - f) + (c[j + 1] ?? 0) * f; }
       return o;
     });
+    // (a phone with little memory: the long beds, wind, crowd and drone, at half the rate; they are dull sounds, and it is half of 37 MB)
+    if (memory.row.dropMs < 20000 && to > 20000 && to === rate && chans[0].length > to) { to /= 2; chans = chans.map((c) => { const n = c.length >> 1, o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (c[i * 2 - 1] ?? c[0]) * 0.25 + c[i * 2] * 0.5 + (c[i * 2 + 1] ?? 0) * 0.25; return o; }); }
     const b = this.ctx.createBuffer(chans.length, chans[0].length, to);
     chans.forEach((c, k) => b.copyToChannel(c, k));
     return b;
@@ -185,7 +188,7 @@ class Sound {
   // ---------------------------------------------------------------- volumes (the settings screen: ui.js)
   setVolumes(s) {
     this.vol = { master: s.master_volume ?? 80, music: s.music_volume ?? 70, sfx: s.sfx_volume ?? 80, ambience: s.ambience_volume ?? 80, musicOn: s.music !== false };
-    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90 });
+    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90, mobile: !!s.voices_mobile });
     this.applyVolumes();
   }
   applyVolumes() {
@@ -230,7 +233,13 @@ class Sound {
       if (!victim) return null;
       this.stop(victim, 0.02); this.release(victim);
     }
-    const ch = this.chain(!!o.pos); if (!ch) return null;
+    let ch = this.chain(!!o.pos);
+    if (!ch) {          // (every chain of its kind is taken, by the drums' strokes laid ahead for one: a weaker one gives way, else the victory lost its bells)
+      const kind = o.pos ? 'pos' : 'flat'; let weak = null;
+      for (const v of this.voices) if (v.ch.kind === kind && !v.loop && v.prio < prio && (!weak || v.prio < weak.prio || (v.prio === weak.prio && v.t > weak.t))) weak = v;
+      if (!weak) return null;
+      this.stop(weak, 0.02); this.release(weak); ch = this.chain(!!o.pos); if (!ch) return null;
+    }
     const bus = o.node || (o.bus === 'amb' ? this.ambBus : o.bus === 'ui' ? this.uiBus : o.bus === 'music' ? this.musicBus : this.sfxBus);
     if (ch.bus !== bus) { try { ch.p.disconnect(); } catch { /* new */ } ch.p.connect(bus); ch.bus = bus; }
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!o.loop;

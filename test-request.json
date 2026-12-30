@@ -1,0 +1,224 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sharp",
+   "file": "test_sharp.mjs",
+   "env": {}
+  },
+  {
+   "name": "thermal",
+   "file": "test_thermal.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "mem4",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "4",
+    "ONLY": "start,row,budget,ride"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk1",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk2",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "team",
+   "file": "test_team_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "held",
+   "file": "test_held_team.mjs",
+   "env": {}
+  },
+  {
+   "name": "props",
+   "file": "test_props_drawn.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "acting",
+   "file": "test_acting.mjs",
+   "env": {
+    "ACTING_PARTS": "phone"
+   }
+  },
+  {
+   "name": "speed",
+   "file": "test_speed.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "download",
+   "file": "test_download.mjs",
+   "env": {}
+  },
+  {
+   "name": "device",
+   "file": "test_device.mjs",
+   "env": {}
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene1",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene2",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "shapes",
+   "file": "test_body_shapes.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {}
+  },
+  {
+   "name": "econ",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-pc",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  },
+  {
+   "name": "world",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {}
+  },
+  {
+   "name": "honest",
+   "file": "test_roam31.mjs",
+   "env": {}
+  },
+  {
+   "name": "night_watch",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_the_night_watch:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "naga",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch06_warn_the_naga_village:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  }
+ ]
+}

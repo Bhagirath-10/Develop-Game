@@ -100,8 +100,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_stuck_wheel.o.hear_him",
-            "en": "Go to the suta by his stuck chariot.",
-            "hi": "धँसे रथ के पास खड़े सूत के पास जाओ।"
+            "en": "Talk to the driver of the stuck chariot.",
+            "hi": "धँसे रथ के सारथी से बात करो।"
           },
           "target": "npc_x_young_suta",
           "radius_m": 3
@@ -184,8 +184,8 @@
           "count": 2,
           "hud": {
             "key": "m.side_re_stuck_wheel.o.beat_robbers",
-            "en": "The pit was dug! Robbers come.",
-            "hi": "गड्ढा खोदा गया था! लुटेरे रथ लूटने आए।"
+            "en": "It was a trap! Fight the robbers.",
+            "hi": "यह जाल था! लुटेरों से लड़ो।"
           }
         }
       ],

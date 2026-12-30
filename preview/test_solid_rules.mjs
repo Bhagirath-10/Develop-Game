@@ -27,7 +27,7 @@ const geo = mergeGeometries(boxes.map(([x, z, w, d]) => new THREE.BoxGeometry(w,
 function world() {
   const collider = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); collider.updateMatrixWorld(true);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000).rotateX(-Math.PI / 2).translate(500, 0, -500), new THREE.MeshBasicMaterial()); ground.updateMatrixWorld(true);
-  const e = { tile: { x: 0, y: 0, id: 't' }, group: { position: V() }, collider, ground, place: { trees: [{ pos: [60, 60], size: 1, model: 0 }], life: [{ type: 'prop', id: 'cart_solid', pos: [80, 80], rot: 0 }], dressSolids: [] } };
+  const e = { tile: { x: 0, y: 0, id: 't' }, group: { position: V() }, collider, ground, place: { trees: [{ pos: [60, 60], size: 1, model: 0 }], life: [{ type: 'prop', id: 'cart_solid', pos: [80, 80], rot: 0 }], dressSolids: [{ x: 90, y: 60, r: 0.35 }] } };
   const ray = new THREE.Raycaster();
   const w = { tiles: new Map([['t', e]]), animals: null, props: null, toWorldKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }), tileAt: (x, y) => (x >= 0 && x < 1 && y >= 0 && y < 1 ? e : null),
     heightAt: (p, solids) => { const km = w.toWorldKm(p); if (!w.tileAt(km.x, km.y)) return null; ray.set(V(p.x, 400, p.z), V(0, -1, 0)); ray.far = 500; const h = ray.intersectObjects(solids ? [ground, collider] : [ground], false)[0]; return h ? h.point.y : null; } };
@@ -309,6 +309,52 @@ for (const lane of [false, true]) {
   check('he is not laid on the ground', !n._lie && Math.abs(n.obj.rotation.z) < 0.01 && n.pos.z < -73, { lie: !!n._lie, turned: n.obj.rotation.z, z: n.pos.z });
   check('and the detector takes him for a man on his feet', S.solid.bodies.find((b) => b.ref === n)?.state === 'stand');
   n.dead = true; S.drop(n); S.run(0.3); check('struck dead on the way he lies', !!n._lie);
+}
+
+// ================================================================ what is DRAWN: bows, hands, skirts, beasts' heads; and everybody is a body
+// "One character goes into another": the street's people, the market's still ones and those who watch in a dressed place were in no list, and bodies were
+// upright lines: a priest bowed through the hero's chest (30 December).  test_body_shapes.mjs measures the same in the real town.
+{
+  // a man of bones: at the places given (his own frame: x right, y up, z before him)
+  const rigged = (o, at, hem) => {
+    const root = new THREE.Group(), bones = {}; o.add(root); const B = { 'DEF-spine': [0, 0.95, 0], 'DEF-spine.004': [0, 1.45, 0], 'DEF-spine.006': [0, 1.55, 0], 'DEF-upper_arm.L': [0.18, 1.4, 0], 'DEF-upper_arm.R': [-0.18, 1.4, 0], 'DEF-forearm.L': [0.22, 1.12, 0], 'DEF-forearm.R': [-0.22, 1.12, 0], 'DEF-hand.L': [0.22, 0.88, 0], 'DEF-hand.R': [-0.22, 0.88, 0], 'DEF-shin.L': [0.1, 0.5, 0], 'DEF-shin.R': [-0.1, 0.5, 0], 'DEF-foot.L': [0.1, 0.08, 0], 'DEF-foot.R': [-0.1, 0.08, 0], ...at };
+    for (const k in B) { const b = new THREE.Bone(); b.name = k; b.position.set(...B[k]); root.add(b); bones[k] = b; }
+    if (hem) { const P = [], n = 120; for (let i = 0; i < n; i++) P.push(Math.sin(i) * hem, 0.4, Math.cos(i) * hem); const g = new THREE.BufferGeometry(), t = new THREE.Bone(), sk = ['DEF-spine', 'DEF-foot.L', 'DEF-foot.R'].map((k) => { const b = new THREE.Bone(); b.name = k; return b; }), inv = [[0, -0.95, 0], [-0.1, -0.08, 0], [0.1, -0.08, 0]].map((q) => new THREE.Matrix4().makeTranslation(...q)); t.name = 'DEF-thigh.L'; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => (i % 4 ? 0 : 1)), 4)); const m = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial()); root.add(t); root.add(...sk); m.bind(new THREE.Skeleton([t, ...sk], [new THREE.Matrix4(), ...inv]), new THREE.Matrix4()); root.add(m);
+      // (and long hair with more corners than all her cloth)
+      const hair = new THREE.BoxGeometry(0.2, 0.3, 0.1, 12, 12, 12).translate(0, 1.5, 0), hn = hair.attributes.position.count, hb = new THREE.Bone(); hb.name = 'DEF-hair'; root.add(hb); hair.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(hn * 4), 4)); hair.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(hn * 4).map((_, i) => (i % 4 ? 0 : 1)), 4)); const hm = new THREE.SkinnedMesh(hair, new THREE.MeshBasicMaterial()); hm.bind(new THREE.Skeleton([hb], [new THREE.Matrix4()])); root.add(hm); }
+    let up = o; while (up.parent) up = up.parent; up.updateMatrixWorld(true); return { root, bones, height: 1.75, up };
+  };
+  const look = (S) => { for (const n of S.walkers) if (n.rig) n.rig.up.updateMatrixWorld(true); for (const n of S.g.npcs.values()) if (n.rig) n.rig.up.updateMatrixWorld(true); }, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const put = (n, o) => { n.rig = rigged(n.obj, o.at || {}, o.hem); if (o.sitting) n.sitting = true; return n; };
+  { // on his knees, his head bowed 0.62 m before him: the hero 0.6 m before him stood in it
+    const S = scene(), w = put(S.walker(V(60, 0, -40)), { sitting: true, at: { 'DEF-spine': [0, 0.35, 0], 'DEF-spine.004': [0, 0.62, 0.45], 'DEF-spine.006': [0, 0.66, 0.55] } }); w.obj.rotation.y = 0; look(S); S.state.pos.set(60, 0, -39.4); S.run(1.5, () => look(S));
+    check('who kneels and bows: the hero before him is eased out of his head', flat(S.state.pos, w.obj.position) > 0.75 && flat(S.state.pos, w.obj.position) < 1.1 && w.obj.position.x === 60, { m: flat(S.state.pos, w.obj.position) }); }
+  { // two in wide skirts, face to face; two in narrow cloths stay where they are
+    for (const [hem, least, most] of [[0.32, 0.56, 0.75], [0.12, 0.54, 0.56]]) { const S = scene(), a = put(S.walker(V(60, 0, -40)), { hem }), b = put(S.walker(V(60, 0, -39.45)), { hem }); S.run(1.5, () => look(S)); const d = flat(a.obj.position, b.obj.position); check(`skirts ${hem} m wide to each side: two face to face stand ${least} to ${most} m apart`, d >= least && d <= most, d); } }
+  { // who was not in the picture keeps the bones of where he was drawn last, while his own point moves on: his limbs are where he is
+    for (const [z, least, most] of [[-39.45, 0.56, 0.75], [-39.1, 0.89, 0.91]]) { const S = scene(), a = put(S.walker(V(60, 0, -40)), { hem: 0.32 }), b = put(S.walker(V(63, 0, -36)), { hem: 0.32 }); look(S); b.obj.position.set(60, 0, z); S.run(1.5, () => { for (const n of [a, b]) { n.obj.updateWorldMatrix(true, false); n.rig.root.updateWorldMatrix(true, false); } }); const d = flat(a.obj.position, b.obj.position); check(`bones left where he was drawn last: put ${(z + 40).toFixed(2)} m before her they stand ${least} to ${most} m apart`, d >= least && d <= most, d); } }
+  { // hands before him while he talks; but whose hands are to reach the other (acting.js) is let be
+    const hands = { 'DEF-forearm.L': [0.18, 1.15, 0.22], 'DEF-hand.L': [0.08, 1.25, 0.5], 'DEF-forearm.R': [-0.18, 1.15, 0.22], 'DEF-hand.R': [-0.08, 1.25, 0.5] };
+    for (const gives of [false, true]) { const S = scene(), a = S.npc(V(60, 0, -40)), b = S.npc(V(60, 0, -39.4)); put(a, { at: hands }); put(b, {}); if (gives) a.act = { id: 'give', pf: { target: 'n2' } }; S.run(1.5, () => look(S)); const d = flat(a.pos, b.pos); check(gives ? 'he gives him something: his hands may reach him' : 'he talks with his hands: they are not in the other\'s breast', gives ? d < 0.61 : d > 0.66 && d < 0.9, d); } }
+  { // the smith's hammer reaches further than his hand: the hero is out of its swing and the smith stays at his anvil
+    for (const tool of [0.42, 2.2]) { const S = scene(), w = put(S.walker(V(60, 0, -40)), { at: { 'DEF-forearm.R': [-0.1, 1.2, 0.2], 'DEF-hand.R': [0, 1.2, 0.35] } }), m = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, tool).translate(0, 0, tool / 2 - 0.05), new THREE.MeshBasicMaterial()); w.rig.bones['DEF-hand.R'].add(m); w.busy = true; look(S); S.state.pos.set(60, 0, -39.3); S.run(1.5, () => look(S)); const d = flat(S.state.pos, w.obj.position);
+      check(tool < 1 ? 'the smith at his work: the hero is out of the swing of his hammer, he stays at his anvil' : 'a guard\'s long spear keeps nobody off', w.obj.position.x === 60 && (tool < 1 ? d > 0.85 && d < 1.1 : d < 0.75), d); } }
+  { // a pillar behind him: he is pushed up to it, not into it (ch17: Vidura, 17 cm in one for 40 s, put there by the hero's elbow)
+    const S = scene(), n = S.npc(V(90, 0, -59)); S.state.pos.set(95, 0, -55); S.step(); let worst = 0, moved = 0; for (let i = 0; i < 40; i++) { const B = S.solid.bodies.find((b) => b.ref === n), z = n.pos.z; S.solid.ease(B, 0, -0.03); if (n.pos.z < z) moved++; S.step(0); worst = Math.max(worst, S.cm('person/prop')); }
+    check('pushed towards a pillar he comes up to it, and is not pushed into it', worst <= 6 && moved > 2, { worst, moved, z: n.pos.z }); }
+  { // the street's people, the market's, a led cow: a man of the story who walks into one is out of him again
+    const S = scene(), n = S.npc(V(60, 0, -39)), w = { c: { id: 'city_1' }, role: 'stroll', obj: S.walker(V(60, 0, -40)).obj, tl: { mode: 'street', walking: false, path: [] } }; S.walkers.length = 0; const still = { x: 1 };
+    S.g.city = { on: true, live: [w], beasts: [{ id: 'cow', pos: V(64, 0, -40), yaw: 0, a: { o: new THREE.Group() } }], folk: { bodies: (r, out) => out.push({ id: 'market:1', kind: 'still', name: 'a buyer', pos: V(68, 0, -40), yaw: 0, h: 1.7, r: 0.24, state: 'stand', obj: null, rig: null, ref: still, fixed: true }) } };
+    S.step(); const seen = S.solid.bodies.map((b) => b.id); check('the street, the market and the led beasts are bodies', ['walker:city_1', 'led:0', 'market:1'].every((k) => seen.includes(k)), seen);
+    const into = (x) => { const to = V(x, 0, -40), at = []; n.pos.set(x, 0, -39); S.run(0.2); for (let i = 0; i < 20; i++) { n.pos.z = Math.max(-39.95, n.pos.z - 0.1); S.step(); } S.run(1); return flat(n.pos, x === 60 ? w.obj.position : to); };
+    const d = [60, 64, 68].map(into); check('a man of the story is out of one of the street, of a led cow, of a buyer', d[0] >= 0.53 && d[1] >= 0.6 && d[2] >= 0.53, d); }
+  { // those who watch in a dressed place stand where they are drawn
+    const g = { root: { position: V(10, 0, 0) } }, group = new THREE.Group(); group.position.set(50, 0, -50); group.rotation.y = Math.PI / 2; const out = []; if (ScenePlaces.prototype.bodies) ScenePlaces.prototype.bodies.call({ g, live: new Map([['a', { group, who: {}, T: { seats: [{ x: 0, y: 0, z: 2, yaw: 0, act: 'sit' }, { x: 40, y: 0, z: 0, yaw: 0, act: 'idle' }] } }]]) }, 16, V(60, 0, -50), out);
+    const at = new THREE.Vector3(0, 0, 2).applyEuler(group.rotation).add(group.position).add(g.root.position); check('those who watch in a dressed place are bodies, just where they are drawn', out.length === 1 && out[0].pos.distanceTo(at) < 0.01 && out[0].state === 'sit' && out[0].fixed, out.map((b) => [b.id, b.pos])); }
+  { // two frightened townsmen on their last step to one spot
+    const S = scene(), l = [V(60.3, 0, -40), V(59.7, 0, -40.05)].map((p) => { const w = S.walker(p); w.tl = { mode: 'flee', walking: true, path: [V(60, 0, -40)] }; return w; }); let still = 0;
+    S.run(2, (dt) => { for (const w of l) { const t = w.tl.path[0], o = w.obj.position; if (!t) continue; const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz); if (d < 0.2) { w.tl.path.shift(); w.tl.walking = false; continue; } o.x += dx / d * Math.min(d, 3 * dt); o.z += dz / d * Math.min(d, 3 * dt); } });
+    for (const w of l) if (!w.tl.path.length) still++; check('two who run to one spot stand beside each other there, and both have come to rest', flat(l[0].obj.position, l[1].obj.position) >= 0.52 && still === 2, { m: flat(l[0].obj.position, l[1].obj.position), still }); }
 }
 
 { // what test_solid.mjs says of a mission the robot did not play to its end
