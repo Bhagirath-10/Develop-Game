@@ -40,6 +40,7 @@ const AX = { r: V(), u: V(), f: V() };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 const CHILD = 0.72;                          // a child's size against the grown body he is played by
+const INFANT = 0.66;                         // a small one of two years, against the smallest child there is
 const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
 const LISTEN_R = 9;
 const ASIDE = [[0.8, -0.25, 0.5], [0, 1, 0.3]];       // a blade held away from the face: to his right, a little forward and down
@@ -193,7 +194,9 @@ export class Acting {
     rig.named = !!n.npcId && !role.crowd && !/^npc_s_/.test(n.npcId);      // (render/crowd.js: whose face stays whole in the middle of a heavy scene)
     rig.great = rig.named && !/^npc_[a-z]_/.test(n.npcId);      // (a great name, not the smith or a neighbour: whole whenever his face is near)
     // a child played by a grown body is made small (one with a child's own body is not: game/characters/bodies.json)
-    if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
+    // (an infant: the smallest child's body as small as one of two years who can just stand; "in arms" he was a herdsboy of eleven)
+    const k = role.infant ? INFANT : role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId) ? CHILD : 0;
+    if (k) { rig.root.scale.setScalar(k); rig.root.position.y *= k; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * k; }
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
@@ -590,7 +593,7 @@ export class Acting {
         if (opts.task) { n.task = opts.task; n.taskArgs = {}; }
         return id;
       },
-      ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'gharial' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse)); },
+      ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'gharial' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse) && (!n.mountObj || n.role.mount !== 'elephant' || n.elephant || n.rideOn)); },
       // a talk line as the mission's dialogue player says it (DialogueLine) with this text and mood
       say: (speakerId, en, mood = 'calm', anim = null) => {
         const conv = { id: 'act_test_' + (++A.seq || (A.seq = 1)), kind: 'scripted', lines: [{ speaker: speakerId, mood, text: { en }, ...(anim ? { anim } : {}) }] };
