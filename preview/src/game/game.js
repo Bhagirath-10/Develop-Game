@@ -705,7 +705,7 @@ export class Game {
       // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
       const show = () => {
         clearTimeout(this.chapT);
-        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        if (this.passResult || this.passShown || this.failInfo || (this.acts && this.acts.flow)) { this.chapT = setTimeout(show, 300); return; }
         hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
       };
       show();
