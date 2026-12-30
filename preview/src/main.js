@@ -24,7 +24,7 @@ import { DayClock } from './render/night.js';
 import { setDull } from './render/burning.js';
 import { LampField } from './render/lamps.js';
 import { TREE_MAT } from './render/crowns.js'; import { GROUND_U } from './render/terrain.js';
-import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, widthsFor, SMOOTH_FPS, cutout, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
+import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, widthsFor, leastNow, SMOOTH_FPS, cutout, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
 import { TownHidden } from './render/town_hidden.js'; import { roofNow } from './render/face_light.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bodiesReady } from './render/crowd.js';
@@ -144,12 +144,13 @@ const stepWatch = new StepWatch();
 let smoothFps = SMOOTH_FPS;          // "Smooth play": 60 frames a second; 30 for the rest of the run once a phone could not keep it (a steady 30 looks smoother than 40 that jump)
 const HD = P.get('hd') === '1';          // ?hd=1: the real drawing size with software graphics too (test_sharp.mjs)
 // the drawing size as the mode, the battery, the heat and the phone's step have it now (quality.js WIDTHS)
+let fitKey = '';
 function fitWidth() {
   if (!looks.T.phone) return;
-  looks.widths = widthsFor({ mode: qmode, start: stepPick.step, battery: !!looks.T.battery, hot: thermal.hot, software: SOFT_GL && !HD });
-  const d = looks.size(), low = looks.phoneStep >= MAX_STEP || qmode === 'battery' || qmode === 'balanced';
-  if (dynres.setMin(low ? d.floor : d.soft)) looks.dynScale = dynres.scale;
-  looks.resize();
+  const o = { mode: qmode, start: stepPick.step, battery: !!looks.T.battery, hot: thermal.hot, software: SOFT_GL && !HD }, key = Object.values(o).join();
+  looks.widths = widthsFor(o); const d = looks.size(); dynres.setMin(leastNow(d, looks.phoneStep, looks.T.battery ? 'battery' : qmode));
+  if (key !== fitKey) { fitKey = key; dynres.forget(d.first); }          // (other numbers: it begins anew, at what this phone begins with)
+  looks.dynScale = dynres.scale; looks.resize();
 }
 // the frame cap: the tier's, or that of "Smooth play"; 24 on a hot phone
 const capNow = () => thermal.cap(FPS_CAP ?? (qmode === 'balanced' && looks.T.phone && !looks.T.battery ? smoothFps : looks.T.fpsCap ?? 0));
@@ -157,7 +158,7 @@ const DYNRES = P.get('dynres') === '1' || (P.get('dynres') !== '0' && !navigator
 const FPS_CAP = P.has('fps') ? Number(P.get('fps')) || 0 : null;      // null: the tier's own cap
 function setQuality(name) {
   if (!TIERS[name] || name === looks.tier) return looks.tier;
-  looks.dynScale = 1; dynres.forget();
+  looks.dynScale = 1; fitKey = '';
   looks.setTier(name);
   setCrowdPhone(!!looks.T.phone || looks.tier === 'low', looks.T.crowdShadows);
   applyCounts(looks.T);
@@ -187,7 +188,7 @@ function setPhoneStep(step, why) {
   looks.setPhoneStep(step);
   if (!looks.T.phone) return;
   applyCounts(looks.T);
-  stepWatch.reset();
+  stepWatch.reset(); dynres.reset();          // (what was timed before belongs to the other step)
   api.tierLog.push(`step ${looks.T.stepName}${why ? ` (${why})` : ''}`);
 }
 // the battery overlay (quality.js BATTERY) on or off: 30 frames a second, smaller drawing, no shadows, fewer things
@@ -206,7 +207,7 @@ function setBattery(on, why) {
 const MODES = ['auto', 'high', 'balanced', 'battery'];
 function setQualityMode(mode) {
   if (!MODES.includes(mode)) mode = 'auto';
-  if (qmode !== mode) { smoothFps = SMOOTH_FPS; dynres.forget(); looks.dynScale = 1; }
+  if (qmode !== mode) smoothFps = SMOOTH_FPS;
   qmode = mode;
   if (RQ.phone) thermal.base(mode === 'high' ? 0 : mode === 'balanced' ? Math.max(1, stepPick.step) : stepPick.step);
   if (mode === 'auto') {
@@ -1031,6 +1032,7 @@ function tileNeeded(t, x, y) {
   const v = looks.T.phone ? looks.T.viewDist : 0;
   return !v || tileKm(t, x, y) < (v + 150) / 1000;
 }
+const WIDE_M = 2600;          // how far a phone draws in the high overview and in the opening's wide look at the city
 const loading = new Set(), failedTiles = new Set();       // (one that failed is asked for again after 20 s)
 // a town that is ready while a scene plays is not put under the feet of those who speak: its ground lies up to three metres higher than the
 // far land they stand on, and the camera saw earth till the end (Karna made king of Anga, on a phone still downloading).  It waits for the
@@ -1150,7 +1152,10 @@ function frame(now) {
   const dt = realDt * (ctl ? ctl.timeScale : 1) * (feel ? feel.timeScale() : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3), the last blow (feel.js)
   if (!api.live) return;
   perfOverlay.tick(now); report.tick(rawDt);
-  // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
+  if (looks.viewNew) { looks.viewNew = false; fitWidth(); }          // (the browser has told how many points the canvas covers)
+  // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second.  No step back up while the picture is still below its full width:
+  // the sharpness comes back first
+  thermal.soft = looks.T.phone && DYNRES && dynres.scale < Math.min(1, dynres.first);
   if (thermal.update(now)) {
     applyThermal(`thermal ${thermal.h === null ? '' : thermal.h.toFixed(2)}`.trim());
     if (thermal.wantsNote() && game) game.hud.toast(WARM_NOTE[api.ui && api.ui.lang() === 'hi' ? 'hi' : 'en'], 2.5);
@@ -1192,9 +1197,10 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  const wide = looks.overview && looks.T.phone ? WIDE_M : 0;
+  world.cull(camera.position, wide); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (ground && ground.s && !ground.s.off) { const R = crowd.scene && looks.T.phone && roofNow(); ground.group.visible = !(R && R.on && Math.hypot(R.x - camera.position.x, R.z - camera.position.z) < 15); }          // (a scene in a hall: no tufts and stones for four draws, the few seen through the door are dots)
-  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
+  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, wide || looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.dark = isBlack; ground.busy = inFight;          // (the picture of the worn ground is not made while foes are at hand)
@@ -1273,7 +1279,7 @@ function fitCamera() {
 fitCamera();
 addEventListener('resize', () => {
   fitWidth(); fitCamera();
-  looks.resize(); resized = true;
+  if (!looks.T.phone) looks.resize(); resized = true;
 });
 
 // put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)

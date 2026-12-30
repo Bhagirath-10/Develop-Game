@@ -1,0 +1,25 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "text",
+   "file": "test_text.mjs",
+   "env": {}
+  }
+ ]
+}
