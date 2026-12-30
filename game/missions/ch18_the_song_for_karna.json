@@ -212,8 +212,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_song_for_karna.o.heckler_win",
-            "en": "Stop the drunk soldier. Use bare hands.",
-            "hi": "नशे में धुत सैनिक को रोको। ख़ाली हाथ।"
+            "en": "Stop the drunk soldier.",
+            "hi": "नशे में धुत सैनिक को रोको।"
           },
           "target": "obj_heckler",
           "count": 1,

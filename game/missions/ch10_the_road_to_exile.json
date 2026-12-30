@@ -132,8 +132,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.break_it_up",
-            "en": "Stop the fight with bare hands (5).",
-            "hi": "ख़ाली हाथ झगड़ा रोको (5)।"
+            "en": "Stop the fight in the street (5).",
+            "hi": "गली का झगड़ा रोको (5)।"
           },
           "target": "jeerers",
           "count": 5,

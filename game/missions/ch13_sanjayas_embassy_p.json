@@ -261,8 +261,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.hold_line",
-            "en": "Push the soldiers back. Use no blade (5).",
-            "hi": "सैनिकों को पीछे हटाओ। शस्त्र नहीं (5)।"
+            "en": "Push the soldiers away from the chariot (5).",
+            "hi": "सैनिकों को रथ से दूर हटाओ (5)।"
           },
           "target": "npc_x_angry_soldier",
           "count": 5,
