@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 const _p = new THREE.Vector3(), _a = new THREE.Vector3(), _f = new THREE.Vector3(), _q = new THREE.Vector3();
 // along the body (metres behind / ahead of its origin) and the radius a person keeps from that line
-export const BODY = { horse: [-0.9, 1.25, 0.72], chariot: [-0.9, 3.5, 1.2] };
+export const BODY = { horse: [-1.0, 1.25, 0.76], chariot: [-0.9, 3.5, 1.2] };
 
 function pushOut(h, x, body, skip) {
   const [back, front, r] = body;
@@ -29,7 +29,8 @@ function pushOut(h, x, body, skip) {
   return moved;
 }
 
-// every frame (mount.update): the horse (waiting, coming or ridden) and the chariot
+// every frame (mount.update, and again when the people have made their step, game.js: a man who fights from behind stood in
+// the horse's rump for as long as a slow phone's picture lasted): the horse (waiting, coming or ridden) and the chariot
 export function keepOut(h, m) {
   let n = 0;
   if (m.horse) n += pushOut(h, m.horse, BODY.horse);

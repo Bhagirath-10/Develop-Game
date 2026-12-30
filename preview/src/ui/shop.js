@@ -47,7 +47,7 @@ export class ShopPanel {
     const box = this.box;
     if (!this.open) this.openedAt = performance.now();
     const list0 = box.querySelector('.sh-list'); const scroll = list0 ? list0.scrollTop : 0;
-    box.innerHTML = `<h4>${esc(v.title)}<small>${esc(v.place || '')}</small></h4><button type="button" class="hc-close" data-hc="shop_close">×</button>` +
+    box.innerHTML = `<h4>${esc(v.title)}<small>${esc(v.place && v.place !== v.title ? v.place : '')}</small></h4><button type="button" class="hc-close" data-hc="shop_close">×</button>` +
       `<div class="sh-top"><span>${esc(v.purseLabel)}: <b data-hc="purse">${esc(v.purse)}</b></span>${v.deal ? `<span class="sh-deal${v.deal.bad ? ' bad' : ''}">${esc(v.deal.text)}</span>` : ''}</div>` +
       (v.why ? `<div class="sh-why${v.why.bad ? ' bad' : ''}" data-hc="shop_why">${esc(v.why.text)}</div>` : '') + `<div class="sh-tabs"></div><div class="sh-list"></div>` +
       `<div class="sh-line" data-hc="shop_line">${esc(v.line || '')}</div><div class="sh-help">${esc(v.help || '')}</div>`;
