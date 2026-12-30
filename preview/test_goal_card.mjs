@@ -59,7 +59,7 @@ try {
     let s = await until('the next mission', async () => { const x = await S(); return x.tell && x.tell.kind === 'next' && x; });
     check('roam: the way to the next mission is told', !!s && !!s.tell.title && /^Chapter 1 of 18$/.test(s.tell.chapter) && s.tell.where.length > 3 && s.tell.howHtml, s && s.tell);
     await sleep(8500); await frames(3); const nx = await lit('.g-next'); check('roam: its name stays on the screen (it was gone after 7 s)', !!nx && !!s && nx.text.includes(s.tell.title), nx);
-    check('roam: "Next mission" stands over it', !!nx && /^Next mission/.test(nx.head), nx); await shot('1_roam'); await fit('roam'); await target('roam');
+    check('roam: "Next mission" stands over it', !!nx && /^Next mission/.test(nx.head), nx); await shot('1_roam'); await fit('roam'); { const o = await E(() => { const b = (q) => { const e = document.querySelector(q); return e && e.classList.contains('on') ? e.getBoundingClientRect() : null; }; const p = b('.gg-pin'), h = b('.gg-how'); return p && h ? p.top - h.bottom : null; }); check('roam: the arrow stands clear of the line that says how', o == null || o > 14, o); } await target('roam');
     check('roam: the radar shows the way there', await E(() => !document.getElementById('minimap').classList.contains('hm-off')));
     await turnAway(); await frames(4); s = await S(); check('roam: behind him the arrow points back', !!s.pin && !s.pin.seen && Math.abs(s.pin.rot) > 2.3, s.pin); await shot('2_roam_behind');
     await tap('.gg-q'); await frames(3); let c = await card(); check('roam: "?" opens the card', !!c && /^Next mission · Chapter 1 of 18/.test(c.head) && c.do && c.where && c.how, c);
@@ -98,7 +98,7 @@ try {
     check('pause: the mission, the step, do, where, how', pz.m === 'The School of Arms' && /Step 1 of/.test(pz.all) && /^Carry the bows/.test(pz.do) && pz.where && pz.how && pz.in, pz);
     await E(() => document.querySelector('.pz-list [data-ui="goal_help"]').click()); await sleep(300); check('pause: "What now?" goes back and shows the card', !!(await until('the card', card, 20000))); await tap('#goal-card');
     // done, and the next
-    await E(() => window.__at('place_bird')); let said = null; const gone = until('done', async () => { const x = await lit('.gg-done.on'); if (x) said = x; return said || null; }, 120000); check('done: a goal that is done says so', !!(await gone) && /^Done/.test(said.text), said); if (said) await shot('10_done');
+    await E(() => window.__at('place_bird')); let said = null; const gone = until('done', async () => { const x = await lit('.gg-done.on'); if (x) said = x; return said || null; }, 120000); check('done: a goal that is done says so', !!(await gone) && /^Done/.test(said.text), said); if (said) { await E(() => { document.querySelector('.gg-done').classList.add('on'); }); await shot('10_done'); await E(() => { document.querySelector('.gg-done').classList.remove('on'); }); }          // (it is gone before a slow picture is taken: put up again for it)
     await at('place_bird'); await frames(3); s = await S(); await shot('11_next'); check('next: the step goes up, sneaking is told with its button', s.tell.step.n === 2 && s.tell.how === 'hide' && /Sneak/.test(s.tell.howHtml), s.tell);
     check('next: the Sneak button is lit the first time', s.lit === 'crouch' || (await E(() => window.__preview.game._game.c.heroControls.moves.crouch)), s.lit);
   }

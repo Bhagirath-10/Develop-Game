@@ -260,7 +260,7 @@ export class GoalCard {
     const e = this.pinEl, at = this.at, n = this.n, path = guidance() === 'path'; let ok = !!at && !!n && path && at.m > (at.high ? 2.2 : Math.max(NEAR_M, Math.min(at.r || 0, 30))) && !(n.d && (n.d.show_blip === false && !at.foe)) && this.k !== 'game' && !this.g.inputLocked();
     if (ok) {
       const g = this.g, W = innerWidth, H = innerHeight, p = g.sceneOf(at.p); _v.set(p.x, p.y + (at.high || 3.4), p.z).project(this.h.camera); const front = _v.z > -1 && _v.z < 1, X = (_v.x * 0.5 + 0.5) * W, Y = (-_v.y * 0.5 + 0.5) * H, seen = front && X > 30 && X < W - 30 && Y > -H * 0.6 && Y < H * 0.92; let x, y, rot = 0; if (seen && at.high && at.m < 7) { ok = false; }          // (he stands before him: no mark over a face)
-      if (seen) { x = X; y = Math.max(this.foot(), Y); } else { const r = this.rel(at.p); x = W / 2 + Math.sin(r) * Math.min(W * 0.22, 210); y = H * 0.5 - Math.cos(r) * H * 0.24; rot = r; }
+      if (seen) { x = X; y = Math.max(this.foot(), Y); } else { const r = this.rel(at.p); x = W / 2 + Math.sin(r) * Math.min(W * 0.22, 210); y = Math.max(this.foot() + 6, H * 0.5 - Math.cos(r) * H * 0.24); rot = r; }
       e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; if (e.classList.contains('off') === seen) e.classList.toggle('off', !seen); if (!seen) this.arrow.style.transform = `rotate(${rot.toFixed(3)}rad)`;
       const t = metresText(at.m, g.hud), nm = seen && !at.high && Y > this.foot() + 24 ? at.name || '' : ''; if (this.pinN.textContent !== nm) this.pinN.textContent = nm; if (this.pinM.textContent !== t) this.pinM.textContent = t; if (e.classList.contains('foe') !== !!at.foe) e.classList.toggle('foe', !!at.foe); this.pin = { x, y, seen, rot };
       if (!ok) this.pin = null;
