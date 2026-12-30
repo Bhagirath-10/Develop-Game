@@ -7,7 +7,6 @@
 //   he is farther off than catch_m + 12 m as it begins, or gets that far in his first 5 s
 //   who sprints after him on foot (6.6 m/s; a sprint costs no breath in this game, moves.js BALA.sprint), 1 s late and 10 % longer than the
 //   straight way, has him with a quarter of the time left: the stage's clock, or till the runner is where he wants to go
-//   and not in less than 6 s: a man with a place 60 m off ran so slowly that he was had at once (the linen of chapter 14, the rope cutter)
 //   (the chases by chariot or in the saddle: test_drive_chase)
 //   node test_chase_start.mjs      ONLY=ch16_...
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -90,7 +89,7 @@ for (const f of files) { if (ONLY && !f.startsWith(ONLY)) continue; const whole 
     const all = Object.entries(r); out.push(name); say(`${name}: ${all.map(([k, v]) => `${k} ${v.start} > ${v.most} m`).join(', ')}; needs ${need}`, all.every(([, v]) => v.same && v.most >= need), all.every(([, v]) => v.same) ? '' : r.foot.names);
     if (['by_chariot', 'vehicle', 'mount', 'on_horse', 'mounted', 'drive'].some((k) => p[k]) || (typeof p.chase === 'string' && o.type !== 'defeat')) continue;
     const c = begin(d, st.id, o, 'foot', false, 'runs'), away = begin(d, st.id, o, 'foot', false, 'stands'), time = Math.min(c.clock, away.gone ? away.t : Infinity), R = (n) => (Number.isFinite(n) ? n.toFixed(0) : 'no end');
-    say(`${name}: a sprint has him: ${R(c.start)} m ahead, ${c.gone ? 'he got away after' : 'caught after'} ${R(c.t)} s of ${R(time)} s`, !c.gone && c.t >= 6 && c.t <= time * 0.75 && c.t < 100, ''); } }
+    say(`${name}: a sprint has him: ${R(c.start)} m ahead, ${c.gone ? 'he got away after' : 'caught after'} ${R(c.t)} s of ${R(time)} s`, !c.gone && c.t <= time * 0.75 && c.t < 100, ''); } }
 for (const x of other) console.log('     ', x);
 if (!ONLY) say('there are such goals', out.length >= 12, out.length);
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);

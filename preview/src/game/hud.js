@@ -9,7 +9,6 @@ import { ITEM_NAMES } from './item_names.js';      // what missions give and hav
 import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { deafAtFirst } from '../ui/deaf.js';
-import { spoken } from '../audio/spoken.js';      // what the subtitle shows is said aloud
 import { subtitlePages, shortObjective, asides } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
@@ -86,7 +85,6 @@ export class Hud {
   objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
-    spoken.line(speaker, text, info);
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
     const hero = speaker && speaker.startsWith('p_');
     const nm = speaker === 'narrator' ? '' : this.name(speaker);
@@ -96,7 +94,7 @@ export class Hud {
     this.subBox.classList.add('on');
   }
   // a line waits while its speaker is too far away to be heard: no subtitle meanwhile
-  dialoguePaused(p) { if (p) spoken.stop(); this.subBox.classList.toggle('far', p); }
+  dialoguePaused(p) { this.subBox.classList.toggle('far', p); }
   // key: a hint with a key is shown once per save (hintOnce, set by game.js, keeps the keys in the save's flags)
   showHint(text, secs = 5, key) {
     if (text && key && this.hintOnce && !this.hintOnce(key)) return;

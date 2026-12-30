@@ -144,12 +144,7 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= 1.0 + plNear * ( ( s > 0.0 ? s * mix( 1.5, 0.6, brown ) : s * 0.7 ) * plT2.x + ( cloud.r - 0.5 ) * 0.3 ); diffuseColor.rgb += plNear * max( 0.0, s ) * ( 1.0 - 0.85 * brown ) * vec3( 0.06, 0.047, 0.038 );
     // toward its edge the hair ends in single strands, and his skin is under it
     #if PEOPLE_LOOK == 3
-      float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a, over = edge - 0.62 - fine * 0.48;
-      #ifdef ALPHA_TO_COVERAGE
-        { float w = max( 0.004, fwidth( over ) ); if ( plNear > 0.3 ) diffuseColor.a *= 1.0 - smoothstep( - w, 0.0, over ); if ( diffuseColor.a < 0.01 ) discard; }          // (a strand's edge in quarters of a point, not in whole ones: quality.js cutout)
-      #else
-        if ( plNear > 0.3 && over > 0.0 ) discard;
-      #endif
+      float fine = texture2D( plNoise, vec2( u * 3.0 + 0.31, P.y * 1.1 ) ).a; if ( plNear > 0.3 && edge > 0.62 + fine * 0.48 ) discard;
     #endif
     // (a moustache is loose hairs that look every way: seen along their side they mirrored the sky, a grey patch in a black beard)
     { float f = dot( normal, plV ); normal = normalize( normal + plV * plNear * max( 0.0, 0.55 - f ) ); }

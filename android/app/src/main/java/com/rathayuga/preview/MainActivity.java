@@ -45,7 +45,6 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     private WebView web;
     private SaveFiles files;          // the player's saves in a file of his own, and back (doc 21 M6)
-    private SpeechBridge speech;      // the phone's own voice
     private ContentPacks packs;       // the rest of the files (null: all inside the APK)
 
     @Override
@@ -130,9 +129,6 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new ContentBridge(packs), "RathayugaContent");
         // plain ws:// for a home-network address only (window.RathayugaNet.home(host), preview/src/net/sabha_net.js)
         web.addJavascriptInterface(new NetBridge(), "RathayugaNet");
-        // the phone's own voice for a line that has no recording (window.RathayugaVoice, SpeechBridge; preview/src/audio/spoken.js)
-        speech = new SpeechBridge(this);
-        web.addJavascriptInterface(speech, "RathayugaVoice");
         setContentView(web);
         // A controller (doc 18 MO7): the WebView hands a pad's buttons and sticks to the page's Gamepad API, but only
         // the events of the view that has the focus. It takes the focus at once, so a pad works before the first touch.
@@ -222,7 +218,6 @@ public class MainActivity extends Activity {
     // a file of the rest (downloaded by ContentPacks into the app's files), when it is in
     private WebResourceResponse fromPacks(String path) {
         File f = packs == null ? null : packs.find(path);
-        if (f == null) f = ContentBridge.voiceFile(path);      // a spoken line
         if (f != null) {
             try {
                 String mime = mime(path);
@@ -344,12 +339,11 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.__rathayugaSuspend && window.__rathayugaSuspend()", null);
         super.onPause();
         web.onPause();
-        if (speech != null) speech.stop();
     }
 
     @Override
     protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override
-    protected void onDestroy() { WebView w = web; web = null; w.destroy(); if (speech != null) speech.close(); super.onDestroy(); }
+    protected void onDestroy() { WebView w = web; web = null; w.destroy(); super.onDestroy(); }
 }

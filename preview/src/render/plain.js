@@ -3,7 +3,6 @@
 // three.js's physical one; at these sizes its picture is the standard one's.  A see-through two-sided part (brows,
 // lashes, the eyes' cornea) is drawn in one pass, not twice with a program each for its back and its front.
 import * as THREE from 'three';
-import { cutout } from './quality.js';
 
 const made = new WeakMap();
 export function plain(m) {
@@ -14,7 +13,7 @@ export function plain(m) {
     m = c;
   }
   if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;
-  return cutout(m);
+  return m;
 }
 export function plainAll(root) {
   root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(plain) : plain(o.material); });

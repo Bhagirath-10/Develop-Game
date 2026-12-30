@@ -61,7 +61,6 @@ export function listBodies(c, range = 45, out = []) {
       // a race rival's chariot (prop_looks.js rideRival) is a body of its own: two teams drove through each other
       if (n.raceCar && n.obj.visible !== false) out.push({ id: 'car:' + n.id, kind: 'chariot', name: 'the chariot of ' + (n.npcId || n.localId || n.id), pos: _v.clone(), yaw: n.yaw || 0, shape: SHAPE.chariot, state: 'mount', obj: n.raceCar, ref: n.raceCar, owner: n, ownerOn: true, fixed: true });
     }
-    if (g.sys.companies) g.sys.companies.bodies(near, out, g.root.position);          // (the still people round one of a crowd: company.js)
     for (const p of g.props.values()) {
       // the carts of a mission on the road, one or a column: each with its team
       const U = p.obj && p.obj.visible !== false && !p.driven && g.sys.teams ? g.sys.teams.bodies(p) : null;

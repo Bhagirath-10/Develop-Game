@@ -384,7 +384,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     return wide <= 1 || this.behind(p.x, p.y + 1.95, p.z);
   }
   // so far away that a body this tall is no more than five rows of the picture: a speck in the haze
-  tiny(tall) { const c = this.camera, px = (c.userData.farScale || c.userData.pxScale || 0.5) * 720; return (px * tall) / (5 * 2 * Math.tan((c.fov * Math.PI) / 360)); }
+  tiny(tall) { const c = this.camera, px = (c.userData.pxScale || 0.5) * 720; return (px * tall) / (5 * 2 * Math.tan((c.fov * Math.PI) / 360)); }
   unseen(p, tall = 1.75, wide) { this.camera.getWorldPosition(_w); return R.hyp(p.x - _w.x, p.z - _w.z) > this.tiny(tall) || this.hidden(p, wide); }
   behind(x, y, z) {
     for (let i = 0; i < this.lands.length; i++) { const B = this.lands[i].B; if (B && B.hide(this.wx(_w), this.wy(_w), _w.y, x + this.ox, this.oy - z, y)) return true; }

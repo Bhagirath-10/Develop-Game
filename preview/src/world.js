@@ -12,9 +12,8 @@ import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
 import { lanesFreed } from './land/street_lanes.js';
 import { SchoolDressing } from './school.js';
-import { addGroundDetail, setGroundOrigin, fbmTexture } from './render/terrain.js';
-import { grain } from './render/phone.js';
-import { RQ, cutout } from './render/quality.js';
+import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
+import { RQ } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
 import { sightCut } from './render/sightcut.js';
 import { leafLight } from './render/feel_look.js';
@@ -177,8 +176,8 @@ export class NearTrees {
     const tex = (f, rep) => { const t = tl.load(base + 'trees/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
     // (their green is the green of the shapes farther out, render/crowns.js; the low alpha test keeps a crown full at 40 m)
     const mats = {
-      leaf_neem: cutout(new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.66, 0.77, 0.36) })),
-      leaf_fig: cutout(new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.5, 0.62, 0.28) })),
+      leaf_neem: new THREE.MeshStandardMaterial({ map: tex('leaf_neem.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.66, 0.77, 0.36) }),
+      leaf_fig: new THREE.MeshStandardMaterial({ map: tex('leaf_fig.png'), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.6, color: new THREE.Color(0.5, 0.62, 0.28) }),
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
@@ -357,7 +356,6 @@ export async function loadTile(tile, base, opts) {
       // the ground, is also read a second time so its repeat does not show
       addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : /ground_town/.test(m.material.name) ? 'town' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m.material, (m.material.userData || {}).repeat_m || 5, grit);
       if (i > 0) { m.renderOrder = i - 20; m.material.depthWrite = false; }          // (blended before the waters, land/terrain.js: what lies under the water has it before itself)
     });
     sameBed(layers);
@@ -387,7 +385,6 @@ export async function loadTile(tile, base, opts) {
   return finishTile(group, ground, st, place, opts, bvh);
 }
 
-const grit = () => { const t = fbmTexture(256, [64, 20, 64, 64], 3, 4711); t.anisotropy = RQ.aniso; return t; };          // (phone.js grain: grains of 2 to 10 mm, clods of 3 cm)
 const FLAT_GROUND = /^(road|street|river|water|moat|yard|crop|sand)/;
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
 const WATERS = new Set(['river', 'water', 'moat']);
@@ -405,7 +402,6 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     if (tile.static_pbr && !['river', 'water', 'moat'].includes(name)) {
       const m = o.material;
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m, (m.userData || {}).repeat_m || 2.5, grit);
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
     if (WATERS.has(name)) softShore(o, (dx, dy) => !!opts.builtAt && opts.builtAt(tile.x + dx, tile.y + dy));

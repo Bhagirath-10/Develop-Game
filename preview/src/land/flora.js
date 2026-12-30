@@ -10,7 +10,6 @@ import { gridHeight } from './build.js';
 import { WATER_Y } from './spec.js';
 import { TRUNK_MAT, LEAF_COLOURS } from '../world.js';
 import { landTree, treeBatch, farSheet, LAND_KINDS, WIDE, FAR_CELLS, FAR_SIZE } from '../render/crowns.js';
-import { cutout } from '../render/quality.js';
 import { farCalm } from '../render/feel_look.js';
 
 // the kinds of build.js buildTrees: 0 big neem, 1 banyan, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal, 7 fan palm, 8 thorn
@@ -55,7 +54,7 @@ export class LandFlora {
     this.logs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 1, 7, 1).rotateZ(Math.PI / 2), TRUNK_MAT, this.logMax);
     this.logs.count = 0; this.logs.frustumCulled = false; this.logs.castShadow = !!o.shadows && !this.phone; this.logs.receiveShadow = true; this.logs.name = 'land_logs'; this.group.add(this.logs);
     // the far pictures: one draw
-    const mat = cutout(new THREE.MeshStandardMaterial({ map: farSheet(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95 }));
+    const mat = new THREE.MeshStandardMaterial({ map: farSheet(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95 });
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float atlas;')
         .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((uv.x + atlas) / ${FAR_CELLS}.0, uv.y);\n#endif`);

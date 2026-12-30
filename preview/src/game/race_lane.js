@@ -167,5 +167,5 @@ export const stillAhead = (start, marks, end) => { const d = (p) => Math.hypot(p
 // Two and two behind the player, where he does not look; [[rival, x, z]] for the rivals not home after t seconds.
 export function comesIn(rivals, t, pos, yaw, horses) {
   const s = Math.sin(yaw), c = Math.cos(yaw), row = horses ? 4 : 2.5, wide = horses ? 3.2 : 2.6;
-  return rivals.filter((r) => r.time >= t && r.time < Infinity).map((r, i) => { const back = 7 + row * Math.floor(i / 2), side = i % 2 ? wide : -wide; return [r, pos.x - s * back + c * side, pos.z - c * back - s * side]; });
+  return rivals.filter((r) => r.time >= t).map((r, i) => { const back = 7 + row * Math.floor(i / 2), side = i % 2 ? wide : -wide; return [r, pos.x - s * back + c * side, pos.z - c * back - s * side]; });
 }

@@ -20,14 +20,6 @@
 
 `node licences.mjs --list` in `preview/` reads this list from the finished game itself. It stops the release if a part with a licence we have not allowed comes in.
 
-## The spoken lines
-
-| Part | Licence |
-|---|---|
-| The recordings, made with the voice model Kokoro-82M v1.0 and its own voices | Apache License 2.0 (model and voices) |
-
-The recordings are ours to sell with the game. The model itself is not in the game. How they are made, what was compared, and what the owner should still read once: [the design page on voices](../design/25-voices.md).
-
 ## Letters
 
 | Font | Licence |

@@ -13,7 +13,6 @@ import { NAMES, ITEMS } from './text.js';
 import { TALES, TW, TALE_NAMES, TALE_ITEMS } from './tales_words.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { awayFromStalls, townAt } from './jobpost.js';
-import { spoken } from '../audio/spoken.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -105,7 +104,7 @@ export class Tales {
     return `${this.w('listen')}: ${this.g.hud.name(NPC)}`;
   }
   interact() {
-    if (this.telling) { this.telling.left = 0; spoken.stop(); return true; }
+    if (this.telling) { this.telling.left = 0; return true; }
     // (looked at twice a second: a hero who just travelled off, or stands at the job post, is not talking to him)
     if (!this.offered || !this.person || flatD(this.person.pos, this.g.heroF0()) >= TALK_M) return false;
     this.tell(); return true;
@@ -129,7 +128,7 @@ export class Tales {
     const g = this.g; const T = this.telling;
     if (this.person && flatD(this.person.pos, g.heroF0()) > AWAY_M) { this.stop(false); return; }
     T.left -= dt;
-    if (T.left > 0 || spoken.holds()) return;
+    if (T.left > 0) return;
     T.i++;
     if (T.i >= T.lines.length) { this.finish(); return; }
     g.hud.showSubtitle(NPC, this.tx(T.lines[T.i]), 0, { kind: 'tale' });

@@ -11,8 +11,6 @@ const T = { bodies: new Map(), named: new Map(), ambient: new Map(), built: new 
 const ROYAL = /(^|_)(king|kings|queen|queens|prince|princes|princess|royal|raja|rani|noble|lord|lady)(_|\d|$)/;
 const SERVES = /attendant|steward|servant|guard|groom|maid|driver|captain|horse|retainer|doorkeeper|watch|messenger|courier|soldier|camp|crowd|gate|cook|chariot(?!eer)/;
 const OLD = /(^|_)(old|elder|elders|grand|grandfather|grandmother|patriarch|veteran|midwife)(_|\d|$)/;
-const YOUNG = /(^|_)(young|youth|son)(_|\d|$)/;
-const ARMED = /padati|warrior|soldier|guard|archer|spearman|swordsman|scout|bandit|hunter|gandharva|rakshasa|naga/;
 const CHILD = /(^|_)(boy|girl|child|children|infant|kid|apprentice|child_herder)(_|\d|$)/;
 const FEMALE = /queen|woman|women|wife|(^|_)maid|mother|princess|girl|lady|ladies|dasi|female|daughter|sister|sairandhri|bride|nurse|widow|midwife|dancer|dhatreyika|pushkala|weaver_w/;
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -44,12 +42,11 @@ export const cast = {
 export function partOf(req) {
   const id = String(req.npcId || '').replace(/^npc_/, '');
   const amb = T.ambient.get(id);
-  const text = `${req.model || ''}_${req.localId || ''}_${id}`.toLowerCase().replace(/^infant/, 'boy_small_child_infant');          // (the smallest body there is; made smaller still by acting.js)
-  const who = `${String(req.model || '').toLowerCase()}_${id}`, young = YOUNG.test(who);          // (what he is, not what the mission calls him: a daughter named "family_3" was a boy)
-  const sex = FEMALE.test(text) && !/_and_|family|crowd_city/.test(who) ? 'female' : amb && amb.sex === 'female' ? 'female' : 'male';
+  const text = `${req.model || ''}_${req.localId || ''}_${id}`.toLowerCase();
+  const sex = FEMALE.test(text) && !/_and_|family|crowd_city/.test(text) ? 'female' : amb && amb.sex === 'female' ? 'female' : 'male';
   const model = String(req.model || '').toLowerCase();
-  const age = CHILD.test(`${model}_${id}`) && !/woman|padati|warrior/.test(model) ? 'child' : OLD.test(text) && !young ? 'old' : 'adult';          // (the eldest of three young hotheads was a man of seventy)
-  return { text, sex, age, young, royal: (ROYAL.test(model) && !SERVES.test(model)) || (ROYAL.test(text) && !SERVES.test(text)) };
+  const age = CHILD.test(`${model}_${id}`) && !/woman|padati|warrior/.test(model) ? 'child' : OLD.test(text) ? 'old' : 'adult';
+  return { text, sex, age, royal: (ROYAL.test(model) && !SERVES.test(model)) || (ROYAL.test(text) && !SERVES.test(text)) };
 }
 // the ordinary body for a part: the words it suits, the age, and one not already standing near (near: Map id -> how many)
 export function pickBody(part, key, near = new Map(), here = null) {
@@ -60,11 +57,10 @@ export function pickBody(part, key, near = new Map(), here = null) {
   if (!pool.length) pool = all.filter((b) => !b.royal && grown(b));
   if (!pool.length) pool = all.filter((b) => !b.royal);
   if (!pool.length) return null;
-  // (a young one: under thirty, and not over forty; what he is counts first, so a young warrior is a warrior, not the lad of the market)
-  const said = !part.young || kid ? part.text : ARMED.test(part.text) ? part.text.replace(/young|youth/g, '') : part.text + '_young', h = hash(key || part.text); let best = null, bs = -1e9;
+  const h = hash(key || part.text); let best = null, bs = -1e9;
   for (const b of pool) {
-    const words = said.match(new RegExp(b.re.source, 'g'));
-    const s = (words ? 4 + new Set(words).size : 0) + (b.ageGroup === part.age ? 3 : 0) + (part.young && !kid ? (b.age <= 30 ? 3 : b.age >= 40 ? -4 : 0) : 0) - 3 * (near.get(b.id) || 0) + ((h ^ hash(b.id)) % 1000) / 1000;
+    const words = part.text.match(new RegExp(b.re.source, 'g'));
+    const s = (words ? 4 + new Set(words).size : 0) + (b.ageGroup === part.age ? 3 : 0) - 3 * (near.get(b.id) || 0) + ((h ^ hash(b.id)) % 1000) / 1000;
     if (s > bs) { bs = s; best = b; }
   }
   return best;
@@ -80,7 +76,7 @@ export function castFor(g, req, spec, at) {
   }
   const near = new Map();
   if (at) for (const n of g.npcs.values()) if (!n.gone && n.pos.distanceTo(at) < 25) { const k = n.charId || (n.spec && n.spec.char); near.set(k, (near.get(k) || 0) + 1); }
-  const part = partOf(req); const key = part.young && /^x_/.test(id) ? id : `${id}|${req.model || ''}|${req.localId || ''}|${req.entityId || ''}`;          // (one person: the same body in every stage)
+  const part = partOf(req); const key = `${id}|${req.model || ''}|${req.localId || ''}|${req.entityId || ''}`;
   // (one that is already on the phone, while the rest is being downloaded)
   const b = (g.c && g.c.bodyHere && pickBody(part, key, near, g.c.bodyHere)) || pickBody(part, key, near); if (!b) return spec;
   return { char: b.id, ordinary: true, dye: /^enc_/.test(req.model || '') && spec && spec.fallback ? spec.fallback.colours || null : null };

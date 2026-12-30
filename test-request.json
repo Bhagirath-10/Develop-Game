@@ -1,0 +1,29 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "r1",
+   "file": "test_mfdbg2.mjs",
+   "env": {
+    "MAPFLOW_PARTS": "bows",
+    "MAPFLOW_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "r2",
+   "file": "test_mfdbg2.mjs",
+   "env": {
+    "MAPFLOW_PARTS": "bows",
+    "MAPFLOW_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "r3",
+   "file": "test_mfdbg2.mjs",
+   "env": {
+    "MAPFLOW_PARTS": "bows",
+    "MAPFLOW_ONLY": "desktop"
+   }
+  }
+ ]
+}

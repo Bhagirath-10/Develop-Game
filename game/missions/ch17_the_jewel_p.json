@@ -499,7 +499,7 @@
           "params": {
             "after": "students",
             "seconds": 20,
-            "calm_animals": true
+            "screen_glare": true
           }
         }
       ],

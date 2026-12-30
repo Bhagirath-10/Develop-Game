@@ -4,7 +4,6 @@
 // hero's Dharma band; Dharma and standing move through the mission's own numbers (MissionCtx.addNumber, journaled
 // for Retry) with the daily limits of doc 12 C12.3.  The mission's own talks come first: a person an objective wants
 // (talk_to), the mission's start blip and things to pick up go to the mission as before (game.interact).
-import { spoken } from '../../audio/spoken.js';
 import * as THREE from 'three';
 import { actorsNear } from './actors.js';
 import { MOVES, applyPose, skipped } from './body.js';
@@ -306,8 +305,8 @@ export class Social {
     const e = this.h.game && this.h.game.echoes && this.h.game.echoes.reply(a, key); if (e) { this.say(a, e); return; }      // coloured by the hero's deeds (echoes.js)
     const v = this.h.w(key); this.say(a, Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v); }
   say(a, text) {
-    const lines = splitLine(text); const now = performance.now(); const said = spoken.bubble(a, text) * 1000 * (lines[0].length / Math.max(1, String(text).length));      // (aloud too: audio/spoken.js)
-    this.bubbles.set(a.id, { a, text: lines[0], next: lines.slice(1), until: now + Math.max(said, this.lineMs(lines[0])) });
+    const lines = splitLine(text); const now = performance.now();
+    this.bubbles.set(a.id, { a, text: lines[0], next: lines.slice(1), until: now + this.lineMs(lines[0]) });
     this.lastLine = lines.join(' '); for (const l of lines) this.log.push('says: ' + l);
   }
   lineMs(t) { return Math.max(2600, Math.min(4200, 1400 + t.length * 45)); }

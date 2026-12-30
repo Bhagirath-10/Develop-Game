@@ -169,11 +169,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "t_cutter",
-          "seconds": 60
-        },
-        {
           "do": "spawn_npc",
           "id": "cutter",
           "npc": "npc_x_rope_cutter",
@@ -200,20 +195,28 @@
           "id": "catch_cutter",
           "type": "follow",
           "target": "npc_x_rope_cutter",
+          "location": "loc_milk_sellers_yard",
+          "radius_m": 4,
           "hud": {
             "key": "m.side_re_runaway_bull.o.catch_cutter",
             "en": "The man who cut the rope is running. Catch him!",
             "hi": "जिसने रस्सी काटी वह भाग रहा है। पकड़ो!"
           },
-          "params": { "catch_m": 3, "chase": true }
+          "params": {
+            "head_start_m": 40,
+            "catch": true,
+            "lose_distance_m": 130,
+            "lost_flag": "re.bull.cutter_gone"
+          }
         }
       ],
       "fail": [
         {
           "id": "cutter_gone",
           "when": {
-            "type": "timer_expired",
-            "timer": "t_cutter"
+            "type": "flag",
+            "flag": "re.bull.cutter_gone",
+            "equals": true
           },
           "reason": {
             "key": "m.side_re_runaway_bull.f.cutter_gone",
@@ -223,10 +226,6 @@
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "t_cutter"
-        },
         {
           "do": "stop_timer",
           "timer": "cutter_fast"

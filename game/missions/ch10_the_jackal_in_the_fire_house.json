@@ -212,7 +212,7 @@
     {
       "id": "fresh_wrap",
       "checkpoint": true,
-      "on_enter": [{"do": "set_time", "hour": 14}, {"do": "start_timer", "timer": "pandavas_leave", "seconds": 240}],
+      "on_enter": [{"do": "set_time", "hour": 14}],
       "objectives": [
         {
           "id": "fetch_wrap",
@@ -237,17 +237,18 @@
           },
           "target": "item_cl_wrap_silk_f",
           "location": "loc_hastinapura_palace_gate",
-          "radius_m": 5
+          "radius_m": 5,
+          "params": {"deadline_flag": "ch10.pandavas_left_palace"}
         }
       ],
       "fail": [
         {
           "id": "gone",
-          "when": {"type": "timer_expired", "timer": "pandavas_leave"},
+          "when": {"type": "flag", "flag": "ch10.pandavas_left_palace", "equals": true},
           "reason": {"key": "m.ch10_the_jackal_in_the_fire_house.f.gone", "en": "The Pandavas had already left the palace.", "hi": "पांडव महल से जा चुके थे।"}
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "pandavas_leave"}, {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}, {"do": "play_cutscene", "conversation": "c_farewell"}],
+      "on_exit": [{"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}, {"do": "play_cutscene", "conversation": "c_farewell"}],
       "next": "pass"
     }
   ],

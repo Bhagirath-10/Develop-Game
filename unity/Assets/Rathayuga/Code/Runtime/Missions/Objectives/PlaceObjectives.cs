@@ -103,16 +103,9 @@ namespace Rathayuga.Missions
     /// <summary>reach_unseen: the player reached the place (default 3 m) unseen (UnseenRule).</summary>
     public sealed class ReachUnseenObjective : Objective
     {
-        /// <summary>params.eavesdrop_conversation: he is there to listen, so he stays until it is said (so long at most).</summary>
-        public const double EarS = 30;
-        private double _ear;
-
         protected override void OnTick(float dt)
         {
-            if (!PlayerNear(PlaceId ?? Def.Target, Radius(3))) return;
-            string ear = Def.P("eavesdrop_conversation");
-            if (ear != null && Ctx.Dialogue != null && (_ear += dt) < EarS && Ctx.Dialogue.IsQueuedOrPlaying(ear)) return;
-            RuleMet();
+            if (PlayerNear(PlaceId ?? Def.Target, Radius(3))) RuleMet();
         }
     }
 

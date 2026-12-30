@@ -70,11 +70,6 @@ namespace Rathayuga.Missions
         public bool PlayerDead;
         /// <summary>Entity ids reported destroyed.</summary>
         public readonly HashSet<string> Destroyed = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>Entity ids of people who are down or fled (NpcDown).</summary>
-        public readonly HashSet<string> Downed = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>The player lies at 0 prana (the mission fails in a moment, or somebody helps him up): no time to hold out
-        /// counts, and no fight is won. The world sets it (preview: tactics.js).</summary>
-        public bool PlayerLying;
         /// <summary>The vehicle the player is on, or null on foot.</summary>
         public string PlayerVehicle;
         /// <summary>Real seconds since the mission started.</summary>
@@ -353,13 +348,6 @@ namespace Rathayuga.Missions
             return true;
         }
 
-        /// <summary>True when the entity is down, fled, dead, destroyed or not there any more.</summary>
-        public bool IsOut(string entityId)
-        {
-            if (Downed.Contains(entityId) || Destroyed.Contains(entityId)) return true;
-            return Hub.Npcs != null && (Hub.Npcs.IsDead(entityId) || !Hub.Npcs.Exists(entityId));
-        }
-
         /// <summary>True when the entity is dead, destroyed, or (if the mission spawned it) gone.</summary>
         public bool IsGoneOrDead(string id)
         {
@@ -568,9 +556,8 @@ namespace Rathayuga.Missions
 
             SetThings(cp.Items, cp.Nishka);
             UndoJournal(cp.JournalMark);
-            PlayerDead = PlayerLying = false;
+            PlayerDead = false;
             Destroyed.Clear();
-            Downed.Clear();
         }
 
         /// <summary>body.missions.active for the save file (save.schema.json: only boolean flags fit there).</summary>

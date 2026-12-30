@@ -194,11 +194,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "t_snatcher",
-          "seconds": 60
-        },
-        {
           "do": "spawn_npc",
           "id": "snatcher",
           "npc": "npc_x_cloth_snatcher",
@@ -225,9 +220,12 @@
             "hi": "एक दुबला आदमी लिनन का एक थान छीनकर भाग गया। गलियों में बेचने से पहले उसे पकड़ो।"
           },
           "target": "npc_x_cloth_snatcher",
+          "location": "loc_hastina_royal_road",
+          "radius_m": 4,
           "params": {
-            "catch_m": 3,
-            "chase": true
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "ch14.lf_snatch_gone"
           }
         }
       ],
@@ -235,8 +233,9 @@
         {
           "id": "gone",
           "when": {
-            "type": "timer_expired",
-            "timer": "t_snatcher"
+            "type": "flag",
+            "flag": "ch14.lf_snatch_gone",
+            "equals": true
           },
           "reason": {
             "key": "m.ch14_linen_for_the_field.f.gone",
@@ -247,10 +246,6 @@
       ],
       "next": "caught",
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "t_snatcher"
-        },
         {
           "do": "set_npc_task",
           "id": "snatcher",

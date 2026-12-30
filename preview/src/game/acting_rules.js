@@ -120,8 +120,6 @@ const ROLES = [
   [/brahmin|scribe/, { act: 'attend' }],
 ];
 
-// (his id may have a child in it: the mother who looks for hers was small as a child and played, and so were a warrior and a deserter)
-const GROWN = /woman|padati|warrior|soldier/;
 const cache = new Map();
 export function roleOf(model, localId, npcId) {
   const key = `${model || ''}|${localId || ''}|${npcId || ''}`;
@@ -133,8 +131,8 @@ export function roleOf(model, localId, npcId) {
   if (!r.animal && NO_MODEL.test(m) && !/mahout|old_king|king_old|rider|on_elephant/.test(m)) r.noModel = true;
   if (!r.animal) {
     for (const [re, mt] of MOUNTS) if (re.test(m)) { r.mount = mt; break; }
-    for (const [re, a] of ROLES) if (re.test(s) && !(a.child && GROWN.test(m))) {
-      r.act = a.act; r.child = !!a.child; r.crowd = !!a.crowd; if (/^infant/.test(m)) r.infant = true;
+    for (const [re, a] of ROLES) if (re.test(s)) {
+      r.act = a.act; r.child = !!a.child; r.crowd = !!a.crowd;
       for (const k of ['R', 'L', 'head', 'front']) if (a[k]) r.props[k] = a[k];
       break;
     }

@@ -253,7 +253,7 @@ export function setCrowdPhone(on, shadows = 0) {
   crowd.on = on; crowd.shadows = shadows; if (!on) stepHorses(false);
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
-    rig.root.visible = true; if (rig.mount) rig.mount.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true); setFace(rig, false);
+    rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true); setFace(rig, false);
     if (rig.contact) rig.contact.visible = true;
   }
 }
@@ -304,7 +304,7 @@ export function updateCrowd(camera) {
     for (const w of items) {
       const rig = w.deref(); if (!rig) { items.delete(w); continue; }
       const was = !!rig.lens; if (!was && (!rig.root.visible || !inScene(rig.root))) continue;      // (hidden by someone else: left alone)
-      rig.root.getWorldPosition(_p); if (atLens(rig, _p, crowd.cam) !== was) { rig.root.visible = was; if (rig.mount) rig.mount.visible = was; }
+      rig.root.getWorldPosition(_p); if (atLens(rig, _p, crowd.cam) !== was) rig.root.visible = was;
     }
     return;
   }
@@ -322,12 +322,12 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = true; root.getWorldPosition(_p);       // (left off below on its frames off)
     const h = rig.height || 1.8;
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
-    let capped = false, seen = rig.isHero && !crowd.scene || _f.intersectsSphere(_s);
+    let seen = rig.isHero && !crowd.scene || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
     if (seen && !rig.isHero && !rig.mounted && !rig.named && d * camera.fov > SPECK && !spoke.includes(rig) && !does(rig)) seen = false;
-    if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; capped = true; c.capped++; } }
+    if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
     const lens = atLens(rig, _p, crowd.cam); if (seen && lens) c.lens++;
-    root.visible = seen && !lens; if (rig.mount) rig.mount.visible = !lens && !capped;          // (his horse goes with him: the rider was left out and his horse walked on before the camera without him)
+    root.visible = seen && !lens;
     const k = rig.isHero ? 1 : every(d, seen);
     const L = rig.lod || (rig.lod = { k: 1, wait: Math.floor(Math.random() * 4) });
     L.k = k; L.frame = crowd.frame;
