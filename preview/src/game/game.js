@@ -725,7 +725,7 @@ export class Game {
   // the place the player marked (map, job board, letter) while no mission runs: { x, y, title, id } or null.  title: what stands there
   // (named: who set the mark for him says what it is), null for a spot tapped on the map.  The next mission's own place is no mark of its own
   ownMark() {
-    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui, w = ui && ui.waypoint; if (!w || !this.campaign || this.runner.busy || this.endingRunning || (this.jobs && this.jobs.run)) return null;
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui, w = ui && ui.waypoint; if (!w || !this.campaign || (this.jobs && this.jobs.run) || this.runner.busy || this.endingRunning) return null;
     const nx = this.campaign.next(), def = nx && this.campaign.defs.get(nx.id), p = def && this.location(def.trigger?.location ?? def.giver?.location); if (p && flatM(p, w) < 12) return null;
     const N = this.markNamed, own = N && flatM(N, w) < 3 ? N : null; return { x: w.x, y: w.y, title: own ? own.title : null, id: own ? own.id : null };
   }
