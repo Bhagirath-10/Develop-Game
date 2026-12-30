@@ -184,8 +184,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_dark",
-            "en": "Drive to Samantapanchaka without a light. Do not gallop: the pickets have ears.",
-            "hi": "बिना दीपक के समन्तपंचक तक चलो। सरपट मत दौड़ाओ: पहरेदारों के कान हैं।"
+            "en": "Do not gallop: the pickets have ears. Drive to Samantapanchaka without a light.",
+            "hi": "सरपट मत दौड़ाओ: पहरेदारों के कान हैं। बिना दीपक के समन्तपंचक तक चलो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 20,

@@ -25,7 +25,7 @@ const WORDS = {
 };
 export class Press {
   constructor(sys) {
-    this.sys = sys; this.g = sys.g; this.on = null; this.sh = null; const b = this.g.bus;
+    this.sys = sys; this.g = sys.g; this.on = null; this.sh = null; this.log = []; const b = this.g.bus;
     b.on('ObjectiveStarted', (e) => this.begin(e.def)); for (const k of ['ObjectiveEnded', 'ObjectiveCompleted']) b.on(k, (e) => this.end(e.objectiveId)); for (const k of ['MissionEnded', 'MissionRetry']) b.on(k, () => this.end(null));
   }
   say(k, s = 2.2) { const w = WORDS[k]; this.g.hud.toast(w[this.g.hud.lang] || w.en, s); audio.ui('objective'); }
@@ -40,7 +40,7 @@ export class Press {
     if (f && f.who) { const n = this.sys.entities(f.who)[0]; if (n && !this.sys.isProp(n)) { const S = this.g.state, h = this.g.heroF0(); n.path = null; this.sys.moveThing(n, this.g.onGround(this.g.free(h.clone().add(V(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)).multiplyScalar(f.gap_m || 15)), 4, 0.6))); this.sh = { d, c: f, n, away: 0, lost: false }; n.ai = (x, hero, dt) => this.follow(x, hero, dt); this.say('behind', 3); } }
   }
   end(id) {
-    if (this.on && (id === null || this.on.d.id === id)) { if (this.on.c.own) for (const x of this.on.list) { x.ai = null; x.speed = 0; x.faceTarget = null; } this.on = null; }
+    if (this.on && (id === null || this.on.d.id === id)) { this.log.push(`${this.on.d.id}: ${this.on.list.length} came, turned back ${this.on.turned || 0} times, through ${this.on.got || 0} times`); if (this.on.c.own) for (const x of this.on.list) { x.ai = null; x.speed = 0; x.faceTarget = null; } this.on = null; }
     if (this.sh && (id === null || this.sh.d.id === id)) { const S = this.sh; S.n.ai = null; S.n.speed = 0; if (id !== null && !S.lost && S.c.seen_flag && this.sys.ctx) { this.sys.ctx.setFlag(S.c.seen_flag, true); this.say('still'); } this.sh = null; }
   }
   follow(n, hero, dt) {

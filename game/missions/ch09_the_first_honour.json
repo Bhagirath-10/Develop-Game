@@ -172,8 +172,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch09_the_first_honour.o.walk_prince",
-            "en": "Walk Dhrishtaketu to the enclosure. Keep angry men away from him.",
-            "hi": "धृष्टकेतु को मंडप तक ले चलो। गुस्साए लोगों को उससे दूर रखो।"
+            "en": "Keep angry men away from Dhrishtaketu. Walk him to the enclosure.",
+            "hi": "गुस्साए लोगों को धृष्टकेतु से दूर रखो। उसे मंडप तक ले चलो।"
           },
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
