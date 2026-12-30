@@ -41,6 +41,7 @@ export class Autopilot {
   campaignNext() {
     const g = this.g; const cam = g.campaign; if (!cam) { this.status = 'failed'; this.why = 'no campaign'; return false; }
     if (g.endingRunning) { this.status = 'ending'; this.renderLeft = 3; return false; }
+    if (g.acts && g.acts.busy()) return false;          // (the next act of a big mission begins by itself)
     if (g.passShown && !g.endingRunning) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; return false; }
     // a story mission already running when the campaign autopilot is switched on (New game starts the first): play it
     const run = g.runner.busy && g.runner.ctx ? g.runner.ctx.def : null;
@@ -735,6 +736,7 @@ export class Autopilot {
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     const lane = g.sys.chase && g.sys.chase.n === tgt ? g.sys.chase : null; if (lane) { this.travel(lane.next(g.heroF0()), SPRINT * 0.85, dt, 0.3, d.id); this.why = `${d.id}: after ${d.target} through the lanes`; return; }
+    const ride = g.sys.pieces && g.sys.pieces.after(tgt); if (ride) { this.travel(ride, 11, dt, 0.3, d.id); this.why = `${d.id}: riding after ${d.target}`; return; }          // (along his way, set_pieces.js)
     // (a player who hunts somebody by chariot lets the team gallop until he has him; at a canter, and a trot for the last 22 m, he
     // stayed 27 m behind for good: ch16_shalya_takes_the_reins, lost three times)
     this.feet.hunt = !!(catchM && this.feet.seat);
