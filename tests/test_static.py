@@ -98,7 +98,11 @@ if yaml:
             if job.get('steps') and (job.get('permissions') or {}).get('contents') == 'write':
                 bad = [st['uses'] for st in job['steps'] if not st.get('uses', 'actions/').startswith('actions/')] + re.findall(r'\bnp[mx] \w+', runs)
                 check(not bad, 'workflow %s job %s: may write, so it runs no outside action and no npm%s' % (f, j, ': ' + ', '.join(bad) if bad else ''))
-    check(writers == ['android.yml publish'], 'workflows: one job writes a release (%s)' % ', '.join(writers))
+    # (the spoken lines have a release of their own, "voices": files the app downloads and checks against the list inside the APK, no program)
+    check(writers == ['android.yml publish', 'voices.yml publish'], 'workflows: one job writes the APK\'s release and one the spoken lines\' (%s)' % ', '.join(writers))
+    if os.path.exists(os.path.join(W, 'voices.yml')):
+        steps = [st for st in yaml.safe_load(open(os.path.join(W, 'voices.yml')))['jobs']['publish']['steps']]
+        check(not any(x in str(steps) for x in ('android-preview', '.apk')) and not any('checkout' in str(st.get('uses')) for st in steps), 'workflow voices.yml: it never touches the APK\'s release, and no code of the game runs where it may write')
 
 # 8. the app's pack list (ContentPacks.java, run on this machine's Java): addresses over https only, plain http only from this machine itself
 JAVA = [os.path.join(REPO, 'android', f) for f in ('app/src/main/java/com/rathayuga/preview/ContentPacks.java', 'test/ContentPacksRun.java')]

@@ -1181,6 +1181,7 @@ export class DialoguePlayer {
     if (far && this.queue.length && !(this.cur.conv.choices || []).length) { this.cur.ctx.info('conversation ' + this.cur.conv.id + ' cut: its speaker is too far'); this.finish(); return; }
     if (far) return;
     this.lineLeft -= dt;
+    if (this.lineLeft <= 0 && this.hub.voice && this.hub.voice.holds()) { this.lineLeft = 0; return; }          // PREVIEW: his voice is still at the line (audio/spoken.js)
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
       // PREVIEW: a long line is shown in pages (subpages.js); its next page before the next line
       if (this.pages && this.page < this.pages.length - 1) { this.page++; this.showPage(); continue; }
@@ -1218,7 +1219,7 @@ export class DialoguePlayer {
     if (this.waiter !== n.id) { this.waitS = this.paused ? (this.waitS || 0) + dt : 0; this.waiter = this.waiter || this.waitS >= 1 ? n.id : null; }
     return this.waiter;
   }
-  nextLine() { if (this.cur && !this.waitingChoice && !this.paused) this.lineLeft = 0; }
+  nextLine() { if (this.cur && !this.waitingChoice && !this.paused) { this.lineLeft = 0; if (this.hub.voice) this.hub.voice.stop(); } }
   stopAll() { this.queue = []; this.kept = []; this.cur = null; this.waitingChoice = false; this.unpause(); this.hub.hud.showSubtitle(null); }
   unpause() { if (this.paused) { this.paused = false; this.hub.hud.dialoguePaused(false, null); } }
   // a scene waits until the body of everyone who speaks in it is there, 15 s of the clock at most: a phone reads a new body
@@ -1251,12 +1252,17 @@ export class DialoguePlayer {
   }
   showPage(again) {
     const line = this.cur.conv.lines[this.line]; const ctx = this.cur.ctx;
-    const pages = this.pages || [ctx.text(line.text)]; const text = pages[Math.min(this.page || 0, pages.length - 1)]; const secs = this.lineSeconds(text);
+    const pages = this.pages || [ctx.text(line.text)]; const text = pages[Math.min(this.page || 0, pages.length - 1)];
+    const V = this.hub.voice, said = { page: this.page || 0, pages: pages.length, allPages: pages, full: ctx.text(line.text), chapter: ctx.def && ctx.def.chapter };
+    const secs = this.spokenSeconds(line.speaker === 'hero' ? ctx.heroId : line.speaker, text, said);
     if (!again) { this.lineLeft += secs; if (this.lineLeft <= 0) this.lineLeft = secs; }
     const speaker = line.speaker === 'hero' ? ctx.heroId : line.speaker;
-    this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: pages.length > 1 ? null : line.text, page: this.page || 0, pages: pages.length });
+    this.hub.hud.showSubtitle(speaker, text, secs, { conversation: this.cur.conv.id, kind: this.cur.conv.kind, index: this.line, count: this.cur.conv.lines.length, mood: line.mood, textObj: pages.length > 1 ? null : line.text, ...said });
+    const next = this.cur && this.cur.conv.lines[this.line + 1]; if (V && next && !again) V.ahead([[next.speaker === 'hero' ? ctx.heroId : next.speaker, ctx.text(next.text)]]);
   }
-  seconds(conv, ctx) { return conv.lines.reduce((s, l) => s + subtitlePages(ctx.text(l.text)).reduce((q, t) => q + this.lineSeconds(t), 0), 0); }
+  // the voice's own time where the line is recorded (never so short that the eye cannot follow), else the time to read it
+  spokenSeconds(who, text, said) { const read = this.lineSeconds(text), v = this.hub.voice ? this.hub.voice.seconds(who, text, said) : 0; return v ? Math.max(v, Math.min(read, 0.6 * read + 0.6)) : read; }
+  seconds(conv, ctx) { const of = (l) => { const full = ctx.text(l.text), all = subtitlePages(full); return all.reduce((q, t, i) => q + this.spokenSeconds(l.speaker === 'hero' ? ctx.heroId : l.speaker, t, { page: i, pages: all.length, allPages: all, full, chapter: ctx.def && ctx.def.chapter }), 0); }; return conv.lines.reduce((s, l) => s + of(l), 0); }
   lineSeconds(text) { const words = (text || '').split(/\s+/).filter(Boolean).length; return Math.max(2, Math.min(8, 1.5 + 0.3 * words)); }
   endLines() {
     const c = this.cur;

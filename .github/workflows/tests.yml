@@ -200,6 +200,7 @@ jobs:
           node test_rings.mjs
           node test_known_points.mjs
           node test_report_rules.mjs
+          node test_voices.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

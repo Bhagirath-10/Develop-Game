@@ -5,6 +5,7 @@
 // the cutscene camera; nothing is downloaded for it.  Cheap: DOM and a few sprites, no new lights (a light would make
 // every material compile again).
 import * as THREE from 'three';
+import { spoken } from '../audio/spoken.js';
 import { COLD_OPEN, ENDINGS, CREDITS, CREDITS_HI } from './strings.js';
 import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
 import { dharmaWheelSvg } from '../game/hud.js';
@@ -283,6 +284,7 @@ export function renderEnding(layer, ui) {
   const touch = ui.device === 'touch';
   if (E.step < E.cards.length) {
     const c = E.cards[E.step];
+    if (E.said !== E.step) { E.said = E.step; spoken.line('narrator', L === 'hi' ? c.hi : c.en); }          // (the storyteller reads the card)
     v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}"${c.variant ? ` data-variant="${esc(c.variant)}"` : ''}>` +
       (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>` : '') +
       `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
@@ -292,6 +294,7 @@ export function renderEnding(layer, ui) {
     v.querySelector('.en-next').addEventListener('click', () => ui.endingNext());
     return { el: v, group: 'main' };
   }
+  if (E.said !== -1) { E.said = -1; spoken.stop(); }
   // the credits: the end, this ending among the four, the story the player made, who made the game
   const g = ui.game; const p = g ? g.progress : { dharma: 0 }; const band = bandOf(p.dharma);
   const side = g && g.flags.get('dharma.side');

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -35,6 +36,8 @@ import java.util.zip.ZipInputStream;
  *   - unpacked into content/&lt;id&gt;-&lt;hash&gt;.tmp/ (names with ".." or a leading "/" refused), marked done, then
  *     renamed to content/&lt;id&gt;-&lt;hash&gt;/ in one step: a pack is either all there or not used at all;
  *   - offline or after a failure: waits (5 s, doubling up to 2 min) and tries again while the app is open.
+ * The spoken lines (assets/voice/voices.txt, .github/workflows/voices.yml) are a second list of the same kind in a folder of its
+ * own, of which only the chosen language is fetched (wanted, now).
  * Folders of packs the APK no longer names (an older build) are deleted.
  */
 public final class ContentPacks {
@@ -58,6 +61,8 @@ public final class ContentPacks {
     final List<Pack> packs = new ArrayList<>();
     private final Consumer<String> log;
     private volatile boolean online;
+    /** Which packs this player needs (the voices of his language only, ContentBridge) and which of them may be fetched now. */
+    volatile Predicate<String> wanted = (id) -> true, now = (id) -> true;
 
     /** list: the APK's assets/content.txt (one line a pack: id, bytes, sha256, url; tab-separated; # comments). */
     public ContentPacks(File root, InputStream list, Consumer<String> log) throws IOException {
@@ -81,7 +86,7 @@ public final class ContentPacks {
     /** Packs come over https only; plain http only from this same machine (the desktop test, preview/test_download.mjs). */
     static boolean safe(String url) { return url.startsWith("https://") || url.matches("http://127\\.0\\.0\\.1:[0-9]+/.*"); }
 
-    public boolean allReady() { for (Pack p : packs) if (!p.ready()) return false; return true; }
+    public boolean allReady() { for (Pack p : packs) if (!p.ready() && wanted.test(p.id)) return false; return true; }
 
     /** A file of a pack that is in, for a page path such as /assets/chars/karna/karna.glb; null if none has it. */
     public File find(String path) {
@@ -118,7 +123,7 @@ public final class ContentPacks {
             boolean failed = false;
             if (online) {
                 for (Pack p : packs) {
-                    if (p.ready()) continue;
+                    if (p.ready() || !wanted.test(p.id) || !now.test(p.id)) continue;
                     try {
                         fetch(p);
                         wait = 5000;

@@ -48,6 +48,7 @@ export const S = {
     s_master: 'Volume', s_music: 'Music volume', s_sfx: 'Effects volume', s_difficulty: 'Difficulty', d_katha: 'Easy', d_yoddha: 'Normal', d_maharathi: 'Hard',
     s_group_lang: 'Language', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
     s_music_on: 'Music', s_ambience: 'Ambience volume',
+    s_voices: 'Voices', s_voice_vol: 'Voice volume', s_voices_note: 'People speak their lines aloud. The voices of your language are downloaded once.', s_voices_got: '{a} of {b} MB are here.',
     s_audio_note: 'Sound starts at your first touch.', s_diff_note: 'How foes fight: their turns, speed, numbers and blows.',
     s_reset: 'Reset all settings', s_reset_q: 'Set all settings back? Your saves stay.', s_quality_now: 'Now',
     s_perf: 'Show FPS', s_perf_note: 'FPS and load times in a corner',
@@ -99,6 +100,7 @@ export const S = {
     s_master: 'आवाज़', s_music: 'संगीत की आवाज़', s_sfx: 'प्रभावों की आवाज़', s_difficulty: 'कठिनाई', d_katha: 'आसान', d_yoddha: 'सामान्य', d_maharathi: 'कठिन',
     s_group_lang: 'भाषा', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',
     s_music_on: 'संगीत', s_ambience: 'परिवेश की आवाज़',
+    s_voices: 'बोले हुए संवाद', s_voice_vol: 'संवाद की आवाज़', s_voices_note: 'लोग अपनी बातें बोलकर सुनाते हैं। आपकी भाषा की आवाज़ें एक बार डाउनलोड होती हैं।', s_voices_got: '{b} में से {a} MB आ गए।',
     s_audio_note: 'ध्वनि पहले स्पर्श से शुरू होती है।', s_diff_note: 'शत्रु कैसे लड़ें: उनकी बारी, गति, संख्या और वार।',
     s_reset: 'सब सेटिंग पहले जैसी करें', s_reset_q: 'सब सेटिंग पहले जैसी करें? सहेजे खेल रहेंगे।', s_quality_now: 'अभी',
     s_perf: 'FPS दिखाएँ', s_perf_note: 'कोने में FPS और लोड का समय',
@@ -212,6 +214,7 @@ export const CREDITS = [
   ['The story', 'After the Mahabharata of Vyasa. The hero and his friends are our own.'],
   ['World and people', 'Built in Blender by the project\'s own tools.'],
   ['Made with', 'three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT) · Blender · MPFB2 and MakeHuman data · ez-tree (MIT)'],
+  ['Voices', 'Made with the open voice model Kokoro-82M (Apache-2.0). No real person is imitated.'],
   ['Pictures and textures', 'ambientCG and Poly Haven (CC0) and others listed in ASSETS.md'],
   ['Thanks', 'To everyone who keeps the old stories alive.'],
 ];
@@ -220,6 +223,7 @@ export const CREDITS_HI = [
   ['कथा', 'व्यास के महाभारत के अनुसार। नायक और उसके साथी हमारे अपने हैं।'],
   ['संसार और लोग', 'परियोजना के अपने साधनों से Blender में बने।'],
   ['इनसे बना', 'three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT) · Blender · MPFB2 और MakeHuman डेटा · ez-tree (MIT)'],
+  ['आवाज़ें', 'खुले आवाज़-मॉडल Kokoro-82M (Apache-2.0) से बनीं। किसी असली व्यक्ति की नकल नहीं।'],
   ['चित्र और बनावटें', 'ambientCG और Poly Haven (CC0) और अन्य, ASSETS.md में सूचीबद्ध'],
   ['धन्यवाद', 'उन सबको जो पुरानी कथाओं को जीवित रखते हैं।'],
 ];
