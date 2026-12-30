@@ -107,6 +107,7 @@ const PEOPLE = {
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
 const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro']);          // (ui.js modes with a picture of the land behind the words)
+const AT_RANGE = new Set(['set_target', 'practice', 'report', 'the_shove']);          // (the parts of the first mission after the walk with the bows)
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
 const QUEST_ITEMS = ['item_bow_bundle', 'item_wooden_bird'];
@@ -592,11 +593,12 @@ export class Game {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
       // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
-      if (e.stageId === 'set_target') {
-        const m = this.npcs.get(this.def.giver.npc);
+      // (also when a saved game goes on at the shooting: he stood at the armoury again, 123 m there to report and 115 m back to the servant)
+      if (AT_RANGE.has(e.stageId) && this.def.id === 'ch01_school_of_arms') {
+        const m = this.npcs.get(this.def.giver.npc), R = this.locF0('loc_school_range') || this.heroF0();
         if (m) {
           // (left behind on the way: he comes up to the range, a few steps from the hero)
-          const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
+          const hero = e.stageId === 'set_target' ? this.heroF0() : R; if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
           m.task = null; if (!m.home0) m.home0 = m.home.clone(); m.home = m.pos.clone(); m.faceTarget = null;
         }
       }
