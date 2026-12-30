@@ -52,6 +52,7 @@ body.ui-on #goal-ui, body.ui-on #goal-card, body.hc-modal #goal-ui, body.hc-moda
 #game-ui .g-next.gg.on { display: grid; grid-template-columns: auto minmax(0, auto) auto; column-gap: 8px; align-items: center; justify-content: start; border-radius: var(--hud-r, 8px); background: var(--hud-bg2, rgba(14, 11, 8, 0.78)); }
 #game-ui .g-next.gg::before { content: attr(data-head); grid-column: 1 / -1; font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: 0.04em; color: #e9c987; text-align: left; } #game-ui.hi .g-next.gg::before { font-size: 13px; letter-spacing: 0; }
 #game-ui.cine .g-next.gg.on, body:has(.g-objective.on) #game-ui .g-next.gg.on, body:has(#game-ui .g-chapter.on) #game-ui .g-next.gg.on { display: none; }
+body.one-text #game-ui :is(.g-next.gg.on, .gg-how), body:has(.nx:not(.out)) #game-ui :is(.g-next.gg.on, .gg-how), body.one-text .gg-pin, body:has(#game-ui .g-chapter.on) .gg-pin { display: none; }
 #game-ui .g-next.gg em { display: none; }
 /* how it is done, one line under a new goal; it gives way to the mission's own hint, a warning and the archery panel */
 .gg-how { display: none; padding: 4px 12px; border-radius: var(--hud-r, 8px); background: rgba(14, 11, 8, 0.78); color: #f6eedd; font-size: var(--hud-fs, 14px); line-height: 1.45; text-align: center; }
