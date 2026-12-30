@@ -19,7 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { knownParts } from './part_names.mjs'; knownParts('HM_PARTS', ['classic', 'compass', 'editor', 'fade', 'hindi', 'notch', 'places', 'sizes']);
+import { knownParts } from './part_names.mjs'; knownParts('HM_PARTS', ['classic', 'compass', 'editor', 'fade', 'hindi', 'map', 'notch', 'places', 'sizes']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -45,7 +45,7 @@ function measure() {
   const W = innerWidth, H = innerHeight;
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.hm-strip, .g-objective, .g-next, .gg-how, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -95,7 +95,8 @@ const drag = async (a, b, n = 6) => { await touch('touchStart', [{ x: a.x, y: a.
 const centre = (sel) => E((s) => { const e = document.querySelector(s); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, sel);
 const tapSel = async (sel) => { await page.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await page.locator(sel).scrollIntoViewIfNeeded(); await page.tap(sel); await sleep(250); };
 const HM = () => E(() => window.__preview.hudmode.shown());
-const setMode = async (m) => { await E((x) => window.__preview.ui.profiles.setSetting('hud_mode', x), m); await frames(3); await sleep(700); };
+const setMode = async (m) => { await E((x) => { const p = window.__preview.ui.profiles; p.setSetting('hud_mode', x); p.setSetting('radar_mode', ''); }, m);          // (the small map as the HUD mode has it; its own three: the part `map`)
+  await frames(3); await sleep(700); };
 const boot = async () => {
   await page.goto(`http://127.0.0.1:${port}/?q=phone`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
@@ -132,17 +133,23 @@ try {
   if (want('fade')) {
     step('fade');
     await goHome();
+    // the way to the next mission is on the radar (Guide: Path): it stays while "Next mission" stands on the screen
+    { const e0 = Date.now() + 60000; let on = false; while (!on && Date.now() < e0) { await frames(2); on = await E(() => { const b = document.querySelector('.g-next'); return !!b && b.classList.contains('on') && window.__preview.hudmode.shown().radar; }); } check('Fade: the radar shows the way to the next mission', on); }
+    await E(() => window.__preview.ui.profiles.setSetting('guidance', 'wind'));          // (with no path it goes away at rest)
     // at rest, nothing changing: the bars, the weapon line and the radar go away
     const end = Date.now() + 60000; let s = await HM();
     while ((s.bars || s.radar || s.status) && Date.now() < end) { await frames(2); s = await HM(); }
     await sleep(800);
-    const op = await E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    const opNow = () => E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    let op = await opNow(); for (const e1 = Date.now() + 30000; (op.bars !== '0' || op.map !== '0' || op.wpn !== '0') && Date.now() < e1;) { await frames(2); op = await opNow(); }          // (the fade is drawn picture by picture: slow here)
+    s = await HM();
     check('Fade, free roam at rest: the bars, the weapon line and the radar are away', !s.bars && !s.radar && !s.status && op.bars === '0' && op.map === '0' && op.wpn === '0', { s, op });
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...
-    await E(() => window.__preview.hero.hurt(6));
+    const hit = () => E(() => { const W = window.__preview, g = W.game._game; return { hp: W.hero._h.hp(), barsAge: Math.round(W.hudmode.since().bars), view: !!(g.sys.view && g.sys.view.on), drawn: W.drawn }; });
+    const h0 = await hit(); await E(() => window.__preview.hero.hurt(6)); const h1 = await hit();
     let t = Date.now(); s = await HM(); while (!s.bars && Date.now() - t < 15000) { await frames(1); s = await HM(); }
-    check('Fade: a hit brings the bars back at once', s.bars, s);
+    check('Fade: a hit brings the bars back at once', s.bars, { ...s, before: h0, hit: h1, now: await hit() });
     await shot('fade_hit.png', 'Fade: the bars after a hit');
     // ... stay while the change is under 4 s old, and fade after it
     const seen = [];
@@ -224,6 +231,28 @@ try {
     await E(() => window.__preview.face(0)); await frames(4);
     await atSizes('compass', 'Compass: the strip in place of the radar');
     await setMode('fade');
+  }
+
+  // ------------------------------------------------------------------ the small map's own row: Round, Strip, Fades after 6 s
+  if (want('map')) {
+    step('map');
+    await goHome(); await E(() => window.__preview.ui.profiles.setSetting('guidance', 'wind'));
+    const map = async (m) => { await E((x) => window.__preview.ui.profiles.setSetting('radar_mode', x), m); await frames(4); await sleep(700); return { ...(await HM()), map: await E(() => window.__preview.hudmode.map()), strip: (await E(() => window.__preview.hudmode.compass())).on, box: await E(() => { const e = document.getElementById('minimap'); return getComputedStyle(e).display !== 'none'; }) }; };
+    await setMode('fade'); let q = await map('round'); await sleep(7000); await frames(3); q = { ...q, ...(await HM()) };
+    check('Round map: always there, though the rest of the HUD fades', q.map === 'round' && q.radar && q.box && !q.strip, q);
+    q = await map('strip'); check('Compass strip: the strip, no round map', q.map === 'strip' && q.strip && !q.box, q);
+    await map('fade'); { const km = await E(() => window.__preview.state()); await E((k) => window.__preview.radar.setWaypoint({ x: k.x_km + 0.15, y: k.y_km + 0.1 }), km); await frames(3); }
+    const on = (await HM()).radar;
+    // (noted by the page itself at each picture: how long after the way mark went the map was still there)
+    const ms = await E(() => new Promise((ok) => { const M = window.__preview.hudmode, t0 = performance.now(); let last = 0; window.__preview.radar.setWaypoint(null); const f = () => { const t = performance.now() - t0; if (M.shown().radar) last = t; if ((t > 1500 && !M.shown().radar) || t > 90000) ok([Math.round(last), Math.round(t)]); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+    check('Fades after 6 s: the map stays 6 s after its reason is gone, then goes', on && ms[1] >= 5900 && ms[1] < 90000 && ms[0] < 12000, { on, ms });
+    await E(() => { window.__preview.ui.profiles.setSetting('guidance', 'path'); window.__preview.ui.profiles.setSetting('radar_mode', ''); });
+    // the row in Settings, in Hindi
+    await E(() => window.__preview.ui.profiles.setSetting('language', 'hi')); await frames(3); await tapUi(await centre('.ui-pausebtn')); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 }); await tapSel('[data-ui="settings"]');
+    const row = await E(() => { const r = document.querySelector('[data-ui="set_radar_mode"]'); if (r) r.scrollIntoView({ block: 'center' }); return r && r.textContent; }); await sleep(300); await shot('map_row_hi.png', 'Settings in Hindi: the small map');
+    check('Settings has the row of the small map, in Hindi', /छोटा नक्शा/.test(row || '') && /गोल नक्शा|दिशा पट्टी|अपने आप छिपे/.test(row || ''), row);
+    await page.keyboard.press('Escape'); await sleep(300); await page.keyboard.press('Escape'); await sleep(300); await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 30000 });
+    await E(() => window.__preview.ui.profiles.setSetting('language', 'en')); await setMode('fade');
   }
 
   // ------------------------------------------------------------------ every button keeps its place
