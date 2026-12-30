@@ -289,8 +289,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.creep_close",
-            "en": "At night, creep through the reeds close enough to hear the fire.",
-            "hi": "रात में सरकंडों से होकर इतने पास सरको कि आग के पास की बातें सुन सको।"
+            "en": "Creep near the fire and listen.",
+            "hi": "आग के पास छिपकर जाओ और सुनो।"
           },
           "location": "loc_pramana_banyan",
           "radius_m": 25,
@@ -357,8 +357,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.the_guest",
-            "en": "A brahmin boy from the column finds your little fire.",
-            "hi": "टोली का एक ब्राह्मण बालक तुम्हारी छोटी आग तक आ पहुँचा।"
+            "en": "A boy found your fire. Choose what to say.",
+            "hi": "एक लड़के ने तुम्हारी आग देख ली। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_guest", "start_at": "loc_pramana_reeds", "start_near_m": 12
@@ -509,8 +509,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.ride",
-            "en": "Ride hard for Hastinapura. Bahu waits with the prince's men.",
-            "hi": "बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है। हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ।"
+            "en": "Ride fast to Hastinapura.",
+            "hi": "तेज़ी से हस्तिनापुर जाओ।"
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
@@ -521,8 +521,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_shadow_on_the_forest_road_k.o.quick",
-            "en": "Optional: arrive before the second watch of the night.",
-            "hi": "वैकल्पिक: रात के दूसरे पहर से पहले पहुँचो।"
+            "en": "Optional: get there early in the night.",
+            "hi": "चाहो तो: रात गहरी होने से पहले पहुँचो।"
           },
           "optional": true,
           "params": {

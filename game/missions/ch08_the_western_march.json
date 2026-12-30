@@ -305,7 +305,7 @@
         {"do": "fade_in"}
       ],
       "objectives": [
-        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala_goat_path", "radius_m": 25}
+        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the old man below the hill.", "hi": "पहाड़ी के नीचे बूढ़े आदमी से मिलो।"}, "params": { "cut_to_m": 150 }, "location": "loc_prasthala_goat_path", "radius_m": 25}
       ],
       "fail": [
         {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}}

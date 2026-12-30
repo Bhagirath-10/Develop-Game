@@ -8,6 +8,7 @@ import { CHAIN, SIDE, chapterFlag, bandOf } from '../game/campaign.js';
 import { pw, crestSvg } from './profile_words.js';
 import { COLORS } from './profiles.js';
 import { tierOf } from '../game/medals.js';
+import { bigRows } from '../game/acts_chain.js';
 import { mw, coinSvg } from './medals_words.js';
 import { evalCond } from '../game/mission.js';
 import { levelOf, rankOf, lw } from '../game/progress_ui.js';
@@ -39,7 +40,7 @@ export function srcFromSave(save) {
 // one open only until a later mission is passed (ch06's dugouts), anything of a chapter that is over.  Such missions
 // are not counted, so a whole story reads 100 % and a whole chapter n / n (they read 154 / 159 before: never full).
 export function closedOnPath(m, src) {
-  if (src.passed.has(m.id) || src.keep === m.id) return false;
+  if (src.passed.has(m.id) || (src.keep || []).includes(m.id)) return false;
   if (m.chapter && src.flag(chapterFlag(m.chapter))) return true;
   for (const r of m.availability?.requires || []) {
     if (!r) continue;
@@ -81,7 +82,8 @@ export function journeyState(D, src) {
     });
     const done = missions.filter((x) => x.state === 'done').length;
     const state = src.flag(chapterFlag(ch.n)) || ch.n < chapterNow || (complete && ch.n <= chapterNow) ? 'done' : ch.n === chapterNow ? 'now' : 'locked';
-    return { n: ch.n, ch, state, missions, done, total: missions.length };
+    const rows = bigRows(missions);          // (what the screen counts: a big mission is one, its acts under it)
+    return { n: ch.n, ch, state, missions, done, total: missions.length, rows, rowsDone: rows.filter((x) => x.state === 'done').length };
   });
   const storyDone = chain.filter((m) => src.passed.has(m.id)).length;
   const sideAll = D.missions.filter((m) => SIDE_KINDS.has(m.kind));
@@ -138,7 +140,7 @@ export function buildJourney(body, res, u, J, profile) {
   // the chapters as a path of nodes
   const path = el('div', 'jy-path', body);
   const nodes = J.chapters.map((c) => {
-    const b = el('button', `jy-node ${c.state}`, path, `<b${c.state === 'now' ? ` style="--p:${c.total ? Math.round((c.done / c.total) * 100) : 0}"` : ''}>${c.state === 'done' ? '✓' : c.n}</b>${c.state === 'now' ? `<small>${esc(w('now'))}</small>` : ''}`);
+    const b = el('button', `jy-node ${c.state}`, path, `<b${c.state === 'now' ? ` style="--p:${c.total ? Math.round((c.rowsDone / c.rows.length) * 100) : 0}"` : ''}>${c.state === 'done' ? '✓' : c.n}</b>${c.state === 'now' ? `<small>${esc(w('now'))}</small>` : ''}`);
     b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'journey_ch_' + c.n; b.dataset.state = c.state;
     b.setAttribute('aria-label', `${w('chapter')} ${c.n}`);
     return b;
@@ -166,16 +168,18 @@ export function buildJourney(body, res, u, J, profile) {
   const show = (i, focus) => {
     sel = Math.max(0, Math.min(J.chapters.length - 1, i)); const c = J.chapters[sel];
     nodes.forEach((b, k) => b.classList.toggle('sel', k === sel));
-    chBox.innerHTML = `<header><small>${esc(w('chapter'))} ${c.n}</small><h3>${esc(u.lt(c.ch.title))}</h3><span class="jy-count">${c.done} / ${c.total}</span></header><ol class="jy-ms"></ol>`;
+    chBox.innerHTML = `<header><small>${esc(w('chapter'))} ${c.n}</small><h3>${esc(u.lt(c.ch.title))}</h3><span class="jy-count">${c.rowsDone} / ${c.rows.length}</span></header><ol class="jy-ms"></ol>`;
     const ol = chBox.querySelector('.jy-ms');
-    for (const x of c.missions) {
+    // (parts: a big mission, its acts under it; the whole is played again from its first act, or one act where not all may be)
+    const lines = c.rows.flatMap((x) => (x.parts ? [{ ...x, id: 'big_' + x.id, m: { title: x.title, replay: x.whole }, first: x.parts[0].id, tier: tierOf(x.got, x.max) }, ...x.parts.map((p) => ({ ...p, act: true, m: x.whole ? { ...p.m, replay: false } : p.m }))] : [x]));
+    for (const x of lines) {
       const done = x.state === 'done';
-      const li = el('li', x.state, ol, `<i></i><span>${esc(x.state === 'locked' && c.state === 'locked' ? '· · ·' : u.tx(x.m.title))}</span>${done ? `${coinSvg(x.tier)}<em>${stars(x.got, x.max)}</em>` : x.state === 'now' ? `<em class="now">${esc(w('now'))}</em>` : ''}`);
+      const li = el('li', x.state + (x.act ? ' act' : ''), ol, `<i></i><span>${esc(x.state === 'locked' && c.state === 'locked' ? '· · ·' : u.tx(x.m.title))}</span>${done ? `${coinSvg(x.tier)}<em>${stars(x.got, x.max)}</em>` : x.state === 'now' ? `<em class="now">${esc(w('now'))}</em>` : ''}`);
       li.dataset.ui = 'journey_m_' + x.id; li.dataset.state = x.state; if (done) li.dataset.tier = x.tier;
       // a story mission passed (not skipped by a chapter jump) whose file allows it: Replay (medals only, the story stays)
       if (done && x.m.replay && !x.jump && u.medals && !u.medals.replaying()) {
         const rb = el('button', 'jy-rp', li, esc(mw(u.lang, 'replay'))); rb.type = 'button'; rb.dataset.f = 'p'; rb.dataset.ui = 'replay_' + x.id;
-        rb.addEventListener('click', () => u.medals.replay(x.id));
+        rb.addEventListener('click', () => u.medals.replay(x.first || x.id, !!x.first));
       }
     }
     const nb = nodes[sel]; const pr = path.getBoundingClientRect(), r = nb.getBoundingClientRect();
@@ -200,17 +204,17 @@ export function missionCard(screen, o) {
   const w = (k) => pw(lang, k), m = (k) => mw(lang, k);
   const story = CHAIN.has(kind);
   const ch = chapter ? after.chapters.find((c) => c.n === chapter) : null;
-  const ch0 = ch ? before.chapters.find((c) => c.n === chapter) : null;
+  const ch0 = ch ? before.chapters.find((c) => c.n === chapter) : null, own = new Set(o.ids || [o.id]);
   // the bar: the chapter for a story mission (it moves a good step), the side jobs for the others
-  const [a0, a1, tot] = ch ? [ch0.done, ch.done, ch.total] : [before.side.done, after.side.done, after.side.total];
+  const [a0, a1, tot] = ch ? [ch0.rowsDone, ch.rowsDone, ch.rows.length] : [before.side.done, after.side.done, after.side.total];
   const p0 = tot ? (a0 / tot) * 100 : 0, p1 = tot ? (a1 / tot) * 100 : 0;
   screen.className = 'g-screen on pass pf-done' + (replay ? ' rp' : '');
   const prog = replay ? `<p class="pfc-same" data-ui="card_same">${esc(m('story_same'))}</p>` :
     `<div class="pfc-prog"><div class="pfc-row"><span>${esc(ch ? `${w('chapter')} ${ch.n}` : w('side'))}</span><b data-ui="card_count">${a0} / ${tot}</b></div>` +
     `<div class="pfc-bar"><i style="width:${p0}%"></i></div>` +
-    (ch ? `<div class="pfc-nodes">${ch.missions.map((x) => `<i class="${x.state === 'done' ? (x.id === o.id ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` : '') +
+    (ch ? `<div class="pfc-nodes">${ch.rows.map((x) => `<i class="${x.state === 'done' ? ((x.parts || [x]).some((p) => own.has(p.id)) ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` : '') +
     `<div class="pfc-ch">${chapterDone ? `<b>${esc(w('chapter_done'))}</b> · ` : ''}${esc(w('story'))} <b data-ui="card_pct">${esc(pctText(story ? before.story.pct : after.story.pct))}</b></div></div>`;
-  screen.innerHTML = `<div class="pfc" data-ui="mission_card"><small class="pfc-k">${esc(replay ? m('replaying') : w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` +
+  screen.innerHTML = `<div class="pfc" data-ui="mission_card"><small class="pfc-k">${esc(replay ? m('replaying') : w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` + (o.acts ? `<p class="pfc-acts" data-ui="card_acts">${esc(o.acts)}</p>` : '') +
     `<div class="pfc-medal" data-ui="card_tier" data-tier="${tier}">${coinSvg(tier)}<b>${esc(m(tier))}</b></div>` +
     (max ? `<ul class="pfc-stars md-list" data-ui="card_stars">${medals.map((x) => `<li class="${x.state}"><i></i><span>${esc(x.text)}</span>${x.state === 'new' ? `<em>${esc(m('new_medal'))}</em>` : ''}</li>`).join('')}</ul>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +

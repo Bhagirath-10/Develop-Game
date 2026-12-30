@@ -196,8 +196,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.buy_pins",
-            "en": "Buy fresh linchpins in the market lane.",
-            "hi": "बाज़ार की गली से नई धुरी-कीलें ख़रीदो।"
+            "en": "Buy new wheel pins in the market.",
+            "hi": "बाज़ार से पहियों की नई कीलें ख़रीदो।"
           },
           "optional": true,
           "target": "obj_pins",

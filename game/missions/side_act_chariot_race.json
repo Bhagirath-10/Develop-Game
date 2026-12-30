@@ -189,8 +189,8 @@
           "type": "race",
           "hud": {
             "key": "m.side_act_chariot_race.o.laps",
-            "en": "Three laps. Round the turning post on the inside.",
-            "hi": "तीन चक्कर। मोड़ के खंभे को भीतर से घेरो।"
+            "en": "Race three times round the post.",
+            "hi": "खंभे के तीन चक्कर लगाओ।"
           },
           "target": "obj_race_chariot",
           "location": "loc_arena_road_start",

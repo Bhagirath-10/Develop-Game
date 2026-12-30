@@ -1,0 +1,28 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "two",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "two",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "pair",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "pair",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {
+    "CI": "1"
+   }
+  }
+ ]
+}
