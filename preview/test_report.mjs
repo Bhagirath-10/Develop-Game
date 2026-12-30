@@ -32,6 +32,7 @@ try {
   await b.keyboard.press('Escape'); await b.waitForTimeout(400);
   const back = await b.evaluate(() => window.__preview.ui.mode()); check('back in the pause menu', back === 'pause', back);
   // a thumb that scrolls the settings over a slider leaves it as it was (the button size went from 100 to 130, the volume too); a drag along it still sets it
+  if (await b.evaluate(() => !document.querySelector('[data-ui="settings"]'))) { await b.tap('[data-ui="back"]'); await b.waitForSelector('[data-ui="settings"]'); }      // (the first Esc left the text box)
   await b.evaluate(() => { const e = document.querySelector('[data-ui="settings"]'); e.scrollIntoView({ block: 'center' }); }); await b.tap('[data-ui="settings"]'); await b.waitForSelector('[data-ui="set_touch_button_scale"] input'); await b.waitForTimeout(400);
   const cdp = await b.context().newCDPSession(b), size = () => b.evaluate(() => window.__preview.ui.settings().touch_button_scale), top = () => b.evaluate(() => document.querySelector('.p-body.set').scrollTop);
   const at = () => b.evaluate(() => { const e = document.querySelector('[data-ui="set_touch_button_scale"] input'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width * 0.75, y: r.top + r.height / 2, w: r.width }; });
