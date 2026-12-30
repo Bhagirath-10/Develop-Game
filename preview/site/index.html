@@ -85,6 +85,7 @@
   .g-sub small { display: block; font-size: 11px; color: var(--dim); margin-top: 4px; }
   .g-choices { display: none; flex-direction: column; gap: 6px; pointer-events: auto; }
   .g-choices.on { display: flex; }
+  .g-asked { margin: 0 0 2px; align-self: center; padding: 4px 12px; border-radius: 4px; background: rgba(12, 9, 6, 0.7); font: 600 15px/1.3 var(--ui, system-ui, sans-serif); color: #fff2d8; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .g-choice { font: 17px/1.3 inherit; color: #fff; background: rgba(12, 9, 6, 0.85); border: 1px solid rgba(217, 164, 65, 0.6); border-radius: 4px; padding: 8px 16px; text-align: left; cursor: pointer; }
   .g-choice:hover { background: rgba(80, 50, 15, 0.9); }
   .g-right { position: fixed; right: 16px; bottom: 150px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -242,6 +243,7 @@
   .pz-row span { color: var(--u-dim); flex: none; }
   .pz-row b { font-weight: 600; text-align: right; color: var(--u-ink); }
   .pz-row.obj b { color: #ffd640; font-weight: 500; }
+  .pz-goal small { display: block; font-size: 11px; font-weight: 700; color: var(--u-gold2); } .pz-goal > b { display: block; font-size: 17px; line-height: 1.25; margin: 1px 0 4px; } .pz-goal .pz-row { justify-content: flex-start; } .pz-goal .pz-row span { flex: 0 0 50px; } .pz-goal .pz-row b { text-align: left; } .pz-goal .pz-row em { font-style: normal; font-weight: 400; }
 
   /* ---- full panels (chapters, settings, saves, credits; the pause tabs) */
   .ui-panel { position: absolute; inset: 0; display: flex; flex-direction: column; animation: ufade 0.25s;
@@ -746,14 +748,7 @@
   #game-ui .g-objective .t::before { width: 8px; height: 8px; margin-right: 8px; background: var(--hud-gold); }
   #game-ui .g-objective .d, #game-ui .g-next .d { color: var(--hud-gold); }
   #game-ui .g-next { max-width: max(100%, min(300px, 47vw)); }      /* (a phone's size with a mouse: the column is only 84 px) */
-  /* on a phone the name of the next mission shows for 7 s, then the letter and the distance stay (the "clues" guidance
-     hides the distance, so there the name stays) */
-  @media (max-height: 500px) {
-    #game-ui .g-next em { display: none; }
-    #game-ui .g-next { padding: 2px 8px 2px 3px; border-radius: var(--hud-r); background: var(--hud-bg2); }
-    body:not([data-guidance="clues"]) #game-ui .g-next .t { animation: gnextname 7s forwards; }
-  }
-  @keyframes gnextname { 0%, 94% { max-width: 300px; margin-right: 0; opacity: 1; } 100% { max-width: 0; margin-right: -8px; opacity: 0; } }
+  @media (max-height: 500px) { #game-ui .g-next { padding: 2px 8px 2px 3px; border-radius: var(--hud-r); background: var(--hud-bg2); } }      /* (its name stays: goal_card.js) */
   #game-ui .g-next i { width: 18px; height: 18px; font-size: 12px; border-width: 1.5px; }
   #game-ui .g-top > .g-hint { display: none; opacity: 1; padding: 5px 12px; background: var(--hud-bg2); border: 0; border-radius: var(--hud-r); font-size: var(--hud-fs); line-height: 1.35; text-align: center; }
   #game-ui .g-top > .g-hint.on { display: block; animation: gfade 0.3s; }
@@ -813,7 +808,7 @@
   #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 0 10px; border: 4px solid transparent; border-width: 4px 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 14px; line-height: 1.3; text-align: left;
                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #game-ui .g-feedline.band { font-size: 14px; background: var(--hud-bg2); }
-  #game-ui .g-feedline:is(.event_blue, .event_red, .event_white) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
+  #game-ui .g-feedline:is(.event_blue, .event_red, .event_white, .info) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
   /* the king's watch: under the bars */
   #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
   /* the desktop's Patra chip: left of the radar */
@@ -867,6 +862,11 @@
   .mm-list > .u-more-dn, .pz-list > .u-more-dn, .p-body.set > .u-more-dn, .p-body.jy > .u-more-dn, .p-body.cr > .u-more-dn { margin: 0; } .p-body.cr > .u-more-dn { align-self: flex-end; }
   .u-more-dn::after { content: ""; position: absolute; left: -6px; bottom: 6px; width: 12px; height: 12px; border: solid var(--u-gold2); border-width: 0 3px 3px 0; transform: rotate(45deg); filter: drop-shadow(0 0 3px #000); }
   .more-dn > .u-more-dn { display: block; }
+  /* the same above, when the list has been moved up (its first rows were gone without a word) */
+  .u-more-up { position: sticky; top: 4px; align-self: center; justify-self: center; flex: none; display: none; width: 0; height: 0; margin: 0 0 calc(0px - var(--more-gap, 0px)) 50%; grid-column: 1 / -1; pointer-events: none; z-index: 2; }
+  .mm-list > .u-more-up, .pz-list > .u-more-up, .p-body.set > .u-more-up, .p-body.jy > .u-more-up, .p-body.cr > .u-more-up { margin-left: 0; } .p-body.cr > .u-more-up { align-self: flex-start; }
+  .u-more-up::after { content: ""; position: absolute; left: -6px; top: 6px; width: 12px; height: 12px; border: solid var(--u-gold2); border-width: 3px 0 0 3px; transform: rotate(45deg); filter: drop-shadow(0 0 3px #000); }
+  .more-up > .u-more-up { display: block; }
   .p-body.set:has(> .set-note:not(:empty)) > .u-more-dn { bottom: calc(38px + var(--safe-b) - var(--more-pb, 0px)); }          /* (the arrow stood in the middle of the note's words) */
   @media (max-height: 500px) {
     .mm-col, .pz-col, .mm-foot { left: calc(max(20px, 5vw) + var(--safe-l)); }

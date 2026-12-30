@@ -135,7 +135,7 @@ async function run(name, opts) {
   check('the toast is short and on the screen', !!box && box.words <= 3 && box.x >= 0 && box.x + box.w <= box.W && box.y >= 0 && box.y + box.h <= box.H, box);
   await shot('toast', 'play: the feed line "Kirti N%" after progress');
   await K('check');
-  check('no second toast for the same percent', (await K('log')).length === log0 + 1 && (await feedNow()).length === 1, await K('log'));
+  check('no second toast for the same percent', (await K('log')).length === log0 + 1 && (await feedNow()).length <= 1, { log: await K('log'), feed: await feedNow() });      // (the first line may have faded by now: a second one must not come)
 
   // ---------------------------------------------------------------- the page: from the Journey
   await pause();

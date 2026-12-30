@@ -13,6 +13,9 @@
 // clock on a timer a little ahead of the audio clock (slow frames do not break the rhythm); a light hit is left out
 // when many voices sound (the phone).  The mood is looked at four times a second, not every frame.
 // No tabla, sitar or shehnai (doc 13 C5: they come centuries later).
+// A mission may call a mood itself (action set_music, src/game/mission_cues.js: game.cues.mood), or a silence: the drone, the
+// flute and every drum fade out, while steps, wind, voices, the watch's drum and a sting are heard as ever.  Its call stands
+// over what the game would choose; only a quiet one (calm, explore) gives way while a fight is on him.
 // Wanted (doc 18 HUD6): no siren of a later age but the watch-post's war drum, the dundubhi, beating out over the
 // world (the effects bus: heard with the music off too) and quickening with the level: 60 beats a minute at 1 to 132 at
 // 5, the dhol joining from level 2 and its quick strokes from 4; louder while they see him.  The chase's own drive
@@ -29,6 +32,7 @@ const RAGAS = {
   night: { name: 'Malkauns', up: [-2, 0, 3, 5, 8, 10], down: [0, 3, 5, 8, 10], rest: [0, 5, 8] },
 };
 export const MOODS = ['calm', 'explore', 'tension', 'chase', 'combat'];
+export const callOf = (called, fight) => (called && fight && (called === 'calm' || called === 'explore') ? 'combat' : called || null);
 const LAYERS = ['drone', 'flute', 'vina', 'soft', 'pulse', 'drive', 'battle'];
 const MIX = {
   calm: { drone: 0.34, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0, battle: 0 },
@@ -36,9 +40,10 @@ const MIX = {
   tension: { drone: 0.4, flute: 0, vina: 0.3, soft: 0, pulse: 0.6, drive: 0, battle: 0 },
   chase: { drone: 0.22, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0.7, battle: 0 },
   combat: { drone: 0.22, flute: 0.3, vina: 0, soft: 0, pulse: 0, drive: 0.25, battle: 0.75 },
+  silence: { drone: 0, flute: 0, vina: 0, soft: 0, pulse: 0, drive: 0, battle: 0 },
 };
-const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.21 };     // seconds a step of the drum clock
-const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3 };       // the cross-fade into a mood (time constant)
+const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.21, silence: 0.36 };     // seconds a step of the drum clock
+const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3, silence: 0.35 };       // the cross-fade into a mood (time constant)
 const HOLD = { combat: 4, chase: 6, tension: 3, explore: 3, calm: 0 };                   // seconds a mood stays after its reason ends
 const ORDER = ['combat', 'chase', 'tension', 'explore'];
 export const WANTED_BPM = [0, 60, 76, 92, 112, 132];
@@ -65,7 +70,7 @@ export class Music {
     this.live = Object.fromEntries(LAYERS.map((k) => [k, 0]));                     // audio time a fading layer still plays until
     this.wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.22, 0.09, 0.035, 0.015]));
     this.droneSrc = null; this.nextPhrase = ctx.currentTime + 4; this.phrases = 0;
-    this.mood = 'calm'; this.forced = null; this.reason = Object.fromEntries(ORDER.map((k) => [k, -1e9]));
+    this.mood = 'calm'; this.forced = null; this.called = null; this.reason = Object.fromEntries(ORDER.map((k) => [k, -1e9]));
     this.stepLen = STEP.calm; this.step = 0; this.nextStep = 0; this.hits = 0; this.skipped = 0;
     this.moveT = 0; this.fought = new Set(); this.prevHp = 100; this.quietUntil = 0; this.lastConch = -1e9;
     this.stings = { victory: 0, defeat: 0, conch: 0 }; this.log = []; this.night = false; this.vinaNote = 0;
@@ -78,10 +83,10 @@ export class Music {
   state() {
     const r2 = (v) => Math.round(v * 100) / 100;
     return {
-      on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, mood: this.mood, forced: this.forced,
+      on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, mood: this.mood, forced: this.forced, called: this.called,
       mix: { ...this.want }, gains: Object.fromEntries(LAYERS.map((k) => [k, r2(this.L[k].gain.value)])), bed: r2(this.bed.gain.value),
       drums: LAYERS.some((k) => k !== 'drone' && k !== 'flute' && k !== 'vina' && this.want[k] > 0), tabla: false, hits: this.hits, skipped: this.skipped,
-      phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
+      phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore' && this.mood !== 'silence', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
       wanted: { ...this.wanted, gain: r2(this.watchG.gain.value) },
     };
   }
@@ -102,7 +107,8 @@ export class Music {
     const s = this.s, c = s.c, now = performance.now() / 1000, R = this.reason;
     const time = c.timeName(); this.raga = RAGAS[time] || RAGAS.afternoon; this.night = time === 'evening' || time === 'night';
     const g = c.game && c.game(), ctl = (c.ctl && c.ctl()) || (g && g.c && g.c.heroControls) || null;
-    if (c.ui.mode !== 'play' && !this.forced) return;          // paused, a menu: the mood holds
+    this.called = (g && g.cues && g.cues.mood) || null;          // (what the mission calls: also while a scene or the pass card is up)
+    if (c.ui.mode !== 'play' && !this.forced && !this.called) return;          // paused, a menu: the mood holds
     {
       const st = c.state;
       // foes at hand (fight), or about (a hard ride with foes near is a chase)
@@ -141,7 +147,9 @@ export class Music {
       this.setWanted(heat);
     }
     let want = 'calm';
+    const call = callOf(this.called, now - R.combat <= HOLD.combat);
     if (this.forced) want = this.forced;
+    else if (call) want = call;
     else if (now >= this.quietUntil) for (const k of ORDER) if (now - R[k] <= HOLD[k]) { want = k; break; }
     this.setMood(want);
   }

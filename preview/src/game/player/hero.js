@@ -104,7 +104,7 @@ export class HeroControl {
   hp() { return this.game ? this.game.sys.heroHp : this.localHp; }
   heal(n) { if (this.game) this.game.sys.heroHp = Math.min(100, this.game.sys.heroHp + n); else this.localHp = Math.min(100, this.localHp + n); }
   hurt(n) {
-    if (this.game && this.game.sys.view && this.game.sys.view.on) return;          // (he looks at a far place: nothing touches him, game/lookout.js)
+    if (this.game && ((this.game.sys.view && this.game.sys.view.on) || (this.game.cues && this.game.cues.showing))) return;          // (he looks at a far place, or the mission shows him something: nothing touches him, game/lookout.js, mission_cues.js)
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
     if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)

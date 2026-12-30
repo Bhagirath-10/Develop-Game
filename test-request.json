@@ -1,0 +1,35 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "sound",
+   "file": "test_sound.mjs",
+   "env": {}
+  },
+  {
+   "name": "lookout",
+   "file": "test_lookout.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "small",
+   "file": "test_smallgames.mjs",
+   "env": {}
+  },
+  {
+   "name": "waits",
+   "file": "test_wait_ends.mjs",
+   "env": {}
+  }
+ ]
+}
