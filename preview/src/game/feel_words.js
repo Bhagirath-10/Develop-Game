@@ -8,7 +8,7 @@ export const FW = {
     call: 'Message', call_ride: 'A doota rides beside you', call_from: 'From {who}',
     morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening',
     j_courier: 'Courier run', j_malla: 'Wrestling bout', j_archery: 'Archery contest', j_race: 'Horse race', j_bounty: 'Bandit bounty',
-    jl_courier: 'Run the letter. Beat the time.', jl_malla: 'Fists only. Throw him.', jl_archery: 'Beat the range archer.', jl_race: 'Beat the suta round the post.', jl_bounty: 'Catch Vrika. Alive pays more.',
+    jl_courier: 'Run the letter. Beat the time.', jl_malla: 'Fists only. Throw him.', jl_archery: 'Beat the range archer.', jl_race: 'Ride round the post. Be back first.', jl_bounty: 'Catch Vrika. Alive pays more.',
     wager: 'Bet {n} nishka', record: 'Best', cheer: 'The crowd cheers', nod: 'The watch nods',
   },
   hi: {

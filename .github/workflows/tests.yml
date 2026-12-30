@@ -170,6 +170,7 @@ jobs:
           node test_scene_load.mjs
           node test_scene_faces.mjs
           node test_town_hidden.mjs
+          node test_wide_look.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_hold_left.mjs

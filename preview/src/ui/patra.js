@@ -375,6 +375,8 @@ export class Patra {
     });
     for (const b of this.panel.querySelectorAll('.pt-tab')) b.addEventListener('click', (e) => { e.stopPropagation(); if (!this.fresh()) this.setTab(b.dataset.pt.slice(4)); });
     this.panel.querySelector('.pt-x').addEventListener('click', (e) => { e.stopPropagation(); this.show(false); });
+    // (on a phone the friend's answer stood under the four rows, out of the picture: only "Kshema sends word" was seen)
+    const said = this.panel.querySelector('.pt-reply'); if (said) said.scrollIntoView({ block: 'nearest' });
   }
   moveSel(d) { const n = (this.rowList || []).length; if (!n) return; this.sel = (this.sel + d + n) % n; this.render(); try { audio.ui('move'); } catch { /* */ } const s = this.panel.querySelector('.pt-row.sel'); if (s) s.scrollIntoView({ block: 'nearest' }); }
   activate() { const r = (this.rowList || [])[this.sel]; if (r && !r.off) r.act(); }
