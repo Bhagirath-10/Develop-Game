@@ -1,0 +1,27 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "marker",
+   "file": "test_feel.mjs",
+   "env": {
+    "FEEL_PARTS": "marker,small"
+   }
+  },
+  {
+   "name": "hud8",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud9",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "pad",
+   "file": "test_padpatra.mjs",
+   "env": {}
+  }
+ ]
+}

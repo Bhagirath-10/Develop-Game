@@ -104,8 +104,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.meet",
-            "en": "A message came through the kitchen: the keeper of the king's horses wants to speak to you at the stables.",
-            "hi": "रसोई के रास्ते संदेश आया: राजा के घोड़ों के अध्यक्ष तुमसे अस्तबल पर बात करना चाहते हैं।"
+            "en": "Go to the keeper of the king's horses.",
+            "hi": "राजा के अश्वाध्यक्ष के पास जाओ।"
           },
           "location": "loc_virata_ashvashala",
           "radius_m": 10
@@ -152,8 +152,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.find_old",
-            "en": "Get the stable key from the old keeper by the inner gate.",
-            "hi": "भीतरी द्वार के पास बैठे बूढ़े रखवाले से अस्तबल की चाबी लो।"
+            "en": "Get the stable key from the old keeper.",
+            "hi": "बूढ़े रखवाले से घुड़साल की चाबी लो।"
           },
           "target": "npc_s_old_chamberlain",
           "location": "loc_virata_palace_gate",
@@ -279,8 +279,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.kitchen",
-            "en": "Take a jar of sura from the kitchen stores.",
-            "hi": "रसोई के भंडार से सुरा का एक घड़ा लो।"
+            "en": "Take a jar of wine from the kitchen.",
+            "hi": "रसोई से मदिरा का घड़ा लो।"
           },
           "target": "obj_sura_jar",
           "count": 1,
@@ -292,8 +292,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.kalaka",
-            "en": "Take it to the stable-master Kalaka at the stables, \"from the queen\".",
-            "hi": "उसे अस्तबल पर अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
+            "en": "Take the gift to Kalaka at the stables.",
+            "hi": "उपहार घुड़साल में कालक को दो।"
           },
           "target": "npc_x_stablemaster_kalaka",
           "location": "loc_virata_ashvashala",
@@ -307,8 +307,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.kalaka_talk",
-            "en": "Kalaka is still in mourning for Kichaka, or says so.",
-            "hi": "कालक अब भी कीचक का शोक मना रहा है, या ऐसा कहता है।"
+            "en": "Hear the stable master Kalaka.",
+            "hi": "घुड़साल के मुखिया कालक को सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -357,8 +357,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.unbar",
-            "en": "The last watch of the night. Reach the stable gate unseen.",
-            "hi": "रात का अंतिम पहर। बिना दिखे अस्तबल के फाटक तक पहुँचो।"
+            "en": "Reach the stable gate, unseen.",
+            "hi": "घुड़साल के द्वार तक छिपकर पहुँचो।"
           },
           "location": "loc_virata_ashvashala",
           "radius_m": 3,
@@ -392,8 +392,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_prep_the_stable_gate.o.return_key",
-            "en": "Put the key back on its ring before the keeper wakes.",
-            "hi": "रखवाले के जागने से पहले चाबी वापस छल्ले में लगा दो।"
+            "en": "Put the key back. Do not wake the keeper.",
+            "hi": "चाबी वापस रखो। रखवाले को जगाओ मत।"
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 2,

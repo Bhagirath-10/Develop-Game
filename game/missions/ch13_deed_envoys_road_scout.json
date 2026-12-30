@@ -132,8 +132,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.hear_runner",
-            "en": "A runner from Hastinapura finds the escort at the Upaplavya gate.",
-            "hi": "हस्तिनापुर से एक धावक उपप्लव्य द्वार पर रक्षक दल को ढूँढ़ लेता है।"
+            "en": "Hear the runner at the gate.",
+            "hi": "द्वार पर धावक को सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -203,8 +203,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.ride",
-            "en": "Ride the king's road to the Yamuna ferry below Indraprastha.",
-            "hi": "राजमार्ग से इंद्रप्रस्थ के नीचे यमुना घाट तक घोड़ा चलाओ।"
+            "en": "Ride to the ferry on the Yamuna.",
+            "hi": "यमुना की नाव तक जाओ।"
           },
           "location": "loc_ip_ferry",
           "radius_m": 20,
@@ -219,8 +219,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.clues",
-            "en": "Look over the ferry like a passer-by: find what is new here (3).",
-            "hi": "राहगीर की तरह घाट को देखो: यहाँ जो नया है, उसे खोजो (3)।"
+            "en": "Look round the ferry. Find what is new (3).",
+            "hi": "नाव-घाट देखो। क्या नया है, ढूँढो (3)।"
           },
           "target": "obj_ferry_clue",
           "count": 3,
@@ -295,8 +295,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.creep",
-            "en": "Creep through the tamarisk close enough to hear their camp.",
-            "hi": "झाऊ की झाड़ियों से होकर उनके डेरे के इतने पास रेंगो कि सुन सको।"
+            "en": "Creep near their camp and listen.",
+            "hi": "उनके शिविर के पास छिपकर सुनो।"
           },
           "location": "loc_ferry_watchers_camp",
           "radius_m": 10,
@@ -376,8 +376,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.ride_north",
-            "en": "Ride north along the river to the old reed ford below the Khandava overlook.",
-            "hi": "नदी के किनारे उत्तर में खांडव के ऊँचे टीले के नीचे पुराने सरकंडा घाट तक चलो।"
+            "en": "Ride north to the old river crossing.",
+            "hi": "उत्तर में पुराने घाट तक जाओ।"
           },
           "location": "loc_khandava_reed_ford",
           "radius_m": 15,
@@ -391,8 +391,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.look_ford",
-            "en": "Wade in to the first sandbank and look at the water.",
-            "hi": "पहले रेतीले टापू तक पानी में उतरो और जल को देखो।"
+            "en": "Wade to the sandbank and look.",
+            "hi": "पानी में चलकर रेत तक जाओ और देखो।"
           },
           "location": "loc_khandava_reed_ford",
           "radius_m": 4,
@@ -439,8 +439,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.ride_vrika",
-            "en": "Ride on to Vrikasthala, where the embassy will halt.",
-            "hi": "वृकस्थल चलो, जहाँ दूतमंडल रुकेगा।"
+            "en": "Ride to the village of Vrikasthala.",
+            "hi": "वृकस्थल गाँव तक जाओ।"
           },
           "location": "loc_vrikasthala",
           "radius_m": 20,
@@ -455,8 +455,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.pavilions",
-            "en": "Look at the new rest halls the prince has built by the road.",
-            "hi": "राजकुमार द्वारा सड़क किनारे बनवाए नए विश्राम-भवनों को देखो।"
+            "en": "Go and look at the new rest halls.",
+            "hi": "जाकर नए विश्राम-भवन देखो।"
           },
           "location": "loc_vrikasthala_pavilions",
           "radius_m": 10
@@ -477,8 +477,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_deed_envoys_road_scout.o.plan",
-            "en": "Choose how the escort will bring the embassy across the Yamuna.",
-            "hi": "चुनो कि रक्षक दल दूतमंडल को यमुना के पार कैसे लाएगा।"
+            "en": "Choose how the envoy crosses the river.",
+            "hi": "दूत नदी कैसे पार करे, चुनो।"
           },
           "params": {
             "conversation": "c_plan"

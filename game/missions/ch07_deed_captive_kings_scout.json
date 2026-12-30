@@ -64,7 +64,7 @@
         { "do": "play_dialogue", "conversation": "c_climb" }
       ],
       "objectives": [
-        { "id": "reach_lookout", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.lookout", "en": "Follow Nila up Vaihara hill to the rocks above the city. The hill watch must not see you.", "hi": "नील के पीछे वैहार पहाड़ी पर नगर के ऊपर की चट्टानों तक चढ़ो। पहाड़ी के पहरेदार तुम्हें न देखें।" }, "location": "loc_vaihara_lookout", "radius_m": 6, "params": { "watchers": ["hill_watch"], "cover": ["boulder", "thorn_scrub", "ridge_line"], "detect_meter_s": 2.0, "climb": true, "cut_to_m": 150 } }
+        { "id": "reach_lookout", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.lookout", "en": "Follow Nila up the hill. Stay unseen.", "hi": "नील के पीछे पहाड़ी पर चढ़ो। दिखो मत।" }, "location": "loc_vaihara_lookout", "radius_m": 6, "params": { "watchers": ["hill_watch"], "cover": ["boulder", "thorn_scrub", "ridge_line"], "detect_meter_s": 2.0, "climb": true, "cut_to_m": 150 } }
       ],
       "fail": [
         { "id": "seen_on_hill", "when": { "type": "flag", "flag": "ch07.scout_seen_hill", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.seen_hill", "en": "The hill watch saw strangers on Vaihara. The valley will be on guard for days.", "hi": "पहाड़ी के पहरेदारों ने वैहार पर अजनबियों को देख लिया। घाटी कई दिन चौकस रहेगी।" } }
@@ -79,8 +79,8 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings_scout.focus", "en": "Go to each mark and look down at the city.", "hi": "हर निशान पर जाओ और नीचे नगर को देखो।" } }
       ],
       "objectives": [
-        { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "observe_m": [62, 26, 62, 50], "hold_focus_s": 2, "uses_core": "dhyana" } },
-        { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Find the goat paths down the inner slope (optional, 2).", "hi": "भीतरी ढलान की बकरी वाली पगडंडियाँ खोजो (ऐच्छिक, 2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "from": "loc_vaihara_goat_path" } }
+        { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Look at four places from the hilltop (4).", "hi": "पहाड़ी से चार जगहें देखो (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "observe_m": [62, 26, 62, 50], "hold_focus_s": 2, "uses_core": "dhyana" } },
+        { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Optional: find the goat paths down the hill (2).", "hi": "चाहो तो: पहाड़ी से उतरती पगडंडियाँ ढूँढो (2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "from": "loc_vaihara_goat_path" } }
       ],
       "on_exit": [{ "do": "set_npc_task", "id": "nila", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_survey" }],
       "next": "market"
@@ -95,8 +95,8 @@
         { "do": "spawn_npc", "id": "garland_sellers", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
       ],
       "objectives": [
-        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Keep your eyes down at the gate. Walk in behind Shona as her horse-boy.", "hi": "द्वार पर नज़रें नीची रखो। शोणा के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
-        { "id": "count_watch", "type": "wait", "hud": {"key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland. Wait by the stall and count the gate watch when it changes.", "hi": "एक माला ख़रीदो। दुकान के पास रुको और पहरा बदले तो पहरेदार गिनो।"}, "location": "loc_girivraja_gate", "radius_m": 25, "params": {"after": "follow_shona", "seconds": 18, "counts_into": "gate_watch_known"} }
+        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona. Keep your eyes down.", "hi": "शोण के पीछे अंदर जाओ। नज़र नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true, "cut_to_m": 150 } },
+        { "id": "count_watch", "type": "wait", "hud": {"key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Wait by the garland stall. Count the guards.", "hi": "माला की दुकान पर रुको। पहरेदार गिनो।"}, "location": "loc_girivraja_gate", "radius_m": 25, "params": {"after": "follow_shona", "seconds": 18, "counts_into": "gate_watch_known"} }
       ],
       "next": "prison_wall"
     },
@@ -110,7 +110,7 @@
         { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_prison_cell" }
       ],
       "objectives": [
-        { "id": "reach_grate", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.grate", "en": "At dusk, creep along the pit wall to the prison's air grate.", "hi": "साँझ को अखाड़े की दीवार के सहारे रेंगते हुए कारागार के हवा-झरोखे तक पहुँचो।" }, "location": "loc_prison_grate", "radius_m": 2, "params": { "half_seen_flag": "ch07.scout_half_seen", "watchers": ["jailers"], "cover": ["wall_shadow", "water_jars", "woodpile"], "detect_meter_s": 1.5, "cut_to_m": 150 } },
+        { "id": "reach_grate", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.grate", "en": "Sneak along the wall to the prison window.", "hi": "दीवार के साथ जेल की खिड़की तक छिपकर जाओ।" }, "location": "loc_prison_grate", "radius_m": 2, "params": { "half_seen_flag": "ch07.scout_half_seen", "watchers": ["jailers"], "cover": ["wall_shadow", "water_jars", "woodpile"], "detect_meter_s": 1.5, "cut_to_m": 150 } },
         { "id": "listen", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.listen", "en": "Listen at the grate.", "hi": "झरोखे पर कान लगाओ।" }, "show_blip": false, "params": { "conversation": "c_grate" } }
       ],
       "fail": [
