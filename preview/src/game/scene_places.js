@@ -226,7 +226,7 @@ export const SETS = {
     see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, plain: true },
     state(g) {
       const id = g.runner && g.runner.state !== 'idle' && g.def ? g.def.id : '', st = g.runner && g.runner.ctx && g.runner.ctx.stage ? g.runner.ctx.stage.id : '', ch = (id && g.def.chapter) || g.progress.chapter;
-      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|the_confession)$/.test(st) ? 'frame' : 'built';
+      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|kshema_has_him|the_confession)$/.test(st) ? 'frame' : 'built';
       if (/^ch02_(crowd_guard|karnas_challenge)$/.test(id)) return 'show';
       if (ch <= 1 && !g.flags.get('ch01_raising_the_arena.done')) return null;
       return ch <= 3 ? 'built' : 'old';

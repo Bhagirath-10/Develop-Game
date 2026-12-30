@@ -111,6 +111,9 @@ export const TALLIES = {
   near_counter: { on: 'near', say: 'near' },
   // the men he hired: anyone but those in "best" ({ "flag": "x", "best": ["npc_a", "npc_b"], "roles": ["miner"] })
   hired_flag: { on: 'crew', only: ['choose'] },
+  // the big moments (set_pieces.js): the roof on his rope came down to their heads; the beast in the river had his arm
+  low_flag: { on: 'piece', what: 'low', only: ['defend'] },
+  bite_flag: { on: 'piece', what: 'bite', only: ['escort'] },
 };
 
 const JOLT_MS = 2.5;               // a knock slower than this breaks nothing (a team that sets off, a gate post brushed)
@@ -274,6 +277,7 @@ const FAMILIES = {
   crew: {
     CrewChosen(t, e) { const r = t.rule; if ((!r.roles || r.roles.includes(e.role)) && Array.isArray(r.best) && !r.best.includes(e.npcId)) t.tell('crew', 0); },
   },
+  piece: { SetPiece(t, e) { if (e.what === t.rule.what && e.objectiveId === t.o.def.id) t.tell(e.what, 2); } },
 };
 const EVENTS = [...new Set(Object.values(FAMILIES).flatMap((f) => Object.keys(f).filter((k) => /^[A-Z]/.test(k))))];
 const who = (id) => String(id || '').replace(/^mission:/, '');

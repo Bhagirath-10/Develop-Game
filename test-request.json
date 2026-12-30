@@ -1,0 +1,28 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "fl-look",
+   "file": "test_fight_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "fl-ten",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch09_gates_of_the_rajasuya/brawl",
+    "BALANCE_TRIES": "5"
+   }
+  },
+  {
+   "name": "fl-oil",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_raising_the_arena/oil_fight",
+    "BALANCE_TRIES": "5"
+   }
+  }
+ ]
+}

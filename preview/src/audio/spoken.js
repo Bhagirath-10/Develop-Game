@@ -34,7 +34,8 @@ export class Spoken {
     this.table = t; this.parts = (p && p.parts) || null; this.choose();
   }
   // which language, on or off, how loud (ui.js: the settings)
-  set({ lang, on, volume } = {}) {
+  set({ lang, on, volume, mobile } = {}) {
+    if (mobile !== undefined && mobile !== this.mobile) { this.mobile = mobile; try { window.RathayugaContent.voicesMobile(!!mobile); } catch { /* not in the app, or an older one */ } }
     if (volume !== undefined) { this.volume = volume; this.level(); }
     const was = `${this.lang} ${this.on}`;
     if (lang) this.lang = lang === 'hi' ? 'hi' : 'en';
@@ -70,7 +71,7 @@ export class Spoken {
 
   // MB of this language on the phone and in all; null: not in the app, or all are in
   progress() {
-    try { const P = JSON.parse(window.RathayugaContent.voiceState()).packs.filter((p) => p.id.startsWith(`voice_${this.lang}_`)), mb = (k) => Math.round(P.reduce((s, p) => s + p[k], 0) / 1e6); return P.length && P.some((p) => p.state !== 'ready') ? { got: mb('got'), all: mb('bytes') } : null; } catch { return null; }
+    try { const P = JSON.parse(window.RathayugaContent.voiceState()).packs.filter((p) => p.id.startsWith(`voice_${this.lang}_`)), mb = (k) => Math.round(P.reduce((s, p) => s + p[k], 0) / 1e6); return P.length && P.some((p) => p.state !== 'ready') ? { got: mb('got'), all: mb('bytes'), waits: !this.mobile && !JSON.parse(window.RathayugaContent.voiceState()).online } : null; } catch { return null; }
   }
 
   // ---------------------------------------------------------------- the line
