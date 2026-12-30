@@ -12,6 +12,10 @@
 // the great roads leave the heartland at its gates and go on to the edge of the drawn land.
 import { hash2, clamp, vnoise } from './noise.js';
 import { TILE_RIVERS, TILES, HOLD, REACH } from './tile_rivers.js';
+import { planForms } from './forms.js';
+import { planSea } from './sea.js';
+import { planSites } from './sites.js';
+import { planLooks } from './region_look.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
@@ -369,5 +373,6 @@ export function makeSpec(regions, locs) {
     }
   }
   for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }
+  for (const plan of [planForms, planSea, planSites, planLooks]) plan(spec, regions, locs);          // (the better map, docs/design/27: each in its own file)
   return spec;
 }
