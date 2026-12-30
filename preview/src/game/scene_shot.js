@@ -181,8 +181,8 @@ export function viewFault(g, c, n, nice) {
   for (const x of ['hero', ...g.npcs.values()]) {
     if (x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos))) continue; const p = faceOf(g, x);
     if (seen.some((f) => covers(p, c, f, x === 'hero' && heroSits(g), 0.12))) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} covers it`;
-    // (nearer than half the way and less than 40 degrees beside the line)
-    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * 0.55 && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
+    // (nearer than half the way and less than 40 degrees beside the line; a rider stands a metre higher and has no head there as near as the beast itself)
+    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * (x !== 'hero' && (x.mountObj || x.horse) ? 0.9 : 0.55) && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
   }
   for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
   return null;
