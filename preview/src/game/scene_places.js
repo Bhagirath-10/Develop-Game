@@ -226,7 +226,7 @@ export const SETS = {
     see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, plain: true },
     state(g) {
       const id = g.runner && g.runner.state !== 'idle' && g.def ? g.def.id : '', st = g.runner && g.runner.ctx && g.runner.ctx.stage ? g.runner.ctx.stage.id : '', ch = (id && g.def.chapter) || g.progress.chapter;
-      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|the_confession)$/.test(st) ? 'frame' : 'built';
+      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|kshema_has_him|the_confession)$/.test(st) ? 'frame' : 'built';
       if (/^ch02_(crowd_guard|karnas_challenge)$/.test(id)) return 'show';
       if (ch <= 1 && !g.flags.get('ch01_raising_the_arena.done')) return null;
       return ch <= 3 ? 'built' : 'old';
@@ -512,7 +512,7 @@ export class ScenePlaces {
   yard(p, model) { const q = /cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '') ? this.outside(p) : null; return q ? q.pos : p; }
   // a stage that begins in a room and goes on somewhere else, with nobody speaking first: he looks to the door, not into a corner
   toDoor(id) {
-    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && st.objectives && st.objectives.find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
+    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && c.goalsOf(st).find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
     const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
     for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
   }
