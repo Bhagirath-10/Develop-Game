@@ -1,0 +1,44 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "river_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_teacher_in_the_river:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "arena_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2700",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "arena_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:2",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "first",
+   "file": "test_first_hour.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  }
+ ]
+}

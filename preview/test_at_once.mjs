@@ -13,6 +13,7 @@ const rule = (x) => x.o.type === 'go_to' && !ACTION.test((x.o.hud || {}).en || '
 // real exceptions, each with its reason
 const page = 'the page changes the hero itself, he has nothing to do';
 const FINE = {
+  'ch01_raising_the_arena/kshema_has_him/to_kshema': 'only after a lost chase: he is far behind the man, whom Kshema holds at the end of the lane',
   'ch04_deed_the_tunnel/the_fire/switch_back': page, 'ch04_deed_tunnel_scout/choose_way/switch_back': page, 'ch08_the_treasure_home/switch_back/switch_sainik': page,
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch13_the_plot_in_the_hall/the_screen/listen_door': 'the prince is at the place, he is 8 to 30 m behind him (min_m, max_m of the goal before) and has to come past the doorkeeper to within 3 m',
@@ -41,7 +42,6 @@ const FEET = {
   ...named(near, `ch07_gifts_for_the_hall/the_wonders/see_floor ch11_the_womens_carts/camp/find_women ch12_the_spies_return/the_relay/greet_spies ch16_the_sunken_wheel/take_home/lift side_job_gate_steward/jar/lift`),
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch01_iron_for_the_smith/load_iron/load_bars': 'he comes with the cart, 15 m off, and the bars lie round the boat',
-  'ch01_raising_the_arena/raise_pavilion/grab_ropes': 'the post slips: the rope is beside him, the work is to hold it',
   'ch04_words_in_a_strange_tongue/find_kanaka/spot': 'the work is to know him among the sellers of the crowd, in 55 s',
   'ch12_deed_herds_scout/count/sentries': 'seen from the ridge, not walked to',
   'ch12_deed_herds_scout/count/pen': 'seen from the ridge, not walked to',
