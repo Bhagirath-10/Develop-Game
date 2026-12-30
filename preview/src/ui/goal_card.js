@@ -24,6 +24,7 @@ import { glow } from './glow.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
+const START_M = 80;                       // from here on the next mission's ring is to be seen: 'Stand in the gold ring'
 const IDLE_S = 40, CARD_S = 9, START_S = 8, HOW_S = 9, LEARNT = 2, NEAR_M = 6, TURN_S = 0.55;
 // the button of a way of doing it, on a keyboard and on a controller; its word and its sign on the touch screen
 const KEYS = { talk: ['E', 'Y'], start: ['E', 'Y'], travel: ['E', 'Y'], crouch: ['C', 'R3'], attack: ['X', 'X'], block: ['Q', 'LB'], dodge: ['Space', 'B'], draw: ['Mouse', 'RT'], faster: ['W', 'A'], whistle: ['H', '↑'] };
@@ -57,7 +58,7 @@ body.one-text #game-ui :is(.g-next.gg.on, .gg-how), body:has(.nx:not(.out)) #gam
 /* how it is done, one line under a new goal; it gives way to the mission's own hint, a warning and the archery panel */
 .gg-how { display: none; padding: 4px 12px; border-radius: var(--hud-r, 8px); background: rgba(14, 11, 8, 0.78); color: #f6eedd; font-size: var(--hud-fs, 14px); line-height: 1.45; text-align: center; }
 .gg-how.on { display: block; animation: gfade 0.3s; }
-#game-ui .g-top:has(> .g-hint.on, > .g-warning.on, > .g-archery.on) > .gg-how, #game-ui .g-top:has(> .g-toast > *) > .gg-how { display: none; }
+#game-ui .g-top:has(> .g-hint.on, > .g-warning.on, > .g-archery.on) > .gg-how, #game-ui .g-top:has(> .g-toast > *) > .gg-how, body:has(.g-jobcard.on) #game-ui .g-top > .gg-how { display: none; }
 .gg-k { display: inline-flex; align-items: center; gap: 4px; vertical-align: -3px; padding: 0 7px 0 5px; margin: 0 1px; height: 20px; border-radius: 10px; background: #e3ad4a; color: #1b140d; font-weight: 700; font-size: 0.94em; line-height: 20px; white-space: nowrap; }
 .gg-k svg { width: 15px !important; height: 15px !important; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* the goal is done */
@@ -149,9 +150,10 @@ export class GoalCard {
   way(n, at) {
     const g = this.g, h = this.h, mt = h.mount, tr = g.travelNow && n.kind === 'next' && g.hud.lastPrompt && g.hud.lastPrompt.startsWith(g.hud.t('travel'));
     const s = { m: at ? at.m : null, riding: !!mt.riding, driving: !!mt.driving || !!(g.sys && g.sys.vehicle), horse: !!mt.horse || !!g.flags.get('ch01.horse_taken'), bow: h.weapons.current === 'bow', open: !!(g.sys && g.sys.mg && !g.sys.mgHidden), fight: h.melee.foes().length > 0 };
-    if (n.kind === 'next') return tr ? 'travel' : s.m > 220 && s.horse && !s.riding && !s.driving ? 'ride' : 'start';
-    if (n.kind === 'mark') return s.m > 220 && s.horse && !s.riding && !s.driving ? 'ride' : s.driving ? 'drive_to' : s.riding ? 'ride_to' : 'walk';
-    if (n.kind === 'job') return at ? (s.driving ? 'drive_to' : 'walk') : null;
+    const there = s.driving ? 'drive_to' : s.riding ? 'ride_to' : s.m > 220 && s.horse ? 'ride' : 'walk';          // (how he gets to a place)
+    if (n.kind === 'next') return tr ? 'travel' : s.m > START_M ? there : 'start';          // (the ring and its button are words for when he sees it)
+    if (n.kind === 'mark') return there;
+    if (n.kind === 'job') return at ? (there === 'ride' ? 'walk' : there) : null;
     return howOf(n.d, s);
   }
   keyWord(k) {
