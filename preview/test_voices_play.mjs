@@ -99,8 +99,14 @@ try {
   // the town: somebody in the street says a line over his head
   const b = await E(() => { const h = window.__preview.hero._h, g = window.__preview.game._game, n = [...g.npcs.values()].find((x) => !x.gone && x.obj) ; if (!n) return null; const a = h.actorFor('mission', n), s = window.__preview.audio.voice; n.pos.copy(h.state.pos).sub(g.root.position); n.pos.x += 3; const secs = s.bubble(a, 'Namaskara. Be well.'); return { secs, now: s.now && { voice: s.now.info.voice, bubble: !!s.now.info.bubble, at: !!s.now.at } }; });
   check('a line over somebody\'s head has a voice of the street, from there', b && b.now && b.now.bubble && b.now.at && /^(man|woman)/.test(b.now.voice), b);
-  // the settings: two rows in simple words
-  await E(() => { window.__preview.ui.open ? window.__preview.ui.open('settings') : null; });
+  // the app fetches the chosen language only; the settings say in simple words what there is
+  await E(() => { window.__asked = []; const P = (id, got, bytes, state) => ({ id, got, bytes, state }); window.RathayugaContent = { state: () => '{"online":true,"packs":[]}', voices: (l) => window.__asked.push(l), voiceState: () => JSON.stringify({ online: true, packs: [P('voice_en_1', 20e6, 20e6, 'ready'), P('voice_en_2', 5e6, 12e6, 'downloading'), P('voice_hi_1', 0, 20e6, 'waiting')] }) };
+    const u = window.__preview.ui.profiles; u.setSetting('language', 'hi'); });
+  await until('the app is told the language', async () => (await E(() => window.__asked.length)) > 0, 10); await E(() => window.__preview.ui.profiles.setSetting('language', 'en')); await until('and the next', async () => (await E(() => window.__asked.length)) > 1, 10); await E(() => window.__preview.ui.profiles.setSetting('voices', false)); await sleep(200);
+  const told = await E(() => window.__asked.slice()); check('the app is asked for the chosen language only, and for none when the voices are off', JSON.stringify(told) === '["hi","en",""]', told); await E(() => window.__preview.ui.profiles.setSetting('voices', true));
+  await E(() => window.__preview.ui.pause('settings')); await sleep(600);
+  const S = await E(() => { const r = document.querySelector('[data-ui="set_voices"]'), q = document.querySelector('[data-ui="set_voice_volume"]'); if (!r || !q) return null; r.scrollIntoView({ block: 'center' }); r.focus(); return { a: r.innerText.trim(), b: q.innerText.trim(), note: document.querySelector('.set-note').textContent }; });
+  await sleep(300); await shot('3_settings'); check('two rows in the settings, and how much is on the phone', S && /^Voices/.test(S.a) && /^Voice volume/.test(S.b) && /25 of 32 MB/.test(S.note), S);
   check('no errors in the page', report.errors.length === 0, report.errors.slice(0, 5)); report.last = await V();
 } catch (e) { check('the test ran to its end', false, String(e && e.stack || e).slice(0, 600)); }
 report.asked = asked.length; fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); await browser.close(); server.close();

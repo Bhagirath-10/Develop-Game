@@ -409,8 +409,8 @@ class Ui {
       ['hold_to_toggle', 'toggle', null, null, null, null, 's_taps_note'],
       ['group', 's_group_sound'],
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
-      ['voices', 'toggle', null, null, null, null, 's_voices_note'],
-      ['voice_volume', 'slider', 0, 100, 5, '%', 's_voices_note'],
+      ['voices', 'toggle', null, null, null, null, () => this.voicesNote()],
+      ['voice_volume', 'slider', 0, 100, 5, '%', () => this.voicesNote()],
       ['music', 'toggle'],
       ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
@@ -420,6 +420,8 @@ class Ui {
       ['report', 'button', 'rp_open'],
     ];
   }
+  // (how much of the voices of his language is on the phone)
+  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) : ''); }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
     master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',

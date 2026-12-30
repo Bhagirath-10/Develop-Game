@@ -13,7 +13,7 @@ import { lineKey, saidSeconds, spokenPages, spokenText, voiceOf } from './spoken
 
 const GAP_S = 0.35;                       // a breath between two lines
 const LOAD_S = 1.2;                       // so much longer the line stands for a file that is still being read: later than that the talk goes on without it
-const JAW = 0.16;                         // how far the mouth opens at a loud sound (radians)
+const JAW = 0.055;                        // how far the mouth opens at a loud sound (radians): looked at close by; from 0.08 on the inside, which has the colour of the skin, shows
 const KEEP = 24;                          // so many decoded recordings are kept (a line of 5 s is about 1 MB)
 const _v = new THREE.Vector3();
 
@@ -66,6 +66,11 @@ export class Spoken {
     }
     clearTimeout(this.timer);
     if (mine.some((p) => !this.have.has(p.id)) && (packs || !this.tries || this.tries < 3)) { this.tries = (this.tries || 0) + 1; this.timer = setTimeout(() => this.look(), packs ? 3000 : 500); }
+  }
+
+  // MB of this language on the phone and in all; null: not in the app, or all are in
+  progress() {
+    try { const P = JSON.parse(window.RathayugaContent.voiceState()).packs.filter((p) => p.id.startsWith(`voice_${this.lang}_`)), mb = (k) => Math.round(P.reduce((s, p) => s + p[k], 0) / 1e6); return P.length && P.some((p) => p.state !== 'ready') ? { got: mb('got'), all: mb('bytes') } : null; } catch { return null; }
   }
 
   // ---------------------------------------------------------------- the line
