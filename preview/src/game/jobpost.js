@@ -90,7 +90,7 @@ body.ui-on .jp { visibility: hidden; }
 .jp-btn:hover, .jp-btn:active { color: #fff; border-color: #f3d08a; }
 .jp-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
 @media (max-height: 500px) { .jp { top: 40px; transform: translate(-50%, 0); width: min(440px, 54vw); padding: 6px 9px 6px; } .jp header { padding-bottom: 4px; } .jp-list { gap: 4px; } .jp-o { min-height: 44px; padding: 2px 10px; }
-  .jp-o b { font-size: 14px; } .jp-o em { flex-direction: row; gap: 6px; } .jp-tok { padding-bottom: 4px; } .jp-btn { min-height: 34px; padding: 4px 12px; } .jp-foot { padding-top: 4px; } }
+  .jp-o b { font-size: 14px; } .jp-o em { flex-direction: row; gap: 6px; } .jp-tok { padding-bottom: 4px; gap: 2px 7px; } .jp-tok em, .jp-tok span { font-size: 11px; gap: 3px; } .jp-tok .jp-h { width: 16px; height: 16px; font-size: 10px; } .jp-btn { min-height: 34px; padding: 4px 12px; } .jp-foot { padding-top: 4px; } }
 `;
 
 export class JobPost {
