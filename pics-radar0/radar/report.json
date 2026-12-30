@@ -1,0 +1,499 @@
+{
+ "started": "2026-12-30T19:35:44.310Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the radar",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the mini-map canvas is round",
+     "ok": true
+    },
+    {
+     "name": "the north mark sits on the rim where north is (pixels)",
+     "ok": true,
+     "detail": {
+      "darkN0": 574,
+      "darkN0opp": 0
+     }
+    },
+    {
+     "name": "the north mark moves round the rim as the camera turns (pixels)",
+     "ok": true,
+     "detail": {
+      "darkE": 574,
+      "darkEatOldN": 94,
+      "hN": 0,
+      "hE": 1.5707963267948966
+     }
+    },
+    {
+     "name": "the mini-map picture changes as it turns",
+     "ok": true,
+     "detail": {
+      "pic0": 238766,
+      "pic1": 254550
+     }
+    },
+    {
+     "name": "a way mark found behind walls",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the route was found on the walk grid",
+     "ok": true,
+     "detail": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 353.5000000005821,
+      "built": 1,
+      "buildMs": 344.2000000005937,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.6000000000349246,
+      "grids": 1
+     }
+    },
+    {
+     "name": "the route is no shorter than the straight line",
+     "ok": true,
+     "detail": {
+      "routeM": 262,
+      "straightM": 220
+     }
+    },
+    {
+     "name": "the route bends round the walls",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "no route leg goes through a collider (1 and 1.6 m over the ground)",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "no route point is inside a building",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "the route ends at the way mark",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the gold GPS line is drawn on the mini-map",
+     "ok": true,
+     "detail": 1356
+    },
+    {
+     "name": "the new route starts at the hero",
+     "ok": true,
+     "detail": {
+      "start": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      },
+      "hero": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      }
+     }
+    },
+    {
+     "name": "the route changed with the hero",
+     "ok": true,
+     "detail": {
+      "routeM": 237,
+      "straightM": 195
+     }
+    },
+    {
+     "name": "a re-plan is cheap (ms)",
+     "ok": true,
+     "detail": {
+      "planMs": 1,
+      "expanded": 491
+     }
+    },
+    {
+     "name": "the radar sees the wanted level",
+     "ok": true,
+     "detail": {
+      "x": 8.679935732860168,
+      "y": 9.308832307906016,
+      "r": 0.07,
+      "level": 2
+     }
+    },
+    {
+     "name": "the search circle is drawn (its red or saffron rim)",
+     "ok": true,
+     "detail": {
+      "hot0": 0,
+      "hot1": 3090,
+      "hot2": 3090
+     }
+    },
+    {
+     "name": "no circle once the hero is not wanted",
+     "ok": true
+    },
+    {
+     "name": "zoomed out at speed",
+     "ok": true,
+     "detail": {
+      "R0": 210,
+      "R": 430,
+      "speed": 21
+     }
+    },
+    {
+     "name": "the pause map draws the GPS line",
+     "ok": true,
+     "detail": 279
+    },
+    {
+     "name": "no route without a way mark or objective",
+     "ok": true
+    },
+    {
+     "name": "the radar draws in little time (ms a draw, average)",
+     "ok": true,
+     "detail": {
+      "avg": 1,
+      "max": 10.9,
+      "buildMs": 344
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/radar/desktop_route.png",
+     "note": "a way mark behind the town walls: the gold GPS line"
+    },
+    {
+     "file": "out/radar/desktop_route_minimap.png",
+     "note": "a way mark behind the town walls: the gold GPS line (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/desktop_heat.png",
+     "note": "wanted: the watch's search circle, red and saffron"
+    },
+    {
+     "file": "out/radar/desktop_heat_minimap.png",
+     "note": "wanted: the watch's search circle, red and saffron (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/desktop_map.png",
+     "note": "the pause map with the route"
+    }
+   ],
+   "perf": {
+    "firstPlan": {
+     "planMs": 353.5000000005821,
+     "nav": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 353.5000000005821,
+      "built": 1,
+      "buildMs": 344.2000000005937,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.6000000000349246,
+      "grids": 1
+     }
+    },
+    "replan": {
+     "planMs": 1.3000000000465661,
+     "expanded": 491
+    },
+    "drawMs": 0.998,
+    "drawMax": 10.9,
+    "nav": {
+     "plans": 10,
+     "expanded": 500,
+     "lastMs": 0.5999999999767169,
+     "built": 1,
+     "buildMs": 344.2000000005937,
+     "fails": 0,
+     "dressed": 1,
+     "dressMs": 0.6000000000349246,
+     "grids": 1
+    }
+   }
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the radar",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the mini-map canvas is round",
+     "ok": true
+    },
+    {
+     "name": "the north mark sits on the rim where north is (pixels)",
+     "ok": true,
+     "detail": {
+      "darkN0": 574,
+      "darkN0opp": 0
+     }
+    },
+    {
+     "name": "the north mark moves round the rim as the camera turns (pixels)",
+     "ok": true,
+     "detail": {
+      "darkE": 574,
+      "darkEatOldN": 94,
+      "hN": 0,
+      "hE": 1.5707963267948966
+     }
+    },
+    {
+     "name": "the mini-map picture changes as it turns",
+     "ok": true,
+     "detail": {
+      "pic0": 238418,
+      "pic1": 254818
+     }
+    },
+    {
+     "name": "a way mark found behind walls",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the route was found on the walk grid",
+     "ok": true,
+     "detail": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 423.4999999993015,
+      "built": 1,
+      "buildMs": 416.89999999967404,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.7000000001862645,
+      "grids": 1
+     }
+    },
+    {
+     "name": "the route is no shorter than the straight line",
+     "ok": true,
+     "detail": {
+      "routeM": 262,
+      "straightM": 220
+     }
+    },
+    {
+     "name": "the route bends round the walls",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "no route leg goes through a collider (1 and 1.6 m over the ground)",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "no route point is inside a building",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "the route ends at the way mark",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the gold GPS line is drawn on the mini-map",
+     "ok": true,
+     "detail": 1356
+    },
+    {
+     "name": "the new route starts at the hero",
+     "ok": true,
+     "detail": {
+      "start": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      },
+      "hero": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      }
+     }
+    },
+    {
+     "name": "the route changed with the hero",
+     "ok": true,
+     "detail": {
+      "routeM": 237,
+      "straightM": 195
+     }
+    },
+    {
+     "name": "a re-plan is cheap (ms)",
+     "ok": true,
+     "detail": {
+      "planMs": 6,
+      "expanded": 491
+     }
+    },
+    {
+     "name": "the radar sees the wanted level",
+     "ok": true,
+     "detail": {
+      "x": 8.679935732860168,
+      "y": 9.308754400455843,
+      "r": 0.07,
+      "level": 2
+     }
+    },
+    {
+     "name": "the search circle is drawn (its red or saffron rim)",
+     "ok": true,
+     "detail": {
+      "hot0": 0,
+      "hot1": 3330,
+      "hot2": 3087
+     }
+    },
+    {
+     "name": "no circle once the hero is not wanted",
+     "ok": true
+    },
+    {
+     "name": "zoomed out at speed",
+     "ok": true,
+     "detail": {
+      "R0": 210,
+      "R": 430,
+      "speed": 32
+     }
+    },
+    {
+     "name": "the pause map draws the GPS line",
+     "ok": true,
+     "detail": 2292
+    },
+    {
+     "name": "no route without a way mark or objective",
+     "ok": true
+    },
+    {
+     "name": "the radar draws in little time (ms a draw, average)",
+     "ok": true,
+     "detail": {
+      "avg": 2.1,
+      "max": 14.5,
+      "buildMs": 474
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/radar/phone_route.png",
+     "note": "a way mark behind the town walls: the gold GPS line"
+    },
+    {
+     "file": "out/radar/phone_route_minimap.png",
+     "note": "a way mark behind the town walls: the gold GPS line (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_heat.png",
+     "note": "wanted: the watch's search circle, red and saffron"
+    },
+    {
+     "file": "out/radar/phone_heat_minimap.png",
+     "note": "wanted: the watch's search circle, red and saffron (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_map.png",
+     "note": "the pause map with the route"
+    }
+   ],
+   "perf": {
+    "firstPlan": {
+     "planMs": 423.4999999993015,
+     "nav": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 423.4999999993015,
+      "built": 1,
+      "buildMs": 416.89999999967404,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.7000000001862645,
+      "grids": 1
+     }
+    },
+    "replan": {
+     "planMs": 5.5,
+     "expanded": 491
+    },
+    "drawMs": 2.095,
+    "drawMax": 14.5,
+    "nav": {
+     "plans": 8,
+     "expanded": 500,
+     "lastMs": 0.8999999999068677,
+     "built": 2,
+     "buildMs": 473.6999999997206,
+     "fails": 0,
+     "dressed": 1,
+     "dressMs": 0.7000000001862645,
+     "grids": 4
+    }
+   }
+  }
+ },
+ "passes": 48,
+ "failed": false
+}
