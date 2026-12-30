@@ -166,8 +166,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.bandages",
-            "en": "And the clean cloth for binding (2).",
-            "hi": "और बाँधने के लिए साफ़ कपड़ा भी (2)।"
+            "en": "Take the clean cloth for bandages (2).",
+            "hi": "पट्टियों के लिए साफ़ कपड़ा लो (2)।"
           },
           "target": "item_bandage",
           "location": "loc_palace_store_room",
@@ -249,7 +249,7 @@
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.water_skin",
             "en": "Optional: fill a water skin for the wounded.",
-            "hi": "वैकल्पिक: घायलों के लिए मशक भरो।"
+            "hi": "चाहो तो: घायलों के लिए मशक भरो।"
           },
           "target": "item_water_skin",
           "location": "loc_kaurava_healers",
@@ -376,8 +376,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.lead_surgeons",
-            "en": "Lead the surgeons across the field to where the grandsire lies.",
-            "hi": "वैद्यों को रणभूमि के पार वहाँ ले चलो जहाँ पितामह लेटे हैं।"
+            "en": "Lead the healers across the field to Bhishma.",
+            "hi": "वैद्यों को मैदान पार भीष्म तक ले जाओ।"
           },
           "target": "npc_x_arrow_surgeon",
           "location": "loc_bed_of_arrows",
@@ -391,8 +391,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.refused",
-            "en": "Stand back while the surgeons kneel at the bed of arrows.",
-            "hi": "पीछे खड़ी रहो, जब वैद्य बाणों की शय्या के पास घुटने टेकते हैं।"
+            "en": "Watch the healers at the bed of arrows.",
+            "hi": "शर-शय्या पर वैद्यों को देखो।"
           },
           "show_blip": false,
           "params": {
@@ -444,8 +444,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.the_gold",
-            "en": "The prince's steward puts the surgeons' gold into your hands.",
-            "hi": "राजकुमार का कारिंदा वैद्यों का सोना तुम्हारे हाथों में रख देता है।"
+            "en": "You hold the healers' gold. Choose what to do.",
+            "hi": "वैद्यों का सोना तुम्हारे पास है। चुनो।"
           },
           "target": "npc_x_prince_steward",
           "params": {
@@ -489,8 +489,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_healers_for_the_grandsire.o.give_salves",
-            "en": "Give the king's salves to the healers of the common soldiers.",
-            "hi": "राजा के लेप साधारण सैनिकों के वैद्यों को दो।"
+            "en": "Give the salves to the soldiers' healers.",
+            "hi": "लेप सैनिकों के वैद्यों को दो।"
           },
           "target": "item_herb_paste",
           "location": "loc_kaurava_healers",
