@@ -1,0 +1,69 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "hud",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "nightm",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission"
+   }
+  },
+  {
+   "name": "econ",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "mf1",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls",
+   "file": "test_controls.mjs",
+   "env": {}
+  },
+  {
+   "name": "worldp",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "phone"
+   }
+  },
+  {
+   "name": "honest",
+   "file": "test_roam31.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  }
+ ]
+}

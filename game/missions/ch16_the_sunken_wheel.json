@@ -146,8 +146,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.position",
-            "en": "Take the reserve chariot to the edge of the ground where the armies are standing back.",
-            "hi": "सुरक्षित रथ को उस मैदान के किनारे ले जाओ जहाँ सेनाएँ पीछे खड़ी हैं।"
+            "en": "Drive the spare chariot to the field's edge.",
+            "hi": "अतिरिक्त रथ मैदान के किनारे ले जाओ।"
           },
           "location": "loc_karna_arjuna_ground",
           "radius_m": 40,
@@ -160,8 +160,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.stay",
-            "en": "Stay at the edge, out of the line of fire, ready.",
-            "hi": "किनारे पर रहो, बाणों की रेखा से बाहर, तैयार।"
+            "en": "Stay here, away from the arrows.",
+            "hi": "यहीं रहो, बाणों से दूर।"
           },
           "location": "loc_karna_arjuna_ground",
           "radius_m": 40,
@@ -176,8 +176,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.signal",
-            "en": "Karna raises his hand: run in with the arrow bundle and out again.",
-            "hi": "कर्ण हाथ उठाते हैं: गट्ठर लेकर भीतर दौड़ो और फिर बाहर।"
+            "en": "Run to Karna with arrows. Then run back!",
+            "hi": "बाण लेकर कर्ण तक दौड़ो। फिर लौटो!"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_last_duel_karna",
@@ -194,7 +194,7 @@
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.second",
             "en": "Optional: run in a second bundle.",
-            "hi": "वैकल्पिक: दूसरा गट्ठर भी पहुँचाओ।"
+            "hi": "चाहो तो: दूसरा गट्ठर भी पहुँचाओ।"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_last_duel_karna",
@@ -279,8 +279,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.race_in",
-            "en": "Karna's wheel is sinking! Drive the reserve chariot to him through the arrows!",
-            "hi": "कर्ण का पहिया धँस रहा है! बाणों के बीच से सुरक्षित रथ उन तक ले चलो!"
+            "en": "Karna's wheel is stuck. Drive to him!",
+            "hi": "कर्ण का पहिया धँस गया। उन तक रथ ले जाओ!"
           },
           "location": "loc_sunken_wheel_ground",
           "radius_m": 20,
@@ -394,8 +394,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.claim",
-            "en": "Pandava footmen block the way. Drive towards the Kaurava line at a walk.",
-            "hi": "पांडव पैदल सैनिक रास्ता रोकते हैं। कौरव पंक्ति की ओर धीरे-धीरे चलो।"
+            "en": "Drive slowly back to the Kaurava line.",
+            "hi": "धीरे-धीरे कौरव पंक्ति तक रथ लौटाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 30,
@@ -455,8 +455,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.sainik",
-            "en": "The Sainik's patti walks beside you to the Kaurava line.",
-            "hi": "सैनिक की पत्ति तुम्हारे साथ कौरव पंक्ति तक चलती है।"
+            "en": "Drive with the soldiers to the Kaurava line.",
+            "hi": "सैनिकों के साथ कौरव पंक्ति तक चलो।"
           },
           "target": "npc_p_sainik",
           "location": "loc_field_kaurava_front",
@@ -499,8 +499,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.sainik",
-            "en": "The Sainik's patti forms shields around your chariot to the Kaurava line.",
-            "hi": "सैनिक की पत्ति तुम्हारे रथ के चारों ओर ढालें बनाकर कौरव पंक्ति तक ले जाती है।"
+            "en": "Drive with the soldiers to the Kaurava line.",
+            "hi": "सैनिकों के साथ कौरव पंक्ति तक चलो।"
           },
           "target": "npc_p_sainik",
           "location": "loc_field_kaurava_front",
