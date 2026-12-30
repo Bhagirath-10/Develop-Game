@@ -1,0 +1,29 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "nightm",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission"
+   }
+  },
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "rules,look,hearth,land"
+   }
+  },
+  {
+   "name": "facelight",
+   "file": "test_face_light.mjs",
+   "env": {}
+  },
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  }
+ ]
+}

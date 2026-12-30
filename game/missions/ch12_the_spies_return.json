@@ -133,8 +133,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_the_spies_return.o.fix_axle",
-            "en": "The axle pin is loose. Fix it before the road.",
-            "hi": "धुरे की कील ढीली है। राह से पहले ठीक करो।"
+            "en": "Fix the chariot's loose pin.",
+            "hi": "रथ की ढीली कील ठीक करो।"
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",

@@ -144,8 +144,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.rules",
-            "en": "The heralds cry the rules of the war through the camp.",
-            "hi": "दूत शिविर में युद्ध के नियमों की घोषणा करते हैं।"
+            "en": "Hear the rules of the war.",
+            "hi": "युद्ध के नियम सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -185,8 +185,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.take_slot",
-            "en": "Take your patti's place in the left prong of the Vajra.",
-            "hi": "वज्र की बाईं नोक में अपनी पत्ति का स्थान लो।"
+            "en": "Take your place on the left side.",
+            "hi": "बाईं ओर अपनी जगह लो।"
           },
           "location": "loc_vajra_slot_p",
           "radius_m": 8,
@@ -257,8 +257,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.hold",
-            "en": "Arjuna's chariot has driven out between the two armies, and stopped. Hold your place.",
-            "hi": "अर्जुन का रथ दोनों सेनाओं के बीच चला गया है, और रुक गया है। अपना स्थान थामे रहो।"
+            "en": "Stay in your place. Arjuna has stopped.",
+            "hi": "अपनी जगह रहो। अर्जुन रुक गए हैं।"
           },
           "params": {
             "seconds": 30,
@@ -324,8 +324,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.watch_walk",
-            "en": "Yudhishthira has taken off his armour and is walking towards the Kaurava army.",
-            "hi": "युधिष्ठिर ने अपना कवच उतार दिया है और कौरव सेना की ओर चल रहे हैं।"
+            "en": "Watch Yudhishthira walk to the Kaurava army.",
+            "hi": "युधिष्ठिर को कौरव सेना की ओर जाते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -416,8 +416,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.advance",
-            "en": "The conch! The Vajra goes forward. Break the foot soldiers in front of your prong (10).",
-            "hi": "शंख! वज्र आगे बढ़ता है। अपनी नोक के सामने के पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Beat the foot soldiers in front of you (10).",
+            "hi": "सामने के पैदल सैनिकों को हराओ (10)।"
           },
           "target": "obj_enemy_foot",
           "count": 10,
@@ -434,8 +434,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.keep_slot",
-            "en": "Stay with your prong. Last comes their standard-bearer: bring him down.",
-            "hi": "अपनी नोक के साथ रहो। अंत में उनका ध्वजवाहक आता है: उसे गिराओ।"
+            "en": "Stay with your men. Beat the flag bearer.",
+            "hi": "अपने सैनिकों के साथ रहो। ध्वजवाहक को हराओ।"
           },
           "location": "loc_vajra_slot_p",
           "radius_m": 40,
@@ -452,7 +452,7 @@
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.standard",
             "en": "Optional: bring down their standard-bearer.",
-            "hi": "वैकल्पिक: उनके ध्वजवाहक को गिराओ।"
+            "hi": "चाहो तो: उनके ध्वजवाहक को गिराओ।"
           },
           "target": "obj_kuru_standard",
           "count": 1,
@@ -634,8 +634,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.breach_foes",
-            "en": "Hold the left prong: stop the Madra spearmen (4).",
-            "hi": "बाईं नोक थामो: मद्र के भालाधारियों को रोको (4)।"
+            "en": "Stop the spearmen on the left (4).",
+            "hi": "बाईं ओर भाले वालों को रोको (4)।"
           },
           "target": "obj_madra_foot",
           "count": 4
@@ -645,8 +645,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.breach_hold",
-            "en": "Hold the left prong. Do not give way.",
-            "hi": "बाईं नोक थामो। पीछे मत हटो।"
+            "en": "Hold the left side. Do not step back.",
+            "hi": "बाईं ओर डटे रहो। पीछे मत हटो।"
           },
           "location": "loc_vajra_slot_p",
           "radius_m": 30,
@@ -782,8 +782,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.prince",
-            "en": "Uttara of Matsya has fallen near your prong. Carry the prince's body out of the chariot lane before it is trampled.",
-            "hi": "मत्स्य के उत्तर तुम्हारी नोक के पास गिरे हैं। राजकुमार के शरीर को कुचले जाने से पहले रथ-मार्ग से बाहर ले चलो।"
+            "en": "Carry the prince's body off the field.",
+            "hi": "राजकुमार का शव मैदान से बाहर ले जाओ।"
           },
           "target": "obj_stretcher",
           "location": "loc_vajra_slot_p",
@@ -871,8 +871,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_first_morning_p.o.wounded",
-            "en": "Both sides carry their wounded now. Lift your man. Carry him to the camp.",
-            "hi": "अब दोनों ओर के लोग अपने घायल उठा रहे हैं। अपने साथी को उठाओ। उसे शिविर तक ले चलो।"
+            "en": "Carry the wounded man to the camp.",
+            "hi": "घायल को शिविर तक ले जाओ।"
           },
           "target": "obj_wounded",
           "count": 1,
