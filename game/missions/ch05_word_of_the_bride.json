@@ -327,8 +327,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.to_cart",
-            "en": "Vidura's cart is at the steps. Go when the guards turn away!",
-            "hi": "विदुर की गाड़ी घाट पर है। पहरेदार हटें तब जाओ!"
+            "en": "Reach Vidura's cart when the guards turn away!",
+            "hi": "पहरेदार मुड़ें तो विदुर की गाड़ी तक पहुँचो!"
           },
           "target": "obj_vidura_cart",
           "location": "loc_kampilya_steps",
@@ -363,7 +363,7 @@
         {
           "id": "shake_them",
           "type": "go_to",
-          "hud": { "key": "m.ch05w.o.shake", "en": "They saw you! Do not fight. Run to the ferry!", "hi": "उन्होंने देख लिया! लड़ो मत। नाव घाट तक भागो!" },
+          "hud": { "key": "m.ch05w.o.shake", "en": "They saw you! Run to the ferry!", "hi": "उन्होंने देख लिया! नाव तक दौड़ो!" },
           "location": "loc_kampilya_ferry",
           "radius_m": 15
         }
@@ -410,8 +410,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.palace_gate",
-            "en": "Days later: walk in through the palace gate of Hastinapura.",
-            "hi": "कुछ दिन बाद: हस्तिनापुर के राजद्वार से भीतर जाओ।"
+            "en": "Go through the palace gate of Hastinapura.",
+            "hi": "हस्तिनापुर के राजद्वार से अंदर जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 6,

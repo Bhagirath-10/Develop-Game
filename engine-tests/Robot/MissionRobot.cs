@@ -960,7 +960,7 @@ namespace Rathayuga.Tests.Robot
                 }
                 if (ents.Count > 0)
                 {
-                    _run.Note("defeat " + d.Id + ": count " + Math.Max(1, d.Count) + " is more than the " + ents.Count +
+                    _run.Note("defeat " + d.Id + ": count " + DefeatObjective.CountOf(d) + " is more than the " + ents.Count +
                               " spawned '" + d.Target + "'; robot assumed the world sends more of them");
                 }
                 else if (d.Target != null && !d.Target.StartsWith("npc_", StringComparison.Ordinal))
