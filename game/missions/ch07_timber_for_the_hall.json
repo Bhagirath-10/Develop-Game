@@ -128,7 +128,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.brake", "en": "On the steep track, hold back the oxen. Too fast and the cart runs away; every hard jolt cracks a stone.", "hi": "खड़ी ढलान पर बैलों को थामे रखो। तेज़ी से गाड़ी बेकाबू होगी; हर झटके से पत्थर चटकेगा।" } }
       ],
       "objectives": [
-        { "id": "bring_cart", "type": "drive_chariot", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down the ridge to the hall site.", "hi": "बैलगाड़ी को पहाड़ी से उतारकर सभा-स्थल तक ले चलो।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "cart": true, "load": "stone", "count_jolts_in": "cracked_stones", "cut_to_m": 90 } }
+        { "id": "bring_cart", "type": "drive_chariot", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down to the new hall.", "hi": "बैलगाड़ी नीचे नई सभा तक हाँको।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "cart": true, "load": "stone", "count_jolts_in": "cracked_stones", "cut_to_m": 90 } }
       ],
       "next": "the_beam"
     },
@@ -143,8 +143,8 @@
         { "do": "play_dialogue", "conversation": "c_beam" }
       ],
       "objectives": [
-        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam has fallen on a carpenter. Run to him.", "hi": "एक बढ़ई पर शहतीर गिर गया है। उसकी ओर दौड़ो।" }, "location": "loc_hall_scaffold", "radius_m": 3, "params": { "on_foot": true } },
-        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Lift the beam while the others pull him free (hold).", "hi": "शहतीर उठाए रखो, तब तक दूसरे उसे खींच निकालें (दबाए रखो)।" }, "target": "obj_fallen_beam", "params": { "after": "reach_beam", "seconds": 6, "hold_button_s": 6, "uses_core": "bala" } }
+        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam fell on a man. Run to him!", "hi": "एक आदमी पर शहतीर गिरा। उसके पास दौड़ो!" }, "location": "loc_hall_scaffold", "radius_m": 3, "params": { "on_foot": true } },
+        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Stand still and hold the beam up.", "hi": "स्थिर रहो और शहतीर उठाए रखो।" }, "target": "obj_fallen_beam", "params": { "after": "reach_beam", "seconds": 6, "hold_button_s": 6, "uses_core": "bala" } }
       ],
       "fail": [
         { "id": "too_late", "when": { "type": "timer_expired", "timer": "beam" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.too_late", "en": "You came too late. The carpenter's leg is crushed.", "hi": "तुम देर से पहुँचे। बढ़ई का पैर कुचल गया।" } }
@@ -175,7 +175,7 @@
         { "do": "spawn_npc", "id": "timber_merchant", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_maya_sabha" }
       ],
       "objectives": [
-        { "id": "hear_merchant", "type": "choose", "hud": { "key": "m.ch07_timber_for_the_hall.o.merchant", "en": "A timber merchant wants a word about the spare beams.", "hi": "एक लकड़ी का व्यापारी बचे शहतीरों के बारे में बात करना चाहता है।" }, "target": "npc_a_merchant", "params": { "conversation": "c_merchant" } },
+        { "id": "hear_merchant", "type": "choose", "hud": { "key": "m.ch07_timber_for_the_hall.o.merchant", "en": "Hear the wood seller. Choose your answer.", "hi": "लकड़ी के व्यापारी को सुनो। उत्तर चुनो।" }, "target": "npc_a_merchant", "params": { "conversation": "c_merchant" } },
         { "id": "report", "type": "talk_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.report", "en": "Report to Vishvaka.", "hi": "विश्वक को बताओ।" }, "target": "npc_o_vishvaka", "location": "loc_maya_sabha", "radius_m": 3 }
       ],
       "next": "beam_thieves"

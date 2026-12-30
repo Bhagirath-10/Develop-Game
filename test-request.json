@@ -1,0 +1,57 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "acts",
+   "file": "test_acts_chain.mjs",
+   "env": {}
+  },
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "sound",
+   "file": "test_sound.mjs",
+   "env": {}
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {}
+  },
+  {
+   "name": "missa",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "phone"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  }
+ ]
+}

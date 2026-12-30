@@ -110,8 +110,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.reach_landing",
-            "en": "Go to the bank of the Ganga. Vidura's boatman waits.",
-            "hi": "गंगा के किनारे जाओ। विदुर का नाविक वहाँ है।"
+            "en": "Go to the river. Find Vidura's boatman.",
+            "hi": "नदी पर जाओ। विदुर के नाविक को ढूँढो।"
           },
           "location": "loc_vidura_boat_landing",
           "radius_m": 10,
@@ -166,8 +166,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.row_up",
-            "en": "Pull the boat to the reeds. Hide from the watch!",
-            "hi": "नाव को रस्सी से सरकंडों तक खींचो। पहरे से छिपो!"
+            "en": "Pull the boat to the reeds, unseen!",
+            "hi": "नाव को सरकंडों तक छिपाकर खींचो!"
           },
           "location": "loc_reed_bed_hindon",
           "radius_m": 8,
@@ -246,8 +246,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.answer_fisher",
-            "en": "A Nishada fisherman steps out of the reeds with a fish spear. He has seen the boat.",
-            "hi": "एक निषाद मछुआरा मछली का भाला लिए सरकंडों से निकलता है। उसने नाव देख ली है।"
+            "en": "A fisherman saw the boat. Choose what to say.",
+            "hi": "एक मछुआरे ने नाव देख ली। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_fisher"
@@ -264,8 +264,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.back_post",
-            "en": "Get back to your post at the house before the watch changes.",
-            "hi": "पहरा बदलने से पहले घर पर अपनी जगह लौटो।"
+            "en": "Go back to your post before the guard changes.",
+            "hi": "पहरा बदलने से पहले अपनी जगह लौटो।"
           },
           "location": "loc_lac_house",
           "radius_m": 10,
