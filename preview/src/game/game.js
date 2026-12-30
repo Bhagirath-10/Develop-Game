@@ -34,7 +34,8 @@ import { Campaign, CampaignTriggers, CHAIN, bandOf, greatTalk } from './campaign
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
 import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
-import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
+import { ProgressGuard } from './progress.js';
+import { ActsChain } from './acts_chain.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
@@ -292,6 +293,7 @@ export class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.acts = new ActsChain(this);          // several files as the acts of one big mission (acts_chain.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
     this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
@@ -1407,6 +1409,7 @@ export class Game {
     this.updateStoryHud();
     const objBlip = this.sys && this.sys.waitsForCut(this.hud.objId) ? null : this.hud.metresOf();
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
+    if (this.acts && this.acts.tick()) return;          // (the next act of a big mission comes instead of the pass screen)
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
@@ -1955,6 +1958,7 @@ export class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      acts: () => (g.acts ? g.acts.testApi() : null),
       progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
