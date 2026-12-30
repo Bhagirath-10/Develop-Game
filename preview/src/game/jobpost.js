@@ -69,7 +69,7 @@ body.ui-on .jp { visibility: hidden; }
 .jp header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 8px 4px; }
 .jp header small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #f3d08a; }
 .jp.hi header small { letter-spacing: 0.04em; font-size: 13px; }
-.jp-tok { display: flex; gap: 8px; padding: 0 4px 8px; }
+.jp-tok { display: flex; flex-wrap: wrap; gap: 3px 12px; padding: 0 4px 8px; } .jp-tok em { font-style: normal; font-size: 12px; color: #d9c9a4; } .jp-tok u { text-decoration: none; color: #ffe2a0; }
 .jp-tok span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: #fff; }
 .jp-h { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font: 700 11px/1 var(--sans, system-ui); color: #1b140d; }
 .jp.hi .jp-h { font-size: 10px; }
@@ -90,7 +90,7 @@ body.ui-on .jp { visibility: hidden; }
 .jp-btn:hover, .jp-btn:active { color: #fff; border-color: #f3d08a; }
 .jp-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
 @media (max-height: 500px) { .jp { top: 40px; transform: translate(-50%, 0); width: min(440px, 54vw); padding: 6px 9px 6px; } .jp header { padding-bottom: 4px; } .jp-list { gap: 4px; } .jp-o { min-height: 44px; padding: 2px 10px; }
-  .jp-o b { font-size: 14px; } .jp-o em { flex-direction: row; gap: 6px; } .jp-tok { padding-bottom: 4px; } .jp-btn { min-height: 34px; padding: 4px 12px; } .jp-foot { padding-top: 4px; } }
+  .jp-o b { font-size: 14px; } .jp-o em { flex-direction: row; gap: 6px; } .jp-tok { padding-bottom: 4px; gap: 2px 7px; } .jp-tok em, .jp-tok span { font-size: 11px; gap: 3px; } .jp-tok .jp-h { width: 16px; height: 16px; font-size: 10px; } .jp-btn { min-height: 34px; padding: 4px 12px; } .jp-foot { padding-top: 4px; } }
 `;
 
 export class JobPost {
@@ -220,7 +220,7 @@ export class JobPost {
     const disc = (h) => `<i class="jp-h" style="background:${L(h)[0]}" title="${esc(this.w('h_' + h))}">${this.lang === 'hi' ? L(h)[2] : L(h)[1]}</i>`;
     B.page = B.all.slice(B.at, B.at + PAGE);
     B.el.innerHTML = `<header><small>${esc(this.w('board'))}</small><button type="button" class="jp-btn" data-ui="post_close">${esc(this.w('close'))}</button></header>` +
-      `<div class="jp-tok" data-ui="post_tokens">${HOUSES.map((h) => `<span data-house="${h}">${disc(h)}${tok[h]}</span>`).join('')}</div><div class="jp-list"></div>` +
+      `<div class="jp-tok" data-ui="post_tokens"><em>${esc(this.w('for_whom'))}</em>${HOUSES.map((h) => `<span data-house="${h}">${disc(h)}${esc(this.w('h_' + h))} <u>${tok[h]}</u></span>`).join('')}</div><div class="jp-list"></div>` +
       (B.all.length > PAGE ? `<div class="jp-foot"><button type="button" class="jp-btn" data-ui="post_more">${esc(this.w('more'))} · ${Math.floor(B.at / PAGE) + 1}/${Math.ceil(B.all.length / PAGE)}</button></div>` : '');
     const list = B.el.querySelector('.jp-list');
     if (!B.page.length) list.innerHTML = `<div class="jp-none">${esc(this.w('none'))}</div>`;
@@ -242,7 +242,7 @@ export class JobPost {
     if (ui && ui.setWaypoint) ui.setWaypoint({ x: r.km.x, y: r.km.y }); else g.hud.setBlip('ui:waypoint', { pos: { x: r.km.x, y: r.km.y }, kind: 'waypoint' });
     g.hud.toast(this.w('marked', { t: r.title }), 2.5);
     this.log.push({ t: 'pick', id: r.id });
-    this.picked = { id: r.id, km: { ...r.km } };
+    this.picked = { id: r.id, km: { ...r.km } }; g.markNamed = { x: r.km.x, y: r.km.y, title: r.title, id: r.id };          // (the top line and the goal card say what it is: game.js ownMark)
     this.close();
   }
 

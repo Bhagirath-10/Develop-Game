@@ -1231,6 +1231,12 @@ export class DialoguePlayer {
     e.since = e.since || performance.now(); if (performance.now() - e.since > 15000) return false;
     const first = e.conv.lines[0]; return e.conv.lines.map((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id, l === first ? e.since : -1); }).includes(true);          // (since when: his whole body is asked for with him, and waited for if he speaks first)  // (whom the storyteller tells of, too)
   }
+  // PREVIEW: who has a question for him walks up to him first (comes_up.js); he waits for nobody who stands near or cannot come
+  walksUp() {
+    const e = this.queue[0], N = this.hub.npcs; if (!N || !N.comesUp || e.from || e.conv.kind === 'cutscene' || !(e.conv.choices || []).length) return false;
+    const l = e.conv.lines[0], sp = l && l.speaker; if (!l || nobody(sp) || sp === 'hero' || sp === e.ctx.heroId) return false;
+    const n = e.ctx.nearest(sp, true); return !!n && N.comesUp(n.id);
+  }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
   waitsForBody() {
     const c = this.cur, l = c.conv.kind === 'cutscene' && c.conv.lines[this.line + 1], sp = l && l.speaker, there = this.hub.npcs && this.hub.npcs.bodyThere;
@@ -1239,7 +1245,7 @@ export class DialoguePlayer {
     return performance.now() - c.bodySince < 6000;
   }
   startNext() {
-    if (!this.queue.length || this.waits()) return;
+    if (!this.queue.length || this.waits() || this.walksUp()) return;
     this.unpause();
     this.cur = this.queue.shift(); this.line = this.cur.from || 0; this.waitingChoice = false; this.lineLeft = 0;
     this.hub.bus.emit('DialogueStarted', { conversation: this.cur.conv.id, kind: this.cur.conv.kind });

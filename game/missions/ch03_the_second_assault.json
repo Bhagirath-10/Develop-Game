@@ -403,8 +403,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_the_second_assault.o.decide",
-            "en": "Kshema has found an empty house.",
-            "hi": "क्षेम को एक खाली घर मिला है।"
+            "en": "Tell Kshema what to do with the gold.",
+            "hi": "क्षेम को बताओ, सोने का क्या करे।"
           },
           "params": {
             "conversation": "c_loot"

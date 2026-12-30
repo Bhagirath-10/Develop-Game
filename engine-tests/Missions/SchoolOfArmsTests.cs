@@ -134,7 +134,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.Equal(1, w.Standing(null, "pandava"));
                 Assert.Equal(0, w.Standing(null, "kuru"));
                 Assert.Equal(5, w.Dharma(null));
-                Assert.Equal(2, w.Count(null, "item_practice_bow")); // one for practice, one as reward
+                Assert.Equal(1, w.Count(null, "item_practice_bow")); // the one he shot with is his now (a second one lay in his bag for good)
 
                 // Cleanup: every NPC gone, the bird target stays (cleanup.keep).
                 Assert.Empty(w.Npcs);

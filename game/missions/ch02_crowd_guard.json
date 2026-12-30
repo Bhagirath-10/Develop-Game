@@ -254,7 +254,7 @@
         { "do": "play_dialogue", "conversation": "c_stranger" }
       ],
       "objectives": [
-        { "id": "at_gate", "type": "choose", "hud": { "key": "m.ch02g.o.stranger", "en": "A stranger in gold is here", "hi": "सुनहरे कवच में एक अजनबी आया है" }, "params": { "conversation": "c_stranger" } }
+        { "id": "at_gate", "type": "choose", "hud": { "key": "m.ch02g.o.stranger", "en": "Let the stranger in, or stop him", "hi": "अजनबी को आने दीजिए या रोकिए" }, "params": { "conversation": "c_stranger" } }
       ],
       "on_exit": [ { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_arena" } ],
       "next": "pass"

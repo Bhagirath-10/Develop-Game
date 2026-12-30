@@ -181,7 +181,7 @@
         },
         {
           "id": "answer_retainer", "type": "choose",
-          "hud": { "key": "m.ch01.o.retainer", "en": "A servant asks what Drona said" },
+          "hud": { "key": "m.ch01.o.retainer", "en": "Answer the servant" },
           "target": "c_retainer"
         }
       ],
@@ -403,7 +403,6 @@
     "xp": 120,
     "skill_xp": { "dhanus": 60, "gudha": 25, "bala": 10 },
     "standing": { "city": 1 },
-    "items": ["item_practice_bow"],
     "unlocks": [
       "mission:ch01_ekalavya",
       "mission:side_courier_palace",

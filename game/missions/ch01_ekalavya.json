@@ -278,7 +278,7 @@
         {
           "id": "walk_before", "type": "follow",
           "hud": { "key": "m.ch01e.o.teacher", "en": "Walk with Drona to the archer", "hi": "द्रोण के साथ धनुर्धर तक जाओ" },
-          "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150 }
+          "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150, "item": "item_drona_kamandalu" }
         }
       ],
       "next": "the_fee"

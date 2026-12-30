@@ -169,7 +169,7 @@ export class Hud {
     if (!info) { this.archBox.classList.remove('on'); this.reticle.classList.remove('on'); return; }
     const dots = Array.from({ length: info.total }, (_, i) => `<i class="${i < info.left ? 'full' : ''}"></i>`).join('');
     this.archBox.innerHTML = `<div class="row"><span>${esc(this.t('arrows'))}</span><span class="dots">${dots}</span></div>` +
-      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${info.hits} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
+      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${Math.min(info.hits, info.need)} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
     this.archBox.classList.add('on');
     this.reticle.classList.toggle('on', !!info.aiming);
     this.reticle.style.setProperty('--draw', String(info.draw || 0));

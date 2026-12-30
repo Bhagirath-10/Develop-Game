@@ -427,8 +427,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_march_of_the_levy.o.decide",
-            "en": "A young scout begs for his life.",
-            "hi": "एक युवा गुप्तचर प्राणों की भीख माँग रहा है।"
+            "en": "Decide: spare the young scout or not.",
+            "hi": "तय करो: युवा गुप्तचर को छोड़ें या नहीं।"
           },
           "params": {
             "conversation": "c_prisoner"
