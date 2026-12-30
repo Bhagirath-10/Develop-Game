@@ -87,7 +87,7 @@ class Ui {
     this.lang = pickLanguage(this.settings, this.P);
     const force = this.P.get('title') === '1';
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
-    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
+    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.unsaved = 99; this.waypoint = null; this.saving = 0;          // (unsaved: seconds played since the last save)
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
     installPadMode(); setPadLang(this.lang);
     this.data = null;
@@ -150,7 +150,7 @@ class Ui {
   update(dt) {
     tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
-    if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'play') this.unsaved += dt; if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'play' && this.waypoint) this.reachMark();
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -453,7 +453,11 @@ class Ui {
         const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
         const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
         inp.addEventListener('input', () => { audio.ui('tick'); this.setSetting(key, Number(inp.value)); show(); });
-        inp.addEventListener('pointerdown', () => this.focusEl(r));
+        // (a thumb that scrolls the list over a slider moved it at the touch: the button size, the volume.  The scroll takes
+        // the touch away, pointercancel: what it was comes back)
+        let kept = s[key];
+        inp.addEventListener('pointerdown', () => { kept = s[key]; this.focusEl(r); });
+        inp.addEventListener('pointercancel', () => { this.setSetting(key, kept); show(); });
         r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
       } else if (type === 'button') {
@@ -586,16 +590,17 @@ class Ui {
     const D = this.data; const ch = D && D.chapters[((g && g.progress.chapter) || 1) - 1];
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
+    const goal = g && g.goalCard ? g.goalCard.pauseHtml() : '';          // which mission, what, where, how (goal_card.js)
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
-      pauseNextRow(this, g, r, esc) +
-      (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
+      `<aside class="pz-info">${goal || `<div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` + pauseNextRow(this, g, r, esc)}` +
+      (g && !goal && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('purse'))}</span><b>${Math.floor(money + 1e-9)} ${esc(this.t('nishka'))}${Math.round((money - Math.floor(money + 1e-9)) * 100) > 0 ? ` · ${Math.round((money - Math.floor(money + 1e-9)) * 100)} ${esc(this.t('krishnala'))}` : ''}</b></div></aside>`;
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
+    if (goal) add('goal_help', g.goalCard.w('what_now'), () => { this.resume(); setTimeout(() => { if (g.goalCard.open('ask')) g.goalCard.look(); }, 60); });
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     if (canLeave(g)) add('leave', stuckWord(this.lang, 'leave'), () => this.confirm(stuckWord(this.lang, 'leave_q'), () => { this.resume(); setTimeout(() => leaveWork(g), 60); }));
     add('map', this.t('map'), () => this.push('map'));
@@ -608,7 +613,7 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('report', this.t('report'), () => this.push('report'));
-    add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
+    add('quit_title', this.t('quit_title'), () => this.confirm(this.t(this.justSaved() ? 'quit_saved' : 'quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
   text(t) { const g = this.game; return g ? g.text(t) : this.tx(t); }
@@ -756,6 +761,8 @@ class Ui {
   // ---------------------------------------------------------------- confirm dialog
   // yes = null: nothing is asked, only said ("Your saves are in the file."): one button, OK
   // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
+  // nothing was played since the last save (it said "Unsaved play is lost" to one who had just saved)
+  justSaved() { return this.unsaved < 2; }
   confirm(msg, yes, no, safe = false) {
     const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
     const btns = back.querySelector('.md-btns');
@@ -1008,7 +1015,7 @@ class Ui {
     const ok = await SV.writeSlot(slot, save);
     if (ok) this.prof.noteSave(save);              // the player card's progress line
     else saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
-    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
+    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time }; if (ok) this.unsaved = 0;
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
     return ok;
@@ -1167,6 +1174,8 @@ class Ui {
     if (!x) return;
     for (const o of this.layer.querySelectorAll('[data-f].focus')) o.classList.remove('focus');
     x.classList.add('focus'); if (x.dataset.f) this.focusGroup = x.dataset.f;
+    // (a page that opens on a line to write in: only the frame on a phone.  The real focus brought the keyboard up over the whole page before he had read it)
+    if (quiet && this.device === 'touch' && x.matches('textarea, input[type="text"]')) return;
     try { x.focus({ preventScroll: true }); } catch { /* not focusable */ }
     if (!quiet) x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

@@ -85,6 +85,7 @@ try {
       await key('KeyE');
       s = await until(`${id}/${which}: two answers on E`, (x) => x.menu && x.menu.length === 2, 20000);
       check(`${id}/${which}: one-word buttons`, s.menu.every((l) => !/\s/.test(l)), s.menu);
+      { const q = await E(() => (document.querySelector('.g-choices.on .g-asked') || {}).textContent || ''); check(`${id}/${which}: what was asked stands over the answers, the round button closes them`, q.length > 12 && /Close/.test(s.prompt || ''), { q, prompt: s.prompt }); }
       if (opts.shotMenu) await shot(opts.shotMenu, `${id}: the two answers`);
       await key(which === 'a' ? 'Digit1' : 'Digit2');
     } else await enc('pick', which);

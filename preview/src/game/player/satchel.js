@@ -21,7 +21,7 @@ const EAT_S = 1.1;
 
 // The phone's bag button.  false: a tap eats the first quick food, a long press opens the bag; true: a tap opens the bag (the
 // quick food has its own button beside it).  Which of the two is the owner's to say; test_controls.mjs checks what stands here
-export const BAG_OPENS_AT_TAP = false;
+export const BAG_OPENS_AT_TAP = false;          // (true: the Controls page says "Hold the Bag button", words.js: "Bag button" again)
 export class Satchel {
   constructor(h) {
     this.h = h; this.local = new Map(); this.quick = ['item_apupa', 'item_meal_odana', 'item_water_skin', 'item_herb_paste'];

@@ -323,7 +323,7 @@ export class Economy {
   }
 
   // ------------------------------------------------------------------ the hero's buttons (hero.js)
-  contextAction() { return this.h && this.near && !this.h.shopOpen ? 'trade' : null; }
+  contextAction() { const w = this.g.heat; return this.h && this.near && !this.h.shopOpen && !(w && w.parley) ? 'trade' : null; }          // (not while a guard waits for the answer)
   contextPress() {
     const s = this.near; if (!s) return false;
     const h = this.h; const down = CTX.some((n) => h.input.down(n));

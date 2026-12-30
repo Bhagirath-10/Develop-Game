@@ -80,7 +80,7 @@
       "objectives": [
         {
           "id": "deliver_bows", "type": "deliver",
-          "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
+          "hud": { "key": "m.ch01.o.deliver_bows", "en": "Carry the bows to the practice field" },
           "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 30 }
         }
       ],
@@ -105,7 +105,7 @@
       "objectives": [
         {
           "id": "place_bird", "type": "reach_unseen",
-          "hud": { "key": "m.ch01.o.place_bird", "en": "Put the bird up. Stay unseen." },
+          "hud": { "key": "m.ch01.o.place_bird", "en": "Hang the bird on the tree, unseen" },
           "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
           "params": { "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5 }
         }
@@ -147,7 +147,7 @@
       "objectives": [
         {
           "id": "shoot_straw", "type": "hit_targets",
-          "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
+          "hud": { "key": "m.ch01.o.shoot", "en": "Shoot the straw targets (3 of 5)" },
           "target": "straw_targets", "count": 3, "minigame": "archery",
           "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits", "start_at": "loc_school_range", "start_near_m": 6 }
         }

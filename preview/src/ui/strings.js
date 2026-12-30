@@ -54,7 +54,7 @@ export const S = {
     s_perf: 'Show FPS', s_perf_note: 'FPS and load times in a corner',
     // saves
     slot_auto: 'Autosave', slot_manual: 'Save', empty: 'Empty', save_here: 'Save here', overwrite: 'Replace this save?', saved: 'Saved',
-    load_q: 'Load? Unsaved play is lost.', quit_q: 'Quit? Unsaved play is lost.',
+    load_q: 'Load? Unsaved play is lost.', quit_q: 'Quit? Unsaved play is lost.', quit_saved: 'Quit? Your game is saved.',
     new_q: 'New game? Unsaved play is lost.', damaged: 'This save is broken.', no_saves: 'No saves yet.',
     saving: 'Saving', in_mission_save: 'Saves at the last checkpoint.', at_checkpoint: 'checkpoint',
     play_time: 'Played', place: 'Place', saves_title: 'Saves', delete_q: 'Delete this save?', delete: 'Delete',
@@ -105,7 +105,7 @@ export const S = {
     s_reset: 'सब सेटिंग पहले जैसी करें', s_reset_q: 'सब सेटिंग पहले जैसी करें? सहेजे खेल रहेंगे।', s_quality_now: 'अभी',
     s_perf: 'FPS दिखाएँ', s_perf_note: 'कोने में FPS और लोड का समय',
     slot_auto: 'स्वतः सहेजा', slot_manual: 'सहेजा खेल', empty: 'खाली', save_here: 'यहाँ सहेजें', overwrite: 'इसे बदलें?', saved: 'सहेज लिया',
-    load_q: 'लोड करें? बिना सहेजा खेल खो जाएगा।', quit_q: 'बाहर जाएँ? बिना सहेजा खेल खो जाएगा।',
+    load_q: 'लोड करें? बिना सहेजा खेल खो जाएगा।', quit_q: 'बाहर जाएँ? बिना सहेजा खेल खो जाएगा।', quit_saved: 'बाहर जाएँ? खेल सहेजा जा चुका है।',
     new_q: 'नया खेल? बिना सहेजा खेल खो जाएगा।', damaged: 'यह सहेजा खेल ख़राब है।', no_saves: 'अभी कोई सहेजा खेल नहीं।',
     saving: 'सहेज रहे हैं', in_mission_save: 'पिछले पड़ाव पर सहेजता है।', at_checkpoint: 'पड़ाव',
     play_time: 'खेला', place: 'स्थान', saves_title: 'सहेजे खेल', delete_q: 'इसे मिटाएँ?', delete: 'मिटाएँ',

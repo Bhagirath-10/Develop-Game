@@ -481,8 +481,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_the_blood_on_the_dice.o.hair",
-            "en": "The third morning. Go to the sairandhri in the queen's quarters.",
-            "hi": "तीसरी सुबह। रानी के कक्षों में सैरंध्री के पास जाओ।"
+            "en": "Go to the queen's maid in her rooms.",
+            "hi": "रानी के कक्ष में दासी के पास जाओ।"
           },
           "target": "npc_draupadi",
           "location": "loc_sudeshna_quarters",

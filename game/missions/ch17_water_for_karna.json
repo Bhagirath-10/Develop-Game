@@ -126,8 +126,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch17_water_for_karna.o.search",
-            "en": "Search the southern field for the place where Karna fell.",
-            "hi": "दक्षिणी मैदान में वह स्थान खोजो जहाँ कर्ण गिरे।"
+            "en": "Search the field for Karna's body.",
+            "hi": "मैदान में कर्ण का शव ढूँढो।"
           },
           "minigame": "tracking",
           "params": {
@@ -146,8 +146,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_water_for_karna.o.found",
-            "en": "The sunken wheel.",
-            "hi": "धँसा पहिया।"
+            "en": "Go to the wheel stuck in the ground.",
+            "hi": "ज़मीन में धँसे पहिए तक जाओ।"
           },
           "location": "loc_karna_fall",
           "radius_m": 10,
@@ -195,8 +195,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch17_water_for_karna.o.wood",
-            "en": "Bring wood from the broken chariots for the pyre (6).",
-            "hi": "चिता के लिए टूटे रथों से लकड़ी लाओ (6)।"
+            "en": "Bring wood for the funeral fire (6).",
+            "hi": "चिता के लिए लकड़ी लाओ (6)।"
           },
           "target": "obj_chariot_wood",
           "count": 6,
@@ -261,8 +261,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch17_water_for_karna.o.wood_thieves_hold",
-            "en": "Guard Karna's body and the pyre wood.",
-            "hi": "कर्ण के शरीर और चिता की लकड़ी की रक्षा करो।"
+            "en": "Guard Karna's body and the wood.",
+            "hi": "कर्ण के शव और लकड़ी की रक्षा करो।"
           },
           "location": "loc_karna_fall",
           "radius_m": 30,
@@ -306,8 +306,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_water_for_karna.o.cart",
-            "en": "Drive the body on a cart to the pyre grounds by the Hiranvati.",
-            "hi": "शव को गाड़ी पर हिरण्वती के किनारे चिता-स्थल तक ले चलो।"
+            "en": "Drive Karna's body to the funeral ground.",
+            "hi": "कर्ण का शव चिता-भूमि तक ले जाओ।"
           },
           "location": "loc_kurukshetra_pyre_grounds",
           "radius_m": 15,
@@ -322,7 +322,7 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_water_for_karna.o.ghee",
-            "en": "Pour the ghee on the pyre.",
+            "en": "Pour the butter on the funeral wood.",
             "hi": "चिता पर घी डालो।"
           },
           "target": "obj_karna_pyre",
@@ -374,8 +374,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch17_water_for_karna.o.sing",
-            "en": "Remember it in order. Sing the life of Karna while the fire burns.",
-            "hi": "क्रम से याद रखो। आग जलते समय कर्ण का जीवन गाओ।"
+            "en": "Sing Karna's life in the right order.",
+            "hi": "कर्ण का जीवन सही क्रम में गाओ।"
           },
           "minigame": "recite_message",
           "params": {
@@ -461,8 +461,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_water_for_karna.o.widows",
-            "en": "Bring Karna's widows from the Kaurava camp to the Ganga by cart.",
-            "hi": "कर्ण की विधवाओं को गाड़ी से कौरव शिविर से गंगा तक लाओ।"
+            "en": "Lead Karna's widows to the river.",
+            "hi": "कर्ण की विधवाओं को नदी तक ले जाओ।"
           },
           "target": "npc_x_karna_widow",
           "location": "loc_ganga_rites_ghat",
@@ -486,7 +486,7 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_water_for_karna.o.offer",
-            "en": "Give the sesame and kusha for the water offering.",
+            "en": "Give the seeds and grass for the prayer.",
             "hi": "जल-तर्पण के लिए तिल और कुश दो।"
           },
           "target": "npc_dhaumya",
