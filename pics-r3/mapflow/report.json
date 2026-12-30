@@ -1,0 +1,327 @@
+{
+ "started": "2026-12-30T18:24:18.285Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "ch01: \"Carry the bows to the practice field\" with the bows in hand",
+     "ok": true,
+     "detail": {
+      "stage": "carry_bows",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1
+      }
+     }
+    },
+    {
+     "name": "the drop point has a ground ring the size of the place and a light beam",
+     "ok": true,
+     "detail": {
+      "radius": 7,
+      "km": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "ring": 7,
+      "beam": true
+     }
+    },
+    {
+     "name": "the radar GPS line ends at the drop point",
+     "ok": true,
+     "detail": {
+      "end": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "drop": {
+       "x": 8.61,
+       "y": 9.280000000000001
+      },
+      "routeM": 30
+     }
+    },
+    {
+     "name": "ch01 bows delivered on horseback from the west",
+     "ok": true,
+     "detail": {
+      "label": "on horseback from the west",
+      "setup": {
+       "d0": 16,
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 1
+       }
+      },
+      "saw": true,
+      "minD": 6.2,
+      "last": {
+       "stage": "set_target",
+       "d": 6.2,
+       "err": -2.876668786996822,
+       "gait": 2,
+       "riding": true,
+       "blocked": "",
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 0,
+        "item_wooden_bird": 1
+       }
+      },
+      "blockedN": 0,
+      "s": 49
+     }
+    },
+    {
+     "name": "ch01 bows delivered on horseback from behind the south fence",
+     "ok": true,
+     "detail": {
+      "label": "on horseback from behind the south fence",
+      "setup": {
+       "d0": 24,
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 1,
+        "item_wooden_bird": 0
+       }
+      },
+      "saw": true,
+      "minD": 6.9,
+      "last": {
+       "stage": "set_target",
+       "d": 6.9,
+       "err": 0.878925340261324,
+       "gait": 2,
+       "riding": true,
+       "blocked": "",
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 0,
+        "item_wooden_bird": 1
+       }
+      },
+      "blockedN": 0,
+      "s": 202
+     }
+    },
+    {
+     "name": "ch01 bows delivered on horseback from behind the south fence",
+     "ok": true,
+     "detail": {
+      "label": "on horseback from behind the south fence",
+      "setup": {
+       "d0": 24,
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 1,
+        "item_wooden_bird": 0
+       }
+      },
+      "saw": true,
+      "minD": 6.9,
+      "last": {
+       "stage": "set_target",
+       "d": 6.9,
+       "err": 0.8793724109956564,
+       "gait": 2,
+       "riding": true,
+       "blocked": "",
+       "items": {
+        "item_meal_odana": 2,
+        "item_apupa": 2,
+        "item_saktu": 1,
+        "item_fruit_jujube": 3,
+        "item_water_skin": 1,
+        "item_herb_paste": 1,
+        "item_honey": 1,
+        "item_bow_bundle": 0,
+        "item_wooden_bird": 1
+       }
+      },
+      "blockedN": 1,
+      "s": 186
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/mapflow/desktop_carry_start.png",
+     "note": "ch01: the bows, the beam and the GPS line to the range"
+    }
+   ],
+   "rides": [
+    {
+     "label": "on horseback from the west",
+     "setup": {
+      "d0": 16,
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1
+      }
+     },
+     "saw": true,
+     "minD": 6.2,
+     "last": {
+      "stage": "set_target",
+      "d": 6.2,
+      "err": -2.876668786996822,
+      "gait": 2,
+      "riding": true,
+      "blocked": "",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 0,
+       "item_wooden_bird": 1
+      }
+     },
+     "blockedN": 0,
+     "s": 49
+    },
+    {
+     "label": "on horseback from behind the south fence",
+     "setup": {
+      "d0": 24,
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1,
+       "item_wooden_bird": 0
+      }
+     },
+     "saw": true,
+     "minD": 6.9,
+     "last": {
+      "stage": "set_target",
+      "d": 6.9,
+      "err": 0.878925340261324,
+      "gait": 2,
+      "riding": true,
+      "blocked": "",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 0,
+       "item_wooden_bird": 1
+      }
+     },
+     "blockedN": 0,
+     "s": 202
+    },
+    {
+     "label": "on horseback from behind the south fence",
+     "setup": {
+      "d0": 24,
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 1,
+       "item_wooden_bird": 0
+      }
+     },
+     "saw": true,
+     "minD": 6.9,
+     "last": {
+      "stage": "set_target",
+      "d": 6.9,
+      "err": 0.8793724109956564,
+      "gait": 2,
+      "riding": true,
+      "blocked": "",
+      "items": {
+       "item_meal_odana": 2,
+       "item_apupa": 2,
+       "item_saktu": 1,
+       "item_fruit_jujube": 3,
+       "item_water_skin": 1,
+       "item_herb_paste": 1,
+       "item_honey": 1,
+       "item_bow_bundle": 0,
+       "item_wooden_bird": 1
+      }
+     },
+     "blockedN": 1,
+     "s": 186
+    }
+   ],
+   "lt": 1798656233602
+  }
+ },
+ "passes": 8,
+ "failed": false
+}
