@@ -211,11 +211,11 @@ function cutAt(cam, h) {
 // him who speaks, seen from the lens, to the nearest place where he is whole, or out of the picture.  The hero as well; not the
 // listener, and nobody who sits, lies or rides on a cart or a car.  A rider goes back with his horse, further (his head is a metre
 // above the others: a horseman a step from Kshema sat there without a head, chapter 8), an elephant as well when it stands before
-// him who speaks, its rider the listener too (its tusks lay across Arjuna's face)
+// him who speaks, the one who listens too, if he rides (its tusks lay across Arjuna's face)
 const RIDE_M = { horse: [4.2, 5.2, 6.4, 7.8, 9.4], elephant: [5.6, 6.8, 8] }, RIDE_A = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8];
 const ridesOf = (n) => (n === 'hero' || !n.mountObj || n.rideOn || !n.role ? '' : n.horse ? 'horse' : n.elephant ? 'elephant' : '');
 function rideBack(g, cam, who, listener, n, f, kind, fault) {
-  const h0 = faceOf(g, n), before = !!fault && `${fault} `.includes(`the beast of ${n.npcId || n.id} `), o = who.pos; if (!before && (n === listener || (!cutOff(g, cam, f, n) && !covers(h0, cam.position, f, true, 0.06)))) return false;
+  const h0 = faceOf(g, n), before = !!fault && `${fault} `.includes(`the beast of ${n.npcId || n.id} `), o = who === 'hero' ? g.heroF0() : who.pos; if (!before && !cutOff(g, cam, f, n) && (n === listener || !covers(h0, cam.position, f, true, 0.06))) return false;
   const up = h0.sub(g.sceneOf(n.pos)), d = n.pos.clone().sub(o), a0 = Math.atan2(d.x, d.z);
   for (const r of RIDE_M[kind]) for (const a of RIDE_A) {
     const y = a0 + a, to = g.onGround(o.clone().add(V(Math.sin(y) * r, 0, Math.cos(y) * r))), h = g.sceneOf(to).add(up); if (cutAt(cam, h) || covers(h, cam.position, f, true, 0.3) || g.sceneOf(to).distanceTo(cam.position) < 2.6) continue;
@@ -227,9 +227,9 @@ function rideBack(g, cam, who, listener, n, f, kind, fault) {
 }
 const BACK_M = [2.7, 3.4, 4.4, 5.6], BACK_A = [0.8, 1.2, 0.45, 1.6, 2.1];
 function stepsBack(g, cam, who, listener, fault = null) {
-  if (g.staged || who === 'hero' || !g.placeNpc) return false; const f = faceOf(g, who), o = who.pos, C = g.sceneOf(o).sub(cam.position), a0 = Math.atan2(C.x, C.z); let went = false;
+  if (g.staged || !g.placeNpc) return false; const f = faceOf(g, who), o = who === 'hero' ? g.heroF0() : who.pos, C = g.sceneOf(o).sub(cam.position), a0 = Math.atan2(C.x, C.z); let went = false;
   for (const n of ['hero', ...g.npcs.values()]) {
-    const kind = ridesOf(n); if (kind && n !== who && !n.gone && n.loaded && n.pos) { if (rideBack(g, cam, who, listener, n, f, kind, fault)) went = true; continue; } if (fault) continue;
+    const kind = ridesOf(n); if (kind && n !== who && !n.gone && n.loaded && n.pos) { if (rideBack(g, cam, who, listener, n, f, kind, fault)) went = true; continue; } if (fault || who === 'hero') continue;          // (when the player himself speaks only the riders go: four of them sat round him without heads as he rode for Krishna's escort)
     if (n === who || n === listener || (n === 'hero' ? heroSits(g) : n.gone || !n.loaded || !n.pos || n.animalObj || n.mountObj || n.rideOn || n.arrowBed || liesThere(n)) || !cutOff(g, cam, f, n)) continue;
     const at = n === 'hero' ? g.heroF0() : n.pos, up = faceOf(g, n).sub(g.sceneOf(at)), d = g.sceneOf(at).sub(cam.position), s = Math.sign(wrap(Math.atan2(d.x, d.z) - a0)) || 1;
     way: for (const r of BACK_M) for (const a of BACK_A) for (const k of [a, -a]) {
