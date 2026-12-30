@@ -180,6 +180,8 @@ def pbr_from_export(src, dst):
     return sum(len(m['attrs']['POSITION'][0]) for m in meshes), sorted(by)
 
 PBR_PREVIEW_PX = int(os.environ.get('PBR_PREVIEW_PX', '512'))     # the page's copies: half size (GPU memory of software WebGL)
+PBR_SHARP = ('lime_plaster', 'mud_plaster', 'ground_earth', 'ground_town', 'ground_grass', 'timber', 'thatch')     # what he stands on and beside all day:
+#   their colour picture stays as made (1024 px), so cracks and straw are seen from near (about 1 MB more to download, 30 MB more on the graphics chip)
 
 def copy_pbr_textures():
     """pipeline/out/world/textures (made by pbr_lib.ensure if missing) -> assets/tiles/textures, scaled down to at most
@@ -187,18 +189,19 @@ def copy_pbr_textures():
     import pbr_lib
     from PIL import Image
     src = pbr_lib.ensure(os.path.join(OUT, 'world', 'textures')); dst = os.path.join(ASSETS, 'tiles', 'textures'); os.makedirs(dst, exist_ok=True); out = []
-    stamp = os.path.join(dst, 'SIZE.txt'); same = os.path.exists(stamp) and open(stamp).read().strip() == str(PBR_PREVIEW_PX)
+    stamp = os.path.join(dst, 'SIZE.txt'); size = f"{PBR_PREVIEW_PX}, whole: {' '.join(PBR_SHARP)}"; same = os.path.exists(stamp) and open(stamp).read().strip() == size
     for n in pbr_lib.SETS:
-        for f in pbr_lib.files(n).values():
+        for what, f in pbr_lib.files(n).items():
+            whole = n in PBR_SHARP and what == 'basecolor'
             a, b = os.path.join(src, f), os.path.join(dst, f)
             if not same or not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a):
                 im = Image.open(a)
-                if PBR_PREVIEW_PX and max(im.size) > PBR_PREVIEW_PX:
+                if PBR_PREVIEW_PX and not whole and max(im.size) > PBR_PREVIEW_PX:
                     k = PBR_PREVIEW_PX / max(im.size); im = im.resize((max(1, round(im.size[0] * k)), max(1, round(im.size[1] * k))), Image.LANCZOS)
                     im.save(b, **({'quality': 90} if f.endswith('.jpg') else {'optimize': True}))
                 else: shutil.copy(a, b)
             out.append(f)
-    open(stamp, 'w').write(str(PBR_PREVIEW_PX))
+    open(stamp, 'w').write(size)
     return out
 
 def static_meshes(prims):

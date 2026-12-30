@@ -181,8 +181,8 @@ export function viewFault(g, c, n, nice) {
   for (const x of ['hero', ...g.npcs.values()]) {
     if (x === n || (x !== 'hero' && (x.gone || !x.loaded || !x.pos))) continue; const p = faceOf(g, x);
     if (seen.some((f) => covers(p, c, f, x === 'hero' && heroSits(g), 0.12))) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} covers it`;
-    // (nearer than half the way and less than 40 degrees beside the line)
-    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * 0.55 && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
+    // (nearer than half the way and less than 40 degrees beside the line; a rider stands a metre higher and has no head there as near as the beast itself)
+    if (nice) { const f = seen[0], a = p.clone().sub(c), b = f.clone().sub(c), d = Math.hypot(a.x, a.z); if (d < Math.hypot(b.x, b.z) * (x !== 'hero' && (x.mountObj || x.horse) ? 0.9 : 0.55) && Math.abs(wrap(Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z))) < 0.7) return `${x === 'hero' ? 'the hero' : x.npcId || x.id} stands before it`; }
   }
   for (const f of seen) { const x = bigBefore(g, c, f, null, n); if (x) return `the beast of ${x.npcId || x.id} covers it`; const y = beastBefore(g, c, f); if (y) return `a ${y} covers it`; }
   return null;
@@ -209,11 +209,27 @@ function cutAt(cam, h) {
 }
 // is there no side from which he is not cut off, he goes some steps back (as the line begins, in the cut): beside and behind
 // him who speaks, seen from the lens, to the nearest place where he is whole, or out of the picture.  The hero as well; not the
-// listener, and nobody who sits, lies or rides
+// listener, and nobody who sits, lies or rides on a cart or a car.  A rider goes back with his horse, further (his head is a metre
+// above the others: a horseman a step from Kshema sat there without a head, chapter 8), an elephant as well when it stands before
+// him who speaks, the one who listens too, if he rides (its tusks lay across Arjuna's face)
+const RIDE_M = { horse: [4.2, 5.2, 6.4, 7.8, 9.4], elephant: [5.6, 6.8, 8] }, RIDE_A = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8];
+const ridesOf = (n) => (n === 'hero' || !n.mountObj || n.rideOn || !n.role ? '' : n.horse ? 'horse' : n.elephant ? 'elephant' : '');
+function rideBack(g, cam, who, listener, n, f, kind, fault) {
+  const h0 = faceOf(g, n), before = !!fault && `${fault} `.includes(`the beast of ${n.npcId || n.id} `), o = who === 'hero' ? g.heroF0() : who.pos; if (!before && !cutOff(g, cam, f, n) && (n === listener || !covers(h0, cam.position, f, true, 0.06))) return false;
+  const up = h0.sub(g.sceneOf(n.pos)), d = n.pos.clone().sub(o), a0 = Math.atan2(d.x, d.z);
+  for (const r of RIDE_M[kind]) for (const a of RIDE_A) {
+    const y = a0 + a, to = g.onGround(o.clone().add(V(Math.sin(y) * r, 0, Math.cos(y) * r))), h = g.sceneOf(to).add(up); if (cutAt(cam, h) || covers(h, cam.position, f, true, 0.3) || g.sceneOf(to).distanceTo(cam.position) < 2.6) continue;
+    if (Math.abs(to.y - o.y) > 1 || (to.y < WATER_Y - 0.1 && to.y < o.y - 0.05) || ['hero', ...g.npcs.values()].some((m) => m !== n && (m === 'hero' || (!m.gone && m.pos)) && flat(m === 'hero' ? g.heroF0() : m.pos).distanceTo(flat(to)) < (kind === 'horse' ? 1.7 : 3.2))) continue;
+    if (flat(g.free(to.clone(), 1, kind === 'horse' ? 0.9 : 1.3)).distanceTo(flat(to)) > 0.1) continue;
+    g.placeNpc(n, to); n.home = to.clone(); n.yaw = wrap(y + Math.PI); if (n.obj && n.obj.rotation) n.obj.rotation.y = n.yaw; return true;          // (he looks at him who speaks)
+  }
+  return false;
+}
 const BACK_M = [2.7, 3.4, 4.4, 5.6], BACK_A = [0.8, 1.2, 0.45, 1.6, 2.1];
-function stepsBack(g, cam, who, listener) {
-  if (g.staged || who === 'hero' || !g.placeNpc) return false; const f = faceOf(g, who), o = who.pos, C = g.sceneOf(o).sub(cam.position), a0 = Math.atan2(C.x, C.z); let went = false;
+function stepsBack(g, cam, who, listener, fault = null) {
+  if (g.staged || !g.placeNpc) return false; const f = faceOf(g, who), o = who === 'hero' ? g.heroF0() : who.pos, C = g.sceneOf(o).sub(cam.position), a0 = Math.atan2(C.x, C.z); let went = false;
   for (const n of ['hero', ...g.npcs.values()]) {
+    const kind = ridesOf(n); if (kind && n !== who && !n.gone && n.loaded && n.pos) { if (rideBack(g, cam, who, listener, n, f, kind, fault)) went = true; continue; } if (fault || who === 'hero') continue;          // (when the player himself speaks only the riders go: four of them sat round him without heads as he rode for Krishna's escort)
     if (n === who || n === listener || (n === 'hero' ? heroSits(g) : n.gone || !n.loaded || !n.pos || n.animalObj || n.mountObj || n.rideOn || n.arrowBed || liesThere(n)) || !cutOff(g, cam, f, n)) continue;
     const at = n === 'hero' ? g.heroF0() : n.pos, up = faceOf(g, n).sub(g.sceneOf(at)), d = g.sceneOf(at).sub(cam.position), s = Math.sign(wrap(Math.atan2(d.x, d.z) - a0)) || 1;
     way: for (const r of BACK_M) for (const a of BACK_A) for (const k of [a, -a]) {
@@ -378,7 +394,8 @@ export function sceneShot(g, w) {
     // the beasts of the streets are asked too, once, as the picture is chosen (they walk on: it does not jump); do they stand
     // on every side, then the picture is the one it would be without them
     let first = choose(g, w, speaker, listener, true); w.beasts = true; if (first.fault && beastNear(g, speaker)) { first = choose(g, w, speaker, listener, false); w.beasts = false; }
-    for (let i = 0; i < 2 && !first.fault && !w.way && w.speaker; i++) { see(g, eye, place(g, first.way, speaker, listener, false)); if (!stepsBack(g, eye, speaker, listener)) break; const next = choose(g, w, speaker, listener, w.beasts); if (!next.fault) first = next; }
+    const rides = (x) => !!x && [...g.npcs.values()].some((n) => ridesOf(n) && (`${x} `.includes(`the beast of ${n.npcId || n.id} `) || x.startsWith(`${n.npcId || n.id} covers`)));          // (no side is good for a rider's sake: he goes)
+    for (let i = 0, k = [...g.npcs.values()].some(ridesOf) ? 4 : 2; i < k && (!first.fault || rides(first.fault)) && !w.way && w.speaker; i++) { see(g, eye, place(g, first.way, speaker, listener, false)); if (!stepsBack(g, eye, speaker, listener, first.fault)) break; const next = choose(g, w, speaker, listener, w.beasts); if (!next.fault || first.fault) first = next; }
     if (!w.way || !first.fault) { w.way = first.way; w.fault = first.fault; }
     const ms = performance.now() - now; if (!g.shotWorst || ms > g.shotWorst.ms) g.shotWorst = { ms: Math.round(ms * 10) / 10, line: w.e ? `${w.e.conversation} ${w.e.index}` : '' };          // (the longest choice so far: the checks read it)
   }

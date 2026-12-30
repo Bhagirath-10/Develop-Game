@@ -40,11 +40,15 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { say as goalSay } from './goal_say.js';
+import { toHand } from './in_arms.js';
+import { comesUp } from './comes_up.js';          // who has a question comes to him with it
 import { laid as fireLaid, byFire } from './fire_round.js';          // nobody stands in a camp fire
 import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
@@ -102,6 +106,8 @@ const PEOPLE = {
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
+const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro']);          // (ui.js modes with a picture of the land behind the words)
+const AT_RANGE = new Set(['set_target', 'practice', 'report', 'the_shove']);          // (the parts of the first mission after the walk with the bows)
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
 const QUEST_ITEMS = ['item_bow_bundle', 'item_wooden_bird'];
@@ -199,6 +205,7 @@ export class Game {
     const hub = this.hub = {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
       fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene); },          // (dark.js; systems.js dim: a scene in a place he was just brought to)
+      voice: spoken,          // (the lines said aloud: audio/spoken.js)
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
       clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h), setMoon: (on) => this.setMoon(on), setAir: (n, now) => this.c.looks && this.c.looks.setAir && this.c.looks.setAir(n, now) },
@@ -231,6 +238,7 @@ export class Game {
         despawn: (id) => this.despawnNpc(id),
         bodyThere: (id, since) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded && firstShown(n, this.npcs.values()) && (!since || wholeSoon(n, since)); },      // (a scene waits for the bodies of its speakers, half a second at the most for their first picture, and half a second or ten pictures, whichever is later, for the whole body of who speaks first)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
+        comesUp: (id) => comesUp(this, this.npcByMission(id)),          // (who asks walks up to him first: comes_up.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
     };
@@ -558,7 +566,7 @@ export class Game {
     } else if (item === 'item_kuru_standard') {          // over his shoulder, the cloth behind him
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 2.9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95, 4, 1), new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.9, side: THREE.DoubleSide }));
       cloth.rotation.y = Math.PI / 2; cloth.position.set(0, 0.9, -0.32); g.add(pole, cloth);
-    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.9); g.add(b); }
+    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.72); b.position.y = -0.03; g.add(b); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return g;
   }
@@ -572,8 +580,8 @@ export class Game {
     this.held = null;
     if (!hold.length) return;
     const m = this.carryMesh(hold[0]);
-    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); }
-    this.c.hero.obj.add(m); this.held = m;
+    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); m.userData.inHand = true; }          // (then where his hand is: in_arms.js toHand)
+    this.c.hero.obj.add(m); this.held = m; toHand(this);
   }
 
   // ------------------------------------------------------------ events of the runner
@@ -585,11 +593,12 @@ export class Game {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
       // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
-      if (e.stageId === 'set_target') {
-        const m = this.npcs.get(this.def.giver.npc);
+      // (also when a saved game goes on at the shooting: he stood at the armoury again, 123 m there to report and 115 m back to the servant)
+      if (AT_RANGE.has(e.stageId) && this.def.id === 'ch01_school_of_arms') {
+        const m = this.npcs.get(this.def.giver.npc), R = this.locF0('loc_school_range') || this.heroF0();
         if (m) {
           // (left behind on the way: he comes up to the range, a few steps from the hero)
-          const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
+          const hero = e.stageId === 'set_target' ? this.heroF0() : R; if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
           m.task = null; if (!m.home0) m.home0 = m.home.clone(); m.home = m.pos.clone(); m.faceTarget = null;
         }
       }
@@ -706,10 +715,19 @@ export class Game {
     this.nextT = (this.nextT || 0) + 1; if (this.nextT % 6) return;
     const nx = !this.runner.busy && !this.endingRunning ? cam.next() : null;
     const def = nx && cam.defs.get(nx.id);
+    const mk = this.ownMark();          // (what he marked himself goes before the story: the line went on counting the metres to the next mission)
+    if (mk) { this.hud.setNext(mk.title || goalSay(this.hud.lang === 'hi' ? 'hi' : 'en', 'own_mark'), '\u25bc'); this.hud.nextDistance(flatM(this.hub.world.playerPosition(), mk)); return; }
     if (!def) { this.hud.setNext(null); return; }
     this.hud.setNext(`${this.hud.t('next')}: ${this.text(def.title)}`, def.giver?.blip?.letter || nx.letter);
     const p = this.location(def.trigger?.location ?? def.giver?.location);
     this.hud.nextDistance(p ? flatM(this.hub.world.playerPosition(), p) : null);
+  }
+  // the place the player marked (map, job board, letter) while no mission runs: { x, y, title, id } or null.  title: what stands there
+  // (named: who set the mark for him says what it is), null for a spot tapped on the map.  The next mission's own place is no mark of its own
+  ownMark() {
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui, w = ui && ui.waypoint; if (!w || !this.campaign || (this.jobs && this.jobs.run) || this.runner.busy || this.endingRunning) return null;
+    const nx = this.campaign.next(), def = nx && this.campaign.defs.get(nx.id), p = def && this.location(def.trigger?.location ?? def.giver?.location); if (p && flatM(p, w) < 12) return null;
+    const N = this.markNamed, own = N && flatM(N, w) < 3 ? N : null; return { x: w.x, y: w.y, title: own ? own.title : null, id: own ? own.id : null };
   }
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
@@ -1528,7 +1546,8 @@ export class Game {
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
     if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n), told = many ? '' : toldWord(this.talkGoals(), this.runner.ctx, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + (soFar(many) || told), 1.5); return true; }
-    const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
+    // (a tap meant for something else took him across the town: the first asks, the second goes)
+    const tv = this.travelNow(); if (tv) { const now = performance.now(); if (!(now < (this.goSure || 0))) { this.goSure = now + 5000; this.hud.toast(this.hud.t('travel_sure'), 4); return true; } this.goSure = 0; this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
   drop() {
@@ -1666,7 +1685,8 @@ export class Game {
     }
   }
   updateMarkers(t) {
-    if (this.cine) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui;
+    if (this.cine || (ui && NO_MARKS.has(ui.mode))) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture, and the title and the opening's pictures have none
     const want = new Set();
     const me = this.campaign ? this.hub.world.playerPosition() : null;
     for (const [id, b] of this.hud.blips) {
@@ -1691,6 +1711,7 @@ export class Game {
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
+      if (this.goalCard && this.goalCard.marks(b)) m.userData.icon.visible = false;          // (the shown goal's own mark, with its name and metres, is on the glass: goal_card.js)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
@@ -1713,7 +1734,7 @@ export class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
+    let show = !!p && !(this.goalCard && this.goalCard.names(b)) && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);

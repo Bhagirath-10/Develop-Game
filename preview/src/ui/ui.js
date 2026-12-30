@@ -30,6 +30,7 @@ import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { asides } from '../game/subpages.js';                // how somebody says his line: an aside, no brackets
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';
 import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
 import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
@@ -86,7 +87,7 @@ class Ui {
     this.lang = pickLanguage(this.settings, this.P);
     const force = this.P.get('title') === '1';
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
-    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
+    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.unsaved = 99; this.waypoint = null; this.saving = 0;          // (unsaved: seconds played since the last save)
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
     installPadMode(); setPadLang(this.lang);
     this.data = null;
@@ -149,7 +150,7 @@ class Ui {
   update(dt) {
     tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
-    if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'play') this.unsaved += dt; if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'play' && this.waypoint) this.reachMark();
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -379,7 +380,6 @@ class Ui {
 
   // ---------------------------------------------------------------- settings
   settingRows() {
-    const q = this.c.quality();
     return [
       ['group', 's_group_lang'],
       ['language', 'choice', [['en', null, 'English'], ['hi', null, 'हिन्दी']]],
@@ -388,7 +388,7 @@ class Ui {
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
-      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
+      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_clear'], ['balanced', 's_smooth'], ['battery', 's_battery']], (v) => this.pictureNow(v)],
       ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], (v) => 'hm_note_' + v],
       ['guidance', 'choice', [['path', 'gd_path'], ['wind', 'gd_wind'], ['clues', 'gd_clues']], 'gd_note'],      // the way shown (guidance.js)
       ['hud_scale', 'slider', 75, 150, 5, '%'],
@@ -408,6 +408,9 @@ class Ui {
       ['hold_to_toggle', 'toggle', null, null, null, null, 's_taps_note'],
       ['group', 's_group_sound'],
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
+      ['voices', 'toggle', null, null, null, null, () => this.voicesNote()],
+      ['voice_volume', 'slider', 0, 100, 5, '%', () => this.voicesNote()],
+      ...(spoken.progress() || this.settings.voices_mobile ? [['voices_mobile', 'toggle', null, null, null, null, 's_voices_mob_note']] : []),      // (in the app, while they are not all in)
       ['music', 'toggle'],
       ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
@@ -417,9 +420,11 @@ class Ui {
       ['report', 'button', 'rp_open'],
     ];
   }
+  // (how much of the voices of his language is on the phone)
+  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) + (p.waits ? ' ' + this.t('s_voices_wait') : '') : ''); }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', voices_mobile: 's_voices_mob', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -449,7 +454,11 @@ class Ui {
         const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
         const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
         inp.addEventListener('input', () => { audio.ui('tick'); this.setSetting(key, Number(inp.value)); show(); });
-        inp.addEventListener('pointerdown', () => this.focusEl(r));
+        // (a thumb that scrolls the list over a slider moved it at the touch: the button size, the volume.  The scroll takes
+        // the touch away, pointercancel: what it was comes back)
+        let kept = s[key];
+        inp.addEventListener('pointerdown', () => { kept = s[key]; this.focusEl(r); });
+        inp.addEventListener('pointercancel', () => { this.setSetting(key, kept); show(); });
         r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
       } else if (type === 'button') {
@@ -485,7 +494,7 @@ class Ui {
     else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
-    else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
+    else if (key === 'music' || key === 'voices' || key === 'voices_mobile' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes
@@ -500,7 +509,12 @@ class Ui {
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
-  // Graphics: Auto / High / Balanced / Battery (30 fps) (main.js setQualityMode; doc 18 MO3)
+  // what the choice does, and what is drawn now: on a phone the points across and down (the owner reads them to us), on a computer the tier
+  pictureNow(v) {
+    const q = this.c.quality(), b = q.buffer || [0, 0], now = q.wide ? `${b[0] >= 1880 ? 'Full HD · ' : ''}${b[0]} × ${b[1]}` : this.t('s_' + (q.label || q.tier));
+    return `${this.t('s_q_' + v)} ${this.t('s_quality_now')}: ${now}${q.warm ? ' · ' + this.t('s_warm') : ''}`;
+  }
+  // Graphics: Auto / Clear picture / Smooth play / Save battery, saved as auto, high, balanced, battery (main.js setQualityMode; doc 18 MO3)
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
@@ -577,16 +591,17 @@ class Ui {
     const D = this.data; const ch = D && D.chapters[((g && g.progress.chapter) || 1) - 1];
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
+    const goal = g && g.goalCard ? g.goalCard.pauseHtml() : '';          // which mission, what, where, how (goal_card.js)
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
-      pauseNextRow(this, g, r, esc) +
-      (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
+      `<aside class="pz-info">${goal || `<div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` + pauseNextRow(this, g, r, esc)}` +
+      (g && !goal && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('purse'))}</span><b>${Math.floor(money + 1e-9)} ${esc(this.t('nishka'))}${Math.round((money - Math.floor(money + 1e-9)) * 100) > 0 ? ` · ${Math.round((money - Math.floor(money + 1e-9)) * 100)} ${esc(this.t('krishnala'))}` : ''}</b></div></aside>`;
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
+    if (goal) add('goal_help', g.goalCard.w('what_now'), () => { this.resume(); setTimeout(() => { if (g.goalCard.open('ask')) g.goalCard.look(); }, 60); });
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     if (canLeave(g)) add('leave', stuckWord(this.lang, 'leave'), () => this.confirm(stuckWord(this.lang, 'leave_q'), () => { this.resume(); setTimeout(() => leaveWork(g), 60); }));
     add('map', this.t('map'), () => this.push('map'));
@@ -599,7 +614,7 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('report', this.t('report'), () => this.push('report'));
-    add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
+    add('quit_title', this.t('quit_title'), () => this.confirm(this.t(this.justSaved() ? 'quit_saved' : 'quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
   text(t) { const g = this.game; return g ? g.text(t) : this.tx(t); }
@@ -747,6 +762,8 @@ class Ui {
   // ---------------------------------------------------------------- confirm dialog
   // yes = null: nothing is asked, only said ("Your saves are in the file."): one button, OK
   // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
+  // nothing was played since the last save (it said "Unsaved play is lost" to one who had just saved)
+  justSaved() { return this.unsaved < 2; }
   confirm(msg, yes, no, safe = false) {
     const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
     const btns = back.querySelector('.md-btns');
@@ -789,11 +806,11 @@ class Ui {
     let beat = 0, skipped = false;
     this.fightResult = null;
     for (let k = 0; staged && k < COLD_OPEN.length && this.introToken === token; k++, beat++) {
-      const L = COLD_OPEN[k]; const text = this.tx(L); const dur = lineSeconds(text);
+      const L = COLD_OPEN[k]; const text = this.tx(L); const dur = Math.max(lineSeconds(text), spoken.seconds(L.speaker || 'narrator', text));
       this.cold.shot(k, dur + 0.6);
       place.innerHTML = L.place ? `<b>${esc(this.lang === 'hi' ? 'कुरुक्षेत्र' : 'Kurukshetra')}</b><small>${esc(this.lang === 'hi' ? 'अठारहवीं रात' : 'The eighteenth night')}</small>` : '';
       place.classList.toggle('on', !!L.place);
-      say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr');
+      say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr'); spoken.line(L.speaker || 'narrator', text);
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) { skipped = true; break; }
       // the fight at the gate (coldfight.js): the player's hands on the spear, then back to the story's camera
@@ -828,11 +845,11 @@ class Ui {
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
     for (let i = 0; !skipped && i < INTRO.length && this.introToken === token; i++, beat++) {
-      const text = this.tx(INTRO[i]); const dur = lineSeconds(text);
+      const text = this.tx(INTRO[i]); const dur = Math.max(lineSeconds(text), spoken.seconds('narrator', text));
       this.introCam.shot(Math.min(i, SHOTS.length - 1), dur + 0.6);
       place.innerHTML = SHOTS[i] && SHOTS[i].place ? `<b>${esc(this.lang === 'hi' ? 'हस्तिनापुर' : 'Hastinapura')}</b><small>${esc(this.lang === 'hi' ? 'कुरुओं का नगर' : 'City of the Kurus')}</small>` : '';
       place.classList.toggle('on', !!(SHOTS[i] && SHOTS[i].place));
-      say(text, 'narr');
+      say(text, 'narr'); spoken.line('narrator', text);
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) break;
     }
@@ -853,7 +870,8 @@ class Ui {
   }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
   // a tap (or a short press of a key) goes on to the next line (holdEnd)
-  waitIntro(ms, token) { this.introNext = false; return new Promise((ok) => { let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
+  waitIntro(ms, token) { this.introNext = false; return new Promise((done) => { const ok = (v) => { spoken.stop(); done(v); };          // (gone on by a tap: the voice too)
+    let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
   holdStart(src, at = performance.now()) {
     if (this.mode !== 'intro') return;
     if (!this.hold) this.hold = { src, t0: performance.now(), at };
@@ -947,7 +965,7 @@ class Ui {
   tickEnding(dt) {
     const E = this.ending; if (!E || E.step >= E.cards.length || this.endingHeld) return;
     E.t += dt; const c = E.cards[E.step];
-    if (E.t > lineSeconds(this.lang === 'hi' ? c.hi : c.en) + 3) this.endingNext();
+    if (!spoken.holds() && E.t > lineSeconds(this.lang === 'hi' ? c.hi : c.en) + 3) this.endingNext();
   }
   endingNext() {
     const E = this.ending; if (!E || E.step >= E.cards.length) return;
@@ -998,7 +1016,7 @@ class Ui {
     const ok = await SV.writeSlot(slot, save);
     if (ok) this.prof.noteSave(save);              // the player card's progress line
     else saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
-    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
+    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time }; if (ok) this.unsaved = 0;
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
     return ok;
@@ -1157,6 +1175,8 @@ class Ui {
     if (!x) return;
     for (const o of this.layer.querySelectorAll('[data-f].focus')) o.classList.remove('focus');
     x.classList.add('focus'); if (x.dataset.f) this.focusGroup = x.dataset.f;
+    // (a page that opens on a line to write in: only the frame on a phone.  The real focus brought the keyboard up over the whole page before he had read it)
+    if (quiet && this.device === 'touch' && x.matches('textarea, input[type="text"]')) return;
     try { x.focus({ preventScroll: true }); } catch { /* not focusable */ }
     if (!quiet) x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

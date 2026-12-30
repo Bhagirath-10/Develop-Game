@@ -143,8 +143,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.ride_night",
-            "en": "Ride ahead of the chariot through the thorn country in the dark.",
-            "hi": "अँधेरे में काँटेदार इलाके से होकर रथ के आगे-आगे चलो।"
+            "en": "Ride in front of the chariot through the forest.",
+            "hi": "वन में रथ के आगे-आगे चलो।"
           },
           "target": "obj_sanjaya_chariot",
           "location": "loc_envoy_road_thicket",
@@ -160,8 +160,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.dasyus",
-            "en": "Dasyus come out of the thorns for the envoy's gifts. Drive them off (6).",
-            "hi": "दूत के उपहारों के लिए काँटों से दस्यु निकलते हैं। उन्हें भगाओ (6)।"
+            "en": "Beat the robbers who want the gifts (6).",
+            "hi": "उपहार लूटने आए लुटेरों को हराओ (6)।"
           },
           "target": "npc_x_dasyu",
           "count": 6
@@ -235,8 +235,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.cutpurse_catch",
-            "en": "A dasyu boy grabbed the envoy's gift box. Catch him!",
-            "hi": "एक दस्यु लड़का दूत की उपहार-पेटी ले भागा। उसे पकड़ो!"
+            "en": "A boy took the gift box. Catch him!",
+            "hi": "एक लड़का उपहार ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_dasyu_boy",
           "params": {
@@ -306,8 +306,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.to_palace",
-            "en": "Bring Sanjaya to the king's chamber. It is past midnight.",
-            "hi": "आधी रात बीत चुकी है। संजय को राजा के कक्ष तक ले चलो।"
+            "en": "Bring Sanjaya to the king's room.",
+            "hi": "संजय को राजा के कक्ष तक ले जाओ।"
           },
           "target": "npc_sanjaya",
           "location": "loc_kings_chamber",
@@ -435,8 +435,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_k.o.guard_door",
-            "en": "Morning. Guard the door of the assembly hall while Sanjaya speaks.",
-            "hi": "सुबह। जब संजय बोलें, सभा-भवन के द्वार की रक्षा करो।"
+            "en": "Guard the hall's door while Sanjaya speaks.",
+            "hi": "संजय बोलें, तब तक सभा का द्वार बचाओ।"
           },
           "location": "loc_sabha_hall_door",
           "radius_m": 6,

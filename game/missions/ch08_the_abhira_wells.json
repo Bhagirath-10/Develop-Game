@@ -98,8 +98,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch08_the_western_march.o.follow",
-            "en": "Ride with Nakula's horsemen west across Kurukshetra to the Sarasvati.",
-            "hi": "नकुल के घुड़सवारों के साथ कुरुक्षेत्र पार कर पश्चिम में सरस्वती तक चलो।"
+            "en": "Follow Nakula's riders to the Sarasvati river.",
+            "hi": "नकुल के सवारों के पीछे सरस्वती नदी तक चलो।"
           },
           "target": "npc_nakula",
           "location": "loc_sarasvati_tirtha_1",
@@ -191,8 +191,8 @@
           "id": "find_calves_west", "type": "collect",
           "hud": {
             "key": "m.ch08_the_abhira_wells.o.calves_west",
-            "en": "Two more calves strayed to the west (2).",
-            "hi": "दो और बछड़े पश्चिम में भटक गए (2)।"
+            "en": "Find two more calves in the west (2).",
+            "hi": "पश्चिम में दो और बछड़े ढूँढो (2)।"
           },
           "target": "obj_calves_west", "count": 2,
           "params": { "after": "find_calves", "lead_by_rope": "item_rope", "visibility_m": 15 }
@@ -223,7 +223,7 @@
         {
           "id": "calf_thief_go",
           "type": "wait",
-          "hud": { "key": "m.ch08_the_abhira_wells.o.calf_thief_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch08_the_abhira_wells.o.calf_thief_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
@@ -269,8 +269,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch08_the_abhira_wells.o.beat_rustlers",
-            "en": "His friends come out of the dunes (3).",
-            "hi": "उसके साथी टीलों से निकले (3)।"
+            "en": "Fight his friends in the sand (3).",
+            "hi": "रेत में उसके साथियों से लड़ो (3)।"
           },
           "target": "obj_rustlers",
           "count": 3,

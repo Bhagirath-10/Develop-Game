@@ -159,6 +159,8 @@ export const NAMES_PLAIN = {
   npc_x_old_hunter: { en: 'Old hunter', hi: 'बूढ़ा शिकारी' },
   npc_x_chital_mother: { en: 'Doe', hi: 'हिरनी' },
   npc_x_hungry_boy: { en: 'Hungry boy', hi: 'भूखा लड़का' },
+  npc_x_cowherd_boy: { en: 'Cowherd boy', hi: 'ग्वाले का लड़का' },
+  npc_x_cowherd_lad: { en: 'Cowherd boy', hi: 'ग्वाले का लड़का' },
   npc_x_young_groom: { en: 'Stable boy', hi: 'अश्वशाला का लड़का' },
   npc_x_young_potter: { en: "The potter's son", hi: 'कुम्हार का बेटा' },
   npc_x_kosala_driver: { en: 'Driver from Kosala', hi: 'कोसल का सारथी' },

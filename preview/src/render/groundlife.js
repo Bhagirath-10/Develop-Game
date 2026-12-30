@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { phoneUniforms } from './phone.js';
 import { GROUND_U, SOIL } from './terrain.js';
+import { cutout } from './quality.js';
 import { wear } from './wear.js';
 import { averageColour } from '../people.js';
 
@@ -289,10 +290,10 @@ export class GroundLife {
     this.at = null; this.t = 0;
     const gt = grassTexture(), lt = leafTexture();
     this.mats = {
-      grass: swaying(new THREE.MeshStandardMaterial({ map: gt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 }), 'grass', { sway: 0.07 }),
+      grass: swaying(cutout(new THREE.MeshStandardMaterial({ map: gt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 })), 'grass', { sway: 0.07 }),
       stone: swaying(new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, flatShading: true }), 'stone', { flat: true }),
-      leaf: swaying(new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 }), 'leaf', { flat: true }),
-      flower: swaying(new THREE.MeshStandardMaterial({ map: flowerTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }), 'flower', { sway: 0.09 }),
+      leaf: swaying(cutout(new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 })), 'leaf', { flat: true }),
+      flower: swaying(cutout(new THREE.MeshStandardMaterial({ map: flowerTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 })), 'flower', { sway: 0.09 }),
     };
     this.geos = {
       grass: tuftGeometry(),
@@ -460,7 +461,7 @@ export class GroundLife {
         q.setFromAxisAngle(up, h3 * 6.283); ax.set(h0 - 0.5, 0.2, h1 - 0.5).normalize(); tilt.setFromAxisAngle(ax, h2 * 0.6); q.premultiply(tilt);
         const k = h0 < 0.85 ? 0.035 + 0.06 * h1 : 0.12 + 0.12 * h3; sc.set(k, k, k);
         this.meshes.stone.setMatrixAt(counts.stone, m4.compose(p, q, sc));
-        const g = 0.42 + 0.22 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
+        const g = 0.2 + 0.12 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
         this.meshes.stone.setColorAt(counts.stone++, col);
       }
     }

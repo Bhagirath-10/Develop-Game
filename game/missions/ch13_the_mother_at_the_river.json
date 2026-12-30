@@ -129,8 +129,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.follow_krishna",
-            "en": "Krishna has taken Karna up into his own chariot. Follow with the empty chariot, at a respectful distance.",
-            "hi": "कृष्ण ने कर्ण को अपने ही रथ में बिठा लिया है। खाली रथ लेकर सम्मानजनक दूरी पर पीछे चलो।"
+            "en": "Follow Krishna's chariot with yours. Not too close.",
+            "hi": "अपने रथ से कृष्ण के रथ के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "obj_krishna_chariot",
           "location": "loc_karna_krishna_halt",
@@ -184,8 +184,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.wait",
-            "en": "Krishna's chariot has stopped by the road. Wait with the horses.",
-            "hi": "कृष्ण का रथ सड़क किनारे रुक गया है। घोड़ों के साथ प्रतीक्षा करो।"
+            "en": "Wait here with the horses.",
+            "hi": "घोड़ों के साथ यहीं रुको।"
           },
           "params": {
             "seconds": 60,
@@ -311,8 +311,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.to_bank",
-            "en": "Next dawn. Go to Karna at his place of prayer on the Ganga.",
-            "hi": "अगली भोर। गंगा पर कर्ण के पास उनके प्रार्थना-स्थल तक जाओ।"
+            "en": "Go to Karna. He prays by the river.",
+            "hi": "कर्ण के पास जाओ। वे नदी पर प्रार्थना करते हैं।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 10,
@@ -325,8 +325,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.petitioners",
-            "en": "He never refuses a man who asks. Keep the bank quiet while Karna prays, but let them come.",
-            "hi": "वे माँगने वाले को कभी मना नहीं करते। जब कर्ण प्रार्थना करें, किनारे को शांत रखो, पर लोगों को आने दो।"
+            "en": "Guard Karna while he prays.",
+            "hi": "प्रार्थना करते कर्ण की रक्षा करो।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 30,
@@ -341,8 +341,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.reeds",
-            "en": "Someone is watching from the reeds. Send him away without a fight.",
-            "hi": "सरकंडों से कोई देख रहा है। उसे बिना लड़ाई के भगाओ।"
+            "en": "Drive off the man in the reeds.",
+            "hi": "सरकंडों में छिपे आदमी को भगाओ।"
           },
           "target": "npc_o_kanaka",
           "count": 1,
@@ -430,15 +430,15 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.keep_away",
-            "en": "Stand at the top of the steps. Let no one go down.",
-            "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
+            "en": "Stand at the steps. Let no one pass.",
+            "hi": "सीढ़ियों पर खड़े रहो। किसी को न जाने दो।"
           },
           "location": "loc_hastina_steps",
           "radius_m": 8,
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 8,
-            "turn_back_walkers": true
+            "press": {"who": "npc_a_pilgrim", "model": "pilgrim", "n": 3, "from": "loc_hastinapura_palace_gate"}
           }
         },
         {
@@ -504,8 +504,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.cart",
-            "en": "Take the lady back to Vidura's house in the covered cart, by the back lanes.",
-            "hi": "स्त्री को ढकी गाड़ी में पिछली गलियों से विदुर के घर वापस ले चलो।"
+            "en": "Drive the lady home to Vidura's house.",
+            "hi": "देवी को विदुर के घर तक ले जाओ।"
           },
           "target": "obj_covered_cart",
           "location": "loc_vidura_house",
@@ -521,8 +521,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_the_mother_at_the_river.o.unseen",
-            "en": "No one must see who rides in the cart.",
-            "hi": "किसी को नहीं दिखना चाहिए कि गाड़ी में कौन है।"
+            "en": "Drive on. Let no one see the lady.",
+            "hi": "चलते रहो। देवी को कोई न देखे।"
           },
           "location": "loc_vidura_house",
           "radius_m": 8,
