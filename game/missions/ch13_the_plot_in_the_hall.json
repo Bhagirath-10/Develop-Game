@@ -158,8 +158,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.lead_queen",
-            "en": "Lead the queen by the hand to the women's gallery of the hall.",
-            "hi": "रानी का हाथ पकड़कर सभा की स्त्री-दीर्घा तक ले चलो।"
+            "en": "Lead the queen to the women's gallery.",
+            "hi": "रानी को स्त्रियों की दीर्घा तक ले जाओ।"
           },
           "target": "npc_gandhari",
           "location": "loc_sabha_women_gallery",
@@ -278,8 +278,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.tray",
-            "en": "Take up an empty tray from the gallery steps: a servant with a tray goes anywhere.",
-            "hi": "दीर्घा की सीढ़ियों से एक खाली थाली उठाओ: थाली वाली सेविका कहीं भी जा सकती है।"
+            "en": "Take an empty tray from the gallery steps.",
+            "hi": "दीर्घा की सीढ़ियों से ख़ाली थाल लो।"
           },
           "target": "obj_tray",
           "count": 1
@@ -289,8 +289,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.tail",
-            "en": "Follow the prince and his friends through the servants' passage, at a distance.",
-            "hi": "राजकुमार और उनके मित्रों के पीछे सेवकों के गलियारे से, दूरी रखकर चलो।"
+            "en": "Follow the prince and his friends. Not too close.",
+            "hi": "राजकुमार और साथियों के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "npc_duryodhana",
           "location": "loc_sabha_side_chamber",
@@ -328,8 +328,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.listen_door",
-            "en": "Get to the screen behind the side chamber without the doorkeeper seeing you.",
-            "hi": "द्वारपाल की नज़र में आए बिना बगल के कक्ष के पीछे की जाली तक पहुँचो।"
+            "en": "Sneak to the screen behind the small room.",
+            "hi": "छोटे कक्ष के पीछे परदे तक छिपकर जाओ।"
           },
           "location": "loc_sabha_side_chamber",
           "radius_m": 3,
@@ -416,8 +416,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.to_gate",
-            "en": "Get out to the hall gate, where Satyaki stands with the Vrishni guard.",
-            "hi": "सभा के द्वार तक निकलो, जहाँ सात्यकि वृष्णि रक्षकों के साथ खड़े हैं।"
+            "en": "Go to Satyaki at the hall's gate.",
+            "hi": "सभा के द्वार पर सात्यकि के पास जाओ।"
           },
           "location": "loc_sabha_hall_door",
           "radius_m": 6,
@@ -513,8 +513,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.slip_back",
-            "en": "Kanaka is asking who was at the screen. Get the queen from the gallery and back to her rooms.",
-            "hi": "कनक पूछ रहा है कि जाली पर कौन था। रानी को दीर्घा से लेकर उनके कक्ष में वापस ले चलो।"
+            "en": "Bring the queen to her rooms, unseen by Kanaka.",
+            "hi": "रानी को कनक से छिपाकर कक्ष तक ले जाओ।"
           },
           "location": "loc_gandhari_quarters",
           "radius_m": 5,
@@ -533,8 +533,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.hair",
-            "en": "Comb and braid the queen's hair, as if you had never left.",
-            "hi": "रानी के बाल सँवारो और गूँथो, जैसे तुम कभी गई ही न थीं।"
+            "en": "Stand still and braid the queen's hair.",
+            "hi": "स्थिर रहो और रानी की चोटी गूँथो।"
           },
           "location": "loc_gandhari_quarters", "radius_m": 5,
           "params": {

@@ -137,8 +137,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.to_line",
-            "en": "Take your patti to the left of Yudhishthira's guard.",
-            "hi": "अपनी पत्ति को युधिष्ठिर के रक्षकों के बाईं ओर ले चलो।"
+            "en": "Lead your men to Yudhishthira's left side.",
+            "hi": "अपने सैनिकों को युधिष्ठिर की बाईं ओर ले जाओ।"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 25,
@@ -198,8 +198,8 @@
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Bring down the archers on Drona's chariots, not their drivers (4).",
-            "hi": "द्रोण के रथों पर खड़े धनुर्धरों को गिराओ, सारथियों को नहीं (4)।"
+            "en": "Bring down the archers on the chariots (4).",
+            "hi": "रथों पर खड़े धनुर्धरों को गिराओ (4)।"
           },
           "target": "npc_s_rathin",
           "count": 4
@@ -209,8 +209,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.hold",
-            "en": "Drona's chariots drive at the king. Hold the gap on the left.",
-            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता रोके रखो।"
+            "en": "Guard the king. Hold the left side.",
+            "hi": "राजा की रक्षा करो। बाईं ओर डटे रहो।"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 20,
@@ -303,8 +303,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.rally",
-            "en": "Rally the fleeing men: stop three and bring them back.",
-            "hi": "भागते लोगों को रोको: तीन को पंक्ति में वापस लाओ।"
+            "en": "Stop the men who run away (3).",
+            "hi": "भागते सैनिकों को रोको (3)।"
           },
           "target": "fleeing",
           "count": 3,
@@ -321,8 +321,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.torches",
-            "en": "Light torches from the fire pots behind the line (3).",
-            "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ (3)।"
+            "en": "Light the torches behind the line (3).",
+            "hi": "पंक्ति के पीछे मशालें जलाओ (3)।"
           },
           "params": { "from": "obj_fire_pots" },
           "target": "item_torch",
@@ -333,8 +333,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.foot_guard",
-            "en": "Break the foot guards of the elephant so it cannot turn on the line (8).",
-            "hi": "हाथी के पैर-रक्षकों को तोड़ो ताकि वह पंक्ति पर मुड़ न सके (8)।"
+            "en": "Beat the soldiers who guard the elephant (8).",
+            "hi": "हाथी के रक्षक सैनिकों को हराओ (8)।"
           },
           "params": {
             "after": "torches"
@@ -444,8 +444,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.find_boy",
-            "en": "Someone is crying out among the fallen foot guards.",
-            "hi": "गिरे हुए पैर-रक्षकों के बीच कोई पुकार रहा है।"
+            "en": "Someone cries for help. Go to him.",
+            "hi": "कोई मदद के लिए पुकारता है। उसके पास जाओ।"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 8

@@ -1,0 +1,10 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "smallbase",
+   "file": "test_smallgames.mjs",
+   "env": {}
+  }
+ ]
+}

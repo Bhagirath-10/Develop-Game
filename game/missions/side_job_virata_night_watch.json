@@ -262,8 +262,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_virata_night_watch.o.dark",
-            "en": "Somebody is in the dark kitchen.",
-            "hi": "अँधेरी रसोई में कोई है।"
+            "en": "Go and look into the dark kitchen.",
+            "hi": "जाकर अँधेरी रसोई में देखो।"
           },
           "location": "loc_virata_kitchen",
           "radius_m": 9

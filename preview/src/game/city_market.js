@@ -5,7 +5,7 @@
 //   near     the nearest few become full people of the street in the same clothes, place and pose (and still ones again
 //            when the hero has gone on), so he can talk to them, frighten them, push past them
 //   fear     a fight: the sellers duck behind their goods, the buyers run, and come back when it is quiet
-//   night    a cloth over the goods and nobody there; at a few stalls one still sits by a lamp
+//   night    a cloth over the goods and nobody there; a few stalls are still open: their goods lie out and the seller sits by a lamp
 // Where the stalls are is read from the placements (city_life.js findPosts, layPosts: t.stalls); nothing is a fixed place.
 // The four stalls of the trade system (economy.js) are its own: nobody of ours stands there.
 import * as THREE from 'three';
@@ -160,12 +160,13 @@ export class Market {
   set(site, open) {
     this.clear(site); site.open = open; if (site.shut) return; const r = Math.random, id = site.id; const wares = site.land ? ['veg', 'pots', 'rolls'][Math.floor(site.sold * 3)] : null;
     const type = site.land ? { veg: 'stall_vegetables', pots: 'stall_pottery', rolls: 'stall_cloth' }[wares] : id;
+    const lay = () => this.thing(site, wares, site.x, site.y, site.g + 0.78, site.yaw, wares === 'veg' ? [CANE, pick(VEG, r), pick(VEG, r), pick(VEG, r), pick(VEG, r)] : wares === 'pots' ? [CLAY, [0.16, 0.14, 0.12]] : [pick(DYED), pick(DYED), pick(DYED), R.DYES.cotton, pick(DYED)]);
     if (!open) {
-      if (site.lamp && site.seller) { const p = this.person(site, 'seller', site.seller, type); if (p) { p.night = true; const [x, y] = site.seller.seat ? this.wide(site, 0.45, -0.1) : this.wide(site, 0.2, 0); this.thing(site, 'lamp', x, y, site.g + (site.land ? 0.8 : 0.45), site.yaw, [CLAY, [16, 7, 1.6]]); } }
+      if (site.lamp && site.seller) { const p = this.person(site, 'seller', site.seller, type); if (p) { p.night = true; const [x, y] = site.seller.seat ? this.wide(site, 0.45, -0.1) : this.wide(site, 0.2, 0); this.thing(site, 'lamp', x, y, site.g + (site.land ? 0.8 : 0.45), site.yaw, [CLAY, [16, 7, 1.6]]); if (site.land) lay(); } }          // (he sat behind an empty board: whoever is there at night still sells)
       else if (!site.land) this.thing(site, 'cover', site.x, site.y, site.h ?? site.g, site.yaw, [COVERS[Math.floor(site.looks * COVERS.length)], [0.25, 0.22, 0.18], STRIPES[Math.floor(site.sold * STRIPES.length)]]);
       return;
     }
-    if (site.land) this.thing(site, wares, site.x, site.y, site.g + 0.78, site.yaw, wares === 'veg' ? [CANE, pick(VEG, r), pick(VEG, r), pick(VEG, r), pick(VEG, r)] : wares === 'pots' ? [CLAY, [0.16, 0.14, 0.12]] : [pick(DYED), pick(DYED), pick(DYED), R.DYES.cotton, pick(DYED)]);
+    if (site.land) lay();
     if (site.seller) this.person(site, 'seller', site.seller, type);
     if (site.mat) { const pots = r() < 0.35, m = this.person(site, 'mat', { ...site.mat, seat: 0.02 }, pots ? 'stall_pottery' : 'stall_vegetables'); if (m) this.thing(site, pots ? 'matpots' : 'mat', site.mat.x, site.mat.y, m.g, m.yaw, pots ? [pick(COVERS), CLAY, pick([COPPER, [0.17, 0.15, 0.13]])] : [pick(COVERS), CANE, pick(VEG), pick(VEG), pick(VEG)]); }
     // the buyers: none, one, or two or three together
