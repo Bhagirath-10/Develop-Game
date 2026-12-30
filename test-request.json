@@ -1,0 +1,70 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "two",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "two",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "pair",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "pair",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "profile",
+   "file": "test_profile.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "cards",
+   "file": "test_cards.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "heroes",
+   "file": "test_heroes.mjs",
+   "env": {
+    "CI": "1"
+   }
+  }
+ ]
+}

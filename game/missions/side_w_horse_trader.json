@@ -227,8 +227,8 @@
           "type": "defend",
           "hud": {
             "key": "m.side_w_horse_trader.o.wolves",
-            "en": "Wolves come out of the tamarisk at dusk. Keep them off the horses.",
-            "hi": "शाम को झाऊ के झुरमुट से भेड़िए निकलते हैं। उन्हें घोड़ों से दूर रखो।"
+            "en": "Guard the horses from the wolves.",
+            "hi": "भेड़ियों से घोड़ों को बचाओ।"
           },
           "target": "obj_horse_string",
           "location": "loc_kj_road_tamarisk",
@@ -263,8 +263,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_w_horse_trader.o.settle",
-            "en": "A Panchala charioteer at the relay station says the grey mare is his.",
-            "hi": "दूत-पड़ाव पर एक पांचाल सारथी कहता है कि सलेटी घोड़ी उसकी है।"
+            "en": "A driver wants the grey mare. Choose.",
+            "hi": "एक सारथी सफ़ेद घोड़ी माँगता है। चुनो।"
           },
           "params": {
             "conversation": "c_owner"
@@ -308,8 +308,8 @@
           "radius_m": 5,
           "hud": {
             "key": "m.side_w_horse_trader.o.ride_down",
-            "en": "A raider cut the grey mare loose! Ride him down.",
-            "hi": "एक लुटेरा सलेटी घोड़ी खोल ले गया! पीछा करो।"
+            "en": "A thief took the grey mare! Catch him.",
+            "hi": "चोर सफ़ेद घोड़ी ले भागा! उसे पकड़ो।"
           },
           "params": {
             "catch": true,

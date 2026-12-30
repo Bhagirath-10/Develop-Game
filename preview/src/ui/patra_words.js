@@ -27,7 +27,7 @@ export const PW = {
     t_mission: 'Mission', t_none: 'No mission now.', t_next: 'Next', t_side: 'Side work', t_way: 'Mark', t_meet: 'Meeting',
     t_way_none: 'No mark. Set one on the map.', t_clear: 'Remove', t_mark: 'Mark', t_away: 'away',
     // who sends the letters
-    n_shanku: 'Shanku the armourer', n_drona: 'Drona', n_nishada: 'A Nishada runner', n_kshema: 'Kshema', n_mother: 'Your mother', n_adhiratha: 'Adhiratha',
+    n_shanku: 'Shanku the armourer', n_drona: 'Drona', n_nishada: 'A Nishada runner', n_kshema: 'Kshema', who_kshema: 'Your friend, a porter at the school', n_mother: 'Your mother', n_adhiratha: 'Adhiratha',
     n_krita: 'Krita of the dice', n_karna: 'Karna', n_arena: 'Master of the arena', n_bhadra: 'Captain Bhadra', n_kripa: 'Kripa',
     n_pilgrim: 'A pilgrim', n_sumukha: 'Sumukha the steward', n_vidura: 'Vidura', n_physician: 'Bhishak the healer', n_herald: 'A herald of Panchala',
     n_nila: 'Nila', n_paktha: 'Paktha the trader', n_priest: 'An old river priest', n_cowherd: 'A cowherd of Matsya', n_sanjaya: 'Sanjaya',
@@ -51,7 +51,7 @@ export const PW = {
     help_heat: '“प्रहरी तुम्हें खोज रहे हैं। मुख्य सड़कों से बचो।”',
     t_mission: 'मिशन', t_none: 'अभी कोई मिशन नहीं।', t_next: 'आगे', t_side: 'अन्य काम', t_way: 'चिह्न', t_meet: 'भेंट',
     t_way_none: 'कोई चिह्न नहीं। नक़्शे पर लगाओ।', t_clear: 'हटाओ', t_mark: 'चिह्नित करो', t_away: 'दूर',
-    n_shanku: 'शंकु, शस्त्रागार-प्रमुख', n_drona: 'द्रोण', n_nishada: 'एक निषाद धावक', n_kshema: 'क्षेम', n_mother: 'तुम्हारी माँ', n_adhiratha: 'अधिरथ',
+    n_shanku: 'शंकु, शस्त्रागार-प्रमुख', n_drona: 'द्रोण', n_nishada: 'एक निषाद धावक', n_kshema: 'क्षेम', who_kshema: 'तुम्हारा मित्र, विद्यालय का कुली', n_mother: 'तुम्हारी माँ', n_adhiratha: 'अधिरथ',
     n_krita: 'कृत, पासों का रखवाला', n_karna: 'कर्ण', n_arena: 'रंगभूमि का अधिपति', n_bhadra: 'भद्र, सेना का नायक', n_kripa: 'कृप',
     n_pilgrim: 'एक तीर्थयात्री', n_sumukha: 'सुमुख, विदुर का प्रबंधक', n_vidura: 'विदुर', n_physician: 'भिषक वैद्य', n_herald: 'पांचाल का एक दूत',
     n_nila: 'नीला', n_paktha: 'पक्थ, घोड़ों का व्यापारी', n_priest: 'घाट के एक वृद्ध पुरोहित', n_cowherd: 'मत्स्य का एक ग्वाला', n_sanjaya: 'संजय',
