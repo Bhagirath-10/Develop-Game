@@ -85,6 +85,8 @@ const ARROW = '<svg viewBox="-22 -22 44 44" aria-hidden="true"><path d="M0 -17 L
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
 const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 const wrap = (a) => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
+// a long place name without its city (he is in it): the line "where" stays one line
+const shortPlace = (t) => (t && t.length > 24 ? t.replace(/ of (Hastinapura|Indraprastha|Kampilya|Dvaraka|Upaplavya)$/, '').replace(/^(हस्तिनापुर|इंद्रप्रस्थ|कांपिल्य|द्वारका|उपप्लव्य) (का|की|के) /, '') : t);
 export const metresText = (m, hud) => (m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${hud.t('km')}` : `${Math.round(m)}\u00a0${hud.t('m')}`);
 
 export class GoalCard {
@@ -164,7 +166,7 @@ export class GoalCard {
   rel(p) { const c = this.h.camera; c.getWorldDirection(_d); const s = this.g.sceneOf(p), e = this.h.state.pos, a = Math.atan2(s.x - e.x, s.z - e.z), b = Math.atan2(_d.x, _d.z); return -wrap(a - b); }
   whereText(at, n = this.n) {
     const d = n && n.d; if (!at && d && /^(go_to|talk_to|collect|deliver|defeat|follow|escort|reach_unseen)$/.test(d.type)) { const l = d.location && this.g.locs.get(d.location); return [l && l.name ? l.name[this.lang()] || l.name.en : '', this.w('seek')].filter(Boolean).join(' · '); }          // (it has no mark, or it is not there yet: he looks)
-    return !at || at.m < 5 ? [at && at.name, this.w('here')].filter(Boolean).join(' · ') : [at.name, guidance() === 'clues' ? '' : metresText(at.m, this.g.hud), this.w(sideOf(this.rel(at.p)))].filter(Boolean).join(' · ');
+    return !at || at.m < 5 ? [at && at.name, this.w('here')].filter(Boolean).join(' · ') : [shortPlace(at.name), guidance() === 'clues' ? '' : metresText(at.m, this.g.hud), this.w(sideOf(this.rel(at.p)))].filter(Boolean).join(' · ');
   }
   step(n) { if (n.kind !== 'goal') return null; const c = this.g.runner.ctx; return (this.keep = stepOf(n.def, c.stagesReached, c.stageId, this.keep)); }
   chapterText(def) { return def && def.chapter != null ? this.w('chapter', { n: def.chapter }) : this.w('side'); }
