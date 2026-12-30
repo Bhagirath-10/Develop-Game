@@ -587,7 +587,7 @@ class Ui {
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());
-    if (goal) add('goal_help', g.goalCard.w('what_do'), () => { this.resume(); setTimeout(() => { if (g.goalCard.open('ask')) g.goalCard.look(); }, 60); });
+    if (goal) add('goal_help', g.goalCard.w('what_now'), () => { this.resume(); setTimeout(() => { if (g.goalCard.open('ask')) g.goalCard.look(); }, 60); });
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     if (canLeave(g)) add('leave', stuckWord(this.lang, 'leave'), () => this.confirm(stuckWord(this.lang, 'leave_q'), () => { this.resume(); setTimeout(() => leaveWork(g), 60); }));
     add('map', this.t('map'), () => this.push('map'));

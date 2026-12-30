@@ -45,9 +45,9 @@ body.ui-on #goal-ui, body.ui-on #goal-card, body.hc-modal #goal-ui, body.hc-moda
 #game-ui.hi .g-objective.gg[data-head]::before { font-size: 13px; letter-spacing: 0; }
 #game-ui .g-objective.gg:not(:empty), #game-ui .g-next.gg.on { position: relative; padding: 4px 44px 5px 14px; min-height: 26px; }
 #game-ui .g-objective.gg .t { font-weight: 600; }
-.gg-q { position: absolute; right: 4px; top: 50%; width: 32px; height: 32px; margin: -16px 0 0; padding: 0; border-radius: 50%; border: 1.5px solid #e3ad4a; background: rgba(60, 42, 16, 0.92); color: #ffe2a0; font: 700 17px/28px var(--sans, system-ui); text-align: center; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
-.gg-q::before { content: "?"; } .gg-q::after { content: ""; position: absolute; inset: -8px -8px -8px -14px; }
-.gg-q.call { animation: ggcall 1s ease-in-out infinite; } body.calm .gg-q.call { animation: none; background: #e3ad4a; color: #1b140d; }
+.gg-q { position: absolute; right: 0; top: 50%; width: 44px; height: 44px; margin: -22px 0 0; padding: 0; border: 0; background: none; color: #ffe2a0; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+.gg-q::before { content: "?"; position: absolute; left: 7px; top: 6px; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #e3ad4a; background: rgba(60, 42, 16, 0.92); font: 700 17px/28px var(--sans, system-ui); text-align: center; }
+.gg-q.call::before { animation: ggcall 1s ease-in-out infinite; } body.calm .gg-q.call::before { animation: none; background: #e3ad4a; color: #1b140d; }
 @keyframes ggcall { 50% { background: #e3ad4a; color: #1b140d; box-shadow: 0 0 0 5px rgba(227, 173, 74, 0.35); } }
 #game-ui .g-next.gg.on { display: grid; grid-template-columns: auto minmax(0, auto) auto; column-gap: 8px; align-items: center; justify-content: start; border-radius: var(--hud-r, 8px); background: var(--hud-bg2, rgba(14, 11, 8, 0.78)); }
 #game-ui .g-next.gg::before { content: attr(data-head); grid-column: 1 / -1; font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: 0.04em; color: #e9c987; text-align: left; } #game-ui.hi .g-next.gg::before { font-size: 13px; letter-spacing: 0; }
@@ -98,7 +98,7 @@ export class GoalCard {
     const top = g.hud.top; this.how = el('div', 'gg-how'); this.done = el('div', 'gg-done'); g.hud.objBox.after(this.how); document.body.appendChild(this.done);
     top.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.gg-q')) { e.stopPropagation(); this.ask(); } });
     const b = g.bus;
-    b.on('ObjectiveCompleted', (e) => this.onDone(e)); b.on('MissionStarted', () => { this.briefed = null; this.keep = null; this.close(); }); b.on('MissionRetry', () => { this.idle = 0; });
+    b.on('ObjectiveCompleted', (e) => this.onDone(e)); b.on('MissionStarted', () => { this.did('start'); this.briefed = null; this.keep = null; this.close(); }); b.on('MissionRetry', () => { this.idle = 0; });
     b.on('MissionFailed', () => this.close()); b.on('MissionEnded', () => { this.close(); this.keep = null; });
     b.on('TalkedTo', () => this.did('talk')); b.on('NpcDown', () => this.did('attack'));
   }
@@ -118,7 +118,7 @@ export class GoalCard {
     const cam = g.campaign; if (!cam || r.busy || !hud.nextBox.classList.contains('on')) return null;
     const nx = cam.next(), def = nx && cam.defs.get(nx.id); return def ? { kind: 'next', key: 'next:' + nx.id, def, nx, text: this.w('go_start'), title: g.text(def.title) } : null;
   }
-  jobName() { const j = this.g.jobs.run, n = j && (j.title || (j.def && j.def.title) || (j.d && j.d.title)); return n ? (typeof n === 'string' ? n : this.g.text(n)) : ''; }
+  jobName() { const J = this.g.jobs, r = J && J.run; return r && r.kind && J.w ? J.w(r.kind) : ''; }
   // who the goal is about, as an entity of the mission near him (one to follow, lead, defend or fight), or null
   who(d) {
     const g = this.g, c = g.runner.ctx, t = d && (typeof (d.params || {}).chase === 'string' ? d.params.chase : d.target); if (!c || typeof t !== 'string' || /^(item|loc)_/.test(t)) return null;
@@ -162,13 +162,16 @@ export class GoalCard {
   }
   // which way he has to turn, from where the camera looks: radians, right is plus
   rel(p) { const c = this.h.camera; c.getWorldDirection(_d); const s = this.g.sceneOf(p), e = this.h.state.pos, a = Math.atan2(s.x - e.x, s.z - e.z), b = Math.atan2(_d.x, _d.z); return -wrap(a - b); }
-  whereText(at) { return !at || at.m < 5 ? [at && at.name, this.w('here')].filter(Boolean).join(' · ') : [at.name, guidance() === 'clues' ? '' : metresText(at.m, this.g.hud), this.w(sideOf(this.rel(at.p)))].filter(Boolean).join(' · '); }
+  whereText(at, n = this.n) {
+    const d = n && n.d; if (!at && d && /^(go_to|talk_to|collect|deliver|defeat|follow|escort|reach_unseen)$/.test(d.type)) { const l = d.location && this.g.locs.get(d.location); return [l && l.name ? l.name[this.lang()] || l.name.en : '', this.w('seek')].filter(Boolean).join(' · '); }          // (it has no mark, or it is not there yet: he looks)
+    return !at || at.m < 5 ? [at && at.name, this.w('here')].filter(Boolean).join(' · ') : [at.name, guidance() === 'clues' ? '' : metresText(at.m, this.g.hud), this.w(sideOf(this.rel(at.p)))].filter(Boolean).join(' · ');
+  }
   step(n) { if (n.kind !== 'goal') return null; const c = this.g.runner.ctx; return (this.keep = stepOf(n.def, c.stagesReached, c.stageId, this.keep)); }
   chapterText(def) { return def && def.chapter != null ? this.w('chapter', { n: def.chapter }) : this.w('side'); }
   // everything in words, for the card, the pause menu and the tests
   tell() {
     const n = this.now(); if (!n) return null; const at = this.place(n), k = this.way(n, at), st = this.step(n);
-    return { kind: n.kind, key: n.key, title: n.title, chapter: n.kind === 'job' ? this.w('job') : this.chapterText(n.def), step: st, stepText: st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : '', do: n.kind === 'job' ? n.text : n.kind === 'next' ? n.text : shortObjective(n.text), note: this.g.hud.objNote || '', where: this.whereText(at), how: k, howHtml: this.line(k, n), at: at && { m: Math.round(at.m), name: at.name || '', foe: !!at.foe } };
+    return { kind: n.kind, key: n.key, title: n.title, chapter: n.kind === 'job' ? this.w('job') : this.chapterText(n.def), step: st, stepText: st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : '', do: n.kind === 'job' ? n.text : n.kind === 'next' ? n.text : shortObjective(n.text), note: this.g.hud.objNote || '', where: this.whereText(at, n), how: k, howHtml: this.line(k, n), at: at && { m: Math.round(at.m), name: at.name || '', foe: !!at.foe } };
   }
 
   // the pause menu's page of it: the mission, the step, Do, Where, How
@@ -241,13 +244,13 @@ export class GoalCard {
     const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], known = !btn ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
     if (how) { if (this.said !== how) { this.said = how; this.how.innerHTML = how; } } this.how.classList.toggle('on', !!how);
     if (!btn && k && !this.counted && this.t - this.keyT > HOW_S - 1) { this.counted = n.key; this.did(k); } if (this.counted !== n.key) this.counted = null;
-    if (k === 'hide' && this.h.moves.crouch && this.hid !== n.key) { this.hid = n.key; this.did('crouch'); } if (/drive|race/.test(k || '') && this.h.mount.gait > 1 && this.drove !== n.key) { this.drove = n.key; this.did('faster'); } if (k !== 'ride' && this.was === 'ride' && this.h.mount.riding) this.did('whistle'); this.was = k;
+    if (k === 'hide' && this.h.moves.crouch && this.hid !== n.key) { this.hid = n.key; this.did('crouch'); } if (/drive|race/.test(k || '') && this.h.mount.gait > 1 && this.drove !== n.key) { this.drove = n.key; this.did('faster'); } if (/shoot|fight_bow/.test(k || '') && this.h.bow.aiming && this.shot !== n.key) { this.shot = n.key; this.did('draw'); } if (k !== 'ride' && this.was === 'ride' && this.h.mount.riding) this.did('whistle'); this.was = k;
     // the button is lit when it is the moment for it
     const ui = this.h.ui, near = this.at && this.at.m < 6, want = lit && btn && !known && (lit === 'context' ? !!g.hud.lastPrompt && (n.kind === 'next' || (!!g.nearestTalkable() && near)) : lit === 'crouch' ? !this.h.moves.crouch : lit === 'attack' ? this.h.melee.foes().length > 0 && near : lit === 'faster' ? this.h.mount.gait < 1 : lit === 'whistle') ? lit : null;
     if (want && ui && (!ui.glowAct || this.lit === ui.glowAct)) { this.lit = lit === 'context' && ui.meaning && ui.meaning.context === 'gprompt' ? 'gprompt' : lit; glow(ui, this.lit); } else if (this.lit) { if (ui && ui.glowAct === this.lit) glow(ui, null); this.lit = null; }
     // no headway: nearer to the goal, a count that moves, a new line said or a fight is headway
-    const m = this.at ? this.at.m : null, D = g.runner.dialogue, sig = `${hud.objNote || ''}|${D && D.current ? D.current + D.line : ''}|${n.o ? n.o.n ?? n.o.hits ?? '' : ''}|${n.o && n.o.held ? Math.round(n.o.held / 5) : ''}`;
-    if (this.best == null || (m != null && m < this.best - 6) || sig !== this.sig || this.h.melee.foes().length || g.choice || k === 'game' || k === 'wait' || this.shown) { this.idle = 0; if (m != null && (this.best == null || m < this.best)) this.best = m; else if (this.best == null) this.best = 0; this.sig = sig; } else this.idle += dt;
+    const stays = n.d && /^(wait|survive|defend)$/.test(n.d.type) && (!this.at || this.at.m < (this.at.r || 0) + 8), m = this.at ? this.at.m : null, D = g.runner.dialogue, sig = `${hud.objNote || ''}|${D && D.current ? D.current + D.line : ''}|${n.o ? n.o.n ?? n.o.hits ?? '' : ''}|${n.o && n.o.held ? Math.round(n.o.held / 5) : ''}`;
+    if (this.best == null || (m != null && m < this.best - 6) || sig !== this.sig || this.h.melee.foes().length || g.choice || k === 'game' || k === 'wait' || stays || this.shown) { this.idle = 0; if (m != null && (this.best == null || m < this.best)) this.best = m; else if (this.best == null) this.best = 0; this.sig = sig; } else this.idle += dt;
     const lost = this.idle > IDLE_S; if (lost && !this.offered.has(n.key) && (n.kind !== 'next' || this.idle > IDLE_S * 2)) { this.offered.add(n.key); this.open('idle'); this.idle = IDLE_S + 1; }
     for (const q of hud.top.querySelectorAll('.gg-q')) { q.classList.toggle('call', this.idle > IDLE_S * 0.6 || this.offered.has(n.key)); if (!q._l || q._l !== hud.lang) { q._l = hud.lang; q.setAttribute('aria-label', this.w('what_do')); } }
     const C = this.shown; if (C) { C.left -= dt; C.redraw = (C.redraw || 0) + dt; if (C.left <= 0 || n.key !== C.key) this.close(); else if (C.redraw > 0.5) { C.redraw = 0; this.fill(this.tell()); } }

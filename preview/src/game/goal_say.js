@@ -14,10 +14,10 @@ export const SAY = {
     follow: 'Walk behind {who}. Stay near.', follow_hid: 'Walk far behind {who}. Do not be seen.', chase: 'Run after {who}. Get close.',
     lead: 'Stay beside {who} all the way.', drive: 'Tap {faster} to go. Turn with the stick.', race: 'Tap {faster}. Go through the gold rings.', race_foot: 'Run through the gold rings.',
     shoot: 'Hold {draw}. Slide to aim. Let go.', game: 'Do what the small window says.', say: 'Pick the right words.', answer: 'Tap your answer.',
-    stay: 'Stay in the gold ring.', work: 'Stand still in the gold ring.', wait: 'Wait here. It ends by itself.', watch: 'Watch. Tap for the next words.',
+    stay: 'Stay in the gold ring.', work: 'Stand still in the gold ring.', wait: 'Wait here. It ends by itself.', ready: 'Get ready to run.', watch: 'Watch. Tap for the next words.',
     start: 'Stand in the gold ring. Tap {start}.', travel: 'Tap {travel}. It takes you there.',
-    do: 'Do', where: 'Where', how: 'How', what_do: 'What do I do?', step: 'Step {n} of {of}', of: 'of', mission: 'Mission', next: 'Next mission', done: 'Done',
-    here: 'here, near you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
+    do: 'Do', where: 'Where', how: 'How', what_do: 'What do I do?', what_now: 'What now?', step: 'Step {n} of {of}', of: 'of', mission: 'Mission', next: 'Next mission', done: 'Done',
+    here: 'here, near you', seek: 'look around you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
   },
   hi: {
     walk: 'सुनहरी रोशनी तक चलें।', run: 'सुनहरी रोशनी तक दौड़ें। छड़ी को घेरे से बाहर तक धकेलें।', ride_to: 'सुनहरी रोशनी तक जाएँ। {faster} से तेज़।', ride: 'दूर है। घोड़े के लिए {whistle} दबाएँ।', drive_to: 'सुनहरी रोशनी तक हाँकें। {faster} से तेज़।',
@@ -30,10 +30,10 @@ export const SAY = {
     follow: '{who} के पीछे चलें। पास रहें।', follow_hid: '{who} से दूर, पीछे चलें। दिखें नहीं।', chase: '{who} के पीछे दौड़ें। पास पहुँचें।',
     lead: 'पूरे रास्ते {who} के साथ रहें।', drive: 'चलने को {faster} दबाएँ। छड़ी से मोड़ें।', race: '{faster} दबाएँ। सुनहरे घेरों से निकलें।', race_foot: 'सुनहरे घेरों से दौड़कर निकलें।',
     shoot: '{draw} दबाए रखें। सरकाकर साधें। छोड़ दें।', game: 'छोटी खिड़की जो कहे, वही करें।', say: 'सही शब्द चुनें।', answer: 'अपना उत्तर दबाएँ।',
-    stay: 'सुनहरे घेरे में रहें।', work: 'सुनहरे घेरे में स्थिर खड़े रहें।', wait: 'यहीं रुकें। यह अपने-आप पूरा होगा।', watch: 'देखें। आगे के लिए छुएँ।',
+    stay: 'सुनहरे घेरे में रहें।', work: 'सुनहरे घेरे में स्थिर खड़े रहें।', wait: 'यहीं रुकें। यह अपने-आप पूरा होगा।', ready: 'दौड़ने को तैयार रहें।', watch: 'देखें। आगे के लिए छुएँ।',
     start: 'सुनहरे घेरे में खड़े हों। {start} दबाएँ।', travel: '{travel} दबाएँ। वह आपको वहाँ ले जाएगा।',
-    do: 'काम', where: 'कहाँ', how: 'कैसे', what_do: 'मुझे क्या करना है?', step: 'चरण {n} / {of}', of: '/', mission: 'मिशन', next: 'अगला मिशन', done: 'पूरा',
-    here: 'यहीं, आपके पास', ahead: 'आपके सामने', right: 'आपके दाएँ', left: 'आपके बाएँ', behind: 'आपके पीछे', need: 'समझ न आए? ? दबाएँ', go_start: 'वहाँ जाकर इसे शुरू करें', job: 'काम', him: 'उसे', now: 'अभी', side: 'अन्य मिशन', chapter: 'अध्याय {n} / 18', show: 'रास्ता दिखाएँ',
+    do: 'काम', where: 'कहाँ', how: 'कैसे', what_do: 'मुझे क्या करना है?', what_now: 'अब क्या करूँ?', step: 'चरण {n} / {of}', of: '/', mission: 'मिशन', next: 'अगला मिशन', done: 'पूरा',
+    here: 'यहीं, आपके पास', seek: 'आसपास देखें', ahead: 'आपके सामने', right: 'आपके दाएँ', left: 'आपके बाएँ', behind: 'आपके पीछे', need: 'समझ न आए? ? दबाएँ', go_start: 'वहाँ जाकर इसे शुरू करें', job: 'काम', him: 'उसे', now: 'अभी', side: 'अन्य मिशन', chapter: 'अध्याय {n} / 18', show: 'रास्ता दिखाएँ',
   },
 };
 export const say = (lang, k, o) => { let s = (SAY[lang === 'hi' ? 'hi' : 'en'] || SAY.en)[k] ?? SAY.en[k] ?? k; if (o) for (const [a, b] of Object.entries(o)) s = s.replace('{' + a + '}', b); return s; };
@@ -71,7 +71,7 @@ export function howOf(d, s = {}) {
     case 'minigame': return 'game';
     case 'recite': return 'say';
     case 'choose': return 'answer';
-    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location || /\bring\b/.test(words(d)) ? 'stay' : 'wait';
+    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location || /\bring\b/.test(words(d)) ? 'stay' : /\b(run|quick)\b/i.test(words(d)) ? 'ready' : 'wait';
     case 'watch_cutscene': return 'watch';
     default: return null;
   }

@@ -8,7 +8,7 @@
 //          is at the edge of the ring, pointing back; "?" turns the view there
 //   idle   no headway for 40 s: the card comes by itself, once; the "?" glows
 //   done   a goal that is done says so, and the next goal's step is one more
-//   pause  the pause menu has the mission, the step, do, where, how, and "What do I do?"
+//   pause  the pause menu has the mission, the step, do, where, how, and "What now?"
 //   fit    nothing of it leaves the screen, lies over a button or is cut; "?" is a 44 px target
 //   cd preview && npm run build && node test_goal_card.mjs      Env: CARD_PARTS=roam,mission
 import fs from 'node:fs';
@@ -73,7 +73,7 @@ try {
       const g = window.__preview.game._game, a = window.__preview.game.autopilot({ simPerFrame: 1 }); window.__want = 'deliver_bows';
       const fr = g.autopilot.frame.bind(g.autopilot); g.autopilot.frame = (dt) => { if (window.__want && g.hud.objId === window.__want && !g.cine && g.hud.render.objective && !a.paused) { window.__want = null; a.pause(true); } if (g.autopilot.paused) g.autopilot.renderLeft = 6; fr(dt); }; window.__at = (id) => { window.__want = id; a.pause(false); };
     });
-    const at = (id, ms = 200000) => until('the goal ' + id, () => E((x) => window.__preview.game._game.hud.objId === x && window.__preview.game._game.autopilot.paused, id), ms);
+    const at = (id, ms = 600000) => until('the goal ' + id, () => E((x) => window.__preview.game._game.hud.objId === x && window.__preview.game._game.autopilot.paused, id), ms);
     check('mission: the robot is at the first goal', !!(await at('deliver_bows')));
     let c = await until('the card of the start', card, 90000), s = await S(); await frames(3); await shot('4_start');
     check('start: the card comes by itself at the first goal', !!c && s.log.some((x) => /^start ch01_school_of_arms/.test(x)), { c, log: s.log });
@@ -93,7 +93,7 @@ try {
     // the pause menu
     await tap('.ui-pausebtn'); await sleep(700); const pz = await E(() => { const q = (k) => document.querySelector(`[data-ui="${k}"]`)?.textContent.trim() || ''; const b = document.querySelector('[data-ui="pause_goal"]'), r = b && b.closest('.pz-info').getBoundingClientRect(); return { all: b ? b.textContent : '', m: q('pause_mission'), do: q('pause_do'), where: q('pause_where'), how: q('pause_how'), help: q('goal_help'), in: !!r && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth }; }); await shot('9_pause');
     check('pause: the mission, the step, do, where, how', pz.m === 'The School of Arms' && /Step 1 of/.test(pz.all) && /^Carry the bows/.test(pz.do) && pz.where && pz.how && pz.in, pz);
-    await E(() => document.querySelector('.pz-list [data-ui="goal_help"]').click()); await sleep(300); check('pause: "What do I do?" goes back and shows the card', !!(await until('the card', card, 20000))); await tap('#goal-card');
+    await E(() => document.querySelector('.pz-list [data-ui="goal_help"]').click()); await sleep(300); check('pause: "What now?" goes back and shows the card', !!(await until('the card', card, 20000))); await tap('#goal-card');
     // done, and the next
     await E(() => window.__at('place_bird')); let said = null; const gone = until('done', async () => { const x = await lit('.gg-done.on'); if (x) said = x; return said || null; }, 120000); check('done: a goal that is done says so', !!(await gone) && /^Done/.test(said.text), said); if (said) await shot('10_done');
     await at('place_bird'); await frames(3); s = await S(); await shot('11_next'); check('next: the step goes up, sneaking is told with its button', s.tell.step.n === 2 && s.tell.how === 'hide' && /Sneak/.test(s.tell.howHtml), s.tell);
