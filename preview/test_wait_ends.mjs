@@ -48,6 +48,7 @@ for (const file of fs.readdirSync(DIR).sort()) if (file.endsWith('.json')) {
   for (const st of m.stages || []) for (const o of st.objectives || []) if (o.type === 'wait') {
     const at = `${m.id}/${st.id}/${o.id}`, P = o.params || {}, need = new Set(P.until_timer ? [P.until_timer] : []); all(o.done_when, (c) => { if (c.type === 'timer_expired') need.add(c.timer); }); const t = [...need].find((x) => !timers.has(x)), W = world({ x: 1, y: 1 }); W.want = o.id;
     if (t) { ok(false, `${at}: waits for the timer ${t}, and nothing in the mission starts it`); continue; }
+    if (P.until_objective) { const x = (st.objectives || []).find((q) => q.id === P.until_objective && q !== o && !q.optional); ok(!!x, `${at}: ${x ? `ends with ${x.id} (test_promises.mjs plays it)` : `waits for the goal ${P.until_objective}, which is not in its part`}`); continue; }      // (alone it has no end: it lasts as long as that goal)
     if (P.switch_to && !/^p_(sainik|bhanu|vasanti)$/.test(P.switch_to)) { ok(false, `${at}: nobody can become ${P.switch_to}`); continue; }
     const params = { ...P }; delete params.after; if (P.switch_to === W.hero) W.hero = 'p_bhanu';
     const G = start(W, [{ id: st.id, checkpoint: true, on_enter: [...need].map((x) => ({ do: 'start_timer', timer: x, seconds: timers.get(x) })), objectives: [{ ...o, optional: false, params }], next: 'pass' }]), how = [];
