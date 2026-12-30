@@ -55,6 +55,15 @@ export function solidAt(world, p, pad) {
   return null;
 }
 
+// does anything of the street stand or lie within r of the scene point p: a trunk, a stall, but a mat, a bed of pots or a basket too
+// (ridden over they are no wall; a team that is brought and stands does not stand in them)
+export function thingAt(world, p, r) {
+  if (solidAt(world, p, r)) return true;
+  const km = world.toWorldKm(p), e = world.tileAt(km.x, km.y); if (!e || !e.place) return false; const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z), k = r + 0.35;
+  for (const l of e.place.life || []) if (l.type === 'prop' && (l.pos[0] - lx) ** 2 + (l.pos[1] - ly) ** 2 < k * k) return true;
+  return false;
+}
+
 // the trunks, solids and props of the cell round the scene point p (tile coordinates: x east, y north), and p in them
 export function solidsRound(world, p) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;

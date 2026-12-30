@@ -298,8 +298,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.watch_plan",
-            "en": "Dawn at the gate of Upaplavya. The embassy is ready.",
-            "hi": "उपप्लव्य के द्वार पर भोर। दूतमंडल तैयार है।"
+            "en": "Watch the envoys get ready at the gate.",
+            "hi": "द्वार पर दूतों को तैयार होते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -403,8 +403,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.ride_ahead",
-            "en": "Ride ahead with the riders and take the ferry before the embassy arrives.",
-            "hi": "घुड़सवारों के साथ आगे जाओ और दूतमंडल के पहुँचने से पहले घाट पर कब्ज़ा करो।"
+            "en": "Ride ahead and take the ferry first.",
+            "hi": "आगे जाकर पहले नाव पर अधिकार करो।"
           },
           "location": "loc_ip_ferry",
           "radius_m": 20,
@@ -419,8 +419,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.hired",
-            "en": "Guard the ropes: drive Kanaka's men off the bank (8). Do not strike a man who drops his knife.",
-            "hi": "रस्सियाँ बचाओ: कनक के आदमियों को किनारे से भगाओ (8)। जो चाकू फेंक दे, उसे मत मारो।"
+            "en": "Drive Kanaka's men off the bank (8).",
+            "hi": "कनक के आदमियों को किनारे से हटाओ (8)।"
           },
           "target": "npc_x_hired_ferryhand",
           "count": 8,
@@ -434,8 +434,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.ropes",
-            "en": "Kanaka's men run for the rope posts. Hold the ropes.",
-            "hi": "कनक के आदमी रस्सी के खंभों की ओर दौड़ते हैं। रस्सियों को बचाओ।"
+            "en": "Guard the ferry ropes.",
+            "hi": "नाव की रस्सियों की रक्षा करो।"
           },
           "target": "obj_ferry_ropes",
           "params": {
@@ -450,8 +450,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.traitor",
-            "en": "Suvarna has turned his horse toward the rope posts. Stop him.",
-            "hi": "सुवर्ण ने अपना घोड़ा रस्सी के खंभों की ओर मोड़ दिया है। उसे रोको।"
+            "en": "Stop the rider before he reaches the ropes.",
+            "hi": "सवार को रस्सियों से पहले रोको।"
           },
           "target": "npc_x_rider_suvarna",
           "count": 1,
@@ -495,8 +495,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.ferry_over",
-            "en": "Take the embassy's chariots over on the raft.",
-            "hi": "दूतमंडल के रथों को बेड़े पर पार कराओ।"
+            "en": "Bring the envoy's chariots across the river.",
+            "hi": "दूत के रथों को नदी पार कराओ।"
           },
           "target": "obj_krishna_chariot",
           "location": "loc_ip_ghat",
@@ -591,8 +591,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.lead_ford",
-            "en": "Night. Lead the chariots across the reed ford along the stakes.",
-            "hi": "रात। खूँटों के साथ-साथ रथों को सरकंडा घाट के पार ले चलो।"
+            "en": "Lead the chariots across the river by the stakes.",
+            "hi": "खूँटों के साथ रथों को नदी पार कराओ।"
           },
           "target": "obj_krishna_chariot",
           "location": "loc_khandava_ford_landing",
@@ -609,8 +609,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.unseen",
-            "en": "Kanaka's last watchers are on the high bank. Cross the ford with the torches shuttered.",
-            "hi": "कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं। मशालें ढककर घाट पार करो।"
+            "en": "Cross the river unseen by Kanaka's men.",
+            "hi": "कनक के आदमियों से छिपकर नदी पार करो।"
           },
           "location": "loc_khandava_ford_landing",
           "radius_m": 5,
@@ -672,8 +672,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.track",
-            "en": "Lead the embassy through the young forest of Khandava to the Hindon ford.",
-            "hi": "दूतमंडल को खांडव के नए वन से होकर हिंडन घाट तक ले चलो।"
+            "en": "Lead the chariots through the forest to the river.",
+            "hi": "रथों को वन से होकर नदी तक ले जाओ।"
           },
           "target": "obj_krishna_chariot",
           "location": "loc_hindon_ford",
@@ -775,8 +775,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.fire",
-            "en": "Fire in the prince's halls! Bring water from the village tank (6 jars).",
-            "hi": "राजकुमार के भवनों में आग! गाँव के तालाब से पानी लाओ (6 घड़े)।"
+            "en": "Bring water to the burning halls (6).",
+            "hi": "जलते भवनों पर पानी लाओ (6)।"
           },
           "target": "item_water_jar",
           "location": "loc_vrikasthala",
@@ -790,8 +790,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.firesetter",
-            "en": "A man runs from the fire with an empty oil flask. Run after him!",
-            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। उसके पीछे भागो!"
+            "en": "He lit the fire. Run after him!",
+            "hi": "आग इसी ने लगाई। उसके पीछे दौड़ो!"
           },
           "target": "npc_x_firesetter",
           "params": {
@@ -805,8 +805,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.spear",
-            "en": "Pick up the Pandava spear he left in the ashes.",
-            "hi": "वह पांडव भाला उठाओ जो वह राख में छोड़ गया।"
+            "en": "Pick up the spear from the ashes.",
+            "hi": "राख से भाला उठाओ।"
           },
           "target": "obj_planted_spear",
           "count": 1
@@ -882,8 +882,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.kanaka_face",
-            "en": "Kanaka has come to look at the ashes. Face him.",
-            "hi": "कनक राख देखने आया है। उसका सामना करो।"
+            "en": "Face Kanaka by the ashes. Talk to him.",
+            "hi": "राख के पास कनक से बात करो।"
           },
           "target": "npc_o_kanaka"
         },
@@ -962,8 +962,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.escort_city",
-            "en": "Morning. Bring the embassy to the west gate of Hastinapura.",
-            "hi": "सुबह। दूतमंडल को हस्तिनापुर के पश्चिमी द्वार तक लाओ।"
+            "en": "Lead the chariots to Hastinapura's west gate.",
+            "hi": "रथों को हस्तिनापुर के पश्चिमी द्वार तक ले जाओ।"
           },
           "target": "obj_krishna_chariot",
           "location": "loc_hastinapura_west_gate",
@@ -980,8 +980,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.greeting",
-            "en": "The elders of the Kurus come out to meet the envoy.",
-            "hi": "कुरुओं के बड़े दूत से मिलने बाहर आते हैं।"
+            "en": "Watch the Kuru elders meet the envoy.",
+            "hi": "कुरु बड़ों को दूत से मिलते देखो।"
           },
           "show_blip": false,
           "params": {
