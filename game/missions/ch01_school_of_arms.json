@@ -105,7 +105,7 @@
       "objectives": [
         {
           "id": "place_bird", "type": "reach_unseen",
-          "hud": { "key": "m.ch01.o.place_bird", "en": "Hang the wooden bird on the tree, unseen" },
+          "hud": { "key": "m.ch01.o.place_bird", "en": "Hang the bird on the tree, unseen" },
           "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
           "params": { "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5 }
         }
