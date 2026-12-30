@@ -1,0 +1,42 @@
+{
+ "preview_run": "51282831667",
+ "tests": [
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "sound",
+   "file": "test_sound.mjs",
+   "env": {}
+  },
+  {
+   "name": "moves",
+   "file": "test_moves.mjs",
+   "env": {}
+  },
+  {
+   "name": "roamfix",
+   "file": "test_roamfix.mjs",
+   "env": {}
+  },
+  {
+   "name": "kirti",
+   "file": "test_kirti.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk-draws",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  }
+ ]
+}
