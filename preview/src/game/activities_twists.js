@@ -164,7 +164,7 @@ export class ActivityTwists {
     tw.cool -= dt;
     // the last quarter: close behind or just ahead, he whips hard
     const mine = this.j.routeDone(r, me);
-    if (r.rd > r.len * 0.75 && !tw.whip && Math.abs(r.rd - mine) < 25) { tw.whip = true; r.speed *= 1.08; g.hud.toast(this.w('whip'), 2); }
+    if (r.rd > r.len * 0.75 && !tw.whip && Math.abs(r.rd - mine) < 25) { tw.whip = true; r.whipK = 1.04; g.hud.toast(this.w('whip'), 2); }
     // side by side: he swerves into the hero
     const to = flat(me).sub(flat(n.pos)); const d = to.length();
     if (!tw.ram && tw.cool <= 0 && d < 7 && d > 0.5 && r.rd > r.len * 0.08 && r.rd < r.len * 0.92 && h.mount.riding) { tw.ram = { t: 0, dir: to.normalize(), hit: false }; tw.cool = 7; }

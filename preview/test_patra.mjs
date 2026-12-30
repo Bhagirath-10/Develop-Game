@@ -155,7 +155,8 @@ async function run(name, opts) {
     }
     await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 * SLOW });
     check('saved', (await E(() => window.__preview.ui.lastSave())).ok);
-    await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal'); await press('modal_yes');
+    await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal');
+    { const q = await page.textContent('.ui-modal p'); check('just saved: Quit says so, and does not speak of lost play', /saved\./.test(q) && !/lost/.test(q), q); } await press('modal_yes');
     await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 });
     const cleared = await P();
     check('quit to title: the letters are cleared', cleared.got.length === 0, cleared.got.length);
@@ -212,6 +213,11 @@ async function run(name, opts) {
     check('phone: the Contacts tab by a tap', s.tab === 'contacts', s.tab);
     { const help = await page.evaluate(() => document.querySelector('.pt-help').textContent); check('phone: the line below says what works here', /choose/.test(help), help); }
     await shot('contacts', 'phone: Contacts');
+    // the friend's answer stood under the rows, out of the picture on a phone: only "Kshema sends word" was seen
+    await tapAt(await centre('.pt-row[data-pt="c_help"]'));
+    const said = await E(() => { const a = document.querySelector('.pt-reply'), b = document.querySelector('.pt-body'); if (!a) return null; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return { top: Math.round(r.top - q.top), under: Math.round(q.bottom - r.bottom), words: a.textContent.length }; });
+    check('phone: the friend\'s answer is in the picture, all of it', !!said && said.top >= -1 && said.under >= -1 && said.words > 20, said);
+    await shot('answer', 'phone: the friend\'s answer');
     await tapAt(await centre('.pt-x'));
     s = await P();
     check('phone: × closes it', !s.open, s.open);
