@@ -132,6 +132,9 @@ try {
   if (want('fade')) {
     step('fade');
     await goHome();
+    // the way to the next mission is on the radar (Guide: Path): it stays while "Next mission" stands on the screen
+    { const e0 = Date.now() + 60000; let on = false; while (!on && Date.now() < e0) { await frames(2); on = await E(() => { const b = document.querySelector('.g-next'); return !!b && b.classList.contains('on') && window.__preview.hudmode.shown().radar; }); } check('Fade: the radar shows the way to the next mission', on); }
+    await E(() => window.__preview.ui.profiles.setSetting('guidance', 'wind'));          // (with no path it goes away at rest)
     // at rest, nothing changing: the bars, the weapon line and the radar go away
     const end = Date.now() + 60000; let s = await HM();
     while ((s.bars || s.radar || s.status) && Date.now() < end) { await frames(2); s = await HM(); }

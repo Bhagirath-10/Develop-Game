@@ -32,7 +32,10 @@ for (const id of IDS) {
       const P = window.__preview, g = P.game._game, a = P.game.autopilot({ simPerFrame: 1 }); if (hi) { P.ui.profiles.setSetting('language', 'hi'); g.hud.setLang('hi'); }
       const set = g.hud.setObjective.bind(g.hud); window.__goals = [];
       g.hud.setObjective = (t, i, l) => { set(t, i, l); if (t && i && g.runner.ctx && !/watch_|choose/.test(((g.runner.ctx.stage.objectives || []).find((o) => o.id === i) || {}).type || '')) { window.__goals.push(i); window.__stop = true; } };
-      const fr = g.autopilot.frame.bind(g.autopilot); g.autopilot.frame = (dt) => { if (window.__stop && !g.autopilot.paused && !g.cine && !(g.runner.dialogue.cur && g.runner.dialogue.cur.conv && g.runner.dialogue.cur.conv.kind === 'cutscene') && g.hud.render.objective) { window.__stop = false; a.pause(true); g.autopilot.stillAt = performance.now(); } fr(dt); };
+      // (held between two steps, before the robot acts on the new goal; ten seconds of game time at most)
+      const ap = g.autopilot, act = ap.decide.bind(ap); let since = null; const held = new Set();
+      const fresh = () => g.runner.state === 'stage' && g.runner.tracker.active.some((x) => x.state === 'active' && !x.def.optional && !/watch_|choose/.test(x.def.type) && !held.has(g.runner.ctx.def.id + x.def.id));
+      ap.decide = (dt) => { const on = window.__stop || fresh(); if (!on) { since = null; return act(dt); } since ??= ap.simT; if (window.__stop && !g.cine && !(g.runner.dialogue.cur && g.runner.dialogue.cur.conv && g.runner.dialogue.cur.conv.kind === 'cutscene') && g.hud.render.objective) { window.__stop = false; for (const x of g.runner.tracker.active) held.add(g.runner.ctx.def.id + x.def.id); a.pause(true); ap.stillAt = performance.now(); return; } if (ap.simT - since > 10) { for (const x of g.runner.tracker.active) held.add(g.runner.ctx.def.id + x.def.id); act(dt); } };
     }, HI);
     const end = Date.now() + LIMIT; let n = 0;
     for (;;) {
