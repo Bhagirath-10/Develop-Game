@@ -145,9 +145,10 @@ try {
     check('Fade, free roam at rest: the bars, the weapon line and the radar are away', !s.bars && !s.radar && !s.status && op.bars === '0' && op.map === '0' && op.wpn === '0', { s, op });
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...
-    await E(() => window.__preview.hero.hurt(6));
+    const hit = () => E(() => { const W = window.__preview, g = W.game._game; return { hp: W.hero._h.hp(), barsAge: Math.round(W.hudmode.since().bars), view: !!(g.sys.view && g.sys.view.on), drawn: W.drawn }; });
+    const h0 = await hit(); await E(() => window.__preview.hero.hurt(6)); const h1 = await hit();
     let t = Date.now(); s = await HM(); while (!s.bars && Date.now() - t < 15000) { await frames(1); s = await HM(); }
-    check('Fade: a hit brings the bars back at once', s.bars, s);
+    check('Fade: a hit brings the bars back at once', s.bars, { ...s, before: h0, hit: h1, now: await hit() });
     await shot('fade_hit.png', 'Fade: the bars after a hit');
     // ... stay while the change is under 4 s old, and fade after it
     const seen = [];
