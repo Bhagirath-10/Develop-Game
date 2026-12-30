@@ -303,7 +303,7 @@
           "radius_m": 5,
           "params": {
             "carry": "item_torch",
-            "clear_path": "crowd",
+            "press": {"who": "npc_s_attendant", "model": "servant", "n": 3, "on_the_way": true, "beside_m": 3, "speed": 2.4, "words": "ask", "count_in": "sanjaya_stopped"},
             "stop_counter": "sanjaya_stopped"
           }
         }

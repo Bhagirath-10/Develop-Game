@@ -163,6 +163,8 @@ namespace Rathayuga.Missions
         private void CheckDone()
         {
             if (State != ObjectiveState.Active || !_ruleMet) return;
+            // He lies at 0 prana: the clock ran out, or a friend felled the last foe, but that is no win.
+            if (Ctx.PlayerLying && (Def.Type == "survive" || Def.Type == "defend" || Def.Type == "defeat")) return;
             if (Def.DoneWhen != null && !Ctx.Eval(Def.DoneWhen)) return;
             State = ObjectiveState.Done;
             Ctx.DoneObjectives.Add(Def.Id);

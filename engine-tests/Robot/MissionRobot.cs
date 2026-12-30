@@ -1074,6 +1074,18 @@ namespace Rathayuga.Tests.Robot
                     if (d.Location != null && PosOf(ctx, d.Location, out WorldPos post) && DistTo(post) > stay * 0.5) return post;
                     return null;
                 }
+                // params.until_down: the hold is over with the last of them (as a player he strikes them down, one after the other)
+                if (d.Params["until_down"] is JToken foes)
+                {
+                    foreach (JToken t in foes is JArray l ? (IEnumerable<JToken>)l : new[] { foes }) foreach (SpawnedEntity e in Ents(ctx, (string)t))
+                    {
+                        if (_downed.Contains(e.EntityId)) continue;
+                        if (ctx.TryGetPositionOf(e.EntityId, out WorldPos f) && DistTo(f) > 3) { b.Set("walking to " + e.LocalId); return f; }
+                        _downed.Add(e.EntityId);
+                        Hub.Bus.Publish(new NpcDown { EntityId = e.EntityId, NpcId = e.NpcId, Killed = false });
+                        return null;
+                    }
+                }
                 string near = PlaceOf(d) ?? d.Target;
                 if (near != null && PosOf(ctx, near, out WorldPos p) && DistTo(p) > 10) return p;
                 return null;

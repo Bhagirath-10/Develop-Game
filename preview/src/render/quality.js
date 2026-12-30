@@ -7,8 +7,9 @@
 //           frame, no AO, no bloom, no AA; it keeps the sky, haze, tone mapping and colour grade, so screenshots still
 //           have the same colours
 //   phone   phones and the Android app: no image chain at all (the picture is drawn straight to the screen; haze, tone
-//           mapping, the colour grade and the vignette are done in the materials' own shaders), about 1100 px across
-//           (lower while frames are slow), one small sun shadow map round the hero drawn every other frame, a short
+//           mapping, the colour grade and the vignette are done in the materials' own shaders), full HD across (1920
+//           pixels, or the screen's own; what a slow phone gives up first and last: WIDTHS below), one small sun shadow
+//           map round the hero drawn every other frame, a short
 //           view (haze closes it at about 520 m; far tiles, trees and houses beyond are not drawn), simple far trees,
 //           little grass, people off screen not drawn and far ones animated less often, 30 frames a second at most;
 //           weak phone GPUs get the tier's low step (PHONE_STEPS below)
@@ -17,7 +18,7 @@
 // low with software WebGL) and steps down while the frame rate stays under 24 FPS; a phone never steps up (FpsGovernor).
 export const TIERS = {
   phone: {
-    name: 'phone', phone: true, pixelRatio: 1.5, targetWidth: 1120, minScale: 0.72, fpsCap: 30, cascades: 0, sunShadow: { map: 1024, box: 26, every: 2 },
+    name: 'phone', phone: true, pixelRatio: 4, fpsCap: 30, cascades: 0, sunShadow: { map: 1024, box: 26, every: 2 },
     shadowMap: 1024, shadowFar: 0, ao: false, aoHalf: true, bloom: false, smaa: false, dof: false,
     grass: { radius: 13, cell: 1.5 }, motes: 50, footDust: true, nearTrees: 46, nearProps: 70, nearGoods: 60, nearAnimals: 5,
     viewDist: 520,
@@ -42,32 +43,64 @@ const ORDER = ['phone', 'low', 'medium', 'high'];
 // step 1 ('phone-low') draws less: no sun shadow map (people keep the soft patch under their feet), a shorter view
 // (fades out by 340 m), the ground's photos and noise read once with no painted detail on the blended layers and no
 // relief (normal and roughness maps), fewer and nearer grass tufts, fewer real trees and props round the hero, no dust in the air,
-// people animated less often, and the dynamic resolution may go down to 60 % (from 72 %).
+// people animated less often.
 // step 2 ('phone-lite', doc 18 MO6: the low tier for 3 GB phones) draws less again: no grass at all, the view closes
-// at 250 m, about 860 px across, few real trees, props and animals, at most 12 townsfolk drawn past 20 m (the nearest),
+// at 250 m, few real trees, props and animals, at most 12 townsfolk drawn past 20 m (the nearest),
 // far people animated even less often; a phone that STARTS at step 2 also loads its pictures at 512 px at most
 // (RQ.lite, main.js: three.js shrinks each picture as it goes to the GPU) and the lightest far people.
 // A phone starts at step 1 or 2 when its GPU's name or its memory says it is weak (gpuStep below), or comes down a step
-// in play when frames stay slow at the lowest drawing size (main.js StepWatch) or when it heats up (thermal.js).
+// in play when frames stay slow (main.js StepWatch: before the picture gets softer, see WIDTHS) or when it heats up (thermal.js).
 export const PHONE_STEPS = [
   { step: 0, stepName: 'phone' },
   {
-    step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
+    step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, motes: 0, groundDetail: 'min',
     grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearGoods: 60, nearAnimals: 3, crowd: 'low',
   },
   {
-    step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, targetWidth: 860, minScale: 0.6, motes: 0, groundDetail: 'min',
+    step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, motes: 0, groundDetail: 'min',
     grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearGoods: 60, nearAnimals: 1, crowd: 'lite',
   },
 ];
 export const MAX_STEP = PHONE_STEPS.length - 1;
 export function phoneTier(step = 0) { return { ...TIERS.phone, ...PHONE_STEPS[Math.max(0, Math.min(MAX_STEP, step))] }; }
 
+// How many pixels across the phone draws (the long side of the screen; never more than the screen has).
+// Until 30 Dec 2026 it was 1120, down to 670 (weak phones 860, down to 516) on screens of 1600 to 2400: every point was two to four points
+// wide, and the first thing a slow phone gave up was the sharpness.  Now it is the last.
+//   full   what it draws while it keeps up
+//   soft   as far down as it may go before anything else is given up.  One point here is still smaller than an eye can part:
+//          a phone's screen is about 15 cm wide and 35 cm away, an eye parts 1/60 of a degree there, 0.1 mm: 1440 points across.
+//   floor  as far down as it may go on the lightest step, when the shadow, the far view, the grass and the far people are gone already
+// Three numbers for each of what the phone started as: a good or unknown GPU, a weak one, one of the weakest (gpuStep), and the mode of the
+// Settings: auto; high = "Clear picture" (a good phone its screen's own points); balanced = "Smooth play" (60 pictures a second where it can).
+// Below 1440: the weakest GPUs (they could not move otherwise: about a sixth of a good one's strength), Smooth play, the battery mode and a really hot
+// phone (thermal.js hot).  soft (software graphics, the tests and the emulator): as before, the picture is made by the processor there.
+export const WIDTHS = {
+  auto: [[1920, 1680, 1440], [1680, 1560, 1440], [1280, 1280, 1120]],
+  high: [[2400, 1920, 1680], [1920, 1680, 1440], [1600, 1440, 1280]],
+  balanced: [[1440, 1440, 1280], [1440, 1280, 1200], [1120, 1120, 960]],
+  battery: [[1280, 1280, 1080], [1280, 1200, 1080], [1080, 1080, 900]],
+  hot: [[1280, 1280, 1080], [1280, 1200, 1080], [1080, 1080, 900]],
+  software: [[1120, 806, 806], [1120, 672, 672], [860, 516, 516]],
+};
+export const SMOOTH_FPS = 60;
+// the numbers in use: { mode, start: the step the phone started at, battery, hot, software } -> [full, soft, floor]
+export function widthsFor({ mode = 'auto', start = 0, battery = false, hot = false, software = false } = {}) {
+  const i = Math.max(0, Math.min(2, start)), W = WIDTHS[battery ? 'battery' : mode] || WIDTHS.auto, w = software ? WIDTHS.software[i].map((x) => (battery ? x * 0.8 : x)) : W[i];
+  return hot && !battery ? w.map((x, k) => Math.min(x, WIDTHS.hot[i][k])) : w.slice();
+}
+// -> { full: pixels across, ratio: of it to a CSS pixel, soft, floor: how far down as a share of it }.  long: the screen's long side in CSS pixels.
+// Almost the screen's own width is the screen's own width: a picture stretched by a few hundredths is softer than one that is not stretched.
+export function drawSize([full, soft, floor], long, dpr) {
+  const own = long * dpr, w = own <= full * 1.09 ? own : full;
+  return { full: w, ratio: w / long, soft: Math.min(1, soft / w), floor: Math.min(1, floor / w) };
+}
+
 // Battery mode (Settings > Graphics > Battery, doc 18 MO3; Auto also takes it while the phone's battery saver is on):
 // laid over whatever tier or step is in use: 30 frames a second, a smaller drawing size, no shadows, no dust in the
 // air, less grass, fewer real trees, props and animals, people animated less often, the minimap drawn less often.
 export const BATTERY = {
-  phone: { battery: true, fpsCap: 30, renderScale: 0.8, sunShadow: null, viewDist: 340, motes: 0, grass: { radius: 8, cell: 1.9 }, nearTrees: 28, nearProps: 36, nearAnimals: 2, crowd: 'low', miniEvery: 250 },
+  phone: { battery: true, fpsCap: 30, sunShadow: null, viewDist: 340, motes: 0, grass: { radius: 8, cell: 1.9 }, nearTrees: 28, nearProps: 36, nearAnimals: 2, crowd: 'low', miniEvery: 250 },
   desk: { battery: true, fpsCap: 30, pixelRatio: 0.75, cascades: 0, motes: 0, grass: { radius: 12, cell: 1.6 }, nearTrees: 40, nearProps: 40, nearAnimals: 4, miniEvery: 250 },
 };
 // a step's crowd level never goes back up under the battery's (lite stays lite)
@@ -105,7 +138,11 @@ export function gpuStep(gpu, params, memory) {
 // lighter versions (simple far trees, standard instead of physical cloth, ground and town in pieces that can be left
 // out, people culled and animated less often).  A later change of tier keeps what was loaded; the pieces are shown or
 // hidden by the tier (world.js setPhone).
-export const RQ = { phone: false, light: false, aniso: 8, low: false, lite: false };   // light: the phone or the low tier at the start (the world in pieces, a lighter far body for each person); low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
+export const RQ = { phone: false, light: false, aniso: 8, a2c: false, low: false, lite: false };   // light: the phone or the low tier at the start (the world in pieces, a lighter far body for each person); low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px); a2c: the screen has anti-aliasing (cutout below)
+
+// Leaves, grass, hair: pictures with holes.  Each point was wholly there or not, and their edges were a staircase, the one thing the screen's anti-aliasing (MSAA) does
+// not reach; now a point at the edge covers a part of the samples.  Costs next to nothing where the samples are there already.
+export function cutout(m) { if (RQ.a2c && m && m.alphaTest > 0 && !m.transparent) m.alphaToCoverage = true; return m; }
 
 export const isPhoneAgent = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') ||
   (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);     // iPadOS reports a Mac
@@ -159,29 +196,50 @@ export class FpsGovernor {
   }
 }
 
-// Dynamic resolution of the phone tier: the drawing size goes down a step while frames come slower than the cap
-// allows (about 2 s), and back up slowly while they keep up (about 6 s at a time).  scale: 1 = the tier's size.
+// Dynamic resolution of the phone tier: the drawing size goes down a little while frames come slower than the cap allows (about 2 s), and back up
+// while they keep up (6 s at a time).  scale: 1 = the full width, min: as low as it may go now (soft or floor of drawSize above).
+// It does not go up and down for ever: slow again soon after a step up, and the next step up waits twice as long, up to five minutes.
+// And it does not take the sharpness for nothing: when the frames came no faster at the lowest size (the processor holds them up, not the pixels), the
+// picture is made sharp again and stays so for two minutes, then four, eight; the phone's step goes down instead (StepWatch: low() is true then too).
+const UP_WAIT = 6, UP_WAIT_MAX = 300, RELAPSE = 30, USELESS = 0.95, STAY = 120, STAY_MAX = 900;
 export class DynamicRes {
-  constructor(min = 0.72) { this.min = min; this.scale = 1; this.t = 0; this.n = 0; this.ok = 0; }
+  constructor(min = 0.75) { this.min = min; this.scale = 1; this.clock = 0; this.wait = UP_WAIT; this.upAt = -1e9; this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
   reset() { this.t = 0; this.n = 0; this.ok = 0; }
+  // another mode, another width: all it learned is of no use
+  forget() { this.scale = 1; this.wait = UP_WAIT; this.upAt = this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
+  // how far down it may go now; true when the scale changed with it
+  setMin(min) { this.min = min; if (this.scale >= min) return false; this.scale = min; this.reset(); return true; }
+  low() { return this.scale <= this.min + 1e-3 || this.clock < this.stayTo; }
   // dt: seconds between drawn frames; target: seconds a frame may take (1 / cap). Returns true when the scale changed.
   update(dt, target) {
     if (dt > 0.5) return false;
-    this.t += dt; this.n++;
+    this.clock += dt; this.t += dt; this.n++;
     if (this.t < 2) return false;
-    const avg = this.t / this.n; this.t = 0; this.n = 0;
-    if (avg > target * 1.18 && this.scale > this.min) { this.scale = Math.max(this.min, +(this.scale - 0.1).toFixed(2)); this.ok = 0; return true; }
-    if (avg < target * 1.05) { this.ok++; if (this.ok >= 3 && this.scale < 1) { this.scale = Math.min(1, +(this.scale + 0.07).toFixed(2)); this.ok = 0; return true; } } else this.ok = 0;
-    return false;
+    const avg = this.t / this.n, was = this.scale; this.t = 0; this.n = 0;
+    if (avg > target * 1.18) {
+      this.ok = 0;
+      if (this.clock < this.stayTo) return false;
+      if (this.scale > this.min + 1e-3) {
+        if (this.clock - this.upAt < Math.max(RELAPSE, this.wait)) { this.wait = Math.min(UP_WAIT_MAX, this.wait * 2); this.upAt = -1e9; }
+        if (!this.from) this.from = { avg, scale: this.scale };
+        this.scale = Math.max(this.min, +(this.scale - 0.1).toFixed(3));
+      } else if (this.from && this.from.scale - this.scale > 0.1 && avg > this.from.avg * USELESS) { this.scale = this.from.scale; this.stayTo = this.clock + this.stay; this.stay = Math.min(STAY_MAX, this.stay * 2); this.from = null; }
+      return this.scale !== was;
+    }
+    this.from = null;
+    if (avg >= target * 1.05) { this.ok = 0; return false; }
+    this.ok += 2;
+    if (this.ok >= this.wait && this.scale < 1) { this.scale = Math.min(1, +(this.scale + 0.07).toFixed(3)); this.ok = 0; this.upAt = this.clock; }
+    return this.scale !== was;
   }
 }
 
 // The phone tier's step down in play (main.js): true once frames have stayed slower than the cap allows (by a fifth)
-// for 6 s while the dynamic resolution is already at its lowest size (or off).  Hitches over 0.5 s do not count.
+// for 6 s while the dynamic resolution is as low as it may go before anything else is given up (or of no use, or off).  Hitches over 0.5 s do not count.
 export class StepWatch {
   constructor() { this.reset(); }
   reset() { this.t = 0; this.n = 0; this.cool = 4; }
-  // dt: seconds between drawn frames; atFloor: the drawing size can go no lower; target: seconds a frame may take
+  // dt: seconds between drawn frames; atFloor: the drawing size may go no lower now; target: seconds a frame may take
   update(dt, atFloor, target) {
     if (dt > 0.5) return false;
     if (this.cool > 0) { this.cool -= dt; return false; }
