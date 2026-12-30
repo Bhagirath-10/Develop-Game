@@ -362,7 +362,9 @@ function playConversation(a, c) {
   if (!conv) { c.info('no conversation ' + a.conversation); return DONE; }
   // a conversation plays once per mission run (Retry puts back the list of heard ones)
   if (c.finishedConversations.has(conv.id) || leftToGoal(conv.id, c)) return DONE;
-  const D = c.runner.dialogue, i = c.runner.phase === 'entering' ? waitsAtGoal(conv, c) : -1; if (i === 0 && !D.isQueuedOrPlaying(conv.id)) { D.keep(conv, c, 0); return DONE; }
+  // (a goal's params.eavesdrop_conversation: "Listen behind the sura house" is said there, not as he sets out a street away)
+  const D = c.runner.dialogue, ear = (c.stage.objectives || []).find((o) => P(o, 'eavesdrop_conversation') === conv.id); if (ear && c.runner.phase === 'entering') { D.keep(conv, c, 0, ear); return DONE; }
+  const i = c.runner.phase === 'entering' ? waitsAtGoal(conv, c) : -1; if (i === 0 && !D.isQueuedOrPlaying(conv.id)) { D.keep(conv, c, 0); return DONE; }
   const h = D.play(conv, c); if (i > 0) D.part(conv.id, i); return h;
 }
 export function unlock(u, c) {
@@ -546,8 +548,14 @@ class Deliver extends Objective {
   }
 }
 // reach_unseen: reach the place (radius_m, default 3 m) unseen (Unseen).
+const EAR_S = 30;
 class ReachUnseen extends Objective {
-  onTick() { if (this.playerNear(this.placeId ?? this.def.target, this.radius(3))) this.met(); }
+  onTick(dt) {
+    if (!this.playerNear(this.placeId ?? this.def.target, this.radius(3))) return;
+    // params.eavesdrop_conversation: he is there to listen, so he stays until it is said (EAR_S at most)
+    const ear = P(this.def, 'eavesdrop_conversation'), D = this.ctx.runner.dialogue; if (ear && (this.earS = (this.earS || 0) + dt) < EAR_S && (D.kept.some((k) => k.conv.id === ear) || D.isQueuedOrPlaying(ear))) return;
+    this.met();
+  }
 }
 // Unseen (UnseenRule): the player must not be seen while the objective runs. reach_unseen always; follow and escort
 // with a seen / half flag param, params.watchers / patrols / detect_meter_s or stay_hidden = true; any other type with
@@ -1141,7 +1149,7 @@ export class DialoguePlayer {
     return entry.handle;
   }
   // ---- a talk whose speaker waits at the goal (waitsAtGoal): kept from line `from` on, and said when he is there
-  keep(conv, ctx, from) { if (!this.kept.some((k) => k.conv.id === conv.id)) this.kept.push({ conv, ctx, from, goal: openGoal(ctx) }); }
+  keep(conv, ctx, from, goal = openGoal(ctx)) { if (!this.kept.some((k) => k.conv.id === conv.id)) this.kept.push({ conv, ctx, from, goal }); }
   part(id, from) { const e = [this.cur, ...this.queue].find((x) => x && x.conv.id === id); if (e) e.rest = from; }
   // the first lines are said here, the rest is for the goal: true when it was put by
   restForGoal() {
