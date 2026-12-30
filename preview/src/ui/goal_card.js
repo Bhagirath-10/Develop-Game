@@ -156,6 +156,7 @@ export class GoalCard {
   // a line of goal_say.js with its buttons drawn as they look on the screen
   line(k, n) {
     if (!k) return ''; const d = n.d, who = d && /\{who\}/.test(say('en', k)) ? this.g.hud.name(typeof (d.params || {}).chase === 'string' ? d.params.chase : d.target) || this.w('him') : ''; let s = esc(this.w(k));
+    if (inputMode() !== 'touch') { s = s.replace(/\bTap\b/g, 'Press').replace(/\btap\b/g, 'press').replace('Slide to aim', 'Move to aim'); if (inputMode() === 'kb') s = s.replace('the stick', 'A and D').replace('छड़ी से', 'A और D से'); }
     for (const x of slots(s)) s = s.replace(`{${x}}`, x === 'who' ? esc(who) : inputMode() === 'touch' ? `<b class="gg-k"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[SIGN[x]] || ''}</svg>${esc(this.keyWord(x))}</b>` : keyCap(...(KEYS[x] || ['E', 'Y'])));
     return s.replace(/<\/b>[.।]$/, '</b>');
   }
@@ -237,7 +238,7 @@ export class GoalCard {
     // the mission's first goal: the card, once the start card is gone and they have done speaking
     if (n.kind === 'goal' && deed && this.briefed !== n.def.id && !g.choice && (!talk || this.t - this.keyT > 7)) { if (hud.card.classList.contains('on')) { if (hud.cardLeft > 1.5) hud.cardLeft = 1.5; } else { this.briefed = n.def.id; if (g.runner.ctx.stagesReached.size < 4) this.open('start'); } }
     // how: under a new goal, till he knows it
-    const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], known = !btn ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && !talk && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
+    const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], known = !btn ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
     if (how) { if (this.said !== how) { this.said = how; this.how.innerHTML = how; } } this.how.classList.toggle('on', !!how);
     if (!btn && k && !this.counted && this.t - this.keyT > HOW_S - 1) { this.counted = n.key; this.did(k); } if (this.counted !== n.key) this.counted = null;
     if (k === 'hide' && this.h.moves.crouch && this.hid !== n.key) { this.hid = n.key; this.did('crouch'); } if (/drive|race/.test(k || '') && this.h.mount.gait > 1 && this.drove !== n.key) { this.drove = n.key; this.did('faster'); } if (k !== 'ride' && this.was === 'ride' && this.h.mount.riding) this.did('whistle'); this.was = k;

@@ -128,6 +128,7 @@ export class Guide {
     const inp = this.h.input;
     const swipe = inp.pressed('t:gust');
     if (swipe || inp.pressed('k:KeyY') || inp.pressed('p:12')) this.gust(swipe ? 'swipe' : inp.pressed('p:12') ? 'pad' : 'key');
+    if (this.goal && inp.pressed('k:Slash')) this.goal.ask();          // "?" on a keyboard: what do I do? (goal_card.js)
     if (this.gustS) this.stepGust(dt);
     if (this.flock) this.stepFlock(dt);
     this.stepSmoke(dt);

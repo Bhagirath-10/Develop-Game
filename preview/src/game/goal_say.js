@@ -4,10 +4,10 @@
 // through every goal of every mission with it.
 export const SAY = {
   en: {
-    walk: 'Walk to the gold light.', ride: 'Far away. Tap {whistle} for your horse.', drive_to: 'Drive to the gold light. {faster} makes it quick.',
+    walk: 'Walk to the gold light.', run: 'Run to the gold light. Push the stick past its ring.', ride_to: 'Ride to the gold light. {faster} makes it quick.', ride: 'Far away. Tap {whistle} for your horse.', drive_to: 'Drive to the gold light. {faster} makes it quick.',
     talk_far: 'Walk to the gold light. Then tap {talk}.', talk: 'Come close. Tap {talk}.',
     take: 'Walk to the gold light. You pick it up there.', take_more: 'Walk to each gold light, one by one.', look: 'Go to the gold light and look.',
-    bring: 'Carry it into the gold ring.', bring_who: 'Go to him. Tap {talk}.',
+    bring: 'Go into the gold ring with your load.', bring_who: 'Go to him. Tap {talk}.',
     hide: 'Tap {crouch}. Stay behind their backs.',
     fight: 'Go close. Tap {attack}. Hold {block} to be safe.', fight_bow: 'Hold {draw}, aim, let go.', catch: 'Run after him. Hit him with {attack}.',
     guard: 'Stay close. Hit whoever attacks.', guard_place: 'Stay in the gold ring. Hit whoever attacks.', live: 'Stay alive till the time is over. {dodge} saves you.', live_plain: 'Stay alive till the time is over.',
@@ -20,10 +20,10 @@ export const SAY = {
     here: 'here, near you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
   },
   hi: {
-    walk: 'सुनहरी रोशनी तक चलें।', ride: 'दूर है। घोड़े के लिए {whistle} दबाएँ।', drive_to: 'सुनहरी रोशनी तक हाँकें। {faster} से तेज़।',
+    walk: 'सुनहरी रोशनी तक चलें।', run: 'सुनहरी रोशनी तक दौड़ें। छड़ी को घेरे से बाहर तक धकेलें।', ride_to: 'सुनहरी रोशनी तक जाएँ। {faster} से तेज़।', ride: 'दूर है। घोड़े के लिए {whistle} दबाएँ।', drive_to: 'सुनहरी रोशनी तक हाँकें। {faster} से तेज़।',
     talk_far: 'सुनहरी रोशनी तक चलें। फिर {talk} दबाएँ।', talk: 'पास जाएँ। {talk} दबाएँ।',
     take: 'सुनहरी रोशनी तक चलें। वहाँ वह उठ जाएगा।', take_more: 'हर सुनहरी रोशनी तक जाएँ, एक-एक करके।', look: 'सुनहरी रोशनी तक जाकर देखें।',
-    bring: 'इसे सुनहरे घेरे में ले जाएँ।', bring_who: 'उनके पास जाएँ। {talk} दबाएँ।',
+    bring: 'भार लेकर सुनहरे घेरे में जाएँ।', bring_who: 'उनके पास जाएँ। {talk} दबाएँ।',
     hide: '{crouch} दबाएँ। उनकी पीठ के पीछे रहें।',
     fight: 'पास जाएँ। {attack} दबाएँ। बचने को {block} दबाए रखें।', fight_bow: '{draw} दबाए रखें, साधें, छोड़ दें।', catch: 'उसके पीछे दौड़ें। {attack} से मारें।',
     guard: 'पास रहें। जो हमला करे, उसे मारें।', guard_place: 'सुनहरे घेरे में रहें। हमलावर को मारें।', live: 'समय पूरा होने तक बचे रहें। {dodge} से बचें।', live_plain: 'समय पूरा होने तक बचे रहें।',
@@ -45,6 +45,7 @@ export const isDeed = (o) => !!o && !PASSIVE.has(o.type);
 export const isChasing = (d) => num(d, 'catch_m') > 0 || P(d, 'chase') === true || P(d, 'catch') === true || typeof P(d, 'chase') === 'string';
 const hidden = (d) => P(d, 'watchers') || P(d, 'patrols') || P(d, 'detect_meter_s') || P(d, 'stay_hidden') === true || P(d, 'seen_flag') || P(d, 'half_flag');
 const byCar = (d) => ['vehicle', 'by_chariot', 'on_horse', 'mount', 'drive'].some((k) => P(d, k));
+const words = (d) => (d.hud && d.hud.en) || '';
 const FAR_M = 220;                 // farther than this he whistles for his horse
 
 // The way it is done: a key of SAY.  s: what the page knows of the moment (all may be missing: the plain case):
@@ -54,7 +55,7 @@ export function howOf(d, s = {}) {
   const go = (k) => (far ? 'ride' : k);
   if (s.open) return 'game';
   switch (d && d.type) {
-    case 'go_to': return s.driving || byCar(d) ? 'drive_to' : go('walk');
+    case 'go_to': return s.driving || byCar(d) ? 'drive_to' : s.riding ? 'ride_to' : go(/\b(run|quick|hurry)\b/i.test(words(d)) ? 'run' : 'walk');
     case 'talk_to': return near ? 'talk' : go('talk_far');
     case 'collect': return P(d, 'observe') || P(d, 'spot_by') ? 'look' : go(d.count > 1 ? 'take_more' : 'take');
     case 'deliver': return String(P(d, 'deliver_to') || '').startsWith('npc_') && !d.location ? 'bring_who' : s.driving || byCar(d) ? 'drive_to' : 'bring';
@@ -70,13 +71,13 @@ export function howOf(d, s = {}) {
     case 'minigame': return 'game';
     case 'recite': return 'say';
     case 'choose': return 'answer';
-    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location ? 'stay' : 'wait';
+    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location || /\bring\b/.test(words(d)) ? 'stay' : 'wait';
     case 'watch_cutscene': return 'watch';
     default: return null;
   }
 }
 // the button (its meaning, controls.js) that the way of doing it names, for the light on it
-export const BUTTON = { live: 'dodge', talk: 'context', talk_far: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
+export const BUTTON = { live: 'dodge', talk: 'context', talk_far: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
 // every word in braces of a line of SAY
 export const slots = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 
