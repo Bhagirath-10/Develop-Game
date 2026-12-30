@@ -1,0 +1,501 @@
+{
+ "started": "2026-12-30T21:31:40.789Z",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true
+  },
+  {
+   "name": "sound runs",
+   "ok": true,
+   "detail": {
+    "context": "running"
+   }
+  },
+  {
+   "name": "every sound made",
+   "ok": true,
+   "detail": {
+    "made": 195,
+    "toMake": 195,
+    "make_ms": 414
+   }
+  },
+  {
+   "name": "mood: calm at the start",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "playing": false,
+    "raga": "Bhimpalasi",
+    "mood": "calm",
+    "forced": null,
+    "called": null,
+    "mix": {
+     "drone": 0.34,
+     "flute": 0.42,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0,
+     "battle": 0
+    },
+    "gains": {
+     "drone": 0.34,
+     "flute": 0.42,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0,
+     "battle": 0
+    },
+    "bed": 1,
+    "drums": false,
+    "tabla": false,
+    "hits": 0,
+    "skipped": 0,
+    "phrases": 1,
+    "action": false,
+    "stings": {
+     "victory": 0,
+     "defeat": 0,
+     "conch": 0
+    },
+    "log": [],
+    "step": 0.36,
+    "wanted": {
+     "level": 0,
+     "seen": false,
+     "bpm": 0,
+     "beats": 0,
+     "gain": 0
+    }
+   }
+  },
+  {
+   "name": "the folk listen to the game bus",
+   "ok": true,
+   "detail": {
+    "panic": 0,
+    "people": 7,
+    "crowd": 0,
+    "crowdOn": false,
+    "heat": null,
+    "bound": true,
+    "n": {
+     "halt": 0,
+     "scream": 0,
+     "trader": 0,
+     "gasp": 0,
+     "chime": 0,
+     "crime": 0,
+     "commotion": 0,
+     "heat": 0,
+     "money": 0,
+     "call": 0
+    }
+   }
+  },
+  {
+   "name": "mood: combat (a foe within reach)",
+   "ok": true,
+   "detail": {
+    "mood": "combat",
+    "mix": {
+     "drone": 0.22,
+     "flute": 0.3,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0.25,
+     "battle": 0.75
+    }
+   }
+  },
+  {
+   "name": "combat: the battle drums sound (the layer up, strokes played)",
+   "ok": true,
+   "detail": {
+    "gains": {
+     "drone": 0.22,
+     "flute": 0.3,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0.25,
+     "battle": 0.75
+    },
+    "hits": 43
+   }
+  },
+  {
+   "name": "victory sting (dundubhi, dhol roll, conch, bells)",
+   "ok": true,
+   "detail": {
+    "stings": {
+     "victory": 1,
+     "defeat": 0,
+     "conch": 0
+    },
+    "n": 11,
+    "log": [
+     "calm>combat",
+     "sting:victory",
+     "combat>calm"
+    ]
+   }
+  },
+  {
+   "name": "HeatChanged sent on the bus",
+   "ok": true
+  },
+  {
+   "name": "mood: chase (wanted level 2, seen)",
+   "ok": true,
+   "detail": {
+    "mood": "chase",
+    "mix": {
+     "drone": 0.22,
+     "flute": 0.42,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0.7,
+     "battle": 0
+    }
+   }
+  },
+  {
+   "name": "chase: the dhol drives (layer up), the battle layer fading out",
+   "ok": true,
+   "detail": {
+    "gains": {
+     "drone": 0.22,
+     "flute": 0.41,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0,
+     "drive": 0.7,
+     "battle": 0.01
+    },
+    "drive": 74
+   }
+  },
+  {
+   "name": "the watch shouts \"Halt!\" when the heat rises and he is seen",
+   "ok": true,
+   "detail": {
+    "halts": 1,
+    "folk": {
+     "halt": 1,
+     "scream": 0,
+     "trader": 1,
+     "gasp": 0,
+     "chime": 0,
+     "crime": 0,
+     "commotion": 0,
+     "heat": 1,
+     "money": 0,
+     "call": 0
+    }
+   }
+  },
+  {
+   "name": "mood: tension (heartbeat drum, no flute)",
+   "ok": true,
+   "detail": {
+    "mood": "tension",
+    "mix": {
+     "drone": 0.4,
+     "flute": 0,
+     "vina": 0.3,
+     "soft": 0,
+     "pulse": 0.6,
+     "drive": 0,
+     "battle": 0
+    }
+   }
+  },
+  {
+   "name": "mood: calm again, the drums faded out",
+   "ok": true,
+   "detail": {
+    "mood": "calm",
+    "gains": {
+     "drone": 0.34,
+     "flute": 0.42,
+     "vina": 0,
+     "soft": 0,
+     "pulse": 0.01,
+     "drive": 0,
+     "battle": 0
+    },
+    "log": [
+     "calm>combat",
+     "sting:victory",
+     "combat>calm",
+     "wanted:2",
+     "calm>chase",
+     "wanted:1",
+     "chase>tension",
+     "wanted:0",
+     "tension>calm"
+    ]
+   }
+  },
+  {
+   "name": "the moods went calm -> combat -> chase -> calm",
+   "ok": true,
+   "detail": [
+    "calm>combat",
+    "combat>calm",
+    "wanted:2",
+    "calm>chase",
+    "wanted:1",
+    "chase>tension",
+    "wanted:0",
+    "tension>calm"
+   ]
+  },
+  {
+   "name": "Crime (a witnessed theft): the watch shouts",
+   "ok": true,
+   "detail": {
+    "halts": 2,
+    "folk": {
+     "halt": 2,
+     "scream": 2,
+     "trader": 1,
+     "gasp": 0,
+     "chime": 1,
+     "crime": 1,
+     "commotion": 1,
+     "heat": 4,
+     "money": 1,
+     "call": 0
+    }
+   }
+  },
+  {
+   "name": "Commotion: panic, the crowd hushed",
+   "ok": true,
+   "detail": {
+    "panic": 0.8,
+    "people": 8,
+    "crowd": 0,
+    "crowdOn": true,
+    "heat": {
+     "level": 1,
+     "seen": true
+    },
+    "bound": true,
+    "n": {
+     "halt": 2,
+     "scream": 2,
+     "trader": 1,
+     "gasp": 0,
+     "chime": 1,
+     "crime": 1,
+     "commotion": 1,
+     "heat": 4,
+     "money": 1,
+     "call": 0
+    }
+   }
+  },
+  {
+   "name": "Commotion: people near scream (or nobody near to scream)",
+   "ok": true,
+   "detail": {
+    "screams": 2,
+    "people": 8,
+    "town": 0
+   }
+  },
+  {
+   "name": "MoneyChanged: the gold chime",
+   "ok": true,
+   "detail": {
+    "chime": 1
+   }
+  },
+  {
+   "name": "riding at a trot: hooves",
+   "ok": true,
+   "detail": {
+    "hooves": 147,
+    "ground": "grass"
+   }
+  },
+  {
+   "name": "no hero footsteps in the saddle",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "driving: the wheels roll (a loop, louder with speed) and the team's hooves",
+   "ok": true,
+   "detail": {
+    "hooves": 389,
+    "ground": "grass",
+    "wheels": true,
+    "wheelGain": 0.21
+   }
+  },
+  {
+   "name": "the wheels stop with the chariot",
+   "ok": true,
+   "detail": {
+    "hooves": 401,
+    "ground": "grass",
+    "wheels": false,
+    "wheelGain": 0
+   }
+  },
+  {
+   "name": "the sound's work per frame is small (< 1 ms on the main thread)",
+   "ok": true,
+   "detail": {
+    "cpu_ms_per_frame": 0.75
+   }
+  },
+  {
+   "name": "voices within the cap",
+   "ok": true,
+   "detail": {
+    "voices": 10
+   }
+  },
+  {
+   "name": "no audio warnings",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "warnings": [],
+ "audio": {
+  "cpu_ms_per_frame": 0.75,
+  "make_ms": 414,
+  "voices": 10,
+  "maxVoices": 22,
+  "counts": {
+   "mynah": 5,
+   "hero_swish": 3,
+   "crowd": 1,
+   "step_npc": 142,
+   "music_drive": 1769,
+   "music_battle": 938,
+   "call_trader": 4,
+   "sting_victory": 11,
+   "shout_halt": 2,
+   "music_pulse": 63,
+   "music_soft": 30,
+   "music_vina": 7,
+   "watch_drum": 327,
+   "watch_dhol": 20,
+   "crow": 2,
+   "scream": 2,
+   "chime_gold": 1,
+   "hero_whistle": 2,
+   "watch_call": 2,
+   "hoof": 401,
+   "hero_mount": 2,
+   "ui_pickup": 1,
+   "wheels": 2
+  },
+  "music": {
+   "on": true,
+   "playing": true,
+   "raga": "Bhimpalasi",
+   "mood": "combat",
+   "forced": null,
+   "called": null,
+   "mix": {
+    "drone": 0.22,
+    "flute": 0.3,
+    "vina": 0,
+    "soft": 0,
+    "pulse": 0,
+    "drive": 0.25,
+    "battle": 0.75
+   },
+   "gains": {
+    "drone": 0.22,
+    "flute": 0.3,
+    "vina": 0,
+    "soft": 0,
+    "pulse": 0,
+    "drive": 0.25,
+    "battle": 0.75
+   },
+   "bed": 1,
+   "drums": true,
+   "tabla": false,
+   "hits": 3290,
+   "skipped": 56,
+   "phrases": 49,
+   "action": true,
+   "stings": {
+    "victory": 1,
+    "defeat": 0,
+    "conch": 0
+   },
+   "log": [
+    "calm>chase",
+    "wanted:1",
+    "chase>tension",
+    "wanted:0",
+    "tension>calm",
+    "wanted:1",
+    "calm>chase",
+    "chase>combat",
+    "combat>chase",
+    "chase>combat"
+   ],
+   "step": 0.21,
+   "wanted": {
+    "level": 1,
+    "seen": true,
+    "bpm": 60,
+    "beats": 327,
+    "gain": 0.62
+   }
+  },
+  "folk": {
+   "panic": 0,
+   "people": 3,
+   "crowd": 0.13,
+   "crowdOn": true,
+   "heat": {
+    "level": 1,
+    "seen": true
+   },
+   "bound": true,
+   "n": {
+    "halt": 2,
+    "scream": 2,
+    "trader": 4,
+    "gasp": 0,
+    "chime": 1,
+    "crime": 1,
+    "commotion": 1,
+    "heat": 4,
+    "money": 1,
+    "call": 2
+   }
+  },
+  "mount": {
+   "hooves": 401,
+   "ground": "grass",
+   "wheels": false,
+   "wheelGain": 0
+  }
+ },
+ "seconds": 424
+}
