@@ -157,7 +157,7 @@ def tidy_hindi(ph):
 # English as an Indian speaker says it, in sounds the engine knows from Hindi: one sound for v and w, t and d with the tongue
 # back, long e and o without the glide, a tapped r.  "light" keeps the English sounds: only the voice and its melody are Indian.
 FULL = [('T', 't'), ('ð', 'd̪'), ('t', 'ʈ'), ('d', 'ɖ'), ('ɖ̪', 'd'), ('θ', 'tʰ'), ('w', 'ʋ'), ('v', 'ʋ'), ('A', 'eː'), ('O', 'oː'), ('ᵊ', 'ə')]
-MEDIUM = [('T', 't'), ('w', 'ʋ'), ('v', 'ʋ'), ('A', 'eː'), ('O', 'oː')]
+MEDIUM = [('T', 't'), ('A', 'eː'), ('O', 'oː')]          # (the English v and w stay: with one sound for both a machine that listens heard "vaughter" for water)
 
 
 def accented(ph, how):

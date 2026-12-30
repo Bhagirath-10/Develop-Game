@@ -53,7 +53,7 @@ export class Spoken {
   look() {
     if (!this.parts) return;
     const mine = this.parts.filter((p) => p.lang === this.lang), lang = this.lang; let packs = null;
-    try { const C = window.RathayugaContent; packs = C ? new Map(JSON.parse(C.state()).packs.map((p) => [p.id, p.state])) : null; } catch { packs = null; }
+    try { const C = window.RathayugaContent; packs = C && C.voiceState ? new Map(JSON.parse(C.voiceState()).packs.map((p) => [p.id, p.state])) : null; } catch { packs = null; }
     for (const p of mine) {
       if (this.have.has(p.id) || this.asked.has(p.id) || (packs && packs.has(p.id) && packs.get(p.id) !== 'ready')) continue;
       this.asked.add(p.id);

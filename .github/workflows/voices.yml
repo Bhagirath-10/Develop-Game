@@ -1,0 +1,226 @@
+# The spoken lines of the game (docs/voices.md).  Started by hand.
+#   what = samples   six lines in both languages as mp3 to listen to (artifact voice-samples); nothing else happens
+#   what = lines     every line that has no recording yet, or whose text, sounds or voice changed, is made by an open voice model
+#                    (Kokoro-82M, Apache-2.0) in parallel jobs, checked by machine, and put into packs (artifact voice-packs)
+#   publish          the packs go to this repository's release "voices"; the next APK (android.yml) takes the list from there, and
+#                    the app downloads the chosen language only
+# Only the job "publish" may write, and no code of the game or of others runs in it.
+name: Voices
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: samples to listen to, or the lines that are new or changed
+        type: choice
+        options: [samples, lines]
+        default: samples
+      lang:
+        description: which language
+        type: choice
+        options: [both, en, hi]
+        default: both
+      jobs:
+        description: how many machines share the work (1 to 40)
+        default: "20"
+      publish:
+        description: put the packs on the release "voices" (what = lines, only from the branch game-pipeline)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voices
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: The list of lines
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.n.outputs.shards }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Every line that is said, its speaker's voice and its name
+        run: |
+          set -e
+          python3 pipeline/voices/cast_voices.py --check
+          (cd preview && npm ci --no-audit --no-fund && mkdir -p ../lines && node voice_lines.mjs ../lines/lines.json) | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The recordings there are already (release "voices")
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/voices"
+          curl -fsSL --retry 3 "$URL/made.json" -o lines/old.json || { echo '{}' > lines/old.json; echo "No recordings yet: all are made." | tee -a "$GITHUB_STEP_SUMMARY"; }
+      - id: n
+        env:
+          JOBS: ${{ inputs.jobs }}
+        run: python3 -c "import json,os; n=max(1,min(40,int(os.environ['JOBS']))); print('shards='+json.dumps([f'{i}/{n}' for i in range(n)]))" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: voice-lines
+          path: lines/
+          retention-days: 7
+
+  samples:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && inputs.what == 'samples' }}
+    name: Samples to listen to
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: voice-lines
+          path: lines
+      - uses: ./.github/actions/voice-tools
+      - name: Six lines in both languages
+        run: |
+          set -e
+          python pipeline/voices/samples.py --lines lines/lines.json --model models/kokoro-multi-lang-v1_0 --out voice_samples --asr models
+          cat voice_samples/list.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: voice-samples
+          path: voice_samples/
+          retention-days: 30
+          compression-level: 0
+
+
+  make:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && inputs.what == 'lines' }}
+    name: Recordings ${{ matrix.shard }}
+    needs: [plan]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: voice-lines
+          path: lines
+      - uses: ./.github/actions/voice-tools
+      - name: Make this machine's share (what takes longer than 100 minutes is left for the next run)
+        env:
+          SHARD: ${{ matrix.shard }}
+          WHICH: ${{ inputs.lang }}
+        run: |
+          set -e
+          G=""; [ "$WHICH" = both ] || G="--lang $WHICH"
+          python pipeline/voices/make_voices.py --lines lines/lines.json --old lines/old.json --model models/kokoro-multi-lang-v1_0 --out made --shard "$SHARD" --minutes 100 $G
+          echo "N=${SHARD%%/*}" >> "$GITHUB_ENV"
+      - name: Check them (length, silence, loudness, clipping, and every second one heard again)
+        run: |
+          set -e
+          python pipeline/voices/check_voices.py --lines lines/lines.json --made made --list "made/made_$N.json" --asr models --every 2 --minutes 60 --out "made/check_$N.json" | tee check.txt
+          { echo '```'; head -40 check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: voice-made-${{ env.N }}
+          path: made/
+          retention-days: 7
+          compression-level: 0
+
+
+  join:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && inputs.what == 'lines' }}
+    name: The packs
+    needs: [plan, make]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: voice-lines
+          path: lines
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: voice-made-*
+          path: made
+      - name: The recordings of the last run
+        run: |
+          set -e
+          mkdir -p old; URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/voices"
+          if curl -fsSL --retry 3 "$URL/voices.txt" -o old/voices.txt && curl -fsSL --retry 3 "$URL/made.json" -o old/made.json; then
+            grep -v '^#' old/voices.txt | cut -f4 | while read -r U; do curl -fsSL --retry 5 --retry-all-errors "$U" -o "old/$(basename "$U")"; done
+          fi
+      - name: Old and new together, in packs by language and part of the story
+        run: |
+          set -e
+          ARGS=$(for d in made/*/; do printf -- '--made %s ' "$d"; done)
+          python3 pipeline/voices/pack_voices.py --lines lines/lines.json --old old $ARGS --out out --url-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/voices/" | tee pack.txt
+          python3 - <<'PY'
+          import glob, json
+          A = {}
+          for f in glob.glob('made/*/check_*.json'): A.update(json.load(open(f)))
+          bad = {k: v for k, v in A.items() if v['bad']}; json.dump(bad, open('out/to_listen_to.json', 'w'), ensure_ascii=False, indent=1)
+          print(f'{len(A)} new recordings were checked, {len(bad)} are on the list to listen to (to_listen_to.json)')
+          PY
+          { echo '```'; cat pack.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir send && mv out/packs/*.zip out/voices.txt out/voices.json out/made.json out/to_listen_to.json send/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: voice-packs
+          path: send/
+          retention-days: 30
+          compression-level: 0
+
+
+  publish:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (github.ref == 'refs/heads/game-pipeline' && inputs.what == 'lines' && inputs.publish) }}
+    name: The packs to the release voices
+    needs: [join]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write     # the release; no code of the game or of others runs here
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: voice-packs
+          path: send
+      - name: Release "voices"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd send
+          if ! gh release view voices -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # (as android.yml does it: the tag on a small commit of its own)
+            if ! git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" voices >/dev/null 2>&1; then
+              T=$(mktemp -d); printf '# Rathayuga: the spoken lines\n\nThe recordings are attached to the release voices.\n' > "$T/README.md"
+              git -C "$T" init -q && git -C "$T" add README.md
+              git -C "$T" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Tag for the spoken lines"
+              git -C "$T" push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/tags/voices
+            fi
+            gh release create voices -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Rathayuga: the spoken lines" --notes "The spoken lines of the game, made with the open voice model Kokoro-82M (Apache-2.0). The app downloads the packs of the chosen language; there is nothing to install here."
+          fi
+          # the packs first, then the lists that name them
+          gh release upload voices rathayuga-voice_*.zip --clobber -R "$GITHUB_REPOSITORY"
+          gh release upload voices made.json voices.json voices.txt to_listen_to.json --clobber -R "$GITHUB_REPOSITORY"
+          # packs that no list names any more: an app of the last two months may still fetch them
+          NOW=$(date +%s)
+          gh release view voices -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-voice_[a-z0-9_]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
+          while IFS=$'\t' read -r NAME AT; do
+            [ -e "$NAME" ] && continue
+            if [ $(( NOW - $(date -d "$AT" +%s) )) -gt $(( 60 * 86400 )) ]; then gh release delete-asset voices "$NAME" -R "$GITHUB_REPOSITORY" -y || true; fi
+          done
+
