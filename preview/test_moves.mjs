@@ -231,11 +231,11 @@ async function run(name, opts) {
     // Krishna, an elder or a queen (actors.js REVERED): the same man under such an id is neither shoved nor struck, and it costs nothing
     if (await E(() => window.__preview.hero.goToWalker(0, 1.0))) {
       await frames(3);
-      const rv = await E(async () => { const h = window.__preview.hero._h, a = h.actorsNear(h.state.pos, 1.8).find((x) => x.kind === 'walker'); if (!a) return null; const c = a.ref.c; a.ref.c = { ...c, id: 'krishna' };
+      const rv = await E(async () => { const h = window.__preview.hero._h, a = h.actorsNear(h.state.pos, 1.8).find((x) => x.kind === 'walker'); if (!a) return null; const c = a.ref.c; a.ref.c = { ...c, id: 'krishna' }; const beside = h.actorsNear(h.state.pos, 3).filter((x) => x !== a && x.kind === 'walker' && x.ref.c).map((x) => [x, x.ref.c]); for (const [x, k] of beside) x.ref.c = { ...k, id: 'krishna' };      // (whoever stands beside him is one of them too: the blow would land there)
         const p0 = a.pos().clone(), d0 = h.dharma(), n = { shove: h.acts.counts.shove, log: h.melee.log.length };
         h.acts.shoveT = 0; const shoved = h.acts.shove(a); h.state.yaw = Math.atan2(p0.x - h.state.pos.x, p0.z - h.state.pos.z);
         const landed = h.melee.resolve({ kind: 'light', move: 'jab', weapon: 'fists' }); const log = h.melee.log.slice(n.log);
-        a.ref.c = c; return { revered: true, shoved, landed, log, toast: h.lastToast, moved: a.pos().distanceTo(p0), dharma: h.dharma() - d0 }; });
+        a.ref.c = c; for (const [x, k] of beside) x.ref.c = k; return { revered: true, shoved, landed, log, toast: h.lastToast, moved: a.pos().distanceTo(p0), dharma: h.dharma() - d0 }; });
       check('Krishna and the elders cannot be shoved or struck; it costs nothing', rv && !rv.shoved && !rv.landed && rv.moved < 0.05 && rv.dharma === 0 && rv.log.some((l) => /^spared/.test(l)) && !rv.log.some((l) => /^innocent/.test(l)), rv);
     }
   }

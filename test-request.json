@@ -1,0 +1,35 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "gate_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "karna_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_karnas_challenge:0:chapter=2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "gate_1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "TRACE": "1"
+   }
+  }
+ ]
+}

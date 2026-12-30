@@ -7,6 +7,11 @@
     "key": "m.ch01_teacher_in_the_river.summary",
     "en": "Take Drona's things to the river at dawn. A crocodile attacks. Help.", "hi": "भोर में द्रोण का सामान नदी तक ले जाइए। मगरमच्छ हमला करता है। मदद कीजिए।"
   },
+  "big": {
+    "id": "the_cut_rope", "act": 1, "of": 2, "next": "ch01_raising_the_arena",
+    "title": { "en": "The Cut Rope", "hi": "कटी रस्सी" },
+    "hook": { "en": "First the river. Then a rope that somebody has cut.", "hi": "पहले नदी। फिर एक रस्सी, जो किसी ने काट दी है।" }
+  },
   "chapter": 1,
   "kingdom": "kuru",
   "tags": ["river", "swim", "rescue", "drona", "arjuna", "hastinapura"],
@@ -165,7 +170,7 @@
         },
         {
           "id": "too_late", "type": "wait", "show_blip": false,
-          "hud": { "key": "m.ch01r.o.quick", "en": "Quick!", "hi": "जल्दी!" },
+          "hud": { "key": "m.ch01r.o.quick", "en": "Quick! Go to the river!", "hi": "जल्दी! नदी तक पहुँचो!" },
           "time_limit_s": 30
         }
       ],
@@ -299,7 +304,7 @@
         { "do": "set_npc_task", "id": "retainer", "task": "idle" }
       ],
       "objectives": [
-        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "A servant stops you", "hi": "एक सेवक आपको रोकता है" }, "params": { "conversation": "c_rumour" } }
+        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "Answer the servant", "hi": "सेवक को उत्तर दीजिए" }, "params": { "conversation": "c_rumour" } }
       ],
       "next": "return_pot"
     },
