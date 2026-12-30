@@ -49,7 +49,7 @@ export const S = {
     s_group_lang: 'Language', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
     s_music_on: 'Music', s_ambience: 'Ambience volume',
     s_audio_note: 'Sound starts at your first touch.', s_diff_note: 'How foes fight: their turns, speed, numbers and blows.',
-    s_reset: 'Reset all settings', s_reset_q: 'Set all settings back? Your saves stay.', s_quality_now: 'now',
+    s_reset: 'Reset all settings', s_reset_q: 'Set all settings back? Your saves stay.', s_quality_now: 'Now',
     s_perf: 'Show FPS', s_perf_note: 'FPS and load times in a corner',
     // saves
     slot_auto: 'Autosave', slot_manual: 'Save', empty: 'Empty', save_here: 'Save here', overwrite: 'Replace this save?', saved: 'Saved',

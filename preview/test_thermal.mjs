@@ -328,7 +328,7 @@ if (part('desktop')) {
   check('desktop: High = high tier, Balanced = medium, Battery = low with the overlay at 30 fps, Auto = the low tier of the URL again',
     tiers[0].tier === 'high' && tiers[1].tier === 'medium' && tiers[2].tier === 'low' && tiers[2].battery && tiers[2].cap === 30 && tiers[3].tier === 'low' && !tiers[3].battery && tiers[3].mode === 'auto', tiers);
   const note = await E(() => { const r = document.querySelector('[data-ui="set_quality"]'); r.focus(); r.dispatchEvent(new Event('focus')); return document.querySelector('.set-note').textContent; });
-  check('the row\'s quiet note says what is on now', /now: (Low|High|Balanced|Save battery)/.test(note), note);
+  check('the row\'s quiet note says what is on now', /Now: ((Full HD · )?\d+ × \d+|Low|High|Balanced|Save battery)/.test(note), note);
   await page.keyboard.press('Escape'); await sleep(400); await page.keyboard.press('Escape'); await sleep(600);
   await E(() => window.__preview.ui.skipToPlay());
   check('no page error (desktop low)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));
