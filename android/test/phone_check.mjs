@@ -146,8 +146,8 @@ const q = await ev('window.__preview.quality()');
 const touch = await ev(`({ coarse: matchMedia('(pointer: coarse)').matches, maxTouchPoints: navigator.maxTouchPoints, help: getComputedStyle(document.getElementById('help')).display })`);
 check('the phone layout is on (touch buttons, no keyboard help)', touch && touch.help === 'none', touch);
 check('frames keep coming (not frozen)', s1.frames > f0 + 5, { frames_in_20s: s1.frames - f0, fps: q && q.fps, tier: q && q.tier, why: q && q.why });
-// what players get: the page chose the phone tier by itself (no ?q= in the app), drawn straight to the screen at about
-// 1100 px across, 30 frames a second at most
+// what players get: the page chose the phone tier by itself (no ?q= in the app), drawn straight to the screen, 30 frames a
+// second at most (about 1100 px across here: the emulator has no graphics chip; a real phone gets full HD)
 check('the page picked the phone tier by itself', q && q.tier === 'phone' && q.auto === true && q.cap === 30, q && { tier: q.tier, auto: q.auto, why: q.why, cap: q.cap, buffer: q.buffer, pixelRatio: q.pixelRatio });
 shot('01_loaded', 'the app just after the game loaded');
 

@@ -13,7 +13,7 @@ import {
   DepthOfFieldEffect, Effect, EffectAttribute, BlendFunction,
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
-import { TIERS, phoneTier, withMods } from './quality.js';
+import { TIERS, WIDTHS, drawSize, phoneTier, withMods } from './quality.js';
 import { PH, PH_SHADER, phoneUniforms, GRADE_CORE } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
@@ -409,15 +409,15 @@ export class Look {
     this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = true;
   }
 
-  // The drawing size: the tier's pixel ratio (never above the screen's); on the phone about T.targetWidth pixels across
-  // (sharper than 1 pixel a CSS pixel on most phones, far below their 2.6), times the dynamic scale (main.js lowers it
-  // while frames are slow).  ?pr=0.5 caps it.
+  // The drawing size: the tier's pixel ratio (never above the screen's); on the phone so many pixels across as quality.js WIDTHS says
+  // (main.js fitWidth), times the dynamic scale (main.js lowers it while frames are slow).  ?pr=0.5 caps it.
+  size() { return drawSize(this.widths || WIDTHS.auto[0], Math.max(320, innerWidth, innerHeight), window.devicePixelRatio || 1); }
   applyPixelRatio() {
     const T = this.T, dpr = window.devicePixelRatio || 1;
     const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
     let pr = Math.min(dpr, T.pixelRatio, prCap);
-    if (T.phone) pr = Math.min(pr, Math.max(0.75, T.targetWidth / Math.max(320, innerWidth))) * (this.dynScale || 1) * (T.renderScale || 1);
-    pr = Math.round(pr * 100) / 100;
+    if (T.phone) pr = Math.min(pr, this.size().ratio * (this.dynScale || 1));
+    pr = Math.round(pr * 1e4) / 1e4;
     if (Math.abs(this.renderer.getPixelRatio() - pr) > 1e-3) this.renderer.setPixelRatio(pr);
     return pr;
   }
@@ -426,9 +426,12 @@ export class Look {
   resize() {
     const r = this.renderer;
     if (this.composer) this.composer.setSize(innerWidth, innerHeight, false);
-    else { this.applyPixelRatio(); r.setSize(innerWidth, innerHeight, false); }
+    else {          // (the same size once more would only empty the canvas)
+      const pr = this.applyPixelRatio(), v = r.getSize(_v2); if (v.x !== innerWidth || v.y !== innerHeight || r.domElement.width !== Math.floor(innerWidth * pr)) r.setSize(innerWidth, innerHeight, false);
+    }
     const b = r.getDrawingBufferSize(new THREE.Vector2());
     PH.grade1.w = 1 / Math.max(1, b.x); PH.grade2.w = 1 / Math.max(1, b.y);
+    PH.hazeSharp.x = Math.max(-1, Math.min(0, Math.log2(r.getPixelRatio() / (window.devicePixelRatio || 1)) - 0.15));
     if (this.csm) this.csm.updateFrustums();
     if (this.motes) this.motes.material.uniforms.px.value = r.getPixelRatio() * innerHeight / 720;
   }
@@ -568,7 +571,7 @@ export class Look {
     if (this.T.phone) {
       PH.haze0.w = U.get('fogDensity').value; PH.haze3.x = U.get('fogBase').value;
       // the far fade: at the phone's view distance (much farther in the high overview and the wide opening shot)
-      const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.5; PH.haze3.w = far;
+      const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.6; PH.haze3.w = far;
       if (this.sun.castShadow && this.T.sunShadow) this.followShadow(focusPos);
       else { if (this.sun.castShadow) this.clearShadow(); this.sun.target.position.copy(focusPos); this.sun.position.copy(focusPos).addScaledVector(this.lightDir, 300); }      // (without a shadow nobody moved it: on the low steps it stood straight above him all day)
       this.renderer.render(this.scene, cam);
@@ -627,5 +630,5 @@ const OPEN_NIGHT = { fill: 1.5, moon: [0.5, 0.62, 0.85] };          // a scene u
 const OPEN_DAY = { fill: 1.2, sun: [0.8, 0.62, 0.46] };          // (the sun behind him: the light of the ground before him)
 const SUN_LOW = [22, 33];             // a sun on the horizon lights from the first; from the second on it is as it is
 const litEl = (el, L) => (el >= L[1] ? el : L[0] + (Math.max(0, el) / L[1]) * (L[1] - L[0]));
-const _sc = new THREE.Color();
+const _sc = new THREE.Color(), _v2 = new THREE.Vector2();
 const _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3();

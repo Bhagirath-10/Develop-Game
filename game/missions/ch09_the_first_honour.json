@@ -143,7 +143,6 @@
         { "do": "despawn", "id": "shishupala" },
         { "do": "set_time", "hour": 13 },
         { "do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp" },
-        { "do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip" },
         { "do": "set_npc_task", "id": "sudatta", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_orders_son" },
         {
@@ -173,13 +172,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch09_the_first_honour.o.walk_prince",
-            "en": "Walk Dhrishtaketu through the camps to the enclosure.",
-            "hi": "धृष्टकेतु को डेरों के बीच से मंडप तक ले चलो।"
+            "en": "Keep angry men away from Dhrishtaketu. Walk him to the enclosure.",
+            "hi": "गुस्साए लोगों को धृष्टकेतु से दूर रखो। उसे मंडप तक ले चलो।"
           },
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": { "after": "fetch_prince", "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
+          "params": { "after": "fetch_prince", "press": {"who": "npc_x_hothead", "model": "a_townsman", "n": 3, "on_the_way": true, "speed": 2.4, "words": "blame", "count_in": "prince_stops"}, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
         }
       ],
       "fail": [

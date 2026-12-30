@@ -13,6 +13,7 @@ import { audio } from '../audio/audio.js';
 import { ow } from './opening_words.js';
 import { glow } from './glow.js';
 import { inputMode } from './padmode.js';
+import { spoken } from '../audio/spoken.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -90,7 +91,7 @@ export class ColdFight {
     this.nextWave();
     return new Promise((ok) => { this.done = ok; });
   }
-  say(who, text, secs) { const g = this.g; g.hud.showSubtitle(who, text, secs, { kind: 'cold' }); clearTimeout(this.subT); this.subT = setTimeout(() => { if (g.hud.render.sub && g.hud.render.sub.text === text) g.hud.showSubtitle(null); }, secs * 1000); }
+  say(who, text, secs) { const g = this.g; g.hud.showSubtitle(who, text, secs, { kind: 'cold' }); secs = Math.max(secs, spoken.seconds(who, text)); clearTimeout(this.subT); this.subT = setTimeout(() => { if (g.hud.render.sub && g.hud.render.sub.text === text) g.hud.showSubtitle(null); }, secs * 1000); }
   hint(k) {
     if (this.hints.has(k)) return; this.hints.add(k);
     this.g.hud.showHint(this.w(`hint_${k}_${this.dev()}`), 8);

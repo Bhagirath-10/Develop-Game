@@ -24,6 +24,7 @@ import { ENC_W } from './encounters_words.js';
 import { makeSnake } from './acting.js';
 import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';      // (a line stands until its voice is through)
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { dull } from '../render/burning.js';
 import { trackHorse } from '../render/crowd.js';
@@ -231,7 +232,7 @@ export class Encounters {
       this.checkT += dt;
       if (this.checkT >= CHECK_S) { this.checkT = 0; if (Math.random() < CHANCE) this.attempt(); }
     }
-    if (this.subLeft > 0 && (this.subLeft -= dt) <= 0) this.clearSub();
+    if (this.subLeft > 0 && !(this.subLeft <= dt && spoken.holds()) && (this.subLeft -= dt) <= 0) this.clearSub();
   }
   // a natural start: a scene that may run now, not one of the last few
   attempt() {
