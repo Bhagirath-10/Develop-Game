@@ -242,7 +242,7 @@ export class GoalCard {
     if (n.key !== this.key) { this.key = n.key; this.keyT = this.t; this.idle = 0; this.best = null; this.said = null; if (this.shown && this.shown.why !== 'start') this.close(); }
     const talk = !!(g.runner.dialogue && g.runner.dialogue.current), deed = n.kind !== 'goal' || isDeed(n.d);
     // the mission's first goal: the card, once the start card is gone and they have done speaking
-    if (n.kind === 'goal' && deed && this.briefed !== n.def.id && !g.choice && (!talk || this.t - this.keyT > 7)) { if (hud.card.classList.contains('on')) { if (hud.cardLeft > 1.5) hud.cardLeft = 1.5; } else { this.briefed = n.def.id; if (g.runner.ctx.stagesReached.size < 4) this.open('start'); } }
+    if (n.kind === 'goal' && deed && this.briefed !== n.def.id && !g.choice && k !== 'game' && (!talk || this.t - this.keyT > 7)) { if (hud.card.classList.contains('on')) { if (hud.cardLeft > 1.5) hud.cardLeft = 1.5; } else { this.briefed = n.def.id; if (g.runner.ctx.stagesReached.size < 4) this.open('start'); } }
     // how: under a new goal, till he knows it
     const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], known = !btn ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
     if (how) { if (this.said !== how) { this.said = how; this.how.innerHTML = how; } } this.how.classList.toggle('on', !!how);
@@ -256,7 +256,8 @@ export class GoalCard {
     if (this.best == null || (m != null && m < this.best - 6) || sig !== this.sig || this.h.melee.foes().length || g.choice || k === 'game' || k === 'wait' || stays || this.shown) { this.idle = 0; if (m != null && (this.best == null || m < this.best)) this.best = m; else if (this.best == null) this.best = 0; this.sig = sig; } else this.idle += dt;
     const lost = this.idle > IDLE_S; if (lost && !this.offered.has(n.key) && (n.kind !== 'next' || this.idle > IDLE_S * 2)) { this.offered.add(n.key); this.open('idle'); this.idle = IDLE_S + 1; }
     for (const q of hud.top.querySelectorAll('.gg-q')) { q.classList.toggle('call', this.idle > IDLE_S * 0.6 || this.offered.has(n.key)); if (!q._l || q._l !== hud.lang) { q._l = hud.lang; q.setAttribute('aria-label', this.w('what_do')); } }
-    const C = this.shown; if (C) { C.left -= dt; C.redraw = (C.redraw || 0) + dt; if (C.left <= 0 || n.key !== C.key) this.close(); else if (C.redraw > 0.5) { C.redraw = 0; this.fill(this.tell()); } }
+    const C = this.shown; if (C) { C.left -= dt; C.redraw = (C.redraw || 0) + dt; if (C.left <= 0 || n.key !== C.key || (k === 'game' && C.why !== 'ask')) this.close();          // (a small window with a task is open: it says itself what to do)
+      else if (C.redraw > 0.5) { C.redraw = 0; this.fill(this.tell()); } }
   }
   // the arrow: over the goal when it is in the picture, else on a ring round the hero
   point() {
