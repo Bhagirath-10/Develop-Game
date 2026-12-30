@@ -1,0 +1,836 @@
+{
+ "started": "2026-12-30T20:55:28.924Z",
+ "checks": [
+  {
+   "name": "the way through: titles, no card between, one card with the time, the medals and the earnings of all",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a fail, Retry and From start in each act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a skipped part leads on, into the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Quit in act 2 and 3: the map leads back to that act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the page gone at any moment: the save comes back there",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Later on both titles, a save, and back from the map",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the hero changed after Later",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that waits for a prep",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that cannot be read or breaks: free play",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the safety net finds the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "stages and acts that are gone from the files",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the chariot he came with",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "without it that fails: acts are not chained (as before)",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the pass card is not held back",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the start of an act is not kept",
+   "ok": true,
+   "detail": "From start in act 2 goes to t_road_a/yard"
+  },
+  {
+   "name": "without it that fails: the state is not in the save",
+   "ok": true,
+   "detail": "between: act 3 did not come (null, null)"
+  },
+  {
+   "name": "without it that fails: the time is not in the save",
+   "ok": true,
+   "detail": "stage:title: 12 s"
+  },
+  {
+   "name": "without it that fails: the earnings are not added up",
+   "ok": true,
+   "detail": "t_road_a/yard: earned 0"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "the key"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "without the key of act 1"
+  },
+  {
+   "name": "without it that fails: his things are not made the hero's own",
+   "ok": true,
+   "detail": "his money changed: 0"
+  },
+  {
+   "name": "without it that fails: the key of act 1 comes twice",
+   "ok": true,
+   "detail": "he has the key twice"
+  },
+  {
+   "name": "without it that fails: a stage that is gone does not start the mission",
+   "ok": true,
+   "detail": "null idle"
+  },
+  {
+   "name": "without it that fails: the map does not know what waits",
+   "ok": true,
+   "detail": "not told what comes first: "
+  },
+  {
+   "name": "without it that fails: no Later when it cannot begin",
+   "ok": true,
+   "detail": "it hangs"
+  },
+  {
+   "name": "without it that fails: no safety net",
+   "ok": true,
+   "detail": "between for ever"
+  },
+  {
+   "name": "without it that fails: a stage that is gone is not noticed",
+   "ok": true,
+   "detail": "the file from its start, then failed"
+  },
+  {
+   "name": "without it that fails: the chariot is left behind",
+   "ok": true,
+   "detail": "the chariot stayed 3526 m away"
+  },
+  {
+   "name": "the Journey: one row for the whole, its files under it",
+   "ok": true,
+   "detail": [
+    [
+     "big_test",
+     "open"
+    ],
+    [
+     "t_x",
+     "open"
+    ]
+   ]
+  },
+  {
+   "name": "the start card: the big name, its acts, its hook, all of its minutes; a later act says which",
+   "ok": true,
+   "detail": [
+    {
+     "title": "The Long Road",
+     "line": "Two short walks, then a third.",
+     "acts": "3 acts",
+     "min": 4,
+     "act": 1,
+     "of": 3
+    },
+    {
+     "title": "The Long Road",
+     "line": "अंक 3 / 3 · The Last Mile",
+     "acts": "",
+     "min": 2,
+     "act": 3,
+     "of": 3
+    }
+   ]
+  },
+  {
+   "name": "of two files for one act the better one counts; next takes one or a list",
+   "ok": true
+  },
+  {
+   "name": "old saves: 172 story missions, 1476 saves, each loads where it was (a stage that is gone: the mission's start)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: the start card: The Long Road, its hook, 3 acts, minutes",
+   "ok": true,
+   "detail": "CHAPTER 1 OF 18 · THE SCHOOL OF ARMS The Long Road Two short walks, then a third. 3 acts · About 4 min"
+  },
+  {
+   "name": "phone: the title of act 2 (an act inside the file)",
+   "ok": true,
+   "detail": "THE LONG ROAD Act 2 of 3 At the Gate Later"
+  },
+  {
+   "name": "phone: Retry by a tap: at the start of act 2, no second title",
+   "ok": true,
+   "detail": {
+    "at": "t_road_a/gate",
+    "state": "stage",
+    "flow": null,
+    "st": {
+     "id": "big_test",
+     "phase": "run",
+     "next": null,
+     "cur": {
+      "id": "t_road_a",
+      "had": [],
+      "at": {
+       "money": 0,
+       "dharma": 0,
+       "xp": 0
+      },
+      "d0": null
+     },
+     "recs": {},
+     "held": {
+      "id": "t_road_a",
+      "stage": "gate",
+      "cp": {
+       "stageId": "gate",
+       "moon": true,
+       "air": null,
+       "journalMark": 0,
+       "approach": null,
+       "crew": {
+        "$map": []
+       },
+       "timers": {
+        "$map": []
+       },
+       "counters": {
+        "$map": []
+       },
+       "flags": {
+        "$map": []
+       },
+       "done": {
+        "$set": [
+         "yard_o",
+         "well_o"
+        ]
+       },
+       "reached": {
+        "$set": [
+         "yard",
+         "well",
+         "gate"
+        ]
+       },
+       "heard": {
+        "$set": []
+       },
+       "choices": {
+        "$map": []
+       },
+       "items": {
+        "$map": [
+         [
+          "item_test_key",
+          1
+         ]
+        ]
+       },
+       "nishka": 0,
+       "entities": [],
+       "hero": "p_sainik",
+       "switches": 0,
+       "rec": {
+        "place": {
+         "region": null,
+         "x_km": 8.72628,
+         "y_km": 9.3135,
+         "z_m": 4.11,
+         "heading_deg": 54.1
+        },
+        "left": 10,
+        "items": {
+         "item_test_key": 1
+        },
+        "money": 0,
+        "dharma": 0,
+        "standing": {},
+        "skill": {},
+        "xp": 0,
+        "level": 1,
+        "grade": "padati",
+        "kingsMen": 0,
+        "hp": 100,
+        "bala": 100,
+        "dhyana": 100,
+        "water": 5,
+        "arms": "{\"swords\":[\"item_sword_copper\"],\"long\":[\"item_spear\",\"item_mace\"],\"shields\":[\"item_shield_hide\"],\"arrows\":24}",
+        "kit": {
+         "back": "bow",
+         "horseCarries": [
+          "spear",
+          "mace"
+         ],
+         "selected": "sword",
+         "shieldOn": false,
+         "quick": [
+          "item_apupa",
+          "item_meal_odana",
+          "item_water_skin",
+          "item_herb_paste"
+         ],
+         "horse": false,
+         "riding": false
+        }
+       },
+       "others": {}
+      },
+      "km": {
+       "x": 8.726283140658914,
+       "y": 9.313496536355284
+      },
+      "z": 4.114678891576521,
+      "yaw": 2.197272123352327,
+      "s": 10.033100000000008,
+      "hour": 6,
+      "had": [],
+      "d": {
+       "money": 0,
+       "dharma": 0,
+       "xp": 0
+      }
+     }
+    },
+    "log": [
+     {
+      "k": "begins",
+      "id": "t_road_a",
+      "act": 1
+     },
+     {
+      "k": "title",
+      "kind": "stage",
+      "act": 2
+     }
+    ],
+    "hero": "p_sainik",
+    "km": {
+     "x": 8.726283140658914,
+     "y": 9.313496536355284
+    },
+    "hour": 6,
+    "money": 0,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_a"
+   }
+  },
+  {
+   "name": "phone: the title of act 3 (the next file), no card before it",
+   "ok": true,
+   "detail": "THE LONG ROAD Act 3 of 3 The Last Mile Later"
+  },
+  {
+   "name": "phone: the page gone between two acts: after Continue the title of act 3 comes",
+   "ok": true,
+   "detail": {
+    "at": null,
+    "state": "idle",
+    "flow": {
+     "kind": "next",
+     "step": "title",
+     "act": 3,
+     "id": "t_road_b"
+    },
+    "st": {
+     "id": "big_test",
+     "phase": "between",
+     "next": "t_road_b",
+     "cur": null,
+     "recs": {
+      "t_road_a": {
+       "s": 20,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 50
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "title",
+      "kind": "next",
+      "act": 3
+     }
+    ],
+    "hero": "p_sainik",
+    "km": {
+     "x": 8.72628,
+     "y": 9.3135
+    },
+    "hour": 6.009814444444444,
+    "money": 5,
+    "dark": true,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_b"
+   }
+  },
+  {
+   "name": "phone: the Later button is 44 px or more and inside the screen",
+   "ok": true,
+   "detail": {
+    "w": 112,
+    "h": 52,
+    "r": 18,
+    "b": 16
+   }
+  },
+  {
+   "name": "phone: Later by a tap: free where he stood, light, no card, act 3 on the map",
+   "ok": true,
+   "detail": {
+    "at": null,
+    "state": "idle",
+    "flow": null,
+    "st": {
+     "id": "big_test",
+     "phase": "later",
+     "next": "t_road_b",
+     "cur": null,
+     "recs": {
+      "t_road_a": {
+       "s": 20,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 50
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "title",
+      "kind": "next",
+      "act": 3
+     },
+     {
+      "k": "later",
+      "why": "asked",
+      "id": "t_road_b"
+     }
+    ],
+    "hero": "p_sainik",
+    "km": {
+     "x": 8.72628,
+     "y": 9.3135
+    },
+    "hour": 6.026295555555556,
+    "money": 5,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_b"
+   }
+  },
+  {
+   "name": "phone: loaded again after Later: still free, act 3 waits",
+   "ok": true,
+   "detail": {
+    "at": null,
+    "state": "idle",
+    "flow": null,
+    "st": {
+     "id": "big_test",
+     "phase": "later",
+     "next": "t_road_b",
+     "cur": null,
+     "recs": {
+      "t_road_a": {
+       "s": 20,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 50
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [],
+    "hero": "p_sainik",
+    "km": {
+     "x": 8.72628,
+     "y": 9.3135
+    },
+    "hour": 6.1485166666666675,
+    "money": 5,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_b"
+   }
+  },
+  {
+   "name": "phone: act 3 from the map: its hero, its hour",
+   "ok": true,
+   "detail": {
+    "at": "t_road_b/road",
+    "state": "stage",
+    "flow": null,
+    "st": {
+     "id": "big_test",
+     "phase": "run",
+     "next": null,
+     "cur": {
+      "id": "t_road_b",
+      "had": [],
+      "at": {
+       "money": 6,
+       "dharma": 0,
+       "xp": 50
+      },
+      "d0": null
+     },
+     "recs": {
+      "t_road_a": {
+       "s": 20,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 50
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "begins",
+      "id": "t_road_b",
+      "act": 3
+     }
+    ],
+    "hero": "p_bhanu",
+    "km": {
+     "x": 9.295,
+     "y": 9.205
+    },
+    "hour": 17.25,
+    "money": 1,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_b"
+   }
+  },
+  {
+   "name": "phone: its start card says Act 3 of 3",
+   "ok": true,
+   "detail": "CHAPTER 1 OF 18 · THE SCHOOL OF ARMS The Long Road Act 3 of 3 · The Last Mile About 2 min"
+  },
+  {
+   "name": "phone: one pass card for the whole: its name, 3 acts, the time, all medals, both earnings",
+   "ok": true,
+   "detail": {
+    "text": "MISSION COMPLETE The Long Road 3 acts · 30 s COPPER Medal a1 Medal a2 Medal b1 +12 Nishka +120 XP CHAPTER 1 1 / 5 STORY 1.2% Replay Continue",
+    "top": 21.15625,
+    "bottom": 21.171875,
+    "scroll": 0,
+    "last": {
+     "id": "t_road_b",
+     "ids": [
+      "t_road_a",
+      "t_road_b"
+     ],
+     "acts": "3 acts · 30 s",
+     "seconds": 30,
+     "title": "The Long Road",
+     "got": 0,
+     "run": 0,
+     "max": 3,
+     "tier": "copper",
+     "medals": [
+      "no",
+      "no",
+      "no"
+     ],
+     "replay": false,
+     "canReplay": true,
+     "earned": [
+      [
+       "+12",
+       "Nishka"
+      ],
+      [
+       "+120",
+       "XP"
+      ]
+     ],
+     "opened": [],
+     "before": 0,
+     "after": 1.2,
+     "sideBefore": 0,
+     "sideAfter": 0,
+     "chapter": 1,
+     "chapterDone": false,
+     "next": "ch01_school_of_arms",
+     "nextLine": "Carry the bows, hide a target, earn a horse.",
+     "closed": false,
+     "shown": true
+    }
+   }
+  },
+  {
+   "name": "phone: the card fits the screen",
+   "ok": true,
+   "detail": {
+    "text": "MISSION COMPLETE The Long Road 3 acts · 30 s COPPER Medal a1 Medal a2 Medal b1 +12 Nishka +120 XP CHAPTER 1 1 / 5 STORY 1.2% Replay Continue",
+    "top": 21.15625,
+    "bottom": 21.171875,
+    "scroll": 0,
+    "last": {
+     "id": "t_road_b",
+     "ids": [
+      "t_road_a",
+      "t_road_b"
+     ],
+     "acts": "3 acts · 30 s",
+     "seconds": 30,
+     "title": "The Long Road",
+     "got": 0,
+     "run": 0,
+     "max": 3,
+     "tier": "copper",
+     "medals": [
+      "no",
+      "no",
+      "no"
+     ],
+     "replay": false,
+     "canReplay": true,
+     "earned": [
+      [
+       "+12",
+       "Nishka"
+      ],
+      [
+       "+120",
+       "XP"
+      ]
+     ],
+     "opened": [],
+     "before": 0,
+     "after": 1.2,
+     "sideBefore": 0,
+     "sideAfter": 0,
+     "chapter": 1,
+     "chapterDone": false,
+     "next": "ch01_school_of_arms",
+     "nextLine": "Carry the bows, hide a target, earn a horse.",
+     "closed": false,
+     "shown": true
+    }
+   }
+  },
+  {
+   "name": "phone: after Continue he is free",
+   "ok": true,
+   "detail": {
+    "at": null,
+    "state": "idle",
+    "flow": null,
+    "st": {
+     "id": "big_test",
+     "phase": "done",
+     "next": null,
+     "cur": null,
+     "recs": {
+      "t_road_a": {
+       "s": 20,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 50
+       }
+      },
+      "t_road_b": {
+       "s": 10,
+       "medals": [],
+       "had": [],
+       "d": {
+        "money": 7,
+        "dharma": 0,
+        "xp": 70
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "begins",
+      "id": "t_road_b",
+      "act": 3
+     },
+     {
+      "k": "won",
+      "id": "t_road_b",
+      "next": null
+     }
+    ],
+    "hero": "p_bhanu",
+    "km": {
+     "x": 9.295,
+     "y": 9.205
+    },
+    "hour": 17.269443333333335,
+    "money": 8,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "ch01_school_of_arms"
+   }
+  },
+  {
+   "name": "phone: the Journey: The Long Road as one, two files under it, one Replay",
+   "ok": true,
+   "detail": [
+    {
+     "ui": "journey_m_big_big_test",
+     "act": false,
+     "replay": true,
+     "t": "The Long Road Replay"
+    },
+    {
+     "ui": "journey_m_t_road_a",
+     "act": true,
+     "replay": false,
+     "t": "The First Steps"
+    },
+    {
+     "ui": "journey_m_t_road_b",
+     "act": true,
+     "replay": false,
+     "t": "The Last Mile"
+    },
+    {
+     "ui": "journey_m_ch01_school_of_arms",
+     "act": false,
+     "replay": false,
+     "t": "The School of Arms NOW"
+    }
+   ]
+  },
+  {
+   "name": "phone: Replay plays all acts and ends with one card",
+   "ok": true,
+   "detail": {
+    "id": "t_road_b",
+    "ids": [
+     "t_road_a",
+     "t_road_b"
+    ],
+    "acts": "3 acts · 30 s",
+    "seconds": 30,
+    "title": "The Long Road",
+    "got": 0,
+    "run": 0,
+    "max": 3,
+    "tier": "copper",
+    "medals": [
+     "no",
+     "no",
+     "no"
+    ],
+    "replay": true,
+    "canReplay": true,
+    "earned": [],
+    "opened": [],
+    "before": 0,
+    "after": 1.2,
+    "sideBefore": 0,
+    "sideAfter": 0,
+    "chapter": 1,
+    "chapterDone": false,
+    "next": "ch01_school_of_arms",
+    "nextLine": "Carry the bows, hide a target, earn a horse.",
+    "closed": false,
+    "shown": true
+   }
+  },
+  {
+   "name": "phone: the story is as it was before the Replay",
+   "ok": true,
+   "detail": {
+    "was": {
+     "money": 13,
+     "passed": "t_road_a,t_road_b",
+     "big": "done"
+    },
+    "now": {
+     "money": 13,
+     "passed": "t_road_a,t_road_b",
+     "big": "done"
+    }
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "1_start_card.png",
+  "3_later.png",
+  "4_pass_card.png",
+  "5_journey.png"
+ ]
+}
