@@ -15,7 +15,7 @@ G.location = { search: '', href: 'http://x/', hostname: 'x' }; G.localStorage = 
 
 async function code(cut) {
   const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'hour_')), out = path.join(dir, 'o.mjs'), done = new Set();
-  await build({ stdin: { resolveDir: HERE, contents: `export * as THREE from 'three'; export { Game } from './src/game/game.js'; export { Hud } from './src/game/hud.js'; export { MissionRunner, Bus, textOf } from './src/game/mission.js'; export { comesUp } from './src/game/comes_up.js'; export { InArms } from './src/game/in_arms.js';
+  await build({ stdin: { resolveDir: HERE, contents: `export * as THREE from 'three'; export { Game } from './src/game/game.js'; export { Hud } from './src/game/hud.js'; export { MissionRunner, Bus, textOf } from './src/game/mission.js'; export { comesUp } from './src/game/comes_up.js'; export { InArms, broughtBy, thingOf } from './src/game/in_arms.js';
     export { OneText } from './src/game/one_text.js'; export { GoalCard } from './src/ui/goal_card.js'; export { PauseMap, nameSpot } from './src/ui/map.js'; export { Patra } from './src/ui/patra.js'; export { JobPost } from './src/game/jobpost.js'; export { say } from './src/game/goal_say.js';` },
     outfile: out, bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], loader: { '.txt': 'text' }, logLevel: 'error',
     plugins: [{ name: 'cut', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => { const f = path.relative(SRC, a.path), mine = (cut || []).filter((c) => c[0] === f); if (!mine.length) return undefined; let s = fs.readFileSync(a.path, 'utf8'); for (const [, now, was] of mine) { if (s.split(now).length !== 2) throw new Error(`the repair is not once in ${f}: ${now}`); s = s.replace(now, () => was); done.add(now); } return { contents: s, loader: 'js' }; }); } }] });
@@ -69,6 +69,10 @@ const CHECKS = {
       g.items.set('item_wooden_bird', 1); hand.position.set(0.3, 0.8, 0.1); g.onItems(); const A = Object.assign(Object.create(M.InArms.prototype), { g, sys: {}, left: [], want: () => null });
       for (const p of [[0.3, 0.8, 0.1], [0.35, 0.95, 0.4], [0.2, 0.45, 0.5]]) { hand.position.set(...p); A.update(0.1); obj.updateMatrixWorld(true); far.push(g.held.getWorldPosition(V(M)()).distanceTo(hand.getWorldPosition(V(M)()))); }
       return [far.every((d) => d < 0.02), `from his hand: ${far.map((d) => d.toFixed(2) + ' m').join(', ')}`]; } },
+  CARRIED: { what: 'Drona\'s water pot and the measuring cord are in his arms on the way', cut: [['game/in_arms.js', "if (d && d.type === 'follow' && typeof P(d, 'item') === 'string') return P(d, 'item');", '']],
+    async run(M) { const out = []; for (const [id, goal] of [['ch01_ekalavya', 'walk_before'], ['ch01_raising_the_arena', 'hold_cord'], ['ch01_school_of_arms', 'deliver_bows']]) { const d = mission(id).stages.flatMap((s) => s.objectives).find((o) => o.id === goal), n = M.broughtBy(d); out.push(`${goal}: ${n && M.thingOf(n)}`); } return [out.join() === 'walk_before: brass,hold_cord: rope,deliver_bows: null', out.join(', ') + ' (the bows are drawn by game.js)']; } },
+  // ---- 6: two practice bows
+  BOWS: { what: 'one practice bow is left after the mission, not two', data: true, async run(M, old) { const d = mission('ch01_school_of_arms'), all = JSON.stringify(d.stages).split('"do":"give_item","item":"item_practice_bow"').length - 1 + (d.rewards.items || []).concat(old ? ['item_practice_bow'] : []).filter((x) => x === 'item_practice_bow').length; return [all === 1, `${all} given`]; } },
   // ---- 7: Ask Kshema
   KSHEMA: { what: '"Ask Kshema" says who that is till he has been met', cut: [['ui/patra.js', "sub: who || this.w('c_help_sub') }", "sub: this.w('c_help_sub') }"]],
     async run(M) { const g = game(M, { progress: { chapter: 1 } }), p = Object.assign(Object.create(M.Patra.prototype), { h: { mount: {}, c: {} } }); Object.defineProperty(p, 'g', { value: g }); p.lang = () => 'en';
