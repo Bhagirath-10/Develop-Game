@@ -28,6 +28,7 @@ Any simple web page of yours will do. Do not use this project's private reposito
 | The policy says | Checked in |
 |---|---|
 | Saves, profiles and settings stay on the phone | `preview/src/ui/saves.js`, `profiles.js`, `settings.js`: they use only the browser store inside the app |
+| The problem report stays on the phone until the player copies it or saves it to a file | `preview/src/ui/report.js` (no request in it), `DeviceBridge.about()`: model, Android version, app version, why the app last ended |
 | No online backup | `android/app/src/main/AndroidManifest.xml`: `allowBackup="false"` |
 | Heat and battery are read, not sent | the app's `DeviceBridge` |
 | No advertising, statistics or crash reports | the list of packages in the game ([07-licences.md](07-licences.md)) has none for this; the usage counts of Android's built-in browser are switched off in `android/app/src/store/AndroidManifest.xml` |

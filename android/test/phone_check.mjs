@@ -352,4 +352,17 @@ try { if (ws) ws.close(); } catch { /* closed */ }
 const perfText = await ev(`(() => { const b = document.querySelector('.perf-box'); return b ? b.textContent : null; })()`);
 const marksEnd = await ev('window.__preview.perf ? { ...window.__preview.perf.marks, long: { ...window.__preview.perf.long } } : null');
 if (perfText) console.log('  performance readout at the end:\n' + perfText);
+// 8. the problem report (preview/src/ui/report.js): the app is killed while it plays, as a crash would end it; after the
+// new start the report knows of it, and Android's own word for the end is there (DeviceBridge.about)
+{
+  const about = await ev('window.RathayugaDevice.about()'); let a = null; try { a = JSON.parse(about); } catch { /* none */ }
+  check('the report knows the phone and the app version', a && a.model && a.version && a.sdk > 0, about);
+  const was = await ev('window.__preview.report.counts()'); await sleep(9000);          // (the page writes it every 5 s)
+  sh(`adb shell am force-stop ${APP}`); await sleep(2500); sh(`adb shell am start -W -n ${START}`);
+  let s2 = ''; for (let k = 0; k < 40 && !s2; k++) { s2 = findSock(); if (!s2) await sleep(2000); }
+  if (s2) { try { sh('adb forward --remove tcp:9222'); } catch { /* none */ } sh(`adb forward tcp:9222 localabstract:${s2}`); }
+  let now = null; for (let k = 0; k < 40 && !now; k++) { await sleep(3000); if (!ws && !(await connect())) continue; now = await ev('window.__preview && window.__preview.report ? { ...window.__preview.report.counts(), text: window.__preview.report.text().slice(0, 1500), about: window.RathayugaDevice.about() } : null'); }
+  check('killed while playing: after the new start the report says so', was && now && now.crash === was.crash + 1, { was, now });
+  if (now) console.log('  the report:\n' + now.text);
+}
 finish({ screen: scr, quality: q, reconnects, load: { ...(load || {}), end: marksEnd }, perf_readout: perfText });

@@ -40,6 +40,7 @@ import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings 
 import { loadLayout } from './touch_layout.js';
 import { watchMore } from './more.js';                       // a list that goes on below says so
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
+import { RW, buildReport } from './report.js';               // Report a problem: what the game noted, the player's words, a copy or a file
 import { paperLinks, buildPaper } from './papers.js';         // the privacy policy and the licences (store app)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
@@ -322,7 +323,7 @@ class Ui {
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
-      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res), together: () => this.sabha.build(body, res),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res), together: () => this.sabha.build(body, res), report: () => buildReport(this, body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -413,11 +414,12 @@ class Ui {
       ['ambience_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['group', 's_group_game'],
       ['difficulty', 'choice', [['katha', 'd_katha'], ['yoddha', 'd_yoddha'], ['maharathi', 'd_maharathi']], 's_diff_note'],
+      ['report', 'button', 'rp_open'],
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf',
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -488,6 +490,7 @@ class Ui {
   }
   // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes
   openSub(key) {
+    if (key === 'report') { this.push('report'); return; }
     if (key !== 'touch_layout' || this.editor) return;
     this.editor = openTouchEditor({ lang: this.lang, onClose: () => { this.editor = null; } });
   }
@@ -595,6 +598,7 @@ class Ui {
     add('path', this.t('path'), () => this.push('path'));
     add('journey', this.t('journey'), () => this.push('journey'));
     if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
+    add('report', this.t('report'), () => this.push('report'));
     add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
