@@ -44,11 +44,11 @@ namespace Rathayuga.Missions
             Def = def;
             Ctx = ctx;
             string after = def.P("after");
-            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.DoneObjectives.Contains(after)) State = ObjectiveState.Waiting;
+            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.IsOver(after)) State = ObjectiveState.Waiting;
         }
 
         /// <summary>The objective this one waited for is done: it may begin.</summary>
-        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.DoneObjectives.Contains(Def.P("after"));
+        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.IsOver(Def.P("after"));
 
         internal void Begin(ObjectiveDef def, MissionCtx ctx)
         {

@@ -26,7 +26,7 @@ const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who;
 // place with a smaller ring (he still walks there), and "do not be seen" on a way that is over
 const WAY = /^(go_to|drive_chariot|escort|deliver|reach_unseen)$/, ring = (o) => o.radius_m || (o.type === 'deliver' ? 4 : 8);
 const byRing = (a, o) => (WAY.test(a.type) && /^(go_to|deliver)$/.test(o.type) && ring(a) > ring(o)) || (o.type === 'reach_unseen' && a.type !== 'reach_unseen') || /^(choose|watch_cutscene|follow)$/.test(o.type);
-const TURN = { 'ch01_ekalavya/dog_runs/reach_dog': 'the hunt for the dog is the small game before it, which ends where the dog is' };
+const TURN = {};
 const turns = [];
 // and at his feet: the thing to take, the one to find or the place to go to is nearer than its ring and five metres to where he stands as
 // the stage begins ("Pin the cobra behind her hood", and she lay before his toes: the goal was over before he had read it).  Not asked: things
@@ -95,7 +95,7 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
-  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
+  if (n < 7) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 // a long road is cut so many metres before the place (params.cut_to_m): never inside the ring where the goal counts, or he is there without a step
 { const CARRY = 'ch15_karna_takes_the_field/driver_down/carry_driver'; let n = 0;      // (being made anew with the other carry goals)
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));

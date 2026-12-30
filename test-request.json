@@ -1,0 +1,96 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "th_school",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_school_of_arms"
+   }
+  },
+  {
+   "name": "th_eka",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_ekalavya"
+   }
+  },
+  {
+   "name": "th_iron",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_iron_for_the_smith"
+   }
+  },
+  {
+   "name": "th_sons",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins"
+   }
+  },
+  {
+   "name": "sons_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "eka_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "school_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "miss_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "MISSIONS": "ch01_school_of_arms,ch01_ekalavya,ch01_iron_for_the_smith,ch02_sons_of_the_reins",
+    "PART": "desktop,phone"
+   }
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  }
+ ]
+}
