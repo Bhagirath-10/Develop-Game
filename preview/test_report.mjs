@@ -16,7 +16,8 @@ try {
   await a.evaluate(() => new Promise((r) => requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 2500); requestAnimationFrame(() => requestAnimationFrame(r)); }))); check('a picture that stands still 2.5 s', (await counts(a)).freeze >= 1, await counts(a));
   const b = await open(); const c1 = await counts(b); check('a new start: all of it is still there, and the end nobody asked for', c1.fault === 3 && c1.crash === 1, c1); await a.close();
   await b.bringToFront(); await b.keyboard.press('Escape'); await b.waitForSelector('[data-ui="report"]'); await b.evaluate(() => document.querySelector('[data-ui="report"]').scrollIntoView({ block: 'center' })); await b.screenshot({ path: path.join(OUT, '1_pause.png') });
-  await b.tap('[data-ui="report"]'); await b.waitForSelector('[data-ui="report_note"]'); await b.tap('[data-ui="report_note"]');
+  await b.tap('[data-ui="report"]'); await b.waitForSelector('[data-ui="report_note"]');
+  check('the page opens without the keyboard: it waits for a tap on the box', await b.evaluate(() => document.activeElement !== document.querySelector('[data-ui="report_note"]'))); await b.tap('[data-ui="report_note"]');
   await b.keyboard.type('The horse stood in a wall. Map: Make it bigger please'); await b.keyboard.press('Enter'); await b.keyboard.type('m p j');
   const v = await b.evaluate(() => ({ v: document.querySelector('[data-ui="report_note"]').value, mode: window.__preview.ui.mode(), at: window.__preview.report.d.notes[0] })); check('typing goes into the box, not into the game', v.v === 'The horse stood in a wall. Map: Make it bigger please\nm p j' && v.mode === 'pause' && v.at && v.at.text === v.v, v);
   await b.screenshot({ path: path.join(OUT, '2_report.png') });
