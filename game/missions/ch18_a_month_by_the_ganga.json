@@ -130,8 +130,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.take_mats",
-            "en": "Fetch reed mats from the boats at the eastern steps (3).",
-            "hi": "पूर्वी सीढ़ियों की नावों से सरकंडे की चटाइयाँ लाओ (3)।"
+            "en": "Fetch mats from the boats (3).",
+            "hi": "नावों से चटाइयाँ लाओ (3)।"
           },
           "target": "obj_mats",
           "count": 3,
@@ -146,8 +146,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.lay_mats",
-            "en": "Lay them out at the ghat of the water offerings.",
-            "hi": "उन्हें जलांजलि के घाट पर बिछाओ।"
+            "en": "Lay the mats at the river steps.",
+            "hi": "चटाइयाँ घाट पर बिछाओ।"
           },
           "target": "obj_mats",
           "location": "loc_ganga_rites_ghat",
@@ -259,8 +259,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.current_carry",
-            "en": "Lift her out of the water. Carry her up to the steps.",
-            "hi": "उसे पानी से उठाओ। ऊपर सीढ़ियों तक ले चलो।"
+            "en": "Carry her up to the river steps.",
+            "hi": "उसे घाट की सीढ़ियों तक ले जाओ।"
           },
           "target": "obj_child_in_river",
           "location": "loc_ganga_eastern_steps",

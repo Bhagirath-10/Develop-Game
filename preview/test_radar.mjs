@@ -65,8 +65,9 @@ async function run(name, opts, query) {
   }, [box, rgb, tol]);
   const W = await E(() => document.getElementById('minimap').width);
   const c = W / 2, rim = c - 4;
-  const northBox = (h) => { const x = c - Math.sin(h) * (rim - 18), y = c - Math.cos(h) * (rim - 18); return [Math.round(x - 15), Math.round(y - 15), 30, 30]; };
-  const DARK = [27, 20, 13];
+  const U = (await RS()).u, NR = rim - 6.2 * U;          // (U: canvas points of one screen point; the N mark's middle)
+  const northBox = (h) => { const x = c - Math.sin(h) * NR, y = c - Math.cos(h) * NR; return [Math.round(x - 15), Math.round(y - 15), 30, 30]; };
+  const DARK = [42, 26, 16];
   await E(() => { const P = window.__preview; P.setView('follow'); const st = P.state(); window.__home = { x: st.x_km, y: st.y_km }; });
   await frames(4);
 
@@ -114,7 +115,7 @@ async function run(name, opts, query) {
     const end = s.route[s.route.length - 1];
     check('the route ends at the way mark', Math.hypot(end.x - tgt.x, end.y - tgt.y) * 1000 < 4, end);
     await frames(3);
-    const gold = await px([0, 0, W, W], [242, 193, 78], 36);
+    const gold = await px([0, 0, W, W], [255, 191, 46], 12);
     check('the gold GPS line is drawn on the mini-map', gold > 150, gold);
     await shot('route', 'a way mark behind the town walls: the gold GPS line');
 
@@ -180,6 +181,38 @@ async function run(name, opts, query) {
   s = await until('the radar looks farther when the hero goes fast', (x) => x.R > R0 + 60, 60000);
   await E(() => { window.__ride = false; window.__preview.teleportKm(window.__home.x, window.__home.y); }); await frames(2);
   check('zoomed out at speed', s.R > R0 + 60, { R0: Math.round(R0), R: Math.round(s.R), speed: Math.round(s.speed) });
+
+  // ---------------------------------------------------------------- 5b. how it looks: a street, the palace with foes, the river, the open land, riding
+  if (name === 'phone' && process.env.RADAR_LOOK !== '0') {
+    step('look');
+    await E(() => { const P = window.__preview; P.ui.profiles.setSetting('radar_mode', 'round'); P.radar.setWaypoint(null); });
+    const css = await E(() => { const r = document.getElementById('minimap').getBoundingClientRect(); return [Math.round(r.width), innerHeight]; });
+    check('the round map is a tenth larger: 104 px on a screen 360 px high', css[0] >= Math.min(132, Math.max(92, css[1] * 0.26)) + 9, css);
+    const near = (...cols) => E(([L, W]) => { const d = document.getElementById('minimap').getContext('2d').getImageData(0, 0, W, W).data, n = L.map(() => 0); let all = 0; for (let y = 0; y < W; y += 2) for (let x = 0; x < W; x += 2) { if (Math.hypot(x - W / 2, y - W / 2) > W * 0.36) continue; all++; const i = (y * W + x) * 4; L.forEach((k, j) => { if (Math.abs(d[i] - k[0]) < 14 && Math.abs(d[i + 1] - k[1]) < 14 && Math.abs(d[i + 2] - k[2]) < 14) n[j]++; }); } return n.map((v) => Math.round(v / all * 1000) / 10); }, [cols, W]);
+    const go = async (at, face, way) => {
+      await E(([a, f, w]) => { const P = window.__preview; P.teleportKm(a[0], a[1]); P.face(f); P.radar.setWaypoint(w ? { x: a[0] + w[0] / 1000, y: a[1] + w[1] / 1000 } : null); }, [at, face, way]); await frames(6);
+      for (const e = Date.now() + 420000; Date.now() < e;) { const r = await E(() => { const R = window.__preview.radar, p = R.pieces(), s = R.state(); return !p.busy && p.list.length > 0 && !s.planning; }); if (r) break; await frames(2); } await sleep(400); await frames(4);
+      return { ...(await RS()), squares: await E(() => window.__preview.radar.pieces()) };
+    };
+    const TOP = [212, 166, 124], STREET = [242, 228, 192], WATER = [47, 111, 143], WAY = [255, 191, 46];
+    let q = await go([9.0, 9.2], 90, [250, 64]), n = await near(TOP, STREET, WAY);
+    check('in a street: flat blocks, pale streets and the gold way (% of the map)', n[0] > 30 && n[1] > 8 && n[2] > 0.5, { block: n[0], street: n[1], way: n[2] }); await shot('look_street', 'the round map in a street of Hastinapura');
+    check('on foot it looks 150 m far', Math.abs(q.R - 150) < 8, Math.round(q.R));
+    await E(() => { const P = window.__preview, h = P.hero._h, g = h.game, st = h.state; window.__foes = [];
+      for (const [d, a] of [[45, 0.3], [60, -0.5], [75, 0.1]]) { const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'map_foe_' + d, location: null }), f = g.npcs.get(id); f.task = 'fight_player'; f.hp = 100; f.ai = () => true; const p = st.pos.clone(); p.x += Math.sin(st.camYaw + a) * d; p.z += Math.cos(st.camYaw + a) * d; f.pos.copy(p.sub(g.root.position)); f.obj.position.copy(f.pos); window.__foes.push(f); }
+      const f = window.__foes[0]; f.yaw = Math.atan2(st.pos.x - f.pos.x - g.root.position.x, st.pos.z - f.pos.z - g.root.position.z); f.meter = 0.5; g.__sw = g.stealthWatchers; g.stealthWatchers = () => new Map([[f, []]]); });
+    await frames(6); await sleep(500); await frames(2); q = await RS();
+    check('foes: red dots, and the cone of the one who sees him', q.foes >= 2 && q.cones === 1, { foes: q.foes, cones: q.cones }); await shot('look_foes', 'three foes, one of them sees the hero (the red cone)');
+    await E(() => { const g = window.__preview.game._game; delete g.stealthWatchers; for (const f of window.__foes) g.despawnNpc(f.id); });
+    q = await go([9.6, 9.2], 60, [200, 60]); n = await near(WATER); check('at the river: the river is there (% of the map)', n[0] > 5, n); await shot('look_river', 'the round map at the Ganga');
+    q = await go([6.6, 8.5], 100, [1300, -130]); check('on the open land: the goal on the rim with its metres', q.signs && q.signs.goal === 'waypoint' && q.signs.edge >= 1 && q.signs.edge <= 2 && /\d/.test(q.signs.text || ''), q.signs); await shot('look_land', 'the round map on the open land');
+    // riding at a gallop: a horse under him, carried on at 12 m/s
+    await E(async () => { const h = window.__preview.hero._h, m = h.mount; if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(h.state.pos); m.horse.state = 'waiting'; m.mount(); });
+    await E(() => { const P = window.__preview, st = P.state(), x = st.x_km, y0 = st.y_km; let t = performance.now(), d = 0; window.__ride = true; const go = () => { if (!window.__ride) return; const now = performance.now(); d += 12.2 * (now - t) / 1000; t = now; const m = d % 600; P.teleportKm(x, y0 + (m < 300 ? m : 600 - m) / 1000); requestAnimationFrame(go); }; requestAnimationFrame(go); });
+    q = await until('at a gallop it looks 420 m far', (x) => x.R > 400, 90000); if (q) check('at a gallop it looks 420 m far', q.R < 421, Math.round(q.R)); await shot('look_ride', 'the round map at a gallop');
+    await E(() => { window.__ride = false; const m = window.__preview.hero._h.mount; m.gait = 0; m.dismount(true); window.__preview.teleportKm(window.__home.x, window.__home.y); window.__preview.face(0); }); await frames(4);
+    R.perf.pieces = await E(() => window.__preview.radar.pieces()); console.log('  squares ' + JSON.stringify(R.perf.pieces).slice(0, 900));
+  }
 
   // ---------------------------------------------------------------- 6. the pause map shows the route
   step('pause map');

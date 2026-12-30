@@ -119,8 +119,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_job_gopa.o.drive_out",
-            "en": "Drive the twelve cows out to the grazing ground by the old tank.",
-            "hi": "बारह गायों को पुराने कुंड के पास वाले चरागाह तक हाँक ले चलो।"
+            "en": "Drive the cows to the grass by the tank.",
+            "hi": "गायों को ताल के पास घास तक ले जाओ।"
           },
           "target": "obj_kuru_herd",
           "location": "loc_kuru_pasture",
@@ -156,8 +156,8 @@
           },
           "hud": {
             "key": "m.side_job_gopa.o.strays",
-            "en": "Two cows have wandered into the barley. Turn them back before the farmer sees.",
-            "hi": "दो गायें जौ के खेत में चली गई हैं। किसान के देखने से पहले उन्हें लौटाओ।"
+            "en": "Bring two cows back from the barley.",
+            "hi": "जौ के खेत से दो गायें लौटाओ।"
           },
           "target": "obj_stray_cows",
           "count": 2
@@ -167,8 +167,8 @@
           "type": "wait",
           "hud": {
             "key": "m.side_job_gopa.o.watch",
-            "en": "Watch the herd through the hot hours. Sit under the tree if you like.",
-            "hi": "गर्म घंटों में झुंड पर नज़र रखो। चाहो तो पेड़ के नीचे बैठो।"
+            "en": "Stay near the cows. Sit if you like.",
+            "hi": "गायों के पास रहो। चाहो तो बैठो।"
           },
           "time_limit_s": 20,
           "show_blip": false,
@@ -208,8 +208,8 @@
           "type": "defend",
           "hud": {
             "key": "m.side_job_gopa.o.guard",
-            "en": "Wolves at the edge of the grass! Stay with the herd.",
-            "hi": "घास के किनारे भेड़िए! झुंड के साथ रहो।"
+            "en": "Wolves! Stay with the cows.",
+            "hi": "भेड़िये! गायों के साथ रहो।"
           },
           "target": "obj_kuru_herd",
           "time_limit_s": 26,
@@ -261,8 +261,8 @@
           "radius_m": 4,
           "hud": {
             "key": "m.side_job_gopa.o.catch_rustler",
-            "en": "In the wolf-noise a man cut a cow loose! Catch him.",
-            "hi": "भेड़ियों के शोर में एक आदमी गाय खोल ले गया! पकड़ो।"
+            "en": "A man stole a cow! Catch him.",
+            "hi": "एक आदमी ने गाय चुराई! उसे पकड़ो।"
           },
           "params": {
             "head_start_m": 45,

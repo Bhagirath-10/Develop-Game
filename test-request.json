@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "radar1",
+   "file": "test_radar.mjs",
+   "env": {}
+  },
+  {
+   "name": "gps1",
+   "file": "test_gps_land.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud1",
+   "file": "test_hud.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode1",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "world1",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow1",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide1",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "assist1",
+   "file": "test_assist.mjs",
+   "env": {}
+  },
+  {
+   "name": "round1",
+   "file": "test_round_map.mjs",
+   "env": {}
+  },
+  {
+   "name": "sharp1",
+   "file": "test_sharp.mjs",
+   "env": {}
+  }
+ ]
+}
