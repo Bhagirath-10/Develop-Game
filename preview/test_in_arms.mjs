@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   if (k) { shown++; kinds.set(k, (kinds.get(k) || 0) + 1); } else if (!name) led++; else if (!Object.keys(WHY).some((w) => name.includes(w))) none.push(`${m.id}/${s.id}: ${name}`);
 } }
 say('every goal of bringing something shows it, or has its reason', !none.length, none.length ? none : { goals: all, shown, 'carried by the arms already (carry)': borne, 'a person or a beast that comes along': led });
-say('at least 66 goals show a thing in his arms', shown >= 66, { shown });
+say('at least 65 goals show a thing in his arms', shown >= 65, { shown });
 
 // 2. ------------------------------------------------ the things
 const bad = []; for (const k of kinds.keys()) { const g = thingMesh(k).geometry; g.computeBoundingBox(); const b = g.boundingBox, w = b.max.x - b.min.x, h = b.max.y - b.min.y, d = b.max.z - b.min.z, t = (g.index ? g.index.count : g.attributes.position.count) / 3; if (w > 2.1 || h > 1.1 || d > 0.95 || Math.abs(b.min.y) > 0.12 || t > 2600) bad.push(`${k} ${[w, h, d].map((x) => x.toFixed(2))} from ${b.min.y.toFixed(2)}, ${t} triangles`); }

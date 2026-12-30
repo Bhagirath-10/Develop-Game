@@ -99,7 +99,7 @@ for (const [n, p] of plays.entries()) {
       await page.touchscreen.tap(VW * 0.6, VH * 0.3); await page.waitForFunction(() => document.body.classList.contains('hero-touch'), null, { timeout: 20000 }).catch(() => console.log('      the page shows no touch buttons')); }
     // (the road of a deed goes in with the robot: set a moment later it had chosen the other one already, on a quick machine)
     const approach = (p.flags.find(([f]) => f === 'approach') || [])[1];
-    await page.evaluate(({ choice, honest, lose, optional, approach }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose, optional, approach } : { simPerFrame: 0.6, choice, lose, optional, approach }); }, { choice: p.choice, approach, optional: process.env.OPTIONAL === '1', honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
+    await page.evaluate(({ choice, honest, lose, optional, approach, way }) => { window.__preview.game.autopilot(honest ? { simPerFrame: 2, realMsPerFrame: 250, honest: true, choice, lose, optional, approach, way } : { simPerFrame: 0.6, choice, lose, optional, approach, way }); }, { way: process.env.WAY || '', choice: p.choice, approach, optional: process.env.OPTIONAL === '1', honest: process.env.HONEST === '1', lose: (process.env.LOSE || '').split(',').filter(Boolean) });
     await page.evaluate(watchFaces, { nowait: !!process.env.NOWAIT });
     await page.evaluate(({ fl, choice, pics, spotKm, atYaw, trace, tap }) => {
       window.__preview.game.autopilot().peek((g, ap) => {
