@@ -1,0 +1,15 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "cuesb",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  }
+ ]
+}
