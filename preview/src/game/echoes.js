@@ -43,11 +43,12 @@ const MERGE = new Set(['strike_person', 'down_person', 'theft', 'alms', 'spared'
 const REFUSE = new Set(['m_talk', 'm_greet', 'm_directions', 'm_news', 'm_help', 'm_blessing', 'm_alms', 'm_shop']);
 const GUARD = /guard|soldier|watch|o_bahu|o_dridha|o_kshema|o_dirghabahu/;
 const MAX_DEEDS = 80;
+const CRIER_M = 38;             // m: so far off the crier's voice is heard; he stands at the market lane
 const CRIER_GAP = 80;           // s of free play between two lines of the crier
 const RETURN_GAP = 150;         // s between two people coming back
 
 for (const [k, v] of Object.entries(ECHO_NAMES)) if (!NAMES[k]) NAMES[k] = v;
-NAMES.npc_x_returner_man = NAMES.echo_spared; NAMES.npc_x_returner_woman = NAMES.echo_grateful;
+NAMES.npc_echo_crier = NAMES.echo_crier; NAMES.npc_x_returner_man = NAMES.echo_spared; NAMES.npc_x_returner_woman = NAMES.echo_grateful;
 
 export class Echoes {
   constructor(g) {
@@ -224,7 +225,7 @@ export class Echoes {
     const g = this.g, r = g.runner; const mode = this.hc && this.hc.c.ui && this.hc.c.ui.mode;
     if ((mode && mode !== 'play') || r.busy || g.cine || g.passResult || g.endingRunning || g.coldOpen || g.choice || (g.campaign && g.campaign.travelling)) return;
     this.st.t += s;
-    this.tickReturn(s); this.tickRumour(s); this.tickAmbush(s); this.tickBarks(s);
+    this.crierStands(); this.tickReturn(s); this.tickRumour(s); this.tickAmbush(s); this.tickBarks(s);
     if (this.autoCry && this.st.t > 40 && this.st.t - this.st.crierAt >= CRIER_GAP) this.cry();
   }
   // the stealth watchers see a distrusted hero from farther (doc 02 B7: "guards watch you" in the Crooked band)
@@ -251,18 +252,29 @@ export class Echoes {
   }
   // force: true (a deed or a rumour, now), 'rumour' (a rumour only)
   cry(force = false) {
-    const st = this.st; const d = force === 'rumour' ? null : this.untold();
+    // (nobody who could say it: a deed waits till somebody is near; the crier was heard in the middle of the river)
+    const st = this.st, sp = this.crierSpeaker(force); if (!sp) { st.crierAt = st.t - CRIER_GAP / 2; return null; }
+    const d = force === 'rumour' ? null : this.untold();
     let text = d ? this.cryLine(d) : null;
     if (d) d.told = true;
     if (!text && (force || Math.random() < 0.5) && !st.rumour) { const r = this.offerRumour(); if (r) text = fill(pickR(this.w('crier.rumour')), { rumour: r[this.lang] }); }
     if (!text) { st.crierAt = st.t - CRIER_GAP / 2; return null; }
     st.crierAt = st.t;
-    const sp = this.crierSpeaker();
     this.speak(sp.key, text, sp.actor, { kind: 'crier', deed: d ? d.k : 'rumour' });
     return this.lastLine;
   }
-  // someone of a group within 30 m speaks; else the crier in town, the sutradhara outside it
-  crierSpeaker() {
+  // the town crier: a man who stands at the market lane by day and calls out, there while the hero is within 70 m
+  crierStands() {
+    const g = this.g, at = g.locF0('loc_market_lane'), hr = g.hour ?? 12, E = g.economy; let n = this.crier && g.npcs.get(this.crier.id) === this.crier ? this.crier : null; if (!n) this.crier = null;
+    if (!at || !E || !E.built) return; const d = Math.hypot(at.x - g.heroF0().x, at.z - g.heroF0().z);
+    if (n && (d > 90 || hr < 6 || hr >= 20)) { this.crier = null; g.leavers.retire(n.id); return; }
+    if (n || d > 70 || hr < 6 || hr >= 20 || g.npcs.has('echo_crier')) return;
+    const id = g.spawnNpc({ npcId: 'npc_echo_crier', model: 'herald', location: null, entityId: 'echo_crier' }); n = g.npcs.get(id); if (!n) return;
+    const f = E.stalls[0].front, p = g.onGround(g.free(at.clone().addScaledVector(f, 7.5), 6, 0.6)); g.placeNpc(n, p); n.home = p.clone(); n.yaw = Math.atan2(f.x, f.z); n.obj.rotation.y = n.yaw; this.crier = n;
+  }
+  // someone of a group within 30 m speaks; else the crier, if the hero is near him; outside the towns the sutradhara; else
+  // nobody (force, the tests: the old way)
+  crierSpeaker(force = false) {
     const hc = this.hc; const g = this.g;
     if (hc) {
       let best = null, bd = 30;
@@ -273,7 +285,8 @@ export class Echoes {
       if (best) return { key: 'npc_' + best.c.id, actor: hc.actorFor('walker', best) };
     }
     const built = g.sys.builtTile(g.hub.world.playerPosition());
-    return { key: built ? 'echo_crier' : 'echo_sutradhara', actor: null };
+    const n = this.crier; if (n && !n.gone && !n.down && !n.fright && hc && g.sceneOf(n.pos).distanceTo(hc.state.pos) < CRIER_M) return { key: 'echo_crier', actor: hc.actorFor('mission', n) };
+    return built && !force ? null : { key: built ? 'echo_crier' : 'echo_sutradhara', actor: null };
   }
   speak(key, text, actor, info = {}) {
     const g = this.g; if (g.runner.dialogue && g.runner.dialogue.current) return false;
@@ -343,6 +356,7 @@ export class Echoes {
     if (this.ret) { this.stepReturn(s); return; }
     const st = this.st; const p = st.pending[0];
     if (!p || (!p.force && (st.t < p.due || st.t - st.retAt < RETURN_GAP))) return;
+    if (!p.force && this.g.encounters && this.g.encounters.live) return;             // (a chance meeting runs: her gift came in the middle of the wrestler's bout)
     if (!p.force && this.g.offers && !this.g.offers.may('return')) return;             // one clock for the world's offers (comings.js)
     this.spawnReturner(p);
     if (this.g.offers) this.g.offers.took('return');
@@ -537,6 +551,7 @@ export class Echoes {
     return PLACE[best.id] ? PLACE[best.id][this.lang] || PLACE[best.id].en : best.name;
   }
   despawnAll() {
+    if (this.crier) { this.g.despawnNpc(this.crier.id); this.crier = null; }
     const g = this.g; if (!g || !g.npcs) return;
     if (this.ret) { g.despawnNpc(this.ret.id); this.ret = null; }
     this.dropRumourNpc();

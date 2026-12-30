@@ -2,6 +2,8 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { Fright } from './fright.js';
+import { keepOut } from './player/keepout.js';
 import { firstShown, wholeSoon } from '../render/crowd.js';
 import { dyeRig, dressOne } from './dye.js';
 import { dropMarker, makeMarker, poseMarker } from './marker.js';
@@ -245,7 +247,7 @@ export class Game {
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
-    this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
+    this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock(); this.fright = new Fright(this);     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
     this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
@@ -1405,7 +1407,7 @@ export class Game {
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.earlyGround.update(gdt); this.walledIn.update(); this.campTurn.update();
-    this.updateNpcs(gdt); this.swap.update(gdt);
+    this.updateNpcs(gdt); this.swap.update(gdt); { const hc = this.c.heroControls, m = hc && hc.mount; if (m && (m.horse || m.chariot)) keepOut(hc, m); }
     this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
