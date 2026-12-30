@@ -123,8 +123,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.to_banyan",
-            "en": "Drive the three into the forest, to the great banyan.",
-            "hi": "तीनों को वन में, विशाल बरगद तक ले चलो।"
+            "en": "Drive the three men to the great banyan.",
+            "hi": "तीनों को बड़े बरगद तक ले जाओ।"
           },
           "location": "loc_raiders_banyan",
           "radius_m": 11,
@@ -272,8 +272,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.yoke_again",
-            "en": "Yoke the horses again. Wrap the wheel rims in cloth.",
-            "hi": "घोड़े फिर से जोतो। पहियों पर कपड़ा लपेटो।"
+            "en": "Tie cloth round the wheels.",
+            "hi": "पहियों पर कपड़ा बाँधो।"
           },
           "minigame": "wheel_fitting",
           "params": {
@@ -321,8 +321,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.pickets_slip",
-            "en": "Bring the chariot to the ditch past the pickets.",
-            "hi": "पहरेदारों से बचाकर रथ को खाई तक लाओ।"
+            "en": "Bring the chariot past the guards, unseen.",
+            "hi": "पहरेदारों से छिपाकर रथ निकालो।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 8,
@@ -371,8 +371,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_gate",
-            "en": "Slowly. No sound. Drive to the gate of the Pandava camp.",
-            "hi": "पांडव शिविर के द्वार तक चलो। धीरे। कोई आवाज़ नहीं।"
+            "en": "Drive slowly to the Pandava camp's gate.",
+            "hi": "पांडव शिविर के द्वार तक धीरे हाँको।"
           },
           "location": "loc_pandava_camp_gate",
           "radius_m": 12,
@@ -419,8 +419,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.reeds",
-            "en": "Take the horses down into the reeds by the stream.",
-            "hi": "घोड़ों को धारा के किनारे सरकंडों में ले जाओ।"
+            "en": "Lead the horses into the reeds.",
+            "hi": "घोड़ों को सरकंडों में ले जाओ।"
           },
           "location": "loc_pandava_gate_reeds",
           "radius_m": 10
@@ -472,8 +472,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.decide",
-            "en": "A young groom runs out of the smoke towards you.",
-            "hi": "एक युवा साईस धुएँ से निकलकर तुम्हारी ओर दौड़ता है।"
+            "en": "A groom runs to you. Choose what to do.",
+            "hi": "एक साईस तुम्हारी ओर दौड़ता है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_runner"
@@ -509,8 +509,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.back",
-            "en": "The three come out of the burning camp. Drive them back to the fallen king before the sun is up.",
-            "hi": "तीनों जलते शिविर से निकलते हैं। सूर्योदय से पहले उन्हें गिरे हुए राजा तक वापस ले चलो।"
+            "en": "Drive the three men back to the king.",
+            "hi": "तीनों को राजा के पास वापस ले जाओ।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 20,

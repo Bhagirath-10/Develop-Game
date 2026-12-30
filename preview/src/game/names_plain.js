@@ -14,6 +14,8 @@ export const NAMES_PLAIN = {
   npc_x_dd_charioteer: { en: "Dhrishtadyumna's charioteer", hi: 'धृष्टद्युम्न का सारथी' },
   npc_x_dhanaka_winner: { en: 'Winner at dice', hi: 'पासों का विजेता' },
   npc_x_dice_cheat: { en: 'Dice player', hi: 'जुआरी' },
+  npc_x_dice_doorman: { en: 'Hall guard', hi: 'शाला का पहरेदार' },
+  npc_x_dice_tall_man: { en: 'Tall man', hi: 'लंबा आदमी' },
   npc_x_dice_cheat_friend: { en: "Dice player's friend", hi: 'जुआरी का मित्र' },
   npc_dog_dharma: { en: 'Dog', hi: 'कुत्ता' },
   npc_dog_hunting: { en: 'Hunting dog', hi: 'शिकारी कुत्ता' },
