@@ -1,0 +1,60 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "eka_en",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "eka_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "iron_en",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sons_en",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  }
+ ]
+}

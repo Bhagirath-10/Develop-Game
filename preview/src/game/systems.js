@@ -40,6 +40,7 @@ import { drawCourse, forSport, removeCourse } from './race_course.js';      // f
 import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp, piecesOf, MUGGER_DEEP } from './prop_plain.js';
+import { CartThief } from './cart_thief.js';      // a thief on the moving cart, shaken off with the reins
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
@@ -122,7 +123,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.inArms = new InArms(this); this.companies = new Companies(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.inArms = new InArms(this); this.companies = new Companies(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.cartThief = new CartThief(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.teams = new Teams(this);            // the mission's carts on the road, their bullocks, a column one behind the other (teams.js)
@@ -473,7 +474,7 @@ export class MissionWorld {
       if (wait) { /* dark a moment longer */ } else if (there && D.snap && !D.blind) { D.t = past(most - SPOT_S - 0.3) ? 0.2 : 0; this.layAgain(D); }
       else if (t > 0.4 && (past(most) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, late: !!D.late, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
     }
-    if (!this.cuts.length || !this.ctx) return;
+    if (!this.cuts.length || !this.ctx || (this.cartThief && this.cartThief.holds)) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three
     // seconds after the scene he was at the palace gate, five kilometres from them
     const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || (!c.back && this.setOut(c))); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
@@ -1389,6 +1390,7 @@ export class MissionWorld {
     if (n.down || n.dead || n.borne) { n.speed = 0; return true; }
     if (n.folk) return this.folk.task(n, hero, dt);
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
+    if (n.fright) return this.g.fright.task(n, hero, dt);            // struck, or a fight beside him (fright.js)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
@@ -1534,7 +1536,7 @@ export class MissionWorld {
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace || n.carFor) this.paceCar(n, !!seat || !!n.carFor);
-    this.aboard.update(dt); this.rathin.update(dt);
+    this.aboard.update(dt); this.rathin.update(dt); this.cartThief && this.cartThief.update(dt);
     this.updatePickups(t); this.folk.tick();
     if (this.chase) { if (this.chase.ctx !== g.runner.ctx) { this.chase.clear(); this.chase = null; } else this.chase.update(dt); }      // a chase through the lanes (chase.js)
     this.updateRace(dt);
