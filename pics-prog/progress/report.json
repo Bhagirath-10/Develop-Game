@@ -1,0 +1,442 @@
+{
+ "started": "2026-12-30T20:35:19.392Z",
+ "checks": [
+  {
+   "name": "data: the chain reaches the end (pandava, night mercy): 154 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (kaurava, night stood_by): 155 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (pandava, night blood): 154 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: the chain reaches the end (kaurava, night mercy): 155 story missions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "data: every such flag is known to the progress guard (ui_data.json sets)",
+   "ok": true,
+   "detail": [
+    "ch04.tunnel_plan",
+    "ch07.kings_plan",
+    "ch12.herds_plan",
+    "ch13.envoy_escort_joined"
+   ]
+  },
+  {
+   "name": "campaign code: a quit mission is offered again where he stands",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: a fail card stays while its mission waits; after Quit the mission is offered again",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: at night the next story mission is offered; Start moves the clock into its hours",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: after a side job (side_job_gopa) the story mission is offered",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: a save loaded (campaign.fromJson): the same next mission is offered",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: the pass card no longer waits for words whose speaker walked away",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: answers with no one waiting and a journey cut that never ended are cleared",
+   "ok": true,
+   "detail": {
+    "quit": true,
+    "failCardKept": true,
+    "failQuit": true,
+    "night": true,
+    "sideId": "side_job_gopa",
+    "sidePlayed": true,
+    "afterSide": true,
+    "load": true,
+    "passWords": true,
+    "leftovers": true,
+    "prefer": true,
+    "preferStart": true
+   }
+  },
+  {
+   "name": "campaign code: Prep first: the prep the plan card named is the Next one and starts at its circle",
+   "ok": true,
+   "detail": {
+    "prefer": true,
+    "start": true
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (pandava/mercy): 153 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 153,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (pandava/mercy): an answer left unset by Skip (ch12.herds_plan, ch04.tunnel_plan): the guard opened the story again",
+   "ok": true,
+   "detail": [
+    "ch12_prep_chariot_wheels:ch12.herds_plan"
+   ]
+  },
+  {
+   "name": "campaign code (pandava/mercy): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (pandava/mercy): at the end the Journey reads 100 % (153/153), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 153,
+    "total": 153,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (kaurava/stood_by): 155 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 155,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): an answer left unset by Skip (ch13.envoy_escort_joined): the guard opened the story again",
+   "ok": true,
+   "detail": [
+    "ch13_deed_envoys_road_scout:ch13.envoy_escort_joined"
+   ]
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (kaurava/stood_by): at the end the Journey reads 100 % (155/155), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 155,
+    "total": 155,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (pandava/blood): 154 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 154,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (pandava/blood): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (pandava/blood): at the end the Journey reads 100 % (154/154), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 154,
+    "total": 154,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "campaign code: the whole story walked as a player (kaurava/mercy): 155 story missions, complete, no stall",
+   "ok": true,
+   "detail": {
+    "stalls": [],
+    "played": 155,
+    "last": "ch18_the_caravan_from_dwaraka"
+   }
+  },
+  {
+   "name": "campaign code (kaurava/mercy): at each chapter the Journey's chapter and next mission are the game's",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "campaign code (kaurava/mercy): at the end the Journey reads 100 % (155/155), level 47 chamu",
+   "ok": true,
+   "detail": {
+    "pct": 100,
+    "done": 155,
+    "total": 155,
+    "next": null,
+    "level": 47,
+    "rank": "chamu"
+   }
+  },
+  {
+   "name": "phone: page loaded (campaign)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "phone: after Continue the next story mission is offered (blip, Next line)",
+   "ok": true,
+   "detail": {
+    "runner": "idle",
+    "def": null,
+    "next": "ch01_ekalavya",
+    "chapter": 1,
+    "complete": false,
+    "loaded": true,
+    "shown": true,
+    "avail": true,
+    "blip": true,
+    "offered": null,
+    "declined": true,
+    "line": "Next: The Dog and the Archer",
+    "passResult": false,
+    "passShown": false,
+    "fail": false,
+    "ui": "play",
+    "nextT": 353,
+    "frames": 353,
+    "cine": false,
+    "choice": false,
+    "ending": false,
+    "gnext": "The Dog and the Archer",
+    "guard": [
+     {
+      "kind": "level",
+      "from": 1,
+      "to": 3,
+      "rank": "padati",
+      "at": 2.9
+     }
+    ],
+    "place": "loc_school_armoury",
+    "title": "The Dog and the Archer"
+   }
+  },
+  {
+   "name": "phone: tapping Start starts the next story mission",
+   "ok": true,
+   "detail": {
+    "before": {
+     "button": "Start",
+     "act": "mission"
+    },
+    "after": {
+     "act": "mount",
+     "menu": false,
+     "riding": false,
+     "locked": false
+    },
+    "r": {
+     "runner": "stage",
+     "def": "ch01_ekalavya",
+     "next": "ch01_ekalavya",
+     "chapter": 1,
+     "complete": false,
+     "loaded": true,
+     "shown": true,
+     "avail": false,
+     "blip": false,
+     "offered": null,
+     "declined": false,
+     "line": "Next: The Dog and the Archer",
+     "passResult": false,
+     "passShown": false,
+     "fail": false,
+     "ui": "play",
+     "nextT": 573,
+     "frames": 573,
+     "cine": false,
+     "choice": false,
+     "ending": false,
+     "gnext": "The Dog and the Archer",
+     "guard": [
+      {
+       "kind": "level",
+       "from": 1,
+       "to": 3,
+       "rank": "padati",
+       "at": 2.9
+      },
+      {
+       "kind": "offer_inside",
+       "mission": "ch01_ekalavya",
+       "at": 4.3
+      }
+     ],
+     "place": "loc_school_armoury",
+     "title": "The Dog and the Archer"
+    }
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "stalls": [],
+ "shots": [
+  {
+   "file": "out/progress/phone_pass_card.png",
+   "note": "phone: the mission card: chapter bar, story %, Continue"
+  },
+  {
+   "file": "out/progress/phone_offer.png",
+   "note": "phone: in the next mission's circle: the Start prompt"
+  }
+ ],
+ "timing": {},
+ "skipRisks": [
+  {
+   "mission": "ch04_deed_tunnel_scout",
+   "stage": "choose_way",
+   "flag": "ch04.tunnel_plan",
+   "needed_by": [
+    "ch04_prep_digging_tools",
+    "ch04_prep_hide_the_boat"
+   ]
+  },
+  {
+   "mission": "ch07_deed_captive_kings_scout",
+   "stage": "choose_way",
+   "flag": "ch07.kings_plan",
+   "needed_by": [
+    "ch07_prep_hill_paths",
+    "ch07_prep_snataka_garb"
+   ]
+  },
+  {
+   "mission": "ch12_deed_herds_scout",
+   "stage": "report",
+   "flag": "ch12.herds_plan",
+   "needed_by": [
+    "ch12_prep_chariot_wheels",
+    "ch12_prep_drums_and_torches"
+   ]
+  },
+  {
+   "mission": "ch13_sanjayas_embassy_k",
+   "stage": "assembly",
+   "flag": "ch13.envoy_escort_joined",
+   "needed_by": [
+    "ch13_deed_envoys_road_scout"
+   ]
+  }
+ ],
+ "seconds": 51
+}
