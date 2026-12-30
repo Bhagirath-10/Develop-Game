@@ -378,6 +378,8 @@ export class Echoes {
     if (!n || n.gone) { this.ret = null; return; }
     R.age += s; const hero = g.heroF0(); const d = flatD(n.pos, hero);
     if (R.phase === 'come') {
+      // (a chance meeting began while she was on her way: she goes again and comes when it is over)
+      if (!R.p.force && g.encounters && g.encounters.live) { const st = this.st; st.pending.unshift({ ...R.p, due: st.t + 20 }); st.retAt = st.t + 20 - RETURN_GAP; this.ret = null; g.leavers.retire(R.id); return; }
       if (d > 2.4 && R.age < 30) { const km = g.f0ToKm(hero); n.task = 'walk_to'; n.taskArgs = { x_km: km.x, y_km: km.y, run: d > 9 }; return; }
       if (d > 2.4) { const p = g.onGround(g.free(hero.clone().add(V(1.6, 0, 1.2)), 2, 0.4)); g.placeNpc(n, p); }      // he could not get through: by his side
       n.task = null; n.path = null; n.faceTarget = g.heroF0(); R.phase = 'talk'; R.age = 0;

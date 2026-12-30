@@ -106,9 +106,11 @@ if (WEB.length) {
   if (WEB.includes('gift')) {
     const r = await E(async () => {
       const P = window.__preview, g = P.game._game, e = g.echoes, A = P.game.encounters(), id = A.force('bard') || A.force('cobra') || A.force('quarrel'); const due = () => { const s = e.st; s.pending.length = 0; s.pending.unshift({ kind: 'gift', title: null, deed: null, due: 0 }); s.retAt = -1e9; if (g.offers) g.offers.last = g.offers.missionEnd = -1e9; }, sl = (ms) => new Promise((q) => setTimeout(q, ms));
-      if (e.ret) { g.despawnNpc(e.ret.id); e.ret = null; } due(); let during = false; for (let i = 0; i < 24; i++) { await sl(250); if (e.ret) during = true; if (g.offers) g.offers.last = -1e9; } const live = !!g.encounters.live; g.encounters.end("test"); return { id, live, during };
+      if (e.ret) { g.despawnNpc(e.ret.id); e.ret = null; } due(); let during = false; for (let i = 0; i < 24; i++) { await sl(250); if (e.ret) during = true; if (g.offers) g.offers.last = -1e9; } const live = !!g.encounters.live; g.encounters.end("test");
+      // on her way when the meeting begins: she turns round, and is still to come
+      await sl(500); due(); for (let i = 0; i < 24 && !e.ret; i++) { if (g.offers) g.offers.last = -1e9; await sl(250); } const came = !!e.ret, m0 = g.money, id2 = A.force('bard') || A.force('cobra') || A.force('quarrel'); await sl(6000); const at2 = { ret: e.ret && e.ret.phase, paid: g.money - m0, pending: e.st.pending.length, live: !!g.encounters.live }, turned = !e.ret && g.money === m0 && e.st.pending.length >= 1 && e.st.pending[0].kind === 'gift'; g.encounters.end('test'); return { id, live, during, came, id2, turned, at2 };
     });
-    check('gift: nobody comes with a gift while a chance meeting runs', r.id && r.live && !r.during, r);
+    check('gift: nobody comes with a gift while a chance meeting runs', r.id && r.live && !r.during && r.came && r.id2 && r.turned, r);
   }
 
   if (WEB.includes('stone')) {

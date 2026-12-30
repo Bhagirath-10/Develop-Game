@@ -244,7 +244,7 @@ export class Mount {
   // A called car comes from behind the hero, where the camera is: it went by right before the glass.  It keeps this far to the side of the
   // camera (m) till it is past it, and comes over to him then
   roundCamera(c, goal) {
-    const h = this.h, s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)), cam = h.camera.position, dx = c.pos.x - cam.x, dz = c.pos.z - cam.z, ahead = dx * f.x + dz * f.z;
+    const h = this.h; if (!h.camera) return goal; const s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)), cam = h.camera.position, dx = c.pos.x - cam.x, dz = c.pos.z - cam.z, ahead = dx * f.x + dz * f.z;
     if (ahead > 1.5 || !(c.side) || h.wallAhead(h.state.pos, V(goal.x - s.pos.x, 0, goal.z - s.pos.z).normalize(), CAR_ASIDE + 1)) return goal;
     const r = V(f.z, 0, -f.x), k = Math.sign((goal.x - cam.x) * r.x + (goal.z - cam.z) * r.z) || 1, at = V(cam.x, c.pos.y, cam.z).addScaledVector(r, k * CAR_ASIDE).addScaledVector(f, Math.max(2.5, ahead + 5));
     return at;
