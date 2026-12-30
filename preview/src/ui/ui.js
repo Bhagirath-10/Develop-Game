@@ -449,7 +449,11 @@ class Ui {
         const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
         const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
         inp.addEventListener('input', () => { audio.ui('tick'); this.setSetting(key, Number(inp.value)); show(); });
-        inp.addEventListener('pointerdown', () => this.focusEl(r));
+        // (a thumb that scrolls the list over a slider moved it at the touch: the button size, the volume.  The scroll takes
+        // the touch away, pointercancel: what it was comes back)
+        let kept = s[key];
+        inp.addEventListener('pointerdown', () => { kept = s[key]; this.focusEl(r); });
+        inp.addEventListener('pointercancel', () => { this.setSetting(key, kept); show(); });
         r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
       } else if (type === 'button') {

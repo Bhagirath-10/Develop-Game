@@ -119,7 +119,7 @@ export class Mount {
     const h = this.h;
     if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (h.moves.swim) { h.say('horse_shore', 1.8); return; }
+    if (h.moves.swim) { h.say('horse_shore', 2.5); return; }
     if (this.horse) {
       // left too far off to hear: it is on its way already, and comes in from out of sight (a new one was made each
       // time, and the old one stood in the world for good)
@@ -131,7 +131,7 @@ export class Mount {
   callChariot() {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (h.moves.swim) { h.say('chariot_shore', 1.8); return; }          // (it came to him under the river, its banner over the water)
+    if (h.moves.swim) { h.say('chariot_shore', 2.5); return; }          // (it came to him under the river, its banner over the water)
     if (this.chariot) {
       if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.chariot.pos.copy(this.startSpot(18)); if (!this.h.game || !this.h.game.sys.ctx) this.coat(false); }
       this.chariot.state = 'coming'; this.chariot.comeT = 0; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return;

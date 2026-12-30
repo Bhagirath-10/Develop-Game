@@ -868,6 +868,7 @@
   .mm-list > .u-more-dn, .pz-list > .u-more-dn, .p-body.set > .u-more-dn, .p-body.jy > .u-more-dn, .p-body.cr > .u-more-dn { margin: 0; } .p-body.cr > .u-more-dn { align-self: flex-end; }
   .u-more-dn::after { content: ""; position: absolute; left: -6px; bottom: 6px; width: 12px; height: 12px; border: solid var(--u-gold2); border-width: 0 3px 3px 0; transform: rotate(45deg); filter: drop-shadow(0 0 3px #000); }
   .more-dn > .u-more-dn { display: block; }
+  .p-body.set:has(.set-note:not(:empty)) > .u-more-dn::after { bottom: 34px; }      /* (the arrow stood in the words of the note under the list) */
   @media (max-height: 500px) {
     .mm-col, .pz-col, .mm-foot { left: calc(max(20px, 5vw) + var(--safe-l)); }
     .mm-col, .pz-col { padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(6px + var(--safe-b)); }

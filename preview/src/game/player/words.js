@@ -109,7 +109,7 @@ export const PLACE = { school_of_arms: { en: 'school of arms', hi: 'शस्त
 export const CONTROLS = [
   ['c_global', [
     ['weapon', 'R tap · Tab hold', 'D-pad left · hold', 'Weapon button · hold for the wheel'],
-    ['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Bag button'],
+    ['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Hold the Bag button'],
     ['whistle', 'H · hold H: chariot', 'D-pad up · hold', 'Whistle button · hold'],
     ['c_patra', 'U', 'View (⧉)', 'Three dots, then the leaf'],
     ['c_view', 'V', 'Hold View (⧉)', 'Three dots, then the eye'],
@@ -161,7 +161,7 @@ export const CONTROLS = [
 // the binding phrases of the Controls page in Hindi (key and button names stay as printed on them)
 export const BIND_HI = {
   'R tap · Tab hold': 'R दबाएँ · Tab दबाए रखें', 'D-pad left · hold': 'D-pad बायाँ · दबाए रखें', 'Weapon button · hold for the wheel': 'शस्त्र बटन · चक्र के लिए दबाए रखें',
-  '1-4 quick use · hold C: satchel': '1-4 झटपट · C दबाए रखें: झोला', 'D-pad right · hold': 'D-pad दायाँ · दबाए रखें', 'Bag button': 'झोला बटन',
+  '1-4 quick use · hold C: satchel': '1-4 झटपट · C दबाए रखें: झोला', 'D-pad right · hold': 'D-pad दायाँ · दबाए रखें', 'Hold the Bag button': 'झोला बटन दबाए रखें',
   'H · hold H: chariot': 'H · H दबाए रखें: रथ', 'D-pad up · hold': 'D-pad ऊपर · दबाए रखें', 'Whistle button · hold': 'सीटी बटन · दबाए रखें', 'View (⧉)': 'View (⧉)', 'Three dots, then the leaf': 'तीन बिंदु, फिर पत्ता', 'Hold View (⧉)': 'View (⧉) दबाए रखें', 'Three dots, then the eye': 'तीन बिंदु, फिर आँख',
   'Shift': 'Shift (दो बार दबाकर रखें: तेज़ दौड़)', 'Stick to the edge': 'स्टिक किनारे तक', 'Jump': 'कूदें बटन', 'Ctrl or C (tap)': 'Ctrl या C (एक बार)', 'Sneak': 'चुपके बटन',
   'F or E': 'F या E', 'Context button': 'काम बटन', 'Left mouse (fists)': 'बायाँ माउस (मुक्का)', 'Strike': 'वार बटन',
