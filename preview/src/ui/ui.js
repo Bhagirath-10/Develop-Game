@@ -1157,6 +1157,8 @@ class Ui {
     if (!x) return;
     for (const o of this.layer.querySelectorAll('[data-f].focus')) o.classList.remove('focus');
     x.classList.add('focus'); if (x.dataset.f) this.focusGroup = x.dataset.f;
+    // (a page that opens on a line to write in: only the frame on a phone.  The real focus brought the keyboard up over the whole page before he had read it)
+    if (quiet && this.device === 'touch' && x.matches('textarea, input[type="text"]')) return;
     try { x.focus({ preventScroll: true }); } catch { /* not focusable */ }
     if (!quiet) x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }

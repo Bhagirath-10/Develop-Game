@@ -81,6 +81,21 @@ const horses = (h) => h.scene.children.length;
   let crossed = false; for (let i = 0; i < 1500 && h.mount.chariot.state === 'coming'; i++) { h.mount.update(1 / 30); crossed ||= h.inWall(h.mount.chariot.pos); }
   check('a called chariot: never inside the wall, and it arrives', !crossed && h.mount.chariot.state === 'waiting' && h.mount.chariot.pos.distanceTo(h.state.pos) < 14, { crossed, p: h.mount.chariot.pos });
 }
+// ---- 5a: a called chariot and the river, and his own horse beside him
+{
+  const s = hero(); s.moves.swim = true; s.mount.callChariot(); await new Promise((r) => setTimeout(r, 20));
+  check('a chariot called by one who swims does not come: he is told to call it from the bank', horses(s) === 0 && s.said.includes('chariot_shore') && !s.said.includes('chariot_coming'), { n: horses(s), said: s.said });
+  // (he stands in the water from z = -3 on, deeper with every step; the car comes from the land)
+  const w = hero(); w.c = { floorAt: () => 0 }; w.moves.waterDepth = (p) => Math.max(0, (p.z + 6) * 0.25); await w.mount.spawnChariot('chariot', 18); w.mount.chariot.pos.set(0, 0, -20); w.mount.callChariot();
+  for (let i = 0; i < 900 && w.mount.chariot.state === 'coming'; i++) w.mount.update(1 / 30);
+  const wc = w.mount.chariot; check('he stands in the river: the chariot waits at the edge of it', wc.state === 'waiting' && w.moves.waterDepth(wc.pos) < 0.5 && wc.pos.distanceTo(w.state.pos) < 14, { p: wc.pos, state: wc.state });
+  for (const [side, yaw] of [[-3, 0], [-1.8, 0], [1.8, 1.2], [-2.4, Math.PI / 2]]) {
+    const h = hero(); h.c = { floorAt: () => 0 }; await h.mount.spawnHorse(); const x = h.mount.horse; x.pos.set(side, 0, 0.6); x.yaw = yaw; x.state = 'waiting'; await h.mount.spawnChariot('chariot', 18); const c = h.mount.chariot; c.pos.set(0, 0, -18); h.mount.callChariot();
+    for (let i = 0; i < 900 && c.state === 'coming'; i++) h.mount.update(1 / 30);
+    let near = 9; for (let a = -0.6; a <= 3.9; a += 0.25) for (let b = -1.2; b <= 1.2; b += 0.3) near = Math.min(near, Math.hypot(c.pos.x + Math.sin(c.yaw) * a - x.pos.x - Math.sin(x.yaw) * b, c.pos.z + Math.cos(c.yaw) * a - x.pos.z - Math.cos(x.yaw) * b));
+    check(`a called chariot does not stop in his own horse, which stands ${side} m beside him`, c.state === 'waiting' && near > 1.15 && c.pos.distanceTo(h.state.pos) < 6.5, { near: Math.round(near * 100) / 100, at: [c.pos.x, c.pos.z] });
+  }
+}
 // ---- 5b: a called horse in a street of trees, with a wall to go round
 {
   const wall = box(0, -9, 12, 1); const trunks = [V(6, 0, -12), V(-6.6, 0, -7), V(2, 0, -5), V(-2, 0, -4), V(0, 0, -14)];
