@@ -1,0 +1,24 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "gate_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "look_gate_b",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "WAY": "b",
+    "ANSWER": "0",
+    "PLAY_TIME_S": "2400"
+   }
+  }
+ ]
+}
