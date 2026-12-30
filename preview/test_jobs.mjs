@@ -107,6 +107,7 @@ try {
   await jobs('goTo', 'archery');
   s = await until('archery offered', (x) => x.offered === 'archery');
   await key('KeyE'); await until('wager board', (x) => !!x.menu);
+  check('the card of the last work is gone when the next board opens (it lay over the answers)', await E(() => !document.querySelector('.g-jobcard.on')));
   await key('Digit1');
   s = await until('archery round started', (x) => x.run && x.run.kind === 'archery' && x.run.rival > 0);
   for (let i = 1; i <= 5; i++) {

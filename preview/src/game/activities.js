@@ -311,6 +311,7 @@ export class Activities {
     }
     list.push({ id: 'leave', label: this.w('leave') });
     this.menu = { kind, list };
+    this.card.classList.remove('on'); this.cardLeft = 0;          // the last round's card lay over the question and the first answers
     g.hud.choices(list, (id) => this.pick(id), { q: `${this.w(kind)}: ${this.w('q_' + kind)}` });          // ("No bet · +2 nishka" alone did not say for what)
     const n = this.people.get(kind); if (n) n.lookUntil = performance.now() + 4000;
   }

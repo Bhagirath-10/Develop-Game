@@ -12,7 +12,7 @@ export const JW = {
     // the question over the bets: what the work is, and what to do in it
     join: 'Take part', q_malla: 'Throw the wrestler. Fists only', q_archery: 'Five arrows. Beat the archer', q_race: 'Ride round the post. Be back first', q_courier: 'Bring a message to its place in time', q_bounty: 'Beat Vrika. Alive pays more',
     take_message: 'Take message', leave: 'Leave', busy_mission: 'Not now: story first',
-    get_off_horse: 'Get off your horse', on_horse_needed: 'Bring your horse',
+    get_off_horse: 'Get off your horse', on_horse_needed: 'Whistle for your horse',
     // objectives and status
     o_courier: 'Take the message to {place}',
     o_malla: 'Throw {name}. Fists only',
@@ -41,7 +41,7 @@ export const JW = {
     take: 'स्वीकारें', wager: 'दाँव', no_wager: 'बिना दाँव', wager_n: '{n} निष्क दाँव', not_enough: '(पर्याप्त नहीं)',
     join: 'भाग लें', q_malla: 'पहलवान को पछाड़ें। केवल मुक्के', q_archery: 'पाँच बाण। धनुर्धर को हराएँ', q_race: 'खंभा घूमकर पहले लौटें', q_courier: 'संदेश समय पर पहुँचाएँ', q_bounty: 'वृक को हराएँ। जीवित पकड़ें तो अधिक',
     take_message: 'संदेश लें', leave: 'जाएँ', busy_mission: 'अभी नहीं: पहले कथा',
-    get_off_horse: 'घोड़े से उतरें', on_horse_needed: 'घोड़ा लाएँ',
+    get_off_horse: 'घोड़े से उतरें', on_horse_needed: 'सीटी से घोड़ा बुलाएँ',
     o_courier: 'संदेश {place} तक पहुँचाएँ',
     o_malla: '{name} को पछाड़ें। केवल मुक्के',
     o_archery: '{score} से अधिक अंक लाएँ',
