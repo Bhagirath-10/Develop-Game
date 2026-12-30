@@ -162,7 +162,8 @@ export class MissionCtx {
   // hero numbers are journaled so Retry can undo them
   addNumber(kind, key, amount) {
     const p = this.progress; if (!amount) return;
-    if (kind === 'xp') p.xp += amount; else if (kind === 'dharma') p.dharma += amount;
+    if (kind === 'xp') p.xp += amount;
+    else if (kind === 'dharma') { const was = p.dharma; p.dharma = Math.max(-100, Math.min(100, was + amount)); amount = p.dharma - was; if (!amount) return; }          // (held within 100 both ways; Retry takes back what really moved)
     else if (kind === 'standing') p.standing[key] = (p.standing[key] || 0) + amount;
     else if (kind === 'skill') p.skill[key] = (p.skill[key] || 0) + amount;
     else if (kind === 'kings_men') p.kingsMen = amount;
@@ -569,7 +570,7 @@ const SEEN = ['seen_flag', 'detect_flag'];
 const HALF = ['half_seen_flag', 'half_flag', 'glance_flag'];
 class Unseen {
   static for(o) {
-    const d = o.def; const t = d.type; const has = (k) => P(d, k) != null;
+    const d = o.def; const t = d.type; const has = (k) => P(d, k) != null; if (isQuiet(d)) return null;          // (its guards cry out, the goal goes on as a fight: mission_fights.js)
     const own = t === 'reach_unseen' || t === 'follow';
     const marks = has('watchers') || has('patrols') || has('detect_meter_s') || P(d, 'stay_hidden') === true || [...SEEN, ...HALF].some(has) || (t === 'follow' && has('fail_flag'));
     return t === 'reach_unseen' || marks ? new Unseen(o, own) : null;
@@ -792,7 +793,12 @@ class Survive extends Objective {
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
 // caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
+// defeat in groups (params.groups) and unseen (params.quiet): what the file asks; the men are mission_fights.js's
+export const groupsOf = (d) => { const G = d && d.type === 'defeat' && P(d, 'groups'); return Array.isArray(G) && G.length ? G : null; };
+export const isQuiet = (d) => !!d && d.type === 'defeat' && P(d, 'quiet') === true;
+const menOf = (d) => (groupsOf(d) || []).reduce((n, g) => n + Math.max(1, Number(g.count) || 1), 0);
 class Defeat extends Objective {
+  count() { return this.def.count > 0 ? this.def.count : menOf(this.def) || 1; }          // (params.groups: all of them)
   onStart() {
     this.n = 0;
     this.listen('NpcDown', (d) => {
@@ -1053,7 +1059,8 @@ class Tracker {
     const done = req.filter((o) => o.state === 'done').length;
     return this.stage.complete_when === 'any' ? done > 0 : done === req.length;
   }
-  get firstFailed() { return this.active.find((o) => !o.def.optional && o.state === 'failed') || null; }
+  // (one of two ways is lost: the stage goes on by the other, params.way)
+  get firstFailed() { return this.active.find((o) => !o.def.optional && o.state === 'failed' && !(P(o.def, 'way') && this.stage && this.stage.complete_when === 'any' && this.active.some((q) => q !== o && (q.state === 'active' || q.state === 'done') && P(q.def, 'way')))) || null; }
   stop() {
     for (const o of this.active) { o.end(); if (this.ctx) this.ctx.hub.bus.emit('ObjectiveEnded', { objectiveId: o.def.id, type: o.def.type, state: o.state }); }
     this.active = []; this.clearBlips(); this.stage = null;
@@ -1089,6 +1096,8 @@ class Tracker {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
     // (a chase: whom he is after; one named in params.chase, for the target may be his own chariot: "5 m" to go all the way)
     const run = P(o.def, 'chase'), chase = isChase(o.def) && (typeof run === 'string' && this.ctx.positionOf(run) ? run : o.def.target), pos = this.ctx.resolveLocation(o.placeId);
+    // (one to follow: the mark and the metres are his, for the player walks behind him: "Follow the princes to the meadow. 2029 m")
+    const lead = !chase && o.def.type === 'follow' && pos && this.ctx.positionOf(o.def.target); if (lead) return { pos: lead, kind: 'objective', radius: 2, follow: o.def.target };
     return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: chase } : { location: o.placeId }) };
   }
   // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
@@ -1229,6 +1238,12 @@ export class DialoguePlayer {
     e.since = e.since || performance.now(); if (performance.now() - e.since > 15000) return false;
     const first = e.conv.lines[0]; return e.conv.lines.map((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id, l === first ? e.since : -1); }).includes(true);          // (since when: his whole body is asked for with him, and waited for if he speaks first)  // (whom the storyteller tells of, too)
   }
+  // PREVIEW: who has a question for him walks up to him first (comes_up.js); he waits for nobody who stands near or cannot come
+  walksUp() {
+    const e = this.queue[0], N = this.hub.npcs; if (!N || !N.comesUp || e.from || e.conv.kind === 'cutscene' || !(e.conv.choices || []).length) return false;
+    const l = e.conv.lines[0], sp = l && l.speaker; if (!l || nobody(sp) || sp === 'hero' || sp === e.ctx.heroId) return false;
+    const n = e.ctx.nearest(sp, true); return !!n && N.comesUp(n.id);
+  }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
   waitsForBody() {
     const c = this.cur, l = c.conv.kind === 'cutscene' && c.conv.lines[this.line + 1], sp = l && l.speaker, there = this.hub.npcs && this.hub.npcs.bodyThere;
@@ -1237,7 +1252,7 @@ export class DialoguePlayer {
     return performance.now() - c.bodySince < 6000;
   }
   startNext() {
-    if (!this.queue.length || this.waits()) return;
+    if (!this.queue.length || this.waits() || this.walksUp()) return;
     this.unpause();
     this.cur = this.queue.shift(); this.line = this.cur.from || 0; this.waitingChoice = false; this.lineLeft = 0;
     this.hub.bus.emit('DialogueStarted', { conversation: this.cur.conv.id, kind: this.cur.conv.kind });

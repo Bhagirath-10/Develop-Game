@@ -217,8 +217,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.reach_gate",
-            "en": "Go to the west gate, where the city follows the sons of Pandu.",
-            "hi": "पश्चिमी द्वार जाओ, जहाँ नगर पांडु के पुत्रों के पीछे चल रहा है।"
+            "en": "Go to the west gate. The Pandavas are leaving.",
+            "hi": "पश्चिमी द्वार पर जाओ। पांडव जा रहे हैं।"
           },
           "location": "loc_hastinapura_west_gate",
           "radius_m": 25,
@@ -297,8 +297,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.spot",
-            "en": "One garland seller is Kanaka. Find him, before Vidura speaks!",
-            "hi": "मालावाला बने कनक को विदुर के बोलने से पहले खोजो!"
+            "en": "Kanaka is dressed as a garland seller. Find him!",
+            "hi": "कनक माला बेचने वाला बना है। उसे ढूँढो!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_hastinapura_west_gate",
@@ -404,8 +404,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.follow_cart",
-            "en": "Walk with the queen's attendants beside Kunti's cart.",
-            "hi": "कुंती की गाड़ी के साथ रानी की सेविकाओं के संग चलो।"
+            "en": "Walk with the maids beside Kunti's cart.",
+            "hi": "दासियों के साथ कुंती की गाड़ी के पास चलो।"
           },
           "target": "obj_kunti_cart",
           "location": "loc_great_banyan_kuru",
