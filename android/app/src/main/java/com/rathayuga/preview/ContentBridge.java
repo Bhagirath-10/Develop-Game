@@ -19,23 +19,12 @@ import java.io.InputStream;
  */
 final class ContentBridge {
     private static ContentPacks packs;
-    private static Thread worker, speaker;
-    private static ContentPacks voices;             // the spoken lines (null: none, or all inside the APK)
-    private static volatile String lang = "";       // whose voices are fetched: "en", "hi", or none
-    private static Context context;
+    private static Thread worker;
 
     /** The packs of this APK (null when it has none: a build with everything inside). */
     static synchronized ContentPacks start(Context c) {
         if (packs != null) return packs;
-        final Context app = context = c.getApplicationContext();
-        try (InputStream list = app.getAssets().open("site/assets/voice/voices.txt")) {
-            voices = new ContentPacks(new File(app.getFilesDir(), "voices"), list, (s) -> Log.i("RathayugaVoices", s));
-            voices.wanted = (id) -> !lang.isEmpty() && id.startsWith("voice_" + lang + "_");
-            // the first part (the opening, chapters 1 and 2, the town) at once, the others after the world is in
-            voices.now = (id) -> id.endsWith("_1") || packs == null || packs.allReady();
-        } catch (IOException e) {
-            voices = null;         // no voices in this build: the phone's own voice, or the text alone
-        }
+        final Context app = c.getApplicationContext();
         try (InputStream list = app.getAssets().open("site/assets/content.txt")) {
             packs = new ContentPacks(new File(app.getFilesDir(), "content"), list, (s) -> Log.i("RathayugaContent", s));
         } catch (IOException e) {
@@ -48,19 +37,6 @@ final class ContentBridge {
             worker.start();
         }
         return packs;
-    }
-
-    /** A file of the spoken lines that are in, or null. */
-    static File voiceFile(String path) { ContentPacks v = voices; return v == null ? null : v.find(path); }
-
-    private static synchronized void fetchVoices(String l) {
-        lang = l;
-        if (voices == null || voices.allReady() || (speaker != null && speaker.isAlive())) return;
-        final ContentPacks v = voices; final Context app = context;
-        speaker = new Thread(() -> v.run(() -> online(app)), "voice-packs");
-        speaker.setDaemon(true);
-        speaker.setPriority(Thread.MIN_PRIORITY);
-        speaker.start();
     }
 
     private static boolean online(Context c) {
@@ -80,12 +56,4 @@ final class ContentBridge {
 
     @JavascriptInterface
     public String state() { return own == null ? "{\"online\":false,\"packs\":[]}" : own.stateJson(); }
-
-    /** The page says which language is spoken ("en" or "hi"; anything else: none is fetched). preview/src/audio/spoken.js */
-    @JavascriptInterface
-    public void voices(String l) { fetchVoices("en".equals(l) || "hi".equals(l) ? l : ""); }
-
-    /** As state(), for the packs of the spoken lines. */
-    @JavascriptInterface
-    public String voiceState() { ContentPacks v = voices; return v == null ? "{\"online\":false,\"packs\":[]}" : v.stateJson(); }
 }

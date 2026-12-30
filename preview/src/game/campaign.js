@@ -37,14 +37,7 @@ export const ENDING_IDS = ['dharma', 'kuru', 'soldier', 'shadow'];
 export function foundEndings() { try { const v = JSON.parse(localStorage.getItem(scopeKey(ENDINGS_KEY)) || '[]'); return Array.isArray(v) ? v.filter((x) => ENDING_IDS.includes(x)) : []; } catch { return []; } }
 export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) { f.push(id); try { localStorage.setItem(scopeKey(ENDINGS_KEY), JSON.stringify(f)); } catch { /* no storage */ } } return f; }
 export function reachedChapter() { try { return Math.max(1, Number(localStorage.getItem(scopeKey(REACHED_KEY))) || 1); } catch { return 1; } }
-export function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
-
-// A great choice (the side in ch10, the last words in ch18: great_choice at the goal) is a scene: the camera on those who speak, no
-// sticks, no map, no name plates; then the answers, close on his face.  It was said in ordinary play before.  Pure, for the test.
-export function greatTalk(def) {
-  for (const s of def.stages || []) for (const o of s.objectives || []) { const c = o.type === 'choose' && o.params && o.params.great_choice && (def.dialogue || []).find((d) => d.id === (o.params.conversation || o.conversation)); if (c && c.kind === 'choice') c.kind = 'cutscene'; }
-  return def;
-}
+function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
 
 // The trigger manager of the campaign: the same offer / accept as mission.js TriggerManager, for the missions the
 // campaign shows.  PREVIEW: every trigger type starts at its place (a runner's message, "talk to", "after the last
@@ -83,9 +76,6 @@ export class CampaignTriggers extends TriggerManager {
       if (this.declined.has(def.id)) continue;
       if (!best || rank(def) < rank(best)) best = def;
     }
-    // a job is on (a bout, the archery contest, the courier's run): no mission is offered.  The contest's line lies in the ring
-    // of a side mission: its Start stood beside Draw, and a tap gave the contest and the bet away
-    if (cam.g.jobs && cam.g.jobs.run) { if (this.offered) { this.hub.bus.emit('MissionOfferWithdrawn', { missionId: this.offered }); this.offered = null; } return; }
     if (best && this.offered !== best.id) {
       if (best.trigger?.ask_to_start === false) this.accept(best.id);
       else { this.offered = best.id; this.hub.bus.emit('MissionOffered', { missionId: best.id }); }
@@ -172,25 +162,17 @@ export class Campaign {
     return out;
   }
 
-  // the side work whose conditions hold now, at any hour (the mission card shows what a mission opened: "New on your map").
-  // The chapter's number follows its flag only a moment later: taken as it will be.
-  sideMet() {
-    const p = this.g.progress, ch = p.chapter; p.chapter = Math.max(ch, this.chapterNow());
-    const first = (m) => (m.kind === 'activity' ? 0 : m.kind === 'job' ? 1 : 2);          // contests, work, then people with a story
-    try { return new Set(this.order.filter((m) => SIDE.has(m.kind) && !this.passed(m.id) && this.requiresMet(m)).sort((a, b) => first(a) - first(b)).map((m) => m.id)); } finally { p.chapter = ch; }
-  }
-
   // ---------------------------------------------------------------- mission files (fetched when their blip is shown)
   async load(id) {
     if (this.defs.has(id)) return this.defs.get(id);
     if (this.loading.has(id)) return this.loading.get(id);
     const p = fetch(`assets/game/missions/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((def) => {
-      this.loading.delete(id); if (!def) return null; greatTalk(def);
+      this.loading.delete(id); if (!def) return null;
       this.defs.set(id, def); this.runner.missions[id] = def; return def;
     });
     this.loading.set(id, p); return p;
   }
-  register(def) { greatTalk(def); this.defs.set(def.id, def); this.runner.missions[def.id] = def; }
+  register(def) { this.defs.set(def.id, def); this.runner.missions[def.id] = def; }
   // the story missions of this chapter and the next, and the side work: fetched ahead, so a blip comes at once
   prefetch() {
     const ch = this.chapterNow();
@@ -217,7 +199,7 @@ export class Campaign {
   // ---------------------------------------------------------------- each logic step (game.step)
   tick(dt) {
     const g = this.g; const r = this.runner;
-    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning && !g.coldOpen;          // (the opening is one night: a fight of 90 s took the hour from 8 to 9, and day broke over it)
+    const idle = !r.busy && !g.cine && !g.passResult && !g.endingRunning;
     if (idle) { this.freeT += dt; this.advanceClock(dt); }
     this.watchNumbers();
     this.acc += dt; if (this.acc < 0.5) return; this.acc = 0;
@@ -257,7 +239,7 @@ export class Campaign {
   // ---------------------------------------------------------------- free-roam clock: an hour every 90 s of free play
   advanceClock(dt) {
     const g = this.g; let h = g.hour + dt / 90; if (h >= 24) { h -= 24; if (g.sys) g.sys.day++; }
-    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : x >= 17 && x < 19 ? 'evening' : 'night');
+    const bucket = (x) => (x >= 5 && x < 9 ? 'morning' : x >= 9 && x < 13 ? 'noon' : x >= 13 && x < 17 ? 'afternoon' : 'evening');
     if (this.clockBucket === null) this.clockBucket = bucket(g.hour);
     if (bucket(h) !== this.clockBucket) { this.clockBucket = bucket(h); g.setHour(h); } else g.hour = h;
   }
@@ -322,13 +304,11 @@ export class Campaign {
     if (this.live) {
       const L = this.live; L.age += dt;
       const p = g.location(L.m.place); const d = p ? flatM(this.hub.world.playerPosition(), p) : 1e9;
-      if (d < 40) L.near = true;           // he came near enough to hear the call (doc 21 E4: only then is walking past a slight)
       if (!L.started && (d > Math.max(Math.max(L.m.radius || 60, 60) + 260, (L.d0 || 0) + 150) || L.age > 180)) this.ignoreEvent(L);
       return;
     }
     this.checkT += dt;
     if (!force && (this.checkT < 4 || this.freeT - this.lastEventT < 75 || this.freeT < 45)) return;
-    if (!force && g.offers && !g.offers.may('event')) return;              // one clock for every offer (comings.js, doc 21 E3)
     this.checkT = 0;
     const list = this.eventCandidates(!!force); if (!list.length) return null;
     const pickOne = force && force.id ? list.find((x) => x.m.id === force.id) : list[0];
@@ -342,7 +322,6 @@ export class Campaign {
     this.live = { id: m.id, m, age: 0, started: false, colour: m.colour || 'blue', d0: at ? flatM(this.hub.world.playerPosition(), at) : 0 };
     this.show([...this.shown, m.id]);
     this.emit('EventSpawned', { mission: m, colour: this.eventColour(m) });
-    if (this.g.offers) this.g.offers.took('event');
     return m.id;
   }
   eventColour(m) { return m.colour === 'red' ? 'red' : m.colour === 'white' ? 'white' : 'blue'; }
@@ -351,7 +330,7 @@ export class Campaign {
     this.live = null; this.lastEventT = this.freeT; this.st.events[L.id] = this.freeT; this.st.ignored++;
     this.shown.delete(L.id); delete this.g.triggers.missions[L.id]; this.g.hud.clearBlip('giver:' + L.id); this.g.triggers.available.delete(L.id);
     const colour = this.eventColour(L.m);
-    if (colour === 'blue' && L.near) { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
+    if (colour === 'blue') { this.lastReason = { kind: 'ignored', title: L.m.title }; this.g.progress.dharma = Math.max(-100, this.g.progress.dharma - 1); this.watchNumbers(); }
     this.emit('EventIgnored', { mission: L.m, colour });
   }
 

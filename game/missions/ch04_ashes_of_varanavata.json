@@ -80,7 +80,6 @@
       "id": "dawn",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
         {
           "do": "set_time",
           "hour": 6
@@ -136,8 +135,7 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_dawn",
-            "start_at": "loc_lac_house"
+            "conversation": "c_dawn"
           }
         }
       ],
@@ -147,11 +145,15 @@
       "id": "cover_miner",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
         {
           "do": "set_npc_task",
           "id": "miner",
           "task": "work"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka",
+          "task": "walk_to"
         },
         { "do": "spawn_prop", "id": "ash_prints_1", "model": "ash_footprints", "location": "loc_lac_house_inner" },
         { "do": "spawn_prop", "id": "ash_prints_2", "model": "ash_footprints", "location": "loc_lac_house_inner" },
@@ -175,20 +177,18 @@
           "type": "defend",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.hold_kanaka",
-            "en": "Give the miner time to fill the hole with ashes.",
-            "hi": "खनक को गड्ढा राख से भरने का समय दो।"
+            "en": "Keep Kanaka away from the inner room while the miner fills the hole with ashes.",
+            "hi": "जब तक खनिक बिल को राख से भरे, कनक को भीतरी कक्ष से दूर रखो।"
           },
           "target": "npc_khanaka",
-          "time_limit_s": 40,
-          "params": {"after": "face_kanaka"}
+          "time_limit_s": 90
         },
         {
           "id": "sweep_prints",
           "type": "collect",
-          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's footprints (3). Step away when Kanaka looks!", "hi": "पैरों के निशान मिटाओ (3)। कनक देखे तो हटो!" },
+          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's prints from the ash (3)", "hi": "राख से खनिक के पैरों के निशान मिटाओ (3)" },
           "target": "obj_ash_prints",
-          "count": 3,
-          "params": {"after": "face_kanaka", "watchers": ["kanaka"], "detect_flag": "ch04.kanaka_found_tunnel", "half_seen_flag": "ch04.kanaka_near", "sight_m": 9, "detect_meter_s": 1.8, "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}}
+          "count": 3
         }
       ],
       "fail": [
@@ -201,8 +201,8 @@
           },
           "reason": {
             "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
-            "en": "Kanaka found the tunnel. Shakuni will know everything.",
-            "hi": "कनक को सुरंग मिल गई। शकुनि सब जान जाएगा।"
+            "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live.",
+            "hi": "कनक को सुरंग का मुँह मिल गया। शकुनि जान जाएगा कि पाण्डु के पुत्र जीवित हैं।"
           }
         }
       ],
@@ -223,7 +223,12 @@
           "id": "kanaka_rider",
           "npc": "npc_s_spy",
           "model": "gandhara_rider",
-          "location": "loc_vidura_house"
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka_rider",
+          "task": "follow_player"
         },
         {
           "do": "set_blip",
@@ -236,8 +241,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.to_vidura",
-            "en": "Kanaka's rider watches Vidura's door. Slip in when he turns.",
-            "hi": "कनक का सवार हटे, तब विदुर के द्वार से भीतर जाओ।"
+            "en": "Go home to Hastinapura and reach Vidura's house without Kanaka's rider seeing you go in.",
+            "hi": "हस्तिनापुर लौटो और कनक के घुड़सवार की नज़र से बचकर विदुर के घर में जाओ।"
           },
           "location": "loc_vidura_house",
           "radius_m": 5,
@@ -245,12 +250,13 @@
             "watchers": [
               "kanaka_rider"
             ],
-            "seen_flag": "ch04.led_spy_to_vidura",
-            "start_at": "loc_hastinapura_west_gate",
-            "cut_to_m": 110,
-            "settle_s": 8,
-            "sight_m": 26,
-            "comes_and_goes": {"who": "kanaka_rider", "at": "loc_vidura_house", "away_m": 30, "gone_s": 13, "stay_s": 5}
+            "lose_tail": true,
+            "hide_spots": [
+              "market_crowd",
+              "washing_steps",
+              "garland_stalls"
+            ],
+            "seen_flag": "ch04.led_spy_to_vidura"
           }
         }
       ],
@@ -279,7 +285,7 @@
           "target": "obj_kanaka_rider",
           "location": "loc_shakuni_house",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni", "head_start_m": 28, "lose_distance_m": 110 }
+          "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni" }
         }
       ],
       "fail": [
@@ -353,18 +359,15 @@
           },
           "show_blip": false,
           "params": {
-            "conversation": "c_mourning",
-            "start_at": "loc_sabha_hall"
+            "conversation": "c_mourning"
           }
         }
       ],
-      "next": "report",
-      "checkpoint": true
+      "next": "report"
     },
     {
       "id": "report",
       "checkpoint": true,
-      "on_enter": [{"do": "despawn", "id": "vidura"}, {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"}],
       "objectives": [
         {
           "id": "to_vidura_room",
@@ -376,8 +379,7 @@
           },
           "target": "npc_vidura",
           "location": "loc_vidura_house",
-          "radius_m": 3,
-          "params": {"start_at": "loc_vidura_house"}
+          "radius_m": 3
         },
         {
           "id": "answer",
@@ -385,11 +387,10 @@
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.answer",
             "en": "Vidura asks who helped you.",
-            "hi": "विदुर पूछते हैं किसने तुम्हारी सहायता की।"
+            "hi": "विदुर पूछते हैं किसने तुम्हारी मदद की।"
           },
           "params": {
-            "conversation": "c_report",
-            "after": "to_vidura_room"
+            "conversation": "c_report"
           }
         }
       ],
@@ -450,8 +451,7 @@
             "key": "d.ch04_ashes_of_varanavata.c_dawn.1",
             "en": "Six bodies by the inner wall. A mother and five sons. Kunti and the princes!",
             "hi": "भीतरी दीवार के पास छह शव। एक माँ और पाँच बेटे। कुंती और राजकुमार!"
-          },
-          "view": "lac_house_big"
+          }
         },
         {
           "speaker": "npc_a_townsman",
@@ -527,8 +527,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_kanaka.3",
-            "en": "How lucky you are.",
-            "hi": "भाग्य अच्छा है तुम्हारा।"
+            "en": "How lucky.",
+            "hi": "कितना भाग्य।"
           }
         }
       ],
@@ -709,8 +709,8 @@
           "mood": "sad",
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_report.5",
-            "en": "Then Hastinapura mourns them under other names. You must remember who they were.",
-            "hi": "तो हस्तिनापुर उन्हें दूसरे नामों से रोएगा। नगर भूले, पर तुम उन्हें याद रखना।"
+            "en": "Then their rites are done in Hastinapura under other names. Remember them, even if the city does not.",
+            "hi": "तो उनके संस्कार हस्तिनापुर में दूसरे नामों से हो रहे हैं। उन्हें याद रखना, भले नगर न रखे।"
           }
         },
         {
@@ -719,7 +719,7 @@
           "text": {
             "key": "d.ch04_ashes_of_varanavata.c_report.6",
             "en": "Did anyone else help you?",
-            "hi": "क्या किसी और ने तुम्हारी सहायता की?"
+            "hi": "क्या किसी और ने तुम्हारी मदद की?"
           }
         }
       ],
@@ -822,7 +822,7 @@
         {
           "speaker": "p_vasanti",
           "mood": "amused",
-          "text": { "key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज दिन ही ख़राब है।" }
+          "text": { "key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज कैसा दुर्भाग्य।" }
         }
       ]
     }
@@ -848,7 +848,16 @@
         "en": "Lose Kanaka's rider before the city gate.",
         "hi": "नगर-द्वार से पहले कनक के घुड़सवार से पीछा छुड़ाओ।"
       },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch04.led_spy_to_vidura", "equals": true}]}
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.tail_at_gate",
+            "equals": true
+          }
+        ]
+      }
     },
     {
       "id": "clean_ash",
@@ -920,8 +929,8 @@
   "fail_tips": {
     "rider_told": {
       "key": "m.ch04_ashes_of_varanavata.tip.rider_told",
-      "en": "Run! Take the lane to the gate.",
-      "hi": "दौड़ो! गली से द्वार तक पहुँचो।"
+      "en": "Run at once. Cut the corner to the gate.",
+      "hi": "तुरंत दौड़ो। द्वार की ओर कोना काटो।"
     }
   }
 }

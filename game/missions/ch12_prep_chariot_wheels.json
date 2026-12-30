@@ -170,7 +170,10 @@
           "target": "npc_s_karmara",
           "location": "loc_virata_east_gate",
           "radius_m": 4,
-          "params": { "collect_item": "item_linchpin_kit", "deliver_to": "npc_x_wheelwright_tvashta", "cut_to_m": 150 }
+          "params": {
+            "collect_item": "item_linchpin_kit",
+            "deliver_to": "npc_x_wheelwright_tvashta"
+          }
         },
         {
           "id": "oil",
@@ -183,7 +186,12 @@
           "target": "obj_oil_shop",
           "location": "loc_viratanagara",
           "radius_m": 4,
-          "params": { "collect_item": "item_oil_flask", "amount": 2, "deliver_to": "npc_x_wheelwright_tvashta", "pay_krishnala": 20, "cut_to_m": 150 }
+          "params": {
+            "collect_item": "item_oil_flask",
+            "amount": 2,
+            "deliver_to": "npc_x_wheelwright_tvashta",
+            "pay_krishnala": 20
+          }
         },
         {
           "id": "spare",
@@ -211,7 +219,12 @@
     {
       "id": "fit",
       "checkpoint": true,
-      "on_enter": [{ "do": "set_npc_task", "id": "tvashta", "task": "follow_player" }, { "do": "play_dialogue", "conversation": "c_fit_start" }],
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_fit_start"
+        }
+      ],
       "objectives": [
         {
           "id": "four",
@@ -227,8 +240,7 @@
           "params": {
             "variant": "dry_axle",
             "difficulty": 3,
-            "mistakes_counter": "bad_fits",
-            "lost_flag": "ch12.prep_chariot_wheels_four_lost"
+            "mistakes_counter": "bad_fits"
           }
         },
         {
@@ -257,9 +269,17 @@
       "id": "test_drive",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "team", "npc": "npc_horse_chariot", "model": "pair_bay", "location": "loc_virata_ratha_shala" },
-        { "do": "set_npc_task", "id": "tvashta", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_drive" }
+        {
+          "do": "spawn_npc",
+          "id": "team",
+          "npc": "npc_horse_chariot",
+          "model": "pair_bay",
+          "location": "loc_virata_ratha_shala"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_drive"
+        }
       ],
       "objectives": [
         {
@@ -319,7 +339,8 @@
           "do": "spawn_npc",
           "id": "boy",
           "npc": "npc_a_child",
-          "model": "errand_boy"
+          "model": "errand_boy",
+          "location": "loc_virata_ratha_shala"
         },
         {
           "do": "play_dialogue",

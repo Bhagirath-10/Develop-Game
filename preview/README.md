@@ -69,10 +69,10 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | horse, chariot | `H` whistle, hold `H` chariot; `W` / `S` gait up / down, `A D` steer, `F` off | d-pad up; `A` / `B` | Whistle (hold: chariot); Faster / Slower |
 | satchel | `1`-`4` quick use, hold `C` the satchel | d-pad right, hold | the quick slot; hold Satchel |
 | drop / throw | `G` / left mouse | `B` / `RT` | Drop / Throw |
-| fast review travel | `` ` `` with the debug view on (`I`) (56 km/h, flies over walls) | — | — |
+| fast review travel | `` ` `` (56 km/h, flies over walls) | — | — |
 | look | drag with the mouse, wheel to zoom (riding: the camera swings back behind the mount by itself) | right stick | drag on the right side |
 | first-person view | `V` | View | the view button (top bar) |
-| views | with the debug view on (`I`): `O` overview, `Shift+V` low flight, `N` next person; `Esc` back | — | — |
+| views | `O` overview, `Shift+V` low flight, `N` next person, `Esc` back | — | — |
 | other | `T` time of day, `L` names on/off, `H` in a scene: Hindi | — | — |
 
 All of it is in the pause menu's Controls page (English and Hindi). The hero's controls are `src/game/player/`
@@ -116,8 +116,7 @@ no click for such a second touch, so before the change those taps did nothing); 
 
 Page options: `?q=phone|low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
 `?fps=60` (lift the phone tier's 30 FPS cap; `?fps=0` none), `?dynres=0|1` (the phone tier's dynamic resolution,
-off under a test driver unless 1), `?hd=1` (the phone tier's real drawing sizes also with software WebGL, which gets the
-old small ones: `render/quality.js` WIDTHS.software), `?aa=1` (anti-aliasing there too),
+off under a test driver unless 1),
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?campaign=0` (the first mission without the campaign), `?events=1` (random
 events under a test driver), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
@@ -373,16 +372,13 @@ horse and the town after ch01. Pictures: `out/opening/`.
 | English / Hindi | `H` | — |
 | mission debug panel | `I` | — |
 
-Arrows fly with gravity and a little wind (fixed 1/120 s steps).
-
-**Who plays whom** (`src/game/cast.js`): every person of `game/characters/roster.json` a mission names is played by his
-own built character. Everybody else (a guard, a groom, a potter's wife, a boy) is played by one of the 43 ordinary
-bodies of `game/characters/bodies.json`: by the words in the spawn's `model` and ids (`suits`), his sex and his age, a
-king only by the two royal ones, never by a named person's body, and never by the body that stands beside him already
-(or in other dyes). Which characters and tiles are built is counted from the game's data by `pipeline/cast_plan.py`
-(run it for the list with its reasons); `.github/workflows/page.yml` builds them and keeps what has not changed
-(`pipeline/page_build.py`). A character is read once and every person who wears it is a copy with his own bones and
-dyes (`src/people.js`); `test_cast.mjs` checks all of it.
+Arrows fly with gravity and a little wind (fixed 1/120 s steps). The mission's people are the built characters
+of `game/characters/roster.json` (`PEOPLE` in `src/game/game.js`): Arjuna `arjuna`, Bhima `bhima`, Drona `drona`,
+Kripa `kripa`, Yudhishthira `yudhishthira`, Duryodhana `duryodhana`, the armoury master `o_armoury_master` (Shanku),
+and the Kaurava retainer, who has no roster entry of his own, is played by `o_bahu` (a Kaurava-side man at arms).
+Build them like any character (`python pipeline/char_build.py drona` ...). Only a person whose `.glb` is missing
+becomes a stand-in: another built body with other clothes colours, marked "stand-in" over the head.
+`.github/workflows/preview.yml` always adds these characters to the ones it builds.
 
 The people walk with collision: against the houses, walls and other solid parts of the town (the same tile collider
 the hero walks against), tree trunks, the target tree, each other and the hero; they slide along a wall or step
@@ -466,7 +462,7 @@ side by side in one browser, and the page runs with `?draw=demand`: the world is
 save picture or a menu opened over it), as software WebGL takes seconds a frame; about 3 minutes on a 4-core machine
 (19 before). Any request to a host other than the local server fails the test (the phone app has no internet).
 The desktop runs at `?q=low`; the phone runs with no `?q=` and checks the page picked the phone tier itself (no image
-chain, the 30 FPS cap; about 1100 px across, as software WebGL draws: `test_sharp.mjs` checks the real sizes), its budget in the play view (at most 200 draws a frame; with the phone
+chain, about 1100 px across, the 30 FPS cap), its budget in the play view (at most 200 draws a frame; with the phone
 pack, `SITE_DIR=` of `mobile_pack.mjs`, also at most 600k triangles), that the pause button answers a tap made while
 another finger is held on the walk stick, and that Auto in the settings goes back to the phone tier.
 Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
@@ -566,19 +562,15 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
 
 - **First pack (in the APK)**: the page, the code, the fonts, every game data file; the shared ground and wall pictures;
   the tile under the start (`t_08_09`: the school of arms and the west gate, where the cold open is played) and every
-  tile beside it whose two models are under 0.45 MB zipped; the
-  placements and ground colours of every tile (the map and the radar show the whole world from the start);
+  tile whose two models are under 1 MB zipped (the town quarters `t_08_08`, `t_09_08` and the far places); the map
+  picture, placements and ground colours of every tile (the map and the radar show the whole world from the start);
   the hero and every person of the cold open and chapter 1 (`PEOPLE` in `src/game/game.js`, read by the script) and
-  three ordinary bodies (a soldier, a woman, an old man) who stand in for whoever is still to come; the beasts chapters 1 and 2 tell of (the horse,
-  the bullock, the dog, the calf and the doe: `test_first_beasts.mjs`); the school's archery targets and weapon racks; the
-  bark and leaf pictures of the far trees. Measured on the current models: **about 17 MB as an APK** (estimated by
-  the script from each file's zipped size, budget 19 MB; the workflow prints the real APK size, about 1 MB more).
-- **Downloaded once**, in this order: `world` (the other tiles, the near tree models, the other village props and the
-  animals: the places the goals name come first), `town` (the other ordinary bodies: the crowd), `people1` (the persons who first appear in chapters 1 to 4),
-  `people2` (5 to 10), `people3` (11 to 18). A person whose own body is not in yet is shown by an ordinary body of his
-  age and sex and changes to his own while the player does not see him (`src/game/swap.js`). Measured with 151 people, 8 tiles
-  and 17 animals: `world` 17.2 MB, `town` 16.3 MB, `people1` 25.0 MB, `people2` 10.9 MB, `people3` 25.2 MB, together 94.6 MB.
-  Each zip is the same bytes for the same files (fixed times, sorted
+  one woman's body for stand-ins; the horse (chapter 1 lends one); the school's archery targets and weapon racks; the
+  bark and leaf pictures of the far trees. Measured on the current models: **about 14.5 MB as an APK** (estimated by
+  the script from each file's zipped size; the workflow prints the real APK size and warns over 15 MB), down from 29 MB.
+- **Downloaded once (about 17 MB)**, two packs fetched in this order: `world` (the palace quarter `t_09_09` and the
+  fields west of the gate `t_07_09`, the near tree models, the other village props and the animals; 10.6 MB) and
+  `people` (every other character; 6.7 MB). Each zip is the same bytes for the same files (fixed times, sorted
   names), so its name, a hash, changes only when its files do. `assets/content.json` (for the page: which file is in
   which pack) and `assets/content.txt` (for the app: each pack's address, size and SHA-256) are written into the APK;
   `manifest.json` names the list (`content`), so the desktop page, which has none, never asks for it.
@@ -604,13 +596,12 @@ PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played i
   standing keeps the borrowed body until they come again. The app answers `window.RathayugaContent.state()`
   (`{ online, packs: [{ id, state, got, bytes }] }`, read once a second until every pack is in).
 - **The chip** (`src/ui/content_chip.js`): a small pill at the bottom left of the title, the menus and the pause
-  screen: "Downloading world 42% of 94 MB" with a thin bar, "More world when online" or "No space on the phone"; "World ready" for a few seconds when
+  screen: "Downloading world 42%" with a thin bar, or "More world when online"; "World ready" for a few seconds when
   it is done, and once as a toast in play. Nothing in play while it downloads; it never blocks anything.
 - **CI** (`.github/workflows/android.yml`): the APK job splits the phone pack after packing it and uploads the packs
   as the artifact `rathayuga-content`; the phone job turns the emulator's network off (the first run is played
   offline: the first pack must be enough; `phone_check.mjs` checks the page knows the rest and asks the app about
-  it). When the test passed, and only on the branch `game-pipeline`, the job `publish` uploads the packs to the
-  release and then the APK that names them; on other branches the APK stays an artifact of the run. Each published build
+  it) and, when the test passed, uploads the packs to the release before the APK that names them. Each build
   uploads its packs again (which dates them); packs no build has used for 14 days are deleted.
 - **`test_download.mjs`**: splits the phone pack with this commit's code, then plays the app in Chromium: one local
   server is the app's address (the first pack, then the packs that are in), the app's own `ContentPacks.java` runs on
@@ -692,31 +683,23 @@ Haze, tone mapping and the colour grade are on in every tier, so low and phone s
 
 The **phone tier** (`src/render/quality.js`, `phone.js`, `crowd.js`) is made for a mid-range phone (Snapdragon 6xx/7xx,
 Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the school of arms, a steady 30 FPS.
-- The picture is drawn straight to the screen in full HD: 1920 px across, or the screen's own width if that is smaller
-  (`quality.js` WIDTHS; the first APK drew 1116 and the owner found it blurred), with the GPU's own anti-aliasing, also
-  for the cut-out edges of leaves, grass and hair (alpha to coverage). At most 30 frames a second (every 2nd refresh on
-  60 Hz; the Android app asks for a 60 Hz screen and the sustained performance mode).
-- **When frames come late, the sharpness goes last**: first a little (1680), then the steps below (shadows, view
-  distance, grass, people), and only on the lightest step down to 1440. Below that a point is wider than the eye can
-  make out at arm's length (a 15 cm picture at 35 cm: 0.1 mm, 1440 points), so only the weakest GPUs, Smooth play, the
-  battery mode and a really hot phone go under it. A step up that fails is tried again after a longer and longer wait,
-  and when a smaller picture is no faster (the processor is what is slow) the sharp one comes back. `test_sharp.mjs`
-  plays phones of every speed through these rules.
-- Pictures seen at a slant are read 8 times (4 and 2 on the weaker steps), a little sharper than usual while the picture
-  is stretched to the screen (`PH.hazeSharp`), and near walls and earth get a fine grain of their own (`phone.js` grain).
+- The picture is drawn straight to the screen, about 1100 px across (a 2.6x phone screen would be 2400), with the
+  GPU's own anti-aliasing (none under software WebGL); while frames come slower than 30 a second the size goes down in
+  steps to 72 % and back up once they keep up. At most 30 frames a second (every 2nd refresh on 60 Hz; the Android app
+  asks for a 60 Hz screen and the sustained performance mode).
 - No image chain: the height haze is laid on in every material's own shader, and the exposure, ACES tone mapping,
   colour grade and vignette are three.js's custom tone mapping at the end of every material (`phone.js`, the values
   of the time of day shared by all materials); the sky and clouds get the haze over the horizon in their shaders.
 - One 1024 sun shadow map 26 m each way round the hero (snapped to its texels, drawn every other frame); only the
   hero, the near trees, the props and the dressed school throw shadows; the other people keep their contact shadow.
-- A short view: everything fades into the haze from 310 to 520 m and nothing farther is drawn (tiles, far trees);
+- A short view: everything fades into the haze from 260 to 520 m and nothing farther is drawn (tiles, far trees);
   the town's big meshes are drawn in pieces of 250 m (100 m for the fine timber beams, pots and gold work, drawn only
   within 140-160 m), so the pieces behind the camera or far off cost nothing; far trees are a simple model of three
   clumps and the trunk in one draw; the props within 70 m (their full model within 14 m), the real trees within 46 m.
 - People: the parts of a character that share a material are one mesh (every tier: about half the draws); off screen a
   person is not drawn and is animated every 8th frame, past 14 / 32 m every 2nd / 4th frame; past 11 m a person is one
   simplified mesh with the colours of its materials (one draw instead of 10 to 20). Animals likewise. Cloth and hair
-  are standard materials (no sheen).
+  are standard materials (no sheen), textures have little anisotropic filtering.
 - The shaders of the start area, its textures and one whole frame with the sun's shadow map are made under the
   loading screen, a shader at a time (`src/render/warmup.js`); the rest streams in after the title (Loading, above).
   Fewer shaders to make: the characters' physical materials (glTF specular, sheen) are standard ones, see-through
@@ -732,14 +715,13 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   painted detail on the layers blended over the base, grass within 10 m on a wider grid, real trees within 32 m and
   props within 48 m, three animals, no dust in the air, people animated less often (every frame within 9 m, every 2nd
   / 4th past 9 / 22 m, every 12th out of view, the far mesh from 8 m) and the far people's mesh about an eighth of
-  their triangles, 1680 px across. A phone starts there when the GPU's name says it is weak
+  their triangles, the dynamic resolution down to 60 %. A phone starts there when the GPU's name says it is weak
   (Mali-T, Mali-G31 to G68, Mali-4xx, Adreno under 620, PowerVR, software graphics; 3 GB of memory or less), and comes
   down to it in play when frames stay slower than 25 a second for 6 s at the lowest drawing size; it does not go back
   up in that run (unless the frames keep up for 90 s at the lower step: thermal.js tries the step above again, at
   most three times, waiting twice as long after each failed try). The step changes no shader but the ground's few
   (the shadow map is cleared once and not drawn again).
-- **Lite step** (`phone-lite`, doc 18 MO6) for 3 GB phones: no grass, the view closes at 250 m, 1280 px across for a
-  phone that starts there,
+- **Lite step** (`phone-lite`, doc 18 MO6) for 3 GB phones: no grass, the view closes at 250 m, about 860 px across,
   16 real trees, 24 props and one animal round the hero, past 20 m only the 12 nearest people in view drawn, far people
   animated less often again; a phone that starts there (the browser says 2 GB of memory or less; Mali-T, Mali-4xx,
   Mali-G31/G51/G52, Adreno under 510, PowerVR GE8xxx) also sends every picture to the GPU at 512 px at most.
@@ -749,10 +731,8 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   Status API do the work. Headroom 0.7 for 2 s: step 1; 0.85: step 2; 0.9: 24 frames a second and a quiet "Phone warm"
   note once. Back up one step after 20 s under 0.55 / 0.75 (40 s, 80 s ... when it heats again within a minute).
   The battery saver lays the Battery overlay on in Auto.
-- **Graphics** (Settings > Display): Auto / Clear picture / Smooth play / Save battery (saved as `auto`, `high`,
-  `balanced`, `battery`, as before). On a phone: Auto as above; Clear picture: up to 2400 px across, not under 1680; Smooth
-  play: 1440 px across at 60 frames a second where the phone keeps up with them, else 30; Save battery: the
-  Battery overlay (30 fps, 1280 px across, no shadow, less grass, fewer trees, props, animals, people animated less
+- **Graphics** (Settings > Display): Auto / High / Balanced / Battery (30 fps). On a phone: step 0, step 1, and the
+  Battery overlay (30 fps, 80 % drawing size, no shadow, less grass, fewer trees, props, animals, people animated less
   often, the minimap drawn 4 times a second); on a computer: the high and medium tiers, and the low tier with the
   overlay (no shadows, 0.75 pixel ratio, 30 fps). `node test_thermal.mjs` checks all of it.
 - Mid-sized town meshes (6k to 30k triangles) are drawn in quarters of the tile, the fine-detail ones with few

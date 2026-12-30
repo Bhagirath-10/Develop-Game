@@ -53,8 +53,8 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 5 },
-        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables_adhiratha" },
-        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables_dyuman" },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
         { "do": "spawn_npc", "id": "pair", "npc": "npc_horse_chariot", "model": "horse_chariot_pair_sindhu", "location": "loc_royal_stables" },
         { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" },
         { "do": "play_cutscene", "conversation": "c_intro" }
@@ -69,7 +69,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_harness_parts", "model": "harness_parts_4", "location": "loc_royal_stables" },
-        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Speak to the horses until they calm.", "hi": "घोड़ों से बात कीजिए, जब तक वे शांत न हों।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Tap to loosen, hold to slow", "hi": "छूकर ढील दें, दबाकर धीमा करें" } }
       ],
       "objectives": [
         {
@@ -98,7 +98,7 @@
           "id": "drive_post", "type": "drive_chariot",
           "hud": { "key": "m.ch02r.o.lap", "en": "Drive round the post and back", "hi": "स्तंभ घूमकर लौटिए" },
           "target": "obj_bhanu_chariot", "location": "loc_arena_road", "radius_m": 10,
-          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps", "cut_to_m": 220 }
+          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps" }
         }
       ],
       "next": "ashu"
@@ -138,8 +138,6 @@
       "id": "loose_colt",
       "checkpoint": true,
       "on_enter": [
-        { "do": "despawn", "id": "dyuman" },
-        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
         { "do": "spawn_npc", "id": "colt", "npc": "npc_x_sindhu_colt", "model": "horse_riding_bay", "location": "loc_royal_stables" },
         { "do": "set_npc_task", "id": "colt", "task": "flee" },
         { "do": "start_timer", "timer": "colt_fast", "seconds": 40 },
@@ -149,11 +147,11 @@
         {
           "id": "catch_colt",
           "type": "follow",
-          "hud": { "key": "m.ch02r.o.colt", "en": "Run and catch the loose colt", "hi": "छूटे बछेड़े के पीछे दौड़िए और पकड़िए" },
+          "hud": { "key": "m.ch02r.o.colt", "en": "Catch the loose colt", "hi": "छूटे बछेड़े को पकड़िए" },
           "target": "obj_colt",
           "location": "loc_market_lane",
           "radius_m": 10,
-          "params": { "on_foot": true, "head_start_m": 15, "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
+          "params": { "catch_m": 3, "lost_flag": "ch02_reins.colt_lost" }
         }
       ],
       "fail": [
@@ -168,7 +166,6 @@
     },
     {
       "id": "to_river",
-      "on_enter": [ { "do": "set_npc_task", "id": "colt", "task": "walk_to", "location": "loc_royal_stables" } ],
       "objectives": [
         {
           "id": "drive_river", "type": "drive_chariot",
@@ -190,7 +187,7 @@
         {
           "id": "wait_prayer", "type": "wait",
           "hud": { "key": "m.ch02r.o.wait", "en": "Wait for Karna", "hi": "कर्ण की प्रतीक्षा कीजिए" },
-          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 18
+          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 25
         }
       ],
       "fail": [
@@ -216,7 +213,7 @@
         {
           "id": "drive_home", "type": "drive_chariot",
           "hud": { "key": "m.ch02r.o.home", "en": "Drive Karna home gently", "hi": "कर्ण को धीरे से घर ले जाइए" },
-          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 16,
+          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 12,
           "params": { "passenger": "npc_karna", "bump_counter": "bumps", "max_speed": "trot" }
         }
       ],
@@ -258,11 +255,10 @@
     {
       "id": "c_intro",
       "kind": "cutscene",
-      "hero_at": "loc_royal_stables_hero",
       "lines": [
         { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.1", "en": "Up, Bhanu. Horses do not wait for dreamers.", "hi": "उठो, भानु। घोड़े सपने देखने वालों की राह नहीं देखते।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.intro.2", "en": "A good dream, father. I won a race. The city shouted my name.", "hi": "अच्छा सपना था, पिताजी। मैं दौड़ जीता। नगर मेरा नाम पुकार रहा था।" } },
-        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिंधु के।" } },
+        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "New horses came from the king's stable. Sindhu horses.", "hi": "राजा की अश्वशाला से नए घोड़े आए हैं। सिन्धु के।" } },
         { "speaker": "npc_adhiratha", "mood": "stern", "text": { "key": "d.ch02r.intro.4", "en": "Harness them. Take them round the post and back.", "hi": "उन्हें जोतो। स्तंभ घुमाकर लौटा लाओ।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.intro.5", "en": "And Karna? Does he drive tomorrow?", "hi": "और कर्ण? क्या कल वे रथ चलाएँगे?" } },
         { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02r.intro.6", "en": "Then fetch Karna from the river. He prays to the sun there.", "hi": "फिर कर्ण को नदी से लाना। वह वहाँ सूर्य की प्रार्थना करता है।" } },
@@ -295,7 +291,6 @@
     },
     {
       "id": "c_after_race",
-      "show_speaker": true,
       "kind": "choice",
       "lines": [
         { "speaker": "npc_adhiratha", "mood": "angry", "text": { "key": "d.ch02r.after.1", "en": "Racing the king's horses before the show? Whose idea was it?", "hi": "प्रदर्शन से पहले राजा के घोड़े दौड़ाए? किसका विचार था?" } }
@@ -336,7 +331,7 @@
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.1", "en": "Bhanu. You waited for my prayer. Your father taught you well.", "hi": "भानु। तुमने प्रार्थना तक प्रतीक्षा की। पिता ने अच्छा सिखाया।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.karna.2", "en": "Stand back from two things: hooves, and a great man at prayer.", "hi": "दो चीज़ों से दूर रहो: खुर, और प्रार्थना करता महापुरुष।" } },
         { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.karna.3", "en": "I am no great man. A suta's son, the city says.", "hi": "मैं कोई बड़ा आदमी नहीं। सूत का बेटा, नगर कहता है।" } },
-        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गांधार के घोड़े सबसे तेज़ हैं।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city also says the Gandhara horses are fastest.", "hi": "नगर यह भी कहता है कि गान्धार के घोड़े सबसे तेज़ हैं।" } },
         { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.5", "en": "Tomorrow the princes shoot, and Drona will smile at Arjuna.", "hi": "कल राजकुमार बाण चलाएँगे, और द्रोण अर्जुन पर मुस्कुराएँगे।" } },
         { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.6", "en": "And you?", "hi": "और आप?" } },
         { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02r.karna.7", "en": "I will be there. Not with the reins. With the bow.", "hi": "मैं वहाँ रहूँगा। रास लेकर नहीं। धनुष लेकर।" } },
@@ -357,7 +352,6 @@
     },
     {
       "id": "c_colt",
-      "max_distance_m": 80,
       "kind": "scripted",
       "lines": [
         {

@@ -81,7 +81,7 @@
         {
           "id": "deliver_bows", "type": "deliver",
           "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
-          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 30 }
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7
         }
       ],
       "fail": [
@@ -125,10 +125,7 @@
     },
     {
       "id": "the_test",
-      "on_enter": [
-        { "do": "perform", "id": "princes", "act": "aim_bow", "target": "loc_school_tree_target" },
-        { "do": "play_cutscene", "conversation": "c_the_test" }
-      ],
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_test" } ],
       "objectives": [
         { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
       ],
@@ -138,8 +135,6 @@
       "id": "practice",
       "checkpoint": true,
       "on_enter": [
-        { "do": "perform", "id": "princes", "act": "shoot_bow", "seconds": 1 },
-        { "do": "perform", "id": "drona", "act": "embrace", "target": "arjuna", "seconds": 4 },
         { "do": "give_item", "item": "item_practice_bow" },
         { "do": "give_item", "item": "item_reed_arrows_5" },
         { "do": "play_dialogue", "conversation": "c_kripa_lesson" }
@@ -149,7 +144,7 @@
           "id": "shoot_straw", "type": "hit_targets",
           "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
           "target": "straw_targets", "count": 3, "minigame": "archery",
-          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits", "start_at": "loc_school_range", "start_near_m": 6 }
+          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits" }
         }
       ],
       "fail": [
@@ -208,7 +203,7 @@
           "hud": { "key": "m.ch01.o.shove", "en": "Knock both bullies down (2)", "hi": "दोनों गुंडों को गिराइए (2)" },
           "target": "obj_gossip",
           "count": 2,
-          "params": { "group": ["gossip", "bully"], "non_lethal": true, "fists": true }
+          "params": { "group": ["gossip", "bully"], "non_lethal": true }
         }
       ],
       "fail": [
@@ -287,15 +282,15 @@
       "id": "c_the_test",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
         { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
-        { "speaker": "npc_drona", "mood": "stern", "anim": "stop", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Tell me about the bird." } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.8", "en": "I see only its head." } },
-        { "speaker": "npc_drona", "mood": "proud", "anim": "point", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
+        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
         { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The bird's head falls. Drona embraces his pupil." } }
       ]
     },
@@ -390,7 +385,7 @@
     },
     {
       "id": "quick_fists",
-      "text": { "key": "m.ch01.medal.fists", "en": "Refuse the gold, win in 40 seconds", "hi": "सोना ठुकराइए, 40 सेकंड में जीतिए" },
+      "text": { "key": "m.ch01.medal.fists", "en": "Win the scuffle in 40 seconds", "hi": "40 सेकंड में झगड़ा जीतिए" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "beat_bullies" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "shove_fast" } ] } ]

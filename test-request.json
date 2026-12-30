@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission,rules,look"
+   }
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud1",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud2",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud3",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "mf1",
+   "file": "test_mapflow.mjs",
+   "env": {
+    "MAPFLOW_ONLY": "desktop"
+   }
+  }
+ ]
+}

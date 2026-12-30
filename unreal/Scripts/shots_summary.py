@@ -4,8 +4,7 @@
 
 <shots> holds vulkan-device.txt, vulkan-features.txt, vulkaninfo.txt, ldd-missing.txt (written by the workflow) and one
 folder per attempt: attempt.json (workflow: name, order, display, console commands, exit code), report.json and
-NN_<view>.png (the game's -RathayugaShots mode, RathayugaShots.h) and game.log (of which only what public_log.py lets
-through is shown: the engine's assertions quote its source).
+NN_<view>.png (the game's -RathayugaShots mode, RathayugaShots.h) and game.log.
 
 <out> gets README.md (what happened, plainly: which attempt made which pictures with which settings, why an attempt made
 none), report.json (everything together), one folder per attempt (pictures, report, log excerpt) and the device files.
@@ -19,10 +18,6 @@ import os
 import re
 import shutil
 import struct
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import public_log  # noqa: E402
 
 try:
     from PIL import Image, ImageStat
@@ -36,6 +31,9 @@ SG_NAMES = ['sg.ResolutionQuality', 'sg.ViewDistanceQuality', 'sg.AntiAliasingQu
             'sg.GlobalIlluminationQuality', 'sg.ReflectionQuality', 'sg.PostProcessQuality', 'sg.TextureQuality',
             'sg.EffectsQuality', 'sg.FoliageQuality', 'sg.ShadingQuality']
 LEVELS = {'0': 'low', '1': 'medium', '2': 'high', '3': 'epic', '4': 'cinematic'}
+LOG_KEYS = re.compile(r'LogRathayuga|LogVulkanRHI|LogVulkan|LogRHI|LogInit: Display: (?:RHI|Using)|Fatal|Error:|Assertion failed|'
+                      r'Signal \d|Segmentation|error while loading shared libraries|cannot open display|Refusing to run|'
+                      r'SM6|SM5|lavapipe|llvmpipe|No compatible|not supported|RenderOffscreen', re.I)
 HINTS = [
     (re.compile(r'error while loading shared libraries', re.I), 'a system library is missing (see ldd-missing.txt)'),
     (re.compile(r'Refusing to run with the root', re.I), 'the game refuses to run as root'),
@@ -100,10 +98,15 @@ def copy_picture(src, dst):
 
 
 def log_excerpt(path, head=60, tail=90):
-    if not os.path.exists(path):
-        return []
-    with public_log.opened(path) as f:
-        return list(public_log.filtered(f, device=True, head=head, tail=tail))
+    lines, last = [], None
+    for line in read_text(path).splitlines():
+        line = line.rstrip()
+        if LOG_KEYS.search(line) and line != last:
+            lines.append(line[:400])
+            last = line
+    if len(lines) > head + tail:
+        lines = lines[:head] + ['... (%d lines left out) ...' % (len(lines) - head - tail)] + lines[-tail:]
+    return lines
 
 
 def diagnose(att, rep, log_lines, log_text):
@@ -134,7 +137,7 @@ def diagnose(att, rep, log_lines, log_text):
         if rx.search(log_text):
             out.append('the log suggests: ' + hint)
     if rep is None and not log_lines:
-        out.append('there is no log')
+        out.append('the log has no engine lines at all (see game.log in the artifact unreal-pictures)')
     return out
 
 
@@ -248,8 +251,8 @@ def summarize(shots, out, run_url='', download='success'):
     if best:
         L += ['Shown below: attempt **%s**.' % best['name'], '']
     else:
-        L += ['**No picture was made.** The reasons above come from the game\'s report and log; the log excerpts are in the '
-              'attempt folders here.', '']
+        L += ['**No picture was made.** The reasons above come from the game\'s report and log; the full logs are in the '
+              'artifact `unreal-pictures` of the run, the log excerpts in the attempt folders here.', '']
 
     if best:
         rep = best['report'] or {}
@@ -302,8 +305,8 @@ def summarize(shots, out, run_url='', download='success'):
         L += ['Missing system libraries of the game binary:', '', '```'] + missing.splitlines() + ['```', '']
     L += ['## Files', '', '- `<attempt>/NN_<view>.png`: the pictures; `<attempt>/report.json`: the game\'s own report (views, '
           'camera, sun, frame times, device, every setting); `<attempt>/attempt.json`: how the workflow started it; '
-          '`<attempt>/log-excerpt.txt`: the log lines of the game, the graphics device and what went wrong. '
-          'The full log is not kept: the engine quotes its own source in it.', '']
+          '`<attempt>/log-excerpt.txt`: the engine log lines about the device, the renderer and the screenshot mode.',
+          '- Full game logs: artifact `unreal-pictures` of the run.', '']
     with open(os.path.join(out, 'README.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(L))
 

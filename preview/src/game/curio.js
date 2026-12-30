@@ -18,7 +18,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { RQ } from '../render/quality.js';
 import { audio } from '../audio/audio.js';
-import { spoken } from '../audio/spoken.js';      // (a line stands until its voice is through)
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { cw, nakName, installCurioWords } from './curio_words.js';
 import { STONES, GROUP_GIFT, CLIMBS, ANIMALS, SECRET } from './curio_spots.js';
@@ -269,7 +268,7 @@ export class Curio {
   }
   tickLore(dt) {
     const L = this.lore; if (!L) return;
-    if ((L.left -= dt) > 0 || spoken.holds()) return;
+    if ((L.left -= dt) > 0) return;
     L.k++;
     if (L.k >= L.lines.length) { const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'curio') this.g.hud.showSubtitle(null, null); this.lore = null; return; }
     this.g.hud.showSubtitle('narrator', L.lines[L.k], 0, { kind: 'curio' }); L.left = 4.2;
