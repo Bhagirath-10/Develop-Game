@@ -234,3 +234,70 @@ if (!ONE || ONE.includes('old')) {
   check(`old saves: ${m0} story missions, ${n} saves, each loads where it was (a stage that is gone: the mission's start)`, !bad.length, bad.slice(0, 8));
 }
 if (process.env.SIM_ONLY || ONE) finish();
+
+// ------------------------------------------------------------------ 3. the real page, a phone held sideways
+performance.now = Object.getPrototypeOf(performance).now.bind(performance); globalThis.setTimeout = fast;
+const { serve } = await import('./serve.mjs');
+const require = createRequire(import.meta.url); let playwright; try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), SLOW = process.env.CI ? 3 : 1, errs = [], T0 = Date.now();
+const server = await serve(0), port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+async function open(lang) {
+  const ctx = await browser.newContext({ viewport: { width: 800, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), page = await ctx.newPage(); page.setDefaultTimeout(120000 * SLOW);
+  page.on('pageerror', (e) => errs.push(String(e))); const A = act12(5), B = act3(5);
+  await page.route('**/assets/game/ui_data.json*', async (r) => { const x = await r.fetch(), j = await x.json(); j.missions = [line(A), line(B), ...j.missions]; await r.fulfill({ response: x, json: j }); });
+  for (const m of [A, B]) await page.route(`**/assets/game/missions/${m.id}.json*`, (r) => r.fulfill({ json: m }));
+  const E = (f, a) => page.evaluate(f, a), P = { ctx, page, E };
+  P.until = async (what, f, a, s = 90) => { const ok = await page.waitForFunction(f, a, { timeout: s * 1000 * SLOW, polling: 100 }).then(() => true, () => false); if (!ok) check(`waited for: ${what}`, false, await P.st().catch((e) => String(e))); return ok; };
+  P.st = () => E(() => { const g = window.__preview.game._game, r = g.runner, a = window.__preview.game.acts(), k = g.f0ToKm(g.heroF0()); return { at: r.ctx ? r.ctx.def.id + '/' + r.ctx.stageId : null, state: r.state, flow: a.flow(), st: a.state(), log: a.log().slice(-6), hero: g.heroes.active, km: k, hour: g.hour, money: g.money, dark: g.fadeEl.classList.contains('on'), mode: window.__preview.ui.mode(), card: !!document.querySelector('.g-screen.on.pf-done'), next: g.campaign.next() && g.campaign.next().id }; });
+  P.tap = async (sel) => { await page.waitForSelector(sel, { state: 'visible' }); await page.tap(sel); await sleep(250); };
+  P.shot = async (file) => { await E(() => window.__preview.draw(2)); await page.waitForFunction(() => window.__preview.drawLeft === 0, null).catch(() => {}); const f = path.join(OUT, file + '.png'); await page.screenshot({ path: f, timeout: 240000 }); report.shots.push(path.basename(f)); console.log(`  [${Math.round((Date.now() - T0) / 1000)} s] ${file}`); };
+  P.load = async () => { await page.goto(`http://127.0.0.1:${port}/?title=1&q=phone&draw=demand&acts=1&autosave=1&next=1`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__preview && window.__preview.ui && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 }); await page.waitForFunction(() => window.__preview.ui.mode() === 'title'); if (lang) await E((l) => window.__preview.ui.profiles.setSetting('language', l), lang); };
+  P.play = async (id) => { await P.tap('.ui-title .t-press'); await page.waitForFunction(() => window.__preview.ui.mode() === 'menu'); for (let k = 0; k < 4 && (await E(() => window.__preview.ui.screen())) !== 'chapters'; k++) { await P.tap('[data-ui="chapters"]'); await sleep(600); } await P.tap('[data-ui="play_' + id + '"]'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play'); };
+  P.cont = async () => { await P.load(); await P.tap('.t-go'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play'); };
+  P.title = (n) => P.until(`the title of act ${n}`, (x) => { const e = document.querySelector('.ac:not(.out)'); return !!e && +e.dataset.act === x; }, n); P.stage = (id) => P.until('the stage ' + id, (x) => { const g = window.__preview.game._game, r = g.runner; return r.state === 'stage' && r.ctx.stageId === x && !g.acts.flow; }, id);
+  P.words = (sel = '.ac:not(.out)') => E((q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, sel);
+  return P;
+}
+const m = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 1000);
+async function two() {
+  const P = await open(), { E, page } = P; await P.load(); await P.play('t_road_a');
+  await P.until('the start card', () => { const c = document.querySelector('#game-ui .g-card.on, .g-card.on'); return !!c && c.innerText.length > 5; }); const card = await E(() => { const c = document.querySelector('.g-card.on'); return c ? c.innerText.replace(/\s+/g, ' ') : ''; });
+  check('phone: the start card: The Long Road, its hook, 3 acts, minutes', /The Long Road/i.test(card) && /Two short walks/.test(card) && /3 acts · About \d+ min/i.test(card), card); await P.shot('1_start_card');
+  await P.title(2); const w2 = await P.words(); check('phone: the title of act 2 (an act inside the file)', /The Long Road/i.test(w2) && /Act 2 of 3/.test(w2) && /At the Gate/.test(w2) && /Later/.test(w2), w2); await page.screenshot({ path: path.join(OUT, '2_act_title.png') });
+  await P.stage('gate'); await E(() => { const r = window.__preview.game._game.runner; r.failMission('test', 'The test fails.', false); }); await P.tap('[data-ui="fail_retry"]'); await sleep(700); let s = await P.st(); check('phone: Retry by a tap: at the start of act 2, no second title', /t_road_a\/gate/.test(s.at) && !s.flow, s);
+  // the page is gone while the title of act 3 stands
+  await P.title(3); const w3 = await P.words(); check('phone: the title of act 3 (the next file), no card before it', /Act 3 of 3/.test(w3) && /The Last Mile/.test(w3) && !(await P.st()).card, w3); await sleep(300); await P.cont();
+  await P.title(3); s = await P.st(); check('phone: the page gone between two acts: after Continue the title of act 3 comes', s.at === null && s.mode === 'play' && s.st.recs.t_road_a, s); const here = s.km;
+  // Later, by a finger; its button is big enough
+  const box = await E(() => { const b = document.querySelector('[data-ui="act_later"]').getBoundingClientRect(); return { w: b.width, h: b.height, r: innerWidth - b.right, b: innerHeight - b.bottom }; }); check('phone: the Later button is 44 px or more and inside the screen', box.w >= 44 && box.h >= 44 && box.r >= 0 && box.b >= 0, box);
+  await sleep(450); await page.tap('[data-ui="act_later"]'); await sleep(900); s = await P.st(); check('phone: Later by a tap: free where he stood, light, no card, act 3 on the map', !s.flow && s.at === null && !s.dark && !s.card && s.st.phase === 'later' && m(s.km, here) < 3 && s.hero === 'p_sainik' && s.next === 't_road_b', s); await P.shot('3_later');
+  await sleep(600); await P.cont(); await sleep(2500); s = await P.st(); check('phone: loaded again after Later: still free, act 3 waits', !s.flow && s.at === null && s.st.phase === 'later' && s.next === 't_road_b', s);
+  // to its place, and Start by a tap
+  await P.until('act 3 on the map', () => window.__preview.game._game.triggers.available.has('t_road_b')); await E(() => window.__preview.game.teleport('loc_arena_gate', 0.5)); await P.until('the offer', () => window.__preview.game._game.triggers.offered === 't_road_b'); await P.tap('#hero-ui .hc-btn.on[data-hc="context"]');
+  await P.stage('road'); s = await P.st(); check('phone: act 3 from the map: its hero, its hour', s.hero === 'p_bhanu' && s.hour > 16.9 && s.hour < 19.1, s); const c3 = await P.words('.g-card.on'); check('phone: its start card says Act 3 of 3', c3 === null || (/The Long Road/i.test(c3) && /Act 3 of 3/.test(c3)), c3);
+  await page.waitForSelector('.g-screen.on.pf-done [data-ui="card_continue"]'); await sleep(2600); const c = await E(() => { const e = document.querySelector('.pfc'), r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' '), top: r.top, bottom: innerHeight - r.bottom, scroll: e.scrollHeight - e.clientHeight, last: window.__preview.ui.profiles.card() }; });
+  check('phone: one pass card for the whole: its name, 3 acts, the time, all medals, both earnings', /The Long Road/.test(c.text) && /3 acts · /.test(c.text) && c.last.ids.length === 2 && c.last.max === 3 && /Medal a1/.test(c.text) && /Medal b1/.test(c.text) && /12/.test(c.text), c); check('phone: the card fits the screen', c.top >= 0 && c.bottom >= 0 && c.scroll <= 2, c); await P.shot('4_pass_card');
+  await P.tap('[data-ui="card_continue"]'); await sleep(1500); s = await P.st(); check('phone: after Continue he is free', !s.card && s.at === null && !s.dark, s);
+  // the Journey, and the whole again
+  await E(() => { const n = document.querySelector('.nx [data-ui="next_close"], .nx .close'); if (n) n.click(); }); await P.tap('.ui-pausebtn'); await P.until('the pause menu', () => window.__preview.ui.mode() === 'pause'); await P.tap('[data-ui="journey"]'); await sleep(800);
+  const rows = await E(() => [...document.querySelectorAll('.jy-ms li')].slice(0, 4).map((l) => ({ ui: l.dataset.ui, act: l.classList.contains('act'), replay: !!l.querySelector('button'), t: l.innerText.replace(/\s+/g, ' ') }))); check('phone: the Journey: The Long Road as one, two files under it, one Replay', rows[0] && /The Long Road/.test(rows[0].t) && rows[0].replay && rows[1].act && rows[2].act && !rows[1].replay && !rows[2].replay, rows);
+  await E(() => document.querySelector('[data-ui="replay_big_big_test"]').scrollIntoView({ block: 'center' })); await P.shot('5_journey'); const was = await E(() => { const g = window.__preview.game._game; return { money: g.money, hero: g.heroes.active }; });
+  await P.tap('[data-ui="replay_big_big_test"]'); await P.stage('yard'); await P.title(2); await P.title(3); await P.stage('road'); await page.waitForSelector('.g-screen.on.pf-done [data-ui="card_continue"]'); await sleep(800); const c2 = await E(() => window.__preview.ui.profiles.card()); check('phone: Replay plays all acts and ends with one card', c2.ids.length === 2 && c2.max === 3, c2);
+  await P.tap('[data-ui="card_continue"]'); await P.until('the story again', () => { const u = window.__preview.ui; return u.mode() === 'play' && !window.__preview.game._game.runner.busy; }); await sleep(1200); const now = await E(() => { const g = window.__preview.game._game; return { money: g.money, hero: g.heroes.active }; }); check('phone: the story is as it was before the Replay', now.money === was.money && now.hero === was.hero, { was, now });
+  await P.ctx.close();
+}
+// the real pair, in Hindi, with a horse under him far from the next act's place
+async function pair() {
+  const P = await open('hi'), { E, page } = P; await P.load(); await P.play('ch01_teacher_in_the_river'); await P.until('the mission', () => window.__preview.game._game.runner.state === 'stage'); await P.shot('6_cut_rope_start');
+  await E(() => { const g = window.__preview.game._game; g.endCine(true); g.runner.dialogue.stopAll(); window.__preview.game.teleport('loc_arena', 1); }); await sleep(1500);
+  const up = await E(async () => { const g = window.__preview.game._game, k = g.c.heroControls.mount; if (!k.horse) await k.spawnHorse(); k.horse.pos.copy(g.state.pos); k.horse.yaw = g.state.yaw; k.mount(); return k.riding; }); check('the pair: he sits on a horse', up); await sleep(500);
+  await E(() => window.__preview.ui.profiles.finishMission()); await P.title(2); const w = await P.words(); check('the pair: "The Cut Rope", act 2, in Hindi', /कटी रस्सी/.test(w) && /अंक 2 \/ 2/.test(w) && /बाद में/.test(w), w); await page.screenshot({ path: path.join(OUT, '7_cut_rope_act2.png') });
+  await P.until('act 2 begins', () => { const g = window.__preview.game._game; return g.runner.ctx && g.runner.ctx.def.id === 'ch01_raising_the_arena' && !g.acts.flow; });
+  const s = await E(() => { const g = window.__preview.game._game, k = g.c.heroControls.mount, a = g.f0ToKm(g.heroF0()), l = g.location('loc_school_armoury'); return { riding: k.riding, far: Math.round(Math.hypot(a.x - l.x, a.y - l.y) * 1000), horse: k.horse ? Math.round(k.horse.pos.distanceTo(g.state.pos)) : null, hour: g.hour, dark: g.fadeEl.classList.contains('on') }; });
+  check('the pair: he stands on his feet at the armoury, his horse near him, in the morning', !s.riding && s.far <= 12 && s.horse !== null && s.horse <= 30 && s.hour >= 6 && s.hour <= 12 && !s.dark, s); await sleep(1500); await P.shot('8_cut_rope_begins');
+  await E(() => { window.__preview.game._game.runner.dialogue.stopAll(); return window.__preview.ui.profiles.finishMission(); }); await page.waitForSelector('.g-screen.on.pf-done [data-ui="card_continue"]'); await sleep(2600); const c = await E(() => ({ ...window.__preview.ui.profiles.card(), text: document.querySelector('.pfc').innerText.replace(/\s+/g, ' '), scroll: document.querySelector('.pfc').scrollHeight - document.querySelector('.pfc').clientHeight }));
+  check('the pair: one card, "The Cut Rope", with the medals of both files', /कटी रस्सी/.test(c.text) && c.ids.length === 2 && c.max >= 4, c); await P.shot('9_cut_rope_card'); await P.ctx.close();
+}
+for (const [n, f] of [['two', two], ['pair', pair]]) if (!process.env.PART || process.env.PART === n) try { await f(); } catch (e) { check(`${n}: the test ran to its end`, false, String((e && e.stack) || e).slice(0, 700)); }
+check('no page errors', !errs.length, errs.slice(0, 6)); await browser.close(); server.close(); finish();
