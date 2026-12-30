@@ -6,7 +6,7 @@
 A later --made wins over an earlier one (old recordings first, then the new).  Recordings of lines that are gone are left out.
 voice_out/site/assets/voice/...      as the page reads it (a build with everything inside, or a test, copies this in)
 voice_out/packs/rathayuga-voice_hi_1-<hash>.zip     what the phone downloads (ContentBridge.java)
-voice_out/voices.txt, voices.json    go into the APK (assets/voice/): which packs there are; made.json: for the next run
+voice_out/voices.txt, voices.json    go into the APK (assets/voice/voices.txt, assets/game/voice_parts.json): which packs there are; made.json: for the next run
 The zips are the same byte for byte from the same recordings, so a pack's name changes only when a line in it does."""
 import argparse, hashlib, json, os, re, shutil, sys, zipfile
 
@@ -47,7 +47,7 @@ def main():
         listed.append({'id': pid, 'lang': lang, 'index': index, 'bytes': len(b)}); txt.append(f'{pid}\t{len(b)}\t{h}\t{o.url_base}{name}'); print(f'{pid}: {len(L)} lines, {len(b) / 1e6:.1f} MB')
     for f, b in (('voices.json', json.dumps({'parts': listed}, separators=(',', ':'))), ('voices.txt', '\n'.join(txt) + '\n')):
         open(os.path.join(o.out, f), 'w').write(b)
-    shutil.copyfile(os.path.join(o.out, 'voices.json'), os.path.join(site, 'voices.json'))
+    os.makedirs(os.path.join(o.out, 'site/assets/game'), exist_ok=True); shutil.copyfile(os.path.join(o.out, 'voices.json'), os.path.join(o.out, 'site/assets/game/voice_parts.json'))
     json.dump(keep, open(os.path.join(o.out, 'made.json'), 'w'), separators=(',', ':'))
     print(f'{len(keep)} recordings, {sure / 3600:.2f} hours; {len(miss)} lines have none yet')
     for g in ('en', 'hi'): print(f'  {g}: {sum(p["bytes"] for p in listed if p["lang"] == g) / 1e6:.1f} MB, {sum(1 for l in miss if l["lang"] == g)} missing')

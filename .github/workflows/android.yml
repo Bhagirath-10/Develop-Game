@@ -104,6 +104,7 @@ jobs:
           V=res/site/assets/voice; rm -rf "$V"; mkdir -p "$V"; URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/voices"
           if curl -fsSL --retry 3 "$URL/voices.txt" -o "$V/voices.txt" && curl -fsSL --retry 3 "$URL/voices.json" -o "$V/voices.json"; then
             { echo '### Spoken lines (downloaded for the chosen language only)'; echo '```'; cut -f1,2 "$V/voices.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            test -d res/site/assets/game && mv "$V/voices.json" res/site/assets/game/voice_parts.json      # (the page's own list is empty: src/game/copy_data.mjs)
           else rm -rf "$V"; echo "::warning::no recordings on the release \"voices\" yet: the phone's own voice is used"; fi
       - name: Put the page into the app's assets
         run: |

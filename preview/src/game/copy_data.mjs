@@ -33,4 +33,6 @@ for (const [from, to] of copy) {
   for (const [list, fields] of LEFT_OUT[to] || LEFT_OUT[to.split('/')[0] + '/'] || []) for (const x of list ? d[list] || [] : [d]) for (const k of fields) delete x[k];
   fs.writeFileSync(dst, JSON.stringify(d)); n++;
 }
+// which recordings of the spoken lines there are (audio/spoken.js): none here; the APK's build puts the list of the release "voices" in its place
+fs.writeFileSync(path.join(OUT, 'voice_parts.json'), '{"parts":[]}');
 console.log(`game data: ${n} files -> ${path.relative(process.cwd(), OUT) || OUT}`);

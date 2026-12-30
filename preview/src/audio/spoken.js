@@ -26,11 +26,11 @@ export class Spoken {
   }
   // ---------------------------------------------------------------- set up (audio.js, main.js)
   attach(sound) { this.s = sound; }
-  // the table of voices and the list of recordings; both may be missing (then the text alone)
+  // the table of voices and the list of recordings (copy_data.mjs writes an empty one, android.yml puts the real one there); both may be missing (then the text alone)
   async load(base) {
     this.base = base;
     const get = (f) => fetch(base + f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [t, p] = await Promise.all([get('game/characters/voices.json'), get('voice/voices.json')]);
+    const [t, p] = await Promise.all([get('game/characters/voices.json'), get('game/voice_parts.json')]);
     this.table = t; this.parts = (p && p.parts) || null; this.choose();
   }
   // which language, on or off, how loud (ui.js: the settings)

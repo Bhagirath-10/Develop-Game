@@ -31,10 +31,10 @@ function wav(s) {          // syllables: a tone that swells five times a second
 }
 const asked = [];
 async function voices(page) {
-  await page.route('**/assets/voice/**', (r) => {
+  await page.route(/\/assets\/(voice\/|game\/voice_parts)/, (r) => {
     const f = new URL(r.request().url()).pathname; asked.push(f);
     if (REAL) { const p = path.join(REAL, f); return fs.existsSync(p) ? r.fulfill({ path: p }) : r.fulfill({ status: 404, body: '' }); }
-    if (f.endsWith('voices.json')) return r.fulfill({ json: { parts: [{ id: 'voice_en_1', lang: 'en', index: 'voice/en_1.json' }, { id: 'voice_hi_1', lang: 'hi', index: 'voice/hi_1.json' }] } });
+    if (f.endsWith('voice_parts.json')) return r.fulfill({ json: { parts: [{ id: 'voice_en_1', lang: 'en', index: 'voice/en_1.json' }, { id: 'voice_hi_1', lang: 'hi', index: 'voice/hi_1.json' }] } });
     const m = /\/(en|hi)_1\.json$/.exec(f); if (m) return r.fulfill({ json: { lines: Object.fromEntries(M1.filter((l) => l.lang === m[1]).map((l) => { const s = secsOf(l), all = l.say.reduce((q, t) => q + t.length, 0); let at = 0; return [l.key, [0, ...l.say.map((t) => { at += t.length; return Math.round((at / all) * s * 100); })]]; })) } });
     const l = byKey.get(path.basename(f, '.ogg')); return l && l !== GONE ? r.fulfill({ body: wav(secsOf(l)), contentType: 'audio/ogg' }) : r.fulfill({ status: 404, body: '' });
   });
@@ -43,6 +43,7 @@ async function voices(page) {
 const server = await serve(0), port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
+  { const p = (await (await fetch(`http://127.0.0.1:${port}/assets/game/voice_parts.json`)).json()).parts; check('without recordings the list is there and empty (no 404 on every start)', Array.isArray(p) && !p.length, p); }
   const page = await browser.newPage({ viewport: { width: 1100, height: 620 } }); page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => report.errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) report.errors.push(m.text()); });
