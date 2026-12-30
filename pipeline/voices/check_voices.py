@@ -41,6 +41,22 @@ def plain(s, lang):
     return re.sub(r'\s+', '', s)
 
 
+# the listening program knows 1600 languages and writes some Hindi with Gujarati, Urdu or Latin letters: the words are right, the
+# script is not.  Then the bare consonants are compared (all Indian scripts stand in the same order in Unicode)
+ROMAN = dict(zip('कखगघचछजझटठडढतथदधनणपफबभमयरलवशषसहञङ', 'k k g g c c j j t t d d t t d d n n p p b b m y r l w s s s h n n'.split()))
+URDU = dict(zip('بپتٹجچدڈرڑزسشصضفقکگلمنںوہھیےثحخذطظعغ', 'b p t t j c d d r r j s s s j p k k g l m n n w h  y y s h k j t j  g'.split(' ')))
+def bones(s):
+    s = unicodedata.normalize('NFD', s.lower())
+    s = ''.join(chr(0x900 + (ord(c) & 0x7f)) if 0x980 <= ord(c) < 0xd80 else c for c in s)
+    s = ''.join(ROMAN.get(c, URDU.get(c, c if ord(c) < 128 else 'c' if c == 'ć' else '')) for c in s)
+    for a, b in [('sh', 's'), ('ch', 'c'), ('th', 't'), ('dh', 'd'), ('bh', 'b'), ('kh', 'k'), ('gh', 'g'), ('ph', 'p'), ('f', 'p'), ('v', 'w'), ('x', 'ks'), ('z', 'j')]: s = s.replace(a, b)
+    return re.sub(r'(.)\1+', r'\1', re.sub(r'[^bcdgjklmnprstw]', '', s))
+def mark(said, got, lang):
+    r = lambda p, q: difflib.SequenceMatcher(None, p, q, autojunk=False).ratio()
+    m = r(plain(said, lang), plain(got, lang)); other = [c for c in got if c.isalpha() and not '\u0900' <= c <= '\u097f']
+    return max(m, r(bones(said), bones(got)) - 0.05) if lang == 'hi' and len(other) > len(got) * 0.12 else m
+
+
 def sound(x, sr, phones, pace=1.0):
     """What is wrong with the sound itself, as short words; and its numbers."""
     bad = []; s = len(x) / sr; w = max(1, sr // 50); e = np.sqrt(np.convolve(x * x, np.ones(w) / w, 'same')); on = e > 0.006
@@ -63,8 +79,8 @@ def main():
         l = lines[k]; x, sr = sf.read(os.path.join(o.made, m['lang'], k + '.ogg'), dtype='float32'); bad, n = sound(x, sr, m['n'])
         if m['t'] != sorted(m['t']) or len(m['t']) != len(l['say']) + 1: bad.append('the page marks')
         if ears and i % o.every == 0 and not (o.minutes and time.time() - t0 > o.minutes * 60):
-            said = ' '.join(p for p in l['say'] if p); got = ears.hear(x, sr, l['lang']); p, q = plain(said, l['lang']), plain(got, l['lang'])
-            n['mark'] = round(difflib.SequenceMatcher(None, p, q, autojunk=False).ratio(), 2); n['heard'] = got; heard += 1
+            said = ' '.join(p for p in l['say'] if p); got = ears.hear(x, sr, l['lang']); p = plain(said, l['lang'])
+            n['mark'] = round(mark(said, got, l['lang']), 2); n['heard'] = got; heard += 1
             if n['mark'] < (LOW[l['lang']] if len(p) > 12 else 0.45): bad.append(f'heard: {got}')
         out[k] = {**n, 'who': l['who'], 'voice': l['voice'], 'lang': l['lang'], 'text': l['text'], 'bad': bad}
     with open(o.out, 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, indent=0)

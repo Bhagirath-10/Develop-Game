@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { lineKey, saidSeconds, spokenPages, spokenText, voiceOf } from './spoken_key.js';
 
 const GAP_S = 0.35;                       // a breath between two lines
-const LOAD_S = 1.2;                       // a file that takes longer than this is late: the line is shown without it
+const LOAD_S = 1.2;                       // so much longer the line stands for a file that is still being read: later than that the talk goes on without it
 const JAW = 0.16;                         // how far the mouth opens at a loud sound (radians)
 const KEEP = 24;                          // so many decoded recordings are kept (a line of 5 s is about 1 MB)
 const _v = new THREE.Vector3();
@@ -40,13 +40,14 @@ export class Spoken {
     if (lang) this.lang = lang === 'hi' ? 'hi' : 'en';
     if (on !== undefined) this.on = !!on;
     if (!this.on) this.stop();
-    if (was !== `${this.lang} ${this.on}` || !this.told) this.choose();
+    const news = lang && !this.told; if (lang) this.told = true;
+    if (was !== `${this.lang} ${this.on}` || news) this.choose();
   }
   // the app is told which language's recordings to fetch (none when the voices are off), and what is here is read
   choose() {
     this.index = new Map(); this.have = new Set(); clearTimeout(this.timer);
     const C = typeof window !== 'undefined' && window.RathayugaContent;
-    if (C && typeof C.voices === 'function') { try { C.voices(this.on ? this.lang : ''); this.told = true; } catch { /* an older app */ } }
+    if (this.told && C && typeof C.voices === 'function') { try { C.voices(this.on ? this.lang : ''); } catch { /* an older app */ } }
     if (this.on) this.look();
   }
   // the lists of the parts that are in; again every few seconds while some are still to come
@@ -132,7 +133,7 @@ export class Spoken {
   ahead(list) { if (!this.can()) return; for (const [who, text] of list) { const p = this.part(who, text); if (p && p.key) this.buffer(p.key); } }
 
   play(w, b, from) {
-    const s = this.s, ctx = s.ctx, now = performance.now(); if (now > w.until) { this.n.late++; w.speaking = false; return; }
+    const s = this.s, ctx = s.ctx, now = performance.now(); if (now > w.until) this.n.late++;          // (still on the screen: said all the same)
     const pos = this.place(w), src = ctx.createBufferSource(); src.buffer = b;
     if (!this.bus) { this.bus = ctx.createGain(); this.bus.connect(s.master); this.level(true); }
     const g = ctx.createGain(); src.connect(g);
@@ -183,7 +184,7 @@ export class Spoken {
         if (w.held != null) { const at = w.held; w.held = null; this.play(w, w.b, Math.min(at, w.to - 0.05)); }
       }
     }
-    if (w && w.speaking) {
+    if (w && w.speaking && !frozen) {
       if (w.pan) { const p = this.place(w); if (p) this.put(w.pan, p, 0.05); }
       if (w.how === 'phone' && performance.now() - w.asked > 700 && performance.now() - (w.polled || 0) > 200) {
         w.polled = performance.now(); try { if (!JSON.parse(window.RathayugaVoice.state()).speaking) w.speaking = false; } catch { w.speaking = false; }

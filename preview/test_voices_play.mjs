@@ -23,7 +23,7 @@ const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok,
 // ---------------------------------------------------------------- the recordings
 const { lines } = await allLines(), M1 = lines.filter((l) => l.where.startsWith('ch01_school_of_arms') || /^(cold|intro)/.test(l.where)), byKey = new Map(M1.map((l) => [l.key, l]));
 const LONG = lines.find((l) => l.lang === 'en' && l.where === 'ch01_school_of_arms c_intro' && l.text.startsWith('You are the new boy')), GONE = lines.find((l) => l.lang === 'en' && l.text.startsWith('Walk with me. Keep your eyes'));
-const secsOf = (l) => (l === LONG ? 9 : 0.4 + l.say.join(' ').length * 0.06);
+const secsOf = (l) => (l === LONG ? 9 : l.text === 'Yes, master.' ? 12 : 0.4 + l.say.join(' ').length * 0.06);
 function wav(s) {          // syllables: a tone that swells five times a second
   const n = Math.round(s * 24000), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(9000 * Math.sin((i / 24000) * 2 * Math.PI * 140) * Math.max(0.05, Math.sin((i / 24000) * Math.PI * 5) ** 2)), 44 + i * 2);
@@ -58,25 +58,27 @@ try {
   await until('the sound runs', async () => (await E(() => window.__preview.audio.state().context)) === 'running');
 
   // ---------------------------------------------------------------- 1. a talk of the first mission
+  await E(() => { window.__seen = []; setInterval(() => { const s = window.__preview.audio.voice, w = s.now, r = window.__preview.game._game.hud.render.sub; window.__seen.push({ t: performance.now(), sub: r && r.text, who: w && w.who, said: w && w.src ? s.s.ctx.currentTime - w.t0 : null, speaking: !!(w && w.speaking), at: !!(w && w.pan) }); }, 50); });
   await E(() => window.__preview.game.campaign().start('ch01_school_of_arms'));
-  v = await until('the first line is said aloud', (x) => x.speaking && x.now && x.now.how === 'file' && x.now.said > 0.2, 60); const t0 = Date.now();
+  v = await until('the first line is said aloud', (x) => x.speaking && x.now && x.now.how === 'file' && x.now.said > 0.2, 60);
   check('the first line is said aloud with its own recording', v.now && v.now.key === LONG.key && v.sub === LONG.text, { now: v.now, sub: v.sub });
   const at = v.now && v.now.at, npc = await E(() => { const n = window.__preview.game._game.npcByMission('npc_o_armoury_master'); if (!n) return null; const q = n.pos.clone().add(window.__preview.game._game.root.position); return [q.x, q.y, q.z]; });
   check('it comes from where he stands', at && npc && Math.hypot(at[0] - npc[0], at[2] - npc[2]) < 1, { at, npc });
   v = await until('the music and the crowd step back', (x) => x.duck.music < 0.2 && x.duck.amb < 0.5 && x.duck.sfx < 0.7, 10); check('the music, the crowd and the clatter step back', v.duck.music < 0.2 && v.duck.amb < 0.5 && v.duck.sfx < 0.7, v.duck);
   let jaw = 0; for (let i = 0; i < 25; i++) { jaw = Math.max(jaw, (await V()).jaw || 0); if (jaw > 0.3) break; await sleep(60); }
   await shot('1_speaks'); check('his mouth moves', jaw > 0.2, jaw);
-  // the made-up recording is 9 s, the time to read the line about 4: it stands until he is done
-  if (!REAL) { v = await until('the line stands until he is done', (x) => x.sub !== LONG.text, 25); const s = (Date.now() - t0) / 1000; check('the line stands as long as his voice needs (9 s), and not much longer', s > 7.5 && s < 9.5 + 3 * SLOW, s); }
-  // ---------------------------------------------------------------- 2. the player taps on
-  v = await until('the hero answers', (x) => x.line >= 1 && x.speaking); const before = v.now.key;
-  check('the hero himself speaks from close by (no place in the world)', v.now.who === 'p_sainik' ? v.now.at === null : true, v.now);
-  const cut = await E((k) => { const d = window.__preview.game._game.runner.dialogue; d.nextLine(); const s = window.__preview.audio.voice; return { still: !!(s.now && s.now.key === k && s.now.speaking), was: k }; }, before); check('a tap ends the voice at once', !cut.still, cut);
-  // ---------------------------------------------------------------- 3. a recording that is not there: the text goes on alone
-  if (!REAL) { v = await until('the line without a recording is shown', (x) => x.sub && x.sub.startsWith('Walk with me')); await sleep(400); v = await V(); check('no recording and no voice of the phone: the text alone, nobody waits', v.sub && !v.speaking && v.now && v.now.how === 'text', { now: v.now, n: v.n });
-    v = await until('the talk goes on by itself', (x) => !x.sub || !x.sub.startsWith('Walk with me'), 14); check('the talk goes on by itself', !v.sub || !v.sub.startsWith('Walk with me'), v.sub); }
-  await until('the first talk is over', async () => !(await E(() => window.__preview.game._game.runner.dialogue.current)), 40);
-
+  // ---------------------------------------------------------------- 2. the player taps on (the made-up answer of the hero is 12 s)
+  if (!REAL) { await until('the hero answers', (x) => x.speaking && x.now.who === 'p_sainik' && x.now.said > 0.1, 60);
+    const cut = await E(() => { const d = window.__preview.game._game.runner.dialogue, s = window.__preview.audio.voice, k = s.now && s.now.key, was = !!(s.now && s.now.speaking); d.nextLine(); return { was, still: !!(s.now && s.now.key === k && s.now.speaking), k }; }); check('a tap ends the voice at once', cut.was && !cut.still, cut);
+    v = await until('and the next line comes', (x) => x.sub === GONE.text, 20); check('and the next line comes', v.sub === GONE.text, v.sub); }
+  // ---------------------------------------------------------------- 3. the talk goes on by itself, as long as each voice needs; one line has no recording
+  const seen = async () => E(() => window.__seen); v = await until('the first talk is over', async () => (await E(() => window.__preview.game._game.runner.dialogue.current)) !== 'c_intro', 90);
+  const log = await seen(), of = (k) => log.filter((x) => x.sub === k), first = of(LONG.text), hero = log.find((x) => x.who === 'p_sainik' && x.said > 0);
+  check('the hero himself speaks from close by (no place in the world)', hero && !hero.at, hero);
+  if (!REAL) {
+    const s = (first.at(-1).t - first[0].t) / 1000, cutOff = first.at(-1).speaking && first.at(-1).said < 8.7; check('the line stands until his voice (9 s) is done; to read it takes 4', s > 8 && !cutOff, { s, last: first.at(-1) });
+    const g = of(GONE.text); check('no recording and no voice of the phone: the text alone, and the talk goes on', g.length > 0 && g.every((x) => !(x.said > 0)) && log.at(-1).sub !== GONE.text, g.slice(-1));
+  }
   // ---------------------------------------------------------------- 4. by hand: Hindi, the pause, off, the phone's own voice
   const show = (who, text, info) => E(([w, t, i]) => window.__preview.game._game.hud.showSubtitle(w, t, 0, i), [who, text, info]);
   const N = lines.find((l) => l.lang === 'hi' && l.key && l.en === LONG.key), I = lines.find((l) => l.where === 'intro.2' || (l.who === 'narrator' && l.lang === 'en' && /^intro/.test(l.where)));

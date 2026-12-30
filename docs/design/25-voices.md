@@ -60,7 +60,7 @@ says "Dhritarashtra" as Hindi says धृतराष्ट्र. `preview/test
 - What is in brackets, "(from the river steps)", is never read out.
 - One voice at a time: a line over somebody's head in the street is silent while a talk goes on.
 - Settings > Sound: "Voices" on or off, "Voice volume".
-- Nothing waits for a file: one that is not in within 1.2 seconds is skipped.
+- Nothing waits for a file: a line stands at most 1.2 seconds longer for one that is still being read, then the talk goes on.
 - Letters, hints, menus and toasts are not read out. Lines with a blank ("The {place}: 40 paces north") have no recording: the phone's own
   voice says them.
 
