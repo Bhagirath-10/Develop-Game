@@ -8,7 +8,7 @@
 //   battery  Settings Graphics = Battery: 30 fps cap, a smaller drawing, fewer draws and triangles, less JS a frame
 //            than Auto at step 0 (the same spot and view)
 //   lite     ?step=2 (a 3 GB phone): draws, triangles, textures and texture memory clearly below the phone tier's step 0
-//   desktop  the Graphics row in the pause Settings (Auto / High / Balanced / Battery (30 fps)) works on the desktop
+//   desktop  the Graphics row in the pause Settings (Auto / Clear picture / Smooth play / Save battery) works on the desktop
 //            tiers, and the desktop picture at Auto is drawn as before (a picture to look at; DESKTOP_BASE_SITE=<a
 //            build of dev> also compares it with the page before)
 //   node preview/test_thermal.mjs           (after: npm run build)
@@ -324,11 +324,11 @@ if (part('desktop')) {
     if (x.mode === 'battery') { await sleep(1500); await page.screenshot({ path: path.join(OUT, 'desktop_settings_battery.png') }); report.shots.push('out/thermal/desktop_settings_battery.png'); }
   }
   report.desktop_modes = { seen, tiers };
-  check('the Graphics row: Auto -> High -> Balanced -> Battery (30 fps) -> Auto', seen.join('|') === 'Auto|High|Balanced|Battery (30 fps)|Auto', seen);
+  check('the Graphics row: Auto -> Clear picture -> Smooth play -> Save battery -> Auto', seen.join('|') === 'Auto|Clear picture|Smooth play|Save battery|Auto', seen);
   check('desktop: High = high tier, Balanced = medium, Battery = low with the overlay at 30 fps, Auto = the low tier of the URL again',
     tiers[0].tier === 'high' && tiers[1].tier === 'medium' && tiers[2].tier === 'low' && tiers[2].battery && tiers[2].cap === 30 && tiers[3].tier === 'low' && !tiers[3].battery && tiers[3].mode === 'auto', tiers);
   const note = await E(() => { const r = document.querySelector('[data-ui="set_quality"]'); r.focus(); r.dispatchEvent(new Event('focus')); return document.querySelector('.set-note').textContent; });
-  check('the row\'s quiet note says what is on now', /now: (Low|High|Balanced|Battery)/.test(note), note);
+  check('the row\'s quiet note says what is on now', /now: (Low|High|Balanced|Save battery)/.test(note), note);
   await page.keyboard.press('Escape'); await sleep(400); await page.keyboard.press('Escape'); await sleep(600);
   await E(() => window.__preview.ui.skipToPlay());
   check('no page error (desktop low)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));

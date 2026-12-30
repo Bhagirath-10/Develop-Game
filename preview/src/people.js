@@ -19,7 +19,7 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { plain } from './render/plain.js';
 import { joinParts, wireJoined } from './render/joined.js';
-import { RQ } from './render/quality.js';
+import { RQ, cutout } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
 
@@ -110,7 +110,7 @@ function paint(root, colours) {
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0); h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = cutout(toCloth(m, 0)); if (RQ.a2c && !h.transparent) h.alphaToCoverage = true; h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;

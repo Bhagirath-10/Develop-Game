@@ -8,6 +8,7 @@
 // a lens all of them stand: its eye may be far from the hero.  And a kind of which no copy is in the picture is not drawn.
 import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
+import { cutout } from './render/quality.js';
 import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
@@ -47,7 +48,7 @@ export class NearProps {
         if (!o.isMesh) return;
         const m = o.material;
         if (/^stall_|^cloth_line/.test(id)) sightCut(m);           // the follow camera sees through a stall's awning (render/sightcut.js)
-        for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4;
+        cutout(m); for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4;
         const im = new THREE.InstancedMesh(o.geometry, m, CAP);
         // the bounds are made again with every update(), so a model whose copies are all behind the camera is not drawn
         im.count = 0; im.frustumCulled = true; im.receiveShadow = true; im.castShadow = this.shadows && n === 0;

@@ -379,7 +379,6 @@ class Ui {
 
   // ---------------------------------------------------------------- settings
   settingRows() {
-    const q = this.c.quality();
     return [
       ['group', 's_group_lang'],
       ['language', 'choice', [['en', null, 'English'], ['hi', null, 'हिन्दी']]],
@@ -388,7 +387,7 @@ class Ui {
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
-      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
+      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_clear'], ['balanced', 's_smooth'], ['battery', 's_battery']], (v) => this.pictureNow(v)],
       ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], (v) => 'hm_note_' + v],
       ['guidance', 'choice', [['path', 'gd_path'], ['wind', 'gd_wind'], ['clues', 'gd_clues']], 'gd_note'],      // the way shown (guidance.js)
       ['hud_scale', 'slider', 75, 150, 5, '%'],
@@ -500,7 +499,12 @@ class Ui {
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
-  // Graphics: Auto / High / Balanced / Battery (30 fps) (main.js setQualityMode; doc 18 MO3)
+  // what the choice does, and what is drawn now: on a phone the points across and down (the owner reads them to us), on a computer the tier
+  pictureNow(v) {
+    const q = this.c.quality(), b = q.buffer || [0, 0], now = q.wide ? `${b[0] >= 1880 ? 'Full HD · ' : ''}${b[0]} × ${b[1]}` : this.t('s_' + (q.label || q.tier));
+    return `${this.t('s_q_' + v)} ${this.t('s_quality_now')}: ${now}${q.warm ? ' · ' + this.t('s_warm') : ''}`;
+  }
+  // Graphics: Auto / Clear picture / Smooth play / Save battery, saved as auto, high, balanced, battery (main.js setQualityMode; doc 18 MO3)
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
