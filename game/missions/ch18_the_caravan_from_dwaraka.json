@@ -249,8 +249,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.city",
-            "en": "Ride into the silent city to the house of Krishna's father.",
-            "hi": "शांत नगर में कृष्ण के पिता के घर तक चलो।"
+            "en": "Ride to the house of Krishna's father.",
+            "hi": "कृष्ण के पिता के घर जाओ।"
           },
           "location": "loc_krishna_house_dwaraka",
           "radius_m": 15,
@@ -276,8 +276,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.gather",
-            "en": "We leave in seven days. Go through the assembly and tell the families to load their carts (6).",
-            "hi": "हम सात दिन में निकलेंगे। सभा में जाओ और परिवारों से गाड़ियाँ लादने को कहो (6)।"
+            "en": "Tell the families to load their carts (6).",
+            "hi": "परिवारों से गाड़ियाँ लादने को कहो (6)।"
           },
           "target": "npc_a_widow",
           "count": 6,
@@ -325,8 +325,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.rear",
-            "en": "Hold the rear of the column at the sea gate while the carts go out.",
-            "hi": "जब गाड़ियाँ निकलें, सागर-द्वार पर पंक्ति का पिछला भाग थामो।"
+            "en": "Guard the carts at the sea gate.",
+            "hi": "समुद्र-द्वार पर गाड़ियों की रक्षा करो।"
           },
           "location": "loc_dwaraka_sea_gate",
           "radius_m": 30,
@@ -341,8 +341,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.vasanti_houses",
-            "en": "Lead the last women and children out before the tide.",
-            "hi": "ज्वार से पहले अंतिम स्त्रियों और बच्चों को बाहर ले जाओ।"
+            "en": "Lead the last families out. The sea is rising!",
+            "hi": "आख़िरी परिवारों को बाहर ले जाओ। समुद्र चढ़ रहा है!"
           },
           "target": "npc_a_child",
           "count": 8,
@@ -483,8 +483,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.camp",
-            "en": "Weeks later. Make camp in the land of the five rivers.",
-            "hi": "सप्ताहों बाद। पाँच नदियों की भूमि में पड़ाव डालो।"
+            "en": "Go to the camp place. Weeks have passed.",
+            "hi": "पड़ाव की जगह जाओ। कई हफ़्ते बीत गए।"
           },
           "location": "loc_west_road_five_rivers",
           "radius_m": 40,
@@ -527,8 +527,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.decide",
-            "en": "A cart is being driven off with women in it.",
-            "hi": "स्त्रियों से भरी एक गाड़ी हाँकी जा रही है।"
+            "en": "Robbers take a cart with women. Choose.",
+            "hi": "लुटेरे स्त्रियों की गाड़ी ले जा रहे हैं। चुनो।"
           },
           "params": {
             "conversation": "c_chase",
@@ -541,7 +541,7 @@
           "hud": {
             "key": "m.ch18_the_caravan_from_dwaraka.o.leader",
             "en": "Optional: unhorse the Abhira leader.",
-            "hi": "वैकल्पिक: आभीर सरदार को गिराओ।"
+            "hi": "चाहो तो: आभीर सरदार को गिराओ।"
           },
           "target": "obj_abhira_leader",
           "count": 1,

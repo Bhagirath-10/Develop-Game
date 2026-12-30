@@ -420,8 +420,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.cut_horse",
-            "en": "Cut the near horse out of the broken yoke.",
-            "hi": "टूटे जुए से पास वाले घोड़े को काटकर अलग करो।"
+            "en": "Cut the horse free from the broken chariot.",
+            "hi": "टूटे रथ से घोड़े को छुड़ाओ।"
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
@@ -470,8 +470,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.outride",
-            "en": "Two hill riders are after you. Outride them.",
-            "hi": "दो पहाड़ी सवार पीछे हैं। उनसे आगे निकलो।"
+            "en": "Two riders chase you. Ride away from them.",
+            "hi": "दो सवार पीछे हैं। उनसे दूर निकलो।"
           },
           "params": { "until_down": "pursuers", "seconds": 30 }
         }

@@ -105,6 +105,17 @@ export function evalCond(cond, ctx) {
   return fn(cond, ctx);
 }
 
+// "if" on an action or a goal (doc 26 N4): what he did before changes what stands on the field.  A goal whose condition is false is left out:
+// the stage is played as if the file had never named it.  begun: its on_enter has run, and what was left out there is known
+export function playedStage(s, c, begun) {
+  const goals = s.objectives || [], acts = s.on_enter || []; if (!goals.some((o) => o.if) && !acts.some((a) => a.if)) return s;
+  for (const o of goals) if (o.if) { if (evalCond(o.if, c)) c.leftOut.delete(o.id); else c.leftOut.add(o.id); }
+  return { ...s, objectives: goals.filter((o) => !c.leftOut.has(o.id)), on_enter: acts.filter((a) => !a.if || (begun ? !c.leftActs.has(a) : evalCond(a.if, c))) };
+}
+
+// the goals of a stage without those left out (c: the run; a test's stand-in has none to leave out)
+export const goalsOf = (c, st) => (st ? (c && c.goalsOf ? c.goalsOf(st) : st.objectives || []) : []);
+
 // ---------------------------------------------------------------- mission log (passed, fails, unlocks)
 export class MissionLog {
   constructor() { this.passed = new Map(); this.fails = new Map(); this.unlocks = new Set(); }
@@ -127,10 +138,16 @@ export class MissionCtx {
     this.elapsed = 0; this.cleanup = []; this.past = []; this.restored = false;          // (past: the first selves of people made again, comings.js)
     this.blips = new Set();
     this.flagOriginals = new Map(); this.journal = []; this.warned = new Set();
-    this.locCache = new Map();
+    this.locCache = new Map(); this.leftOut = new Set(); this.leftActs = new Set(); this.looked = new Set();
     this.crew = new Map(); this.playerVehicle = runner && runner.vehicle ? runner.vehicle : null;
   }
-  get stage() { return this.def.stages.find((s) => s.id === this.stageId) || null; }
+  // the stage that runs, without what its "if" leaves out (playedStage): which goals these are is decided as the stage is entered, and
+  // once more as its goals begin (on_enter may set what they ask for); then it stays, no goal goes away under his hands
+  get stage() { if (this.stageId !== this._stageId) this.decideStage(false); return this._stage; }
+  decideStage(begun) { this._stageId = this.stageId; const s = this.def.stages.find((x) => x.id === this.stageId) || null; this._stage = s && playedStage(s, this, begun); }
+  // the goals of any stage of the mission as he played them, or would play them now
+  goalsOf(s) { return !s ? [] : s.id === this.stageId ? (this.stage && this.stage.objectives) || [] : (s.objectives || []).filter((o) => !o.if || this.doneObjectives.has(o.id) || (!this.leftOut.has(o.id) && evalCond(o.if, this))); }
+  over(id) { return this.doneObjectives.has(id) || this.leftOut.has(id); }          // done, or left out: nobody waits for it
   get progress() { return this.hub.progress; }
   get heroId() { return this.hub.world.heroId; }
   info(m) { this.hub.log && this.hub.log(`[mission ${this.def.id}] ${m}`); }
@@ -337,12 +354,16 @@ export const ACTIONS = {
     c.setAir(airOf(a.value)); return DONE;
   },
   open_area: (a, c) => { unlock('area:' + a.id, c); return DONE; },
+  // the music and the camera (doc 26 N2 and N6: mission_cues.js; a page without them, the tests without a browser, leaves them out)
+  set_music: (a, c) => { if (c.hub.cues) c.hub.cues.music(a.value, a.sting, a.seconds); return DONE; },
+  look: (a, c) => { if (c.looked.has(a) || !c.hub.cues) return DONE; c.looked.add(a); return c.hub.cues.look(a, c) || DONE; },          // (once in a run of the mission: not again at every Retry)
   lock_area: (a, c) => { c.warnOnce('lock_area: not yet'); return DONE; },
   unlock_mission: (a, c) => { unlock('mission:' + a.mission, c); return DONE; },
 };
 export function runAction(a, c) {
   const fn = a && ACTIONS[a.do];
   if (!fn) { c.warnOnce(`unknown action '${a && a.do}'`); return DONE; }
+  if (a.if) { if (!evalCond(a.if, c)) { c.leftActs.add(a); return DONE; } c.leftActs.delete(a); }
   return fn(a, c) || DONE;
 }
 export function spawn(a, c) {
@@ -410,7 +431,7 @@ const openGoal = (c) => c.stage && (c.stage.objectives || []).find((o) => !o.opt
 const follows = (e, sp, c) => (e && (e.lastTaskAction || e.spawnAction).task === 'follow_player') || (c.stage.on_enter || []).some((a) => a.do === 'set_npc_task' && a.task === 'follow_player' && (a.id === sp || (e && a.id === e.localId)));
 const rides = (e, sp, c) => (c.stage.objectives || []).some((o) => [P(o, 'passenger')].flat().some((p) => p && (p === sp || (e && p === e.localId))));
 // one whom the same list of actions brings after the talk (the doorkeeper of the west gate)
-function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 'spawn_npc' && x.npc === sp && x.location), pos = a && c.resolveLocation(a.location); return pos ? { id: null, pos, d: flatM(c.playerPosition(), pos) } : null; }
+function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 'spawn_npc' && x.npc === sp && x.location && (!x.if || evalCond(x.if, c))), pos = a && c.resolveLocation(a.location); return pos ? { id: null, pos, d: flatM(c.playerPosition(), pos) } : null; }
 // from which line on the talk belongs to the goal, or -1: to nobody there (then it plays at once, as ever)
 function waitsAtGoal(conv, c) {
   const o = openGoal(c); if (!o || conv.kind !== 'scripted' || (c.stage.objectives || []).some((x) => isTalkOf(x, conv.id))) return -1;
@@ -708,7 +729,7 @@ class Wait extends Objective {
   // says he did not (set before: nothing to keep any more), it is lost then.  They were ticked off as the drive began
   check() {
     const lf = P(this.def, 'lost_if_flag'); if (lf && isTruthy(this.ctx.getFlag(lf))) { this.fail(); return; }
-    const uo = P(this.def, 'until_objective'); if (uo && !this.ctx.doneObjectives.has(uo)) return;
+    const uo = P(this.def, 'until_objective'); if (uo && !this.ctx.over(uo)) return;
     const need = this.durationS;
     if (need > 0 && this.counted < need) return;
     const t = P(this.def, 'until_timer'); if (t && !this.ctx.timerExpired(t)) return;
@@ -777,7 +798,7 @@ class Defend extends Objective {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
     const timeOver = need > 0 && this.held >= need;
-    const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
+    const named = P(this.def, 'until_objective'), uo = named && c.leftOut.has(named) ? undefined : named, u = P(this.def, 'until');          // (left out by its "if": the time alone counts)
     const fought = uo && c.doneObjectives.has(uo); if (fought && this.talkTo == null) this.talkTo = this.elapsed + END_TALK_S;
     const untilMet = (fought && (this.elapsed >= this.talkTo || !stageTalks(c))) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
     if (timeOver || untilMet || beaten(this) || (need <= 0 && uo == null && u == null)) this.met();
@@ -1032,7 +1053,7 @@ class Tracker {
       this.active.push(new T(def, ctx));
     }
     // params.after (the id of an objective of this stage): it begins only when that one is done (the others begin together)
-    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !ctx.doneObjectives.has(P(o.def, 'after'))) o.state = 'waiting';
+    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !ctx.over(P(o.def, 'after'))) o.state = 'waiting';
     for (const o of this.active) if (o.state !== 'waiting') this.begin(o);
     this.updateHud();
   }
@@ -1043,7 +1064,7 @@ class Tracker {
       o.begin();
   }
   tick(dt) {
-    for (const o of this.active) { if (o.state === 'waiting' && this.ctx.doneObjectives.has(P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
+    for (const o of this.active) { if (o.state === 'waiting' && this.ctx.over(P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
     this.updateHud();
   }
   get complete() {
@@ -1089,6 +1110,8 @@ class Tracker {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
     // (a chase: whom he is after; one named in params.chase, for the target may be his own chariot: "5 m" to go all the way)
     const run = P(o.def, 'chase'), chase = isChase(o.def) && (typeof run === 'string' && this.ctx.positionOf(run) ? run : o.def.target), pos = this.ctx.resolveLocation(o.placeId);
+    // (one to follow: the mark and the metres are his, for the player walks behind him: "Follow the princes to the meadow. 2029 m")
+    const lead = !chase && o.def.type === 'follow' && pos && this.ctx.positionOf(o.def.target); if (lead) return { pos: lead, kind: 'objective', radius: 2, follow: o.def.target };
     return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: chase } : { location: o.placeId }) };
   }
   // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
@@ -1229,6 +1252,12 @@ export class DialoguePlayer {
     e.since = e.since || performance.now(); if (performance.now() - e.since > 15000) return false;
     const first = e.conv.lines[0]; return e.conv.lines.map((l) => { const id = l.speaker === 'narrator' ? l.view : l.speaker; return id && id !== 'hero' && !there(id, l === first ? e.since : -1); }).includes(true);          // (since when: his whole body is asked for with him, and waited for if he speaks first)  // (whom the storyteller tells of, too)
   }
+  // PREVIEW: who has a question for him walks up to him first (comes_up.js); he waits for nobody who stands near or cannot come
+  walksUp() {
+    const e = this.queue[0], N = this.hub.npcs; if (!N || !N.comesUp || e.from || e.conv.kind === 'cutscene' || !(e.conv.choices || []).length) return false;
+    const l = e.conv.lines[0], sp = l && l.speaker; if (!l || nobody(sp) || sp === 'hero' || sp === e.ctx.heroId) return false;
+    const n = e.ctx.nearest(sp, true); return !!n && N.comesUp(n.id);
+  }
   // the scene began without a body that took longer than that: the line before his stays until he is there, 6 s more at most
   waitsForBody() {
     const c = this.cur, l = c.conv.kind === 'cutscene' && c.conv.lines[this.line + 1], sp = l && l.speaker, there = this.hub.npcs && this.hub.npcs.bodyThere;
@@ -1237,7 +1266,7 @@ export class DialoguePlayer {
     return performance.now() - c.bodySince < 6000;
   }
   startNext() {
-    if (!this.queue.length || this.waits()) return;
+    if (!this.queue.length || this.waits() || this.walksUp()) return;
     this.unpause();
     this.cur = this.queue.shift(); this.line = this.cur.from || 0; this.waitingChoice = false; this.lineLeft = 0;
     this.hub.bus.emit('DialogueStarted', { conversation: this.cur.conv.id, kind: this.cur.conv.kind });
@@ -1327,7 +1356,7 @@ export class MissionRunner {
   enterStage(stageId) {
     const ctx = this.ctx; const stage = ctx.def.stages.find((s) => s.id === stageId);
     if (!stage) { this.failMission('bad_stage', 'Mission error: no stage ' + stageId, false); return; }
-    this.state = 'stage'; ctx.stageId = stageId; ctx.stagesReached.add(stageId);
+    this.state = 'stage'; ctx.stageId = stageId; ctx.decideStage(false); ctx.stagesReached.add(stageId);
     this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false; this.ending = null;          // (what was kept for a goal goes with its stage)
     if (stage.checkpoint || ctx.checkpointStage == null) {
       ctx.checkpointStage = stageId;            // the first stage is always a retry point
@@ -1346,7 +1375,7 @@ export class MissionRunner {
     if (this.ending || (this.barsOn && this.barsOn())) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
-  beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }
+  beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.ctx.decideStage(true); this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
     let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
@@ -1422,7 +1451,7 @@ export class MissionRunner {
   // global: never skipped (somebody he must protect or must not strike, the disguise, leaving); not his own death
   failMission(failId, reason, global) {
     const ctx = this.ctx; if (this.ending) return;          // (he has done it all: the last scene plays)
-    this.state = 'failed'; this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
+    this.state = 'failed'; this.cuesBack(); this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
     this.hub.hud.showWarning(null);
     const cpStage = ctx.checkpointStage ?? ctx.def.start_stage;
     const fails = this.log.addFail(ctx.def.id, cpStage);
@@ -1457,9 +1486,11 @@ export class MissionRunner {
     this.beginExit(); if (this.queue.idle && !this.lastScene(0)) this.goNext();
     return true;
   }
+  // the mood of the music and the camera are the player's again: at the end, a fail, a retry, a skip, and when a save is loaded
+  cuesBack() { if (this.hub.cues) this.hub.cues.off(); }
   quit() { if (!this.ctx || (this.state !== 'failed' && this.state !== 'stage')) return false; this.endMission(false); return true; }
   restoreTo(cp) {
-    const ctx = this.ctx;
+    const ctx = this.ctx; this.cuesBack();
     this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     for (const e of [...ctx.cleanup, ...ctx.past]) despawnEntity(e, this.hub);
     ctx.cleanup = []; ctx.past = []; ctx.restored = true;
@@ -1497,7 +1528,7 @@ export class MissionRunner {
   }
   endMission(passed) {
     const ctx = this.ctx;
-    this.state = 'cleanup'; this.ending = null; this.tracker.stop();
+    this.state = 'cleanup'; this.cuesBack(); this.ending = null; this.tracker.stop();
     if (!passed) this.dialogue.stopAll();
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
