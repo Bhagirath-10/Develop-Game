@@ -101,8 +101,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_re_loose_horse.o.calm",
-            "en": "Get hold of her halter and calm her.",
-            "hi": "उसकी लगाम पकड़कर उसे शांत करो।"
+            "en": "Hold the horse and calm her.",
+            "hi": "घोड़ी को पकड़ो और शांत करो।"
           },
           "target": "npc_x_bay_mare",
           "minigame": "wrestling",

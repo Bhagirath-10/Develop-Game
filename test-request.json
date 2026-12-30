@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "arena_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2700",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "arena_b",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:0",
+    "WAY": "b",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2700"
+   }
+  },
+  {
+   "name": "arena_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:2",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "first_hour",
+   "file": "test_first_hour.mjs",
+   "env": {}
+  }
+ ]
+}
