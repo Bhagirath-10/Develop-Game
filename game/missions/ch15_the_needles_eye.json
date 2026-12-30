@@ -277,7 +277,7 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_duryodhana",
-            "en": "Ride to Duryodhana with the news. Hurry!",
+            "en": "Take the news to Duryodhana. Hurry!",
             "hi": "समाचार लेकर दुर्योधन तक जाओ। जल्दी!"
           },
           "location": "loc_jayadratha_rear",

@@ -538,8 +538,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.the_body",
-            "en": "Go to the men who carry the boy.",
-            "hi": "लड़के को ले जाने वालों के पास जाओ।"
+            "en": "Go to the men with the boy's body.",
+            "hi": "लड़के का शव ले जाने वालों के पास जाओ।"
           },
           "location": "loc_chakravyuha_inner",
           "radius_m": 10,

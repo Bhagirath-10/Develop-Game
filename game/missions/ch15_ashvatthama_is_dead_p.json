@@ -493,8 +493,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.close_in",
-            "en": "Lead your men to Drona's chariot.",
-            "hi": "अपने सैनिकों को द्रोण के रथ तक ले जाओ।"
+            "en": "Go to Drona's chariot with your men.",
+            "hi": "अपने सैनिकों के साथ द्रोण के रथ तक जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 40
