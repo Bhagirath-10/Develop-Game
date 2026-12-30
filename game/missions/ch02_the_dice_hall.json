@@ -130,7 +130,7 @@
       "id": "the_hand",
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_hand" } ],
       "objectives": [
-        { "id": "decide", "type": "choose", "hud": { "key": "m.ch02d.o.hand", "en": "You have lost. What now?", "hi": "तुम हार गए। अब क्या?" }, "params": { "conversation": "c_hand" } }
+        { "id": "decide", "type": "choose", "hud": { "key": "m.ch02d.o.hand", "en": "Decide how to win the spear back", "hi": "तय करो: भाला कैसे लौटेगा" }, "params": { "conversation": "c_hand" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_school_spear" } ],
       "next": [ { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "the_fist" }, { "goto": "shakuni" } ]
@@ -270,7 +270,7 @@
         {
           "id": "answer_watch",
           "type": "choose",
-          "hud": { "key": "m.ch02d.o.watch", "en": "The watchman holds up his torch", "hi": "पहरेदार ने मशाल उठाई" },
+          "hud": { "key": "m.ch02d.o.watch", "en": "Answer the watchman", "hi": "पहरेदार को उत्तर दो" },
           "params": { "conversation": "c_watchman" }
         }
       ],

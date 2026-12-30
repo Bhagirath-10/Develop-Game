@@ -246,8 +246,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.answer_ashu",
-            "en": "Ashu offers a trade at the relay.",
-            "hi": "पड़ाव पर आशु एक सौदा रखता है।"
+            "en": "Answer Ashu at the relay.",
+            "hi": "पड़ाव पर आशु को उत्तर दो।"
           },
           "params": {
             "conversation": "c_trade"

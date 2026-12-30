@@ -566,7 +566,7 @@ async function playLater(P, n, id, look) {
   const near = await E(() => !window.__preview.game.campaign().state().travel);      // (no Travel when the mission is a walk away)
   check(`later ${tag}: back in the chapter, far from the mission, the context button offers Travel (none when it is near)`, /Travel|Go there/i.test(w || '') || near, { word: w, near, waited_s: res.travelWaitS, hud: res.hud });
   if (/Travel|Go there/i.test(w || '')) {
-    await tapBtn('context', 0, 5000);
+    await tapBtn('context', 0, 5000); await frames(1); await tapBtn('context', 0, 5000);          // (the first tap asks, the second goes)
     await page.waitForFunction(() => !window.__preview.game._game.campaign.travelling, null, { timeout: 60000 * SLOW, polling: 300 }).catch(() => {});
     await frames(6);
     await shot(`${tag}_travelled`, 'after Travel: by the mission');

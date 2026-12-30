@@ -119,6 +119,15 @@ export const PLACES = {
 export const HOLD = { armR: [0.2, -0.95, 0.22, -0.06, 0.06, 1, 1], armL: [-0.2, -0.95, 0.22, 0.06, 0.06, 1, 1], spine: [0, -0.04, 0] };
 const LIES_S = 90, LIES_M = 70;          // a thing brought to a place lies there so long, and while he is so near
 
+// what is small enough for one hand (the wooden bird of the test) is held in it by its branch, upright, whatever his body does: it hung in
+// the air before his belly, and while he crept there it was over his head.  In the left hand while the right has a weapon
+const _w = new THREE.Vector3();
+export function toHand(g) {
+  const m = g.held, rig = g.c.hero.rig; if (!m || !m.userData.inHand || !rig || !rig.bones || !m.parent) return false;
+  const W = g.c.heroControls && g.c.heroControls.weapons, s = W && W.drawn ? 'L' : 'R', b = rig.bones['socket_hand_' + s] || rig.bones['DEF-hand.' + s]; if (!b) return false;
+  b.updateWorldMatrix(true, false); _w.setFromMatrixPosition(b.matrixWorld); m.parent.updateWorldMatrix(true, false); m.position.copy(m.parent.worldToLocal(_w)); return true;
+}
+
 export class InArms {
   constructor(sys) { this.sys = sys; this.g = sys.g; this.kind = null; this.of = null; this.mesh = null; this.at = null; this.left = []; this.backT = 0;
     this.g.bus.on('ObjectiveCompleted', (e) => this.brought(e.objectiveId)); }
@@ -145,7 +154,7 @@ export class InArms {
   }
   drop() { if (this.mesh) this.mesh.removeFromParent(); this.mesh = null; this.kind = null; this.of = null; this.at = null; }
   update(dt) {
-    const g = this.g, w = this.want(), obj = g.c.hero.obj; this.tidy(dt);
+    const g = this.g, w = this.want(), obj = g.c.hero.obj; this.tidy(dt); toHand(g);
     if (!w) { if (this.kind) this.drop(); return; }
     if (this.kind !== w.kind) { this.drop(); this.kind = w.kind; this.mesh = thingMesh(w.kind); } this.of = w;
     const at = this.where(dt); if (this.mesh.parent !== obj) obj.add(this.mesh);          // (another hero took his place: heroes.js)

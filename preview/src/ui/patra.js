@@ -201,6 +201,7 @@ export class Patra {
     const g = this.g; const ui = this.h.c.ui; if (!g || !locId) return false;
     const km = g.location(locId); if (!km) return false;
     if (ui && ui.setWaypoint) ui.setWaypoint({ x: km.x, y: km.y }); else g.hud.setBlip('ui:waypoint', { pos: { x: km.x, y: km.y }, kind: 'waypoint' });
+    g.markNamed = { x: km.x, y: km.y, title: this.placeName(locId), id: locId };
     g.hud.toast(this.w('waymark_set', { place: this.placeName(locId) }), 3);
     this.lastMark = locId;
     return true;
@@ -211,10 +212,12 @@ export class Patra {
     const m = this.h.mount; const f = this.friend(); const fn = this.w('n_' + f.id);
     const ui = this.h.c.ui; const way = ui && ui.waypoint;
     const busy = m.riding || m.driving;
+    // (who that is, till the player has met him: "Ask Kshema" stood here a mission before Kshema came into the story)
+    const met = f.id !== 'kshema' || !this.g || !this.g.hub || this.g.hub.missionLog.passed.has('ch01_ekalavya'), who = met ? '' : this.w('who_kshema');
     return [
       { id: 'horse', icon: 'horse', title: this.w('c_horse'), sub: this.w('c_horse_sub'), off: busy },
       { id: 'chariot', icon: 'chariot', title: this.w('c_chariot'), sub: this.w('c_chariot_sub'), off: busy },
-      { id: 'help', icon: 'leaf', title: this.w('c_help', { friend: fn }), sub: this.w('c_help_sub') },
+      { id: 'help', icon: 'leaf', title: this.w('c_help', { friend: fn }), sub: who || this.w('c_help_sub') },
       { id: 'meet', icon: 'meet', title: this.w('c_meet', { friend: fn }), sub: this.w(way ? 'c_meet_way' : 'c_meet_here') },
     ];
   }

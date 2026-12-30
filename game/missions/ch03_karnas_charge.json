@@ -499,8 +499,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_karnas_charge.o.answer",
-            "en": "Duryodhana wants to know who turned first.",
-            "hi": "दुर्योधन जानना चाहता है कि पहले कौन मुड़ा।"
+            "en": "Tell Duryodhana who turned first.",
+            "hi": "दुर्योधन को बताओ कि पहले कौन मुड़ा।"
           },
           "params": {
             "conversation": "c_blame"

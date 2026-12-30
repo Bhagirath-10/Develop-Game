@@ -34,7 +34,7 @@ export const S = {
     morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening', night: 'Night', muhurta: 'muhurta',
     // map
     map_help: 'Drag: move · Wheel: zoom · Click: mark', map_help_touch: 'Drag: move · Pinch: zoom · Tap: mark',
-    side_blip: 'Side work', event_blip: 'Chance meeting', you: 'You', giver: 'Story', objective_blip: 'Objective', person: 'Person', waypoint: 'Mark', tirtha: 'Bathing place',
+    side_blip: 'Side work', event_blip: 'Chance meeting', you: 'You', giver: 'Story', objective_blip: 'Objective', person: 'Person', waypoint: 'Mark', go_sure: 'Tap again to go', tirtha: 'Bathing place',
     ferry: 'Ferry', landmark: 'Landmark', activity: 'Pastime', story_place: 'Story place', viewpoint: 'Viewpoint', home: 'Home',
     not_yet: 'Not yet', labels: 'Names', centre: 'Find me', zoom_in: 'Zoom in', zoom_out: 'Zoom out', legend: 'Legend', built_land: 'Built land',
     // journal
@@ -88,7 +88,7 @@ export const S = {
     paused: 'विराम', free_roam: 'खुला घूमना', mission: 'मिशन', objective: 'लक्ष्य', time_of_day: 'समय', purse: 'थैली', nishka: 'निष्क', krishnala: 'कृष्णल',
     morning: 'सुबह', noon: 'दोपहर', afternoon: 'तीसरा पहर', evening: 'संध्या', night: 'रात', muhurta: 'मुहूर्त',
     map_help: 'खींचें: सरकाएँ · पहिया: ज़ूम · क्लिक: चिह्न', map_help_touch: 'खींचें: सरकाएँ · चुटकी: ज़ूम · छुएँ: चिह्न',
-    side_blip: 'अन्य काम', event_blip: 'अचानक भेंट', you: 'आप', giver: 'कथा', objective_blip: 'लक्ष्य', person: 'व्यक्ति', waypoint: 'चिह्न', tirtha: 'स्नान-घाट',
+    side_blip: 'अन्य काम', event_blip: 'अचानक भेंट', you: 'आप', giver: 'कथा', objective_blip: 'लक्ष्य', person: 'व्यक्ति', waypoint: 'चिह्न', go_sure: 'जाने को फिर दबाएँ', tirtha: 'स्नान-घाट',
     ferry: 'नाव-घाट', landmark: 'प्रमुख स्थान', activity: 'खेल', story_place: 'कथा-स्थान', viewpoint: 'दृश्य-स्थल', home: 'घर',
     not_yet: 'अभी नहीं', labels: 'नाम', centre: 'मुझे ढूँढें', zoom_in: 'पास', zoom_out: 'दूर', legend: 'संकेत', built_land: 'बनी भूमि',
     j_now: 'अभी', j_missions: 'मिशन', j_log: 'घटनाएँ', j_none: 'अभी कुछ नहीं। कथा वाले अक्षर तक जाइए।',

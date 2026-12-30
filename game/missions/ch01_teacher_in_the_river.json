@@ -299,7 +299,7 @@
         { "do": "set_npc_task", "id": "retainer", "task": "idle" }
       ],
       "objectives": [
-        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "A servant stops you", "hi": "एक सेवक आपको रोकता है" }, "params": { "conversation": "c_rumour" } }
+        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "Answer the servant", "hi": "सेवक को उत्तर दीजिए" }, "params": { "conversation": "c_rumour" } }
       ],
       "next": "return_pot"
     },

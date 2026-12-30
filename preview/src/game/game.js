@@ -40,6 +40,9 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { say as goalSay } from './goal_say.js';
+import { toHand } from './in_arms.js';
+import { comesUp } from './comes_up.js';          // who has a question comes to him with it
 import { laid as fireLaid, byFire } from './fire_round.js';          // nobody stands in a camp fire
 import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
@@ -103,6 +106,7 @@ const PEOPLE = {
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
+const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro']);          // (ui.js modes with a picture of the land behind the words)
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
 const QUEST_ITEMS = ['item_bow_bundle', 'item_wooden_bird'];
@@ -233,6 +237,7 @@ export class Game {
         despawn: (id) => this.despawnNpc(id),
         bodyThere: (id, since) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded && firstShown(n, this.npcs.values()) && (!since || wholeSoon(n, since)); },      // (a scene waits for the bodies of its speakers, half a second at the most for their first picture, and half a second or ten pictures, whichever is later, for the whole body of who speaks first)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
+        comesUp: (id) => comesUp(this, this.npcByMission(id)),          // (who asks walks up to him first: comes_up.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
     };
@@ -560,7 +565,7 @@ export class Game {
     } else if (item === 'item_kuru_standard') {          // over his shoulder, the cloth behind him
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 2.9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95, 4, 1), new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.9, side: THREE.DoubleSide }));
       cloth.rotation.y = Math.PI / 2; cloth.position.set(0, 0.9, -0.32); g.add(pole, cloth);
-    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.9); g.add(b); }
+    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.72); b.position.y = -0.03; g.add(b); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return g;
   }
@@ -574,8 +579,8 @@ export class Game {
     this.held = null;
     if (!hold.length) return;
     const m = this.carryMesh(hold[0]);
-    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); }
-    this.c.hero.obj.add(m); this.held = m;
+    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); m.userData.inHand = true; }          // (then where his hand is: in_arms.js toHand)
+    this.c.hero.obj.add(m); this.held = m; toHand(this);
   }
 
   // ------------------------------------------------------------ events of the runner
@@ -708,10 +713,19 @@ export class Game {
     this.nextT = (this.nextT || 0) + 1; if (this.nextT % 6) return;
     const nx = !this.runner.busy && !this.endingRunning ? cam.next() : null;
     const def = nx && cam.defs.get(nx.id);
+    const mk = this.ownMark();          // (what he marked himself goes before the story: the line went on counting the metres to the next mission)
+    if (mk) { this.hud.setNext(mk.title || goalSay(this.hud.lang === 'hi' ? 'hi' : 'en', 'own_mark'), '\u25bc'); this.hud.nextDistance(flatM(this.hub.world.playerPosition(), mk)); return; }
     if (!def) { this.hud.setNext(null); return; }
     this.hud.setNext(`${this.hud.t('next')}: ${this.text(def.title)}`, def.giver?.blip?.letter || nx.letter);
     const p = this.location(def.trigger?.location ?? def.giver?.location);
     this.hud.nextDistance(p ? flatM(this.hub.world.playerPosition(), p) : null);
+  }
+  // the place the player marked (map, job board, letter) while no mission runs: { x, y, title, id } or null.  title: what stands there
+  // (named: who set the mark for him says what it is), null for a spot tapped on the map.  The next mission's own place is no mark of its own
+  ownMark() {
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui, w = ui && ui.waypoint; if (!w || !this.campaign || this.runner.busy || this.endingRunning || (this.jobs && this.jobs.run)) return null;
+    const nx = this.campaign.next(), def = nx && this.campaign.defs.get(nx.id), p = def && this.location(def.trigger?.location ?? def.giver?.location); if (p && flatM(p, w) < 12) return null;
+    const N = this.markNamed, own = N && flatM(N, w) < 3 ? N : null; return { x: w.x, y: w.y, title: own ? own.title : null, id: own ? own.id : null };
   }
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
@@ -1530,7 +1544,8 @@ export class Game {
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
     if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n), told = many ? '' : toldWord(this.talkGoals(), this.runner.ctx, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + (soFar(many) || told), 1.5); return true; }
-    const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
+    // (a tap meant for something else took him across the town: the first asks, the second goes)
+    const tv = this.travelNow(); if (tv) { const now = performance.now(); if (!(now < (this.goSure || 0))) { this.goSure = now + 5000; this.hud.toast(this.hud.t('travel_sure'), 4); return true; } this.goSure = 0; this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
   drop() {
@@ -1668,7 +1683,8 @@ export class Game {
     }
   }
   updateMarkers(t) {
-    if (this.cine) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui;
+    if (this.cine || (ui && NO_MARKS.has(ui.mode))) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture, and the title and the opening's pictures have none
     const want = new Set();
     const me = this.campaign ? this.hub.world.playerPosition() : null;
     for (const [id, b] of this.hud.blips) {

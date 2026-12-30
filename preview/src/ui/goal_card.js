@@ -118,6 +118,7 @@ export class GoalCard {
       return { kind: 'goal', key: r.ctx.def.id + ':' + o.def.id, o, d: o.def, def: r.ctx.def, text: hud.render.objective, title: g.text(r.ctx.def.title) };
     }
     const cam = g.campaign; if (!cam || r.busy || !hud.nextBox.classList.contains('on')) return null;
+    const mk = g.ownMark && g.ownMark(); if (mk) return { kind: 'mark', key: `mark:${mk.x.toFixed(3)}:${mk.y.toFixed(3)}`, mk, text: this.w('go_mark'), title: mk.title || this.w('own_mark') };          // (a job of the board, a place of the map: his own mark goes before the story)
     const nx = cam.next(), def = nx && cam.defs.get(nx.id); return def ? { kind: 'next', key: 'next:' + nx.id, def, nx, text: this.w('go_start'), title: g.text(def.title) } : null;
   }
   jobName() { const J = this.g.jobs, r = J && J.run; return r && r.kind && J.w ? J.w(r.kind) : ''; }
@@ -128,11 +129,12 @@ export class GoalCard {
     return best;
   }
   // is this blip the one the arrow stands for (then the gem in the world rests), and does the arrow say its place's name
-  marks(b) { const n = this.n; if (!this.pin || !n) return false; return n.kind === 'next' ? b.kind === 'giver' && b.missionId === n.nx.id : b === this.g.hud.metresOf(); }
+  marks(b) { const n = this.n; if (!this.pin || !n) return false; if (n.kind === 'mark') return b.kind === 'waypoint'; return n.kind === 'next' ? b.kind === 'giver' && b.missionId === n.nx.id : b === this.g.hud.metresOf(); }
   names(b) { return !!this.pin && this.pin.seen && !!this.pinN.textContent && this.marks(b); }
   // where it is: { p: frame 0, m, name, foe, high } or null (it is here, all round him)
   place(n) {
     const g = this.g, me = g.heroF0(), out = (p, o) => ({ p, m: Math.hypot(p.x - me.x, p.z - me.z), ...o }), loc = (id) => { const l = id && g.locs.get(id); return l && l.name ? (this.lang() === 'hi' ? l.name.hi || l.name.en : l.name.en) : ''; };
+    if (n.kind === 'mark') return out(g.onGround(g.kmToF0(n.mk)), { name: n.mk.title || '', r: 3 });
     if (n.kind === 'next') { const id = n.def.trigger?.location ?? n.def.giver?.location, km = g.location(id); return km ? out(g.onGround(g.kmToF0(km)), { name: loc(id), r: 3 }) : null; }
     const b = g.sys && g.sys.waitsForCut(g.hud.objId) ? null : g.hud.metresOf(), km = b && (g.blipPos(b) || b.pos), d = n.d, type = d && d.type;
     const x = d && /^(follow|escort|defeat|defend|survive|drive_chariot|talk_to)$/.test(type) ? this.who(d) : null;
@@ -147,6 +149,7 @@ export class GoalCard {
     const g = this.g, h = this.h, mt = h.mount, tr = g.travelNow && n.kind === 'next' && g.hud.lastPrompt && g.hud.lastPrompt.startsWith(g.hud.t('travel'));
     const s = { m: at ? at.m : null, riding: !!mt.riding, driving: !!mt.driving || !!(g.sys && g.sys.vehicle), horse: !!mt.horse || !!g.flags.get('ch01.horse_taken'), bow: h.weapons.current === 'bow', open: !!(g.sys && g.sys.mg && !g.sys.mgHidden), fight: h.melee.foes().length > 0 };
     if (n.kind === 'next') return tr ? 'travel' : s.m > 220 && s.horse && !s.riding && !s.driving ? 'ride' : 'start';
+    if (n.kind === 'mark') return s.m > 220 && s.horse && !s.riding && !s.driving ? 'ride' : s.driving ? 'drive_to' : s.riding ? 'ride_to' : 'walk';
     if (n.kind === 'job') return at ? (s.driving ? 'drive_to' : 'walk') : null;
     return howOf(n.d, s);
   }
@@ -173,7 +176,7 @@ export class GoalCard {
   // everything in words, for the card, the pause menu and the tests
   tell() {
     const n = this.now(); if (!n) return null; const at = this.place(n), k = this.way(n, at), st = this.step(n);
-    return { kind: n.kind, key: n.key, title: n.title, chapter: n.kind === 'job' ? this.w('job') : this.chapterText(n.def), step: st, stepText: st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : '', do: n.kind === 'job' ? n.text : n.kind === 'next' ? n.text : shortObjective(n.text), note: this.g.hud.objNote || '', where: this.whereText(at, n), how: k, howHtml: this.line(k, n), at: at && { m: Math.round(at.m), name: at.name || '', foe: !!at.foe } };
+    return { kind: n.kind, key: n.key, title: n.title, chapter: n.kind === 'job' ? this.w('job') : n.kind === 'mark' ? this.w('marked') : this.chapterText(n.def), step: st, stepText: st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : '', do: n.kind !== 'goal' ? n.text : shortObjective(n.text), note: this.g.hud.objNote || '', where: this.whereText(at, n), how: k, howHtml: this.line(k, n), at: at && { m: Math.round(at.m), name: at.name || '', foe: !!at.foe } };
   }
 
   // the pause menu's page of it: the mission, the step, Do, Where, How
@@ -238,9 +241,9 @@ export class GoalCard {
     this.at = n ? this.place(n) : null;
     for (const b of [hud.objBox, hud.nextBox]) if (b.classList.contains('on') !== b.classList.contains('gg')) b.classList.toggle('gg', b.classList.contains('on'));
     if (!n) { this.how.classList.remove('on'); this.close(); this.key = null; return; }
-    const k = this.k = this.way(n, this.at), st = this.step(n), head = n.kind === 'next' ? '' : [n.title, st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : ''].filter(Boolean).join(' · ');
+    const k = this.k = this.way(n, this.at), st = this.step(n), head = n.kind === 'next' || n.kind === 'mark' ? '' : [n.title, st && st.of > 1 ? this.w('step', { n: st.n, of: st.of }) : ''].filter(Boolean).join(' · ');
     if (head) { if (hud.objBox.dataset.head !== head) hud.objBox.dataset.head = head; } else delete hud.objBox.dataset.head;
-    if (n.kind === 'next') { const t = [this.w('next'), this.chapterText(n.def)].join(' · '); if (hud.nextBox.dataset.head !== t) hud.nextBox.dataset.head = t; }
+    if (n.kind === 'next' || n.kind === 'mark') { const t = n.kind === 'mark' ? this.w('marked') : [this.w('next'), this.chapterText(n.def)].join(' · '); if (hud.nextBox.dataset.head !== t) hud.nextBox.dataset.head = t; }
     if (n.key !== this.key) { this.key = n.key; this.keyT = this.t; this.idle = 0; this.best = null; this.said = null; if (this.shown && this.shown.why !== 'start') this.close(); }
     const talk = !!(g.runner.dialogue && g.runner.dialogue.current), deed = n.kind !== 'goal' || isDeed(n.d);
     // the mission's first goal: the card, once the start card is gone and they have done speaking
@@ -256,7 +259,7 @@ export class GoalCard {
     // no headway: nearer to the goal, a count that moves, a new line said or a fight is headway
     const stays = n.d && /^(wait|survive|defend)$/.test(n.d.type) && (!this.at || this.at.m < (this.at.r || 0) + 8), m = this.at ? this.at.m : null, D = g.runner.dialogue, sig = `${hud.objNote || ''}|${D && D.current ? D.current + D.line : ''}|${n.o ? n.o.n ?? n.o.hits ?? '' : ''}|${n.o && n.o.held ? Math.round(n.o.held / 5) : ''}`;
     if (this.best == null || (m != null && m < this.best - 6) || sig !== this.sig || this.h.melee.foes().length || g.choice || k === 'game' || k === 'wait' || stays || this.shown) { this.idle = 0; if (m != null && (this.best == null || m < this.best)) this.best = m; else if (this.best == null) this.best = 0; this.sig = sig; } else this.idle += dt;
-    const lost = this.idle > IDLE_S; if (lost && !this.offered.has(n.key) && (n.kind !== 'next' || this.idle > IDLE_S * 2)) { this.offered.add(n.key); this.open('idle'); this.idle = IDLE_S + 1; }
+    const lost = this.idle > IDLE_S; if (lost && !this.offered.has(n.key) && (!/^(next|mark)$/.test(n.kind) || this.idle > IDLE_S * 2)) { this.offered.add(n.key); this.open('idle'); this.idle = IDLE_S + 1; }
     for (const q of hud.top.querySelectorAll('.gg-q')) { q.classList.toggle('call', this.idle > IDLE_S * 0.6 || this.offered.has(n.key)); if (!q._l || q._l !== hud.lang) { q._l = hud.lang; q.setAttribute('aria-label', this.w('what_do')); } }
     const C = this.shown; if (C) { C.left -= dt; C.redraw = (C.redraw || 0) + dt; if (C.left <= 0 || n.key !== C.key || (k === 'game' && C.why !== 'ask')) this.close();          // (a small window with a task is open: it says itself what to do)
       else if (C.redraw > 0.5) { C.redraw = 0; this.fill(this.tell()); } }
