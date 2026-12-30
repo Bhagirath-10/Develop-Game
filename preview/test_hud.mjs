@@ -42,7 +42,7 @@ function measure() {
   // world-anchored marks and full-screen washes are not HUD boxes; containers are measured by their children
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.hm-strip, .g-objective, .g-next, .gg-how, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -87,7 +87,7 @@ function measure() {
     const ctl = [...document.querySelectorAll('#game-ui button, #hero-ui button, .ui-pausebtn, .g-choice, .hc-row, .sh-row, .sh-tab, #game-ui [role=button], #hero-ui [role=button]')].filter(shown);
     for (const e of new Set(ctl)) { const r = e.getBoundingClientRect(); if (r.width < 43.5 || r.height < 43.5) small.push(`${name(e)} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`); }
     for (const e of document.querySelectorAll('#game-ui kbd, #hero-ui kbd')) if (shown(e)) keys.push(`${name(e.parentElement)}: ${e.textContent}`);
-    for (const b of boxes) if (/(^|\s)(TAP|Tap|टैप)(\s|$)/.test(b.text)) keys.push(`${b.n}: "${b.text}"`);
+    for (const b of boxes) if (!/gg-how/.test(b.n) && /(^|\s)(TAP|Tap|टैप)(\s|$)/.test(b.text)) keys.push(`${b.n}: "${b.text}"`);          // (the line under the goal names a real button of the screen: "Tap [Talk]")
     const gp = document.querySelector('#game-ui .g-prompt'); const cb = document.querySelector('#hero-ui .hc-btn[data-hc="context"]');
     if (gp && shown(gp) && cb && shown(cb)) twice.push(`prompt "${gp.textContent.trim()}" and the context button "${cb.textContent.trim()}"`);
   }

@@ -148,8 +148,13 @@ async function mission() {
     await E((x) => window.__preview.game.campaign().jumpToMission(x), id); await frames(10); await E((x) => window.__preview.game.campaign().start(x), id);
     // the stages by the autopilot until the mission's own clock says night; then a player's view of it
     await page.evaluate(() => window.__preview.game.autopilot({ simPerFrame: 0.5 })); auto = true; const night = () => E(() => { const g = window.__preview.game._game; return { hour: g.hour, state: g.runner.state, light: window.__preview.light().name, stage: g.runner.ctx && g.runner.ctx.stageId }; });
-    let s; for (let i = 0; i < 420; i++) { s = await night(); if ((s.hour >= 19.9 || s.hour < 4) && s.state !== 'idle' && (!/night_watch/.test(id) || ['procession', 'cremation_ground'].includes(s.stage))) break;          // (its first stages are in the palace by lamplight, warm and rightly so: the blue night is judged on the way out to the burning ground)
-      await page.waitForTimeout(1000); }
+    const till = async (ok) => { let q; for (let i = 0; i < 420; i++) { q = await night(); if (ok(q)) break; await page.waitForTimeout(1000); } return q; };
+    // (its first stages are in the palace by lamplight, warm and rightly so, but the torches round the bier may not make the hall white; the blue night is judged at the burning ground, under the sky)
+    if (/night_watch/.test(id)) {
+      await till((q) => ['procession', 'cremation_ground'].includes(q.stage)); await E(() => window.__preview.game.autopilot().pause(true)); await frames(4);
+      const r = await shot(`mission_${id}_hall`); check(`mission ${id}: torches close together do not make the hall white`, r.mean < 125 && r.hot < 0.02, r); await E(() => window.__preview.game.autopilot().pause(false));
+    }
+    let s = await till((q) => (q.hour >= 19.9 || q.hour < 4) && q.state !== 'idle' && (!/night_watch/.test(id) || q.stage === 'cremation_ground'));
     // (out of a scene's flight over the place: a player's view, the hero in the picture)
     for (let i = 0; i < 60; i++) { await frames(3); const m = await marks(); if (m.head[2] < 1 && m.head[0] > 0 && m.head[0] < W && m.head[1] > 0 && m.foot[1] < H && m.foot[1] - m.head[1] > 40) break; await page.waitForTimeout(1000); }
     await E(() => window.__preview.game.autopilot().pause(true)); await frames(4); console.log('  ' + JSON.stringify(s));
@@ -159,7 +164,7 @@ async function mission() {
 try {
   if (PARTS.includes('rules')) rules();
   if (PARTS.some((p) => p !== 'mission' && p !== 'rules')) {
-    await open(process.env.NIGHT_URL || '');
+    const first = await open(process.env.NIGHT_URL || '');
     for (const part of PARTS) {
       if (part === 'look') for (const a of ALL) { for (const h of (process.env.NIGHT_HOURS || '22').split(',').map(Number)) { await hour(h); await go(AT[a]); await frames(6); const v = await shot(`${a}_${h}`); if (h >= 20 || h < 4) judge(`${a} ${h}:00`, v); } }
       // foes at night: the hero, two of them, their red rings and the marks on the map
@@ -172,6 +177,7 @@ try {
       if (part === 'land') for (const a of ['town', 'towngate', 'camp', 'bigcity']) { await hour(21); await go(AT[a]); judge(`land: ${a}`, await shot(`land_${a}`)); const L = await E(() => window.__preview.light()); check(`land: ${a}: its lamps burn`, L.field.lamps > 0, L.field); }
       if (part === 'times') { const L = []; for (const h of [7, 11, 15, 17.5, 18.5, 19, 19.5, 21, 3, 4.4, 4.8]) { await hour(h); await go(AT.market); await frames(3); L.push([h, await shot(`times_${h}`)]); } }
     }
+    await first.close();          // (two pages at once on two slow cores: the mission's page did not come up in five minutes)
   }
   if (PARTS.includes('mission')) await mission();
   check('no error in the page', !report.errors.filter((e) => !/404|Failed to load/.test(e)).length, report.errors.slice(0, 5));

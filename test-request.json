@@ -1,0 +1,18 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "worldp",
+   "file": "test_world.mjs",
+   "env": {
+    "WORLD_ONLY": "phone",
+    "WORLD_PARTS": "edges,town"
+   }
+  },
+  {
+   "name": "feelm",
+   "file": "test_feel.mjs",
+   "env": {}
+  }
+ ]
+}
