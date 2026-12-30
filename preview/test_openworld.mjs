@@ -85,6 +85,10 @@ const horses = (h) => h.scene.children.length;
 {
   const s = hero(); s.moves.swim = true; s.mount.callChariot(); await new Promise((r) => setTimeout(r, 20));
   check('a chariot called by one who swims does not come: he is told to call it from the bank', horses(s) === 0 && s.said.includes('chariot_shore') && !s.said.includes('chariot_coming'), { n: horses(s), said: s.said });
+  for (const [deep, graze] of [[0, true], [0.8, false]]) {
+    const h = hero(); h.c = { floorAt: () => 0 }; h.moves.waterDepth = () => deep; await h.mount.spawnHorse(); const x = h.mount.horse; x.state = 'waiting'; x.H.acts.graze ??= { setEffectiveWeight() {} }; for (let i = 0; i < 300; i++) h.mount.update(1 / 30);
+    check(deep ? 'a horse that waits in the river keeps its head over the water' : 'a horse that waits on grass grazes', (x.H.w.graze > 0.5) === graze, x.H.w);
+  }
   // (he stands in the water from z = -3 on, deeper with every step; the car comes from the land)
   const w = hero(); w.c = { floorAt: () => 0 }; w.moves.waterDepth = (p) => Math.max(0, (p.z + 6) * 0.25); await w.mount.spawnChariot('chariot', 18); w.mount.chariot.pos.set(0, 0, -20); w.mount.callChariot();
   for (let i = 0; i < 900 && w.mount.chariot.state === 'coming'; i++) w.mount.update(1 / 30);
