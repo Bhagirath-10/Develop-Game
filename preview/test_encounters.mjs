@@ -159,8 +159,8 @@ try {
   // (one clock for all the world's offers, comings.js: something else has just wanted the player, so no meeting begins; a minute later one does)
   const early = await E(() => { const o = window.__preview.game._game.offers; if (!o) return null; o.took('test'); return true; }) && [await enc('attempt'), (await S()).lastRefusal];
   check('no meeting by itself within a minute of another offer', !early || (early[0] === null && early[1] === 'offer_clock'), early);
-  await E(() => { const o = window.__preview.game._game.offers; if (o) { o.last = o.missionEnd = -1e9; } });
-  const nid = await enc('attempt');
+  // (in one go: between two calls from here something else of the world could take the clock again)
+  const nid = await E(() => { const o = window.__preview.game._game.offers; if (o) { o.last = o.missionEnd = -1e9; } return window.__preview.game.encounters().attempt(); });
   s = await S();
   check('a natural start follows the rules', !!nid && s.live && s.live.spawn.d >= 60 && s.live.spawn.d <= 120 && !s.live.spawn.inView, { nid, spawn: s.live && s.live.spawn, refusal: s.lastRefusal });
   await enc('on', false);
