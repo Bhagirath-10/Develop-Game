@@ -87,9 +87,9 @@
         { "do": "fade_in" }
       ],
       "objectives": [
-        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
+        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the road to Bhima's camp.", "hi": "रास्ते से ऊपर भीम के शिविर तक हाँको।" }, "params": { "cut_to_m": 300 }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
         { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.tribute", "en": "The king of Magadha before Bhima.", "hi": "भीम के सामने मगध का राजा।" }, "show_blip": false, "params": { "conversation": "c_magadha" } },
-        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "She will know what happened in Anga. Find Shona in the crowd.", "hi": "उसे पता होगा कि अंग में क्या हुआ। शोणा को भीड़ में खोजो।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. Ask about Anga.", "hi": "भीड़ में शोण को ढूँढो। अंग का हाल पूछो।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_news" } ],
       "next": "the_saboteur"
@@ -110,8 +110,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch08_word_from_anga.o.stop_groom",
-            "en": "A groom is at your horses with a knife!",
-            "hi": "एक साईस चाकू लेकर तुम्हारे घोड़ों के पास!"
+            "en": "Stop the groom! He has a knife.",
+            "hi": "साईस को रोको! उसके पास चाकू है।"
           },
           "target": "obj_knife_groom",
           "count": 1,

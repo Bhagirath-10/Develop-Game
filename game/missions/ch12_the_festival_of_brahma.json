@@ -349,8 +349,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.thief",
-            "en": "A cutpurse is working the crowd. Chase him down without trampling anyone.",
-            "hi": "एक जेबकतरा भीड़ में हाथ साफ़ कर रहा है। किसी को कुचले बिना उसे पकड़ो।"
+            "en": "Chase the thief. Hurt nobody else.",
+            "hi": "चोर के पीछे दौड़ो। किसी और को चोट न लगे।"
           },
           "target": "npc_x_cutpurse",
           "count": 1,
@@ -384,7 +384,7 @@
         {
           "id": "the_bull_go",
           "type": "wait",
-          "hud": { "key": "m.ch12_the_festival_of_brahma.o.the_bull_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch12_the_festival_of_brahma.o.the_bull_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
@@ -453,8 +453,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.bout",
-            "en": "The guards wrestle first, to warm the crowd. Win your bout.",
-            "hi": "भीड़ को गर्माने के लिए पहले रक्षक कुश्ती लड़ते हैं। अपनी कुश्ती जीतो।"
+            "en": "Win your wrestling match with the guard.",
+            "hi": "पहरेदार से अपनी कुश्ती जीतो।"
           },
           "target": "npc_s_malla",
           "minigame": "wrestling",
@@ -582,8 +582,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.loudmouth",
-            "en": "A drunk Kuru horse trader is shouting by the ring.",
-            "hi": "नशे में धुत एक कुरु घोड़ा-व्यापारी अखाड़े के पास चिल्ला रहा है।"
+            "en": "A drunk man shouts. Choose what to do.",
+            "hi": "एक नशे में धुत आदमी चिल्लाता है। चुनो।"
           },
           "target": "npc_x_kuru_horse_trader",
           "location": "loc_virata_arena",
@@ -646,8 +646,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_festival_of_brahma.o.ford_again",
-            "en": "Night. Back to the ford, unseen.",
-            "hi": "रात। बिना दिखे फिर घाट पर।"
+            "en": "Go back to the river crossing, unseen.",
+            "hi": "नदी के घाट पर छिपकर लौटो।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,

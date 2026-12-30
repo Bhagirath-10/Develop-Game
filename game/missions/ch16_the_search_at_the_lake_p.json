@@ -163,8 +163,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.foot",
-            "en": "Turn back the Madra foot (12).",
-            "hi": "मद्र पैदल सेना को लौटाओ (12)।"
+            "en": "Beat the Madra soldiers (12).",
+            "hi": "मद्र के सैनिकों को हराओ (12)।"
           },
           "target": "madra_foot",
           "count": 12,
@@ -303,8 +303,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.track",
-            "en": "Follow the furrow of a dragged mace through the dust to the lake.",
-            "hi": "धूल में घसीटी गई गदा की लकीर का पीछा करते हुए झील तक जाओ।"
+            "en": "Follow the mark of the mace to the lake.",
+            "hi": "गदा के निशान के पीछे सरोवर तक जाओ।"
           },
           "minigame": "tracking",
           "location": "loc_dvaipayana_reeds",
@@ -400,8 +400,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.shore",
-            "en": "Secure the shore while the brothers come. Nobody slips away through the reeds.",
-            "hi": "जब भाई आएँ, किनारा सुरक्षित करो। कोई सरकंडों से निकल न पाए।"
+            "en": "Guard the shore. Let nobody run away.",
+            "hi": "किनारे पर पहरा दो। कोई भागने न पाए।"
           },
           "location": "loc_dvaipayana_lake",
           "radius_m": 30,
@@ -482,8 +482,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.hold_ring",
-            "en": "Keep the ring of watching soldiers back from the two fighters.",
-            "hi": "देखते सैनिकों के घेरे को दोनों योद्धाओं से पीछे रखो।"
+            "en": "Keep the crowd away from the two fighters.",
+            "hi": "भीड़ को दोनों योद्धाओं से दूर रखो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 25,
@@ -563,8 +563,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.back",
-            "en": "Back towards the camp at dusk.",
-            "hi": "सांझ को शिविर की ओर लौटो।"
+            "en": "Go back to the camp.",
+            "hi": "शिविर की ओर लौटो।"
           },
           "location": "loc_pandava_camp",
           "radius_m": 30,
