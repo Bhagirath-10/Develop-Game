@@ -94,7 +94,7 @@ export function oneLine(def, text, summary) {
   const g = label ? firstSentence(s.slice(f.length)) : '';
   if (g && words(day + g) <= 14) return day + g;
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
-  const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
+  const o = st && (st.objectives || []).find((x) => !x.optional && !x.if && x.hud);
   const h = o ? text(o.hud) : '';
   return h && h !== f ? day + h : h || f;
 }

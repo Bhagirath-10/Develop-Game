@@ -123,8 +123,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.harness",
-            "en": "Harness your pair to the Kalinga chariot and fit the linchpins.",
-            "hi": "अपनी जोड़ी को कलिंग रथ में जोतो और कीलें लगाओ।"
+            "en": "Fit the horses and wheels to the chariot.",
+            "hi": "रथ में घोड़े और पहिए लगाओ।"
           },
           "target": "obj_chariot",
           "minigame": "wheel_fitting",
@@ -188,8 +188,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.drive_wing",
-            "en": "Drive your warrior to the Kalinga host in the right wing of the Garuda.",
-            "hi": "अपने योद्धा को गरुड़ के दाहिने पंख में कलिंग सेना तक ले चलो।"
+            "en": "Drive your warrior to the Kalinga army.",
+            "hi": "अपने योद्धा को कलिंग की सेना तक ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_garuda_right_wing_k",
@@ -213,8 +213,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.order",
-            "en": "A runner stops at your chariot. Carry the prince's order to King Shrutayu before the conch.",
-            "hi": "एक धावक तुम्हारे रथ पर रुकता है। शंख से पहले राजकुमार का आदेश राजा श्रुतायु तक पहुँचाओ।"
+            "en": "Drive to King Shrutayu with the order.",
+            "hi": "आदेश लेकर राजा श्रुतायु तक रथ ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_kalinga_king_chariot",
@@ -224,8 +224,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.say",
-            "en": "Say the order to the king of Kalinga word for word.",
-            "hi": "कलिंग के राजा को आदेश शब्दशः कहो।"
+            "en": "Tell the king the order, word for word.",
+            "hi": "राजा को आदेश वैसा ही सुनाओ।"
           },
           "params": {
             "words": [
@@ -300,8 +300,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.drive_fight",
-            "en": "Drive for your warrior: keep his bow arm to the enemy, keep the wheels out of the dead.",
-            "hi": "अपने योद्धा के लिए रथ चलाओ: उसके धनुष वाले हाथ को शत्रु की ओर रखो, पहियों को शवों से बचाओ।"
+            "en": "Drive your warrior round the battlefield.",
+            "hi": "अपने योद्धा को रणभूमि में घुमाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_garuda_right_wing_k",
@@ -322,7 +322,7 @@
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.hits",
             "en": "Optional: give your warrior 7 good shots.",
-            "hi": "वैकल्पिक: अपने योद्धा को 7 अच्छे निशाने दिलाओ।"
+            "hi": "चाहो तो: अपने योद्धा को 7 अच्छे निशाने दिलाओ।"
           },
           "target": "obj_chariot",
           "count": 7,
@@ -370,8 +370,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.see",
-            "en": "Bhima comes into the Kalinga host on foot, with his mace.",
-            "hi": "भीम गदा लेकर पैदल कलिंग सेना में घुस आते हैं।"
+            "en": "Watch Bhima attack on foot.",
+            "hi": "भीम को पैदल हमला करते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -408,8 +408,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.elephants",
-            "en": "The Kalinga elephants are running wild. Get the chariot out of their path.",
-            "hi": "कलिंग हाथी पागल होकर भाग रहे हैं। रथ को उनके रास्ते से निकालो।"
+            "en": "Drive away from the wild elephants!",
+            "hi": "बिगड़े हाथियों से रथ दूर ले जाओ!"
           },
           "target": "obj_chariot",
           "location": "loc_garuda_right_wing_rear_k",
@@ -536,8 +536,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.wounded",
-            "en": "Your warrior is hit and down on the floor of the chariot. Drive him out to the healers behind the line.",
-            "hi": "तुम्हारा योद्धा घायल होकर रथ के फ़र्श पर गिर गया है। उसे पंक्ति के पीछे वैद्यों तक ले चलो।"
+            "en": "Your warrior is hurt. Drive to the healers!",
+            "hi": "तुम्हारा योद्धा घायल है। वैद्यों तक रथ ले जाओ!"
           },
           "target": "obj_chariot",
           "location": "loc_kaurava_healers",
@@ -553,8 +553,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.driver",
-            "en": "Optional: a Kalinga driver lost his horses. Tell him where the healers are.",
-            "hi": "वैकल्पिक: एक कलिंग सारथी के घोड़े मर गए। उसे वैद्यों का रास्ता बताओ।"
+            "en": "Optional: tell the driver where the healers are.",
+            "hi": "चाहो तो: सारथी को बताओ, वैद्य कहाँ हैं।"
           },
           "target": "npc_x_stranded_driver",
           "optional": true
@@ -612,8 +612,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_kalinga_day.o.to_karna",
-            "en": "He has waited all day. After the sunset conch, go to Karna's tent.",
-            "hi": "वे दिन भर प्रतीक्षा करते रहे हैं। सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ।"
+            "en": "Go to Karna's tent.",
+            "hi": "कर्ण के तंबू पर जाओ।"
           },
           "location": "loc_karna_tent",
           "radius_m": 8,

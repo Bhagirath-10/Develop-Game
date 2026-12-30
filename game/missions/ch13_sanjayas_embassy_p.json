@@ -181,8 +181,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.ride_border",
-            "en": "Ride out to the border stone and meet the Kuru envoy.",
-            "hi": "सीमा के पत्थर तक घोड़ा चलाओ और कुरु दूत से मिलो।"
+            "en": "Ride to the border stone. Meet the envoy.",
+            "hi": "सीमा के पत्थर तक जाओ। दूत से मिलो।"
           },
           "location": "loc_matsya_border_stone",
           "radius_m": 20,
@@ -261,8 +261,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.hold_line",
-            "en": "Soldiers of the camp crowd the road to jeer at the Kuru chariot. Push them back without drawing a blade (5).",
-            "hi": "शिविर के सैनिक कुरु रथ पर ताने कसने सड़क पर भीड़ लगाते हैं। बिना शस्त्र निकाले उन्हें पीछे धकेलो (5)।"
+            "en": "Push the soldiers away from the chariot (5).",
+            "hi": "सैनिकों को रथ से दूर हटाओ (5)।"
           },
           "target": "npc_x_angry_soldier",
           "count": 5,
@@ -277,8 +277,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.protect",
-            "en": "Nothing may touch the envoy's chariot.",
-            "hi": "दूत के रथ को कुछ नहीं छूना चाहिए।"
+            "en": "Guard the envoy's chariot.",
+            "hi": "दूत के रथ की रक्षा करो।"
           },
           "target": "obj_sanjaya_chariot",
           "params": {
@@ -340,8 +340,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.guard_door",
-            "en": "Guard the door of the hall while the envoy speaks.",
-            "hi": "दूत के बोलते समय सभा के द्वार की रक्षा करो।"
+            "en": "Guard the hall's door while the envoy speaks.",
+            "hi": "दूत बोलें, तब तक सभा का द्वार बचाओ।"
           },
           "location": "loc_upaplavya_hall",
           "radius_m": 6,
@@ -404,8 +404,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.the_listener_slip",
-            "en": "Follow the envoy's servant unseen. He looks back: stand still!",
-            "hi": "दूत के सेवक का छिपकर पीछा करो। मुड़े तो रुको!"
+            "en": "Follow the servant. Stand still when he looks back!",
+            "hi": "नौकर के पीछे चलो। वह मुड़े तो रुक जाओ!"
           },
           "target": "obj_envoy_servant",
           "location": "loc_upaplavya_gate",
@@ -471,8 +471,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.rounds",
-            "en": "Night. Walk the rounds by the guest house where the envoy sleeps.",
-            "hi": "रात। उस अतिथि-गृह के पास पहरा दो जहाँ दूत सो रहे हैं।"
+            "en": "Walk round the envoy's guest house.",
+            "hi": "दूत के अतिथि-गृह के चारों ओर घूमो।"
           },
           "location": "loc_upaplavya_guest_house",
           "radius_m": 10
@@ -482,8 +482,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.kanaka",
-            "en": "One of the envoy's servants wants a word in the dark.",
-            "hi": "दूत का एक सेवक अँधेरे में एक बात करना चाहता है।"
+            "en": "A servant wants to talk. Choose.",
+            "hi": "एक नौकर बात करना चाहता है। चुनो।"
           },
           "params": {
             "conversation": "c_kanaka"
@@ -542,8 +542,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.escort_out",
-            "en": "Dawn. Ride ahead of the envoy's chariot on the road out of Matsya.",
-            "hi": "भोर। मत्स्य से बाहर के रास्ते पर दूत के रथ के आगे चलो।"
+            "en": "Ride in front of the envoy's chariot.",
+            "hi": "दूत के रथ के आगे-आगे चलो।"
           },
           "target": "obj_sanjaya_chariot",
           "location": "loc_envoy_road_thicket",
@@ -559,8 +559,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.dasyus",
-            "en": "Dasyus in the thorns want the envoy's gifts. Drive them off (6).",
-            "hi": "काँटों में छिपे दस्यु दूत के उपहार चाहते हैं। उन्हें भगाओ (6)।"
+            "en": "Beat the robbers who want the gifts (6).",
+            "hi": "उपहार लूटने आए लुटेरों को हराओ (6)।"
           },
           "target": "npc_x_dasyu",
           "count": 6
@@ -633,8 +633,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_sanjayas_embassy_p.o.word_home",
-            "en": "Sanjaya offers to carry a word to Hastinapura for you.",
-            "hi": "संजय तुम्हारे लिए हस्तिनापुर तक एक संदेश ले जाने की पेशकश करते हैं।"
+            "en": "Sanjaya can carry your message. Choose the words.",
+            "hi": "संजय तुम्हारा संदेश ले जाएँगे। शब्द चुनो।"
           },
           "params": {
             "conversation": "c_farewell"
