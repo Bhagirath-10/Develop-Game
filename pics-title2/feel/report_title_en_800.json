@@ -1,0 +1,77 @@
+{
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "title: a tap at 0.5 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.5 0.8 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.4 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.2 0.6 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a tap at 0.4 0.6 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: a double tap at 0.2 0.5 opens the menu and nothing in it",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "title: the letters move under the finger, the tap opens the menu all the same",
+   "ok": true,
+   "detail": {
+    "mode": "menu",
+    "panel": null
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "title_en_800_01_menu.jpg",
+   "note": "after one tap in the middle of the title"
+  }
+ ],
+ "errors": []
+}
