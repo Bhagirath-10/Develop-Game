@@ -410,6 +410,7 @@ class Ui {
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['voices', 'toggle', null, null, null, null, () => this.voicesNote()],
       ['voice_volume', 'slider', 0, 100, 5, '%', () => this.voicesNote()],
+      ...(spoken.progress() || this.settings.voices_mobile ? [['voices_mobile', 'toggle', null, null, null, null, 's_voices_mob_note']] : []),      // (in the app, while they are not all in)
       ['music', 'toggle'],
       ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
@@ -420,10 +421,10 @@ class Ui {
     ];
   }
   // (how much of the voices of his language is on the phone)
-  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) : ''); }
+  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) + (p.waits ? ' ' + this.t('s_voices_wait') : '') : ''); }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', voices_mobile: 's_voices_mob', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -493,7 +494,7 @@ class Ui {
     else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
-    else if (key === 'music' || key === 'voices' || /_volume$/.test(key)) audio.setVolumes(s);
+    else if (key === 'music' || key === 'voices' || key === 'voices_mobile' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes

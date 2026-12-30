@@ -185,7 +185,7 @@ class Sound {
   // ---------------------------------------------------------------- volumes (the settings screen: ui.js)
   setVolumes(s) {
     this.vol = { master: s.master_volume ?? 80, music: s.music_volume ?? 70, sfx: s.sfx_volume ?? 80, ambience: s.ambience_volume ?? 80, musicOn: s.music !== false };
-    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90 });
+    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90, mobile: !!s.voices_mobile });
     this.applyVolumes();
   }
   applyVolumes() {
