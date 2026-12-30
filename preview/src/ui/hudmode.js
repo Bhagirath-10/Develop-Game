@@ -3,7 +3,7 @@
 //   Fade (the default): the world is the show.  The bars (prana, bala, dhyana, the horse) show when they change and
 //     fade 4 s later; they stay in a fight, while the hero is hurt badly or wanted.  The weapon line and the Dharma
 //     wheel show for 4 s when they change.  The radar shows while he rides, a mission runs, the king's watch wants him,
-//     a way mark is set, or for 6 s after a tap on its corner.  The controls, the objective and what he carries stay.
+//     the way to the next mission is on it (Guide: Path), a way mark is set, or for 6 s after a tap on its corner.  The controls, the objective and what he carries stay.
 //   Compass: as Fade, and in place of the radar a thin strip at the top: the four quarters, the sun, the target of the
 //     way (the gold mark) and the story's places near (small marks).
 // In first person (Fade, Compass) the info steps aside but for a dot in the middle.  Cutscenes, letters and the map
@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { hmw } from './hudmode_words.js';
 import { gpsTarget } from './radar.js';
-import { clueArea } from './guidance.js';
+import { clueArea, showsRoute } from './guidance.js';
 
 const SHOW_MS = 4000, PEEK_MS = 6000;
 const CSS = `
@@ -93,7 +93,7 @@ export class HudMode {
     if (mode !== 'classic') {
       bars = now - this.barsT < SHOW_MS || fight || heat > 0 || h.hp() < 40;
       status = now - this.statT < SHOW_MS || fight;
-      radar = mode === 'fade' && (riding || mission || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
+      radar = mode === 'fade' && (riding || mission || (showsRoute() && !!(g && g.hud && g.hud.nextBox && g.hud.nextBox.classList.contains('on'))) || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
       if (first) { radar = false; bars = bars && fight; status = false; }
     }
     // (the tests: the bars' age at the frame that hid them, and at the frame before; a slow computer's frames are seconds apart)

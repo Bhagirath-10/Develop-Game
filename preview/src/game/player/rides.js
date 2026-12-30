@@ -306,21 +306,22 @@ export class Rides {
       // (and where one kind has to wait: who has been there two minutes goes when he is well out of sight, and the next kind comes)
       if (this.list.length >= this.max && this.max < this.roles.length) { const R = this.list.find((X) => !X.taken && !X.left && this.t - (X.born ?? this.t) > STAY && flatDist(X.x.pos, h.state.pos) > 45 && !inPicture(h.camera, X.x.pos, 2, FAR * 1.6)); if (R && !this.busy) this.despawn(R); }
       const quiet = !g || (!g.cine && !(g.autopilot && g.autopilot.on) && !g.inputLocked());
-      if (!this.busy && quiet && !war && this.list.length < this.max && h.world.tiles.size) {
+      if (!this.busy && quiet && !war && !this.course && this.list.length < this.max && h.world.tiles.size) {
         const have = new Set(this.list.map((R) => R.role));
         // (the kinds take turns: with two at a time on a phone it was always the tied horse and the cart, and nobody ever saw a horseman)
         const n = this.roles.length, k = [...this.roles.keys()].map((i) => (this.turn + i) % n).find((i) => !have.has(this.roles[i])) ?? this.turn % n, role = this.roles[k]; this.turn = k + 1;
         this.spawn(role).then((R) => { if (!R) this.spawnT = 8; });     // no place for it here: try again later
       }
     }
-    for (const R of this.list) this.step(R, dt);
+    for (const R of [...this.list]) { if (R.goes && !R.taken) this.despawn(R); else this.step(R, dt); }
     // while a scene of the story is shown the tied horse, the cart and the horseman of the street are not drawn, nor who is with them: they stood between the ones who speak
     const away = !!(g && (g.cine || g.bigChoice)); if (away || this.hid) { this.hid = away; for (const R of this.list) { const show = !away || !!R.taken || !!R.left; for (const o of [R.x.C && R.x.C.g, R.x.H && R.x.H.o, ...(R.x.horses || []).map((b) => b.o || (b.H && b.H.o)), R.owner && R.owner.obj]) if (o) o.visible = show; } }
   }
   step(R, dt) {
     const h = this.h, g = this.game, x = R.x, s = h.state;
     if (!R.taken) {
-      if (R.os === 'ride' || R.os === 'drive') this.travel(R, dt);
+      if (this.course && this.aside(R, dt)) { /* off the race course */ }
+      else if (R.os === 'ride' || R.os === 'drive') this.travel(R, dt);
       else if (x.shy) h.mount.shyStep(x, dt);
       else x.speed = 0;
       if (R.kind === 'cart') {
@@ -374,6 +375,20 @@ export class Rides {
       }
       default: break;
     }
+  }
+  // A race on horseback runs here (activities.js; course: its two ends, in the game's frame): a horseman who met the hero on the course
+  // stopped before him, the hero's horse stopped too, and both stood nose to nose while the other rider went home.  Out of
+  // the picture he is gone; in it he goes to the side, ten metres off the line, and waits there.  true: he does that now
+  aside(R, dt) {
+    const C = this.course, x = R.x, o = this.game.root.position, ab = _a.copy(C.b).sub(C.a).setY(0), L = ab.length() || 1; ab.divideScalar(L);
+    const px = x.pos.x - o.x - C.a.x, pz = x.pos.z - o.z - C.a.z, along = px * ab.x + pz * ab.z, lat = px * ab.z - pz * ab.x;
+    if (along < -12 || along > L + 14 || Math.abs(lat) > 14) return false;
+    if (!inPicture(this.h.camera, x.pos, 2, FAR)) { if (!R.left) R.goes = true; x.speed = 0; return true; }
+    if (Math.abs(lat) >= 10) { x.speed = 0; return true; }
+    const s = lat >= 0 ? 1 : -1, w = Math.atan2(ab.z * s, -ab.x * s); let dy = w - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += THREE.MathUtils.clamp(dy, -dt * 2.5, dt * 2.5);
+    x.speed = 3; const mx = ab.z * s * 3 * dt, mz = -ab.x * s * 3 * dt; x.pos.x += mx; x.pos.z += mz; const y = this.h.world.heightAt(x.pos, false); if (y !== null) x.pos.y = y;
+    if (R.os === 'hold' && R.owner && !R.owner.down) { R.owner.pos.x += mx; R.owner.pos.z += mz; }
+    return true;
   }
   // a rider or a carter goes up and down his stretch of road; he stops for the hero in his way
   travel(R, dt) {

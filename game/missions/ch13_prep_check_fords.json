@@ -109,8 +109,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.meet",
-            "en": "Meet Kshema and the old boatman at the reed ford at dusk.",
-            "hi": "साँझ को सरकंडा घाट पर क्षेम और बूढ़े नाविक से मिलो।"
+            "en": "Meet Kshema and the boatman at the river.",
+            "hi": "नदी पर क्षेम और नाविक से मिलो।"
           },
           "show_blip": false,
           "params": {
@@ -154,8 +154,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.sound",
-            "en": "Wade the line with the boatman's pole and sound the bottom.",
-            "hi": "नाविक का बाँस लेकर पानी में चलो और तल की गहराई नापो।"
+            "en": "Test how deep the river is with the pole.",
+            "hi": "बाँस से नदी की गहराई नापो।"
           },
           "minigame": "tracking",
           "params": {
@@ -211,8 +211,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.scare",
-            "en": "Keep the crocodile from the boatman (40 s). Do not kill it.",
-            "hi": "मगर को नाविक से दूर रखो (40 सेकंड)। उसे मारना मत।"
+            "en": "Guard the boatman from the crocodile (40 s).",
+            "hi": "मगर से नाविक को बचाओ (40 से)।"
           },
           "target": "npc_x_nishada_boatman",
           "params": {
@@ -283,8 +283,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_prep_check_fords.o.spot",
-            "en": "A light on the far bank went out. Cross quietly and find who was watching.",
-            "hi": "दूसरे किनारे पर एक रोशनी बुझ गई। चुपचाप पार करो और पता करो कि कौन देख रहा था।"
+            "en": "Cross quietly. Find who was watching.",
+            "hi": "चुपचाप पार जाओ। ढूँढो, कौन देख रहा था।"
           },
           "location": "loc_khandava_far_bank",
           "radius_m": 15,

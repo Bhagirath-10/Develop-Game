@@ -1389,6 +1389,7 @@ export class MissionWorld {
     if (n.down || n.dead || n.borne) { n.speed = 0; return true; }
     if (n.folk) return this.folk.task(n, hero, dt);
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
+    if (n.fright) return this.g.fright.task(n, hero, dt);            // struck, or a fight beside him (fright.js)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }
