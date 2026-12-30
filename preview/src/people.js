@@ -356,7 +356,7 @@ export async function farBody(root, fine = false) {
     if (base > v0) runs.push({ v0, v1: base, mat: seeing ? 'far_eyes' : baseName(o.material), name: seeing ? 'far_eyes' : (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; if (loose.length) geo.userData.loose = loose;
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; geo.userData.bald = skinned.some((o) => HEAD_HAIR.test(o.material.name || '')) && !runs.some((r) => HEAD_HAIR.test(r.mat));          // (for the check in test_sharp.mjs) if (loose.length) geo.userData.loose = loose;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);
