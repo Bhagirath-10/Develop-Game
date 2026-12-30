@@ -74,7 +74,7 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
       const S = enter(m, st); if (!S) break; const { W, R } = S, D = R.dialogue, mine = [...(D.kept || []).map((k) => [k.conv.id, k.from]), ...[D.cur, ...D.queue].filter((e) => e && e.rest).map((e) => [e.conv.id, e.rest])]; if (v === 3) for (const [c, i] of mine) kept.push(`${at}/${c}${i ? ':' + i : ''}`);
       for (const [c] of mine) if ((C.get(c).choices || []).length) choose.push(`${at}/${c}`);
       play(S, st, v); log[`${at} ${v}`] = [...W.said]; const seen = new Set(); for (const x of W.said) { if (seen.has(x)) twice.push(`${v} m/s ${x}`); seen.add(x); }
-      for (const [c, from] of mine) { const said = W.said.filter((x) => x.split(':')[1] === c).length; if (said < C.get(c).lines.length) lost.push(`${v} m/s ${at}/${c}: ${said} of ${C.get(c).lines.length}`); }
+      for (const [c, from] of mine) { if (st.objectives.some((o) => (o.params || {}).eavesdrop_conversation === c)) continue; const said = W.said.filter((x) => x.split(':')[1] === c).length; if (said < C.get(c).lines.length) lost.push(`${v} m/s ${at}/${c}: ${said} of ${C.get(c).lines.length}`); }
       if (!mine.length || v > 3) continue;
       // Retry on the way and Retry at the goal: once more from the start, nothing twice
       for (const when of ['way', 'there']) { const T = enter(m, st), r = T.R; play(T, st, 3, when); if (r.ctx.stageId !== st.id) continue; T.W.fail(); T.W.said.length = 0; T.W.hero = { ...S.start || place(((m.trigger || {}).location)) || T.W.hero }; r.retry(); const n = (r.dialogue.kept || []).length + (r.dialogue.queue.length + (r.dialogue.cur ? 1 : 0)); if (n < 1) retried.push(`${at} ${when}: nothing`); T.W.tick(60); const s2 = new Set(T.W.said); if (s2.size !== T.W.said.length) retried.push(`${at} ${when}: twice`); }
@@ -83,6 +83,13 @@ for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json')) {
     }
   }
 }
+// "Listen behind the sura house" (params.eavesdrop_conversation): each is said there and nowhere else, and the goal is over when it was said.  All three
+// were heard in one row as he set out, 364 m from the first of them
+{ let n = 0; for (const f of fs.readdirSync(D).sort()) if (f.endsWith('.json') && !ONLY.length) { const m = JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
+    for (const st of m.stages) { const ears = st.objectives.filter((o) => (o.params || {}).eavesdrop_conversation); if (!ears.length) continue; n++; const { W, R } = enter(m, st), out = []; W.tick(20); const early = W.said.length;
+      for (const o of ears) { const to = place(o.location), c = o.params.eavesdrop_conversation, before = W.said.length; let near = 0; for (let i = 0; i < 9000 && R.ctx.stageId === st.id && !R.ctx.doneObjectives.has(o.id); i++) { const d = metres(W.hero, to), k = Math.min(1, 1.6 * DT / Math.max(d, 0.01)); if (d > 1) W.hero = { x: W.hero.x + (to.x - W.hero.x) * k, y: W.hero.y + (to.y - W.hero.y) * k }; else near += DT; const s = W.said.length; W.tick(DT); if (W.said.length > s && metres(W.hero, to) > 30) out.push(`${o.id}: said ${Math.round(metres(W.hero, to))} m off`); }
+        const lines = m.dialogue.find((x) => x.id === c).lines.length, said = W.said.slice(before).filter((x) => x.split(':')[1] === c).length; if (said !== lines) out.push(`${o.id}: ${said} of ${lines}`); if (near > 25) out.push(`${o.id}: he stands there ${Math.round(near)} s`); }
+      say(`${m.id}/${st.id}: what he goes to overhear is said there, once`, !early && !out.length, { as_he_sets_out: early, out }); } } if (!n && !ONLY.length) say('the places to listen at are looked at', false, 0); }
 // he is put to the place at once: the stage does not go on until it was said, and the scene he came for comes after it
 {
   const line = (speaker, en) => ({ speaker, text: { en, hi: en } }), at = 'loc_hastinapura_west_gate', def = (scene) => ({ id: 'made', chapter: 1, trigger: {}, start_stage: 'a', dialogue: [{ id: 'c', kind: 'scripted', max_distance_m: 30, lines: [line('npc_s_doorkeeper', 'The gate is shut!'), line('npc_s_doorkeeper', 'Bring me someone who knows you.')] }, { id: 's', kind: 'cutscene', lines: [line('narrator', 'He waits.')] }],

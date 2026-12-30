@@ -125,6 +125,7 @@ namespace Rathayuga.Missions
             Dialogue = dialogue;
 
             _subs.Add(hub.Bus.Subscribe<PlayerDied>(e => { if (Ctx != null) Ctx.PlayerDead = true; }));
+            _subs.Add(hub.Bus.Subscribe<NpcDown>(e => { if (Ctx != null && e.EntityId != null) Ctx.Downed.Add(e.EntityId); }));
             _subs.Add(hub.Bus.Subscribe<PlayerVehicleChanged>(e =>
             {
                 _vehicle = string.IsNullOrEmpty(e.Vehicle) ? null : e.Vehicle;
@@ -591,7 +592,7 @@ namespace Rathayuga.Missions
             State = MissionState.Stage;
             CanSkip = false;
             _warnLeft.Clear();
-            Ctx.PlayerDead = false;
+            Ctx.PlayerDead = Ctx.PlayerLying = false;
             Ctx.ClocksForSkip();
             BeginExit();
             if (_queue.Idle && !LastScene(0)) GoNext();

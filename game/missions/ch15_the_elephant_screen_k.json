@@ -148,8 +148,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.to_elephant",
-            "en": "Take your patti to the elephant lines.",
-            "hi": "अपनी पत्ति को हाथियों की पंक्ति तक ले चलो।"
+            "en": "Lead your men to the elephants.",
+            "hi": "अपने सैनिकों को हाथियों तक ले जाओ।"
           },
           "location": "loc_field_kaurava_front",
           "radius_m": 25,
@@ -207,8 +207,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.keep_legs",
-            "en": "Stay within fifteen paces. Walk at Supratika's left legs as she advances.",
-            "hi": "पंद्रह कदम के भीतर रहो। सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो।"
+            "en": "Walk by the elephant's left legs. Stay close.",
+            "hi": "हाथी के बाएँ पैरों के पास चलो। साथ रहो।"
           },
           "target": "npc_elephant_supratika",
           "location": "loc_field_middle",
@@ -239,8 +239,8 @@
           },
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
-            "en": "Stop the Pandava footmen trying to reach the legs (4).",
-            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (4)।"
+            "en": "Stop the soldiers near the elephant's legs (4).",
+            "hi": "हाथी के पैरों के पास सैनिकों को रोको (4)।"
           },
           "target": "obj_pandava_axes",
           "count": 4
@@ -264,7 +264,7 @@
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axe_captain",
             "en": "Optional: bring down the axe captain.",
-            "hi": "वैकल्पिक: कुल्हाड़ी वालों के नायक को गिराओ।"
+            "hi": "चाहो तो: कुल्हाड़ी वालों के नायक को गिराओ।"
           },
           "target": "obj_axe_captain",
           "count": 1,
@@ -331,8 +331,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.rout",
-            "en": "Supratika crushes into the Pandava line. Bhima's chariot comes at her. Keep up and stay alive.",
-            "hi": "सुप्रतीक पांडव पंक्ति में घुस जाती है। भीम का रथ उसकी ओर आता है। साथ रहो और जीवित रहो।"
+            "en": "Stay with the elephant. Stay alive!",
+            "hi": "हाथी के साथ रहो। बचे रहो!"
           },
           "params": {
             "until_down": "pandava_archers",
@@ -344,8 +344,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.mahout_safe",
-            "en": "Keep the Pandava archers off the mahout.",
-            "hi": "पांडव धनुर्धरों को महावत से दूर रखो।"
+            "en": "Keep the archers away from the elephant driver.",
+            "hi": "धनुर्धरों को महावत से दूर रखो।"
           },
           "target": "npc_s_mahout",
           "params": {
@@ -438,8 +438,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.the_boy_carry",
-            "en": "The mahout's boy fell under the elephant. Get him out.",
-            "hi": "महावत का लड़का हाथी के नीचे गिरा। उसे निकालो।"
+            "en": "Pull the boy away from the elephant.",
+            "hi": "लड़के को हाथी से दूर खींचो।"
           },
           "target": "obj_mahout_boy",
           "location": "loc_field_middle",
@@ -500,8 +500,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.find_pinned",
-            "en": "A Pandava footman is pinned under a broken chariot in the elephant's path.",
-            "hi": "एक पांडव पैदल सैनिक हाथी के रास्ते में टूटे रथ के नीचे दबा है।"
+            "en": "Go to the man under the broken chariot.",
+            "hi": "टूटे रथ के नीचे दबे आदमी के पास जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 8
@@ -608,8 +608,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.bear_king",
-            "en": "Bring Bhagadatta's body back to the Kaurava camp with honour.",
-            "hi": "भगदत्त का शरीर सम्मान के साथ कौरव शिविर तक लाओ।"
+            "en": "Bring the king's body back to the camp.",
+            "hi": "राजा का शव शिविर तक लाओ।"
           },
           "target": "npc_s_stretcher",
           "location": "loc_kaurava_camp",

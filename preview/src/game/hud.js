@@ -9,7 +9,10 @@ import { ITEM_NAMES } from './item_names.js';      // what missions give and hav
 import { ITEM } from './player/words.js';
 import { keyCap, inputMode } from '../ui/padmode.js';
 import { deafAtFirst } from '../ui/deaf.js';
+import { spoken } from '../audio/spoken.js';      // what the subtitle shows is said aloud
 import { subtitlePages, shortObjective, asides } from './subpages.js';      // a long hint in pages, a long objective's last sentence
+import { say } from './goal_say.js';
+const farText = (m, h) => (m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${h.t('km')}` : `${Math.round(m)}\u00a0${h.t('m')}`);          // (one way of saying it on the line, the mark and the card)
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
@@ -74,7 +77,7 @@ export class Hud {
   setObjective(text, id, along) {
     this.objId = text && !along ? id || null : null;          // (whose metres are read: metresOf; along: a talk on the way, the metres are the way's)
     this.render.objective = text; this.objNote = null;
-    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span>` : '';     // (a long one: what to do, subpages.js)
+    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span><button type="button" class="gg-q" data-ui="goal_help"></button>` : '';     // (a long one: what to do, subpages.js)
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
@@ -82,9 +85,10 @@ export class Hud {
   // round the fallen king. 1923 m" read the next goal's); a job's or a match's goal has one blip
   metresOf() { const own = this.objId && this.objId !== 'job' && [...this.blips.keys()].some((k) => k.startsWith('obj:')); if (own) return this.blips.get('obj:' + this.objId) || this.blips.get('small:' + this.objId) || null; return [...this.blips.values()].find((b) => b.kind === 'objective') || null; }
   setObjectiveNote(t, way = false) { this.objNote = t || null; this.noteWay = !!t && way; }          // what the goal counts, in the place of its metres ("Day 3 of 13"); with `way` before them ("2 / 6 · 14 m")
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${Math.round(m)}\u00a0${this.t('m')}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${farText(m, this)}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
+    spoken.line(speaker, text, info);
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
     const hero = speaker && speaker.startsWith('p_');
     const nm = speaker === 'narrator' ? '' : this.name(speaker);
@@ -94,7 +98,7 @@ export class Hud {
     this.subBox.classList.add('on');
   }
   // a line waits while its speaker is too far away to be heard: no subtitle meanwhile
-  dialoguePaused(p) { this.subBox.classList.toggle('far', p); }
+  dialoguePaused(p) { if (p) spoken.stop(); this.subBox.classList.toggle('far', p); }
   // key: a hint with a key is shown once per save (hintOnce, set by game.js, keeps the keys in the save's flags)
   showHint(text, secs = 5, key) {
     if (text && key && this.hintOnce && !this.hintOnce(key)) return;
@@ -165,7 +169,7 @@ export class Hud {
     if (!info) { this.archBox.classList.remove('on'); this.reticle.classList.remove('on'); return; }
     const dots = Array.from({ length: info.total }, (_, i) => `<i class="${i < info.left ? 'full' : ''}"></i>`).join('');
     this.archBox.innerHTML = `<div class="row"><span>${esc(this.t('arrows'))}</span><span class="dots">${dots}</span></div>` +
-      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${info.hits} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
+      `<div class="row"><span>${esc(this.t('hits'))}</span><b>${Math.min(info.hits, info.need)} / ${info.need}</b></div><small>${esc(this.t({ touch: 'aim_touch', pad: 'aim_pad' }[inputMode()] || 'aim_help'))}</small>`;
     this.archBox.classList.add('on');
     this.reticle.classList.toggle('on', !!info.aiming);
     this.reticle.style.setProperty('--draw', String(info.draw || 0));
@@ -176,7 +180,7 @@ export class Hud {
   startCard(def, text, chapterName) {
     // (a chapter's own name, never chapter 1's for another chapter: "CHAPTER 14 · SCHOOL OF ARMS" when the names were not read)
     const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : '');
-    startCard(this.card, def, text, this.lang, [def.chapter != null ? `${this.t('chapter')} ${def.chapter}` : '', where].filter(Boolean).join(' · '));
+    startCard(this.card, def, text, this.lang, [def.chapter != null ? say(this.lang, 'chapter', { n: def.chapter }) : '', where].filter(Boolean).join(' · '));
     this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {
@@ -185,7 +189,7 @@ export class Hud {
     this.choiceBox.classList.toggle('big', !!list && big);
     document.body.classList.toggle('asking', !!list && !big && !!(opts && opts.ask));       // a question of the story: nobody moves till it is answered (site/index.html)
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
-    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
+    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : opts && opts.q ? `<p class="g-asked">${esc(opts.q)}</p>` : '';          // (q: the question over its answers, as long as they are up)
     list.forEach((c, i) => {
       const b = el('button', 'g-choice', this.choiceBox, `${keyCap(String(i + 1), null)}${inputMode() === 'kb' ? ' ' : ''}${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
@@ -263,10 +267,10 @@ export class Hud {
   setNext(text, letter) {
     if (text === this._next && letter === this._nextL) return;
     this._next = text; this._nextL = letter; const pre = `${this.t('next')}: `;
-    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span>` : '';
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span><button type="button" class="gg-q" data-ui="goal_help"></button>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : farText(m, this); if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);

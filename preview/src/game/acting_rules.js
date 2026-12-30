@@ -120,6 +120,8 @@ const ROLES = [
   [/brahmin|scribe/, { act: 'attend' }],
 ];
 
+// (his id may have a child in it: the mother who looks for hers was small as a child and played, and so were a warrior and a deserter)
+const GROWN = /woman|padati|warrior|soldier/;
 const cache = new Map();
 export function roleOf(model, localId, npcId) {
   const key = `${model || ''}|${localId || ''}|${npcId || ''}`;
@@ -131,8 +133,8 @@ export function roleOf(model, localId, npcId) {
   if (!r.animal && NO_MODEL.test(m) && !/mahout|old_king|king_old|rider|on_elephant/.test(m)) r.noModel = true;
   if (!r.animal) {
     for (const [re, mt] of MOUNTS) if (re.test(m)) { r.mount = mt; break; }
-    for (const [re, a] of ROLES) if (re.test(s)) {
-      r.act = a.act; r.child = !!a.child; r.crowd = !!a.crowd;
+    for (const [re, a] of ROLES) if (re.test(s) && !(a.child && GROWN.test(m))) {
+      r.act = a.act; r.child = !!a.child; r.crowd = !!a.crowd; if (/^infant/.test(m)) r.infant = true;
       for (const k of ['R', 'L', 'head', 'front']) if (a[k]) r.props[k] = a[k];
       break;
     }
@@ -160,10 +162,10 @@ export function worldModel(target) { const m = String(target).replace(/^npc_/, '
 const CROWD = [
   [/ruru sings/, 'listen'],
   [/bed_of_arrows|to exile|(^|_)pyre|funeral/, 'sad'],
-  [/last duel|armies are standing back|news at night/, 'listen'],
-  [/has bolted|frightened/, 'afraid'],
-  [/from pushing|push from outside/, 'urgent'],
-  [/festiv|(^|_|\s)(fair|race|arena|wrestling|coronation|wedding)(_|\s|$)|garlands.*hang |hang .*garlands|to greet them|columns at the moat/, 'cheer'],
+  [/last duel|to the field's edge|news at night/, 'listen'],
+  [/elephant ran away|frightened/, 'afraid'],
+  [/from pushing|hold the door against the chedi/, 'urgent'],
+  [/festiv|(^|_|\s)(fair|race|arena|wrestling|coronation|wedding)(_|\s|$)|garlands.*hang |hang .*garlands|carts through the town to the house|to the contest field|columns at the moat/, 'cheer'],
 ];
 export function crowdAct(what, texts) { const s = `${what} ${texts}`.toLowerCase(); for (const [re, act] of CROWD) if (re.test(s)) return act; return 'idle'; }
 // the words of a stage of a mission, for crowdAct

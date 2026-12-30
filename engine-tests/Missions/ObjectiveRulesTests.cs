@@ -700,6 +700,86 @@ namespace Rathayuga.Tests.Missions
             }
         }
 
+        // the hold ends with the last who came against him (params.until_down), one down and one gone; the clock is only the longest it can last
+        [Theory]
+        [InlineData("defend", "'raiders'")]
+        [InlineData("survive", "[ 'raiders_1', 'raiders_2' ]")]
+        public void Hold_UntilDown_EndsWithTheLastFoe(string type, string who)
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'spawn_npc', 'id': 'raiders_1', 'npc': 'npc_x', 'location': 'loc_a' }, { 'do': 'spawn_npc', 'id': 'raiders_2', 'npc': 'npc_x', 'location': 'loc_a' } ], 'objectives': [ " +
+                "{ 'id': 'hold', 'type': '" + type + "', 'hud': { 'en': 'Hold.' }, 'params': { 'seconds': 90, 'until_down': " + who + " } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Tick(3);
+                r.W.Publish(new NpcDown { EntityId = r.W.SpawnedNpcs[0].EntityId, NpcId = "npc_x" });
+                r.Tick(2);
+                Assert.False(r.Done("hold"));
+                ((INpcService)r.W).Despawn(r.W.SpawnedNpcs[1].EntityId);
+                r.Tick(0.5);
+                Assert.True(r.Passed);
+            }
+        }
+
+        // nobody holds out lying on the ground at 0 prana
+        [Theory]
+        [InlineData("defend")]
+        [InlineData("survive")]
+        public void Hold_WhileHeLies_NoTimeCounts(string type)
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ { 'id': 'hold', 'type': '" + type + "', 'hud': { 'en': 'Hold.' }, 'params': { 'seconds': 5 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Tick(3);
+                r.Runner.Ctx.PlayerLying = true;
+                r.Tick(5);
+                Assert.False(r.Done("hold"));
+                r.Runner.Ctx.PlayerLying = false;
+                r.Tick(0.5);
+                Assert.False(r.Done("hold"));
+                r.Tick(1);
+                Assert.True(r.Passed);
+            }
+        }
+
+        // "Keep the horses fresh" lasts as long as the drive (params.until_objective) and is lost with spent horses (params.lost_if_flag)
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Wait_UntilObjective_IsWonWithItOrLostByTheFlag(bool spent)
+        {
+            using (var r = new Run("{ 'id': 's', 'objectives': [ { 'id': 'drive', 'type': 'wait', 'hud': { 'en': 'Drive.' }, 'params': { 'seconds': 4 } }, " +
+                "{ 'id': 'fresh', 'type': 'wait', 'optional': true, 'hud': { 'en': 'Fresh.' }, 'params': { 'until_objective': 'drive', 'lost_if_flag': 'test.spent' } }, " +
+                "{ 'id': 'last', 'type': 'wait', 'hud': { 'en': 'Wait.' }, 'params': { 'seconds': 9 } } ], 'next': 'pass' }"))
+            {
+                r.Start();
+                r.Tick(2);
+                Assert.False(r.Done("fresh"));
+                if (spent) r.Runner.Ctx.SetFlag("test.spent", true);
+                r.Tick(3);
+                Assert.True(r.Done("drive"));
+                Assert.Equal(!spent, r.Done("fresh"));
+                r.Tick(6);
+                Assert.True(r.Passed);
+            }
+        }
+
+        // he is there to listen (params.eavesdrop_conversation): the goal is over when it was said
+        [Fact]
+        public void ReachUnseen_Eavesdrop_StaysUntilItIsSaid()
+        {
+            using (var r = new Run("{ 'id': 's', 'on_enter': [ { 'do': 'play_dialogue', 'conversation': 'c' } ], 'objectives': [ " +
+                "{ 'id': 'ear', 'type': 'reach_unseen', 'hud': { 'en': 'Listen.' }, 'location': 'loc_a', 'radius_m': 6, 'params': { 'eavesdrop_conversation': 'c' } } ], 'next': 'pass' }",
+                "'dialogue': [ { 'id': 'c', 'kind': 'scripted', 'lines': [ { 'speaker': 'npc_x_tester', 'text': { 'en': 'one two three four five six seven eight nine ten' } } ] } ],"))
+            {
+                r.Start();
+                r.W.MovePlayerTo("loc_a", 1, 0);
+                r.Tick(1);
+                Assert.False(r.Done("ear"));
+                r.Tick(8);
+                Assert.True(r.Passed);
+            }
+        }
+
         // where leaving the post fails the stage, one step out is not the end: params.left_after_s
         [Fact]
         public void Wait_LeftAfterS_OnlySoManySecondsAwayInOneGoSetTheFlag()
