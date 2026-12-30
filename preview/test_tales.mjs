@@ -122,6 +122,7 @@ try {
   check('both posts are on the map', p.blips.length === 2 && p.blips.every((b) => b.kind === 'post'), p.blips);
   await key('KeyE');
   p = await until('the post opens on E', P, (x) => x.open && x.rows && x.rows.length > 0);
+  check('while the board is open the round button says Close (it said Use, and closed it)', p.prompt === 'Close', p.prompt);
   check('at most four rows at once', p.rows.length <= 4, p.rows.length);
   check('every row has minutes and a house token', p.rows.every((r) => r.min > 0 && ['kuru', 'suta', 'nishada', 'temple'].includes(r.house)), p.rows);
   check('the tale\'s mission is on the post, first, with its minutes', p.rows[0] && p.rows[0].id === 'side_tale_half_cloth' && p.rows[0].min === 6 && p.rows[0].kind === 'tale' && p.rows[0].house === 'suta', p.rows[0]);

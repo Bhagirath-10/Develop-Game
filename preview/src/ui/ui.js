@@ -86,7 +86,7 @@ class Ui {
     this.lang = pickLanguage(this.settings, this.P);
     const force = this.P.get('title') === '1';
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
-    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
+    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.unsaved = 99; this.waypoint = null; this.saving = 0;          // (unsaved: seconds played since the last save)
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
     installPadMode(); setPadLang(this.lang);
     this.data = null;
@@ -149,7 +149,7 @@ class Ui {
   update(dt) {
     tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
-    if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'play') this.unsaved += dt; if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'play' && this.waypoint) this.reachMark();
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -599,7 +599,7 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('report', this.t('report'), () => this.push('report'));
-    add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
+    add('quit_title', this.t('quit_title'), () => this.confirm(this.t(this.justSaved() ? 'quit_saved' : 'quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
   text(t) { const g = this.game; return g ? g.text(t) : this.tx(t); }
@@ -747,6 +747,8 @@ class Ui {
   // ---------------------------------------------------------------- confirm dialog
   // yes = null: nothing is asked, only said ("Your saves are in the file."): one button, OK
   // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
+  // nothing was played since the last save (it said "Unsaved play is lost" to one who had just saved)
+  justSaved() { return this.unsaved < 2; }
   confirm(msg, yes, no, safe = false) {
     const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
     const btns = back.querySelector('.md-btns');
@@ -998,7 +1000,7 @@ class Ui {
     const ok = await SV.writeSlot(slot, save);
     if (ok) this.prof.noteSave(save);              // the player card's progress line
     else saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
-    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
+    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time }; if (ok) this.unsaved = 0;
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
     return ok;

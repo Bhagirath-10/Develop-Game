@@ -155,7 +155,8 @@ async function run(name, opts) {
     }
     await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 * SLOW });
     check('saved', (await E(() => window.__preview.ui.lastSave())).ok);
-    await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal'); await press('modal_yes');
+    await press('back'); await press('quit_title'); await page.waitForSelector('.ui-modal');
+    { const q = await page.textContent('.ui-modal p'); check('just saved: Quit says so, and does not speak of lost play', /saved\./.test(q) && !/lost/.test(q), q); } await press('modal_yes');
     await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 });
     const cleared = await P();
     check('quit to title: the letters are cleared', cleared.got.length === 0, cleared.got.length);
