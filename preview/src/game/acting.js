@@ -167,8 +167,8 @@ export class Acting {
       if (speaking && why !== 'perform' && n.task !== 'fight_player' && n.task !== 'flee' && !(ACTS[want] && ACTS[want].ground)) {
         want = role.mount && !MOUNT_ACTS.has(L.act) ? 'talk' : L.act; why = 'line';
       }
-      if (role.mount === 'elephant' && n.mountObj) { want = 'sit'; why = 'task'; }            // on the pad, cross-legged, whatever he says
-      else if (role.mount && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
+      if (role.mount === 'elephant' && n.mountObj && (n.elephant || n.rideOn)) { want = 'sit'; why = 'task'; }            // on the pad, cross-legged, whatever he says (until his elephant is in he stands: the king sat in the grass)
+      else if (role.mount && role.mount !== 'elephant' && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
       else if (want === 'ride' && (n.unseated || (n.tac && !foeRides))) want = 'idle';              // his horse is gone: he stands
       // under way: his trade and his ground acts wait (a line's gesture and a perform go on, without their clip)
       if (moving && !n.mountObj) {
@@ -200,7 +200,7 @@ export class Acting {
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
-    if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
+    if (n.mountObj) { n.rig.mount = role.mount === 'horse' ? n.mountObj : null; return; }                                   // (his own body came in: he is on his horse already)
     if (role.mount === 'chariot' && /charioteer$/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord; charioteer_white_horses brings the car himself: the first morning)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
     else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
@@ -258,7 +258,7 @@ export class Acting {
     // (the seat's bone is at the front edge of the pad: cross-legged he sits on its middle, his knees and his cloth on it too)
     if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z - 0.5; n.height = a.baseH * 0.52 + a.lift; }
   }
-  endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = null; n.act.lift = 0; n.height = n.act.baseH; }
+  endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = n.rig.mount = null; n.act.lift = 0; n.height = n.act.baseH; }
   // he is beaten in the saddle: he falls off to his right and lies there, his horse runs off a little way (loose.js), his
   // elephant stands where it was
   unseat(n) {
@@ -278,7 +278,7 @@ export class Acting {
       H.n = { pos: n.pos.clone(), yaw: n.yaw, speed: 0, model: '' }; this.loose.push({ herd: H, group: G, pos: H.n.pos }); n.elephant = null;
     }
     if (n.mountObj && n.mountObj.parent === n.obj) n.obj.remove(n.mountObj);
-    n.mountObj = n.rideOn = null; n.unseated = true; a.lift = a.seatZ = 0; n.height = a.baseH;
+    n.mountObj = n.rideOn = n.rig.mount = null; n.unseated = true; a.lift = a.seatZ = 0; n.height = a.baseH;
     n.pos.copy(g.onGround(to)); n.fall = { from, to: n.pos.clone(), t: 0 };
   }
   // the animals without a rider: gone when they are far off and out of the picture, or a new mission begins
@@ -300,7 +300,7 @@ export class Acting {
   // a horse under the rider: his body on its back (player/riding.js), the ride pose
   mountHorse(n) {
     const g = this.g; this.mounted.horse.add(n.id); this.counts.horses++;
-    const own = n.mountObj = new THREE.Group(); n.obj.add(own);
+    const own = n.mountObj = n.rig.mount = new THREE.Group(); n.obj.add(own);          // (rig.mount: left out of the picture together with him, render/crowd.js)
     loadHorse(g.c.base, g.world).then((src) => {
       if (n.gone || n.mountObj !== own) return;                // (gone, or he rides as a foe now: tactics.js)
       const H = makeHorse(src); own.add(H.o); n.saddle = saddleOf(H.o); H.o.position.z = -n.saddle.S.z; n.horse = H;       // (the seat over the point he stands on)
