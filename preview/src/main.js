@@ -30,6 +30,7 @@ import { updateCrowd, setCrowdPhone, setCrowdStep, crowd, speaks, cameraCut, bod
 import { inView } from './render/in_view.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
+import { report, startReport, about } from './ui/report.js';          // what goes wrong while somebody plays (Pause > Report a problem)
 import { speaker } from './render/people_work.js';
 import { LOOK } from './render/people_look.js';
 import { GroundLife } from './render/groundlife.js';
@@ -84,6 +85,7 @@ async function loadCharacter(url, colours) {
 // api.drawOnDemand switches it at any time.
 api.drawOnDemand = P.get('draw') === 'demand'; api.drawLeft = 0;
 api.draw = (n = 2) => { api.drawLeft = Math.max(api.drawLeft, n); };
+startReport(errors); api.report = report;
 window.addEventListener('error', (e) => errors.push(String(e.message || e)));
 window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason && e.reason.message || e.reason)));
 
@@ -1127,7 +1129,7 @@ function frame(now) {
   const realDt = Math.min(0.25, rawDt); last = now;
   const dt = realDt * (ctl ? ctl.timeScale : 1) * (feel ? feel.timeScale() : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3), the last blow (feel.js)
   if (!api.live) return;
-  perfOverlay.tick(now);
+  perfOverlay.tick(now); report.tick(rawDt);
   // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
   if (thermal.update(now)) {
     applyThermal(`thermal ${thermal.h === null ? '' : thermal.h.toFixed(2)}`.trim());
@@ -1228,6 +1230,16 @@ function frame(now) {
 // the performance readout (Settings > Show performance, src/ui/perf.js): what the owner screenshots and sends back
 const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), pacing: api.pacing(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
   textures: renderer.info.memory.textures, view: looks.T.viewDist || null, ui: ui.mode }));
+// the report's eyes: where he is in the story and on the map, his goal, and the phone's numbers (src/ui/report.js)
+const missionHere = () => { const r = game && ui.session.missionNow(); return r && r.ctx ? r.ctx : null; };
+report.ctx = {
+  game: () => game, mode: () => ui.mode,
+  where: () => { const m = missionHere(), k = world ? world.toWorldKm(state.pos) : null; return { mission: m ? m.def.id : null, part: m ? m.stageId : null, km: k ? [+k.x.toFixed(3), +k.y.toFixed(3)] : null }; },
+  goal: () => { const m = missionHere(); return m ? `${m.def.id} ${m.stageId} ${m.doneObjectives.size}` : ''; },
+  device: () => { const q = api.quality(), c = content.state(); return { app: about(), browser: (navigator.userAgent.match(/Chrome\/[\d.]+|Firefox\/[\d.]+|Version\/[\d.]+/) || [''])[0], screen: `${innerWidth}x${innerHeight} x${devicePixelRatio}`, memory_gb: navigator.deviceMemory || null, cores: navigator.hardwareConcurrency || null,
+    gpu: q.gpu, tier: q.tier, step: q.stepName, mode: q.mode, battery: q.battery, heat: q.thermal && q.thermal.heat, frame_ms: q.frameMs, draws: q.calls, triangles: q.triangles, memory: q.memory, load_ms: q.load, long_tasks: { ...perf.long }, lang: ui.lang, difficulty: ui.settings.difficulty,
+    packs: c.split ? c.packs.map((p) => `${p.id}:${p.state}${p.error ? ' ' + p.error : ''}`) : null }; },
+};
 requestAnimationFrame(frame);
 
 function fitCamera() {

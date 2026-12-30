@@ -70,7 +70,8 @@ export class ProfileUi {
   whoBack() { if (!this.whoFrom) return; this.whoFrom = null; this.u.stack = ['main', 'players']; this.u.setMode('menu'); }
   // keys typed into a name box: the box keeps them (Enter plays or saves, Esc leaves the box)
   inputKey(e) {
-    const t = e.target; if (!t || t.tagName !== 'INPUT') return false;
+    const t = e.target; if (t && t.tagName === 'TEXTAREA') { e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); t.blur(); } return true; }          // (the report's own words: Enter is a new line)
+    if (!t || t.tagName !== 'INPUT') return false;
     e.stopImmediatePropagation();
     if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); const b = t.closest('.pf-box, .md-box')?.querySelector('.gold'); if (b) b.click(); }
     else if (e.code === 'Escape') { e.preventDefault(); t.blur(); }
