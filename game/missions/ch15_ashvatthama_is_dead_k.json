@@ -163,8 +163,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
-            "en": "Guard Drona's left wheel: turn back the Panchala foot (7).",
-            "hi": "द्रोण के बाएँ पहिए की रक्षा करो: पांचाल पैदल सैनिकों को लौटाओ (7)।"
+            "en": "Beat the soldiers at Drona's left wheel (7).",
+            "hi": "द्रोण के बाएँ पहिए पर आए सैनिकों को हराओ (7)।"
           },
           "target": "panchala_foot",
           "count": 7,
@@ -178,8 +178,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.wheels",
-            "en": "Guard the left wheel of Drona's chariot against the Panchala foot.",
-            "hi": "पांचाल पैदल सेना से द्रोण के रथ के बाएँ पहिए की रक्षा करो।"
+            "en": "Guard the left wheel of Drona's chariot.",
+            "hi": "द्रोण के रथ के बाएँ पहिए की रक्षा करो।"
           },
           "target": "obj_drona_chariot",
           "location": "loc_field_middle",
@@ -211,7 +211,7 @@
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.driver_guard",
             "en": "Optional: stop the men going for Drona's driver (3).",
-            "hi": "वैकल्पिक: द्रोण के सारथी पर झपटने वालों को रोको (3)।"
+            "hi": "चाहो तो: द्रोण के सारथी पर झपटने वालों को रोको (3)।"
           },
           "target": "obj_driver_hunters",
           "count": 3,
@@ -347,8 +347,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.north",
-            "en": "Ride to the north flank and find Ashvatthama.",
-            "hi": "उत्तर की ओर घोड़ा दौड़ाओ और अश्वत्थामा को खोजो।"
+            "en": "Ride north and find Ashvatthama.",
+            "hi": "उत्तर की ओर जाओ और अश्वत्थामा को ढूँढो।"
           },
           "location": "loc_field_north_flank",
           "radius_m": 20,
@@ -421,8 +421,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.barred_win",
-            "en": "A Panchala rider bars the way back. Get past him.",
-            "hi": "एक पांचाल सवार ने लौटने का रास्ता रोका। उसे पार करो।"
+            "en": "Beat the rider who blocks the way.",
+            "hi": "रास्ता रोकने वाले सवार को हराओ।"
           },
           "target": "obj_panchala_rider",
           "count": 1,
@@ -442,8 +442,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.back",
-            "en": "Ride back to the teacher with the word that his son lives.",
-            "hi": "आचार्य के पास यह संदेश लेकर लौटो कि उनका पुत्र जीवित है।"
+            "en": "Ride back to Drona. His son is alive!",
+            "hi": "द्रोण के पास लौटो। उनका पुत्र जीवित है!"
           },
           "location": "loc_field_middle",
           "radius_m": 15,
@@ -565,8 +565,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.fire",
-            "en": "Ashvatthama's weapon goes out over the field. Keep your men behind him.",
-            "hi": "अश्वत्थामा का अस्त्र मैदान पर फैलता है। अपने आदमियों को उनके पीछे रखो।"
+            "en": "Stay alive! Stay behind Ashvatthama.",
+            "hi": "बचे रहो! अश्वत्थामा के पीछे रहो।"
           },
           "params": {
             "seconds": 40
@@ -623,8 +623,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.camp",
-            "en": "Back to the camp at sunset.",
-            "hi": "सूर्यास्त पर शिविर लौटो।"
+            "en": "Go back to the camp.",
+            "hi": "शिविर लौटो।"
           },
           "location": "loc_kaurava_council_tent",
           "radius_m": 20,
