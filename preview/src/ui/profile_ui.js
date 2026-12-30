@@ -415,6 +415,12 @@ function injectCss() {
     .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
     .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
     .pfc-nodes { margin-top: 8px; } .pfc .g-btn { padding: 10px 22px; font-size: 16px; }
+    /* the medals of a whole big mission (five or more): in two columns over the full width, what was earned beside the buttons */
+    .pfc.many { padding: 10px 22px; } .pfc.many .pfc-prog { grid-row: 1 / 3; } .pfc.many .pfc-new, .pfc.many .pfc-next { grid-row: 3 / 5; margin-top: 2px; } .pfc.many .pfc-same { grid-row: 1 / 5; }
+    .pfc.many h2 { margin: 4px 0 2px; } .pfc.many .pfc-acts { margin: 0; } .pfc.many .pfc-new { line-height: 1.3; } .pfc.many .pfc-nodes { margin-top: 6px; } .pfc.many .pfc-ch { margin-top: 4px; }
+    .g-screen .pfc.many .pfc-stars { grid-column: 1 / -1; grid-row: 5; max-width: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; margin: 4px 0 0; }
+    .pfc.many .pfc-earn { grid-row: 6; align-self: center; } .pfc.many .btns { grid-column: 2; grid-row: 6; margin-top: 8px; } .pfc.many:not(:has(.pfc-earn)) .btns { grid-column: 1 / -1; }
+    .pfc.many .g-btn { min-width: 0; flex: 1; }
   }
   `;
   document.head.appendChild(s);

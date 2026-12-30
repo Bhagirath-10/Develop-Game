@@ -341,6 +341,6 @@ function css() {
   .ac.hi small { letter-spacing: 0.03em; font-size: 16px; } .ac.hi, .ac.hi h1, .ac.hi em { font-family: var(--deva); } .ac.hi h1 { font-weight: 600; }
   .ac button { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); min-width: 112px; min-height: 52px; padding: 0 22px; border: 1px solid rgba(217, 164, 65, 0.55); border-radius: 8px; background: rgba(224, 173, 79, 0.1); color: #f3e7cb; font: 600 17px/1 var(--sans); cursor: pointer; transition: opacity 0.3s; }
   .ac.hi button { font-family: var(--deva); } .ac button:disabled { opacity: 0.45; } .ac.go button { visibility: hidden; }
-  body.acts-on :is(#hero-ui, .ui-pausebtn, #minimap, #labels, #game-ui .g-top, #game-ui .g-next, #game-ui .g-feed) { visibility: hidden; }`;
+  body.acts-on :is(#hero-ui, #hs-ui, .ui-pausebtn, #minimap, #labels, #game-ui .g-top, #game-ui .g-next, #game-ui .g-feed) { visibility: hidden; }`;
   document.head.appendChild(s);
 }

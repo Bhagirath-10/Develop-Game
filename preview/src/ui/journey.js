@@ -214,7 +214,7 @@ export function missionCard(screen, o) {
     `<div class="pfc-bar"><i style="width:${p0}%"></i></div>` +
     (ch ? `<div class="pfc-nodes">${ch.rows.map((x) => `<i class="${x.state === 'done' ? ((x.parts || [x]).some((p) => own.has(p.id)) ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` : '') +
     `<div class="pfc-ch">${chapterDone ? `<b>${esc(w('chapter_done'))}</b> · ` : ''}${esc(w('story'))} <b data-ui="card_pct">${esc(pctText(story ? before.story.pct : after.story.pct))}</b></div></div>`;
-  screen.innerHTML = `<div class="pfc" data-ui="mission_card"><small class="pfc-k">${esc(replay ? m('replaying') : w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` + (o.acts ? `<p class="pfc-acts" data-ui="card_acts">${esc(o.acts)}</p>` : '') +
+  screen.innerHTML = `<div class="pfc${max > 4 ? ' many' : ''}" data-ui="mission_card"><small class="pfc-k">${esc(replay ? m('replaying') : w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` + (o.acts ? `<p class="pfc-acts" data-ui="card_acts">${esc(o.acts)}</p>` : '') +
     `<div class="pfc-medal" data-ui="card_tier" data-tier="${tier}">${coinSvg(tier)}<b>${esc(m(tier))}</b></div>` +
     (max ? `<ul class="pfc-stars md-list" data-ui="card_stars">${medals.map((x) => `<li class="${x.state}"><i></i><span>${esc(x.text)}</span>${x.state === 'new' ? `<em>${esc(m('new_medal'))}</em>` : ''}</li>`).join('')}</ul>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
