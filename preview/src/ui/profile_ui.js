@@ -2,6 +2,7 @@
 // screen, two taps), the player chip on the title and the main menu, the Players panel (switch, new, rename, delete),
 // the Journey panel (title menu and pause) and the "Mission complete" card that takes the place of the HUD's pass
 // screen.  The store is profiles.js; the progress model and its drawing journey.js; the words profile_words.js.
+import { actWord, actTime } from '../game/acts_chain.js';
 import { listProfiles, activeProfile, hasProfiles, createProfile, setActive, updateProfile, deleteProfile, MAX_PROFILES, CRESTS, COLORS, reloadProfiles } from './profiles.js';
 import { pw, crestSvg } from './profile_words.js';
 import { journeyState, srcFromGame, srcFromSave, emptySrc, buildJourney, missionCard, curiosity, crestBadge, pctText, playText } from './journey.js';
@@ -185,38 +186,43 @@ export class ProfileUi {
   card(g, result, def, text, onContinue) {
     const u = this.u, D = u.data || (g.campaign && g.campaign.data); if (!D) throw new Error('no ui data');
     const lang = g.hud.lang || u.lang; const w = (k) => pw(lang, k);
+    // the last act of a big mission: one card for all of its acts (game/acts_chain.js)
+    const B = g.acts ? g.acts.whole(def) : null, ids = B ? B.ids : [def.id];
     const src = srcFromGame(g, { playTime: u.playTime });
     const after = journeyState(D, src);
-    const passed0 = new Map(src.passed); passed0.delete(def.id);
-    const before = journeyState(D, { ...src, passed: passed0, open: null, keep: def.id });     // (the mission just passed is counted in both)
+    const passed0 = new Map(src.passed); for (const id of ids) passed0.delete(id);
+    const before = journeyState(D, { ...src, passed: passed0, open: null, keep: ids });     // (the mission just passed is counted in both)
     const meta = D.missions.find((m) => m.id === def.id);
     const kind = def.kind || meta?.kind || 'story';
     // what was earned: the purse, Dharma and XP since the start, the things given
     const s0 = this.atStart || { money: g.money, dharma: g.progress.dharma, xp: g.progress.xp };
-    const earned = []; const dm = Math.round((g.money - s0.money) * 100) / 100, dd = g.progress.dharma - s0.dharma, dx = (g.progress.xp || 0) - (s0.xp || 0);
+    if (B && B.side) s0.side = new Set(B.side);
+    const earned = []; const dm = Math.round((B ? B.d.money : g.money - s0.money) * 100) / 100, dd = B ? B.d.dharma : g.progress.dharma - s0.dharma, dx = B ? B.d.xp : (g.progress.xp || 0) - (s0.xp || 0);
     const sign = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
     if (dm) earned.push([sign(dm), w('nishka')]);
     if (dd) earned.push([sign(dd), w('dharma')]);
     if (dx > 0) earned.push(['+' + dx, w('xp')]);
-    const items = (def.rewards && def.rewards.items) || []; if (items.length) earned.push(['+' + items.length, w(items.length > 1 ? 'items' : 'item')]);
+    const items = (B ? B.files.map((f) => f.def) : [def]).flatMap((d) => (d.rewards && d.rewards.items) || []); if (items.length) earned.push(['+' + items.length, w(items.length > 1 ? 'items' : 'item')]);
     const chapter = CHAIN.has(kind) ? def.chapter || meta?.chapter || null : null;
     const nx = after.next;
     // the medals (game/medals.js): won this time (new, or again), kept from an earlier try, not yet; the metal of the best
     const M = u.medals; const replay = !!(M && M.replaying(def.id));
-    const at = g.medalsAtStart && g.medalsAtStart.id === def.id ? new Set(g.medalsAtStart.medals) : new Set();
-    const run = new Set(result.medals); const rec = g.hub.missionLog.passed.get(def.id); const best = new Set(rec && rec.medals ? rec.medals : result.medals);
-    const medals = (def.medals || []).map((m) => ({ id: m.id, text: text(m.text), state: run.has(m.id) ? (at.has(m.id) ? 'got' : 'new') : best.has(m.id) ? 'kept' : 'no' }));
-    const max = (def.medals || []).length, got = medals.filter((m) => m.state !== 'no').length;
+    const medalsOf = (d, had, won) => {
+      const at = new Set(had), run = new Set(won); const rec = g.hub.missionLog.passed.get(d.id); const best = new Set(rec && rec.medals ? rec.medals : won);
+      return (d.medals || []).map((m) => ({ id: m.id, text: text(m.text), state: run.has(m.id) ? (at.has(m.id) ? 'got' : 'new') : best.has(m.id) ? 'kept' : 'no' }));
+    };
+    const medals = B ? B.files.flatMap((f) => medalsOf(f.def, f.rec.had, f.rec.medals)) : medalsOf(def, g.medalsAtStart && g.medalsAtStart.id === def.id ? g.medalsAtStart.medals : [], result.medals);
+    const max = medals.length, got = medals.filter((m) => m.state !== 'no').length;
     // what it opened: work, contests and tales that wait on the map now and did not before
-    const opened = !replay && s0.side && g.campaign ? [...g.campaign.sideMet()].filter((id) => !s0.side.has(id) && id !== def.id).map((id) => u.tx(g.campaign.meta(id).title)) : [];
+    const opened = !replay && s0.side && g.campaign ? [...g.campaign.sideMet()].filter((id) => !s0.side.has(id) && !ids.includes(id)).map((id) => u.tx(g.campaign.meta(id).title)) : [];
     const closed = () => { this.lastCard = { ...this.lastCard, closed: true }; onContinue(); };
-    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), opened, before, after, chapter, medals, tier: tierOf(got, max), replay,
+    const info = { id: def.id, ids, lang, title: text(B ? B.title : def.title), acts: B ? `${actWord(lang, 'acts', { n: B.of })} · ${actTime(lang, B.s)}` : '', kind, got, max, earned: replay ? [] : earned.slice(0, 4), opened, before, after, chapter, medals, tier: tierOf(got, max), replay,
       chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
       onContinue: () => { closed(); if (M) M.cardClosed(def); },
-      onReplay: replay ? () => { closed(); M.again(); } : M && M.canReplay(def.id, g) ? () => { closed(); M.replay(def.id); } : null };
+      onReplay: replay ? () => { closed(); M.again(); } : M && (B ? B.ids : [def.id]).every((id) => M.canReplay(id, g)) ? () => { closed(); M.replay(B ? B.ids[0] : def.id, !!B); } : null };
     g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // a start card still fading goes at once
     missionCard(g.hud.screen, info);
-    this.lastCard = { id: def.id, title: info.title, got, run: result.medals.length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
+    this.lastCard = { id: def.id, ids, acts: info.acts, seconds: B ? B.s : result.seconds, title: info.title, got, run: medals.filter((m) => m.state === 'new' || m.state === 'got').length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
       earned: info.earned, opened, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
     this.atStart = null;
   }
@@ -338,6 +344,7 @@ function injectCss() {
   .jy-count { font: 600 14px/1 var(--sans); color: var(--u-dim); }
   .jy-ms { list-style: none; margin: 0; padding: 0; }
   .jy-ms li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(217, 164, 65, 0.12); font-size: 14px; color: var(--u-ink); }
+  .jy-ms li.act { padding: 5px 0 5px 26px; border-top: 0; font-size: 13px; color: var(--u-dim); } .jy-ms li.act > i { width: 9px; height: 9px; }
   .jy-ms li > i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(217, 164, 65, 0.4); }
   .jy-ms li.done > i { background: var(--u-gold); border-color: var(--u-gold2); }
   .jy-ms li.now > i { border-color: var(--u-gold2); box-shadow: 0 0 10px rgba(243, 208, 138, 0.8); background: #fff6df; }
@@ -369,6 +376,7 @@ function injectCss() {
   #game-ui.hi .pfc-k { letter-spacing: 0.04em; font-size: 14px; }
   .g-screen .pfc h2 { margin: 8px 0 4px; font: 400 24px/1.2 var(--disp); color: #fff; }
   #game-ui.hi .pfc h2 { font-family: var(--deva); font-weight: 600; }
+  .g-screen .pfc .pfc-acts { margin: 0 0 6px; font-size: 14px; color: var(--u-dim); }
   .pfc-stars { font-size: 24px; letter-spacing: 6px; }
   .pfc-stars i { font-style: normal; display: inline-block; color: var(--u-gold2); text-shadow: 0 0 12px rgba(243, 208, 138, 0.7); animation: pfpop 0.45s both; }
   .pfc-stars i:nth-child(2) { animation-delay: 0.15s; } .pfc-stars i:nth-child(3) { animation-delay: 0.3s; }
@@ -401,12 +409,18 @@ function injectCss() {
   /* a phone held sideways: two columns (what was earned | the progress and the next mission), Continue below */
   @media (max-height: 500px) {
     .pfc { width: min(720px, 94vw); display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-items: start; padding: 14px 22px 12px; }
-    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn { grid-column: 1; }
+    .pfc-k, .g-screen .pfc h2, .g-screen .pfc .pfc-acts, .pfc-stars, .pfc-earn { grid-column: 1; }
     .pfc-new { grid-column: 2; grid-row: 4 / 6; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(224, 173, 79, 0.25); min-width: 0; }
     .pfc-prog { grid-column: 2; grid-row: 1 / 4; margin-top: 4px; } .pfc-next { grid-column: 2; grid-row: 4 / 6; margin-top: 8px; padding-top: 8px; }
     .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
     .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
     .pfc-nodes { margin-top: 8px; } .pfc .g-btn { padding: 10px 22px; font-size: 16px; }
+    /* the medals of a whole big mission (five or more): in two columns over the full width, what was earned beside the buttons */
+    .pfc.many { padding: 10px 22px; } .pfc.many .pfc-prog { grid-row: 1 / 3; } .pfc.many .pfc-new, .pfc.many .pfc-next { grid-row: 3 / 5; margin-top: 2px; } .pfc.many .pfc-same { grid-row: 1 / 5; }
+    .pfc.many h2 { margin: 4px 0 2px; } .pfc.many .pfc-acts { margin: 0; } .pfc.many .pfc-new { line-height: 1.3; } .pfc.many .pfc-nodes { margin-top: 6px; } .pfc.many .pfc-ch { margin-top: 4px; }
+    .g-screen .pfc.many .pfc-stars { grid-column: 1 / -1; grid-row: 5; max-width: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; margin: 4px 0 0; }
+    .pfc.many .pfc-earn { grid-row: 6; align-self: center; } .pfc.many .btns { grid-column: 2; grid-row: 6; margin-top: 8px; } .pfc.many:not(:has(.pfc-earn)) .btns { grid-column: 1 / -1; }
+    .pfc.many .g-btn { min-width: 0; flex: 1; }
   }
   `;
   document.head.appendChild(s);

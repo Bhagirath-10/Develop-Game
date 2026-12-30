@@ -272,8 +272,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.follow_arjuna",
-            "en": "Run behind Arjuna's chariot round the lake to the grove.",
-            "hi": "झील के किनारे-किनारे अर्जुन के रथ के पीछे कुंज तक दौड़ो।"
+            "en": "Run behind Arjuna's chariot to the trees.",
+            "hi": "अर्जुन के रथ के पीछे पेड़ों तक दौड़ो।"
           },
           "target": "obj_arjuna_chariot",
           "location": "loc_gandharva_grove",
@@ -349,8 +349,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.hold_flank",
-            "en": "Hold Arjuna's left flank (8).",
-            "hi": "अर्जुन का बायाँ पक्ष थामो (8)।"
+            "en": "Beat the men on Arjuna's left (8).",
+            "hi": "अर्जुन की बाईं ओर के लोगों को हराओ (8)।"
           },
           "target": "npc_a_gandharva",
           "count": 8,
@@ -365,8 +365,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.protect_bhima",
-            "en": "Optional: keep the archers off Bhima's back while he breaks their line.",
-            "hi": "वैकल्पिक: जब भीम उनकी पंक्ति तोड़ रहे हों, धनुर्धरों को उनकी पीठ से दूर रखो।"
+            "en": "Optional: keep the archers away from Bhima.",
+            "hi": "चाहो तो: धनुर्धरों को भीम से दूर रखो।"
           },
           "target": "npc_bhima",
           "time_limit_s": 60,
@@ -940,7 +940,7 @@
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.calf",
             "en": "Optional: pull the calves out of the mud (3).",
-            "hi": "वैकल्पिक: बछड़ों को कीचड़ से निकालो (3)।"
+            "hi": "चाहो तो: बछड़ों को कीचड़ से निकालो (3)।"
           },
           "target": "obj_stuck_calf",
           "count": 3,
@@ -1073,8 +1073,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.k_vow",
-            "en": "Bahu comes out of the prince's tent grey in the face.",
-            "hi": "बाहु राजकुमार के डेरे से निकलते हैं, चेहरा पीला पड़ा है।"
+            "en": "Hear what Bahu says.",
+            "hi": "बाहु क्या कहता है, सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -1086,8 +1086,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_gandharva_grove.o.find_karna",
-            "en": "Ride up the road to Hastinapura and find Karna's camp.",
-            "hi": "हस्तिनापुर के रास्ते पर घोड़ा दौड़ाओ और कर्ण का डेरा ढूँढो।"
+            "en": "Ride to Hastinapura. Find Karna's camp.",
+            "hi": "हस्तिनापुर जाओ। कर्ण का शिविर ढूँढो।"
           },
           "location": "loc_karna_roadside_camp",
           "radius_m": 15,
