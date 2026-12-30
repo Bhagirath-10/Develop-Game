@@ -119,8 +119,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.boatman",
-            "en": "The head boatman is shouting for anyone who can row.",
-            "hi": "मुख्य नाविक हर उस आदमी को पुकार रहा है जो चप्पू चला सके।"
+            "en": "Talk to the head boatman.",
+            "hi": "नाविकों के मुखिया से बात करो।"
           },
           "target": "npc_x_head_boatman",
           "radius_m": 4,
@@ -153,8 +153,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_flood_at_the_ferry.o.row",
-            "en": "Aim upstream of it. Row across the current to the sandbar.",
-            "hi": "उसके ऊपर की ओर निशाना साधो। धारा के पार रेत के टापू तक चप्पू चलाओ।"
+            "en": "Row across the river to the sandbar.",
+            "hi": "नदी पार रेत के टीले तक नाव चलाओ।"
           },
           "location": "loc_ganga_sandbar_hastina",
           "radius_m": 12,

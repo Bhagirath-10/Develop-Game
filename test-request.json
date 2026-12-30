@@ -1,0 +1,10 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "seenbase",
+   "file": "test_seen_speaker.mjs",
+   "env": {}
+  }
+ ]
+}
