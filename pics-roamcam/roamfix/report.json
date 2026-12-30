@@ -1,0 +1,121 @@
+{
+ "started": "2026-12-30T18:27:28.657Z",
+ "checks": [
+  {
+   "name": "desk: page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "desktop: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out",
+   "ok": true,
+   "detail": {
+    "tree": {
+     "x": 700.1971068566193,
+     "z": -249.36944672395543,
+     "d": 37,
+     "low": 2.1,
+     "r": 2.1,
+     "drawn": true,
+     "k": 0.35,
+     "pitch": -0.35
+    },
+    "trees": [
+     [
+      2.1,
+      true,
+      37
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.3,
+      false,
+      69
+     ],
+     [
+      2.2,
+      false,
+      83
+     ]
+    ],
+    "sight": {
+     "cands": 17,
+     "camToHead": 4.85,
+     "on": true,
+     "hits": [
+      {
+       "what": "near_trees",
+       "at": 3.66,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.69,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.75,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.85,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.87,
+       "cut": true
+      },
+      {
+       "what": "near_trees",
+       "at": 3.89,
+       "cut": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "desktop: on horseback by a market stall, the awning on the line from the camera to his head is left out",
+   "ok": true,
+   "detail": {
+    "id": "healer",
+    "pitch": 0.3,
+    "cands": 23,
+    "camToHead": 3.45,
+    "on": true,
+    "hits": [
+     {
+      "what": "stall_healer",
+      "at": 2.4,
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/roamfix/desk_tree.png",
+   "note": "on horseback with the head in a low crown: the camera sees him"
+  },
+  {
+   "file": "out/roamfix/desk_awning.png",
+   "note": "on horseback at a stall, the camera under the awning: the awning between is left out"
+  }
+ ],
+ "errors": [],
+ "passes": 4,
+ "failed": false
+}
