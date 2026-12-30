@@ -222,8 +222,10 @@ async function partMarker() {
       const look = () => P.E(() => { const q = (x) => { const e = document.querySelector('.g-next ' + x), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), o: +getComputedStyle(e).opacity, text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 }; };
         const b = document.querySelector('.g-next').getBoundingClientRect(); return { box: [Math.round(b.left), Math.round(b.width), Math.round(b.height)], t: q('.t'), d: q('.d') }; });
       await P.E(([n, d]) => { const h = window.__preview.game._game.hud, C = Object.getPrototypeOf(h); h.setNext = () => {}; h.nextDistance = () => {}; C.setNext.call(h, h.t('next') + ': ' + n, 'A'); C.nextDistance.call(h, d); }, [name, m]);
-      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: one line with the name`, a.box[2] <= 26 && a.d.h <= 26 && a.t.w > 60 && !/ /.test(a.d.text), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
-      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: then only the letter and the distance`, b.t.w === 0 && b.box[1] < 110 && b.box[2] <= 26, b); if (!i) await P.shot('short', 'after seven seconds');
+      // (two lines since the goal line names what it is, ui/goal_card.js: what kind of goal on top, the name and the way under it; the name stays)
+      const fits = (v) => v.box[2] <= 56 && v.t.h <= 26 && v.d.h <= 26 && v.t.w > 60 && !/ /.test(v.d.text) && v.box[0] >= 0 && v.box[0] + v.box[1] <= 664;
+      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: the name and the way in one line under what it is`, fits(a), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
+      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: the name stays`, fits(b) && b.t.o > 0.5, b); if (!i) await P.shot('stays', 'after eight seconds');
     }
     console.log('  its own line:', own); await P.ctx.close();
   }
