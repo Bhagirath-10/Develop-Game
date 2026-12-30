@@ -185,7 +185,7 @@ class Sound {
   // ---------------------------------------------------------------- volumes (the settings screen: ui.js)
   setVolumes(s) {
     this.vol = { master: s.master_volume ?? 80, music: s.music_volume ?? 70, sfx: s.sfx_volume ?? 80, ambience: s.ambience_volume ?? 80, musicOn: s.music !== false };
-    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90 });
+    spoken.set({ on: s.voices !== false, volume: s.voice_volume ?? 90, mobile: !!s.voices_mobile });
     this.applyVolumes();
   }
   applyVolumes() {
@@ -230,7 +230,13 @@ class Sound {
       if (!victim) return null;
       this.stop(victim, 0.02); this.release(victim);
     }
-    const ch = this.chain(!!o.pos); if (!ch) return null;
+    let ch = this.chain(!!o.pos);
+    if (!ch) {          // (every chain of its kind is taken, by the drums' strokes laid ahead for one: a weaker one gives way, else the victory lost its bells)
+      const kind = o.pos ? 'pos' : 'flat'; let weak = null;
+      for (const v of this.voices) if (v.ch.kind === kind && !v.loop && v.prio < prio && (!weak || v.prio < weak.prio || (v.prio === weak.prio && v.t > weak.t))) weak = v;
+      if (!weak) return null;
+      this.stop(weak, 0.02); this.release(weak); ch = this.chain(!!o.pos); if (!ch) return null;
+    }
     const bus = o.node || (o.bus === 'amb' ? this.ambBus : o.bus === 'ui' ? this.uiBus : o.bus === 'music' ? this.musicBus : this.sfxBus);
     if (ch.bus !== bus) { try { ch.p.disconnect(); } catch { /* new */ } ch.p.connect(bus); ch.bus = bus; }
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!o.loop;

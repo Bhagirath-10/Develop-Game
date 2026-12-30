@@ -1,0 +1,13 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "pair",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "pair",
+    "CI": "1"
+   }
+  }
+ ]
+}

@@ -10,11 +10,12 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../../gltf.js';
-import { mountBlocked, turnBlocked, solidAt } from './mountcollide.js';
+import { mountBlocked, turnBlocked, solidAt, thingAt } from './mountcollide.js';
 import { keepOut, makeWay, clearWay, standsAhead } from './keepout.js';
 import { MOVES } from './body.js';
 import { saddleOf, sitOn, layAhead } from './riding.js';
 import { covered } from '../set_down.js';
+import { breathe, maySprint, spentSlow } from '../race_pace.js';
 import { coatLook } from '../../render/people_look.js';
 import { trackHorse } from '../../render/crowd.js';
 import { bolt } from './loose.js';
@@ -27,6 +28,7 @@ export const GAITS = ['gait_stop', 'gait_walk', 'gait_trot', 'gait_canter', 'gai
 export const HORSE_SPEED = [0, 1.6, 3.6, 7.2, 12.2];
 export const CHARIOT_SPEED = [0, 1.6, 3.6, 7.0, 11.1];
 export const HORSE_STAMINA = { max: 100, gallop: 3.2, canter: 0.6, regen: 5 };
+const CAR_ASIDE = 5.5;                       // a called chariot passes the camera this far to its side (m)
 const SIDE_M = 1.8;                          // a called horse stands this far to the hero's side
 const WHISTLE_M = 250;                       // the horse hears the whistle this far (bond level 1, doc 09 C3)
 
@@ -119,7 +121,7 @@ export class Mount {
     const h = this.h;
     if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (h.moves.swim) { h.say('horse_shore', 1.8); return; }
+    if (h.moves.swim) { h.say('horse_shore', 2.5); return; }
     if (this.horse) {
       // left too far off to hear: it is on its way already, and comes in from out of sight (a new one was made each
       // time, and the old one stood in the world for good)
@@ -131,11 +133,19 @@ export class Mount {
   callChariot() {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
+    if (h.moves.swim) { h.say('chariot_shore', 2.5); return; }          // (it came to him under the river, its banner over the water)
     if (this.chariot) {
-      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.chariot.pos.copy(this.startSpot(18)); if (!this.h.game || !this.h.game.sys.ctx) this.coat(false); }
+      if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.chariot.pos.copy(this.carStart(18)); if (!this.h.game || !this.h.game.sys.ctx) this.coat(false); }
       this.chariot.state = 'coming'; this.chariot.comeT = 0; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return;
     }
     this.spawnChariot('chariot', 18).then(() => { if (this.driving || !this.chariot) return; this.chariot.state = 'coming'; this.chariot.comeT = 0; h.say('chariot_coming', 2); });
+  }
+  // which side of the hero a called car comes to stand on (1: his right, 3 m off; 2.2: farther off)
+  carSide() {
+    const h = this.h, s = h.state, right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw)), x = this.horse, on = x && x.state !== 'coming' && ((k) => this.carOnHorse(s.pos.clone().addScaledVector(right, 3 * k), s.yaw, x.pos, x.yaw));
+    const ok = (k) => !h.wallAhead(s.pos, right.clone().multiplyScalar(Math.sign(k)), 3 * Math.abs(k) + 0.9) && !(on && on(k));
+    const fits = (k) => ok(k) && this.carFits(s.pos.clone().addScaledVector(right, 3 * k), s.yaw);
+    return [1, -1, 1.6, -1.6, 2.2, -2.2].find(fits) || [1, -1, 1.6, -1.6].find(ok) || (h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1);
   }
   // where a called animal starts: out of sight behind the camera, on open ground
   startSpot(dist) {
@@ -148,6 +158,12 @@ export class Mount {
   }
   // one horse and one chariot, however often he whistles while the model is still coming in
   spawnHorse() { return this.horseP || (this.horseP = this.newHorse().finally(() => { this.horseP = null; })); }
+  // (a called car: behind the camera and to the hero's right, where it will come up to him)
+  carStart(dist) {
+    const h = this.h, s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)), to = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw)).multiplyScalar(this.carSide()), k0 = to.x * -f.z + to.z * f.x < 0 ? -1 : 1;      // (on the side it will stand on: it crossed over behind the glass)
+    for (const k of [k0, -k0]) { const q = s.pos.clone().addScaledVector(f, -dist).addScaledVector(V(-f.z, 0, f.x), CAR_ASIDE * k), y = h.world.heightAt(q, false); if (y === null || Math.abs(y - s.pos.y) > 2) continue; q.y = y; if (!thingAt(h.world, q, 1.6) && h.moves.waterDepth(q) < 0.5 && !h.wallAhead(q, f, 6)) return q; }
+    return this.startSpot(dist);
+  }
   spawnChariot(id, dist = 6) { return this.chariotP || (this.chariotP = this.newChariot(id, dist).finally(() => { this.chariotP = null; })); }
   async newHorse() {
     const h = this.h;
@@ -169,7 +185,7 @@ export class Mount {
     const horses = [makeHorse(g), makeHorse(g)];
     for (const x of horses) C.g.add(x.o);
     horses[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[0].minZ)); horses[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[1].minZ));
-    const pos = dist > 0 ? this.startSpot(dist) : h.state.pos.clone();
+    const pos = dist > 0 ? this.carStart(dist) : h.state.pos.clone();
     const c = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
     C.g.position.copy(pos); C.g.rotation.y = h.state.yaw; this.scene.add(C.g);
     const R = h.rides; if (R && R.taken && R.taken.kind === 'cart') R.stashC = c; else this.chariot = c;      // (on a stranger's cart: rides.js)
@@ -177,6 +193,13 @@ export class Mount {
     return c;
   }
   comeTo(x) { x.state = 'coming'; x.side = 0; x.comeT = 0; }
+  // would the car with its team, standing at p and turned to yaw, stand in his own horse (or the horse at p in the team)?
+  // Both are lines from end to end: the car's from 0.6 m behind its axle to the noses of its team
+  carOnHorse(car, carYaw, horse, horseYaw) {
+    const f = V(Math.sin(carYaw), 0, Math.cos(carYaw)), g = V(Math.sin(horseYaw), 0, Math.cos(horseYaw));
+    for (let a = -0.6; a <= 3.9; a += 0.5) for (let b = -1.2; b <= 1.2; b += 0.6) if (Math.hypot(car.x + f.x * a - horse.x - g.x * b, car.z + f.z * a - horse.z - g.z * b) < 1.3) return true;
+    return false;
+  }
 
   // ---- the mission's vehicle: he is put on it (drive_chariot, a race)
   async missionVehicle(id) {
@@ -212,6 +235,20 @@ export class Mount {
     const now = performance.now(); if (!this.mapT) this.mapT = now; return now - this.mapT < 20000 ? 'map' : null;
   }
   // where a called one comes to: beside him, or before the door of the room he is in
+  // may the car and its team stand at p, turned to yaw?  The whole length of it: no wall, trunk, stall, no mat or basket of the street under the horses
+  carFits(p, yaw) {
+    const h = this.h, f = V(Math.sin(yaw), 0, Math.cos(yaw)), q = V();
+    for (const z of [-0.7, 0.9, 2.3, 3.6]) if (thingAt(h.world, q.copy(p).addScaledVector(f, z), 0.75)) return false;
+    return !h.wallAhead(p, f, 4.2);
+  }
+  // A called car comes from behind the hero, where the camera is: it went by right before the glass.  It keeps this far to the side of the
+  // camera (m) till it is past it, and comes over to him then
+  roundCamera(c, goal) {
+    const h = this.h; if (!h.camera) return goal; const s = h.state, f = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)), cam = h.camera.position, dx = c.pos.x - cam.x, dz = c.pos.z - cam.z, ahead = dx * f.x + dz * f.z;
+    if (ahead > 1.5 || !(c.side) || h.wallAhead(h.state.pos, V(goal.x - s.pos.x, 0, goal.z - s.pos.z).normalize(), CAR_ASIDE + 1)) return goal;
+    const r = V(f.z, 0, -f.x), k = Math.sign((goal.x - cam.x) * r.x + (goal.z - cam.z) * r.z) || 1, at = V(cam.x, c.pos.y, cam.z).addScaledVector(r, k * CAR_ASIDE).addScaledVector(f, Math.max(2.5, ahead + 5));
+    return at;
+  }
   callGoal(goal) { const g = this.h.game, q = g && g.places && g.places.outside(this.h.state.pos.clone().sub(g.root.position), true); return q ? q.pos.clone().add(g.root.position) : goal; }
   // a race on horseback (systems.js startRace, params.mount / mounted): his own horse is brought to him and he is in the
   // saddle, as soon as its model is in and no scene runs; a chariot he drives stays where it stands
@@ -294,7 +331,7 @@ export class Mount {
     }
     return h.freeSpot(x.pos.clone().addScaledVector(left, 1.1), 3, 0.4);
   }
-  faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && this.horse.stamina < 10) { this.gait = 3; this.h.say('horse_tired', 1.2); } }
+  faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && !maySprint(this.horse)) { this.gait = 3; this.h.say('horse_tired', 2); } }
   // slower; standing still, "slower" is a step or two back (out of a corner, off a wall)
   slower() { const x = this.riding ? this.horse : this.chariot; if (this.gait === 0 && x && x.speed < 0.4) this.back = 1.4; else this.gait = Math.max(0, this.gait - 1); }
   // sway of the bow from the saddle (doc 08 C10): trot x1.8, gallop x2.5
@@ -311,10 +348,10 @@ export class Mount {
     if (steer.slower) this.slower();
     if (steer.hold && this.gait === 0 && steer.mag > 0.5) this.gait = 1;
     if (isHorse) {
-      if (this.gait === 4) { x.stamina -= ST.gallop * dt; if (x.stamina <= 0) { x.stamina = 0; this.gait = 3; h.say('horse_tired', 1.2); } }
-      else x.stamina = Math.min(ST.max, x.stamina + ST.regen * dt * (this.gait <= 2 ? 1 : 0.3));
+      // (in a race, activities.js, he gets his breath back at a canter too; one who was ridden till he had none left is slow for a while)
+      if (breathe(x, this.gait, ST, this.racing, dt)) { this.gait = 3; h.say('horse_tired', 2); }
     }
-    const target = speeds[this.gait];
+    const target = speeds[this.gait] * (isHorse ? spentSlow(x, this.gait) : 1);
     x.speed += (target - x.speed) * Math.min(1, dt * (target > x.speed ? 1.6 : 2.4));
     // steer: the stick's direction (camera relative), or A / D turning; the turn gets wider with speed
     const radius = isHorse ? 1.6 + x.speed * 0.55 : 3.5 + x.speed * 1.6;
@@ -426,17 +463,19 @@ export class Mount {
       x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
       // a gallop: the trot faster, the body pitching
       x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
-      animateHorse(x.H, this.riding && x.backV ? -x.backV : x.speed, dt, x.state === 'waiting' && x.grazeT > 6);
+      animateHorse(x.H, this.riding && x.backV ? -x.backV : x.speed, dt, x.state === 'waiting' && x.grazeT > 6 && h.moves.waterDepth(x.pos) < 0.2);          // (in the river it grazed with its head under the water)
     }
     const c = this.chariot;
     if (c) {
       if (c.state === 'coming') {
         // the stable hand drives it up beside the hero: the car 3 m to his right, the team ahead
         const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
-        if (!c.side || c.side0 !== s.yaw) { c.side0 = s.yaw; c.side = h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1; }      // (a wall there: to his left)
-        const goal = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side));
+        if (!c.side || c.side0 !== s.yaw) {          // (a wall there, or his own horse: to his left; a horse on both sides of him: farther off)
+          c.side0 = s.yaw; c.side = this.carSide();
+        }
+        const end = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side)), goal = c.far ? end : this.roundCamera(c, end);
         const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
-        if (d < 0.8 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
+        if (d < 0.35 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
         else {
           // close to the spot it slides in straight (a stable hand leads the team), turned the way the hero faces
           const want = d > 4 ? Math.atan2(to.x, to.z) : s.yaw; let dy = want - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 2);
@@ -445,10 +484,13 @@ export class Mount {
           // never through a house or a trunk: a wall in its way and it comes on from behind his back; again one (or 20 s on
           // the road), and it stands on open ground near him
           c.comeT = (c.comeT || 0) + dt;
-          if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || solidAt(h.world, c.pos.clone().addScaledVector(way, go), 0.9)) {
+          // he stands in the river: it waits at the edge, never on into deeper water
+          const wet = h.moves.waterDepth(c.pos.clone().addScaledVector(way, go + CHARIOT.horseZ + 1.3));
+          if (wet > 0.5 && wet > h.moves.waterDepth(c.pos) + 0.05) { c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
+          else if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || solidAt(h.world, c.pos.clone().addScaledVector(way, go), 0.9)) {
             const q = !c.far && c.comeT < 20 && unseenSpot(h, 1.3); c.far = true;
             if (q) { c.pos.copy(q); c.yaw = Math.atan2(goal.x - q.x, goal.z - q.z); }
-            else { c.pos.copy(h.freeSpot(goal, 14, 2.4)); c.yaw = s.yaw; c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
+            else { const at = h.freeSpot(goal, 14, 2.4); if (h.moves.waterDepth(at) <= 0.5) { c.pos.copy(at); c.yaw = s.yaw; } c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
           } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
@@ -491,7 +533,7 @@ export class Mount {
     let goal = s.pos.clone().addScaledVector(side, SIDE_M);
     if (!x.sideOk && rel.length() < 9) {          // a wall or a solid at that side: the other side (else a free spot near it)
       x.sideOk = true;
-      if (h.wallAhead(s.pos, side, SIDE_M + 0.6) || h.bumpInto(goal)) { x.side = -x.side; side.negate(); goal = s.pos.clone().addScaledVector(side, SIDE_M); }
+      const c = this.chariot; if (h.wallAhead(s.pos, side, SIDE_M + 0.6) || h.bumpInto(goal) || (c && c.state !== 'coming' && this.carOnHorse(c.pos, c.yaw, goal, s.yaw))) { x.side = -x.side; side.negate(); goal = s.pos.clone().addScaledVector(side, SIDE_M); }
     }
     goal = this.callGoal(goal);
     const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();

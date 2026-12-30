@@ -63,7 +63,7 @@ for (const f of fs.readdirSync(path.join(REPO, 'game/missions')).sort()) {
     letter: m.giver?.blip?.letter ?? null, side: (m.tags || []).find((x) => x === 'pandava_side' || x === 'kaurava_side') || (/_p$/.test(m.id) ? 'pandava_side' : /_k$/.test(m.id) ? 'kaurava_side' : null),
     place: tr.location ?? m.giver?.location ?? null, trigger: tr.type || null, radius: tr.radius_m ?? null, chance: tr.spawn_chance ?? null, ask: tr.ask_to_start !== false,
     colour: m.giver?.blip?.color ?? null, giver: m.giver?.npc ?? null, availability: { requires: av.requires || [], hours: av.hours || null, repeatable: !!av.repeatable, max_kings_men: av.max_kings_men ?? null },
-    replay: !!(m.replay && m.replay.allowed), medals: (m.medals || []).length, great: (m.tags || []).some((x) => x === 'dharma_choice' || x === 'great_dharma_choice'), ...(castOf(m).length ? { cast: castOf(m) } : {}) });
+    ...(m.big ? { big: { ...m.big, title: t(m.big.title), ...(m.big.hook ? { hook: t(m.big.hook) } : {}) } } : {}), replay: !!(m.replay && m.replay.allowed), medals: (m.medals || []).length, great: (m.tags || []).some((x) => x === 'dharma_choice' || x === 'great_dharma_choice'), ...(castOf(m).length ? { cast: castOf(m) } : {}) });
 }
 // in story order: a mission comes after the missions its availability waits for (their `<id>.done` flag or pass)
 {
