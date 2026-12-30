@@ -1,0 +1,360 @@
+{
+ "lang": "en",
+ "vp": {
+  "width": 800,
+  "height": 360
+ },
+ "checks": [
+  {
+   "name": "marker: the name and the way in one line under what it is",
+   "ok": true,
+   "detail": {
+    "name": "The Captive Kings: White Cloth and Garlands",
+    "box": [
+     186,
+     428,
+     51
+    ],
+    "t": {
+     "w": 285,
+     "h": 18,
+     "l": 228,
+     "r": 513,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 49,
+     "h": 18,
+     "l": 521,
+     "r": 570,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: the name stays",
+   "ok": true,
+   "detail": {
+    "box": [
+     186,
+     428,
+     51
+    ],
+    "t": {
+     "w": 285,
+     "h": 18,
+     "l": 228,
+     "r": 513,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 49,
+     "h": 18,
+     "l": 521,
+     "r": 570,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: the name and the way in one line under what it is",
+   "ok": true,
+   "detail": {
+    "name": "The Elephant of Pragjyotisha (Kaurava side)",
+    "box": [
+     186,
+     428,
+     51
+    ],
+    "t": {
+     "w": 280,
+     "h": 18,
+     "l": 228,
+     "r": 508,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 54,
+     "h": 18,
+     "l": 516,
+     "r": 570,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker: the name stays",
+   "ok": true,
+   "detail": {
+    "box": [
+     186,
+     428,
+     51
+    ],
+    "t": {
+     "w": 280,
+     "h": 18,
+     "l": 228,
+     "r": 508,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 54,
+     "h": 18,
+     "l": 516,
+     "r": 570,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): the name and the way in one line under what it is",
+   "ok": true,
+   "detail": {
+    "name": "The Captive Kings: White Cloth and Garlands",
+    "box": [
+     200,
+     400,
+     51
+    ],
+    "t": {
+     "w": 254,
+     "h": 20,
+     "l": 242,
+     "r": 496,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 52,
+     "h": 20,
+     "l": 504,
+     "r": 556,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): the name stays",
+   "ok": true,
+   "detail": {
+    "box": [
+     200,
+     400,
+     51
+    ],
+    "t": {
+     "w": 254,
+     "h": 20,
+     "l": 242,
+     "r": 496,
+     "o": 1,
+     "text": "Next: The Captive Kings: White Cloth and Garlands",
+     "cut": true
+    },
+    "d": {
+     "w": 52,
+     "h": 20,
+     "l": 504,
+     "r": 556,
+     "o": 1,
+     "text": "523 m",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): the name and the way in one line under what it is",
+   "ok": true,
+   "detail": {
+    "name": "The Elephant of Pragjyotisha (Kaurava side)",
+    "box": [
+     200,
+     400,
+     51
+    ],
+    "t": {
+     "w": 249,
+     "h": 20,
+     "l": 242,
+     "r": 491,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 57,
+     "h": 20,
+     "l": 499,
+     "r": 556,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "marker (mouse): the name stays",
+   "ok": true,
+   "detail": {
+    "box": [
+     200,
+     400,
+     51
+    ],
+    "t": {
+     "w": 249,
+     "h": 20,
+     "l": 242,
+     "r": 491,
+     "o": 1,
+     "text": "Next: The Elephant of Pragjyotisha (Kaurava side)",
+     "cut": true
+    },
+    "d": {
+     "w": 57,
+     "h": 20,
+     "l": 499,
+     "r": 556,
+     "o": 1,
+     "text": "1.2 km",
+     "cut": false
+    }
+   }
+  },
+  {
+   "name": "small: a Hindi phone starts in English too, and offers both",
+   "ok": true,
+   "detail": {
+    "html": "en",
+    "h": "Who is playing?",
+    "on": "English"
+   }
+  },
+  {
+   "name": "small: a tap on Hindi: Hindi at once, the name stays",
+   "ok": true,
+   "detail": {
+    "html": "hi",
+    "h": "कौन खेल रहा है?",
+    "on": "हिन्दी",
+    "nm": "Asha"
+   }
+  },
+  {
+   "name": "small: the choice is kept after a reload",
+   "ok": true
+  },
+  {
+   "name": "small: the top buttons are 48 px and 8 px apart",
+   "ok": true,
+   "detail": [
+    [
+     "ui-pausebtn",
+     12,
+     48
+    ],
+    [
+     "weapon",
+     68,
+     48
+    ],
+    [
+     "quick",
+     470,
+     48
+    ],
+    [
+     "satchel",
+     526,
+     48
+    ],
+    [
+     "whistle",
+     582,
+     48
+    ],
+    [
+     "more",
+     638,
+     48
+    ]
+   ]
+  },
+  {
+   "name": "small: the fail tip says what to do",
+   "ok": true,
+   "detail": {
+    "stage": "set_target",
+    "tip": "Stay low. Move when they look away."
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "marker_en_800_01_name0.jpg",
+   "note": "a new goal: The Captive Kings: White Cloth and Garlands"
+  },
+  {
+   "file": "marker_en_800_02_stays.jpg",
+   "note": "after eight seconds"
+  },
+  {
+   "file": "marker_en_800_03_name1.jpg",
+   "note": "a new goal: The Elephant of Pragjyotisha (Kaurava side)"
+  },
+  {
+   "file": "marker_mouse_en_800_01_name0.jpg",
+   "note": "a new goal: The Captive Kings: White Cloth and Garlands"
+  },
+  {
+   "file": "marker_mouse_en_800_02_stays.jpg",
+   "note": "after eight seconds"
+  },
+  {
+   "file": "marker_mouse_en_800_03_name1.jpg",
+   "note": "a new goal: The Elephant of Pragjyotisha (Kaurava side)"
+  },
+  {
+   "file": "small_en_800_01_who_en.jpg",
+   "note": "the first screen on a Hindi phone"
+  },
+  {
+   "file": "small_en_800_02_who_hi.jpg",
+   "note": "after a tap on Hindi"
+  },
+  {
+   "file": "small_en_800_01_top.jpg",
+   "note": "the top buttons"
+  },
+  {
+   "file": "small_en_800_02_fail.jpg",
+   "note": "the fail card"
+  }
+ ],
+ "errors": []
+}
