@@ -174,8 +174,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_prep_the_sleeping_watch.o.men",
-            "en": "Splash water, argue, shame or bribe them. Find men who can still stay awake (4).",
-            "hi": "पानी छिड़को, समझाओ, लज्जित करो या कुछ दो। ऐसे आदमी खोजो जो अब भी जाग सकें (4)।"
+            "en": "Find men who can stay awake (4).",
+            "hi": "जागते रह सकें, ऐसे लोग ढूँढो (4)।"
           },
           "target": "npc_s_padati",
           "location": "loc_pandava_camp",
@@ -216,8 +216,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_prep_the_sleeping_watch.o.post",
-            "en": "Post the four men and hang the conch at the gate.",
-            "hi": "चारों आदमियों को तैनात करो और फाटक पर शंख टाँगो।"
+            "en": "Bring the men and the conch to the gate.",
+            "hi": "लोगों और शंख को द्वार तक लाओ।"
           },
           "target": "npc_x_gate_watchman",
           "location": "loc_pandava_camp_gate",
@@ -361,8 +361,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_prep_the_sleeping_watch.o.drag",
-            "en": "Drag the bound man down into the reeds where no one will look tonight.",
-            "hi": "बँधे आदमी को सरकंडों में घसीट लो जहाँ आज रात कोई नहीं देखेगा।"
+            "en": "Drag the tied man into the reeds.",
+            "hi": "बँधे आदमी को सरकंडों में ले जाओ।"
           },
           "target": "npc_x_conch_blower",
           "location": "loc_pandava_gate_reeds",

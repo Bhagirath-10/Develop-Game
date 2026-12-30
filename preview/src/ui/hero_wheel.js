@@ -30,7 +30,7 @@ body.hs-fly #hero-ui *, body.hs-fly #game-ui *, body.hs-fly .ui-pausebtn { point
 .hs-mid { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: 230px; text-align: center; font-size: 15px; font-weight: 600; text-shadow: 0 1px 3px #000; } .hs-mid small { display: block; font-weight: 400; font-size: 12px; color: var(--hud-dim, #d5c6a8); margin-top: 2px; }
 .hs-x { position: absolute; right: calc(var(--sa-r, 0px) + 10px); top: 10px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--hud-line, #6b5a3a); background: rgba(28,20,12,0.9); color: inherit; font: 400 26px/1 system-ui; pointer-events: auto; }
 /* the card of a change */
-.hs-card { position: fixed; left: calc(16px + var(--safe-l, 0px)); bottom: max(24px, 9vh); transform: translate(-12px, 0); display: flex; align-items: center; gap: 14px; max-width: min(400px, 34vw); padding: 10px 20px 10px 14px; box-sizing: border-box; background: rgba(14,11,8,0.82); border-left: 4px solid var(--hc); border-radius: 12px; opacity: 0; transition: opacity 0.3s, transform 0.3s; }
+.hs-card { position: fixed; left: calc(16px + var(--safe-l, 0px)); bottom: max(24px, 9vh); transform: translate(-12px, 0); display: flex; align-items: center; gap: 14px; max-width: clamp(190px, 50vw - 156px, 400px); padding: 10px 20px 10px 14px; box-sizing: border-box; background: rgba(14,11,8,0.82); border-left: 4px solid var(--hc); border-radius: 12px; opacity: 0; transition: opacity 0.3s, transform 0.3s; }
 .hs-card.on { opacity: 1; transform: none; } .hs-card .hs-face { --fs: 70px; }
 .hs-card b { display: block; font-size: 20px; line-height: 1.2; color: var(--hc); } .hs-card span { display: block; font-size: 14.5px; line-height: 1.35; } .hs-card span + span { color: var(--hud-dim, #d5c6a8); font-size: 13.5px; }
 #hs-ui.hi .hs-card span { font-size: 15.5px; } #hs-ui.hi .hs-card span + span { font-size: 14.5px; }
@@ -39,6 +39,8 @@ body.hs-fly #hero-ui *, body.hs-fly #game-ui *, body.hs-fly .ui-pausebtn { point
 body.hero-touch .hs-card { bottom: auto; top: calc(var(--top-t, 66px) + 36px); max-width: min(290px, 37vw); gap: 10px; padding: 7px 12px 7px 9px; } body.hero-touch .hs-card .hs-face { --fs: 48px; }
 body.hero-touch .hs-card b { font-size: 16px; } body.hero-touch #hs-ui .hs-card span { font-size: 13px; } body.hero-touch #hs-ui .hs-card span + span { font-size: 12.5px; }
 body:has(#hs-ui .hs-card.on) .g-feed { visibility: hidden; }
+/* a menu of the world is open (a stall, the bag, the letters, the job board, answers): the card lay over its rows */
+body:has(.hc-panel.on, .hc-wheel.on, .pt-panel.on, .jp, #game-ui .g-choices.on, .g-jobcard.on) #hs-ui .hs-card { visibility: hidden; }
 @media (max-width: 700px) { .hs-slot { width: 170px; margin-left: -85px; } .hs-slot small { max-width: 165px; } }
 `;
 const face = (h, cls = '') => {

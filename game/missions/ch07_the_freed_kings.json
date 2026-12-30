@@ -100,7 +100,7 @@
         { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_station_well" }
       ],
       "objectives": [
-        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "params": { "passenger": "old_king", "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
+        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is ill. Drive to the road station.", "hi": "राजा बीमार है। पड़ाव तक हाँको।" }, "params": { "passenger": "old_king", "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
         { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem and cool water (3).", "hi": "नीम और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],

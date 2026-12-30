@@ -162,8 +162,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch15_a_draught_for_the_king.o.take_honey",
-            "en": "Take a jar of honey from the bathing court store.",
-            "hi": "स्नान-आँगन के भंडार से मधु का एक घड़ा लो।"
+            "en": "Take honey from the bathing court store.",
+            "hi": "स्नान-आँगन के भंडार से शहद लो।"
           },
           "target": "obj_honey",
           "count": 1,
