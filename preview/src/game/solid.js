@@ -15,6 +15,7 @@
 // somewhere, the hero, and two others in turn).
 import * as THREE from 'three';
 import { listBodies, capsule, segDist, exemptPair, R_PERSON, footprint, boxDepth } from './solid_bodies.js';
+import { limbs, limbOver } from './solid_limbs.js';
 import { collidersNear } from './near_walls.js';
 import { solidsRound } from './player/mountcollide.js';
 
@@ -31,11 +32,14 @@ const LAND = { land: true };
 const DIR8 = Array.from({ length: 8 }, (_, i) => V(Math.sin(i * Math.PI / 4), 0, Math.cos(i * Math.PI / 4)));
 const DIR8B = Array.from({ length: 8 }, (_, i) => V(Math.sin((i + 0.5) * Math.PI / 4), 0, Math.cos((i + 0.5) * Math.PI / 4)));     // the ways between: a post 20 cm wide slips between eight rays
 const DIR16 = DIR8.concat(DIR8B);
+const LIMB_R = 1.3;               // so near (middle to middle, m) two people's limbs are looked at
+const LIMB_EASE = 0.7;            // how fast they are parted for a hand or a hem (m/s): a small step
 const JUMP = 1.2;                 // moved further than this in one step: put there, not walked (m)
 const _a = V(), _b = V(), _c = V(), _d = V(), _n = V(), _o = V(), _p = V(), _q = V();
-const _q2 = V(), _q3 = V(), _r = V();
+const _q2 = V(), _q3 = V(), _r = V(), _rd = V();
 const BOTH = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const person = (b) => b.state !== 'mount';
+const meets = (b) => b.kind === 'hero' ? !!b.acts : b.kind === 'mission' && !!(b.ref.act && b.ref.act.pf && b.ref.act.pf.target);          // (he hands something over, blesses, lifts: his hands are to reach the other)
 
 export class Solid {
   // c: { state, hero, world, game(), ctl(), npcs(), floorAt(p, y) }
@@ -139,7 +143,7 @@ export class Solid {
 
   // the map's centre moves: the places kept in scene numbers come along (the fallen were thrown a kilometre: doc 21 I4)
   shift(d) {
-    const g = this.c.game(), all = [this.c.state, ...(g ? g.npcs.values() : []), ...this.c.npcs()];
+    const g = this.c.game(), all = [this.c.state, ...(g ? g.npcs.values() : []), ...this.c.npcs(), ...(g && g.city ? g.city.live : [])];
     for (const n of all) for (const o of [n._lie, this.last.get(n)]) if (o) { o.x += d.x; o.z += d.z; }
     this.stale();
   }
@@ -158,12 +162,19 @@ export class Solid {
     }
   }
   // ease B by (dx, dz): the whole way, else along the wall, else not at all.  true when he moved
+  // how deep one who stands at p is in a pillar or another solid of a dressed place (m; under 0: so far off it).  (A trunk's circle in the list is wide
+  // enough for his whole body already, a solid's is its own)
+  roundDepth(x, y, z) {
+    _rd.set(x, y, z); const c = solidsRound(this.c.world, _rd); let most = -9; if (c) for (const s of c.list) if (s.kind === 'solid') { const dx = c.lx - s.x, dy = c.ly - s.y; most = Math.max(most, Math.min(s.r, 0.6) * 0.8 + 0.22 - Math.sqrt(dx * dx + dy * dy)); } return most;
+  }
   ease(B, dx, dz) {
     const len = Math.hypot(dx, dz); if (len < 1e-4) return false;
     _n.set(dx / len, 0, dz / len);
-    if (this.wayClear(B.pos, _n, len)) { this.put(B, B.pos.x + dx, B.pos.z + dz); return true; }
+    // (nobody is pushed deeper into a pillar: wayClear() asks for his middle alone, and Vidura stood 17 cm in one, pushed there by the hero's elbow)
+    const at = Math.max(0, this.roundDepth(B.pos.x, B.pos.y, B.pos.z)) + 1e-4, free = (d) => this.wayClear(B.pos, d, len) && this.roundDepth(B.pos.x + d.x * len, B.pos.y, B.pos.z + d.z * len) <= at;
+    if (free(_n)) { this.put(B, B.pos.x + dx, B.pos.z + dz); return true; }
     // along the wall: the two level directions square to the push, the one that leads away
-    for (const s of [1, -1]) { _d.set(-_n.z * s, 0, _n.x * s); if (this.wayClear(B.pos, _d, len)) { this.put(B, B.pos.x + _d.x * len, B.pos.z + _d.z * len); return true; } }
+    for (const s of [1, -1]) { _d.set(-_n.z * s, 0, _n.x * s); if (free(_d)) { this.put(B, B.pos.x + _d.x * len, B.pos.z + _d.z * len); return true; } }
     return false;
   }
   // the nearest free ground beside a horse, a car, a cart: his own side first, level with where he is, then further along, then the other side
@@ -177,6 +188,8 @@ export class Solid {
     }
     if (!best) return false; this.put(B, best[0], best[1]); return true;
   }
+  // a townsman's last step to where he is going
+  lastStep(B) { const t = B.kind === 'walker' && B.state === 'stand' && !B.fixed && B.ref.tl, q = t && t.walking && t.path && t.path[0], o = B.ref.obj && B.ref.obj.position; return !!(q && o && Math.abs(q.x - o.x) < 0.7 && Math.abs(q.z - o.z) < 0.7); }
   // how freely a body gives way: 0 = stays where he is
   weight(B, g) {
     if (!person(B) || B.fixed || B.hiddenBody || B.seated || B.fly) return 0;
@@ -184,6 +197,7 @@ export class Solid {
     if (B.kind === 'hero') return g && g.cine ? 0 : B.held || B.air ? 0 : 0.35;
     if (B.heldDown || B.state === 'sit') return 0;
     if (B.kind === 'walker') {
+      if (B.city && B.ref.tl && B.ref.tl.mode === 'street' && !(B.ref.tl.post && B.ref.tl.path.length < 2)) return 1;          // (he steers by himself, two points ahead: a push does not lose him his way)
       // the last step to where he is going is his (townlife.js arrives within 0.2 m: eased off it he never arrived,
       // and stood for ever "stepping aside" or "fleeing"); the others give way
       const t = B.ref.tl, q = t && t.walking && t.path && t.path[0], o = B.ref.obj && B.ref.obj.position;
@@ -191,6 +205,25 @@ export class Solid {
       return B.ref.busy || B.atStall ? 0.3 : 1;
     }
     return 1;
+  }
+
+  // ---------------------------------------------------------------- what is drawn: limbs in limbs (solid_limbs.js)
+  // how deep the drawn A is in the drawn B.  Not between two who fight each other (blows and shoves touch; one who only stands or
+  // prays there is no part of it: three bandits fought the hero through a praying priest), not among the actors of a scene
+  // (acting.js keeps their distances and lets hands meet)
+  drawnOver(A, B, i, j, cine) {
+    if ((A.state === 'mount' && (!A.skin || B.state === 'mount')) || (B.state === 'mount' && !B.skin) || A.state === 'down' || B.state === 'down' || A.air || B.air || ((A.kind === 'hero' || A.fighting || A.foe || A.companion) && (B.kind === 'hero' || B.fighting || B.foe || B.companion) && (A.foe || B.foe)) || (cine && A.kind !== 'walker' && B.kind !== 'walker') || meets(A) || meets(B)) return 0;
+    const L = this.limbs || (this.limbs = []), at = (X, k) => { const l = L[k] || (L[k] = {}); if (l.step !== this.steps || l.ref !== X.ref) { limbs(X, l); l.step = this.steps; l.ref = X.ref; } return l; };
+    const la = at(A, i), lb = at(B, j); const o = limbOver(la, lb); return o > 0.02 ? o - 0.01 : 0;
+  }
+  partDrawn(A, B, wa, wb, over, dt) {
+    // (but one at his work stays at it, and the hero steps back from his hammer)
+    if (A.kind === 'hero' && wb) { if (wa && B.tool && !B.moving) wb = 0; else wa = 0; } else if (B.kind === 'hero' && wa) { if (wb && A.tool && !A.moving) wa = 0; else wb = 0; }
+    let nx = B.pos.x - A.pos.x, nz = B.pos.z - A.pos.z, nl = Math.hypot(nx, nz); if (nl < 0.02) { nx = Math.cos(B.yaw); nz = -Math.sin(B.yaw); nl = 1; } nx /= nl; nz /= nl;
+    const k = Math.min(over, (wa && A.kind === 'hero') || (wb && B.kind === 'hero') ? Math.max(EASE * dt, over - 0.06) : (A.moving || B.moving || over > 0.12 ? EASE : LIMB_EASE) * dt), sum = wa + wb, ka = (k * wa) / sum, kb = (k * wb) / sum;
+    let mb = kb > 0 && this.ease(B, nx * kb, nz * kb), ma = ka > 0 && this.ease(A, -nx * ka, -nz * ka);
+    if (!mb && kb > 0) ma = this.ease(A, -nx * kb, -nz * kb) || ma; else if (!ma && ka > 0) mb = this.ease(B, nx * ka, nz * ka) || mb;
+    if (ma || mb) this.counts.drawn = (this.counts.drawn || 0) + 1; return ma || mb;
   }
 
   // ---------------------------------------------------------------- every frame, last
@@ -203,7 +236,7 @@ export class Solid {
     // 1. a body that was put somewhere (not walked there), a new one, everyone when a cutscene ends: a free spot
     const ended = this.wasCine && !cine; this.wasCine = cine;
     for (let i = 0; i < list.length; i++) {
-      const B = list[i]; if (!person(B) || B.hiddenBody || B.seated || B.heldDown || B.state === 'sit') { this.last.delete(B.ref); continue; }
+      const B = list[i]; if (!person(B) || B.hiddenBody || B.seated || B.heldDown || B.state === 'sit' || B.fixed) { if (B.kind !== 'still') this.last.delete(B.ref); continue; }
       if (B.state === 'down') {
         // (knocked through a wall's face as he fell: he falls where he stood, on this side of it)
         const w0 = !B.ref._lie && B.kind === 'mission' && this.last.get(B.ref);
@@ -211,6 +244,7 @@ export class Solid {
         this.lie(B, caps[i], list, caps, i); continue;
       }
       if (B.ref._lie) this.rise(B);
+      if (B.city) continue;          // (the street puts its own people where there is room: city_life.js place1)
       const was = this.last.get(B.ref);
       const jump = Math.max(JUMP, 14 * dt);              // (a sprint at a low frame rate is a long step, not a jump)
       const jumped = !was || (B.pos.x - was.x) ** 2 + (B.pos.z - was.z) ** 2 > jump * jump;
@@ -232,6 +266,9 @@ export class Solid {
         const B = list[j]; if (B.hiddenBody) continue;
         const dx0 = B.pos.x - A.pos.x, dz0 = B.pos.z - A.pos.z; const far = A.state === 'down' || B.state === 'down' ? 6.2 : 4.5; if (Math.abs(dx0) > far || Math.abs(dz0) > far) continue;          // (a lying man reaches 1.8 m from his feet, a team's noses 4 m from its axle)
         let wa = this.weight(A, g), wb = this.weight(B, g);
+        // two townsmen on the last step to one spot (they ran from a fight to it, or home to one circle): neither gave way and they stood in
+        // each other.  The second one's spot is beside the first one's
+        const both = !wa && !wb && this.lastStep(A) && this.lastStep(B); if (both) wb = 1;
         if (!wa && !wb) {
           // a beast of the town (a cow, a goat: it stands where the tile put it) and a horse or cart that came to stand
           // in it: the beast shuffles aside
@@ -262,18 +299,21 @@ export class Solid {
           // (only men who are fighting him now: a guard he steals up on does not shuffle away)
           if (A.kind === 'hero' && B.fighting) { need = FIGHT_GAP; if (wb) wa = 0; } else if (A.fighting && B.fighting) need = FIGHTERS_GAP;
         }
-        const d = segDist(ca.a, ca.b, cb.a, cb.b, _a, _b); if (d >= need) continue;
+        const d = segDist(ca.a, ca.b, cb.a, cb.b, _a, _b), drawn = d < LIMB_R ? this.drawnOver(A, B, i, j, cine) : 0; if (d >= need && !drawn) continue;
+        // (what is drawn of them is in each other: who can gives way; the hero is not moved for another man's gesture)
+        if (drawn > need - d) { if (this.partDrawn(A, B, wa, wb, drawn, dt)) { caps[i] = capsule(A, ca); caps[j] = capsule(B, cb); } continue; }
         // the way apart, level: from A's nearest point to B's; on one spot: to B's left (his own side, so two always part)
         let nx = _b.x - _a.x, nz = _b.z - _a.z, nl = Math.hypot(nx, nz);
         if (nl < 0.02) { nx = dx0; nz = dz0; nl = Math.hypot(nx, nz); }
         if (nl < 0.02) { nx = Math.cos(B.yaw + i); nz = -Math.sin(B.yaw + i); nl = 1; }
         nx /= nl; nz /= nl;
         // softly; but the bodies themselves are never left more than 2 cm in each other
-        const over = need - d; const k = Math.min(over, Math.max(rate, body - d - 0.08));
+        const gx = B.pos.x, gz = B.pos.z, over = need - d; const k = Math.min(over, Math.max(rate, body - d - 0.08));
         const sum = wa + wb; const ka = (k * wa) / sum, kb = (k * wb) / sum;
         let mb = kb > 0 && this.ease(B, nx * kb, nz * kb), ma = ka > 0 && this.ease(A, -nx * ka, -nz * ka);
         // one of the two could not give way (a wall): the other takes his share
         if (!mb && kb > 0 && wa) ma = this.ease(A, -nx * kb, -nz * kb) || ma; else if (!ma && ka > 0 && wb) mb = this.ease(B, nx * ka, nz * ka) || mb;
+        if (both && mb) { const q = B.ref.tl.path[0]; if (q) { q.x += B.pos.x - gx; q.z += B.pos.z - gz; } }
         if (ma || mb) { this.counts.eased++; if (ma) caps[i] = capsule(A, ca); if (mb) caps[j] = capsule(B, cb); }
         // a horse or car that drove onto him where he cannot give way straight (a trunk, a wall, the next man behind him): he is beside it at once
         const M = A.state === 'mount' ? i : B.state === 'mount' ? j : -1, W = M === i ? B : A, wi = M === i ? j : i;
@@ -511,6 +551,8 @@ export class Solid {
     return { on: (v) => { if (v !== undefined) this.on = !!v; return this.on; }, counts: () => ({ ...this.counts }), msPerStep: () => (this.steps ? +(this.ms / this.steps).toFixed(3) : 0),
       reset: () => { this.ms = 0; this.steps = 0; }, bodies: () => this.bodies.length,
       kinds: () => { const o = {}; for (const B of this.bodies) { const k = B.id.split(':')[0]; o[k] = (o[k] || 0) + 1; } return o; },
+      // two bodies by their ids: how deep what is drawn of them is in each other (m), and each one's limbs
+      drawn: (a, b) => { const l = this.bodies, i = l.findIndex((B) => B.id === a), j = l.findIndex((B) => B.id === b); if (i < 0 || j < 0) return null; const over = this.drawnOver(l[i], l[j], i, j, false), L = this.limbs; return { over: +over.toFixed(3), w: [this.weight(l[i], this.c.game()), this.weight(l[j], this.c.game())], limbs: [i, j].map((k) => L && L[k] && L[k].seg ? Array.from(L[k].seg.slice(0, L[k].n * 7), (v) => +v.toFixed(2)) : null) }; },
       // each fallen body: where the plan lays his feet and head, and where his bones really are (m)
       lies: () => this.bodies.filter((B) => B.state === 'down' && B.ref._lie).map((B) => { const L = B.ref._lie, c = capsule(B, {}), len = Math.max(1.2, B.h); const hx = L.x - Math.cos(L.yaw) * len, hz = L.z + Math.sin(L.yaw) * len;
         return { id: B.id, fix: L.fix || 0, feetOff: +Math.hypot(c.b.x - L.x, c.b.z - L.z).toFixed(2), headOff: +Math.hypot(c.a.x - hx, c.a.z - hz).toFixed(2), boneLen: +Math.hypot(c.a.x - c.b.x, c.a.z - c.b.z).toFixed(2), len: +len.toFixed(2) }; }),

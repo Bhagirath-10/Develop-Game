@@ -172,8 +172,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.march_in",
-            "en": "Lead your men to the camp ground by the Hiranvati.",
-            "hi": "अपने आदमियों को हिरण्वती के पास शिविर-भूमि तक ले चलो।"
+            "en": "Lead your men to the camp by the river.",
+            "hi": "अपने सैनिकों को नदी के शिविर तक ले जाओ।"
           },
           "location": "loc_pandava_camp",
           "radius_m": 30,
@@ -242,8 +242,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.tools",
-            "en": "Hand out the digging tools to your foot soldiers.",
-            "hi": "अपने पैदल सैनिकों को खुदाई के औज़ार बाँटो।"
+            "en": "Give the digging tools to your men.",
+            "hi": "अपने सैनिकों को खुदाई के औज़ार दो।"
           },
           "params": { "from": "obj_spades" },
           "target": "item_spade_bundle",
@@ -254,8 +254,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.set_men",
-            "en": "Set the foot soldiers to dig and the horsemen to cut thorn for the bank.",
-            "hi": "पैदल सैनिकों को खोदने और घुड़सवारों को किनारे के लिए काँटे काटने में लगाओ।"
+            "en": "Tell the soldiers and the riders to dig.",
+            "hi": "सैनिकों और सवारों से खोदने को कहो।"
           },
           "target": "npc_s_padati"
         },
@@ -264,8 +264,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.earth",
-            "en": "Men dig harder when the leader carries. Carry earth from the ditch up to the bank yourself (6 baskets).",
-            "hi": "जब नेता ढोता है तो लोग अधिक मन से खोदते हैं। खाई से किनारे तक स्वयं मिट्टी ढोओ (6 टोकरियाँ)।"
+            "en": "Carry earth from the ditch to the bank (6).",
+            "hi": "खाई से मिट्टी मेड़ तक ले जाओ (6)।"
           },
           "target": "obj_earth_baskets",
           "count": 6,
@@ -282,7 +282,7 @@
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.stakes",
             "en": "Optional: plant the thorn stakes along the bank (6).",
-            "hi": "वैकल्पिक: किनारे पर काँटेदार खूँटे गाड़ो (6)।"
+            "hi": "चाहो तो: किनारे पर काँटेदार खूँटे गाड़ो (6)।"
           },
           "target": "obj_thorn_stakes",
           "count": 6,
@@ -421,8 +421,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.to_stream",
-            "en": "Go down to the Hiranvati: two pattis are quarrelling over the water place.",
-            "hi": "हिरण्वती तक जाओ: दो पत्तियाँ जल-स्थान को लेकर झगड़ रही हैं।"
+            "en": "Go down to the river. Men are fighting.",
+            "hi": "नीचे नदी पर जाओ। लोग झगड़ रहे हैं।"
           },
           "location": "loc_hiranvati",
           "radius_m": 15,
@@ -514,8 +514,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.guard_tent",
-            "en": "Guard the door of the council tent while the Kaurava envoy speaks.",
-            "hi": "जब कौरव दूत बोलें, परिषद-तंबू के द्वार की रक्षा करो।"
+            "en": "Guard the council tent while the envoy speaks.",
+            "hi": "दूत बोलें, तब तक मंत्रणा का तंबू बचाओ।"
           },
           "location": "loc_pandava_council_tent",
           "radius_m": 6,
@@ -544,8 +544,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.escort_out",
-            "en": "Bhima is on his feet. Get Uluka out of the camp alive.",
-            "hi": "भीम खड़े हो गए हैं। उलूक को जीवित शिविर से बाहर निकालो।"
+            "en": "Bhima is angry. Lead Uluka out of the camp.",
+            "hi": "भीम क्रोध में हैं। उलूक को शिविर से बाहर ले जाओ।"
           },
           "target": "npc_uluka",
           "location": "loc_pandava_camp_ditch",
@@ -560,8 +560,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.words",
-            "en": "At the ditch, Uluka has a word for you too.",
-            "hi": "खाई पर, उलूक के पास तुम्हारे लिए भी एक बात है।"
+            "en": "Uluka speaks to you. Choose your answer.",
+            "hi": "उलूक तुमसे बोलता है। उत्तर चुनो।"
           },
           "params": {
             "conversation": "c_uluka_you"
@@ -601,8 +601,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.patrol",
-            "en": "Night. Walk your stretch of the ditch with a torch.",
-            "hi": "रात। मशाल लेकर खाई के अपने हिस्से पर पहरा दो।"
+            "en": "Walk along the ditch with a torch.",
+            "hi": "मशाल लेकर खाई के साथ चलो।"
           },
           "location": "loc_pandava_camp_ditch",
           "radius_m": 40,
@@ -628,8 +628,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.catch",
-            "en": "Someone is crawling over the bank to count the tents. Catch him (no killing: it is not yet war).",
-            "hi": "कोई तंबू गिनने के लिए किनारे पर रेंग रहा है। उसे पकड़ो (मारना नहीं: अभी युद्ध नहीं हुआ)।"
+            "en": "Catch the spy alive at the ditch.",
+            "hi": "खाई पर जासूस को जीवित पकड़ो।"
           },
           "target": "npc_x_kaurava_counter",
           "count": 1,
@@ -643,8 +643,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.decide",
-            "en": "He is a boy from Hastinapura. You know his father.",
-            "hi": "वह हस्तिनापुर का एक लड़का है। तुम उसके पिता को जानते हो।"
+            "en": "You know this boy's father. Choose what to do.",
+            "hi": "तुम इस लड़के के पिता को जानते हो। चुनो।"
           },
           "params": {
             "conversation": "c_boy"
@@ -740,8 +740,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.assembly",
-            "en": "Dawn. Bring your patti to the assembly of the army.",
-            "hi": "भोर। अपनी पत्ति को सेना की सभा में ले चलो।"
+            "en": "Lead your men to the army's meeting.",
+            "hi": "अपने सैनिकों को सेना की सभा में ले जाओ।"
           },
           "location": "loc_pandava_camp",
           "radius_m": 25,
