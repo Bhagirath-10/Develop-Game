@@ -50,6 +50,7 @@ import { attachWild } from './game/wild.js';
 import { attachCity } from './game/city_life.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
+import { spoken } from './audio/spoken.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
 import { cast } from './game/cast.js';
 import { dressOne } from './game/dye.js';
@@ -323,7 +324,7 @@ async function pause() {
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
-  await Promise.all([content.init(BASE, manifest), cast.load(BASE, manifest)]);
+  await Promise.all([content.init(BASE, manifest), cast.load(BASE, manifest)]); spoken.load(BASE);          // (the voices: nothing waits for them)
   mark('manifest');
   world = new World(manifest, BASE);
   world.applyTier(looks.T);

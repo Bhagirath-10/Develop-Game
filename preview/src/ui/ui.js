@@ -30,6 +30,7 @@ import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { asides } from '../game/subpages.js';                // how somebody says his line: an aside, no brackets
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';
 import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
 import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
@@ -408,6 +409,8 @@ class Ui {
       ['hold_to_toggle', 'toggle', null, null, null, null, 's_taps_note'],
       ['group', 's_group_sound'],
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
+      ['voices', 'toggle', null, null, null, null, 's_voices_note'],
+      ['voice_volume', 'slider', 0, 100, 5, '%', 's_voices_note'],
       ['music', 'toggle'],
       ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
@@ -419,7 +422,7 @@ class Ui {
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -485,7 +488,7 @@ class Ui {
     else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
-    else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
+    else if (key === 'music' || key === 'voices' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes
@@ -789,11 +792,11 @@ class Ui {
     let beat = 0, skipped = false;
     this.fightResult = null;
     for (let k = 0; staged && k < COLD_OPEN.length && this.introToken === token; k++, beat++) {
-      const L = COLD_OPEN[k]; const text = this.tx(L); const dur = lineSeconds(text);
+      const L = COLD_OPEN[k]; const text = this.tx(L); const dur = Math.max(lineSeconds(text), spoken.seconds(L.speaker || 'narrator', text));
       this.cold.shot(k, dur + 0.6);
       place.innerHTML = L.place ? `<b>${esc(this.lang === 'hi' ? 'कुरुक्षेत्र' : 'Kurukshetra')}</b><small>${esc(this.lang === 'hi' ? 'अठारहवीं रात' : 'The eighteenth night')}</small>` : '';
       place.classList.toggle('on', !!L.place);
-      say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr');
+      say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr'); spoken.line(L.speaker || 'narrator', text);
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) { skipped = true; break; }
       // the fight at the gate (coldfight.js): the player's hands on the spear, then back to the story's camera
@@ -828,11 +831,11 @@ class Ui {
       card.classList.add('out'); await sleep(450); card.remove();
     } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
     for (let i = 0; !skipped && i < INTRO.length && this.introToken === token; i++, beat++) {
-      const text = this.tx(INTRO[i]); const dur = lineSeconds(text);
+      const text = this.tx(INTRO[i]); const dur = Math.max(lineSeconds(text), spoken.seconds('narrator', text));
       this.introCam.shot(Math.min(i, SHOTS.length - 1), dur + 0.6);
       place.innerHTML = SHOTS[i] && SHOTS[i].place ? `<b>${esc(this.lang === 'hi' ? 'हस्तिनापुर' : 'Hastinapura')}</b><small>${esc(this.lang === 'hi' ? 'कुरुओं का नगर' : 'City of the Kurus')}</small>` : '';
       place.classList.toggle('on', !!(SHOTS[i] && SHOTS[i].place));
-      say(text, 'narr');
+      say(text, 'narr'); spoken.line('narrator', text);
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) break;
     }
@@ -853,7 +856,8 @@ class Ui {
   }
   // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
   // a tap (or a short press of a key) goes on to the next line (holdEnd)
-  waitIntro(ms, token) { this.introNext = false; return new Promise((ok) => { let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
+  waitIntro(ms, token) { this.introNext = false; return new Promise((done) => { const ok = (v) => { spoken.stop(); done(v); };          // (gone on by a tap: the voice too)
+    let left = ms, t = performance.now(); const t0 = t; const tick = () => { if (this.introNext) { this.introNext = false; if (performance.now() - t0 > 250) left = 0; } const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
   holdStart(src, at = performance.now()) {
     if (this.mode !== 'intro') return;
     if (!this.hold) this.hold = { src, t0: performance.now(), at };
@@ -947,7 +951,7 @@ class Ui {
   tickEnding(dt) {
     const E = this.ending; if (!E || E.step >= E.cards.length || this.endingHeld) return;
     E.t += dt; const c = E.cards[E.step];
-    if (E.t > lineSeconds(this.lang === 'hi' ? c.hi : c.en) + 3) this.endingNext();
+    if (!spoken.holds() && E.t > lineSeconds(this.lang === 'hi' ? c.hi : c.en) + 3) this.endingNext();
   }
   endingNext() {
     const E = this.ending; if (!E || E.step >= E.cards.length) return;
