@@ -17,7 +17,7 @@ export const SAY = {
     stay: 'Stay in the gold ring.', work: 'Stand still in the gold ring.', wait: 'Wait here. It ends by itself.', ready: 'Get ready to run.', auto: 'It happens by itself.', flee: 'Get far away from them. {dodge} saves you.', watch: 'Watch. Tap for the next words.',
     start: 'Stand in the gold ring. Tap {start}.', travel: 'Tap {travel}. It takes you there.',
     do: 'Do', where: 'Where', how: 'How', what_do: 'What do I do?', what_now: 'What now?', step: 'Step {n} of {of}', of: 'of', mission: 'Mission', next: 'Next mission', done: 'Done',
-    here: 'here, near you', seek: 'look around you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
+    here: 'here, near you', seek: 'look around you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', them: 'them', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
   },
   hi: {
     walk: 'सुनहरी रोशनी तक चलें।', run: 'सुनहरी रोशनी तक दौड़ें। छड़ी को घेरे से बाहर तक धकेलें।', ride_to: 'सुनहरी रोशनी तक जाएँ। {faster} से तेज़।', ride: 'दूर है। घोड़े के लिए {whistle} दबाएँ।', drive_to: 'सुनहरी रोशनी तक हाँकें। {faster} से तेज़।',
@@ -33,7 +33,7 @@ export const SAY = {
     stay: 'सुनहरे घेरे में रहें।', work: 'सुनहरे घेरे में स्थिर खड़े रहें।', wait: 'यहीं रुकें। यह अपने-आप पूरा होगा।', ready: 'दौड़ने को तैयार रहें।', auto: 'यह अपने-आप होगा।', flee: 'उनसे दूर भागें। {dodge} से बचें।', watch: 'देखें। आगे के लिए छुएँ।',
     start: 'सुनहरे घेरे में खड़े हों। {start} दबाएँ।', travel: '{travel} दबाएँ। वह आपको वहाँ ले जाएगा।',
     do: 'काम', where: 'कहाँ', how: 'कैसे', what_do: 'मुझे क्या करना है?', what_now: 'अब क्या करूँ?', step: 'चरण {n} / {of}', of: '/', mission: 'मिशन', next: 'अगला मिशन', done: 'पूरा',
-    here: 'यहीं, आपके पास', seek: 'आसपास देखें', ahead: 'आपके सामने', right: 'आपके दाएँ', left: 'आपके बाएँ', behind: 'आपके पीछे', need: 'समझ न आए? ? दबाएँ', go_start: 'वहाँ जाकर इसे शुरू करें', job: 'काम', him: 'उसे', now: 'अभी', side: 'अन्य मिशन', chapter: 'अध्याय {n} / 18', show: 'रास्ता दिखाएँ',
+    here: 'यहीं, आपके पास', seek: 'आसपास देखें', ahead: 'आपके सामने', right: 'आपके दाएँ', left: 'आपके बाएँ', behind: 'आपके पीछे', need: 'समझ न आए? ? दबाएँ', go_start: 'वहाँ जाकर इसे शुरू करें', job: 'काम', him: 'उस', them: 'उन', now: 'अभी', side: 'अन्य मिशन', chapter: 'अध्याय {n} / 18', show: 'रास्ता दिखाएँ',
   },
 };
 export const say = (lang, k, o) => { let s = (SAY[lang === 'hi' ? 'hi' : 'en'] || SAY.en)[k] ?? SAY.en[k] ?? k; if (o) for (const [a, b] of Object.entries(o)) s = s.replace('{' + a + '}', b); return s; };

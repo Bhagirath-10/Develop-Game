@@ -155,7 +155,7 @@ export class GoalCard {
   }
   // a line of goal_say.js with its buttons drawn as they look on the screen
   line(k, n) {
-    if (!k) return ''; const d = n.d, who = d && /\{who\}/.test(say('en', k)) ? this.g.hud.name(typeof (d.params || {}).chase === 'string' ? d.params.chase : d.target) || this.w('him') : ''; let s = esc(this.w(k));
+    if (!k) return ''; const d = n.d, who = d && /\{who\}/.test(say('en', k)) ? this.g.hud.name(typeof (d.params || {}).chase === 'string' ? d.params.chase : d.target) || this.w(/cart|chariot|column|caravan|cow|herd|ponies|elephants|famil|girls|train|horses/.test(d.target || '') ? 'them' : 'him') : ''; let s = esc(this.w(k));
     if (inputMode() !== 'touch') { s = s.replace(/\bTap\b/g, 'Press').replace(/\btap\b/g, 'press').replace('Slide to aim', 'Move to aim'); if (inputMode() === 'kb') s = s.replace('the stick', 'A and D').replace('छड़ी से', 'A और D से'); }
     for (const x of slots(s)) s = s.replace(`{${x}}`, x === 'who' ? esc(who) : inputMode() === 'touch' ? `<b class="gg-k"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[SIGN[x]] || ''}</svg>${esc(this.keyWord(x))}</b>` : keyCap(...(KEYS[x] || ['E', 'Y'])));
     return s.replace(/<\/b>[.।]$/, '</b>');
