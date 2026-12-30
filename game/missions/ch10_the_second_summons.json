@@ -96,8 +96,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_the_second_summons.o.catch_column",
-            "en": "Catch the Pandavas' chariots before they reach the Hindon ford.",
-            "hi": "हिंडन घाट पहुँचने से पहले पांडवों के रथों को पकड़ो।"
+            "en": "Catch the Pandavas' chariots before the river.",
+            "hi": "नदी से पहले पांडवों के रथ पकड़ो।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_hindon_ford",
@@ -168,8 +168,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch10_the_second_summons.o.hold_road",
-            "en": "The followers stone the usher. Hold them off.",
-            "hi": "अनुयायी हरकारे पर पत्थर फेंकते हैं। रोको।"
+            "en": "Guard the king's man on the road.",
+            "hi": "रास्ते पर राजा के आदमी को बचाओ।"
           },
           "target": "npc_x_pratikamin",
           "params": { "until_down": "stone_men", "seconds": 30, "strikes_at_once": 1 }
@@ -209,8 +209,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_the_second_summons.o.lead_column",
-            "en": "Drive ahead of the Pandavas' chariots back to the hall.",
-            "hi": "पांडवों के रथों के आगे-आगे सभा तक लौटो।"
+            "en": "Drive back to the hall before the Pandavas.",
+            "hi": "पांडवों से पहले सभा तक रथ लौटाओ।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_sabha_hall_door",
