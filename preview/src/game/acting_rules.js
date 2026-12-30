@@ -160,10 +160,10 @@ export function worldModel(target) { const m = String(target).replace(/^npc_/, '
 const CROWD = [
   [/ruru sings/, 'listen'],
   [/bed_of_arrows|to exile|(^|_)pyre|funeral/, 'sad'],
-  [/last duel|armies are standing back|news at night/, 'listen'],
-  [/has bolted|frightened/, 'afraid'],
-  [/from pushing|push from outside/, 'urgent'],
-  [/festiv|(^|_|\s)(fair|race|arena|wrestling|coronation|wedding)(_|\s|$)|garlands.*hang |hang .*garlands|to greet them|columns at the moat/, 'cheer'],
+  [/last duel|to the field's edge|news at night/, 'listen'],
+  [/elephant ran away|frightened/, 'afraid'],
+  [/from pushing|hold the door against the chedi/, 'urgent'],
+  [/festiv|(^|_|\s)(fair|race|arena|wrestling|coronation|wedding)(_|\s|$)|garlands.*hang |hang .*garlands|carts through the town to the house|to the contest field|columns at the moat/, 'cheer'],
 ];
 export function crowdAct(what, texts) { const s = `${what} ${texts}`.toLowerCase(); for (const [re, act] of CROWD) if (re.test(s)) return act; return 'idle'; }
 // the words of a stage of a mission, for crowdAct

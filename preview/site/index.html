@@ -242,6 +242,7 @@
   .pz-row span { color: var(--u-dim); flex: none; }
   .pz-row b { font-weight: 600; text-align: right; color: var(--u-ink); }
   .pz-row.obj b { color: #ffd640; font-weight: 500; }
+  .pz-goal small { display: block; font-size: 11px; font-weight: 700; color: var(--u-gold2); } .pz-goal > b { display: block; font-size: 17px; line-height: 1.25; margin: 1px 0 4px; } .pz-goal .pz-row { justify-content: flex-start; } .pz-goal .pz-row span { flex: 0 0 50px; } .pz-goal .pz-row b { text-align: left; } .pz-goal .pz-row em { font-style: normal; font-weight: 400; }
 
   /* ---- full panels (chapters, settings, saves, credits; the pause tabs) */
   .ui-panel { position: absolute; inset: 0; display: flex; flex-direction: column; animation: ufade 0.25s;
@@ -746,14 +747,7 @@
   #game-ui .g-objective .t::before { width: 8px; height: 8px; margin-right: 8px; background: var(--hud-gold); }
   #game-ui .g-objective .d, #game-ui .g-next .d { color: var(--hud-gold); }
   #game-ui .g-next { max-width: max(100%, min(300px, 47vw)); }      /* (a phone's size with a mouse: the column is only 84 px) */
-  /* on a phone the name of the next mission shows for 7 s, then the letter and the distance stay (the "clues" guidance
-     hides the distance, so there the name stays) */
-  @media (max-height: 500px) {
-    #game-ui .g-next em { display: none; }
-    #game-ui .g-next { padding: 2px 8px 2px 3px; border-radius: var(--hud-r); background: var(--hud-bg2); }
-    body:not([data-guidance="clues"]) #game-ui .g-next .t { animation: gnextname 7s forwards; }
-  }
-  @keyframes gnextname { 0%, 94% { max-width: 300px; margin-right: 0; opacity: 1; } 100% { max-width: 0; margin-right: -8px; opacity: 0; } }
+  @media (max-height: 500px) { #game-ui .g-next { padding: 2px 8px 2px 3px; border-radius: var(--hud-r); background: var(--hud-bg2); } }      /* (its name stays: goal_card.js) */
   #game-ui .g-next i { width: 18px; height: 18px; font-size: 12px; border-width: 1.5px; }
   #game-ui .g-top > .g-hint { display: none; opacity: 1; padding: 5px 12px; background: var(--hud-bg2); border: 0; border-radius: var(--hud-r); font-size: var(--hud-fs); line-height: 1.35; text-align: center; }
   #game-ui .g-top > .g-hint.on { display: block; animation: gfade 0.3s; }
