@@ -1,0 +1,41 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "radar3d",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "radar3p",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "phone"
+   }
+  },
+  {
+   "name": "radar3q",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "phone"
+   }
+  },
+  {
+   "name": "world3",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode3",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow3",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  }
+ ]
+}
