@@ -115,6 +115,13 @@ const HAND = { sword: [0, 0, -Math.PI / 2], mace: [0, 0, -Math.PI / 2], spear: [
 const HANGS = { back: ['DEF-spine.002', 'DEF-spine.003', 'DEF-spine.001'], waist: ['DEF-spine', 'DEF-spine.001'] };
 const SHIELD_R = 0.34;                    // m: the shield's half height
 const _rest = new THREE.Matrix4(), _obj = new THREE.Matrix4();
+// The bow on the back (it is part of the body: the bone prop_bow, which the clips of the bow take to the hand).  The body's maker
+// hung it with its belly straight out behind, 20 cm, and the shield hung in the middle of it: the bow went through the shield.
+// It lies flat now, outside the quiver and inside the shield: the grip's place (m, on the standing body of the Sainik), and how it is
+// turned: along +y to the upper tip, over the left shoulder, along -z to the string, and x out of the back.
+const BOW_AT = [-0.158, 1.3, -0.216], BOW_TURN = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0.407, 0.914, 0).normalize(), new THREE.Vector3(-0.914, 0.407, 0).normalize()));
+const BACK_Z = { shield: -0.246, long: -0.218 };          // (the shield outside the bow; a spear or a mace there in the bow's place)
+const _bow = new THREE.Matrix4(), _put = new THREE.Matrix4(), _bp = new THREE.Vector3(), _bq = new THREE.Quaternion(), _bs = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 function restInverse(rig, bone) {         // of the bone, in the standing body (riding.js restOf)
   let m = null; rig.root.traverse((o) => { if (m || !o.isSkinnedMesh) return; const i = o.skeleton.bones.indexOf(bone); if (i >= 0) m = o.skeleton.boneInverses[i]; }); return m;
 }
@@ -222,7 +229,7 @@ export class Weapons {
     const obj = this.h.hero.obj, rig = this.h.hero.rig; if (!this.frames || !rig || !rig.bones) return;
     obj.updateWorldMatrix(true, false); _obj.copy(obj.matrixWorld).invert();
     for (const key in this.frames) {
-      const g = this.frames[key]; if (!g.children.length) continue;
+      const g = this.frames[key]; if (!g.children.length && key !== 'back') continue;
       if (g.userData.rig !== rig) { g.userData.rig = rig; const b = g.userData.bone = HANGS[key].map((n) => rig.bones[n]).find(Boolean) || null; g.userData.inv = b && restInverse(rig, b); }
       const { bone, inv } = g.userData; if (!bone || !inv) { g.matrix.identity(); g.matrixWorldNeedsUpdate = true; continue; }
       bone.updateWorldMatrix(true, false); const s = rig.root.scale;
@@ -231,7 +238,24 @@ export class Weapons {
       // he sits on the ground: the shield stands on it behind him, not half in it
       const a = this.attached.shield, e = g.matrix.elements;
       if (a && a.bone === g && e[5] > 0.8) { const p = a.mesh.position, y = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13]; if (y < SHIELD_R) e[13] += SHIELD_R - y; }
+      if (key === 'back') this.layBow(g, rig);
     }
+  }
+  // The bow on the back lies flat under the shield (BOW_AT); as a clip takes it to the hand (it goes from its place there) it is the clip's.
+  layBow(g, rig) {
+    const b = rig.bones.prop_bow; if (!b || !b.parent) return; let u = b.userData.back;
+    if (!u) { const m = restInverse(rig, b), n = restInverse(rig, b.parent); if (!m || !n) return; _bow.copy(n).multiply(_put.copy(m).invert()).decompose(_bp, _bq, _bs); u = b.userData.back = { p: _bp.clone(), q: _bq.clone(), was: _bp.clone(), wasQ: _bq.clone(), set: _bp.clone(), setQ: _bq.clone() }; }
+    // (the mixer writes a bone only when its value is another than the last time: where it left ours, the clip's own is the one before)
+    if (!(b.position.equals(u.set) && b.quaternion.equals(u.setQ))) { u.was.copy(b.position); u.wasQ.copy(b.quaternion); }
+    const off = u.was.distanceTo(u.p), k = this.back !== 'bow' ? 0 : 1 - Math.min(1, Math.max(0, off - 0.04) / 0.2);
+    b.position.copy(u.was); b.quaternion.copy(u.wasQ);
+    if (k > 0) {
+      const s = this.size, up = this.h.mount && this.h.mount.riding ? 0.15 : 0; b.parent.updateWorldMatrix(true, false);
+      // (on a horse a little higher: its lower end was in the saddle cloth)
+      _bow.copy(b.parent.matrixWorld).invert().multiply(this.h.hero.obj.matrixWorld).multiply(g.matrix).multiply(_put.compose(_bp.set(BOW_AT[0] * s, (BOW_AT[1] + up) * s, BOW_AT[2] * s), BOW_TURN, ONE)).decompose(_bp, _bq, _bs);
+      b.position.lerp(_bp, k); b.quaternion.slerp(_bq, k);
+    }
+    u.set.copy(b.position); u.setQ.copy(b.quaternion); b.updateMatrixWorld(true);
   }
   // the arrows in the quiver: none when he has none left
   showArrows() { this.arrowsShown = this.arrows > 0; for (const m of this.arrowMeshes || []) m.visible = this.arrowsShown && (m.name !== 'arrow' || this.back === 'bow'); }
@@ -253,12 +277,12 @@ export class Weapons {
     for (const id of ['dagger', 'goad']) this.put('belt_' + id, this.own.includes(id) && inHand !== id && !(id === 'dagger' && this.hidden) ? id : null, this.frameOf('waist'), id === 'dagger' ? at(-0.16, 1.02, 0.05) : at(-0.2, 0.86, -0.15), id === 'dagger' ? [2.75, 0, 0.25] : [0.05, 0, -0.55], false);
     // the back: a spear or mace across the back (the bow is part of the character and shows only while it is carried)
     const backThing = this.back !== 'bow' && inHand !== this.back ? this.back : null;
-    this.put('back', backThing, this.frameOf('back'), at(0.05, 1.25, -0.2), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
+    this.put('back', backThing, this.frameOf('back'), at(0.05, 1.25, BACK_Z.long), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
     for (const m of this.bowMeshes) m.visible = this.back === 'bow';
     this.showArrows();
     // the shield: on the left forearm when on, else on the back (doc 08 C5.7)
     const shieldArm = this.hasShield && this.shieldOn && this.drawn && this.selected !== 'bow';
-    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : this.frameOf('back'), shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, -0.21), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
+    if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : this.frameOf('back'), shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, BACK_Z.shield), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
     else this.put('shield', null);
     if (h.mount) h.mount.loadHorse && h.mount.loadHorse(this.horseCarries);
   }
