@@ -23,7 +23,9 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
     const post = /^(wait|defend)$/.test(o.type) && flag && fails(flag); if (p.press && p.press.on_the_way) { onWay.push({ at: `${d.id}/${s.id}/${o.id}`, o }); continue; } if (post || p.press) list.push({ at: `${d.id}/${s.id}/${o.id}`, o, post, flag, lost: p.press && fails(p.press.lost_flag) ? p.press.lost_flag : null, count: p.press && p.press.count_in ? (s.fail || []).map((x) => x.when).find((w) => w && w.counter === p.press.count_in) : null }); } }
 // how: 'stands' where he begins, 'runs' to the nearest man wherever he is, 'sensible' (the game's own goal for the test player)
 // cine: [from, to] seconds of a scene of the story
-function play(e, how, S, cine = null) { let through = 0, moved = 0;
+// The men start at places of chance: every play gets the same chances, so two plays can be compared
+const chance = (n) => { Math.random = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; };
+function play(e, how, S, cine = null) { chance(1); let through = 0, moved = 0;
   const from = (e.o.params.press || {}).from, set = new Map(), sum = {}, hero = new Vector3(e.r - 1, 0, 0), npcs = new Map(), g = { bus: { on() {} }, state: { yaw: 0, pos: new Vector3() }, hud: { lang: 'en', toast() {} }, kmToF0: (k) => new Vector3(k.x * 100, 0, 0), onGround: (p) => p, free: (p) => p, heroF0: () => hero.clone(), npcs, simT: 1 };
   g.spawnNpc = (q) => { npcs.set(q.entityId, { id: q.entityId, pos: new Vector3(), loaded: true }); return q.entityId; }; let t = 0; const flags = { setFlag: (k) => { if (!set.has(k)) set.set(k, t); }, addCounter: (k) => { sum[k] = (sum[k] || 0) + 1; if (e.count && k === e.count.counter && sum[k] >= e.count.value) flags.setFlag(k); } };
   const ctx = { ...flags, resolveLocation: (id) => (id === from ? { x: 1, y: 0 } : { x: 0, y: 0 }), playerPosition: () => ({ x: hero.x / 1000, y: hero.z / 1000 }), hub: { hud: g.hud } };
