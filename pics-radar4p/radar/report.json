@@ -1,0 +1,429 @@
+{
+ "started": "2026-12-30T22:02:30.742Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the radar",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the mini-map canvas is round",
+     "ok": true
+    },
+    {
+     "name": "the north mark sits on the rim where north is (pixels)",
+     "ok": true,
+     "detail": {
+      "darkN0": 487,
+      "darkN0opp": 41
+     }
+    },
+    {
+     "name": "the north mark moves round the rim as the camera turns (pixels)",
+     "ok": true,
+     "detail": {
+      "darkE": 524,
+      "darkEatOldN": 50,
+      "hN": 0,
+      "hE": 1.5707963267948966
+     }
+    },
+    {
+     "name": "the mini-map picture changes as it turns",
+     "ok": true,
+     "detail": {
+      "pic0": 160262,
+      "pic1": 161298
+     }
+    },
+    {
+     "name": "a way mark found behind walls",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the route was found on the walk grid",
+     "ok": true,
+     "detail": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 403.40000000048894,
+      "built": 1,
+      "buildMs": 392.8000000005122,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.6999999999534339,
+      "grids": 1
+     }
+    },
+    {
+     "name": "the route is no shorter than the straight line",
+     "ok": true,
+     "detail": {
+      "routeM": 262,
+      "straightM": 220
+     }
+    },
+    {
+     "name": "the route bends round the walls",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "no route leg goes through a collider (1 and 1.6 m over the ground)",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "no route point is inside a building",
+     "ok": true,
+     "detail": {
+      "legs": 0,
+      "inside": 0
+     }
+    },
+    {
+     "name": "the route ends at the way mark",
+     "ok": true,
+     "detail": {
+      "x": 8.68,
+      "y": 9.5
+     }
+    },
+    {
+     "name": "the gold GPS line is drawn on the mini-map",
+     "ok": true,
+     "detail": 181
+    },
+    {
+     "name": "the new route starts at the hero",
+     "ok": true,
+     "detail": {
+      "start": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      },
+      "hero": {
+       "x": 8.679935732860168,
+       "y": 9.304999917394557
+      }
+     }
+    },
+    {
+     "name": "the route changed with the hero",
+     "ok": true,
+     "detail": {
+      "routeM": 237,
+      "straightM": 195
+     }
+    },
+    {
+     "name": "a re-plan is cheap (ms)",
+     "ok": true,
+     "detail": {
+      "planMs": 6,
+      "expanded": 491
+     }
+    },
+    {
+     "name": "the radar sees the wanted level",
+     "ok": true,
+     "detail": {
+      "x": 8.679935732860168,
+      "y": 9.309070532394557,
+      "r": 0.07,
+      "level": 2
+     }
+    },
+    {
+     "name": "the search circle is drawn (its red or saffron rim)",
+     "ok": true,
+     "detail": {
+      "hot0": 0,
+      "hot1": 6363,
+      "hot2": 6189
+     }
+    },
+    {
+     "name": "no circle once the hero is not wanted",
+     "ok": true
+    },
+    {
+     "name": "zoomed out at speed",
+     "ok": true,
+     "detail": {
+      "R0": 150,
+      "R": 420,
+      "speed": 15
+     }
+    },
+    {
+     "name": "the round map is a tenth larger: 104 px on a screen 360 px high",
+     "ok": true,
+     "detail": [
+      106,
+      360
+     ]
+    },
+    {
+     "name": "in a street: flat blocks, pale streets and the gold way (% of the map)",
+     "ok": true,
+     "detail": {
+      "block": 50.6,
+      "street": 16,
+      "way": 3.2
+     }
+    },
+    {
+     "name": "on foot it looks 150 m far",
+     "ok": true,
+     "detail": 150
+    },
+    {
+     "name": "foes: red dots, and the cone of the one who sees him",
+     "ok": true,
+     "detail": {
+      "foes": 3,
+      "cones": 1
+     }
+    },
+    {
+     "name": "at the river: the river is there (% of the map)",
+     "ok": true,
+     "detail": [
+      36.9
+     ]
+    },
+    {
+     "name": "on the open land: the goal on the rim with its metres",
+     "ok": true,
+     "detail": {
+      "goal": "waypoint",
+      "next": "giver:ch01_school_of_arms",
+      "others": 0,
+      "edge": 2,
+      "text": "1.3 km"
+     }
+    },
+    {
+     "name": "at a gallop it looks 420 m far",
+     "ok": true,
+     "detail": 420
+    },
+    {
+     "name": "the pause map draws the GPS line",
+     "ok": true,
+     "detail": 2292
+    },
+    {
+     "name": "no route without a way mark or objective",
+     "ok": true
+    },
+    {
+     "name": "the radar draws in little time (ms a draw, average)",
+     "ok": false,
+     "detail": {
+      "avg": 4.38,
+      "max": 19.9,
+      "buildMs": 1083
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/radar/phone_route.png",
+     "note": "a way mark behind the town walls: the gold GPS line"
+    },
+    {
+     "file": "out/radar/phone_route_minimap.png",
+     "note": "a way mark behind the town walls: the gold GPS line (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_heat.png",
+     "note": "wanted: the watch's search circle, red and saffron"
+    },
+    {
+     "file": "out/radar/phone_heat_minimap.png",
+     "note": "wanted: the watch's search circle, red and saffron (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_look_street.png",
+     "note": "the round map in a street of Hastinapura"
+    },
+    {
+     "file": "out/radar/phone_look_street_minimap.png",
+     "note": "the round map in a street of Hastinapura (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_look_foes.png",
+     "note": "three foes, one of them sees the hero (the red cone)"
+    },
+    {
+     "file": "out/radar/phone_look_foes_minimap.png",
+     "note": "three foes, one of them sees the hero (the red cone) (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_look_river.png",
+     "note": "the round map at the Ganga"
+    },
+    {
+     "file": "out/radar/phone_look_river_minimap.png",
+     "note": "the round map at the Ganga (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_look_land.png",
+     "note": "the round map on the open land"
+    },
+    {
+     "file": "out/radar/phone_look_land_minimap.png",
+     "note": "the round map on the open land (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_look_ride.png",
+     "note": "the round map at a gallop"
+    },
+    {
+     "file": "out/radar/phone_look_ride_minimap.png",
+     "note": "the round map at a gallop (mini-map canvas)"
+    },
+    {
+     "file": "out/radar/phone_map.png",
+     "note": "the pause map with the route"
+    }
+   ],
+   "perf": {
+    "firstPlan": {
+     "planMs": 403.40000000048894,
+     "nav": {
+      "plans": 1,
+      "expanded": 500,
+      "lastMs": 403.40000000048894,
+      "built": 1,
+      "buildMs": 392.8000000005122,
+      "fails": 0,
+      "dressed": 1,
+      "dressMs": 0.6999999999534339,
+      "grids": 1
+     }
+    },
+    "replan": {
+     "planMs": 5.5,
+     "expanded": 491
+    },
+    "pieces": {
+     "made": 9,
+     "ms": 848.2000000006519,
+     "last": 56.700000000419095,
+     "step": 11.299999999813735,
+     "sheets": 32,
+     "sheetMs": 6.300000000046566,
+     "busy": true,
+     "list": [
+      {
+       "id": "8,9",
+       "img": 101,
+       "blocks": 228,
+       "walls": 12,
+       "gold": 14,
+       "water": false,
+       "trees": true
+      },
+      {
+       "id": "8,8",
+       "img": 101,
+       "blocks": 116,
+       "walls": 4,
+       "gold": 0,
+       "water": false,
+       "trees": true
+      },
+      {
+       "id": "9,9",
+       "img": 101,
+       "blocks": 265,
+       "walls": 9,
+       "gold": 11,
+       "water": true,
+       "trees": true
+      },
+      {
+       "id": "9,8",
+       "img": 101,
+       "blocks": 30,
+       "walls": 8,
+       "gold": 0,
+       "water": true,
+       "trees": true
+      },
+      {
+       "id": "10,9",
+       "img": 33,
+       "blocks": 0,
+       "walls": 0,
+       "gold": 0,
+       "water": true,
+       "trees": true
+      },
+      {
+       "id": "10,8",
+       "img": 33,
+       "blocks": 0,
+       "walls": 0,
+       "gold": 0,
+       "water": true,
+       "trees": true
+      },
+      {
+       "id": "6,8",
+       "img": 65,
+       "blocks": 0,
+       "walls": 0,
+       "gold": 0,
+       "water": true,
+       "trees": true
+      },
+      {
+       "id": "6,9",
+       "img": 101,
+       "blocks": 0,
+       "walls": 0,
+       "gold": 0,
+       "water": true,
+       "trees": true
+      }
+     ]
+    },
+    "drawMs": 4.375,
+    "drawMax": 19.9,
+    "nav": {
+     "plans": 15,
+     "expanded": 500,
+     "lastMs": 6.5,
+     "built": 4,
+     "buildMs": 1082.6999999993714,
+     "fails": 1,
+     "dressed": 1,
+     "dressMs": 0.6999999999534339,
+     "grids": 5
+    }
+   }
+  }
+ },
+ "passes": 30,
+ "failed": true
+}
