@@ -1,0 +1,51 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "eka_l",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1",
+    "LINES": "c_seven_arrows,c_meet,c_the_fee,c_aside"
+   }
+  },
+  {
+   "name": "iron_l",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sons_l",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  }
+ ]
+}

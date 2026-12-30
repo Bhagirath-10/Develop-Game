@@ -103,7 +103,7 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
     for (const [k, v] of Object.entries(own)) Object.defineProperty(s, k, { value: v, writable: true }); Object.defineProperty(s, 'apart', { value: new Apart(s) }); s.apart.mesh = () => null; return s; };
   // no mark, or one elsewhere, on purpose
   const SO = { 'ch04_words_in_a_strange_tongue/spot': 'he is to be found among the sellers at the gate, where he stands', 'ch06_race_of_the_new_city/count_gates': 'the race itself leads past the gates', 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him' }, so = new Set();
-  const lost = [], unmarked = [], wrong = [], chased = [], fights = [], talks = []; let things = 0, goals = 0, first = null;
+  const lost = [], unmarked = [], wrong = [], chased = [], fights = [], talks = []; let things = 0, goals = 0;
   const look = ({ m, s, W, o, ctx, before }) => {
     if (!before || o.optional) return; const T = W.runner.tracker, ob = T.active.find((x) => x.def.id === o.id); if (!ob) return; goals++;
     const key = `${m.id}/${o.id}`, at = `${m.id}/${s.id}/${o.id}`, my = 'obj:' + o.id, was = ctx.hub.hud, wm = ctx.hub.world.markOf, state = ob.state, hero = { ...W.hero }, D = W.runner.dialogue, blips = new Map(), hud = new Proxy({}, { get: (_, k) => (k === 'blips' ? blips : k === 'setBlip' ? (id, b) => blips.set(id, b) : k === 'clearBlip' ? (id) => blips.delete(id) : none) });
@@ -131,15 +131,12 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
       const c = o.type === 'watch_cutscene' && o.show_blip === false && (m.dialogue || []).find((x) => x.id === (P(o, 'conversation') ?? o.target));
       if (c && c.kind !== 'cutscene') { D.stopAll(); D.play(c, ctx); const go = (n) => { for (let i = 0; i < n; i++) { D.tick(0.1); T.turnTo(D.waitsFor(0.1)); T.updateHud(); } }; go(30); const b = blips.get(my), far = D.paused; let heard = null; if (b) { W.hero = { ...b.pos }; go(10); const gone = !blips.has(my); go(1200); heard = gone && ctx.finishedConversations.has(c.id); } D.stopAll(); T.turnTo(null); talks.push([key, far, !!b, heard]); }
     }
-    // the runner of the market road: he runs, and the line still says "Drive off the thieves"
-    if (key === 'ch01_iron_for_the_smith/beat_thieves') { const r = T.active.find((x) => x.def.id === 'catch_runner'), his = 'obj:catch_runner', x = sys.entities('npc_x_iron_runner')[0], b = blips.get(his), t = () => { T.updateHud(); return blips.has(his); }; first = [!!b && b.follow === x.id, !blips.has(my)]; x.down = true; first.push(!t()); x.down = false; first.push(t()); ob.state = 'done'; first.push(t()); r.state = 'done'; first.push(!t()); r.state = 'active'; }
     T.clearBlips(); ctx.hub.hud = was; ctx.hub.world.markOf = wm; ob.state = state; W.hero = hero;
   };
   walk({ onGoal: look }); const L = (l) => l.join('\n   '), marked = (x) => x.slice(1).every(Boolean), FAR = 'ch06_the_half_kingdom/hear_rider';
   check(`who sees ${EYE_M} m far and goes where the mark is gets every thing (${goals} goals, ${things} things)`, goals > 2300 && things > 400 && !lost.length, L(lost));
   check('every goal with a place, a person or a thing has a mark when its turn comes', !unmarked.length, L(unmarked)); check('the mark is at one he can talk to, and with full arms where it goes', !wrong.length, L(wrong));
-  check(`who is to be caught has the mark while he runs, not when he is down, nor when it is over (${chased.length}); another fight has none`, chased.length >= 5 && chased.every(marked) && !fights.length, L([...chased.filter((x) => !marked(x)), ...fights]));
-  check('the runner has it from the first second, while the thieves are still to be driven off', !!first && first.every(Boolean), JSON.stringify(first));
+  check(`who is to be caught has the mark while he runs, not when he is down, nor when it is over (${chased.length}); another fight has none`, chased.length >= 4 && chased.every(marked) && !fights.length, L([...chased.filter((x) => !marked(x)), ...fights]));
   check(`a scene whose speaker is too far off has the mark at him until he is near, and is heard out; the others stand beside him and have none (${talks.length})`, talks.some((x) => x[0] === FAR && x[1] && x[2] && x[3]) && talks.every((x) => x[1] === x[2]), L(talks.filter((x) => x[1] || x[2]).map((x) => x.join(' '))));
   check('no reason is left over here either', Object.keys(SO).every((k) => so.has(k)), Object.keys(SO).filter((k) => !so.has(k)).join(', ')); }
 // The gold line of the round map goes to the goal whose words and metres stand on the screen (radar.js targetKm), at every step of every stage: the

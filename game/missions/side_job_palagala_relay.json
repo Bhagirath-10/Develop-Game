@@ -108,8 +108,8 @@
           "type": "recite",
           "hud": {
             "key": "m.side_job_palagala_relay.o.hear",
-            "en": "Listen, then say the message back to the steward.",
-            "hi": "सुनो, फिर प्रबंधक को संदेश दोहराकर सुनाओ।"
+            "en": "Listen, then say the message again.",
+            "hi": "सुनो, फिर संदेश दोहराओ।"
           },
           "target": "npc_s_old_chamberlain",
           "minigame": "recite_message",
@@ -161,8 +161,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_palagala_relay.o.to_relay",
-            "en": "Ride to Kurujangala's relay. Spare the horse.",
-            "hi": "कुरुजांगल के दूत-पड़ाव तक जाओ। घोड़े को थकाओ मत।"
+            "en": "Ride to the relay station. Spare the horse.",
+            "hi": "पड़ाव तक जाओ। घोड़े को थकाओ मत।"
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
@@ -245,8 +245,8 @@
           "type": "recite",
           "hud": {
             "key": "m.side_job_palagala_relay.o.say",
-            "en": "Say the palace's message to the herd chief, word for word.",
-            "hi": "ग्वालों के मुखिया को महल का संदेश शब्दशः सुनाओ।"
+            "en": "Tell the herd chief the message, word for word.",
+            "hi": "ग्वालों के मुखिया को संदेश वैसा ही सुनाओ।"
           },
           "target": "npc_x_ghosha_chief",
           "minigame": "recite_message",
@@ -261,8 +261,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_job_palagala_relay.o.hear_answer",
-            "en": "Hear the herd chief's answer and keep it in mind.",
-            "hi": "मुखिया का उत्तर सुनो और याद रखो।"
+            "en": "Hear the herd chief's answer.",
+            "hi": "ग्वालों के मुखिया का उत्तर सुनो।"
           },
           "params": {
             "conversation": "c_answer"
@@ -359,8 +359,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_palagala_relay.o.back_relay",
-            "en": "Be back before the night rider leaves.",
-            "hi": "रात के सवार के निकलने से पहले पड़ाव लौटो।"
+            "en": "Ride back before the night rider leaves.",
+            "hi": "रात का सवार निकले, उससे पहले लौटो।"
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
