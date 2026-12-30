@@ -203,7 +203,8 @@ async function partAfter() {
   check('after: while the horse waits: no card, no feed, no Next line', !L.some((x) => (x.step === 'horse' || x.step === 'wait') && (x.k.includes('teaser') || x.k.includes('card') || x.k.includes('feed') || x.next)), L.filter((x) => x.step === 'horse').slice(0, 5));
   check('after: riding, "What next?" is one line, not a card over the horse', !!pic.pill && !L.some((x) => x.k.includes('card')), pic);
   const one = await P.E(() => ({ st: window.__preview.game._game.oneText.state(), flags: [...window.__preview.game._game.flags].filter(([k]) => /hint\.meter/.test(k)) })); console.log('METERS', JSON.stringify(one));
-  check('after: one meter explained after this mission', one.flags.filter(([k, v]) => v === true).length === 1, one);
+  // (respect, level and fame, and the lesson that belongs to one of them, wait till the first two free minutes are over: one_text.js EARLY)
+  check('after: at most one meter explained, and what only counts waits', one.flags.filter(([k, v]) => v === true).length <= 1 && (one.st.waiting.includes('respect') || one.flags.length === 1), one);
   if (pic.pill && (await P.E(() => !!document.querySelector('.nx.mini:not(.out) header')))) { await P.page.tap('.nx.mini header'); await P.frames(3); await P.shot('card', 'the tap opens the card'); check('after: a tap on the line opens the card', await P.E(() => !!document.querySelector('.nx:not(.mini):not(.out)')));
     const R = await P.E(() => [...document.querySelectorAll('.nx header small, .nx-o, .nx-x')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.ui || 'title', l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; }));
     check('after: story, side job and rumour can all be tapped, none over another', R.length === 5 && R.every((a, i) => a.r - a.l > 30 && R.every((b, j) => j <= i || a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t)), R); }
