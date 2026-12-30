@@ -110,8 +110,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch08_word_from_anga.o.stop_groom",
-            "en": "A groom has a knife at your horses. Stop him!",
-            "hi": "साईस चाकू लिए घोड़ों के पास है। उसे रोको!"
+            "en": "Stop the groom! He has a knife.",
+            "hi": "साईस को रोको! उसके पास चाकू है।"
           },
           "target": "obj_knife_groom",
           "count": 1,

@@ -133,8 +133,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.to_carts",
-            "en": "Go to the carts in the middle of the field.",
-            "hi": "मैदान के बीच की गाड़ियों तक जाओ।"
+            "en": "Go to the carts on the field.",
+            "hi": "मैदान में खड़ी गाड़ियों तक जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 15,

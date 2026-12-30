@@ -374,8 +374,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.families",
-            "en": "Find the families by the river and the trees (4).",
-            "hi": "नदी और पेड़ों के पास परिवारों को ढूँढो (4)।"
+            "en": "Find the families by the river (4).",
+            "hi": "नदी के पास परिवारों को ढूँढो (4)।"
           },
           "target": "obj_naga_families",
           "count": 4,

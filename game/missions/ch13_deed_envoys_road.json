@@ -450,8 +450,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_deed_envoys_road.o.traitor",
-            "en": "Stop Suvarna before he reaches the ropes.",
-            "hi": "सुवर्ण को रस्सियों से पहले रोको।"
+            "en": "Stop the rider before he reaches the ropes.",
+            "hi": "सवार को रस्सियों से पहले रोको।"
           },
           "target": "npc_x_rider_suvarna",
           "count": 1,

@@ -200,8 +200,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.hold",
-            "en": "Drums scare the horses. Stand in the ring, calm them!",
-            "hi": "ढोल से घोड़े बिदकते हैं। घेरे में जाकर शांत करो!"
+            "en": "Stand in the ring. Calm the horses!",
+            "hi": "घेरे में खड़े रहो। घोड़ों को शांत करो!"
           },
           "params": {
             "seconds": 45,

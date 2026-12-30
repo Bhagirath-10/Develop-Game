@@ -144,8 +144,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_lame_relay_horse.o.ask_physician",
-            "en": "Ask Bhishak for a salve for a strained leg.",
-            "hi": "भिषक से खिंची टाँग का लेप माँगो।"
+            "en": "Ask the physician for a salve.",
+            "hi": "वैद्य से लेप माँगो।"
           },
           "target": "npc_o_w_physician",
           "location": "loc_market_lane",

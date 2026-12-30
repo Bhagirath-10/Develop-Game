@@ -355,8 +355,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.knock",
-            "en": "Knock the way Sumukha taught you: two, then one.",
-            "hi": "वैसे खटखटाओ जैसे सुमुख ने सिखाया था: दो, फिर एक।"
+            "en": "Knock on Vidura's door: two, then one.",
+            "hi": "विदुर के द्वार पर खटखटाओ: दो बार, फिर एक।"
           },
           "target": "npc_vidura",
           "location": "loc_vidura_house",

@@ -136,8 +136,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_wrestling_bout.o.win1",
-            "en": "Wrestle Kunda. Win two throws.",
-            "hi": "कुंड से कुश्ती लड़ो। दो बार पटको।"
+            "en": "Win two throws. Your man is a herdsman's son.",
+            "hi": "दो बार पटको। सामने ग्वाले का बेटा है।"
           },
           "target": "npc_s_malla",
           "minigame": "wrestling",

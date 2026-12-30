@@ -361,8 +361,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.calm_grooms",
-            "en": "Calm the grooms at the well (Defuse).",
-            "hi": "कुएँ पर साईसों को शांत करो।"
+            "en": "Talk to the grooms at the well. Calm them.",
+            "hi": "कुएँ पर साईसों से बात करो। उन्हें शांत करो।"
           },
           "target": "npc_s_ashvapala",
           "location": "loc_kings_camp_well",

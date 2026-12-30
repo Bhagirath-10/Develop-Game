@@ -324,8 +324,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.pegs",
-            "en": "Carry the cord. Set each peg in the ground (8).",
-            "hi": "डोरी ले जाओ। हर खूँटी गाड़ो (8)।"
+            "en": "Set the pegs in the ground (8).",
+            "hi": "ज़मीन में खूँटियाँ गाड़ो (8)।"
           },
           "target": "obj_wall_pegs",
           "count": 8,

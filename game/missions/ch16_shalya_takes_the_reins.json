@@ -421,8 +421,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
-            "en": "Bring arrows to Vrishasena's chariot. Hurry!",
-            "hi": "वृषसेन के रथ तक बाण ले जाओ। जल्दी!"
+            "en": "Bring arrows to Karna's son. Hurry!",
+            "hi": "कर्ण के पुत्र तक बाण ले जाओ। जल्दी!"
           },
           "location": "loc_field_middle",
           "radius_m": 12,

@@ -628,8 +628,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_the_camp_ditches_p.o.catch",
-            "en": "Catch the spy at the ditch. Do not kill him.",
-            "hi": "खाई पर जासूस को पकड़ो। मारो मत।"
+            "en": "Catch the spy alive at the ditch.",
+            "hi": "खाई पर जासूस को जीवित पकड़ो।"
           },
           "target": "npc_x_kaurava_counter",
           "count": 1,

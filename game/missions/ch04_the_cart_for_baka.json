@@ -243,8 +243,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_forest",
-            "en": "Lead the cart and the big man to the forest.",
-            "hi": "गाड़ी और बड़े आदमी को जंगल तक ले जाओ।"
+            "en": "Lead the cart and Bhima to the forest.",
+            "hi": "गाड़ी और भीम को जंगल तक ले जाओ।"
           },
           "target": "obj_baka_cart",
           "location": "loc_baka_lair",

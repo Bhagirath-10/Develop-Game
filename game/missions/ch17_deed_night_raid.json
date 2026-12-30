@@ -936,8 +936,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_running",
-            "en": "Fight the men who flee, or stay in the dark.",
-            "hi": "भागते लोगों से लड़ो, या अँधेरे में खड़े रहो।"
+            "en": "Fight those who flee, or stay hidden.",
+            "hi": "भागने वालों से लड़ो, या छिपे रहो।"
           },
           "location": "loc_pandava_camp_gate",
           "radius_m": 20,

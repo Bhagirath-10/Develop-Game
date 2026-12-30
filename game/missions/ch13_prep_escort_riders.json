@@ -187,8 +187,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch13_prep_escort_riders.o.pegs",
-            "en": "Shoot five targets from your horse (5 of 8).",
-            "hi": "घोड़े से पाँच निशाने लगाओ (8 में 5)।"
+            "en": "Shoot the targets from your horse (5 of 8).",
+            "hi": "घोड़े से निशाने लगाओ (5 / 8)।"
           },
           "target": "obj_straw_men",
           "count": 5,

@@ -145,8 +145,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_kamboja_horses.o.find_trader",
-            "en": "Find Paktha the horse trader.",
-            "hi": "घोड़ों के व्यापारी पक्थ को ढूँढो।"
+            "en": "Find the man who sells horses.",
+            "hi": "घोड़े बेचने वाले को ढूँढो।"
           },
           "target": "npc_o_w_horse_trader",
           "location": "loc_cattle_fair",

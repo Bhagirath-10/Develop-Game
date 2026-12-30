@@ -591,8 +591,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_night_watch.o.ford",
-            "en": "Slip down to the Banganga ford.",
-            "hi": "छिपकर बाणगंगा घाट जाओ।"
+            "en": "Sneak down to the river crossing.",
+            "hi": "नदी के घाट तक छिपकर जाओ।"
           },
           "location": "loc_banganga_ford",
           "radius_m": 8,

@@ -305,8 +305,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_earth",
-            "en": "Carry earth to the ditch (3). Hide from the guard!",
-            "hi": "आख़िरी मिट्टी खाई तक ले जाओ (3)। पहरेदार से छिपो!"
+            "en": "Carry earth to the ditch (3). Stay unseen!",
+            "hi": "मिट्टी खाई तक ले जाओ (3)। दिखो मत!"
           },
           "target": "obj_earth_baskets",
           "count": 3,

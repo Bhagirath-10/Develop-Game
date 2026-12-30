@@ -140,8 +140,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.caravan",
-            "en": "Travel south-west with the cloth merchants' carts to Viratanagara.",
-            "hi": "कपड़ा व्यापारियों की गाड़ियों के साथ दक्षिण-पश्चिम में विराटनगर की यात्रा करो।"
+            "en": "Walk with the merchants' carts to the city.",
+            "hi": "व्यापारियों की गाड़ियों के साथ नगर तक चलो।"
           },
           "target": "obj_cloth_caravan",
           "location": "loc_viratanagara",

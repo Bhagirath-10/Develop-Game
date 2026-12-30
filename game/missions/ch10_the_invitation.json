@@ -206,7 +206,7 @@
         {
           "id": "to_hall",
           "type": "escort",
-          "hud": {"key": "m.ch10_the_invitation.o.to_hall", "en": "Bring Vidura to the Hall of Maya.", "hi": "विदुर को मय की सभा तक ले चलो।"},
+          "hud": {"key": "m.ch10_the_invitation.o.to_hall", "en": "Bring Vidura to the king's hall.", "hi": "विदुर को राजा की सभा तक ले जाओ।"},
           "target": "obj_vidura_chariot",
           "location": "loc_maya_sabha",
           "radius_m": 20,

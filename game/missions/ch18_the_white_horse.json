@@ -476,8 +476,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_white_horse.o.hold",
-            "en": "Knock the riders off their horses (7). Kill no king.",
-            "hi": "सवारों को घोड़ों से गिराओ (7)। राजा को न मारो।"
+            "en": "Knock the riders off their horses (7).",
+            "hi": "सवारों को घोड़ों से गिराओ (7)।"
           },
           "target": "obj_trigartas",
           "count": 7,

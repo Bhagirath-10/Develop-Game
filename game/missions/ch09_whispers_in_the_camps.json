@@ -216,8 +216,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch09_whispers_in_the_camps.o.slip_away",
-            "en": "A guard heard you. Sneak back to the ladies' tent.",
-            "hi": "पहरेदार ने सुन लिया। स्त्रियों के तंबू में लौटो।"
+            "en": "A guard heard you. Sneak back to the tent.",
+            "hi": "पहरेदार ने सुन लिया। छिपकर तंबू में लौटो।"
           },
           "location": "loc_chedi_ladies_tent",
           "radius_m": 4,

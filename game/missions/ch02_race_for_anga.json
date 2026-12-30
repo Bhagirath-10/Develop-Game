@@ -103,7 +103,7 @@
       "objectives": [
         {
           "id": "reach_pin", "type": "reach_unseen",
-          "hud": { "key": "m.ch02a.o.sneak", "en": "Sneak into the Gandhara stable", "hi": "गांधार अश्वशाला में छिपकर जाइए" },
+          "hud": { "key": "m.ch02a.o.sneak", "en": "Sneak into the stable, unseen", "hi": "घुड़साल में छिपकर घुसो" },
           "target": "obj_good_pin", "location": "loc_gandhara_stable", "radius_m": 3,
           "params": { "cut_to_m": 60, "watchers": ["groom_1", "groom_2"], "cover": ["stall", "hay", "cart"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
         },
