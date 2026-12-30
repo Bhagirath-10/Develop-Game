@@ -1693,6 +1693,7 @@ export class Game {
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
+      if (this.goalCard && this.goalCard.marks(b)) m.userData.icon.visible = false;          // (the shown goal's own mark, with its name and metres, is on the glass: goal_card.js)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
@@ -1715,7 +1716,7 @@ export class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
+    let show = !!p && !(this.goalCard && this.goalCard.names(b)) && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);

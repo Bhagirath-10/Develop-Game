@@ -97,8 +97,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_eyes_of_the_road.o.near",
-            "en": "A soldier counts the steps aloud.",
-            "hi": "एक सैनिक ज़ोर से सीढ़ियाँ गिनता है।"
+            "en": "Go to the soldier who counts the steps.",
+            "hi": "सीढ़ियाँ गिनते सैनिक के पास जाओ।"
           },
           "location": "loc_hastina_steps",
           "radius_m": 6
