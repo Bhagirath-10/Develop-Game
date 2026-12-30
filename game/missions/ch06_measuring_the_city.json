@@ -146,8 +146,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.escort_column",
-            "en": "Guard the settlers' carts down the king's road to the Hindon ford.",
-            "hi": "बसने वालों की गाड़ियों की रक्षा करते हुए राजमार्ग से हिंडन घाट तक ले चलो।"
+            "en": "Guard the settlers' carts to the river crossing.",
+            "hi": "बसने वालों की गाड़ियों को नदी के घाट तक बचाओ।"
           },
           "target": "obj_settler_carts",
           "location": "loc_hindon_ford",
@@ -324,8 +324,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.pegs",
-            "en": "Carry the cord in a straight line. Drive in each peg (8).",
-            "hi": "रस्सी सीधी रेखा में ले चलो। हर खूँटी गाड़ो (8)।"
+            "en": "Carry the cord. Set each peg in the ground (8).",
+            "hi": "डोरी ले जाओ। हर खूँटी गाड़ो (8)।"
           },
           "target": "obj_wall_pegs",
           "count": 8,
@@ -406,8 +406,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.baskets",
-            "en": "Carry earth from the moat to the new wall (4 baskets).",
-            "hi": "खाई की मिट्टी नई दीवार तक ले जाओ (4 टोकरियाँ)।"
+            "en": "Carry earth from the ditch to the wall (4).",
+            "hi": "खाई से मिट्टी दीवार तक ले जाओ (4)।"
           },
           "target": "obj_earth_baskets",
           "count": 4,

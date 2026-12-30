@@ -102,7 +102,7 @@
       "objectives": [
         {
           "id": "watch_hands", "type": "minigame", "optional": true,
-          "hud": { "key": "m.ch02d.o.watch", "en": "Optional: watch the winner's hands", "hi": "वैकल्पिक: विजेता के हाथ देखिए" },
+          "hud": { "key": "m.ch02d.o.watch", "en": "Optional: watch the winner's hands closely", "hi": "चाहो तो: जीतने वाले के हाथ ध्यान से देखो" },
           "target": "npc_x_dice_cheat", "minigame": "dice",
           "params": { "mode": "watch_hands", "throws": 3, "success_flag": "ch02_dice.saw_cheat", "skill": "gudha" }
         },

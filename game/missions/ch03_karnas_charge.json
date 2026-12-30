@@ -208,7 +208,7 @@
           "hud": {
             "key": "m.ch03_karnas_charge.o.pass_ashu",
             "en": "Optional: reach the gate before Ashu.",
-            "hi": "वैकल्पिक: आशु से पहले द्वार तक पहुँचो।"
+            "hi": "चाहो तो: आशु से पहले द्वार तक पहुँचो।"
           },
           "target": "npc_o_ashu",
           "location": "loc_kampilya_gate",

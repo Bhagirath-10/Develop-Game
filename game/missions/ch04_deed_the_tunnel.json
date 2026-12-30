@@ -375,8 +375,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.lamp",
-            "en": "Leave the shuttered lamp in the bow for the signal.",
-            "hi": "संकेत के लिए ढका दीया नाव के अगले हिस्से में रखो।"
+            "en": "Put the lamp in the boat.",
+            "hi": "दीया नाव में रख दो।"
           },
           "target": "item_shuttered_lamp",
           "location": "loc_reed_bed_hindon",
@@ -491,8 +491,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.lure",
-            "en": "On your way out, draw the guard captain away from the inner wall.",
-            "hi": "बाहर जाते हुए पहरे के नायक को भीतरी दीवार से दूर ले चलो।"
+            "en": "Talk to the guard captain. Lead him away.",
+            "hi": "पहरेदारों के नायक से बात करो। उसे दूर ले जाओ।"
           },
           "target": "npc_s_palace_guard",
           "location": "loc_lac_house",
@@ -602,8 +602,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.lead_wood",
-            "en": "Lead the family to the Ganga. Men with torches: hide!",
-            "hi": "परिवार को गंगा तक ले चलो। मशाल दिखे तो छिपो!"
+            "en": "Lead the family to the river. Hide from torches!",
+            "hi": "परिवार को नदी तक ले जाओ। मशालों से छिपो!"
           },
           "target": "obj_pandava_family",
           "location": "loc_vidura_boat_landing",
@@ -670,8 +670,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.run_river",
-            "en": "The family lies low in the boat. Pull it past the river watch!",
-            "hi": "परिवार नाव में लेटा है। नाव को पहरे से आगे खींचो!"
+            "en": "Pull the boat past the guards, unseen!",
+            "hi": "नाव को पहरेदारों से छिपाकर निकालो!"
           },
           "location": "loc_hindon_tow_start",
           "radius_m": 10,
@@ -751,8 +751,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.back_to_fire",
-            "en": "Get back to the burning house, where all can see you.",
-            "hi": "जलते घर पर लौटो, जहाँ सब तुम्हें देखें।"
+            "en": "Go back to the burning house.",
+            "hi": "जलते घर पर लौटो।"
           },
           "location": "loc_lac_house",
           "radius_m": 30,
@@ -763,8 +763,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_deed_the_tunnel.o.carry_water",
-            "en": "Carry water to the fire (3). Watch for falling wood!",
-            "hi": "आग तक पानी ले जाओ (3)। गिरती लकड़ी से बचो!"
+            "en": "Bring water to the fire (3). Mind falling wood!",
+            "hi": "आग पर पानी लाओ (3)। गिरती लकड़ी से बचो!"
           },
           "target": "obj_water_jars",
           "count": 3,

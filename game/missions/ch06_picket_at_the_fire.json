@@ -212,7 +212,7 @@
         {
           "id": "fetch_water",
           "type": "collect",
-          "hud": { "key": "m.ch06p.o.water", "en": "The wind turns! Bring water (3). Mind the burning branches.", "hi": "हवा मुड़ी! पानी लाओ (3)। जलती डालियों से बचो।" },
+          "hud": { "key": "m.ch06p.o.water", "en": "Bring water (3). Mind the burning branches!", "hi": "पानी लाओ (3)। जलती डालियों से बचो!" },
           "target": "obj_water_jars",
           "count": 3
         },
@@ -261,8 +261,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.to_north_end",
-            "en": "Run north to the shout! The fire is behind you.",
-            "hi": "उत्तर से पुकार! भागो, आग पीछे है।"
+            "en": "Run to the shout! The fire is behind you.",
+            "hi": "आवाज़ की ओर दौड़ो! आग पीछे है।"
           },
           "location": "loc_maya_escape",
           "radius_m": 14,
@@ -326,8 +326,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.decide",
-            "en": "Night. Someone is coming out of the smoke towards your post.",
-            "hi": "रात। धुएँ में से कोई तुम्हारी चौकी की ओर आ रहा है।"
+            "en": "Someone comes out of the smoke. Choose what to do.",
+            "hi": "धुएँ से कोई आ रहा है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_family",
@@ -380,8 +380,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_unseen",
-            "en": "Lead them to the ferry. Wait when the picket comes!",
-            "hi": "परिवार को घाट तक ले चलो। पहरा आए तो रुको!"
+            "en": "Lead them to the ferry. Hide from the guards!",
+            "hi": "उन्हें नाव तक ले जाओ। पहरेदारों से छिपो!"
           },
           "target": "obj_naga_family",
           "location": "loc_ip_ferry",

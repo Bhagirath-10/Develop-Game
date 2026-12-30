@@ -83,7 +83,7 @@
         },
         {
           "id": "pull_thorns", "type": "collect", "optional": true,
-          "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull the thorn bushes (4)", "hi": "वैकल्पिक: काँटेदार झाड़ियाँ उखाड़िए (4)" },
+          "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull the thorn bushes (4)", "hi": "चाहो तो: काँटेदार झाड़ियाँ उखाड़िए (4)" },
           "target": "obj_thorn_bushes", "count": 4
         }
       ],

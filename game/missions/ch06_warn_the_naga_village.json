@@ -374,8 +374,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.families",
-            "en": "Gather the families at the fish traps and the honey trees (4).",
-            "hi": "मछली के फंदों और शहद के पेड़ों पर गए परिवारों को इकट्ठा करो (4)।"
+            "en": "Find the families by the river and the trees (4).",
+            "hi": "नदी और पेड़ों के पास परिवारों को ढूँढो (4)।"
           },
           "target": "obj_naga_families",
           "count": 4,
@@ -394,8 +394,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.free_goats",
-            "en": "Open the goat pens so the animals can run (2).",
-            "hi": "बकरियों के बाड़े खोल दो ताकि जानवर भाग सकें (2)।"
+            "en": "Open the goat pens (2).",
+            "hi": "बकरियों के बाड़े खोलो (2)।"
           },
           "target": "obj_goat_pens",
           "count": 2,
@@ -468,8 +468,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.lead_out",
-            "en": "Lead the villagers to the boats at the pool of the Nagas.",
-            "hi": "गाँव वालों को नागों के ताल पर नावों तक ले चलो।"
+            "en": "Lead the villagers to the boats.",
+            "hi": "गाँव वालों को नावों तक ले जाओ।"
           },
           "target": "obj_naga_families",
           "location": "loc_serpent_pool",
@@ -487,8 +487,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
-            "en": "Hold the bank till they cross. Mind the burning trees!",
-            "hi": "नावें पार होने तक डटे रहो। जलते पेड़ों से बचो!"
+            "en": "Hold the river bank. Mind the burning trees!",
+            "hi": "नदी के किनारे डटे रहो। जलते पेड़ों से बचो!"
           },
           "params": {
             "seconds": 45,
@@ -637,8 +637,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.load_boats",
-            "en": "Load the boats. Stay close, and mind the burning trees!",
-            "hi": "नावें भरो। पास रहो, और जलते पेड़ों से बचो!"
+            "en": "Stay by the boats. Mind the burning trees!",
+            "hi": "नावों के पास रहो। जलते पेड़ों से बचो!"
           },
           "params": {
             "seconds": 40,

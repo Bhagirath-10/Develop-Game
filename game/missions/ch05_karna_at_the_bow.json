@@ -133,8 +133,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.check_pins",
-            "en": "Check the linchpins and yoke the horses.",
-            "hi": "धुरी की कीलें जाँचो और घोड़े जोतो।"
+            "en": "Check the wheel pins and tie the horses.",
+            "hi": "पहियों की कीलें जाँचो और घोड़े जोतो।"
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
@@ -156,8 +156,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.drive",
-            "en": "Drive Karna through the festival crowds to the field of the svayamvara.",
-            "hi": "कर्ण को उत्सव की भीड़ से होकर स्वयंवर के मैदान तक ले चलो।"
+            "en": "Drive Karna to the contest field.",
+            "hi": "कर्ण को प्रतियोगिता के मैदान तक ले जाओ।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_svayamvara_field",
@@ -301,8 +301,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.stay_close",
-            "en": "Keep the chariot ready behind Karna. Dodge the running crowd!",
-            "hi": "कर्ण के पीछे रथ तैयार रखो। भागती भीड़ से बचो!"
+            "en": "Stay by Karna's chariot. Dodge the crowd!",
+            "hi": "कर्ण के रथ के पास रहो। भीड़ से बचो!"
           },
           "target": "obj_karna_chariot",
           "time_limit_s": 60,
@@ -384,8 +384,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.drive_out",
-            "en": "Drive Karna out of the field to the Kuru camp.",
-            "hi": "कर्ण को मैदान से कुरु शिविर तक ले चलो।"
+            "en": "Drive Karna back to the Kuru camp.",
+            "hi": "कर्ण को कुरु शिविर तक वापस ले जाओ।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_kuru_camp_kampilya",
