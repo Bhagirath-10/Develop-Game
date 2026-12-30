@@ -67,7 +67,9 @@ says "Dhritarashtra" as Hindi says धृतराष्ट्र. `preview/test
 ## The files
 
 A recording is named by its voice, its language and its words (`preview/src/audio/spoken_key.js`). A changed line therefore has no
-recording until the next run, and never says the old words. Opus, mono, 24 kbit/s, about 3 kB a second.
+recording until the next run, and never says the old words. Opus, mono, 24 kbit/s, about 3 kB a second. Worked out from the first 68
+recordings (30 Dec 2026): English about 7 hours and 80 MB, Hindi about 9 hours and 95 MB; only the chosen language is downloaded. The true
+numbers stand in `voices.txt` after the first full run.
 
 `preview/voice_lines.mjs` makes the list; `pipeline/voices/make_voices.py` the recordings; `check_voices.py` checks them; `pack_voices.py`
 packs them. The workflow **Voices** (`.github/workflows/voices.yml`) does all of it:

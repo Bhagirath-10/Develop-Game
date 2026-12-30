@@ -139,9 +139,9 @@ jobs:
 
   join:
     # public repositories only: no job runs in a private repository (owner's rule)
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && inputs.what == 'lines' }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && inputs.what == 'lines' && !cancelled() && needs.plan.result == 'success' }}
     name: The packs
-    needs: [plan, make]
+    needs: [plan, make]     # (a machine that failed does not cost the work of the others: its lines are made by the next run)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
