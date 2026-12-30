@@ -145,8 +145,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.panchala_line",
-            "en": "The night fight runs into dawn. Hold the Panchala line beside Suketu.",
-            "hi": "रात की लड़ाई भोर तक चलती है। सुकेतु के साथ पांचाल पंक्ति थामे रहो।"
+            "en": "Hold the line beside Suketu until dawn.",
+            "hi": "भोर तक सुकेतु के साथ पंक्ति बचाओ।"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 25,
@@ -293,8 +293,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.path",
-            "en": "Clear Bhima's way: break the elephant's foot guard (8), then the mahout.",
-            "hi": "भीम का मार्ग साफ़ करो: हाथी के पैर-रक्षकों को तोड़ो (8), फिर महावत को।"
+            "en": "Clear the elephant's guards for Bhima (8).",
+            "hi": "भीम के लिए हाथी के रक्षक हटाओ (8)।"
           },
           "location": "loc_field_middle",
           "radius_m": 20,
@@ -309,8 +309,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.foot_guard",
-            "en": "Break the foot guard of the Malava elephant (8).",
-            "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो (8)।"
+            "en": "Beat the soldiers round the elephant (8).",
+            "hi": "हाथी के आसपास के सैनिकों को हराओ (8)।"
           },
           "target": "npc_s_elephant_crew",
           "count": 8,
@@ -323,8 +323,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.mahout",
-            "en": "Optional: pull the mahout off the elephant.",
-            "hi": "वैकल्पिक: महावत को हाथी से उतारो।"
+            "en": "Optional: pull the driver off the elephant.",
+            "hi": "चाहो तो: महावत को हाथी से उतारो।"
           },
           "target": "obj_malava_mahout",
           "count": 1,
@@ -405,8 +405,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.arrow_rain_carry",
-            "en": "Drona's arrows rake the line. Drag the boy to cover.",
-            "hi": "द्रोण के बाण पंक्ति पर बरसे। लड़के को आड़ में ले जाओ।"
+            "en": "Drag the boy away from the arrows.",
+            "hi": "लड़के को बाणों से दूर खींचो।"
           },
           "target": "obj_young_archer",
           "location": "loc_field_middle",
@@ -493,8 +493,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.close_in",
-            "en": "Move up with your patti towards the teacher's chariot.",
-            "hi": "अपनी पत्ति के साथ आचार्य के रथ की ओर बढ़ो।"
+            "en": "Lead your men to Drona's chariot.",
+            "hi": "अपने सैनिकों को द्रोण के रथ तक ले जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 40
@@ -588,8 +588,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.drop",
-            "en": "Drop all your weapons and get down on the ground.",
-            "hi": "अपने सारे शस्त्र गिराओ और धरती पर बैठ जाओ।"
+            "en": "Drop your weapons and lie on the ground.",
+            "hi": "शस्त्र छोड़ो और ज़मीन पर लेट जाओ।"
           },
           "params": {
             "seconds": 5,
@@ -691,8 +691,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.pyre",
-            "en": "At dusk, go to the Panchala fire by the Hiranvati.",
-            "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
+            "en": "Go to the Panchala fire by the river.",
+            "hi": "नदी के पास पांचालों की आग तक जाओ।"
           },
           "location": "loc_hiranvati",
           "radius_m": 6,

@@ -212,8 +212,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_song_for_karna.o.heckler_win",
-            "en": "A drunk veteran shouts down the bards. Walk him out.",
-            "hi": "एक नशे में धुत पुराना सैनिक भाटों को चुप कराता है। उसे बाहर ले जाओ।"
+            "en": "Stop the drunk soldier. Use bare hands.",
+            "hi": "नशे में धुत सैनिक को रोको। ख़ाली हाथ।"
           },
           "target": "obj_heckler",
           "count": 1,
@@ -252,8 +252,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch18_the_song_for_karna.o.sing",
-            "en": "Sing the opening of the song, line by line, as your father taught you.",
-            "hi": "गीत का आरंभ गाओ, पंक्ति-पंक्ति, जैसे तुम्हारे पिता ने सिखाया था।"
+            "en": "Sing the first lines of the song.",
+            "hi": "गीत की पहली पंक्तियाँ गाओ।"
           },
           "target": "npc_x_hall_bard",
           "minigame": "recite_message",

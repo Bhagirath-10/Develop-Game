@@ -213,8 +213,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch18_the_white_horse.o.follow",
-            "en": "It goes where it will. Never turn it, never drive it. Follow the horse.",
-            "hi": "वह जहाँ चाहे जाता है। उसे कभी मोड़ो मत, कभी हाँको मत। घोड़े के पीछे चलो।"
+            "en": "Follow the horse. Do not touch it.",
+            "hi": "घोड़े के पीछे चलो। उसे छुओ मत।"
           },
           "target": "npc_horse_ashvamedha",
           "location": "loc_kurujangala_marsh",
@@ -232,8 +232,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_white_horse.o.marsh",
-            "en": "It wades into the marsh. Keep the hunters' nets off it without touching it.",
-            "hi": "वह दलदल में उतरता है। उसे छुए बिना शिकारियों के जाल उससे दूर रखो।"
+            "en": "Keep the hunters away from the horse.",
+            "hi": "शिकारियों को घोड़े से दूर रखो।"
           },
           "location": "loc_kurujangala_marsh",
           "radius_m": 40,
@@ -308,8 +308,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch18_the_white_horse.o.halter_catch",
-            "en": "A boy runs off with the horse's gold halter. Catch him!",
-            "hi": "एक लड़का घोड़े की सोने की लगाम ले भागा। उसे पकड़ो!"
+            "en": "A boy took the horse's gold rope. Catch him!",
+            "hi": "एक लड़का घोड़े की सोने की रस्सी ले भागा। पकड़ो!"
           },
           "target": "npc_x_halter_thief",
           "params": {
@@ -374,8 +374,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.find",
-            "en": "The horse is in a barley field, and the village has shut the gate on it.",
-            "hi": "घोड़ा जौ के खेत में है, और गाँव ने उस पर फाटक बंद कर दिया है।"
+            "en": "Go to the horse in the barley field.",
+            "hi": "जौ के खेत में घोड़े के पास जाओ।"
           },
           "location": "loc_kurujangala_horse_village",
           "radius_m": 20,
@@ -388,8 +388,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_white_horse.o.headman",
-            "en": "The headman says the gods sent the horse to his village.",
-            "hi": "मुखिया कहता है कि देवताओं ने घोड़ा उसके गाँव भेजा।"
+            "en": "The headman keeps the horse. Choose what to say.",
+            "hi": "मुखिया घोड़ा नहीं देता। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_village"
@@ -448,8 +448,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.pass",
-            "en": "Months later. The horse climbs to the Trigarta pass.",
-            "hi": "महीनों बाद। घोड़ा त्रिगर्त दर्रे पर चढ़ता है।"
+            "en": "Go to the hill road. Months have passed.",
+            "hi": "पहाड़ी रास्ते पर जाओ। महीने बीत गए।"
           },
           "location": "loc_trigarta_pass_road",
           "radius_m": 30,
@@ -476,8 +476,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_white_horse.o.hold",
-            "en": "Hold the pass. Unhorse and disarm the Trigarta riders (7). Kill no king.",
-            "hi": "दर्रा थामो। त्रिगर्त सवारों को घोड़ों से गिराओ और निःशस्त्र करो (7)। किसी राजा को मत मारो।"
+            "en": "Knock the riders off their horses (7). Kill no king.",
+            "hi": "सवारों को घोड़ों से गिराओ (7)। राजा को न मारो।"
           },
           "target": "obj_trigartas",
           "count": 7,
@@ -547,8 +547,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_white_horse.o.ride",
-            "en": "The Sindhu men come out to fight. Follow the horse west into Sindhu.",
-            "hi": "सिंधु के लोग लड़ने निकलते हैं। घोड़े के पीछे पश्चिम की ओर सिंधु जाओ।"
+            "en": "Go west after the horse into Sindhu.",
+            "hi": "घोड़े के पीछे पश्चिम में सिंधु देश जाओ।"
           },
           "location": "loc_sindhu_border_camp",
           "radius_m": 40,
@@ -562,8 +562,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch18_the_white_horse.o.fight",
-            "en": "Hold the line around the horse. Unhorse the Sindhu riders (5).",
-            "hi": "घोड़े के चारों ओर पंक्ति थामो। सिंधु सवारों को गिराओ (5)।"
+            "en": "Knock down the riders who want the horse (5).",
+            "hi": "घोड़ा चाहने वाले सवारों को गिराओ (5)।"
           },
           "target": "obj_sindhu_riders",
           "count": 5,
@@ -576,8 +576,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_white_horse.o.wounded",
-            "en": "A wounded Sindhu rider lies under his horse and begs.",
-            "hi": "एक घायल सिंधु सवार अपने घोड़े के नीचे पड़ा गिड़गिड़ाता है।"
+            "en": "A wounded rider begs you. Choose what to do.",
+            "hi": "एक घायल सवार विनती करता है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_wounded"
@@ -588,8 +588,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch18_the_white_horse.o.princess",
-            "en": "A woman walks out of the Sindhu camp with a child.",
-            "hi": "एक स्त्री एक बच्चे के साथ सिंधु शिविर से बाहर आती है।"
+            "en": "Watch the woman with the child.",
+            "hi": "बच्चे वाली स्त्री को देखो।"
           },
           "show_blip": false,
           "params": {

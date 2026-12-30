@@ -131,8 +131,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.to_door",
-            "en": "Take your patti to the door of the wheel.",
-            "hi": "अपनी पत्ति को चक्र के द्वार तक ले चलो।"
+            "en": "Lead your men to the door of the wheel.",
+            "hi": "अपने सैनिकों को चक्र के द्वार तक ले जाओ।"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 25,
@@ -202,8 +202,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.close",
-            "en": "Run back to your place in the shield wall and close the door.",
-            "hi": "ढाल-दीवार में अपनी जगह वापस दौड़ो और द्वार बंद करो।"
+            "en": "Run back to your place in the line.",
+            "hi": "पंक्ति में अपनी जगह दौड़कर लौटो।"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 6
@@ -270,8 +270,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.hold",
-            "en": "Hold the door against the Pandava foot.",
-            "hi": "पांडव पैदल सेना के विरुद्ध द्वार थामे रहो।"
+            "en": "Hold the door against the Pandava soldiers.",
+            "hi": "पांडव सैनिकों से द्वार बचाओ।"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 15,
@@ -286,7 +286,7 @@
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.satyaki_driver",
             "en": "Optional: unhorse Satyaki's outrider.",
-            "hi": "वैकल्पिक: सात्यकि के अग्रसवार को गिराओ।"
+            "hi": "चाहो तो: सात्यकि के अग्रसवार को गिराओ।"
           },
           "target": "obj_outrider",
           "count": 1,
@@ -436,8 +436,8 @@
           },
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.clear",
-            "en": "Inside the wheel: help the wounded out of the chariots' path (4).",
-            "hi": "चक्र के भीतर: घायलों को रथों के मार्ग से बाहर निकालो (4)।"
+            "en": "Help the wounded inside the wheel (4).",
+            "hi": "चक्रव्यूह के अंदर घायलों की मदद करो (4)।"
           },
           "target": "obj_wounded",
           "count": 4
@@ -538,8 +538,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.the_body",
-            "en": "Sunset. The bearers come for the boy. Go to them.",
-            "hi": "सूर्यास्त। वाहक बालक को लेने आते हैं। उनके पास जाओ।"
+            "en": "Go to the men who carry the boy.",
+            "hi": "लड़के को ले जाने वालों के पास जाओ।"
           },
           "location": "loc_chakravyuha_inner",
           "radius_m": 10,
@@ -564,8 +564,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.let_pass",
-            "en": "See the bearers safely out of the wheel.",
-            "hi": "वाहकों को सुरक्षित चक्र से बाहर पहुँचाओ।"
+            "en": "Lead the men with the boy out.",
+            "hi": "लड़के को ले जाने वालों को बाहर पहुँचाओ।"
           },
           "target": "npc_s_stretcher",
           "location": "loc_field_middle",
@@ -609,7 +609,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.back",
-            "en": "Back to the Kaurava camp.",
+            "en": "Go back to the Kaurava camp.",
             "hi": "कौरव शिविर लौटो।"
           },
           "location": "loc_kaurava_camp",

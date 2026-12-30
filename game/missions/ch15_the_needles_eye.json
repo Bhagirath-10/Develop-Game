@@ -131,8 +131,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_post",
-            "en": "Drive Karna to his post at the back of the lotus.",
-            "hi": "कर्ण को कमल के पिछले भाग में उनकी चौकी तक ले चलो।"
+            "en": "Drive Karna to his place in the army.",
+            "hi": "कर्ण को सेना में उनकी जगह तक ले जाओ।"
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 30,
@@ -194,8 +194,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.lookout",
-            "en": "Drive to the lookout cart on the edge of the lotus.",
-            "hi": "कमल के किनारे निगरानी-गाड़ी तक चलो।"
+            "en": "Drive to the lookout cart.",
+            "hi": "चौकसी वाली गाड़ी तक रथ ले जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 20,
@@ -231,8 +231,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_the_needles_eye.o.the_gap_go",
-            "en": "Satyaki breaks into the lotus. Block the gap with the chariot!",
-            "hi": "सात्यकि कमल में घुसा। रथ से दरार रोको!"
+            "en": "Drive into the gap. Stop Satyaki!",
+            "hi": "दरार में रथ ले जाओ। सात्यकि को रोको!"
           },
           "location": "loc_field_kaurava_front",
           "radius_m": 20,
@@ -277,8 +277,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_duryodhana",
-            "en": "Carry the news to Duryodhana at the needle before Arjuna's horses have drunk.",
-            "hi": "अर्जुन के घोड़ों के पानी पी लेने से पहले समाचार दुर्योधन तक सुई पर पहुँचाओ।"
+            "en": "Ride to Duryodhana with the news. Hurry!",
+            "hi": "समाचार लेकर दुर्योधन तक जाओ। जल्दी!"
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 15,
@@ -294,8 +294,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.tell",
-            "en": "Tell it exactly: where Arjuna stands, the water, the tired horses.",
-            "hi": "ठीक-ठीक बताओ: अर्जुन कहाँ खड़े हैं, पानी, थके घोड़े।"
+            "en": "Tell him what you saw. Say it right.",
+            "hi": "उन्हें बताओ, क्या देखा। ठीक-ठीक कहो।"
           },
           "minigame": "recite_message",
           "params": {
@@ -347,8 +347,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.to_eye",
-            "en": "Arjuna has broken through. Drive Karna to the needle's eye before the sun sets.",
-            "hi": "अर्जुन भेदकर आ गए हैं। सूर्यास्त से पहले कर्ण को सुई की आँख तक ले चलो।"
+            "en": "Drive Karna to the front before sunset.",
+            "hi": "सूर्यास्त से पहले कर्ण को आगे तक ले जाओ।"
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 25,
@@ -392,7 +392,7 @@
           "hud": {
             "key": "m.ch15_the_needles_eye.o.third",
             "en": "Optional: bring a third bundle.",
-            "hi": "वैकल्पिक: तीसरा गट्ठर लाओ।"
+            "hi": "चाहो तो: तीसरा गट्ठर लाओ।"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_jayadratha_rear",

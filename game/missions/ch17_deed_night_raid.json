@@ -333,8 +333,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.midnight",
-            "en": "Keep the watch at the gate. The fire burns low.",
-            "hi": "फाटक पर पहरा दो। आग धीमी जलती है।"
+            "en": "Stand guard at the gate.",
+            "hi": "द्वार पर पहरा दो।"
           },
           "location": "loc_pandava_camp_gate",
           "radius_m": 12,
@@ -435,8 +435,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.pushed",
-            "en": "You cannot stand against them. Fall back into the camp alive.",
-            "hi": "तुम उनके सामने नहीं टिक सकते। जीवित शिविर में पीछे हटो।"
+            "en": "Go back into the camp alive.",
+            "hi": "शिविर में जीवित लौटो।"
           },
           "location": "loc_pandava_camp_road",
           "radius_m": 12,
@@ -466,8 +466,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.sleep",
-            "en": "Lie down by the horse lines.",
-            "hi": "अश्व-पंक्तियों के पास लेट जाओ।"
+            "en": "Lie down by the horses and wait.",
+            "hi": "घोड़ों के पास लेटो और रुको।"
           },
           "location": "loc_pandava_horse_lines",
           "radius_m": 10,
@@ -576,8 +576,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.lead_out",
-            "en": "Lead them out through the drain, not the gate (the gate is death).",
-            "hi": "उन्हें नाली से बाहर ले चलो, फाटक से नहीं (फाटक मृत्यु है)।"
+            "en": "Lead them out through the drain, not the gate.",
+            "hi": "उन्हें नाले से बाहर ले जाओ, द्वार से नहीं।"
           },
           "target": "sleepers_1",
           "count": 6,
@@ -599,8 +599,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.healers",
-            "en": "Throw water on the fire at the healers' tents (4).",
-            "hi": "चिकित्सकों के तंबुओं की आग पर पानी डालो (4)।"
+            "en": "Throw water on the burning tents (4).",
+            "hi": "जलते तंबुओं पर पानी डालो (4)।"
           },
           "target": "obj_healer_fire",
           "count": 4,
@@ -615,8 +615,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.wounded",
-            "en": "Help up two wounded men at the healers' tents (2).",
-            "hi": "चिकित्सकों के तंबुओं पर दो घायलों को उठाओ (2)।"
+            "en": "Help two wounded men at the tents (2).",
+            "hi": "तंबुओं पर दो घायलों की मदद करो (2)।"
           },
           "target": "hurt",
           "count": 2,
@@ -653,8 +653,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.find",
-            "en": "A man calls from the reeds by the stream.",
-            "hi": "धारा के किनारे सरकंडों से एक आदमी पुकारता है।"
+            "en": "Go to the man in the reeds.",
+            "hi": "सरकंडों में आदमी के पास जाओ।"
           },
           "location": "loc_pandava_gate_reeds",
           "radius_m": 12,
@@ -757,8 +757,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.prisoner",
-            "en": "At first light the survivors drag out a bound Kaurava prisoner.",
-            "hi": "पहली रोशनी में बचे हुए लोग एक बँधे कौरव बंदी को घसीट लाते हैं।"
+            "en": "They caught an enemy. Choose what to do.",
+            "hi": "उन्होंने एक शत्रु पकड़ा। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_p_prisoner"
@@ -822,8 +822,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.ride",
-            "en": "Bring the charioteer to the princes at the Oghavati.",
-            "hi": "सारथी को ओघवती पर राजकुमारों तक पहुँचाओ।"
+            "en": "Bring the driver to the Pandavas at the river.",
+            "hi": "सारथी को नदी पर पांडवों तक पहुँचाओ।"
           },
           "target": "npc_x_dd_charioteer",
           "location": "loc_oghavati_bank",
@@ -936,8 +936,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_running",
-            "en": "Men run out of the fire towards the gate. Strike them, or stand aside in the dark and let them pass.",
-            "hi": "लोग आग से फाटक की ओर भागते हैं। उन पर प्रहार करो, या अँधेरे में हटकर उन्हें जाने दो।"
+            "en": "Fight the men who flee, or stay in the dark.",
+            "hi": "भागते लोगों से लड़ो, या अँधेरे में खड़े रहो।"
           },
           "location": "loc_pandava_camp_gate",
           "radius_m": 20,
@@ -967,8 +967,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_archer",
-            "en": "A wounded archer has crawled out of the gate with empty hands.",
-            "hi": "एक घायल धनुर्धर खाली हाथ रेंगकर फाटक से निकल आया है।"
+            "en": "A wounded archer has no weapon. Choose.",
+            "hi": "घायल धनुर्धर के पास शस्त्र नहीं। चुनो।"
           },
           "params": {
             "conversation": "c_k_gate"
@@ -1006,8 +1006,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_glow",
-            "en": "Wait at the drain. The fires start in three places.",
-            "hi": "नाली पर प्रतीक्षा करो। तीन स्थानों पर आग लगती है।"
+            "en": "Wait at the drain.",
+            "hi": "नाले पर रुको।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 8,
@@ -1035,8 +1035,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_running",
-            "en": "More come. Strike them, or show them the way to the stream.",
-            "hi": "और आते हैं। उन पर प्रहार करो, या उन्हें धारा का रास्ता दिखाओ।"
+            "en": "Fight the men who flee, or let them pass.",
+            "hi": "भागते लोगों से लड़ो, या जाने दो।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 15,
@@ -1087,8 +1087,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.the_glow",
-            "en": "The fires start in three places. Wait at the drain you staked.",
-            "hi": "तीन स्थानों पर आग लगती है। खूँटों से बंद की नाली पर प्रतीक्षा करो।"
+            "en": "Wait at the drain you dug.",
+            "hi": "अपने खोदे नाले पर रुको।"
           },
           "location": "loc_ditch_drain",
           "radius_m": 8,
@@ -1154,8 +1154,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid.o.leave",
-            "en": "The night is over. Walk back to the village in the grey light.",
-            "hi": "रात बीत गई। धूसर रोशनी में गाँव लौट जाओ।"
+            "en": "Walk back to the village.",
+            "hi": "गाँव लौटो।"
           },
           "location": "loc_kshetra_grama",
           "radius_m": 20,

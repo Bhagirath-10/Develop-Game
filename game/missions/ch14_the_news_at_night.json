@@ -110,8 +110,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.go",
-            "en": "Sharada has sent for you. Go to the maids' hall.",
-            "hi": "शारदा ने तुम्हें बुलाया है। दासियों के कक्ष में जाओ।"
+            "en": "Go to Sharada in the maids' hall.",
+            "hi": "दासियों के कक्ष में शारदा के पास जाओ।"
           },
           "location": "loc_maids_hall",
           "radius_m": 6
@@ -121,8 +121,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.calm",
-            "en": "The maids are frightened by a rumour from the river road.",
-            "hi": "नदी के मार्ग से आई एक अफ़वाह से दासियाँ डरी हुई हैं।"
+            "en": "The maids are afraid. Choose what to say.",
+            "hi": "दासियाँ डरी हुई हैं। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_maids"
@@ -160,8 +160,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.collect",
-            "en": "Fetch lamps and oil from the store room (4 lamps).",
-            "hi": "भंडार से दीपक और तेल लाओ (4 दीपक)।"
+            "en": "Fetch lamps from the store room (4).",
+            "hi": "भंडार से दीये लाओ (4)।"
           },
           "target": "obj_lamps",
           "count": 4,
@@ -173,8 +173,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.bring",
-            "en": "Bring them to the king's chamber before the king calls again.",
-            "hi": "राजा के फिर बुलाने से पहले उन्हें राजा के कक्ष में लाओ।"
+            "en": "Bring the lamps to the king's room.",
+            "hi": "दीये राजा के कक्ष तक ले जाओ।"
           },
           "target": "obj_lamps",
           "location": "loc_kings_chamber",
@@ -185,8 +185,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.light",
-            "en": "The king sits awake in the dark. Light the lamps and set the seat for a guest.",
-            "hi": "राजा अँधेरे में जागे बैठे हैं। दीपक जलाओ और एक अतिथि के लिए आसन लगाओ।"
+            "en": "Stand still and light the lamps.",
+            "hi": "स्थिर रहो और दीये जलाओ।"
           },
           "location": "loc_kings_chamber",
           "radius_m": 5,
@@ -261,8 +261,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.go",
-            "en": "A chariot at the gate. Go down with a torch.",
-            "hi": "महल के द्वार पर एक रथ। मशाल लेकर नीचे जाओ।"
+            "en": "Go down to the gate with a torch.",
+            "hi": "मशाल लेकर नीचे द्वार पर जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
@@ -295,8 +295,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.escort",
-            "en": "Keep the crowd of servants and guards from stopping him. Lead Sanjaya through the palace to the king.",
-            "hi": "संजय को महल से होकर राजा तक ले चलो। सेवकों और पहरेदारों की भीड़ को उन्हें रोकने मत दो।"
+            "en": "Lead Sanjaya through the palace to the king.",
+            "hi": "संजय को महल से होकर राजा तक ले जाओ।"
           },
           "target": "sanjaya",
           "location": "loc_kings_chamber",
@@ -373,8 +373,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.door",
-            "en": "Sanjaya will speak until dawn. Keep the door and let nobody in while the king listens.",
-            "hi": "संजय भोर तक बोलेंगे। द्वार पर रहो और राजा के सुनने तक किसी को भीतर न आने दो।"
+            "en": "Stand at the door. Let nobody in.",
+            "hi": "द्वार पर खड़े रहो। किसी को अंदर न आने दो।"
           },
           "location": "loc_kings_chamber",
           "radius_m": 6,
@@ -389,8 +389,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_news_at_night.o.queen",
-            "en": "Sharada comes to the door. Someone must tell the queen.",
-            "hi": "शारदा द्वार पर आती हैं। किसी को रानी को बताना होगा।"
+            "en": "Someone must tell the queen. Choose.",
+            "hi": "किसी को रानी को बताना होगा। चुनो।"
           },
           "params": {
             "conversation": "c_queen_choice"
