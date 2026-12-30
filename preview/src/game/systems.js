@@ -50,6 +50,8 @@ import { Tow } from './tow.js';          // a boat pulled along the bank (params
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
 import { Folk } from './folk_groups.js';      // a group of people put down as one thing
 import { Apart, isApart } from './apart.js';      // things of one goal that stand apart (params.apart_m)
+import { Companies } from './company.js';
+import { InArms } from './in_arms.js';      // what he is to bring is seen on him (deliver)
 import { Loads } from './loads.js';      // loading by hand: one jar at a time (params.carry_to)
 import { fordDeep, KNEE } from './dry_ground.js';
 import { stepDownForFight, holdsOnFoot } from './fight_on_foot.js';      // off the chariot for a fight on foot
@@ -120,7 +122,7 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.inArms = new InArms(this); this.companies = new Companies(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.teams = new Teams(this);            // the mission's carts on the road, their bullocks, a column one behind the other (teams.js)
@@ -655,7 +657,7 @@ export class MissionWorld {
   reset(keepVehicle) {
     for (const p of this.pickups) this.g.root.remove(p.mesh);
     if (this.dark || this.cuts.some((k) => k.fade != null)) this.light(); this.cuts = [];
-    this.pickups = []; this.getsOn = null; this.loads.reset(); this.apart.reset(); this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
+    this.pickups = []; this.getsOn = null; this.loads.reset(); this.inArms && this.inArms.reset(); this.companies && this.companies.reset(); this.apart.reset(); this.endRace(); this.mgWait.forEach((w) => this.unmark(w)); this.mgWait = []; this.closeMinigame(); this.boards = []; this.plan.close(); this.clearTargets();
     for (const x of [...this.g.npcs.values()]) if (x.group) this.g.despawnNpc(x.id);   // world groups come again with their objective
     if (!keepVehicle && this.vehicle) { this.vehicle = null; this.g.bus.emit('PlayerVehicleChanged', { vehicle: null }); }
     this.g.c.heroControls?.tactics?.reset();          // arrows in flight, loose horses (player/tactics.js)
@@ -1528,7 +1530,7 @@ export class MissionWorld {
     const g = this.g; const hero = g.heroF0();
     (this.headway || (this.headway = new Headway(g))).frame(t);
     this.ways.tick(dt);
-    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.works.update(dt); this.dangers.update(dt); this.foesCome.update(dt); this.tow.update(dt); this.rings.update(dt); this.crowdPress.update(); this.boat.update(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.inArms && this.inArms.update(dt); this.companies && this.companies.update(dt); this.works.update(dt); this.dangers.update(dt); this.foesCome.update(dt); this.tow.update(dt); this.rings.update(dt); this.crowdPress.update(); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace || n.carFor) this.paceCar(n, !!seat || !!n.carFor);

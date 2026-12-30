@@ -137,6 +137,7 @@ export class Weapons {
     this.backBone = rig.bones.socket_back || rig.bones['DEF-spine.003'];
     this.hips = rig.bones['DEF-spine'] || rig.root;
     this.bowMeshes = []; rig.root.traverse((o) => { if (o.isMesh && /^(bow|arrow)$/.test(o.name)) this.bowMeshes.push(o); });
+    this.arrowMeshes = []; rig.root.traverse((o) => { if (o.isMesh && /^(arrow$|quiver_(arrow|fl))/.test(o.name)) this.arrowMeshes.push(o); });
     this.refresh();
   }
   get current() { return this.drawn ? this.selected : 'fists'; }
@@ -217,6 +218,7 @@ export class Weapons {
   }
   // every frame, after the pose (hero.js)
   follow() {
+    if ((this.arrows > 0) !== this.arrowsShown) this.showArrows();
     const obj = this.h.hero.obj, rig = this.h.hero.rig; if (!this.frames || !rig || !rig.bones) return;
     obj.updateWorldMatrix(true, false); _obj.copy(obj.matrixWorld).invert();
     for (const key in this.frames) {
@@ -231,6 +233,8 @@ export class Weapons {
       if (a && a.bone === g && e[5] > 0.8) { const p = a.mesh.position, y = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13]; if (y < SHIELD_R) e[13] += SHIELD_R - y; }
     }
   }
+  // the arrows in the quiver: none when he has none left
+  showArrows() { this.arrowsShown = this.arrows > 0; for (const m of this.arrowMeshes || []) m.visible = this.arrowsShown && (m.name !== 'arrow' || this.back === 'bow'); }
   // how far the shield on the back is from the back (m), for the tests
   shieldOff() {
     const a = this.attached.shield, g = this.frames && this.frames.back, b = g && g.userData.bone; if (!a || a.bone !== g || !b) return null;
@@ -251,6 +255,7 @@ export class Weapons {
     const backThing = this.back !== 'bow' && inHand !== this.back ? this.back : null;
     this.put('back', backThing, this.frameOf('back'), at(0.05, 1.25, -0.2), [0, 0, backThing === 'spear' ? 0.55 : 0.5], false);
     for (const m of this.bowMeshes) m.visible = this.back === 'bow';
+    this.showArrows();
     // the shield: on the left forearm when on, else on the back (doc 08 C5.7)
     const shieldArm = this.hasShield && this.shieldOn && this.drawn && this.selected !== 'bow';
     if (this.hasShield) this.put('shield', 'shield', shieldArm ? this.handL : this.frameOf('back'), shieldArm ? [0, 0.02, 0.04] : at(0.1, 1.05, -0.21), shieldArm ? [0, 0, 0] : [0, Math.PI, 0], shieldArm);
