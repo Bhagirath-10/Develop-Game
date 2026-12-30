@@ -221,8 +221,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.catch_snatcher",
-            "en": "A thin man has snatched a bolt of the linen and run. Catch him before he sells it in the lanes.",
-            "hi": "एक दुबला आदमी लिनन का एक थान छीनकर भाग गया। गलियों में बेचने से पहले उसे पकड़ो।"
+            "en": "A thief took the cloth. Catch him!",
+            "hi": "चोर कपड़ा ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_cloth_snatcher",
           "params": {
@@ -266,8 +266,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.hear_snatcher",
-            "en": "He has the bolt in his arms and nothing else.",
-            "hi": "उसकी बाँहों में थान है, और कुछ नहीं।"
+            "en": "Hear what the thief says.",
+            "hi": "चोर क्या कहता है, सुनो।"
           },
           "params": {
             "conversation": "c_caught"
@@ -423,8 +423,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.to_gate",
-            "en": "See the bandages onto the carts at the palace gate.",
-            "hi": "महल के द्वार पर पट्टियों को गाड़ियों पर चढ़वाओ।"
+            "en": "Go to the bandage carts at the palace gate.",
+            "hi": "राजद्वार पर पट्टियों की गाड़ियों तक जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,

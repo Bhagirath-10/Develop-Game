@@ -89,11 +89,12 @@ const NAMES = [
   [/kamandalu/, 'brass'], [/paste|salve/, 'pot'], [/oil|ghee|sura/, 'oil'], [/water|jar|(^|_)pot/, 'jar'],
   [/nets/, 'nets'], [/garland|flower|sesame/, 'flowers'], [/food|fruit/, 'food'], [/rice|grain/, 'sack'], [/carpet/, 'rolls'], [/shuttered/, 'lamp'], [/lamps/, 'lamps'],
   [/kusha|mats|reed/, 'grass'], [/fodder/, 'fodder'], [/fuel|wood|stakes/, 'wood'],
-  [/chest/, 'chest'], [/lute/, 'lute'], [/rope/, 'rope'], [/conch/, 'conch'], [/cloth|wrap|bundle|things|garb/, 'cloth'],
+  [/chest/, 'chest'], [/lute/, 'lute'], [/rope|cord/, 'rope'], [/conch/, 'conch'], [/cloth|wrap|bundle|things|garb/, 'cloth'],
 ];
 export const thingOf = (name) => { for (const [re, t] of NAMES) if (re.test(name || '')) return t; return null; };
 // the thing of a goal by name, or null: who is carried is bearing.js, who is only brought along needs nothing
 export function broughtBy(d) {
+  if (d && d.type === 'follow' && typeof P(d, 'item') === 'string') return P(d, 'item');          // (what he carries behind somebody: Drona's water pot, one end of the cord)
   if (!d || d.type !== 'deliver' || P(d, 'carry')) return null;
   const own = [P(d, 'collect_item'), P(d, 'item'), ...(Array.isArray(P(d, 'items')) ? P(d, 'items') : [])].find((x) => typeof x === 'string');
   return own || (/^(item|obj)_/.test(d.target || '') ? d.target : null);
@@ -118,6 +119,15 @@ export const PLACES = {
 // both arms before him, the elbows at his sides (bearing.js ARMS reaches further: a man is heavier)
 export const HOLD = { armR: [0.2, -0.95, 0.22, -0.06, 0.06, 1, 1], armL: [-0.2, -0.95, 0.22, 0.06, 0.06, 1, 1], spine: [0, -0.04, 0] };
 const LIES_S = 90, LIES_M = 70;          // a thing brought to a place lies there so long, and while he is so near
+
+// what is small enough for one hand (the wooden bird of the test) is held in it by its branch, upright, whatever his body does: it hung in
+// the air before his belly, and while he crept there it was over his head.  In the left hand while the right has a weapon
+const _w = new THREE.Vector3();
+export function toHand(g) {
+  const m = g.held, rig = g.c.hero.rig; if (!m || !m.userData.inHand || !rig || !rig.bones || !m.parent) return false;
+  const W = g.c.heroControls && g.c.heroControls.weapons, s = W && W.drawn ? 'L' : 'R', b = rig.bones['socket_hand_' + s] || rig.bones['DEF-hand.' + s]; if (!b) return false;
+  b.updateWorldMatrix(true, false); _w.setFromMatrixPosition(b.matrixWorld); m.parent.updateWorldMatrix(true, false); m.position.copy(m.parent.worldToLocal(_w)); return true;
+}
 
 export class InArms {
   constructor(sys) { this.sys = sys; this.g = sys.g; this.kind = null; this.of = null; this.mesh = null; this.at = null; this.left = []; this.backT = 0;
@@ -145,7 +155,7 @@ export class InArms {
   }
   drop() { if (this.mesh) this.mesh.removeFromParent(); this.mesh = null; this.kind = null; this.of = null; this.at = null; }
   update(dt) {
-    const g = this.g, w = this.want(), obj = g.c.hero.obj; this.tidy(dt);
+    const g = this.g, w = this.want(), obj = g.c.hero.obj; this.tidy(dt); toHand(g);
     if (!w) { if (this.kind) this.drop(); return; }
     if (this.kind !== w.kind) { this.drop(); this.kind = w.kind; this.mesh = thingMesh(w.kind); } this.of = w;
     const at = this.where(dt); if (this.mesh.parent !== obj) obj.add(this.mesh);          // (another hero took his place: heroes.js)
@@ -155,7 +165,7 @@ export class InArms {
   pose() { return (this.mesh && this.at === 'arms') || (this.sys.loads.on && !this.g.cine) ? HOLD : null; }
   // brought: at a place it is put down before him, a person has it now
   brought(id) {
-    const w = this.of; if (!w || w.id !== id || !this.mesh) return; const g = this.g, d = w.def, person = P(d, 'deliver_to') || /^npc_/.test(d.target || ''), m = this.mesh; this.drop(); if (person || !d.location) return;
+    const w = this.of; if (!w || w.id !== id || !this.mesh) return; const g = this.g, d = w.def, person = P(d, 'deliver_to') || /^npc_/.test(d.target || ''), m = this.mesh; this.drop(); if (person || !d.location || d.type === 'follow') return;
     const hero = g.heroF0(), y = g.state.yaw, to = g.onGround(g.free(hero.clone().add(new THREE.Vector3(Math.sin(y) * 0.95, 0, Math.cos(y) * 0.95)), 2, 0.3)); m.position.copy(to); m.rotation.set(0, y, 0); m.visible = true; g.root.add(m); this.left.push({ m, t: LIES_S }); if (this.left.length > 3) this.left.shift().m.removeFromParent();
   }
   tidy(dt) { if (!this.left.length) return; const h = this.g.heroF0(); this.left = this.left.filter((l) => { l.t -= dt; const ok = l.t > 0 && Math.hypot(l.m.position.x - h.x, l.m.position.z - h.z) < LIES_M; if (!ok) l.m.removeFromParent(); return ok; }); }

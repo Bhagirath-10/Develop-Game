@@ -150,8 +150,8 @@
           "radius_m": 3,
           "hud": {
             "key": "m.side_re_lost_child.o.catch_boy",
-            "en": "He runs after a monkey, toward the water!",
-            "hi": "वह एक बंदर के पीछे पानी की ओर भागा!"
+            "en": "Run after the boy! He nears the water.",
+            "hi": "लड़के के पीछे दौड़ो! वह पानी के पास है।"
           },
           "params": {
             "head_start_m": 30,
@@ -193,8 +193,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_lost_child.o.take_him",
-            "en": "Walk him along the steps to look for his mother.",
-            "hi": "उसे घाट के साथ-साथ ले चलो और उसकी माँ को ढूँढो।"
+            "en": "Walk with the boy. Find his mother.",
+            "hi": "लड़के के साथ चलो। उसकी माँ को ढूँढो।"
           },
           "target": "npc_x_lost_boy",
           "location": "loc_ganga_eastern_steps",

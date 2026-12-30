@@ -45,7 +45,7 @@ function measure() {
   const W = innerWidth, H = innerHeight;
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.hm-strip, .g-objective, .g-next, .gg-how, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -132,30 +132,38 @@ try {
   if (want('fade')) {
     step('fade');
     await goHome();
+    // the way to the next mission is on the radar (Guide: Path): it stays while "Next mission" stands on the screen
+    { const e0 = Date.now() + 60000; let on = false; while (!on && Date.now() < e0) { await frames(2); on = await E(() => { const b = document.querySelector('.g-next'); return !!b && b.classList.contains('on') && window.__preview.hudmode.shown().radar; }); } check('Fade: the radar shows the way to the next mission', on); }
+    await E(() => window.__preview.ui.profiles.setSetting('guidance', 'wind'));          // (with no path it goes away at rest)
     // at rest, nothing changing: the bars, the weapon line and the radar go away
     const end = Date.now() + 60000; let s = await HM();
     while ((s.bars || s.radar || s.status) && Date.now() < end) { await frames(2); s = await HM(); }
     await sleep(800);
-    const op = await E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    const opNow = () => E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    let op = await opNow(); for (const e1 = Date.now() + 30000; (op.bars !== '0' || op.map !== '0' || op.wpn !== '0') && Date.now() < e1;) { await frames(2); op = await opNow(); }          // (the fade is drawn picture by picture: slow here)
+    s = await HM();
     check('Fade, free roam at rest: the bars, the weapon line and the radar are away', !s.bars && !s.radar && !s.status && op.bars === '0' && op.map === '0' && op.wpn === '0', { s, op });
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...
-    await E(() => window.__preview.hero.hurt(6));
+    const hit = () => E(() => { const W = window.__preview, g = W.game._game; return { hp: W.hero._h.hp(), barsAge: Math.round(W.hudmode.since().bars), view: !!(g.sys.view && g.sys.view.on), drawn: W.drawn }; });
+    const h0 = await hit(); await E(() => window.__preview.hero.hurt(6)); const h1 = await hit();
     let t = Date.now(); s = await HM(); while (!s.bars && Date.now() - t < 15000) { await frames(1); s = await HM(); }
-    check('Fade: a hit brings the bars back at once', s.bars, s);
+    check('Fade: a hit brings the bars back at once', s.bars, { ...s, before: h0, hit: h1, now: await hit() });
     await shot('fade_hit.png', 'Fade: the bars after a hit');
     // ... stay while the change is under 4 s old, and fade after it
-    const seen = [];
+    let seen = [], again = 0;
     t = Date.now();
     for (;;) {
       const r = await E(() => ({ s: window.__preview.hudmode.shown(), since: window.__preview.hudmode.since().bars }));
       seen.push([Math.round(r.since), r.s.bars]);
+      // a slow runner's picture can take longer than the 4 s: a first look that late says nothing, so he is hit once more
+      if (seen.length === 1 && r.since >= 3600 && again < 4) { again++; seen = []; await E(() => window.__preview.hero.hurt(6)); await frames(1); continue; }
       if (!r.s.bars || Date.now() - t > 40000) break;
       await sleep(250);
     }
     const early = seen.filter(([ms]) => ms < 3600);
     const gone = seen[seen.length - 1];
-    check('Fade: the bars stay while the last change is under 4 s old', early.length > 0 && early.every(([, on]) => on), early.slice(0, 8));
+    check('Fade: the bars stay while the last change is under 4 s old', early.length > 0 && early.every(([, on]) => on), { early: early.slice(0, 8), seen: seen.slice(0, 3), again });
     // the age of the last change at the frame that hid them: 4-6 s, or the first frame past 4 s (a slow runner's frames are seconds apart)
     const hid = await E(() => window.__preview.hudmode.hid());
     check('Fade: the bars fade 4 s after the last change (within 2 s)', !gone[1] && !!hid && hid.age >= 3900 && (hid.age < 6000 || hid.prev < 4000), { gone, hid });
@@ -235,7 +243,7 @@ try {
     const food = (on) => E((v) => { const h = window.__preview.hero._h, q = h.satchel; window.__food = window.__food || q.items().map((x) => [x.id, q.count(x.id)]); if (v) for (const [id, n] of window.__food) q.give(id, n - q.count(id)); else for (const [id] of window.__food) q.take(id, q.count(id)); h.ui.lastKey = ''; }, on);
     for (const [vw, vh] of [[640, 360], [915, 412]]) {
       await page.setViewportSize({ width: vw, height: vh }); await sleep(300); await frames(3);
-      await food(false); await frames(3); const no = await boxes(); await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
+      await food(false); await frames(3); let no = await boxes(); for (const e1 = Date.now() + 20000; no.quick && Date.now() < e1;) { await frames(2); no = await boxes(); } await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
       await food(true); await frames(3); let yes = await boxes(); for (const e1 = Date.now() + 20000; !yes.quick && Date.now() < e1;) { await frames(2); yes = await boxes(); } await shot(`places_${vw}_food.png`, `${vw}x${vh}: food has come`);
       const moved = Object.keys(no).filter((k) => yes[k] && (yes[k][0] !== no[k][0] || yes[k][1] !== no[k][1]));
       check(`${vw}x${vh}: food comes and no button moves (the satchel stays where it was)`, !no.quick && !!yes.quick && !!no.satchel && moved.length === 0, { moved, no, yes });

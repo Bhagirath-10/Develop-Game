@@ -230,8 +230,8 @@
           "type": "race",
           "hud": {
             "key": "m.side_act_raivataka_road_race.o.to_post",
-            "en": "First to the post on the road.",
-            "hi": "मार्ग के खंभे तक सबसे पहले पहुँचो।"
+            "en": "Race to the post on the road!",
+            "hi": "रास्ते के खंभे तक दौड़ लगाओ!"
           },
           "location": "loc_race_road_post",
           "radius_m": 16,
