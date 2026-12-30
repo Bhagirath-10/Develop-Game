@@ -485,8 +485,10 @@ export class Activities {
     }
     if (r.stage === 'count') {
       r.count -= dt; this.placeRival(r, 0, dt, 0);
+      // (he may have come from any side: while they count, a standing horse and the look turn to the post, or the other was off before he had found it)
+      if (riding && h.mount.horse && !h.mount.gait) { const x = h.mount.horse, m = r.marks[0], to = Math.atan2(m.x - me.x, m.z - me.z), k = Math.min(1, dt * 2.5), by = (a) => { const d = to - a; return Math.atan2(Math.sin(d), Math.cos(d)) * k; }; x.yaw += by(x.yaw); h.state.yaw = x.yaw; h.state.camYaw += by(h.state.camYaw); }
       if (r.count > 0) { this.status(this.w('s_countdown', { n: Math.ceil(r.count) })); return; }
-      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); if (h) h.mount.racing = true; if (h && h.mount.horse) { h.mount.horse.stamina = 100; h.mount.horse.spent = false; }          // (every horse starts fresh) this.objective(() => this.w('o_race'));
+      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); if (h) h.mount.racing = true; if (h && h.mount.horse) { h.mount.horse.stamina = 100; h.mount.horse.spent = false; } this.objective(() => this.w('o_race'));          // (every horse starts fresh)
       g.hud.setBlip('job:target', { pos: g.f0ToKm(r.marks[0]), kind: 'objective', radius: 12 });
       return;
     }

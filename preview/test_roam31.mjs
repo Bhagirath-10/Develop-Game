@@ -9,6 +9,7 @@
 //   pause    the pause list says that there is more above, too
 //   stone    the boundary stone is no box
 //   gift     a grateful person waits till a chance meeting is over (her gift came into the wrestler's prize)
+//   start    the race once begun: the goal is the post (not "Mount at the start line"), and a word how to ride
 //   towns    a far town's walls have their pictures on a phone at the size of the wall, not pulled out over it
 //   node preview/test_roam31.mjs     (after: npm run build)     Env: ROAM31_PARTS=words,race,...
 // Writes preview/out/roam31/report.json and pictures; exits with 1 on a failed check or a page error.
@@ -20,7 +21,7 @@ import { serve } from './serve.mjs';
 import { knownParts } from './part_names.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out', 'roam31'); fs.mkdirSync(OUT, { recursive: true });
-const ALL = ['words', 'race', 'saddle', 'car', 'fright', 'night', 'crier', 'pause', 'stone', 'gift', 'towns'];
+const ALL = ['words', 'race', 'saddle', 'car', 'fright', 'night', 'crier', 'pause', 'stone', 'gift', 'start', 'towns'];
 knownParts('ROAM31_PARTS', ALL);
 const PARTS = (process.env.ROAM31_PARTS || ALL.join(',')).split(','), SLOW = process.env.CI ? 3 : 1;
 const report = { started: new Date().toISOString(), checks: [], errors: [] }; let failed = false, passes = 0;
@@ -141,6 +142,14 @@ if (WEB.length) {
     const gone = await wait(() => { const g = window.__preview.game._game; return g.economy.stalls.every((s) => !g.npcs.get('econ_' + s.id)); }, null, 60000), a = await E(S); await E(() => { const h = window.__preview.hero._h; h.state.camYaw -= Math.PI; h.state.yaw -= Math.PI; }); await sleep(600); await shot('night');
     check('night: no keeper stands at a closed stall, a cloth lies over the goods', gone && a.every((s) => !s[1] && s[2]), a);
     await E(() => { const P = window.__preview; P.game.campaign().setHour(8); P.setHour(8); }); const back = await wait(() => { const g = window.__preview.game._game; return g.economy.stalls.every((s) => g.npcs.get('econ_' + s.id) && !(s.cover && s.cover.visible)); }, null, 60000); check('night: in the morning all four are back and the cloths are off', back, await E(S));
+  }
+  if (WEB.includes('start')) {
+    const r = await E(async () => {
+      const P = window.__preview, g = P.game._game, h = P.hero._h, J = P.game.jobs(), sl = (ms) => new Promise((q) => setTimeout(q, ms)), says = []; const toast = g.hud.toast.bind(g.hud); g.hud.toast = (t, s) => { says.push(t); return toast(t, s); };
+      P.game.campaign().setHour(10); P.setHour(10); if (g.heat) g.heat.level = 0; J.goTo('race'); await sl(3000); if (!h.mount.horse) await h.mount.spawnHorse(); if (!h.mount.riding) { h.mount.horse.pos.copy(h.state.pos).add({ x: 1.6, y: 0, z: 0 }); h.mount.horse.state = 'waiting'; h.mount.mount(); }
+      const end = Date.now() + 40000; while (!J.state().menu && Date.now() < end) { g.interact(); await sl(500); } const m = J.state().menu; if (!m) return { menu: null, offered: J.state().offered }; h.mount.horse.yaw += Math.PI * 0.9; h.state.camYaw = h.state.yaw = h.mount.horse.yaw; J.pick(m[0]); let o = null; while (Date.now() < end) { await sl(200); o = g.hud.render.objective; if (says.includes('Go!')) { await sl(400); o = g.hud.render.objective; break; } } const m0 = g.jobs.run ? g.jobs.run.marks[0] : null, me = g.heroF0(), w = (d) => Math.abs(Math.atan2(Math.sin(d), Math.cos(d))), to = m0 && Math.atan2(m0.x - me.x, m0.z - me.z); return { o, says, off: m0 ? [w(h.mount.horse.yaw - to), w(h.state.camYaw - to)].map((v) => Math.round(v * 100) / 100) : null };
+    });
+    await shot('start'); check('start: once they are off the goal is the post, he was told how to ride, and he looks that way', (r.off || [9]).every((v) => v < 0.35) && /round the post/.test(r.o || '') && (r.says || []).some((x) => /ease off/.test(x)), r); await E(() => { const J = window.__preview.game.jobs(); if (J.back) { J.back(); J.back(); } });
   }
   if (WEB.includes('towns')) {
     const r = await E(async () => {
