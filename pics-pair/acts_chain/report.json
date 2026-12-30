@@ -1,0 +1,299 @@
+{
+ "started": "2026-12-30T21:24:03.351Z",
+ "checks": [
+  {
+   "name": "the way through: titles, no card between, one card with the time, the medals and the earnings of all",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a fail, Retry and From start in each act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a skipped part leads on, into the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Quit in act 2 and 3: the map leads back to that act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the page gone at any moment: the save comes back there",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Later on both titles, a save, and back from the map",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the hero changed after Later",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that waits for a prep",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that cannot be read or breaks: free play",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the safety net finds the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "stages and acts that are gone from the files",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the chariot he came with",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "without it that fails: acts are not chained (as before)",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the pass card is not held back",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the start of an act is not kept",
+   "ok": true,
+   "detail": "From start in act 2 goes to t_road_a/yard"
+  },
+  {
+   "name": "without it that fails: the state is not in the save",
+   "ok": true,
+   "detail": "between: act 3 did not come (null, null)"
+  },
+  {
+   "name": "without it that fails: the time is not in the save",
+   "ok": true,
+   "detail": "stage:title: 12 s"
+  },
+  {
+   "name": "without it that fails: the earnings are not added up",
+   "ok": true,
+   "detail": "t_road_a/yard: earned 0"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "the key"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "without the key of act 1"
+  },
+  {
+   "name": "without it that fails: his things are not made the hero's own",
+   "ok": true,
+   "detail": "his money changed: 0"
+  },
+  {
+   "name": "without it that fails: the key of act 1 comes twice",
+   "ok": true,
+   "detail": "he has the key twice"
+  },
+  {
+   "name": "without it that fails: a stage that is gone does not start the mission",
+   "ok": true,
+   "detail": "null idle"
+  },
+  {
+   "name": "without it that fails: the map does not know what waits",
+   "ok": true,
+   "detail": "not told what comes first: "
+  },
+  {
+   "name": "without it that fails: no Later when it cannot begin",
+   "ok": true,
+   "detail": "it hangs"
+  },
+  {
+   "name": "without it that fails: no safety net",
+   "ok": true,
+   "detail": "between for ever"
+  },
+  {
+   "name": "without it that fails: a stage that is gone is not noticed",
+   "ok": true,
+   "detail": "the file from its start, then failed"
+  },
+  {
+   "name": "without it that fails: the chariot is left behind",
+   "ok": true,
+   "detail": "the chariot stayed 3526 m away"
+  },
+  {
+   "name": "the Journey: one row for the whole, its files under it",
+   "ok": true,
+   "detail": [
+    [
+     "big_test",
+     "open"
+    ],
+    [
+     "t_x",
+     "open"
+    ]
+   ]
+  },
+  {
+   "name": "the start card: the big name, its acts, its hook, all of its minutes; a later act says which",
+   "ok": true,
+   "detail": [
+    {
+     "title": "The Long Road",
+     "line": "Two short walks, then a third.",
+     "acts": "3 acts",
+     "min": 4,
+     "act": 1,
+     "of": 3
+    },
+    {
+     "title": "The Long Road",
+     "line": "अंक 3 / 3 · The Last Mile",
+     "acts": "",
+     "min": 2,
+     "act": 3,
+     "of": 3
+    }
+   ]
+  },
+  {
+   "name": "of two files for one act the better one counts; next takes one or a list",
+   "ok": true
+  },
+  {
+   "name": "old saves: 172 story missions, 1476 saves, each loads where it was (a stage that is gone: the mission's start)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the pair: he sits on a horse",
+   "ok": true
+  },
+  {
+   "name": "the pair: nothing stands over the title",
+   "ok": true
+  },
+  {
+   "name": "the pair: \"The Cut Rope\", act 2, in Hindi",
+   "ok": true,
+   "detail": "कटी रस्सी अंक 2 / 2 रंगभूमि का निर्माण बाद में"
+  },
+  {
+   "name": "the pair: he stands on his feet at the armoury, his horse near him, in the morning",
+   "ok": true,
+   "detail": {
+    "riding": false,
+    "far": 2,
+    "horse": 2,
+    "hour": 7,
+    "dark": false
+   }
+  },
+  {
+   "name": "the pair: one card, \"The Cut Rope\", with the medals of both files",
+   "ok": true,
+   "detail": {
+    "id": "ch01_raising_the_arena",
+    "ids": [
+     "ch01_teacher_in_the_river",
+     "ch01_raising_the_arena"
+    ],
+    "acts": "2 अंक · 8 से.",
+    "seconds": 8,
+    "title": "कटी रस्सी",
+    "got": 2,
+    "run": 2,
+    "max": 6,
+    "tier": "copper",
+    "medals": [
+     "new",
+     "no",
+     "no",
+     "no",
+     "new",
+     "no"
+    ],
+    "replay": false,
+    "canReplay": true,
+    "earned": [
+     [
+      "+3",
+      "निष्क"
+     ],
+     [
+      "+320",
+      "अनुभव"
+     ]
+    ],
+    "opened": [
+     "रेत के अखाड़े में कुश्ती",
+     "सूत: मंत्री का प्रातः स्नान",
+     "जुआरी का विलाप",
+     "दाई की दक्षिणा"
+    ],
+    "before": 0,
+    "after": 1.3,
+    "sideBefore": 0,
+    "sideAfter": 0,
+    "chapter": 1,
+    "chapterDone": true,
+    "next": "t_road_a",
+    "nextLine": "पहले कदम",
+    "closed": false,
+    "shown": true,
+    "text": "मिशन पूरा कटी रस्सी 2 अंक · 8 से. ताम्र एक मिनट में घड़ा पकड़िए नया घाट पर रुके रहिए नदी से दोनों को बचाइए हर काँटेदार झाड़ी भी उखाड़ो। रस्सी कसी रखिए नया रस्सी काटने वाले को पकड़िए +3 निष्क +320 अनुभव नक्शे पर नया रेत के अखाड़े में कुश्ती सूत: मंत्री का प्रातः स्नान जुआरी का विलाप +1 अध्याय 1 1 / 1 अध्याय पूरा · कहानी 1.3% फिर खेलें आगे",
+    "scroll": 0,
+    "below": 24.140625
+   }
+  },
+  {
+   "name": "the pair: its six medals and the buttons fit on the screen",
+   "ok": true,
+   "detail": {
+    "scroll": 0,
+    "below": 24.140625
+   }
+  },
+  {
+   "name": "the pair: nine medals (three acts) would fit as well",
+   "ok": false,
+   "detail": {
+    "n": 9,
+    "scroll": 22,
+    "below": -10.546875
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "6_cut_rope_start.png",
+  "8_cut_rope_begins.png",
+  "9_cut_rope_card.png",
+  "10_nine_medals.png"
+ ]
+}
