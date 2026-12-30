@@ -8,6 +8,10 @@
 name: Voices
 
 on:
+  # a push to a branch wip-voices-<name> only counts the lines (job plan): GitHub offers a workflow for starting by hand only when it
+  # is on the default branch or has run once
+  push:
+    branches: ["wip-voices-*"]
   workflow_dispatch:
     inputs:
       what:
@@ -62,7 +66,7 @@ jobs:
           curl -fsSL --retry 3 "$URL/made.json" -o lines/old.json || { echo '{}' > lines/old.json; echo "No recordings yet: all are made." | tee -a "$GITHUB_STEP_SUMMARY"; }
       - id: n
         env:
-          JOBS: ${{ inputs.jobs }}
+          JOBS: ${{ inputs.jobs || '20' }}
         run: python3 -c "import json,os; n=max(1,min(40,int(os.environ['JOBS']))); print('shards='+json.dumps([f'{i}/{n}' for i in range(n)]))" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
