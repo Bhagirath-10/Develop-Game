@@ -12,7 +12,7 @@ import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
 import { lanesFreed } from './land/street_lanes.js';
 import { SchoolDressing } from './school.js';
-import { addGroundDetail, setGroundOrigin, fbmTexture } from './render/terrain.js';
+import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { grain } from './render/phone.js';
 import { RQ, cutout } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
@@ -357,7 +357,7 @@ export async function loadTile(tile, base, opts) {
       // the ground, is also read a second time so its repeat does not show
       addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : /ground_town/.test(m.material.name) ? 'town' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m.material, (m.material.userData || {}).repeat_m || 5, grit);
+      grain(m.material);
       if (i > 0) { m.renderOrder = i - 20; m.material.depthWrite = false; }          // (blended before the waters, land/terrain.js: what lies under the water has it before itself)
     });
     sameBed(layers);
@@ -387,7 +387,6 @@ export async function loadTile(tile, base, opts) {
   return finishTile(group, ground, st, place, opts, bvh);
 }
 
-const grit = () => { const t = fbmTexture(256, [64, 20, 64, 64], 3, 4711); t.anisotropy = RQ.aniso; return t; };          // (phone.js grain: grains of 2 to 10 mm, clods of 3 cm)
 const FLAT_GROUND = /^(road|street|river|water|moat|yard|crop|sand)/;
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
 const WATERS = new Set(['river', 'water', 'moat']);
@@ -405,7 +404,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     if (tile.static_pbr && !['river', 'water', 'moat'].includes(name)) {
       const m = o.material;
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m, (m.userData || {}).repeat_m || 2.5, grit);
+      grain(m, { earth: FLAT_PBR.has(name) });
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
     if (WATERS.has(name)) softShore(o, (dx, dy) => !!opts.builtAt && opts.builtAt(tile.x + dx, tile.y + dy));
@@ -592,10 +591,12 @@ export class World {
     if (st) st.traverse((o) => { if (o.isMesh && !('cast0' in o.userData)) o.userData.cast0 = o.castShadow; set(o); });
   }
   // every frame (cheap: only when the camera moved 4 m): tiles, pieces and far trees past the view distance are hidden
-  cull(cam) {
-    const far = this.viewDist ?? Infinity;
-    if (this.cullAt && this.cullAt.distanceToSquared(cam) < 16) return;
-    this.cullAt = cam.clone();
+  // (wide: metres for the one wide picture of the opening instead of the tier's own.  From 150 m over the river nothing of the town
+  // was within a phone's 520 m: the walls of Hastinapura stood in an open sea, the coarse far land lies under the water sheet there)
+  cull(cam, wide = 0) {
+    const far = wide || (this.viewDist ?? Infinity);
+    if (this.cullAt && this.cullFar === far && this.cullAt.distanceToSquared(cam) < 16) return;
+    this.cullAt = cam.clone(); this.cullFar = far;
     const d2 = (x, z, b) => { const dx = Math.max(b[0] - x, 0, x - b[1]), dz = Math.max(b[2] - z, 0, z - b[3]); return dx * dx + dz * dz; };
     const F2 = far * far;
     if (this.far) this.far.update(cam, far, (x, y) => this.toLocal(x, y), (id) => this.tiles.has(id));

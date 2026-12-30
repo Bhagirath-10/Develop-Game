@@ -83,7 +83,7 @@
         },
         {
           "id": "pull_thorns", "type": "collect", "optional": true,
-          "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull the thorn bushes (4)", "hi": "वैकल्पिक: काँटेदार झाड़ियाँ उखाड़िए (4)" },
+          "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull the thorn bushes (4)", "hi": "चाहो तो: काँटेदार झाड़ियाँ उखाड़िए (4)" },
           "target": "obj_thorn_bushes", "count": 4
         }
       ],
@@ -109,7 +109,7 @@
           "id": "hold_cord", "type": "follow",
           "hud": { "key": "m.ch01a.o.cord", "en": "Hold the cord. Follow Drona.", "hi": "रस्सी पकड़िए। द्रोण के पीछे चलिए।" },
           "target": "npc_drona", "location": "loc_arena_boundary", "radius_m": 6,
-          "params": { "keep_between_m": [8, 14], "settle_s": 20, "slack_counter": "slack" }
+          "params": { "keep_between_m": [8, 14], "settle_s": 20, "slack_counter": "slack", "item": "item_measuring_cord" }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_measuring_cord" } ],
@@ -243,7 +243,7 @@
         { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" }
       ],
       "objectives": [
-        { "id": "answer_retainer", "type": "choose", "target": "npc_x_kaurava_retainer", "hud": {"key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।"}, "location": "loc_arena_stands", "params": {"conversation": "c_seats"} }
+        { "id": "answer_retainer", "type": "choose", "target": "npc_x_kaurava_retainer", "hud": {"key": "m.ch01a.o.seats", "en": "Answer Duryodhana's servant.", "hi": "दुर्योधन के सेवक को उत्तर दो।"}, "location": "loc_arena_stands", "params": {"conversation": "c_seats"} }
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch01_arena.fetched_vidura", "equals": true }, "goto": "fetch_vidura" },

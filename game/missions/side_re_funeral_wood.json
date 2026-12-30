@@ -108,8 +108,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_funeral_wood.o.son",
-            "en": "Go to the young man by the half-built pyre.",
-            "hi": "आधी बनी चिता के पास खड़े युवक के पास जाओ।"
+            "en": "Talk to the young man by the wood.",
+            "hi": "लकड़ी के पास खड़े युवक से बात करो।"
           },
           "target": "npc_x_mourning_son",
           "radius_m": 3
@@ -144,8 +144,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_re_funeral_wood.o.take",
-            "en": "Take three bundles of wood from the stack by the road.",
-            "hi": "सड़क के पास के ढेर से लकड़ी के तीन गट्ठर लो।"
+            "en": "Take three bundles of wood by the road.",
+            "hi": "रास्ते के पास से लकड़ी के तीन गट्ठर लो।"
           },
           "target": "obj_pyre_wood",
           "count": 3,
@@ -157,8 +157,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.side_re_funeral_wood.o.bring",
-            "en": "Bring them to the pyre.",
-            "hi": "उन्हें चिता तक लाओ।"
+            "en": "Bring the wood to the young man.",
+            "hi": "लकड़ी युवक तक लाओ।"
           },
           "target": "obj_pyre_wood",
           "location": "loc_hastina_shmashana",
@@ -248,8 +248,8 @@
           },
           "hud": {
             "key": "m.side_re_funeral_wood.o.beat_tough",
-            "en": "Put his man down. Not near the pyre.",
-            "hi": "उसके आदमी को गिराओ। चिता के पास नहीं।"
+            "en": "Fight his man, away from the dead.",
+            "hi": "उसके आदमी से लड़ो, मृतक से दूर।"
           }
         }
       ],

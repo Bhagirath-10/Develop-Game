@@ -178,8 +178,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch09_gates_of_the_rajasuya.o.meet_ekalavya",
-            "en": "Nishadas at the kings' gate. See what the matter is.",
-            "hi": "राजाओं के द्वार पर निषाद हैं। देखो क्या बात है।"
+            "en": "Talk to the Nishadas at the kings' gate.",
+            "hi": "राजाओं के द्वार पर निषादों से बात करो।"
           },
           "target": "npc_ekalavya",
           "location": "loc_rajasuya_gate",

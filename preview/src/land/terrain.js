@@ -12,6 +12,7 @@ import { DOMAIN, WATER_Y } from './spec.js';
 import { buildChunk, buildTrees, chunkIndex, gridHeight, paintLand } from './build.js';
 import { GROUND_U, addGroundDetail } from '../render/terrain.js';
 import { photoTexture } from '../materials.js';
+import { grain } from '../render/phone.js';
 import { span } from '../render/perf.js';
 import { onLook } from '../render/in_view.js';
 
@@ -74,8 +75,8 @@ function landMaterial(far = false) {
     sh.uniforms.landPhoto = { value: sand };
     sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y; }');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\n#ifdef GRAIN_OWN\nvarying vec2 vGrit;\n#endif\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y;\n#ifdef GRAIN_OWN\nvGrit = position.xz / 1.1;\n#endif\n}');
     if (far) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', THREE.ShaderChunk.opaque_fragment).replace('outgoingLight = phHazeApply( outgoingLight, vFogDir );',
       `if ( vLandH < 230.0 ) discard;
       outgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), clamp( 0.9 - 0.5 * smoothstep( 250.0, 3000.0, vLandH ), 0.0, 1.0 ) );`);
@@ -134,6 +135,7 @@ function landMaterial(far = false) {
   };
   m.customProgramCacheKey = () => (far ? 'land-ground-far' : 'land-ground');
   addGroundDetail(m, { layer: 'base' });
+  if (!far) grain(m, { own: true });          // (sand, crumbs and small stones, as in the built tiles)
   m.name = 'land_ground';
   return m;
 }

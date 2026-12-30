@@ -196,8 +196,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.escort",
-            "en": "Guard the carts of the sons of Pandu on the road.",
-            "hi": "पांडु के पुत्रों की गाड़ियों की राह में रक्षा करो।"
+            "en": "Guard the Pandavas' carts on the road.",
+            "hi": "रास्ते में पांडवों की गाड़ियों की रक्षा करो।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_varanavata_road",
@@ -295,8 +295,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.through_crowd",
-            "en": "The town pours out to greet them. Bring the carts to the house.",
-            "hi": "नगर स्वागत को उमड़ा है। गाड़ियाँ घर तक लाओ।"
+            "en": "Bring the carts through the town to the house.",
+            "hi": "गाड़ियाँ नगर से होकर घर तक लाओ।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_lac_house",
@@ -377,8 +377,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.answer",
-            "en": "Purochana has an offer for the guard with the honest face.",
-            "hi": "पुरोचन के पास ईमानदार चेहरे वाले रक्षक के लिए एक प्रस्ताव है।"
+            "en": "Hear Purochana's offer. Choose your answer.",
+            "hi": "पुरोचन की बात सुनो। उत्तर चुनो।"
           },
           "params": {
             "conversation": "c_purochana"
