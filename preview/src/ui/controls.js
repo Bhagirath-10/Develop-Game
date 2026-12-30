@@ -71,7 +71,7 @@ body.ui-on #hero-ui { visibility: hidden; }
 body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc-bars, body:has(#game-ui.cine) #hero-ui .hc-prompt, body:has(#game-ui.cine) #hero-ui .hc-status { visibility: hidden; }
 #hero-ui svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* the bars: under the radar, one thin row split like GTA's (prana | bala | dhyana), the horse's own row under it */
-.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--hm-r, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
+.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--rm-r, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
 .hc-bar { height: calc(5px * var(--hud, 1)); border-radius: 3px; background: rgba(0,0,0,0.55); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
 .hc-bar.prana { flex: 2 1 0; } .hc-bar.bala, .hc-bar.dhyana { flex: 1 1 0; } .hc-bar.horse { flex: 1 1 100%; }
 .hc-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); border-radius: 3px; transition: width 0.15s; }
@@ -266,7 +266,7 @@ export class Controls {
     const set = (k, v) => de.style.setProperty(k, v);
     set('--hud-m', M + 'px'); set('--hm-l', ML + 'px'); set('--hm-r', MR + 'px'); set('--hm-t', MT + 'px'); set('--hm-b', MB + 'px');
     set('--sa-b', sa.b + 'px'); set('--sa-r', sa.r + 'px'); set('--sa-l', sa.l + 'px');
-    set('--radar', R + 'px'); set('--bars-t', barsT + 'px');
+    set('--radar', R + 'px'); set('--rm-r', G.RR + 'px'); set('--rm-t', G.RT + 'px'); set('--bars-t', barsT + 'px');
     set('--rcol-b', rcolB + 'px');
     set('--row-h', rowH + 'px'); set('--st-l', stL + 'px');
     set('--top-t', topT + 'px'); set('--top-side', side + 'px');

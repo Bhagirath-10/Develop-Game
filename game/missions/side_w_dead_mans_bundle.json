@@ -167,8 +167,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_dead_mans_bundle.o.to_well",
-            "en": "First bundle: the lane well.",
-            "hi": "पहली पोटली: गली का कुआँ।"
+            "en": "Take the first bundle to the lane well.",
+            "hi": "पहली गठरी गली के कुएँ तक ले जाओ।"
           },
           "location": "loc_lodging_lane_well",
           "radius_m": 8,
@@ -490,8 +490,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_dead_mans_bundle.o.to_suta",
-            "en": "Next bundle: the suta quarter.",
-            "hi": "अगली पोटली: सूतों का मोहल्ला।"
+            "en": "Take the next bundle to the drivers' houses.",
+            "hi": "अगली गठरी सारथियों के मुहल्ले तक ले जाओ।"
           },
           "location": "loc_suta_quarter",
           "radius_m": 8,
@@ -613,8 +613,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_dead_mans_bundle.o.steps",
-            "en": "Last bundle: no name. The river steps.",
-            "hi": "आख़िरी पोटली: बिना नाम। नदी के घाट।"
+            "en": "Take the last bundle to the river steps.",
+            "hi": "आख़िरी गठरी नदी के घाट तक ले जाओ।"
           },
           "location": "loc_hastina_steps",
           "radius_m": 8,

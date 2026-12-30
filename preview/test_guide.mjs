@@ -43,7 +43,7 @@ function measure() {
   const W = innerWidth, H = innerHeight;
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.g-clue, .hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.g-clue, .hm-strip, .g-objective, .g-next, .gg-how, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -72,11 +72,11 @@ function measure() {
   const off = boxes.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > W + 0.5 || b.b > H + 0.5).map((b) => `${b.n} [${b.l},${b.t},${b.r},${b.b}]`);
   return { W, H, boxes: boxes.map(({ el, ...b }) => b), hits, off };
 }
-// ---- in the page: the radar's pixels of the gold GPS line's colour (#f2c14e)
+// ---- in the page: the radar's pixels of the gold GPS line's colour (#ffbf2e, radar_draw.js)
 function goldPixels() {
   const cv = document.getElementById('minimap'); if (!cv) return -1;
   const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
-  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 242) < 7 && Math.abs(d[i + 1] - 193) < 7 && Math.abs(d[i + 2] - 78) < 7) n++;
+  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 255) < 7 && Math.abs(d[i + 1] - 191) < 7 && Math.abs(d[i + 2] - 46) < 7) n++;
   return n;
 }
 

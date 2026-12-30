@@ -246,8 +246,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.answer_ashu",
-            "en": "Ashu offers a trade at the relay.",
-            "hi": "पड़ाव पर आशु एक सौदा रखता है।"
+            "en": "Answer Ashu at the relay.",
+            "hi": "पड़ाव पर आशु को उत्तर दो।"
           },
           "params": {
             "conversation": "c_trade"
@@ -340,8 +340,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.recite",
-            "en": "Say the message to the herald",
-            "hi": "घोषक को संदेश सुनाइए"
+            "en": "Say the message to the king's man",
+            "hi": "राजा के आदमी को संदेश सुनाओ"
           },
           "target": "npc_s_herald",
           "minigame": "recite_message",

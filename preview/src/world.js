@@ -592,10 +592,12 @@ export class World {
     if (st) st.traverse((o) => { if (o.isMesh && !('cast0' in o.userData)) o.userData.cast0 = o.castShadow; set(o); });
   }
   // every frame (cheap: only when the camera moved 4 m): tiles, pieces and far trees past the view distance are hidden
-  cull(cam) {
-    const far = this.viewDist ?? Infinity;
-    if (this.cullAt && this.cullAt.distanceToSquared(cam) < 16) return;
-    this.cullAt = cam.clone();
+  // (wide: metres for the one wide picture of the opening instead of the tier's own.  From 150 m over the river nothing of the town
+  // was within a phone's 520 m: the walls of Hastinapura stood in an open sea, the coarse far land lies under the water sheet there)
+  cull(cam, wide = 0) {
+    const far = wide || (this.viewDist ?? Infinity);
+    if (this.cullAt && this.cullFar === far && this.cullAt.distanceToSquared(cam) < 16) return;
+    this.cullAt = cam.clone(); this.cullFar = far;
     const d2 = (x, z, b) => { const dx = Math.max(b[0] - x, 0, x - b[1]), dz = Math.max(b[2] - z, 0, z - b[3]); return dx * dx + dz * dz; };
     const F2 = far * far;
     if (this.far) this.far.update(cam, far, (x, y) => this.toLocal(x, y), (id) => this.tiles.has(id));
