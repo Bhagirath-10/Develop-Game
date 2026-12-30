@@ -83,6 +83,9 @@ try {
     check('start: which mission, which chapter, how far', !!c && c.title === 'The School of Arms' && /^Chapter 1 of 18 · Step 1 of [4-9]$/.test(c.head), c);
     check('start: what, where, how, and the map', !!c && /^Carry the bows/.test(c.do) && /\d\sm · /.test(c.where) && c.how.length > 8 && c.map, c); await fit('start');
     await tap('#goal-card'); await frames(3); check('start: a tap shuts it', !(await card()));
+    // a mission with a long story line: the card still ends above the buttons
+    const low = await E(() => { const d = window.__preview.game._game.runner.ctx.def, was = d.summary; d.summary = { en: 'Someone broke your axle pin. Take it back, then win the chariot race.', hi: 'x' }; window.__preview.goal.open('start'); const c = document.getElementById('goal-card'), o = { bottom: c.getBoundingClientRect().bottom, h: innerHeight, why: c.querySelector('.why').textContent }; d.summary = was; window.__preview.goal.close(); return o; });
+    check('start: with a long story line the card stays above the buttons', low.bottom <= low.h * 0.5 + 1 && low.why.length < 40, low);
     const o = await lit('.g-objective'); check('goal: the mission and the step stand over the goal', !!o && /^The School of Arms · Step 1 of \d/.test(o.head) && /^Carry the bows/.test(o.text), o);
     const how = await until('the way of doing it', () => lit('.gg-how.on'), 8000); check('goal: one line says how', !!how && how.text.length > 8, how || (await S())); await shot('5_goal'); await fit('goal'); await target('goal');
     s = await S(); check('goal: an arrow with the metres', !!s.pin && s.tell.at.m > 5, s); await turnAway(); await frames(4); s = await S(); check('goal: behind him the arrow points back, inside the screen', !!s.pin && !s.pin.seen && Math.abs(s.pin.rot) > 2.3 && s.pin.y < 340, s.pin); await shot('6_behind');
