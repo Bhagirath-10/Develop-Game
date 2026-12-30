@@ -13,7 +13,6 @@ const read = (k) => { if (!known.has(k)) known.set(k, new RegExp(`['"]${k}['"]|\
 const CARRY = /^(carry|carried|lift|bear)(_|$)|_on_back$|_shoulder$/, LEFT = {
   'ch04_prep_digging_tools/carry/carry_out/noise_meter': 'he walks past nobody who listens; the words ask him to walk, nothing is lost by a run',
   'ch07_timber_for_the_hall/the_mace/carry_mace/rhythm': 'the step is counted by misstep_counter',
-  'ch10_the_jackal_in_the_fire_house/fresh_wrap/give_wrap/deadline_flag': 'nothing sets the flag, so he can never be too late',
   'ch12_prep_chariot_wheels/supplies/pins/collect_item': 'the goal stands at the smith\'s own place',
   'ch12_prep_chariot_wheels/supplies/oil/collect_item': 'the goal stands at the shop\'s own place',
   'ch12_prep_chariot_wheels/supplies/oil/pay_krishnala': 'the oil costs him nothing',

@@ -71,8 +71,14 @@ namespace Rathayuga.Missions
             return true;
         }
 
+        // params.until_objective: it lasts as long as that goal ("Keep the horses fresh", while he drives);
+        // params.lost_if_flag: the flag that says he did not: it is lost then.
         private void Check()
         {
+            string lost = Def.P("lost_if_flag");
+            if (lost != null && FlagValues.IsTruthy(Ctx.GetFlag(lost))) { Fail(); return; }
+            string with = Def.P("until_objective");
+            if (with != null && !Ctx.DoneObjectives.Contains(with)) return;
             double need = DurationS;
             if (need > 0 && _counted < need) return;
             string timer = Def.P("until_timer");

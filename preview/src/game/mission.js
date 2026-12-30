@@ -696,7 +696,11 @@ class Wait extends Objective {
     if (this.post.inside(dt) && (!this.work || this.working)) this.counted += dt;
     this.dayGoesBy(dt); this.check();
   }
+  // params.until_objective: it lasts as long as that goal ("Keep the horses fresh", while he drives); params.lost_if_flag: the flag that
+  // says he did not (set before: nothing to keep any more), it is lost then.  They were ticked off as the drive began
   check() {
+    const lf = P(this.def, 'lost_if_flag'); if (lf && isTruthy(this.ctx.getFlag(lf))) { this.fail(); return; }
+    const uo = P(this.def, 'until_objective'); if (uo && !this.ctx.doneObjectives.has(uo)) return;
     const need = this.durationS;
     if (need > 0 && this.counted < need) return;
     const t = P(this.def, 'until_timer'); if (t && !this.ctx.timerExpired(t)) return;
