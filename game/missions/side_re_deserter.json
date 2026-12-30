@@ -103,8 +103,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_deserter.o.bin",
-            "en": "Something moved in the grain bin of the potter's house.",
-            "hi": "कुम्हार के घर की अनाज-कोठी में कुछ हिला।"
+            "en": "Go and look in the potter's grain bin.",
+            "hi": "जाकर कुम्हार की अनाज की कोठी देखो।"
           },
           "location": "loc_kshetra_grain_bin",
           "radius_m": 3
@@ -201,8 +201,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_deserter.o.lead",
-            "en": "Lead him past the pickets to the path along the Hiranvati.",
-            "hi": "उसे चौकियों से बचाते हुए हिरण्वती के किनारे वाले रास्ते तक ले चलो।"
+            "en": "Lead him past the guards to the river path.",
+            "hi": "उसे पहरेदारों से बचाकर नदी के रास्ते तक ले जाओ।"
           },
           "target": "npc_x_young_deserter",
           "location": "loc_kshetra_river_path",
@@ -218,8 +218,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_re_deserter.o.unseen",
-            "en": "Do not let the pickets see you.",
-            "hi": "चौकीदार तुम्हें न देखें।"
+            "en": "Stay unseen by the guards.",
+            "hi": "पहरेदारों से छिपे रहो।"
           },
           "location": "loc_kshetra_river_path",
           "radius_m": 10,

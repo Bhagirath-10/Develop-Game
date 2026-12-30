@@ -190,8 +190,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.pursuers",
-            "en": "The army breaks. Turn back the horsemen riding down the runners (6).",
-            "hi": "सेना टूटती है। भागते लोगों को रौंदते घुड़सवारों को लौटाओ (6)।"
+            "en": "Stop the riders who chase your men (6).",
+            "hi": "तुम्हारे सैनिकों का पीछा करते सवारों को रोको (6)।"
           },
           "target": "npc_s_cavalry",
           "count": 6
@@ -201,8 +201,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.rout",
-            "en": "The army breaks. Get your patti off the field alive.",
-            "hi": "सेना टूटती है। अपनी पत्ति को जीवित मैदान से निकालो।"
+            "en": "Lead your men off the field alive.",
+            "hi": "अपने सैनिकों को मैदान से जीवित निकालो।"
           },
           "params": {
             "until_objective": "pursuers",
@@ -214,8 +214,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.drag",
-            "en": "Optional: lead a wounded man to the mark before the last rider falls.",
-            "hi": "वैकल्पिक: आख़िरी सवार के गिरने से पहले एक घायल को निशान तक ले जाओ।"
+            "en": "Optional: lead a wounded man to safety.",
+            "hi": "चाहो तो: एक घायल को सुरक्षित जगह ले जाओ।"
           },
           "target": "npc_s_padati",
           "location": "loc_water_row_near",
@@ -427,8 +427,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.watch_bank",
-            "en": "Keep watch on the bank while they speak to the water.",
-            "hi": "जब वे जल से बात करें, किनारे पर पहरा दो।"
+            "en": "Stand guard on the lake's bank.",
+            "hi": "सरोवर के किनारे पहरा दो।"
           },
           "location": "loc_dvaipayana_lake",
           "radius_m": 30,
@@ -503,8 +503,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.catch_them",
-            "en": "If you chose to: run the hunters down (no killing if you meant to bind them).",
-            "hi": "यदि तुमने चुना: शिकारियों को पकड़ो (यदि बाँधना चुना तो मारना नहीं)।"
+            "en": "Catch the hunters if you chose that.",
+            "hi": "यदि तुमने यही चुना था, तो शिकारियों को पकड़ो।"
           },
           "target": "npc_s_hunter",
           "count": 2,
@@ -586,8 +586,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.reeds_hide",
-            "en": "The Pandavas are coming. Hide in the reeds with your men.",
-            "hi": "पांडव आ रहे हैं। अपने आदमियों के साथ सरकंडों में छिप जाओ।"
+            "en": "Hide in the reeds with your men.",
+            "hi": "अपने सैनिकों के साथ सरकंडों में छिपो।"
           },
           "location": "loc_dvaipayana_reeds",
           "radius_m": 20,
@@ -631,8 +631,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.crowd",
-            "en": "Take off your armour and follow the crowd to Samantapanchaka as a camp follower.",
-            "hi": "अपना कवच उतारो और एक शिविर-अनुयायी के रूप में भीड़ के पीछे समंतपंचक तक जाओ।"
+            "en": "Follow the crowd. Do not look like a soldier.",
+            "hi": "भीड़ के पीछे चलो। सैनिक न लगो।"
           },
           "target": "npc_s_camp_follower",
           "location": "loc_samantapanchaka",
@@ -743,8 +743,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.return",
-            "en": "Night. The Pandavas have gone. Go back to the fallen king.",
-            "hi": "रात। पांडव चले गए। गिरे हुए राजा के पास लौटो।"
+            "en": "Go back to the fallen king.",
+            "hi": "गिरे हुए राजा के पास लौटो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 10
@@ -754,8 +754,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.pickets",
-            "en": "Keep watch for Pandava pickets while the three come back to the king on Bhanu's chariot.",
-            "hi": "जब तीनों भानु के रथ पर राजा के पास लौटें, पांडव चौकियों पर नज़र रखो।"
+            "en": "Stand guard. Look out for Pandava soldiers.",
+            "hi": "पहरा दो। पांडव सैनिकों पर नज़र रखो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 60,
