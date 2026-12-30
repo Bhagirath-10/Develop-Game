@@ -1031,6 +1031,7 @@ function tileNeeded(t, x, y) {
   const v = looks.T.phone ? looks.T.viewDist : 0;
   return !v || tileKm(t, x, y) < (v + 150) / 1000;
 }
+const WIDE_M = 2600;          // how far a phone draws in the high overview and in the opening's wide look at the city
 const loading = new Set(), failedTiles = new Set();       // (one that failed is asked for again after 20 s)
 // a town that is ready while a scene plays is not put under the feet of those who speak: its ground lies up to three metres higher than the
 // far land they stand on, and the camera saw earth till the end (Karna made king of Anga, on a phone still downloading).  It waits for the
@@ -1192,9 +1193,10 @@ function frame(now) {
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   world.lookProps(camera, looks.T.phone, state.view === 'overview' ? camera.position : state.pos, crowd.scene);
-  world.cull(camera.position); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
+  const wide = looks.overview && looks.T.phone ? WIDE_M : 0;
+  world.cull(camera.position, wide); crowd.again = townHidden.update(world, camera, crowd.scene && !!looks.T.phone, crowd.heavy); crowd.wait = townHidden.asks;          // (what stands behind the walls in a heavy scene)
   if (ground && ground.s && !ground.s.off) { const R = crowd.scene && looks.T.phone && roofNow(); ground.group.visible = !(R && R.on && Math.hypot(R.x - camera.position.x, R.z - camera.position.z) < 15); }          // (a scene in a hall: no tufts and stones for four draws, the few seen through the door are dots)
-  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, looks.T.viewDist);
+  if (land) land.update(frozen ? 0 : dt, state.view === 'overview' || (game && game.sys && game.sys.view.on && game.camOverride) ? camera.position : state.pos, camera, wide || looks.T.viewDist);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.dark = isBlack; ground.busy = inFight;          // (the picture of the worn ground is not made while foes are at hand)
