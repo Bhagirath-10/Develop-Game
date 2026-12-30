@@ -421,6 +421,8 @@ function injectCss() {
     .g-screen .pfc.many .pfc-stars { grid-column: 1 / -1; grid-row: 5; max-width: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; margin: 4px 0 0; }
     .pfc.many .pfc-earn { grid-row: 6; align-self: center; } .pfc.many .btns { grid-column: 2; grid-row: 6; margin-top: 8px; } .pfc.many:not(:has(.pfc-earn)) .btns { grid-column: 1 / -1; }
     .pfc.many .g-btn { min-width: 0; flex: 1; }
+    /* seven to nine medals (three acts): two lines of what is new on the map; and if it is still too long, the buttons stay in sight */
+    .pfc.many:has(.pfc-stars li:nth-child(7)) .pfc-new :is(span:nth-of-type(n+3), em) { display: none; } .pfc.many .btns { position: sticky; bottom: -2px; z-index: 1; }
   }
   `;
   document.head.appendChild(s);
