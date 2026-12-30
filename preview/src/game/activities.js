@@ -290,8 +290,9 @@ export class Activities {
   // the prompt: the offer; '' hides the mission's talk prompt over the opponent of a bout or the dasyu; null: none of ours
   promptText() {
     if (this.run && (this.run.kind === 'malla' || (this.run.kind === 'bounty' && this.run.stage === 'fight'))) return '';
-    if (this.menu || this.run || !this.wantsInteract()) return null;
-    return `${this.w(this.offered === 'courier' ? 'take' : 'wager')}: ${this.w(this.offered)}`;
+    if (this.menu) return this.w('leave');          // (the round button closes the board: it said Talk)
+    if (this.run || !this.wantsInteract()) return null;
+    return `${this.w(this.offered === 'courier' ? 'take' : 'join')}: ${this.w(this.offered)}`;
   }
   interact() {
     if (this.menu) { this.closeMenu(); return true; }
@@ -310,7 +311,7 @@ export class Activities {
     }
     list.push({ id: 'leave', label: this.w('leave') });
     this.menu = { kind, list };
-    g.hud.choices(list, (id) => this.pick(id));
+    g.hud.choices(list, (id) => this.pick(id), { q: `${this.w(kind)}: ${this.w('q_' + kind)}` });          // ("No bet · +2 nishka" alone did not say for what)
     const n = this.people.get(kind); if (n) n.lookUntil = performance.now() + 4000;
   }
   closeMenu() { if (!this.menu) return; this.menu = null; if (!this.g.choice) this.g.hud.choices(null); }

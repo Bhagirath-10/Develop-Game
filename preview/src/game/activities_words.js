@@ -9,6 +9,8 @@ export const JW = {
     n_palagala: 'Palagala, the runner', n_malla: 'Wrestler', n_archer: 'Range archer', n_rider: 'Suta rider', n_dasyu: 'Vrika the bandit',
     // prompt and wager board
     take: 'Accept', wager: 'Bet', no_wager: 'No bet', wager_n: 'Bet {n} nishka', not_enough: '(not enough)',
+    // the question over the bets: what the work is, and what to do in it
+    join: 'Take part', q_malla: 'Throw the wrestler. Fists only', q_archery: 'Five arrows. Beat the archer', q_race: 'Ride round the post. Be back first', q_courier: 'Bring a message to its place in time', q_bounty: 'Beat Vrika. Alive pays more',
     take_message: 'Take message', leave: 'Leave', busy_mission: 'Not now: story first',
     get_off_horse: 'Get off your horse', on_horse_needed: 'Bring your horse',
     // objectives and status
@@ -37,6 +39,7 @@ export const JW = {
     courier_short: 'दूत', malla_short: 'कुश्ती', archery_short: 'धनुष', race_short: 'घुड़दौड़', bounty_short: 'पुरस्कार',
     n_palagala: 'पालागल, दूत', n_malla: 'पहलवान', n_archer: 'धनुर्धर', n_rider: 'सूत सवार', n_dasyu: 'दस्यु वृक',
     take: 'स्वीकारें', wager: 'दाँव', no_wager: 'बिना दाँव', wager_n: '{n} निष्क दाँव', not_enough: '(पर्याप्त नहीं)',
+    join: 'भाग लें', q_malla: 'पहलवान को पछाड़ें। केवल मुक्के', q_archery: 'पाँच बाण। धनुर्धर को हराएँ', q_race: 'खंभा घूमकर पहले लौटें', q_courier: 'संदेश समय पर पहुँचाएँ', q_bounty: 'वृक को हराएँ। जीवित पकड़ें तो अधिक',
     take_message: 'संदेश लें', leave: 'जाएँ', busy_mission: 'अभी नहीं: पहले कथा',
     get_off_horse: 'घोड़े से उतरें', on_horse_needed: 'घोड़ा लाएँ',
     o_courier: 'संदेश {place} तक पहुँचाएँ',

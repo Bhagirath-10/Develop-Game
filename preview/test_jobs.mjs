@@ -90,6 +90,7 @@ try {
   s = await until('wrestling offered', (x) => x.offered === 'malla');
   await key('KeyE');
   s = await until('wager board', (x) => x.menu && x.menu.includes('go:2'));
+  { const q = await E(() => document.querySelector('#game-ui .g-choices .g-asked')?.textContent || ''); check('the board says what the work is, over the bets', /^Wrestling bout: \S+/.test(q), q); }
   const m1 = await money();
   await key('Digit2');
   s = await until('bout started', (x) => x.run && x.run.kind === 'malla');
