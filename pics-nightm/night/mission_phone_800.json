@@ -1,0 +1,155 @@
+{
+ "q": "phone",
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "mission ch12_the_night_watch: torches close together do not make the hall white",
+   "ok": false,
+   "detail": {
+    "mean": 95.2,
+    "dark": 0.003,
+    "hot": 0.0386,
+    "rgb": [
+     138.2,
+     85.2,
+     67.7
+    ],
+    "hero": 88.4,
+    "heroSpread": 40.2,
+    "beside": 116.7,
+    "ground": 133.7
+   }
+  },
+  {
+   "name": "mission ch12_the_night_watch: its own clock says night and the night is shown",
+   "ok": true,
+   "detail": {
+    "hour": 3,
+    "state": "stage",
+    "light": "night",
+    "stage": "cremation_ground",
+    "now": "night"
+   }
+  },
+  {
+   "name": "mission ch12_the_night_watch: the dark of the moon: no moon",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "mission ch12_the_night_watch: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 48.1,
+    "dark": 0.005,
+    "hot": 0.0023,
+    "rgb": [
+     33.3,
+     50.4,
+     68.7
+    ],
+    "hero": 33.9,
+    "heroSpread": 21.2,
+    "beside": 46.8,
+    "ground": 104.7
+   }
+  },
+  {
+   "name": "mission ch12_the_night_watch: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    33.3,
+    50.4,
+    68.7
+   ]
+  },
+  {
+   "name": "mission ch12_the_night_watch: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 104.7
+  },
+  {
+   "name": "mission ch12_the_night_watch: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 33.9,
+    "spread": 21.2,
+    "beside": 46.8
+   }
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "mission_ch12_the_night_watch_hall": {
+   "mean": 95.2,
+   "dark": 0.003,
+   "hot": 0.0386,
+   "rgb": [
+    138.2,
+    85.2,
+    67.7
+   ],
+   "hero": 88.4,
+   "heroSpread": 40.2,
+   "beside": 116.7,
+   "ground": 133.7,
+   "light": {
+    "name": "night",
+    "hour": 1,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 50,
+     "live": 19,
+     "ms": 0.131,
+     "todo": false
+    }
+   }
+  },
+  "mission_ch12_the_night_watch": {
+   "mean": 48.1,
+   "dark": 0.005,
+   "hot": 0.0023,
+   "rgb": [
+    33.3,
+    50.4,
+    68.7
+   ],
+   "hero": 33.9,
+   "heroSpread": 21.2,
+   "beside": 46.8,
+   "ground": 104.7,
+   "light": {
+    "name": "night",
+    "hour": 3,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 1,
+     "live": 1,
+     "ms": 0.026,
+     "todo": false
+    }
+   }
+  }
+ }
+}
