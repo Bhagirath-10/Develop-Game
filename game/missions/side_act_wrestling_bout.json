@@ -136,8 +136,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_wrestling_bout.o.win1",
-            "en": "Bout one: Kunda, a herdsman's son. Two throws to win.",
-            "hi": "पहली कुश्ती: कुंड, एक ग्वाले का बेटा। जीतने के लिए दो पटखनी।"
+            "en": "Wrestle Kunda. Win two throws.",
+            "hi": "कुंड से कुश्ती लड़ो। दो बार पटको।"
           },
           "target": "npc_s_malla",
           "minigame": "wrestling",
@@ -221,8 +221,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_wrestling_bout.o.win2",
-            "en": "Bout two: Shila, a stone-cutter with arms like logs.",
-            "hi": "दूसरी कुश्ती: शिल, लट्ठों जैसी बाँहों वाला पत्थर-काटने वाला।"
+            "en": "Wrestle Shila, the stone-cutter.",
+            "hi": "पत्थर काटने वाले शिल से कुश्ती लड़ो।"
           },
           "target": "npc_s_malla",
           "minigame": "wrestling",
@@ -310,8 +310,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_act_wrestling_bout.o.win3",
-            "en": "Bout three: the arena's champion, Mahakaya.",
-            "hi": "तीसरी कुश्ती: रंगभूमि का विजेता, महाकाय।"
+            "en": "Wrestle Mahakaya, the champion.",
+            "hi": "विजेता महाकाय से कुश्ती लड़ो।"
           },
           "target": "npc_s_malla",
           "minigame": "wrestling",
@@ -387,8 +387,8 @@
           "count": 2,
           "hud": {
             "key": "m.side_act_wrestling_bout.o.beat_toughs",
-            "en": "Mahakaya's backers wait in the tunnel. Fists only.",
-            "hi": "महाकाय के आदमी सुरंग में खड़े हैं। केवल मुक्के।"
+            "en": "Beat Mahakaya's friends. Fists only.",
+            "hi": "महाकाय के साथियों को हराओ। सिर्फ़ मुक्के।"
           },
           "params": {
             "nonlethal": true,
