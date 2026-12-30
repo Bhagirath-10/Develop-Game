@@ -100,7 +100,7 @@ export const S = {
     s_master: 'आवाज़', s_music: 'संगीत की आवाज़', s_sfx: 'प्रभावों की आवाज़', s_difficulty: 'कठिनाई', d_katha: 'आसान', d_yoddha: 'सामान्य', d_maharathi: 'कठिन',
     s_group_lang: 'भाषा', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',
     s_music_on: 'संगीत', s_ambience: 'परिवेश की आवाज़',
-    s_voices: 'बोली', s_voice_vol: 'बोली की आवाज़', s_voices_note: 'लोग अपनी बातें बोलकर सुनाते हैं। आपकी भाषा की आवाज़ें एक बार डाउनलोड होती हैं।', s_voices_got: '{b} में से {a} MB आ गए।',
+    s_voices: 'बोले हुए संवाद', s_voice_vol: 'संवाद की आवाज़', s_voices_note: 'लोग अपनी बातें बोलकर सुनाते हैं। आपकी भाषा की आवाज़ें एक बार डाउनलोड होती हैं।', s_voices_got: '{b} में से {a} MB आ गए।',
     s_audio_note: 'ध्वनि पहले स्पर्श से शुरू होती है।', s_diff_note: 'शत्रु कैसे लड़ें: उनकी बारी, गति, संख्या और वार।',
     s_reset: 'सब सेटिंग पहले जैसी करें', s_reset_q: 'सब सेटिंग पहले जैसी करें? सहेजे खेल रहेंगे।', s_quality_now: 'अभी',
     s_perf: 'FPS दिखाएँ', s_perf_note: 'कोने में FPS और लोड का समय',
