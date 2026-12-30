@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-30T21:43:58.160Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch09_gates_of_the_rajasuya/brawl, normal: 5 of 5 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch09_gates_of_the_rajasuya",
+      "stage": "brawl",
+      "diff": "normal",
+      "wins": 5,
+      "tries": 5,
+      "lows": [
+       82,
+       83,
+       84,
+       91,
+       94
+      ],
+      "median": 84
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch09_gates_of_the_rajasuya/brawl": {
+     "mission": "ch09_gates_of_the_rajasuya",
+     "stage": "brawl",
+     "diff": "normal",
+     "wins": 5,
+     "tries": 5,
+     "lows": [
+      82,
+      83,
+      84,
+      91,
+      94
+     ],
+     "median": 84
+    }
+   }
+  }
+ },
+ "passed": true
+}
