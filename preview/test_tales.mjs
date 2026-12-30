@@ -123,6 +123,7 @@ try {
   await key('KeyE');
   p = await until('the post opens on E', P, (x) => x.open && x.rows && x.rows.length > 0);
   check('while the board is open the round button says Close (it said Use, and closed it)', p.prompt === 'Close', p.prompt);
+  { const v = await E(() => { const c = document.querySelector('#hs-ui .hs-card'), was = c.classList.contains('on'); c.classList.add('on'); const o = getComputedStyle(c).visibility; c.classList.toggle('on', was); return o; }); check('the hero\'s card ("You are the Sainik") does not lie over the board', v === 'hidden', v); }
   check('at most four rows at once', p.rows.length <= 4, p.rows.length);
   check('every row has minutes and a house token', p.rows.every((r) => r.min > 0 && ['kuru', 'suta', 'nishada', 'temple'].includes(r.house)), p.rows);
   check('the tale\'s mission is on the post, first, with its minutes', p.rows[0] && p.rows[0].id === 'side_tale_half_cloth' && p.rows[0].min === 6 && p.rows[0].kind === 'tale' && p.rows[0].house === 'suta', p.rows[0]);
