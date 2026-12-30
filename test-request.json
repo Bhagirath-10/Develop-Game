@@ -1,0 +1,70 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "a1hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "a2lost",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:2:ch03.lost_one=true,ch03.lost_two=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "a3gate",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "a3boat",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "WAY": "b",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {}
+  }
+ ]
+}

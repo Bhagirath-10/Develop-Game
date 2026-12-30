@@ -308,8 +308,8 @@
           "type": "recite",
           "hud": {
             "key": "m.courier.o.say",
-            "en": "Say the chamberlain's message to the head boatman, word for word.",
-            "hi": "कंचुकी का संदेश मुख्य नाविक को शब्दशः सुनाओ।"
+            "en": "Tell the boatman the message, word for word.",
+            "hi": "नाविक को संदेश वैसा ही सुनाओ।"
           },
           "target": "npc_x_head_boatman",
           "minigame": "recite_message",
@@ -402,8 +402,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.courier.o.back",
-            "en": "Take the answer back to the palace gate before it closes.",
-            "hi": "फाटक बंद होने से पहले उत्तर राजमहल के फाटक तक ले जाओ।"
+            "en": "Take the answer back to the palace gate.",
+            "hi": "उत्तर लेकर राजद्वार लौटो।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 4, "params": { "cut_to_m": 400 }
@@ -413,8 +413,8 @@
           "type": "recite",
           "hud": {
             "key": "m.courier.o.reply",
-            "en": "Give the steward the boatman's answer.",
-            "hi": "नाविक का उत्तर प्रबंधक को दो।"
+            "en": "Tell the king's man the boatman's answer.",
+            "hi": "राजा के आदमी को नाविक का उत्तर सुनाओ।"
           },
           "target": "npc_s_old_chamberlain",
           "minigame": "recite_message",

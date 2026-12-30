@@ -10,6 +10,7 @@
 //             Only what he ate: what he sold or gave away stays away, and he never has more than he came there with
 import { FOOD } from './player/satchel.js';
 import { onDry } from './dry_ground.js';
+import { goalsOf } from './mission.js';
 
 const P = (o, k) => (o.params ? o.params[k] : undefined), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const FAR_M = 25;          // so far outside the ring of the last goal he is taken there
@@ -18,7 +19,7 @@ const FAR_M = 25;          // so far outside the ring of the last goal he is tak
 export const against = (st) => (st && st.objectives ? st.objectives : []).flatMap((o) => [o.type === 'defeat' ? [o.target, P(o, 'group')] : null, P(o, 'attackers'), P(o, 'threat')].flat(2)).filter((t) => typeof t === 'string');
 // what becomes of somebody (e: his entry in the mission's list) who fought him in the stage: 'gone', 'down', 'stays' or 'calm'.  Pure, for the test
 export function fateOf(ctx, st, e) {
-  const is = (t) => ctx.matches(t, e.entityId, e.npcId, null), come = ctx.def.stages.filter((s) => s !== st && !ctx.stagesReached.has(s.id));
+  const is = (t) => ctx.matches(t, e.entityId, e.npcId, null), come = ctx.def.stages.filter((s) => s.id !== st.id && !ctx.stagesReached.has(s.id));
   // made anew by a stage to come before anybody asks for him: this one goes
   const anew = (a) => a.do === 'spawn_npc' && (a.id === e.localId);
   const first = come.find((s) => against(s).some(is) || [...(s.on_enter || []), ...(s.on_exit || [])].some((a) => a.id && is(a.id))); if (first && (first.on_enter || []).some(anew)) return 'gone';
@@ -43,7 +44,7 @@ function foodBack(sys, F) {
 }
 
 export function partSkipped(sys, stageId) {
-  const g = sys.g, c = g.runner.ctx, h = g.c.heroControls, st = c && c.def.stages.find((s) => s.id === stageId); if (!st) return;
+  const g = sys.g, c = g.runner.ctx, h = g.c.heroControls, raw = c && c.def.stages.find((s) => s.id === stageId); if (!raw) return; const st = { ...raw, objectives: goalsOf(c, raw) };
   g.flash(); foesGo(g, c, st);
   // on his feet
   if (h) { if (h.fair) h.fair.clear(); if (h.fell && h.fell.ownK) h.fell.ownK = 1e-6; h.satchel.eating = null; }

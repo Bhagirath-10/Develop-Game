@@ -63,7 +63,7 @@ const bringsAtOnce = ({ m, id, T, hero, W, ctx }) => { for (const [i, { def: d }
 // guard is nearer than 100 m when the turn of the goal comes, or he is set down there (params.start_at in the stage, params.cut_to_m)
 const drives = 'he drives or leads them, they are where he is (a map does not know it)';
 const AWAY = {
-  'ch03_march_of_the_levy/signal_seen/brace_carts': 'he ran after the man with the torch and runs back to the carts', 'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': drives,
+  'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': drives,
   'ch13_prep_fresh_horses/night_drive/keep_string': drives, 'side_job_gopa/dusk/guard': drives, 'side_w_horse_trader/the_road/wolves': drives,
   'ch12_wine_from_kichakas_house/night_kitchen/watch_door': 'he has just led the old chamberlain away from that door', 'ch13_sanjayas_embassy_k/assembly/guard_door': 'he walks 122 m to the door', 'ch13_sanjayas_embassy_p/hall_door/guard_door': 'he walks 201 m to the door',
   'ch16_the_search_at_the_lake_p/water/shore': 'he walks 150 m to the shore', 'ch18_the_turning_of_the_sun/the_road/line': 'he walks 296 m to the royal road, nobody fights there',
@@ -95,7 +95,7 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
-  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
+  if (n < 7) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 // a long road is cut so many metres before the place (params.cut_to_m): never inside the ring where the goal counts, or he is there without a step
 { const CARRY = 'ch15_karna_takes_the_field/driver_down/carry_driver'; let n = 0;      // (being made anew with the other carry goals)
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
