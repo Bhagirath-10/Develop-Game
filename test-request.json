@@ -1,0 +1,181 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "h_ch01_ekalavya",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch01_raising_the_arena",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_raising_the_arena:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch01_school_of_arms",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch02_race_for_anga",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_race_for_anga:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch08_the_treasure_home",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_treasure_home:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch09_the_first_honour",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch09_the_first_honour:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch10_the_jackal_in_the_fire_house",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_jackal_in_the_fire_house:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch11_karnas_conquest",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_karnas_conquest:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch11_the_cattle_expedition",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_the_cattle_expedition:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch12_the_spies_return",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch12_the_spies_return:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch13_the_mother_at_the_river",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch13_the_mother_at_the_river:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch13_the_two_guests_at_dwaraka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch13_the_two_guests_at_dwaraka:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch14_linen_for_the_field",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch14_linen_for_the_field:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch14_the_news_at_night",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch14_the_news_at_night:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch17_the_jewel_p",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_the_jewel_p:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch17_the_last_chariot",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch17_the_last_chariot:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_ch18_the_son_at_manipura",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_the_son_at_manipura:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_side_re_runaway_bull",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_re_runaway_bull:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "h_side_w_old_charioteer",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "side_w_old_charioteer:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "roam31",
+   "file": "test_roam31.mjs",
+   "env": {}
+  }
+ ]
+}

@@ -124,8 +124,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.follow",
-            "en": "Follow the escort east along the road to Magadha and beyond.",
-            "hi": "मगध और उससे आगे के मार्ग पर पूर्व की ओर रक्षकदल के पीछे चलो।"
+            "en": "Drive east behind the soldiers.",
+            "hi": "सैनिकों के पीछे पूरब की ओर चलो।"
           },
           "location": "loc_manipura_river_ford",
           "radius_m": 30,
@@ -207,8 +207,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.watch",
-            "en": "The king of Manipura comes out to meet his father.",
-            "hi": "मणिपुर का राजा अपने पिता से मिलने निकलता है।"
+            "en": "Watch the king of Manipura meet his father.",
+            "hi": "मणिपुर के राजा को पिता से मिलते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -314,8 +314,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.screen",
-            "en": "Keep Vrishaketu's chariot on the escort's flank while the arrows fly.",
-            "hi": "बाण चलते समय वृषकेतु के रथ को रक्षकदल के पार्श्व में रखो।"
+            "en": "Drive beside the soldiers. Keep Vrishaketu safe.",
+            "hi": "सैनिकों के साथ रथ चलाओ। वृषकेतु को बचाओ।"
           },
           "location": "loc_manipura_field",
           "radius_m": 60,
@@ -435,8 +435,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.chase",
-            "en": "Arjuna's horses ran off with the empty chariot. Drive after it.",
-            "hi": "अर्जुन के घोड़े खाली रथ लेकर भाग गए। उसके पीछे चलो।"
+            "en": "Drive after Arjuna's empty chariot!",
+            "hi": "अर्जुन के ख़ाली रथ के पीछे जाओ!"
           },
           "location": "loc_manipura_river_ford",
           "radius_m": 25,
@@ -516,7 +516,7 @@
           "radius_m": 12,
           "params": {
             "seconds": 45,
-            "crowd_control": true
+            "press": {"who": "npc_s_padati", "model": "soldier", "n": 3}
           }
         },
         {
@@ -547,8 +547,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_son_at_manipura.o.song",
-            "en": "Babhruvahana asks the suta how this day will be sung.",
-            "hi": "बभ्रुवाहन सूत से पूछता है कि यह दिन कैसे गाया जाएगा।"
+            "en": "The king asks about your song. Choose.",
+            "hi": "राजा तुम्हारे गीत के बारे में पूछते हैं। चुनो।"
           },
           "params": {
             "conversation": "c_song"

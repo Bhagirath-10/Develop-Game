@@ -81,14 +81,14 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
 const PLACE_KINDS = new Set(['tirtha', 'ferry', 'landmark', 'activity', 'story_place', 'viewpoint']);
 // the legend's swatch of the GPS line and of the watch's search area
 export function routeCanvas(kind) {
-  const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
+  const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
   const x = c.getContext('2d'); x.scale(d, d);
   if (kind === 'route') { x.lineCap = 'round'; x.beginPath(); x.moveTo(4, 20); x.quadraticCurveTo(8, 6, 22, 6); x.strokeStyle = '#1b140d'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#f2c14e'; x.lineWidth = 3.5; x.stroke(); }
   else { x.fillStyle = 'rgba(214,48,36,0.35)'; x.strokeStyle = '#f39c1f'; x.lineWidth = 2; x.beginPath(); x.arc(13, 13, 9, 0, Math.PI * 2); x.fill(); x.stroke(); }
   c.className = 'ui-icon'; return c;
 }
 export function iconCanvas(kind, extra) {
-  const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
+  const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
   const x = c.getContext('2d'); x.translate(13 * d, 13 * d); drawIcon(x, kind, d, extra); c.className = 'ui-icon'; return c;
 }
 
@@ -196,14 +196,15 @@ export class PauseMap {
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
     el.querySelector('[data-ui=map_mark]').addEventListener('click', (e) => { e.stopPropagation(); this.o.onWaypoint({ x: t.x, y: t.y }); gpsPlanNow(); this.closeCard(); this.redraw(); });
     const ride = el.querySelector('[data-ui=map_ride]');
-    if (ride && !why) ride.addEventListener('click', (e) => { e.stopPropagation(); this.closeCard(); if (this.o.resume) this.o.resume(); E.travel(t, me); });
+    // (one tap took him across the land in the middle of looking at the map: the first asks, the second goes)
+    if (ride && !why) ride.addEventListener('click', (e) => { e.stopPropagation(); if (!ride.dataset.sure) { ride.dataset.sure = '1'; ride.textContent = this.o.t('go_sure'); return; } this.closeCard(); if (this.o.resume) this.o.resume(); E.travel(t, me); });
   }
   closeCard() { if (this.cardEl) { this.cardEl.remove(); this.cardEl = null; this.cardFor = null; } }
   // the land's own legend items (ui.js adds them under the blips')
   landLegend(leg, make) {
     if (!this.ml) return;
     const lang = this.o.lang();
-    const item = (draw, word) => { const b = make('div', 'mp-item', leg); b.dataset.ui = 'legend_land'; const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d; c.className = 'ui-icon'; const x = c.getContext('2d'); x.scale(d, d); draw(x); b.appendChild(c); make('span', '', b, esc(word)); };
+    const item = (draw, word) => { const b = make('div', 'mp-item', leg); b.dataset.ui = 'legend_land'; const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d; c.className = 'ui-icon'; const x = c.getContext('2d'); x.scale(d, d); draw(x); b.appendChild(c); make('span', '', b, esc(word)); };
     const icon = (kind, big, travel) => (x) => this.ml.drawPlaceIcon(x, { t: { kind }, big, travel }, 13, 13);
     item(icon('capital', true, true), lw(lang, 'capital') + ' · ' + lw(lang, 'fast'));
     item(icon('village', false, false), lw(lang, 'village'));
@@ -257,7 +258,7 @@ export class PauseMap {
     }
   }
   draw() {
-    const cv = this.cv, ctx = this.ctx, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cv = this.cv, ctx = this.ctx, dpr = Math.min(3.5, window.devicePixelRatio || 1);          // (every point of the screen: at 2 the names and marks were stretched on a phone of 2.6; it is drawn when it is moved, not all the time)
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -386,9 +387,9 @@ export class PauseMap {
         this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
         if (!this.labels || (!p.big && s < 700) || onTile) continue;
         const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
-        const ny = at[1] - (p.big ? 22 : 17), hw = a.length * size * 0.36 + 6;
-        if (marks.some((o) => o.ui && o.x + o.r > at[0] - hw && o.x - o.r < at[0] + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
-        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, at[0], ny, size, p.big); names.push([at[0] - hw, ny - size * 0.7, at[0] + hw, ny + size * (s >= 90 && b ? 1.5 : 0.7)]);
+        const hw = a.length * size * 0.36 + 6, low = size * (s >= 90 && b ? 1.5 : 0.7), [nx, ny] = nameSpot(at, Math.max(p.big ? 22 : 17, low + (p.big ? 13 : 11)), hw, size * 0.7, low, marks, names);
+        if (marks.some((o) => o.ui && o.x + o.r > nx - hw && o.x - o.r < nx + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
+        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, nx, ny, size, p.big); names.push([nx - hw, ny - size * 0.7, nx + hw, ny + size * (s >= 90 && b ? 1.5 : 0.7)]);
       }
       if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
     }
@@ -438,6 +439,14 @@ export class PauseMap {
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(w - 26, 26, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
   }
+}
+// where the name of a town of the land stands: over its icon, or beside or under it where no other icon and no other name lies
+// (an icon of a job or a camp next door lay on the name).  at: its icon; up: how far over it; hw: half its width; top, low: how far
+// it reaches over and under its line.  Returns [x, y] of the name's middle.
+export function nameSpot(at, up, hw, top, low, marks, names = []) {
+  const [x, y] = at, side = hw + 14, hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - top && o.y - o.r < Y + low).length + names.filter((b) => b[2] > X - hw && b[0] < X + hw && b[3] > Y - top && b[1] < Y + low).length;
+  let best = null, bn = 1e9; for (const [dx, dy] of [[0, -up], [0, top + 14], [side, 0], [-side, 0], [0, -up - 18], [side, -18], [-side, -18], [side, 18], [-side, 18], [0, top + 32]]) { const n = hits(x + dx, y + dy); if (n < bn) { bn = n; best = [x + dx, y + dy]; } if (!n) break; }
+  return best;
 }
 const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

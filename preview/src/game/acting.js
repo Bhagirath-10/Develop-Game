@@ -40,6 +40,7 @@ const AX = { r: V(), u: V(), f: V() };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 const CHILD = 0.72;                          // a child's size against the grown body he is played by
+const INFANT = 0.66;                         // a small one of two years, against the smallest child there is
 const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
 const LISTEN_R = 9;
 const ASIDE = [[0.8, -0.25, 0.5], [0, 1, 0.3]];       // a blade held away from the face: to his right, a little forward and down
@@ -156,6 +157,7 @@ export class Acting {
       // his own act now: a perform, a fight or a flight, his task, his part
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
+      else if (n.fright) { want = n.fright.mode === 'back' ? 'idle' : moving ? 'flee' : 'cower'; why = 'fright'; }      // (on his way back he does no work in the street)
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
       else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; if (ACTS[want] && ACTS[want].ground && underWay(n, want, !!(g.sys && g.sys.aboard && g.sys.aboard.on.has(n)))) want = 'idle'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
@@ -166,8 +168,8 @@ export class Acting {
       if (speaking && why !== 'perform' && n.task !== 'fight_player' && n.task !== 'flee' && !(ACTS[want] && ACTS[want].ground)) {
         want = role.mount && !MOUNT_ACTS.has(L.act) ? 'talk' : L.act; why = 'line';
       }
-      if (role.mount === 'elephant' && n.mountObj) { want = 'sit'; why = 'task'; }            // on the pad, cross-legged, whatever he says
-      else if (role.mount && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
+      if (role.mount === 'elephant' && n.mountObj && (n.elephant || n.rideOn)) { want = 'sit'; why = 'task'; }            // on the pad, cross-legged, whatever he says (until his elephant is in he stands: the king sat in the grass)
+      else if (role.mount && role.mount !== 'elephant' && n.mountObj && !MOUNT_ACTS.has(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
       else if (want === 'ride' && (n.unseated || (n.tac && !foeRides))) want = 'idle';              // his horse is gone: he stands
       // under way: his trade and his ground acts wait (a line's gesture and a perform go on, without their clip)
       if (moving && !n.mountObj) {
@@ -193,11 +195,13 @@ export class Acting {
     rig.named = !!n.npcId && !role.crowd && !/^npc_s_/.test(n.npcId);      // (render/crowd.js: whose face stays whole in the middle of a heavy scene)
     rig.great = rig.named && !/^npc_[a-z]_/.test(n.npcId);      // (a great name, not the smith or a neighbour: whole whenever his face is near)
     // a child played by a grown body is made small (one with a child's own body is not: game/characters/bodies.json)
-    if (role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId)) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
+    // (an infant: the smallest child's body as small as one of two years who can just stand; "in arms" he was a herdsboy of eleven)
+    const k = role.infant ? INFANT : role.child && (rig.height || 1.75) > 1.45 && !cast.isChild(n.charId) ? CHILD : 0;
+    if (k) { rig.root.scale.setScalar(k); rig.root.position.y *= k; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * k; }
     if (role.animal) { this.becomeAnimal(n, role); return; }
     if (role.mount === 'elephant') { if (!n.mountObj) this.mountElephant(n); return; }
     if (role.aboard) { if (!n.mountObj) { n.mountObj = new THREE.Group(); n.obj.add(n.mountObj); } return; }
-    if (n.mountObj) return;                                   // (his own body came in: he is on his horse already)
+    if (n.mountObj) { n.rig.mount = role.mount === 'horse' ? n.mountObj : null; return; }                                   // (his own body came in: he is on his horse already)
     if (role.mount === 'chariot' && /charioteer$/.test(n.model || '') && DRIVES[n.npcId]) { n.drives = DRIVES[n.npcId]; return; }          // (withLord; charioteer_white_horses brings the car himself: the first morning)
     if (role.mount === 'horse' && this.room('horse')) this.mountHorse(n);
     else if (role.mount === 'chariot' && this.room('chariot')) this.mountChariot(n);
@@ -255,7 +259,7 @@ export class Acting {
     // (the seat's bone is at the front edge of the pad: cross-legged he sits on its middle, his knees and his cloth on it too)
     if (H.seat(_a)) { a.lift = _a.y; a.seatZ = _a.z - 0.5; n.height = a.baseH * 0.52 + a.lift; }
   }
-  endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = null; n.act.lift = 0; n.height = n.act.baseH; }
+  endHorse(n) { n.mountObj.traverse((c) => { if (c.isSkinnedMesh && c.skeleton) c.skeleton.dispose(); }); n.obj.remove(n.mountObj); this.mounted.horse.delete(n.id); n.mountObj = n.horse = n.saddle = n.rig.mount = null; n.act.lift = 0; n.height = n.act.baseH; }
   // he is beaten in the saddle: he falls off to his right and lies there, his horse runs off a little way (loose.js), his
   // elephant stands where it was
   unseat(n) {
@@ -275,7 +279,7 @@ export class Acting {
       H.n = { pos: n.pos.clone(), yaw: n.yaw, speed: 0, model: '' }; this.loose.push({ herd: H, group: G, pos: H.n.pos }); n.elephant = null;
     }
     if (n.mountObj && n.mountObj.parent === n.obj) n.obj.remove(n.mountObj);
-    n.mountObj = n.rideOn = null; n.unseated = true; a.lift = a.seatZ = 0; n.height = a.baseH;
+    n.mountObj = n.rideOn = n.rig.mount = null; n.unseated = true; a.lift = a.seatZ = 0; n.height = a.baseH;
     n.pos.copy(g.onGround(to)); n.fall = { from, to: n.pos.clone(), t: 0 };
   }
   // the animals without a rider: gone when they are far off and out of the picture, or a new mission begins
@@ -297,7 +301,7 @@ export class Acting {
   // a horse under the rider: his body on its back (player/riding.js), the ride pose
   mountHorse(n) {
     const g = this.g; this.mounted.horse.add(n.id); this.counts.horses++;
-    const own = n.mountObj = new THREE.Group(); n.obj.add(own);
+    const own = n.mountObj = n.rig.mount = new THREE.Group(); n.obj.add(own);          // (rig.mount: left out of the picture together with him, render/crowd.js)
     loadHorse(g.c.base, g.world).then((src) => {
       if (n.gone || n.mountObj !== own) return;                // (gone, or he rides as a foe now: tactics.js)
       const H = makeHorse(src); own.add(H.o); n.saddle = saddleOf(H.o); H.o.position.z = -n.saddle.S.z; n.horse = H;       // (the seat over the point he stands on)
@@ -590,7 +594,7 @@ export class Acting {
         if (opts.task) { n.task = opts.task; n.taskArgs = {}; }
         return id;
       },
-      ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'gharial' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse)); },
+      ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'gharial' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse) && (!n.mountObj || n.role.mount !== 'elephant' || n.elephant || n.rideOn)); },
       // a talk line as the mission's dialogue player says it (DialogueLine) with this text and mood
       say: (speakerId, en, mood = 'calm', anim = null) => {
         const conv = { id: 'act_test_' + (++A.seq || (A.seq = 1)), kind: 'scripted', lines: [{ speaker: speakerId, mood, text: { en }, ...(anim ? { anim } : {}) }] };

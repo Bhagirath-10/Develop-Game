@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash2 } from './noise.js';
 import { seenOnly, unseen } from '../render/in_view.js';
-import { photoTexture, staticMaterial } from '../materials.js';
+import { photoTexture } from '../materials.js';
 import { WATER_Y } from './spec.js';
 
 // ---------------------------------------------------------------- the pieces (1 m units, standing on 0, centred)
@@ -191,6 +191,46 @@ function townMaterial() {
   };
   m.customProgramCacheKey = () => 'land-town';
   m.name = 'land_town';
+  return m;
+}
+
+// The phone's: the pictures of plaster and thatch the near town's walls and roofs have (tiles/textures, 25 and 50 KB, there already),
+// two looks where the near town takes three, and the courses of brick and the rows of tiles by arithmetic.  It was the near town's material itself, whose photo goes by the piece's own metres: a piece is 1 m
+// and drawn ten times as large, so the photo was pulled out over a whole wall and the houses stood there plain.
+function phoneTownMaterial(dir) {
+  // (until a picture is there, or if it never comes: its middle grey, not black)
+  const pic = (f, mean) => { const u = { value: new THREE.DataTexture(new Uint8Array([mean, mean, mean, 255]), 1, 1) }; u.value.needsUpdate = true;
+    new THREE.TextureLoader().load(dir + f, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; u.value.dispose(); u.value = t; }, undefined, () => {}); return u; };
+  const wall = pic('mud_plaster_basecolor.jpg', 147), thatch = pic('thatch_basecolor.jpg', 127);
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTownWall = wall; sh.uniforms.uTownThatch = thatch;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float surf;\nvarying vec4 vTS;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vTS = vec4(position, surf);
+      #ifdef USE_INSTANCING
+      vTS.xyz = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) + vec3(fract(instanceMatrix[3].x * 0.37) * 7.0, 0.0, fract(instanceMatrix[3].z * 0.37) * 7.0);
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uTownWall, uTownThatch; varying vec4 vTS;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 an = abs(normalize(cross(dFdx(vTS.xyz), dFdy(vTS.xyz)))); float s = floor(vTS.w + 0.5), roof = step(1.5, s) * step(s, 2.5) + step(3.5, s) * step(s, 4.5);
+        // a wall: along it and up; the flat: from above; a roof's slope: along the eave and up
+        vec2 uv = an.y > mix(0.7, 0.97, roof) ? vTS.xz : (an.x > an.z ? vTS.zy : vTS.xy); float d = length(fwidth(uv));
+        float w = texture2D(uTownWall, uv / 2.6).g / 0.575, st = texture2D(uTownThatch, (s == 3.0 ? uv.yx * vec2(1.0, 0.3) : uv) / 1.7).g / 0.498;
+        float k = s == 2.0 || s == 3.0 ? st * st : w * w * w; k = mix(1.0, k, s == 6.0 ? 0.5 : 0.9);
+        if (s == 1.0 || s == 5.0) {
+          vec2 q = uv / (s == 5.0 ? vec2(0.8, 0.45) : vec2(0.6, 0.24)), f = abs(fract(vec2(q.x + 0.5 * floor(q.y), q.y)) - 0.5);
+          k *= 1.0 - 0.38 * smoothstep(0.42, 0.48, max(f.x + 0.02, f.y)) * (1.0 - smoothstep(0.04, 0.16, d));
+        } else if (roof > 0.5) {
+          // straw in layers, tiles in rows: the lower edge of each lies in shade; tiles have their joints too
+          float r = fract(uv.y * (s == 2.0 ? 2.2 : 4.5) + (s == 2.0 ? st * 0.2 : 0.0)), t = 1.0 - smoothstep(0.05, 0.2, d);
+          k *= 1.0 - t * ((s == 2.0 ? 0.2 : 0.34) * (1.0 - smoothstep(0.0, 0.35, r)) + (s == 4.0 ? 0.16 * smoothstep(0.4, 0.48, abs(fract(uv.x * 4.0) - 0.5)) : 0.0));
+        }
+        diffuseColor.rgb *= k;
+      }`);
+  };
+  m.customProgramCacheKey = () => 'land-town-phone'; m.name = 'land_town_phone';
   return m;
 }
 
@@ -470,8 +510,8 @@ export class LandTowns {
   constructor(o) {
     Object.assign(this, { world: o.world, fn: o.fn, spec: o.spec, phone: !!o.phone, chapter: o.chapter || (() => 1) });
     this.group = new THREE.Group(); this.group.name = 'land_towns'; o.group.add(this.group);
-    // (the phone: the shared mud material, no shader of its own to compile at the first picture; the colours per piece)
-    this.mat = this.phone ? staticMaterial('mud') : townMaterial();
+    // (the phone: a cheaper one, with the pictures of the near town)
+    this.mat = this.phone ? phoneTownMaterial((this.world.base || 'assets/') + (((this.world.m || {}).pbr_textures || {}).dir || 'tiles/textures/')) : townMaterial();
     this.places = new Map();          // id -> { s, group, lay }
     this.cache = new Map();           // id -> layout (the map reads them too)
     this.t = 0;

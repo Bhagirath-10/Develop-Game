@@ -194,6 +194,11 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "start_timer",
+          "timer": "t_snatcher",
+          "seconds": 60
+        },
+        {
           "do": "spawn_npc",
           "id": "snatcher",
           "npc": "npc_x_cloth_snatcher",
@@ -216,16 +221,13 @@
           "type": "follow",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.catch_snatcher",
-            "en": "A thin man has snatched a bolt of the linen and run. Catch him before he sells it in the lanes.",
-            "hi": "एक दुबला आदमी लिनन का एक थान छीनकर भाग गया। गलियों में बेचने से पहले उसे पकड़ो।"
+            "en": "A thief took the cloth. Catch him!",
+            "hi": "चोर कपड़ा ले भागा। उसे पकड़ो!"
           },
           "target": "npc_x_cloth_snatcher",
-          "location": "loc_hastina_royal_road",
-          "radius_m": 4,
           "params": {
-            "catch": true,
-            "lose_distance_m": 120,
-            "lost_flag": "ch14.lf_snatch_gone"
+            "catch_m": 3,
+            "chase": true
           }
         }
       ],
@@ -233,9 +235,8 @@
         {
           "id": "gone",
           "when": {
-            "type": "flag",
-            "flag": "ch14.lf_snatch_gone",
-            "equals": true
+            "type": "timer_expired",
+            "timer": "t_snatcher"
           },
           "reason": {
             "key": "m.ch14_linen_for_the_field.f.gone",
@@ -246,6 +247,10 @@
       ],
       "next": "caught",
       "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "t_snatcher"
+        },
         {
           "do": "set_npc_task",
           "id": "snatcher",
@@ -261,8 +266,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.hear_snatcher",
-            "en": "He has the bolt in his arms and nothing else.",
-            "hi": "उसकी बाँहों में थान है, और कुछ नहीं।"
+            "en": "Hear what the thief says.",
+            "hi": "चोर क्या कहता है, सुनो।"
           },
           "params": {
             "conversation": "c_caught"
@@ -418,8 +423,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.to_gate",
-            "en": "See the bandages onto the carts at the palace gate.",
-            "hi": "महल के द्वार पर पट्टियों को गाड़ियों पर चढ़वाओ।"
+            "en": "Go to the bandage carts at the palace gate.",
+            "hi": "राजद्वार पर पट्टियों की गाड़ियों तक जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,

@@ -45,7 +45,7 @@ function measure() {
   const W = innerWidth, H = innerHeight;
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.hm-strip, .g-objective, .g-next, .gg-how, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -132,11 +132,16 @@ try {
   if (want('fade')) {
     step('fade');
     await goHome();
+    // the way to the next mission is on the radar (Guide: Path): it stays while "Next mission" stands on the screen
+    { const e0 = Date.now() + 60000; let on = false; while (!on && Date.now() < e0) { await frames(2); on = await E(() => { const b = document.querySelector('.g-next'); return !!b && b.classList.contains('on') && window.__preview.hudmode.shown().radar; }); } check('Fade: the radar shows the way to the next mission', on); }
+    await E(() => window.__preview.ui.profiles.setSetting('guidance', 'wind'));          // (with no path it goes away at rest)
     // at rest, nothing changing: the bars, the weapon line and the radar go away
     const end = Date.now() + 60000; let s = await HM();
     while ((s.bars || s.radar || s.status) && Date.now() < end) { await frames(2); s = await HM(); }
     await sleep(800);
-    const op = await E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    const opNow = () => E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    let op = await opNow(); for (const e1 = Date.now() + 30000; (op.bars !== '0' || op.map !== '0' || op.wpn !== '0') && Date.now() < e1;) { await frames(2); op = await opNow(); }          // (the fade is drawn picture by picture: slow here)
+    s = await HM();
     check('Fade, free roam at rest: the bars, the weapon line and the radar are away', !s.bars && !s.radar && !s.status && op.bars === '0' && op.map === '0' && op.wpn === '0', { s, op });
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...

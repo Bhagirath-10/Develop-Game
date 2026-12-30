@@ -8,7 +8,7 @@ export const FW = {
     call: 'Message', call_ride: 'A doota rides beside you', call_from: 'From {who}',
     morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening',
     j_courier: 'Courier run', j_malla: 'Wrestling bout', j_archery: 'Archery contest', j_race: 'Horse race', j_bounty: 'Bandit bounty',
-    jl_courier: 'Run the letter. Beat the time.', jl_malla: 'Fists only. Throw him.', jl_archery: 'Beat the range archer.', jl_race: 'Beat the suta round the post.', jl_bounty: 'Catch Vrika. Alive pays more.',
+    jl_courier: 'Run the letter. Beat the time.', jl_malla: 'Fists only. Throw him.', jl_archery: 'Beat the range archer.', jl_race: 'Ride round the post. Be back first.', jl_bounty: 'Catch Vrika. Alive pays more.',
     wager: 'Bet {n} nishka', record: 'Best', cheer: 'The crowd cheers', nod: 'The watch nods',
   },
   hi: {
@@ -18,7 +18,7 @@ export const FW = {
     call: 'संदेश', call_ride: 'दूत साथ-साथ दौड़ता है', call_from: '{who} से',
     morning: 'सुबह', noon: 'दोपहर', afternoon: 'तीसरा पहर', evening: 'संध्या',
     j_courier: 'दूत की दौड़', j_malla: 'कुश्ती', j_archery: 'धनुष प्रतियोगिता', j_race: 'घुड़दौड़', j_bounty: 'दस्यु पर इनाम',
-    jl_courier: 'पत्र पहुँचाओ। समय से पहले।', jl_malla: 'सिर्फ़ मुक्के। उसे गिराओ।', jl_archery: 'धनुर्धर से आगे निकलो।', jl_race: 'खंभे तक सूत को हराओ।', jl_bounty: 'वृक को पकड़ो। ज़िंदा पर ज़्यादा।',
+    jl_courier: 'पत्र पहुँचाओ। समय से पहले।', jl_malla: 'सिर्फ़ मुक्के। उसे गिराओ।', jl_archery: 'धनुर्धर से आगे निकलो।', jl_race: 'खंभा घूमकर पहले लौटो।', jl_bounty: 'वृक को पकड़ो। ज़िंदा पर ज़्यादा।',
     wager: '{n} निष्क दाँव', record: 'सर्वश्रेष्ठ', cheer: 'भीड़ जयकार करती है', nod: 'पहरा सिर हिलाता है',
   },
 };

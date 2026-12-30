@@ -13,6 +13,7 @@ const copy = [
   ['game/world/regions.json', 'world/regions.json'],            // places off the built tiles (stand-in ground, systems.js)
   ['game/characters/roster.json', 'characters/roster.json'],    // who stands in for a person not built (systems.js)
   ['game/characters/bodies.json', 'characters/bodies.json'],    // the ordinary people (cast.js)
+  ['game/characters/voices.json', 'characters/voices.json'],    // who speaks with which voice (audio/spoken.js)
   ['game/ui/how_it_went.json', 'ui/how_it_went.json'],          // the lines of "Your path", read when the page opens (ui/story.js)
 ];
 for (const f of fs.readdirSync(path.join(REPO, 'game/missions'))) if (f.endsWith('.json')) copy.push([`game/missions/${f}`, `missions/${f}`]);
@@ -32,4 +33,6 @@ for (const [from, to] of copy) {
   for (const [list, fields] of LEFT_OUT[to] || LEFT_OUT[to.split('/')[0] + '/'] || []) for (const x of list ? d[list] || [] : [d]) for (const k of fields) delete x[k];
   fs.writeFileSync(dst, JSON.stringify(d)); n++;
 }
+// which recordings of the spoken lines there are (audio/spoken.js): none here; the APK's build puts the list of the release "voices" in its place
+fs.writeFileSync(path.join(OUT, 'voice_parts.json'), '{"parts":[]}');
 console.log(`game data: ${n} files -> ${path.relative(process.cwd(), OUT) || OUT}`);
