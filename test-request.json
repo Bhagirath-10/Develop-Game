@@ -1,0 +1,64 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "two",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "two",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "pair",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "pair",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "progress",
+   "file": "test_progress.mjs",
+   "env": {
+    "PARTS": "chain,phone",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "at_once",
+   "file": "test_at_once.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "waits",
+   "file": "test_waits.mjs",
+   "env": {
+    "CI": "1"
+   }
+  }
+ ]
+}

@@ -256,8 +256,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_the_queens_brother.o.bring_water",
-            "en": "Bring the water to the queen's rooms before it cools.",
-            "hi": "पानी ठंडा होने से पहले रानी के कक्ष तक पहुँचाओ।"
+            "en": "Bring the water to the queen's rooms.",
+            "hi": "पानी रानी के कक्ष तक ले जाओ।"
           },
           "target": "obj_water",
           "location": "loc_sudeshna_quarters",

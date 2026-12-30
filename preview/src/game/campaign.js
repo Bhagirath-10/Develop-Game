@@ -55,7 +55,7 @@ export class CampaignTriggers extends TriggerManager {
   constructor(hub, runner, missions, campaign) { super(hub, runner, missions); this.campaign = campaign; }
   isAvailable(def) { return this.campaign.isShown(def.id); }
   tick(dt) {
-    if (this.runner.busy) { this.hideAll(); this.offered = null; return; }
+    if (this.runner.busy || this.campaign.betweenActs) { this.hideAll(); this.offered = null; return; }
     this.acc += dt; if (this.acc < 0.5 && !this.offered) return; this.acc = 0;
     const cam = this.campaign;
     // several missions on one spot (ch07's preps and their deed at the village, the camps, Vidura's house): the one
@@ -93,6 +93,7 @@ export class CampaignTriggers extends TriggerManager {
   }
   accept(id) {
     const def = this.missions[id] || this.runner.missions[id]; if (!def || this.runner.busy) return false;
+    if (this.campaign.g.acts && this.campaign.g.acts.take(def)) return true;          // (an act he left at its title goes on where it began: acts_chain.js)
     const h = def.availability?.hours;
     if (h && !inHours(this.hub.clock.hour, h.from, h.to)) { this.hub.clock.setHour(h.from + 0.25); this.campaign.timePassed(); }
     this.campaign.onAccept(def);
@@ -117,15 +118,16 @@ export class Campaign {
     this.freeT = 0; this.checkT = 0; this.live = null; this.lastEventT = -1e9; this.recentDone = new Map();
     this.shown.clear(); this.teased.clear(); this.endingPending = null; this.lastReason = null;
     this.shownDharma = this.g.progress ? this.g.progress.dharma : 0; this.shownStanding = { ...(this.g.progress?.standing || {}) };
-    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null;
+    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null; if (this.g.acts) this.g.acts.reset();
   }
-  toJson() { return JSON.parse(JSON.stringify({ ...this.st })); }
+  toJson() { return { ...JSON.parse(JSON.stringify(this.st)), big: this.g.acts ? this.g.acts.toJson() : null }; }          // (big: the big mission he is in: acts_chain.js)
+  get betweenActs() { return !!this.g.acts && this.g.acts.busy(); }
   fromJson(j) {
     this.reset();
     if (j && typeof j === 'object') Object.assign(this.st, { choices: j.choices || [], outcomes: j.outcomes || [], chapter: j.chapter || 1, events: j.events || {}, ignored: j.ignored || 0, helped: j.helped || 0 });
     this.shownDharma = this.g.progress.dharma; this.shownStanding = { ...this.g.progress.standing };
     this.g.progress.chapter = this.chapterNow();
-    this.st.chapter = Math.max(this.st.chapter, this.g.progress.chapter);
+    this.st.chapter = Math.max(this.st.chapter, this.g.progress.chapter); if (this.g.acts) this.g.acts.fromJson(j && j.big);
     this.prefetch();
   }
   on(type, fn) { if (!this.listeners.has(type)) this.listeners.set(type, new Set()); this.listeners.get(type).add(fn); }
@@ -225,7 +227,7 @@ export class Campaign {
     const ch = this.chapterNow();
     if (ch !== g.progress.chapter) g.progress.chapter = ch;
     if (ch > this.st.chapter && !this.complete()) { this.st.chapter = ch; noteReached(ch); this.prefetch(); this.emit('ChapterStarted', { chapter: ch }); }
-    if (r.busy) return;
+    if (r.busy || this.betweenActs) return;
     // what the map shows now
     const chain = this.openChain(); const side = this.openSide();
     this.show([...chain.map((m) => m.id), ...side.map((m) => m.id)]);

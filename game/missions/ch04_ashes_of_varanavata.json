@@ -175,8 +175,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.hold_kanaka",
-            "en": "Give the miner time to fill the hole with ashes.",
-            "hi": "खनक को गड्ढा राख से भरने का समय दो।"
+            "en": "Wait near the miner while he works.",
+            "hi": "सुरंग खोदने वाला काम कर रहा है। पास रुको।"
           },
           "target": "npc_khanaka",
           "time_limit_s": 40,
@@ -185,7 +185,7 @@
         {
           "id": "sweep_prints",
           "type": "collect",
-          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep the miner's footprints (3). Step away when Kanaka looks!", "hi": "पैरों के निशान मिटाओ (3)। कनक देखे तो हटो!" },
+          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep away the footprints (3). Hide from Kanaka!", "hi": "पैरों के निशान मिटाओ (3)। कनक से छिपो!" },
           "target": "obj_ash_prints",
           "count": 3,
           "params": {"after": "face_kanaka", "watchers": ["kanaka"], "detect_flag": "ch04.kanaka_found_tunnel", "half_seen_flag": "ch04.kanaka_near", "sight_m": 9, "detect_meter_s": 1.8, "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}}
@@ -236,8 +236,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_ashes_of_varanavata.o.to_vidura",
-            "en": "Kanaka's rider watches Vidura's door. Slip in when he turns.",
-            "hi": "कनक का सवार हटे, तब विदुर के द्वार से भीतर जाओ।"
+            "en": "Slip into Vidura's house when the rider turns.",
+            "hi": "सवार मुड़े तो विदुर के घर में घुसो।"
           },
           "location": "loc_vidura_house",
           "radius_m": 5,
