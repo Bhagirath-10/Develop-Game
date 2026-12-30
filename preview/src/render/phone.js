@@ -118,7 +118,7 @@ for (const k of ['standard', 'physical']) THREE.ShaderLib[k].uniforms.phGrain = 
 C.map_pars_fragment += '\n#if defined( GRAIN ) && defined( USE_FOG )\nuniform sampler2D phGrain;\n#endif\n';
 C.map_fragment += `
 #if defined( GRAIN ) && defined( USE_FOG )
-  { vec4 gr = texture2D( phGrain, vMapUv * GRAIN ); float gn = 1.0 - smoothstep( 2.5, 9.0, length( vViewPosition ) ); diffuseColor.rgb *= 1.0 + gn * ( ( gr.r - 0.5 ) * 0.5 + ( gr.g - 0.5 ) * 0.22 ); }
+  { vec4 gr = texture2D( phGrain, vMapUv * GRAIN ); float gn = 1.0 - smoothstep( 3.0, 10.0, length( vViewPosition ) ); diffuseColor.rgb *= 1.0 + gn * ( ( gr.r - 0.5 ) * 1.1 + ( gr.g - 0.5 ) * 0.4 ); }
 #endif`;
 // m: a material with a picture that repeats every so many metres
 export function grain(m, repeat, picture) {
