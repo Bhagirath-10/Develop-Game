@@ -193,8 +193,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.crowd",
-            "en": "Optional: slow for the herdsmen's children who run beside the chariots.",
-            "hi": "वैकल्पिक: रथों के साथ दौड़ते ग्वालों के बच्चों के लिए धीमे हो जाओ।"
+            "en": "Optional: go slowly near the running children.",
+            "hi": "चाहो तो: दौड़ते बच्चों के पास धीरे चलो।"
           },
           "optional": true,
           "params": {
@@ -236,7 +236,7 @@
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.boys_race",
             "en": "Optional: race the cowherd boys round the lake shore.",
-            "hi": "वैकल्पिक: झील के किनारे ग्वालों के लड़कों से दौड़ लगाओ।"
+            "hi": "चाहो तो: झील के किनारे ग्वालों के लड़कों से दौड़ लगाओ।"
           },
           "optional": true,
           "location": "loc_dvaita_lake",
@@ -374,8 +374,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.cut_horse",
-            "en": "Cut the near horse out of the broken yoke.",
-            "hi": "टूटे जुए से पास वाले घोड़े को काटकर अलग करो।"
+            "en": "Cut the horse free from the broken chariot.",
+            "hi": "टूटे रथ से घोड़े को छुड़ाओ।"
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
@@ -424,8 +424,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.outride",
-            "en": "Two hill riders are after you. Outride them.",
-            "hi": "दो पहाड़ी सवार पीछे हैं। उनसे आगे निकलो।"
+            "en": "Two riders chase you. Ride away from them.",
+            "hi": "दो सवार पीछे हैं। उनसे दूर निकलो।"
           },
           "params": { "until_down": "pursuers", "seconds": 30 }
         }

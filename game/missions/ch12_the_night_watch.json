@@ -192,8 +192,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_the_night_watch.o.body",
-            "en": "A woman stands at the door of the hall with a torch.",
-            "hi": "नृत्यशाला के द्वार पर एक स्त्री मशाल लिए खड़ी है।"
+            "en": "Watch the woman with the torch.",
+            "hi": "मशाल वाली स्त्री को देखो।"
           },
           "show_blip": false,
           "params": {
@@ -467,8 +467,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_night_watch.o.cut_ropes",
-            "en": "Cut her loose from the bier.",
-            "hi": "उसे अर्थी से खोलो।"
+            "en": "Cut the ropes and free her.",
+            "hi": "रस्सियाँ काटो और उसे छुड़ाओ।"
           },
           "target": "obj_bier_ropes",
           "count": 1,
