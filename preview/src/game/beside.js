@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { roleOf } from './acting_rules.js';
 import { LYING } from './bearing.js';
 import { tooDeep, ANKLE } from './dry_ground.js';
+import { goalsOf } from './mission.js';
 
 const flat = (v) => new THREE.Vector3(v.x, 0, v.z);
 const BIG = /chariot|cart|wagon|elephant|horse|cattle|herd|_x\d+$/;          // wheels, animals and groups need more room
@@ -22,10 +23,10 @@ const ROOM = 0.35;          // from his middle to a wall (m); in the built towns
 // the people and things of the mission (its own list) who are with the player at a checkpoint
 export function companions(ctx) {
   const before = [...ctx.stagesReached].filter((id) => id !== ctx.stageId).pop(), stage = ctx.def.stages.find((s) => s.id === before);
-  const last = stage && (stage.objectives || []).filter((o) => !o.optional).pop(), p = (last && last.params) || {}, led = new Set();
+  const last = stage && goalsOf(ctx, stage).filter((o) => !o.optional).pop(), p = (last && last.params) || {}, led = new Set();
   if (last && last.type === 'escort') for (const t of [last.target, ...(p.group || []), ...(p.walkers || []), ...(p.chain || [])]) if (t) led.add(t);
   // (his own chariot too, where the next goal is a thing to do on it: the wheel to be changed was 340 m away after Retry.  To drive on, it is brought to him anyway)
-  const now = ctx.def.stages.find((x) => x.id === ctx.stageId); if (last && last.type === 'drive_chariot' && /^obj_/.test(last.target || '') && now && (now.objectives || []).some((o) => !o.optional && o.target === last.target && !/^(drive_chariot|race)$/.test(o.type))) led.add(last.target);
+  const now = ctx.def.stages.find((x) => x.id === ctx.stageId); if (last && last.type === 'drive_chariot' && /^obj_/.test(last.target || '') && now && goalsOf(ctx, now).some((o) => !o.optional && o.target === last.target && !/^(drive_chariot|race)$/.test(o.type))) led.add(last.target);
   if (last && /^(escort|drive_chariot)$/.test(last.type)) for (const t of [p.passenger].flat()) if (typeof t === 'string') led.add(t);
   return ctx.cleanup.filter((e) => {
     const t = e.lastTaskAction ? e.lastTaskAction.task : e.spawnAction && e.spawnAction.task; if (t === 'follow_player') return true;
