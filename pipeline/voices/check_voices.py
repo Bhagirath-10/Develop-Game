@@ -35,6 +35,7 @@ def plain(s, lang):
         for a, b in [('ph', 'f'), ('sh', 's'), ('th', 't'), ('dh', 'd'), ('bh', 'b'), ('kh', 'k'), ('gh', 'g'), ('ch', 'c'), ('v', 'w'), ('ee', 'i'), ('oo', 'u'), ('aa', 'a')]: s = s.replace(a, b)
     else:
         s = unicodedata.normalize('NFD', s); s = s.replace('\u093c', '')
+        for a, b in zip('aiugkt', 'अइउगकत'): s = s.replace(a, b)          # (it mixes in single Latin letters)
         for a, b in [('ँ', 'ं'), ('ङ', 'ं'), ('ञ', 'ं'), ('ण', 'न'), ('ष', 'श'), ('ी', 'ि'), ('ू', 'ु'), ('ई', 'इ'), ('ऊ', 'उ'), ('ृ', '्रि'), ('ऋ', 'रि'), ('ये', 'ए')]: s = s.replace(a, b)
         s = re.sub(r'[^\u0900-\u0963\u0970-\u097f ]', '', s)
     return re.sub(r'\s+', '', s)

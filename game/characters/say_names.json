@@ -2,7 +2,9 @@
  "note": "How the names and words of the epic are said in the spoken lines (pipeline/voices/say.py). An English line says the name the way its Devanagari spelling here sounds. A plural or 's is understood by itself. To say one another way, write other Devanagari letters, or the sounds themselves between slashes, like /kˈərɳə/. After a change the workflow 'Voices' makes only the lines with that name again.",
  "endings": "sanskrit",
  "endings_note": "sanskrit: Arjuna, Hastinapura keep the last short a, as they are written on the screen. hindi: Arjun, Hastinapur.",
+ "plain": ["sun", "moon", "king", "queen", "prince", "maker", "death"],
  "names": {
+  "Vaishnava": "वैष्णव", "Shura": "शूर", "Nishadha": "निषध", "Kanva": "कण्व", "Mandara": "मंदर", "Mohini": "मोहिनी", "Daksha": "दक्ष", "Rohini": "रोहिणी",
   "Karna": "कर्ण",
   "suta": "सूत",
   "Bhanu": "भानु",

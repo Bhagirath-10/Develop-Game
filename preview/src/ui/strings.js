@@ -214,6 +214,7 @@ export const CREDITS = [
   ['The story', 'After the Mahabharata of Vyasa. The hero and his friends are our own.'],
   ['World and people', 'Built in Blender by the project\'s own tools.'],
   ['Made with', 'three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT) · Blender · MPFB2 and MakeHuman data · ez-tree (MIT)'],
+  ['Voices', 'Made with the open voice model Kokoro-82M (Apache-2.0). No real person is imitated.'],
   ['Pictures and textures', 'ambientCG and Poly Haven (CC0) and others listed in ASSETS.md'],
   ['Thanks', 'To everyone who keeps the old stories alive.'],
 ];
@@ -222,6 +223,7 @@ export const CREDITS_HI = [
   ['कथा', 'व्यास के महाभारत के अनुसार। नायक और उसके साथी हमारे अपने हैं।'],
   ['संसार और लोग', 'परियोजना के अपने साधनों से Blender में बने।'],
   ['इनसे बना', 'three.js (MIT) · postprocessing (zlib) · N8AO (ISC) · three-mesh-bvh (MIT) · esbuild (MIT) · Blender · MPFB2 और MakeHuman डेटा · ez-tree (MIT)'],
+  ['आवाज़ें', 'खुले आवाज़-मॉडल Kokoro-82M (Apache-2.0) से बनीं। किसी असली व्यक्ति की नकल नहीं।'],
   ['चित्र और बनावटें', 'ambientCG और Poly Haven (CC0) और अन्य, ASSETS.md में सूचीबद्ध'],
   ['धन्यवाद', 'उन सबको जो पुरानी कथाओं को जीवित रखते हैं।'],
 ];

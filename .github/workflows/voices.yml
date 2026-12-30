@@ -1,4 +1,4 @@
-# The spoken lines of the game (docs/voices.md).  Started by hand.
+# The spoken lines of the game (docs/design/25-voices.md).  Started by hand.
 #   what = samples   six lines in both languages as mp3 to listen to (artifact voice-samples); nothing else happens
 #   what = lines     every line that has no recording yet, or whose text, sounds or voice changed, is made by an open voice model
 #                    (Kokoro-82M, Apache-2.0) in parallel jobs, checked by machine, and put into packs (artifact voice-packs)
