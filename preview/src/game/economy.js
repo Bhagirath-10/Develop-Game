@@ -101,6 +101,14 @@ export function makeStall(kind, cloth) {
   return m;
 }
 
+// the cloth over the counter of a closed stall: laid over the goods, hanging down before them
+export function makeCover(cloth) {
+  const g = new THREE.BoxGeometry(2.02, 0.62, 0.84, 10, 3, 4), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y > 0.2) p.setY(i, y - 0.1 + 0.07 * Math.sin(x * 5.3 + z * 4) + (Math.abs(z) > 0.3 ? -0.05 : 0.03)); else p.setZ(i, z * (1.02 + 0.05 * Math.sin(x * 9 + y * 3))); }
+  g.computeVertexNormals(); at(g, 0, 0.98, 0.02);
+  const c = new THREE.Color(cloth).lerp(new THREE.Color(0x6b5a44), 0.55); const m = new THREE.Mesh(paint(g, c.getHex()), MAT); m.name = 'stall_cover'; m.castShadow = !RQ.phone; m.receiveShadow = true; return m;
+}
+
 export function attachEconomy(g, h) {
   installWords();
   const e = new Economy(g, h); g.economy = e; return e;
@@ -234,21 +242,31 @@ export class Economy {
       const want = c.clone().addScaledVector(side, (i - 1.5) * 4.6);
       const p = g.onGround(g.free(want, 14, 1.9));
       s.pos = p; s.yaw = yaw; s.front = front.clone(); s.side = side.clone();
-      s.mesh = makeStall(s.goods, s.cloth); s.mesh.position.copy(p); s.mesh.rotation.y = yaw; g.root.add(s.mesh);
+      s.mesh = makeStall(s.goods, s.cloth); s.mesh.position.copy(p); s.mesh.rotation.y = yaw; g.root.add(s.mesh); s.cover = makeCover(s.cloth); s.cover.visible = false; s.mesh.add(s.cover);
       s.keeperAt = p.clone().addScaledVector(front, -0.75);
     });
     this.built = true;
     this.log.push('market built');
   }
+  // The stall closes at nine and opens at six: the four stood at their closed stalls all night long.  They walk home (comings.js:
+  // the one who is seen goes off, the other is gone), a cloth lies over the goods, and in the morning they are back
+  hours(s) {
+    const g = this.g, open = this.open(s), n = this.keeper(s); if (s.cover) s.cover.visible = !open && !n;
+    if (open) { if (!n) this.spawnKeeper(s); return; }
+    if (!n || n.fright || n.tac || n.task || this.shop === s) return;
+    if (n.loaded && this.h && this.near === s) this.say(s, this.t('l_closed'));
+    s.npc_ = null; n.trader = null; g.leavers.retire(n.id); this.log.push('home ' + s.id);
+  }
+  shut(s) { return !this.open(s) && !this.keeper(s); }
   spawnKeeper(s) {
-    const g = this.g;
+    const g = this.g; if (g.npcs.has('econ_' + s.id)) g.despawnNpc('econ_' + s.id);          // (still on his way home, and a night went by at once)
     const id = g.spawnNpc({ npcId: s.npc, model: 'trader', localId: 'econ_' + s.id, entityId: 'econ_' + s.id });
     const n = g.npcs.get(id); if (!n) return;
     g.placeNpc(n, g.onGround(s.keeperAt.clone())); n.home = n.pos.clone(); n.yaw = s.yaw; n.obj.rotation.y = s.yaw; n.trader = s.id;
     s.npc_ = n; s.away = false; s.lookT = 3 + this.rand() * 3;
   }
   keeper(s) { const n = s.npc_; return n && !n.gone && this.g.npcs.get(n.id) === n ? n : null; }
-  keeperUp(s) { const n = this.keeper(s); return n && n.loaded && !n.down && !n.dead ? n : null; }
+  keeperUp(s) { const n = this.keeper(s); return n && n.loaded && !n.down && !n.dead && !n.fright ? n : null; }
   traderOf(a) { if (!a || a.kind !== 'mission') return null; return this.stalls.find((s) => this.keeper(s) === a.ref) || null; }
   scenePos(s, out = _a) { return out.copy(s.pos).add(this.g.root.position); }
   open(s) { const hr = this.g.hour ?? 12; return hr >= 6 && hr < 21; }
@@ -263,7 +281,7 @@ export class Economy {
       if (km && !g.hud.blips.has('econ:market')) g.hud.setBlip('econ:market', { pos: { x: km.x, y: km.y }, kind: 'shop' });
       if (km) {
         const me = g.f0ToKm(g.heroF0()); const d = Math.hypot(me.x - km.x, me.y - km.y) * 1000;
-        if (d < SPAWN_M) { this.build(); for (const s of this.stalls) if (s.pos && !this.keeper(s)) this.spawnKeeper(s); }
+        if (d < SPAWN_M) { this.build(); for (const s of this.stalls) if (s.pos) this.hours(s); }
         else if (d > LEAVE_M) for (const s of this.stalls) { const n = this.keeper(s); if (n) { g.despawnNpc(n.id); s.npc_ = null; } }
       }
     }
@@ -275,6 +293,7 @@ export class Economy {
       if (d < 3.5) this.pushOut(s, p);
       if (d < 18) this.watch(s, dt);
     }
+    if (near && near !== this.near && this.shut(near)) h.toast(this.t('l_closed'), 2);
     this.near = near;
     if (this.shop && (!near || near !== this.shop || g.inputLocked() || (h.c.ui && h.c.ui.mode !== 'play'))) this.closeShop();
     // the context button held at a stall: a tap trades, a hold of a second steals
@@ -291,7 +310,7 @@ export class Economy {
   // the first 4 s after somebody has come to his counter; he turns to the side the hero is not on, so one sees his face
   // from the side and not his back
   watch(s, dt) {
-    const n = this.keeper(s); if (!n || n.down || n.dead || n.task) return;        // a keeper in a fight (struck) has other things to do
+    const n = this.keeper(s); if (!n || n.down || n.dead || n.task || n.fright) return;        // a keeper in a fight (struck) has other things to do
     if (s.noticeT > 0) { s.noticeT -= dt; if (s.noticeT <= 0 && this.keeperUp(s)) this.say(s, this.t('l_who_took')); }
     const angry = this.banned(s);
     s.lookT -= dt;
@@ -323,7 +342,7 @@ export class Economy {
   }
 
   // ------------------------------------------------------------------ the hero's buttons (hero.js)
-  contextAction() { return this.h && this.near && !this.h.shopOpen ? 'trade' : null; }
+  contextAction() { const w = this.g.heat; return this.h && this.near && !this.shut(this.near) && !this.h.shopOpen && !(w && w.parley) ? 'trade' : null; }          // (not while a guard waits for the answer)
   contextPress() {
     const s = this.near; if (!s) return false;
     const h = this.h; const down = CTX.some((n) => h.input.down(n));
@@ -345,7 +364,7 @@ export class Economy {
   }
   prompt() {
     const g = this.g, h = this.h, s = this.near;
-    if (!s || g.inputLocked() || g.triggers.offered || g.droppedNear() || (g.tales && g.tales.telling)) return;     // the suta telling a tale (tales.js)
+    if (!s || this.shut(s) || g.inputLocked() || g.triggers.offered || g.droppedNear() || (g.tales && g.tales.telling)) return;     // the suta telling a tale (tales.js)
     if (h.mount.riding || h.mount.driving || h.social.menu) return;     // on horseback the context button gets off (no trade from the saddle); a talk menu open has its own Trade row
     if (h.shopOpen) { g.hud.prompt(null); return; }
     const n = this.keeper(s);
