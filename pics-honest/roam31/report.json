@@ -1,0 +1,358 @@
+{
+ "started": "2026-12-30T21:53:54.142Z",
+ "checks": [
+  {
+   "name": "bag: a tap opens it, and the Controls page names the button without \"hold\"",
+   "ok": true,
+   "detail": "['satchel', '1-4 quick use · hold C: satchel', 'D-pad right · hold', 'Bag button']"
+  },
+  {
+   "name": "bag: no word anywhere tells him to hold it",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "race: the Hindi has no charioteer in it",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "race: the horses' breath is counted",
+   "ok": true
+  },
+  {
+   "name": "race: on Normal who eases off when told to is first, with a few seconds in hand, however often he has won",
+   "ok": true,
+   "detail": {
+    "pace": [
+     108.2
+    ],
+    "dry": [
+     119.9
+    ],
+    "canter": [
+     135.4
+    ],
+    "rival": [
+     115.8,
+     115,
+     114.3,
+     113.6,
+     112.7
+    ],
+    "easy": [
+     128.8
+    ],
+    "hard": [
+     110.1
+    ]
+   }
+  },
+  {
+   "name": "race: who gallops the horse dry, or never gallops again, is not",
+   "ok": true,
+   "detail": {
+    "pace": [
+     108.2
+    ],
+    "dry": [
+     119.9
+    ],
+    "canter": [
+     135.4
+    ],
+    "rival": [
+     115.8,
+     115,
+     114.3,
+     113.6,
+     112.7
+    ],
+    "easy": [
+     128.8
+    ],
+    "hard": [
+     110.1
+    ]
+   }
+  },
+  {
+   "name": "race: harder on Hard, easier on Easy",
+   "ok": true,
+   "detail": {
+    "pace": [
+     108.2
+    ],
+    "dry": [
+     119.9
+    ],
+    "canter": [
+     135.4
+    ],
+    "rival": [
+     115.8,
+     115,
+     114.3,
+     113.6,
+     112.7
+    ],
+    "easy": [
+     128.8
+    ],
+    "hard": [
+     110.1
+    ]
+   }
+  },
+  {
+   "name": "race: the other rider rests his horse too",
+   "ok": true,
+   "detail": {
+    "of120s": 40
+   }
+  },
+  {
+   "name": "pause: an arrow for more above when the list was moved up, and none at its start",
+   "ok": true,
+   "detail": {
+    "a": {
+     "up": false,
+     "dn": true,
+     "first": 0
+    },
+    "b": {
+     "up": true,
+     "dn": true,
+     "first": 0
+    },
+    "c": {
+     "up": true,
+     "dn": false,
+     "first": 0
+    }
+   }
+  },
+  {
+   "name": "car: it comes, stands beside him, and passes no nearer than 2.5 m to the camera",
+   "ok": true,
+   "detail": {
+    "beds": 3,
+    "bed": 5.5,
+    "side": -1,
+    "state": "waiting",
+    "min": 4.2,
+    "n": 243,
+    "from": 3.3
+   }
+  },
+  {
+   "name": "car: a bed of vegetables lies on his right: it stands with neither wheels nor horses in it",
+   "ok": true,
+   "detail": {
+    "beds": 3,
+    "bed": 5.5,
+    "side": -1,
+    "state": "waiting",
+    "min": 4.2,
+    "n": 243,
+    "from": 3.3
+   }
+  },
+  {
+   "name": "saddle: nobody is inside the horse in any picture, whoever steps into it",
+   "ok": true,
+   "detail": {
+    "riding": true,
+    "n": 627,
+    "bad": 0,
+    "worst": null
+   }
+  },
+  {
+   "name": "gift: nobody comes with a gift while a chance meeting runs",
+   "ok": true,
+   "detail": {
+    "id": "bard",
+    "live": true,
+    "during": false,
+    "came": true,
+    "id2": "bard",
+    "turned": true,
+    "at2": {
+     "ret": null,
+     "paid": 0,
+     "pending": 2,
+     "live": true
+    }
+   }
+  },
+  {
+   "name": "stone: hewn, not a box",
+   "ok": true,
+   "detail": {
+    "id": "quarrel",
+    "v": 2772,
+    "box": false
+   }
+  },
+  {
+   "name": "market: its four stalls are there",
+   "ok": true
+  },
+  {
+   "name": "crier: a man stands at the market and calls out",
+   "ok": true,
+   "detail": {
+    "act": "proclaim"
+   }
+  },
+  {
+   "name": "crier: his voice near him, and nowhere else in the town out of the air",
+   "ok": true,
+   "detail": {
+    "near": "echo_crier",
+    "far": []
+   }
+  },
+  {
+   "name": "fright: struck, the smith leaves his work, runs and ducks",
+   "ok": true,
+   "detail": [
+    [
+     "hammer",
+     0
+    ],
+    [
+     "flee",
+     2.5
+    ],
+    [
+     "flee",
+     6.3
+    ],
+    [
+     "flee",
+     9.9
+    ],
+    [
+     "flee",
+     13.6
+    ],
+    [
+     "cower",
+     13.8
+    ],
+    [
+     "cower",
+     13.8
+    ]
+   ]
+  },
+  {
+   "name": "fright: he does no smith's work on the way, and is back at his anvil when it is quiet",
+   "ok": true,
+   "detail": [
+    [
+     "cower",
+     13.8
+    ],
+    [
+     "idle",
+     13.3
+    ],
+    [
+     "hammer",
+     0.5
+    ]
+   ]
+  },
+  {
+   "name": "night: no keeper stands at a closed stall, a cloth lies over the goods",
+   "ok": true,
+   "detail": [
+    [
+     "food",
+     false,
+     true
+    ],
+    [
+     "healer",
+     false,
+     true
+    ],
+    [
+     "smith",
+     false,
+     true
+    ],
+    [
+     "horse",
+     false,
+     true
+    ]
+   ]
+  },
+  {
+   "name": "night: in the morning all four are back and the cloths are off",
+   "ok": true,
+   "detail": [
+    [
+     "food",
+     true,
+     false
+    ],
+    [
+     "healer",
+     true,
+     false
+    ],
+    [
+     "smith",
+     true,
+     false
+    ],
+    [
+     "horse",
+     true,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "start: once they are off the goal is the post, he was told how to ride, and he looks that way",
+   "ok": true,
+   "detail": {
+    "o": "Ride round the post and be back first",
+    "says": [
+     "Gallop, ease off, gallop again",
+     "Go!"
+    ],
+    "off": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "towns: on a phone the wall's and the roof's pictures lie on a far town at their true size",
+   "ok": true,
+   "detail": {
+    "id": "kampilya",
+    "made": true,
+    "phone": true,
+    "scaled": true,
+    "pics": [
+     "mud_plaster_basecolor.jpg",
+     "thatch_basecolor.jpg"
+    ]
+   }
+  },
+  {
+   "name": "no page error",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "failed": false
+}
