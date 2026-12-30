@@ -11,10 +11,10 @@ export const SAY = {
     hide: 'Tap {crouch}. Stay behind their backs.',
     fight: 'Go close. Tap {attack}. Hold {block} to be safe.', fight_bow: 'Hold {draw}, aim, let go.', catch: 'Run after him. Hit him with {attack}.',
     guard: 'Stay close. Hit whoever attacks.', guard_place: 'Stay in the gold ring. Hit whoever attacks.', live: 'Stay alive till the time is over. {dodge} saves you.', live_plain: 'Stay alive till the time is over.',
-    follow: 'Walk behind {who}. Stay near.', follow_hid: 'Walk far behind {who}. Do not be seen.', chase: 'Run after {who}. Get close.',
+    follow: 'Go behind {who}. Stay near.', follow_hid: 'Walk far behind {who}. Do not be seen.', chase: 'Run after {who}. Get close.',
     lead: 'Stay beside {who} all the way.', drive: 'Tap {faster} to go. Turn with the stick.', race: 'Tap {faster}. Go through the gold rings.', race_foot: 'Run through the gold rings.',
     shoot: 'Hold {draw}. Slide to aim. Let go.', game: 'Do what the small window says.', say: 'Pick the right words.', answer: 'Tap your answer.',
-    stay: 'Stay in the gold ring.', work: 'Stand still in the gold ring.', wait: 'Wait here. It ends by itself.', ready: 'Get ready to run.', watch: 'Watch. Tap for the next words.',
+    stay: 'Stay in the gold ring.', work: 'Stand still in the gold ring.', wait: 'Wait here. It ends by itself.', ready: 'Get ready to run.', auto: 'It happens by itself.', flee: 'Get far away from them. {dodge} saves you.', watch: 'Watch. Tap for the next words.',
     start: 'Stand in the gold ring. Tap {start}.', travel: 'Tap {travel}. It takes you there.',
     do: 'Do', where: 'Where', how: 'How', what_do: 'What do I do?', what_now: 'What now?', step: 'Step {n} of {of}', of: 'of', mission: 'Mission', next: 'Next mission', done: 'Done',
     here: 'here, near you', seek: 'look around you', ahead: 'in front of you', right: 'to your right', left: 'to your left', behind: 'behind you', need: 'Lost? Tap ?', go_start: 'Go there and start it', job: 'Work', him: 'him', now: 'Now', side: 'Side mission', chapter: 'Chapter {n} of 18', show: 'Show me the way',
@@ -30,7 +30,7 @@ export const SAY = {
     follow: '{who} के पीछे चलें। पास रहें।', follow_hid: '{who} से दूर, पीछे चलें। दिखें नहीं।', chase: '{who} के पीछे दौड़ें। पास पहुँचें।',
     lead: 'पूरे रास्ते {who} के साथ रहें।', drive: 'चलने को {faster} दबाएँ। छड़ी से मोड़ें।', race: '{faster} दबाएँ। सुनहरे घेरों से निकलें।', race_foot: 'सुनहरे घेरों से दौड़कर निकलें।',
     shoot: '{draw} दबाए रखें। सरकाकर साधें। छोड़ दें।', game: 'छोटी खिड़की जो कहे, वही करें।', say: 'सही शब्द चुनें।', answer: 'अपना उत्तर दबाएँ।',
-    stay: 'सुनहरे घेरे में रहें।', work: 'सुनहरे घेरे में स्थिर खड़े रहें।', wait: 'यहीं रुकें। यह अपने-आप पूरा होगा।', ready: 'दौड़ने को तैयार रहें।', watch: 'देखें। आगे के लिए छुएँ।',
+    stay: 'सुनहरे घेरे में रहें।', work: 'सुनहरे घेरे में स्थिर खड़े रहें।', wait: 'यहीं रुकें। यह अपने-आप पूरा होगा।', ready: 'दौड़ने को तैयार रहें।', auto: 'यह अपने-आप होगा।', flee: 'उनसे दूर भागें। {dodge} से बचें।', watch: 'देखें। आगे के लिए छुएँ।',
     start: 'सुनहरे घेरे में खड़े हों। {start} दबाएँ।', travel: '{travel} दबाएँ। वह आपको वहाँ ले जाएगा।',
     do: 'काम', where: 'कहाँ', how: 'कैसे', what_do: 'मुझे क्या करना है?', what_now: 'अब क्या करूँ?', step: 'चरण {n} / {of}', of: '/', mission: 'मिशन', next: 'अगला मिशन', done: 'पूरा',
     here: 'यहीं, आपके पास', seek: 'आसपास देखें', ahead: 'आपके सामने', right: 'आपके दाएँ', left: 'आपके बाएँ', behind: 'आपके पीछे', need: 'समझ न आए? ? दबाएँ', go_start: 'वहाँ जाकर इसे शुरू करें', job: 'काम', him: 'उसे', now: 'अभी', side: 'अन्य मिशन', chapter: 'अध्याय {n} / 18', show: 'रास्ता दिखाएँ',
@@ -62,7 +62,7 @@ export function howOf(d, s = {}) {
     case 'reach_unseen': return 'hide';
     case 'defeat': return P(d, 'must_catch') === true ? 'catch' : s.bow ? 'fight_bow' : 'fight';
     case 'defend': return d.location && (P(d, 'stay_in_radius_m') || P(d, 'stay_in_radius')) ? 'guard_place' : 'guard';
-    case 'survive': return s.fight === false ? 'live_plain' : 'live';
+    case 'survive': return /(\bRun!|Ride away|Do not fight|hunts? you)/.test(words(d)) ? 'flee' :  s.fight === false ? 'live_plain' : 'live';
     case 'follow': return isChasing(d) ? 'chase' : hidden(d) ? 'follow_hid' : 'follow';
     case 'escort': return isChasing(d) ? 'chase' : 'lead';
     case 'drive_chariot': return isChasing(d) ? 'chase' : 'drive';
@@ -71,13 +71,13 @@ export function howOf(d, s = {}) {
     case 'minigame': return 'game';
     case 'recite': return 'say';
     case 'choose': return 'answer';
-    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location || /\bring\b/.test(words(d)) ? 'stay' : /\b(run|quick)\b/i.test(words(d)) ? 'ready' : 'wait';
+    case 'wait': return P(d, 'activity') && d.location ? 'work' : d.location || /\bring\b/.test(words(d)) ? 'stay' : /\b(run|quick)\b/i.test(words(d)) ? 'ready' : /^Switch/.test(words(d)) ? 'auto' : 'wait';
     case 'watch_cutscene': return 'watch';
     default: return null;
   }
 }
 // the button (its meaning, controls.js) that the way of doing it names, for the light on it
-export const BUTTON = { live: 'dodge', talk: 'context', talk_far: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
+export const BUTTON = { live: 'dodge', flee: 'dodge', talk: 'context', talk_far: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
 // every word in braces of a line of SAY
 export const slots = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 
