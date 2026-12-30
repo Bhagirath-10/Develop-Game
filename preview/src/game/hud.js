@@ -185,7 +185,7 @@ export class Hud {
     this.choiceBox.classList.toggle('big', !!list && big);
     document.body.classList.toggle('asking', !!list && !big && !!(opts && opts.ask));       // a question of the story: nobody moves till it is answered (site/index.html)
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
-    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
+    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : opts && opts.q ? `<p class="g-asked">${esc(opts.q)}</p>` : '';          // (q: the question over its answers, as long as they are up)
     list.forEach((c, i) => {
       const b = el('button', 'g-choice', this.choiceBox, `${keyCap(String(i + 1), null)}${inputMode() === 'kb' ? ' ' : ''}${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });

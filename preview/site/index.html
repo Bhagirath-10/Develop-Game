@@ -85,6 +85,7 @@
   .g-sub small { display: block; font-size: 11px; color: var(--dim); margin-top: 4px; }
   .g-choices { display: none; flex-direction: column; gap: 6px; pointer-events: auto; }
   .g-choices.on { display: flex; }
+  .g-asked { margin: 0 0 2px; align-self: center; padding: 3px 12px; font: 600 15px/1.3 var(--ui, system-ui, sans-serif); color: #fff2d8; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .g-choice { font: 17px/1.3 inherit; color: #fff; background: rgba(12, 9, 6, 0.85); border: 1px solid rgba(217, 164, 65, 0.6); border-radius: 4px; padding: 8px 16px; text-align: left; cursor: pointer; }
   .g-choice:hover { background: rgba(80, 50, 15, 0.9); }
   .g-right { position: fixed; right: 16px; bottom: 150px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -813,7 +814,7 @@
   #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 0 10px; border: 4px solid transparent; border-width: 4px 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 14px; line-height: 1.3; text-align: left;
                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #game-ui .g-feedline.band { font-size: 14px; background: var(--hud-bg2); }
-  #game-ui .g-feedline:is(.event_blue, .event_red, .event_white) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
+  #game-ui .g-feedline:is(.event_blue, .event_red, .event_white, .info) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
   /* the king's watch: under the bars */
   #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
   /* the desktop's Patra chip: left of the radar */
