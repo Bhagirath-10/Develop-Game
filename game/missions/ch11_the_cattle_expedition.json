@@ -187,20 +187,6 @@
             "fast_travel_after_km": 4,
             "cut_to_m": 300
           }
-        },
-        {
-          "id": "crowd",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch11_the_cattle_expedition.o.crowd",
-            "en": "Optional: slow for the herdsmen's children who run beside the chariots.",
-            "hi": "वैकल्पिक: रथों के साथ दौड़ते ग्वालों के बच्चों के लिए धीमे हो जाओ।"
-          },
-          "optional": true,
-          "params": {
-            "slow_zone": true,
-            "count_in": "slowed_for_children"
-          }
         }
       ],
       "next": "count_the_herds"
@@ -229,22 +215,82 @@
           "location": "loc_dvaita_pastures",
           "radius_m": 400,
           "params": { "circle_herd": true, "max_speed": "trot", "cut_to_m": 150, "apart_m": 60, "apart_look": "cattle_herd_x3", "apart_done": "cattle_herd_x3", "spot_by": "drive_round", "see_m": 12 }
+        }
+      ],
+      "next": "the_boys"
+    },
+    {
+      "id": "the_boys",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy_a",
+          "npc": "npc_x_cowherd_boy",
+          "model": "village_boy",
+          "location": "loc_dvaita_pastures"
         },
+        {
+          "do": "spawn_npc",
+          "id": "boy_b",
+          "npc": "npc_x_cowherd_lad",
+          "model": "village_boy",
+          "location": "loc_dvaita_pastures"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask_boys",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.ask_boys",
+            "en": "The cowherd boys want to race you to the lake.",
+            "hi": "ग्वालों के लड़के तुमसे सरोवर तक दौड़ना चाहते हैं।"
+          },
+          "target": "npc_x_cowherd_boy",
+          "params": {
+            "conversation": "c_boys",
+            "start_at": "loc_dvaita_pastures",
+            "start_near_m": 120
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch11.b_boys",
+            "equals": "race"
+          },
+          "goto": "lake_race"
+        },
+        {
+          "goto": "the_grove"
+        }
+      ]
+    },
+    {
+      "id": "lake_race",
+      "objectives": [
         {
           "id": "boys_race",
           "type": "race",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.boys_race",
-            "en": "Optional: race the cowherd boys round the lake shore.",
-            "hi": "वैकल्पिक: झील के किनारे ग्वालों के लड़कों से दौड़ लगाओ।"
+            "en": "Race the cowherd boys to the lake, on foot.",
+            "hi": "ग्वालों के लड़कों से सरोवर तक पैदल दौड़ लगाओ।"
           },
-          "optional": true,
           "location": "loc_dvaita_lake",
-          "minigame": "chariot_race",
+          "radius_m": 10,
           "params": {
-            "rivals": "cowherd_boys",
-            "place": 1,
-            "prize_krishnala": 50
+            "on_foot": true,
+            "rivals": [
+              "boy_a",
+              "boy_b"
+            ],
+            "rival_speed": 0.42,
+            "win_flag": "ch11.b_boys_beaten",
+            "cut_to_m": 150
           }
         }
       ],
@@ -472,8 +518,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_cattle_expedition.o.ride",
-            "en": "Ride to the Pandavas before sunset.",
-            "hi": "सूर्यास्त से पहले पांडवों तक पहुँचो।"
+            "en": "Ride round the lake to the Pandavas.",
+            "hi": "सरोवर के किनारे से पांडवों तक जाओ।"
           },
           "location": "loc_dvaita_ashrama",
           "radius_m": 15,
@@ -721,6 +767,62 @@
             "en": "...Drive.",
             "hi": "...हाँको।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_boys",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_cowherd_boy",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_boys.1",
+            "en": "Fat horses, big chariot. But can you run, driver? We are at the lake before you!",
+            "hi": "मोटे घोड़े, बड़ा रथ। पर तुम दौड़ सकते हो, सारथी? सरोवर पर हम पहले पहुँचेंगे!"
+          }
+        },
+        {
+          "speaker": "npc_vikarna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_boys.2",
+            "en": "Go on, Bhanu. The count can wait.",
+            "hi": "जाओ, भानु। गिनती रुक सकती है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "race",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_boys.choice.race",
+            "en": "Get down and race them.",
+            "hi": "उतरो और उनसे दौड़ो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_boys",
+              "value": "race"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_boys.choice.no",
+            "en": "Not today, boys.",
+            "hi": "आज नहीं, लड़को।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_boys",
+              "value": "no"
+            }
+          ]
         }
       ]
     },
@@ -1164,8 +1266,9 @@
         "hi": "ग्वाले लड़कों से दौड़ जीतो।"
       },
       "check": {
-        "type": "objective_done",
-        "objective": "boys_race"
+        "type": "flag",
+        "flag": "ch11.b_boys_beaten",
+        "equals": true
       }
     },
     {

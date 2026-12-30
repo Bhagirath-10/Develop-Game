@@ -19,7 +19,7 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { plain } from './render/plain.js';
 import { joinParts, wireJoined } from './render/joined.js';
-import { RQ } from './render/quality.js';
+import { RQ, cutout } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
 
@@ -110,7 +110,7 @@ function paint(root, colours) {
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0); h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = cutout(toCloth(m, 0)); if (RQ.a2c && !h.transparent) h.alphaToCoverage = true; h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;
@@ -124,7 +124,8 @@ function paint(root, colours) {
 // The skinned parts of a character that share a material (and the skeleton, bind pose and place) are drawn as one
 // mesh: a character of 40 parts with 16 materials is 16 draws instead of 40 (each draw of a skinned mesh is dear,
 // more so on a phone).  The picture does not change.  Parts with morph targets or a list of materials stay as they are.
-function mergeSkinned(root) {
+const IN_QUIVER = /^quiver_(arrow|fl)/;
+export function mergeSkinned(root) {
   root.updateMatrixWorld(true);
   const groups = new Map();
   root.traverse((o) => {
@@ -133,7 +134,8 @@ function mergeSkinned(root) {
     const sig = Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}:${a.gpuType}`; }).join('|');
     // (the bow on its own: player/weapons.js hides it when the spear is on his back.  Merged with the arrows' shafts, the
     // same wood, it took them with it, and the feathers hung in the air over the quiver)
-    const key = [/^bow/.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
+    // (and the arrows in the quiver on their own: he has shot the last one, and seven stood there still)
+    const key = [/^bow/.test(o.name), IN_QUIVER.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
     let list = groups.get(key); if (!list) groups.set(key, (list = []));
     list.push(o);
   });

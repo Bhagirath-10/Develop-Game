@@ -11,6 +11,7 @@
 // thins out softly without a ring.  The few near him are written each frame: they lie down where he, his horse or his
 // chariot goes through, and the tall ones sink where they would hide him or the marker of a mission.
 import * as THREE from 'three';
+import { cutout } from './quality.js';
 import { swaying } from './groundlife.js';
 import { greenTexture, UV } from './green_paint.js';
 import { WATER_Y } from '../land/spec.js';
@@ -70,7 +71,7 @@ export class Green {
     Object.assign(this, { camera: o.camera, state: o.state, tier: o.tier, renderer: o.renderer, game: o.game, ctl: o.ctl });
     this.group = new THREE.Group(); this.group.name = 'green'; o.scene.add(this.group);
     // reeds and bushes: the town grass's shader with their own sheet
-    const m = (this.mat = swaying(new THREE.MeshStandardMaterial({ map: greenTexture(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 }), 'grass', { sway: 0.07 })); m.name = 'green'; m.userData.uniforms.uRadius.value = 1e6;
+    const m = (this.mat = swaying(cutout(new THREE.MeshStandardMaterial({ map: greenTexture(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 })), 'grass', { sway: 0.07 })); m.name = 'green'; m.userData.uniforms.uRadius.value = 1e6;
     const all = [0, 0, 1, 1]; this.tuft = build(crossed([all, all, all])); this.big = build([...crossed([UV.KASA, UV.REED, UV.KASA]), ...bushQuads()]);
     this.meshes = [null, null, null, null, null]; this.tris = [6, 6, 2, 20, this.big.index.count / 3]; this.first = [0, 0, 0, 0, 0]; this.hers = null; this.herAt = null; this.mine = false;
     this.place = null; this.level = ''; this.t = 0; this.young = false;

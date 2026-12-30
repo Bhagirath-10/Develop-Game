@@ -81,14 +81,14 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
 const PLACE_KINDS = new Set(['tirtha', 'ferry', 'landmark', 'activity', 'story_place', 'viewpoint']);
 // the legend's swatch of the GPS line and of the watch's search area
 export function routeCanvas(kind) {
-  const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
+  const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
   const x = c.getContext('2d'); x.scale(d, d);
   if (kind === 'route') { x.lineCap = 'round'; x.beginPath(); x.moveTo(4, 20); x.quadraticCurveTo(8, 6, 22, 6); x.strokeStyle = '#1b140d'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#f2c14e'; x.lineWidth = 3.5; x.stroke(); }
   else { x.fillStyle = 'rgba(214,48,36,0.35)'; x.strokeStyle = '#f39c1f'; x.lineWidth = 2; x.beginPath(); x.arc(13, 13, 9, 0, Math.PI * 2); x.fill(); x.stroke(); }
   c.className = 'ui-icon'; return c;
 }
 export function iconCanvas(kind, extra) {
-  const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
+  const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
   const x = c.getContext('2d'); x.translate(13 * d, 13 * d); drawIcon(x, kind, d, extra); c.className = 'ui-icon'; return c;
 }
 
@@ -203,7 +203,7 @@ export class PauseMap {
   landLegend(leg, make) {
     if (!this.ml) return;
     const lang = this.o.lang();
-    const item = (draw, word) => { const b = make('div', 'mp-item', leg); b.dataset.ui = 'legend_land'; const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d; c.className = 'ui-icon'; const x = c.getContext('2d'); x.scale(d, d); draw(x); b.appendChild(c); make('span', '', b, esc(word)); };
+    const item = (draw, word) => { const b = make('div', 'mp-item', leg); b.dataset.ui = 'legend_land'; const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d; c.className = 'ui-icon'; const x = c.getContext('2d'); x.scale(d, d); draw(x); b.appendChild(c); make('span', '', b, esc(word)); };
     const icon = (kind, big, travel) => (x) => this.ml.drawPlaceIcon(x, { t: { kind }, big, travel }, 13, 13);
     item(icon('capital', true, true), lw(lang, 'capital') + ' · ' + lw(lang, 'fast'));
     item(icon('village', false, false), lw(lang, 'village'));
@@ -257,7 +257,7 @@ export class PauseMap {
     }
   }
   draw() {
-    const cv = this.cv, ctx = this.ctx, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cv = this.cv, ctx = this.ctx, dpr = Math.min(3.5, window.devicePixelRatio || 1);          // (every point of the screen: at 2 the names and marks were stretched on a phone of 2.6; it is drawn when it is moved, not all the time)
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -184,15 +184,14 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_owl_and_the_crows.o.drive_dark",
-            "en": "Keep away from the Pandava pickets. Drive to Samantapanchaka without a light.",
-            "hi": "पांडव पहरेदारों से दूर रहो। बिना दीपक के समन्तपंचक तक चलो।"
+            "en": "Do not gallop: the pickets have ears. Drive to Samantapanchaka without a light.",
+            "hi": "सरपट मत दौड़ाओ: पहरेदारों के कान हैं। बिना दीपक के समन्तपंचक तक चलो।"
           },
           "location": "loc_samantapanchaka",
           "radius_m": 20,
           "params": {
             "passenger": ["kripa", "kritavarma", "ashvatthama"],
             "lights": false,
-            "picket_cones": true,
             "whip_counter": "galloped",
             "cut_to_m": 265
           }
