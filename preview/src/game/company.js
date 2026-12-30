@@ -76,7 +76,7 @@ export class Companies {
   // a crowd of the town is mixed; soldiers are soldiers; women in black are widows; the others wear what he wears (his own body)
   dress(n) {
     const id = n.charId || '', m = `${n.model} ${n.localId || ''}`;
-    if (/soldier|_host|footm|survivor|picket/.test(m)) return /^b_padati_\d$/; if (/maid|servant/.test(m)) return /^(b_maid|b_groom|town_water_ganga|b_steward)$/;
+    if (/soldier|_host|footm|survivor|picket/.test(m)) return /^b_padati_\d$/; if (/maid/.test(m)) return /^(b_maid|b_townswoman_\d|b_village_woman)$/; if (/servant/.test(m)) return /^(b_maid|b_groom|town_water_ganga|b_steward)$/;
     if (/widow/.test(m)) return /^b_widow$/; if (/women|_w$|_w_/.test(m)) return true; if (n.role.crowd || !id || /villager|citizen|camp_|gossip/.test(m)) return undefined; return new RegExp(`^${id}$`);
   }
   // who is before the lens, or between it and him who speaks
