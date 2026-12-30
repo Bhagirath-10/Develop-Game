@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { say, howOf, stepOf, isDeed, isChasing, sideOf, BUTTON, slots } from '../game/goal_say.js';
 import { shortObjective } from '../game/subpages.js';
-import { oneLine } from '../game/mission_card.js';
+import { oneLine, firstSentence } from '../game/mission_card.js';
 import { inputMode, keyCap } from './padmode.js';
 import { guidance } from './guidance.js';
 import { gpsRoute } from './radar.js';
@@ -187,7 +187,10 @@ export class GoalCard {
     const s = this.tell(); if (!s) return false; const c = this.card; this.shown = { why, key: s.key, left: why === 'start' ? START_S : CARD_S }; this.log.push(`${why} ${s.key}`); if (this.log.length > 40) this.log.shift();
     c.innerHTML = `<div class="txt"><small></small><h2></h2><p class="why"></p><p class="do"><u></u><span></span></p><p class="wh"><u></u><span></span></p><p class="hw"><u></u><span></span></p></div><canvas width="300" height="300"></canvas><div class="x">×</div>`;
     if (why === 'start') { const d = this.g.runner.ctx && this.g.runner.ctx.def, l = d && d.summary ? oneLine(d, (t) => this.g.text(t)) : ''; if (l && l !== s.do) c.querySelector('.why').textContent = l; }          // (why: the story in one line)
-    this.fill(s); c.classList.add('on'); this.idle = 0; return true;
+    this.fill(s); c.classList.add('on'); this.idle = 0;
+    // on a low screen it stays above the buttons: the story's line gets shorter, then goes (it is on the start card and in the Journey)
+    const y = c.querySelector('.why'), low = () => innerHeight < 500 && c.getBoundingClientRect().bottom > innerHeight * 0.5; if (y.textContent && low()) { y.textContent = firstSentence(y.textContent) || ''; if (low()) y.textContent = ''; }
+    return true;
   }
   fill(s) {
     const c = this.card, put = (q, html) => { const e = c.querySelector(q); if (e && e._h !== html) { e._h = html; e.innerHTML = html; } }; c.classList.toggle('hi', this.lang() === 'hi');

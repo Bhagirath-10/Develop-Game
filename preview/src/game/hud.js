@@ -11,6 +11,7 @@ import { keyCap, inputMode } from '../ui/padmode.js';
 import { deafAtFirst } from '../ui/deaf.js';
 import { subtitlePages, shortObjective, asides } from './subpages.js';
 import { say } from './goal_say.js';
+const farText = (m, h) => (m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${h.t('km')}` : `${Math.round(m)}\u00a0${h.t('m')}`);          // (one way of saying it on the line, the mark and the card)
 // (a townsman stands in the world as npc_town_smith_bhola: his name is the one of town_smith_bhola)
 const plain = (id, lang) => { const n = NAMES_PLAIN[id] || NAMES_PLAIN[(id || '').replace(/^npc_/, '')]; return n && n[lang]; };
 
@@ -83,8 +84,7 @@ export class Hud {
   // round the fallen king. 1923 m" read the next goal's); a job's or a match's goal has one blip
   metresOf() { const own = this.objId && this.objId !== 'job' && [...this.blips.keys()].some((k) => k.startsWith('obj:')); if (own) return this.blips.get('obj:' + this.objId) || this.blips.get('small:' + this.objId) || null; return [...this.blips.values()].find((b) => b.kind === 'objective') || null; }
   setObjectiveNote(t, way = false) { this.objNote = t || null; this.noteWay = !!t && way; }          // what the goal counts, in the place of its metres ("Day 3 of 13"); with `way` before them ("2 / 6 · 14 m")
-  far(m) { return m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${this.t('km')}` : `${Math.round(m)}\u00a0${this.t('m')}`; }          // (one way of saying it on the line, the mark and the card)
-  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${this.far(m)}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
+  objectiveDistance(m) { const d = this.objBox.querySelector('.d'); if (!d) return; const way = m == null || m < 5 ? '' : ` · ${farText(m, this)}`; d.textContent = this.objNote ? ` · ${this.objNote}${this.noteWay ? way : ''}` : way; }      // (no "· 0 m" where he stands: under 5 m the place is here)
   showSubtitle(speaker, text, secs, info) {
     this.render.sub = speaker === null && text == null ? null : { speaker, text, info };
     if (!this.render.sub) { this.subBox.classList.remove('on'); this.subBox.innerHTML = ''; return; }
@@ -268,7 +268,7 @@ export class Hud {
     this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${text.startsWith(pre) ? `<em>${esc(pre)}</em>${esc(text.slice(pre.length))}` : esc(text)}</span><span class="d"></span><button type="button" class="gg-q" data-ui="goal_help"></button>` : '';
     this.nextBox.classList.toggle('on', !!text);
   }
-  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : this.far(m); if (d.textContent !== t) d.textContent = t; } }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : farText(m, this); if (d.textContent !== t) d.textContent = t; } }
   // a new story mission on the map: a short card with its first lines
   teaser(info) {
     clearTimeout(this._teaserT);

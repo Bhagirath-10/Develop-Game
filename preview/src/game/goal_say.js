@@ -5,7 +5,7 @@
 export const SAY = {
   en: {
     walk: 'Walk to the gold light.', run: 'Run to the gold light. Push the stick past its ring.', ride_to: 'Ride to the gold light. {faster} makes it quick.', ride: 'Far away. Tap {whistle} for your horse.', drive_to: 'Drive to the gold light. {faster} makes it quick.',
-    talk_far: 'Walk to the gold light. Then tap {talk}.', talk: 'Come close. Tap {talk}.',
+    talk_far: 'Walk to the gold light. Then tap {talk}.', talk_ride: 'Go to the gold light. Get off. Tap {talk}.', talk: 'Come close. Tap {talk}.',
     take: 'Walk to the gold light. You pick it up there.', take_more: 'Walk to each gold light, one by one.', look: 'Go to the gold light and look.',
     bring: 'Go into the gold ring with your load.', bring_who: 'Go to him. Tap {talk}.',
     hide: 'Tap {crouch}. Stay behind their backs.',
@@ -21,7 +21,7 @@ export const SAY = {
   },
   hi: {
     walk: 'सुनहरी रोशनी तक चलें।', run: 'सुनहरी रोशनी तक दौड़ें। छड़ी को घेरे से बाहर तक धकेलें।', ride_to: 'सुनहरी रोशनी तक जाएँ। {faster} से तेज़।', ride: 'दूर है। घोड़े के लिए {whistle} दबाएँ।', drive_to: 'सुनहरी रोशनी तक हाँकें। {faster} से तेज़।',
-    talk_far: 'सुनहरी रोशनी तक चलें। फिर {talk} दबाएँ।', talk: 'पास जाएँ। {talk} दबाएँ।',
+    talk_far: 'सुनहरी रोशनी तक चलें। फिर {talk} दबाएँ।', talk_ride: 'सुनहरी रोशनी तक जाएँ। उतरें। {talk} दबाएँ।', talk: 'पास जाएँ। {talk} दबाएँ।',
     take: 'सुनहरी रोशनी तक चलें। वहाँ वह उठ जाएगा।', take_more: 'हर सुनहरी रोशनी तक जाएँ, एक-एक करके।', look: 'सुनहरी रोशनी तक जाकर देखें।',
     bring: 'भार लेकर सुनहरे घेरे में जाएँ।', bring_who: 'उनके पास जाएँ। {talk} दबाएँ।',
     hide: '{crouch} दबाएँ। उनकी पीठ के पीछे रहें।',
@@ -56,7 +56,7 @@ export function howOf(d, s = {}) {
   if (s.open) return 'game';
   switch (d && d.type) {
     case 'go_to': return s.driving || byCar(d) ? 'drive_to' : s.riding ? 'ride_to' : go(/\b(run|quick|hurry)\b/i.test(words(d)) ? 'run' : 'walk');
-    case 'talk_to': return near ? 'talk' : go('talk_far');
+    case 'talk_to': return s.driving || s.riding ? 'talk_ride' : near ? 'talk' : go('talk_far');
     case 'collect': return P(d, 'observe') || P(d, 'spot_by') ? 'look' : go(d.count > 1 ? 'take_more' : 'take');
     case 'deliver': return String(P(d, 'deliver_to') || '').startsWith('npc_') && !d.location ? 'bring_who' : s.driving || byCar(d) ? 'drive_to' : 'bring';
     case 'reach_unseen': return 'hide';
@@ -77,7 +77,7 @@ export function howOf(d, s = {}) {
   }
 }
 // the button (its meaning, controls.js) that the way of doing it names, for the light on it
-export const BUTTON = { live: 'dodge', flee: 'dodge', talk: 'context', talk_far: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
+export const BUTTON = { live: 'dodge', flee: 'dodge', talk: 'context', talk_far: 'context', talk_ride: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
 // every word in braces of a line of SAY
 export const slots = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 
