@@ -220,6 +220,7 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
+export const HEAD_HAIR = /^hair_?cap/i;
 // The patterns of the clothes (stripes, borders) on the far body: one small picture a body, 256 x 128, the skirt in its upper
 // half and up to three other cloths under it.  It holds how far each place is from the garment's mean colour (a quarter
 // stands for the mean itself, the material's colour is 4), so the corners' colours, and the dyes put on them, count as
@@ -309,6 +310,7 @@ export async function farBody(root, fine = false) {
     if (keyOf(o) !== main) return false;
     const m = o.material, name = (m.name || '') + ' ' + o.name;
     if (m.transparent || /card|lash|brow|cornea|eye|^peacock/i.test(name)) return false;
+    if (HEAD_HAIR.test(name)) return true;          // (a small head's hair is 15 cm: Champa and Radha were bald from a few metres away)
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(size);
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
