@@ -96,7 +96,7 @@ final class ContentBridge {
     @JavascriptInterface
     public void voices(String l) { fetchVoices("en".equals(l) || "hi".equals(l) ? l : ""); }
 
-    /** May the voices come over mobile data? (no, until the player says so: about 90 MB) */
+    /** May the voices come over mobile data? (no, until the player says so: about 80 MB) */
     @JavascriptInterface
     public void voicesMobile(boolean yes) { mobile = yes; }
 
