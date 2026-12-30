@@ -186,6 +186,14 @@ try {
   s = row ? await until('"Leave this work" in the pause menu gives it up', (x) => !x.run && x.card && /Gave up/.test(x.card.res)) : await J();
   check('the pause menu has "Leave this work" while a job runs, and it ends it', row && !s.run && (await E(() => window.__preview.ui.mode())) === 'play', { row, run: s.run });
 
+  // ---------------------------------------------------------------- 5b. beaten by the bandit: the bounty is over as he gets up (he fell again and again between the same three men)
+  step('bounty lost');
+  await jobs('goTo', 'bounty', 25);
+  await until('the bandit\'s camp', (x) => x.run && x.run.kind === 'bounty', 60000);
+  await E(() => { const g = window.__preview.game._game; g.sys.origHurt ? g.sys.origHurt(999) : g.sys.hurtHero(999); });
+  s = await until('beaten: the bounty ends', (x) => !x.run && x.card && x.card.kind === 'bounty', 60000);
+  check('beaten by the bandit: the bounty is lost, the camp is gone, he is on his feet', !s.card.won && await E(() => { const g = window.__preview.game._game; return g.sys.heroHp > 0 && ![...g.npcs.values()].some((n) => /bounty|vrika|dasyu/i.test(n.id) && !n.gone); }), s.card);
+  await E(() => { const g = window.__preview.game._game; g.sys.heroHp = 100; g.jobs.cool.bounty = 0; });
   // ---------------------------------------------------------------- 6. bounty: the dasyu's camp, taken alive to the gate
   step('bounty');
   await jobs('goTo', 'bounty', 25);

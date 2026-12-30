@@ -26,7 +26,7 @@ export const JW = {
     esc_again: 'Esc again to quit', p_again: 'Again to quit',
     // results
     won: 'Won', lost: 'Lost', delivered: 'Delivered', too_late: 'Too late', abandoned: 'Gave up', foul: 'Foul: no weapons',
-    r_rival_first: 'The other rider won', r_bounty_alive: 'Taken alive', r_bounty_slain: 'Slain', r_tie: 'A tie: bet back',
+    r_rival_first: 'The other rider won', r_bounty_alive: 'Taken alive', r_bounty_slain: 'Slain', r_bounty_lost: 'He beat you. Heal and come back later', r_tie: 'A tie: bet back',
     left_area: 'You left', mission_started: 'The story calls',
     pay: 'Pay', time: 'Time', score: 'Score', best: 'Best', new_best: 'New best!', record_none: 'none yet', wins: 'Wins', runs: 'Runs', taken: 'Caught',
     wager_lost: 'Bet lost: {n} nishka', stake_paid: 'Bet: {n} nishka', nishka: 'nishka', krishnala: 'krishnala',
@@ -53,7 +53,7 @@ export const JW = {
     s_countdown: 'तैयार… {n}', go: 'चलो!', s_bout: '{name}: {hp}',
     esc_again: 'छोड़ने को फिर Esc', p_again: 'छोड़ने को फिर दबाएँ',
     won: 'जीते', lost: 'हारे', delivered: 'पहुँचाया', too_late: 'देर हो गई', abandoned: 'छोड़ा', foul: 'नियम-भंग: शस्त्र नहीं',
-    r_rival_first: 'सूत जीता', r_bounty_alive: 'जीवित पकड़ा', r_bounty_slain: 'मारा गया', r_tie: 'बराबरी: दाँव लौटा',
+    r_rival_first: 'सूत जीता', r_bounty_alive: 'जीवित पकड़ा', r_bounty_slain: 'मारा गया', r_bounty_lost: 'उसने हरा दिया। ठीक होकर फिर आएँ', r_tie: 'बराबरी: दाँव लौटा',
     left_area: 'आप चले गए', mission_started: 'कथा बुलाती है',
     pay: 'मज़दूरी', time: 'समय', score: 'अंक', best: 'सर्वश्रेष्ठ', new_best: 'नया कीर्तिमान!', record_none: 'अभी नहीं', wins: 'जीत', runs: 'प्रयास', taken: 'पकड़े',
     wager_lost: 'दाँव गया: {n} निष्क', stake_paid: 'दाँव: {n} निष्क', nishka: 'निष्क', krishnala: 'कृष्णल',

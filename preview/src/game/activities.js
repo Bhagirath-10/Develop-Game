@@ -91,6 +91,9 @@ export class Activities {
     b.on('TargetHit', () => this.onArrow());
     b.on('MinigameResult', (e) => { if (e.objectiveId === 'job_archery') this.archeryDone(); });
     b.on('NpcDown', (e) => { const r = this.run; if (r && r.kind === 'bounty' && e.entityId === r.npc) { r.downed = e.killed ? 'slain' : 'alive'; } });
+    // beaten down by the bandit: the bounty is lost for now (he got up with a little health between the same three men and
+    // fell again, over and over: a first player never came out of it)
+    b.on('PlayerDied', () => { const r = this.run; if (r && r.kind === 'bounty' && r.stage === 'fight') r.beaten = true; });
     b.on('MissionStarted', () => { if (this.run) this.abandon('mission_started'); this.closeMenu(); });
   }
   // the records (kept in the save) and everything back to a new game
@@ -404,6 +407,7 @@ export class Activities {
   placeName(id) { const l = this.g.locs.get(id); return l && l.name ? (this.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : id; }
   update(dt) {
     const r = this.run, g = this.g, h = this.hero; r.t += dt;
+    if (r.beaten && h && h.hp() > 0) { this.finish(false, { res: this.w('r_bounty_lost') }); return; }      // (as he gets up again: the camp is gone)
     if (!this.tw.pre(dt, r)) return;
     const me = g.heroF0();
     switch (r.kind) {

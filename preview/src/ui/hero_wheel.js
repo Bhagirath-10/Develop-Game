@@ -40,7 +40,7 @@ body.hero-touch .hs-card { bottom: auto; top: calc(var(--top-t, 66px) + 36px); m
 body.hero-touch .hs-card b { font-size: 16px; } body.hero-touch #hs-ui .hs-card span { font-size: 13px; } body.hero-touch #hs-ui .hs-card span + span { font-size: 12.5px; }
 body:has(#hs-ui .hs-card.on) .g-feed { visibility: hidden; }
 /* a menu of the world is open (a stall, the bag, the letters, the job board, answers): the card lay over its rows */
-body:has(.hc-panel.on, .hc-wheel.on, .pt-panel.on, .jp, #game-ui .g-choices.on) #hs-ui .hs-card { visibility: hidden; }
+body:has(.hc-panel.on, .hc-wheel.on, .pt-panel.on, .jp, #game-ui .g-choices.on, .g-jobcard.on) #hs-ui .hs-card { visibility: hidden; }
 @media (max-width: 700px) { .hs-slot { width: 170px; margin-left: -85px; } .hs-slot small { max-width: 165px; } }
 `;
 const face = (h, cls = '') => {
