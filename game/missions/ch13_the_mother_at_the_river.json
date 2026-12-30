@@ -438,7 +438,7 @@
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 8,
-            "press": {"who": "npc_a_pilgrim", "model": "pilgrim", "n": 3, "from": "loc_hastinapura_palace_gate"}
+            "turn_back_walkers": true
           }
         },
         {

@@ -144,7 +144,6 @@
           "radius_m": 12,
           "params": {
             "passenger": "duryodhana",
-            "spent_flag": "ch13.dw_horses_spent",
             "fast_travel_after_km": 4,
             "horse_stamina": true,
             "road": [
@@ -158,13 +157,13 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.gentle",
-            "en": "Optional: keep the horses fresh.",
-            "hi": "वैकल्पिक: घोड़ों को ताज़ा रखो।"
+            "en": "Optional: keep the horses above half strength.",
+            "hi": "वैकल्पिक: घोड़ों की शक्ति आधी से ऊपर रखो।"
           },
           "optional": true,
           "params": {
-            "until_objective": "drive",
-            "lost_if_flag": "ch13.dw_horses_spent"
+            "horse_stamina_above": 0.5,
+            "sets_flag_on_fail": "ch13.dw_horses_spent"
           }
         }
       ],

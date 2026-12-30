@@ -17,7 +17,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { audio } from '../audio/audio.js';
-import { spoken } from '../audio/spoken.js';      // (a line stands until its voice is through)
 import { RQ } from '../render/quality.js';
 import { MYSTERIES, inHours, mistDay, readFound } from './mystery_spots.js';
 import { mw, mwOf } from './mystery_words.js';
@@ -153,7 +152,7 @@ export class Mystery {
   }
   tickLine(dt) {
     const L = this.line; if (!L) return;
-    if ((L.left -= dt) > 0 || spoken.holds()) return;
+    if ((L.left -= dt) > 0) return;
     const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'mystery') this.g.hud.showSubtitle(null, null);
     this.line = null;
   }

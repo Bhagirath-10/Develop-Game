@@ -209,7 +209,7 @@
         { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
       ],
       "objectives": [
-        { "id": "tell_guard", "type": "talk_to", "hud": { "key": "m.ch08_the_treasure_home.o.guard", "en": "Warn the guard about the merchant's cart.", "hi": "पहरेदार को व्यापारी की गाड़ी के बारे में बताओ।" }, "target": "npc_s_palace_guard", "location": "loc_ip_treasury", "radius_m": 3 }
+        { "id": "tell_guard", "type": "talk_to", "hud": { "key": "m.ch08_the_treasure_home.o.guard", "en": "Warn the guard. Kanaka must not see.", "hi": "पहरेदार को बताओ। कनक न देखे।" }, "target": "npc_s_palace_guard", "location": "loc_ip_treasury", "radius_m": 3, "params": { "unseen_by": "npc_o_kanaka" } }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_guard_word" } ],
       "next": "switch_back"

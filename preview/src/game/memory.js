@@ -17,7 +17,6 @@
 import { NAMES } from './text.js';
 import { PLACE } from './player/words.js';
 import { MW } from './memory_words.js';
-import { spoken as voice } from '../audio/spoken.js';      // (a line stands until its voice is through)
 import { withPlace } from './hindi.js';            // a place's name before "पर", "के पास" (its oblique form)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -78,7 +77,7 @@ export class Memory {
   speakerNpc(id) { for (const n of this.g.npcs.values()) if (!n.gone && !n.dead && n.npcId === id) return n; return null; }
   tick(dt) {
     const g = this.g;
-    if (this.sayLeft > 0 && !(this.sayLeft <= dt && voice.holds()) && (this.sayLeft -= dt) <= 0) this.clearSub();
+    if (this.sayLeft > 0 && (this.sayLeft -= dt) <= 0) this.clearSub();
     const q = this.queue[0]; if (!q) return;
     const r = g.runner;
     if (!r.busy || !r.ctx || r.ctx.def.id !== q.def.id) { this.queue.shift(); return; }

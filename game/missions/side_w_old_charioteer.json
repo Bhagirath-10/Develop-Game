@@ -292,11 +292,6 @@
       "next": "home",
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "t_halter",
-          "seconds": 60
-        },
-        {
           "do": "spawn_npc",
           "id": "halter_thief",
           "npc": "npc_x_halter_thief",
@@ -323,15 +318,17 @@
           "id": "catch_thief",
           "type": "follow",
           "target": "npc_x_halter_thief",
+          "location": "loc_arena_road_post",
+          "radius_m": 4,
           "hud": {
             "key": "m.side_w_old_charioteer.o.catch_thief",
             "en": "A groom runs off with the old mare's halter. Catch him!",
             "hi": "एक साईस बूढ़ी घोड़ी की रस्सी लेकर भागा। पकड़ो!"
           },
           "params": {
-            "catch_m": 3,
-            "chase": true,
-            "on_foot": true
+            "catch": true,
+            "lose_distance_m": 140,
+            "lost_flag": "wan.dhruvaka.mare_taken"
           }
         }
       ],
@@ -339,8 +336,9 @@
         {
           "id": "mare_taken",
           "when": {
-            "type": "timer_expired",
-            "timer": "t_halter"
+            "type": "flag",
+            "flag": "wan.dhruvaka.mare_taken",
+            "equals": true
           },
           "reason": {
             "key": "m.side_w_old_charioteer.f.mare_taken",
@@ -350,10 +348,6 @@
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "t_halter"
-        },
         {
           "do": "stop_timer",
           "timer": "thief_fast"

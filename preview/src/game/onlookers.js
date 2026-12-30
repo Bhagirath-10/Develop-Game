@@ -30,9 +30,8 @@ function bigHead(rig, P) {
   for (let i = 0; i < Q.length; i += 3) { const x = P[i] - c.x, y = P[i + 1] - c.y, z = P[i + 2] - c.z; if (x * x + y * y + z * z < 0.05) { Q[i] += x * 2; Q[i + 1] += y * 2; Q[i + 2] += z * 2; } }
   return Q;
 }
-// (held: a spear or a herdsman's staff in his right hand, company.js; upright, its foot on the ground)
-async function figure(g, ch, act, k, tris, held = '') {
-  const key = `${ch.id}|${act}|${k}|${tris}|${held}`; if (kept.has(key)) return kept.get(key);
+async function figure(g, ch, act, k, tris) {
+  const key = `${ch.id}|${act}|${k}|${tris}`; if (kept.has(key)) return kept.get(key);
   const made = (async () => {
     const rig = await g.c.loadCharacter(g.c.base + ch.glb, ch.colours);
     const own = !(rig.far && !RQ.low), mesh = own ? ((await farBody(rig.root, true)) || {}).mesh : rig.far.mesh; if (!mesh) return null;
@@ -49,12 +48,6 @@ async function figure(g, ch, act, k, tris, held = '') {
     // only the corners that are left, and their colours
     const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
-    if (held) {
-      const b = rig.bones && (rig.bones.socket_hand_R || rig.bones['DEF-hand.R']); if (b) {
-        const h = b.getWorldPosition(V()), H = held === 'spear' ? 2.15 : 1.6, pole = (geo, y, c) => { const col = new THREE.Color(c), a = geo.attributes.position, o = p2.length / 3; for (let i = 0; i < a.count; i++) { p2.push(a.getX(i) + h.x, a.getY(i) + y, a.getZ(i) + h.z); c2.push(col.r, col.g, col.b); } for (const i of geo.index.array) i2.push(i + o); };
-        pole(new THREE.CylinderGeometry(0.014, 0.016, H, 5, 1), H / 2, 0x6b4a2c); if (held === 'spear') pole(new THREE.ConeGeometry(0.03, 0.24, 4), H + 0.12, 0x8c9096);
-      }
-    }
     const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); f.setIndex(i2); f.computeVertexNormals();
     if (own) { mesh.removeFromParent(); mesh.geometry.dispose(); } releaseBody(rig);
     return { p: p2, n: f.attributes.normal.array, c: c2, i: i2 };
@@ -99,7 +92,7 @@ function crowdFigure(act, k, near) {
   const f = { p: [...g.attributes.position.array], n: g.attributes.normal.array, c: [...g.attributes.color.array], i: [...g.index.array] }; plain.set(key, f); return f;
 }
 
-// seats: [{ x, y, z, yaw, act, s, woman }] (metres of the group; woman: a woman's body, false: a man's, else as it comes); o: { tris a person, bodies (how many different ones), hop (they cheer), turns (one after the other, no two alike side by side) }
+// seats: [{ x, y, z, yaw, act, s, woman }] (metres of the group; woman: a woman's body, false: a man's, else as it comes); o: { tris a person, bodies (how many different ones), hop (they cheer) }
 // plain: a great crowd, of our own shapes (crowdFigure)
 // Fills the group when the figures are there.  mat: the plain painted material (prop_plain.js)
 export { crowdFigure };
@@ -113,12 +106,12 @@ export async function onlookers(g, group, seats, mat, o = {}) {
   const kin = (w) => { if (w instanceof RegExp) { const l = g.manifest.characters.filter((c) => w.test(c.id) && c.id !== g.c.hero.c.id && (!g.c.bodyHere || g.c.bodyHere(c.id))).slice(0, 3); if (l.length) return l; w = false; } const l = w === undefined ? who : here.filter((c) => (c.sex === 'female') === w).slice(0, 3); return l.length ? l : who; };
   // (a great crowd: a mesh for every side of the field, so that those behind the player are not drawn; each side cheers in its own time)
   const N = o.sides || (o.hop ? 2 : 1), side = (s, j) => (o.sides ? Math.floor((Math.atan2(s.x, s.z) / (Math.PI * 2) + 1) * N) % N : j % N);
-  const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0, who: [] }));
+  const parts = Array.from({ length: N }, () => ({ p: [], n: [], c: [], i: [], b: 0 }));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = V(); let sat = 0;
   for (const [j, s] of seats.entries()) {
     let f = null; const r = Math.abs(Math.sin(j * 91.7 + 3)); 
     if (o.plain) f = crowdFigure(s.act, Math.floor(r * 997) % 24, !!(s.near || o.near));
-    else try { const l = kin(s.woman); f = await figure(g, l[o.turns ? j % l.length : Math.floor(r * 997) % l.length], s.act, j % 2, o.tris || 1100, s.held); } catch { f = null; }
+    else try { const l = kin(s.woman); f = await figure(g, l[Math.floor(r * 997) % l.length], s.act, j % 2, o.tris || 1100); } catch { f = null; }
     if (group.userData.gone) return 0;
     if (!f) continue;
     const T = parts[side(s, j)], k = 0.8 + 0.28 * Math.abs(Math.sin(j * 37.1)), size = (s.s || 1) * (0.95 + 0.09 * Math.abs(Math.sin(j * 17.3)));
@@ -127,13 +120,12 @@ export async function onlookers(g, group, seats, mat, o = {}) {
       v.set(f.p[i], f.p[i + 1], f.p[i + 2]).applyMatrix4(m); T.p.push(v.x, v.y, v.z);
       v.set(f.n[i], f.n[i + 1], f.n[i + 2]).applyQuaternion(q); T.n.push(v.x, v.y, v.z); T.c.push(f.c[i] * k, f.c[i + 1] * k, f.c[i + 2] * k);
     }
-    T.who.push([j, T.i.length, T.i.length + f.i.length]);          // (where each of them is in the mesh: company.js leaves out who stands before the lens)
     for (const i of f.i) T.i.push(i + T.b); T.b += f.p.length / 3; sat++;
   }
   parts.forEach((T, j) => {
     if (!T.i.length) return;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(T.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(T.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(T.c, 3)); geo.setIndex(T.i);
-    const x = new THREE.Mesh(geo, mat); x.name = 'onlookers'; x.userData.who = T.who; x.castShadow = false; x.receiveShadow = true; group.add(x);
+    const x = new THREE.Mesh(geo, mat); x.name = 'onlookers'; x.castShadow = false; x.receiveShadow = true; group.add(x);
     // (only while it is drawn: a crowd out of the picture costs nothing)
     if (o.hop) x.onBeforeRender = () => { const t = performance.now() / 1000; x.position.y = 0.05 * Math.max(0, Math.sin(t * 5.2 + j * 2.1)) * (0.5 + 0.5 * Math.sin(t * 0.7 + j)); };
   });

@@ -9,7 +9,6 @@
 import * as THREE from 'three';
 import { phoneUniforms } from './phone.js';
 import { GROUND_U, SOIL } from './terrain.js';
-import { cutout } from './quality.js';
 import { wear } from './wear.js';
 import { averageColour } from '../people.js';
 
@@ -290,10 +289,10 @@ export class GroundLife {
     this.at = null; this.t = 0;
     const gt = grassTexture(), lt = leafTexture();
     this.mats = {
-      grass: swaying(cutout(new THREE.MeshStandardMaterial({ map: gt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 })), 'grass', { sway: 0.07 }),
+      grass: swaying(new THREE.MeshStandardMaterial({ map: gt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 }), 'grass', { sway: 0.07 }),
       stone: swaying(new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, flatShading: true }), 'stone', { flat: true }),
-      leaf: swaying(cutout(new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 })), 'leaf', { flat: true }),
-      flower: swaying(cutout(new THREE.MeshStandardMaterial({ map: flowerTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 })), 'flower', { sway: 0.09 }),
+      leaf: swaying(new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 }), 'leaf', { flat: true }),
+      flower: swaying(new THREE.MeshStandardMaterial({ map: flowerTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }), 'flower', { sway: 0.09 }),
     };
     this.geos = {
       grass: tuftGeometry(),

@@ -172,7 +172,7 @@ export class Small {
     if (!this.shut) this.draw();
   }
   draw(now) {
-    const t = performance.now(); if (!now && t - this.drawn < 12) return; this.drawn = t; const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const t = performance.now(); if (!now && t - this.drawn < 12) return; this.drawn = t; const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (this.isCards) { const g = this.game, st = g.chosen + this.phase; for (const [k, b] of [...this.cards.children].entries()) { if (st === this.drawnCards && !g.moves(k)) continue; b.className = this.phase === 'after' ? g.mark(k) : b.classList.contains('pn-focus') ? 'pn-focus' : ''; const cv = b.querySelector('canvas'), [w, h] = Pick.CARD; const c = this.fit(cv, w, h, dpr); g.drawCard(c, k); } this.drawnCards = st; return; }
     const c = this.fit(this.cv, W, H, dpr); c.clearRect(0, 0, W, H); c.save(); this.game.draw(c); c.restore();
     const gl = this.phase === 'play' ? this.game.glow : null; if (gl !== this.glowK) { this.glowK = gl; for (const b of this.btns.children) b.classList.toggle('glow', b.dataset.k === gl); }

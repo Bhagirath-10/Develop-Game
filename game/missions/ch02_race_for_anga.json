@@ -226,7 +226,7 @@
             "laps": 3, "turning_post": "loc_arena_road",
             "rivals": ["npc_o_ashu", "rival_madra", "rival_kosala", "rival_kashi", "rival_vatsa"], "rival_count": 5,
             "place_flag": "ch02_race_for_anga.place",
-            "rival_breaks": { "rival": "npc_o_ashu", "lap": 2, "if_flag": "ch02_race.sabotaged_ashu" },
+            "if_flag": { "ch02_race.sabotaged_ashu": "ashu_yoke_breaks_lap_2" },
             "post_touch_counter": "post_touches"
           }
         }

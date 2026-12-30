@@ -528,7 +528,6 @@ export class HeroControl {
     this.weapons.setTilt(this.debugTilt ?? (at ? Math.max(base, Math.sin(Math.min(1, at.t / at.dur) * Math.PI)) : base));
     const e = this.satchel.pose(); if (e) ps.push(track(MOVES.eat, e.t));
     const bp = this.bear.pose(); if (bp) ps.push(bp);
-    const ia = !bp && !seat && this.game && this.game.sys && this.game.sys.inArms, ip = ia && ia.pose(); if (ip) ps.push(ip);          // (what he is to bring somewhere: in_arms.js)
     if (this.carry.held && !this.throwAnim) ps.push(MOVES.carryR);
     if (this.throwAnim) { this.throwAnim.t += dt; ps.push(track(MOVES.throwR, Math.min(1, this.throwAnim.t / 0.45))); if (this.throwAnim.t > 0.45) this.throwAnim = null; }
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
