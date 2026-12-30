@@ -63,7 +63,8 @@ def main():
     made = {}; said = 0; t1 = time.time()
     for k, (l, shares, r) in enumerate(mine):
         if o.minutes and time.time() - t1 > o.minutes * 60: print(f'time is up: {len(mine) - k} lines are left for the next run'); break
-        x, ph = sp.speak(' '.join(p for p in l['say'] if p), l['lang'], table['voices'][l['voice']])
+        try: x, ph = sp.speak(' '.join(p for p in l['say'] if p), l['lang'], table['voices'][l['voice']])
+        except Exception as e: print('NOT MADE:', l['key'], l['text'], repr(e)); continue          # (one line never costs the others)
         if len(x) < SR * 0.15: print('nothing to hear:', l['key'], l['text']); continue
         f = os.path.join(o.out, l['lang'], l['key'] + '.ogg'); opus(x, f); said += len(x) / SR
         made[l['key']] = {'lang': l['lang'], 'part': l['part'], 'recipe': r, 't': cuts(x, shares), 's': round(len(x) / SR, 2), 'n': len(ph), 'bytes': os.path.getsize(f)}

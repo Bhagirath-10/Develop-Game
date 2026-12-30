@@ -96,6 +96,7 @@ class Speaker:
         t = t.replace('’', "'").replace('‘', "'")
         if lang == 'hi':
             return self.hindi(re.sub(r'\s*[।॥]', '.', t))
+        t = re.sub(r'\b([a-z])-(?=\1)', '', t, flags=re.I)          # ("N-namaskara": a lone letter would be read by its name)
         put = lambda m: f'[{m.group(1)}](/{self.name_sound(m.group(1))}/)' if self.name_sound(m.group(1)) else m.group(1)
         return accented(self.english(re.sub(r'([A-Za-zĀ-ž]+)', put, t)), self.how)
 
