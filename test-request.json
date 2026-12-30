@@ -1,0 +1,12 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "who2",
+   "file": "test_mem_who.mjs",
+   "env": {
+    "N": "2"
+   }
+  }
+ ]
+}

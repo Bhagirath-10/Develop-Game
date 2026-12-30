@@ -157,8 +157,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_snake_catcher.o.pin_cobra",
-            "en": "Come up behind the cobra. Pin her behind the hood.",
-            "hi": "नागिन के पीछे से जाओ। उसे फन के पीछे दबाओ।"
+            "en": "Catch the snake from behind.",
+            "hi": "साँप को पीछे से पकड़ो।"
           },
           "target": "npc_cobra",
           "count": 1,
@@ -336,8 +336,8 @@
           "type": "follow",
           "hud": {
             "key": "m.side_w_snake_catcher.o.catch_kumbhaka",
-            "en": "Kumbhaka is running for the ferry. Catch him before he is on the water.",
-            "hi": "कुम्भक घाट की ओर भाग रहा है। पानी पर पहुँचने से पहले उसे पकड़ो।"
+            "en": "Catch Kumbhaka before he takes the ferry!",
+            "hi": "कुंभक को नाव से पहले पकड़ो!"
           },
           "target": "npc_x_kumbhaka",
           "location": "loc_hastina_ferry",
@@ -464,8 +464,8 @@
           "type": "choose", "target": "npc_x_kumbhaka",
           "hud": {
             "key": "m.side_w_snake_catcher.o.judge_kumbhaka",
-            "en": "Kumbhaka is on his knees in the mud of the landing.",
-            "hi": "कुम्भक घाट के कीचड़ में घुटनों के बल है।"
+            "en": "Kumbhaka begs. Choose what to do.",
+            "hi": "कुंभक विनती करता है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_judge"
