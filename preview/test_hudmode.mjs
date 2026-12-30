@@ -139,7 +139,9 @@ try {
     const end = Date.now() + 60000; let s = await HM();
     while ((s.bars || s.radar || s.status) && Date.now() < end) { await frames(2); s = await HM(); }
     await sleep(800);
-    const op = await E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    const opNow = () => E(() => ({ bars: getComputedStyle(document.querySelector('.hc-bars')).opacity, map: getComputedStyle(document.getElementById('minimap')).opacity, wpn: getComputedStyle(document.querySelector('.hc-wpn')).opacity }));
+    let op = await opNow(); for (const e1 = Date.now() + 30000; (op.bars !== '0' || op.map !== '0' || op.wpn !== '0') && Date.now() < e1;) { await frames(2); op = await opNow(); }          // (the fade is drawn picture by picture: slow here)
+    s = await HM();
     check('Fade, free roam at rest: the bars, the weapon line and the radar are away', !s.bars && !s.radar && !s.status && op.bars === '0' && op.map === '0' && op.wpn === '0', { s, op });
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...
