@@ -1,0 +1,20 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "look_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "PLAY_TIME_S": "2700"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "MISSIONS": "ch02_karnas_challenge"
+   }
+  }
+ ]
+}

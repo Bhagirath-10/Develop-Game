@@ -1,6 +1,6 @@
 // The names over the world and the Hindi of a place's name inside a line, without the picture.
 //   node preview/test_labels.mjs
-import { declutter, widthOf } from './src/ui/label_declutter.js';
+import * as D from './src/ui/label_declutter.js'; const { declutter, widthOf } = D;
 import { oblique, withPlace } from './src/game/hindi.js';
 import { greetAt } from './src/game/city_rules.js';
 import { CITY_WORDS } from './src/game/city_words.js';
@@ -35,4 +35,13 @@ ok(withPlace('{place} के पास', 'धनुर्विद्या क�
   const see = () => { const l = [tag(320, 310, 3, 'Vidura')]; declutter({ children: l }, W); return shown(l).length; };
   const quiet = see(); sub.className = 'g-sub on'; sub.textContent = 'Vidura: Come with me.'; const spoken = see(); sub.className = 'g-sub'; sub.textContent = ''; const after = see(); delete globalThis.document;
   ok(quiet === 1 && spoken === 0 && after === 1, 'a name is not under the words being spoken, and is back after them', { quiet, spoken, after }); }
+// the goal's arrow with its metres, what people say in bubbles, and the names (30 Dec: the arrow lay over a name, a bubble was cut at the screen's edge)
+{ let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; let over = 0, cut = 0, wallHit = 0, talks = 0, names = 0; const put = D.placeBubbles || ((l) => l);
+  for (let k = 0; k < 500; k++) {
+    const pin = { x: 150 + r() * 330, y: 90 + r() * 200, w: 22, top: 20, foot: 32 }, B = put(Array.from({ length: 3 }, () => ({ x: r() * 640, y: 120 + r() * 200, w: 40 + r() * 80, h: 26 + Math.floor(r() * 2) * 18 })), W, [wall], pin).filter(Boolean); talks += B.length;
+    const l = Array.from({ length: 7 }, () => tag(r() * 640, 60 + r() * 250, r() * 30, 'Vrishasena')); declutter({ children: l }, W, [wall], pin); const N = shown(l); names += N.length;
+    const all = [{ x0: pin.x - pin.w, x1: pin.x + pin.w, y0: pin.y - pin.top, y1: pin.y + pin.foot }, ...B.map((b) => ({ x0: b.x - b.w, x1: b.x + b.w, y0: b.y - b.h, y1: b.y })), ...N]; const nb = 1 + B.length;
+    all.forEach((a, i) => { if (a.x0 < 0 || a.x1 > W) cut++; if (i && clash(a, { x0: wall.left, x1: wall.right, y0: wall.top, y1: wall.bottom })) wallHit++; for (let j = 0; j < Math.min(i, nb); j++) if (clash(a, all[j])) over++; });
+  }
+  ok(talks > 1000 && names > 1200, 'most of the talk and the names show', { talks, names }); ok(!over, "nothing lies over the goal's arrow or over what somebody says", over); ok(!cut, 'no bubble is cut at the edge', cut); ok(!wallHit, 'and none lies on the round map or a button', wallHit); D.placeBubbles && D.placeBubbles([]); }
 console.log(bad ? `FAILED ${bad} of ${n}` : `PASSED ${n}`); process.exit(bad ? 1 : 0);

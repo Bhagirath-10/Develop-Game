@@ -142,8 +142,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_old_kings_vow.o.cut_kusha",
-            "en": "Cut kusha grass on the bank (3).",
-            "hi": "किनारे पर कुश काटो (3)।"
+            "en": "Cut grass on the river bank (3).",
+            "hi": "नदी किनारे कुश काटो (3)।"
           },
           "target": "obj_kusha",
           "count": 3,
@@ -155,8 +155,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch18_the_old_kings_vow.o.bring_kusha",
-            "en": "Bring it to the old king's rooms, unseen by the king's servants.",
-            "hi": "उसे बूढ़े राजा के कक्ष तक लाओ, राजा के सेवकों की नज़र से बचाकर।"
+            "en": "Bring it to the old king, unseen.",
+            "hi": "इसे बूढ़े राजा तक छिपाकर ले जाओ।"
           },
           "target": "obj_kusha",
           "location": "loc_raja_nivesana",
@@ -201,8 +201,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch18_the_old_kings_vow.o.servants_slip",
-            "en": "Get the kusha in past the servants.",
-            "hi": "सेवकों से बचाकर कुशा भीतर ले जाओ।"
+            "en": "Bring the grass in, unseen by the servants.",
+            "hi": "सेवकों से छिपाकर कुश भीतर ले जाओ।"
           },
           "location": "loc_raja_nivesana",
           "radius_m": 8,
@@ -259,8 +259,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch18_the_old_kings_vow.o.make_beds",
-            "en": "Make up two beds of kusha.",
-            "hi": "कुश के दो बिछौने बनाओ।"
+            "en": "Stand still and make two grass beds.",
+            "hi": "स्थिर रहो और कुश के दो बिछौने बनाओ।"
           },
           "location": "loc_raja_nivesana",
           "radius_m": 5,
