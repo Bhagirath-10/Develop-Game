@@ -1,0 +1,23 @@
+{
+ "run": "2",
+ "branch": "build34/acts",
+ "sha": "a61d62afe43ec15edc6da063d10f0fb6252f9de1",
+ "data": {
+  "missions": 225,
+  "kinds": {
+   "story": 146,
+   "deed": 10,
+   "prep": 16,
+   "activity": 6,
+   "job": 11,
+   "random_event": 16,
+   "wanderer": 20
+  },
+  "dialogue_lines": 5267
+ },
+ "world": {
+  "built": 12,
+  "total": 304,
+  "edge_problems": 0
+ }
+}
