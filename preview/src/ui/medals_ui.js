@@ -18,6 +18,7 @@ import { mysteryRow } from '../game/mystery.js';
 import { mw, coinSvg, RUMOUR_SHORT } from './medals_words.js';
 import { estMinutes } from '../game/mission_card.js';
 import { CHAIN } from '../game/campaign.js';
+import { bigOf, filesOf, bigCard } from '../game/acts_chain.js';
 import { RUMOURS } from '../game/echoes_words.js';
 import { journeyState, srcFromGame, srcFromSave, emptySrc, curiosity, pctText, playText } from './journey.js';
 import { POI_HI } from './strings.js';
@@ -65,7 +66,7 @@ export class MedalsUi {
     if (g) return g.hub.missionLog.isPassed(id);
     return true;
   }
-  replaying(id) { return !!(this.rp && (!id || this.rp.id === id)); }
+  replaying(id) { return !!(this.rp && (!id || this.rp.id === id || (this.rp.files || []).includes(id))); }          // (files: a big mission played again, all of its acts)
 
   // ---------------------------------------------------------------- the game's events
   listen(g) {
@@ -73,10 +74,11 @@ export class MedalsUi {
     this.chron.listen(g);
     g.bus.on('MissionStarted', (e) => {
       this.hideNext(); this.pending = null;
-      if (this.rp && this.rp.id === e.missionId && this.rp.phase === 'starting') this.rp.phase = 'running';
+      if (this.rp && this.rp.files && this.rp.files.includes(e.missionId)) this.rp.now = e.missionId;
+      if (this.rp && this.rp.now === e.missionId && this.rp.phase === 'starting') this.rp.phase = 'running';
     });
     // quit from the fail card (or the mission otherwise ended without a pass): straight back to the story
-    g.bus.on('MissionEnded', (e) => { if (this.rp && this.rp.phase === 'running' && e.missionId === this.rp.id && !e.passed) this.finish(); });
+    g.bus.on('MissionEnded', (e) => { if (this.rp && this.rp.phase === 'running' && e.missionId === this.rp.now && !e.passed) this.finish(); });
     // a pass: its card is waited for (closed by its button, or by Enter / Space in game.js)
     g.bus.on('MissionPassed', (e) => { this.awaitCard = e.missionId; });
   }
@@ -84,12 +86,13 @@ export class MedalsUi {
   cardClosed(def) {
     if (this.awaitCard !== def.id) return;
     this.awaitCard = null;
-    if (this.rp && this.rp.id === def.id) { this.finish(); return; }
+    if (this.rp && this.replaying(def.id)) { this.finish(); return; }
     this.want('pass');
   }
 
   // ---------------------------------------------------------------- Replay
-  async replay(id) {
+  // whole: a big mission from its first act; its files are those he has won, one after the other (game/acts_chain.js)
+  async replay(id, whole = true) {
     const u = this.u; this.awaitCard = null;
     if (this.rp || !this.canReplay(id, null)) return false;
     if (!(u.mode === 'play' || u.mode === 'pause')) {
@@ -102,12 +105,13 @@ export class MedalsUi {
     const g = u.game; if (!g || !this.canReplay(id, g)) return false;
     const p = u.savePieces();
     const body = clone(p.body); if (body.chronicle) body.chronicle.replays = (body.chronicle.replays || 0) + 1;
-    this.rp = { id, header: clone(p.header), body, pos: p.pos, phase: 'starting', heat: g.heat ? g.heat.level || 0 : 0, waypoint: u.waypoint, runs: 0 };
+    const b = whole ? bigOf(this.meta(id)) : null, log = g.hub.missionLog, files = b && b.act === 1 && g.acts && !g.acts.off ? filesOf(b.id, this.u.data.missions, (m) => (log.isPassed(m.id) ? 1 : 0)).map((m) => m.id) : null;
+    this.rp = { id, now: id, files: files && files.every((x) => this.canReplay(x, g)) ? files : null, header: clone(p.header), body, pos: p.pos, phase: 'starting', heat: g.heat ? g.heat.level || 0 : 0, waypoint: u.waypoint, runs: 0 };
     this.log.push({ t: 'replay', id });
     this.hideNext(); this.pending = null;
     return this.startRun();
   }
-  async again() { this.awaitCard = null; if (!this.rp) return false; this.rp.phase = 'starting'; return this.startRun(); }
+  async again() { this.awaitCard = null; if (!this.rp) return false; this.rp.phase = 'starting'; this.rp.now = this.rp.id; return this.startRun(); }
   async startRun() {
     const u = this.u, g = u.game, rp = this.rp, id = rp.id;
     await u.fadeOut();
@@ -133,9 +137,11 @@ export class MedalsUi {
   rpPieces() {
     const rp = this.rp, g = this.u.game;
     const body = clone(rp.body);
-    const now = g && g.hub.missionLog.passed.get(rp.id);
-    const rec = (body.missions.passed || []).find((x) => x.id === rp.id);
+    for (const id of rp.files || [rp.id]) {
+    const now = g && g.hub.missionLog.passed.get(id);
+    const rec = (body.missions.passed || []).find((x) => x.id === id);
     if (now && rec) { rec.medals = [...new Set([...(rec.medals || []), ...(now.medals || [])])]; if (now.best_s) rec.best_s = Math.min(now.best_s, rec.best_s || 1e9); }
+    }
     body.stats = { play_time_s: Math.round(this.u.playTime) };
     return { header: { ...clone(rp.header), play_time_s: Math.round(this.u.playTime) }, body, pos: rp.pos };
   }
@@ -217,7 +223,8 @@ export class MedalsUi {
     const out = [];
     const mission = async (kind, m) => {
       const def = await cam.load(m.id); const km = where(m); if (!km) return null;
-      return { kind, id: m.id, title: u.tx(m.title), min: Math.max(1, Math.round((def ? estMinutes(def) : 5) + travel(km))), km: { x: km.x, y: km.y } };
+      const big = def ? bigCard(def, (t) => g.text(t), this.lang) : null;          // (a big mission by its own name and with all of its minutes)
+      return { kind, id: m.id, title: big ? big.title : u.tx(m.title), min: Math.max(1, Math.round((big ? big.min : def ? estMinutes(def) : 5) + travel(km))), km: { x: km.x, y: km.y } };
     };
     if (cam && !cam.complete()) { const nx = cam.next(); if (nx) { const o = await mission('story', nx); if (o) out.push(o); } }
     // the nearest side work open now (jobs and activities first, a wanderer if nothing else)
@@ -372,7 +379,7 @@ function css() {
   .pfc-medal[data-tier="gold"] b { color: #f6d27a; } .pfc-medal[data-tier="silver"] b { color: #dfe3e6; } .pfc-medal[data-tier="copper"] b { color: #e09a6c; }
   .pfc-stars.md-list { list-style: none; margin: 6px auto 4px; padding: 0; max-width: 380px; font-size: 14px; letter-spacing: 0; text-align: left; }
   .md-list li { display: flex; align-items: center; gap: 10px; padding: 5px 0; color: var(--u-dim); animation: ufade 0.4s both; }
-  .md-list li:nth-child(1) { animation-delay: 0.45s; } .md-list li:nth-child(2) { animation-delay: 0.75s; } .md-list li:nth-child(3) { animation-delay: 1.05s; } .md-list li:nth-child(4) { animation-delay: 1.35s; }
+  .md-list li:nth-child(1) { animation-delay: 0.45s; } .md-list li:nth-child(2) { animation-delay: 0.75s; } .md-list li:nth-child(3) { animation-delay: 1.05s; } .md-list li:nth-child(4) { animation-delay: 1.35s; } .md-list li:nth-child(n+5) { animation-delay: 1.6s; }
   .md-list li > i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(243, 208, 138, 0.3); text-shadow: none; animation: none; }
   .md-list li.got > i, .md-list li.new > i, .md-list li.kept > i { background: radial-gradient(circle at 35% 30%, #fff3c8, #e0ad4f 60%, #9b6d1f); border-color: #f3d08a; }
   .md-list li.kept > i { opacity: 0.6; }

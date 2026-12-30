@@ -4,6 +4,9 @@
 export const MISSION_A_NAMES = {
   npc_wild_boar: { en: 'Wild boar', hi: 'जंगली सूअर' },
   npc_x_cart_boy: { en: 'Boy at the cart', hi: 'गाड़ी वाला लड़का' },
+  npc_x_takshan_boy: { en: "Takshan's boy", hi: 'तक्षण का बेटा' },
+  npc_x_fire_raiser: { en: 'Fire-raiser', hi: 'आग लगाने वाला' },
+  npc_x_lane_woman: { en: 'Woman in the lane', hi: 'गली की स्त्री' },
   npc_x_rope_cutter: { en: 'Rope cutter', hi: 'रस्सी काटने वाला' },
   npc_x_kaurava_bully: { en: "Servant's friend", hi: 'सेवक का साथी' },
   npc_x_kaurava_page: { en: 'Page boy', hi: 'सेवक लड़का' },

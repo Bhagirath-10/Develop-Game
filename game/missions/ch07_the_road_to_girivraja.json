@@ -56,7 +56,7 @@
         { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.guard", "en": "Stand at the door. A guard hears everything and repeats nothing.", "hi": "द्वार पर खड़े रहो। पहरेदार सब सुनता है और कुछ नहीं दोहराता।" } }
       ],
       "objectives": [
-        { "id": "take_post", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.post", "en": "Take your post at the door of the council room.", "hi": "मंत्रणा-कक्ष के द्वार पर अपनी जगह लो।" }, "location": "loc_hall_council_door", "radius_m": 2 },
+        { "id": "take_post", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.post", "en": "Go and stand at the council room door.", "hi": "जाकर मंत्रणा कक्ष के द्वार पर खड़े हों।" }, "location": "loc_hall_council_door", "radius_m": 2 },
         { "id": "watch_council", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.council", "en": "The council.", "hi": "मंत्रणा।" }, "show_blip": false, "params": { "conversation": "c_council" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_council" } ],
