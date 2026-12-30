@@ -85,7 +85,7 @@
       "objectives": [
         { "id": "hear_tally", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_tribute_column.o.hear", "en": "Hear the queen's tally of stores.", "hi": "रानी की भंडार-सूची सुनो।" }, "show_blip": false, "params": { "conversation": "c_tally" } },
         { "id": "go_carts", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.carts", "en": "Go to the cart masters at the settlers' village.", "hi": "बसने वालों के गाँव में गाड़ीवानों के पास जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_settlers_grama", "radius_m": 15 },
-        { "id": "say_tally", "type": "recite", "hud": { "key": "m.ch08_the_tribute_column.o.recite", "en": "Tell the cart masters the queen's tally, word for word.", "hi": "गाड़ीवानों को रानी की सूची शब्दशः बताओ।" }, "target": "npc_s_cart_driver", "minigame": "recite_message", "params": { "words": ["twelve carts of barley", "four of ghee and oil", "two of hides", "one of arrows", "every cart counted", "going and coming"], "mistakes_counter": "tally_mistakes" } }
+        { "id": "say_tally", "type": "recite", "hud": { "key": "m.ch08_the_tribute_column.o.recite", "en": "Tell the queen's count, word for word.", "hi": "रानी की गिनती वैसी ही सुनाओ।" }, "target": "npc_s_cart_driver", "minigame": "recite_message", "params": { "words": ["twelve carts of barley", "four of ghee and oil", "two of hides", "one of arrows", "every cart counted", "going and coming"], "mistakes_counter": "tally_mistakes" } }
       ],
       "fail": [
         { "id": "wrong_tally", "when": { "type": "counter_at_least", "counter": "tally_mistakes", "value": 3 }, "reason": { "key": "m.ch08_the_tribute_column.f.tally", "en": "You garbled the queen's tally. The carts are loaded wrong and the column cannot leave.", "hi": "तुमने रानी की सूची उलझा दी। गाड़ियाँ ग़लत लदीं और काफ़िला नहीं निकल सकता।" } }
@@ -101,7 +101,7 @@
         { "do": "start_timer", "timer": "load_fast", "seconds": 210 }
       ],
       "objectives": [
-        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_tribute_column.o.load", "en": "Load the last sacks of barley onto the carts (8).", "hi": "जौ की आख़िरी बोरियाँ गाड़ियों पर लादो (8)।" }, "target": "obj_store_sacks", "count": 8, "params": { "carry_to": "obj_column_carts", "walk_only": true } }
+        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_tribute_column.o.load", "en": "Load the sacks onto the carts (8).", "hi": "बोरे गाड़ियों पर लादो (8)।" }, "target": "obj_store_sacks", "count": 8, "params": { "carry_to": "obj_column_carts", "walk_only": true } }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "load_fast" } ],
       "next": "cattle_fair"
@@ -134,7 +134,7 @@
         { "do": "set_npc_task", "id": "cart_masters", "task": "walk_to", "location": "loc_yamuna_upper_ford" }
       ],
       "objectives": [
-        { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting", "cut_to_m": 150 } }
+        { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the carts across the river by the stakes.", "hi": "खूँटों के साथ गाड़ियों को नदी पार कराओ।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting", "cut_to_m": 150 } }
       ],
       "next": "swept_away"
     },

@@ -119,7 +119,7 @@ export class Mount {
     const h = this.h;
     if (this.riding || this.driving) return;
     h.sound('whistle');
-    if (h.moves.swim) { h.say('horse_shore', 1.8); return; }
+    if (h.moves.swim) { h.say('horse_shore', 2.5); return; }
     if (this.horse) {
       // left too far off to hear: it is on its way already, and comes in from out of sight (a new one was made each
       // time, and the old one stood in the world for good)
@@ -131,6 +131,7 @@ export class Mount {
   callChariot() {
     const h = this.h; if (this.riding || this.driving) return;
     h.sound('whistle');
+    if (h.moves.swim) { h.say('chariot_shore', 2.5); return; }          // (it came to him under the river, its banner over the water)
     if (this.chariot) {
       if (this.chariot.pos.distanceTo(h.state.pos) >= WHISTLE_M) { this.chariot.pos.copy(this.startSpot(18)); if (!this.h.game || !this.h.game.sys.ctx) this.coat(false); }
       this.chariot.state = 'coming'; this.chariot.comeT = 0; this.chariot.far = false; this.chariot.side = 0; h.say('chariot_coming', 2); return;
@@ -177,6 +178,13 @@ export class Mount {
     return c;
   }
   comeTo(x) { x.state = 'coming'; x.side = 0; x.comeT = 0; }
+  // would the car with its team, standing at p and turned to yaw, stand in his own horse (or the horse at p in the team)?
+  // Both are lines from end to end: the car's from 0.6 m behind its axle to the noses of its team
+  carOnHorse(car, carYaw, horse, horseYaw) {
+    const f = V(Math.sin(carYaw), 0, Math.cos(carYaw)), g = V(Math.sin(horseYaw), 0, Math.cos(horseYaw));
+    for (let a = -0.6; a <= 3.9; a += 0.5) for (let b = -1.2; b <= 1.2; b += 0.6) if (Math.hypot(car.x + f.x * a - horse.x - g.x * b, car.z + f.z * a - horse.z - g.z * b) < 1.3) return true;
+    return false;
+  }
 
   // ---- the mission's vehicle: he is put on it (drive_chariot, a race)
   async missionVehicle(id) {
@@ -426,14 +434,18 @@ export class Mount {
       x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
       // a gallop: the trot faster, the body pitching
       x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
-      animateHorse(x.H, this.riding && x.backV ? -x.backV : x.speed, dt, x.state === 'waiting' && x.grazeT > 6);
+      animateHorse(x.H, this.riding && x.backV ? -x.backV : x.speed, dt, x.state === 'waiting' && x.grazeT > 6 && h.moves.waterDepth(x.pos) < 0.2);          // (in the river it grazed with its head under the water)
     }
     const c = this.chariot;
     if (c) {
       if (c.state === 'coming') {
         // the stable hand drives it up beside the hero: the car 3 m to his right, the team ahead
         const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
-        if (!c.side || c.side0 !== s.yaw) { c.side0 = s.yaw; c.side = h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1; }      // (a wall there: to his left)
+        if (!c.side || c.side0 !== s.yaw) {          // (a wall there, or his own horse: to his left; a horse on both sides of him: farther off)
+          c.side0 = s.yaw; const x = this.horse, on = x && x.state !== 'coming' && ((k) => this.carOnHorse(s.pos.clone().addScaledVector(right, 3 * k), s.yaw, x.pos, x.yaw));
+          const ok = (k) => !h.wallAhead(s.pos, right.clone().multiplyScalar(Math.sign(k)), 3 * Math.abs(k) + 0.9) && !(on && on(k));
+          c.side = [1, -1, 1.6, -1.6].find(ok) || (h.wallAhead(s.pos, right, 3.9) && !h.wallAhead(s.pos, right.clone().negate(), 3.9) ? -1 : 1);
+        }
         const goal = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side));
         const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
         if (d < 0.8 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
@@ -445,10 +457,13 @@ export class Mount {
           // never through a house or a trunk: a wall in its way and it comes on from behind his back; again one (or 20 s on
           // the road), and it stands on open ground near him
           c.comeT = (c.comeT || 0) + dt;
-          if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || solidAt(h.world, c.pos.clone().addScaledVector(way, go), 0.9)) {
+          // he stands in the river: it waits at the edge, never on into deeper water
+          const wet = h.moves.waterDepth(c.pos.clone().addScaledVector(way, go + CHARIOT.horseZ + 1.3));
+          if (wet > 0.5 && wet > h.moves.waterDepth(c.pos) + 0.05) { c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
+          else if (c.comeT > 20 || h.wallAhead(c.pos, way, go + 0.9) || solidAt(h.world, c.pos.clone().addScaledVector(way, go), 0.9)) {
             const q = !c.far && c.comeT < 20 && unseenSpot(h, 1.3); c.far = true;
             if (q) { c.pos.copy(q); c.yaw = Math.atan2(goal.x - q.x, goal.z - q.z); }
-            else { c.pos.copy(h.freeSpot(goal, 14, 2.4)); c.yaw = s.yaw; c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
+            else { const at = h.freeSpot(goal, 14, 2.4); if (h.moves.waterDepth(at) <= 0.5) { c.pos.copy(at); c.yaw = s.yaw; } c.state = 'waiting'; c.speed = 0; c.comeT = 0; h.say('chariot_here', 1.5); }
           } else c.pos.addScaledVector(way, go);
           const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
         }
@@ -491,7 +506,7 @@ export class Mount {
     let goal = s.pos.clone().addScaledVector(side, SIDE_M);
     if (!x.sideOk && rel.length() < 9) {          // a wall or a solid at that side: the other side (else a free spot near it)
       x.sideOk = true;
-      if (h.wallAhead(s.pos, side, SIDE_M + 0.6) || h.bumpInto(goal)) { x.side = -x.side; side.negate(); goal = s.pos.clone().addScaledVector(side, SIDE_M); }
+      const c = this.chariot; if (h.wallAhead(s.pos, side, SIDE_M + 0.6) || h.bumpInto(goal) || (c && c.state !== 'coming' && this.carOnHorse(c.pos, c.yaw, goal, s.yaw))) { x.side = -x.side; side.negate(); goal = s.pos.clone().addScaledVector(side, SIDE_M); }
     }
     goal = this.callGoal(goal);
     const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();

@@ -169,8 +169,8 @@
           "type": "wait",
           "hud": {
             "key": "m.side_w_nishada_boy.o.watch_him",
-            "en": "Optional: watch Shabara shoot. Correct him.",
-            "hi": "चाहो तो: शबर को बाण चलाते देखो, सुधारो।"
+            "en": "Optional: watch Shabara shoot. Help him.",
+            "hi": "चाहो तो: शबर को तीर चलाते देखो। उसे सिखाओ।"
           },
           "time_limit_s": 25,
           "show_blip": false,
@@ -219,8 +219,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_w_nishada_boy.o.tracks",
-            "en": "Follow the chital's tracks.",
-            "hi": "चीतल के पैरों के निशान का पीछा करो।"
+            "en": "Follow the deer's tracks.",
+            "hi": "हिरन के पैरों के निशान देखो।"
           },
           "location": "loc_deer_meadow",
           "minigame": "tracking",
@@ -237,8 +237,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_w_nishada_boy.o.shot",
-            "en": "Optional: one clean shot, without cruelty.",
-            "hi": "चाहो तो: एक ही साफ़ बाण, बिना क्रूरता।"
+            "en": "Optional: shoot one animal, with one arrow.",
+            "hi": "चाहो तो: एक बाण से एक पशु पर निशाना लगाओ।"
           },
           "target": "obj_chital",
           "count": 1,
@@ -311,8 +311,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_w_nishada_boy.o.answer",
-            "en": "Huntsmen of a Kuru lord step out of the trees.",
-            "hi": "एक कुरु सामंत के शिकारी पेड़ों से निकल आते हैं।"
+            "en": "A lord's hunters come. Choose what to say.",
+            "hi": "एक सामंत के शिकारी आए। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_huntsmen"

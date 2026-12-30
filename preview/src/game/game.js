@@ -45,6 +45,7 @@ import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { toldShot, voiced } from './told_shot.js';
@@ -199,6 +200,7 @@ export class Game {
     const hub = this.hub = {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
       fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene); },          // (dark.js; systems.js dim: a scene in a place he was just brought to)
+      voice: spoken,          // (the lines said aloud: audio/spoken.js)
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
       clock: { get hour() { return game.hour; }, setHour: (h) => this.setHour(h), setMoon: (on) => this.setMoon(on), setAir: (n, now) => this.c.looks && this.c.looks.setAir && this.c.looks.setAir(n, now) },
@@ -1691,6 +1693,7 @@ export class Game {
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
+      if (this.goalCard && this.goalCard.marks(b)) m.userData.icon.visible = false;          // (the shown goal's own mark, with its name and metres, is on the glass: goal_card.js)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
@@ -1713,7 +1716,7 @@ export class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
+    let show = !!p && !(this.goalCard && this.goalCard.names(b)) && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);

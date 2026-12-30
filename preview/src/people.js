@@ -19,7 +19,7 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { plain } from './render/plain.js';
 import { joinParts, wireJoined } from './render/joined.js';
-import { RQ } from './render/quality.js';
+import { RQ, cutout } from './render/quality.js';
 import { track, skip, crowd, holdBone, unpose } from './render/crowd.js';
 import { timed, span } from './render/perf.js';
 
@@ -110,7 +110,7 @@ function paint(root, colours) {
         return m;
       }
       if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
-      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = toCloth(m, 0); h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
+      if (HAIR.test(name)) { m.roughness = Math.max(0.62, Math.min(0.78, m.roughness ?? 0.7)); const h = cutout(toCloth(m, 0)); if (RQ.a2c && !h.transparent) h.alphaToCoverage = true; h.envMapIntensity = 0.45; return h; }      // (no sheen and little sky: black hair looked grey and blue)
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
       return m;
@@ -124,7 +124,8 @@ function paint(root, colours) {
 // The skinned parts of a character that share a material (and the skeleton, bind pose and place) are drawn as one
 // mesh: a character of 40 parts with 16 materials is 16 draws instead of 40 (each draw of a skinned mesh is dear,
 // more so on a phone).  The picture does not change.  Parts with morph targets or a list of materials stay as they are.
-function mergeSkinned(root) {
+const IN_QUIVER = /^quiver_(arrow|fl)/;
+export function mergeSkinned(root) {
   root.updateMatrixWorld(true);
   const groups = new Map();
   root.traverse((o) => {
@@ -133,7 +134,8 @@ function mergeSkinned(root) {
     const sig = Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}:${a.gpuType}`; }).join('|');
     // (the bow on its own: player/weapons.js hides it when the spear is on his back.  Merged with the arrows' shafts, the
     // same wood, it took them with it, and the feathers hung in the air over the quiver)
-    const key = [/^bow/.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
+    // (and the arrows in the quiver on their own: he has shot the last one, and seven stood there still)
+    const key = [/^bow/.test(o.name), IN_QUIVER.test(o.name), o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
     let list = groups.get(key); if (!list) groups.set(key, (list = []));
     list.push(o);
   });
@@ -218,6 +220,7 @@ function keepCorners(g, idx) {
   g.setIndex(new THREE.BufferAttribute(from.length > 65535 ? out : new Uint16Array(out), 1));
 }
 const FAR_MOST = 7000;
+export const HEAD_HAIR = /^hair_?cap/i;
 // The patterns of the clothes (stripes, borders) on the far body: one small picture a body, 256 x 128, the skirt in its upper
 // half and up to three other cloths under it.  It holds how far each place is from the garment's mean colour (a quarter
 // stands for the mean itself, the material's colour is 4), so the corners' colours, and the dyes put on them, count as
@@ -307,6 +310,7 @@ export async function farBody(root, fine = false) {
     if (keyOf(o) !== main) return false;
     const m = o.material, name = (m.name || '') + ' ' + o.name;
     if (m.transparent || /card|lash|brow|cornea|eye|^peacock/i.test(name)) return false;
+    if (HEAD_HAIR.test(name)) return true;          // (a small head's hair is 15 cm: Champa and Radha were bald from a few metres away)
     const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(size);
     return Math.max(size.x, size.y, size.z) >= 0.16;
   });
@@ -352,7 +356,7 @@ export async function farBody(root, fine = false) {
     if (base > v0) runs.push({ v0, v1: base, mat: seeing ? 'far_eyes' : baseName(o.material), name: seeing ? 'far_eyes' : (o.userData && o.userData.name) || o.name || '', c: [col.r, col.g, col.b], cell });          // (which corners are the skirt's, the skin's: dye.js)
   }
   if (!I.length) return null;
-  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; if (loose.length) geo.userData.loose = loose;
+  const geo = new THREE.BufferGeometry(); geo.userData.runs = runs; geo.userData.bald = skinned.some((o) => HEAD_HAIR.test(o.material.name || '')) && !runs.some((r) => HEAD_HAIR.test(r.mat));          // (for the check in test_sharp.mjs) if (loose.length) geo.userData.loose = loose;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (pic) geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I);

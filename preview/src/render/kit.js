@@ -5,6 +5,7 @@
 // whole dressed place is a handful of draw calls.  Textures are the shared PBR sets of the tiles (tiles/textures/),
 // with plain colours when those are missing.
 import * as THREE from 'three';
+import { cutout } from './quality.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sightCut } from './sightcut.js';
 
@@ -33,7 +34,7 @@ export function kitMaterials(base, manifest) {
   });
   const leafTex = (f) => { const t = tl.load(base + 'trees/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const bark = tl.load(base + 'trees/bark_oak.jpg'); bark.colorSpace = THREE.SRGBColorSpace; bark.wrapS = bark.wrapT = THREE.RepeatWrapping;
-  const leaf = (map, colour) => new THREE.MeshStandardMaterial({ map, color: colour, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.7, vertexColors: true });
+  const leaf = (map, colour) => cutout(new THREE.MeshStandardMaterial({ map, color: colour, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.7, vertexColors: true }));
   MATS = {
     thatch: pbr('thatch', 0xb09a74, { side: THREE.DoubleSide, vertexColors: true }),
     straw: pbr('thatch', 0xe2c98e),

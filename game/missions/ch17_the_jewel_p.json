@@ -205,8 +205,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_the_jewel_p.o.mount",
-            "en": "Take a horse from the lines and ride after Bhima.",
-            "hi": "पंक्तियों से घोड़ा लो और भीम के पीछे चलो।"
+            "en": "Take a horse and ride after Bhima.",
+            "hi": "घोड़ा लो और भीम के पीछे जाओ।"
           },
           "location": "loc_pandava_horse_lines",
           "radius_m": 15,
@@ -219,8 +219,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch17_the_jewel_p.o.track",
-            "en": "Nila reads the trail of a lone man on foot toward the Ganga.",
-            "hi": "नीला गंगा की ओर अकेले पैदल आदमी के पदचिह्न पढ़ती है।"
+            "en": "Follow the man's footprints with Nila.",
+            "hi": "नील के साथ पैरों के निशान देखो।"
           },
           "minigame": "tracking",
           "params": {
@@ -331,8 +331,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_jewel_p.o.ask",
-            "en": "Ask the villagers at the ford which way the stranger went.",
-            "hi": "घाट पर गाँववालों से पूछो कि अजनबी किस ओर गया।"
+            "en": "Ask the villagers where the man went.",
+            "hi": "गाँव वालों से पूछो, वह आदमी कहाँ गया।"
           },
           "target": "npc_a_farmer",
           "params": {
@@ -356,7 +356,7 @@
           "hud": {
             "key": "m.ch17_the_jewel_p.o.horse_water",
             "en": "Optional: water your horse at the ford.",
-            "hi": "वैकल्पिक: घाट पर घोड़े को पानी पिलाओ।"
+            "hi": "चाहो तो: घाट पर घोड़े को पानी पिलाओ।"
           },
           "target": "item_water_skin",
           "location": "loc_ganga_hermitage_ford",
@@ -493,13 +493,13 @@
           "type": "survive",
           "hud": {
             "key": "m.ch17_the_jewel_p.o.horses",
-            "en": "The earth shakes. Hold your horse and keep your feet.",
-            "hi": "धरती काँपती है। अपना घोड़ा थामो और पैर जमाए रखो।"
+            "en": "Stay on your feet. The earth shakes!",
+            "hi": "खड़े रहो। धरती काँप रही है!"
           },
           "params": {
             "after": "students",
             "seconds": 20,
-            "screen_glare": true
+            "calm_animals": true
           }
         }
       ],
@@ -544,8 +544,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_jewel_p.o.escort_home",
-            "en": "Ride beside Bhima with the jewel back to the camp.",
-            "hi": "मणि के साथ भीम के बगल में शिविर लौटो।"
+            "en": "Ride beside Bhima back to the camp.",
+            "hi": "भीम के साथ शिविर लौटो।"
           },
           "target": "npc_bhima",
           "location": "loc_oghavati_bank",

@@ -121,7 +121,7 @@
         },
         {
           "id": "track_herd", "type": "minigame", "optional": true,
-          "hud": { "key": "m.ch01e.o.herd", "en": "Optional: find the deer tracks", "hi": "वैकल्पिक: हिरनों के निशान ढूँढिए" },
+          "hud": { "key": "m.ch01e.o.herd", "en": "Optional: find the deer tracks", "hi": "चाहो तो: हिरनों के निशान ढूँढिए" },
           "target": "npc_chital", "minigame": "tracking", "params": { "difficulty": 1 }
         }
       ],
@@ -152,7 +152,7 @@
         {
           "id": "turn_boar",
           "type": "defeat",
-          "hud": { "key": "m.ch01e.o.turn_boar", "en": "Optional: drive the boar off", "hi": "वैकल्पिक: सूअर को भगाइए" },
+          "hud": { "key": "m.ch01e.o.turn_boar", "en": "Optional: drive the boar off", "hi": "चाहो तो: सूअर को भगाइए" },
           "target": "obj_boar",
           "count": 1,
           "optional": true,
@@ -277,7 +277,7 @@
       "objectives": [
         {
           "id": "walk_before", "type": "follow",
-          "hud": { "key": "m.ch01e.o.teacher", "en": "Show Drona the way", "hi": "द्रोण को रास्ता दिखाइए" },
+          "hud": { "key": "m.ch01e.o.teacher", "en": "Walk with Drona to the archer", "hi": "द्रोण के साथ धनुर्धर तक जाओ" },
           "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150 }
         }
       ],

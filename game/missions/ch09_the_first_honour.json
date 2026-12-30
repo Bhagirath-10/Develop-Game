@@ -59,8 +59,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch09_the_first_honour.o.take_post",
-            "en": "Take your post at the door of the assembly enclosure.",
-            "hi": "सभा-मंडप के द्वार पर अपनी जगह लो।"
+            "en": "Go and stand at the hall's door.",
+            "hi": "जाकर सभा के द्वार पर खड़े हों।"
           },
           "location": "loc_sadas_door",
           "radius_m": 3
@@ -101,8 +101,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch09_the_first_honour.o.hold",
-            "en": "Hold the door while the Chedi men push from outside.",
-            "hi": "जब तक चेदि के लोग बाहर से धक्का दें, द्वार थामे रखो।"
+            "en": "Hold the door against the Chedi men.",
+            "hi": "चेदि के लोगों से द्वार बचाओ।"
           },
           "target": "loc_sadas_door",
           "location": "loc_sadas_door",
@@ -143,7 +143,6 @@
         { "do": "despawn", "id": "shishupala" },
         { "do": "set_time", "hour": 13 },
         { "do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp" },
-        { "do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip" },
         { "do": "set_npc_task", "id": "sudatta", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_orders_son" },
         {
@@ -173,13 +172,13 @@
           "type": "escort",
           "hud": {
             "key": "m.ch09_the_first_honour.o.walk_prince",
-            "en": "Walk Dhrishtaketu through the camps to the enclosure.",
-            "hi": "धृष्टकेतु को डेरों के बीच से मंडप तक ले चलो।"
+            "en": "Keep angry men off. Walk Dhrishtaketu to the enclosure.",
+            "hi": "नाराज़ लोगों को रोको। धृष्टकेतु को मंडप पहुँचाओ।"
           },
           "target": "npc_dhrishtaketu",
           "location": "loc_sadas_door",
           "radius_m": 5,
-          "params": { "after": "fetch_prince", "attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
+          "params": { "after": "fetch_prince", "press": {"who": "npc_x_hothead", "model": "a_townsman", "n": 3, "on_the_way": true, "speed": 2.4, "words": "blame", "count_in": "prince_stops"}, "leash_m": 15, "stop_counter": "prince_stops", "cut_to_m": 150 }
         }
       ],
       "fail": [
@@ -236,8 +235,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch09_the_first_honour.o.decide",
-            "en": "A soldier of your own side is beating a Chedi groom.",
-            "hi": "तुम्हारे अपने पक्ष का एक सैनिक चेदि के एक साईस को पीट रहा है।"
+            "en": "A soldier beats a groom. Choose what to do.",
+            "hi": "एक सैनिक साईस को पीट रहा है। चुनो।"
           },
           "target": "npc_x_pandava_soldier",
           "params": {"conversation": "c_groom"}
@@ -262,8 +261,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch09_the_first_honour.o.douse_fires",
-            "en": "Fires in the cook lines! Douse them (3).",
-            "hi": "रसोई की कतारों में आग! बुझाओ (3)।"
+            "en": "Put out the fires by the kitchens (3).",
+            "hi": "रसोई के पास की आग बुझाओ (3)।"
           },
           "target": "obj_cook_fires",
           "location": "loc_cook_lines_ip",
@@ -299,7 +298,7 @@
         {
           "id": "arsonist_go",
           "type": "wait",
-          "hud": { "key": "m.ch09_the_first_honour.o.arsonist_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch09_the_first_honour.o.arsonist_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }

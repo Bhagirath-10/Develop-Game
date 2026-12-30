@@ -24,6 +24,7 @@ import { ENC_W } from './encounters_words.js';
 import { makeSnake } from './acting.js';
 import { gltfLoader } from '../gltf.js';
 import { audio } from '../audio/audio.js';
+import { spoken } from '../audio/spoken.js';      // (a line stands until its voice is through)
 import { registerBlipKind } from '../ui/radar_kinds.js';
 import { dull } from '../render/burning.js';
 import { trackHorse } from '../render/crowd.js';
@@ -231,7 +232,7 @@ export class Encounters {
       this.checkT += dt;
       if (this.checkT >= CHECK_S) { this.checkT = 0; if (Math.random() < CHANCE) this.attempt(); }
     }
-    if (this.subLeft > 0 && (this.subLeft -= dt) <= 0) this.clearSub();
+    if (this.subLeft > 0 && !(this.subLeft <= dt && spoken.holds()) && (this.subLeft -= dt) <= 0) this.clearSub();
   }
   // a natural start: a scene that may run now, not one of the last few
   attempt() {
@@ -421,7 +422,8 @@ export class Encounters {
   // '' hides the mission's greeting over our people while the answers are open or a fight runs; null: none of ours
   promptText() {
     const L = this.live; if (!L) return null;
-    if (this.menu || (L.phase === 'act' && flatD(this.g.heroF0(), L.at) < 30)) return '';
+    if (this.menu) return this.w(null, 'close');          // (the round button shuts the answers: it said "Use")
+    if (L.phase === 'act' && flatD(this.g.heroF0(), L.at) < 30) return '';
     if (!this.wantsInteract()) return null;
     const sp = this.speaker(this.live); return `${this.w(null, 'prompt')}: ${this.g.hud.name(sp.npcId)}`;
   }
@@ -433,8 +435,10 @@ export class Encounters {
   }
   openMenu() {
     const L = this.live; const list = [{ id: 'a', label: this.w(L.id, 'a') }, { id: 'b', label: this.w(L.id, 'b') }];
-    this.menu = { list }; this.g.hud.choices(list, (id) => this.pick(id));
-    const sp = this.speaker(L); if (sp) sp.lookUntil = performance.now() + 4000;
+    // what was asked stands over the answers ("Judge / Bribe" with the words gone from the screen: of what?)
+    const sp = this.speaker(L), said = this.w(L.id, 'say')[0];
+    this.menu = { list }; this.g.hud.choices(list, (id) => this.pick(id), { q: `${this.w(null, 'names')[said[0]] || ''}: "${said[1]}"` });
+    if (sp) sp.lookUntil = performance.now() + 4000;
   }
   closeMenu() { if (!this.menu) return; this.menu = null; if (!this.g.choice) this.g.hud.choices(null); }
   key(e) {

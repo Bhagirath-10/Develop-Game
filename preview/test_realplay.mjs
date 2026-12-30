@@ -269,7 +269,7 @@ async function partFirst() {
   await P.frames(6);
   const apart = await E(() => { const g = window.__preview.game._game; const m = g.npcByMission('npc_o_armoury_master'); const me = g.heroF0(); return m ? Math.round(Math.hypot(m.pos.x - me.x, m.pos.z - me.z) * 100) / 100 : null; });
   check('first: after the master\'s first words he does not stand inside the hero (0.6 m or more)', apart === null || apart >= 0.6, { metres: apart });
-  a = await shot('ch01_bows', 'Take the bows to the range: objective, radar route, the buttons');
+  a = await shot('ch01_bows', 'Carry the bows to the practice field: objective, radar route, the buttons');
   check('first: the play HUD on an 800 x 360 phone has no text over other text', a.overlap.length === 0 && a.cut.length === 0, { overlap: a.overlap, cut: a.cut });
   if (FIRST_HI) check('first: goal and buttons are in Hindi', await E(() => [document.querySelector('#game-ui .g-objective'), document.querySelector('#hero-ui .hc-btn.on[data-hc="attack"]')].every((e) => e && /[\u0900-\u097F]/.test(e.textContent))), { goal: await E(() => document.querySelector('#game-ui .g-objective')?.textContent || null), latin: a.latin });
   const toRange = () => { const g = window.__preview.game._game; const R = g.locF0('loc_school_range'); const me = g.heroF0(); const st = g.state;
