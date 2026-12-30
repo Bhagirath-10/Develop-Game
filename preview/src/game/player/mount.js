@@ -471,7 +471,7 @@ export class Mount {
         }
         const end = this.callGoal(s.pos.clone().addScaledVector(right, 3.0 * c.side)), goal = c.far ? end : this.roundCamera(c, end);
         const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
-        if (d < 0.8 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
+        if (d < 0.35 || (d < 2 && c.pos.distanceTo(s.pos) < 3.3)) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }   // close enough to board (chariotNear 3.4 m)
         else {
           // close to the spot it slides in straight (a stable hand leads the team), turned the way the hero faces
           const want = d > 4 ? Math.atan2(to.x, to.z) : s.yaw; let dy = want - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 2);

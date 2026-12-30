@@ -178,9 +178,26 @@ function makeFlames() {
   }
   grp.userData.flames = fl; return grp;
 }
-function makeStone() {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.6, 0.22), new THREE.MeshStandardMaterial({ color: 0x8a7d6a, roughness: 1 }));
-  m.position.y = 0.3; m.castShadow = true; const g = new THREE.Group(); g.add(m); return g;
+// the boundary stone of a field: a rough upright slab, wider at the foot, with a rounded top, leaning a little, with two
+// smaller stones wedged at its foot and a red mark of worship on its face (it was a plain grey box)
+export function makeStone() {
+  const g = new THREE.Group(), hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v) - 0.5; };
+  const rough = (w, h, d, amp, seed) => {
+    const G = new THREE.SphereGeometry(0.5, 14, 12), P = G.attributes.position, C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) {
+      let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const sq = (v) => Math.sign(v) * Math.pow(Math.abs(v) * 2, 0.55) / 2;      // (between a ball and a block)
+      const kx = Math.round(x * 50), ky = Math.round(y * 50), kz = Math.round(z * 50), n = hash(kx + seed, ky, kz), m = hash(Math.round(x * 5) + seed, Math.round(y * 6), Math.round(z * 5));
+      x = sq(x); y = sq(y); z = sq(z); const foot = 1.12 - 0.34 * (y + 0.5), k = 1 + amp * (n * 0.8 + m);
+      P.setXYZ(i, x * w * foot * k, (y + 0.5) * h * (1 + amp * n * 0.4) - 0.06, z * d * foot * k);
+      const mark = seed === 3 && Math.abs(z) > 0.25 && Math.hypot(x / 0.2, (y - 0.237) / 0.13) < 1, t = 0.82 + 0.3 * (m + 0.5) * (0.55 + 0.45 * Math.min(1, (y + 0.5) * 2.5)) + n * 0.12;      // (darker at the damp foot)
+      C[i * 3] = mark ? 0.3 : 0.135 * t; C[i * 3 + 1] = mark ? 0.035 : 0.118 * t; C[i * 3 + 2] = mark ? 0.018 : 0.092 * t;
+    }
+    G.setAttribute('color', new THREE.BufferAttribute(C, 3)); const F = G.toNonIndexed(); F.computeVertexNormals(); G.dispose();      // (flat faces: hewn, not cast)
+    const o = new THREE.Mesh(F, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); o.castShadow = o.receiveShadow = true; g.add(o); return o;
+  };
+  const s = rough(0.4, 0.84, 0.24, 0.16, 3); s.rotation.set(0.05, 0, 0.07);
+  rough(0.26, 0.2, 0.22, 0.24, 11).position.set(0.27, 0, 0.1); rough(0.2, 0.15, 0.24, 0.24, 19).position.set(-0.26, 0, 0.05);
+  return g;
 }
 
 export class Encounters {
