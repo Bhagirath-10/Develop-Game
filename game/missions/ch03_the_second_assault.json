@@ -216,8 +216,8 @@
           "type": "defeat", "params": {"rule_counter": "unfair_blows"},
           "hud": {
             "key": "m.ch03_the_second_assault.o.clear_gate",
-            "en": "Clear the gatehouse with the levy (6).",
-            "hi": "दल के साथ द्वार-घर साफ़ करो (6)।"
+            "en": "Clear the gate with your soldiers (6).",
+            "hi": "अपने सैनिकों के साथ द्वार साफ़ करो (6)।"
           },
           "target": "obj_gate_guards",
           "count": 6
@@ -332,7 +332,7 @@
         {
           "id": "keep_line",
           "type": "defend",
-          "hud": { "key": "m.ch03s.o.keep_line", "en": "Keep the levy line whole", "hi": "दल की पंक्ति बनाए रखो" },
+          "hud": { "key": "m.ch03s.o.keep_line", "en": "Stay with your line of soldiers", "hi": "सैनिकों की पंक्ति के साथ रहो" },
           "target": "obj_levy_line",
           "time_limit_s": 45,
           "params": {
@@ -403,8 +403,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_the_second_assault.o.decide",
-            "en": "Kshema has found an empty house.",
-            "hi": "क्षेम को एक खाली घर मिला है।"
+            "en": "Tell Kshema what to do with the gold.",
+            "hi": "क्षेम को बताओ, सोने का क्या करे।"
           },
           "params": {
             "conversation": "c_loot"
@@ -415,8 +415,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch03_the_second_assault.o.rejoin",
-            "en": "Rejoin the levy at the gate.",
-            "hi": "द्वार पर दल से फिर मिलो।"
+            "en": "Go back to your soldiers at the gate.",
+            "hi": "द्वार पर अपने सैनिकों के पास लौटो।"
           },
           "location": "loc_kampilya_gate",
           "radius_m": 12
