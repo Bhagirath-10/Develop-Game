@@ -1,0 +1,261 @@
+{
+ "started": "2026-12-30T20:18:29.732Z",
+ "runs": {
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "foot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": false,
+     "detail": {
+      "stopped": 94,
+      "seam": 66,
+      "why": {
+       "no ground": 62,
+       "wall": 28,
+       "bump": 4
+      },
+      "seamAt": [
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5"
+      ]
+     }
+    },
+    {
+     "name": "horse: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": false,
+     "detail": {
+      "stopped": 134,
+      "seam": 64,
+      "why": {
+       "no ground": 58,
+       "wall": 32,
+       "deep": 40,
+       "bump": 4
+      },
+      "seamAt": [
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5"
+      ]
+     }
+    },
+    {
+     "name": "chariot: every side of every built tile can be crossed both ways (nothing at the seam)",
+     "ok": false,
+     "detail": {
+      "stopped": 138,
+      "seam": 62,
+      "why": {
+       "no ground": 54,
+       "wall": 40,
+       "deep": 40,
+       "bump": 4
+      },
+      "seamAt": [
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5",
+       "8_8 E no ground @14.5",
+       "8_8 N no ground @14.5"
+      ]
+     }
+    },
+    {
+     "name": "the sweep sees the town walls (beside each south gate he is stopped)",
+     "ok": true,
+     "detail": [
+      "indraprastha wall wall @24.5",
+      "ahichchhatra wall wall @24.5",
+      "kampilya wall wall @24.5",
+      "mathura wall wall @24.5",
+      "viratanagara wall wall @24.5",
+      "upaplavya wall step @15.5",
+      "hill_fort_m wall wall @24.5",
+      "prasthala wall wall @24.5",
+      "girivraja wall wall @24.5",
+      "manipura wall wall @24.5",
+      "dwaraka wall wall @24.5",
+      "takshashila wall wall @24.5",
+      "shakala wall wall @24.5"
+     ]
+    },
+    {
+     "name": "every gate of every walled town on the land lets him through, on foot and in the chariot, both ways",
+     "ok": true,
+     "detail": {
+      "towns": [
+       "indraprastha",
+       "ahichchhatra",
+       "kampilya",
+       "mathura",
+       "viratanagara",
+       "upaplavya",
+       "hill_fort_m",
+       "prasthala",
+       "girivraja",
+       "manipura",
+       "dwaraka",
+       "takshashila",
+       "shakala"
+      ],
+      "gates": 208,
+      "shut": []
+     }
+    },
+    {
+     "name": "Indraprastha stands where it should (walls, towers, houses)",
+     "ok": true,
+     "detail": {
+      "places": [
+       "indraprastha",
+       "ridge_quarry_camp"
+      ],
+      "pieces": 3001,
+      "draws": 4,
+      "boats": 4
+     }
+    },
+    {
+     "name": "the gate lets him in",
+     "ok": true,
+     "detail": {
+      "y": 6.439224786999998,
+      "wall": 6.4270000000000005,
+      "stops": {},
+      "stuck": false
+     }
+    },
+    {
+     "name": "the town wall stops him",
+     "ok": true,
+     "detail": {
+      "y0": 6.4202,
+      "y": 6.421694389,
+      "wall": 6.4270000000000005,
+      "blocked": "wall"
+     }
+    },
+    {
+     "name": "the forest has trees round him",
+     "ok": true,
+     "detail": {
+      "near": 301,
+      "far": 1447,
+      "fill": 237,
+      "logs": 16,
+      "real": 3,
+      "chunks": 9
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/phone_indraprastha_gate.png",
+     "note": "street level: the south gate of Indraprastha, the moat, the walls"
+    },
+    {
+     "file": "out/world/phone_indraprastha_aerial.png",
+     "note": "aerial: Indraprastha, its streets and houses"
+    },
+    {
+     "file": "out/world/phone_forest.png",
+     "note": "in Hidimba's forest"
+    }
+   ],
+   "perf": {
+    "loadS": 24
+   },
+   "edges": {
+    "tiles": 4,
+    "lines": 288,
+    "foot": {
+     "stopped": 94,
+     "seam": 66,
+     "why": {
+      "no ground": 62,
+      "wall": 28,
+      "bump": 4
+     },
+     "seamAt": [
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5"
+     ]
+    },
+    "horse": {
+     "stopped": 134,
+     "seam": 64,
+     "why": {
+      "no ground": 58,
+      "wall": 32,
+      "deep": 40,
+      "bump": 4
+     },
+     "seamAt": [
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5"
+     ]
+    },
+    "chariot": {
+     "stopped": 138,
+     "seam": 62,
+     "why": {
+      "no ground": 54,
+      "wall": 40,
+      "deep": 40,
+      "bump": 4
+     },
+     "seamAt": [
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5",
+      "8_8 E no ground @14.5",
+      "8_8 N no ground @14.5"
+     ]
+    }
+   }
+  }
+ },
+ "passes": 8,
+ "failed": true
+}
