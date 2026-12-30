@@ -165,7 +165,7 @@
         },
         {
           "id": "too_late", "type": "wait", "show_blip": false,
-          "hud": { "key": "m.ch01r.o.quick", "en": "Quick!", "hi": "जल्दी!" },
+          "hud": { "key": "m.ch01r.o.quick", "en": "Quick! Go to the river!", "hi": "जल्दी! नदी तक पहुँचो!" },
           "time_limit_s": 30
         }
       ],

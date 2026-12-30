@@ -140,8 +140,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.caravan",
-            "en": "Travel south-west with the cloth merchants' carts to Viratanagara.",
-            "hi": "कपड़ा व्यापारियों की गाड़ियों के साथ दक्षिण-पश्चिम में विराटनगर की यात्रा करो।"
+            "en": "Walk with the merchants' carts to the city.",
+            "hi": "व्यापारियों की गाड़ियों के साथ नगर तक चलो।"
           },
           "target": "obj_cloth_caravan",
           "location": "loc_viratanagara",
@@ -168,8 +168,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.hide_jewels",
-            "en": "Robbers on the gate road. Slip her jewels past them.",
-            "hi": "द्वार की राह पर लुटेरे। उसके गहने छिपाकर निकालो।"
+            "en": "Hide her jewels from the robbers. Pass unseen.",
+            "hi": "उसके गहने लुटेरों से बचाओ। छिपकर निकलो।"
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 4,
@@ -247,8 +247,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.ask",
-            "en": "Ask in the market what is new in the palace (3).",
-            "hi": "बाज़ार में पूछो महल में नया क्या है (3)।"
+            "en": "Ask three people in the market for news (3).",
+            "hi": "बाज़ार में तीन लोगों से समाचार पूछो (3)।"
           },
           "target": "npc_a_townswoman",
           "count": 3,
@@ -270,8 +270,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.kanaka_seen",
-            "en": "Optional: look into the sura house by the horse market.",
-            "hi": "वैकल्पिक: घोड़ा-बाज़ार के पास वाले मदिरालय में झाँको।"
+            "en": "Optional: look into the drinking house.",
+            "hi": "चाहो तो: मदिरालय में झाँको।"
           },
           "location": "loc_virata_sura_house",
           "radius_m": 8,
@@ -313,8 +313,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.to_palace",
-            "en": "Ask for the chamberlain at the women's gate.",
-            "hi": "स्त्रियों के द्वार पर प्रबंधक को पूछो।"
+            "en": "Go to the women's gate of the palace.",
+            "hi": "महल में स्त्रियों के द्वार पर जाओ।"
           },
           "location": "loc_sudeshna_quarters",
           "radius_m": 6
@@ -386,8 +386,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_the_new_sairandhri.o.find",
-            "en": "Find Kanaka at the sura house.",
-            "hi": "सुरा-घर में कनक को ढूँढो।"
+            "en": "Find Kanaka at the drinking house.",
+            "hi": "मदिरालय में कनक को ढूँढो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_virata_sura_house",
@@ -448,7 +448,7 @@
         {
           "id": "groom_run_go",
           "type": "wait",
-          "hud": { "key": "m.ch12_the_new_sairandhri.o.groom_run_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch12_the_new_sairandhri.o.groom_run_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }

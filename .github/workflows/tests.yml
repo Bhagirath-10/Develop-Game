@@ -159,6 +159,7 @@ jobs:
           node test_raw_names.mjs
           node test_press.mjs
           node test_promises.mjs
+          node test_goal_words.mjs
           node test_in_arms.mjs
           node test_company.mjs
           node test_quiver.mjs

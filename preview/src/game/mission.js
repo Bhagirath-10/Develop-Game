@@ -1089,6 +1089,8 @@ class Tracker {
     const t = this.talk; if (t && t.id === 'obj:' + o.def.id) return { pos: this.ctx.positionOf(t.who), follow: t.who, kind: 'objective', radius: 2 };
     // (a chase: whom he is after; one named in params.chase, for the target may be his own chariot: "5 m" to go all the way)
     const run = P(o.def, 'chase'), chase = isChase(o.def) && (typeof run === 'string' && this.ctx.positionOf(run) ? run : o.def.target), pos = this.ctx.resolveLocation(o.placeId);
+    // (one to follow: the mark and the metres are his, for the player walks behind him: "Follow the princes to the meadow. 2029 m")
+    const lead = !chase && o.def.type === 'follow' && pos && this.ctx.positionOf(o.def.target); if (lead) return { pos: lead, kind: 'objective', radius: 2, follow: o.def.target };
     return pos && { pos, kind: 'objective', radius: chase ? 2 : o.def.radius_m || 0, ...(chase ? { follow: chase } : { location: o.placeId }) };
   }
   // PREVIEW: somebody to talk to: while that goal is the one shown, the marker and the metres are his, wherever he stands or
