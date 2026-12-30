@@ -40,7 +40,7 @@ export class Press {
     if (f && f.who) { const n = this.sys.entities(f.who)[0]; if (n && !this.sys.isProp(n)) { const S = this.g.state, h = this.g.heroF0(); n.path = null; this.sys.moveThing(n, this.g.onGround(this.g.free(h.clone().add(V(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)).multiplyScalar(f.gap_m || 15)), 4, 0.6))); this.sh = { d, c: f, n, away: 0, lost: false }; n.ai = (x, hero, dt) => this.follow(x, hero, dt); this.say('behind', 3); } }
   }
   end(id) {
-    if (this.on && (id === null || this.on.d.id === id)) { this.log.push(`${this.on.d.id}: ${this.on.list.length} came, turned back ${this.on.turned || 0} times, through ${this.on.got || 0} times`); if (this.on.c.own) for (const x of this.on.list) { x.ai = null; x.speed = 0; x.faceTarget = null; } this.on = null; }
+    if (this.on && (id === null || this.on.d.id === id)) { this.log.push(`${this.on.d.id}: ${this.on.list.length} came, turned back ${this.on.turned || 0} times, through ${this.on.got || 0} times${this.on.c.on_the_way ? this.on.list.map((x) => `, one ${Math.round(x.pr.near ?? -1)} m off at the nearest`).join('') : ''}`); if (this.on.c.own) for (const x of this.on.list) { x.ai = null; x.speed = 0; x.faceTarget = null; } this.on = null; }
     if (this.sh && (id === null || this.sh.d.id === id)) { const S = this.sh; S.n.ai = null; S.n.speed = 0; if (id !== null && !S.lost && S.c.seen_flag && this.sys.ctx) { this.sys.ctx.setFlag(S.c.seen_flag, true); this.say('still'); } this.sh = null; }
   }
   follow(n, hero, dt) {
@@ -82,7 +82,7 @@ export class Press {
       if (d < 0.95 && !q.hit) { q.hit = true; this.sys.hurtHero(9); g.state.pos.addScaledVector(q.dir, 1.1); audio.ui('back'); } return true;
     }
     const at = this.guarded(); if (!at) return false;
-    if (O.c.on_the_way) { const D = flat(x.pos).distanceTo(flat(at)); if (q.back <= 0 && ((q.n || 0) >= 2 || D > (q.on ? 24 : 18))) { q.on = false; x.speed = 0; x.faceTarget = at.clone(); return true; } if (!q.on && q.back <= 0) { q.on = true; if (!O.told) { O.told = true; this.say(WORDS[O.c.words] ? O.c.words : 'press', 3); } } }
+    if (O.c.on_the_way) { const D = flat(x.pos).distanceTo(flat(at)); q.near = Math.min(q.near ?? 1e9, D); if (q.back <= 0 && ((q.n || 0) >= 2 || D > (q.on ? 24 : 18))) { q.on = false; x.speed = 0; x.faceTarget = at.clone(); return true; } if (!q.on && q.back <= 0) { q.on = true; if (!O.told) { O.told = true; this.say(WORDS[O.c.words] ? O.c.words : 'press', 3); } } }
     else if (!this.near(hero)) { x.speed = 0; x.faceTarget = at.clone(); return true; } if (q.wait > 0) { q.wait -= dt; x.speed = 0; x.faceTarget = at.clone(); return true; }
     // (one man alone goes round to another side before he tries again)
     if (q.back > 0 && O.c.own) { if (q.back > 8) { q.a += O.got % 2 ? -1.9 : 1.9; q.back = 8; } q.back -= dt; x.faceTarget = null; const to = at.clone().add(V(Math.sin(q.a) * 10, 0, Math.cos(q.a) * 10)); this.sys.step(x, to, dt, 2, 0); if (flat(x.pos).distanceTo(flat(to)) < 1 || q.back <= 0) { q.back = 0; q.wait = 0.8 + Math.random() * 2; } return true; }
