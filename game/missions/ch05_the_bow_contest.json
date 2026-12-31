@@ -220,8 +220,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.take_post",
-            "en": "The sixteenth day. Take your place behind the seat of the king of Kosala.",
-            "hi": "सोलहवाँ दिन। कोसल-नरेश के आसन के पीछे अपना स्थान लो।"
+            "en": "Go and stand behind the king of Kosala.",
+            "hi": "जाकर कोसल के राजा के पीछे खड़े हों।"
           },
           "target": "obj_kosala_seat",
           "location": "loc_kosala_seat",
@@ -362,8 +362,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.choose_side",
-            "en": "The kings rise against Drupada. Choose whom you stand with.",
-            "hi": "राजा द्रुपद के विरुद्ध उठ खड़े हुए हैं। चुनो कि तुम किसके साथ खड़े हो।"
+            "en": "The kings are fighting. Choose your side.",
+            "hi": "राजा लड़ रहे हैं। अपना पक्ष चुनो।"
           },
           "params": {
             "conversation": "c_order"
@@ -406,8 +406,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.break_line",
-            "en": "Fight through Drupada's guards with the butt of your spear (4). No one dies today.",
-            "hi": "आज कोई नहीं मरेगा। भाले के पिछले सिरे से द्रुपद के रक्षकों को हटाओ (4)।"
+            "en": "Knock down Drupada's guards (4). Kill no one.",
+            "hi": "द्रुपद के पहरेदारों को गिराओ (4)। किसी को मारो मत।"
           },
           "target": "obj_panchala_guards",
           "count": 4,
@@ -442,8 +442,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.lead_out",
-            "en": "Get the old brahmins out of the crush to the east gate of the field.",
-            "hi": "बूढ़े ब्राह्मणों को धक्का-मुक्की से निकालकर मैदान के पूर्वी द्वार तक ले जाओ।"
+            "en": "Lead the old men to the east gate.",
+            "hi": "बूढ़ों को पूर्वी द्वार तक ले जाओ।"
           },
           "target": "npc_a_priest",
           "location": "loc_field_east_gate",
@@ -498,7 +498,7 @@
         {
           "id": "save_boy",
           "type": "escort",
-          "hud": { "key": "m.ch05b.o.boy", "en": "Get the boy to the east gate, through the crowd!", "hi": "लड़के को भागती भीड़ से बचाकर पूर्वी द्वार तक ले जाओ!" },
+          "hud": { "key": "m.ch05b.o.boy", "en": "Lead the boy to the east gate!", "hi": "लड़के को पूर्वी द्वार तक ले जाओ!" },
           "target": "obj_lost_boy",
           "location": "loc_field_east_gate",
           "radius_m": 8,
