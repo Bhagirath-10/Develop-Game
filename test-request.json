@@ -1,0 +1,67 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "far0",
+   "file": "test_farworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "far2",
+   "file": "test_farworld.mjs",
+   "env": {
+    "FAR_STEP": "2"
+   }
+  },
+  {
+   "name": "v0a",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "13.05,4.35,180/9.7,9.02,86/3.05,3.6,337",
+    "LANDV_HOURS": "12,18,23",
+    "LANDV_W": "1600"
+   }
+  },
+  {
+   "name": "v2a",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "13.05,4.35,180/9.7,9.02,86/20.0,13.25,350/3.05,3.6,337/7.9,8.75,283",
+    "LANDV_HOURS": "12,18,23",
+    "LANDV_W": "1600",
+    "LANDV_STEP": "2"
+   }
+  },
+  {
+   "name": "s0",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "13.05,4.35,180/9.7,9.02,86/20.0,13.25,350/3.05,3.6,337/7.9,8.75,283",
+    "LANDV_HOURS": "12",
+    "LANDV_W": "1600",
+    "LANDV_AIR": "storm_far"
+   }
+  },
+  {
+   "name": "speed2",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "2"
+   }
+  },
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {}
+  },
+  {
+   "name": "v0b",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "20.0,13.25,350/7.9,8.75,283/0.86,6.02,2",
+    "LANDV_HOURS": "12,18,23",
+    "LANDV_W": "1600"
+   }
+  }
+ ]
+}
