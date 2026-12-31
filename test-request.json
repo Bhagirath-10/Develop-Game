@@ -1,0 +1,52 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "weight",
+   "file": "test_town_weight.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "doorsn",
+   "file": "test_town_doors.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_town_doors_page.mjs",
+   "env": {
+    "PART": "look",
+    "HOURS": "11"
+   }
+  },
+  {
+   "name": "play",
+   "file": "test_town_doors_page.mjs",
+   "env": {
+    "PART": "play"
+   }
+  },
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "ways",
+   "file": "test_room_ways.mjs",
+   "env": {}
+  }
+ ]
+}

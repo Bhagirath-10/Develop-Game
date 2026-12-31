@@ -5,6 +5,7 @@
 // a mortar, a winnowing tray, a cart, talk at the stalls).  Everything placed in the world is positional.
 // What is near is looked up twice a second (and the near props and trees when the listener has moved 10 m), never per frame.
 import { groundAt } from '../render/groundlife.js';
+import { regionBeds, regionCalls } from '../land/region_look.js';
 
 const BEDS = { wind: 0.2, leaves: 0.1, river: 0.34, town: 0.2, crickets: 0.11, cicadas: 0.045 };     // loudness of each bed at level 1
 const NIGHT = { morning: 0.2, noon: 0, afternoon: 0, evening: 0.75, night: 1 };
@@ -17,8 +18,8 @@ const BIRDS = {         // [name, weight] by the hour (crows head home in the ev
 };
 const BIRD_RATE = { morning: 1, noon: 0.35, afternoon: 0.6, evening: 0.45, night: 0.03 };
 // props that make a sound now and then, and props that sound all the time (a fire, talk at a stall)
-const PROP_SHOTS = { well: 'well', grindstone: 'grind', mortar_pestle: 'pestle', winnowing_tray: 'winnow', cart_spoked: 'cart', cart_solid: 'cart' };
-const PROP_LOOPS = { hearth: 'fire', stall_cloth: 'chatter', stall_pottery: 'chatter', stall_vegetables: 'chatter', stall_metalware: 'chatter' };
+const PROP_SHOTS = { well: 'well', grindstone: 'grind', mortar_pestle: 'pestle', winnowing_tray: 'winnow', cart_spoked: 'cart', cart_solid: 'cart', forge: 'anvil' };
+const PROP_LOOPS = { hearth: 'fire', kiln: 'fire', stall_cloth: 'chatter', stall_pottery: 'chatter', stall_vegetables: 'chatter', stall_metalware: 'chatter' };
 const pick = (list) => { let s = 0; for (const [, w] of list) s += w; let x = Math.random() * s; for (const [n, w] of list) { x -= w; if (x <= 0) return n; } return list[0][0]; };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -95,6 +96,7 @@ export class Ambience {
         const g = groundAt(world, x, z);
         nr.trees.push({ x, z, y: (g && g.h !== null ? g.h : cam.y) + 4 + 4 * (t.size || 1) });     // in the crown
       }
+      for (const q of tl.place.townSounds || []) { const x = ox + q.x, z = oz - q.y; if ((x - cam.x) ** 2 + (z - cam.z) ** 2 < 50 * 50) nr.props.push({ id: q.id, key: `${tl.tile.id}:${q.x | 0},${q.y | 0}`, x, z, y: q.z }); }          // (the smiths' forges and the kilns: game/town_districts.js)
       const life = tl.place.life || [];
       for (let i = 0; i < life.length; i++) {
         const q = life[i];
@@ -116,6 +118,7 @@ export class Ambience {
       crickets: e.night * (1 - 0.6 * e.town),
       cicadas: (e.time === 'noon' ? 1 : e.time === 'afternoon' ? 0.45 : 0) * (0.4 + 0.6 * e.trees) * (1 - 0.7 * e.town),
     };
+    regionBeds(want, e, this);          // (the region's own share: land/region_look.js)
     for (const k in BEDS) {
       const lv = clamp01(want[k]); this.lv[k] = lv;
       const b = this.loopBed(k); if (!b) continue;
@@ -144,7 +147,7 @@ export class Ambience {
       this.spot(p, cam, 25, 55, 9);
       s.play('owl', { pos: p, gain: 0.35, ref: 10, bus: 'amb', prio: 0 });
     }
-    this.animals(dt);
+    this.animals(dt); regionCalls(dt, this);
     // the things people use, now and then
     if ((T.prop -= dt) <= 0) {
       T.prop = 3 + Math.random() * 5;

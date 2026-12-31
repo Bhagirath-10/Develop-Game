@@ -3,7 +3,8 @@
 // Weak: a flame that is thrown away is forgotten.
 const list = new Set();
 // kind: 'hand' (a small lamp), 'torch', 'hearth', 'fire' (a camp fire).  Returns the object
-export function burns(o, kind) { if (typeof WeakRef !== 'undefined') list.add({ ref: new WeakRef(o), kind }); return o; }
+// r: how wide what burns is on the ground, from its middle (m): there nobody stands (game/solid.js)
+export function burns(o, kind, r = 0) { if (typeof WeakRef !== 'undefined') list.add({ ref: new WeakRef(o), kind, r }); return o; }
 // the ones in the scene now
 export function burning(scene) {
   const out = [];
@@ -11,6 +12,13 @@ export function burning(scene) {
     const o = x.ref.deref(); if (!o) { list.delete(x); continue; }
     let p = o; while (p.parent) p = p.parent; if (p === scene) out.push({ o, kind: x.kind });
   }
+  return out;
+}
+
+// the ones that burn on the ground and are drawn, under the scene that `o` is in: [{ o, r }]
+export function groundFires(o, out = []) {
+  out.length = 0; if (!o) return out; while (o.parent) o = o.parent;
+  for (const x of list) { if (!x.r) continue; const f = x.ref.deref(); if (!f) { list.delete(x); continue; } let p = f, on = true; while (on && p.parent) { if (!p.visible) on = false; p = p.parent; } if (on && p === o) out.push({ o: f, r: x.r }); }
   return out;
 }
 

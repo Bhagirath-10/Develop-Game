@@ -250,7 +250,8 @@ export const SETS_MID = {
   // between them up to the porch, those who serve, the great pots on the hearth, lamps and strings of cloth over them; and apart from
   // them all, at the far end, the Nishada woman and her five sons round one mat.  Only in that stage: the house burns after it.
   lac_feast: {
-    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => (g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner && g.runner.ctx && g.runner.ctx.stageId === 'feast' ? 'on' : null),
+    bare: [0, -11.3, 21, 16], bareIn: (g) => !!(g.def && /^ch04_(deed|ashes|prep)/.test(g.def.id)),          // (the clay floor of the house beside it, also when it is ash: no grass grows through it)
+    see: 150, keep: 210, crowd: { bodies: 6, tris: 900 }, state: (g) => { const id = g.def && g.def.id === 'ch04_deed_the_tunnel' && g.runner && g.runner.ctx && g.runner.ctx.stageId; return /^(feast|captain|lock_in)$/.test(id || '') ? 'on' : id === 'under_floor' ? 'night' : null; },
     make(T) {
       const plate = (x, z) => { const y = T.y(x, z) + 0.035; part(T.P, new THREE.CylinderGeometry(0.25, 0.22, 0.02, 9), C.leaf, x, y, z); part(T.P, new THREE.SphereGeometry(0.11, 7, 4, 0, PI * 2, 0, PI / 2), C.linen, x, y + 0.01, z); part(T.P, new THREE.CylinderGeometry(0.05, 0.035, 0.05, 7), C.ochre, x + 0.13, y + 0.03, z + 0.08); part(T.P, new THREE.CylinderGeometry(0.055, 0.035, 0.09, 7), C.clay, x - 0.2, y + 0.04, z + 0.2); };
       for (const s of [-1, 1]) {
@@ -260,9 +261,12 @@ export const SETS_MID = {
       for (const z of [2.6, 5.4, 8.2]) T.thing('lamp', 0.95, z); for (const z of [3.9, 6.8]) T.thing('lamp', -0.95, z);
       for (const [i, [x, z]] of [[7.4, 2.6], [8.9, 3.4]].entries()) { T.fire(x, z, 0.45); for (let k = 0; k < 3; k++) part(T.P, new THREE.DodecahedronGeometry(0.2), C.stone, x + Math.cos(k * 2.1 + i) * 0.34, T.y(x, z) + 0.14, z + Math.sin(k * 2.1 + i) * 0.34); T.thing('jar', x, z, 0, T.y(x, z) + 0.42, C.dark); }
       for (let i = 0; i < 4; i++) T.thing(i % 2 ? 'jar' : 'basket', 10.2 + (i % 2) * 0.6, 2.6 + i * 0.55, i, null, ...(i % 2 ? [] : [C.linen])); T.thing('logs', 9.8, 5.6, 0.5);
+      // the captain's store: a round hut, its door to the feast; one can go in
+      T.hut(18, 7, 1.9, -PI / 2); T.solids.pop(); for (let i = 1; i < 12; i++) { const a = -PI / 2 + i * PI / 6; T.solids.push([18 + Math.sin(a) * 1.95, 7 + Math.cos(a) * 1.95, 0.55]); } T.thing('jar', 17.4, 9.6); T.thing('jar', 16.7, 9.3); T.lamp(15.6, 4.9, 1.5);
       T.lay(C.mat, 2.6, 1.5, -9, 6.6, 0.2); T.lamp(-7.1, 5.1, 1.2); for (const [x, z] of FAMILY) plate(-9 + (x + 9) * 0.5, 6.6 + (z - 6.6) * 0.45);
     },
-    people(T) {
+    people(T, state) {
+      if (state === 'night') { T.seat(-2.95, 4.2, 0.3, 'sleep'); T.seat(2.9, 7.4, -2.8, 'sleep'); return; }          // (the town has gone home)
       SEATED.forEach((z, i) => { for (const s of [-1, 1]) T.seat(s * 2.95, z, s > 0 ? -PI / 2 : PI / 2, 'eat', undefined, 1, /priest|brahmin|townsman_old/); });
       T.seat(1.25, 6.2, 0.9, 'give', undefined, 1, true); T.seat(-1.2, 2.9, -1.2, 'give', undefined, 1, true); T.seat(6.6, 3.6, 2.2, 'cook', undefined, 1, true); T.seat(5.4, 7.4, -1.8, 'carry_pot', undefined, 1, true);
       FAMILY.forEach(([x, z, s], i) => T.seat(x, z, Math.atan2(-9 - x, 6.6 - z), 'eat', undefined, s, i === 0 ? true : /smith|townsman|porter/));
@@ -438,19 +442,21 @@ export const SETS_MID = {
   // canopy, cloths on the wall, mats and cushions of the elders on both hands, lamps, attendants.  Told: the hall, the seat, the elders; the look is ours.
   court_hall: {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 }, floor: { x: 0, z: -1, w: 43, d: 21, lift: 0.045 },
-    make(T) {
+    make(T) { const s = this.pieces(T); while (!s.next().done); },
+    * pieces(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
       // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls
       // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
       // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
       // 12 cm over the stone, all feet were in the carpet)
-      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield* court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield;
       // the ceiling: boards, joists, and a painted beam over every row of pillars, 3 cm under the town's own bare one (4.2 m), whose wood with its knots looked like a cow's hide; part of the
       // painted mesh, no draw of its own.  A plane under the beams, never drawn, keeps the camera below them
       for (const [P, y] of [[T.P, 4.17], [T.caps || (T.caps = []), 3.88]]) part(P, stuff(new THREE.PlaneGeometry(43.6, 21.6, 14, 7), IS.WOOD, (a, b) => [a, b, 9]).rotateX(Math.PI / 2), 0x9c7450, 0, y, -1);
       for (let x = -20.7; x < 21; x += 0.9) T.box(0x74502f, 0.13, 0.11, 21.5, x, 4.06, -1);
       for (const z of [-8.6, -2.9, 2.8, 8.4]) { T.box(0x8a3a26, 43.4, 0.24, 0.3, 0, 3.93, z); T.box(C.gold, 43.4, 0.05, 0.31, 0, 3.98, z); }
-      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
+      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); yield; paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
     },
     people(T) {
       T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch((k > 0 && !i ? 13.6 : k * 10.8), -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');
