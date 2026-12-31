@@ -310,15 +310,16 @@ export const SETS_MID = {
   kampilya_market: {
     town: true, see: 150, keep: 210, crowd: { bodies: 6, tris: 420 },
     make(T) {
-      for (const [x, c, g] of [[-13.4, C.ochre, 'grain'], [-6.8, C.red, 'cloth'], [0, C.linen, 'copper'], [6.8, C.blue, 'flowers'], [13.4, C.ochre, 'fruit']]) stall(T, x, -8.4, 0.02 * x, c, GOODS[g]);
+      // (between the copper and the flowers a gap of 5 m, before the one between the houses: from the street behind it was 107 m round to the middle of the market)
+      for (const [x, c, g] of [[-14.2, C.ochre, 'grain'], [-7.2, C.red, 'cloth'], [-1, C.linen, 'copper'], [7.8, C.blue, 'flowers'], [14.2, C.ochre, 'fruit']]) stall(T, x, -8.4, 0.02 * x, c, GOODS[g]);
       for (const [x, c, g] of [[-11, C.blue, 'pots'], [9, C.red, 'fodder'], [15.6, C.linen, 'grain']]) stall(T, x, 9.4, PI, c, GOODS[g]);
       for (const [x, w, c] of [[-14.5, 7.6, C.red], [-6, 8, K.blue], [13, 8, C.red]]) house(T, x, -15.6 - (w - 7) * 0.6, w, 5.4, 0, c, 2.9); for (const [x, w, c] of [[-14, 7.8, C.ochre], [-5.4, 7.4, C.red], [14, 8, C.red]]) house(T, x, 16.4, w, 5.2, PI, c, 2.8);
-      pennants(T, -9.8, -6.6, -8.6, 7.4, 4.3); pennants(T, 4, -6.6, 5, 7.4, 4.3); T.flag(-17.6, -5.6, 6.2, C.red, 2); T.flag(18, 5.6, 6.2, C.ochre, 2);
-      T.chariot(20.4, -2.6, -1.7, true); T.beast('bullock', 19, 1.6, -1.2, 1); T.beast('cow', -16.4, 5.2, 0.9, 0); for (let i = 0; i < 5; i++) T.thing('jar', -3.4 + (i % 3) * 0.5, 11 + Math.floor(i / 3) * 0.5, i); T.thing('bench', -1.2, 12.4, PI); T.wheel(16.8, -7.2, 1.1, 0.26); for (const [x, z] of [[-10, -5.6], [3.4, -5.7], [10.2, -5.7], [-7.6, 7.2], [5.6, 7.2]]) T.lamp(x, z, 1.7);
+      pennants(T, -9.8, -6.6, -8.6, 7.4, 4.3); pennants(T, 6, -6.6, 5, 7.4, 4.3); T.flag(-17.6, -5.6, 6.2, C.red, 2); T.flag(18, 5.6, 6.2, C.ochre, 2);
+      T.chariot(20.4, -2.6, -1.7, true); T.beast('bullock', 19, 1.6, -1.2, 1); T.beast('cow', -16.4, 5.2, 0.9, 0); for (let i = 0; i < 5; i++) T.thing('jar', -3.4 + (i % 3) * 0.5, 11 + Math.floor(i / 3) * 0.5, i); T.thing('bench', -1.2, 12.4, PI); T.wheel(16.8, -7.2, 1.1, 0.26); for (const [x, z] of [[-10, -5.6], [1, -5.9], [11, -5.7], [-7.6, 7.2], [5.6, 7.2]]) T.lamp(x, z, 1.7);
     },
     people(T) {
-      for (const x of [-13.4, -6.8, 0, 6.8, 13.4]) T.watch(x, -9.1, x, 0, 'sell'); for (const x of [-11, 9, 15.6]) T.watch(x, 10.1, x, 0, 'sell');
-      for (const [x, z, tx, tz, k] of [[-12.6, -6.3, -13.4, -9, 'listen'], [-7.6, -6.2, -6.8, -9, 'point'], [-6, -6.1, -6.8, -9, 'talk'], [0.8, -6.2, 0, -9, 'think'], [6, -6.2, 6.8, -9, 'listen'], [12.6, -6.2, 13.4, -9, 'talk'], [14.3, -6.1, 13.4, -9, 'listen'], [-10.2, 7.2, -11, 10, 'point'], [9.8, 7.3, 9, 10, 'talk'], [-14.6, 1.6, -13.4, 2.4, 'talk'], [-13.4, 2.5, -14.6, 1.6, 'laugh'], [12, 2.2, 13, 3, 'carry_pot'], [16.6, -1, 10, 0, 'carry'], [-1.7, 11.6, -1, 5, 'sit'], [-0.7, 11.7, -1, 5, 'sit']]) T.watch(x, z, tx, tz, k);
+      for (const x of [-14.2, -7.2, -1, 7.8, 14.2]) T.watch(x, -9.1, x, 0, 'sell'); for (const x of [-11, 9, 15.6]) T.watch(x, 10.1, x, 0, 'sell');
+      for (const [x, z, tx, tz, k] of [[-13.4, -6.3, -14.2, -9, 'listen'], [-7.9, -6.2, -7.2, -9, 'point'], [-6.4, -6.1, -7.2, -9, 'talk'], [-0.6, -6.2, -1, -9, 'think'], [7.2, -6.2, 7.8, -9, 'listen'], [13.4, -6.2, 14.2, -9, 'talk'], [15.1, -6.1, 14.2, -9, 'listen'], [-10.2, 7.2, -11, 10, 'point'], [9.8, 7.3, 9, 10, 'talk'], [-14.6, 1.6, -13.4, 2.4, 'talk'], [-13.4, 2.5, -14.6, 1.6, 'laugh'], [12, 2.2, 13, 3, 'carry_pot'], [16.6, -1, 10, 0, 'carry'], [-1.7, 11.6, -1, 5, 'sit'], [-0.7, 11.7, -1, 5, 'sit']]) T.watch(x, z, tx, tz, k);
     },
     open: (h) => h >= 6 && h < 20,
   },
@@ -438,19 +439,21 @@ export const SETS_MID = {
   // canopy, cloths on the wall, mats and cushions of the elders on both hands, lamps, attendants.  Told: the hall, the seat, the elders; the look is ours.
   court_hall: {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 }, floor: { x: 0, z: -1, w: 43, d: 21, lift: 0.045 },
-    make(T) {
+    make(T) { const s = this.pieces(T); while (!s.next().done); },
+    * pieces(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
       // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls
       // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
       // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
       // 12 cm over the stone, all feet were in the carpet)
-      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield* court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield;
       // the ceiling: boards, joists, and a painted beam over every row of pillars, 3 cm under the town's own bare one (4.2 m), whose wood with its knots looked like a cow's hide; part of the
       // painted mesh, no draw of its own.  A plane under the beams, never drawn, keeps the camera below them
       for (const [P, y] of [[T.P, 4.17], [T.caps || (T.caps = []), 3.88]]) part(P, stuff(new THREE.PlaneGeometry(43.6, 21.6, 14, 7), IS.WOOD, (a, b) => [a, b, 9]).rotateX(Math.PI / 2), 0x9c7450, 0, y, -1);
       for (let x = -20.7; x < 21; x += 0.9) T.box(0x74502f, 0.13, 0.11, 21.5, x, 4.06, -1);
       for (const z of [-8.6, -2.9, 2.8, 8.4]) { T.box(0x8a3a26, 43.4, 0.24, 0.3, 0, 3.93, z); T.box(C.gold, 43.4, 0.05, 0.31, 0, 3.98, z); }
-      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
+      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); yield; paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
     },
     people(T) {
       T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch((k > 0 && !i ? 13.6 : k * 10.8), -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');

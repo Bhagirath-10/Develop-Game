@@ -248,6 +248,11 @@ export class SkyLife {
   scan(km) {
     const g = this.c.game && this.c.game(); const w = this.c.world; if (!g || !g.locs || !w) return;
     let added = false;
+    // (the kilns and the forges of the land's towns: land/town_life.js; they go with their town)
+    if (w.land && w.land.towns && w.land.towns.places) {
+      const L = this.places.smoke, has = new Set(); for (const pl of w.land.towns.places.values()) for (const [i, q] of (pl.lay.smokes || []).entries()) { const id = `${pl.s.id}:${i}`; has.add(id); if (L.some((o) => o.land === id)) continue; const x = pl.s.x + q.x / 1000, y = pl.s.y + q.y / 1000; if (Math.hypot(x - km.x, y - km.y) > 1.2 || !this.spareSmoke(km)) continue; const gy = w.heightAt(w.toLocal(x, y), false); if (gy == null) continue; L.push({ x, y, h: gy + q.h - 2.5, k: q.k, land: id }); added = true; }
+      for (let i = L.length - 1; i >= 0; i--) if (L[i].land && !has.has(L[i].land)) { L.splice(i, 1); added = true; }
+    }
     for (const l of g.locs.values()) {
       if (this.seen.has(l.id)) continue;
       const sm = SMOKE_KINDS.has(l.kind) || /kitchen/.test(l.id), bn = BANNER_KINDS.has(l.kind);
@@ -257,7 +262,7 @@ export class SkyLife {
       const local = w.toLocal(p.x, p.y); const gy = w.heightAt(local, false); if (gy == null) continue;
       if (bn && w.land && w.land.beingCleared && w.land.beingCleared(p, 12)) continue;          // (the old houses there go in a moment: a pole on such a roof hung in the sky)
       this.seen.add(l.id);
-      if (sm && this.places.smoke.length < MAX_SMOKE) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy }); added = true; }
+      if (sm && this.spareSmoke(km)) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy, loc: l.id }); added = true; }
       if (bn && this.places.banners.length < MAX_BANNERS) {
         // a banner each side of the place; on a roof or a wall top when there is one
         for (const s of [-1, 1]) {
@@ -271,14 +276,19 @@ export class SkyLife {
     }
     if (added) this.build();
   }
+  // a place for one more smoke: the farthest gives its own, if he is well away from it (all eight stayed with the town the game began in, and no other ever had one)
+  spareSmoke(km) {
+    const L = this.places.smoke; if (L.length < MAX_SMOKE) return true; let k = -1, far = 1.6; L.forEach((q, i) => { const d = Math.hypot(q.x - km.x, q.y - km.y); if (d > far) { far = d; k = i; } });
+    if (k < 0) return false; this.seen.delete(L[k].loc); L.splice(k, 1); return true;
+  }
   build() {
     if (!this.anchor) this.anchor = { x: Math.floor(this.places.smoke[0]?.x ?? this.places.banners[0]?.x ?? 0), y: Math.floor(this.places.smoke[0]?.y ?? this.places.banners[0]?.y ?? 0) };
     const A = this.anchor, off = (q) => [(q.x - A.x) * 1000, -(q.y - A.y) * 1000];
     // smoke: a column of puffs over each place
-    if (this.smoke) { this.group.remove(this.smoke); this.smoke.geometry.dispose(); }
+    if (this.smoke) { this.group.remove(this.smoke); this.smoke.geometry.dispose(); this.smoke = null; }
     if (this.places.smoke.length) {
       const n = this.places.smoke.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
-      this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
+      this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), (16 + hash(j) * 10) * (s.k || 1)], k * 3); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aPuff', new THREE.BufferAttribute(Q, 3));
       this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = dull(smokeMaterial(this.T)))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
       this.group.add(this.smoke);

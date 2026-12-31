@@ -59,6 +59,7 @@ class Sense {
   constructor(world) {
     this.w = world; this.key = new Int32Array(NS * NS * 2).fill(2 ** 31 - 1); this.H = new Float32Array(NS * NS); this.F = new Uint8Array(NS * NS);
     this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true; this.o = V(); this.hits = []; this.tiles = new Map(); this.far = new Map(); this.rays = 0; this.lands = new Map(); this.homes = new Map(); this.gen = 1; this.tileKey = 0; this.look = {};
+    if (world.leaving) world.leaving.push((e) => { const T = this.tiles.get(e.tile.id); if (T && T.e === e && world.tiles.get(e.tile.id) !== e) this.tiles.delete(e.tile.id); if (this.last === e) this.last = null; });          // (a town let go: not remembered, near its herds or not)
   }
   ox() { return this.w.origin.x * 1000; }
   oz() { return -this.w.origin.y * 1000; }
@@ -307,7 +308,18 @@ export class Wild {
   }
   drop(H) { const i = this.herds.indexOf(H); if (i >= 0) this.herds.splice(i, 1); for (const m of H.m) { const K = this.models.get(m.id); if (K && m.row !== undefined) this.table.back(m.row); m.row = undefined; if (m.pin) { m.pin.clear(); m.pin.removeFromParent(); m.pin = null; } } }
   awake() { let n = 0; for (const H of this.herds) n += H.m.length; return n; }
+  // the cows, bullocks and goats of a town with a plan of its own, each few at their place (land/town_life.js): the nearest places first
+  townHerds(L) {
+    const T = this.world.land && this.world.land.towns; if (!T || !T.places) return false; let best = null, bd = L.show;
+    for (const pl of T.places.values()) for (const [i, h] of (pl.lay.herds || []).entries()) {
+      const x = pl.s.x * 1000 + h.x, z = -(pl.s.y * 1000 + h.y), d = this.dist(x, z), key = `town:${pl.s.id}:${i}`; if (d > bd || this.herds.some((H) => H.cell === key) || this.done.has(key) || !this.has(h.ids[0])) continue;
+      const y = this.env.h(x, z); if (!(y === y) || (d < L.show * 0.9 && this.t > this.freshT && this.seen(x, y + 1, z, h.r + 2))) continue; bd = d; best = { x, z, h, key };
+    }
+    if (!best) return false; if (this.herds.length >= L.herds || this.awake() >= L.max - 1) { this.makeRoom(L); if (this.herds.length >= L.herds || this.awake() >= L.max - 1) return false; }
+    const H = this.make(best.h.kind, best.x, best.z, hash(Math.round(best.x), Math.round(best.z)), best.key, L, undefined, undefined, best.h.ids.filter((s) => this.has(s)).slice(0, L.max - this.awake())); H.tie = best.h.r; return true;
+  }
   settle(L) {
+    if (this.townHerds(L)) return;
     if (this.herds.length >= L.herds || this.awake() >= L.max - 2) { if (this.herds.length) this.makeRoom(L); if (this.herds.length >= L.herds || this.awake() >= L.max - 2) return; }
     const he = this.hero, R = L.show + REACH, hour = this.hour(), part = partOfDay(hour), day = this.day(), mis = this.mission(); const c0 = Math.floor((he.x - R) / CELL), c1 = Math.floor((he.x + R) / CELL), r0 = Math.floor((he.z - R) / CELL), r1 = Math.floor((he.z + R) / CELL);
     const list = []; let read = 0;
@@ -348,8 +360,8 @@ export class Wild {
     if (M.size > 2000) M.clear(); M.set(k, l); return l;
   }
   tileLand(e) { if (e.wildLand === undefined) { const t = e.tile, war = (e.place.markers || []).some((m) => /battle|field_of|arrow_bed|samanta|kurukshetra/i.test(`${m.id} ${m.kind}`)); e.wildLand = war ? 'battlefield' : landOf(/city|farm/.test(t.biome || '') ? t.biome : t.biome || t.region); } return e.wildLand; }
-  make(kind, x, z, seed, key, L, ci, cj) {
-    const r = rng(seed), ids = musterOf(kind, r, (s) => this.has(s), Math.max(2, L.max - this.awake()));
+  make(kind, x, z, seed, key, L, ci, cj, own) {
+    const r = rng(seed), ids = own || musterOf(kind, r, (s) => this.has(s), Math.max(2, L.max - this.awake()));
     const H = new Herd(kind, ids, x, z, seed, (id) => this.gaitsOf(id), this.env);
     H.cell = key || null; H.ci = ci; H.cj = cj; H.shown = false; H.thinkT = 0; H.acc = 0; H.voiceT = 3 + r() * 14; H.vis = 0; this.herds.push(H); for (const id of new Set(ids)) this.model(id); this.note(`${kind} ${ids.length} at ${Math.round(this.dist(x, z))} m`); return H;
   }
