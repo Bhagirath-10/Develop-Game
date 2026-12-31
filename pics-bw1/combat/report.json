@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T08:34:54.105Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_smoke, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_smoke",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       68,
+       75,
+       92
+      ],
+      "median": 75
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_foot, normal: 1 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_foot",
+      "diff": "normal",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       33
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_smoke": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_smoke",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      68,
+      75,
+      92
+     ],
+     "median": 75
+    },
+    "ch18_end_the_barley_wall/first_wave_foot": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_foot",
+     "diff": "normal",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      33
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}

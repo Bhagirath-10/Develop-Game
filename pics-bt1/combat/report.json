@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T08:31:31.472Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_toll/the_poles, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_poles",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       95,
+       95,
+       98
+      ],
+      "median": 95
+     }
+    },
+    {
+     "name": "balance ch18_end_the_toll/the_reed_bank, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_reed_bank",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       85,
+       98,
+       98
+      ],
+      "median": 98
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_toll/the_poles": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_poles",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      95,
+      95,
+      98
+     ],
+     "median": 95
+    },
+    "ch18_end_the_toll/the_reed_bank": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_reed_bank",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      85,
+      98,
+      98
+     ],
+     "median": 98
+    }
+   }
+  }
+ },
+ "passed": true
+}
