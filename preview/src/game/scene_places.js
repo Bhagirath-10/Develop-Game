@@ -21,6 +21,7 @@ import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
+import { thingsRound } from './things_apart.js';
 import { SETS_OWL } from './owl_tree.js';          // the night under the banyan (ch17)
 import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
 import { SETS_LATE } from './scene_places_late.js';          // chapters 7 and later
@@ -512,7 +513,7 @@ export class ScenePlaces {
   yard(p, model) { const q = /cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '') ? this.outside(p) : null; return q ? q.pos : p; }
   // a stage that begins in a room and goes on somewhere else, with nobody speaking first: he looks to the door, not into a corner
   toDoor(id) {
-    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && st.objectives && st.objectives.find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
+    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && c.goalsOf(st).find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
     const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
     for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
   }
@@ -554,7 +555,7 @@ export class ScenePlaces {
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r, room: !!S.plan }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
     if (!e && !S.plan && L.solids.length) L.wall = { id: 'set_' + l.id, x: km.x, y: km.y, size: 0, walled: false, tile: false, rot: 0, L: { solids: L.solids.map((q) => ({ x: q.x - o.x, y: o.z - q.z, hw: q.r * 0.9, hd: q.r * 0.9, rot: 0 })), R: Math.max(...L.solids.map((q) => Math.hypot(q.x - o.x, q.z - o.z) + q.r)) } };
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); if (g.props && g.props.size) thingsRound(g, o, 45); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near

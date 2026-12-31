@@ -270,8 +270,7 @@ export class Witnesses {
     if (H.canPay(price)) opts.push({ id: 'pay', label: this.w('pay', price) });
     opts.push({ id: 'scare', label: this.w('scare') }, { id: 'let', label: this.w('let_go') });
     this.parley = { r, opts, price };
-    g.hud.choices(opts, (id) => this.pick(id));
-    this.toast(this.w('caught'));
+    g.hud.choices(opts, (id) => this.pick(id), { q: this.w('caught') });
     const h = H.hero(); if (h && h.social) h.social.say(r.a, this.w('plead'));
   }
   updateParley() {
