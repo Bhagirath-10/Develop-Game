@@ -171,7 +171,7 @@ export function landTree(k, far = false) {
 // limb or a hanging root, 0 a spray, -1 a spray that points away from the crown's middle (palm, pine).  An instance
 // colour below 0: not drawn (a low crown the camera has to see past).
 const BARK_COLOUR = 'vec3(0.105, 0.075, 0.052)';
-export const TREE_MAT = new THREE.MeshStandardMaterial({ map: SHEET && SHEET.t, alphaTest: CUT, roughness: 0.92 });
+export const TREE_MAT = new THREE.MeshStandardMaterial({ map: SHEET && SHEET.t, alphaTest: CUT, roughness: 0.92 }); TREE_MAT.defines = { ...TREE_MAT.defines, FAR_KEEP: 1 };          // (on a hill: out of the haze with it, phone.js)
 const corner = (lit) => /* glsl */`#include <project_vertex>
       {
         float leafK = 1.0;
