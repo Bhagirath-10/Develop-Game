@@ -1,0 +1,1015 @@
+{
+  "started": "2026-12-31T19:12:12.700Z",
+  "checks": [
+    {
+      "name": "door: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 567,
+        "lost": 0
+      }
+    },
+    {
+      "name": "door: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/door_01_door_take_post_0.png",
+      "note": "Take over the door from the old doorkeeper.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_02_door_take_post_4s.png",
+      "note": "Take over the door from the old doorkeeper.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_03_door_hold_crowd_0.png",
+      "note": "Keep the crowd from pushing into the hall.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_04_door_hold_crowd_4s.png",
+      "note": "Keep the crowd from pushing into the hall.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_05_door_hold_push_0.png",
+      "note": "They push in! Drive them back (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_06_door_hold_push_4s.png",
+      "note": "They push in! Drive them back (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Young pushing retainer\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_07_fight_hold_push.png",
+      "note": "3 foes, the nearest 1.7 m, hp 75",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Tall pushing retainer\" x i.fw.light \"!\"",
+          "div.label.g-tag \"Old pushing retainer\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_08_door_ask_usher_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_09_door_ask_usher_4s.png",
+      "note": "The king's man is afraid. Tell him what to say. · 14 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Fool. She is not won; the king had lost himself before he staked her."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_10_door_choice.png",
+      "note": "Say the truth. Say who lost what first. | Say only that the hall calls her. No more. | Do not go. Say you could not find her.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_11_door_let_usher_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_12_door_let_usher_4s.png",
+      "note": "Keep the door. Wait for her answer.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_13_door_to_threshold_0.png",
+      "note": "Someone comes. Step into the doorway. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_14_door_to_threshold_4s.png",
+      "note": "Someone comes. Step into the doorway. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_15_door_the_doorway_choice_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_16_door_the_doorway_choice_4s.png",
+      "note": "Duhshasana is back, with the queen. What do you do?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_17_door_choice.png",
+      "note": "(Put your staff across the door.) Prince. Not this. Please, not this. | (Look away. Step aside.) | (Shout into the hall.) Vidura! Lord Vidura! To the door!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_18_door_hold_staff_0.png",
+      "note": "Hold the staff across the door.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_19_door_hold_staff_4s.png",
+      "note": "Hold the staff across the door.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_20_door_watch_question_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_21_door_the_courier_0.png",
+      "note": "A messenger wants to go out. Choose. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_22_door_the_courier_4s.png",
+      "note": "A messenger wants to go out. Choose. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_23_door_choice.png",
+      "note": "(Open the door a hand's width.) Go. Quickly. | You heard him. Stay inside.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_24_door_stop_chasers_0.png",
+      "note": "Kanaka's men run after the courier. Stop them (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 31
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_25_door_stop_chasers_4s.png",
+      "note": "Stop them (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_26_fight_stop_chasers.png",
+      "note": "2 foes, the nearest 1.6 m, hp 83",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old Kanaka's man\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/door_27_door_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "door_01_door_take_post_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_02_door_take_post_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_03_door_hold_crowd_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "door_04_door_hold_crowd_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_05_door_hold_push_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "door_06_door_hold_push_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Young pushing retainer\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "door_07_fight_hold_push.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Tall pushing retainer\" x i.fw.light \"!\"",
+        "div.label.g-tag \"Old pushing retainer\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "door_08_door_ask_usher_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "door_09_door_ask_usher_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Fool. She is not won; the king had lost himself before he staked her."
+      ],
+      "n": 19
+    },
+    {
+      "file": "door_10_door_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "door_11_door_let_usher_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "door_12_door_let_usher_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "door_13_door_to_threshold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_14_door_to_threshold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_15_door_the_doorway_choice_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_16_door_the_doorway_choice_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_17_door_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "door_18_door_hold_staff_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "door_19_door_hold_staff_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "door_20_door_watch_question_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "door_21_door_the_courier_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_22_door_the_courier_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "door_23_door_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "door_24_door_stop_chasers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 31
+    },
+    {
+      "file": "door_25_door_stop_chasers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "door_26_fight_stop_chasers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old Kanaka's man\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "door_27_door_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    }
+  ],
+  "plays": {
+    "door": {
+      "goals": [
+        {
+          "id": "take_post",
+          "stage": "the_door",
+          "first": {
+            "says": "Take over the door from the old doorkeeper.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take over the door from the old doorkeeper.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "s": 10
+        },
+        {
+          "id": "hold_crowd",
+          "stage": "the_crowd",
+          "first": {
+            "says": "Keep the crowd from pushing into the hall.",
+            "hint": "These are townsfolk, not enemies. Push them back with the staff held across;",
+            "prompt": "",
+            "warn": "",
+            "toast": "They push forward! Stand in their way.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Keep the crowd from pushing into the hall.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "words": [
+            "Talk"
+          ],
+          "wall": 20,
+          "lastD": 1.1375976256238476,
+          "said": [
+            "One got through!"
+          ],
+          "s": 66
+        },
+        {
+          "id": "hold_push",
+          "stage": "the_push",
+          "first": {
+            "says": "They push in! Drive them back (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "They push in! Drive them back (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 47,
+          "fight": {
+            "taps": 16,
+            "blocks": 15,
+            "foes": 3,
+            "rolls": 2
+          },
+          "did": "strike",
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Counter!",
+            "He is open. Strike now!"
+          ],
+          "s": 44
+        },
+        {
+          "id": "ask_usher",
+          "stage": "the_usher",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The king's man is afraid. Tell him what to say. · 14 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Put away",
+            "Talk: Pratikamin"
+          ],
+          "wall": 0,
+          "lastD": 7.133459017278667,
+          "words": [
+            "Gesture",
+            "Talk"
+          ],
+          "s": 34
+        },
+        {
+          "id": "let_usher",
+          "stage": "the_usher",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Keep the door. Wait for her answer.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture",
+            "Talk"
+          ],
+          "wall": 6,
+          "lastD": 0.434831287228682,
+          "s": 11
+        },
+        {
+          "id": "to_threshold",
+          "stage": "the_doorway",
+          "first": {
+            "says": "Someone comes. Step into the doorway. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Someone comes. Step into the doorway. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.0015625,
+            "y": 9.4890625
+          },
+          "wall": 0,
+          "lastD": 16.682121517149742,
+          "s": 5
+        },
+        {
+          "id": "the_doorway_choice",
+          "stage": "the_doorway",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Duhshasana is back, with the queen. What do you do?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 19
+        },
+        {
+          "id": "hold_staff",
+          "stage": "the_hold",
+          "first": {
+            "says": "Hold the staff across the door.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He is stronger than you.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "four": {
+            "says": "Hold the staff across the door.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 4
+        },
+        {
+          "id": "watch_question",
+          "stage": "the_question",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "the_courier",
+          "stage": "the_runner",
+          "first": {
+            "says": "A messenger wants to go out. Choose. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A messenger wants to go out. Choose. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.9984375,
+            "y": 9.4828125
+          },
+          "wall": 0,
+          "lastD": 8.83224159717242,
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Young courier"
+          ],
+          "s": 34
+        },
+        {
+          "id": "stop_chasers",
+          "stage": "courier_chase",
+          "first": {
+            "says": "Kanaka's men run after the courier. Stop them (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop them (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 49,
+          "fight": {
+            "taps": 12,
+            "blocks": 2,
+            "foes": 2,
+            "rolls": 4
+          },
+          "did": "strike",
+          "said": [
+            "Parry!",
+            "He slipped away"
+          ],
+          "s": 27
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Say the truth. Say who lost what first.",
+        "(Put your staff across the door.) Prince. Not this. Please, not this.",
+        "(Open the door a hand's width.) Go. Quickly."
+      ],
+      "games": [],
+      "seen": {
+        "the_door/take_post": {
+          "shown": 10.5,
+          "done": 12.1
+        },
+        "the_door/watch_begin": {
+          "shown": 0
+        },
+        "the_crowd/hold_crowd": {
+          "shown": 68.9
+        },
+        "the_brothers/watch_brothers": {
+          "shown": 0
+        },
+        "the_push/hold_push": {
+          "shown": 46.5
+        },
+        "the_usher/ask_usher": {
+          "shown": 34.1,
+          "done": 270
+        },
+        "the_usher/let_usher": {
+          "shown": 10.9
+        },
+        "usher_back/watch_usher": {
+          "shown": 0
+        },
+        "the_doorway/to_threshold": {
+          "shown": 7.5,
+          "done": 338.3
+        },
+        "the_doorway/the_doorway_choice": {
+          "shown": 18.8
+        },
+        "the_hold/hold_staff": {
+          "shown": 10
+        },
+        "the_barred/watch_barred": {
+          "shown": 0
+        },
+        "the_question/watch_question": {
+          "shown": 0
+        },
+        "the_question/the_courier": {
+          "shown": 0
+        },
+        "the_runner/the_courier": {
+          "shown": 37.9
+        },
+        "courier_chase/stop_chasers": {
+          "shown": 33.8
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe DoorkeeperSilverHold the crowd; never step away from the door.Hold the crowd without hurting anyone.NewHold the door without a death.New+5 Nishka+14 Dharma+380 XPNew on your mapChariot Race on the Arena RoadChapter 104 / 6Story 46%Continue",
+      "s": 567
+    }
+  },
+  "passed": true,
+  "seconds": 5272
+}

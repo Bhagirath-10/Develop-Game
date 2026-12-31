@@ -1,0 +1,615 @@
+{
+  "started": "2026-12-31T19:18:53.441Z",
+  "checks": [
+    {
+      "name": "jackal: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 504,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "jackal: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/jackal_01_jackal_run_fire_house_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_02_jackal_run_fire_house_4s.png",
+      "note": "Run to the king's fire-house. The doors are closing. · 166 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_03_jackal_bring_kusha_0.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_04_jackal_bring_kusha_4s.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_05_jackal_lost_0.png",
+      "note": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_06_jackal_bring_kusha_0.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_07_jackal_bring_kusha_4s.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_08_jackal_lost_1.png",
+      "note": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_09_jackal_bring_kusha_0.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_10_jackal_bring_kusha_4s.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_11_jackal_lost_2.png",
+      "note": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_12_jackal_bring_kusha_0.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_13_jackal_bring_kusha_4s.png",
+      "note": "Bring dry grass for the fire (3). · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal_14_jackal_lost_3.png",
+      "note": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "jackal_01_jackal_run_fire_house_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "jackal_02_jackal_run_fire_house_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "jackal_03_jackal_bring_kusha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "jackal_04_jackal_bring_kusha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "jackal_05_jackal_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "jackal_06_jackal_bring_kusha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "jackal_07_jackal_bring_kusha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "jackal_08_jackal_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "jackal_09_jackal_bring_kusha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "jackal_10_jackal_bring_kusha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "jackal_11_jackal_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "jackal_12_jackal_bring_kusha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "jackal_13_jackal_bring_kusha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "jackal_14_jackal_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "jackal": {
+      "goals": [
+        {
+          "id": "run_fire_house",
+          "stage": "the_fire_house",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Run to the king's fire-house. The doors are closing. · 166 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.0734375,
+            "y": 9.5953125
+          },
+          "wall": 0,
+          "lastD": 30.210471474770422,
+          "s": 64
+        },
+        {
+          "id": "bring_kusha",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:29"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:20"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 0
+          },
+          "wall": 281,
+          "lastD": 0.2419534016911304,
+          "said": [
+            "Carry it over",
+            "1 / 3"
+          ],
+          "s": 88
+        },
+        {
+          "id": "bring_kusha",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:29"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:23"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 0
+          },
+          "wall": 297,
+          "lastD": 0.5912825023158835,
+          "said": [
+            "1 / 3"
+          ],
+          "s": 89
+        },
+        {
+          "id": "bring_kusha",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:29"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:22"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 0
+          },
+          "wall": 269,
+          "lastD": 0.37685083141003695,
+          "s": 89
+        },
+        {
+          "id": "bring_kusha",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:29"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:22"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 0
+          },
+          "wall": 295,
+          "lastD": 0.5407650766650435,
+          "words": [
+            "Talk"
+          ],
+          "s": 89
+        }
+      ],
+      "fails": [
+        {
+          "stage": "save_the_fire",
+          "goal": "bring_kusha",
+          "text": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "save_the_fire",
+            "goal": "bring_kusha",
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "timers": [
+              "Time1:29"
+            ],
+            "clocks": [
+              [
+                "fire",
+                89
+              ]
+            ],
+            "m": 12,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "save_the_fire",
+          "goal": "bring_kusha",
+          "text": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "save_the_fire",
+            "goal": "bring_kusha",
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "timers": [
+              "Time1:29"
+            ],
+            "clocks": [
+              [
+                "fire",
+                89
+              ]
+            ],
+            "m": 12,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "save_the_fire",
+          "goal": "bring_kusha",
+          "text": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "save_the_fire",
+            "goal": "bring_kusha",
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "timers": [
+              "Time1:29"
+            ],
+            "clocks": [
+              [
+                "fire",
+                89
+              ]
+            ],
+            "m": 12,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "save_the_fire",
+          "goal": "bring_kusha",
+          "text": "Mission failedThe king's fire went out.TipThe store room is next door. Run.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "save_the_fire",
+            "goal": "bring_kusha",
+            "says": "Bring dry grass for the fire (3). · 12 m",
+            "timers": [
+              "Time1:29"
+            ],
+            "clocks": [
+              [
+                "fire",
+                89
+              ]
+            ],
+            "m": 12,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_howl/watch_howl": {
+          "shown": 0
+        },
+        "the_fire_house/run_fire_house": {
+          "shown": 63.7,
+          "done": 101.3
+        },
+        "the_fire_house/watch_omen": {
+          "shown": 0
+        },
+        "save_the_fire/bring_kusha": {
+          "shown": 373.9
+        },
+        "save_the_fire/feed_fire": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 504
+    }
+  },
+  "passed": false,
+  "seconds": 5512
+}

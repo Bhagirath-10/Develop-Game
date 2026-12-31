@@ -1,0 +1,110 @@
+{
+ "started": "2026-12-31T19:03:37.429Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch10_the_doorkeeper/the_push, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_doorkeeper",
+      "stage": "the_push",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       3,
+       8,
+       54
+      ],
+      "median": 8
+     }
+    },
+    {
+     "name": "balance ch10_the_doorkeeper/courier_chase, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_doorkeeper",
+      "stage": "courier_chase",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       31,
+       60,
+       94
+      ],
+      "median": 60
+     }
+    },
+    {
+     "name": "balance ch10_the_second_summons/angry_road, hard: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch10_the_second_summons",
+      "stage": "angry_road",
+      "diff": "hard",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch10_the_doorkeeper/the_push": {
+     "mission": "ch10_the_doorkeeper",
+     "stage": "the_push",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      3,
+      8,
+      54
+     ],
+     "median": 8
+    },
+    "ch10_the_doorkeeper/courier_chase": {
+     "mission": "ch10_the_doorkeeper",
+     "stage": "courier_chase",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      31,
+      60,
+      94
+     ],
+     "median": 60
+    },
+    "ch10_the_second_summons/angry_road": {
+     "mission": "ch10_the_second_summons",
+     "stage": "angry_road",
+     "diff": "hard",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}

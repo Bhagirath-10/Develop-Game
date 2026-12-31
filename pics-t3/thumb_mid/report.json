@@ -1,0 +1,893 @@
+{
+  "started": "2026-12-31T19:08:14.986Z",
+  "checks": [
+    {
+      "name": "summons: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 601,
+        "lost": 0
+      }
+    },
+    {
+      "name": "summons: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/summons_01_summons_catch_column_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold on to the rail. If they had any sense they would turn"
+        ],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_02_summons_catch_column_4s.png",
+      "note": "Catch up with the Pandavas. Fast or slow. · 1.4 km",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_03_drive_catch_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_04_stands_catch_column_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_05_stands_catch_column_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_06_summons_hold_road_0.png",
+      "note": "Guard the king's man on the road.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 28
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_07_summons_hold_road_4s.png",
+      "note": "Guard the king's man on the road.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_08_fight_hold_road.png",
+      "note": "3 foes, the nearest 1.6 m, hp 65",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Old stone thrower\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_09_summons_lead_column_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_10_summons_lead_column_4s.png",
+      "note": "Drive back to the hall before the Pandavas. · 1.8 km",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_11_drive_lead_column.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_12_stands_lead_column_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_13_summons_game.png",
+      "note": "Fit the wheelWin 2Strike when the ring closes on the pin.Begin",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_14_game_beat.png",
+      "note": "Fit the wheelWin 2Strike when the ring closes on the pin.Begin",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_15_summons_game.png",
+      "note": "Fit the wheelWin 2✗Out of time. Strike as it closes.Strike",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_16_summons_fit_wheel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_17_summons_to_stables_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_18_drive_to_stables.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_19_summons_to_stables_4s.png",
+      "note": "Take Karna's horses back to the stables · 101 m",
+      "audit": {
+        "cut": [
+          "span.t \"Take Karna's horses back to the stables\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_20_summons_kanaka_share_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_21_summons_kanaka_share_4s.png",
+      "note": "Kanaka is handing out the drivers' share",
+      "audit": {
+        "cut": [
+          "span.t \"Kanaka is handing out the drivers' share\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_22_summons_choice.png",
+      "note": "Gold is gold. Give it here. | Keep it. I was paid to drive, not to win. | (Strike the gold out of his hand.)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/summons_23_summons_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "summons_01_summons_catch_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold on to the rail. If they had any sense they would turn"
+      ],
+      "n": 10
+    },
+    {
+      "file": "summons_02_summons_catch_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "summons_03_drive_catch_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_04_stands_catch_column_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_05_stands_catch_column_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_06_summons_hold_road_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 28
+    },
+    {
+      "file": "summons_07_summons_hold_road_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "summons_08_fight_hold_road.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Old stone thrower\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "summons_09_summons_lead_column_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "summons_10_summons_lead_column_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "summons_11_drive_lead_column.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_12_stands_lead_column_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "summons_13_summons_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "summons_14_game_beat.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "summons_15_summons_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "summons_16_summons_fit_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "summons_17_summons_to_stables_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "summons_18_drive_to_stables.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "summons_19_summons_to_stables_4s.png",
+      "cut": [
+        "span.t \"Take Karna's horses back to the stables\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "summons_20_summons_kanaka_share_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "summons_21_summons_kanaka_share_4s.png",
+      "cut": [
+        "span.t \"Kanaka is handing out the drivers' share\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "summons_22_summons_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "summons_23_summons_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "summons": {
+      "goals": [
+        {
+          "id": "catch_column",
+          "stage": "the_chase",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch up with the Pandavas. Fast or slow. · 1.4 km",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "easy_drive": 1
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            2,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "You hurt someone!",
+            "You gave them time. Nobody will ever prove it."
+          ],
+          "round": 2,
+          "s": 258
+        },
+        {
+          "id": "hold_road",
+          "stage": "angry_road",
+          "first": {
+            "says": "Guard the king's man on the road.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Dagger",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Guard the king's man on the road.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 10,
+          "fight": {
+            "taps": 2,
+            "blocks": 7,
+            "foes": 3,
+            "rolls": 2
+          },
+          "did": "block",
+          "said": [
+            "Parry!",
+            "He is open. Strike now!"
+          ],
+          "s": 29
+        },
+        {
+          "id": "lead_column",
+          "stage": "lead_back",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive back to the hall before the Pandavas. · 1.8 km",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            0
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "round": 1,
+          "s": 65
+        },
+        {
+          "id": "fit_wheel",
+          "stage": "the_wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:30"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "to_stables",
+          "stage": "the_share",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "wheel": 44
+          },
+          "said": [
+            "Near: Royal stables of Hastinapura"
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "four": {
+            "says": "Take Karna's horses back to the stables · 101 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 46
+        },
+        {
+          "id": "kanaka_share",
+          "stage": "the_share",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "wheel": 33
+          },
+          "words": [
+            "Get off",
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 3.47880664289207,
+          "four": {
+            "says": "Kanaka is handing out the drivers' share",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Talk Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Talk: Kanaka"
+          ],
+          "s": 25
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Gold is gold. Give it here."
+      ],
+      "games": [
+        {
+          "says": "",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [
+            "Time1:30"
+          ],
+          "buttons": "",
+          "game": "Fit the wheelWin 2Strike when the ring closes on the pin.Begin"
+        },
+        {
+          "says": "",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [
+            "Time1:30"
+          ],
+          "buttons": "",
+          "game": "Fit the wheelWin 2✗Out of time. Strike as it closes.Strike"
+        }
+      ],
+      "seen": {
+        "stable_yard/watch_yard": {
+          "shown": 0
+        },
+        "the_chase/catch_column": {
+          "shown": 258.3
+        },
+        "the_message/watch_recall": {
+          "shown": 0,
+          "done": 339.9
+        },
+        "the_message/hear_thanks": {
+          "shown": 0
+        },
+        "angry_road/hold_road": {
+          "shown": 31.6
+        },
+        "lead_back/lead_column": {
+          "shown": 64.5
+        },
+        "the_wheel/fit_wheel": {
+          "shown": 0,
+          "done": 457
+        },
+        "the_last_throw/watch_throw": {
+          "shown": 0
+        },
+        "the_share/to_stables": {
+          "shown": 45.8,
+          "done": 561.6
+        },
+        "the_share/kanaka_share": {
+          "shown": 25.4
+        }
+      },
+      "small": [
+        "beat"
+      ],
+      "passed": true,
+      "card": "Mission completeThe Second SummonsCopperGive the Pandavas time on the road.NewReach the Pandavas and run nobody down.Fit the wheel without losing it once.+23 Nishka−8 Dharma+360 XPChapter 104 / 6Story 48%ReplayContinue",
+      "s": 601
+    }
+  },
+  "passed": true,
+  "seconds": 5803
+}
