@@ -1,0 +1,327 @@
+{
+  "started": "2026-12-31T21:33:17.532Z",
+  "checks": [
+    {
+      "name": "bar: by the thumb as far as fever_night",
+      "ok": true,
+      "detail": {
+        "s": 92,
+        "lost": 0
+      }
+    },
+    {
+      "name": "bar: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/bar_01_bar_answer_captain_0.png",
+      "note": "A tree lies on the road. Answer the captain · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_02_bar_answer_captain_4s.png",
+      "note": "A tree lies on the road. Answer the captain · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_03_bar_choice.png",
+      "note": "I counted three when I left. I will count three there. | Go, lord. I will tell them what you did.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Give me to him, suta. I am old. Let the others go home."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_04_bar_stop_loyalists_0.png",
+      "note": "Beat the captain, man to man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_05_bar_stop_loyalists_4s.png",
+      "note": "Beat the captain, man to man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_06_fight_stop_loyalists.png",
+      "note": "1 foes, the nearest 1.8 m, hp 74",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Captain of Magadha\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_07_bar_calm_horse_0.png",
+      "note": "Calm the horse. Mind the arrows",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/bar_08_bar_calm_horse_4s.png",
+      "note": "Calm the horse. Mind the arrows",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "bar_01_bar_answer_captain_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "bar_02_bar_answer_captain_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "bar_03_bar_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Give me to him, suta. I am old. Let the others go home."
+      ],
+      "n": 7
+    },
+    {
+      "file": "bar_04_bar_stop_loyalists_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "bar_05_bar_stop_loyalists_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "bar_06_fight_stop_loyalists.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Captain of Magadha\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "bar_07_bar_calm_horse_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "bar_08_bar_calm_horse_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "bar": {
+      "goals": [
+        {
+          "id": "answer_captain",
+          "stage": "the_bar",
+          "first": {
+            "says": "A tree lies on the road. Answer the captain · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A tree lies on the road. Answer the captain · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 5.696061846716288,
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Captain of Magadha"
+          ],
+          "s": 25
+        },
+        {
+          "id": "stop_loyalists",
+          "stage": "loyalists",
+          "first": {
+            "says": "Beat the captain, man to man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Beat the captain, man to man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 41,
+          "fight": {
+            "taps": 12,
+            "blocks": 2,
+            "foes": 1,
+            "rolls": 4
+          },
+          "did": "strike",
+          "said": [
+            "He is open. Strike now!",
+            "Parry!"
+          ],
+          "s": 21
+        },
+        {
+          "id": "calm_horse",
+          "stage": "the_ferry",
+          "first": {
+            "says": "Calm the horse. Mind the arrows",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows! Step out of the rings.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Calm the horse. Mind the arrows",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He shies! Stand in the ring, calm him.",
+            "He pulls loose! Be quicker.",
+            "Checkpoint"
+          ],
+          "s": 21
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "I counted three when I left. I will count three there."
+      ],
+      "games": [],
+      "seen": {
+        "the_bar/answer_captain": {
+          "shown": 26.9
+        },
+        "loyalists/stop_loyalists": {
+          "shown": 22.2
+        },
+        "loyalists/guard_king": {
+          "shown": 0
+        },
+        "the_ferry/calm_horse": {
+          "shown": 21.6
+        }
+      },
+      "s": 92
+    }
+  },
+  "passed": true,
+  "seconds": 532
+}
