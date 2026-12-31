@@ -1,0 +1,25 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "o2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "o4",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "4",
+    "ONLY": "budget,ride"
+   }
+  },
+  {
+   "name": "oframes",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  }
+ ]
+}

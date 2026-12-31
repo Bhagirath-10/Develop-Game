@@ -152,8 +152,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.to_bhima",
-            "en": "Bring your patti behind Bhima's chariots.",
-            "hi": "अपनी पत्ति को भीम के रथों के पीछे ले चलो।"
+            "en": "Lead your men behind Bhima's chariots.",
+            "hi": "अपने सैनिकों को भीम के रथों के पीछे ले जाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 25,
@@ -221,8 +221,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.run_in",
-            "en": "Abhimanyu breaks the wheel. Run with Bhima's men for the gap before it closes.",
-            "hi": "अभिमन्यु चक्र तोड़ते हैं। रास्ता बंद होने से पहले भीम के लोगों के साथ दरार की ओर दौड़ो।"
+            "en": "Run to the gap with Bhima's men!",
+            "hi": "भीम के सैनिकों के साथ दरार तक दौड़ो!"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 20,
@@ -301,8 +301,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.hold_mouth",
-            "en": "Hold your ground at the mouth while the chariots try again.",
-            "hi": "जब रथ फिर प्रयास करें, दरार के मुख पर डटे रहो।"
+            "en": "Hold your place at the gap.",
+            "hi": "दरार पर अपनी जगह डटे रहो।"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 25,
@@ -424,8 +424,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.pinned_carry",
-            "en": "An archer is pinned at the door. Pull him out.",
-            "hi": "एक धनुर्धर द्वार पर दबा है। उसे निकालो।"
+            "en": "Pull the archer away from the gap.",
+            "hi": "धनुर्धर को दरार से खींच निकालो।"
           },
           "target": "obj_pinned_archer",
           "location": "loc_field_middle",
@@ -512,8 +512,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.find",
-            "en": "Sunset. The fighting stops. Go into the wheel with the bearers.",
-            "hi": "सूर्यास्त। युद्ध रुकता है। वाहकों के साथ चक्र के भीतर जाओ।"
+            "en": "Go into the wheel with the bearers.",
+            "hi": "शव उठाने वालों के साथ चक्रव्यूह में जाओ।"
           },
           "location": "loc_chakravyuha_inner",
           "radius_m": 15,
@@ -562,8 +562,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.carry_home",
-            "en": "Walk beside the bearers back to the Pandava camp.",
-            "hi": "वाहकों के साथ पांडव शिविर तक चलो।"
+            "en": "Walk with the bearers to the Pandava camp.",
+            "hi": "शव उठाने वालों के साथ पांडव शिविर तक चलो।"
           },
           "target": "npc_s_stretcher",
           "location": "loc_pandava_camp",
