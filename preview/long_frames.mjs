@@ -1,0 +1,37 @@
+// Which work holds the page's main thread for more than a frame: Chrome's own list of long tasks (over 50 ms) and its CPU profile, put together.  -> for each part of play
+// how many tasks were over 50 and over 100 ms (js50, js100: counted by the page's own code alone), the longest, and by name what they were busy with.  Used by measure_smooth.mjs (PART=frames) and test_long_frames.mjs.
+export const LONG_INIT = () => { const L = (window.__long = []); try { new PerformanceObserver((l) => { for (const e of l.getEntries()) L.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true }); } catch { /* none */ } };
+// The pictures are made by a graphics chip on a phone; the test machine has none and paints them on the processor, a second and more for each, which hides everything else.  With this
+// the page gives all its orders to WebGL, but nothing is painted: what is left is the page's own work, frame after frame as on a phone
+export const NO_PAINT = () => { const none = () => {}, p = WebGL2RenderingContext.prototype; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) p[k] = none; const g = p.getExtension; p.getExtension = function (n) { const x = g.call(this, n); if (n === 'WEBGL_multi_draw' && x) for (const k of ['multiDrawElementsWEBGL', 'multiDrawArraysWEBGL', 'multiDrawElementsInstancedWEBGL', 'multiDrawArraysInstancedWEBGL']) x[k] = none; return x; }; };
+// How long each task would hold the page of a phone.  Other programs share the test machine, so the clock on the wall says little: Chrome's trace also tells how long the PROCESSOR
+// worked for a task (tdur), and that times 4 is a middling phone's, times 6 a small one's.  -> x4, x6: { over50, over100 } tasks; worst: the longest in ms of this machine; cpu: ms a frame
+const CATS = ['disabled-by-default-devtools.timeline', 'toplevel', '__metadata'];
+export const traceOn = (browser, page) => browser.startTracing(page, { categories: CATS });
+export async function traceOff(browser, frames = 0) {
+  const ev = JSON.parse(String(await browser.stopTracing())).traceEvents, mains = new Set(ev.filter((e) => e.name === 'thread_name' && e.args.name === 'CrRendererMain').map((e) => e.pid + '/' + e.tid)), T = ev.filter((e) => e.name === 'RunTask' && e.ph === 'X' && mains.has(e.pid + '/' + e.tid)).map((e) => (e.tdur || 0) / 1000).sort((a, b) => b - a);
+  const over = (x) => ({ over50: T.filter((t) => t * x > 50).length, over100: T.filter((t) => t * x > 100).length }), sum = T.reduce((a, b) => a + b, 0); return { x4: over(4), x6: over(6), worst: T.slice(0, 5).map((t) => +t.toFixed(1)), cpu_s: +(sum / 1000).toFixed(2), frames, cpu: frames ? +(sum / frames).toFixed(1) : null };
+}
+// the profile's own mark: 12 ms of a function by this name, so that the profile's clock can be laid on the page's
+const MARK = () => { window.__long.length = 0; window.__mark0 = performance.now(); (function watchMark() { const e = performance.now() + 12; while (performance.now() < e) { /* seen in the profile */ } })(); };
+const begin = async (cdp) => { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }).catch(() => {}); await cdp.send('Profiler.start'); };
+export async function watch(cdp, E, fn, tr = null) {
+  if (tr) { const f = () => E(() => window.__preview.three.renderer.info.render.frame), f0 = await f(); await traceOn(tr.browser, tr.page); try { await fn(); } catch (e) { await traceOff(tr.browser); throw e; } return traceOff(tr.browser, (await f()) - f0); }
+  await begin(cdp); await E(MARK); const f0 = await E(() => window.__preview.drawn || 0); try { await fn(); await new Promise((r) => setTimeout(r, 300)); } catch (e) { await cdp.send('Profiler.stop'); throw e; } return told(cdp, E, f0); }
+// the same from the page's first moment: await watchLoad(cdp, ctx) before page.goto, then the function it gives when all is there
+export async function watchLoad(cdp, ctx) { await ctx.addInitScript(LONG_INIT); await ctx.addInitScript(MARK); await begin(cdp); return (E) => told(cdp, E, 0); }
+async function told(cdp, E, f0) {
+  const { list, t1, f1 } = await E(() => ({ list: window.__long.slice(), t1: performance.now(), f1: window.__preview.drawn || 0 })), { profile: P } = await cdp.send('Profiler.stop');
+  const node = new Map(P.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of P.nodes) for (const c of n.children || []) up.set(c, n.id);
+  // the profile's clock against the page's: the 12 ms of watchMark
+  let t = P.startTime, at0 = null; const at = P.timeDeltas.map((d) => (t += d)); for (let i = 0; i < P.samples.length && at0 === null; i++) if (node.get(P.samples[i]).callFrame.functionName === 'watchMark') at0 = at[i]; const zero = await E(() => window.__mark0), off = zero - (at0 === null ? P.startTime : at0) / 1000;
+  const tasks = list.filter(([s]) => s > zero + 13).map(([s, d]) => ({ s, d, js: 0, at: new Map(), by: new Map(), leaf: new Map() }));
+  for (let i = 0, k = 0; i < P.samples.length; i++) {
+    const ms = at[i] / 1000 + off; while (k < tasks.length && tasks[k].s + tasks[k].d < ms) k++; if (k >= tasks.length) break; if (ms < tasks[k].s) continue; const T = tasks[k], w = (P.timeDeltas[i] || 1000) / 1000, seen = new Set(), own = node.get(P.samples[i]).callFrame.functionName; let first = true; if (!/^\((program|idle|root)\)$/.test(own)) T.js += w;
+    for (let id = P.samples[i]; id !== undefined; id = up.get(id)) { T.at.set(id, (T.at.get(id) || 0) + w); const c = node.get(id).callFrame, n = c.functionName || `anonymous:${c.lineNumber}`; if (/^\((root|program|idle)\)$/.test(n) && !first) continue; if (first) T.leaf.set(n, (T.leaf.get(n) || 0) + w); first = false; if (seen.has(n)) continue; seen.add(n); T.by.set(n, (T.by.get(n) || 0) + w); }
+  }
+  // down from the task's first call, always into the call that took the most: where the time went
+  const way = (T) => { let id = P.nodes[0].id, out = []; for (let d = 0; d < 60; d++) { let b = null, w = 0; for (const c of node.get(id).children || []) { const x = T.at.get(c) || 0; if (x > w) { w = x; b = c; } } if (!b || w < 25 || w < T.js * 0.2) break; id = b; const n = node.get(b).callFrame.functionName || `:${node.get(b).callFrame.lineNumber}`; out.push(`${n} ${Math.round(w)}`); } const kids = (node.get(id).children || []).map((c) => [node.get(c).callFrame.functionName || `:${node.get(c).callFrame.lineNumber}`, T.at.get(c) || 0]).filter((q) => q[1] > 8).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([n, w]) => `${n} ${Math.round(w)}`); return out.slice(-14).join(' > ') + (kids.length ? ' > { ' + kids.join(', ') + ' }' : ''); };
+  const sum = (key) => { const S = new Map(); for (const T of tasks) for (const [n, w] of T[key]) S.set(n, (S.get(n) || 0) + w); return [...S].sort((a, b) => b[1] - a[1]); }, D = tasks.map((x) => x.d);
+  return { s: +((t1 - zero) / 1000).toFixed(1), frames: f1 - f0, over50: D.length, over100: D.filter((x) => x > 100).length, worst: Math.round(Math.max(0, ...D)), js50: tasks.filter((x) => x.js > 50).length, js100: tasks.filter((x) => x.js > 100).length, jsWorst: Math.round(Math.max(0, ...tasks.map((x) => x.js))), sum: Math.round(D.reduce((a, b) => a + b, 0)), by: sum('by').slice(0, 26).map(([n, w]) => `${n} ${Math.round(w)}`), leaf: sum('leaf').slice(0, 14).map(([n, w]) => `${n} ${Math.round(w)}`), tasks: tasks.sort((a, b) => b.d - a.d).slice(0, 12).map((x) => ({ ms: Math.round(x.d), js: Math.round(x.js), at: Math.round(x.s - zero), what: way(x) })) };
+}

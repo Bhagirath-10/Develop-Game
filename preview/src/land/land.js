@@ -16,6 +16,7 @@ import { LandTowns } from './towns.js';
 import { LandRoads } from './roads.js';
 import { LandExplore } from './explore.js';
 import { LandCover } from './cover.js';
+import { LandParts } from './parts.js';
 import { setMapLand, mapLand } from '../ui/mapland.js';
 import { buildBvh, positions } from '../render/bvh.js';
 import { floorsOut, nearPart, yardsNear, yardsLeft } from './open_ground.js';
@@ -67,6 +68,7 @@ export class Land {
     setTimeout(() => { if (!this.roads.graph) this.roads.buildGraph(); }, 4000);       // the GPS's road network, in a quiet moment after the start
     this.explore = new LandExplore({ land: this, world: o.world, state: o.state, game: o.game, ctl: o.ctl, place: o.place, lang: o.lang });
     this.landings();
+    this.parts = new LandParts({ ...o, land: this, group, fn, spec, worker, phone: this.phone });          // (the better map's own files, docs/design/27: parts.js)
     this.holdS = Number(new URLSearchParams(location.search).get('slowclear')) || 0;
     this.tileKeys = ''; this.townT = 0; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
     o.world.land = this;
@@ -107,8 +109,8 @@ export class Land {
   // ---------------------------------------------------------------- the hooks of the walking
   heightAt(v) { const km = this.world.toWorldKm(v); return this.terrain.heightKm(km.x, km.y); }
   heightKm(x, y) { return this.terrain.heightKm(x, y); }
-  wallAhead(p, dir, dist) { return this.towns.wallAhead(p, dir, dist); }
-  treeAt(p, pad) { return this.flora.treeAt(p, pad) || this.towns.bump(p, pad); }
+  wallAhead(p, dir, dist) { return this.towns.wallAhead(p, dir, dist) || this.parts.wallAhead(p, dir, dist); }
+  treeAt(p, pad) { return this.flora.treeAt(p, pad) || this.towns.bump(p, pad) || this.parts.bump(p, pad); }
   route(a, b) { return this.roads.route(a, b); }
   // is a km point in the drawn land (not past its edge)?
   inside(x, y) { return x > DOMAIN.x0 + 0.5 && y > DOMAIN.y0 + 0.5 && x < DOMAIN.x1 - 0.5 && y < DOMAIN.y1 - 0.5; }
@@ -127,6 +129,7 @@ export class Land {
     this.roads.update(km);
     const hk = this.world.toWorldKm(this.o.state.pos);
     this.explore.update(dt, hk, this.o.state.pos.y);
+    this.parts.update(dt, km, hk, focus, cam, viewDist);
   }
   // the built tiles that came in (or went): their edges sampled, the land next to them made again to meet them
   tiles() {
@@ -190,7 +193,7 @@ export class Land {
     this.world.nearAt = null;
     const list = [];
     e.group.traverse((o) => {
-      if (!o.isMesh || skip.has(o) || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
+      if (!o.isMesh || skip.has(o) || o.userData.one === true || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
       if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
       if (o.geometry.attributes.position) list.push(o);
     });
@@ -242,7 +245,9 @@ export class Land {
       if (!wall(o) || !g.boundsTree) { g.setIndex(index); continue; }
       // the collider: a new shape with its own tree; the old one holds until that is ready
       const ng = new THREE.BufferGeometry(); ng.setAttribute('position', pos); ng.setIndex(index);
-      done(); t0 = performance.now(); const tree = buildBvh(ng); steps.tree = performance.now() - t0; await tree; o.geometry = ng; t0 = performance.now();
+      done(); t0 = performance.now(); const tree = buildBvh(ng); steps.tree = performance.now() - t0; await tree; o.geometry = ng;
+      // (the old one is emptied: whoever still points at it asks the collider again before he uses it, and it held 12 MB of a town until then)
+      g.boundsTree = null; g.index = null; for (const f of this.world.leaving) f(e); t0 = performance.now();
     }
     done();
     this.world.nearAt = null;
@@ -289,7 +294,7 @@ export class Land {
   testApi() {
     return {
       terrain: () => this.terrain.testApi(), towns: () => this.towns.testApi(), flora: () => ({ ...this.flora.counts, chunks: this.flora.chunks.size }), cover: () => ({ ...this.cover.counts }),
-      roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(), cleared: () => this.cleared || 0,
+      roads: () => ({ tris: this.roads.tris || 0, nodes: this.roads.graph ? this.roads.graph.nodes.length : 0 }), explore: () => this.explore.testApi(), cleared: () => this.cleared || 0, parts: () => this.parts.testApi(),
       walledTowns: () => this.spec.settlements.filter((s) => s.walled && !this.world.tileAt(s.x, s.y) && !this.towns.builtSquare(s.x, s.y)).map((s) => ({ id: s.id, x: s.x, y: s.y, S: s.wallS })),
       spec: () => ({ rivers: this.spec.rivers.length, roads: this.spec.roads.length, settlements: this.spec.settlements.length, named: this.spec.settlements.filter((s) => s.name).length, fords: this.spec.fords.length, ferries: this.spec.ferries.length, domain: DOMAIN, initMs: this.initMs }),
       height: (x, y) => this.fn.height(x, y), heightKm: (x, y) => this.terrain.heightKm(x, y),

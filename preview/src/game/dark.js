@@ -6,7 +6,12 @@
 //   darkUntil(g, promise)  dark until it is done (heroes.js: the other hero's body)
 //   new StageFade(g)       fade(dark, seconds) for the missions' actions (hub.fade); on; tick(dt)
 const wants = new WeakMap(), of = (g) => { let s = wants.get(g); if (!s) wants.set(g, s = new Set()); return s; };
-export function darken(g, who, on) { const s = of(g); if (on) s.add(who); else s.delete(who); if (g.fadeEl) g.fadeEl.classList.toggle('on', s.size > 0); }
+// now: black in this very picture, not in a quarter of a second (he was set down elsewhere, and what stands there comes up meanwhile)
+export function darken(g, who, on, now = false) {
+  const s = of(g), el = g.fadeEl; if (on) s.add(who); else s.delete(who); if (!el) return;
+  if (now && on && el.style) el.style.transition = 'none'; else if (!s.size && el.style && el.style.transition) { void el.offsetWidth; el.style.transition = ''; }
+  el.classList.toggle('on', s.size > 0);
+}
 export const isDark = (g) => of(g).size > 0;
 // dark until p is done, `most` milliseconds of the clock at most
 export function darkUntil(g, p, most = 3000) { const who = {}, off = () => { clearTimeout(t); darken(g, who, false); }, t = setTimeout(off, most); darken(g, who, true); p.then(off, off); return p; }

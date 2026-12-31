@@ -52,7 +52,7 @@ export function courseSpots(g, r) {
   const way = (a, b) => { const d = b.clone().sub(a); d.y = 0; const len = d.length(); return { d: len > 1e-3 ? d.multiplyScalar(1 / len) : new THREE.Vector3(0, 0, 1), len }; };
   let total = 0; for (let i = 0; i + 1 < lap.length; i++) total += way(lap[i].p, lap[i + 1].p).len;
   const step = Math.max(18, total / MAX_PAIRS), pairs = [], gates = [], turns = [];
-  for (let i = 0, over = 0; i + 1 < lap.length; i++) {
+  for (let i = 0, over = step / 2; i + 1 < lap.length; i++) {          // (a first leg of a metre is passed over: the poles began beside the teams at the line)
     const { d, len } = way(lap[i].p, lap[i + 1].p); if (len < 2) continue; const side = new THREE.Vector3(d.z, 0, -d.x);
     let s = i ? over : Math.min(step / 2, len / 2); for (; s < len - 6 && pairs.length < MAX_PAIRS * 2; s += step) for (const k of [-1, 1]) { const p = free(lap[i].p.clone().addScaledVector(d, s), side, k * HALF_WIDTH); if (p) pairs.push({ p, yaw: Math.atan2(d.x, d.z), k }); }
     over = lap[i + 1].mark ? step / 2 : Math.max(0, s - len);          // (round a house the poles go on at their distance, not from its corner)
