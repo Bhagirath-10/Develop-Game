@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { say, howOf, stepOf, isDeed, isChasing, sideOf, BUTTON, slots } from '../game/goal_say.js';
 import { shortObjective } from '../game/subpages.js';
 import { oneLine, firstSentence } from '../game/mission_card.js';
+import { setPin, onHud } from './label_declutter.js';
 import { inputMode, keyCap } from './padmode.js';
 import { guidance } from './guidance.js';
 import { gpsRoute } from './radar.js';
@@ -81,10 +82,12 @@ body.one-text #game-ui :is(.g-next.gg.on, .gg-how), body:has(.nx:not(.out)) #gam
 #goal-card .x { position: absolute; right: -10px; top: -10px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #e3ad4a; background: #1b140d; color: #ffe2a0; font: 700 18px/27px system-ui; text-align: center; }
 body:has(#goal-card.on) :is(#hero-ui .hc-btn.ico, #hero-ui .pt-tbtn, #game-ui .g-top, #game-ui .g-feed, #labels, .gg-pin:not(.off)) { opacity: 0 !important; pointer-events: none; }
 @media (min-height: 501px) { #goal-card { top: 18px; padding: 16px 18px 16px 22px; } #goal-card h2 { font-size: 23px; } #goal-card p { font-size: 17px; } #goal-card p > u { flex-basis: 60px; font-size: 13px; } #goal-card canvas { width: 150px; height: 150px; } }
+@media (max-width: 840px) { body:has(#goal-card.on) #minimap { opacity: 0 !important; } }          /* (the card has its own map; it lay half over the round one) */
 @media (max-width: 760px) { #goal-card { width: calc(100vw - 134px); } #goal-card canvas { width: 96px; height: 96px; } #goal-card p { font-size: 14px; } }
 `;
 const ARROW = '<svg viewBox="-22 -22 44 44" aria-hidden="true"><path d="M0 -17 L13 9 L0 3 L-13 9 Z" fill="#ffce4a" stroke="#1b140d" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+const BESIDE = 74, ASTRIDE = 96;          // (px beside the middle of the screen: the hero's own room; his and his horse's)
 const _v = new THREE.Vector3(), _d = new THREE.Vector3();
 const wrap = (a) => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
 // a long place name without its city (he is in it): the line "where" stays one line
@@ -149,7 +152,7 @@ export class GoalCard {
   // the way it is done, a key of goal_say.js
   way(n, at) {
     const g = this.g, h = this.h, mt = h.mount, tr = g.travelNow && n.kind === 'next' && g.hud.lastPrompt && g.hud.lastPrompt.startsWith(g.hud.t('travel'));
-    const s = { m: at ? at.m : null, riding: !!mt.riding, driving: !!mt.driving || !!(g.sys && g.sys.vehicle), horse: !!mt.horse || !!g.flags.get('ch01.horse_taken'), bow: h.weapons.current === 'bow', open: !!(g.sys && g.sys.mg && !g.sys.mgHidden), fight: h.melee.foes().length > 0 };
+    const s = { m: at ? at.m : null, riding: !!mt.riding, driving: !!mt.driving || !!(g.sys && g.sys.vehicle), horse: !!mt.horse || !!g.flags.get('ch01.horse_taken'), bow: h.weapons.current === 'bow', open: !!(g.sys && g.sys.mg && !g.sys.mgHidden), fight: h.melee.foes().length > 0, alarm: !!(n.d && g.sys && g.sys.fights && (g.sys.fights.on.get(n.d.id) || {}).alarm) };
     const there = s.driving ? 'drive_to' : s.riding ? 'ride_to' : s.m > 220 && s.horse ? 'ride' : 'walk';          // (how he gets to a place)
     if (n.kind === 'next') return tr ? 'travel' : s.m > START_M ? there : 'start';          // (the ring and its button are words for when he sees it)
     if (n.kind === 'mark') return there;
@@ -197,7 +200,7 @@ export class GoalCard {
     if (why === 'start') { const d = this.g.runner.ctx && this.g.runner.ctx.def, l = d && d.summary ? oneLine(d, (t) => this.g.text(t)) : ''; if (l && l !== s.do) c.querySelector('.why').textContent = l; }          // (why: the story in one line)
     this.fill(s); c.classList.add('on'); this.idle = 0;
     // on a low screen it stays above the buttons: the story's line gets shorter, then goes (it is on the start card and in the Journey)
-    const y = c.querySelector('.why'), low = () => innerHeight < 500 && c.getBoundingClientRect().bottom > innerHeight * 0.5; if (y.textContent && low()) { y.textContent = firstSentence(y.textContent) || ''; if (low()) y.textContent = ''; }
+    const y = c.querySelector('.why'), low = () => { if (innerHeight >= 500) return false; const r = c.getBoundingClientRect(); let m = innerHeight * 0.5; for (const b of document.querySelectorAll('#hero-ui .hc-btn.on')) { const q = b.getBoundingClientRect(); if (q.width && q.top > innerHeight * 0.35 && q.left < r.right && q.right > r.left && q.top - 2 < m) m = q.top - 2; } return r.bottom > m; }; if (y.textContent && low()) { y.textContent = firstSentence(y.textContent) || ''; if (low()) y.textContent = ''; }
     return true;
   }
   fill(s) {
@@ -250,12 +253,14 @@ export class GoalCard {
     if (n.key !== this.key) { this.key = n.key; this.keyT = this.t; this.idle = 0; this.best = null; this.said = null; if (this.shown && this.shown.why !== 'start') this.close(); }
     const talk = !!(g.runner.dialogue && g.runner.dialogue.current), deed = n.kind !== 'goal' || isDeed(n.d);
     // the mission's first goal: the card, once the start card is gone and they have done speaking
-    if (n.kind === 'goal' && deed && this.briefed !== n.def.id && !g.choice && k !== 'game' && (!talk || this.t - this.keyT > 7)) { if (hud.card.classList.contains('on')) { if (hud.cardLeft > 1.5) hud.cardLeft = 1.5; } else { this.briefed = n.def.id; if (g.runner.ctx.stagesReached.size < 4) this.open('start'); } }
+    // (one card after the other: "You are Bhanu" lay over this one as the race began)
+    const who = !!document.querySelector('.hs-card.on'); if (who && this.shown) { if (this.shown.why === 'start') this.briefed = null; this.close(); }
+    if (n.kind === 'goal' && deed && this.briefed !== n.def.id && !who && !g.choice && k !== 'game' && (!talk || this.t - this.keyT > 7)) { if (hud.card.classList.contains('on')) { if (hud.cardLeft > 1.5) hud.cardLeft = 1.5; } else { this.briefed = n.def.id; if (g.runner.ctx.stagesReached.size < 4) this.open('start'); } }
     // how: under a new goal, till he knows it
-    const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], known = !btn ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
+    const btn = slots(say('en', k || ''))[0], lit = BUTTON[k], plain = !btn || k === 'choke', known = plain ? this.learnt(k) : this.learnt(btn), how = deed && k && !this.shown && k !== 'game' && (!known || this.t - this.keyT < 5) && this.t - this.keyT < HOW_S ? this.line(k, n) : null;
     if (how) { if (this.said !== how) { this.said = how; this.how.innerHTML = how; } } this.how.classList.toggle('on', !!how);
-    if (!btn && k && !this.counted && this.t - this.keyT > HOW_S - 1) { this.counted = n.key; this.did(k); } if (this.counted !== n.key) this.counted = null;
-    if (k === 'hide' && this.h.moves.crouch && this.hid !== n.key) { this.hid = n.key; this.did('crouch'); } if (/drive|race/.test(k || '') && this.h.mount.gait > 1 && this.drove !== n.key) { this.drove = n.key; this.did('faster'); } if (/shoot|fight_bow/.test(k || '') && this.h.bow.aiming && this.shot !== n.key) { this.shot = n.key; this.did('draw'); } if (k !== 'ride' && this.was === 'ride' && this.h.mount.riding) this.did('whistle'); this.was = k;
+    if (plain && k && !this.counted && this.t - this.keyT > HOW_S - 1) { this.counted = n.key; this.did(k); } if (this.counted !== n.key) this.counted = null;
+    if ((k === 'hide' || k === 'choke') && this.h.moves.crouch && this.hid !== n.key) { this.hid = n.key; this.did('crouch'); } if (/drive|race/.test(k || '') && this.h.mount.gait > 1 && this.drove !== n.key) { this.drove = n.key; this.did('faster'); } if (/shoot|fight_bow/.test(k || '') && this.h.bow.aiming && this.shot !== n.key) { this.shot = n.key; this.did('draw'); } if (k !== 'ride' && this.was === 'ride' && this.h.mount.riding) this.did('whistle'); this.was = k;
     // the button is lit when it is the moment for it
     const ui = this.h.ui, near = this.at && this.at.m < 6, want = lit && btn && !known && (lit === 'context' ? !!g.hud.lastPrompt && (n.kind === 'next' || (!!g.nearestTalkable() && near)) : lit === 'crouch' ? !this.h.moves.crouch : lit === 'attack' ? this.h.melee.foes().length > 0 && near : lit === 'faster' ? this.h.mount.gait < 1 : lit === 'whistle') ? lit : null;
     if (want && ui && (!ui.glowAct || this.lit === ui.glowAct)) { this.lit = lit === 'context' && ui.meaning && ui.meaning.context === 'gprompt' ? 'gprompt' : lit; glow(ui, this.lit); } else if (this.lit) { if (ui && ui.glowAct === this.lit) glow(ui, null); this.lit = null; }
@@ -271,15 +276,25 @@ export class GoalCard {
   point() {
     const e = this.pinEl, at = this.at, n = this.n, path = guidance() === 'path'; let ok = !!at && !!n && path && at.m > (at.high ? 2.2 : Math.max(NEAR_M, Math.min(at.r || 0, 30))) && !(n.d && (n.d.show_blip === false && !at.foe)) && this.k !== 'game' && !this.g.inputLocked();
     if (ok) {
-      const g = this.g, W = innerWidth, H = innerHeight, p = g.sceneOf(at.p); _v.set(p.x, p.y + (at.high || 3.4), p.z).project(this.h.camera); const front = _v.z > -1 && _v.z < 1, X = (_v.x * 0.5 + 0.5) * W, Y = (-_v.y * 0.5 + 0.5) * H, seen = front && X > 30 && X < W - 30 && Y > -H * 0.6 && Y < H * 0.92; let x, y, rot = 0; if (seen && at.high && at.m < 7) { ok = false; }          // (he stands before him: no mark over a face)
-      if (seen) { x = X; y = Math.max(this.foot(), Y); } else { const r = this.rel(at.p); x = W / 2 + Math.sin(r) * Math.min(W * 0.22, 210); y = Math.max(this.foot() + 6, H * 0.5 - Math.cos(r) * H * 0.24); rot = r; }
+      const g = this.g, W = innerWidth, H = innerHeight, p = g.sceneOf(at.p); _v.set(p.x, p.y + (at.high || 3.4), p.z).project(this.h.camera); const front = _v.z > -1 && _v.z < 1, X = (_v.x * 0.5 + 0.5) * W, Y = (-_v.y * 0.5 + 0.5) * H, there = front && X > 30 && X < W - 30 && Y > -H * 0.6 && Y < H * 0.92; let seen = there, x, y, rot = 0; if (seen && at.high && at.m < 7) { ok = false; }          // (he stands before him: no mark over a face)
+      // (over a button or the round map the gem would lie on it: then the arrow by the hero shows the way there)
+      if (seen) { x = X; y = Math.max(this.foot(), Y); const o = this.onBtn ? 6 : 0; if ((this.onBtn = onHud(x - 26 - o, y - 14 - o, x + 26 + o, y + 32 + o))) seen = false; } else this.onBtn = false;
+      if (!seen) {
+        const r = this.rel(at.p), s = Math.sin(r); y = Math.max(this.foot() + 6, H * 0.5 - Math.cos(r) * H * 0.24); rot = r;
+        // (beside him, not on his back and legs; nearer to the middle where the buttons begin; higher where they fill that side)
+        if (y > H * 0.3 && (Math.abs(s) > 0.06 || !this.sideX)) this.sideX = s < 0 ? -1 : 1; const m = this.h.mount, B = m && (m.riding || m.driving) ? ASTRIDE : BESIDE, y0 = y, top = this.foot() + 6; let got = false;
+        for (const up of [0, 26, 52, 78, 104]) { if (got || (up && y0 - up < top)) break; y = y0 - up; for (const f of [1, 0.8, 0.62, 0.4]) { x = W / 2 + s * f * Math.min(W * 0.22, 210); if (y > H * 0.3 && Math.abs(x - W / 2) < B) x = W / 2 + this.sideX * B; if ((got = !onHud(x - 24, y - 24, x + 24, y + 34))) break; } }
+        if (!got) y = y0;
+      }
       e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; if (e.classList.contains('off') === seen) e.classList.toggle('off', !seen); if (!seen) this.arrow.style.transform = `rotate(${rot.toFixed(3)}rad)`;
-      const t = metresText(at.m, g.hud), nm = seen && !at.high && Y > this.foot() + 24 ? at.name || '' : ''; if (this.pinN.textContent !== nm) this.pinN.textContent = nm; if (this.pinM.textContent !== t) this.pinM.textContent = t; if (e.classList.contains('foe') !== !!at.foe) e.classList.toggle('foe', !!at.foe); this.pin = { x, y, seen, rot };
+      const t = metresText(at.m, g.hud), nm = seen && !at.high && Y > this.foot() + 24 ? at.name || '' : ''; if (this.pinN.textContent !== nm) this.pinN.textContent = nm; if (this.pinM.textContent !== t) this.pinM.textContent = t; if (e.classList.contains('foe') !== !!at.foe) e.classList.toggle('foe', !!at.foe); this.pin = { x, y, seen, there, rot };
       if (!ok) this.pin = null;
     } else this.pin = null;
     if (e.classList.contains('on') !== ok) e.classList.toggle('on', ok);
+    { const P = this.pin, a = this.pinM.textContent.length, b = this.pinN.textContent.length; setPin(P ? { x: P.x, y: P.y, w: Math.max(P.seen ? 13 : 20, a * 3.7 + 7, b * 3.2 + 7), top: b ? 32 : P.seen ? 13 : 20, foot: a ? 32 : P.seen ? 13 : 20 } : null); }
   }
   // where the words at the top end: the mark over a far goal stays under them
-  foot() { const t = this.t; if (this.footT == null || t - this.footT > 0.4 || t < this.footT) { this.footT = t; let b = 0; for (const c of this.g.hud.top.children) { if (!c.offsetHeight) continue; const r = c.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } this.footY = b + 22; } return this.footY; }
+  foot() { const t = this.t; if (this.footT == null || t - this.footT > 0.4 || t < this.footT) { this.footT = t; let b = 0; for (const c of this.g.hud.top.children) { if (!c.offsetHeight) continue; const r = c.getBoundingClientRect(); if (r.height && r.top < innerHeight * 0.5 && r.bottom > b) b = r.bottom; }          // (a line at the bottom, "Hold Draw", is none of them: the arrow was sent under the screen)
+      this.footY = b + 22; } return this.footY; }
   testApi() { return { tell: () => { const s = this.tell(); if (s) delete s.p; return s; }, open: (w) => this.open(w || 'ask'), ask: () => this.ask(), close: () => this.close(), look: () => this.look(), state: () => ({ card: this.shown && { ...this.shown }, pin: this.pin, idle: this.idle, key: this.key, how: this.how.classList.contains('on') ? this.how.textContent : null, k: this.k || null, lit: this.lit || null, dones: this.dones || 0, briefed: this.briefed, log: this.log.slice() }), idle: (s) => { this.idle += s; } }; }
 }

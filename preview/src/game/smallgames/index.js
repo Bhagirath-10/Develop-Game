@@ -56,7 +56,7 @@ const CSS = `
 body.sg-on .g-card.mc { visibility: hidden !important; }
 @media (max-height: 480px) { body.sg-on #hero-ui .hc-status, body.sg-on #hero-ui .hc-bars, body.sg-on #hero-ui .pt-chip, body.sg-on #game-ui .g-teaser, body.sg-on #game-ui .g-jobcard, body.sg-on:has(.g-minigame.sg) #game-ui .g-objective, body.sg-on:has(.g-minigame.sg) #labels { visibility: hidden !important; } }
 /* the pause button's corner stays free on a phone */
-@media (max-width: 760px) { .sg-p { width: min(100vw - 134px, (100vh - 166px) * 2.75); } }
+@media (max-width: 760px) { body.sg-on #minimap { opacity: 0 !important; } .sg-p { width: min(100vw - 134px, (100vh - 166px) * 2.75); } }
 body.calm .sg-p { animation: none; }
 /* his hands are busy: the buttons of walking and fighting wait below the window (the pause button stays) */
 body.sg-on #hero-ui .hc-touch, body.sg-on #hero-ui .hc-stick, body.sg-on #game-ui .g-touch, body.sg-on #game-ui .g-prompt, body.sg-on #hero-ui .hc-prompt { visibility: hidden !important; pointer-events: none !important; } body.sg-on #hero-ui .hc-touch * { visibility: hidden !important; pointer-events: none !important; }

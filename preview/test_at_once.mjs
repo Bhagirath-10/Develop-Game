@@ -43,8 +43,10 @@ const FEET = {
   'ch01_iron_for_the_smith/load_iron/load_bars': 'he comes with the cart, 15 m off, and the bars lie round the boat',
   'ch01_raising_the_arena/raise_pavilion/grab_ropes': 'the post slips: the rope is beside him, the work is to hold it',
   'ch04_words_in_a_strange_tongue/find_kanaka/spot': 'the work is to know him among the sellers of the crowd, in 55 s',
+  'ch02_the_dice_hall/lift_spear/lift_it': 'the yard and the bolt were the work: the spear stands inside the door he has opened',
   'ch12_deed_herds_scout/count/sentries': 'seen from the ridge, not walked to',
   'ch12_deed_herds_scout/count/pen': 'seen from the ridge, not walked to',
+  'ch02_the_dice_hall/the_broom/feel_1': 'the brawl before it carries him 15 to 35 m out of the hall (seen in the pages, 31 Dec); this map knows only where the brawl began',
   'ch18_the_son_at_manipura/the_battle/wounded': 'riders who move, in the middle of the battle',
 };
 const atFeet = ({ m, id, T, hero, W, ctx }) => { for (const { def: d } of T) {
