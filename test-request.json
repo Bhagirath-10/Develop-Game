@@ -1,0 +1,12 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ride",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_FRAMES": "1"
+   }
+  }
+ ]
+}
