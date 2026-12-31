@@ -7,8 +7,8 @@
 //           frame, no AO, no bloom, no AA; it keeps the sky, haze, tone mapping and colour grade, so screenshots still
 //           have the same colours
 //   phone   phones and the Android app: no image chain at all (the picture is drawn straight to the screen; haze, tone
-//           mapping, the colour grade and the vignette are done in the materials' own shaders), full HD across (1920
-//           pixels, or the screen's own; what a slow phone gives up first and last: WIDTHS below), one small sun shadow
+//           mapping, the colour grade and the vignette are done in the materials' own shaders), every point of the
+//           screen on a good phone (what a slow one gives up first and last: WIDTHS below), one small sun shadow
 //           map round the hero drawn every other frame, a short
 //           view (haze closes it at about 520 m; far tiles, trees and houses beyond are not drawn), simple far trees,
 //           little grass, people off screen not drawn and far ones animated less often, 30 frames a second at most;
@@ -65,35 +65,42 @@ export const MAX_STEP = PHONE_STEPS.length - 1;
 export function phoneTier(step = 0) { return { ...TIERS.phone, ...PHONE_STEPS[Math.max(0, Math.min(MAX_STEP, step))] }; }
 
 // How many pixels across the phone draws (the long side of the screen; never more than the screen has).
-// Until 30 Dec 2026 it was 1120, down to 670 (weak phones 860, down to 516) on screens of 1600 to 2400: every point was two to four points
-// wide, and the first thing a slow phone gave up was the sharpness.  Now it is the last.
-//   full   what it draws while it keeps up
-//   soft   as far down as it may go before anything else is given up.  One point here is still smaller than an eye can part:
-//          a phone's screen is about 15 cm wide and 35 cm away, an eye parts 1/60 of a degree there, 0.1 mm: 1440 points across.
-//   floor  as far down as it may go on the lightest step, when the shadow, the far view, the grass and the far people are gone already
-// Three numbers for each of what the phone started as: a good or unknown GPU, a weak one, one of the weakest (gpuStep), and the mode of the
-// Settings: auto; high = "Clear picture" (a good phone its screen's own points); balanced = "Smooth play" (60 pictures a second where it can).
-// Below 1440: the weakest GPUs (they could not move otherwise: about a sixth of a good one's strength), Smooth play, the battery mode and a really hot
-// phone (thermal.js hot).  soft (software graphics, the tests and the emulator): as before, the picture is made by the processor there.
+// Until 30 Dec 2026 it was 1120, down to 670; then 1920: still a picture of 1920 points stretched over the 2400 of the usual phone, each point smeared over its neighbour.  A
+// picture is sharp when every point of the screen has its own.  So the phone's strength decides (widths in points across, by what it started as, gpuStep):
+//   strong (step 0)    the screen's own points, 2400 at most (a 3120 screen: 2400 points on 15 cm are finer than an eye parts, 0.1 mm at 35 cm).  Too slow for that: the
+//                      shadow, the far view, the grass and the far people go first (step 1), at the full width; only then the width, a little at a time
+//   weak (step 1)      has given those up at the start; begins at 1680 and goes up toward the screen's own while the frames come in time
+//   weakest (step 2)   smooth first: begins at 1280, may go up to 1600
+//   full   the most it draws        first   what it begins with
+//   soft   as far down as it may go on step 1         floor   as far down as it may go on the lightest step, when nothing else is left to give up
+// The Settings: auto; high = "Clear picture" (the full width from the start, all the points of a finer screen too, never far down); balanced = "Smooth play" (60 pictures a second
+// where it can: the width goes down before that does); battery; and what heat leaves of each (thermal.js hot).
+// software (software graphics: the tests, the emulator): as in the first APK, the picture is made by the processor there.
+const W = (full, soft, floor, first = full) => ({ full, soft, floor, first });
 export const WIDTHS = {
-  auto: [[1920, 1680, 1440], [1680, 1560, 1440], [1280, 1280, 1120]],
-  high: [[2400, 1920, 1680], [1920, 1680, 1440], [1600, 1440, 1280]],
-  balanced: [[1440, 1440, 1280], [1440, 1280, 1200], [1120, 1120, 960]],
-  battery: [[1280, 1280, 1080], [1280, 1200, 1080], [1080, 1080, 900]],
-  hot: [[1280, 1280, 1080], [1280, 1200, 1080], [1080, 1080, 900]],
-  software: [[1120, 806, 806], [1120, 672, 672], [860, 516, 516]],
+  auto: [W(2400, 1920, 1440), W(2400, 1560, 1440, 1680), W(1600, 1280, 1120, 1280)],
+  high: [W(3200, 2400, 1920), W(2400, 1920, 1680), W(1920, 1600, 1280)],
+  balanced: [W(1920, 1440, 1280), W(1440, 1280, 1200), W(1120, 1120, 960)],
+  battery: [W(1440, 1280, 1200), W(1280, 1200, 1080), W(1080, 1080, 900)],
+  hot: [W(1680, 1440, 1280), W(1440, 1280, 1120), W(1120, 1080, 900)],
+  software: [W(1120, 806, 806), W(1120, 672, 672), W(860, 516, 516)],
 };
 export const SMOOTH_FPS = 60;
-// the numbers in use: { mode, start: the step the phone started at, battery, hot, software } -> [full, soft, floor]
+// the numbers in use: { mode, start: the step the phone started at, battery, hot, software } -> { full, soft, floor, first }
 export function widthsFor({ mode = 'auto', start = 0, battery = false, hot = false, software = false } = {}) {
-  const i = Math.max(0, Math.min(2, start)), W = WIDTHS[battery ? 'battery' : mode] || WIDTHS.auto, w = software ? WIDTHS.software[i].map((x) => (battery ? x * 0.8 : x)) : W[i];
-  return hot && !battery ? w.map((x, k) => Math.min(x, WIDTHS.hot[i][k])) : w.slice();
+  const i = Math.max(0, Math.min(2, start)), w = software ? WIDTHS.software[i] : (WIDTHS[battery ? 'battery' : mode] || WIDTHS.auto)[i], h = WIDTHS.hot[i], out = {};
+  for (const k of Object.keys(w)) out[k] = Math.min(software && battery ? w[k] * 0.8 : w[k], hot && !battery ? h[k] : 1e9);
+  return out;
 }
-// -> { full: pixels across, ratio: of it to a CSS pixel, soft, floor: how far down as a share of it }.  long: the screen's long side in CSS pixels.
+// -> { full: pixels across, ratio: of it to a CSS pixel, soft, floor, first: as shares of it }.  long: the screen's long side in CSS pixels.
 // Almost the screen's own width is the screen's own width: a picture stretched by a few hundredths is softer than one that is not stretched.
-export function drawSize([full, soft, floor], long, dpr) {
-  const own = long * dpr, w = own <= full * 1.09 ? own : full;
-  return { full: w, ratio: w / long, soft: Math.min(1, soft / w), floor: Math.min(1, floor / w) };
+export function drawSize({ full, soft, floor, first = full }, long, dpr) {
+  const own = long * dpr, w = own <= full * 1.09 ? own : full, share = (x) => (x >= full ? 1 : Math.min(1, x / w));
+  return { full: w, ratio: w / long, soft: share(soft), floor: share(floor), first: share(first) };
+}
+// how far down the width may go now, as a share: on step 0 not at all (the shadow and the far things go before it), but in "Smooth play" the width goes before the 60 a second
+export function leastNow(d, step, mode = 'auto') {
+  return step >= MAX_STEP || mode === 'balanced' || mode === 'battery' ? d.floor : step <= 0 ? 1 : d.soft;
 }
 
 // Battery mode (Settings > Graphics > Battery, doc 18 MO3; Auto also takes it while the phone's battery saver is on):
@@ -113,16 +120,15 @@ export function withMods(T, mods) {
   return out;
 }
 
-// The step a phone starts at, from its GPU's name and its memory: 2 for the weakest (a 3 GB phone: the browser says
-// 2 GB, it rounds down; Mali-T and the small Mali-G31/G51/G52, Adreno 3xx/4xx and 505-509, PowerVR GE8xxx), 1 for weak
-// GPUs (the other Mali-G5x/G6x, Adreno up to 619, other PowerVR) and software graphics (the emulator, the CI tests),
-// else 0.  Unknown GPUs start at 0 and come down in play if they must.  ?step=0|1|2 picks one.
-export function gpuStep(gpu, params, memory) {
+// The step a phone starts at, from its GPU's name and its memory (gb: as it is sold, render/memory.js; the app asks Android, a page alone has
+// only the browser's rounded number): 2 for the weakest (2 or 3 GB, whatever its GPU; Mali-T and the small Mali-G31/G51/G52, Adreno 3xx/4xx and 505-509, PowerVR GE8xxx), 1 for weak
+// and middle GPUs (the other Mali-G5x/G6x, Mali-G71 to G76, Adreno up to 649, other PowerVR), 4 GB, and software graphics (the emulator, the CI tests),
+// a GPU nobody knows, and a phone that does not say how much memory it has unless its GPU is one of the good ones; else 0.  They come down in play if they must.  ?step=0|1|2 picks one.
+export function gpuStep(gpu, params, gb = 0) {
   const q = params && params.get('step'); if (q === '0' || q === '1' || q === '2') return { step: Number(q), why: 'url' };
   const g = String(gpu || '');
-  const mem = memory ?? (typeof navigator !== 'undefined' ? navigator.deviceMemory : 0) ?? 0;
+  if (gb && gb < 3.75) return { step: 2, why: `${gb} GB memory` };
   if (isSoftwareGl(g)) return { step: 1, why: 'software graphics' };
-  if (mem && mem <= 2) return { step: 2, why: `${mem} GB memory` };
   if (/Mali-(T\d|G(31|51|52)\b|4\d\d)/i.test(g)) return { step: 2, why: 'weakest GPU' };
   const adreno = /Adreno[^\d]*(\d{3})/i.exec(g);
   if (adreno && Number(adreno[1]) < 510) return { step: 2, why: 'weakest GPU' };                 // Adreno 3xx, 4xx, 504-509
@@ -130,8 +136,14 @@ export function gpuStep(gpu, params, memory) {
   if (/Mali-G[1-6]\d\b/i.test(g)) return { step: 1, why: 'weak GPU' };                           // Mali-G57, G68 ...
   if (adreno && Number(adreno[1]) < 620) return { step: 1, why: 'weak GPU' };                   // Adreno 5xx, 605-619
   if (/PowerVR|IMG/i.test(g)) return { step: 1, why: 'weak GPU' };
-  if (mem && mem <= 3) return { step: 1, why: `${mem} GB memory` };
-  return { step: 0, why: adreno || /Mali|Xclipse|Immortalis/i.test(g) ? 'mid GPU' : 'GPU not known' };
+  if (gb && gb < 5) return { step: 1, why: `${gb} GB memory` };
+  // In doubt the lighter one: a phone that starts too heavy stutters from the first minute, one that starts at step 1 goes up toward its screen's own points while it keeps up
+  if (!adreno && !/Mali-G\d|Xclipse|Immortalis|Apple/i.test(g)) return { step: 1, why: 'GPU not known' };
+  // 2400 points and a shadow at once are too much for the middle ones: they begin with 1680 and no shadow, and the width climbs
+  if ((adreno && Number(adreno[1]) < 650) || /Mali-G7[0-6]\b/i.test(g)) return { step: 1, why: 'mid GPU' };
+  const top = (adreno && Number(adreno[1]) >= 700) || /Mali-G[67]\d\d|Xclipse|Immortalis|Apple/i.test(g);
+  if (!gb && !top) return { step: 1, why: 'memory not known' };
+  return { step: 0, why: 'good GPU' };
 }
 
 // What the loaders read when a model comes in (set once by main.js before anything loads): `phone` makes the
@@ -197,16 +209,16 @@ export class FpsGovernor {
 }
 
 // Dynamic resolution of the phone tier: the drawing size goes down a little while frames come slower than the cap allows (about 2 s), and back up
-// while they keep up (6 s at a time).  scale: 1 = the full width, min: as low as it may go now (soft or floor of drawSize above).
+// while they keep up (6 s at a time).  scale: 1 = the full width, min: as low as it may go now (leastNow above), first: what it begins with.
 // It does not go up and down for ever: slow again soon after a step up, and the next step up waits twice as long, up to five minutes.
 // And it does not take the sharpness for nothing: when the frames came no faster at the lowest size (the processor holds them up, not the pixels), the
 // picture is made sharp again and stays so for two minutes, then four, eight; the phone's step goes down instead (StepWatch: low() is true then too).
 const UP_WAIT = 6, UP_WAIT_MAX = 300, RELAPSE = 30, USELESS = 0.95, STAY = 120, STAY_MAX = 900;
 export class DynamicRes {
-  constructor(min = 0.75) { this.min = min; this.scale = 1; this.clock = 0; this.wait = UP_WAIT; this.upAt = -1e9; this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
-  reset() { this.t = 0; this.n = 0; this.ok = 0; }
+  constructor(min = 0.75, first = 1) { this.min = min; this.first = first; this.scale = first; this.clock = 0; this.wait = UP_WAIT; this.upAt = -1e9; this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
+  reset() { this.t = 0; this.n = 0; this.ok = 0; this.late = 0; }
   // another mode, another width: all it learned is of no use
-  forget() { this.scale = 1; this.wait = UP_WAIT; this.upAt = this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
+  forget(first = this.first) { this.first = first; this.scale = Math.max(first, this.min); this.wait = UP_WAIT; this.upAt = this.stayTo = -1e9; this.stay = STAY; this.from = null; this.reset(); }
   // how far down it may go now; true when the scale changed with it
   setMin(min) { this.min = min; if (this.scale >= min) return false; this.scale = min; this.reset(); return true; }
   low() { return this.scale <= this.min + 1e-3 || this.clock < this.stayTo; }
@@ -215,9 +227,10 @@ export class DynamicRes {
     if (dt > 0.5) return false;
     this.clock += dt; this.t += dt; this.n++;
     if (this.t < 2) return false;
-    const avg = this.t / this.n, was = this.scale; this.t = 0; this.n = 0;
-    if (avg > target * 1.18) {
-      this.ok = 0;
+    // (a frame in ten that comes late is a judder, too: three such spells one after the other, 6 s, count as slow)
+    const avg = this.t / this.n, was = this.scale; this.t = 0; this.n = 0; this.late = avg > target * 1.07 ? this.late + 1 : 0;
+    if (avg > target * 1.18 || this.late >= 3) {
+      this.ok = this.late = 0;
       if (this.clock < this.stayTo) return false;
       if (this.scale > this.min + 1e-3) {
         if (this.clock - this.upAt < Math.max(RELAPSE, this.wait)) { this.wait = Math.min(UP_WAIT_MAX, this.wait * 2); this.upAt = -1e9; }
@@ -229,12 +242,12 @@ export class DynamicRes {
     this.from = null;
     if (avg >= target * 1.05) { this.ok = 0; return false; }
     this.ok += 2;
-    if (this.ok >= this.wait && this.scale < 1) { this.scale = Math.min(1, +(this.scale + 0.07).toFixed(3)); this.ok = 0; this.upAt = this.clock; }
+    if (this.ok >= this.wait && this.scale < 1) { this.scale = this.scale > 0.87 ? 1 : +(this.scale + 0.07).toFixed(3); this.ok = 0; this.upAt = this.clock; }
     return this.scale !== was;
   }
 }
 
-// The phone tier's step down in play (main.js): true once frames have stayed slower than the cap allows (by a fifth)
+// The phone tier's step down in play (main.js): true once frames have stayed slower than the cap allows (by a tenth)
 // for 6 s while the dynamic resolution is as low as it may go before anything else is given up (or of no use, or off).  Hitches over 0.5 s do not count.
 export class StepWatch {
   constructor() { this.reset(); }
@@ -246,7 +259,7 @@ export class StepWatch {
     if (!atFloor) { this.t = 0; this.n = 0; return false; }
     this.t += dt; this.n++;
     if (this.t < 6) return false;
-    const slow = this.t / this.n > target * 1.2; this.t = 0; this.n = 0;
+    const slow = this.t / this.n > target * 1.1; this.t = 0; this.n = 0;
     return slow;
   }
 }
