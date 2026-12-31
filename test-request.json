@@ -1,0 +1,90 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k_n_door",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "6"
+   }
+  },
+  {
+   "name": "k_n_duel",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "k_h_door",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "4",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "k_h_door8",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "4",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_SET": "hard_men:8"
+   }
+  },
+  {
+   "name": "k_h_duel",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists",
+    "BALANCE_TRIES": "4",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "k_solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch07_deed_captive_kings,ch07_the_freed_kings,ch07_deed_captive_kings_scout"
+   }
+  },
+  {
+   "name": "k_sky_lite",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_the_freed_kings:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "5",
+    "DRAWS": "1",
+    "STEP": "2"
+   }
+  },
+  {
+   "name": "k_e_all",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "2",
+    "BALANCE_DIFF": "easy"
+   }
+  }
+ ]
+}

@@ -72,11 +72,11 @@ function measure() {
   const off = boxes.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > W + 0.5 || b.b > H + 0.5).map((b) => `${b.n} [${b.l},${b.t},${b.r},${b.b}]`);
   return { W, H, boxes: boxes.map(({ el, ...b }) => b), hits, off };
 }
-// ---- in the page: the radar's pixels of the gold GPS line's colour (#f2c14e)
+// ---- in the page: the radar's pixels of the gold GPS line's colour (#ffbf2e, radar_draw.js)
 function goldPixels() {
   const cv = document.getElementById('minimap'); if (!cv) return -1;
   const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
-  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 242) < 7 && Math.abs(d[i + 1] - 193) < 7 && Math.abs(d[i + 2] - 78) < 7) n++;
+  for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 255) < 7 && Math.abs(d[i + 1] - 191) < 7 && Math.abs(d[i + 2] - 46) < 7) n++;
   return n;
 }
 

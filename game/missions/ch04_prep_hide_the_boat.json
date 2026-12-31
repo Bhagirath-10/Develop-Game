@@ -369,24 +369,6 @@
             "en": "But it cannot wait at the big ferry. Purochana's men drink there. Take it up the side water to the reeds by the ford.",
             "hi": "पर यह बड़े घाट पर नहीं रुक सकती। वहाँ पुरोचन के आदमी पीते हैं। इसे बगल के पानी से घाट के पास सरकंडों तक ले जाओ।"
           }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_hide_the_boat.c_boatman.5",
-            "en": "I am a potter's son. I have rowed a ferry, not a boat with a sail.",
-            "hi": "मैं कुम्हार का बेटा हूँ। मैंने घाट की नाव खेई है, पाल वाली नहीं।"
-          }
-        },
-        {
-          "speaker": "npc_x_vidura_boatman",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_hide_the_boat.c_boatman.6",
-            "en": "Then row, and leave the sail down. A sail is seen from far away.",
-            "hi": "तो खेओ, और पाल नीचे रखो। पाल दूर से दिखता है।"
-          }
         }
       ]
     },
