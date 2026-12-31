@@ -8,7 +8,8 @@
 // a lens all of them stand: its eye may be far from the hero.  And a kind of which no copy is in the picture is not drawn.
 import { plainAll } from './render/plain.js';
 import * as THREE from 'three';
-import { cutout } from './render/quality.js';
+import { cutout, RQ } from './render/quality.js';
+import { memory, letGo } from './render/memory.js';
 import { gltfLoader, lineLost } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
@@ -30,13 +31,31 @@ export class NearProps {
     this.ready = false; this.shown = 0; this.blockers = [];
     const lib = manifest.life && manifest.life.props;
     if (!lib) { this.loading = Promise.resolve(); return; }
+    this.base = base + lib.dir; this.known = new Set(lib.catalogue.map((p) => p.id)); this.asked = new Map(); this.used = new Map();
+    // On a phone a kind is read when one of it comes near (fetch below), and let go when none has been near for a while on one with little memory:
+    // all of them at the start were 30 files and 60 MB of pictures, half of them for a market he had not come to yet
+    this.lazy = RQ.phone; if (this.lazy) { this.loading = Promise.resolve(); this.ready = true; letGo('goods', (hard) => this.forget(hard ? 0 : 5000)); return; }
     // (a model still to come in the phone app's download is added when it is in: onLate, World.startLife)
-    this.loading = Promise.all(lib.catalogue.map((p) => {
-      const url = base + lib.dir + p.id + '.glb', here = content.has(url);
-      // (lost with the line: every half minute again, ten times; the jars and baskets of that kind were missing in every street)
-      const get = (n) => loadGLB(url).then((g) => { this.add(p.id, g); if ((!here || n) && this.onLate) this.onLate(); }).catch((e) => { if (lineLost(e) && n < 10) setTimeout(() => get(n + 1), 30000); return null; });
-      const one = get(0); return here ? one : null;
-    })).then(() => { this.ready = true; });
+    this.loading = Promise.all(lib.catalogue.map((p) => this.fetch(p.id))).then(() => { this.ready = true; });
+  }
+  fetch(id, late = false) {
+    if (this.asked.has(id)) return this.asked.get(id); if (!this.known || !this.known.has(id)) return Promise.resolve(null);
+    const url = this.base + id + '.glb', here = content.has(url);
+    // (lost with the line: every half minute again, ten times; the jars and baskets of that kind were missing in every street)
+    const get = (n) => loadGLB(url).then(async (g) => { if (this.warm) await this.warm(g.scene); this.add(id, g); if ((late || !here || n) && this.onLate) this.onLate(); }).catch((e) => { if (lineLost(e) && n < 10) setTimeout(() => get(n + 1), 30000); return null; });
+    const one = get(0), out = here ? one : Promise.resolve(null); this.asked.set(id, out); return out;
+  }
+  // a kind near him that is not in: asked for, the nearest first, two at a time (four where one of it should stand in the picture already: set down in a town)
+  want(id, now, most = 2) { this.used.set(id, now); if (this.asked.has(id) || (this.busy = this.busy || 0) >= most) { if (!this.asked.has(id)) this.more = true; return; } this.busy++; this.fetch(id, true).finally(() => { this.busy--; if (this.more) { this.more = false; if (this.onLate) this.onLate(); } }); }
+  // the kinds that nobody has been near for so long (ms); -> how many went
+  forget(ms) {
+    const now = performance.now(); let n = 0;
+    for (const [id, md] of [...this.models]) {
+      if (now - (this.used.get(id) || 0) <= ms || [...md.lod[0], ...md.lod[1]].some(({ im }) => im.count)) continue;
+      this.models.delete(id); this.asked.delete(id); n++; const all = new Set([...md.lod[0], ...md.lod[1]].map((x) => x.im));
+      for (const im of all) { this.group.remove(im); im.geometry.dispose(); const m = im.material; for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); im.dispose(); }
+    }
+    return n;
   }
 
   add(id, g) {
@@ -68,8 +87,10 @@ export class NearProps {
   // world: the World (tiles, each with group and place); centre: walker position (three.js, relative to the origin)
   update(world, centre) {
     if (!this.ready) return;
+    const t0 = performance.now(); if (this.lazy && memory.row.dropMs <= 20000 && t0 - (this.lookedAt || 0) > 15000) { this.lookedAt = t0; this.forget(memory.row.dropMs < 20000 ? 40000 : 90000); }          // (a phone of 4 GB too, later: each kind is 4 MB there, and it kept all 39 it had ever passed)
     const counts = new Map(); const pm = new THREE.Matrix4(), wm = new THREE.Matrix4(), q = new THREE.Quaternion();
     const p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+    const wants = new Map(), lacks = this.lazy ? (id, d2) => { const w = wants.get(id); if (w === undefined || d2 < w) wants.set(id, d2); } : null;
     const near2 = this.lod0 * this.lod0, had = this.had, now = new Set(), short = this.ends > 0 && !this.whole; let shown = 0; const dark = [] /* the soft patches under them, render/ground_shade.js */; this.at = centre.clone();
     for (const md of this.models.values()) md.end = short && md.size < 1.6 ? Math.min(this.far, Math.max(20, md.size * this.ends)) : this.far;
     for (const e of world.tiles.values()) {
@@ -77,7 +98,8 @@ export class NearProps {
       for (const t of life) {
         if (t.type !== 'prop') continue;
         const dx = ox + t.pos[0] - centre.x, dz = oz - t.pos[1] - centre.z, d2 = dx * dx + dz * dz;
-        if (d2 > this.far * this.far) continue;
+        if (d2 > this.far * this.far) { if (lacks && d2 < (this.far + 60) ** 2) lacks(t.id, d2); continue; }
+        if (lacks) lacks(t.id, d2);
         const md = this.models.get(t.id); if (!md) continue;
         if (md.end < this.far && d2 > (had.has(t) ? md.end + 3 : md.end) ** 2) continue;
         const n = d2 < near2 || md.lod[1] === md.lod[0] ? 0 : 1; const key = t.id + n; const c = counts.get(key) || 0;
@@ -89,10 +111,16 @@ export class NearProps {
         counts.set(key, c + 1); shown++; now.add(t);
       }
     }
-    this.had = now;
+    this.had = now; if (wants.size) for (const [id, d2] of [...wants].sort((a, b) => a[1] - b[1])) this.want(id, t0, d2 < this.far * this.far ? 4 : 2);
     for (const [id, md] of this.models) md.lod.forEach((parts, n) => {
       if (n === 1 && parts === md.lod[0]) return;              // no LOD1: LOD0 serves every distance
-      for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.visible = im.count > 0; if (!im.count) continue; im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, im.count * 16); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }
+      // (a kind that lies as it lay is not sent again and does not count as laid out anew; `born`: how often one came where none was, or all went.  A kind that comes late,
+      // read one after the other on a phone, brought back all the houses the look had hidden in the middle of a scene, render/town_hidden.js: 117 pieces and 512,000 triangles instead of 99 and 315,000)
+      for (const { im } of parts) {
+        const had = im.count, u = im.userData; im.count = counts.get(id + n) || 0; im.visible = im.count > 0; if (!im.count) { if (had) u.born = (u.born || 0) - 1; u.lay = 0; continue; }
+        const M = im.instanceMatrix.array, B = new Uint32Array(M.buffer, M.byteOffset, im.count * 16); let lay = im.count; for (let i = 0; i < B.length; i++) lay = Math.imul(lay ^ B[i], 16777619) + 1 | 0; if (had === im.count && u.lay === lay) continue; u.lay = lay; if (!had) u.born = (u.born || 0) + 1;
+        im.instanceMatrix.clearUpdateRanges(); im.instanceMatrix.addUpdateRange(0, im.count * 16); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+      }
     });
     stillShade(dark);
     this.blockers = [];               // the close props (full models) the follow camera keeps out of
@@ -122,6 +150,7 @@ const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(
 // each) only when a tile has one near the walker or somebody asks for it: need(id)
 export const STREET_ANIMALS = new Set(['cow', 'bullock', 'calf', 'goat', 'dog', 'chicken', 'horse']);
 
+const TUFT = /hair|feather/i;
 export class NearAnimals {
   // manifest.life.animals = { dir, catalogue: [{ id, clips }] }; opts: { shadows, far, max }
   constructor(manifest, base, opts = {}) {
@@ -130,7 +159,7 @@ export class NearAnimals {
     this.src = new Map(); this.live = new Map(); this.free = new Map(); this.ready = false; this.shown = 0;
     const lib = manifest.life && manifest.life.animals;
     if (!lib || !this.max) { this.loading = Promise.resolve(); return; }
-    this.base = base + lib.dir; this.list = new Map(lib.catalogue.map((a) => [a.id, a])); this.asked = new Map();
+    letGo('animals', () => this.forget()); this.base = base + lib.dir; this.list = new Map(lib.catalogue.map((a) => [a.id, a])); this.asked = new Map();
     this.loading = Promise.all(lib.catalogue.filter((a) => STREET_ANIMALS.has(a.id)).map((a) => {
       const here = content.has(this.base + a.id + '.glb'), one = this.need(a.id, !here);
       return here ? one : null;
@@ -161,8 +190,8 @@ export class NearAnimals {
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
-    const full = [], simple = [];                                  // (the tufts of mane and tail lie on the body's own shadow: a draw each for nothing)
-    o.traverse((c) => { if (c.isMesh) { c.userData.casts = this.shadows && !/hair/i.test((c.material && c.material.name) || ''); c.castShadow = c.userData.casts; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
+    const full = [], simple = [];                                  // (the tufts of mane and tail and a hen's feathers lie on the body's own shadow: a draw each for nothing)
+    o.traverse((c) => { if (c.isMesh) { c.userData.casts = this.shadows && !TUFT.test((c.material && c.material.name) || ''); c.castShadow = c.userData.casts; c.receiveShadow = true; c.frustumCulled = false; (/_LOD1(_\d+)?$/.test(c.name) ? simple : full).push(c); } });
     return { o, mixer: new THREE.AnimationMixer(o), id, full, simple, far: false };
   }
 
@@ -196,6 +225,11 @@ export class NearAnimals {
     }
     this.shown = this.live.size;
   }
+  // the spare copies, and the models of kinds of which none is about; -> how many
+  forget() {
+    let n = 0; for (const L of this.free.values()) { for (const a of L) { a.mixer.uncacheRoot(a.o); a.o.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); n++; } L.length = 0; }
+    return n;
+  }
 
   // a walker's forward in three.js: the head points to glTF +Z (Blender -Y), so forward(rot) = (sin rot, 0, cos rot).
   // On the phone tier (src/render/crowd.js) an animal out of view is not drawn and steps now and then, a far one every
@@ -211,7 +245,9 @@ export class NearAnimals {
       // a few steps away its simple version does (a third of the triangles)
       if (a.simple.length) {
         const far = a.o.position.distanceTo(crowd.cam) > (crowd.on ? 10 : 26) - (a.far ? 1.5 : 0);
-        if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; }
+        if (far !== a.far) { a.far = far; for (const c of a.full) c.visible = !far; for (const c of a.simple) c.visible = far; if (far) a.bare = false; }
+        // (and from where a tuft is not two dots of the picture any more, it goes without: a draw for each beast)
+        if (crowd.on && a.far) { const d = a.o.position.distanceTo(crowd.cam), bare = d > (a.id === 'chicken' ? 34 : 48) - (a.bare ? 2 : 0); if (bare !== a.bare) { a.bare = bare; for (const c of a.simple) if (TUFT.test(c.material.name)) c.visible = !bare; } }
       }
       // the phone's sun shadow reaches 26 m each way from the hero (quality.js sunShadow.box): an animal farther off was drawn into it for nothing
       if (crowd.on && this.shadows) { const cast = a.o.position.distanceTo(crowd.cam) < 33; if (cast !== a.cast) { a.cast = cast; for (const c of a.full) c.castShadow = cast && c.userData.casts; for (const c of a.simple) c.castShadow = cast && c.userData.casts; } }

@@ -1,0 +1,37 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "ksq/13.0/2.975/330/morning,kmk/13.12/2.94/90/morning,kpo/12.68/3.258/320/morning,ksqn/13.0/2.975/330/night"
+   }
+  },
+  {
+   "name": "i",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "isq/5.5/6.87/20/morning,iha/5.5/7.06/20/morning,isqn/5.5/6.87/20/night"
+   }
+  },
+  {
+   "name": "m",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "msq/7.0/2.18/330/morning,mrg/7.118/2.24/0/morning,mpen/6.938/2.342/0/morning,msqn/7.0/2.18/330/night"
+   }
+  },
+  {
+   "name": "a",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "asq/13.8/8.785/330/morning,ags/13.8/8.79/40/morning,asqn/13.8/8.785/330/night"
+   }
+  }
+ ]
+}
