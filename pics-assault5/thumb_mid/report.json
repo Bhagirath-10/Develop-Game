@@ -1,0 +1,915 @@
+{
+  "started": "2026-12-31T17:10:35.979Z",
+  "checks": [
+    {
+      "name": "assault: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 249,
+        "lost": 2,
+        "stuck": {
+          "stage": "the_gate",
+          "goal": "clear_gate",
+          "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "assault: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/assault_01_assault_watch_order_0.png",
+      "note": "Hear Arjuna's orders.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_02_assault_talk.png",
+      "note": "Bhadra: The hundred brothers came back with half their cars. Nobody laughs.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_03_assault_talk.png",
+      "note": "Bhima: I go in front. Whoever wants to walk behind my mace, walk.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_04_assault_look_25s.png",
+      "note": "{\"cam\":[-0.28,2.12,4.2,1365.44,19.84,1156.5],\"blocked\":\"\",\"km\":[11.5993,4.5973],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 1
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_05_assault_watch_order_4s.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 1
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_06_assault_clear_gate_0.png",
+      "note": "Guard Bhima while he breaks the gate (10) · 82 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_07_assault_look_35s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.13,2.71,-3.47],\"blocked\":\"\",\"km\":[12.966,3.5448],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":82,\"to\":[13,3.47],\"by\":\"12.966/3.5448 12.9795/3.515 13/3.47\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_08_assault_clear_gate_4s.png",
+      "note": "Guard Bhima while he breaks the gate (10) · 2 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_09_assault_look_51s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.15,2.71,-3.52],\"blocked\":\"\",\"km\":[12.9767,3.5213],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":56,\"to\":[13,3.47],\"by\":\"12.9767/3.5213 12.9795/3.515 13/3.47\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_10_assault_look_62s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.68,2.75,-4.67],\"blocked\":\"\",\"km\":[12.9999,3.4702],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_11_fight_clear_gate.png",
+      "note": "6 foes, the nearest 24.9 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_12_assault_look_73s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.12,2.71,-3.47],\"blocked\":\"\",\"km\":[13.0004,3.4716],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "b \"Fight\" x i.fw.open \"✦\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_13_assault_look_84s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.13,2.71,-3.47],\"blocked\":\"\",\"km\":[12.9997,3.47],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "i.fw.lead \"⚑\" x i.fw.open \"✦\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_14_assault_look_95s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.21,2.8,-3.68],\"blocked\":\"\",\"km\":[13.0019,3.4709],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_15_assault_look_105s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.41,2.8,-3.5],\"blocked\":\"\",\"km\":[12.9995,3.4701],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Bhadra\" x i.fw.open \"✦\"",
+          "div.label.g-tag \"Kshema\" x b \"Fight\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_16_assault_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_17_assault_clear_gate_0.png",
+      "note": "Guard Bhima while he breaks the gate (10) · 82 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_18_assault_look_128s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.13,2.71,-3.47],\"blocked\":\"\",\"km\":[12.966,3.5448],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":82,\"to\":[13,3.47],\"by\":\"12.966/3.5448 12.9795/3.515 13/3.47\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_19_assault_clear_gate_4s.png",
+      "note": "Guard Bhima while he breaks the gate (10) · 82 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_20_assault_look_141s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.41,2.7,-4.1],\"blocked\":\"\",\"km\":[12.979,3.5163],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":51,\"to\":[13,3.47],\"by\":\"12.979/3.5163 13/3.47\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "b \"Fight\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_21_assault_look_152s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.46,2.72,-4.21],\"blocked\":\"\",\"km\":[13.0003,3.4693],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_22_fight_clear_gate.png",
+      "note": "6 foes, the nearest 20.1 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_23_assault_look_162s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.25,2.78,-3.48],\"blocked\":\"\",\"km\":[13.0003,3.4719],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_24_assault_look_173s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.24,2.8,-3.67],\"blocked\":\"\",\"km\":[13.0006,3.4724],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_25_assault_look_183s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.21,2.75,-3.62],\"blocked\":\"\",\"km\":[13.0006,3.4726],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_26_assault_look_194s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.23,2.79,-3.68],\"blocked\":\"\",\"km\":[13.0006,3.4726],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_27_assault_look_204s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.2,2.76,-3.69],\"blocked\":\"\",\"km\":[13.0006,3.4726],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_28_assault_look_215s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.22,2.8,-3.68],\"blocked\":\"\",\"km\":[13.0006,3.4726],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_29_assault_look_225s.png",
+      "note": "{\"cam\":[-0.28,0.43,4.2,-2.21,2.81,-3.68],\"blocked\":\"\",\"km\":[13.0006,3.4726],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 27
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_30_assault_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_31_assault_clear_gate_0.png",
+      "note": "Guard Bhima while he breaks the gate (10) · 82 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/assault_32_assault_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "assault_01_assault_watch_order_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "assault_02_assault_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "assault_03_assault_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "assault_04_assault_look_25s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 1
+    },
+    {
+      "file": "assault_05_assault_watch_order_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 1
+    },
+    {
+      "file": "assault_06_assault_clear_gate_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "assault_07_assault_look_35s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "assault_08_assault_clear_gate_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "assault_09_assault_look_51s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 27
+    },
+    {
+      "file": "assault_10_assault_look_62s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "assault_11_fight_clear_gate.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "assault_12_assault_look_73s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "b \"Fight\" x i.fw.open \"✦\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_13_assault_look_84s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "i.fw.lead \"⚑\" x i.fw.open \"✦\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 27
+    },
+    {
+      "file": "assault_14_assault_look_95s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_15_assault_look_105s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Bhadra\" x i.fw.open \"✦\"",
+        "div.label.g-tag \"Kshema\" x b \"Fight\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 27
+    },
+    {
+      "file": "assault_16_assault_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "assault_17_assault_clear_gate_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "assault_18_assault_look_128s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "assault_19_assault_clear_gate_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "assault_20_assault_look_141s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "b \"Fight\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "assault_21_assault_look_152s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "assault_22_fight_clear_gate.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "assault_23_assault_look_162s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_24_assault_look_173s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_25_assault_look_183s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 27
+    },
+    {
+      "file": "assault_26_assault_look_194s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_27_assault_look_204s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_28_assault_look_215s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "assault_29_assault_look_225s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 27
+    },
+    {
+      "file": "assault_30_assault_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "assault_31_assault_clear_gate_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "assault_32_assault_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    }
+  ],
+  "plays": {
+    "assault": {
+      "goals": [
+        {
+          "id": "watch_order",
+          "stage": "orders",
+          "first": {
+            "says": "Hear Arjuna's orders.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Levy camp of chapter 3",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Checkpoint"
+          ],
+          "s": 0
+        },
+        {
+          "id": "clear_gate",
+          "stage": "the_gate",
+          "first": {
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Guard Bhima while he breaks the gate (10) · 2 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 12.979545454545454,
+            "y": 3.515
+          },
+          "wall": 0,
+          "lastD": 4.854738787912614,
+          "hp": 13,
+          "fight": {
+            "taps": 1,
+            "blocks": 10,
+            "foes": 6,
+            "rolls": 8
+          },
+          "did": "roll",
+          "words": [
+            "Gesture",
+            "Talk"
+          ],
+          "said": [
+            "Copper sword",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Arrows hit you",
+            "Parry!",
+            "He is open. Strike now!"
+          ],
+          "s": 85
+        },
+        {
+          "id": "clear_gate",
+          "stage": "the_gate",
+          "first": {
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 12.979545454545454,
+            "y": 3.515
+          },
+          "wall": 0,
+          "lastD": 3.3453365589050694,
+          "hp": 4,
+          "fight": {
+            "taps": 1,
+            "blocks": 0,
+            "foes": 6
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Copper sword",
+            "Arrows hit you"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "s": 111
+        },
+        {
+          "id": "clear_gate",
+          "stage": "the_gate",
+          "first": {
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        }
+      ],
+      "fails": [
+        {
+          "stage": "the_gate",
+          "goal": "clear_gate",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "the_gate",
+            "goal": "clear_gate",
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "timers": [],
+            "clocks": [],
+            "m": 82,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_gate",
+          "goal": "clear_gate",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_gate",
+            "goal": "clear_gate",
+            "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+            "timers": [],
+            "clocks": [],
+            "m": 82,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "orders/watch_order": {
+          "shown": 0
+        },
+        "the_gate/clear_gate": {
+          "shown": 211.3
+        },
+        "the_gate/to_boat": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "stage": "the_gate",
+        "goal": "clear_gate",
+        "says": "Guard Bhima while he breaks the gate (10) · 82 m",
+        "why": "time"
+      },
+      "s": 249
+    }
+  },
+  "passed": false,
+  "seconds": 1722
+}

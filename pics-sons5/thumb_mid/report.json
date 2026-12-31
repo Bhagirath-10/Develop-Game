@@ -1,0 +1,1009 @@
+{
+  "started": "2026-12-31T17:12:18.866Z",
+  "checks": [
+    {
+      "name": "king: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 249,
+        "lost": 0,
+        "stuck": {
+          "stage": "fetch_rites",
+          "goal": "drive_store",
+          "says": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 145 मी",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "king: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/king_01_king_talk.png",
+      "note": "कर्ण: पांडुपुत्र। जो तुमने किया, मैं करूँगा, और अधिक।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_02_king_talk.png",
+      "note": "कर्ण: यह मैदान सबके लिए खुला है। शब्दों से नहीं, बाणों से बोलो।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_03_king_fetch_water_0.png",
+      "note": "दौड़िए! पानी का घड़ा लाइए · 17 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_04_king_look_28s.png",
+      "note": "{\"cam\":[-0.28,0.13,4.2,-1,2.45,-3.94],\"blocked\":\"\",\"km\":[9.3802,9.1936],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":17,\"to\":[9.394,9.184],\"by\":\"9.3802/9.1936 9.394/9.184\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_05_king_fetch_water_4s.png",
+      "note": "दौड़िए! पानी का घड़ा लाइए · 17 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_06_king_give_water_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_07_king_look_41s.png",
+      "note": "{\"cam\":[-0.28,-2.28,4.2,3.57,2.59,2.39],\"blocked\":\"\",\"km\":[9.3926,9.1855],\"y\":6.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":14,\"to\":[9.382,9.194],\"by\":\"9.3926/9.1855 9.382/9.1945\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_08_king_give_water_4s.png",
+      "note": "रानी को पानी दीजिए · 14 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_09_king_look_53s.png",
+      "note": "{\"cam\":[-0.28,-2.28,4.2,3.57,2.6,2.38],\"blocked\":\"\",\"km\":[9.3864,9.1908],\"y\":6.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_10_king_give_air_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_11_king_look_65s.png",
+      "note": "{\"cam\":[-0.28,-2.28,4.2,3.4,2.59,2.24],\"blocked\":\"\",\"km\":[9.3832,9.1935],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_12_king_give_air_4s.png",
+      "note": "रानी का सिर थामे रहिए",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_13_king_keep_off_0.png",
+      "note": "लोग झाँकने आ रहे हैं। रास्ते में खड़ी हो जाइए",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_14_king_look_78s.png",
+      "note": "{\"cam\":[-0.28,-2.28,4.2,3.4,2.59,2.24],\"blocked\":\"\",\"km\":[9.3832,9.1935],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_15_king_keep_off_4s.png",
+      "note": "लोग झाँकने आ रहे हैं। रास्ते में खड़ी हो जाइए",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_16_press_keep_off.png",
+      "note": "लोग झाँकने आ रहे हैं। रास्ते में खड़ी हो जाइए",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_17_king_look_88s.png",
+      "note": "{\"cam\":[-0.28,-2.28,4.2,3.4,2.59,2.16],\"blocked\":\"\",\"km\":[9.3732,9.1883],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_18_king_talk.png",
+      "note": "कृप: अर्जुन कुरु राजकुमार है। तुम्हारे पिता कौन? तुम्हारा कुल?छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_19_king_talk.png",
+      "note": "दुर्योधन: अर्जुन केवल राजा से लड़े,छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_20_king_look_112s.png",
+      "note": "{\"cam\":[-0.28,1.62,4.2,1.5,23.96,-3.62],\"blocked\":\"\",\"km\":[9.304,9.197],\"y\":6.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_21_king_drive_store_0.png",
+      "note": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 236 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_22_king_look_123s.png",
+      "note": "{\"cam\":[-0.28,4.4,4.2,5.91,4.16,1.4],\"blocked\":\"\",\"km\":[9.304,9.197],\"y\":6.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":318,\"to\":[9.08,9.27],\"by\":\"9.304/9.197 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_23_king_drive_store_4s.png",
+      "note": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 236 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_24_drive_drive_store.png",
+      "note": "[\"ध्यान\",\"उतरें\",\"तेज़\",\"धीमे\",\"शस्त्र\",\"झोला\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_25_king_look_143s.png",
+      "note": "{\"cam\":[-0.28,4.21,4.2,5.87,4.18,2.63],\"blocked\":\"\",\"km\":[9.3072,9.2039],\"y\":6.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":318,\"to\":[9.08,9.27],\"by\":\"9.3072/9.2039 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_26_king_look_154s.png",
+      "note": "{\"cam\":[-0.28,4.31,4.2,6.84,4.27,2.37],\"blocked\":\"\",\"km\":[9.2887,9.2109],\"y\":6.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":298,\"to\":[9.08,9.27],\"by\":\"9.2887/9.2109 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_27_king_look_165s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,6.79,4.31,2.53],\"blocked\":\"\",\"km\":[9.2537,9.2267],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":259,\"to\":[9.08,9.27],\"by\":\"9.2537/9.2267 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2234/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_28_king_look_178s.png",
+      "note": "{\"cam\":[-0.28,2.88,4.2,-1.04,4.17,5.81],\"blocked\":\"\",\"km\":[9.2268,9.2456],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":222,\"to\":[9.08,9.27],\"by\":\"9.2268/9.2456 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_29_stands_drive_store_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_30_king_look_195s.png",
+      "note": "{\"cam\":[-0.28,3.25,4.2,0.97,4.16,5.81],\"blocked\":\"\",\"km\":[9.2286,9.2468],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":224,\"to\":[9.08,9.27],\"by\":\"9.2286/9.2469 9.2234/9.2484 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_31_stands_drive_store_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_32_king_look_213s.png",
+      "note": "{\"cam\":[-0.28,2.88,4.2,-2.07,4.04,5.42],\"blocked\":\"\",\"km\":[9.229,9.2599],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":210,\"to\":[9.08,9.27],\"by\":\"9.229/9.2599 9.2234/9.2641 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_33_stands_drive_store_3.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_34_king_look_230s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,-1.26,4.15,5.75],\"blocked\":\"\",\"km\":[9.2292,9.2614],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":208,\"to\":[9.08,9.27],\"by\":\"9.2292/9.2614 9.2234/9.2672 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_35_stands_drive_store_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/king_36_king_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "king_01_king_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "king_02_king_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "king_03_king_fetch_water_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "king_04_king_look_28s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "king_05_king_fetch_water_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "king_06_king_give_water_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "king_07_king_look_41s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "king_08_king_give_water_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "king_09_king_look_53s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "king_10_king_give_air_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "king_11_king_look_65s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_12_king_give_air_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_13_king_keep_off_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_14_king_look_78s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "king_15_king_keep_off_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_16_press_keep_off.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "king_17_king_look_88s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_18_king_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "king_19_king_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "king_20_king_look_112s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "king_21_king_drive_store_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "king_22_king_look_123s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "king_23_king_drive_store_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "king_24_drive_drive_store.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "king_25_king_look_143s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "king_26_king_look_154s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_27_king_look_165s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_28_king_look_178s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_29_stands_drive_store_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_30_king_look_195s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_31_stands_drive_store_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_32_king_look_213s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "king_33_stands_drive_store_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "king_34_king_look_230s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "king_35_stands_drive_store_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "king_36_king_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "king": {
+      "goals": [
+        {
+          "id": "fetch_water",
+          "stage": "the_queen",
+          "first": {
+            "says": "दौड़िए! पानी का घड़ा लाइए · 17 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:10"
+            ],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "दौड़िए! पानी का घड़ा लाइए · 17 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:02"
+            ],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "queen_seen": 62
+          },
+          "wall": 0,
+          "lastD": 16.81071087134564,
+          "s": 8
+        },
+        {
+          "id": "give_water",
+          "stage": "the_queen",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 1",
+            "timers": [
+              "समय0:56"
+            ],
+            "buttons": "वार चुपके कूदें शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "queen_seen": 37
+          },
+          "tries": 4,
+          "four": {
+            "says": "रानी को पानी दीजिए · 14 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय0:50"
+            ],
+            "buttons": "वार चुपके कूदें शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 18
+        },
+        {
+          "id": "give_air",
+          "stage": "she_wakes",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "जल दो: कुंती",
+            "timers": [],
+            "buttons": "चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "रानी का सिर थामे रहिए",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "keep_off",
+          "stage": "no_questions",
+          "first": {
+            "says": "लोग झाँकने आ रहे हैं। रास्ते में खड़ी हो जाइए",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "लोग झाँकने आ रहे हैं। रास्ते में खड़ी हो जाइए",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "एक निकल गया!",
+            "timers": [],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "said": [
+            "एक निकल गया!"
+          ],
+          "pressPic": 1,
+          "s": 14
+        },
+        {
+          "id": "drive_store",
+          "stage": "fetch_rites",
+          "first": {
+            "says": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 236 मी",
+            "hint": "लोग सड़क पार करते हैं। बचकर निकलिए।",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय2:50"
+            ],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "four": {
+            "says": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 236 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय2:40"
+            ],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "left": {
+            "rites_fast": 84,
+            "rites_late": 44
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "round": 4,
+          "s": 125
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "challenge/watch_challenge": {
+          "shown": 0
+        },
+        "the_queen/fetch_water": {
+          "shown": 13.6,
+          "done": 34.5
+        },
+        "the_queen/give_water": {
+          "shown": 11.3
+        },
+        "she_wakes/give_air": {
+          "shown": 6
+        },
+        "no_questions/keep_off": {
+          "shown": 23.1
+        },
+        "the_crown_call/watch_no_king": {
+          "shown": 0
+        },
+        "fetch_rites/drive_store": {
+          "shown": 126.8
+        },
+        "fetch_rites/load_things": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "stage": "fetch_rites",
+        "goal": "drive_store",
+        "says": "सूरज ढलने से पहले बाज़ार पहुँचिए! · 145 मी",
+        "why": "time"
+      },
+      "s": 249
+    }
+  },
+  "passed": false,
+  "seconds": 3653
+}

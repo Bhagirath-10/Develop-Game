@@ -1,0 +1,840 @@
+{
+  "started": "2026-12-31T17:11:16.064Z",
+  "checks": [
+    {
+      "name": "pot: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 202,
+        "lost": 2,
+        "stuck": {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए।",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "pot: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/pot_01_pot_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_02_pot_look_8s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.728/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_03_pot_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_04_pot_look_17s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.58,2.75,-5.36],\"blocked\":\"\",\"km\":[9.7299,9.2687],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":69,\"to\":[9.734,9.2],\"by\":\"9.7299/9.2687 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_05_pot_look_28s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.59,2.78,-5.36],\"blocked\":\"\",\"km\":[9.7334,9.2105],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":10,\"to\":[9.734,9.2],\"by\":\"9.7334/9.2105 9.734/9.2\"}}",
+      "audit": {
+        "cut": [
+          "div.g-toastline \"तेज़ खेल चालू है। इसे सेटिंग्स में बदल स\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_06_pot_look_36s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_07_pot_look_44s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_08_pot_look_52s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_09_pot_look_60s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_10_pot_look_68s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_11_pot_look_76s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.1996],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_12_pot_lost_0.png",
+      "note": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेबाहर",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_13_pot_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_14_pot_look_93s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.728/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_15_pot_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_16_pot_look_105s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.57,2.78,-5.36],\"blocked\":\"\",\"km\":[9.7313,9.2457],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":46,\"to\":[9.734,9.2],\"by\":\"9.7313/9.2457 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_17_pot_look_115s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.47,2.78,-3.36],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_18_pot_look_123s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_19_pot_look_131s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_20_pot_look_139s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_21_pot_look_147s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_22_pot_look_155s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_23_pot_look_164s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.734,9.2002],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_24_pot_lost_1.png",
+      "note": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेछोड़ेंयह भाग छोड़ेंबाहर",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_25_pot_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_26_pot_look_179s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.5,2.71,-4.04],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.728/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_27_pot_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_28_pot_look_190s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.56,2.77,-5.36],\"blocked\":\"\",\"km\":[9.7313,9.2453],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[9.734,9.2],\"by\":\"9.7313/9.2453 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_29_pot_look_199s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.54,2.72,-4.85],\"blocked\":\"\",\"km\":[9.734,9.1997],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pot_30_pot_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "pot_01_pot_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "pot_02_pot_look_8s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "pot_03_pot_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "pot_04_pot_look_17s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pot_05_pot_look_28s.png",
+      "cut": [
+        "div.g-toastline \"तेज़ खेल चालू है। इसे सेटिंग्स में बदल स\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pot_06_pot_look_36s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_07_pot_look_44s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_08_pot_look_52s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_09_pot_look_60s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_10_pot_look_68s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_11_pot_look_76s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "pot_12_pot_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "pot_13_pot_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pot_14_pot_look_93s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_15_pot_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_16_pot_look_105s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_17_pot_look_115s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_18_pot_look_123s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_19_pot_look_131s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_20_pot_look_139s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_21_pot_look_147s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_22_pot_look_155s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_23_pot_look_164s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "pot_24_pot_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "pot_25_pot_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pot_26_pot_look_179s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_27_pot_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_28_pot_look_190s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pot_29_pot_look_199s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pot_30_pot_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "pot": {
+      "goals": [
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:20"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:12"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 0
+          },
+          "wall": 173,
+          "lastD": 0.4150890618819911,
+          "said": [
+            "तेज़ खेल चालू है। इसे सेटिंग्स में बदल सकते हैं।"
+          ],
+          "words": [
+            "मुद्रा"
+          ],
+          "s": 79
+        },
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:19"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:12"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 1
+          },
+          "wall": 214,
+          "lastD": 0.21977787393987863,
+          "words": [
+            "मुद्रा"
+          ],
+          "s": 78
+        },
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:19"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:12"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 50
+          },
+          "wall": 0,
+          "lastD": 0.29028267845702305,
+          "s": 28
+        }
+      ],
+      "fails": [
+        {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "text": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेबाहर",
+          "again": {
+            "stage": "chase_pot",
+            "goal": "get_pot",
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "timers": [
+              "समय1:19"
+            ],
+            "clocks": [
+              [
+                "pot_gone",
+                79
+              ]
+            ],
+            "m": 100,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "text": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेछोड़ेंयह भाग छोड़ेंबाहर",
+          "again": {
+            "stage": "chase_pot",
+            "goal": "get_pot",
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "timers": [
+              "समय1:19"
+            ],
+            "clocks": [
+              [
+                "pot_gone",
+                79
+              ]
+            ],
+            "m": 100,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "chase_pot/get_pot": {
+          "shown": 199.4
+        }
+      },
+      "stuck": {
+        "stage": "chase_pot",
+        "goal": "get_pot",
+        "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए।",
+        "why": "time"
+      },
+      "s": 202
+    }
+  },
+  "passed": false,
+  "seconds": 2506
+}

@@ -1,0 +1,159 @@
+{
+  "started": "2026-12-31T17:01:25.202Z",
+  "checks": [
+    {
+      "name": "phone: page loaded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone: the title first",
+      "ok": true
+    },
+    {
+      "name": "phone: control within 30 s of New game (the fight at the gate starts)",
+      "ok": true,
+      "detail": {
+        "s": 21,
+        "mode": "play"
+      }
+    },
+    {
+      "name": "phone: the spear is in his hands",
+      "ok": true,
+      "detail": "spear"
+    },
+    {
+      "name": "phone: strikes land on the men of the camp (real taps)",
+      "ok": true,
+      "detail": {
+        "landed": 18,
+        "struck": 23
+      }
+    },
+    {
+      "name": "phone: men go down at the gate",
+      "ok": true,
+      "detail": {
+        "why": "held",
+        "t": 45.7,
+        "waves": 3,
+        "downs": 6,
+        "landed": 18,
+        "minHp": 67
+      }
+    },
+    {
+      "name": "phone: the gate holds (the fight ends by itself: every wave down, or the time is up)",
+      "ok": true,
+      "detail": {
+        "why": "held",
+        "t": 45.7,
+        "waves": 3,
+        "downs": 6,
+        "landed": 18,
+        "minHp": 67
+      }
+    },
+    {
+      "name": "phone: the hero cannot die there (prana never under 20%)",
+      "ok": true,
+      "detail": {
+        "minHp": 67,
+        "seen": 69
+      }
+    },
+    {
+      "name": "phone: the music turns to the fight",
+      "ok": true,
+      "detail": {
+        "mood": "combat"
+      }
+    },
+    {
+      "name": "phone: the cold open ends on the question",
+      "ok": true,
+      "detail": "Once he only carried bows. How did he come to this gate?"
+    },
+    {
+      "name": "phone: it is still night at the question, however long the fight was",
+      "ok": true,
+      "detail": {
+        "time": "night",
+        "hour": 8,
+        "fight": 45.7
+      }
+    },
+    {
+      "name": "phone: the RATHAYUGA title card",
+      "ok": true,
+      "detail": "RATHAYUGARise of a MaharathiYour deeds will decide how this story ends."
+    },
+    {
+      "name": "phone: chapter 1 begins; nothing of the cold open is left (its people, the spear, deeds, wanted level, Dharma)",
+      "ok": true,
+      "detail": {
+        "def": "ch01_school_of_arms",
+        "cold": null,
+        "npcs": [
+          "npc_o_armoury_master",
+          "rides_ride4",
+          "npc1",
+          "npc2",
+          "npc3",
+          "npc4",
+          "npc5",
+          "npc6",
+          "npc7",
+          "npc8"
+        ],
+        "weapon": "fists",
+        "dharma": 0,
+        "heat": 0,
+        "deeds": 0
+      }
+    },
+    {
+      "name": "phone: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/opening/phone_01_fight_start.png",
+      "note": "the cold open: the hero holds the gate with a spear, the first man runs out of the fire"
+    },
+    {
+      "file": "out/opening/phone_02_fight_wave2.png",
+      "note": "the second wave: two men; the one-line hint says how to roll away"
+    },
+    {
+      "file": "out/opening/phone_03_question.png",
+      "note": "after the fight: close on the hero, the question"
+    },
+    {
+      "file": "out/opening/phone_04_title_card.png",
+      "note": "the title card after the question"
+    }
+  ],
+  "times": {
+    "phone_new_game_to_control_s": 21,
+    "phone_fight_game_s": 45.7,
+    "phone_fight_wall_s": 435
+  },
+  "fight": {
+    "why": "held",
+    "t": 45.7,
+    "waves": 3,
+    "downs": 6,
+    "landed": 18,
+    "minHp": 67,
+    "struck": 23,
+    "rolled": 2,
+    "minHpSeen": 69,
+    "music": "combat"
+  },
+  "passed": true,
+  "seconds": 693
+}
