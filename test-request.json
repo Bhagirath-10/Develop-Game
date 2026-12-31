@@ -1,0 +1,66 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "da",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=under_earth,ch04.tunnel_plan=under_earth,passed=ch04_prep_digging_tools,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "a"
+   }
+  },
+  {
+   "name": "db",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=by_river,ch04.tunnel_plan=by_river,passed=ch04_prep_hide_the_boat,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "b"
+   }
+  },
+  {
+   "name": "aa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_ashes_of_varanavata:1:",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "OWN": "6"
+   }
+  },
+  {
+   "name": "ma",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop,branches",
+    "MISSIONS": "ch04_ashes_of_varanavata",
+    "BRANCH": "ch04_ashes_of_varanavata"
+   }
+  },
+  {
+   "name": "ce",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "sc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_nishada_king:0:ch04.the_six=asleep",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "6"
+   }
+  }
+ ]
+}
