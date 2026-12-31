@@ -1,0 +1,366 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-31T07:32:16.494Z",
+ "seconds": 210,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_karnas_charge",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The Trap",
+   "stages": 13,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_karnas_charge_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage eager"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_2_mid.jpg",
+     "note": "stage fallen_driver: fighting npc_x_archer_red (hp -2)"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_4_end.jpg",
+     "note": "passed: stage blame - skipping c_blame"
+    }
+   ],
+   "load_s": 24,
+   "stage": "blame",
+   "stages_reached": [
+    "eager",
+    "drive_in",
+    "the_streets",
+    "load_two",
+    "load_three",
+    "the_roofs",
+    "fallen_driver",
+    "quiet_street",
+    "quiet_corner",
+    "the_gate_falls",
+    "chase",
+    "blame"
+   ],
+   "objectives": [],
+   "why": "skipping c_blame",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "ch03_karnas_charge",
+    "passed": true,
+    "medals": [
+     "karna_full",
+     "gate_fast",
+     "roofs_fast",
+     "no_scratch",
+     "outran"
+    ],
+    "outcome": "silent",
+    "seconds": 147
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_plain": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_plain_back": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_palace_front": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets_lower": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_lane_mouth": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_square_east": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_archer_1": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_2": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_3": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_well": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_quiet_corner": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_north_street": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate_arch": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_sarathi": "not built: stand-in body maya",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "s_archer": "not built: stand-in body o_w_horse_trader",
+     "x_archer_old": "not in the roster: stand-in body b_padati_1",
+     "x_archer_young": "not in the roster: stand-in body b_townsman_2",
+     "x_archer_red": "not in the roster: stand-in body shatanika",
+     "model soldier": "no roster id: stand-in body b_farmer",
+     "s_rathin": "not built: stand-in body b_padati_old"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_blame: silent"
+   ],
+   "prereqs": [
+    "start: flag ch03_march_of_the_levy.done = true"
+   ],
+   "sim_s": 152,
+   "teleports": 17,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_archer_1: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_old: not in the roster: stand-in body b_padati_1",
+    "[gap] places loc_kampilya_archer_2: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_young: not in the roster: stand-in body b_townsman_2",
+    "[gap] places loc_kampilya_archer_3: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_red: not in the roster: stand-in body shatanika",
+    "army: fall_back",
+    "[mission ch03_karnas_charge] despawn: nothing called more_1",
+    "[mission ch03_karnas_charge] despawn: nothing called citizens",
+    "[mission ch03_karnas_charge] despawn: nothing called panchala_archers",
+    "[mission ch03_karnas_charge] despawn: nothing called fallen_driver",
+    "[gap] places loc_kampilya_well: not built (tile t_12_03): flat stand-in ground",
+    "army: none",
+    "[gap] places loc_kampilya_quiet_corner: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_north_street: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya_gate_arch: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya: not built (tile t_13_03): flat stand-in ground",
+    "army: fall_back",
+    "[gap] characters model soldier: no roster id: stand-in body b_farmer",
+    "army: withdraw (volleys hero)",
+    "[mission ch03_karnas_charge] despawn: nothing called pursuers",
+    "[gap] characters s_rathin: not built: stand-in body b_padati_old",
+    "[mission ch03_karnas_charge] despawn: nothing called duryodhana",
+    "[mission ch03_karnas_charge] despawn: nothing called karna",
+    "[mission ch03_karnas_charge] despawn: nothing called ashu"
+   ],
+   "seconds": 70
+  },
+  {
+   "id": "ch08_the_nishada_king",
+   "kind": "story",
+   "chapter": 8,
+   "title": "The Nishada King",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch08_the_nishada_king_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage meet_sahadeva"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_2_mid.jpg",
+     "note": "stage loud_way: skipping c_plan"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_4_end.jpg",
+     "note": "passed: stage return_cart - report_sahadeva: talking to npc_sahadeva"
+    }
+   ],
+   "load_s": 26,
+   "stage": "return_cart",
+   "stages_reached": [
+    "meet_sahadeva",
+    "the_crossing",
+    "dusk_raid",
+    "the_ruts",
+    "the_hunters",
+    "loud_way",
+    "robber_chief",
+    "the_contest",
+    "return_cart"
+   ],
+   "objectives": [],
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch08_the_nishada_king",
+    "passed": true,
+    "medals": [
+     "on_the_line",
+     "true_tracker",
+     "five_gourds"
+    ],
+    "outcome": "forest_justice",
+    "seconds": 123
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_charmanvati_ford": "not built (tile t_11_00): flat stand-in ground",
+     "loc_ravine_ruts": "not built (tile t_11_00): flat stand-in ground",
+     "loc_gharial_bank": "not built (tile t_10_00): flat stand-in ground",
+     "loc_robber_fort": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire": "not built (tile t_13_01): flat stand-in ground",
+     "loc_robber_fort_pens": "not built (tile t_13_00): flat stand-in ground",
+     "loc_robber_chief": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire_side": "not built (tile t_13_01): flat stand-in ground"
+    },
+    "characters": {
+     "s_cart_driver": "not built: stand-in body ekachakra_brahmin",
+     "gharial": "not built: stand-in body o_matsya_chamberlain",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "a_nishada": "not built: stand-in body o_dirghabahu",
+     "dog_hunting": "not built: stand-in body b_padati_old",
+     "x_robber_chief": "not in the roster: stand-in body b_gopa_old"
+    },
+    "props": {
+     "ox_cart_column_x6": "no model in the preview: a plain shape",
+     "ford_stake_line": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape",
+     "gourd_targets_x5": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_robber_chief is not offered, nobody is: ch08_the_nishada_king/robber_chief judge_chief"
+   },
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "prereqs": [
+    "start: flag ch08_the_western_march.done = true"
+   ],
+   "sim_s": 128,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] props ox_cart_column_x6: no model in the preview: a plain shape",
+    "[gap] places loc_ravine_ruts: not built (tile t_11_00): flat stand-in ground",
+    "[gap] places loc_gharial_bank: not built (tile t_10_00): flat stand-in ground",
+    "[gap] characters gharial: not built: stand-in body o_matsya_chamberlain",
+    "[gap] props ford_stake_line: no model in the preview: a plain shape",
+    "road of lead_across cut: 121 m, on to loc_ravine_ruts from 150 m",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_robber_fort: not built (tile t_13_00): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_nishada_fire: not built (tile t_13_01): flat stand-in ground",
+    "[gap] characters a_nishada: not built: stand-in body o_dirghabahu",
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "talked to npc14",
+    "[gap] places loc_robber_fort_pens: not built (tile t_13_00): flat stand-in ground",
+    "[gap] places loc_robber_chief: not built (tile t_13_00): flat stand-in ground",
+    "[gap] characters x_robber_chief: not in the roster: stand-in body b_gopa_old",
+    "[gap] places loc_nishada_fire_side: not built (tile t_13_01): flat stand-in ground",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] props gourd_targets_x5: no model in the preview: a plain shape",
+    "arrow: straw piece_4",
+    "arrow: straw piece_5",
+    "arrow: straw piece_3",
+    "arrow: straw piece_4",
+    "arrow: straw piece_5",
+    "talked to npc23"
+   ],
+   "seconds": 79
+  },
+  {
+   "id": "ch12_deed_herds_scout",
+   "kind": "deed",
+   "chapter": 12,
+   "title": "The Herds of Matsya: Scouting",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch12_deed_herds_scout_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage herd_station"
+    },
+    {
+     "file": "shots/ch12_deed_herds_scout_2_mid.jpg",
+     "note": "stage count: ridge: to a hidden spot 50 m out"
+    },
+    {
+     "file": "shots/ch12_deed_herds_scout_4_end.jpg",
+     "note": "passed: stage report - skipping c_plan"
+    }
+   ],
+   "load_s": 20,
+   "stage": "report",
+   "stages_reached": [
+    "herd_station",
+    "trail",
+    "the_camp",
+    "count",
+    "way_home",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_plan",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch12_deed_herds_scout",
+    "passed": true,
+    "medals": [
+     "never_lost",
+     "unheard"
+    ],
+    "outcome": "plain",
+    "seconds": 12
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_matsya_ghosha_1": "not built (tile t_03_01): flat stand-in ground",
+     "loc_raiders_pass": "not built (tile t_00_06): flat stand-in ground",
+     "loc_trigarta_night_camp": "not built (tile t_00_06): flat stand-in ground"
+    },
+    "characters": {
+     "x_gopa_dhenuka": "not in the roster: stand-in body b_archer",
+     "cow": "not built: stand-in body b_malla",
+     "s_samshaptaka": "not built: stand-in body o_dridha",
+     "s_cavalry": "not built: stand-in body town_chowki_veeru",
+     "x_trigarta_rider": "not in the roster: stand-in body b_groom",
+     "x_trigarta_captain": "not in the roster: stand-in body kichaka"
+    },
+    "props": {
+     "trail_sign_x2": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape",
+     "thorn_pen": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_sahadeva is not offered, npc_x_gopa_dhenuka is: ch12_deed_herds_scout/report tantipala"
+   },
+   "choices": [
+    "c_plan: pursuit"
+   ],
+   "prereqs": [
+    "start: flag ch12_the_spies_return.done = true"
+   ],
+   "sim_s": 16,
+   "teleports": 71,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_matsya_ghosha_1: not built (tile t_03_01): flat stand-in ground",
+    "[gap] characters x_gopa_dhenuka: not in the roster: stand-in body b_archer",
+    "[gap] characters cow: not built: stand-in body b_malla",
+    "[gap] places loc_raiders_pass: not built (tile t_00_06): flat stand-in ground",
+    "[gap] props trail_sign_x2: no model in the preview: a plain shape",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_trigarta_night_camp: not built (tile t_00_06): flat stand-in ground",
+    "[gap] characters s_samshaptaka: not built: stand-in body o_dridha",
+    "[gap] characters s_cavalry: not built: stand-in body town_chowki_veeru",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] props thorn_pen: no model in the preview: a plain shape",
+    "[gap] characters x_trigarta_rider: not in the roster: stand-in body b_groom",
+    "[gap] characters x_trigarta_captain: not in the roster: stand-in body kichaka"
+   ],
+   "seconds": 60
+  }
+ ]
+}
