@@ -10,6 +10,9 @@
 // the built tiles' own edges (their ground as built, sampled when a tile loads), so the two meet without a step.
 import { vnoise, fbm, ridged, smooth, lerp, clamp, hash2 } from './noise.js';
 import { DOMAIN, WATER_Y, ROAD_HALF, LAKES } from './spec.js';
+import { makeForms } from './forms.js';
+import { makeSea } from './sea.js';
+import { makeLooks } from './region_look.js';
 
 // per biome: hills (m), how ridged, their size (1/km), trees (0..1), fields (0..1), dunes, gullies, mountains, colour (sRGB)
 const B = {
@@ -40,6 +43,7 @@ const BLEND = 0.13;                     // km: the land meets a built tile's edg
 export class LandFn {
   constructor(spec) {
     this.s = spec; const D = DOMAIN; this.bcache = new Map();
+    this.forms = makeForms(spec); this.sea = makeSea(spec); this.looks = makeLooks(spec);          // (null while their files are empty)
     this.nx = D.x1 - D.x0; this.ny = D.y1 - D.y0;
     this.cells = new Array(this.nx * this.ny);
     for (let i = 0; i < this.cells.length; i++) this.cells[i] = { riv: [], road: [], sett: [], ford: [], spot: [], spit: [] };
@@ -142,6 +146,7 @@ export class LandFn {
       const m = ridged(x * 0.16 + 3.1, y * 0.16, 5, 31) * 0.75 + fbm(x * 0.5, y * 0.5, 3, 32) * 0.25;
       h += o.mtn * env * Math.pow(m, 1.35) * smooth(18, 23.5, yw);
     }
+    if (this.forms) h = this.forms.raise(x, y, h, o);          // the named hills, ridges and gorges (forms.js)
     // dunes: long ridges across the wind (from the south-west)
     if (o.dune > 0) h += o.dune * 6 * Math.pow(1 - Math.abs(vnoise(x * 2.2 + y * 0.9, y * 4.5 - x * 0.6, 41) * 2 - 1), 2);
     // gullies of the ravines: a maze of cuts several metres deep
@@ -230,12 +235,14 @@ export class LandFn {
         }
       }
     }
+    if (this.sea) h = this.sea.lower(x, y, h, o);
     if (c && c.spit.length) for (const it of c.spit) {
       const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy; let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const w = 1 - smooth(0.004, 0.009, Math.hypot(it.ax + dx * t - x, it.ay + dy * t - y));
       if (w > 0 && h < WATER_Y + 0.5) { h = lerp(h, WATER_Y + 0.5, w); o.sand = Math.max(o.sand, w); }
     }
     o.farm = Math.max(o.farm * (1 - o.town) * 0.9, farmNear * 0.95) * (1 - o.road) * (1 - o.sand) * (1 - smooth(25, 60, h)) * (1 - o.street) * (1 - smooth(0.55, 0.95, o.town));
+    if (this.looks) this.looks.tint(x, y, o);
     // the built tiles' own edges
     if (this.tiles.length) h = this.toTiles(x, y, h, o);
     // past the drawn land: down into the haze

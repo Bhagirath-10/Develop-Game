@@ -1060,9 +1060,10 @@ async function partHour() {
   });
 
   await does('river', async () => {          // no. 11
-    check('hour river: the one arrow', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
+    check('hour river: the four arrows', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
     await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {}); const t0 = await E(() => performance.now());          // (30 s to shoot: one picture only, it costs seconds here)
-    const s = await shootOne('river_drawn'); s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
+    const s = await shootOne('river_drawn'); for (let k = 0; k < 3 && (await G()).stage === 'one_arrow'; k++) { await frames(4); if (await E(() => !!window.__preview.game._game.arch)) await shootOne(); }          // (four arrows, two of them must hit)
+    s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
     const flags = await E(() => ['ch01r.hit_croc', 'ch01r.missed_croc'].filter((f) => window.__preview.game._game.flags.get(f))); check('hour river: the arrow is shot by the thumb and the story knows it', flags.length === 1, { s, flags });
     // the two men in the current, each with the thumb on the ring (1.15 m/s, who does not know better) and with it past the ring (1.9): one touch that
     // stays down, a second to turn round when he has the man, all by the game's own clock.  HOUR_SWIMS=3: so many tries of each

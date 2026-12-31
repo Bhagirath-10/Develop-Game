@@ -8,8 +8,9 @@
     "four_heads_missing": {"en": "You let the smith sell four of the arrowheads.", "hi": "आपने लोहार को बाण की चार नोकें बेचने दीं।"}
   },
   "ch01_raising_the_arena": {
-    "the_kings_field": {"en": "You fetched Vidura, and the benches stayed.", "hi": "आपने विदुर को बुलाया, और बेंचें वहीं रहीं।"},
-    "benches_moved": {"en": "You moved the benches for one nishka.", "hi": "आपने एक निष्क लेकर बेंचें हटा दीं।"}
+    "pin_vidura": {"en": "You saved the arena, and Vidura has the pin.", "hi": "आपने रंगभूमि बचाई, और काँटा विदुर के पास है।"},
+    "pin_drona": {"en": "You saved the arena. Drona gave you his knife.", "hi": "आपने रंगभूमि बचाई। द्रोण ने आपको अपना चाकू दिया।"},
+    "pin_kept": {"en": "You saved the arena, and you kept the pin.", "hi": "आपने रंगभूमि बचाई, और काँटा अपने पास रखा।"}
   },
   "ch01_school_of_arms": {
     "honest_boy": {"en": "You would not sell your teacher's words.", "hi": "आपने गुरु की बात बेचने से मना किया।"},
