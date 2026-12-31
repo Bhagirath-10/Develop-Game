@@ -29,6 +29,7 @@ export const ITEM_NAMES = {
   item_dog_leash: { en: 'Hunting-dog leash', hi: 'शिकारी कुत्ते की डोर' },
   item_drivers_dagger: { en: 'Iron dagger', hi: 'लोहे की कटार' },
   item_drivers_goad: { en: 'Goad and whip', hi: 'अंकुश और चाबुक' },
+  item_camel_pin: { en: 'Camel pin of Gandhara', hi: 'गांधार का ऊँट वाला काँटा' },
   item_drona_kamandalu: { en: 'Drona\'s water pot', hi: 'द्रोण का कमंडलु' },
   item_farm_staff: { en: 'Bamboo staff', hi: 'बाँस की लाठी' },
   item_flower_basket: { en: 'Flower basket', hi: 'फूलों की टोकरी' },
