@@ -1,0 +1,72 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ctla",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "ctlb",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market",
+    "WHY": "1"
+   }
+  },
+  {
+   "name": "palace",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "0,1"
+   }
+  },
+  {
+   "name": "road",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "2,3"
+   }
+  },
+  {
+   "name": "arms",
+   "file": "test_arms_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "jackalend",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch10_the_jackal_in_the_fire_house",
+    "THUMB_NAME": "jend",
+    "THUMB_FROM": "fresh_wrap:loc_sabha_hall"
+   }
+  },
+  {
+   "name": "later",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_kirmiras_road_p:0,ch11_shadow_on_the_forest_road_k:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  }
+ ]
+}

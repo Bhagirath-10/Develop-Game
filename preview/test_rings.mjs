@@ -22,9 +22,12 @@ function play(o, who, lost) {
   return true;
 }
 let bad = 0; const quick = { speed: 3.6, late: 0.7, miss: 0 }, slow = { speed: 2.8, late: 1.2, miss: 0.15 };
-for (const [id, key] of [['ch06_picket_at_the_fire', 'sparks'], ['ch05_karna_at_the_bow', 'horses_spook']]) {
+for (const [id, key] of [['ch06_picket_at_the_fire', 'sparks'], ['ch18_end_the_barley_wall', 'sparks'], ['ch05_karna_at_the_bow', 'horses_spook']]) {
   const { s, o } = find(mission(id), key), row = (who) => { let left = 1; return [0, 1, 2].map((k) => { let w = 0; for (let i = 0; i < GAMES; i++) w += play(o, who, k); left *= 1 - w / GAMES; return { won: Math.round(100 * w / GAMES), by: Math.round(100 - 100 * left) }; }); };
   const q = row(quick), z = row(slow), ok = q[0].won >= 75 && z[2].by >= 67; if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${id} ${s.id}: quick player wins the first try ${q[0].won} %; slow player ${z.map((x, i) => `try ${i + 1}: ${x.won} %`).join(', ')}, by the third ${z[2].by} %`);
 }
+// the goal begins while he is still where the last stage ended, then he is set down at its place: the sparks fall there, not where he was (The Barley Wall)
+{ const { o } = find(mission('ch18_end_the_barley_wall'), 'sparks'), hero = new Vector3(190, 0, 0), g = { bus: { on() {} }, hud: { lang: 'en', toast() {} }, root: { add() {} }, c: {}, heroF0: () => hero.clone(), kmToF0: () => new Vector3(), onGround: (p) => p, free: (p) => p, runner: null }, R = new Rings({ g, entities: () => [], ctx: { def: { id: 'x' }, resolveLocation: () => ({ x: 0, y: 0 }), setFlag() {} } });
+  R.make = (kind) => ({ userData: { kind, ring: { material: { color: { setHex() {} } } } }, position: new Vector3(), visible: true }); R.begin(o); hero.set(10, 0, 5); for (let i = 0; i < 60; i++) R.update(dt); const p = R.goal(), ok = !!p && Math.hypot(p.x, p.z) < 14; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} the first spark falls ${p ? Math.round(Math.hypot(p.x, p.z)) : '?'} m from the place of the goal`); }
 console.log(bad ? 'FAILED' : 'PASSED'); process.exit(bad ? 1 : 0);

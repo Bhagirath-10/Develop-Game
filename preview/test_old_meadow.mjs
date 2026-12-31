@@ -16,7 +16,8 @@ for (const id of ['girivraja', 'dwaraka', 'takshashila', 'manipura']) {
   let n = 0, wrong = 0, far = 0, early = 0, still = 0, open = 0; const go = (x, y) => { state.pos.copy(g.onGround(w.toLocal(s.x + x / 1000, s.y + y / 1000))); W.ask(); };
   for (const b of boxes.filter((_, i) => i % 7 === 0)) {
     towns.places.clear(); go(b.x, b.y); const was = state.pos.clone(); if (!inside(was)) continue; n++; W.update(); if (state.pos.distanceTo(was) > 0.1) early++;
-    towns.places.clear(); for (let i = 0; i < 4; i++) towns.update(w.toWorldKm(state.pos)); W.update(); g.sys.dark && (g.sys.dark.t = 1); W.update(); g.sys.dark = null;
+    towns.places.clear(); for (let i = 0; i < 4 || (i < 30 && !towns.places.size && !towns.there(w.toWorldKm(state.pos))); i++) towns.update(w.toWorldKm(state.pos)); W.update();          // (a town comes in in small steps: until it stands)
+    g.sys.dark && (g.sys.dark.t = 1); W.update(); g.sys.dark = null;
     if (inside(state.pos, 0.3)) wrong++; far = Math.max(far, state.pos.distanceTo(was));
   }
   for (let i = 0; i < 400; i++) { const x = ((i * 0.618) % 1 - 0.5) * s.size * 700, y = ((i * 0.414) % 1 - 0.5) * s.size * 700; go(x, y); if (inside(state.pos, 1.2)) continue; open++; const was = state.pos.clone(); for (let i = 0; i < 3; i++) towns.update(w.toWorldKm(state.pos)); W.update(); g.sys.dark && (g.sys.dark.t = 1); W.update(); g.sys.dark = null; if (state.pos.distanceTo(was) > 0.5) still++; }
