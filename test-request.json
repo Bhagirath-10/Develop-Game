@@ -1,0 +1,60 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "virata",
+   "file": "test_far_towns.mjs",
+   "env": {
+    "AT": "viratanagara"
+   }
+  },
+  {
+   "name": "taksha",
+   "file": "test_far_towns.mjs",
+   "env": {
+    "AT": "takshashila"
+   }
+  },
+  {
+   "name": "girivraja",
+   "file": "test_far_towns.mjs",
+   "env": {
+    "AT": "girivraja"
+   }
+  },
+  {
+   "name": "night",
+   "file": "test_far_towns.mjs",
+   "env": {
+    "AT": "viratanagara_street,viratanagara_yard,takshashila_yard,takshashila_steps,dwaraka_harbour",
+    "HOUR": "20.5",
+    "WALK": "0"
+   }
+  },
+  {
+   "name": "crowns",
+   "file": "test_far_towns.mjs",
+   "env": {
+    "AT": "crown",
+    "WALK": "0"
+   }
+  },
+  {
+   "name": "farworld",
+   "file": "test_farworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  }
+ ]
+}

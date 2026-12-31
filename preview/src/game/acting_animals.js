@@ -11,6 +11,7 @@ import { animalView } from '../render/crowd.js';
 import { RQ } from '../render/quality.js';
 import { whiten } from './white_coat.js';
 import { ROW_M } from './set_down.js';
+import { mongoose } from './ending_sets.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), clamp = THREE.MathUtils.clamp;
@@ -21,7 +22,7 @@ const CAP = { big: [6, 3], bird: [10, 6], other: [9, 4] };                     /
 const GAP = { vulture: 1.15, crow: 0.7, jackal: 1.6, chicken: 0.6, dog: 1.4, goat: 1.3, calf: 1.7, chital: 2.0, chital_doe: 2.0 };
 // what it does while it stands: [clip, share of the time]; the first is the usual one
 const REST = { cow: ['graze', 'idle'], bullock: ['graze', 'idle'], calf: ['graze', 'idle'], goat: ['graze', 'idle'], horse: ['idle', 'graze'], donkey: ['idle', 'graze'],
-  chital: ['graze', 'idle'], chital_doe: ['graze', 'idle'], jackal: ['sniff', 'idle'], dog: ['idle', 'sniff'], chicken: ['peck', 'idle'], vulture: ['peck', 'idle'], crow: ['peck', 'idle', 'hop'] };
+  chital: ['graze', 'idle'], chital_doe: ['graze', 'idle'], jackal: ['sniff', 'idle'], mongoose: ['sniff', 'idle'], dog: ['idle', 'sniff'], chicken: ['peck', 'idle'], vulture: ['peck', 'idle'], crow: ['peck', 'idle', 'hop'] };
 const GAITS = ['walk', 'trot', 'run', 'charge'];
 const ONCE = new Set(['trumpet', 'howl', 'takeoff']);
 const FALLEN = /(^|_)dead(_|$)/;          // (a beast the mission brings back as fallen: war_elephant_supratika_dead goes down on its side)
@@ -29,6 +30,15 @@ const SPEED = { walk: 1.2, trot: 2.8, run: 6.5, charge: 5.6, fly: 10, glide: 10,
 
 const loadGlb = (url) => new Promise((ok, fail) => gltfLoader().load(url, ok, undefined, fail));
 const other = new Map();
+// a beast the build has no model of yet: the drawing of the last picture (ending_sets.js), with a breath, a run and a roll in the rice
+const DRAWN = { mongoose: () => {
+  const scene = new THREE.Group(), m = mongoose(); m.name = 'drawn'; m.scale.setScalar(1.45); scene.add(m); const N = THREE.NumberKeyframeTrack, q = (n, s, t, v) => new N(`drawn.${n}[${s}]`, t, v);
+  return { scene, animations: [new THREE.AnimationClip('idle', 2.4, [q('rotation', 'x', [0, 0.6, 1.2, 1.8, 2.4], [0, -0.09, 0, 0.05, 0]), q('rotation', 'y', [0, 0.7, 1.5, 2.4], [0, 0.22, -0.18, 0]), q('position', 'y', [0, 2.4], [0, 0])]),
+    new THREE.AnimationClip('trot', 0.44, [q('position', 'y', [0, 0.11, 0.22, 0.33, 0.44], [0, 0.05, 0, 0.05, 0]), q('rotation', 'x', [0, 0.11, 0.33, 0.44], [0, -0.13, 0.13, 0])]),
+    // (it noses in the grain, and once it rolls, quickly: half the time on its back it looked like a plank)
+    new THREE.AnimationClip('sniff', 9, [q('rotation', 'x', [0, 0.8, 1.3, 2.1, 2.6, 9], [0, 0, 0.16, 0.16, 0, 0]), q('rotation', 'y', [0, 2.8, 3.6, 4.6, 5.4, 9], [0, 0, 0.3, -0.25, 0, 0]),
+      q('rotation', 'z', [0, 6.2, 6.5, 6.8, 7.1, 7.4, 9], [0, 0, 1.6, Math.PI, 4.7, 2 * Math.PI, 2 * Math.PI]), q('position', 'y', [0, 6.2, 6.5, 7.1, 7.4, 9], [0, 0, 0.22, 0.22, 0, 0])])] };
+} };
 async function source(g, id) {
   const A = g.world.animals;
   for (let k = id; k; k = OLD[k]) {
@@ -38,6 +48,7 @@ async function source(g, id) {
     if (!other.has(k)) other.set(k, loadGlb(`${g.c.base}animals/${k}.glb`).then((s) => ({ id: k, g: s, clips: {} })).catch(() => { other.delete(k); return null; }));
     const s = await other.get(k); if (s) return s;
   }
+  if (DRAWN[id]) { if (!other.has(id)) other.set(id, Promise.resolve({ id, g: DRAWN[id](), clips: { trot: { speed: 2.2 } } })); return other.get(id); }
   return null;
 }
 
