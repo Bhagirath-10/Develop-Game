@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "endsold",
+   "file": "test_endings.mjs",
+   "env": {
+    "ENDINGS": "kuru,soldier",
+    "ENDINGS_ONLY": "1"
+   }
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "menus",
+   "file": "test_menus.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "scene,battle"
+   }
+  },
+  {
+   "name": "touch",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}
