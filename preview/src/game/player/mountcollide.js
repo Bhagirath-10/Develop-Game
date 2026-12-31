@@ -33,7 +33,7 @@ function gridOf(e) {
       put(crowns, t.pos[0], t.pos[1], cr, { x: t.pos[0], y: t.pos[1], z: (t.z ?? 0) + h * 0.68, rh: cr, rv: h * 0.28 });
     }
   }
-  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r, { x: s.x, y: s.y, r: s.r, kind: 'solid' });
+  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r + 0.3, s.kind === 'solid' ? s : { x: s.x, y: s.y, r: s.r, kind: 'solid' });          // (0.3: a man beside it over the cell's edge)
   for (const d of P.dressTrees || []) put(crowns, d.x, d.y, d.r, { x: d.x, y: d.y, z: 4 + d.r * 0.5, rh: d.r * 0.9, rv: 2.6 + d.r * 0.25, ground: true });
   for (const l of P.life || []) {
     if (l.type !== 'prop') continue; const r = PROP_R[l.id]; if (!r) continue;

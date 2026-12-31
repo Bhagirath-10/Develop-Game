@@ -5,6 +5,7 @@
 // at most two draws more.  Who is near is chosen a few times a second; the far mesh hides him (aB.y), this one draws him
 // from the far one's own matrix, so all the rules of the ranks (the ring of a goal, the water, the camera) hold for both.
 // Until the horse and the men are in, the far figures stand there as before.
+import { lookAt } from '../render/pictures.js';
 import * as THREE from 'three';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -24,9 +25,9 @@ const ROOM = { most: 440000, gap: 10000, every: 5, means: 10, men: 4 };
 
 // a picture's colours at 128 points a side, read once: (u, v) -> linear colour
 function reader(mat) {
-  const base = mat.color ? mat.color.clone() : new THREE.Color(1, 1, 1), t = mat.map; if (!t || !t.image) return () => base;
+  const base = mat.color ? mat.color.clone() : new THREE.Color(1, 1, 1), t = mat.map, seen = lookAt(t); if (!seen) return () => base;
   try {
-    const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0, n, n); const D = x.getImageData(0, 0, n, n).data, c = new THREE.Color();
+    const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(seen, 0, 0, n, n); const D = x.getImageData(0, 0, n, n).data, c = new THREE.Color();
     const w = (q) => Math.min(n - 1, Math.floor((q - Math.floor(q)) * n));
     return (u, v) => { const i = (w(t.flipY ? 1 - v : v) * n + w(u)) * 4; return c.setRGB(D[i] / 255, D[i + 1] / 255, D[i + 2] / 255, t.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace).multiply(base); };
   } catch { return () => base; }
