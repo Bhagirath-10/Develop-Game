@@ -116,7 +116,7 @@ try {
     const P = window.__preview, log = window.__intro = [];
     const look = () => {
       const g = P.game._game, d = g.runner.dialogue, sub = g.hud.render.sub;
-      if (d.current === 'c_intro' && sub && d.line < d.cur.conv.lines.length) {
+      if (d.current === 'c_bundle' && sub && d.line < d.cur.conv.lines.length) {
         const a = P.audio.state(); let e = log.find((x) => x.line === d.line);
         if (!e) log.push(e = { line: d.line });
         Object.assign(e, { speaker: sub.speaker, text: sub.text, duck: !!a.dialogue, music: !!(a.music && a.music.on) });
@@ -135,18 +135,51 @@ try {
   // The scene runs on while a picture is taken: on a slow GitHub runner (12 s a frame) it was over before the test looked.
   // So what was shown is read from the page's own record, kept in every frame since before E; Enter only while line 1 is up.
   const intro = () => page.evaluate(() => window.__intro);
-  if (await page.evaluate(() => { const d = window.__preview.game._game.runner.dialogue; return d.current === 'c_intro' && d.line === 0; })) await key('Enter');
+  if (await page.evaluate(() => { const d = window.__preview.game._game.runner.dialogue; return d.current === 'c_bundle' && d.line === 0; })) await key('Enter');
   await until('hero line of the intro', async () => (await intro()).some((e) => e.line >= 1));
   const seen = await intro();
   const hero = seen.find((e) => e.line >= 1);
-  check('cutscene: the master speaks first, then the hero, each subtitle with its speaker', seen[0].line === 0 && !!seen[0].text && !!seen[0].speaker && !!hero.text && hero.speaker === 'p_sainik' && seen[0].speaker !== hero.speaker, seen);
+  check('cutscene: the bully speaks first, then the hero, each subtitle with its speaker', seen[0].line === 0 && !!seen[0].text && !!seen[0].speaker && !!hero.text && hero.speaker === 'p_sainik' && seen[0].speaker !== hero.speaker, seen);
   check('sound: the music steps back under the cutscene', seen.every((e) => e.duck && e.music), seen.map((e) => [e.line, e.duck, e.music]));
   await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name (on a slow machine it may be over)');
   await key('KeyH');
   await until('Hindi on', (x) => x.lang === 'hi');
   await shot('m04_cutscene_hi.png', 'the same line in Hindi (H)');
   await key('KeyH');
-  if ((await S()).conversation === 'c_intro') await key('Space');
+  if ((await S()).conversation === 'c_bundle') await key('Space');
+
+  // ---- 2b. the bullies have his bundle: the first fight, fists only (stage the_shove)
+  await step('the fight for the bundle');
+  s = await until('the fight starts', (x) => x.stage === 'the_shove');
+  // fought as the game teaches it (Block, then strike), one hand for the whole fight: in the page, in every frame, the guard
+  // is up; when a man stands open after his blow it goes down and he is struck.  The mouse events are the browser's own
+  // kinds on the 3D view; a round trip from here takes three or four frames on a slow runner, longer than he stays open
+  // (only striking took 100 to 160 rounds, 19 to 48 minutes there).
+  await page.evaluate(() => {
+    const P = window.__preview, g = P.game._game, cv = document.querySelector('canvas#view'), R = window.__scuffle = { strikes: 0, guards: 0, f0: P.frames, frames: 0, t0: performance.now(), s: 0, over: false, last: null };
+    const ev = (t, b, to) => to.dispatchEvent(new MouseEvent(t, { button: b, buttons: t === 'mousedown' ? (b === 2 ? 2 : 1) : 0, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true }));
+    let guard = false, cool = 0, seen = P.frames;
+    const go = () => {
+      const s = P.game.state(); R.frames = P.frames - R.f0; R.s = Math.round((performance.now() - R.t0) / 1000);
+      if (s.stage !== 'the_shove') { if (guard) ev('mouseup', 2, window); R.over = true; return; }
+      requestAnimationFrame(go); if (P.frames === seen || s.conversation) return; seen = P.frames; cool--;
+      const F = P.hero._h.fair, men = F.men.filter((n) => !n.down && !n.gone), open = men.find((n) => n.fair.phase === 'open'), who = open || men.find((n) => n.fair.phase === 'wind') || F.turn;
+      R.last = { hp: Math.round(g.sys.heroHp), men: men.map((n) => [n.localId, Math.round(n.hp), n.fair.phase]) };
+      if (who) P.game.face(who.id);
+      if (!open) { if (!guard) { ev('mousedown', 2, cv); guard = true; R.guards++; } } else if (guard) { ev('mouseup', 2, window); guard = false; } else if (cool <= 0) { ev('mousedown', 0, cv); ev('mouseup', 0, window); R.strikes++; cool = 2; }
+    };
+    requestAnimationFrame(go);
+  });
+  await G('teleport', 'bully', 2.5);
+  for (let f0 = null, n = 0; ; n++) {
+    const x = await S(), f = await page.evaluate(() => window.__scuffle); if (x.passShown || x.stage !== 'the_shove') break;
+    if (f0 === null && !x.conversation) f0 = f.frames;
+    if (f.frames - (f0 ?? f.frames) > 1200 || n > 2400) break;          // five minutes of the game's time
+    if (x.conversation) await key('Enter'); else await frames(4);
+  }
+  report.scuffle = await page.evaluate(() => window.__scuffle); console.log('  the scuffle:', JSON.stringify(report.scuffle));
+  s = await S();
+  check('the scuffle won with fists (both down, nobody killed)', s.passShown || s.stage !== 'the_shove', { stage: s.stage, objective: s.objective });
 
   // ---- 3. carry the bows (and drop them once on purpose)
   s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
@@ -173,22 +206,50 @@ try {
   check('fail reason: lost the bows', /lost the bows/.test(s.fail.reason), s.fail);
   await shot('m06_failed_dropped.png', '"Mission failed" with the reason and Retry');
   await page.click('.g-screen button[data-action="retry"]');
-  s = await until('retry: back at checkpoint intro', (x) => x.mission === 'stage' && x.stage === 'intro' && !x.fail);
-  check('retry from the checkpoint (intro) puts the mission back', s.stage === 'intro');
-  await skipConv('c_intro');
+  s = await until('retry: back at the checkpoint the_shove', (x) => x.mission === 'stage' && x.stage === 'the_shove' && !x.fail);
+  check('retry from the checkpoint (the_shove) puts the mission back', s.stage === 'the_shove');
+  await page.evaluate(() => window.__preview.game.card.enterStage('carry_bows'));          // (the fight was won above)
   s = await until('stage carry_bows again', (x) => x.stage === 'carry_bows');
   check('the bundle is given again after the retry', s.items.item_bow_bundle === 1, s.items);
 
   // ---- 4. deliver
   await step('take the bows to the range');
   await G('teleport', 'loc_school_range', 1.0);
+  s = await until('stage practice', (x) => x.stage === 'practice');
+  check('bows delivered and taken; straight on to the first arrows, no timer', !s.items.item_bow_bundle && !Object.keys(s.timers || {}).some((k) => k !== 'shove_fast'), { items: s.items, timers: s.timers });
+
+  // ---- 8. practice: five arrows at the straw butts
+  { const w = await S(); if (w.conversation && w.conversation !== 'c_kripa_lesson') { await key('Space'); } await skipConv('c_kripa_lesson'); }
+  s = await until('archery round', (x) => x.arch && x.arch.left === 5);
+  check('archery minigame with 5 reed arrows', s.items.item_reed_arrows_5 === 1, s.arch);
+  await G('teleport', 'shooting_line', 0.3);
+  const bow0 = { ...(await A()).counts };
+  for (let i = 1; i <= 5; i++) {
+    await step(`shot ${i}`);
+    await G('aimAt', String(((i - 1) % 3) + 1));
+    await frames(1);
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await until('full draw', (x) => x.arch && x.arch.draw >= 1);
+    if (i === 1) await shot('m13_aim.png', 'aiming over the shoulder at full draw: reticle and the arc of the arrow');
+    await page.mouse.up();
+    s = await until(`arrow ${i} landed`, (x) => !x.arch || (x.arch.left === 5 - i && x.arch.inFlight === 0));
+    if (i === 1) await shot('m14_hit.png', 'the first arrow in the straw butt');
+  }
   s = await until('stage set_target', (x) => x.stage === 'set_target');
-  check('bows delivered and taken', !s.items.item_bow_bundle && s.items.item_wooden_bird === 1, s.items);
+  check('three or more hits: practice passed', (s.counters.hits || 0) >= 3, s.counters);
+  a = await A();
+  const bow = Object.fromEntries(['bow_draw', 'bow_release', 'arrow_whoosh', 'arrow_straw'].map((k) => [k, (a.counts[k] || 0) - (bow0[k] || 0)]));
+  report.audio_bow = bow;
+  check('sound: the bow creaks on each draw, twangs and whooshes on each shot', bow.bow_draw >= 5 && bow.bow_release >= 5 && bow.arrow_whoosh >= 5, bow);
+  check('sound: arrows thunk into the straw butts', bow.arrow_straw >= 3, bow);
+
+  check('the wooden bird is given', s.items.item_wooden_bird === 1, s.items);
   // the walk-and-talk with the armoury master may still be playing on a slow machine: skip it, Drona speaks after it
   { const w = await S(); if (w.conversation && w.conversation !== 'c_secret_order') { await key('Space'); await until(`conversation ${w.conversation} over`, (x) => x.conversation !== w.conversation); } }
   await until('Drona speaks', (x) => x.conversation === 'c_secret_order' && x.subtitle);
   await G('face', 'drona');
-  await until('the mission people loaded', (x) => x.npcs.length >= 7 && x.npcs.every((n) => n.loaded));
+  await until('the mission people loaded', (x) => x.npcs.length >= 6 && x.npcs.every((n) => n.loaded));
   s = await S();
   const built = await page.evaluate(() => window.__preview.game._game.manifest.characters.map((c) => c.id));
   report.people = s.npcs.map((n) => ({ npc: n.npc, want: n.want, char: n.char, standIn: n.standIn }));
@@ -217,15 +278,17 @@ try {
   s = await until('stage the_test', (x) => x.stage === 'the_test');
   check('bird placed without being seen', s.birdPlaced && !s.flags['ch01.seen_placing'], { half_seen: !!s.flags['ch01.half_seen'] });
 
+  await step('back to the range, behind the princes'); await G('teleport', 'loc_school_range', 1.0);
+
   // ---- 6. the test (cutscene): Arjuna shoots the head off the bird
   await step('the test: advance the cutscene line by line to "Shoot."');
   await until('test cutscene', (x) => x.conversation === 'c_the_test' && x.cine);
   // slow motion during the cutscene: a screenshot takes seconds with software WebGL and the lines are short
   await G('slow', 0.02);
-  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 4 || x.conversation !== 'c_the_test') break; await key('Enter'); }
+  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 1 || x.conversation !== 'c_the_test') break; await key('Enter'); }
   await shot('m09a_the_test.png', 'the test: Drona asks Arjuna what he sees');
-  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 8 || x.conversation !== 'c_the_test') break; await key('Enter'); }
-  s = await until('"Shoot."', (x) => x.line >= 8 || x.conversation !== 'c_the_test');
+  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 5 || x.conversation !== 'c_the_test') break; await key('Enter'); }
+  s = await until('"Shoot."', (x) => x.line >= 5 || x.conversation !== 'c_the_test');
   const subVisible = await page.evaluate(() => { const e = document.querySelector('.g-sub'); return !!e && getComputedStyle(e).display !== 'none' && e.textContent.trim().length > 0; });
   check('the "Shoot." line is on screen', subVisible && s.subtitle && s.subtitle.speaker === 'npc_drona', s.subtitle);
   await shot('m09_shoot.png', 'Drona: "Shoot." (the bird on its branch, close)');
@@ -233,88 +296,18 @@ try {
   s = await until('the head of the bird falls', (x) => x.headOff || x.conversation !== 'c_the_test', 120000);
   check("Arjuna's arrow knocks the bird's head off", s.headOff);
   await G('slow', 0.02);
-  if ((await S()).line < 9) await key('Enter');
-  await until('the last line', (x) => x.line >= 9 || x.conversation !== 'c_the_test');
+  if ((await S()).line < 6) await key('Enter');
+  await until('the last line', (x) => x.line >= 6 || x.conversation !== 'c_the_test');
   await shot('m10_head_off.png', "after Drona's \"Shoot.\": the head of the wooden bird has fallen");
   await G('slow', 1);
   await key('Space');
 
-  // ---- 7. straight on to the practice: no arrows to gather, no timer (doc 18 OB3)
-  s = await until('stage practice', (x) => x.stage === 'practice');
-  check('after the test: straight to the practice (no chores, no timer)', s.stage === 'practice' && !Object.keys(s.timers || {}).length && !s.arrowsLeft, { timers: s.timers, arrows: s.arrowsLeft });
-
-  // ---- 8. practice: five arrows at the straw butts
-  await skipConv('c_kripa_lesson');
-  s = await until('archery round', (x) => x.arch && x.arch.left === 5);
-  check('archery minigame with 5 reed arrows', s.items.item_reed_arrows_5 === 1, s.arch);
-  await G('teleport', 'shooting_line', 0.3);
-  const bow0 = { ...(await A()).counts };
-  for (let i = 1; i <= 5; i++) {
-    await step(`shot ${i}`);
-    await G('aimAt', String(((i - 1) % 3) + 1));
-    await frames(1);
-    await page.mouse.move(640, 360);
-    await page.mouse.down();
-    await until('full draw', (x) => x.arch && x.arch.draw >= 1);
-    if (i === 1) await shot('m13_aim.png', 'aiming over the shoulder at full draw: reticle and the arc of the arrow');
-    await page.mouse.up();
-    s = await until(`arrow ${i} landed`, (x) => !x.arch || (x.arch.left === 5 - i && x.arch.inFlight === 0));
-    if (i === 1) await shot('m14_hit.png', 'the first arrow in the straw butt');
-  }
-  s = await until('stage report', (x) => x.stage === 'report');
-  check('three or more hits: practice passed', (s.counters.hits || 0) >= 3, s.counters);
-  a = await A();
-  const bow = Object.fromEntries(['bow_draw', 'bow_release', 'arrow_whoosh', 'arrow_straw'].map((k) => [k, (a.counts[k] || 0) - (bow0[k] || 0)]));
-  report.audio_bow = bow;
-  check('sound: the bow creaks on each draw, twangs and whooshes on each shot', bow.bow_draw >= 5 && bow.bow_release >= 5 && bow.arrow_whoosh >= 5, bow);
-  check('sound: arrows thunk into the straw butts', bow.arrow_straw >= 3, bow);
-
-  // ---- 9. report and the retainer's question
-  await step('report to the armoury master (he stayed at the range)');
-  const mst = (await S()).npcs.find((n) => n.npc === 'npc_o_armoury_master');
-  check('the master stands at the range (near the hero on the shooting line), not back at the armoury', mst && mst.dist < 40, mst);
-  await G('teleport', 'npc_o_armoury_master', 1.2); await G('face', 'npc_o_armoury_master');
-  await key('KeyE');
-  await until('talked to the master', (x) => x.objective !== 'Talk to the armoury master');
+  // ---- 9. the retainer's question
   await step('the retainer');
   await G('teleport', 'gossip', 1.2); await G('face', 'gossip');
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
   await shot('m15_choice.png', "the retainer's question and the two answers");
   await page.click('.g-choice[data-choice="refuse"]');
-  // ---- 10. the retainer does not take no: a scuffle with him and a friend, fists only (stage the_shove)
-  await step('the scuffle: the retainer and his friend');
-  s = await until('the scuffle starts', (x) => x.stage === 'the_shove' || x.passShown);
-  check('refusing the gossip starts the scuffle (the_shove)', s.stage === 'the_shove', { stage: s.stage });
-  // fought as the game teaches it (Block, then strike), one hand for the whole fight: in the page, in every frame, the guard
-  // is up; when a man stands open after his blow it goes down and he is struck.  The mouse events are the browser's own
-  // kinds on the 3D view; a round trip from here takes three or four frames on a slow runner, longer than he stays open
-  // (only striking took 100 to 160 rounds, 19 to 48 minutes there).
-  await page.evaluate(() => {
-    const P = window.__preview, g = P.game._game, cv = document.querySelector('canvas#view'), R = window.__scuffle = { strikes: 0, guards: 0, f0: P.frames, frames: 0, t0: performance.now(), s: 0, over: false, last: null };
-    const ev = (t, b, to) => to.dispatchEvent(new MouseEvent(t, { button: b, buttons: t === 'mousedown' ? (b === 2 ? 2 : 1) : 0, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true }));
-    let guard = false, cool = 0, seen = P.frames;
-    const go = () => {
-      const s = P.game.state(); R.frames = P.frames - R.f0; R.s = Math.round((performance.now() - R.t0) / 1000);
-      if (s.stage !== 'the_shove') { if (guard) ev('mouseup', 2, window); R.over = true; return; }
-      requestAnimationFrame(go); if (P.frames === seen || s.conversation) return; seen = P.frames; cool--;
-      const F = P.hero._h.fair, men = F.men.filter((n) => !n.down && !n.gone), open = men.find((n) => n.fair.phase === 'open'), who = open || men.find((n) => n.fair.phase === 'wind') || F.turn;
-      R.last = { hp: Math.round(g.sys.heroHp), men: men.map((n) => [n.localId, Math.round(n.hp), n.fair.phase]) };
-      if (who) P.game.face(who.id);
-      if (!open) { if (!guard) { ev('mousedown', 2, cv); guard = true; R.guards++; } } else if (guard) { ev('mouseup', 2, window); guard = false; } else if (cool <= 0) { ev('mousedown', 0, cv); ev('mouseup', 0, window); R.strikes++; cool = 2; }
-    };
-    requestAnimationFrame(go);
-  });
-  await G('teleport', 'gossip', 2.5);
-  for (let f0 = null, n = 0; ; n++) {
-    const x = await S(), f = await page.evaluate(() => window.__scuffle); if (x.passShown || x.stage !== 'the_shove') break;
-    if (f0 === null && !x.conversation) f0 = f.frames;
-    if (f.frames - (f0 ?? f.frames) > 1200 || n > 2400) break;          // five minutes of the game's time
-    if (x.conversation) await key('Enter'); else await frames(4);
-  }
-  report.scuffle = await page.evaluate(() => window.__scuffle); console.log('  the scuffle:', JSON.stringify(report.scuffle));
-  s = await S();
-  check('the scuffle won with fists (both down, nobody killed)', s.passShown || s.stage !== 'the_shove', { stage: s.stage, objective: s.objective });
-  for (let i = 0; i < 6; i++) { const x = await S(); if (x.passShown) break; if (x.conversation) await key('Enter'); else await frames(1); }
   s = await until('mission passed screen', (x) => x.passShown);
   await shot('m16_passed.png', '"Mission passed": medals and rewards');
   const r = s.lastResult;

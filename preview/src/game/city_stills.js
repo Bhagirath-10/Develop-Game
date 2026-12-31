@@ -11,6 +11,7 @@
 // Nothing is made while they live: the triangles of those in the picture are written into one list when that set changes.
 import * as THREE from 'three';
 import { applyPose, turnAbout } from './player/body.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ACTS } from './acting_acts.js';
 import { unpose } from '../render/crowd.js';
 import { runDress, wornOf, isBeard } from './city_look.js';
@@ -31,7 +32,24 @@ const POINT1 = { armR: A([0.2, -0.4, 0.9], [0.02, -0.22, 1]), spine: [-0.1, 0.16
 const LEAN1 = { armR: A([0.15, -0.72, 0.68], [0.02, -0.55, 0.85]), armL: A([-0.2, -0.95, 0.25], [0.12, -0.9, 0.42]), spine: [0, 0.62, 0] }, LEAN2 = { armR: A([0.22, -0.62, 0.75], [0.1, -0.3, 0.95]), armL: LEAN1.armL, spine: [0.08, 0.56, 0] };
 const HIPS = ACTS.proud.pose, FOLD = ACTS.attend.pose, CHIN = ACTS.think.pose, RUN = ACTS.flee.pose;
 const DUCK = { ...both(A([0.42, 0.35, 0.85], [-0.1, 0.95, 0.1])) };
+// what the people of the squares do (land/town_life.js): clay on the wheel, a hammer over the anvil, two hands that pull a cord by turns (churn, bellows, drum), folded hands,
+// a guard with his spear, a hoe, two who hold each other, the rope of a well, a child that jumps, a pot on the head, a sack on the shoulder
+const CLAY1 = both(A([0.3, -0.75, 0.6], [-0.3, -0.3, 0.9])), CLAY2 = both(A([0.34, -0.7, 0.62], [-0.25, -0.16, 0.95])), PULL1 = { armR: A([0.2, -0.4, 0.9], [-0.05, 0, 1]), armL: mir(A([0.35, -0.9, -0.1], [-0.1, 0.15, 1])) }, PULL2 = { armR: A([0.35, -0.9, -0.1], [-0.1, 0.15, 1]), armL: mir(A([0.2, -0.4, 0.9], [-0.05, 0, 1])) };
+const STRIKE1 = { armR: A([0.35, 0.05, 0.93], [0.05, 0.95, -0.05]), armL: A([-0.25, -0.75, 0.6], [0.15, -0.5, 0.85]) }, STRIKE2 = { armR: A([0.2, -0.45, 0.88], [-0.15, -0.3, 0.95]), armL: STRIKE1.armL }, NAM = ACTS.namaste.pose, HOLD = ACTS.wrestle.pose.keys, SPEAR = { armR: A([0.32, -0.85, 0.3], [0.1, 0.3, 0.95]) };
+const HOE1 = { armR: A([0.2, -0.2, 0.95], [-0.2, 0.6, 0.75]), armL: mir(A([0.2, -0.65, 0.72], [-0.3, 0.1, 0.95])) }, HOE2 = { armR: A([0.2, -0.65, 0.75], [-0.25, -0.25, 0.94]), armL: mir(A([0.2, -0.85, 0.45], [-0.3, -0.45, 0.84])) }, ROPE1 = { armR: A([0.15, 0.15, 0.97], [-0.15, 0.6, 0.8]), armL: mir(A([0.15, -0.45, 0.88], [-0.2, 0.1, 0.97])) }, ROPE2 = { armR: A([0.2, -0.6, 0.77], [-0.2, -0.1, 0.97]), armL: mir(A([0.15, 0.1, 0.97], [-0.15, 0.5, 0.85])) };
+const LOADED = { armR: A([0.6, 0.62, 0.35], [-0.42, 0.88, 0.05]) }, JOY1 = both(A([0.5, 0.45, 0.45], [0.3, 0.9, 0.3])), JOY2 = both(A([0.45, 0.85, 0.2], [0.25, 1, 0]));
 export const POSES = {
+  sw0: { c: 'sit', at: 0, p: { ...CLAY1, spine: [0.04, 0.42, 0] } }, sw1: { c: 'sit', at: 0.1, p: { ...CLAY2, spine: [-0.04, 0.36, 0] } },
+  sh0: { c: 'sit', at: 0, p: { ...STRIKE1, spine: [0.1, 0.1, 0] }, hammer: 1 }, sh1: { c: 'sit', at: 0.05, p: { ...STRIKE2, spine: [-0.06, 0.4, 0] }, hammer: 1 },
+  sg0: { c: 'sit', at: 0, p: { ...PULL1, spine: [0.14, 0.2, 0] } }, sg1: { c: 'sit', at: 0.05, p: { ...PULL2, spine: [-0.14, 0.2, 0] } },
+  sn0: { c: 'sit', at: 0, p: { ...NAM, spine: [0, 0.12, 0] } }, sn1: { c: 'sit', at: 0.3, p: { ...NAM, spine: [0, 0.75, 0] } },
+  tn0: { c: 'idle', at: 0, p: { ...NAM, spine: [0, 0.06, 0] } }, tn1: { c: 'idle', at: 0.3, p: { ...NAM, spine: [0, 0.4, 0] } },
+  tg0: { c: 'idle', at: 0, p: { ...SPEAR, spine: [0, -0.05, 0] }, pole: 1, tip: 1 }, tg1: { c: 'idle', at: 0.5, p: { ...SPEAR, spine: [0.05, -0.02, 0.02] }, pole: 1, tip: 1 },
+  tb0: { c: 'idle', at: 0, p: { ...HOE1, spine: [0.06, 0.22, 0] }, hoe: 1 }, tb1: { c: 'idle', at: 0.1, p: { ...HOE2, spine: [-0.06, 0.62, 0] }, hoe: 1 },
+  tm0: { c: 'idle', at: 0, p: { ...HOLD[0][1], spine: [0.16, 0.5, 0.06] }, drop: 0.08 }, tm1: { c: 'idle', at: 0.1, p: { ...HOLD[1][1], spine: [-0.16, 0.5, -0.06] }, drop: 0.08 },
+  tu0: { c: 'idle', at: 0, p: { ...ROPE1, spine: [0.08, 0.16, 0] } }, tu1: { c: 'idle', at: 0.1, p: { ...ROPE2, spine: [-0.08, 0.34, 0] } },
+  tj0: { c: 'idle', at: 0, p: { ...JOY1, spine: [0, 0.05, 0] } }, tj1: { c: 'idle', at: 0.2, p: { ...JOY2, spine: [0, -0.08, 0] }, drop: -0.16 },
+  tv0: { c: 'idle', at: 0, p: LOADED, pot: 1, sack: 1 }, tv1: { c: 'idle', at: 0.5, p: { ...LOADED, spine: [0.03, -0.02, 0] }, pot: 1, sack: 1 },
   s0: { c: 'sit', at: 0, p: {}, fan: 1 }, s1: { c: 'sit', at: 0.5, p: { spine: [0.03, 0.04, 0] }, fan: 1 },
   sf0: { c: 'sit', at: 0, p: { armR: FAN1, spine: [0.05, 0, 0] }, fan: 1 }, sf1: { c: 'sit', at: 0.1, p: { armR: FAN2, spine: [-0.05, 0, 0] }, fan: 1 },
   so0: { c: 'sit', at: 0, p: { ...OFFER1, spine: [0, 0.1, 0] }, ware: 1, cloth: 1 }, so1: { c: 'sit', at: 0.3, p: { ...OFFER2, spine: [0, 0.16, 0] }, ware: 1, cloth: 1 },
@@ -51,6 +69,7 @@ export const POSES = {
 };
 export const WALK = 6, RUNS = 6;
 for (let i = 0; i < WALK; i++) POSES['w' + i] = { c: 'walk', at: i / WALK, p: {} };
+for (let i = 0; i < WALK; i++) POSES['v' + i] = { c: 'walk', at: i / WALK, p: LOADED, pot: 1, sack: 1 };
 for (let i = 0; i < RUNS; i++) POSES['r' + i] = { c: 'run', at: i / RUNS, p: RUN };
 export const KEYS = Object.keys(POSES), KEY = Object.fromEntries(KEYS.map((k, i) => [k, i]));
 const CLIP = { sit: 'sit_cross', idle: 'idle', walk: 'walk', run: 'run' };
@@ -88,7 +107,13 @@ export function toolGeo(id) {
     g = new THREE.PlaneGeometry(1, 0.72, 6, 4); const p = g.attributes.position;       // (its upper edge between the hands, hanging)
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - 0.36, d = -y / 0.72; p.setXYZ(i, x * (1 - 0.1 * d), y - 0.07 * (1 - 4 * x * x) * (1 - d * 0.5), 0.03 * Math.sin(x * 13 + 1) * (0.4 + d) - 0.05 * d); }
     g.computeVertexNormals();
-  } else g = new THREE.LatheGeometry([[0.0, 0], [0.07, 0.01], [0.105, 0.07], [0.095, 0.125], [0.05, 0.155], [0.062, 0.18]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
+  } else if (id === 'pole') g = new THREE.CylinderGeometry(0.014, 0.016, 1.95, 4, 1, true).translate(0, 0.02, 0);          // (a guard's spear, a herdsman's staff: 0 at the hand)
+  else if (id === 'tip') g = new THREE.CylinderGeometry(0, 0.045, 0.26, 4, 1, true).scale(1, 1, 0.35).translate(0, 1.12, 0);
+  else if (id === 'hammer') g = mergeGeometries([new THREE.CylinderGeometry(0.015, 0.015, 0.34, 4, 1, true).translate(0, 0.12, 0), new THREE.CylinderGeometry(0.045, 0.045, 0.17, 5, 1).rotateX(Math.PI / 2).translate(0, 0.3, 0)]);
+  else if (id === 'hoe') g = mergeGeometries([new THREE.CylinderGeometry(0.014, 0.016, 1.35, 4, 1, true).translate(0, -0.35, 0), new THREE.CylinderGeometry(0.02, 0.1, 0.2, 4, 1, true).scale(1, 1, 0.25).rotateX(-1.1).translate(0, -1.03, 0.1)]);
+  else if (id === 'pot') g = new THREE.LatheGeometry([[0.05, 0], [0.155, 0.09], [0.15, 0.19], [0.06, 0.27], [0.09, 0.32]].map(([x, y]) => new THREE.Vector2(x, y)), 7);
+  else if (id === 'sack') g = new THREE.SphereGeometry(0.19, 6, 4).scale(1.5, 0.72, 0.9);
+  else g = new THREE.LatheGeometry([[0.0, 0], [0.07, 0.01], [0.105, 0.07], [0.095, 0.125], [0.05, 0.155], [0.062, 0.18]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
   g.deleteAttribute('uv'); return (TOOLG[id] = g);
 }
 const _r = V(), _l = V(), _f = V(), _x = V(), _y = V(), _z = V(), _q = V();
@@ -99,11 +124,16 @@ export function toolAt(id, rig, obj, use, out) {
   at(HR, _r); at(HL, _l); const k = Math.max(1e-3, use);
   if (id === 'fan') { at(rig.bones['DEF-forearm.R'], _f); _y.copy(_r).sub(_f).normalize(); _q.copy(_r).addScaledVector(_y, 0.09); _y.multiplyScalar(0.75).add(_f.set(0.1, 0.65, 0)).normalize(); _z.set(-0.35, 0, 1).addScaledVector(_y, -_y.z + 0.35 * _y.x).normalize(); _x.crossVectors(_y, _z); return out.makeBasis(_x, _y, _z).scale(_f.setScalar(k)).setPosition(_q); }
   if (id === 'cloth') { _x.copy(_l).sub(_r); const w = Math.max(0.05, _x.length()); _x.y *= 0.5; _x.normalize(); _y.set(0, 1, 0).addScaledVector(_x, -_x.y).normalize(); _z.crossVectors(_x, _y); _q.copy(_r).add(_l).multiplyScalar(0.5); _q.y += 0.05; _q.z += 0.06; return out.makeBasis(_x, _y, _z).scale(_f.set(w * 1.08 * k, k, k)).setPosition(_q); }
+  if (id === 'pole' || id === 'tip') return out.makeScale(k, k, k).setPosition(_q.set(_r.x, Math.max(_r.y + 0.02, 0.98), _r.z + 0.03));
+  if (id === 'hammer') { at(rig.bones['DEF-forearm.R'], _f); _z.copy(_r).sub(_f).normalize(); _x.set(1, 0, 0); _y.crossVectors(_z, _x).normalize(); _x.crossVectors(_y, _z); return out.makeBasis(_x, _y, _z).scale(_f.setScalar(k)).setPosition(_q.copy(_r).addScaledVector(_z, 0.06)); }
+  if (id === 'hoe') { _y.copy(_r).sub(_l).normalize(); if (_y.y < 0.2) _y.set(0, 0.6, -0.8); _x.set(1, 0, 0).addScaledVector(_y, -_y.x).normalize(); _z.crossVectors(_x, _y); return out.makeBasis(_x, _y, _z).scale(_f.setScalar(k)).setPosition(_q.copy(_r)); }
+  if (id === 'pot') { at(rig.bones['DEF-spine.006'] || rig.bones['DEF-spine.005'], _q); _q.y += 0.17 * ((rig.height || 1.7) / 1.7); return out.makeScale(k, k, k).setPosition(_q); }
+  if (id === 'sack') { at(rig.bones['DEF-spine.005'] || rig.bones['DEF-spine.006'], _q); _q.x += (_r.x > 0 ? 0.2 : -0.2); _q.y += 0.08; _q.z -= 0.03; return out.makeRotationY(_r.x > 0 ? 1.35 : -1.35).scale(_f.setScalar(k)).setPosition(_q); }
   _q.copy(_r).add(_l).multiplyScalar(0.5); _q.y += 0.0; _q.z += 0.09; return out.makeScale(k, k, k).setPosition(_q);
 }
-export const TOOLS = ['fan', 'cloth', 'ware'];
+export const TOOLS = ['fan', 'cloth', 'ware', 'pole', 'tip', 'hammer', 'hoe', 'pot', 'sack'];
 
-export const BONES = 38, CORNERS = 1200;
+export const BONES = 44, CORNERS = 1390;
 // DEEP, NECK: the bones that turn with the head, wholly and by half (an ear at the name's beginning only: "forearm" has one too, and the forearms swung with the head)
 const PARTS = 16, DEEP = /spine\.?00[56]|head|face|jaw|(^|-)ear|eye/i, NECK = /spine\.?004|neck/i, boneName = (b) => (b.userData && b.userData.name) || b.name;
 // a body: { nv, P, N, SI, SW: its corners, lists: [Uint16Array x 4], run: which part each corner is of, parts, nb, M: the bones' twelve numbers for each pose }
