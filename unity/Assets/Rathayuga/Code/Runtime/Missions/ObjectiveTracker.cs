@@ -12,6 +12,8 @@ namespace Rathayuga.Missions
         Failed,
         /// <summary>params.after names another objective of the stage that is not done yet.</summary>
         Waiting,
+        /// <summary>One of two ways (params.way) that is closed for good: he was seen, and the other way goes on.</summary>
+        Left,
     }
 
     /// <summary>
@@ -44,11 +46,11 @@ namespace Rathayuga.Missions
             Def = def;
             Ctx = ctx;
             string after = def.P("after");
-            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.DoneObjectives.Contains(after)) State = ObjectiveState.Waiting;
+            if (after != null && !ctx.DoneObjectives.Contains(def.Id) && !ctx.IsOver(after)) State = ObjectiveState.Waiting;
         }
 
         /// <summary>The objective this one waited for is done: it may begin.</summary>
-        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.DoneObjectives.Contains(Def.P("after"));
+        internal bool MayBegin => State == ObjectiveState.Waiting && Ctx.IsOver(Def.P("after"));
 
         internal void Begin(ObjectiveDef def, MissionCtx ctx)
         {
@@ -159,6 +161,22 @@ namespace Rathayuga.Missions
         {
             if (State == ObjectiveState.Active) State = ObjectiveState.Failed;
         }
+
+        /// <summary>This way of two is closed (params.way): it is not lost, the other one is what counts now.</summary>
+        protected void Leave()
+        {
+            if (State == ObjectiveState.Active) State = ObjectiveState.Left;
+        }
+
+        /// <summary>Another way (params.way) of a stage that is over with any one of its objectives is still open.</summary>
+        internal bool OtherWayOpen => OtherWay != null;
+
+        /// <summary>That other way is a fight.</summary>
+        internal bool OtherWayIsAFight => OtherWay?.Def.Type == "defeat";
+
+        /// <summary>Set by the tracker: finds the other way that is still open, or null.</summary>
+        internal Func<Objective, Objective> FindOtherWay;
+        private Objective OtherWay => FindOtherWay?.Invoke(this);
 
         private void CheckDone()
         {
@@ -354,6 +372,7 @@ namespace Rathayuga.Missions
                     ctx.Info("unknown objective type " + def.Type);
                     continue;
                 }
+                o.FindOtherWay = OtherWayOf;
                 _active.Add(o);
                 defs.Add(def);
             }
@@ -394,12 +413,24 @@ namespace Rathayuga.Missions
             }
         }
 
-        /// <summary>The first non-optional objective that failed, or null.</summary>
+        // two objectives with params.way: the one that is not this one and is still open (or, for a lost one, done already)
+        private Objective OtherWayOf(Objective o) => OtherWay(o, false);
+
+        private Objective OtherWay(Objective o, bool orDone)
+        {
+            if (_stage == null || _stage.CompleteWhen != "any" || o.Def.P("way") == null) return null;
+            foreach (Objective x in _active)
+                if (x != o && (x.State == ObjectiveState.Active || (orDone && x.IsDone)) && !x.Def.Optional && x.Def.P("way") != null && x.Def.P("way") != o.Def.P("way")) return x;
+            return null;
+        }
+
+        /// <summary>The first non-optional objective that failed, or null. One of two ways (params.way) that is lost
+        /// does not count while the other one is open or done.</summary>
         public Objective FirstFailed
         {
             get
             {
-                foreach (Objective o in _active) if (!o.Def.Optional && o.IsFailed) return o;
+                foreach (Objective o in _active) if (!o.Def.Optional && o.IsFailed && OtherWay(o, true) == null) return o;
                 return null;
             }
         }
@@ -417,7 +448,7 @@ namespace Rathayuga.Missions
             }
         }
 
-        // The HUD line shows the first open objective (non-optional first); blips mark the open ones.
+        // The HUD line shows the first open objective (non-optional first), or both of two ways; blips mark the open ones.
         private void UpdateHud()
         {
             if (_ctx == null) return;
@@ -428,6 +459,8 @@ namespace Rathayuga.Missions
                 if (show == null || (show.Def.Optional && !o.Def.Optional)) show = o;
             }
             string text = show != null ? _ctx.Text(show.Def.Hud) : null;
+            Objective or = show != null && show.OtherWayOpen ? OtherWayOf(show) : null;
+            if (or != null) text += " / " + _ctx.Text(or.Def.Hud);
             if (text != _hudText)
             {
                 _hudText = text;

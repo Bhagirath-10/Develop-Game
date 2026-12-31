@@ -1,14 +1,16 @@
-// The pause map (doc 11 C7): a painted relief of the heartland seen from above (biome colours, rivers, roads; no
-// writing on the land), the built tiles' own map pictures over it, land the story has not opened yet hatched, the
-// player's arrow, the mission's blips and the places of the built tiles.  Zoom and pan with the mouse wheel and drag,
-// the keys (arrows / WASD, + and -, C to centre), touch (drag, pinch) or a gamepad; a click or tap sets a way mark
-// (shown on the mini-map too), a click on it takes it away.
-import { BLIP_KINDS, drawBlip, drawRumourArea } from './radar_kinds.js';
-import { gpsRoute, heatCircle, gpsPlanNow, gpsRouteOk } from './radar.js';
+// The pause map (doc 11 C7; docs/design/27-better-map.md, 9.2 and 9.3): the painted land (mapland.js) over the whole screen, and on it the signs: the
+// hero, the goal, his mark and the next story, always free and on top; all other signs, grouped where they would lie on each other (map_signs.js); names
+// of towns, streets and houses (map_places.js); the gold way; a card for what he tapped.  Zoom and pan with the mouse wheel and drag, the keys (arrows /
+// WASD, + and -, C to centre), touch (drag, pinch) or a gamepad.  A tap on the open ground sets a mark (shown on the round map too).
+import { kindLabel, drawRumourArea, BLIP_KINDS } from './radar_kinds.js';
+import { gpsRoute, heatCircle, gpsPlanNow, gpsRouteOk, gpsBusy } from './radar.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
-import { tileMaps } from './mappaint.js';
-import { mapLand } from './mapland.js';
-import { lw, PLACE_HI } from '../land/words.js';
+import { mapLand, realmAt, LAND_S, TOWN_S } from './mapland.js';
+import { access } from './access.js';
+import { drawMapSign, signCanvas, groupSigns, dress, showOf, TONE } from './map_signs.js';
+import { NEAR, STREETS, QUARTERS, gatesOf } from './map_places.js';
+import { mw, farText } from './map_words.js';
+import { lw } from '../land/words.js';
 const BIOME = {
   riverine_farmland: '#9c9a62', city: '#a98d6b', dry_deciduous_forest: '#6f7840', sal_forest: '#506a3a', dry_grassland: '#b4a46a',
   siwalik_foothills: '#8b7c5e', terai_grassland: '#8f9f62', ravines: '#9d7b56', aravalli_scrub: '#a8885d', battlefield_plain: '#b49d6c',
@@ -16,69 +18,30 @@ const BIOME = {
 };
 const BASE_PX = 64;            // px per km of the painted base picture (16 km -> 1024 px)
 const MIN_S = 34, MAX_S = 6000; // px per km on screen: the whole heartland ... about 200 m
-const MIN_S_LAND = 2.2;          // with the land (src/land): out to the whole of Bharata
 
-// little icons of the blips (also used by the legend), drawn centred at 0,0
+// the hero's arrow, the mark, and a market's balance (economy.js), drawn centred at 0,0
 export function drawIcon(ctx, kind, s = 1, extra = {}) {
   ctx.save(); ctx.scale(s, s); ctx.lineJoin = 'round';
   const dark = '#1b140d';
   if (kind === 'you') {
-    ctx.rotate(extra.rot || 0);
-    ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4.5); ctx.lineTo(-8, 9); ctx.closePath(); ctx.stroke(); ctx.fill();
-  } else if (kind === 'giver') {
-    // in the colour and the shape of the hero whose mission it is (heroes.js): gold square, green circle, blue diamond
-    const own = extra.color && extra.color[0] === '#';
-    ctx.fillStyle = own ? extra.color : '#e3a72f'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.beginPath();
-    if (extra.shape === 'circle') ctx.arc(0, 0, 11, 0, Math.PI * 2); else if (extra.shape === 'diamond') { ctx.moveTo(0, -13.5); ctx.lineTo(13.5, 0); ctx.lineTo(0, 13.5); ctx.lineTo(-13.5, 0); ctx.closePath(); } else ctx.rect(-10, -10, 20, 20);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = extra.color === '#ffffff' ? dark : '#fff8e6'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || 'A', 0, 1);
-  } else if (kind === 'side') {
-    // side work (doc 02 B4): a blue square with the giver's letter
-    ctx.fillStyle = '#4f8fe0'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.fillRect(-8.5, -8.5, 17, 17); ctx.strokeRect(-8.5, -8.5, 17, 17);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || '?', 0, 1);
-  } else if (kind === 'event' || kind === 'event_red') {
-    // a chance meeting: blue = someone needs help, red = someone to stop (doc 02 B4.2)
-    ctx.fillStyle = kind === 'event_red' ? '#e04a2f' : '#4fa3ff'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 1);
-  } else if (kind === 'objective') {
-    ctx.fillStyle = '#ffd640'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.rotate(Math.PI / 4); ctx.fillRect(-7, -7, 14, 14); ctx.strokeRect(-7, -7, 14, 14);
-  } else if (kind === 'person') {
-    ctx.fillStyle = '#4fa3ff'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+    ctx.rotate(extra.rot || 0); const P = () => { ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4.5); ctx.lineTo(-8, 9); ctx.closePath(); };
+    P(); ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = dark; ctx.lineWidth = 2.6; ctx.stroke(); ctx.fillStyle = '#ffd36e'; ctx.fill();
   } else if (kind === 'waypoint') {
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(0, 10); ctx.bezierCurveTo(-3, 3, -8, -1, -8, -5); ctx.arc(0, -5, 8, Math.PI, 0); ctx.bezierCurveTo(8, -1, 3, 3, 0, 10); ctx.closePath(); ctx.stroke(); ctx.fill();
-    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, -5, 3, 0, Math.PI * 2); ctx.fill();
-  } else if (BLIP_KINDS[kind] && !PLACE_KINDS.has(kind)) {
-    drawBlip(ctx, kind, 0, 0, 0.8, extra);     // the radar's kinds (shops, foes, the watch, ...): src/ui/radar_kinds.js
+    ctx.fillStyle = '#c93a22'; ctx.beginPath(); ctx.arc(0, -5, 3.4, 0, Math.PI * 2); ctx.fill();
   } else {
-    // white place icons in a dark disc: tirtha = water pot, ferry = oar, landmark = banner, activity = target, story = flame, viewpoint = eye
-    ctx.fillStyle = 'rgba(27,20,13,0.85)'; ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f4ead6'; ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.6;
-    if (kind === 'tirtha') {
-      ctx.beginPath(); ctx.ellipse(0, 2, 5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-2.2, -6, 4.4, 4); ctx.fillRect(-3.5, -6.5, 7, 1.6);
-    } else if (kind === 'ferry') {
-      ctx.save(); ctx.rotate(-0.7); ctx.fillRect(-0.9, -7, 1.8, 10); ctx.beginPath(); ctx.ellipse(0, 4.5, 2.6, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    } else if (kind === 'landmark') {
-      ctx.fillRect(-4, -6, 1.6, 12); ctx.beginPath(); ctx.moveTo(-2.4, -6); ctx.lineTo(5, -3.5); ctx.lineTo(-2.4, -1); ctx.closePath(); ctx.fill();
-    } else if (kind === 'activity') {
-      ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
-    } else if (kind === 'story_place') {
-      ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.bezierCurveTo(4.5, -2, 4.5, 5, 0, 5.5); ctx.bezierCurveTo(-4.5, 5, -4.5, -2, 0, -6.5); ctx.fill();
-    } else if (kind === 'viewpoint') {
-      ctx.beginPath(); ctx.ellipse(0, 0, 6, 3.4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
-    } else if (kind === 'shop') {
-      // a market (src/game/economy.js): a balance for weighing gold, in a gold ring
-      ctx.strokeStyle = '#e3a72f'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 5); ctx.moveTo(-3.5, 5.5); ctx.lineTo(3.5, 5.5); ctx.moveTo(-6, -4); ctx.lineTo(6, -4); ctx.stroke();
-      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 6, -4); ctx.lineTo(sx * 6 - 2.5, 1); ctx.lineTo(sx * 6 + 2.5, 1); ctx.closePath(); ctx.stroke(); }
-    } else { ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill(); }
+    // a market (src/game/economy.js): a balance for weighing gold, in a gold ring
+    ctx.fillStyle = 'rgba(27,20,13,0.85)'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#e3a72f'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 5); ctx.moveTo(-3.5, 5.5); ctx.lineTo(3.5, 5.5); ctx.moveTo(-6, -4); ctx.lineTo(6, -4); ctx.stroke();
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 6, -4); ctx.lineTo(sx * 6 - 2.5, 1); ctx.lineTo(sx * 6 + 2.5, 1); ctx.closePath(); ctx.stroke(); }
   }
   ctx.restore();
 }
-const PLACE_KINDS = new Set(['tirtha', 'ferry', 'landmark', 'activity', 'story_place', 'viewpoint']);
+export function iconCanvas(kind, px = 30) {
+  const c = document.createElement('canvas'), d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = Math.round(px * d); c.className = 'ui-icon'; c.style.width = c.style.height = px + 'px';
+  const x = c.getContext('2d'); x.scale(d, d); x.translate(px / 2, px / 2 + (kind === 'waypoint' ? 1 : 0)); drawIcon(x, kind, px / 30); return c;
+}
 // the legend's swatch of the GPS line and of the watch's search area
 export function routeCanvas(kind) {
   const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
@@ -87,28 +50,25 @@ export function routeCanvas(kind) {
   else { x.fillStyle = 'rgba(214,48,36,0.35)'; x.strokeStyle = '#f39c1f'; x.lineWidth = 2; x.beginPath(); x.arc(13, 13, 9, 0, Math.PI * 2); x.fill(); x.stroke(); }
   c.className = 'ui-icon'; return c;
 }
-export function iconCanvas(kind, extra) {
-  const c = document.createElement('canvas'); const d = Math.min(4, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
-  const x = c.getContext('2d'); x.translate(13 * d, 13 * d); drawIcon(x, kind, d, extra); c.className = 'ui-icon'; return c;
-}
+
+const R_ME = 16, R_GOAL = 18, R_SIGN = 13.5, GAP = 34;          // px: the free ring of the hero, of the goal, a sign, between the middles of two signs
+const FIX = new Set(['objective', 'area']);
 
 export class PauseMap {
-  // opts: { data (ui_data.map), manifest, base, player() -> {x, y, yaw}, blips() -> [{kind, x, y, letter, label}], places() -> [...],
-  //         chapter(), lang(), t(key), onWaypoint(km|null), waypoint() }
+  // opts: { data (ui_data.map), manifest, base, player() -> {x, y, yaw}, blips() -> [{kind, x, y, label, id, job, missionId, location}], places() -> [...],
+  //         chapter(), lang(), t(key), onWaypoint(km|null), waypoint(), resume(), location(id) -> km, locName(id) -> {en, hi}, missionName(id), goal() -> {text, name, x, y},
+  //         nextId() -> the blip id of the next story, changed(pm) after each picture }
   constructor(host, opts) {
     this.o = opts; this.host = host;
     this.cv = document.createElement('canvas'); this.cv.className = 'map-canvas'; host.appendChild(this.cv);
     this.ctx = this.cv.getContext('2d');
     this.view = { x: 8.7, y: 9.3, s: 220 };
-    this.labels = true; this.imgs = new Map(); this.pointers = new Map(); this.dirty = true;
-    this.base = this.paintBase();
+    this.labels = true; this.show = { story: true, work: true, shops: true, finds: true, travel: true }; this.pointers = new Map();
     // the land round the built tiles (src/ui/mapland.js): its painted relief, roads, towns, fog; Bharata zoomed out
     this.ml = mapLand();
     if (this.ml) { this.ml.onPainted = () => this.redraw(); this.ml.paint(); this.ml.pm = this; }
-    // the built tiles: their painted maps (src/ui/mappaint.js; the radar paints them, the rest are finished now)
-    const tm = tileMaps(); if (tm) tm.finish(1500);
     const cv = this.cv;
-    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); this.moved = this.pointers.size > 1; });
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); this.gl = null; this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); this.moved = this.pointers.size > 1; });
     cv.addEventListener('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId); if (!p) return;
       if (this.pointers.size === 2) {
@@ -119,7 +79,7 @@ export class PauseMap {
         this.moved = true; return;
       }
       const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-      if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) this.moved = true;
+      if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > (e.pointerType === 'touch' ? 9 : 6)) this.moved = true;
       if (this.moved) this.pan(-dx, -dy);
     });
     const up = (e) => {
@@ -131,33 +91,55 @@ export class PauseMap {
     this.ro = new ResizeObserver(() => this.redraw()); this.ro.observe(host);
     // the names in Hindi are drawn in the page's own Devanagari font (index.html): draw again once it is loaded
     if (opts.lang() === 'hi' && document.fonts && document.fonts.load) document.fonts.load('italic 14px "Tiro Devanagari Hindi"', 'हि').then(() => this.redraw(), () => {});
+    this.plan();
   }
-  destroy() { this.ro.disconnect(); this.cv.remove(); this.closeCard(); if (this.ml && this.ml.pm === this) this.ml.pm = null; }
-  centreOnPlayer() { const p = this.o.player(); if (p) { this.view.x = p.x; this.view.y = p.y; } this.draw(); }      // (drawn at once: the map is there the moment it opens)
+  destroy() { this.gone = true; clearTimeout(this.planT); this.ro.disconnect(); this.cv.remove(); this.closeCard(); if (this.ml && this.ml.pm === this) this.ml.pm = null; }
+  // the gold way is looked for at once, and a little at a time while the map is open: the game stands still, and with it the search of the round map.  (A
+  // line that was made elsewhere ran from the hero straight through the houses to its old bend.)
+  plan(ms = 40) {
+    clearTimeout(this.planT); if (this.gone) return; gpsPlanNow(ms); this.redraw();
+    if (gpsBusy()) this.planT = setTimeout(() => this.plan(12), 20);
+  }
+  centreOnPlayer() { const p = this.o.player(); if (p) { this.gl = null; if (this.ml) this.ml.pageFor(p); this.view.x = p.x; this.view.y = p.y; } this.draw(); }      // (drawn at once: the map is there the moment it opens)
   get size() { return { w: this.cv.clientWidth, h: this.cv.clientHeight }; }
   toScreen(x, y) { const { w, h } = this.size; return [w / 2 + (x - this.view.x) * this.view.s, h / 2 - (y - this.view.y) * this.view.s]; }
   toKm(px, py) { const { w, h } = this.size; return { x: this.view.x + (px - w / 2) / this.view.s, y: this.view.y - (py - h / 2) / this.view.s }; }
-  pan(dx, dy) { this.view.x += dx / this.view.s; this.view.y -= dy / this.view.s; this.clamp(); this.redraw(); }
+  at(p) { return this.ml ? this.ml.spot(this, p) : this.toScreen(p.x, p.y); }          // (null: it lies on another page of the map)
+  pan(dx, dy) { this.gl = null; this.view.x += dx / this.view.s; this.view.y -= dy / this.view.s; this.clamp(true); this.redraw(); }
   zoomAt(f, px, py) {
-    const before = this.toKm(px, py);
-    this.view.s = Math.min(MAX_S, Math.max(this.ml ? MIN_S_LAND : MIN_S, this.view.s * f));
+    this.gl = null; const before = this.toKm(px, py);
+    this.view.s = Math.min(MAX_S, Math.max(this.ml ? this.ml.minS() : MIN_S, this.view.s * f));
     const after = this.toKm(px, py); this.view.x += before.x - after.x; this.view.y += before.y - after.y;
-    this.clamp(); this.redraw();
+    this.clamp(true); this.redraw();
   }
   zoom(f) { const { w, h } = this.size; this.zoomAt(f, w / 2, h / 2); }
-  clamp() {
-    if (this.ml) { this.view.x = Math.min(90, Math.max(-34, this.view.x)); this.view.y = Math.min(40, Math.max(-93, this.view.y)); return; }
-    const [W, H] = this.o.data.size_km; this.view.x = Math.min(16, Math.max(0, this.view.x)); this.view.y = Math.min(H, Math.max(0, this.view.y));
+  // to a place, in a fifth of a second (at once with Settings > Calm)
+  glide(x, y, s = this.view.s) {
+    s = Math.min(MAX_S, Math.max(this.ml ? this.ml.minS() : MIN_S, s)); const v = this.view, a = { ...v }, t0 = performance.now(), far = Math.hypot(x - a.x, y - a.y) * Math.max(a.s, s) > 2400, g = (this.gl = {}), step = () => {
+      if (this.gl !== g || this.gone) return; const k = access.calm || far ? 1 : Math.min(1, (performance.now() - t0) / 200), e = 1 - (1 - k) ** 3; v.s = a.s * (s / a.s) ** e; const q = s === a.s ? e : (1 / a.s - 1 / v.s) / (1 / a.s - 1 / s); v.x = a.x + (x - a.x) * q; v.y = a.y + (y - a.y) * q;
+      this.clamp(!far); this.draw(); if (k < 1) requestAnimationFrame(step); else this.gl = null;
+    }; step();
   }
+  clamp(drag) {
+    if (this.ml) { this.ml.clamp(this.view, drag); return; }
+    const H = this.o.data.size_km[1]; this.view.x = Math.min(16, Math.max(0, this.view.x)); this.view.y = Math.min(H, Math.max(0, this.view.y));
+  }
+  // ---------------------------------------------------------------- a tap
   click(px, py) {
-    if (this.cardEl) { this.closeCard(); return; }
+    if (this.o.tapped && this.o.tapped()) return;          // (the open sheet or menu of the page closes first)
+    const spot = this.spotAt(px, py); if (spot) { spot.open(); return; }
+    if (this.cardEl) { this.closeCard(); this.redraw(); return; }
+    if (this.ml && this.ml.tap(this, px, py)) return;          // (a round picture at the edge: the page of a far realm)
     // a town or camp of the land: its card (ride there, mark it)
-    const t = this.ml && this.ml.hit(this, px, py);
+    const t = this.ml && (this.ml.hit(this, px, py) || this.townAt(px, py));
     if (t) { this.card(t, px, py); return; }
-    const wp = this.o.waypoint();
-    if (wp) { const [x, y] = this.toScreen(wp.x, wp.y); if (Math.hypot(x - px, y - py) < 18) { this.o.onWaypoint(null); this.redraw(); return; } }
-    const km = this.toKm(px, py); this.o.onWaypoint(km); gpsPlanNow(); this.redraw();
+    this.setMark(this.toKm(px, py));
   }
+  setMark(km) { this.o.onWaypoint(km); this.plan(); if (km && this.cv) this.markCard(); else { this.closeCard(); this.redraw(); } }
+  // the nearest thing under the finger, 22 px round it at the least
+  spotAt(px, py) { let best = null, bd = 1e9; for (const q of this.spots || []) { const d = Math.hypot(q.x - px, q.y - py); if (d < Math.max(23, q.r + 6) && d - (q.first || 0) < bd) { bd = d - (q.first || 0); best = q; } } return best; }
+  // inside the walls of a town that is drawn small
+  townAt(px, py) { if (this.view.s >= TOWN_S) { const n = (this.townNames || []).find((b) => px > b[0] - 6 && px < b[2] + 6 && py > b[1] - 12 && py < b[3] + 12); return n ? n.t : null; } if (this.view.s < LAND_S) return null; const k = this.toKm(px, py); return this.ml.land.spec.settlements.find((t) => t.walled && t.name && this.ml.shows(t) && Math.max(Math.abs(k.x - t.x), Math.abs(k.y - t.y)) < t.wallS) || null; }
   key(code) {
     const step = 60;
     switch (code) {
@@ -173,33 +155,74 @@ export class PauseMap {
     }
   }
   pad(dx, dy, dz) { if (dx || dy) this.pan(dx * 14, dy * 14); if (dz) this.zoom(1 + dz * 0.06); }
-  // a built town's name in Hindi (its tile has only the English one)
-  townHi(name) { const t = this.ml && this.ml.land.spec.settlements.find((x) => x.name === name); return PLACE_HI[t ? t.id : String(name).toLowerCase().replace(/\W+/g, '_')] || name; }
-  redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
+  // the controller's X: the sign under the cross, or a mark there; X again: the card's own Mark
+  padMark() { const b = this.cardEl && this.cardEl.querySelector('[data-ui=map_mark]'); if (b) { b.click(); return; } const { w, h } = this.size; this.click(w / 2, h / 2); }
+  redraw() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; if (!this.gone) this.draw(); }); }
 
-  // a place's card: its name in both languages, what it is, a ride there (found places) and a mark
+  // ---------------------------------------------------------------- the card
+  far(p) { const me = this.o.player(); return me ? Math.hypot(p.x - me.x, p.y - me.y) * 1000 : 0; }
+  // the places a ride by card starts from: the gates of the walled towns, the relay houses, and where the road comes into a camp or hermitage.  -> { here, near: the nearest one he knows }
+  rideFrom(me) {
+    const L = this.ml.land, E = L.explore, lang = this.o.lang(), out = []; if (!me) return { here: null, near: null };
+    for (const t of L.spec.settlements) {
+      if (!t.name || Math.hypot(t.x - me.x, t.y - me.y) > 12 || !(E.found.has(t.id) || E.seenAt(t.x, t.y)) || (E.open && !E.open(t))) continue;
+      if (t.walled) for (const g of gatesOf(t, this.ml.builtTown && this.ml.builtTown(t.name))) out.push({ ...g, kind: 'gate', name: `${lang === 'hi' ? g.hi : g.en}, ${this.ml.nameOf(t, lang)[0]}` });
+      else if (/camp|ashrama|fort/.test(t.kind) && Math.hypot(t.x - me.x, t.y - me.y) < 0.8 && E.gateOf) { const q = E.gateOf(t); out.push({ x: q.x, y: q.y, kind: 'camp', name: this.ml.nameOf(t, lang)[0] }); }
+    }
+    for (const p of this.relays()) if (E.seenAt(p.x, p.y)) out.push({ ...p, name: mw(lang, p.word) });
+    for (const q of out) q.m = Math.hypot(q.x - me.x, q.y - me.y) * 1000; out.sort((a, b) => a.m - b.m);
+    return { here: out[0] && out[0].m < RIDE_M ? out[0] : null, near: out[0] || null };
+  }
+  relays() { return this.rel || (this.rel = (this.ml.land.spec.pois || []).filter((p) => p.kind === 'fast_travel').map((p) => ({ x: p.x, y: p.y, id: p.id, kind: 'relay', word: /doab/.test(p.id) ? 'relay_doab' : 'relay_kj' }))); }
+  // a town's card: what it is, how far, a ride there (found places), a mark
   card(t, px, py) {
-    this.closeCard();
-    const L = this.ml.land, lang = this.o.lang(), E = L.explore;
-    const me = this.o.player(); const found = E.found.has(t.id) || E.seenAt(t.x, t.y);
-    const travel = found && E.travelPlaces().some((q) => q.id === t.id);
-    const [a, b] = this.ml.nameOf(t, lang);
-    const el = document.createElement('div'); el.className = 'mp-card'; el.dataset.ui = 'map_card';
-    const mins = travel && me ? E.rideMinutes(t, me) : 0;
-    const why = !travel ? (found ? null : 'travel_far') : (() => { const c = E.canTravel(); if (!c.ok) return c.why; return me && E.travelPlaces().some((q) => Math.hypot(q.x - me.x, q.y - me.y) < q.size * 0.5 + 1.2) ? null : 'travel_from'; })();
-    el.innerHTML = `<b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}<small>${esc(lw(lang, t.kind))}${travel ? ' · ' + esc(lw(lang, 'travel_mins', { m: mins })) : ''}</small>` +
-      `<div class="mp-card-b">${travel ? `<button type="button" data-ui="map_ride" ${why ? 'disabled' : ''}>${esc(lw(lang, 'travel'))}</button>` : ''}<button type="button" data-ui="map_mark">${esc(this.o.t('waypoint') || 'Mark')}</button></div>` +
-      (why ? `<small class="why">${esc(lw(lang, why))}</small>` : '');
-    const r = this.host.getBoundingClientRect();
-    el.style.left = Math.min(r.width - 190, Math.max(8, px + 14)) + 'px'; el.style.top = Math.min(r.height - 130, Math.max(8, py - 30)) + 'px';
-    this.host.appendChild(el); this.cardEl = el; this.cardFor = t;
+    const lang = this.o.lang(), E = this.ml.land.explore, me = this.o.player(), found = E.found.has(t.id) || E.seenAt(t.x, t.y), travel = found && E.travelPlaces().some((q) => q.id === t.id), shut = E.open && !E.open(t);
+    let why = null, from = null; if (travel) { const c = E.canTravel(); if (!c.ok) why = lw(lang, c.why); else { const r = this.rideFrom(me); if (!r.here) { why = mw(lang, 'from_gate'); from = r.near; } } } else if (!found) why = shut ? mw(lang, 'opens', { n: t.from }) : lw(lang, 'travel_far');
+    // (in the town itself there is nowhere to ride to)
+    const inIt = me && Math.hypot(t.x - me.x, t.y - me.y) < (t.wallS || t.size * 0.5 || 0.1), a = this.ml.nameOf(t, lang)[0];
+    this.openCard({ t, x: t.x, y: t.y, name: a, what: lw(lang, t.kind), here: inIt, note: travel && !inIt ? lw(lang, 'travel_mins', { m: E.rideMinutes(t, me) }) : '', why: inIt ? null : why, from: inIt ? null : from, ride: travel && !inIt ? () => E.travel(t, me) : null, sign: { pic: t.walled ? 'palace' : /camp/.test(t.kind) ? 'tent' : t.kind === 'ashrama' ? 'flame' : 'roof', color: TONE.travel } });
+  }
+  markCard() { const w = this.o.waypoint(); if (w) this.openCard({ x: w.x, y: w.y, name: mw(this.o.lang(), 'your_mark'), what: '', mine: true }); }
+  signCard(b) {
+    const lang = this.o.lang(), goal = FIX.has(b.kind) && this.o.goal ? this.o.goal() : null, loc = b.location && this.o.locName && this.o.locName(b.location), at = loc ? loc[lang] || loc.en : '', kind = b.what || this.kindWord(b);
+    const title = goal && Math.hypot(goal.x - b.x, goal.y - b.y) < 0.03 ? goal.text || goal.name : (b.missionId && this.o.missionName && this.o.missionName(b.missionId)) || b.label || at || kind;
+    this.openCard({ x: b.x, y: b.y, name: title, what: [kind, at].filter((q, i, l) => q && q !== title && l.indexOf(q) === i).join(' · '), sign: b, town: null });
+  }
+  kindWord(b) {
+    const lang = this.o.lang(); if (b.kind === 'gate' || b.kind === 'relay') return mw(lang, b.kind); if (b.kind === 'near') return mw(lang, b.show === 'shops' ? 'shop' : 'place'); if (FIX.has(b.kind)) return mw(lang, 'goal');
+    if (BLIP_KINDS[b.kind]) return kindLabel(b.kind, lang); const w = { event_red: 'event_blip', person: 'person' }[b.kind] || b.kind, s = this.o.t(w); return s === w ? '' : s;
+  }
+  // one of a group: a list of them, 44 px a row, or closer where they stand apart
+  groupCard(g) {
+    const { w, h } = this.size, q = g.all.map((o) => o.b), xs = q.map((b) => b.x), ys = q.map((b) => b.y), wide = Math.max(Math.max(...xs) - Math.min(...xs), 1e-4), high = Math.max(Math.max(...ys) - Math.min(...ys), 1e-4);
+    const s = Math.min((w - 200) / wide, (h - 160) / high, 3200); let least = 1e9; for (let i = 0; i < q.length; i++) for (let j = 0; j < i; j++) least = Math.min(least, Math.hypot(q[i].x - q[j].x, q[i].y - q[j].y) * s);
+    if (q.length > 5 || (q.length > 2 && s > this.view.s * 1.6 && least > GAP)) { if (s > this.view.s * 1.25) { this.closeCard(); this.glide((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, s); return; } }
+    this.openCard({ x: g.tx, y: g.ty, list: q, name: mw(this.o.lang(), 'places', { n: q.length }), km: { x: g.b.x, y: g.b.y } });
+  }
+  // c: { x, y (km), name, what, note, why, from, ride(), t (a town), sign (a blip), list, mine (his own mark), here }
+  openCard(c) {
+    this.closeCard(); const lang = this.o.lang(), el = document.createElement('div'); el.className = 'mp-card mp-over' + (c.list ? ' list' : ''); el.dataset.ui = 'map_card';
+    const at = c.km || c, wp = this.o.waypoint && this.o.waypoint(), mine = c.mine || (wp && Math.hypot(wp.x - at.x, wp.y - at.y) < 0.004), far = farText(this.far(at), lang), b = (ui, word, cls = '') => `<button type="button" data-f="p" data-ui="${ui}" class="${cls}">${esc(word)}</button>`;
+    el.innerHTML = `<div class="mc-top"><span class="mc-pic"></span><div class="mc-t"><b>${esc(c.name)}</b><small>${esc([c.what, c.here ? mw(lang, 'here') : far, c.note].filter(Boolean).join(' · '))}</small></div>` +
+      (c.list ? '' : `<div class="mp-card-b">${c.ride ? `<button type="button" data-f="p" data-ui="map_ride" class="gold" ${c.why ? 'disabled' : ''}>${esc(mw(lang, 'go'))}</button>` : ''}${c.from ? b('map_gate', mw(lang, c.from.kind === 'relay' ? 'to_relay' : 'to_gate')) : ''}${c.here ? '' : b('map_mark', mw(lang, mine ? 'unmark' : 'mark'))}</div>`) + `<button type="button" class="mc-x" data-f="p" data-ui="map_close" aria-label="${esc(mw(lang, 'close'))}">✕</button></div>` +
+      (c.why ? `<small class="why">${esc(c.why + (c.from ? `. ${c.from.name}: ${farText(c.from.m, lang)}` : ''))}</small>` : '') + (c.list ? '<div class="mc-list"></div>' : '');
+    this.host.appendChild(el); this.cardEl = el; this.cardFor = c.t || c;
+    const on = (id, f) => { const e = el.querySelector(`[data-ui=${id}]`); if (e) e.addEventListener('click', (ev) => { ev.stopPropagation(); f(e); }); };
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
-    el.querySelector('[data-ui=map_mark]').addEventListener('click', (e) => { e.stopPropagation(); this.o.onWaypoint({ x: t.x, y: t.y }); gpsPlanNow(); this.closeCard(); this.redraw(); });
+    on('map_close', () => { this.closeCard(); this.redraw(); });
+    on('map_mark', () => { if (mine) this.setMark(null); else { this.o.onWaypoint({ x: at.x, y: at.y }); this.plan(); this.closeCard(); this.redraw(); } });
+    on('map_gate', () => { this.o.onWaypoint({ x: c.from.x, y: c.from.y }); this.plan(); this.closeCard(); this.redraw(); });
     const ride = el.querySelector('[data-ui=map_ride]');
     // (one tap took him across the land in the middle of looking at the map: the first asks, the second goes)
-    if (ride && !why) ride.addEventListener('click', (e) => { e.stopPropagation(); if (!ride.dataset.sure) { ride.dataset.sure = '1'; ride.textContent = this.o.t('go_sure'); return; } this.closeCard(); if (this.o.resume) this.o.resume(); E.travel(t, me); });
+    if (ride && c.ride && !c.why) ride.addEventListener('click', (e) => { e.stopPropagation(); if (!ride.dataset.sure) { ride.dataset.sure = '1'; ride.textContent = this.o.t('go_sure'); return; } this.closeCard(); if (this.o.resume) this.o.resume(); c.ride(); });
+    if (!this.cv) return;
+    const pic = el.querySelector('.mc-pic'); if (c.mine) pic.appendChild(iconCanvas('waypoint', 36)); else if (c.list) pic.remove(); else pic.appendChild(signCanvas(c.sign || { kind: 'near', pic: 'roof' }, 36));
+    if (c.list) { const box = el.querySelector('.mc-list'); for (const q of c.list) { const r = document.createElement('button'); r.type = 'button'; r.dataset.f = 'p'; r.dataset.ui = 'map_row'; r.className = 'mc-row'; r.appendChild(signCanvas(q, 30)); const t = document.createElement('span'); t.textContent = (q.missionId && this.o.missionName && this.o.missionName(q.missionId)) || q.label || this.kindWord(q); r.appendChild(t); const d = document.createElement('small'); d.textContent = farText(this.far(q), lang); r.appendChild(d); r.addEventListener('click', (e) => { e.stopPropagation(); this.signCard(q); }); box.appendChild(r); } }
+    if (this.o.carded) this.o.carded(el);
+    // what he chose stays in view over the card
+    const p = this.at(at), { w, h } = this.size, low = h - (el.offsetHeight || 70) - 34; if (p && (p[1] > low || p[1] < 60 || p[0] < 30 || p[0] > w - 76)) { const k = this.toKm(p[0] - Math.min(w - 110, Math.max(60, p[0])) + w / 2, p[1] - Math.min(low - 10, Math.max(90, p[1])) + h / 2); this.glide(k.x, k.y); } else this.redraw();
   }
-  closeCard() { if (this.cardEl) { this.cardEl.remove(); this.cardEl = null; this.cardFor = null; } }
+  closeCard() { if (this.cardEl) { this.cardEl.remove(); this.cardEl = null; this.cardFor = null; if (this.o.carded) this.o.carded(null); } }
   // the land's own legend items (ui.js adds them under the blips')
   landLegend(leg, make) {
     if (!this.ml) return;
@@ -210,10 +233,10 @@ export class PauseMap {
     item(icon('village', false, false), lw(lang, 'village'));
     item(icon('camp', false, true), lw(lang, 'camp'));
     item(icon('ashrama', false, true), lw(lang, 'ashrama'));
-    item((x) => { x.lineCap = 'round'; x.strokeStyle = 'rgba(48,32,18,0.75)'; x.lineWidth = 7; x.beginPath(); x.moveTo(3, 18); x.lineTo(23, 8); x.stroke(); x.strokeStyle = '#f1dfae'; x.lineWidth = 4; x.stroke(); }, lw(lang, 'road'));
-    item((x) => { x.lineCap = 'round'; x.strokeStyle = '#5d97ab'; x.lineWidth = 6; x.beginPath(); x.moveTo(3, 8); x.quadraticCurveTo(13, 20, 23, 12); x.stroke(); }, lw(lang, 'river'));
+    item((x) => { x.lineCap = 'round'; x.strokeStyle = '#7a2f1d'; x.lineWidth = 7; x.beginPath(); x.moveTo(3, 18); x.lineTo(23, 8); x.stroke(); x.strokeStyle = '#f7ecd0'; x.lineWidth = 4; x.stroke(); }, lw(lang, 'road'));
+    item((x) => { x.lineCap = 'round'; x.strokeStyle = '#2f6f8f'; x.lineWidth = 6; x.beginPath(); x.moveTo(3, 8); x.quadraticCurveTo(13, 20, 23, 12); x.stroke(); }, lw(lang, 'river'));
     item((x) => { x.fillStyle = '#f4ead6'; x.strokeStyle = '#1b140d'; x.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(13 + k * 5, 13, 2.6, 0, Math.PI * 2); x.fill(); x.stroke(); } }, lw(lang, 'ford'));
-    item((x) => { x.fillStyle = 'rgba(38,30,20,0.66)'; x.fillRect(3, 3, 20, 20); x.strokeStyle = 'rgba(244,234,214,0.4)'; x.strokeRect(3.5, 3.5, 19, 19); }, lw(lang, 'unexplored'));
+    item((x) => { x.fillStyle = '#d9c79e'; x.fillRect(3, 3, 20, 20); x.strokeStyle = '#9a7b52'; x.strokeRect(3.5, 3.5, 19, 19); }, lw(lang, 'unexplored'));
   }
   // the painted base, once: a colour per 1 km tile (by biome) softened, a little grain, rivers and roads
   paintBase() {
@@ -239,16 +262,60 @@ export class PauseMap {
     }
     return c;
   }
-  // the words beside the icons: the story's first, then the places, then work and the rest.  Each takes free room at its
-  // icon (right, left, under, over it); one that finds none is left out and comes back when the map is zoomed in.
-  // this.wordBoxes: where they stand (test_text.mjs)
+  // ---------------------------------------------------------------- which sign stands where
+  // What is never covered: the hero, the goal, his mark, the next story.  Then the pictures of the towns, then all other signs, in groups.
+  layout(w, h) {
+    const s = this.view.s, lang = this.o.lang(), me = this.o.player(), wp = this.o.waypoint(), fixed = [], out = { me: null, goals: [], mark: null, next: null, towns: [], groups: [], areas: [] }, seen = (x, y) => !this.ml || this.ml.seen(x, y);
+    const inView = (x, y, m) => x > -m && y > -m && x < w + m && y < h + m, meP = me && this.at(me); if (meP) { out.me = { x: meP[0], y: meP[1], r: R_ME }; fixed.push(out.me); }
+    // a step aside, where nothing of the fixed ones is; up first
+    const free = (x, y, r) => fixed.every((f) => Math.hypot(f.x - x, f.y - y) >= f.r + r), aside = (x, y, r) => { if (free(x, y, r)) return [x, y]; for (const k of [r + R_ME + 1, r + R_ME + 9, r + R_ME + 20, r + R_ME + 34]) for (const a of [-0.5, -0.25, -0.75, 0, 1, 0.5, 0.25, 0.75]) { const X = x + Math.cos(a * Math.PI) * k, Y = y + Math.sin(a * Math.PI) * k; if (free(X, Y, r)) return [X, Y]; } return [x, y]; };
+    const fix = (b, x, y, r) => { const [X, Y] = aside(x, y, r), q = { b, x: X, y: Y, tx: x, ty: y, r }; fixed.push(q); return q; };
+    // (what lies on another page of the map stands beside that page's round picture; only the goal, the mark and the next story do)
+    const away = (p) => this.ml && s >= 19 && realmAt(p.x, p.y) !== this.ml.page, where = (p) => { if (!away(p)) return this.at(p); const c = this.ml.circles(this).find((q) => q.to === realmAt(p.x, p.y)); return c ? [c.x + (c.x < w / 2 ? 47 : -47), c.y - 8] : null; };
+    const rest = [], blips = this.o.blips(), nextId = this.o.nextId ? this.o.nextId() : null, story = blips.find((b) => b.id && b.id === nextId) || blips.filter((b) => b.kind === 'giver').sort((a, b) => this.far(a) - this.far(b))[0], land = s < LAND_S && s >= 19, all = s < 19;
+    if (wp) { const p = where(wp); if (p) out.mark = fix({ kind: 'waypoint', x: wp.x, y: wp.y }, p[0], p[1], 14); }
+    for (const b of blips) {
+      const p = where(b); if (!p) continue; const [x, y] = p, clue = clueArea(b.kind, b, me);
+      // Clues mode (guidance.js): the objective and the story's givers as a rough circle, not a pin, until close.  A rumour: a rough circle with its note (doc 18 CU1)
+      if ((clue || (b.kind === 'rumour' && b.area > 0)) && !away(b)) { if (clue || (this.show.finds && !land && !all)) out.areas.push({ b, clue, x, y }); continue; }
+      if (FIX.has(b.kind)) { if (inView(x, y, 40)) out.goals.push(fix(b, x, y, R_GOAL)); continue; }
+      if (b === story) { if (this.show.story && inView(x, y, 40)) out.next = [b, x, y]; continue; }
+      const k = showOf(b); if (all || land || away(b) || (k && !this.show[k])) continue; rest.push({ b, x, y });
+    }
+    if (out.next) out.next = fix(...out.next, 17);
+    const own = (b) => { const p = away(b) ? null : this.at(b); if (p && inView(p[0], p[1], 80)) rest.push({ b, x: p[0], y: p[1] }); };
+    if (!land && !all) {
+      const twin = (x, y, m) => blips.some((q) => q.kind !== 'giver' && !FIX.has(q.kind) && Math.hypot(q.x - x, q.y - y) * 1000 < m);
+      for (const p of this.o.places()) if (seen(p.x, p.y) && this.show[showOf(p)] !== false) own({ ...p });
+      if (this.ml && this.show.travel) { if (s >= 110) for (const r of this.relays()) if (seen(r.x, r.y)) own({ ...r, label: mw(lang, r.word), color: TONE.travel }); if (s >= TOWN_S) for (const t of this.ml.land.spec.settlements) if (t.walled && t.name && seen(t.x, t.y)) for (const g of gatesOf(t, this.ml.builtTown(t.name))) own({ kind: 'gate', id: g.id, x: g.x, y: g.y, label: lang === 'hi' ? g.hi : g.en, color: TONE.travel, rank: 9 }); }
+      const ch = this.o.chapter(); if (this.o.location) for (const [id, pic, from, en, hi, c0 = 1, c1 = 18, show = 'finds'] of NEAR) { if (s < from || ch < c0 || ch > c1 || !this.show[show]) continue; const k = this.o.location(id); if (!k || !seen(k.x, k.y) || twin(k.x, k.y, show === 'shops' ? 25 : 12)) continue; own({ kind: 'near', id, pic, show, x: k.x, y: k.y, label: lang === 'hi' ? hi : en, color: TONE[show === 'finds' ? 'place' : show], rank: 9 }); }
+    }
+    // the towns: a walled one drawn large enough needs no picture; the signs that stand in one drawn small are counted at its picture
+    if (this.ml) for (const p of this.ml.places(this, w, h)) {
+      const t = p.t, half = (t.walled ? t.wallS : t.size * 0.5) * s, drawn = t.walled && half * 2 >= 60, q = { p, half, drawn, all: [] }; if (!drawn) { const near = Math.max(p.big ? 26 : 0, half); const inside = p.big ? rest.filter((o) => Math.hypot(o.x - p.x, o.y - p.y) < near + 8) : []; if (inside.length > 1) { q.all = inside; for (const o of inside) rest.splice(rest.indexOf(o), 1); } Object.assign(q, fix(null, p.x, p.y, p.big ? 19 : 14)); }
+      out.towns.push(q);
+    }
+    out.groups = groupSigns(rest.map((q) => (dress(q.b), q)), fixed, GAP); out.fixed = fixed; return out;
+  }
+  // what the finger can meet: the dearest first where two are near
+  tapSpots(L) {
+    const S = []; if (L.mark) S.push({ x: L.mark.x, y: L.mark.y, r: 16, first: 6, open: () => this.markCard() });
+    for (const q of [...L.goals, ...(L.next ? [L.next] : [])]) S.push({ x: q.x, y: q.y, r: 17, first: 6, open: () => this.signCard(q.b) });
+    for (const g of L.groups) S.push({ x: g.x, y: g.y, r: 14, open: () => (g.all.length > 1 ? this.groupCard(g) : this.signCard(g.b)) });
+    for (const t of L.towns) if (!t.drawn) S.push({ x: t.x, y: t.y - 4, r: 18, open: () => this.card(t.p.t) });
+    return S;
+  }
+
+  // ---------------------------------------------------------------- the words
+  // the words beside the signs: the story's first, then the places, then work and the rest.  Each takes free room at its sign (right, left, under, over
+  // it); one that finds none is left out and comes back when the map is zoomed in.  this.wordBoxes: where they stand (test_text.mjs)
   drawWords(ctx, words, marks, names) {
-    const taken = names.slice(); this.wordBoxes = []; this.wordsOut = [];
-    ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)';
+    const taken = names.slice(), hi = this.o.lang() === 'hi', px = hi ? 14 : 13; this.wordBoxes = []; this.wordsOut = [];
+    ctx.font = `600 ${px}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#fbf1d8';
     for (const o of words.sort((a, b) => a.rank - b.rank)) {
       const tw = ctx.measureText(o.text).width, hh = 8, gap = o.r + 3;
       const at = [[o.x + gap, o.y], [o.x - gap - tw, o.y], [o.x - tw / 2, o.y + o.r + 9], [o.x - tw / 2, o.y - o.r - 9]].find(([x, y]) => {
-        const b = [x - 2, y - hh, x + tw + 2, y + hh];
+        const b = [x - 2, y - hh, x + tw + 2, y + hh]; if (b[0] < 2 || b[1] < 2 || b[2] > this.size.w - 2 || b[3] > this.size.h - 2) return false;
         if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false;
         return !marks.some((m) => Math.hypot(m.x - Math.max(b[0], Math.min(b[2], m.x)), m.y - Math.max(b[1], Math.min(b[3], m.y))) < m.r - 1);
       });
@@ -256,197 +323,102 @@ export class PauseMap {
       const b = [at[0] - 2, at[1] - hh, at[0] + tw + 2, at[1] + hh]; taken.push(b); this.wordBoxes.push({ text: o.text, box: b });
       ctx.fillStyle = o.ink; ctx.strokeText(o.text, at[0], at[1]); ctx.fillText(o.text, at[0], at[1]);
     }
+    return taken;
   }
+  // names along the streets and over the quarters of a town, on what room is left; turned as the street runs
+  drawStreets(ctx, taken, marks, w, h) {
+    const s = this.view.s, lang = this.o.lang(), hi = lang === 'hi', clash = (b) => b[0] < 2 || b[1] < 2 || b[2] > w - 2 || b[3] > h - 2 || taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]) || marks.some((m) => m.x + m.r > b[0] && m.x - m.r < b[2] && m.y + m.r > b[1] && m.y - m.r < b[3]);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (s >= 480 && s < 2200) for (const [x, y, en, dv] of QUARTERS) { if (!this.ml.seen(x, y)) continue; const [X, Y] = this.toScreen(x, y), t = hi ? dv : en.toUpperCase(); ctx.font = `700 ${hi ? 16 : 14}px ${SERIF(lang)}`; if ('letterSpacing' in ctx) ctx.letterSpacing = hi ? '0px' : '1.5px'; const tw = ctx.measureText(t).width / 2 + 4, b = [X - tw, Y - 10, X + tw, Y + 10]; if (!clash(b)) { taken.push(b); ctx.strokeStyle = 'rgba(251,241,216,0.92)'; ctx.lineWidth = 4; ctx.strokeText(t, X, Y); ctx.fillStyle = '#6b2f1c'; ctx.fillText(t, X, Y); } if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
+    for (const [x0, y0, x1, y1, from, en, dv] of STREETS) {
+      if (s < from || !this.ml.seen((x0 + x1) / 2, (y0 + y1) / 2)) continue; const [a, b] = this.toScreen(x0, y0), [c, d] = this.toScreen(x1, y1), up = Math.abs(d - b) > Math.abs(c - a), t = hi ? dv : en; ctx.font = `italic 600 ${hi ? 14 : 13}px ${SERIF(lang)}`; const tw = ctx.measureText(t).width / 2 + 4, lo = Math.max(up ? Math.min(b, d) : Math.min(a, c), 4), top = Math.min(up ? Math.max(b, d) : Math.max(a, c), (up ? h : w) - 4); if (top - lo < tw * 2) continue;
+      for (const k of [0.5, 0.3, 0.7, 0.12, 0.88]) { const m = Math.min(top - tw, Math.max(lo + tw, lo + (top - lo) * k)), X = up ? a : m, Y = up ? m : b, q = up ? [X - 9, Y - tw, X + 9, Y + tw] : [X - tw, Y - 9, X + tw, Y + 9]; if (clash(q)) continue; taken.push(q); ctx.save(); ctx.translate(X, Y); if (up) ctx.rotate(-Math.PI / 2); ctx.strokeStyle = 'rgba(251,241,216,0.9)'; ctx.lineWidth = 3; ctx.strokeText(t, 0, 0); ctx.fillStyle = '#4a2f1c'; ctx.fillText(t, 0, 0); ctx.restore(); break; }
+    }
+  }
+  // the parts of the page that lie over the map (.mp-over): no name under them
+  overs() { const c = this.cv.getBoundingClientRect(), out = []; for (const e of this.host.querySelectorAll('.mp-over')) { const b = e.getBoundingClientRect(); if (b.width) out.push([b.left - c.left - 3, b.top - c.top - 3, b.right - c.left + 3, b.bottom - c.top + 3]); } const p = this.o.overs ? this.o.overs() : []; for (const b of p) if (b.width) out.push([b.left - c.left - 3, b.top - c.top - 3, b.right - c.left + 3, b.bottom - c.top + 3]); return out; }
+
   draw() {
     const cv = this.cv, ctx = this.ctx, dpr = Math.min(3.5, window.devicePixelRatio || 1);          // (every point of the screen: at 2 the names and marks were stretched on a phone of 2.6; it is drawn when it is moved, not all the time)
-    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const t0 = performance.now();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.dpr = dpr;
     ctx.fillStyle = '#2b2218'; ctx.fillRect(0, 0, w, h);
-    const D = this.o.data, H = D.size_km[1], s = this.view.s;
-    // base (the land's painted relief and Bharata round it, else the plan's biome colours)
-    if (!(this.ml && this.ml.drawBase(ctx, this, w, h))) {
-      const [bx, by] = this.toScreen(0, H);
-      ctx.imageSmoothingEnabled = true; ctx.drawImage(this.base, bx, by, 16 * s, H * s);
-    }
-    // built tiles: their painted maps
-    const tm = tileMaps();
-    if (tm) for (const e of tm.w.tiles.values()) {
-      const t = e.tile; const im = tm.get(t.id); if (!im) continue;
-      const [x, y] = this.toScreen(t.x, t.y + 1); const z = s;
-      if (x > w || y > h || x + z < 0 || y + z < 0) continue;
-      ctx.drawImage(im, x, y, z, z);
-    }
-    // the land's rivers, roads, towns and fords, and the fog over what he has not seen
+    if (this.ml) this.ml.clamp(this.view);          // (the legend jumps to a mark, also in a far realm)
+    const D = this.o.data, s = this.view.s, chapter = this.o.chapter(), lang = this.o.lang(), hi = lang === 'hi';
+    // the land's painted relief and Bharata round it (else, for the first moment, the plan's biome colours), its rivers, roads, towns and fords, and the fog over what he has not seen
+    if (!(this.ml && this.ml.drawBase(ctx, this, w, h))) { const H = D.size_km[1], [bx, by] = this.toScreen(0, H); ctx.imageSmoothingEnabled = true; ctx.drawImage(this.base || (this.base = this.paintBase()), bx, by, 16 * s, H * s); }
     if (this.ml) { this.ml.drawVectors(ctx, this, w, h); this.ml.drawFog(ctx, this); }
-    // land the story has not opened yet: hatched, with "Not yet"
-    const chapter = this.o.chapter(); const lang = this.o.lang();
-    ctx.save();
-    for (const r of D.regions) {
-      if (r.map !== 'heartland' || (r.chapter || 1) <= chapter) continue;
-      const [x0, y0] = this.toScreen(r.bbox[0], r.bbox[3]); const [x1, y1] = this.toScreen(r.bbox[2], r.bbox[1]);
-      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
-      ctx.fillStyle = 'rgba(30,22,14,0.32)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-      ctx.strokeStyle = 'rgba(30,22,14,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath();
-      for (let k = x0 - (y1 - y0); k < x1; k += 9) { ctx.moveTo(k, y1); ctx.lineTo(k + (y1 - y0), y0); }
-      ctx.stroke(); ctx.restore();
-    }
-    ctx.restore();
-    // region borders, faint
-    ctx.strokeStyle = 'rgba(60,40,20,0.25)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
-    for (const r of D.regions) { if (r.map !== 'heartland') continue; const [x0, y0] = this.toScreen(r.bbox[0], r.bbox[3]); const [x1, y1] = this.toScreen(r.bbox[2], r.bbox[1]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); }
-    ctx.setLineDash([]);
-    // names (the game's own text over the map, can be turned off)
-    if (this.labels) {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const serif = lang === 'hi' ? '"Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif' : 'Georgia, "Noto Serif", "Times New Roman", serif';
-      if (s < 420 && s >= (this.ml ? 60 : 24)) for (const r of D.regions) {
-        if (r.map !== 'heartland') continue;
-        const [cx, cy] = this.toScreen((r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2);
-        const open = (r.chapter || 1) <= chapter; const nm = (r.name[lang] || r.name.en);
-        // (a region named after its town: the town's own name is there once it is drawn; no second "Hastinapura")
-        if (this.ml && s >= 30 && this.ml.land.spec.settlements.some((t) => t.name && BIG_TOWN.has(t.kind) && t.region === r.id && (t.name === r.name.en || PLACE_HI[t.id] === r.name.hi))) continue;
-        ctx.font = `italic ${Math.round(Math.min(17, Math.max(10, s * 0.11)))}px ${serif}`;
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(244,234,214,0.55)'; ctx.fillStyle = open ? '#3a2a16' : 'rgba(58,42,22,0.7)';
-        ctx.strokeText(nm, cx, cy); ctx.fillText(nm, cx, cy);
-        const other = lang === 'hi' ? r.name.en : r.name.hi;
-        if (other && s >= 60) { ctx.font = `italic ${Math.round(Math.min(13, Math.max(9, s * 0.08)))}px "Tiro Devanagari Hindi", Georgia, serif`; ctx.strokeText(other, cx, cy - Math.max(13, s * 0.11)); ctx.fillText(other, cx, cy - Math.max(13, s * 0.11)); }
-        if (!open) { ctx.font = `600 ${Math.round(Math.min(11, Math.max(8, s * 0.07)))}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(58,42,22,0.75)'; ctx.fillText(this.o.t('not_yet').toUpperCase(), cx, cy + Math.max(11, s * 0.1)); }
-      }
-      if (s < 260 && s >= 24 && !this.ml) for (const r of D.rivers) {
-        const p = r.points[Math.floor(r.points.length / 2)]; const [cx, cy] = this.toScreen(p[0], p[1]);
-        ctx.font = `italic 11px ${serif}`; ctx.fillStyle = '#20504a'; ctx.strokeStyle = 'rgba(244,234,214,0.6)'; ctx.lineWidth = 3;
-        const nm = r.name[lang] || r.name.en; ctx.strokeText(nm, cx + 14, cy); ctx.fillText(nm, cx + 14, cy);
-      }
-    }
-    // the marks first placed, then drawn: two marks never sit on each other (one is moved a step aside, a thin line to
-    // its true spot) and a town's name goes where no mark is (on a 640 px phone "HASTINAPURA" was cut by a "!")
-    const marks = [];             // { x, y, r } on the screen, taken
-    // the map's buttons (zoom, centre, names, legend) and its help line: no mark or name under them
-    const cvr = cv.getBoundingClientRect();
-    for (const el of this.host.querySelectorAll('.mp-tools button, .mp-help')) {
-      const b = el.getBoundingClientRect(); if (!b.width) continue;
-      const x0 = b.left - cvr.left, y0 = b.top - cvr.top;
-      for (let yy = y0 + Math.min(b.width, b.height) / 2; yy < y0 + b.height; yy += Math.min(b.width, b.height)) for (let xx = x0 + Math.min(b.width, b.height) / 2; xx < x0 + b.width; xx += Math.min(b.width, b.height)) marks.push({ x: xx, y: yy, r: Math.min(b.width, b.height) / 2 + 4, ui: true });
-    }
-    const OFFS = [[0, 0], [20, 0], [-20, 0], [0, -20], [0, 20], [15, 15], [-15, 15], [15, -15], [-15, -15], [36, 0], [-36, 0], [0, -36], [0, 36]];
-    const take = (x, y, r, fixed) => {
-      if (!fixed) for (const [dx, dy] of OFFS) { const X = x + dx, Y = y + dy; if (marks.every((o) => Math.hypot(o.x - X, o.y - Y) >= o.r + r)) { marks.push({ x: X, y: Y, r }); return [X, Y]; } }
-      marks.push({ x, y, r }); return [x, y];
-    };
-    const me = this.o.player(); const wp = this.o.waypoint();
-    const meAt = me ? take(...this.toScreen(me.x, me.y), 13, true) : null;
-    const wpAt = wp ? take(this.toScreen(wp.x, wp.y)[0], this.toScreen(wp.x, wp.y)[1] - 8, 12) : null;
-    const blipsAt = [];
-    for (const b of this.o.blips()) {
-      const [x, y] = this.toScreen(b.x, b.y);
-      if (b.kind === 'rumour' && b.area > 0) { blipsAt.push({ b, x, y, at: null }); continue; }
-      blipsAt.push({ b, x, y, at: x < -20 || y < -20 || x > w + 20 || y > h + 20 ? [x, y] : take(x, y, 12) });
-    }
-    const placesAt = [];
-    const words = [], names = [];      // the icons' words, drawn last (drawWords); the boxes of the towns' names
-    for (const p of this.o.places()) {
-      const [x, y] = this.toScreen(p.x, p.y); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
-      placesAt.push({ p, x, y, at: take(x, y, 11) });
-    }
-    const leader = (x, y, at) => { if (Math.hypot(at[0] - x, at[1] - y) < 2) return; ctx.strokeStyle = 'rgba(20,14,8,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(at[0], at[1]); ctx.stroke(); ctx.fillStyle = 'rgba(20,14,8,0.85)'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); };
-    // the icons of the land's towns take their room before the names (Hastinapura's sat in the middle of its own name)
-    const tilePlaces = tm ? tm.places() : [], landAt = [];
-    if (this.ml) for (const p of this.ml.places(this, w, h)) {
-      // a town of the built tiles has its name there already: its icon goes under the name
-      const onTile = tilePlaces.some((q) => Math.hypot(q.x - p.t.x, q.y - p.t.y) < 0.4);
-      landAt.push({ p, onTile, at: take(p.x, p.y + (onTile ? 26 : 0), p.big ? 12 : 10) });
-    }
-    // the names of the towns and places of the built tiles (src/ui/mappaint.js), bold over the land
-    if (this.labels && tm && s >= 150) {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const shown = [];
-      for (const p of tm.places()) {
-        const big = p.kind === 'capital' || p.kind === 'town' || p.kind === 'city';
-        if (p.kind === 'poi' || (!big && s < 700)) continue;      // (the places' own icons carry their names)
-        const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
-        if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
-        const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
-        ctx.font = lang === 'hi' ? `${big ? '700' : '600'} ${size + 1}px "Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif` : `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
-        const nm = lang === 'hi' ? this.townHi(p.name) : big ? p.name.toUpperCase() : p.name;
-        const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
-        const y0 = y - (big ? 0 : 16);
-        const hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
-        let bx = x, best = y0, bn = hits(x, y0);
-        for (const [dx, dy] of [[0, -26], [0, 26], [0, -48], [0, 48], [hw, -14], [hw, 14], [-hw, -14], [-hw, 14], [0, -70], [0, 70], [hw + 18, 0], [-hw - 18, 0], [hw + 18, -26], [-hw - 18, -26], [hw + 18, 26], [-hw - 18, 26], [0, -92], [0, 92]]) { if (!bn) break; const n = hits(x + dx, y0 + dy); if (n < bn) { bn = n; bx = x + dx; best = y0 + dy; } }
-        if (marks.some((o) => o.ui && o.x + o.r > bx - hw && o.x - o.r < bx + hw && o.y + o.r > best - hh && o.y - o.r < best + hh)) continue;     // (not under the map's buttons)
-        shown.push([bx, best]); names.push([bx - hw, best - hh, bx + hw, best + hh]);
-        ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
-        ctx.strokeText(nm, bx, best); ctx.fillText(nm, bx, best);
-        for (let xx = bx - hw + hh; xx <= bx + hw - hh + 1; xx += hh) marks.push({ x: xx, y: best, r: hh });     // (the town's own icon came next and lay on it: "HAST_PURA")
-      }
-    }
-    // the land's towns and camps: icons (gold: found, a ride there) and names in both languages; Bharata's names
-    if (this.ml) {
-      for (const { p, onTile, at } of landAt) {
-        this.ml.drawPlaceIcon(ctx, p, at[0], at[1]);
-        if (!this.labels || (!p.big && s < 700) || onTile) continue;
-        const [a, b] = this.ml.nameOf(p.t, lang); const size = p.big ? Math.round(Math.min(20, Math.max(12, s * 0.018))) : 12;
-        const hw = a.length * size * 0.36 + 6, low = size * (s >= 90 && b ? 1.5 : 0.7), [nx, ny] = nameSpot(at, Math.max(p.big ? 22 : 17, low + (p.big ? 13 : 11)), hw, size * 0.7, low, marks, names);
-        if (marks.some((o) => o.ui && o.x + o.r > nx - hw && o.x - o.r < nx + hw && o.y + o.r > ny - size && o.y - o.r < ny + size * 1.8)) continue;     // (not under the map's buttons)
-        this.ml.drawName(ctx, p.big ? a.toUpperCase() : a, s >= 90 ? b : null, nx, ny, size, p.big); names.push([nx - hw, ny - size * 0.7, nx + hw, ny + size * (s >= 90 && b ? 1.5 : 0.7)]);
-      }
-      if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
-    }
-    // places of the built tiles
-    for (const { p, x, y, at } of placesAt) {
-      leader(x, y, at);
-      ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, p.kind, 1); ctx.restore();
-      if (this.labels && s > 600) words.push({ text: p.label, x: at[0], y: at[1], r: 11, rank: 1, ink: '#f4ead6' });
-    }
-    // the watch's search area and the GPS line (src/ui/radar.js)
-    const hc = heatCircle();
-    if (hc) {
-      const [x, y] = this.toScreen(hc.x, hc.y); const on = Math.floor(performance.now() / 420) % 2 === 0;
+    // where each sign stands, before a name is written: no name under a sign, no sign on another
+    const L = this.layout(w, h), marks = [], ui = this.overs(), scale = this.scaleAt(w, h, s, this.low || 0);
+    for (const b of [...ui, scale.box]) { const q = Math.min(b[2] - b[0], b[3] - b[1]) / 2, along = (a, z) => { const l = []; for (let v = a + q; v < z - q; v += q) l.push(v); l.push(z - q); return l; }; for (const y of along(b[1], b[3])) for (const x of along(b[0], b[2])) marks.push({ x, y, r: q, ui: true }); }
+    if (this.ml) this.ml.marksOf(this, marks);          // (the round pictures of the far realms)
+    for (const f of L.fixed) marks.push({ x: f.x, y: f.y, r: f.r - 1 }); for (const g of L.groups) marks.push({ x: g.x, y: g.y, r: R_SIGN + (g.all.length > 1 ? 4 : 0) });
+    for (const q of [...L.fixed, ...L.groups]) if (q.tx !== undefined) { const n = Math.floor(Math.hypot(q.x - q.tx, q.y - q.ty) / 8); for (let k = 0; k < n; k++) marks.push({ x: q.tx + (q.x - q.tx) * k / n, y: q.ty + (q.y - q.ty) * k / n, r: 5 }); }          // (nor on the thin line to a sign's true spot)
+    // the regions: bent borders, names, a lock on those the story has not opened; the rivers' and hills' names; the far realms' round pictures
+    if (this.ml) this.ml.drawRegions(ctx, this, w, h, D.regions, chapter, lang, this.labels, marks);
+    this.uiBoxes = [...ui, scale.box]; const names = [...ui, scale.box, ...(this.ml ? this.ml.nameBoxes : [])]; this.townNames = [];
+    // the watch's search area and the gold way (src/ui/radar.js)
+    const hc = heatCircle(), hp = hc && this.at(hc); if (hp) {
+      const [x, y] = hp, on = Math.floor(performance.now() / 420) % 2 === 0;
       ctx.fillStyle = on ? 'rgba(214,48,36,0.28)' : 'rgba(243,156,31,0.28)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(x, y, Math.max(6, hc.r * s), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     const rt = showsRoute() ? gpsRoute() : null;          // (Settings > Guide: the gold line in Path mode only)
-    if (rt && rt.length >= 2) {
+    if (rt && rt.length >= 2 && s >= 19 && (!this.ml || realmAt(rt[0].x, rt[0].y) === this.ml.page)) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
       rt.forEach((p, i) => { const [x, y] = this.toScreen(p.x, p.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
       ctx.setLineDash(gpsRouteOk() ? [] : [12, 9]);         // no way found: dashed (doc 21 N2)
-      ctx.strokeStyle = 'rgba(27,20,13,0.7)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 7.6; ctx.stroke(); ctx.strokeStyle = '#ffbf2e'; ctx.lineWidth = 5; ctx.stroke();
       ctx.setLineDash([]);
     }
-    // the mission's blips, the way mark, the player
-    const me0 = this.o.player();
-    for (const { b, x, y, at } of blipsAt) {
-      // Clues mode (guidance.js): the objective and the story's givers as a rough circle, not a pin, until close
-      const ca = clueArea(b.kind, b, me0);
-      if (ca) { const [cx, cy] = this.toScreen(ca.x, ca.y); drawClueArea(ctx, cx, cy, Math.max(12, ca.r * s), 2.5); continue; }
-      // a rumour: a rough circle of 150-250 m with its note, not a pin (doc 18 CU1); the place itself only once seen
-      if (!at) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
-      leader(x, y, at);
-      ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
-      if (b.label && this.labels && s > 600) words.push({ text: b.label, x: at[0], y: at[1], r: 13, rank: /^(objective|giver|waypoint)$/.test(b.kind) ? 0 : 2, ink: '#cfe2ff' });
+    const me = this.o.player();
+    for (const { b, clue, x, y } of L.areas) { if (clue) { const [cx, cy] = this.toScreen(clue.x, clue.y); drawClueArea(ctx, cx, cy, Math.max(12, clue.r * s), 2.5); } else drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), this.labels && s > 130 ? b.note : '', (b.x * 1000) % 7, 14); }
+    // the towns: their pictures (gold: found, a ride there) and names; over the wall of one that is drawn large
+    if (this.ml) {
+      for (const q of L.towns) {
+        const { p, half, drawn } = q, t = p.t; if (!drawn) { this.leader(ctx, q); this.ml.drawPlaceIcon(ctx, p, q.x, q.y); if (q.all.length) this.count(ctx, q.x + 17, q.y - 17, q.all.length); }
+        if (!this.labels || (!p.big && s < 700)) continue; const a = this.ml.nameOf(t, lang)[0], text = p.big ? a.toUpperCase() : a, size = p.big ? Math.round(Math.min(20, Math.max(14, s * 0.018))) : 13, hw = (this.ml.nameWidth ? this.ml.nameWidth(ctx, text, size, p.big) : a.length * size * 0.72) / 2 + 5;
+        let at; if (drawn) { const moat = Math.max(9, 34 * s / 1000) + size * 0.8, spots = [[p.x, p.y - half - moat], [p.x, p.y + half + moat], [p.x - half + hw, p.y - half - moat], [p.x + half - hw, p.y - half - moat], ...(s < TOWN_S ? [[p.x + half + moat + hw, p.y], [p.x - half - moat - hw, p.y]] : [])]; at = spots.find(([x, y]) => x - hw > 4 && x + hw < w - 4 && y > 14 && y < h - 14 && !marks.some((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > y - size * 0.7 && o.y - o.r < y + size * 0.7) && !names.some((o) => o[2] > x - hw && o[0] < x + hw && o[3] > y - size * 0.7 && o[1] < y + size * 0.7)); if (!at) continue; }
+        else at = nameSpot([q.x, q.y], p.big ? 37 : 23, hw, size * 0.7, size * 0.7, marks, names);
+        const [nx, ny] = at, box = [nx - hw, ny - size * 0.7, nx + hw, ny + size * 0.7]; if (marks.some((o) => o.ui && o.x + o.r > box[0] && o.x - o.r < box[2] && o.y + o.r > box[1] && o.y - o.r < box[3]) || names.some((o) => o[2] > box[0] && o[0] < box[2] && o[3] > box[1] && o[1] < box[3])) continue;          // (no name on a name, none under a button)
+        this.ml.drawName(ctx, text, null, nx, ny, size, p.big); names.push(box); this.townNames.push(Object.assign(box.slice(), { t }));
+      }
+      if (this.labels) this.ml.drawBharataNames(ctx, this, lang, w, h);
     }
-    this.drawn = { names: names.slice(), icons: [...placesAt, ...landAt, ...blipsAt].map((q) => q.at).filter(Boolean) };          // (for test_cards.mjs)
-    this.drawWords(ctx, words, marks, names);
-    if (wpAt) { ctx.save(); ctx.translate(wpAt[0], wpAt[1]); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
-    if (me) { ctx.save(); ctx.translate(meAt[0], meAt[1]); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }
-    // scale bar
-    const m = s > 2000 ? 50 : s > 800 ? 100 : s > 300 ? 500 : s > 120 ? 1000 : s > 30 ? 2000 : s > 8 ? 10000 : 25000; const len = (m / 1000) * s;
-    ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(12, h - 30, len + 16, 20);
-    ctx.fillStyle = '#f4ead6'; ctx.fillRect(20, h - 18, len, 3); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    const hi = this.o.lang() === 'hi'; ctx.fillText(m >= 1000 ? `${m / 1000} ${hi ? 'किमी' : 'km'}` : `${m} ${hi ? 'मी' : 'm'}`, 20, h - 21);
-    // north
-    ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.beginPath(); ctx.arc(w - 26, 26, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', w - 26, 27);
+    // the signs, then their words
+    const words = [], say = (q, r, rank, ink) => { const b = q.b, loc = b.location && this.o.locName && this.o.locName(b.location), t = b.label || (rank === 0 && ((b.missionId && this.o.missionName && this.o.missionName(b.missionId)) || (loc && (loc[lang] || loc.en)))) || (rank ? this.kindWord(b) : ''); if (t && this.labels) words.push({ text: t, x: q.x, y: q.y, r, rank, ink }); };
+    for (const g of L.groups) { this.leader(ctx, g); drawMapSign(ctx, g.b, g.x, g.y, R_SIGN, g.all.length); if (s >= 380) say(g, R_SIGN + (g.all.length > 1 ? 4 : 0), g.b.kind === 'gate' ? 4 : g.b.kind === 'near' ? 3 : showOf(g.b) === 'work' ? 1 : 2, '#2a1a10'); }
+    for (const q of [...L.goals, ...(L.next ? [L.next] : [])]) if (s >= 130) say(q, q.r, 0, '#7a1f10');
+    const taken = this.drawWords(ctx, words, marks, names); if (this.ml && this.labels && s >= 480) this.drawStreets(ctx, taken, marks, w, h);
+    // on top of all: the next story, the goal, his mark, he himself
+    if (L.next) { this.leader(ctx, L.next); drawMapSign(ctx, L.next.b, L.next.x, L.next.y, 16); }
+    for (const q of L.goals) { this.leader(ctx, q); drawMapSign(ctx, q.b, q.x, q.y, 17); }
+    if (this.cardFor && !this.cardFor.mine) { const c = this.cardFor.km || this.cardFor, g = [...L.goals, L.next, ...L.groups, ...L.towns].find((q) => q && !q.drawn && ((q.b && Math.hypot(q.b.x - c.x, q.b.y - c.y) < 1e-6) || (q.p && q.p.t === this.cardFor) || (q.all && q.all.some((o) => o.b && Math.hypot(o.b.x - c.x, o.b.y - c.y) < 1e-6)))); if (g) { ctx.beginPath(); ctx.arc(g.x, g.y, 21, 0, Math.PI * 2); ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 3; ctx.stroke(); } }
+    if (L.mark) { this.leader(ctx, L.mark); ctx.save(); ctx.translate(L.mark.x, L.mark.y - (Math.hypot(L.mark.x - L.mark.tx, L.mark.y - L.mark.ty) < 2 ? 12 : 0)); drawIcon(ctx, 'waypoint', 1.35); ctx.restore(); }
+    if (L.me) { ctx.save(); ctx.translate(L.me.x, L.me.y); drawIcon(ctx, 'you', 1.25, { rot: Math.PI - me.yaw }); ctx.restore(); }
+    // the scale and north
+    ctx.fillStyle = 'rgba(28,20,12,0.78)'; ctx.fillRect(...[scale.box[0], scale.box[1], scale.box[2] - scale.box[0], scale.box[3] - scale.box[1]]);
+    ctx.fillStyle = '#f4ead6'; ctx.fillRect(scale.x, scale.y, scale.len, 2.5); ctx.font = `600 ${hi ? 14 : 13}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(scale.m >= 1000 ? `${scale.m / 1000} ${hi ? 'किमी' : 'km'}` : `${scale.m} ${hi ? 'मी' : 'm'}`, scale.x + scale.len / 2, scale.y - 4); ctx.font = 'bold 14px system-ui, sans-serif'; ctx.fillText('N', scale.box[0] + 12, scale.y + 1); ctx.beginPath(); ctx.moveTo(scale.box[0] + 12, scale.box[1] + 2); ctx.lineTo(scale.box[0] + 16, scale.box[1] + 8); ctx.lineTo(scale.box[0] + 8, scale.box[1] + 8); ctx.fill();
+    this.spots = this.tapSpots(L);
+    this.drawn = { names: names.slice(ui.length), icons: [...L.groups, ...L.fixed].map((q) => [q.x, q.y]), signs: L.groups.map((g) => ({ x: g.x, y: g.y, r: R_SIGN, n: g.all.length, kind: g.b.kind, id: g.b.id || '' })), fixed: L.fixed.map((f) => ({ x: f.x, y: f.y, r: f.r, kind: f === L.me ? 'you' : f.b ? f.b.kind : 'town' })) };          // (for the tests)
+    this.ms = performance.now() - t0; if (this.o.changed) this.o.changed(this);
   }
+  // a sign that stands a step aside: a thin line to its true spot
+  leader(ctx, q) { if (q.tx === undefined || Math.hypot(q.x - q.tx, q.y - q.ty) < 2) return; ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.tx, q.ty); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(q.tx, q.ty, 2.8, 0, Math.PI * 2); ctx.fill(); }
+  count(ctx, x, y, n) { ctx.beginPath(); ctx.arc(x, y, n > 9 ? 10 : 9, 0, Math.PI * 2); ctx.fillStyle = '#2a1a10'; ctx.fill(); ctx.strokeStyle = '#fbf1d8'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x, y + 0.5); }
+  // the scale, at the lower right: at most 90 px long
+  scaleAt(w, h, s, low) { const m = [50000, 25000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10].find((q) => (q / 1000) * s <= 90) || 10, len = (m / 1000) * s, x = w - 14 - len, y = h - low - 14; return { m, len, x, y, box: [Math.min(x - 30, w - 14 - 44 - 30), y - 22, w - 6, y + 8] }; }
 }
+const RIDE_M = 120;          // (so near a gate or a relay house he can ride by card)
+const SERIF = (lang) => (lang === 'hi' ? '"Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif' : 'Georgia, "Noto Serif", serif');
 // where the name of a town of the land stands: over its icon, or beside or under it where no other icon and no other name lies
 // (an icon of a job or a camp next door lay on the name).  at: its icon; up: how far over it; hw: half its width; top, low: how far
 // it reaches over and under its line.  Returns [x, y] of the name's middle.
 export function nameSpot(at, up, hw, top, low, marks, names = []) {
   const [x, y] = at, side = hw + 14, hits = (X, Y) => marks.filter((o) => o.x + o.r > X - hw && o.x - o.r < X + hw && o.y + o.r > Y - top && o.y - o.r < Y + low).length + names.filter((b) => b[2] > X - hw && b[0] < X + hw && b[3] > Y - top && b[1] < Y + low).length;
-  let best = null, bn = 1e9; for (const [dx, dy] of [[0, -up], [0, top + 14], [side, 0], [-side, 0], [0, -up - 18], [side, -18], [-side, -18], [side, 18], [-side, 18], [0, top + 32]]) { const n = hits(x + dx, y + dy); if (n < bn) { bn = n; best = [x + dx, y + dy]; } if (!n) break; }
+  let best = null, bn = 1e9; for (const [dx, dy] of [[0, -up], [0, top + 14], [side, 0], [-side, 0], [0, -up - 18], [side, -18], [-side, -18], [side, 18], [-side, 18], [0, top + 32], [0, -up - 34], [side, -36], [-side, -36], [side, 36], [-side, 36], [0, top + 48], [0, -up - 50], [side, -54], [-side, -54], [side, 54], [-side, 54], [0, top + 64], [side + 36, 0], [-side - 36, 0], [0, -up - 66]]) { const n = hits(x + dx, y + dy); if (n < bn) { bn = n; best = [x + dx, y + dy]; } if (!n) break; }
   return best;
 }
-const BIG_TOWN = new Set(['capital', 'city', 'town']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

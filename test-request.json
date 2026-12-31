@@ -1,0 +1,53 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "p640",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "640en"
+   }
+  },
+  {
+   "name": "p640h",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "640hi"
+   }
+  },
+  {
+   "name": "p800",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "800en"
+   }
+  },
+  {
+   "name": "p915h",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "915hi"
+   }
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "cards",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "padpatra",
+   "file": "test_padpatra.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {}
+  }
+ ]
+}

@@ -414,6 +414,7 @@ async function roam(P, name) {
   a = await shot('pause', 'the pause menu', { still: true });
   check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && rows >= 5 && a.off.length === 0 && a.cut.length === 0, { rows, off: a.off, cut: a.cut });
   for (const [id, note] of [['map', 'the map'], ['journey', 'the Journey'], ['settings', 'the settings'], ['journal', 'the journal'], ['controls', 'the controls page']]) {
+    if (id !== 'map' && await E(() => !!document.querySelector('[data-ui=map_more]'))) { await tapSel('[data-ui="map_more"]', 5000); await sleep(200); }          // (on the map the other pages are under "More")
     const ok = await tapSel(`[data-ui="${id}"]`, 10000) || await tapSel(`[data-ui="tab_${id}"]`, 5000);
     await sleep(1500);
     a = await shot('pause_' + id, note, { still: true });
@@ -421,15 +422,15 @@ async function roam(P, name) {
     if (id === 'controls') check(`${name}: the controls page on a phone shows the touch buttons, no key letters`, a.keys.length === 0, a.keys);
     if (id === 'map') {
       const words = await E(() => [...document.querySelectorAll('.mp-tool.word')].map((b) => b.textContent.trim()));
-      check(`${name}: the map's buttons say what they do (Names, Legend), not "Aa"`, words.length >= 1 && !words.includes('Aa') && words.every((x) => /[\p{L}\p{M}]{3,}/u.test(x)), words);
+      check(`${name}: the map's buttons say what they do (Me, Show), not "Aa"`, words.length >= 1 && !words.includes('Aa') && words.every((x) => /[\p{L}\p{M}]{2,}/u.test(x)), words);
       const narrow = vp.width <= 640;
       if (narrow) {
         const t = await tapSel('[data-ui="map_legend"]', 5000); await sleep(600);
         const leg = await E(() => { const e = document.querySelector('.mp-side'); const r = e && e.getBoundingClientRect(); return e && getComputedStyle(e).display !== 'none' ? { w: Math.round(r.width), h: Math.round(r.height), items: e.querySelectorAll('.mp-item').length } : null; });
         a = await shot('pause_map_legend', 'the small phone\'s map legend, shown by its button', { still: true });
         check(`${name}: on a 640 px phone the map's Legend button shows the legend over the map, all of it on the screen`, t && leg && leg.items >= 3 && a.off.length === 0 && a.cut.length === 0, { leg, off: a.off, cut: a.cut });
-        await tapSel('[data-ui="map_legend"]', 5000); await sleep(400);
-        check(`${name}: a second tap hides the legend`, await E(() => getComputedStyle(document.querySelector('.mp-side')).display === 'none'));
+        await tapSel('[data-ui="map_sheet_close"]', 5000); await sleep(400);
+        check(`${name}: its cross hides the legend`, await E(() => getComputedStyle(document.querySelector('.mp-side')).display === 'none'));
       }
     }
     if (id === 'journey') {
@@ -1060,9 +1061,10 @@ async function partHour() {
   });
 
   await does('river', async () => {          // no. 11
-    check('hour river: the one arrow', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
+    check('hour river: the four arrows', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
     await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {}); const t0 = await E(() => performance.now());          // (30 s to shoot: one picture only, it costs seconds here)
-    const s = await shootOne('river_drawn'); s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
+    const s = await shootOne('river_drawn'); for (let k = 0; k < 3 && (await G()).stage === 'one_arrow'; k++) { await frames(4); if (await E(() => !!window.__preview.game._game.arch)) await shootOne(); }          // (four arrows, two of them must hit)
+    s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
     const flags = await E(() => ['ch01r.hit_croc', 'ch01r.missed_croc'].filter((f) => window.__preview.game._game.flags.get(f))); check('hour river: the arrow is shot by the thumb and the story knows it', flags.length === 1, { s, flags });
     // the two men in the current, each with the thumb on the ring (1.15 m/s, who does not know better) and with it past the ring (1.9): one touch that
     // stays down, a second to turn round when he has the man, all by the game's own clock.  HOUR_SWIMS=3: so many tries of each
