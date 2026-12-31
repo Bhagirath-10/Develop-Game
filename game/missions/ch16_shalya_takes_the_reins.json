@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch16_shalya_takes_the_reins.summary",
-    "en": "Day 17. The proud king of Madra drives Karna today, and you are only the reserve. Ready the great chariot, answer Shalya's sneers, follow through his poisoned stories, hold your horses when Bhima keeps his terrible vow on Duhshasana, bring Karna's son home, and hear what Karna wants you to carry if he does not come back.",
-    "hi": "सत्रहवाँ दिन। आज मद्र के अभिमानी राजा कर्ण का रथ चलाते हैं, और तुम केवल सुरक्षित रथ पर हो। महारथ तैयार करो, शल्य के ताने सहो, उनकी विषैली कहानियों के बीच पीछे चलो, जब भीम दुःशासन पर अपनी भयानक प्रतिज्ञा पूरी करें तब अपने घोड़े थामो, कर्ण के पुत्र को घर लाओ, और सुनो कि यदि कर्ण न लौटें तो वे तुमसे क्या ले जाने को कहते हैं।"
+    "en": "Day 17. The proud king of Madra drives Karna today, and you only have the spare chariot. Yoke the white horses, answer Shalya, and drive with Karna's son into the best hour of the day. Then Bhima keeps his terrible vow, ten thousand men run, and you must drive against them, back to Karna.",
+    "hi": "सत्रहवाँ दिन। आज मद्र के अभिमानी राजा कर्ण का रथ चलाते हैं, और तुम्हारे पास केवल अतिरिक्त रथ है। सफ़ेद घोड़े जोतो, शल्य को उत्तर दो, और कर्ण के पुत्र के साथ दिन की सबसे अच्छी घड़ी में रथ चलाओ। फिर भीम अपनी भयानक प्रतिज्ञा पूरी करते हैं, दस हज़ार लोग भागते हैं, और तुम्हें उनके विरुद्ध कर्ण तक वापस जाना है।"
   },
   "chapter": 16,
   "kingdom": "kuru",
@@ -130,6 +130,87 @@
         },
         {
           "do": "play_dialogue",
+          "conversation": "c_dawn"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dawn_shouted",
+          "if": {
+            "type": "flag",
+            "flag": "ch11.b_shouted",
+            "equals": true
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dawn_kind",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ch11.b_sang",
+                    "equals": true
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "ch11.b_cloth",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ch11.b_shouted",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dawn_plain",
+          "if": {
+            "type": "not",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ch11.b_shouted",
+                    "equals": true
+                  },
+                  {
+                    "type": "any",
+                    "of": [
+                      {
+                        "type": "flag",
+                        "flag": "ch11.b_sang",
+                        "equals": true
+                      },
+                      {
+                        "type": "flag",
+                        "flag": "ch11.b_cloth",
+                        "equals": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "play_dialogue",
           "conversation": "c_shalya"
         }
       ],
@@ -186,7 +267,12 @@
           "do": "give_item",
           "item": "item_spare_wheel"
         },
-        {"do": "set_npc_task", "id": "shalya", "task": "walk_to", "location": "loc_field_middle"},
+        {
+          "do": "set_npc_task",
+          "id": "shalya",
+          "task": "walk_to",
+          "location": "loc_field_middle"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_crow"
@@ -209,8 +295,11 @@
               20,
               70
             ],
-            "driver": "shalya", "by_chariot": true, "vehicle": "obj_reserve_chariot",
-            "cut_to_m": 160
+            "driver": "shalya",
+            "by_chariot": true,
+            "vehicle": "obj_reserve_chariot",
+            "cut_to_m": 340,
+            "waits_m": 46
           }
         },
         {
@@ -249,12 +338,237 @@
           "warn_seconds": 25
         }
       ],
+      "next": "best_hour"
+    },
+    {
+      "id": "best_hour",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8.5
+        },
+        {
+          "do": "set_weather",
+          "value": "dust_gold"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
+        {
+          "do": "despawn",
+          "id": "vrishasena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "warrior_young",
+          "location": "loc_field_middle_son"
+        },
+        {
+          "do": "perform",
+          "id": "karna",
+          "act": "shoot_bow",
+          "loop": true
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers_1",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers_2",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers_3",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers_4",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers_5",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "vrishasena",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_music",
+          "value": "combat",
+          "sting": "conch"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_best"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch16_shalya_takes_the_reins.weave",
+            "en": "Do not drive straight. Turn left and right, and their arrows miss.",
+            "hi": "सीधे मत चलिए। बाएँ-दाएँ मुड़िए, तो उनके बाण चूकेंगे।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sweep",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.sweep",
+            "en": "Drive round the archers. Vrishasena shoots.",
+            "hi": "धनुर्धरों के चारों ओर रथ घुमाइए। वृषसेन बाण चलाते हैं।"
+          },
+          "target": "obj_reserve_chariot",
+          "location": "loc_field_middle",
+          "radius_m": 110,
+          "params": {
+            "vehicle": "obj_reserve_chariot",
+            "passenger": "vrishasena",
+            "mode": "battle_weave",
+            "seconds": 65,
+            "range_of": [
+              "panchala_archers"
+            ],
+            "band": 15,
+            "range_m": [
+              0,
+              80
+            ],
+            "damage_counter": "son_car_hits",
+            "arrows_lead": true,
+            "start_at": "loc_field_middle",
+            "start_near_m": 120
+          }
+        }
+      ],
+      "next": "they_break"
+    },
+    {
+      "id": "they_break",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "despawn",
+          "id": "panchala_archers_1"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_archers_2"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_archers_3"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_archers_4"
+        },
+        {
+          "do": "despawn",
+          "id": "panchala_archers_5"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "vrishasena",
+          "task": "idle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_break"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "they_run",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.they_run",
+            "en": "The Panchala chariots break.",
+            "hi": "पांचाल रथ टूट जाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_break"
+          }
+        }
+      ],
       "next": "duhshasana"
     },
     {
       "id": "duhshasana",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "vrishasena"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
         {
           "do": "set_time",
           "hour": 10
@@ -274,12 +588,16 @@
           "do": "spawn_npc",
           "id": "runners",
           "npc": "npc_s_padati",
-          "model": "kaurava_footmen_fleeing_x30",
+          "model": "kaurava_footmen_fleeing_x4",
           "location": "loc_field_middle"
         },
         {
           "do": "play_dialogue",
           "conversation": "c_rout"
+        },
+        {
+          "do": "set_music",
+          "value": "tension"
         }
       ],
       "objectives": [
@@ -301,14 +619,23 @@
           "type": "survive",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.hold",
-            "en": "Hold the horses. Stay alive.",
-            "hi": "घोड़ों को सँभालो। बचे रहो।"
+            "en": "Your own army runs! Hold the horses. Stay alive.",
+            "hi": "आपकी अपनी सेना भाग रही है! घोड़ों को सँभालिए। बचे रहिए।"
           },
           "params": {
             "after": "see",
-            "seconds": 30,
-            "stampede": {"who": "npc_s_padati", "model": "soldier", "n": 4},
-            "horses_panic": true
+            "seconds": 26,
+            "stampede": {
+              "who": "npc_s_padati",
+              "model": "soldier",
+              "n": 4
+            },
+            "horses_panic": true,
+            "flood": {
+              "from": "loc_field_kaurava_front",
+              "to": "loc_field_middle",
+              "beyond_m": 95
+            }
           }
         }
       ],
@@ -339,10 +666,56 @@
       "id": "flood",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "karna"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_kurukshetra_middle"},
-        {"do": "despawn", "id": "shalya"},
-        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_kurukshetra_middle"}
+        {
+          "do": "set_time",
+          "hour": 10.5
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "despawn",
+          "id": "runners"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
+        {
+          "do": "set_music",
+          "value": "chase"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_turn"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch16_shalya_takes_the_reins.flood",
+            "en": "The horses ran with the crowd. Karna is at the gold mark. Drive where the men leave a lane, and keep away from loose chariots.",
+            "hi": "घोड़े भीड़ के साथ भाग गए। कर्ण सुनहरे निशान पर हैं। जहाँ लोग राह छोड़ें वहाँ चलिए, और बेलगाम रथों से दूर रहिए।"
+          }
+        }
       ],
       "objectives": [
         {
@@ -350,99 +723,24 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.through",
-            "en": "Drive against the flood of runners back to Karna.",
-            "hi": "भागते लोगों की बाढ़ के विरुद्ध कर्ण तक वापस चलो।"
-          },
-          "location": "loc_kurukshetra_middle",
-          "radius_m": 25,
-          "params": {
-            "trample_counter": "own_trampled",
-            "obstacles": "fleeing_crowd",
-            "no_trample": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "bolted",
-          "when": {
-            "type": "distance_greater",
-            "entity": "karna",
-            "meters": 300
-          },
-          "reason": {
-            "key": "m.ch16_shalya_takes_the_reins.f.bolted",
-            "en": "The horses bolted with the crowd and you lost Karna.",
-            "hi": "घोड़े भीड़ के साथ भाग गए और तुमने कर्ण को खो दिया।"
-          },
-          "warn_first": {
-            "key": "m.ch16_shalya_takes_the_reins.w.bolted",
-            "en": "You are falling behind. Get closer.",
-            "hi": "तुम पीछे छूट रहे हो। पास आओ।"
-          },
-          "warn_seconds": 10
-        }
-      ],
-      "next": "vrishasena"
-    },
-    {
-      "id": "vrishasena",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 13
-        },
-        {
-          "do": "spawn_npc",
-          "id": "vrishasena",
-          "npc": "npc_vrishasena",
-          "model": "warrior_young",
-          "location": "loc_field_middle"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "arjuna",
-          "npc": "npc_arjuna",
-          "model": "warrior_prince",
-          "location": "loc_field_pandava_front"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "krishna",
-          "npc": "npc_krishna",
-          "model": "krishna",
-          "location": "loc_field_pandava_front"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "arrows_son",
-          "type": "race",
-          "hud": {
-            "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
-            "en": "Bring arrows to Karna's son. Hurry!",
-            "hi": "कर्ण के पुत्र तक बाण ले जाओ। जल्दी!"
+            "en": "Drive against the running men, back to Karna.",
+            "hi": "भागते लोगों के विरुद्ध रथ चलाकर कर्ण तक लौटिए।"
           },
           "location": "loc_field_middle",
-          "radius_m": 12,
-          "time_limit_s": 70,
+          "radius_m": 22,
           "params": {
-            "checkpoints": 5,
-            "by_chariot": true
-          }
-        },
-        {
-          "id": "fall",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch16_shalya_takes_the_reins.o.fall",
-            "en": "Arjuna and Vrishasena.",
-            "hi": "अर्जुन और वृषसेन।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_vrishasena"
+            "vehicle": "obj_reserve_chariot",
+            "trample_counter": "own_trampled",
+            "damage_counter": "flood_knocks",
+            "obstacles": "fleeing_crowd",
+            "no_trample": true,
+            "start_at": "loc_flood_start",
+            "start_near_m": 50,
+            "flood": {
+              "from": "loc_flood_start",
+              "to": "loc_field_middle",
+              "beyond_m": 70
+            }
           }
         }
       ],
@@ -452,9 +750,47 @@
       "id": "cut_off",
       "checkpoint": true,
       "on_enter": [
-        { "do": "perform", "id": "vrishasena", "act": "lie", "loop": true },
-        {"do": "despawn", "id": "karna"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_field_middle"},
+        {
+          "do": "fade_out",
+          "seconds": 0.5
+        },
+        {
+          "do": "set_time",
+          "hour": 13
+        },
+        {
+          "do": "despawn",
+          "id": "vrishasena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "warrior_young",
+          "location": "loc_field_middle_son"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
         {
           "do": "spawn_npc",
           "id": "obj_panchala_raider",
@@ -463,9 +799,17 @@
           "location": "loc_field_middle"
         },
         {
+          "do": "fade_in",
+          "seconds": 0.6
+        },
+        {
           "do": "start_timer",
           "timer": "t_cut_off",
           "seconds": 75
+        },
+        {
+          "do": "set_music",
+          "value": "chase"
         },
         {
           "do": "play_dialogue",
@@ -485,7 +829,8 @@
           "params": {
             "catch_m": 10,
             "lost_flag": "ch16.cut_off_escaped",
-            "by_chariot": true
+            "by_chariot": true,
+            "head_start_m": 25
           },
           "location": "loc_field_pandava_front"
         }
@@ -500,8 +845,8 @@
           },
           "reason": {
             "key": "m.ch16_shalya_takes_the_reins.f.cut_off_escaped",
-            "en": "They carried off the bow.",
-            "hi": "वे धनुष ले गए।"
+            "en": "The raider got away with the son's bow.",
+            "hi": "लुटेरा पुत्र का धनुष लेकर निकल गया।"
           }
         },
         {
@@ -512,8 +857,8 @@
           },
           "reason": {
             "key": "m.ch16_shalya_takes_the_reins.f.cut_off_escaped_late",
-            "en": "They carried off the bow.",
-            "hi": "वे धनुष ले गए।"
+            "en": "The raider got away with the son's bow.",
+            "hi": "लुटेरा पुत्र का धनुष लेकर निकल गया।"
           }
         }
       ],
@@ -528,15 +873,174 @@
           "task": "idle"
         }
       ],
+      "next": "vrishasena"
+    },
+    {
+      "id": "vrishasena",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 13.5
+        },
+        {
+          "do": "despawn",
+          "id": "obj_panchala_raider"
+        },
+        {
+          "do": "despawn",
+          "id": "vrishasena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "warrior_young",
+          "location": "loc_field_middle_son"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_middle_arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_field_middle_krishna"
+        },
+        {
+          "do": "set_music",
+          "value": "chase"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bring_bow"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrows_son",
+          "type": "race",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
+            "en": "You have the bow. Race back to Karna's son!",
+            "hi": "धनुष आपके पास है। कर्ण के पुत्र तक दौड़ाइए!"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 12,
+          "time_limit_s": 70,
+          "params": {
+            "checkpoints": 5,
+            "by_chariot": true,
+            "start_at": "loc_bow_start",
+            "start_near_m": 130,
+            "vehicle": "obj_reserve_chariot"
+          }
+        },
+        {
+          "id": "fall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_shalya_takes_the_reins.o.fall",
+            "en": "Arjuna and Vrishasena.",
+            "hi": "अर्जुन और वृषसेन।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vrishasena"
+          }
+        }
+      ],
       "next": "bring_home"
     },
     {
       "id": "bring_home",
       "checkpoint": true,
       "on_enter": [
-        { "do": "fade_out", "seconds": 0.6 },
-        { "do": "despawn", "id": "vrishasena" },
-        { "do": "fade_in", "seconds": 0.6 }
+        {
+          "do": "fade_out",
+          "seconds": 0.6
+        },
+        {
+          "do": "despawn",
+          "id": "vrishasena"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
+        {
+          "do": "set_music",
+          "value": "calm"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 0.8
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_not_yet"
+        }
       ],
       "objectives": [
         {
@@ -544,8 +1048,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.bring_home",
-            "en": "Drive Vrishasena to the tents. Slowly.",
-            "hi": "वृषसेन को तंबुओं तक ले जाओ। धीरे।"
+            "en": "Drive Karna's son to the tents. Slowly.",
+            "hi": "कर्ण के पुत्र को तंबुओं तक ले जाइए। धीरे।"
           },
           "location": "loc_karna_tent",
           "radius_m": 15,
@@ -553,7 +1057,13 @@
             "jolt_counter": "hard_bumps",
             "walk_pace": true,
             "cargo": "vrishasena_body",
-            "cut_to_m": 370
+            "cut_to_m": 290,
+            "vehicle": "obj_reserve_chariot",
+            "beside": {
+              "who": "karna"
+            },
+            "start_at": "loc_field_middle",
+            "start_near_m": 90
           }
         }
       ],
@@ -564,12 +1074,46 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "fade_out",
+          "seconds": 0.5
+        },
+        {
           "do": "set_time",
           "hour": 14.5
         },
         {
           "do": "set_weather",
           "value": "dust_red"
+        },
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_middle_shalya"
+        },
+        {
+          "do": "fade_in",
+          "seconds": 0.7
+        },
+        {
+          "do": "set_music",
+          "value": "combat"
         }
       ],
       "objectives": [
@@ -584,7 +1128,8 @@
           "location": "loc_field_middle",
           "radius_m": 25,
           "params": {
-            "cut_to_m": 370
+            "cut_to_m": 370,
+            "vehicle": "obj_reserve_chariot"
           }
         },
         {
@@ -913,6 +1458,22 @@
         {
           "speaker": "npc_vrishasena",
           "mood": "proud",
+          "acts": [
+            {
+              "id": "vrishasena",
+              "act": "hold_bow",
+              "seconds": 12
+            }
+          ],
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_vrishasena.b1",
+            "en": "You brought it. Tell my father I had it in my hand.",
+            "hi": "तुम ले आए। पिताजी से कहना, यह मेरे हाथ में था।"
+          }
+        },
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "proud",
           "text": {
             "key": "d.ch16_shalya_takes_the_reins.c_vrishasena.1",
             "en": "Father, let me meet him. Let me bring you Arjuna's banner.",
@@ -926,7 +1487,15 @@
             "key": "d.ch16_shalya_takes_the_reins.c_vrishasena.2",
             "en": "Karna! Six of you killed my son while I was away. Now watch, as I watched nothing.",
             "hi": "कर्ण! जब मैं दूर था तब तुम छह ने मेरे पुत्र को मारा। अब देखो, जैसे मैं कुछ न देख सका।"
-          }
+          },
+          "acts": [
+            {
+              "id": "arjuna",
+              "act": "aim_bow",
+              "target": "vrishasena",
+              "seconds": 14
+            }
+          ]
         },
         {
           "speaker": "npc_sanjaya",
@@ -935,7 +1504,16 @@
             "key": "d.ch16_shalya_takes_the_reins.c_vrishasena.3",
             "en": "O king, Vrishasena, son of Karna, fell before his father's eyes, and Karna saw it, and could not reach him.",
             "hi": "हे राजन, कर्ण का पुत्र वृषसेन अपने पिता की आँखों के सामने गिरा, और कर्ण ने देखा, और उस तक पहुँच न सके।"
-          }
+          },
+          "view": "karna",
+          "view_m": 3.0,
+          "acts": [
+            {
+              "id": "vrishasena",
+              "act": "lie",
+              "seconds": 60
+            }
+          ]
         },
         {
           "speaker": "npc_karna",
@@ -1014,12 +1592,288 @@
       "interrupt": "next_line",
       "lines": [
         {
+          "speaker": "npc_vrishasena",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_cut_off.0",
+            "en": "He tore the bow out of my hand!",
+            "hi": "उसने मेरे हाथ से धनुष छीन लिया!"
+          }
+        },
+        {
           "speaker": "npc_karna",
           "text": {
             "en": "My son's bow! Bring it back, Bhanu!",
             "hi": "मेरे पुत्र का धनुष! वापस लाओ, भानु!"
           },
           "mood": "angry"
+        }
+      ]
+    },
+    {
+      "id": "c_dawn",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn.1",
+            "en": "You drove me to the bow, to the lake, to the shami tree. Today another man drives.",
+            "hi": "तुम मुझे धनुष तक ले गए, सरोवर तक, शमी वृक्ष तक। आज कोई और चलाएगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn.2",
+            "en": "Then I will be behind you, lord. As always.",
+            "hi": "तो मैं आपके पीछे रहूँगा, स्वामी। सदा की तरह।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn_shouted",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_shouted.1",
+            "en": "When I cut the armour from my skin, you shouted. No one else ever shouted for me.",
+            "hi": "जब मैंने अपनी देह से कवच काटा, तुम चिल्लाए थे। मेरे लिए और कोई कभी नहीं चिल्लाया।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_shouted.2",
+            "en": "I would shout again, lord.",
+            "hi": "मैं फिर चिल्लाऊँगा, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_shouted.3",
+            "en": "I know. Not today, friend.",
+            "hi": "जानता हूँ। आज नहीं, मित्र।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn_kind",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_kind.1",
+            "en": "When I cut the armour from my skin, you turned the eyes of the people away. I never thanked you.",
+            "hi": "जब मैंने अपनी देह से कवच काटा, तुमने लोगों की आँखें फेर दीं। मैंने कभी धन्यवाद नहीं कहा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_kind.2",
+            "en": "You never had to, lord.",
+            "hi": "उसकी आवश्यकता नहीं थी, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_kind.3",
+            "en": "I do it now. Thank you, friend.",
+            "hi": "अब कहता हूँ। धन्यवाद, मित्र।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn_plain",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_plain.1",
+            "en": "Do you still sleep under the chariot, Bhanu?",
+            "hi": "क्या तुम अब भी रथ के नीचे सोते हो, भानु?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_plain.2",
+            "en": "It is dry there, lord. And I hear the horses.",
+            "hi": "वहाँ सूखा रहता है, स्वामी। और मैं घोड़ों को सुनता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_dawn_plain.3",
+            "en": "Then you slept better than any king in this camp.",
+            "hi": "तो तुम इस शिविर के हर राजा से अच्छा सोए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_best",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_best.1",
+            "en": "Bhanu! Take my son on your chariot. Today he shoots, and you drive.",
+            "hi": "भानु! मेरे पुत्र को अपने रथ पर लो। आज वह बाण चलाएगा, और तुम रथ।"
+          }
+        },
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_best.2",
+            "en": "They say no one drives like you. Show me!",
+            "hi": "कहते हैं तुम जैसा कोई नहीं चलाता। दिखाओ मुझे!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_break",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "proud",
+          "view": "karna",
+          "view_m": 4,
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_break.1",
+            "en": "O king, that morning Karna was the sun at noon. Chariot after chariot broke before him, and no man could look at him.",
+            "hi": "हे राजन, उस सुबह कर्ण दोपहर के सूर्य थे। उनके आगे रथ पर रथ टूटते गए, और कोई उनकी ओर देख न सका।"
+          }
+        },
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_break.2",
+            "en": "They run, father! Did you see?",
+            "hi": "वे भाग रहे हैं, पिताजी! आपने देखा?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_break.3",
+            "en": "I saw. Look at my son, Shalya. Is that a crow?",
+            "hi": "देखा। मेरे पुत्र को देखिए, शल्य। क्या यह कौआ है?"
+          }
+        },
+        {
+          "speaker": "npc_shalya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_break.4",
+            "en": "It is still morning, son of Radha.",
+            "hi": "अभी सुबह ही है, राधा के पुत्र।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_turn",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_turn.1",
+            "en": "Turn! Turn! He is that way! Let me through!",
+            "hi": "मुड़ो! मुड़ो! वे उधर हैं! मुझे जाने दो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bring_bow",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_bring_bow.1",
+            "en": "I have it! Hold on, boy, I have it!",
+            "hi": "मिल गया! थोड़ा ठहरो, बेटा, धनुष मिल गया!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_not_yet",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_not_yet.1",
+            "en": "Drive slowly, friend. Do not wake him.",
+            "hi": "धीरे चलाओ, मित्र। उसे जगाना मत।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_not_yet.2",
+            "en": "(to the horses) Slowly. Slowly now.",
+            "hi": "(घोड़ों से) धीरे। अब धीरे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_shalya_takes_the_reins.c_not_yet.3",
+            "en": "He asked for his first bow when he was four. I told him it was too heavy.",
+            "hi": "चार वर्ष का था जब उसने पहला धनुष माँगा। मैंने कहा, यह बहुत भारी है।"
+          }
         }
       ]
     }
@@ -1047,8 +1901,8 @@
       "id": "no_trample",
       "text": {
         "key": "m.ch16_shalya_takes_the_reins.medal.no_trample",
-        "en": "Trample none of the fleeing men.",
-        "hi": "भागते लोगों में से किसी को मत कुचलो।"
+        "en": "Ride down none of your own men in the flood.",
+        "hi": "भागते अपने लोगों में से किसी को मत कुचलो।"
       },
       "check": {
         "type": "not",
@@ -1056,6 +1910,24 @@
           {
             "type": "counter_at_least",
             "counter": "own_trampled",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear_way",
+      "text": {
+        "key": "m.ch16_shalya_takes_the_reins.medal.clear_way",
+        "en": "Drive through the flood without being hit once.",
+        "hi": "एक भी टक्कर खाए बिना बाढ़ पार करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "flood_knocks",
             "value": 1
           }
         ]
@@ -1109,17 +1981,38 @@
         "formation": "camp"
       },
       "drive_out": "advance",
+      "best_hour": {
+        "state": "push",
+        "own_morale": 82,
+        "foe_morale": 35,
+        "volleys": "hero"
+      },
+      "they_break": {
+        "state": "rout",
+        "own_morale": 85,
+        "foe_morale": 10
+      },
       "duhshasana": {
         "state": "fall_back",
         "own_morale": 25,
         "foe_morale": 85
       },
-      "vrishasena": "clash",
+      "flood": {
+        "state": "rout",
+        "own_morale": 15,
+        "foe_morale": 90
+      },
       "cut_off": {
+        "state": "clash",
+        "own_morale": 45,
+        "foe_morale": 70,
+        "volleys": "hero"
+      },
+      "vrishasena": {
         "state": "clash",
         "volleys": "hero"
       },
-      "bring_home": "hold",
+      "bring_home": "withdraw",
       "charge": "clash"
     }
   },
@@ -1194,11 +2087,11 @@
     },
     {
       "kind": "design",
-      "note": "Bhanu, the reserve chariot, his talk with Shalya, the white horses and Karna's charge to Bhanu are our invention. The death of Duhshasana is never shown close: only Sanjaya's words, the faces of the soldiers and the panic (doc 03 Part 8, violence shown, never gloated over)."
+      "note": "Bhanu, the reserve chariot, his talk with Shalya, the white horses and Karna's charge to Bhanu are our invention. The death of Duhshasana is never shown close: only Sanjaya's words, the faces of the soldiers and the panic (doc 03 Part 8, violence shown, never gloated over). Also invented: the talk before dawn, Vrishasena on Bhanu's chariot in the morning, the chariot that takes his bow and that Bhanu brings it back in time, the drive against the fleeing army, and Karna walking home beside his son. In the epic Vrishasena simply fights and falls; Duhshasana's death stays heard, never shown."
     },
     {
       "kind": "design",
-      "note": "Places: loc_karna_tent and loc_kaurava_council_tent = tents in settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_pandava_front = the Pandava front before settlement pandava_camp. All region kurukshetra."
+      "note": "Places: loc_karna_tent and loc_kaurava_council_tent = tents in settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_pandava_front = the Pandava front before settlement pandava_camp. All region kurukshetra. New small places round loc_field_middle for the people of the scenes, loc_flood_start on the way to the Kaurava front, loc_bow_start on the way to the Pandava front."
     }
   ],
   "fail_tips": {
@@ -1219,5 +2112,31 @@
       "hi": "लगाम खींचो। भागने वालों के बीच धीरे चलो।"
     }
   },
-  "est_minutes": 12
+  "est_minutes": 12,
+  "big": {
+    "id": "karnas_last_day",
+    "act": 1,
+    "of": 3,
+    "title": {
+      "key": "m.big.karna.title",
+      "en": "Karna's Last Day",
+      "hi": "कर्ण का अंतिम दिन"
+    },
+    "next": "ch16_the_sunken_wheel",
+    "hook": {
+      "key": "m.big.karna.hook",
+      "en": "Another man drives Karna today. Stay behind him, to the very end.",
+      "hi": "आज कर्ण का रथ कोई और चलाता है। अंत तक उनके पीछे रहिए।"
+    },
+    "acts": [
+      {
+        "stage": "duhshasana",
+        "title": {
+          "key": "m.big.karna.act2",
+          "en": "The Flood",
+          "hi": "बाढ़"
+        }
+      }
+    ]
+  }
 }

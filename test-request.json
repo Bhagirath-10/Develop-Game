@@ -1,0 +1,85 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:2:ch11.b_cloth=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "kc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "20",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "kb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:2:ch16.sr_answer=silent,dharma.side=kaurava",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "ks",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch16_shalya_takes_the_reins,ch16_the_sunken_wheel"
+   }
+  },
+  {
+   "name": "kl",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "BATTLE": "ch14_the_eighth_day_p/break_horse/loc_gandhara_horse_k,ch16_shalya_takes_the_reins/flood/loc_flood_start"
+   }
+  },
+  {
+   "name": "ta",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_a",
+    "THUMB_TO": "duhshasana"
+   }
+  },
+  {
+   "name": "tb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_b",
+    "THUMB_FROM": "duhshasana:loc_field_middle",
+    "THUMB_TO": "vrishasena"
+   }
+  },
+  {
+   "name": "tc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_c",
+    "THUMB_FROM": "vrishasena:loc_bow_start"
+   }
+  }
+ ]
+}

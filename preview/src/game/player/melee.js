@@ -347,7 +347,7 @@ export class Melee {
     if (this.dodge) { this.dodge.t += dt; if (this.dodge.t >= DODGE.dur) this.dodge = null; }
     if (this.attack) {
       const at = this.attack; at.t += dt;
-      if (!at.done && at.t >= at.hitAt) { at.done = true; this.resolve(at); }
+      if (!at.done && at.t >= at.hitAt) { at.done = true; this.struck = at; this.resolve(at); }          // (struck: the last blow that fell, for the wall of earth, house_of_lac.js)
       if (at.t >= at.dur) this.attack = null;
     }
     if (this.queued && !this.attack && !this.dodge && this.flinch <= 0) { this.queued = false; this.light(); }
