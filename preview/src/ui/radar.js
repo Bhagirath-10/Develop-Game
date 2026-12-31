@@ -39,7 +39,7 @@ export class Radar {
     // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
     this.painter = new TileMapPainter(o.world, o.manifest);
     this.nav = new Nav(o.world); this.landNav = new LandNav(o.world); this.felt = null;
-    this.route = null; this.job = null; this.target = null;
+    this.route = null; this.job = this.jobOf = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
     this.R = R_WALK; this.speed = 0; this.last = null;
     this.heading = 0;                         // compass bearing of the camera (0 north, +pi/2 east)
@@ -80,7 +80,7 @@ export class Radar {
   // a call; between plans the route's start follows the hero and the points he has passed drop off
   pump(now, budgetMs, force = false) {
     const me = this.heroKm(); const tg = this.targetKm(); this.target = tg;
-    if (!tg || Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 < ARRIVED_M) { this.route = null; this.job = null; this.planAt.tx = NaN; return; }
+    if (!tg || Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 < ARRIVED_M) { this.route = null; this.job = this.jobOf = null; this.planAt.tx = NaN; return; }
     const P = this.planAt;
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
@@ -88,10 +88,10 @@ export class Radar {
     // another goal: no line to the old one while the new one is looked for (one who walks on takes his line with him)
     if (this.route && (tMoved > 30 || (tg.kind !== P.kind && !(tMoved < 6)))) this.route = null; P.kind = tg.kind;
     // a town's walls came in, a story's place was set up: the line made without them ran straight at the wall, planned again at once
-    const built = groundOf(this.o.world), fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = null; }
+    const built = groundOf(this.o.world), fresh = built !== P.built && this.route; if (built !== P.built) { P.built = built; if (fresh) this.job = this.jobOf = null; }
     // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
     // (twice at most: on a galloping horse and a slow phone it never came to an end)
-    if (this.job && moved > 50 && (this.again = (this.again || 0) + 1) <= 2) this.job = null;
+    if (this.job && moved > 50 && (this.again = (this.again || 0) + 1) <= 2) this.job = this.jobOf = null;
     if (!this.job && (want || fresh) && (now - P.t > 400 || !(tMoved < 6) || force || fresh)) {
       // far, or off the built tiles: along the land's roads (src/land/roads.js); near in the town: the walk grid
       const land = o_land(this), far = land && (Math.hypot(tg.x - me.x, tg.y - me.y) > 1.2 || !this.o.world.tileAt(me.x, me.y) || !this.o.world.tileAt(tg.x, tg.y));
@@ -123,7 +123,7 @@ export class Radar {
     if (!this.job || !tg) return; const t0 = performance.now(), S = this.nav.stats, b0 = S.buildMs; if (this.jobOf !== this.job) { this.jobOf = this.job; this.jobMs = 0; }
     for (let end = null; ;) {
       const r = this.job.next(), t = performance.now(); if (r.done) end = r; else if (this.jobMs + t - t0 - (S.buildMs - b0) > MOST_MS) end = { value: null };
-      if (end) { this.job = null; this.planMs = S.lastMs; this.route = end.value || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }]; this.routeOk = !!end.value; this.again = 0; break; }          // no way found: straight
+      if (end) { this.job = this.jobOf = null; this.planMs = S.lastMs; this.route = end.value || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }]; this.routeOk = !!end.value; this.again = 0; break; }          // no way found: straight
       if (t - t0 > ms) break;
     }
     this.jobMs += performance.now() - t0 - (S.buildMs - b0);

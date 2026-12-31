@@ -216,8 +216,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.patti_runs",
-            "en": "Keep your men moving with you; nobody stops in the open.",
-            "hi": "अपने आदमियों को अपने साथ चलाते रहो; खुले में कोई न रुके।"
+            "en": "Lead your men across. Do not stop.",
+            "hi": "अपने सैनिकों को पार ले जाओ। रुको मत।"
           },
           "target": "npc_s_padati",
           "location": "loc_field_middle",
@@ -239,8 +239,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.last_run",
-            "en": "Nakula's driver is down. Get the last bundle to him.",
-            "hi": "नकुल का सारथी गिर गया है। अंतिम गट्ठर उन तक पहुँचाओ।"
+            "en": "Bring the last arrows to Nakula.",
+            "hi": "आख़िरी बाण नकुल तक ले जाओ।"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
@@ -278,8 +278,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.rear",
-            "en": "Bring Nakula to the rear on foot.",
-            "hi": "नकुल को पैदल पीछे ले चलो।"
+            "en": "Walk Nakula back to safety.",
+            "hi": "नकुल को पैदल सुरक्षित पीछे ले जाओ।"
           },
           "target": "npc_nakula",
           "location": "loc_field_arrow_carts_p",
@@ -420,8 +420,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.riders",
-            "en": "Turn back the Kaurava horsemen chasing the king's chariot (6).",
-            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ (6)।"
+            "en": "Stop the riders who chase the king (6).",
+            "hi": "राजा का पीछा करते सवारों को रोको (6)।"
           },
           "target": "npc_s_cavalry",
           "count": 6
@@ -431,8 +431,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.escort_king",
-            "en": "Day 17. Yudhishthira is wounded by Karna. Escort his chariot back to the camp.",
-            "hi": "सत्रहवाँ दिन। युधिष्ठिर कर्ण से घायल हुए हैं। उनके रथ को शिविर तक पहुँचाओ।"
+            "en": "Lead the wounded king back to the camp.",
+            "hi": "घायल राजा को शिविर तक ले जाओ।"
           },
           "target": "npc_yudhishthira",
           "location": "loc_pandava_camp",

@@ -306,8 +306,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.wake",
-            "en": "You wake in the grass beside the chariot.",
-            "hi": "तुम रथ के पास घास में जागते हो।"
+            "en": "Wait. You wake beside the chariot.",
+            "hi": "रुको। तुम रथ के पास जागते हो।"
           },
           "params": {
             "after": "sammohana",

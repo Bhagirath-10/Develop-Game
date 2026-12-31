@@ -1,0 +1,32 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "n2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "n4",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "4"
+   }
+  },
+  {
+   "name": "n3",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "3",
+    "ONLY": "row,budget,trim"
+   }
+  },
+  {
+   "name": "nframes",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  }
+ ]
+}

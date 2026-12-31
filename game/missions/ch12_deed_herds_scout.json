@@ -114,8 +114,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.ride_out",
-            "en": "The cowherds sent for the palace guard. Ride out to the south herd station.",
-            "hi": "ग्वालों ने महल के रक्षकों को बुलाया है। दक्षिणी गोशाला तक जाओ।"
+            "en": "Ride out to the south herd station.",
+            "hi": "दक्षिणी गोशाला तक जाओ।"
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 20
@@ -125,8 +125,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.alarm",
-            "en": "The head cowherd is waiting at the gate of the pens.",
-            "hi": "मुख्य ग्वाला बाड़ों के द्वार पर प्रतीक्षा कर रहा है।"
+            "en": "Hear the head cowherd at the gate.",
+            "hi": "द्वार पर ग्वालों के मुखिया को सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -168,8 +168,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.read_ground",
-            "en": "Nila reads the ground with you. Follow the hoof marks of the stolen cattle into the hills.",
-            "hi": "नीला तुम्हारे साथ ज़मीन पढ़ती है। चुराए गए पशुओं के खुरों के निशान के पीछे पहाड़ियों तक जाओ।"
+            "en": "Follow the hoof marks with Nila.",
+            "hi": "नील के साथ खुरों के निशान देखो।"
           },
           "minigame": "tracking",
           "location": "loc_raiders_pass",
@@ -187,7 +187,7 @@
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.horse_dung",
             "en": "Optional: look at what the riders left behind (2).",
-            "hi": "वैकल्पिक: देखो सवार पीछे क्या छोड़ गए (2)।"
+            "hi": "चाहो तो: देखो सवार पीछे क्या छोड़ गए (2)।"
           },
           "target": "obj_rider_sign",
           "count": 2,
@@ -244,8 +244,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.ridge",
-            "en": "Climb to the ridge over their camp without being seen.",
-            "hi": "बिना दिखे उनके डेरे के ऊपर की चोटी तक चढ़ो।"
+            "en": "Climb the hill over their camp, unseen.",
+            "hi": "उनके शिविर के ऊपर पहाड़ी पर छिपकर चढ़ो।"
           },
           "location": "loc_trigarta_night_camp",
           "radius_m": 60,
@@ -309,8 +309,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.pen",
-            "en": "Find the pen of thorn branches where they hold the cattle.",
-            "hi": "काँटेदार डालियों का वह बाड़ा खोजो जहाँ वे पशुओं को रखे हैं।"
+            "en": "Find the place where they keep the cows.",
+            "hi": "वह जगह ढूँढो जहाँ वे गायें रखते हैं।"
           },
           "target": "obj_thorn_pen",
           "count": 1,
@@ -323,8 +323,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.overhear",
-            "en": "Get close enough to the fire to hear the riders talk.",
-            "hi": "आग के इतने पास जाओ कि सवारों की बातें सुन सको।"
+            "en": "Go near the fire. Hear the riders talk.",
+            "hi": "आग के पास जाओ। सवारों की बातें सुनो।"
           },
           "location": "loc_trigarta_night_camp",
           "radius_m": 12,
@@ -387,8 +387,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.back",
-            "en": "Get back to the herd station before the moon sets.",
-            "hi": "चाँद डूबने से पहले गोशाला लौटो।"
+            "en": "Go back to the herd station.",
+            "hi": "गोशाला लौटो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_matsya_ghosha_1",
@@ -431,8 +431,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.ford_stone",
-            "en": "Bahu's runner waits by the old boundary stone on the way home.",
-            "hi": "घर के रास्ते पुराने सीमा-पत्थर के पास बाहु का हरकारा प्रतीक्षा कर रहा है।"
+            "en": "Meet Bahu's man at the old stone.",
+            "hi": "पुराने पत्थर पर बाहु के आदमी से मिलो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_banganga_ford",
@@ -479,8 +479,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch12_deed_herds_scout.o.tantipala",
-            "en": "Tell the master of the king's cattle what you saw.",
-            "hi": "राजा के पशुओं के अध्यक्ष को बताओ तुमने क्या देखा।"
+            "en": "Tell the king's cattle master what you saw.",
+            "hi": "राजा के गो-अध्यक्ष को बताओ, क्या देखा।"
           },
           "params": { "cut_to_m": 150 },
           "target": "npc_sahadeva",

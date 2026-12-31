@@ -57,6 +57,7 @@ export class CityLife extends TownLife {
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
     this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
 this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; this.strip = null; this.sort = 'town';
+    if (o.world && o.world.leaving) o.world.leaving.push((e) => { const k = e.tile.x * 10007 + e.tile.y, t = this.tiles.get(k); if (!t || t.e !== e || o.world.tiles.get(e.tile.id) === e) return; this.tiles.delete(k); t.e = { tile: e.tile, place: e.place }; });          // (set far away in the dark, a town was remembered for good; its market's stalls keep t)
     this.net = new R.StreetNet((x, y) => {
       const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : t.was;          // (a town made again, because a scene's things were put into it: the walls of before hold until the new ones are in; without them all stood in the wall for some pictures)
       for (let i = 0; i < this.lands.length; i++) { const L = this.lands[i]; if (Math.abs(x - L.x0) < L.R && Math.abs(y - L.y0) < L.R) return L.done ? L.S : null; }
