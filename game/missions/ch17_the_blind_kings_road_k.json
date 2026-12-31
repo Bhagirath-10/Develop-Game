@@ -178,8 +178,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.drivers",
-            "en": "Most of the grooms have run away. Find drivers for the carts (4).",
-            "hi": "अधिकतर साईस भाग गए हैं। गाड़ियों के लिए चालक खोजो (4)।"
+            "en": "Find drivers for the carts (4).",
+            "hi": "गाड़ियों के लिए हाँकने वाले ढूँढो (4)।"
           },
           "target": "npc_s_cart_driver",
           "location": "loc_market_lane",
@@ -282,8 +282,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.wheel",
-            "en": "A cart wheel cracks. Change it before the line stops.",
-            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले पहिया बदलो।"
+            "en": "Change the broken cart wheel.",
+            "hi": "गाड़ी का टूटा पहिया बदलो।"
           },
           "minigame": "wheel_fitting",
           "optional": true,
@@ -298,8 +298,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.citizens",
-            "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
-            "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
+            "en": "Ask the people to walk behind the carts (3).",
+            "hi": "लोगों से गाड़ियों के पीछे चलने को कहो (3)।"
           },
           "target": "npc_a_townsman",
           "count": 3,
@@ -314,8 +314,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.lead",
-            "en": "Keep the carts together. Lead the procession out by the west gate and along the Kurukshetra road.",
-            "hi": "गाड़ियों को साथ रखो। शोभायात्रा को पश्चिमी फाटक से निकालकर कुरुक्षेत्र मार्ग पर ले चलो।"
+            "en": "Lead the carts out by the west gate.",
+            "hi": "गाड़ियाँ पश्चिमी द्वार से बाहर ले जाओ।"
           },
           "target": "npc_dhritarashtra",
           "location": "loc_kurujangala_road_shrine",
@@ -466,8 +466,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.riders",
-            "en": "Three riders on the road ahead. Ride out to meet them.",
-            "hi": "आगे सड़क पर तीन सवार। उनसे मिलने आगे जाओ।"
+            "en": "Ride to the three riders on the road.",
+            "hi": "रास्ते पर तीन सवारों तक जाओ।"
           },
           "location": "loc_kurujangala_road_shrine",
           "radius_m": 15
@@ -542,8 +542,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.word",
-            "en": "Satyaki rides up with a quiet word from Krishna.",
-            "hi": "सात्यकि कृष्ण का एक धीमा संदेश लेकर आते हैं।"
+            "en": "Talk to Satyaki. He brings Krishna's word.",
+            "hi": "सात्यकि से बात करो। वे कृष्ण का संदेश लाए हैं।"
           },
           "target": "npc_satyaki"
         },
@@ -552,8 +552,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.yard",
-            "en": "Go to Duryodhana's practice yard in the empty Kaurava camp.",
-            "hi": "खाली कौरव शिविर में दुर्योधन के अभ्यास-आँगन जाओ।"
+            "en": "Go to Duryodhana's practice yard.",
+            "hi": "दुर्योधन के अभ्यास-आँगन में जाओ।"
           },
           "location": "loc_duryodhana_practice_yard",
           "radius_m": 12,
@@ -566,8 +566,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.haul",
-            "en": "Load the iron figure of Bhima on an ox cart and bring it to the meeting place.",
-            "hi": "भीम की लोहे की मूर्ति बैलगाड़ी पर लादो और मिलन-स्थल तक लाओ।"
+            "en": "Drive the iron figure to the meeting place.",
+            "hi": "लोहे की मूर्ति मिलने की जगह तक ले जाओ।"
           },
           "target": "obj_iron_bhima",
           "location": "loc_kurukshetra_meeting_ground",
@@ -641,8 +641,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch17_the_blind_kings_road_k.o.spear",
-            "en": "The sons of Pandu stand in front of you. You hold a Kuru spear.",
-            "hi": "पांडुपुत्र तुम्हारे सामने खड़े हैं। तुम कुरु भाला थामे हो।"
+            "en": "The Pandavas stand before you. Choose what to do.",
+            "hi": "पांडव सामने खड़े हैं। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_spear"

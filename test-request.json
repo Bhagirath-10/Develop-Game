@@ -1,0 +1,51 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "look_gate",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "look_gate_b",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "WAY": "b",
+    "ANSWER": "0",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "look_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "ANSWER": "0",
+    "PLAY_TIME_S": "2100"
+   }
+  },
+  {
+   "name": "gate_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "karna_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_karnas_challenge:2:chapter=2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  }
+ ]
+}
