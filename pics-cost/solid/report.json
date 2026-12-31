@@ -1,0 +1,57 @@
+{
+ "started": "2026-12-31T02:01:04.594Z",
+ "fix": true,
+ "parts": {
+  "cost": {
+   "crowd": {
+    "ms": 0.759,
+    "bodies": 11,
+    "js": 25.47,
+    "tier": "low"
+   },
+   "brawl": {
+    "ms": 1.116,
+    "bodies": 17,
+    "js": 21.2
+   },
+   "note": "ms of the separation step a frame, beside the page's whole script time a frame (js), on this machine's software renderer"
+  }
+ },
+ "checks": [
+  {
+   "name": "cost: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "cost: the step takes under 0.5 ms a frame in the town and in a brawl (phone tier)",
+   "ok": true,
+   "detail": [
+    {
+     "ms": 0.759,
+     "bodies": 11,
+     "js": 25.47,
+     "tier": "low"
+    },
+    {
+     "ms": 1.116,
+     "bodies": 17,
+     "js": 21.2
+    }
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 46,
+ "passes": 3,
+ "failed": false
+}
