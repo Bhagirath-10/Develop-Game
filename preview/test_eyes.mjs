@@ -166,7 +166,7 @@ const CHECKS = {
       for (let i = 0; i < n; i++) { if (i === 7) continue; m.getMatrixAt(i, q); const key = q.elements[12].toFixed(3) + ' ' + q.elements[14].toFixed(3); p.setFromMatrixPosition(q); p.x += off.x; if (f.containsPoint(p) && !drawn.has(key)) { bad.push(`look ${k}: one who is in view is not drawn`); break; } } if (bad.length > 2) break; }
     if (sum / looks > n * 0.62) bad.push(`${Math.round(sum / looks)} of ${n} are drawn`); m.removeFromParent(); M.stepInView(cam); if (S.getObjectByName('ranks_seen')) bad.push('the drawn ones stay when the ranks are gone'); return bad; },
   'the far hills: every square before the camera is in the drawn part of the list (hills)': (M) => { const bad = [], LAND = M.LAND, segs = 128, U = { x0: -24, y0: -20, segs, cell: 0.5 }, idx = new Uint32Array(segs * segs * 6); for (let i = 0; i < idx.length; i++) idx[i] = Math.floor(i / 6);
-    const t = Object.create(LAND.prototype); Object.assign(t, { phone: true, chunks: new Map([['1', { x: 5, y: 5, mesh: { visible: true } }]]), farMat: new THREE.MeshBasicMaterial(), world: { tiles: new Map(), toWorldKm: (v) => ({ x: 5.4 + v.x / 1000, y: 5.6 - v.z / 1000 }) }, far: new THREE.Mesh(new THREE.BufferGeometry()) }); t.far.userData = { ...U, fullIndex: idx }; t.cutFar({ x: 5.4, y: 5.6 });
+    const t = Object.create(LAND.prototype); Object.assign(t, { phone: true, stats: {}, chunks: new Map([['1', { x: 5, y: 5, mesh: { visible: true } }]]), farMat: new THREE.MeshBasicMaterial(), world: { tiles: new Map(), toWorldKm: (v) => ({ x: 5.4 + v.x / 1000, y: 5.6 - v.z / 1000 }) }, far: new THREE.Mesh(new THREE.BufferGeometry()) }); t.far.geometry.setIndex(new THREE.BufferAttribute(idx, 1)); t.far.userData = { ...U, fullIndex: idx }; t.cutFar({ x: 5.4, y: 5.6 });
     const cam = new THREE.PerspectiveCamera(50, 2.2, 0.1, 1e6), f = new THREE.Frustum(), q = new THREE.Matrix4(), p = new THREE.Vector3(); let sum = 0, looks = 0; cam.rotation.order = 'YXZ';
     for (let k = 0; k < 80; k++) { cam.position.set(k, 3, -k); cam.rotation.set(-0.5 + (k % 9) * 0.12, k * 0.171, 0); cam.updateMatrixWorld(); t.lookFar(cam, false); const I = t.far.geometry.index.array, on = new Set(); for (const g of t.far.geometry.groups) { sum += g.count; for (let i = g.start; i < g.start + g.count; i += 6) on.add(I[i]); } looks++;
       f.setFromProjectionMatrix(q.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let n = 0; for (let j = 0; j < segs; j++) for (let i = 0; i < segs; i++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = U.x0 + (i + a) * U.cell, y = U.y0 + (j + b) * U.cell; if (Math.floor(U.x0 + i * U.cell) === 5 && Math.floor(U.y0 + j * U.cell) === 5) continue; p.set((x - 5.4) * 1000, 0, -(y - 5.6) * 1000); if (f.containsPoint(p) && !on.has(j * segs + i)) n++; } if (n) { bad.push(`look ${k}: ${n} corners in view are not drawn`); if (bad.length > 2) break; } }
@@ -255,7 +255,7 @@ const M = await quiet(() => code()); const names = Object.keys(CHECKS); for (con
 
 // ---- each repair taken out: its check fails
 const CUTS = [
-  ['goal', 'ui/touch_layout.js', 'Math.min(340 * hud, Math.max(150, (W - 240 * hud) / 2 - M - 8 - Math.max(sa.l, sa.r)))', '340 * hud'],
+  ['goal', 'ui/touch_layout.js', 'Math.min(340 * hud, Math.max(150, (W - 400 * hud) / 2 - M - 8 - Math.max(sa.l, sa.r)))', '340 * hud'],
   ['call', 'game/feel.js', 'return !r.busy && ', 'return '],
   ['small, letters', 'ui/patra.js', '.replace(/^(An?|The|Your) /, (m) => m.toLowerCase())', ''],
   ['small, toast', 'ui/label_declutter.js', '#game-ui .g-top > *, ', ''],

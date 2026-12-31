@@ -154,12 +154,15 @@ async function run(name, opts) {
     const id = setInterval(() => {
       const now = performance.now() - t0, card = document.querySelector('.g-screen.on.sf .sfc');
       if (!g.failInfo || now > 60000) { h.gone = Math.round(now); clearInterval(id); done(h); return; }
-      h.seen = card && Number(getComputedStyle(card).opacity) >= 0.5 ? h.seen ?? Math.round(now) : null;
+      // (on a slow machine a look can fall between the button's answer and the end of the fail: the card is away already, the mission not yet back.  What
+      //  counts is how long he saw it before that)
+      const lit = !!card && Number(getComputedStyle(card).opacity) >= 0.5; if (lit) h.seen = h.seen ?? Math.round(now); else if (h.seen !== null) { h.was = { from: h.seen, ms: Math.round(now) - h.seen }; h.seen = null; }
       h.tries++; const b = card && card.querySelector('[data-action="retry"]'); if (b) b.click();
       for (const code of ['Enter', 'KeyR']) { if (!g.failInfo) break; document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true })); }
     }, 20);
   }));
-  check('fail card: hammered from the first moment, it goes only after he has seen it for 0.4 s', hammer.seen !== null && hammer.gone - hammer.seen >= 330 && hammer.gone < 60000, hammer);
+  check('fail card: hammered from the first moment, it goes only after he has seen it for 0.4 s', (hammer.seen !== null ? hammer.gone - hammer.seen : hammer.was ? hammer.was.ms : 0) >= 330 && hammer.gone < 60000, hammer);
+  check('fail card: it comes in once and stays, it does not blink', !hammer.was || hammer.seen === null, hammer);
   // it never stays deaf: with its fade stopped (feel.hold) the buttons work 3 s after the fail
   await C('enterStage', ['carry_bows']); await until('stage carry_bows for the stopped fade', 'x.stage === "carry_bows"');
   const still = await E(() => new Promise((done) => {

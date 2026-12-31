@@ -245,6 +245,14 @@ export class LandFn {
     return o;
   }
   height(x, y) { return this.sample(x, y, this.o).h; }
+  // o.road alone: most of the land has no road near, and nothing else of the sample is needed to know that (a war camp of 600 tents asks 5 000 times)
+  roadAt(x, y) {
+    const c = this.cell(x, y); if (c) for (const it of c.road) {
+      const dx = it.bx - it.ax, dy = it.by - it.ay, L2 = dx * dx + dy * dy; let t = L2 > 0 ? ((x - it.ax) * dx + (y - it.ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const qx = it.ax + dx * t - x, qy = it.ay + dy * t - y, r = Math.max(it.hw * 1.25, it.hw + 0.03); if (qx * qx + qy * qy <= r * r) return this.sample(x, y, this.o).road;
+    }
+    return 0;
+  }
   // km to the nearest place a mission uses (within 0.15 km; else 1)
   spotDist(x, y) {
     const i = Math.floor(x - DOMAIN.x0), j = Math.floor(y - DOMAIN.y0); let best = 1;

@@ -1,0 +1,35 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "trace",
+   "file": "test_zz_trace.mjs",
+   "env": {}
+  },
+  {
+   "name": "look2",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "2",
+    "TURNS": "4",
+    "AT": "loc_hastinapura_palace_gate,loc_market_lane"
+   }
+  },
+  {
+   "name": "street",
+   "file": "test_zz_street.mjs",
+   "env": {
+    "WALKS": "0",
+    "SECS": "30"
+   }
+  },
+  {
+   "name": "folk",
+   "file": "test_zz_folk.mjs",
+   "env": {
+    "STEPS": "0",
+    "VIEWS": "5"
+   }
+  }
+ ]
+}

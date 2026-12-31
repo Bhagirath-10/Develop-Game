@@ -13,13 +13,15 @@
 //   - each mode at 640x360, 740x360, 844x390 and 932x430: no two HUD pieces overlap, all on the screen, every
 //     touch target 44 px or more; pictures to preview/out/hudmode/; no page errors.
 //   node preview/test_hudmode.mjs            (after: npm run build)
-// Env: HM_PARTS=fade,classic,compass,editor,places,notch,hindi,sizes (some parts only)
+// Env: HM_PARTS=fade,classic,compass,editor,places,notch,hindi,sizes,busy (some parts only)
+// busy: the goal card, the hero's card, the arrow with its metres, names and what people say count too: on foot, in a fight while the
+// watch looks for him and somebody speaks, on horseback with a clock; 640x360, 800x360, 915x412; English and Hindi
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { knownParts } from './part_names.mjs'; knownParts('HM_PARTS', ['classic', 'compass', 'editor', 'fade', 'hindi', 'notch', 'places', 'sizes']);
+import { knownParts } from './part_names.mjs'; knownParts('HM_PARTS', ['classic', 'compass', 'editor', 'fade', 'hindi', 'notch', 'places', 'sizes', 'busy']);
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -41,7 +43,7 @@ const t0 = Date.now();
 const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
 
 // ---- in the page: the HUD's boxes (as test_hud.mjs measures them): overlaps, off screen, outside the safe area, small targets
-function measure() {
+function measure(all) {
   const W = innerWidth, H = innerHeight;
   const SKIP = '#foe-warn, .hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
@@ -63,11 +65,12 @@ function measure() {
       if (e.matches(LEAF) || getComputedStyle(e).position === 'fixed') cand.add(e);
     }
   }
+  if (all) for (const e of document.querySelectorAll('#goal-card.on, #hs-ui .hs-card.on, .gg-pin.on > b, .gg-pin.on > i, .gg-pin.on svg path, .hc-bubble, .label, .sg-p')) cand.add(e);
   const boxes = [];
   for (const e of cand) { if (!shown(e)) continue; const r = e.getBoundingClientRect(); boxes.push({ n: name(e), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), el: e }); }
   const hits = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    const a = boxes[i], b = boxes[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const a = boxes[i], b = boxes[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue; if (a.el.closest('.gg-pin') && b.el.closest('.gg-pin')) continue;
     const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
     if (ox > 1 && oy > 1) hits.push(`${a.n} "${a.text.slice(0, 20)}" x ${b.n} "${b.text.slice(0, 20)}" (${ox}x${oy})`);
   }
@@ -103,8 +106,8 @@ const boot = async () => {
   await frames(4);
 };
 const shot = async (file, note) => { const f = path.join(OUT, file); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
-const layoutCheck = async (tag) => {
-  const m = await E(() => window.__hm());
+const layoutCheck = async (tag, all = false) => {
+  const m = await E((a) => window.__hm(a), all);
   check(`${tag}: no two HUD pieces overlap`, m.hits.length === 0, m.hits);
   check(`${tag}: every piece on the screen${m.sa.l || m.sa.r || m.sa.b ? ' and inside the safe area' : ''}`, m.off.length === 0, m.off);
   check(`${tag}: every touch target at least 44 px`, m.small.length === 0, m.small);
@@ -123,7 +126,7 @@ const goHome = async () => { await E(() => { const P = window.__preview; P.telep
 
 try {
   await boot();
-  await E((m) => { window.__hm = new Function(`return (${m})()`); }, measure.toString());
+  await E((m) => { window.__hm = new Function('all', `return (${m})(all)`); }, measure.toString());
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
   check('page loaded', (await E(() => window.__preview.errors.length)) === 0, await E(() => window.__preview.errors.slice(0, 3)));
   check('the default HUD mode is Fade', (await E(() => window.__preview.hudmode.mode())) === 'fade' && (await E(() => document.body.classList.contains('hm-fade'))));
@@ -146,22 +149,25 @@ try {
     await shot('fade_rest.png', 'Fade: free roam at rest (only the controls)');
     // a hit: the bars come at once ...
     const hit = () => E(() => { const W = window.__preview, g = W.game._game; return { hp: W.hero._h.hp(), barsAge: Math.round(W.hudmode.since().bars), view: !!(g.sys.view && g.sys.view.on), drawn: W.drawn }; });
-    const h0 = await hit(); await E(() => window.__preview.hero.hurt(6)); const h1 = await hit();
-    let t = Date.now(); s = await HM(); while (!s.bars && Date.now() - t < 15000) { await frames(1); s = await HM(); }
+    const h0 = await hit(); // (the page itself looks at every picture: a look from here can take longer than the 4 s the bars stay)
+    const seenBars = E(() => new Promise((ok) => { const W = window.__preview, t0 = performance.now(); W.hero.hurt(6); const f = () => { const v = W.hudmode.shown(); if (v.bars || performance.now() - t0 > 20000) ok(v); else requestAnimationFrame(f); }; f(); }));
+    s = await seenBars; const h1 = await hit(); let t = Date.now();
     check('Fade: a hit brings the bars back at once', s.bars, { ...s, before: h0, hit: h1, now: await hit() });
     await shot('fade_hit.png', 'Fade: the bars after a hit');
     // ... stay while the change is under 4 s old, and fade after it
-    const seen = [];
+    let seen = [], again = 0;
     t = Date.now();
     for (;;) {
       const r = await E(() => ({ s: window.__preview.hudmode.shown(), since: window.__preview.hudmode.since().bars }));
       seen.push([Math.round(r.since), r.s.bars]);
+      // a slow runner's picture can take longer than the 4 s: a first look that late says nothing, so he is hit once more
+      if (seen.length === 1 && r.since >= 3600 && again < 4) { again++; seen = []; await E(() => window.__preview.hero.hurt(6)); await frames(1); continue; }
       if (!r.s.bars || Date.now() - t > 40000) break;
       await sleep(250);
     }
     const early = seen.filter(([ms]) => ms < 3600);
     const gone = seen[seen.length - 1];
-    check('Fade: the bars stay while the last change is under 4 s old', early.length > 0 && early.every(([, on]) => on), early.slice(0, 8));
+    check('Fade: the bars stay while the last change is under 4 s old', early.length > 0 && early.every(([, on]) => on), { early: early.slice(0, 8), seen: seen.slice(0, 3), again });
     // the age of the last change at the frame that hid them: 4-6 s, or the first frame past 4 s (a slow runner's frames are seconds apart)
     const hid = await E(() => window.__preview.hudmode.hid());
     check('Fade: the bars fade 4 s after the last change (within 2 s)', !gone[1] && !!hid && hid.age >= 3900 && (hid.age < 6000 || hid.prev < 4000), { gone, hid });
@@ -241,7 +247,7 @@ try {
     const food = (on) => E((v) => { const h = window.__preview.hero._h, q = h.satchel; window.__food = window.__food || q.items().map((x) => [x.id, q.count(x.id)]); if (v) for (const [id, n] of window.__food) q.give(id, n - q.count(id)); else for (const [id] of window.__food) q.take(id, q.count(id)); h.ui.lastKey = ''; }, on);
     for (const [vw, vh] of [[640, 360], [915, 412]]) {
       await page.setViewportSize({ width: vw, height: vh }); await sleep(300); await frames(3);
-      await food(false); await frames(3); const no = await boxes(); await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
+      await food(false); await frames(3); let no = await boxes(); for (const e1 = Date.now() + 20000; no.quick && Date.now() < e1;) { await frames(2); no = await boxes(); } await shot(`places_${vw}_nofood.png`, `${vw}x${vh}: no food: its place is empty`);
       await food(true); await frames(3); let yes = await boxes(); for (const e1 = Date.now() + 20000; !yes.quick && Date.now() < e1;) { await frames(2); yes = await boxes(); } await shot(`places_${vw}_food.png`, `${vw}x${vh}: food has come`);
       const moved = Object.keys(no).filter((k) => yes[k] && (yes[k][0] !== no[k][0] || yes[k][1] !== no[k][1]));
       check(`${vw}x${vh}: food comes and no button moves (the satchel stays where it was)`, !no.quick && !!yes.quick && !!no.satchel && moved.length === 0, { moved, no, yes });
@@ -316,7 +322,7 @@ try {
 
     // a reload keeps it; per player: the first player owns the plain keys, a second one has the defaults
     await boot();
-    await E((m) => { window.__hm = new Function(`return (${m})()`); }, measure.toString());
+    await E((m) => { window.__hm = new Function('all', `return (${m})(all)`); }, measure.toString());
     await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
     const a2 = await btnBox('attack');
     check('after a reload: Strike still where it was put', !!a2 && Math.abs(a2.x - a1.x) < 4 && Math.abs(a2.y - a1.y) < 4 && a2.s === a1.s, { a1, a2 });
@@ -398,6 +404,17 @@ try {
     await goHome();
     await E(() => window.__preview.hero.hurt(3)); await frames(2);
     await atSizes('fade', 'Fade: just hit (the bars shown)');
+  }
+
+  // ------------------------------------------------------------------ much at once (30 Dec: "one thing lies over the other in many places")
+  if (want('busy')) {
+    step('busy'); await setMode('fade'); await goHome();
+    const all = async (tag) => { for (const l of ['en', 'hi']) { await E((x) => window.__preview.ui.profiles.setSetting('language', x), l); for (const [w, h] of [[640, 360], [800, 360], [915, 412]]) { await page.setViewportSize({ width: w, height: h }); await frames(3); await sleep(700); await frames(1); const m = await E(() => window.__hm(true)); check(`busy, ${tag}, ${l} ${w}x${h}: nothing lies over another`, !m.hits.length, m.hits); const o = m.off.filter((x) => !/hc-|label/.test(x)); check(`busy, ${tag}, ${l} ${w}x${h}: the arrow and the cards are on the screen`, !o.length, o); await shot(`busy_${tag}_${l}_${w}.png`, `${tag}, ${l}, ${w}x${h}`); } } await E(() => window.__preview.ui.profiles.setSetting('language', 'en')); };
+    await E(() => window.__preview.hero.goToWalker(1)); await frames(4); await all('people');
+    await E(() => window.__preview.game._game.startArchery({ objectiveId: 't', params: { arrows: 5 } })); await frames(4); await all('archery'); await E(() => { const g = window.__preview.game._game; g.stopArchery(); }); await frames(2);
+    await E(() => { window.__preview.goal.open('ask'); }); await frames(2); for (const [w, h] of [[640, 360], [800, 360], [915, 412]]) { await page.setViewportSize({ width: w, height: h }); await E(() => { const G = window.__preview.game._game.goalCard; if (!G.card.classList.contains('on')) G.open('ask'); }); await frames(3); await sleep(500); const m = await E(() => window.__hm(true)); check(`busy, the goal card ${w}x${h}: nothing lies over another`, !m.hits.length, m.hits); await shot(`busy_card_${w}.png`, `the goal card, ${w}x${h}`); } await E(() => window.__preview.game._game.goalCard.close());
+    await E(() => { const P = window.__preview, H = P.game._game.hud; P.hero.spawnFoe(3.2); P.hero._h.weapons.choose('sword'); P.game.heat.crime('strike_person', true); H.showTimer('t', 'Time', 3400); H.showWarning('You are leaving the place', 9); H.showSubtitle('npc_drona', 'Stop them at the gate, all of you!', 600); }); await frames(6); await all('fight');
+    await E(async () => { const P = window.__preview, g = P.game._game, x = P.hero._h, m = x.mount; for (const n of [...g.npcs.values()]) if (n.localId === 'test_bandit') g.despawnNpc(n.id); x.melee.unlock(); g.hud.showWarning(null); g.hud.showSubtitle('npc_drona', 'Ride to the ford!', 0.1); if (!m.horse) await m.spawnHorse(); m.horse.pos.copy(x.state.pos); m.horse.state = 'waiting'; m.mount(); m.faster(); P.game.heat.crime('strike_person', true); }); await frames(8); await all('ride');
   }
 
   report.errors.push(...(await E(() => window.__preview.errors.slice())));

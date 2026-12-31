@@ -69,6 +69,17 @@ function paint(g, hex) {
   x.setAttribute('color', new THREE.BufferAttribute(a, 3)); return x;
 }
 const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1))); return g; };
+// Where stall i stands: its place in the row, on the nearest open ground, and in none that stands already (each looked for open ground
+// by itself: the healer's counter and awning stood in the smith's).  c: the lane's middle; others: the places taken
+const STALL_M = 3.4;          // (the awning is 2.3 m wide, and a man goes between)
+export function stallPlace(g, c, side, front, i, others) {
+  let best = null, far = -1;
+  for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 4], [0, -4], [4, 0], [-4, 0], [4, 4], [-4, -4], [4, -4], [-4, 4], [8, 0], [-8, 0], [0, 8], [0, -8], [12, 0], [-12, 0]]) {
+    const p = g.onGround(g.free(c.clone().addScaledVector(side, (i - 1.5) * 4.6 + a).addScaledVector(front, b), 14, 1.9)), d = Math.min(1e3, ...others.map((o) => Math.hypot(o.x - p.x, o.z - p.z)));
+    if (d >= STALL_M) return p; if (d > far) { far = d; best = p; }
+  }
+  return best;
+}
 export function makeStall(kind, cloth) {
   const WOOD = 0x6a4a2c, POLE = 0x5a3d22, POT = 0x8c4a2a, CANE = 0x9c7d4d;
   const P = [];
@@ -239,8 +250,7 @@ export class Economy {
     const front = V(st.x - c.x, 0, st.z - c.z); if (front.lengthSq() < 1) front.set(-1, 0, 0); front.normalize();
     const side = V(-front.z, 0, front.x); const yaw = Math.atan2(front.x, front.z);
     this.stalls.forEach((s, i) => {
-      const want = c.clone().addScaledVector(side, (i - 1.5) * 4.6);
-      const p = g.onGround(g.free(want, 14, 1.9));
+      const p = stallPlace(g, c, side, front, i, this.stalls.slice(0, i).map((o) => o.pos));
       s.pos = p; s.yaw = yaw; s.front = front.clone(); s.side = side.clone();
       s.mesh = makeStall(s.goods, s.cloth); s.mesh.position.copy(p); s.mesh.rotation.y = yaw; g.root.add(s.mesh); s.cover = makeCover(s.cloth); s.cover.visible = false; s.mesh.add(s.cover);
       s.keeperAt = p.clone().addScaledVector(front, -0.75);
