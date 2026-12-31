@@ -4844,7 +4844,7 @@
     "poi": "maya_sabha"
    },
    "set": "maya_hall",
-   "offset_m": [0, 0],
+   "clear_radius_m": 22, "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [7, 10],
    "note": "[EPIC]"
@@ -4932,7 +4932,7 @@
     "settlement": "naga_village"
    },
    "set": "naga_hamlet",
-   "clear_radius_m": 14,
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 6],

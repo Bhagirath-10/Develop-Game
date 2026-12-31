@@ -1,0 +1,44 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "look0",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "0",
+    "TURNS": "6",
+    "AT": "loc_market_lane,loc_hastinapura_palace_gate"
+   }
+  },
+  {
+   "name": "folk",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "scene,battle"
+   }
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "bodies",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  }
+ ]
+}

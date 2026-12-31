@@ -11,8 +11,10 @@
 // Phone first: at most 2 of them near the hero on the phone tier (3 elsewhere), far ones are taken away.
 // ?rides=0 turns them off.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { inPicture } from '../comings.js';
 import { gltfLoader } from '../../gltf.js';
+import { coatLook } from '../../render/people_look.js';
 import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED } from './mount.js';
 import { MOVES, applyPose, skipped } from './body.js';
 import { saddleOf, sitOn, wearRiding, swayRiding } from './riding.js';
@@ -218,12 +220,12 @@ export class Rides {
   // a pack horse carries two bundles; each horse its own coat (the copy's own material, the same shader)
   dress(H, kind) {
     const tint = new THREE.Color(KINDS[kind].tint); const done = new Map();
-    H.o.traverse((c) => { if (!c.isMesh || !c.material || Array.isArray(c.material)) return; let m = done.get(c.material); if (!m) { m = c.material.clone(); if (m.color) m.color.multiply(tint); done.set(c.material, m); } c.material = m; });
+    H.o.traverse((c) => { if (!c.isMesh || !c.material || Array.isArray(c.material)) return; let m = done.get(c.material); if (!m) { m = c.material.clone(); if (m.color) m.color.multiply(tint); done.set(c.material, m); } c.material = m; }); coatLook(H.o);          // (a copy of a material loses its hair: people_look.js)
     if (kind === 'pack') {
       // two small jute bundles over the hindquarters, behind where the rider sits
       const g = new THREE.SphereGeometry(0.16, 7, 5).scale(0.65, 1, 1.2); const mat = new THREE.MeshStandardMaterial({ color: 0x7d6740, roughness: 0.95 });
       const zc = H.minZ + (H.maxZ - H.minZ) * 0.3;
-      for (const x of [-0.22, 0.22]) { const b = new THREE.Mesh(g, mat); b.position.set(x, H.height * 0.6, zc); b.castShadow = true; H.o.add(b); }
+      const b = new THREE.Mesh(mergeGeometries([-0.22, 0.22].map((x) => g.clone().translate(x, 0, 0)), false), mat); g.dispose(); b.name = 'pack'; b.position.set(0, H.height * 0.6, zc); b.castShadow = true; H.o.add(b);          // (both are one draw)
     }
   }
   // a tie post of the village (a prop of the tile's street life) within r metres of p (scene)
