@@ -22,7 +22,6 @@ const fight = 'its clock runs beside the fight of the same stage, whose line ("b
 const ends = 'it is over with the fight beside it (until_objective), so that nobody stands there with nobody left to fight; the fight\'s line stands first, and a hint or a talk of the stage says what he guards';
 const brief = 'twenty seconds beside the fight, so that the words said there are over before the next stage: a quick hand reads this line, for a slow one the fight\'s line stands in its place';
 const LEFT = {
-  'ch02_crowd_guard/both_sides/hold_again': ends,
   'ch12_deed_herds_of_matsya/stampede/drums_now': ends,
   'ch12_deed_herds_of_matsya/hold_ford/hold': ends,
   'ch03_march_of_the_levy/night_raid/save_carts': ends,

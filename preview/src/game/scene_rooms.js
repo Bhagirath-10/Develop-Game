@@ -21,11 +21,11 @@ const line = (a, b, step) => { const n = Math.max(1, Math.round((b - a) / step))
 const lining = (T, x, z, len, ry, y, h, c, out = 0.02) => { const n = Math.max(1, Math.round(len / 2.6)); part(T.P, stuff(new THREE.PlaneGeometry(len, h, n, 1), h < 0.4 ? IS.WOOD : IS.WALL, (a, b) => (h < 0.4 ? [a, b, 9] : [a + x + z, y + h / 2 + b])), c, x + Math.sin(ry) * out, y + h / 2, z + Math.cos(ry) * out, 0, ry, 0); };
 // the shade of a room, painted on everything inside it: o.w, o.d, o.H; o.dim: the least, o.top: how dark under the ceiling; lit: [x, y, z] of each lamp and hearth
 export function paint(T, o, lit) {
-  const W = o.w / 2 - 0.02, D = o.d / 2 - 0.02, z0 = o.z0 || 0, door = o.door || { x: 0, w: 3.2 };
+  const W = o.w / 2 - 0.02, D = o.d / 2 - 0.02, z0 = o.z0 || 0, door = o.door || { x: 0, w: 3.2 }, out = [0, 0, 0];          // (a hall has 60 000 corners: no list made for each)
   const k = (x, y, z1) => { const z = z1 - z0;
     if (Math.abs(x) > W || Math.abs(z) > D || y > o.H + 0.02) return null;
-    const dx = Math.max(0, Math.abs(x - (door.x || 0)) - door.w / 2), day = 0.62 * Math.exp(-Math.hypot(dx, D - z) / (o.d * 0.4)), nook = Math.exp(-((W - Math.abs(x)) + (D - Math.abs(z))) / 1.6); let warm = 0; for (const [a, , b] of lit) warm += 0.42 * Math.exp(-((x - a) ** 2 + (z1 - b) ** 2) / 4);          // (nook: the corners of the room)
-    const s = Math.min(1.08, (o.dim || 0.53) + day + Math.min(0.5, warm)) * (1 - (o.top ?? 0.4) * Math.max(0, y / o.H) ** 2) * (1 - 0.4 * nook); return [s * (1 + 0.1 * Math.min(1, warm * 2)), s, s * (1 - 0.12 * Math.min(1, warm * 2))];
+    const dx = Math.max(0, Math.abs(x - (door.x || 0)) - door.w / 2), day = 0.62 * Math.exp(-Math.sqrt(dx * dx + (D - z) * (D - z)) / (o.d * 0.4)), nook = Math.exp(-((W - Math.abs(x)) + (D - Math.abs(z))) / 1.6); let warm = 0; for (let i = 0; i < lit.length; i++) { const q = lit[i], u = x - q[0], v = z1 - q[2], far = u * u + v * v; if (far < 60) warm += 0.42 * Math.exp(-far / 4); }          // (nook: the corners of the room)
+    const s = Math.min(1.08, (o.dim || 0.53) + day + Math.min(0.5, warm)) * (1 - (o.top ?? 0.4) * Math.max(0, y / o.H) ** 2) * (1 - 0.4 * nook); const w = Math.min(1, warm * 2); out[0] = s * (1 + 0.1 * w); out[1] = s; out[2] = s * (1 - 0.12 * w); return out;
   };
   const all = [...T.P, ...(T.flat || [])]; for (const l of T.bins.lists.values()) all.push(...l);
   for (const g of all) { const p = g.attributes.position, c = g.attributes.color; if (!p || !c) continue; for (let i = 0; i < p.count; i++) { const s = k(p.getX(i), p.getY(i), p.getZ(i)); if (s) c.setXYZ(i, c.getX(i) * s[0], c.getY(i) * s[1], c.getZ(i) * s[2]); } }
@@ -149,10 +149,12 @@ function hall(o) {
   const { w, d, H = 4.6 } = o, W = w / 2, D = d / 2;
   return {
     see: 170, keep: 230, solids: true, level: true, plan: { ...o, w, d }, crowd: { bodies: 4, tris: 420 }, floor: o.porch ? { x: 0, z: 1.5, w: w + 0.9, d: d + 3.8, ramp: 1.5 } : { x: 0, z: 0, w: w + 0.8, d: d + 0.8 }, open: (h) => h >= 6.5 && h < 21,
-    make(T, state, g) {
-      if (o.raw && o.raw(T, state)) return; const R = { ...o, w, d, H }; shell(T, R); const lamps = o.lamps || [[W * 0.42, -D + 2.6, 1.7, 'room'], [W * 0.42, D * 0.35, 1.5, 'room']];
+    make(T, state, g) { const s = this.pieces(T, state, g); while (!s.next().done); },
+    // (in four pieces of work, one a picture, while he comes nearer: scene_places.js steps)
+    * pieces(T, state, g) {
+      if (o.raw && o.raw(T, state)) return; const R = { ...o, w, d, H }; shell(T, R); yield; const lamps = o.lamps || [[W * 0.42, -D + 2.6, 1.7, 'room'], [W * 0.42, D * 0.35, 1.5, 'room']];
       court(T, { W, N: -D, S: D, H, X: [-W * 0.62, W * 0.62], Z: line(-D + 2.4, D - 2.4, o.gap || 4.6), lift: 0.012, aisle: 1.5, s: 0.74, throneAt: 2.3, seats: W * 0.62 - 1.7, seatLen: d - 9, seatMid: 0.6, r: 0.2, ...o, door: R.door, lamps });
-      if (o.more) T.open(() => o.more(T, state, g)); paint(T, R, T.P.flames);
+      yield; if (o.more) { T.open(() => o.more(T, state, g)); yield; } paint(T, R, T.P.flames);
     },
     ...(o.people ? { people: o.people } : {}),
   };
@@ -160,7 +162,8 @@ function hall(o) {
 // a room to live in: o.goods(T, W, D) furnishes it
 function room(o) {
   return { see: 120, keep: 170, solids: true, level: true, plan: o, floor: { x: 0, z: 0, w: o.w + 0.8, d: o.d + 0.8 }, ...(o.people ? { people: o.people, crowd: { bodies: 3, tris: 420 }, open: o.when } : {}),
-    make(T, state, g) { const R = { H: 3.1, ...o }; shell(T, R); T.open(() => o.goods(T, o.w / 2, o.d / 2, state, g)); paint(T, R, T.P.flames); } };
+    make(T, state, g) { const s = this.pieces(T, state, g); while (!s.next().done); },
+    * pieces(T, state, g) { const R = { H: 3.1, ...o }; shell(T, R); yield; T.open(() => o.goods(T, o.w / 2, o.d / 2, state, g)); yield; paint(T, R, T.P.flames); } };
 }
 // the queen's room: a canopied couch, cushions, a mirror of bronze on its stand, garlands, a chest, a vina, cloths on the walls
 const queens = (T, W, D, c = C.red, c2 = K.plum) => {
