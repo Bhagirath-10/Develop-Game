@@ -461,7 +461,7 @@ export class GroundLife {
         q.setFromAxisAngle(up, h3 * 6.283); ax.set(h0 - 0.5, 0.2, h1 - 0.5).normalize(); tilt.setFromAxisAngle(ax, h2 * 0.6); q.premultiply(tilt);
         const k = h0 < 0.85 ? 0.035 + 0.06 * h1 : 0.12 + 0.12 * h3; sc.set(k, k, k);
         this.meshes.stone.setMatrixAt(counts.stone, m4.compose(p, q, sc));
-        const g = 0.42 + 0.22 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
+        const g = 0.2 + 0.12 * h3; col.setRGB(g * 1.05, g * 0.95, g * 0.82);
         this.meshes.stone.setColorAt(counts.stone++, col);
       }
     }
@@ -489,7 +489,7 @@ export class GroundLife {
   }
   updatePuffs(dt) {
     // nothing in the air (most of the time): no work and no upload
-    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) return; this.puffsIdle = true; } else this.puffsIdle = false;
+    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) { this.puffPts.visible = false; return; } this.puffsIdle = true; } else { this.puffsIdle = false; this.puffPts.visible = true; }
     const pa = this.puffPts.geometry.attributes.position, la = this.puffPts.geometry.attributes.life;
     this.puffs.forEach((pf, i) => {
       if (pf.age < 1) { pf.age = Math.min(1, pf.age + dt / pf.life); pf.p.addScaledVector(pf.v, dt); pf.v.multiplyScalar(1 - dt * 1.2); }

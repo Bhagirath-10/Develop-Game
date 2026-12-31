@@ -490,7 +490,7 @@ export class MissionWorld {
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
-    k.fade = 0; darken(this.g, 'road', true);
+    k.fade = 0; darken(this.g, 'road', true); if (this.g.places && this.g.places.soon && k.goal) this.g.places.soon(this.g.f0ToKm(k.goal), 60);          // (what stands there, in pieces while the picture goes dark: putOnRoad finds it)
   }
   // who is to be carried lies there still: the road begins when he is on his shoulder.  Whoever did not lift him in three seconds was
   // set down before the camp without him, and walked 1.2 km back and the whole way with him (ch14_the_first_morning_k: 12 minutes)
@@ -1389,6 +1389,7 @@ export class MissionWorld {
     if (n.down || n.dead || n.borne) { n.speed = 0; return true; }
     if (n.folk) return this.folk.task(n, hero, dt);
     if (n.racePace != null) { n.speed = n.racePace; return true; }      // (updateRace moves him: his horse's legs go at that pace)
+    if (n.fright) return this.g.fright.task(n, hero, dt);            // struck, or a fight beside him (fright.js)
     if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.round && this.dangers.round(n, dt)) return true;
     if (n.offT > 0) { if (!this.threat(n)) n.offT = 0; else { if (flat(n.pos).distanceTo(flat(n.den)) > 1.5) this.step(n, n.den, dt, SPEED.run, 1); else { n.speed = 0; n.offT -= dt; } if (n.offT <= 0) { n.task = 'fight_player'; if (n.tac) n.tac.alerted = true; } return true; } }

@@ -150,8 +150,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch05_the_potters_guests.o.listen",
-            "en": "Sell garlands in the market and ask for news (3).",
-            "hi": "बाज़ार में मालाएँ बेचो और समाचार पूछो (3)।"
+            "en": "Sell garlands and ask for news (3).",
+            "hi": "मालाएँ बेचो और समाचार पूछो (3)।"
           },
           "target": "obj_market_gossips",
           "count": 3,
@@ -271,8 +271,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch05_the_potters_guests.o.wall",
-            "en": "Get close to the potter's yard wall without being seen.",
-            "hi": "बिना दिखे कुम्हार के आँगन की दीवार तक पहुँचो।"
+            "en": "Sneak to the wall of the potter's yard.",
+            "hi": "कुम्हार के आँगन की दीवार तक छिपकर जाओ।"
           },
           "target": "obj_potter_yard_wall",
           "location": "loc_potter_house",
@@ -481,8 +481,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch05_the_potters_guests.o.tell_steward",
-            "en": "Tell the steward what you saw.",
-            "hi": "प्रबंधक को बताओ कि तुमने क्या देखा।"
+            "en": "Tell the king's man what you saw.",
+            "hi": "राजा के आदमी को बताओ, क्या देखा।"
           },
           "target": "npc_o_sumukha",
           "location": "loc_kampilya_well",

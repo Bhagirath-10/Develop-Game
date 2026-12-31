@@ -4,6 +4,7 @@
 // (settings defaults, save slots, languages, blips).  Run by `npm run build` after copy_data.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { threadsData } from './threads_data.mjs';
 import { fileURLToPath } from 'node:url';
 import { PEOPLE } from './kirti_words.js';
 
@@ -102,6 +103,7 @@ const data = {
   about: 'Made by preview/src/ui/make_data.mjs from game/missions, game/world/regions.json and game/ui/ui.json. Hindi chapter and place names: preview translation.',
   chapters: CHAPTERS.map((c, i) => ({ n: i + 1, title: { en: c[0], hi: c[1] }, parva: { en: c[2], hi: c[3] }, event: { en: c[4], hi: c[5] } })),
   missions,
+  ...threadsData(REPO),          // the threads and the doors of the endings (threads_data.mjs)
   // the four endings of chapter 18 (doc 02 B7): the outcomes of the last story mission, in the order the runner tries them
   endings: (() => { const last = read('game/missions/ch18_the_caravan_from_dwaraka.json');
     return (last.outcomes || []).filter((o) => /^ending_/.test(o.id)).map((o) => ({ id: o.id.slice(7), outcome: o.id, when: o.when || null })); })(),

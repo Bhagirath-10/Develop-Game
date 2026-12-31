@@ -233,8 +233,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.to_council",
-            "en": "Bring Karna to the council tent of the Kaurava camp.",
-            "hi": "कर्ण को कौरव शिविर के परिषद-तंबू तक लाओ।"
+            "en": "Drive Karna to the council tent.",
+            "hi": "कर्ण को मंत्रणा के तंबू तक ले जाओ।"
           },
           "location": "loc_kaurava_council_tent",
           "radius_m": 20,
@@ -399,8 +399,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.load_bundles",
-            "en": "Karna's quivers run dry. Take arrow bundles from the carts (3).",
-            "hi": "कर्ण के तरकश खाली हो रहे हैं। गाड़ियों से बाणों के गट्ठर लो (3)।"
+            "en": "Take arrows for Karna from the carts (3).",
+            "hi": "गाड़ियों से कर्ण के लिए बाण लो (3)।"
           },
           "target": "item_arrow_bundles_6",
           "count": 3,
@@ -432,8 +432,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.spare_wheel",
-            "en": "Optional: a wheel of the command chariot is cracking. Bring the spare wheel.",
-            "hi": "वैकल्पिक: आदेश-रथ का एक पहिया चटक रहा है। अतिरिक्त पहिया लाओ।"
+            "en": "Optional: bring a new wheel for the chariot.",
+            "hi": "चाहो तो: रथ के लिए नया पहिया लाओ।"
           },
           "target": "item_spare_wheel",
           "location": "loc_field_middle",
@@ -491,8 +491,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.carry_driver",
-            "en": "Take the driver to the edge of his own line.",
-            "hi": "सारथी को उसकी अपनी पंक्ति के किनारे तक ले जाओ।"
+            "en": "Lead the driver to his own army.",
+            "hi": "सारथी को उसकी सेना तक ले जाओ।"
           },
           "target": "npc_x_panchala_driver",
           "location": "loc_field_pandava_front",
@@ -628,8 +628,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.open_road",
-            "en": "Drona drives at Yudhishthira. Get Karna's spare arrows to the front of the push before Drona's chariot reaches the king.",
-            "hi": "द्रोण युधिष्ठिर की ओर बढ़ते हैं। द्रोण के रथ के राजा तक पहुँचने से पहले कर्ण के अतिरिक्त बाण आगे पहुँचाओ।"
+            "en": "Bring Karna's arrows to the front. Hurry!",
+            "hi": "कर्ण के बाण आगे पहुँचाओ। जल्दी!"
           },
           "location": "loc_field_pandava_front",
           "radius_m": 20,
@@ -686,8 +686,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.back_camp",
-            "en": "The conches sound for sunset. Drive back to Karna's tent.",
-            "hi": "सूर्यास्त के शंख बजते हैं। कर्ण के तंबू तक वापस चलो।"
+            "en": "Drive back to Karna's tent.",
+            "hi": "कर्ण के तंबू तक रथ लौटाओ।"
           },
           "location": "loc_karna_tent",
           "radius_m": 15,
@@ -702,7 +702,7 @@
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.horses",
             "en": "Optional: rub down the horses with salve.",
-            "hi": "वैकल्पिक: घोड़ों पर मलहम मलो।"
+            "hi": "चाहो तो: घोड़ों पर मलहम मलो।"
           },
           "params": { "from": "obj_karna_chariot", "after": "back_camp" },
           "target": "item_horse_salve",
