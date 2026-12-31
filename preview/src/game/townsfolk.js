@@ -16,6 +16,7 @@ import { onHead } from './acting.js';
 import { seatOn } from './crown.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { dyeFar } from './city_look.js';
+import { waits, held, upright } from './sweep.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
@@ -84,7 +85,7 @@ export function dress(rig, c) {
 // the work, after main.js posed the people (townlife.pose): the pose of the act and its props, while he is at home
 // (not under way, not afraid, not talking to the hero) and not the one of his group who speaks now
 const _v = new THREE.Vector3();
-export function work(n, dt, talking) {
+export function work(n, dt, talking, hero = null) {
   const c = n.c; const t = c && c.town; if (!t || !n.rig || !n.rig.anim) return;
   const s = n.tl; const home = s && (s.mode === 'home' || (s.mode === 'stay' && s.kind !== 'shrine')) && !s.walking && !n.busy && !n.away;
   const W = n.work || (n.work = { t: Math.random() * 5, props: {}, act: null });
@@ -105,19 +106,20 @@ export function work(n, dt, talking) {
     if (def.clip === 'sit_cross') { if (!n.sitting) { setClip(n.rig, 'sit_cross'); n.sitting = true; } }
     else if (n.sitting && t.work === 'pray_fire' && !act) { setClip(n.rig, null); n.sitting = false; }
   }
+  // (her broom stands still while he is in its way: sweep.js)
+  const up = act === 'sweep' ? waits(n, n.obj.getWorldPosition(_v), n.obj.rotation.y, hero, dt) : 0; if (up) W.t -= dt * up;
   if (!act || skipped(n.rig)) return;
   const def = ACTS[act];
-  if (def.pose && act !== 'talk') applyPose(n.rig, n.obj, def.pose.keys ? track(def.pose.keys, (W.t / def.pose.period) % 1) : def.pose);
+  if (def.pose && act !== 'talk') applyPose(n.rig, n.obj, held(def.pose.keys ? track(def.pose.keys, (W.t / def.pose.period) % 1) : def.pose, up));
   if (def.hop) n.rig.root.position.y = -n.rig.footY + Math.max(0, Math.sin(W.t * 6)) * 0.06;
   for (const k of ['R', 'L', 'head']) {
     const p = W.props[k]; if (!p) continue;
     const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : (def.orient && def.orient[k]) || (ACTS[t.work].orient && ACTS[t.work].orient[k]);
-    if (o) orient(p, n.obj, o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
+    if (o) orient(p, n.obj, up ? upright(o, up) : o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway * (1 - up) : 0);
   }
   const f = W.props.front && W.props.front.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(W.t * 9)), 1);
   if (def.head && !talking) turnHead(n.rig, 0, def.head * 0.5);
   if (W.props.head) onHead(W.props.head, n.obj, n.rig, t.child && n.c.body !== t.id ? 0.72 : 1);       // (last: as his head is now)
-  void _v;
 }
 function props(n, W, want) {
   const B = n.rig.bones;
@@ -157,6 +159,13 @@ const EPIC_THINGS = /^(spear|cone|sphere|bow|bow_string|prop_bow|prop_bow_string
 // one of the epic who has left the world for the forest or the last road ("ascetic" in his mission's model; Sanjaya, who goes to the forest with the old king): cloth of bark, brown and undyed
 export const inBark = (n) => /(^|_)ascetic(_|$)|^suta_minister_old$/.test(n.model || '') && /^npc_[a-z]+$/.test(n.npcId || '');
 export const BARK_CLOTHES = { plain: true, Dhoti: [0.3, 0.19, 0.1], Uttariya: [0.36, 0.23, 0.12], Sash: [0.2, 0.12, 0.06], Choli: [0.24, 0.15, 0.08], Veil: [0.36, 0.23, 0.12], Turban: [0.3, 0.19, 0.1] };
+// a simple body's shape with some of its parts left out (null: it has none of them)
+function without(s, gone) {
+  const runs = s.userData.runs, off = runs && s.index ? runs.filter(gone) : []; if (!off.length) return null;
+  const g = new THREE.BufferGeometry(), A = s.index.array, keep = []; for (const [k, a] of Object.entries(s.attributes)) g.setAttribute(k, a);
+  for (let i = 0; i < A.length; i += 3) if (!off.some((r) => A[i] >= r.v0 && A[i] < r.v1)) keep.push(A[i], A[i + 1], A[i + 2]);
+  g.setIndex(new THREE.BufferAttribute(new A.constructor(keep), 1)); g.boundingBox = s.boundingBox; g.boundingSphere = s.boundingSphere; g.userData = s.userData; return g;
+}
 export function plainClothes(rig, bare = false) {          // bare: the rings and guards of his arms too, of whatever metal
   if (!rig) return 0;
   const away = [], epic = (name, mat) => (bare && /^(armlet|bracer|bangle|ring)/i.test(name || '')) || EPIC_THINGS.test(String(name || '').replace(/\.\d+$/, '')) || JEWELS.test(String(mat || '').replace(/_glb/g, '').replace(/\.\d+$/, ''));
@@ -168,13 +177,19 @@ export function plainClothes(rig, bare = false) {          // bare: the rings an
   for (const o of away) if (o.parent) o.parent.remove(o);
   // his simplified figure without them too (its shape is shared by all who wear the body: he gets his own list of its triangles): a quiver, a spear on the
   // back and gold on the arms came and went as he was drawn simply or whole
-  const far = rig.far && rig.far.mesh, runs = far && far.geometry.userData.runs, off = runs && far.geometry.index ? runs.filter((r) => epic(r.name, r.mat)) : [];
-  if (off.length) {
-    const s = far.geometry, g = new THREE.BufferGeometry(), A = s.index.array, keep = []; for (const [k, a] of Object.entries(s.attributes)) g.setAttribute(k, a);
-    for (let i = 0; i < A.length; i += 3) if (!off.some((r) => A[i] >= r.v0 && A[i] < r.v1)) keep.push(A[i], A[i + 1], A[i + 2]);
-    g.setIndex(new THREE.BufferAttribute(new A.constructor(keep), 1)); g.boundingBox = s.boundingBox; g.boundingSphere = s.boundingSphere; g.userData = s.userData; far.geometry = g;
-  }
+  const far = rig.far && rig.far.mesh, g = far && without(far.geometry, (r) => epic(r.name, r.mat)); if (g) far.geometry = g;
   return away.length;
+}
+// a king's crown and the gold on his arms, taken off and put on again (disguise.js: Karna is made king in the middle of chapter 2): on the whole
+// body the parts are put away (crowd.js and joined.js leave out what is put away), on the simple one their triangles are left out of his own list
+const KINGS = /^(mukuta|kirita|crown|armlet)/i;
+export function kingly(rig, on) {
+  if (!rig || !rig.root || !!rig.uncrowned === !on) return 0; rig.uncrowned = !on; let n = 0; const far = rig.far && rig.far.mesh, whole = rig.detailOn !== false;
+  rig.root.traverse((o) => { if (!o.isMesh || o === far || o.userData.joined || !KINGS.test((o.userData && o.userData.name) || o.name || '')) return; o.userData.away = !on; o.visible = on && whole; n++; });
+  if (far && far.geometry.index) {
+    if (on) { if (rig.crownedFar) far.geometry = rig.crownedFar; rig.crownedFar = null; } else { const g = without(far.geometry, (r) => KINGS.test(r.name || '')); if (g) { rig.crownedFar = far.geometry; far.geometry = g; } }
+  }
+  return n;
 }
 
 // the test's view of them (test_acting.mjs)

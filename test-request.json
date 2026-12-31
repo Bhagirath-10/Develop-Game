@@ -1,0 +1,40 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "road",
+   "file": "test_road_view.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "fight_look",
+   "file": "test_fight_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "arms",
+   "file": "test_arms_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "thumb",
+   "file": "test_thumb_back.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal_card",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "held",
+   "file": "test_held_team.mjs",
+   "env": {}
+  }
+ ]
+}
