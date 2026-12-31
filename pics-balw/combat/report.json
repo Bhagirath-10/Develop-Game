@@ -1,0 +1,200 @@
+{
+ "started": "2026-12-31T06:58:08.820Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_smoke, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_smoke",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       62,
+       79,
+       85
+      ],
+      "median": 79
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_foot, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_foot",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       24,
+       74,
+       77
+      ],
+      "median": 74
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_riders, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_riders",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       84,
+       86,
+       87
+      ],
+      "median": 86
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_ready, normal: 2 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_ready",
+      "diff": "normal",
+      "wins": 2,
+      "tries": 3,
+      "lows": [
+       74,
+       76,
+       100
+      ],
+      "median": 76
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_late, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_late",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       61,
+       69,
+       80
+      ],
+      "median": 69
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_leader, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_leader",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       66,
+       80,
+       95
+      ],
+      "median": 80
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_smoke": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_smoke",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      62,
+      79,
+      85
+     ],
+     "median": 79
+    },
+    "ch18_end_the_barley_wall/first_wave_foot": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_foot",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      24,
+      74,
+      77
+     ],
+     "median": 74
+    },
+    "ch18_end_the_barley_wall/first_wave_riders": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_riders",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      84,
+      86,
+      87
+     ],
+     "median": 86
+    },
+    "ch18_end_the_barley_wall/the_river_ready": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_ready",
+     "diff": "normal",
+     "wins": 2,
+     "tries": 3,
+     "lows": [
+      74,
+      76,
+      100
+     ],
+     "median": 76
+    },
+    "ch18_end_the_barley_wall/the_river_late": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_late",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      61,
+      69,
+      80
+     ],
+     "median": 69
+    },
+    "ch18_end_the_barley_wall/the_leader": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_leader",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      66,
+      80,
+      95
+     ],
+     "median": 80
+    }
+   }
+  }
+ },
+ "passed": true
+}
