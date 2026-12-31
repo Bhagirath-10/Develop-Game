@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import WORKER_SRC from './workers/meshopt.worker.gen.txt';
 import { content } from './ui/content.js';
+import { RQ } from './render/quality.js';
+import { ownPictures } from './render/pictures.js';
 
 // The meshopt data is unpacked in two workers (src/workers/meshopt.worker.js), not on the page's main thread, while
 // it loads the next file or draws the title; without workers (or ?meshworkers=0, or a worker failing) on the main
@@ -55,7 +57,7 @@ export const lineLost = (e) => { const s = e && e.response && e.response.status;
 
 const SHARED = new Map();
 class SharedTextures {
-  constructor(parser) { this.parser = parser; this.name = 'RY_shared_textures'; }
+  constructor(parser) { this.parser = parser; this.name = 'RY_shared_textures'; if (RQ.phone && typeof createImageBitmap === 'function') ownPictures(parser); }
   loadTexture(index) {
     const p = this.parser, json = p.json, def = json.textures[index];
     if (def.source === undefined || (def.extensions && Object.keys(def.extensions).length)) return null;     // WebP and the like: as before
@@ -70,14 +72,17 @@ class SharedTextures {
       const go = (n) => p.loadTextureImage(index, def.source, p.textureLoader).then((x) => (x || n >= AGAIN.length ? x : later(AGAIN[n]).then(() => { delete p.sourceCache[def.source]; delete p.textureCache[`${img.uri || img.bufferView}:${def.sampler}`]; return go(n + 1); })));
       t = go(0); SHARED.set(key, t); t.then((x) => { if (!x) SHARED.delete(key); }, () => SHARED.delete(key));
     }
-    return t;
+    // (let go with the last town that had it, and wanted again: unpacked before it is drawn, render/pictures.js)
+    return t.then((x) => (x && x.source.open && !x.source.chip ? x.source.open().then(() => x, () => x) : x));
   }
 }
 
 // A model still to come in the phone app's download (src/ui/content.js) is read once its pack is in, not before.
 export function gltfLoader() {
   const l = new GLTFLoader().setMeshoptDecoder(decoder).register((parser) => new SharedTextures(parser));
-  const once = l.load.bind(l), load = (url, ok, progress, fail, n = 0) => once(url, ok, progress, (e) => { if (n < AGAIN.length && lineLost(e)) later(AGAIN[n]).then(() => load(url, ok, progress, fail, n + 1)); else if (fail) fail(e); else console.error(e); });
+  // (the reader holds the whole file and every piece unpacked from it, and who kept the model kept that too: of a phone's animals 20 MB)
+  const bare = (ok) => (g) => { if (RQ.phone && g.parser) { const p = g.parser; g.parser = null; p.cache.removeAll(); p.extensions = {}; p.sourceCache = {}; p.textureCache = {}; } ok(g); };
+  const once = l.load.bind(l), load = (url, ok, progress, fail, n = 0) => once(url, bare(ok), progress, (e) => { if (n < AGAIN.length && lineLost(e)) later(AGAIN[n]).then(() => load(url, ok, progress, fail, n + 1)); else if (fail) fail(e); else console.error(e); });
   l.load = (url, ok, progress, fail) => { const w = content.wait(url); if (w) w.then(() => load(url, ok, progress, fail)); else load(url, ok, progress, fail); };
   return l;
 }
