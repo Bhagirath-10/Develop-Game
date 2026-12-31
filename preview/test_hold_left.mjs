@@ -7,7 +7,6 @@ const HOLD = /^(survive|defend|protect)$/, FIGHT = /^(defeat|survive|defend|prot
 // where the men stay: mission/stage of the hold -> who, and why.  The rule: they are sent away where he cannot defend himself in the next stage (he
 // drives without a weapon, carries, sits, has to stand still) and they stand within 60 m of where it takes him.  Another man than these fails.
 const MEANT = {
-  'ch03_karnas_charge/the_roofs': [['citizens', 'panchala_archers'], 'the way out of a city in arms: he has to get away before the gate shuts'],
   'ch07_prep_hill_paths/leopard': [['obj_leopard'], 'on foot, his hands free; it is its hill, and whether it was spared is counted by its wounds'],
   'ch14_the_grandsires_secret_k/day9': [['obj_left_raiders'], 'the way is cut to the tent, 500 m from them'],
   'ch15_ashvatthama_is_dead_k/dawn': [['obj_driver_hunters'], 'on foot in a battle; the way is cut to the horses, 570 m from them'],
