@@ -1,0 +1,768 @@
+{
+ "checks": [
+  {
+   "name": "pack: 1500 random texts and a long one come back as they were",
+   "ok": true,
+   "detail": {
+    "bad": 0,
+    "from": 85549,
+    "to": 9276
+   }
+  },
+  {
+   "name": "pack: one cut short is not taken for whole",
+   "ok": true
+  },
+  {
+   "name": "store: 1000 random turns of the second road in a nearly full store: every save of the story word for word as it was",
+   "ok": true,
+   "detail": {
+    "broke": null,
+    "begun": 70,
+    "refused": 12,
+    "wrote": 246,
+    "failed": 0,
+    "kept": 13,
+    "saves": 59
+   }
+  },
+  {
+   "name": "store: nothing can be written: false, the old save whole",
+   "ok": true
+  },
+  {
+   "name": "store: a whole second road takes little room",
+   "ok": true,
+   "detail": {
+    "story": 2203252,
+    "second": 62868
+   }
+  },
+  {
+   "name": "rules: every one of the 14 endings can be reached from the start (doors off)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "rules: every one of the 14 endings can be reached from the start (doors on)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "rules: blood in the night of chapter 17: the good ends turned there, the shadow is still open, the king's lamp turned when he chose his side",
+   "ok": true,
+   "detail": {
+    "dharma": 17,
+    "soldier": 17,
+    "shadow": 18,
+    "kuru": 10
+   }
+  },
+  {
+   "name": "rules: a chapter without its save is passed over; without any save it is the start",
+   "ok": true
+  },
+  {
+   "name": "rules: with a Dharma far below nothing the gate of the children lies further back",
+   "ok": true,
+   "detail": 11
+  },
+  {
+   "name": "words: every one in English and in Hindi",
+   "ok": true,
+   "detail": [
+    [],
+    []
+   ]
+  },
+  {
+   "name": "page loaded",
+   "ok": true
+  },
+  {
+   "name": "room: with 17 chapter saves, the last evening, three autosaves and two saves with their copies there is room for a second road",
+   "ok": true,
+   "detail": {
+    "used": 1695382,
+    "left": 3545000
+   }
+  },
+  {
+   "name": "page: \"You found 1 of 4\", his own in colour, three open ones, eight still closed, the two hidden ones not shown",
+   "ok": true,
+   "detail": {
+    "count": "You found 1 of 4 endings. Dark pictures with a lock come later.",
+    "cards": [
+     "dharma+",
+     "kuru",
+     "soldier",
+     "widows-",
+     "ferry-",
+     "shadow",
+     "song-",
+     "golden-",
+     "race-",
+     "keys-",
+     "names-",
+     "seller-"
+    ]
+   }
+  },
+  {
+   "name": "page: every picture and the button are on the phone's screen at once",
+   "ok": true,
+   "detail": {
+    "rects": [
+     [
+      14,
+      99,
+      130,
+      176
+     ],
+     [
+      135,
+      99,
+      252,
+      176
+     ],
+     [
+      257,
+      99,
+      373,
+      176
+     ],
+     [
+      378,
+      99,
+      494,
+      176
+     ],
+     [
+      14,
+      181,
+      130,
+      259
+     ],
+     [
+      135,
+      181,
+      252,
+      259
+     ],
+     [
+      14,
+      280,
+      90,
+      352
+     ],
+     [
+      95,
+      280,
+      171,
+      352
+     ],
+     [
+      176,
+      280,
+      252,
+      352
+     ],
+     [
+      256,
+      280,
+      332,
+      352
+     ],
+     [
+      337,
+      280,
+      413,
+      352
+     ],
+     [
+      418,
+      280,
+      494,
+      352
+     ]
+    ],
+    "go": {
+     "t": "See it again: back to chapter 17Your story stays safe.",
+     "r": [
+      519,
+      297,
+      775,
+      343
+     ]
+    },
+    "big": [
+     508,
+     59,
+     786,
+     352
+    ]
+   }
+  },
+  {
+   "name": "page: one not found: a hint, where the road turned, \"Go back to chapter 17\"",
+   "ok": true,
+   "detail": {
+    "count": "You found 1 of 4 endings. Dark pictures with a lock come later.",
+    "cards": [
+     "dharma+",
+     "kuru",
+     "soldier",
+     "widows-",
+     "ferry-",
+     "shadow",
+     "song-",
+     "golden-",
+     "race-",
+     "keys-",
+     "names-",
+     "seller-"
+    ],
+    "rects": [
+     [
+      14,
+      99,
+      130,
+      176
+     ],
+     [
+      135,
+      99,
+      252,
+      176
+     ],
+     [
+      257,
+      99,
+      373,
+      176
+     ],
+     [
+      378,
+      99,
+      494,
+      176
+     ],
+     [
+      14,
+      181,
+      130,
+      259
+     ],
+     [
+      135,
+      181,
+      252,
+      259
+     ],
+     [
+      14,
+      280,
+      90,
+      352
+     ],
+     [
+      95,
+      280,
+      171,
+      352
+     ],
+     [
+      176,
+      280,
+      252,
+      352
+     ],
+     [
+      256,
+      280,
+      332,
+      352
+     ],
+     [
+      337,
+      280,
+      413,
+      352
+     ],
+     [
+      418,
+      280,
+      494,
+      352
+     ]
+    ],
+    "right": {
+     "kind": "back",
+     "ending": "shadow",
+     "chapter": "17"
+    },
+    "text": "A small fire, far from every house.Doors close along a street, one after another.The road turned in chapter 17.",
+    "big": [
+     508,
+     59,
+     786,
+     352
+    ],
+    "go": {
+     "t": "Go back to chapter 17Your story stays safe.",
+     "r": [
+      519,
+      297,
+      775,
+      343
+     ]
+    },
+    "W": 800,
+    "H": 360
+   }
+  },
+  {
+   "name": "page: one that is not built yet: closed, with a hint and no button",
+   "ok": true,
+   "detail": {
+    "count": "You found 1 of 4 endings. Dark pictures with a lock come later.",
+    "cards": [
+     "dharma+",
+     "kuru",
+     "soldier",
+     "widows-",
+     "ferry-",
+     "shadow",
+     "song-",
+     "golden-",
+     "race-",
+     "keys-",
+     "names-",
+     "seller-"
+    ],
+    "rects": [
+     [
+      14,
+      99,
+      130,
+      176
+     ],
+     [
+      135,
+      99,
+      252,
+      176
+     ],
+     [
+      257,
+      99,
+      373,
+      176
+     ],
+     [
+      378,
+      99,
+      494,
+      176
+     ],
+     [
+      14,
+      181,
+      130,
+      259
+     ],
+     [
+      135,
+      181,
+      252,
+      259
+     ],
+     [
+      14,
+      280,
+      90,
+      352
+     ],
+     [
+      95,
+      280,
+      171,
+      352
+     ],
+     [
+      176,
+      280,
+      252,
+      352
+     ],
+     [
+      256,
+      280,
+      332,
+      352
+     ],
+     [
+      337,
+      280,
+      413,
+      352
+     ],
+     [
+      418,
+      280,
+      494,
+      352
+     ]
+    ],
+    "right": {
+     "kind": "closed",
+     "ending": "ferry",
+     "chapter": ""
+    },
+    "text": "A great feast, and an empty seat. This road is not built yet. It will open later.",
+    "big": [
+     508,
+     59,
+     786,
+     352
+    ],
+    "go": null,
+    "W": 800,
+    "H": 360
+   }
+  },
+  {
+   "name": "page: every picture can be chosen and says something",
+   "ok": true,
+   "detail": [
+    [
+     "dharma",
+     "found",
+     "See it again: back to chapter 17Your story stays safe."
+    ],
+    [
+     "kuru",
+     "back",
+     "Go back to chapter 10Your story stays safe."
+    ],
+    [
+     "song",
+     "closed",
+     null
+    ],
+    [
+     "golden",
+     "closed",
+     null
+    ],
+    [
+     "race",
+     "closed",
+     null
+    ],
+    [
+     "keys",
+     "closed",
+     null
+    ],
+    [
+     "names",
+     "closed",
+     null
+    ],
+    [
+     "seller",
+     "closed",
+     null
+    ],
+    [
+     "widows",
+     "closed",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "back: the question says that his story stays",
+   "ok": true,
+   "detail": "Go back to chapter 17? Your story is kept safe. You can return to it at any time.YesNo"
+  },
+  {
+   "name": "back: chapter 17 on the second road, for the ending he chose",
+   "ok": true,
+   "detail": {
+    "r": {
+     "on": true,
+     "door": "shadow",
+     "slot": "chapter_17",
+     "at": "2026-12-31T05:58:47.210Z",
+     "now": "again"
+    },
+    "n": {
+     "chapter": 17,
+     "money": 1700,
+     "dharma": 24,
+     "done": false,
+     "ending": null,
+     "passed": 139,
+     "x": 680,
+     "z": -280,
+     "threads": 7150
+    }
+   }
+  },
+  {
+   "name": "back: his story is kept as it stood, and every save of it is as it was",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "second road: saves of his own, autosaves, a fall and Retry, a chapter save, the app put away: the story's saves are word for word as they were",
+   "ok": true,
+   "detail": {
+    "died": "ch17_the_last_chariot",
+    "failedIt": "failed",
+    "off": [],
+    "again": [
+     "again.auto_2",
+     "again.auto_1",
+     "again.suspend",
+     "again.manual_01.bak",
+     "again.auto_1.bak",
+     "again.chapter_18",
+     "again.seq",
+     "again.manual_01",
+     "again.auto_3"
+    ]
+   }
+  },
+  {
+   "name": "closed and opened: still the second road, the story untouched",
+   "ok": true,
+   "detail": {
+    "r": {
+     "on": true,
+     "door": "shadow",
+     "slot": "chapter_17",
+     "at": "2026-12-31T05:58:47.210Z",
+     "now": "again"
+    },
+    "off": []
+   }
+  },
+  {
+   "name": "closed and opened: Continue goes on with the second road",
+   "ok": true,
+   "detail": {
+    "chapter": 17,
+    "money": 1500,
+    "dharma": 0,
+    "done": false,
+    "ending": null,
+    "passed": 139,
+    "x": 680,
+    "z": -280,
+    "threads": 7150
+   }
+  },
+  {
+   "name": "the store is full: whatever the game does then, the story is as it was",
+   "ok": true,
+   "detail": {
+    "full": {
+     "k": 61,
+     "ok": true,
+     "st": null
+    },
+    "off": []
+   }
+  },
+  {
+   "name": "the store is full: going back again is done, or refused with a word; the story is as it was",
+   "ok": true,
+   "detail": {
+    "g1": true,
+    "told": "",
+    "r": {
+     "on": true,
+     "door": "kuru",
+     "slot": "chapter_10",
+     "at": "2026-12-31T06:00:07.130Z",
+     "now": "again"
+    },
+    "off": []
+   }
+  },
+  {
+   "name": "a file: both games are in it, and both come back as they were",
+   "ok": true,
+   "detail": {
+    "lost": [],
+    "n": 26,
+    "letters": 1482393
+   }
+  },
+  {
+   "name": "as last time: missions of his story that do not weigh for this ending are passed over, one tap each",
+   "ok": true,
+   "detail": {
+    "passed": [
+     "ch12_the_new_sairandhri",
+     "ch12_the_queens_brother",
+     "ch12_wine_from_kichakas_house"
+    ],
+    "rec": [
+     [
+      "ch12_the_new_sairandhri",
+      true,
+      true
+     ],
+     [
+      "ch12_the_queens_brother",
+      true,
+      true
+     ],
+     [
+      "ch12_wine_from_kichakas_house",
+      true,
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "name": "home: the story goes on where he left it: his place, his money, his deeds, his ending",
+   "ok": true,
+   "detail": {
+    "q2": "Return to your story? The second road is saved too.YesNo",
+    "n0": {
+     "chapter": 18,
+     "money": 777,
+     "dharma": 24,
+     "done": true,
+     "ending": "dharma",
+     "passed": 172,
+     "x": 680,
+     "z": -280,
+     "threads": 7759
+    },
+    "n": {
+     "chapter": 18,
+     "money": 777,
+     "dharma": 24,
+     "done": true,
+     "ending": "dharma",
+     "passed": 172,
+     "x": 680,
+     "z": -280,
+     "threads": 7759
+    },
+    "near": 0
+   }
+  },
+  {
+   "name": "home: and every save of it is there",
+   "ok": true,
+   "detail": [
+    "chapter_02",
+    "chapter_06",
+    "chapter_13",
+    "chapter_08",
+    "chapter_05",
+    "chapter_10",
+    "chapter_04",
+    "manual_02",
+    "manual_01",
+    "chapter_11",
+    "chapter_03",
+    "chapter_17",
+    "kept",
+    "auto_3",
+    "auto_1",
+    "eve",
+    "chapter_12",
+    "chapter_09",
+    "chapter_18",
+    "chapter_15",
+    "chapter_14",
+    "chapter_07",
+    "chapter_16",
+    "auto_2"
+   ]
+  },
+  {
+   "name": "and the second road can be gone on with",
+   "ok": true,
+   "detail": {
+    "n": {
+     "chapter": 12,
+     "money": 1200,
+     "dharma": 24,
+     "done": false,
+     "ending": null,
+     "passed": 92,
+     "x": 680,
+     "z": -280,
+     "threads": 4439
+    },
+    "n2": {
+     "chapter": 12,
+     "money": 1200,
+     "dharma": 24,
+     "done": false,
+     "ending": null,
+     "passed": 92,
+     "x": 680,
+     "z": -280,
+     "threads": 4439
+    }
+   }
+  },
+  {
+   "name": "\"Play this chapter\": chapter 5 beside his story, which stays",
+   "ok": true,
+   "detail": {
+    "n": {
+     "chapter": 5,
+     "money": 500,
+     "dharma": 24,
+     "done": false,
+     "ending": null,
+     "passed": 28,
+     "x": 680,
+     "z": -280,
+     "threads": 1318
+    },
+    "off": []
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "room": {
+  "used": 1695382,
+  "left": 3545000,
+  "sizes": {
+   "2": 16898,
+   "3": 19533,
+   "4": 22304,
+   "5": 27959,
+   "6": 31805,
+   "7": 35530,
+   "8": 39706,
+   "9": 45015,
+   "10": 49970,
+   "11": 54148,
+   "12": 58565,
+   "13": 66391,
+   "14": 69445,
+   "15": 71353,
+   "16": 73387,
+   "17": 75113,
+   "18": 77606
+  }
+ }
+}
