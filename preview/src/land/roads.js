@@ -127,7 +127,8 @@ export class LandRoads {
     g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); yield;
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
+    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.mesh.visible = !!(g.index ? g.index.count : g.attributes.position && g.attributes.position.count);          // (in a town there is none: an empty draw in every picture)
+     this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
     this.tris = idx.length / 3;
   }
   // does the ground between two cross sections (rows of km x, height, km y) leave the straight strip?

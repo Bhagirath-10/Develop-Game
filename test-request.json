@@ -1,0 +1,21 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kmk/13.12/2.94/90/morning,ksq/13.0/2.975/330/morning"
+   }
+  },
+  {
+   "name": "a",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "asq/13.8/8.78/330/morning"
+   }
+  }
+ ]
+}
