@@ -213,8 +213,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.yoke",
-            "en": "Yoke the two buffaloes.",
-            "hi": "दोनों भैंसों को जोतो।"
+            "en": "Tie the two buffaloes to the cart.",
+            "hi": "दोनों भैंसों को गाड़ी में जोतो।"
           },
           "target": "obj_buffaloes",
           "count": 2,
@@ -243,8 +243,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_forest",
-            "en": "Take the cart and the big guest to Baka's forest.",
-            "hi": "गाड़ी और बड़े अतिथि को बक के वन तक ले चलो।"
+            "en": "Lead the cart and Bhima to the forest.",
+            "hi": "गाड़ी और भीम को जंगल तक ले जाओ।"
           },
           "target": "obj_baka_cart",
           "location": "loc_baka_lair",
@@ -281,8 +281,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_ridge",
-            "en": "Bhima sent you back. Creep up the ridge and watch!",
-            "hi": "भीम ने लौटा दिया। छिपकर टीले पर चढ़ो और देखो!"
+            "en": "Creep up the hill and watch Bhima.",
+            "hi": "टीले पर छिपकर चढ़ो और भीम को देखो।"
           },
           "location": "loc_baka_ridge",
           "radius_m": 6,
@@ -409,8 +409,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04b.o.slip",
-            "en": "Baka's men watch the field path. Slip past them unseen",
-            "hi": "बक के आदमियों से छिपकर खेत की राह से निकल जाओ"
+            "en": "Slip past Baka's men unseen.",
+            "hi": "बक के आदमियों से छिपकर निकलो।"
           },
           "location": "loc_ekachakra_fields",
           "radius_m": 12,
@@ -453,8 +453,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.back_village",
-            "en": "You are past them. Run home before the sky grows light!",
-            "hi": "तुम निकल आए। उजाला होने से पहले घर दौड़ो!"
+            "en": "Run home before the sun comes up!",
+            "hi": "सूरज निकलने से पहले घर दौड़ो!"
           },
           "location": "loc_ekachakra",
           "radius_m": 30

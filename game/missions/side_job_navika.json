@@ -135,8 +135,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_navika.o.row",
-            "en": "Keep a straight line. Row them to the far landing.",
-            "hi": "नाव सीधी रखो। उन्हें दूसरी ओर के घाट तक ले चलो।"
+            "en": "Row them straight to the far bank.",
+            "hi": "उन्हें सीधे दूसरे किनारे तक ले जाओ।"
           },
           "location": "loc_ganga_far_landing",
           "radius_m": 10,

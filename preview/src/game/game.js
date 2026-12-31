@@ -2,6 +2,9 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { kirtiOf, srcOfGame } from './kirti.js';
+import { Fright } from './fright.js';
+import { keepOut } from './player/keepout.js';
 import { firstShown, wholeSoon } from '../render/crowd.js';
 import { dyeRig, dressOne } from './dye.js';
 import { dropMarker, makeMarker, poseMarker } from './marker.js';
@@ -11,6 +14,7 @@ import { hideNames, inHiding } from './disguise.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
+import { Cues } from './mission_cues.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
 import { verbOf, nameOver, countsTalk, soFar, toldWord, meant, nameless } from './talk_verbs.js';
@@ -32,7 +36,8 @@ import { Campaign, CampaignTriggers, CHAIN, bandOf, greatTalk } from './campaign
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
 import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
-import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
+import { ProgressGuard } from './progress.js';
+import { ActsChain } from './acts_chain.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
@@ -40,6 +45,9 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { say as goalSay } from './goal_say.js';
+import { toHand } from './in_arms.js';
+import { comesUp } from './comes_up.js';          // who has a question comes to him with it
 import { laid as fireLaid, byFire } from './fire_round.js';          // nobody stands in a camp fire
 import { placed } from './player/placed.js';
 import { camClear } from './camclear.js';
@@ -103,6 +111,8 @@ const PEOPLE = {
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
+const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro']);          // (ui.js modes with a picture of the land behind the words)
+const AT_RANGE = new Set(['set_target', 'practice', 'report', 'the_shove']);          // (the parts of the first mission after the walk with the bows)
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
 const QUEST_ITEMS = ['item_bow_bundle', 'item_wooden_bird'];
@@ -233,6 +243,7 @@ export class Game {
         despawn: (id) => this.despawnNpc(id),
         bodyThere: (id, since) => { const n = this.npcByMission(id); return !n || n.gone || !!n.loaded && firstShown(n, this.npcs.values()) && (!since || wholeSoon(n, since)); },      // (a scene waits for the bodies of its speakers, half a second at the most for their first picture, and half a second or ten pictures, whichever is later, for the whole body of who speaks first)
         perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
+        comesUp: (id) => comesUp(this, this.npcByMission(id)),          // (who asks walks up to him first: comes_up.js)
         retire: (id) => this.leavers.retire(id),          // an ended mission's people walk off out of sight (comings.js)
       },
     };
@@ -245,9 +256,10 @@ export class Game {
     openView(this);                      // put somewhere with a wall at his back: the camera turns to where it has room (openview.js)
     this.places = new ScenePlaces(this); // the halls, stands and yards of the story, where the hero is near (scene_places.js)
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
-    this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock();     // coming and going, one clock for offers (comings.js)
+    this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock(); this.fright = new Fright(this);     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
-    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine || this.cues.showing; this.cues = hub.cues = new Cues(this);          // (the music, the camera and his hands at a mission's word: mission_cues.js)
+   
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
@@ -257,7 +269,7 @@ export class Game {
     if (this.campaignMode) {
       const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (data) {
-        this.campaign = new Campaign(this, data);
+        this.campaign = new Campaign(this, data); this.campaign.doors.groups = () => kirtiOf(data, srcOfGame(this)).groups;          // (fame, for the doors of the endings)
         this.campaign.register(mission);
         this.triggers = new CampaignTriggers(hub, this.runner, {}, this.campaign);
         this.campaign.eventsOn = !navigator.webdriver || this.params.get('events') === '1';
@@ -284,6 +296,7 @@ export class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.acts = new ActsChain(this);          // several files as the acts of one big mission (acts_chain.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
     this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
@@ -560,7 +573,7 @@ export class Game {
     } else if (item === 'item_kuru_standard') {          // over his shoulder, the cloth behind him
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 2.9, 7), new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 })), cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95, 4, 1), new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.9, side: THREE.DoubleSide }));
       cloth.rotation.y = Math.PI / 2; cloth.position.set(0, 0.9, -0.32); g.add(pole, cloth);
-    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.9); g.add(b); }
+    } else if (item === 'item_wooden_bird') { const b = woodenBird(); b.scale.setScalar(0.72); b.position.y = -0.03; g.add(b); }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return g;
   }
@@ -574,8 +587,8 @@ export class Game {
     this.held = null;
     if (!hold.length) return;
     const m = this.carryMesh(hold[0]);
-    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); }
-    this.c.hero.obj.add(m); this.held = m;
+    if (hold[0] === 'item_bow_bundle') { m.position.set(0.2, 1.45, -0.05); m.rotation.set(0.15, 0, -1.1); } else if (hold[0] === 'item_kuru_standard') { m.position.set(0.2, 1.72, -0.3); m.rotation.set(-0.95, 0, 0); } else { m.position.set(0.28, 0.95, 0.32); m.userData.inHand = true; }          // (then where his hand is: in_arms.js toHand)
+    this.c.hero.obj.add(m); this.held = m; toHand(this);
   }
 
   // ------------------------------------------------------------ events of the runner
@@ -587,11 +600,12 @@ export class Game {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
       // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
-      if (e.stageId === 'set_target') {
-        const m = this.npcs.get(this.def.giver.npc);
+      // (also when a saved game goes on at the shooting: he stood at the armoury again, 123 m there to report and 115 m back to the servant)
+      if (AT_RANGE.has(e.stageId) && this.def.id === 'ch01_school_of_arms') {
+        const m = this.npcs.get(this.def.giver.npc), R = this.locF0('loc_school_range') || this.heroF0();
         if (m) {
           // (left behind on the way: he comes up to the range, a few steps from the hero)
-          const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
+          const hero = e.stageId === 'set_target' ? this.heroF0() : R; if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
           m.task = null; if (!m.home0) m.home0 = m.home.clone(); m.home = m.pos.clone(); m.faceTarget = null;
         }
       }
@@ -694,7 +708,7 @@ export class Game {
       // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
       const show = () => {
         clearTimeout(this.chapT);
-        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        if (this.passResult || this.passShown || this.failInfo || (this.acts && this.acts.flow)) { this.chapT = setTimeout(show, 300); return; }
         hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
       };
       show();
@@ -708,10 +722,19 @@ export class Game {
     this.nextT = (this.nextT || 0) + 1; if (this.nextT % 6) return;
     const nx = !this.runner.busy && !this.endingRunning ? cam.next() : null;
     const def = nx && cam.defs.get(nx.id);
+    const mk = this.ownMark();          // (what he marked himself goes before the story: the line went on counting the metres to the next mission)
+    if (mk) { this.hud.setNext(mk.title || goalSay(this.hud.lang === 'hi' ? 'hi' : 'en', 'own_mark'), '\u25bc'); this.hud.nextDistance(flatM(this.hub.world.playerPosition(), mk)); return; }
     if (!def) { this.hud.setNext(null); return; }
     this.hud.setNext(`${this.hud.t('next')}: ${this.text(def.title)}`, def.giver?.blip?.letter || nx.letter);
     const p = this.location(def.trigger?.location ?? def.giver?.location);
     this.hud.nextDistance(p ? flatM(this.hub.world.playerPosition(), p) : null);
+  }
+  // the place the player marked (map, job board, letter) while no mission runs: { x, y, title, id } or null.  title: what stands there
+  // (named: who set the mark for him says what it is), null for a spot tapped on the map.  The next mission's own place is no mark of its own
+  ownMark() {
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui, w = ui && ui.waypoint; if (!w || !this.campaign || (this.jobs && this.jobs.run) || this.runner.busy || this.endingRunning) return null;
+    const nx = this.campaign.next(), def = nx && this.campaign.defs.get(nx.id), p = def && this.location(def.trigger?.location ?? def.giver?.location); if (p && flatM(p, w) < 12) return null;
+    const N = this.markNamed, own = N && flatM(N, w) < 3 ? N : null; return { x: w.x, y: w.y, title: own ? own.title : null, id: own ? own.id : null };
   }
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
@@ -1357,7 +1380,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on)); }
+  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on) || (this.cues && this.cues.showing)); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -1389,6 +1412,7 @@ export class Game {
     this.updateStoryHud();
     const objBlip = this.sys && this.sys.waitsForCut(this.hud.objId) ? null : this.hud.metresOf();
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
+    if (this.acts && this.acts.tick()) return;          // (the next act of a big mission comes instead of the pass screen)
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
@@ -1401,11 +1425,11 @@ export class Game {
   // one step of the mission logic and the world's people (no drawing)
   step(gdt) {
     if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(gdt); return; }      // a place looked at from above: the story stands still (lookout.js)
-    this.hud.tickCard(gdt);
+    this.hud.tickCard(gdt); this.cues.tick(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.earlyGround.update(gdt); this.walledIn.update(); this.campTurn.update();
-    this.updateNpcs(gdt); this.swap.update(gdt);
+    this.updateNpcs(gdt); this.swap.update(gdt); { const hc = this.c.heroControls, m = hc && hc.mount; if (m && (m.horse || m.chariot)) keepOut(hc, m); }
     this.places.tick(gdt); this.acting.update(gdt); this.leavers.update(gdt); this.offers.tick(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
@@ -1530,7 +1554,8 @@ export class Game {
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
     if (n) { const verb = verbOf(this.runner.tracker.active, n, this.hud.lang), many = countsTalk(this.talkGoals(), this.runner.ctx, n), told = many ? '' : toldWord(this.talkGoals(), this.runner.ctx, n, this.hud.lang); this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(this.hud.named(verb || this.hud.t('talk'), this.hud.name(n.npcId)) + (soFar(many) || told), 1.5); return true; }
-    const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
+    // (a tap meant for something else took him across the town: the first asks, the second goes)
+    const tv = this.travelNow(); if (tv) { const now = performance.now(); if (!(now < (this.goSure || 0))) { this.goSure = now + 5000; this.hud.toast(this.hud.t('travel_sure'), 4); return true; } this.goSure = 0; this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
   drop() {
@@ -1590,7 +1615,7 @@ export class Game {
     if (this.jobs && this.jobs.key(e)) return true;
     if (this.encounters && this.encounters.key(e)) return true;
     if (this.jobpost && this.jobpost.key(e)) return true;
-    if (this.sys.key(e)) return true;
+    if (this.sys.key(e) || this.cues.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
       // H: the language in a scene or a talk; in play H is the hero's whistle (doc 09 C13, src/game/player)
@@ -1668,7 +1693,8 @@ export class Game {
     }
   }
   updateMarkers(t) {
-    if (this.cine) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture
+    const ui = this.c.heroControls && this.c.heroControls.c && this.c.heroControls.c.ui;
+    if (this.cine || (ui && NO_MARKS.has(ui.mode))) { for (const m of this.markers.values()) m.visible = false; return; }          // a scene has no beam and no gem in its picture, and the title and the opening's pictures have none
     const want = new Set();
     const me = this.campaign ? this.hub.world.playerPosition() : null;
     for (const [id, b] of this.hud.blips) {
@@ -1693,6 +1719,7 @@ export class Game {
       if (m.userData.beam) { const c = this.c.camera ? this.c.camera.position : this.state.pos, w = this.sceneOf(v), k = Math.min(1, (Math.hypot(w.x - c.x, w.z - c.z) - 9) / 7); m.userData.beam.visible = dist > 6 && k > 0; m.userData.beam.material.opacity = Math.max(0, k); m.userData.beam.position.y = b.follow && b.kind !== 'npc' ? 2.3 : 0; }      // (one who runs: over his head, not on him)
       poseMarker(m, b.radius, t, dist < 200 + (b.radius || 0) ? (this.markGround ||= new Map()).get(id) || this.lieOf(id, m) : null);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 8 && !(n && n.task === 'follow_player') : dist > (b.follow ? 4.5 : GEM_M);          // (one who walks with him: Bhadra went nine stages under a blue stone as big as his head) (near a place its ring is enough: the gem stood man-high beside the people there)
+      if (this.goalCard && this.goalCard.marks(b)) m.userData.icon.visible = false;          // (the shown goal's own mark, with its name and metres, is on the glass: goal_card.js)
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); dropMarker(m); this.markers.delete(id); this.markGround?.delete(id); }
@@ -1715,7 +1742,7 @@ export class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
+    let show = !!p && !(this.goalCard && this.goalCard.names(b)) && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);
@@ -1934,6 +1961,7 @@ export class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      acts: () => (g.acts ? g.acts.testApi() : null),
       progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {

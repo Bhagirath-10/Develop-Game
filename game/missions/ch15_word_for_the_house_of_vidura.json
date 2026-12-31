@@ -202,8 +202,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.corridor",
-            "en": "Get past the guards of the women's corridor without being seen.",
-            "hi": "स्त्रियों के गलियारे के पहरेदारों के सामने आए बिना निकल जाओ।"
+            "en": "Sneak past the guards in the women's hall.",
+            "hi": "स्त्रियों के गलियारे में पहरेदारों से छिपकर निकलो।"
           },
           "location": "loc_servants_stair",
           "radius_m": 5,
@@ -240,8 +240,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.gate",
-            "en": "Leave the palace by the servants' door at the change of the watch.",
-            "hi": "पहरा बदलते समय सेवकों के द्वार से महल से निकलो।"
+            "en": "Leave by the servants' door, unseen.",
+            "hi": "सेवकों के द्वार से छिपकर निकलो।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
@@ -298,8 +298,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.to_vidura",
-            "en": "Keep away from the watchmen's torches. Cross the silent city to Vidura's house.",
-            "hi": "पहरेदारों की मशालों से दूर रहो। शांत नगर पार कर विदुर के घर तक जाओ।"
+            "en": "Go to Vidura's house. Hide from the torches.",
+            "hi": "विदुर के घर जाओ। मशालों से छिपो।"
           },
           "location": "loc_vidura_house",
           "radius_m": 8,
@@ -312,8 +312,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.widow",
-            "en": "Optional: a woman sits at her door with a lamp.",
-            "hi": "वैकल्पिक: एक स्त्री दीपक लिए अपने द्वार पर बैठी है।"
+            "en": "Optional: a woman sits with a lamp. Choose.",
+            "hi": "चाहो तो: एक स्त्री दीया लिए बैठी है। चुनो।"
           },
           "optional": true,
           "target": "npc_a_widow",
@@ -355,8 +355,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.knock",
-            "en": "Knock the way Sumukha taught you: two, then one.",
-            "hi": "वैसे खटखटाओ जैसे सुमुख ने सिखाया था: दो, फिर एक।"
+            "en": "Knock on Vidura's door: two, then one.",
+            "hi": "विदुर के द्वार पर खटखटाओ: दो बार, फिर एक।"
           },
           "target": "npc_vidura",
           "location": "loc_vidura_house",
@@ -515,8 +515,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.back_in",
-            "en": "Get back to your mat in the women's quarters before the dawn conch.",
-            "hi": "भोर के शंख से पहले स्त्रियों के कक्ष में अपनी चटाई तक लौट आओ।"
+            "en": "Sneak back to your bed before dawn.",
+            "hi": "भोर से पहले छिपकर बिस्तर पर लौटो।"
           },
           "location": "loc_palace_corridor_women",
           "radius_m": 5,
