@@ -17,7 +17,10 @@ export function installTaps() {
   const control = (t) => {
     if (!t || !t.closest) return null;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return null;
-    const el = t.closest(SEL);
+    let el = t.closest(SEL);
+    // a screen that is one control as a whole ([data-tap]: the title): its lines are named for the tests, they are no controls of their own.
+    // The title's letters move as their font comes, the finger went down on the name and up on the line under it: the tap did nothing
+    const all = el && !/^(BUTTON|A)$/.test(el.tagName) && !el.closest('button, a') && el.closest('[data-tap]'); if (all) el = all;
     if (!el || el.disabled || el.closest('[data-down]')) return null;
     return el;
   };

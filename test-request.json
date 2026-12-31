@@ -1,0 +1,27 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "hard",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "2",
+    "BALANCE_TRACE": "1",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "easy",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "2",
+    "BALANCE_TRACE": "1",
+    "BALANCE_DIFF": "easy"
+   }
+  }
+ ]
+}
