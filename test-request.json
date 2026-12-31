@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "frames1",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "frames2",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kkiln/12.68/3.258/320/morning,kstory/13.021/3.027/0/morning,ksmith/13.03/2.979/90/morning,kset/13.06/2.968/0/morning,kmk/13.12/2.94/90/morning"
+   }
+  },
+  {
+   "name": "m",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "msq/7.0/2.18/330/morning,msmith/7.018/2.1914/90/morning,isq/5.5/6.87/20/morning,agr/13.832/8.827/40/morning"
+   }
+  },
+  {
+   "name": "map",
+   "file": "test_town_map.mjs",
+   "env": {}
+  },
+  {
+   "name": "wild",
+   "file": "test_wild.mjs",
+   "env": {}
+  }
+ ]
+}
