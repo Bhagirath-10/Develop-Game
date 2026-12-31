@@ -7,6 +7,11 @@
     "key": "m.ch01_teacher_in_the_river.summary",
     "en": "Take Drona's things to the river at dawn. A crocodile attacks. Help.", "hi": "भोर में द्रोण का सामान नदी तक ले जाइए। मगरमच्छ हमला करता है। मदद कीजिए।"
   },
+  "big": {
+    "id": "the_cut_rope", "act": 1, "of": 2, "next": "ch01_raising_the_arena",
+    "title": { "en": "The Cut Rope", "hi": "कटी रस्सी" },
+    "hook": { "en": "First the river. Then a rope that somebody has cut.", "hi": "पहले नदी। फिर एक रस्सी, जो किसी ने काट दी है।" }
+  },
   "chapter": 1,
   "kingdom": "kuru",
   "tags": ["river", "swim", "rescue", "drona", "arjuna", "hastinapura"],
