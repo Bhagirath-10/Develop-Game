@@ -162,7 +162,8 @@ export class MissionCtx {
   // hero numbers are journaled so Retry can undo them
   addNumber(kind, key, amount) {
     const p = this.progress; if (!amount) return;
-    if (kind === 'xp') p.xp += amount; else if (kind === 'dharma') p.dharma += amount;
+    if (kind === 'xp') p.xp += amount;
+    else if (kind === 'dharma') { const was = p.dharma; p.dharma = Math.max(-100, Math.min(100, was + amount)); amount = p.dharma - was; if (!amount) return; }          // (held within 100 both ways; Retry takes back what really moved)
     else if (kind === 'standing') p.standing[key] = (p.standing[key] || 0) + amount;
     else if (kind === 'skill') p.skill[key] = (p.skill[key] || 0) + amount;
     else if (kind === 'kings_men') p.kingsMen = amount;
@@ -349,11 +350,13 @@ export function spawn(a, c) {
   let pos = a.location ? c.resolveLocation(a.location) : null;
   if (!pos) pos = c.playerPosition();
   const isNpc = a.do === 'spawn_npc';
+  // (the same thing at the same place again: the one that stands there goes.  The house of lac, the fires of the camp and the hut of reeds stood twice in each other)
+  if (!isNpc && a.id) for (const e of c.cleanup.filter((e) => e.kind === 'prop' && e.localId === a.id && e.model === a.model && e.spawnAction && e.spawnAction.location === a.location && (e.stage !== c.stage || e.spawnAction === a))) { despawnEntity(e, c.hub); c.cleanup.splice(c.cleanup.indexOf(e), 1); }
   const entityId = isNpc
     ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task, faces: a.faces })
     : c.hub.world.spawnProp(a.model, pos, { localId: a.id, location: a.location });
   if (!entityId) { c.info('spawn of ' + a.id + ' failed'); return null; }
-  const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, lastTaskAction: null };
+  const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, stage: c.stage, lastTaskAction: null };
   c.cleanup.push(e); return e;
 }
 function despawnEntity(e, hub) { if (e.kind === 'npc') hub.npcs.despawn(e.entityId); else hub.world.despawn(e.entityId); }
@@ -1473,7 +1476,7 @@ export class MissionRunner {
     ctx.cleanup = []; ctx.past = []; ctx.restored = true;
     ctx.restoreCheckpoint(cp); ctx.checkpointStage = cp.stageId;
     // spawn what was there at the checkpoint, fresh, and give each its last task again
-    for (const e of cp.entities) spawn(e.spawnAction, ctx);
+    for (const e of cp.entities) { const n = spawn(e.spawnAction, ctx); if (n) n.stage = null; }          // (null: the part that begins again may put the same thing there anew)
     const done = new Set();
     for (const e of cp.entities) if (e.lastTaskAction && !done.has(e.lastTaskAction)) { done.add(e.lastTaskAction); runAction(e.lastTaskAction, ctx); }
   }

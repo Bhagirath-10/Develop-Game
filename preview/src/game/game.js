@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { kirtiOf, srcOfGame } from './kirti.js';
 import { Fright } from './fright.js';
 import { keepOut } from './player/keepout.js';
 import { firstShown, wholeSoon } from '../render/crowd.js';
@@ -42,6 +43,7 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { thingsApart, besideWhatStands } from './things_apart.js';
 import { say as goalSay } from './goal_say.js';
 import { toHand } from './in_arms.js';
 import { comesUp } from './comes_up.js';          // who has a question comes to him with it
@@ -265,7 +267,7 @@ export class Game {
     if (this.campaignMode) {
       const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (data) {
-        this.campaign = new Campaign(this, data);
+        this.campaign = new Campaign(this, data); this.campaign.doors.groups = () => kirtiOf(data, srcOfGame(this)).groups;          // (fame, for the doors of the endings)
         this.campaign.register(mission);
         this.triggers = new CampaignTriggers(hub, this.runner, {}, this.campaign);
         this.campaign.eventsOn = !navigator.webdriver || this.params.get('events') === '1';
@@ -446,7 +448,7 @@ export class Game {
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
     const set = (v) => { let q = this.onGround(this.spot(v, 4, 0.5)); if (!tooDeep(this, base)) q = onDry(this, q); return this.places ? this.places.yard(q, req.model) : q; };
-    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideOthers(this, base, p, set);          // (the 4th stood on the 1st)
+    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideWhatStands(this, besideOthers(this, base, p, set));          // (the 4th stood on the 1st)
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -550,7 +552,8 @@ export class Game {
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length && !POLE.test(model)) thingsApart(this, p);          // (none lies in another)
+    this.root.add(p.obj); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
@@ -1778,13 +1781,13 @@ export class Game {
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
       const file = battle && nameless(n, goal);
-      el.dataset.goal = battle && [...goal].some((t) => meant(t, n)) ? '1' : '';
+      { const d = battle && [...goal].some((t) => meant(t, n)) ? '1' : ''; if (el.dataset.goal !== d) el.dataset.goal = d; }
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
       const show = !file && !(race && !race.has(n)) && n.loaded && !(n.obj && !n.obj.visible) && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      { const d = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none'; if (el.style.display !== d) el.style.display = d; }
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${nameOver(n, this.hud, wanted)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }          // (read back from the page it was written out anew for every name in every step)
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
