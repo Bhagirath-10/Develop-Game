@@ -124,7 +124,8 @@ function lacHouse(mode) {
     W(HW * 2, high, 0.35, CX, high / 2, back); W(0.35, high, HD * 2, CX - HW, high / 2, CZ); W(0.35, high, HD * 2, CX + HW, high / 2, CZ); W(DOOR - 1.6 - CX + HW, high, 0.35, (DOOR - 1.6 + CX - HW) / 2, high / 2, front); W(CX + HW - DOOR - 1.6, high, 0.35, (CX + HW + DOOR + 1.6) / 2, high / 2, front); W(HW * 2 + 2, 0.5, HD * 2 + 5, CX, high + 0.1, CZ + 1.6); }
   if (mode === 'burning') g.add(makeFire([[CX, 0.3, CZ, 9, 5, 5.5, 5], [CX, high, CZ, 10, 5.5, 5, 6], [CX, high, front, 10, 0.4, 2.6, 3], [CX, 2.9, front + 2.4, 10, 0.3, 1.8, 2], [CX - HW, 1, CZ, 0.3, 5, 3, 1], [CX + HW, 1, CZ, 0.3, 5, 3, 1]],
     { flames: 190, smoke: 34, sparks: 60, rise: 34, glow: [[CX, front + 6, 26], [CX, CZ, 30]] }));
-  if (ash) g.add(makeFire([[CX, 0.1, CZ, 9, 5, 0.5, 1]], { flames: 16, smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
+  if (ash) g.add(makeFire([[CX - 7.4, 0.1, CZ + 3, 1.6, 1, 0.5, 1], [CX - 3, 0.1, CZ - 5, 2, 0.5, 0.5, 1], [CX + 2.6, 0.1, CZ - 5, 1.6, 0.5, 0.5, 1], [CX + 9, 0.1, CZ + 2.4, 0.6, 2, 0.5, 1], [CX - 1.6, 0.1, CZ + 4.6, 1.2, 0.5, 0.5, 1]], { flames: 16,          // (along the walls: nobody walks through embers there)
+    smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
   return g;
 }
 
