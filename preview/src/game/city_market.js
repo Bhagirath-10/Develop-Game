@@ -83,7 +83,7 @@ export class Market {
   budget() { return this.phone ? [10800, 10800, 8000][this.step] ?? 10800 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
-  open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
+  open() { const S = this.C.g && this.C.g.sys; return !(S && S.kampilya && S.kampilya.empty) && !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
 
   // ---------------------------------------------------------------- the bodies: the ones the street already has
   wanted() {
@@ -349,6 +349,11 @@ export class Market {
   // for the others: who is in the way, who can be heard
   gather() { if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); this.C.gathered = true; for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || p.seat > 0.1) continue; if (Math.abs(p.x - hx) > 32 || Math.abs(p.y - hy) > 32) continue; const w = p.mode === 'go' ? p.v : 0; C.thing(p.x - C.ox, C.oy - p.y, 0.3, Math.sin(p.yaw) * w, Math.cos(p.yaw) * w, null, p); } }
   bump(q) { if (!this.live()) return null; const C = this.C, x = C.wx(q), y = C.wy(q); for (const p of this.people) if (!p.n && !p.hide && !p.empty && !p.wait && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5 && R.hyp(p.x - x, p.y - y) < 0.5) return C.lang() === 'hi' ? (p.role === 'buyer' ? 'ग्राहक' : 'दुकानदार') : p.role === 'buyer' ? 'Buyer' : 'Stall keeper'; return null; }
+  // for solid_bodies.js: each of the still ones near him as one who stands (or sits) there; who goes to the next stall gives way himself (go)
+  bodies(range, out) {
+    if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos);
+    for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || Math.abs(p.x - hx) > range || Math.abs(p.y - hy) > range) continue; const v = p.at3 || (p.at3 = V()); v.set(p.x - C.ox, p.z, C.oy - p.y); out.push({ id: 'market:' + p.id, kind: 'still', name: p.role === 'buyer' ? 'a buyer' : 'a seller', pos: v, yaw: p.yaw, h: 1.7 * (p.look.tall || 1), r: 0.24, state: p.seat > 0 || p.mode === 'duck' ? 'sit' : 'stand', obj: null, rig: null, ref: p, fixed: true, atStall: true }); }
+  }
   ears(l) { if (!this.live()) return; const C = this.C, E = this.earList || (this.earList = Array.from({ length: 10 }, () => ({ obj: new THREE.Object3D() }))), hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); let k = 0; for (const p of this.people) { if (p.n || p.hide || p.empty || k >= E.length || R.hyp(p.x - hx, p.y - hy) > 24) continue; const o = E[k++]; o.obj.position.set(p.x - C.ox, p.g, C.oy - p.y); l.push(o); } }
   // a soft patch under those who stand near (city_draw.js puts it into its own draw)
   feet(put) { if (!this.live()) return; for (const p of this.people) if (!p.n && p.x_.lod >= 0 && p.x_.lod < 2 && p.seat < 0.1) put(p); }

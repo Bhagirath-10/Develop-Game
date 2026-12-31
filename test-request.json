@@ -1,0 +1,88 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k_hills_b",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:0:approach=hills,ch07.kings_plan=hills,passed=ch07_prep_gate_servant,passed=ch07_prep_hill_paths",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "WAY": "b",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "k_gate_a_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:2:approach=snataka,ch07.kings_plan=snataka,passed=ch07_prep_snataka_garb,passed=ch07_prep_gate_servant",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "WAY": "a",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k_sky1_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_the_freed_kings:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k_bal_n",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "k_bal_e",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "k_bal_h",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "k_thumb_keys",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "kings",
+    "THUMB_FROM": "the_keys:loc_prison_wait"
+   }
+  },
+  {
+   "name": "k_thumb_sky",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_freed_kings",
+    "THUMB_NAME": "sky"
+   }
+  }
+ ]
+}

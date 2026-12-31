@@ -2,8 +2,10 @@
 // The files of a built tile name no houses.  But each wall, roof, beam and pot is a closed body of its own, and each house
 // has a box of walls: so the triangles near a circle are joined into bodies, the boxes of walls are the houses, and every
 // other body belongs to the house it is on or beside.  A house whose walls or floor reach into the circle goes with all
-// that is its own; the rest stays as it was built.  What is longer than LONG (a town wall, the palace's platform) is cut
-// triangle by triangle at the circle's edge.
+// that is its own; the rest stays as it was built.  What is longer than LONG (a town wall, the palace's platform)
+// stays whole when less than half of it lies in the circles, with the stones under it; else it is cut triangle by triangle at
+// the circle's edge.  (A circle of 8 m touched the palace's front wall: 68 m long, two triangles a side, one of the two went,
+// and one saw through the wall in stripes)
 //   nearPart(P, I, meshes, flat, circles, brk) -> the part of a tile's collider near its circles { P, I, meshes, flat, vs },
 //     read in small steps (brk: an awaited pause); vs: the corners' numbers in the whole
 //   housesOn(part, circles) -> { gone, houses, longs }, in the land's worker: gone[corner of the part] 0 stays, 1 goes,
@@ -83,7 +85,11 @@ export function housesOn({ P, I, meshes, flat }, circles) {
     for (let q = 0; q < 3; q++) { const k = I[t + q] * 3, x = P[k], z = P[k + 1], y = -P[k + 2]; if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y; if (z < b.z0) b.z0 = z; if (z > b.z1) b.z1 = z; }
   }
   const longs = [], big = [], small = []; for (const b of bodies.values()) { const w = b.x1 - b.x0, d = b.y1 - b.y0; b.x = (b.x0 + b.x1) / 2; b.y = (b.y0 + b.y1) / 2; (Math.max(w, d) > LONG ? longs : Math.min(w, d) >= SIDE ? big : small).push(b); }
-  for (const b of longs) for (const t of b.t) for (let q = 0; q < 3; q++) gone[I[t + q]] = 2;
+  // (how much of it lies in the circles, by area: a large triangle at 36 points, a small one at its middle)
+  const lies = (b) => { let all = 0, inn = 0; for (const t of b.t) { const i = I[t] * 3, j = I[t + 1] * 3, l = I[t + 2] * 3, ux = P[j] - P[i], uy = P[j + 1] - P[i + 1], uz = P[j + 2] - P[i + 2], vx = P[l] - P[i], vy = P[l + 1] - P[i + 1], vz = P[l + 2] - P[i + 2], big = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx), n = Math.max(ux * ux + uz * uz, vx * vx + vz * vz) > 16 ? 8 : 1; let k = 0, m = 0; for (let g = 0; g < n; g++) for (let h = 0; h < n - g; h++) { const p = (g + 1 / 3) / n, s = (h + 1 / 3) / n, x = P[i] + ux * p + vx * s, y = -(P[i + 2] + uz * p + vz * s); m++; for (const c of circles) if ((x - c[0]) ** 2 + (y - c[1]) ** 2 < c[2] * c[2]) { k++; break; } } all += big; inn += big * k / m; } return all ? inn / all : 0; };
+  const whole = []; for (const b of longs) { if (lies(b) < 0.5) { whole.push(b); continue; } for (const t of b.t) for (let q = 0; q < 3; q++) gone[I[t + q]] = 2; }
+  // (a wall's foot, its coping, a post in it: its middle on the ground of the wall, and touching it)
+  const ofWall = (b) => whole.some((w) => b.x > w.x0 - 0.3 && b.x < w.x1 + 0.3 && b.y > w.y0 - 0.3 && b.y < w.y1 + 0.3 && b.z0 < w.z1 + 0.1 && b.z1 > w.z0 - 0.1);
   // the turned rectangle a body covers: along the edge that makes it smallest
   const rect = (b) => {
     const dirs = [], pts = []; let up = 0;
@@ -114,7 +120,7 @@ export function housesOn({ P, I, meshes, flat }, circles) {
   for (const h of houses) {
     const floor = Math.min(...h.b.map((b) => b.z0)); h.deep = -1e9;
     for (const b of h.b) { if (b.z0 > floor + HEAD) continue; const r = b.r || { x: b.x, y: b.y, c: 1, s: 0, w: b.x1 - b.x0, d: b.y1 - b.y0 }; for (const c of circles) h.deep = Math.max(h.deep, into(r, c)); }
-    h.goes = h.deep > INTO; if (!h.goes) continue;
+    h.goes = h.deep > INTO && !(!h.walls && h.b.every(ofWall)); if (!h.goes) continue;
     for (const b of h.b) for (const t of b.t) for (let q = 0; q < 3; q++) gone[I[t + q]] = 1;
   }
   // the ground plans of the houses, six numbers and 1 (goes) or 0 for each: yardsLeft

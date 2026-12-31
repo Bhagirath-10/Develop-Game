@@ -2,63 +2,76 @@
   "schema_version": "1.0",
   "id": "ch07_the_freed_kings",
   "kind": "story",
-  "title": { "key": "m.ch07_the_freed_kings.title", "en": "The Freed Kings", "hi": "मुक्त राजा" },
+  "title": {"key": "m.ch07_the_freed_kings.title", "en": "The Freed Kings", "hi": "मुक्त राजा"},
   "summary": {
-    "key": "m.ch07_the_freed_kings.summary",
-    "en": "One of the freed kings is too weak for the road home, but he wants to give his word to Yudhishthira in person. Bhanu drives him west from Girivraja: gently down the valley, across the Ganga on a ferry with a frightened horse, through a night of fever at a road station, and on to the Hall of Maya.",
-    "hi": "मुक्त हुए राजाओं में से एक घर की राह के लिए बहुत कमज़ोर है, पर वह युधिष्ठिर को स्वयं अपना वचन देना चाहता है। भानु उसे गिरिव्रज से पश्चिम ले चलता है: घाटी में धीरे-धीरे, डरे हुए घोड़े के साथ नाव पर गंगा पार, सड़क की चौकी पर ज्वर की एक रात, और आगे मय की सभा तक।"
+    "key": "m.ch07_the_freed_kings.summary2",
+    "en": "The last act of The Captive Kings. Three of the freed kings cannot walk. Bhanu drives them down the valley with two chariots of Magadha behind him. A captain has laid a tree across the road and asks for one of them. The Ganga is crossed under arrows, the old king has a fever at the road station, and in the Hall of Maya the kings bow to Yudhishthira.",
+    "hi": "बंदी राजाओं की कहानी का अंतिम अंक। मुक्त राजाओं में से तीन चल नहीं सकते। भानु उन्हें घाटी से ले चलता है और मगध के दो रथ पीछे हैं। एक नायक ने मार्ग पर पेड़ डाल रखा है और एक राजा माँगता है। बाणों के बीच गंगा पार होती है, पड़ाव पर बूढ़े राजा को ज्वर आता है, और मय की सभा में राजा युधिष्ठिर के आगे झुकते हैं।"
   },
   "chapter": 7,
   "kingdom": "magadha",
-  "tags": ["chariot", "escort", "ferry", "night", "care", "east_road", "bhanu"],
-
-  "giver": {
-    "npc": "npc_o_shona",
-    "location": "loc_hot_springs",
-    "blip": { "icon": "story", "letter": "M", "color": "gold" }
-  },
-
+  "tags": ["chariot", "escort", "ferry", "night", "care", "east_road", "bhanu", "big"],
+  "giver": {"npc": "npc_o_shona", "location": "loc_hot_springs", "blip": {"icon": "story", "letter": "M", "color": "gold"}},
   "availability": {
-    "requires": [
-      { "type": "flag", "flag": "ch07_the_road_to_girivraja.done", "equals": true },
-      { "type": "flag", "flag": "ch07_deed_captive_kings.done", "equals": true }
-    ],
-    "hours": { "from": 6, "to": 12 },
+    "requires": [{"type": "flag", "flag": "ch07_the_road_to_girivraja.done", "equals": true}, {"type": "flag", "flag": "ch07_deed_captive_kings.done", "equals": true}],
+    "hours": {"from": 6, "to": 12},
     "repeatable": false,
     "max_kings_men": 0
   },
-
-  "trigger": { "type": "enter_blip", "location": "loc_hot_springs", "radius_m": 5, "ask_to_start": true },
-
-  "player": {
-    "start_as": "p_bhanu",
-    "outfit": "own",
-    "loadout": [ "item_goad" ],
-    "keep_loadout_after": true
-  },
-
-  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
-  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "trigger": {"type": "mission_passed", "mission": "ch07_deed_captive_kings", "ask_to_start": true},
+  "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad"], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "fail_tips": {
-    "too_rough": { "key": "m.ch07_the_freed_kings.tip.too_rough", "en": "Slow down at bends. Keep off walls and trees.", "hi": "मोड़ पर धीमे चलो। दीवारों और पेड़ों से बचो।" }, "king_taken": { "key": "m.ch07_the_freed_kings.tip.king_taken", "en": "Fight close to the king.", "hi": "राजा के पास रहकर लड़ो।" } },
-
-  "replay": { "allowed": true},
+    "too_rough": {"key": "m.ch07_the_freed_kings.tip.too_rough", "en": "Slow down at bends. Keep off walls and trees.", "hi": "मोड़ पर धीमे चलो। दीवारों और पेड़ों से बचो।"},
+    "valley_caught": {"key": "m.ch07_the_freed_kings.tip2.caught", "en": "Keep to the road and do not stop.", "hi": "मार्ग पर रहिए, रुकिए मत।"},
+    "king_taken": {"key": "m.ch07_the_freed_kings.tip.king_taken", "en": "Fight close to the king.", "hi": "राजा के पास रहकर लड़ो।"},
+    "died": {"key": "m.ch07_the_freed_kings.tip2.died", "en": "Step out of the rings. Strike after his blow.", "hi": "घेरों से हटिए। उसके वार के बाद मारिए।"}
+  },
+  "replay": {"allowed": true},
   "start_stage": "the_charge",
-
   "stages": [
     {
       "id": "the_charge",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 7 },
-        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_hot_springs" },
-        { "do": "spawn_npc", "id": "physician", "npc": "npc_o_w_physician", "model": "healer", "location": "loc_hot_springs" },
-        { "do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_old_king", "location": "loc_hot_springs" },
-        { "do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_hot_springs" },
-        { "do": "play_cutscene", "conversation": "c_charge" }
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "obj_kings_chariot"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "set_time", "hour": 5.8},
+        {"do": "set_flag", "flag": "ch07.king_given", "value": false},
+        {"do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_hot_springs"},
+        {"do": "spawn_npc", "id": "physician", "npc": "npc_o_w_physician", "model": "healer", "location": "loc_hot_springs"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_hot_springs"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_hot_springs"},
+        {"do": "spawn_npc", "id": "king_grey", "npc": "npc_x_captive_king_grey", "model": "freed_ghosha_goshtha_village_elder_camp", "location": "loc_hot_springs"},
+        {"do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_hot_springs"},
+        {"do": "set_music", "value": "explore"},
+        {"do": "play_cutscene", "conversation": "c_charge"}
       ],
       "objectives": [
-        { "id": "watch_charge", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_freed_kings.o.charge", "en": "Hear the healer.", "hi": "वैद्य की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_charge" } }
+        {
+          "id": "watch_charge",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.watch_charge", "en": "Hear the healer", "hi": "वैद्य की बात सुनिए"},
+          "show_blip": false,
+          "params": {"conversation": "c_charge"}
+        }
       ],
       "next": "valley_road"
     },
@@ -66,13 +79,191 @@
       "id": "valley_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "show_hint", "text": { "key": "hint.ch07_the_freed_kings.gentle", "en": "Drive gently. Too many jolts and the old king faints.", "hi": "धीरे हाँको। बहुत झटके लगे तो बूढ़े राजा बेहोश हो जाएँगे।" } }
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "obj_kings_chariot"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "set_time", "hour": 6.2},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_valley_start"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_valley_start"},
+        {"do": "spawn_npc", "id": "king_grey", "npc": "npc_x_captive_king_grey", "model": "freed_ghosha_goshtha_village_elder_camp", "location": "loc_valley_start"},
+        {"do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_valley_start"},
+        {"do": "spawn_npc", "id": "pursuers_1", "npc": "npc_s_rathin", "model": "magadha_chariot", "location": "loc_valley_behind"},
+        {"do": "spawn_npc", "id": "pursuers_2", "npc": "npc_s_rathin", "model": "magadha_chariot", "location": "loc_valley_far"},
+        {"do": "set_npc_task", "id": "pursuers_1", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "pursuers_2", "task": "fight_player"},
+        {"do": "set_music", "value": "chase"},
+        {"do": "look", "target": "pursuers_1", "seconds": 2.2, "m": 12},
+        {"do": "play_dialogue", "conversation": "c_valley"},
+        {"do": "start_timer", "timer": "valley_caught", "seconds": 150}
       ],
       "objectives": [
-        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley.", "hi": "बूढ़े राजा को घाटी से नीचे ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "passenger": "old_king", "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland", "cut_to_m": 300 } }
+        {
+          "id": "drive_valley",
+          "type": "drive_chariot",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.drive_valley", "en": "Two chariots behind us! Drive, but gently", "hi": "पीछे दो रथ! हाँकिए, पर झटके न लगें"},
+          "target": "obj_kings_chariot",
+          "location": "loc_valley_stop",
+          "radius_m": 10,
+          "params": {
+            "passenger": ["old_king", "king_weak", "king_grey"],
+            "road": "road_magadha",
+            "passenger_strength": true,
+            "count_jolts_in": "jolts",
+            "pursuers": "obj_magadha_chariots",
+            "volley": {"from": "loc_valley_start", "every_s": 5, "n": 3, "ahead": 1.9},
+            "start_at": "loc_valley_start",
+            "start_near_m": 14
+          }
+        }
       ],
       "fail": [
-        { "id": "too_rough", "when": { "type": "counter_at_least", "counter": "jolts", "value": 12 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
+        {
+          "id": "too_rough",
+          "when": {"type": "counter_at_least", "counter": "jolts", "value": 12},
+          "reason": {"key": "m.ch07_the_freed_kings.f2.rough", "en": "The kings could not bear the rough road.", "hi": "राजा इतने झटके नहीं सह पाए।"}
+        },
+        {
+          "id": "valley_caught",
+          "when": {"type": "timer_expired", "timer": "valley_caught"},
+          "reason": {"key": "m.ch07_the_freed_kings.f2.caught", "en": "The chariots of Magadha caught you.", "hi": "मगध के रथों ने आपको पकड़ लिया।"}
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "valley_caught"}],
+      "next": "the_bar"
+    },
+    {
+      "id": "the_bar",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "spawn_npc", "id": "loyal_captain", "npc": "npc_x_loyal_captain", "model": "magadha_captain", "location": "loc_valley_captain"},
+        {"do": "spawn_npc", "id": "man_1", "npc": "npc_x_magadha_loyalist_tall", "model": "magadha_soldier", "location": "loc_valley_man_1"},
+        {"do": "spawn_npc", "id": "man_2", "npc": "npc_x_magadha_loyalist_old", "model": "magadha_soldier", "location": "loc_valley_man_2"},
+        {"do": "set_npc_task", "id": "man_1", "task": "stand_guard"},
+        {"do": "set_npc_task", "id": "man_2", "task": "stand_guard"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_valley_king"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_valley_king_2"},
+        {"do": "spawn_npc", "id": "king_grey", "npc": "npc_x_captive_king_grey", "model": "freed_ghosha_goshtha_village_elder_camp", "location": "loc_valley_king_3"},
+        {"do": "set_music", "value": "silence", "seconds": 12},
+        {"do": "look", "target": "loyal_captain", "seconds": 2.6, "m": 9}
+      ],
+      "objectives": [
+        {
+          "id": "answer_captain",
+          "type": "choose",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.answer_captain", "en": "A tree lies on the road. Answer the captain", "hi": "मार्ग पर पेड़ है। नायक को उत्तर दीजिए"},
+          "target": "npc_x_loyal_captain",
+          "params": {"conversation": "c_bar", "start_at": "loc_valley_king", "start_near_m": 7}
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch07.king_given", "equals": true}, "goto": "the_ferry"}, {"goto": "loyalists"}]
+    },
+    {
+      "id": "loyalists",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_valley_king"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_valley_king_2"},
+        {"do": "spawn_npc", "id": "king_grey", "npc": "npc_x_captive_king_grey", "model": "freed_ghosha_goshtha_village_elder_camp", "location": "loc_valley_king_3"},
+        {"do": "spawn_npc", "id": "man_1", "npc": "npc_x_magadha_loyalist_tall", "model": "magadha_soldier", "location": "loc_valley_man_1"},
+        {"do": "spawn_npc", "id": "man_2", "npc": "npc_x_magadha_loyalist_old", "model": "magadha_soldier", "location": "loc_valley_man_2"},
+        {"do": "set_npc_task", "id": "man_1", "task": "stand_guard"},
+        {"do": "set_npc_task", "id": "man_2", "task": "stand_guard"},
+        {"do": "spawn_npc", "id": "loyalists_1", "npc": "npc_x_loyal_captain", "model": "magadha_captain", "location": "loc_valley_captain"},
+        {"do": "set_npc_task", "id": "loyalists_1", "task": "fight_player"},
+        {"do": "set_music", "value": "combat", "sting": "conch"},
+        {"do": "play_dialogue", "conversation": "c_duel"}
+      ],
+      "objectives": [
+        {
+          "id": "stop_loyalists",
+          "type": "defeat",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.stop_loyalists", "en": "Beat the captain, man to man", "hi": "नायक को हराइए, एक के सामने एक"},
+          "target": "loyalists_1",
+          "count": 1,
+          "params": {"champion": true, "count_kills_in": "loyalists_killed", "start_at": "loc_valley_king_3", "start_near_m": 14, "banner": {"who": "loyalists_1", "hp": 170}}
+        },
+        {
+          "id": "guard_king",
+          "type": "defend",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.guard_king", "en": "Keep him from the kings", "hi": "उसे राजाओं से दूर रखिए"},
+          "target": "npc_x_captive_king",
+          "params": {"seconds": 60, "until_objective": "stop_loyalists"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "king_taken",
+          "when": {"type": "npc_dead", "npc": "npc_x_captive_king"},
+          "reason": {"key": "m.ch07_the_freed_kings.f.king_taken", "en": "The old king is dead. His word dies with him.", "hi": "बूढ़ा राजा मर गया। उसका वचन भी।"}
+        }
+      ],
+      "next": [{"if": {"type": "npc_dead", "npc": "npc_x_loyal_captain"}, "goto": "the_ferry"}, {"goto": "let_pass"}]
+    },
+    {
+      "id": "let_pass",
+      "on_enter": [
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "spawn_npc", "id": "loyal_captain", "npc": "npc_x_loyal_captain", "model": "magadha_captain", "location": "loc_valley_captain"},
+        {"do": "set_music", "value": "calm"},
+        {"do": "play_cutscene", "conversation": "c_beaten"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_beaten",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.watch_beaten", "en": "The captain keeps his word", "hi": "नायक अपना वचन निभाता है"},
+          "show_blip": false,
+          "params": {"conversation": "c_beaten"}
+        }
       ],
       "next": "the_ferry"
     },
@@ -80,15 +271,63 @@
       "id": "the_ferry",
       "checkpoint": true,
       "on_enter": [
-        { "do": "fade_out" },
-        { "do": "set_time", "hour": 15 },
-        { "do": "spawn_npc", "id": "ferrymen", "npc": "npc_s_navika", "model": "ferryman", "location": "loc_kampilya_ferry" },
-        { "do": "fade_in" },
-        { "do": "play_dialogue", "conversation": "c_ferry" }
+        {"do": "fade_out"},
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "obj_kings_chariot"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "set_time", "hour": 17.2},
+        {"do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_ferry_car"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_ferry_king"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_ferry_king_2"},
+        {
+          "do": "spawn_npc",
+          "id": "king_grey",
+          "npc": "npc_x_captive_king_grey",
+          "model": "freed_ghosha_goshtha_village_elder_camp",
+          "location": "loc_ferry_king_3",
+          "if": {"type": "not", "of": [{"type": "flag", "flag": "ch07.king_given", "equals": true}]}
+        },
+        {"do": "spawn_npc", "id": "ferrymen", "npc": "npc_s_navika", "model": "ferryman", "location": "loc_kampilya_ferry"},
+        {"do": "fade_in"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_ferry"}
       ],
       "objectives": [
-        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "passenger": "old_king", "road": "road_east", "cut_to_m": 300 } },
-        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The horse panics on the ferry. Calm it.", "hi": "नाव पर घोड़ा घबराया। उसे शांत करो।" }, "time_limit_s": 20, "params": { "after": "reach_ferry", "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips", "horses_spook": ["obj_kings_chariot"] } }
+        {
+          "id": "calm_horse",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch07_the_freed_kings.o2.calm_horse",
+            "en": "Stay by the horse and calm it. Mind the arrows",
+            "hi": "घोड़े के पास रहकर उसे शांत कीजिए। बाणों से बचिए"
+          },
+          "time_limit_s": 22,
+          "params": {
+            "hold_button_s": 3,
+            "repeat": 6,
+            "skill": "ashva",
+            "count_slips_in": "horse_slips",
+            "horses_spook": ["obj_kings_chariot"],
+            "start_at": "loc_ferry_hero",
+            "start_near_m": 4,
+            "volley": {"from": "loc_ferry_landing_far", "every_s": 3.4, "n": 3}
+          }
+        }
       ],
       "next": "fever_night"
     },
@@ -96,66 +335,62 @@
       "id": "fever_night",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 21 },
-        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_station_well" }
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "obj_kings_chariot"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "set_time", "hour": 21},
+        {"do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_doab_waystation_west"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp_lying", "location": "loc_fever_bed"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_fever_2"},
+        {
+          "do": "spawn_npc",
+          "id": "king_grey",
+          "npc": "npc_x_captive_king_grey",
+          "model": "freed_ghosha_goshtha_village_elder_camp",
+          "location": "loc_fever_3",
+          "if": {"type": "not", "of": [{"type": "flag", "flag": "ch07.king_given", "equals": true}]}
+        },
+        {"do": "perform", "id": "king_weak", "act": "sit", "loop": true},
+        {"do": "perform", "id": "king_grey", "act": "sit", "loop": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "ch07.king_given", "equals": true}]}},
+        {"do": "set_music", "value": "calm"}
       ],
       "objectives": [
-        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is ill. Drive to the road station.", "hi": "राजा बीमार है। पड़ाव तक हाँको।" }, "params": { "passenger": "old_king", "cut_to_m": 300 }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
-        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem and cool water (3).", "hi": "नीम और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
-        { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
+        {
+          "id": "tend",
+          "type": "talk_to",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.tend", "en": "The old king has a fever. Sit with him", "hi": "बूढ़े राजा को ज्वर है। उनके पास बैठिए"},
+          "target": "npc_x_captive_king",
+          "location": "loc_fever_bed",
+          "radius_m": 3.4,
+          "params": {"conversation": "c_fire", "start_at": "loc_doab_waystation", "start_near_m": 16}
+        }
       ],
-      "on_exit": [ { "do": "despawn", "id": "obj_neem_branches" }, { "do": "play_cutscene", "conversation": "c_fire" } ],
       "next": "the_ring"
     },
     {
       "id": "the_ring",
       "objectives": [
-        { "id": "ring_choice", "type": "choose", "hud": { "key": "m.ch07_the_freed_kings.o.ring", "en": "The king offers you his ring.", "hi": "राजा तुम्हें अपनी अँगूठी देते हैं।" }, "target": "npc_x_captive_king", "params": { "conversation": "c_ring" } }
-      ],
-      "next": "loyalists"
-    },
-    {
-      "id": "loyalists",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "loyalists_1", "npc": "npc_x_magadha_loyalist_tall", "model": "magadha_soldier", "location": "loc_doab_waystation" },
         {
-          "do": "spawn_npc",
-          "id": "loyalists_2",
-          "npc": "npc_x_magadha_loyalist_old",
-          "model": "magadha_soldier",
-          "location": "loc_doab_waystation_east"
-        },
-        { "do": "set_npc_task", "id": "loyalists", "task": "fight_player" },
-        { "do": "set_npc_task", "id": "old_king", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_loyalists" }
-      ],
-      "objectives": [
-        {
-          "id": "stop_loyalists",
-          "type": "defeat",
-          "hud": { "key": "m.ch07_the_freed_kings.o.stop_loyalists", "en": "Stop Jarasandha's men (2).", "hi": "जरासंध के आदमियों को रोको (2)।" },
-          "target": "obj_loyalists",
-          "count": 2,
-          "params": { "count_kills_in": "loyalists_killed" }
-        },
-        {
-          "id": "guard_king",
-          "type": "defend",
-          "hud": { "key": "m.ch07_the_freed_kings.o.guard_king", "en": "Keep them from the old king.", "hi": "उन्हें बूढ़े राजा से दूर रखो।" },
+          "id": "ring_choice",
+          "type": "choose",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.ring", "en": "The king offers you his ring", "hi": "राजा आपको अपनी अँगूठी दे रहे हैं"},
           "target": "npc_x_captive_king",
-          "params": { "seconds": 45, "until_objective": "stop_loyalists" }
-        }
-      ],
-      "fail": [
-        {
-          "id": "king_taken",
-          "when": { "type": "npc_dead", "npc": "npc_x_captive_king" },
-          "reason": {
-            "key": "m.ch07_the_freed_kings.f.king_taken",
-            "en": "The old king is dead. His word dies with him.",
-            "hi": "बूढ़ा राजा मर गया। उसका वचन भी।"
-          }
+          "params": {"conversation": "c_ring"}
         }
       ],
       "next": "to_indraprastha"
@@ -164,87 +399,333 @@
       "id": "to_indraprastha",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 6 },
-        { "do": "set_npc_task", "id": "old_king", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_morning" }
+        {"do": "despawn", "id": "shona"},
+        {"do": "despawn", "id": "physician"},
+        {"do": "despawn", "id": "old_king"},
+        {"do": "despawn", "id": "king_weak"},
+        {"do": "despawn", "id": "king_grey"},
+        {"do": "despawn", "id": "obj_kings_chariot"},
+        {"do": "despawn", "id": "pursuers_1"},
+        {"do": "despawn", "id": "pursuers_2"},
+        {"do": "despawn", "id": "loyal_captain"},
+        {"do": "despawn", "id": "man_1"},
+        {"do": "despawn", "id": "man_2"},
+        {"do": "despawn", "id": "loyalists_1"},
+        {"do": "despawn", "id": "obj_fallen_tree"},
+        {"do": "despawn", "id": "ferrymen"},
+        {"do": "despawn", "id": "fire_healer"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "krishna"},
+        {"do": "despawn", "id": "draupadi"},
+        {"do": "set_time", "hour": 6.4},
+        {"do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_hermit_pilgrim_old_camp", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "king_weak", "npc": "npc_x_captive_king_old", "model": "freed_old_headman_camp", "location": "loc_maya_sabha"},
+        {
+          "do": "spawn_npc",
+          "id": "king_grey",
+          "npc": "npc_x_captive_king_grey",
+          "model": "freed_ghosha_goshtha_village_elder_camp",
+          "location": "loc_maya_sabha",
+          "if": {"type": "not", "of": [{"type": "flag", "flag": "ch07.king_given", "equals": true}]}
+        },
+        {"do": "set_music", "value": "explore"},
+        {"do": "play_dialogue", "conversation": "c_morning"}
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 32, "params": { "passenger": "old_king", "count_jolts_in": "jolts", "cut_to_m": 300 } }
+        {
+          "id": "drive_ip",
+          "type": "drive_chariot",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.drive_ip", "en": "Drive the kings to the Hall of Maya", "hi": "राजाओं को मय की सभा तक ले चलिए"},
+          "target": "obj_kings_chariot",
+          "location": "loc_maya_sabha",
+          "radius_m": 32,
+          "params": {"passenger": ["old_king", "king_weak", "king_grey"], "count_jolts_in": "jolts", "cut_to_m": 130}
+        }
       ],
-      "next": "the_hall"
+      "next": [{"if": {"type": "flag", "flag": "ch07.king_given", "equals": true}, "goto": "the_hall_two"}, {"goto": "the_hall"}]
     },
     {
       "id": "the_hall",
       "on_enter": [
-        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
-        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_maya_sabha" },
-        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha" },
-        { "do": "play_cutscene", "conversation": "c_hall" }
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha"},
+        {"do": "set_music", "value": "calm", "sting": "swell"},
+        {"do": "play_cutscene", "conversation": "c_hall"}
       ],
       "objectives": [
-        { "id": "watch_hall", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_freed_kings.o.hall", "en": "Before the king of Indraprastha.", "hi": "इंद्रप्रस्थ के राजा के सामने।" }, "show_blip": false, "params": { "conversation": "c_hall" } }
+        {
+          "id": "watch_hall",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.hall", "en": "Before the king of Indraprastha", "hi": "इंद्रप्रस्थ के राजा के सामने"},
+          "show_blip": false,
+          "params": {"conversation": "c_hall"}
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "the_hall_two",
+      "on_enter": [
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha"},
+        {"do": "set_music", "value": "calm", "sting": "swell"},
+        {"do": "play_cutscene", "conversation": "c_hall_two"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_hall_two",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch07_the_freed_kings.o2.hall", "en": "Before the king of Indraprastha", "hi": "इंद्रप्रस्थ के राजा के सामने"},
+          "show_blip": false,
+          "params": {"conversation": "c_hall_two"}
+        }
       ],
       "next": "pass"
     }
   ],
-
   "global_fail": [
-    { "id": "king_hurt", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_x_captive_king" }, { "type": "npc_dead", "npc": "npc_x_captive_king" } ] }, "reason": { "key": "m.ch07_the_freed_kings.f.king", "en": "The king you were carrying is hurt.", "hi": "जिन राजा को तुम ले जा रहे थे, वे घायल हो गए।" } },
-    { "id": "chariot_wrecked", "when": { "type": "entity_destroyed", "entity": "obj_kings_chariot" }, "reason": { "key": "m.ch07_the_freed_kings.f.wrecked", "en": "The chariot is wrecked.", "hi": "रथ टूट गया।" } },
-    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+    {
+      "id": "king_hurt",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_x_captive_king"},
+          {"type": "npc_dead", "npc": "npc_x_captive_king"},
+          {"type": "npc_hurt_by_player", "npc": "npc_x_captive_king_old"},
+          {"type": "npc_dead", "npc": "npc_x_captive_king_old"},
+          {"type": "npc_hurt_by_player", "npc": "npc_x_captive_king_grey"},
+          {"type": "npc_dead", "npc": "npc_x_captive_king_grey"}
+        ]
+      },
+      "reason": {"key": "m.ch07_the_freed_kings.f2.king", "en": "One of the kings you were carrying is hurt.", "hi": "जिन राजाओं को आप ले जा रहे थे, उनमें से एक घायल हो गए।"}
+    },
+    {
+      "id": "chariot_wrecked",
+      "when": {"type": "entity_destroyed", "entity": "obj_kings_chariot"},
+      "reason": {"key": "m.ch07_the_freed_kings.f.wrecked", "en": "The chariot is wrecked.", "hi": "रथ टूट गया।"}
+    },
+    {"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}}
   ],
-
   "dialogue": [
     {
       "id": "c_charge",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_w_physician", "mood": "stern", "text": { "key": "d.ch07_the_freed_kings.c_charge.1", "en": "His heart is good and his legs are not. Three years in the dark, suta. No galloping. Feed him at every halt, a little, often.", "hi": "इनका हृदय ठीक है, पैर नहीं। तीन बरस अँधेरे में, सूत। सरपट बिल्कुल नहीं। हर पड़ाव पर खिलाना, थोड़ा-थोड़ा, बार-बार।" } },
-        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_charge.2", "en": "The healer speaks of me as if I were a calf. I was a king once. I may be one again, if I live to see my fields.", "hi": "वैद्य मेरी बात ऐसे करते हैं जैसे मैं बछड़ा हूँ। मैं कभी राजा था। अपने खेत देखने तक जीवित रहा तो फिर बनूँगा।" } },
-        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_charge.3", "en": "The others have gone home, some on foot, leaning on each other. This one asked to go west first.", "hi": "बाक़ी घर चले गए, कुछ पैदल, एक-दूसरे का सहारा लेकर। इन्होंने पहले पश्चिम जाना चाहा।" } },
-        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_charge.4", "en": "The dark-skinned one asked us to stand with the king of Indraprastha. I will tell that king myself, with my own mouth. A promise sent by a runner is half a promise.", "hi": "उस साँवले ने हमसे इंद्रप्रस्थ के राजा के साथ खड़े होने को कहा। मैं उस राजा से स्वयं, अपने मुँह से कहूँगा। हरकारे से भेजा वचन आधा वचन होता है।" } },
-        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_the_freed_kings.c_charge.5", "en": "I serve Karna's house, lord. I am taking you to his rival's door.", "hi": "मैं कर्ण के घर की सेवा करता हूँ, महाराज। मैं आपको उसके प्रतिद्वंद्वी के द्वार ले जा रहा हूँ।" } },
-        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_charge.6", "en": "Then you will be a very careful driver. Good. Walk on, suta.", "hi": "तो तुम बहुत सावधान सारथी रहोगे। अच्छा है। चलो, सूत।" } }
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_charge.1",
+            "en": "His heart is good and his legs are not. Three years in the dark, suta. No galloping. Feed him at every halt, a little, often.",
+            "hi": "इनका हृदय ठीक है, पैर नहीं। तीन बरस अँधेरे में, सूत। सरपट बिल्कुल नहीं। हर पड़ाव पर खिलाना, थोड़ा-थोड़ा, बार-बार।"
+          }
+        },
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_charge.4",
+            "en": "The dark-skinned one asked us to stand with the king of Indraprastha. I will tell that king myself, with my own mouth. A promise sent by a runner is half a promise.",
+            "hi": "उस साँवले ने हमसे इंद्रप्रस्थ के राजा के साथ खड़े होने को कहा। मैं उस राजा से स्वयं, अपने मुँह से कहूँगा। हरकारे से भेजा वचन आधा वचन होता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_charge.5",
+            "en": "I serve Karna's house, lord. I am taking you to his rival's door.",
+            "hi": "मैं कर्ण के घर की सेवा करता हूँ, महाराज। मैं आपको उसके प्रतिद्वंद्वी के द्वार ले जा रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_charge.6",
+            "en": "Then you will be a very careful driver. Good. Walk on, suta.",
+            "hi": "तो तुम बहुत सावधान सारथी रहोगे। अच्छा है। चलो, सूत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_valley",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c2_valley.1",
+            "en": "Jarasandha's men! They want their prisoners back. Hold on, lords!",
+            "hi": "जरासंध के आदमी! उन्हें अपने बंदी वापस चाहिए। थामे रहिए, महाराज!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bar",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_loyal_captain",
+          "mood": "stern",
+          "text": {"key": "d.ch07_the_freed_kings.c2_bar.1", "en": "One king. Leave me one, and go in peace.", "hi": "एक राजा। मुझे एक छोड़ दो, और शांति से जाओ।"}
+        },
+        {
+          "speaker": "npc_x_captive_king_grey",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c2_bar.2",
+            "en": "Give me to him, suta. I am old. Let the others go home.",
+            "hi": "मुझे दे दो, सूत। मैं बूढ़ा हूँ। बाक़ी घर जाएँ।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c2_bar.refuse",
+            "en": "I counted three when I left. I will count three there.",
+            "hi": "निकलते समय मैंने तीन गिने थे। वहाँ भी तीन ही गिनूँगा।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch07.king_given", "value": false}, {"do": "add_dharma", "amount": 3}]
+        },
+        {
+          "id": "give",
+          "text": {"key": "d.ch07_the_freed_kings.c2_bar.give", "en": "Go, lord. I will tell them what you did.", "hi": "जाइए, महाराज। आपने जो किया, मैं उन्हें बताऊँगा।"},
+          "effects": [{"do": "set_flag", "flag": "ch07.king_given", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_duel",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_loyal_captain",
+          "mood": "proud",
+          "text": {"key": "d.ch07_the_freed_kings.c2_duel.1", "en": "Then you and I, suta. My men will not move.", "hi": "तो तुम और मैं, सूत। मेरे आदमी नहीं हिलेंगे।"}
+        }
+      ]
+    },
+    {
+      "id": "c_beaten",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_loyal_captain",
+          "mood": "calm",
+          "text": {"key": "d.ch07_the_freed_kings.c2_beaten.1", "en": "Enough. Lift the tree. Let three kings pass.", "hi": "बस। पेड़ हटाओ। तीनों राजाओं को जाने दो।"}
+        }
       ]
     },
     {
       "id": "c_ferry",
       "kind": "scripted",
-      "interrupt": "restart_line",
-      "max_distance_m": 10,
+      "interrupt": "next_line",
       "lines": [
-        { "speaker": "npc_s_navika", "mood": "neutral", "text": { "key": "d.ch07_the_freed_kings.c_ferry.1", "en": "A chariot and two horses? The river is high. Hold their heads, or you will be swimming for them.", "hi": "एक रथ और दो घोड़े? नदी चढ़ी हुई है। उनके सिर थामे रखो, वरना उनके पीछे तैरना पड़ेगा।" } },
-        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_ferry.2", "en": "Easy, easy, brother. The water cannot reach you. Look at me, not at the river.", "hi": "धीरे, धीरे, भाई। पानी तुम तक नहीं पहुँच सकता। मुझे देखो, नदी को नहीं।" } }
+        {
+          "speaker": "npc_s_navika",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c2_ferry.1",
+            "en": "Archers in the reeds! Hold the horse, or it takes the boat down with it!",
+            "hi": "सरकंडों में धनुर्धर! घोड़े को थामो, नहीं तो वह नाव भी डुबो देगा!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_ferry.2",
+            "en": "Easy, easy, brother. The water cannot reach you. Look at me, not at the river.",
+            "hi": "धीरे, धीरे, भाई। पानी तुम तक नहीं पहुँच सकता। मुझे देखो, नदी को नहीं।"
+          }
+        }
       ]
     },
     {
       "id": "c_fire",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_x_captive_king", "mood": "sad", "text": { "key": "d.ch07_the_freed_kings.c_fire.1", "en": "Neem. Bitter. In the prison they gave us sweet things, did you know? A man fattened for the fire is fed well.", "hi": "नीम। कड़वा। कारागार में वे हमें मीठी चीज़ें देते थे, पता है? आग के लिए पाले गए आदमी को अच्छा खिलाया जाता है।" } },
-        { "speaker": "p_bhanu", "mood": "sad", "text": { "key": "d.ch07_the_freed_kings.c_fire.2", "en": "Drink, lord. The healer said bitter is better.", "hi": "पी लीजिए, महाराज। वैद्य ने कहा था कड़वा ही अच्छा है।" } },
-        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_fire.3", "en": "Tell me of your Karna. Is it true he was a charioteer's son, and now rules Anga?", "hi": "मुझे अपने कर्ण के बारे में बताओ। क्या यह सच है कि वह सारथी का पुत्र था, और अब अंग पर राज करता है?" } },
-        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch07_the_freed_kings.c_fire.4", "en": "His father Adhiratha taught me to hold reins. Karna shoots like the sun itself. They laughed at him in the arena, and a prince made him a king the same day.", "hi": "उसके पिता अधिरथ ने मुझे लगाम पकड़ना सिखाया। कर्ण स्वयं सूर्य की तरह बाण चलाता है। अखाड़े में लोग उस पर हँसे, और उसी दिन एक राजकुमार ने उसे राजा बना दिया।" } },
-        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_fire.5", "en": "A gift like that is also a rope. Be careful whose rope your master wears, suta.", "hi": "ऐसा उपहार एक रस्सी भी होता है। सावधान रहना, सूत, कि तुम्हारा स्वामी किसकी रस्सी पहने है।" } },
-        { "speaker": "p_bhanu", "mood": "stern", "text": { "key": "d.ch07_the_freed_kings.c_fire.6", "en": "He wears it gladly, lord. Sleep now. The fever is going down.", "hi": "वह उसे ख़ुशी से पहनता है, महाराज। अब सो जाइए। ज्वर उतर रहा है।" } }
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_fire.3",
+            "en": "Tell me of your Karna. Is it true he was a charioteer's son, and now rules Anga?",
+            "hi": "मुझे अपने कर्ण के बारे में बताओ। क्या यह सच है कि वह सारथी का पुत्र था, और अब अंग पर राज करता है?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_fire.4",
+            "en": "His father Adhiratha taught me to hold reins. Karna shoots like the sun itself. They laughed at him in the arena, and a prince made him a king the same day.",
+            "hi": "उसके पिता अधिरथ ने मुझे लगाम पकड़ना सिखाया। कर्ण स्वयं सूर्य की तरह बाण चलाता है। अखाड़े में लोग उस पर हँसे, और उसी दिन एक राजकुमार ने उसे राजा बना दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_fire.5",
+            "en": "A gift like that is also a rope. Be careful whose rope your master wears, suta.",
+            "hi": "ऐसा उपहार एक रस्सी भी होता है। सावधान रहना, सूत, कि तुम्हारा स्वामी किसकी रस्सी पहने है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_fire.6",
+            "en": "He wears it gladly, lord. Sleep now. The fever is going down.",
+            "hi": "वह उसे ख़ुशी से पहनता है, महाराज। अब सो जाइए। ज्वर उतर रहा है।"
+          }
+        }
       ]
     },
     {
       "id": "c_ring",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_ring.1", "en": "The jailers took everything but this; it was too tight to pull off. Take it. A man who drives as you do should own a horse of his own.", "hi": "जेलरों ने यह छोड़कर सब ले लिया; यह इतनी कसी थी कि उतरी नहीं। इसे ले लो। जो तुम्हारी तरह हाँकता है, उसका अपना एक घोड़ा होना चाहिए।" } }
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_ring.1",
+            "en": "The jailers took everything but this; it was too tight to pull off. Take it. A man who drives as you do should own a horse of his own.",
+            "hi": "जेलरों ने यह छोड़कर सब ले लिया; यह इतनी कसी थी कि उतरी नहीं। इसे ले लो। जो तुम्हारी तरह हाँकता है, उसका अपना एक घोड़ा होना चाहिए।"
+          }
+        }
       ],
       "choices": [
         {
           "id": "take",
-          "text": { "key": "d.ch07_the_freed_kings.c_ring.take", "en": "I will take it, lord, and I will buy a horse and name it after you.", "hi": "ले लूँगा, महाराज, और एक घोड़ा ख़रीदकर उसका नाम आपके नाम पर रखूँगा।" },
-          "effects": [ { "do": "add_nishka", "amount": 8 }, { "do": "set_flag", "flag": "ch07.bhanu_took_ring", "value": true } ]
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_ring.take",
+            "en": "I will take it, lord, and I will buy a horse and name it after you.",
+            "hi": "ले लूँगा, महाराज, और एक घोड़ा ख़रीदकर उसका नाम आपके नाम पर रखूँगा।"
+          },
+          "effects": [{"do": "add_nishka", "amount": 8}, {"do": "set_flag", "flag": "ch07.bhanu_took_ring", "value": true}]
         },
         {
           "id": "refuse",
-          "text": { "key": "d.ch07_the_freed_kings.c_ring.refuse", "en": "Keep it, lord. You will need gold when you get home more than I need a horse.", "hi": "इसे रखिए, महाराज। घर पहुँचकर आपको सोने की ज़रूरत मुझसे ज़्यादा होगी, जितनी मुझे घोड़े की।" },
-          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch07.bhanu_refused_ring", "value": true } ]
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_ring.refuse",
+            "en": "Keep it, lord. You will need gold when you get home more than I need a horse.",
+            "hi": "इसे रखिए, महाराज। घर पहुँचकर आपको सोने की ज़रूरत मुझसे ज़्यादा होगी, जितनी मुझे घोड़े की।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 4}, {"do": "set_flag", "flag": "ch07.bhanu_refused_ring", "value": true}]
         }
       ]
     },
@@ -254,95 +735,182 @@
       "interrupt": "restart_line",
       "max_distance_m": 6,
       "lines": [
-        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_morning.1", "en": "Look, barley in the fields. I had forgotten that green.", "hi": "देखो, खेतों में जौ। मैं वह हरा रंग भूल गया था।" } },
-        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_morning.2", "en": "By noon you will see the walls of Indraprastha, lord, and the hall in the middle like a lamp.", "hi": "दोपहर तक आपको इंद्रप्रस्थ की दीवारें दिखेंगी, महाराज, और बीच में सभा, दीये की तरह।" } }
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_morning.1",
+            "en": "Look, barley in the fields. I had forgotten that green.",
+            "hi": "देखो, खेतों में जौ। मैं वह हरा रंग भूल गया था।"
+          }
+        }
       ]
     },
     {
       "id": "c_hall",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_x_captive_king", "mood": "proud", "text": { "key": "d.ch07_the_freed_kings.c_hall.1", "en": "King of the Kurus of Indraprastha. I was in the prison of Magadha. I am free because of your brothers and the son of Vasudeva. When you perform the rajasuya, I will be there.", "hi": "इंद्रप्रस्थ के कुरुराज। मैं मगध के कारागार में था। आपके भाइयों और वसुदेव-पुत्र के कारण मुक्त हूँ। जब आप राजसूय करेंगे, मैं वहाँ रहूँगा।" } },
-        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.2", "en": "You honour this house, lord. Rest here as long as you need. No guest leaves Indraprastha before he is strong.", "hi": "आप इस घर का मान बढ़ाते हैं, महाराज। जब तक ज़रूरत हो, यहीं विश्राम कीजिए। कोई अतिथि बलवान हुए बिना इंद्रप्रस्थ से नहीं जाता।" } },
-        { "speaker": "npc_krishna", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_hall.3", "en": "And the driver who brought him over the Ganga without spilling him. A suta of Anga, I think.", "hi": "और वह सारथी जो इन्हें बिना गिराए गंगा पार लाया। अंग का सूत, मेरे विचार से।" } },
-        { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch07_the_freed_kings.c_hall.4", "en": "Of Karna's house, lord. I only drove.", "hi": "कर्ण के घर का, प्रभु। मैंने बस रथ हाँका।" } },
-        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.5", "en": "Then tell Karna that his house did a kindness to mine. Give the suta food for the road, and grain for his horses.", "hi": "तो कर्ण से कहना कि उसके घर ने मेरे घर पर उपकार किया। सूत को राह के लिए भोजन दो, और उसके घोड़ों के लिए अनाज।" } },
-        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.6", "en": "It will be done. The kitchens are told.", "hi": "हो जाएगा। रसोई को कह दिया गया है।" } }
-      ]
-    },
-    {
-      "id": "c_loyalists",
-      "kind": "scripted",
-      "interrupt": "drop",
-      "lines": [
         {
-          "speaker": "npc_x_magadha_loyalist_tall",
-          "mood": "angry",
+          "speaker": "npc_x_captive_king",
+          "mood": "proud",
           "text": {
-            "key": "d.ch07_the_freed_kings.c_loyalists.1",
-            "en": "Jarasandha is dead. His prisoner is not free.",
-            "hi": "जरासंध मरा है। उसका बंदी आज़ाद नहीं।"
+            "key": "d.ch07_the_freed_kings.c_hall.1",
+            "en": "King of the Kurus of Indraprastha. I was in the prison of Magadha. I am free because of your brothers and the son of Vasudeva. When you perform the rajasuya, I will be there.",
+            "hi": "इंद्रप्रस्थ के कुरुराज। मैं मगध के कारागार में था। आपके भाइयों और वसुदेव-पुत्र के कारण मुक्त हूँ। जब आप राजसूय करेंगे, मैं वहाँ रहूँगा।"
+          },
+          "anim": "bow_head",
+          "acts": [{"id": "king_weak", "act": "bow_head", "seconds": 6}, {"id": "king_grey", "act": "bow_head", "seconds": 6}]
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {"key": "d.ch07_the_freed_kings.c2_three.1", "en": "Three when I left. Three here.", "hi": "निकलते समय तीन। यहाँ भी तीन।"}
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_hall.3",
+            "en": "And the driver who brought him over the Ganga without spilling him. A suta of Anga, I think.",
+            "hi": "और वह सारथी जो इन्हें बिना गिराए गंगा पार लाया। अंग का सूत, मेरे विचार से।"
           }
         },
         {
-          "speaker": "npc_x_captive_king",
+          "speaker": "p_bhanu",
           "mood": "afraid",
+          "text": {"key": "d.ch07_the_freed_kings.c_hall.4", "en": "Of Karna's house, lord. I only drove.", "hi": "कर्ण के घर का, प्रभु। मैंने बस रथ हाँका।"}
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
           "text": {
-            "key": "d.ch07_the_freed_kings.c_loyalists.2",
-            "en": "Driver! They want me back in the pit!",
-            "hi": "सारथी! ये मुझे फिर गड्ढे में चाहते हैं!"
+            "key": "d.ch07_the_freed_kings.c_hall.5",
+            "en": "Then tell Karna that his house did a kindness to mine. Give the suta food for the road, and grain for his horses.",
+            "hi": "तो कर्ण से कहना कि उसके घर ने मेरे घर पर उपकार किया। सूत को राह के लिए भोजन दो, और उसके घोड़ों के लिए अनाज।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hall_two",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_hall.1",
+            "en": "King of the Kurus of Indraprastha. I was in the prison of Magadha. I am free because of your brothers and the son of Vasudeva. When you perform the rajasuya, I will be there.",
+            "hi": "इंद्रप्रस्थ के कुरुराज। मैं मगध के कारागार में था। आपके भाइयों और वसुदेव-पुत्र के कारण मुक्त हूँ। जब आप राजसूय करेंगे, मैं वहाँ रहूँगा।"
+          },
+          "anim": "bow_head",
+          "acts": [{"id": "king_weak", "act": "bow_head", "seconds": 6}]
+        },
+        {
+          "speaker": "npc_x_captive_king",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c2_two.1",
+            "en": "We were three. One stayed behind, so that two could come.",
+            "hi": "हम तीन थे। एक पीछे रह गया, ताकि दो आ सकें।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_hall.3",
+            "en": "And the driver who brought him over the Ganga without spilling him. A suta of Anga, I think.",
+            "hi": "और वह सारथी जो इन्हें बिना गिराए गंगा पार लाया। अंग का सूत, मेरे विचार से।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {"key": "d.ch07_the_freed_kings.c_hall.4", "en": "Of Karna's house, lord. I only drove.", "hi": "कर्ण के घर का, प्रभु। मैंने बस रथ हाँका।"}
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_freed_kings.c_hall.5",
+            "en": "Then tell Karna that his house did a kindness to mine. Give the suta food for the road, and grain for his horses.",
+            "hi": "तो कर्ण से कहना कि उसके घर ने मेरे घर पर उपकार किया। सूत को राह के लिए भोजन दो, और उसके घोड़ों के लिए अनाज।"
           }
         }
       ]
     }
   ],
-
   "medals": [
-    { "id": "soft_hands", "text": { "key": "m.ch07_the_freed_kings.medal.soft", "en": "Bring the king to Indraprastha with fewer than three jolts.", "hi": "तीन से कम झटकों में राजा को इंद्रप्रस्थ पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "jolts", "value": 3 } ] } },
-    { "id": "calm_waters", "text": { "key": "m.ch07_the_freed_kings.medal.calm", "en": "Calm the horse: stay close and quiet.", "hi": "घोड़े को शांत रखो: पास और चुप रहो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_slips", "value": 1 } ] } },
+    {
+      "id": "soft_hands",
+      "text": {
+        "key": "m.ch07_the_freed_kings.medal2.soft",
+        "en": "Bring the kings to Indraprastha with one jolt or less",
+        "hi": "एक या कम झटके में राजाओं को इंद्रप्रस्थ पहुँचाइए"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "jolts", "value": 2}]}
+    },
+    {
+      "id": "three_kings",
+      "text": {"key": "m.ch07_the_freed_kings.medal2.three", "en": "Bring all three kings", "hi": "तीनों राजाओं को पहुँचाइए"},
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch07.king_given", "equals": true}]}
+    },
+    {
+      "id": "calm_waters",
+      "text": {"key": "m.ch07_the_freed_kings.medal.calm", "en": "Calm the horse: stay close and quiet.", "hi": "घोड़े को शांत रखो: पास और चुप रहो।"},
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "horse_slips", "value": 1}]}
+    },
     {
       "id": "no_kill",
-      "text": { "key": "m.ch07_the_freed_kings.medal.no_kill", "en": "Stop the loyalists without killing.", "hi": "बिना मारे वफ़ादारों को रोको।" },
-      "check": { "type": "not", "of": [{ "type": "counter_at_least", "counter": "loyalists_killed", "value": 1 }] }
+      "text": {"key": "m.ch07_the_freed_kings.medal2.no_kill", "en": "Do not kill the captain", "hi": "नायक को न मारिए"},
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "loyalists_killed", "value": 1}]}
     }
   ],
-
   "rewards": {
     "nishka": 6,
     "xp": 260,
     "grain_measures": 4,
-    "skill_xp": { "ratha": 50, "ashva": 25, "vak": 10 },
-    "standing": { "pandava": 1, "city": 1 },
-    "unlocks": [ "area:east_road", "job:suta_courier_east" ]
+    "skill_xp": {"ratha": 50, "ashva": 25, "vak": 10},
+    "standing": {"pandava": 1, "city": 1},
+    "unlocks": ["area:east_road", "job:suta_courier_east"]
   },
-
   "outcomes": [
     {
       "id": "refused_ring",
-      "when": { "type": "flag", "flag": "ch07.bhanu_refused_ring", "equals": true },
-      "rewards": { "standing": { "pandava": 1 } },
+      "when": {"type": "flag", "flag": "ch07.bhanu_refused_ring", "equals": true},
+      "rewards": {"standing": {"pandava": 1}},
       "actions": [
-        { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true },
-        { "do": "set_flag", "flag": "ch07.done", "value": true },
-        { "do": "set_flag", "flag": "npc.freed_king.owes_bhanu", "value": true }
+        {"do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true},
+        {"do": "set_flag", "flag": "ch07.done", "value": true},
+        {"do": "set_flag", "flag": "npc.freed_king.owes_bhanu", "value": true}
       ]
     },
     {
       "id": "took_ring",
-      "when": { "type": "flag", "flag": "ch07.bhanu_took_ring", "equals": true },
-      "actions": [ { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true }, { "do": "set_flag", "flag": "ch07.done", "value": true } ]
+      "when": {"type": "flag", "flag": "ch07.bhanu_took_ring", "equals": true},
+      "actions": [{"do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true}, {"do": "set_flag", "flag": "ch07.done", "value": true}]
     },
-    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true }, { "do": "set_flag", "flag": "ch07.done", "value": true } ] }
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true}, {"do": "set_flag", "flag": "ch07.done", "value": true}]}
   ],
-
-  "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
   "sources": [
-    { "kind": "fact", "note": "After Jarasandha's death the freed kings offer Krishna their service; he asks them to help Yudhishthira's rajasuya, and they go home. Sabha Parva (Ganguli section 24; from memory, to be checked)." },
-    { "kind": "fact", "note": "Karna, a charioteer's son raised by Adhiratha, is made king of Anga by Duryodhana at the display of arms (Adi Parva; docs/research/story.txt, event 3)." },
-    { "kind": "fact", "note": "Draupadi knows the income and stores of the Pandava household (Vana Parva, her talk with Satyabhama; from memory). Her short line follows that." },
-    { "kind": "guess", "note": "Neem as a fever remedy is old in Indian medicine; its use this early is a guess." },
-    { "kind": "design", "note": "The old freed king is unnamed on purpose. His ride with Bhanu, his visit to Indraprastha, the ferry, the fever and the ring are our invention; the epic says the kings went home." },
-    { "kind": "design", "note": "Wave 8: Magadha loyalists who try to take the freed king back at the road station are our invention." }
-  ]
+    {
+      "kind": "fact",
+      "note": "After Jarasandha's death the freed kings offer Krishna their service; he asks them to help Yudhishthira's rajasuya, and they go home. Sabha Parva (Ganguli section 24; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna, a charioteer's son raised by Adhiratha, is made king of Anga by Duryodhana at the display of arms (Adi Parva; docs/research/story.txt, event 3)."
+    },
+    {
+      "kind": "design",
+      "note": "The kings have no names here on purpose. That three of them are driven to Indraprastha, the ferry, the fever and the ring are our invention; the epic says the kings went home and came to the rajasuya."
+    },
+    {
+      "kind": "design",
+      "note": "The loyal captain with his tree across the road, his demand for one king, the chase and the archers at the ferry are our invention (doc 26, 5.8)."
+    }
+  ],
+  "big": {"id": "captive_kings", "act": 3, "of": 3, "title": {"key": "m.big.kings.title", "en": "The Captive Kings", "hi": "बंदी राजा"}}
 }

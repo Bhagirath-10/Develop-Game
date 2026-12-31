@@ -142,6 +142,7 @@ export class SolidProbe {
         this.note(type, A.id, B.id, cm, c1.clone().add(c2).multiplyScalar(0.5), { names: [A.name, B.name] });
       }
       if (A.hiddenBody || A.fly || (A.kind === 'hero' && A.seated) || A.seated || A.kind === 'animal') continue;
+      if (A.kind === 'still') continue;          // (a still one of the market, one who watches in a dressed place: he stands on the floor and by the things of his own set)
       if (A.robot) { this.exempt.robot = (this.exempt.robot || 0) + 1; continue; }       // the mission robot's hero walks through houses: his walls and ground are not the game's
       // walls
       const cols = this.colliders(A.pos);
@@ -202,6 +203,7 @@ export class SolidProbe {
     const hd = V(); const eye = V(s.pos.x, s.pos.y + 1.55, s.pos.z), ca = {}, c1 = V(), c2 = V(); const far = eye.distanceTo(p);
     for (const b of list) {
       if (b.state === 'mount' || b.hiddenBody) continue;
+      if (b.rig && b.rig.lens) { this.exempt.lens = (this.exempt.lens || 0) + 1; continue; }          // (he is not drawn while he is so near the lens: render/crowd.js atLens)
       // a standing person on the line from the camera to the hero's head (not the hero, not one he fights): he fills the picture
       if (b.kind !== 'hero' && b.state === 'stand' && !b.fighting && far > 1 && far < 12) { capsule(b, ca); const d = segDist(p, eye, ca.a, ca.b, c1, c2); const along = c1.distanceTo(p); if (d < ca.r + 0.1 && along > 0.2 && along < far - 0.5) out.push({ type: 'camera/person in the way', what: b.id, cm: (ca.r + 0.1 - d) * 100 + MIN_CM }); }
       const bone = b.rig && b.rig.bones && b.rig.bones['DEF-spine.006'];
