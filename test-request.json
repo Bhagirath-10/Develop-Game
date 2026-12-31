@@ -1,0 +1,53 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "p640",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "640en"
+   }
+  },
+  {
+   "name": "p640h",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "640hi"
+   }
+  },
+  {
+   "name": "p800",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "800en"
+   }
+  },
+  {
+   "name": "p915h",
+   "file": "test_mappage.mjs",
+   "env": {
+    "MAPPAGE_ONLY": "915hi"
+   }
+  },
+  {
+   "name": "cards",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls",
+   "file": "test_controls.mjs",
+   "env": {}
+  }
+ ]
+}
