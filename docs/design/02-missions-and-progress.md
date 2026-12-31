@@ -807,6 +807,9 @@ Rules for every type:
 | `calm_animals` or `horses_spook`: [ids] | A beast shies: a moment in the ring calms it (`spook_flag`, `bolt_flag`) |
 | `sparks`: { limit, around_m, lost_flag } | Fires to beat out, each in its ring |
 | `falling_branches`: { at, within_m, every_s } | A red ring, then burning wood falls |
+| `drums`: { at, by } (`wait`), `rope`: { from, to } (`wait`), `vigil`: true (with `game_days`) | The Captive Kings (captive_kings.js): three great drums lean and fall one after another as the time of the goal goes, `by` pushes beside him (`stand`: they only stand there); down a slope on a rope, as far as the goal is done; the days go over the sky |
+| `cells`: { at, locks: { prop: [cell, who] }, open, sit }, `lift`: { at, cell, who, lost_flag, low_flag } (`wait`) | The doors of the prison: a lock that is taken off opens its door and who sits behind it comes out; the broken door is held up with the thumb (hold, let go, stay in the gold) while `who` crawls out |
+| `volley`: { from, every_s, n } | Arrows out of the dark: a ring on the ground, a good second later the arrow |
 | `fire_front`: { model, speed, behind_m } | A line of fire comes after him |
 | `tow`: a boat, `boat_ride`: { boat, with, load, logs, burning } | He pulls the boat along the bank; he rows it himself, round floating trunks. `with`: who sits in it, each a person of his own (up to four). `load`: { kind: pots or goats, count, from }, `from`: what stood on the bank and is now aboard. What the goal says must be in the boat (test_boat_loads) |
 

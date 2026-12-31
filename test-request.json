@@ -1,0 +1,87 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k_hills",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:0:approach=hills,ch07.kings_plan=hills,passed=ch07_prep_gate_servant,passed=ch07_prep_hill_paths",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "WAY": "b",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "k_gate",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:1:approach=snataka,ch07.kings_plan=snataka,passed=ch07_prep_snataka_garb,passed=ch07_prep_gate_servant",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "WAY": "a",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k_sky0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_the_freed_kings:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6"
+   }
+  },
+  {
+   "name": "k_sky1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_the_freed_kings:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k_bal",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/the_keepers/stop_keepers",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "k_thumb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "kings"
+   }
+  },
+  {
+   "name": "k_thumb3",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_freed_kings",
+    "THUMB_NAME": "sky"
+   }
+  },
+  {
+   "name": "k_scout",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings_scout:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12"
+   }
+  }
+ ]
+}
