@@ -19,6 +19,29 @@
       "description": "Optional. About how many minutes a first try takes (the mission start card shows 'About N min', doc 18 MS1). Left out: the game estimates it from the objectives (preview/src/game/mission_card.js OBJ_MIN). Story missions aim at 12 or less (doc 18 MS4).",
       "type": "number", "minimum": 1, "maximum": 60
     },
+    "big": {
+      "description": "This file is one or more acts of ONE big mission (doc 26 N1, preview/src/game/acts_chain.js). When the file is passed the next one starts at once: no ride back, no pass card, only a short dark with the act's title; after the last act comes one pass card for the whole. The file's own 'title' is the name of its first act. Every act is at most 12 minutes, the whole 14 to 26 (an id that begins with join_: two or three small missions in a row, 6 to 14). The next file must ask for this one: availability.requires <this id>.done.",
+      "type": "object",
+      "required": ["id", "act", "of", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/local_id", "description": "The same in every file of the big mission. A big mission with a file for each side has one id per side." },
+        "act": { "type": "integer", "minimum": 1, "maximum": 9, "description": "The number of the first act in this file." },
+        "of": { "type": "integer", "minimum": 2, "maximum": 9, "description": "How many acts the whole big mission has, over all its files." },
+        "next": {
+          "description": "The mission file with the next act. A list when the side or a choice decides: the first one that is open is taken. Left out in the last file.",
+          "oneOf": [ { "$ref": "#/$defs/mission_id" }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/mission_id" } } ]
+        },
+        "title": { "$ref": "#/$defs/text", "description": "The name of the big mission: the same words in every file, English and Hindi." },
+        "hook": { "$ref": "#/$defs/text", "description": "One short line on the start card that makes him want to go (at most 14 words). Needed in the file of act 1." },
+        "who": { "$ref": "#/$defs/text", "description": "Another hero plays this file than the one before: one short line under the act's title that says who he is now, where and when." },
+        "acts": {
+          "description": "The stages of this file where a further act begins, in order (the first act begins with the file). Each must be a checkpoint, and every way through the file must come by it.",
+          "type": "array", "minItems": 1,
+          "items": { "type": "object", "required": ["stage", "title"], "additionalProperties": false, "properties": { "stage": { "$ref": "#/$defs/local_id" }, "title": { "$ref": "#/$defs/text" } } }
+        }
+      }
+    },
     "chapter": {
       "description": "Chapter number 1-18 (design/gen_boards.py, CH list). Leave out for side content that is not tied to a chapter.",
       "type": "integer", "minimum": 1, "maximum": 18
@@ -437,7 +460,31 @@
         "optional": { "type": "boolean", "default": false },
         "show_blip": { "type": "boolean", "default": true },
         "minigame": { "enum": ["archery", "dice", "chariot_race", "wrestling", "recite_message", "forge", "wheel_fitting", "tracking"] },
-        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on). fast_travel_after_km (number > 0, travel legs go_to / deliver / drive_chariot / escort / follow with a location): the player may skip the rest of the journey once he has travelled that many km on the leg, or at once after the first play (doc 16 M6); never with the king's men after him. catch_m (follow / escort / drive_chariot with chase): a chase, done within that many metres of the target (follow / escort: chase or catch = true gives 3 m; drive_chariot: chase names the chased thing). hit_targets: arrows (else max_shots) must be at least count, a round that ends short of count fails. minigame: lost_flag / lose_flag makes a loss count as done. Any param with 'flag' in its name, or naming a counter, can be set by the world (ObjectiveIncident). Unseen (reach_unseen; others with watchers, patrols, detect_meter_s, stay_hidden or a seen flag): seen_flag / detect_flag (reach_unseen, follow: also fail_flag), half_seen_flag / half_flag / glance_flag, count_spotted_in. Every rule: doc 02 B14 'Objective rules'." },
+        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on). fast_travel_after_km (number > 0, travel legs go_to / deliver / drive_chariot / escort / follow with a location): the player may skip the rest of the journey once he has travelled that many km on the leg, or at once after the first play (doc 16 M6); never with the king's men after him. catch_m (follow / escort / drive_chariot with chase): a chase, done within that many metres of the target (follow / escort: chase or catch = true gives 3 m; drive_chariot: chase names the chased thing). hit_targets: arrows (else max_shots) must be at least count, a round that ends short of count fails. minigame: lost_flag / lose_flag makes a loss count as done. Any param with 'flag' in its name, or naming a counter, can be set by the world (ObjectiveIncident). Unseen (reach_unseen; others with watchers, patrols, detect_meter_s, stay_hidden or a seen flag): seen_flag / detect_flag (reach_unseen, follow: also fail_flag), half_seen_flag / half_flag / glance_flag, count_spotted_in. Every rule: doc 02 B14 'Objective rules'.",
+          "properties": {
+            "way": { "enum": ["a", "b"], "description": "N3, choose by doing: the stage has complete_when any and two goals he must not both do, one with way a and one with way b; both are shown." },
+            "hard_men": {
+              "description": "defeat: so many foes in all on Hard, fewer than count. They are taken from the biggest groups; the number in brackets in the goal's words follows.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "groups": {
+              "description": "N5, defeat: the foes come in groups from several sides. after_s: seconds after the group before it came; after_felled: when so many of all before it are down. With neither, a group is there at once.",
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "required": ["count", "from"], "additionalProperties": false,
+                "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 12 }, "from": { "$ref": "#/$defs/location_id" }, "after_s": { "type": "number", "minimum": 0 }, "after_felled": { "type": "integer", "minimum": 1 } },
+                "not": { "required": ["after_s", "after_felled"] }
+              }
+            },
+            "quiet": { "type": "boolean", "description": "N7, defeat: they can be taken from behind before they see him; if one cries out, alarm_flag is set." },
+            "alarm_flag": { "$ref": "#/$defs/flag_id", "description": "N7: the flag that is set when somebody gave the alarm." },
+            "lure": { "type": "boolean", "description": "N7, reach_unseen: a thrown stone draws a watcher off his place." },
+            "hands": { "enum": ["hush", "steady", "beat"], "description": "N8, wait: what he does with his hands meanwhile." },
+            "mount": { "type": "string", "description": "What he sits on: horse_riding, bareback, the entity id of a horse of the mission (obj_...), or elephant (N9)." }
+          }
+        },
+        "if": { "$ref": "#/$defs/condition", "description": "N4: the goal is only there when this is true as the stage begins (a preparation done, an old friend). A stage must keep at least one goal without an 'if'." },
         "done_when": { "$ref": "#/$defs/condition", "description": "Use only when the normal rule of the type is not enough." }
       }
     },
@@ -482,7 +529,7 @@
       "additionalProperties": false,
       "properties": {
         "do": {
-          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area", "perform"]
+          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area", "perform", "set_music", "look"]
         },
         "id": { "type": "string", "description": "Entity id given to what is spawned, or the id of the thing the action works on." },
         "npc": { "$ref": "#/$defs/npc_id" },
@@ -490,7 +537,10 @@
         "location": { "$ref": "#/$defs/location_id" },
         "item": { "$ref": "#/$defs/item_id" },
         "flag": { "$ref": "#/$defs/flag_id" },
-        "value": { "type": ["string", "number", "boolean"] },
+        "value": { "type": ["string", "number", "boolean"], "description": "set_flag: the value. set_music (N2): calm, explore, tension, chase, combat, silence, or auto (the game chooses again)." },
+        "sting": { "enum": ["victory", "defeat", "conch", "swell"], "description": "set_music: one short piece played over it, once." },
+        "m": { "type": "number", "exclusiveMinimum": 0, "maximum": 400, "description": "look (N6): how far the camera stands from what it shows." },
+        "if": { "$ref": "#/$defs/condition", "description": "N4: the action is done only when this is true at that moment." },
         "amount": { "type": "number" },
         "org": { "$ref": "#/$defs/org_id" },
         "skill": { "$ref": "#/$defs/skill" },
@@ -508,7 +558,11 @@
         "act": { "$ref": "#/$defs/act", "description": "perform: what the person does (a gesture, kneeling, the bow drawn, his trade ...)." },
         "target": { "type": "string", "description": "perform: who he faces while he acts (an entity id, a roster id, or 'hero')." },
         "loop": { "type": "boolean", "description": "perform: keep the act until another perform or the mission's end (the default when no seconds are given)." }
-      }
+      },
+      "allOf": [
+        { "if": { "properties": { "do": { "const": "set_music" } }, "required": ["do"] }, "then": { "anyOf": [ { "required": ["value"] }, { "required": ["sting"] } ], "properties": { "value": { "enum": ["calm", "explore", "tension", "chase", "combat", "silence", "auto"] } } }, "else": { "not": { "required": ["sting"] } } },
+        { "if": { "properties": { "do": { "const": "look" } }, "required": ["do"] }, "then": { "oneOf": [ { "required": ["location"] }, { "required": ["target"] } ], "properties": { "seconds": { "maximum": 6 } } }, "else": { "not": { "required": ["m"] } } }
+      ]
     },
 
     "conversation": {

@@ -1,0 +1,93 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "DRAWS": "1",
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "a3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "b1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_jackal_in_the_fire_house:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "10",
+    "DRAWS": "1",
+    "WAY": "b"
+   }
+  },
+  {
+   "name": "b2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_jackal_in_the_fire_house:2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "WAY": "a",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "c1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_second_summons:2:ch10.usher_words=truth",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "c2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_second_summons:0:ch10.usher_words=stay",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "15",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "s1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch10_the_doorkeeper,ch10_the_jackal_in_the_fire_house,ch10_the_second_summons"
+   }
+  }
+ ]
+}

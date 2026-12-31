@@ -290,6 +290,7 @@ try {
       if (r.res && r.res.passed && r.res.missionId === 'ch18_the_caravan_from_dwaraka') return r;
       await drive({ c_three: run.walk }); await sleep(300); return null;
     }, 150000);
+    if (!ended) console.log('      where it stands: ' + JSON.stringify(await E(() => { const g = window.__preview.game._game, R = g.runner, h = g.heroF0(); return { state: R.state, stage: R.ctx && R.ctx.stageId, talk: R.dialogue.current, choice: !!g.choice, cine: !!g.cine, last: R.lastResult, objectives: (g.objectives || []).map((o) => [o.id || o.def?.id, o.state]), hero: [+h.x.toFixed(1), +h.z.toFixed(1)], mode: window.__preview.ui.mode() }; }).catch((e) => String(e))));
     const outcome = ended && ended.res.outcome;
     check(`${run.ending}: the runner picks ending_${run.ending} (walk ${run.walk}, ${run.side}, night ${run.night[2]}, Dharma ${run.dharma}, bonds ${run.pa}/${run.ku})`, outcome === 'ending_' + run.ending, ended && ended.res);
     await E(() => window.__preview.ui.holdEnding(true));
