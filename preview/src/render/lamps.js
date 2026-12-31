@@ -46,7 +46,9 @@ if ( lampH.y > 0.0 ) {
     float lpR = min( dot( lpD, lpD ), 1.0 );
     float lpC = dot( lpN, vec3( lpD.x, clamp( lpY * 1.4, -1.0, 1.0 ) * sqrt( 1.0 - lpR * 0.8 ), lpD.y ) );
     float lpL = lpT.b * lpT.b * clamp( 0.22 + 0.78 * lpC, 0.0, 1.0 ) / ( 1.0 + 0.10 * lpY * lpY );
-    reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.0, 0.47, 0.155 ) * ( lpL * lampAt.w );
+    // (what is pale takes less of a strong light than what is dark: the white walls of a hall burnt out beside its lamps, while faces were rightly lit)
+    lpL *= lampAt.w; lpL /= 1.0 + 1.6 * lpL * dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) );
+    reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.0, 0.47, 0.155 ) * lpL;
   }
 }`;
 
@@ -56,7 +58,7 @@ const KIND = {
   door: { r: 7.5, p: 0.72, y: 1.02, f: 0.17, g: 1.5, stand: 1 }, stall: { r: 8, p: 0.8, y: 1.02, f: 0.18, g: 1.6, stand: 1 }, shrine: { r: 8, p: 0.8, y: 1.02, f: 0.2, g: 1.7, stand: 1 },
   gate: { r: 13, p: 1.0, y: 1.98, f: 0.5, g: 3.4, stand: 1.85 }, hearth: { r: 7.5, p: 0.75, y: 0.28, f: 0.34, g: 1.9 }, fire: { r: 13, p: 1.0, y: 0.45, f: 0.9, g: 4.2 },
   hand: { r: 6.5, p: 0.66, y: 0, f: 0, g: 0 }, torch: { r: 9.5, p: 0.9, y: 0, f: 0, g: 2.2 },
-  room: { r: 13, p: 2.6, y: 0, f: 0, g: 2.2 },          // (a lamp in a room of the story, scene_rooms.js: its walls hold the light together, faces are read across it)
+  room: { r: 13, p: 2.6, y: 0, f: 0, g: 1.6 },          // (a lamp in a room of the story, scene_rooms.js: its walls hold the light together, faces are read across it)
 };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const FILL = 0.34, SEEN = 170, CELL = 48, MAX = 220, STAND = 75;
@@ -74,7 +76,7 @@ export class LampField {
     this.fa = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fb = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.fa.setUsage(THREE.DynamicDrawUsage); this.fb.setUsage(THREE.DynamicDrawUsage);
     q.setAttribute('at', this.fa); q.setAttribute('kind', this.fb); q.instanceCount = 0;           // at: x, y, z, how bright; kind: flame size, glow size, phase, the stand's height; without a stand minus the flame's height over the ground
     const m = new THREE.ShaderMaterial({
-      // (the fire adds its light to the picture, alpha 0; the stand covers it, alpha 1)
+      // (the fire adds its light to the picture, alpha: how much of what lies behind it that light takes the place of; the stand covers it, alpha 1)
       transparent: true, depthWrite: false, blending: THREE.NormalBlending, premultipliedAlpha: true, fog: false, uniforms: { time: { value: 0 }, level: { value: 0 }, ...phoneUniforms() },
       vertexShader: /* glsl */ `
         uniform float time; attribute vec4 at; attribute vec4 kind; varying vec2 vQ; varying vec4 vK; varying float vT; varying vec2 vS; varying float vG;
@@ -120,6 +122,8 @@ export class LampField {
           }
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          // (before something bright the glow takes the place of as much of it as it adds: before a dark night nothing changes, and before a white wall two torches stay orange)
+          if (vS.x <= 0.0) gl_FragColor.a = clamp(max(gl_FragColor.r, gl_FragColor.g), 0.0, 1.0);
         }`,
     });
     const o = new THREE.Mesh(q, m); o.name = 'night_flames'; o.frustumCulled = false; o.renderOrder = 6; o.visible = false; return o;
@@ -151,6 +155,8 @@ export class LampField {
       if (/^(flat|thatch|tall|round|leaf|tent|tentR)$/.test(it.k)) { if (hash(it.x, it.y + 5) < 0.6) put('door', it.x + ox * (it.d / 2 + 0.45) - oy * side, it.y + oy * (it.d / 2 + 0.45) + ox * side); } else if (it.k === 'fire' || it.k === 'altar') put('fire', it.x, it.y); else if (it.k === 'stall') put('stall', it.x + ox * 1.8, it.y + oy * 1.8); else if (it.k === 'guard') put('gate', it.x, it.y);      // (the gates' guard places: torches)
       else if (it.k === 'gatehouse') for (const u of [-1, 1]) { const a = u * (it.w / 2 - 3.6), b = it.d / 2 + 4.8; put('gate', it.x - oy * a + ox * b, it.y + ox * a + oy * b); }      // (and one on each side of the road before the gate)
     }
+    // (the lamp stands and the forges of a square, and a lamp by its well, its terrace, its stage: land/town_life.js)
+    for (const it of (pl.lay && pl.lay.extra) || []) if (it.k === 'forge') put('hearth', it.x, it.y); for (const q of (pl.lay && pl.lay.lights) || []) put(q.kind, q.x, q.y);
     return { cells, n, id: s.id };
   }
   // the sites near the hero with their places in the scene (heights looked up once, a few at a time)
@@ -226,12 +232,14 @@ export class LampField {
     const carried = this.live, a = this.fa.array, b = this.fb.array; let k = 0, any = 0;
     this.paintT -= dt; const now = paint || (carried.length && this.paintT <= 0);
     if (now) { this.paintT = 0.14; this.I.set(this.base[0]); this.X.set(this.base[1]); this.Z.set(this.base[2]); this.H.set(this.base[3]); }
+    const lit = k;          // (from here on: the carried flames that glow, crowd() below)
     for (const c of carried) {
       if (!c.o.parent) continue; let on = true; for (let q = c.o; q; q = q.parent) if (!q.visible) { on = false; break; } if (!on) continue;
       const m = c.o.matrixWorld.elements, x = m[12], y = m[13], z = m[14], d = Math.hypot(x - p.x, z - p.z); if (d > 90) continue; any++;
       if (now && d < SPAN / 2) this.add([this.I, this.X, this.Z, this.H], x, y + 0.2, z, c.k.r, c.k.p);
       if (c.k.g && k < MAX) { const i = k++ * 4; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = 1; b[i] = 0; b[i + 1] = c.k.g; b[i + 2] = c.o.id % 40; b[i + 3] = -this.over(c, x, y, z); }
     }
+    this.crowd(lit, k);
     if (now && (paint || any || this.hadAny)) { this.encode([this.I, this.X, this.Z, this.H]); this.hadAny = any > 0; }
     if (paint || k || this.hadK) {
       for (const x of this.near) { if (k >= MAX) break; if (!this.burns(x.s, level, late)) continue; const K = KIND[x.s.kind], i = k++ * 4; a[i] = x.x; a[i + 1] = x.s.gy + K.y; a[i + 2] = x.z; a[i + 3] = 1; b[i] = K.f; b[i + 1] = K.g; b[i + 2] = x.s.ph; b[i + 3] = K.stand ? K.y - 0.04 : -K.y; }
@@ -239,6 +247,15 @@ export class LampField {
     }
     this.flames.visible = this.flames.geometry.instanceCount > 0; this.counts.lamps = k || this.flames.geometry.instanceCount; this.counts.live = any;
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
+  }
+  // Flames that stand close together share one glow: each adds its light to the air before it, and five torches round a bier
+  // (the night watch, in the hall) made the wall behind them white.  Two side by side are still brighter than one
+  crowd(from, to) {
+    const a = this.fa.array, b = this.fb.array;
+    for (let i = from; i < to; i++) {
+      let n = 1; for (let j = from; j < to; j++) if (j !== i) { const d = Math.hypot(a[i * 4] - a[j * 4], a[i * 4 + 1] - a[j * 4 + 1], a[i * 4 + 2] - a[j * 4 + 2]), r = b[j * 4 + 1] * 1.6; if (d < r) n += 1 - d / r; }
+      a[i * 4 + 3] = Math.pow(n, -0.8);
+    }
   }
   // the fire that burns nearest to a place, within so many metres: { x, z, d } or null (face_light.js)
   fireNear(p, most) {

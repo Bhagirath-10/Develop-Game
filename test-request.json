@@ -1,0 +1,45 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "ksq/13.0/2.975/330/morning,kwell/12.984/2.968/330/morning,kstory/13.021/3.027/0/morning,ksmith/13.03/2.979/90/morning,kkiln/12.68/3.258/320/morning,kgt/13.0/3.40/180/morning"
+   }
+  },
+  {
+   "name": "n",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kstn/13.021/3.022/0/night,kmkn/13.12/2.94/90/night,imkn/5.5/6.80/180/night,mpenn/6.85/2.242/0/night,agtn/13.8/9.06/180/night,kkiln2/12.68/3.258/320/night"
+   }
+  },
+  {
+   "name": "i",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "imk/5.5/6.80/180/morning,igt/5.5/7.33/180/morning,ipl/5.6/7.1/90/morning,iga/5.468/6.912/0/morning"
+   }
+  },
+  {
+   "name": "m",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "msq/7.0/2.18/330/morning,mpen/6.85/2.242/0/morning,mmk/7.072/2.13/0/morning,mgt/7.0/2.45/180/morning,mrg/7.118/2.247/0/morning"
+   }
+  },
+  {
+   "name": "a",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "aserp/13.797/8.803/315/morning,agr/13.85/8.82/40/morning,ast/13.8/8.9/180/morning,agt/13.8/9.06/180/morning,asq/13.8/8.785/330/morning"
+   }
+  }
+ ]
+}
