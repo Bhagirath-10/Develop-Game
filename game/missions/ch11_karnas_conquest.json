@@ -75,8 +75,8 @@
           "id": "pick_team", "type": "talk_to",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.pick_team",
-            "en": "Ask old Krita for the four best horses in the stable.",
-            "hi": "बूढ़े कृत से अश्वशाला के चार सबसे अच्छे घोड़े माँगो।"
+            "en": "Ask old Krita for four good horses.",
+            "hi": "बूढ़े कृत से चार अच्छे घोड़े माँगो।"
           },
           "params": { "cut_to_m": 150 },
           "target": "npc_o_krita", "location": "loc_royal_stables", "radius_m": 3
@@ -85,8 +85,8 @@
           "id": "collect_kit", "type": "collect",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.collect_kit",
-            "en": "Load spare wheels, pins and arrows onto the war chariot (3).",
-            "hi": "युद्ध-रथ पर अतिरिक्त पहिए, कीलें और बाण लादो (3)।"
+            "en": "Load wheels, pins and arrows onto the chariot (3).",
+            "hi": "पहिए, कीलें और बाण रथ पर लादो (3)।"
           },
           "target": "obj_war_kit", "location": "loc_royal_stables", "radius_m": 10, "count": 3
         }
@@ -115,8 +115,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_out",
-            "en": "Drive Karna to the tamarisk post.",
-            "hi": "कर्ण को झाऊ चौकी तक ले चलो।"
+            "en": "Drive Karna to the river post.",
+            "hi": "कर्ण को नदी की चौकी तक ले चलो।"
           },
           "target": "obj_war_chariot",
           "location": "loc_kj_road_tamarisk",
@@ -175,8 +175,8 @@
           "id": "break_line", "type": "defeat",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.break_line",
-            "en": "Circle the ford while Karna's arrows break the chief's line (4).",
-            "hi": "घाट के चारों ओर रथ घुमाओ, जब तक कर्ण के बाण सरदार की पंक्ति तोड़ते हैं (4)।"
+            "en": "Beat the chief's men at the river (4).",
+            "hi": "नदी पर सरदार के आदमियों को हराओ (4)।"
           },
           "target": "npc_x_ford_spearman", "count": 4,
           "params": { "count_kills_in": "kills" }
@@ -228,8 +228,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.hold_sons",
-            "en": "The chief's sons ride from the reeds. Keep Karna's back.",
-            "hi": "सरदार के बेटे सरकंडों से आए। कर्ण की पीठ बचाओ।"
+            "en": "Stay alive. Guard Karna's back.",
+            "hi": "बचे रहो। कर्ण की पीठ की रक्षा करो।"
           },
           "target": "npc_karna",
           "params": { "until_down": "chief_sons", "seconds": 25, "strikes_at_once": 1 }

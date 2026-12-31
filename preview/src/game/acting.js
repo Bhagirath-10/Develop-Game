@@ -157,6 +157,7 @@ export class Acting {
       // his own act now: a perform, a fight or a flight, his task, his part
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
+      else if (n.fright) { want = n.fright.mode === 'back' ? 'idle' : moving ? 'flee' : 'cower'; why = 'fright'; }      // (on his way back he does no work in the street)
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
       else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; if (ACTS[want] && ACTS[want].ground && underWay(n, want, !!(g.sys && g.sys.aboard && g.sys.aboard.on.has(n)))) want = 'idle'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face

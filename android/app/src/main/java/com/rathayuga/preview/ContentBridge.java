@@ -22,6 +22,7 @@ final class ContentBridge {
     private static Thread worker, speaker;
     private static ContentPacks voices;             // the spoken lines (null: none, or all inside the APK)
     private static volatile String lang = "";       // whose voices are fetched: "en", "hi", or none
+    private static volatile boolean mobile;        // the player lets the voices come over mobile data too (Settings, Sound)
     private static Context context;
 
     /** The packs of this APK (null when it has none: a build with everything inside). */
@@ -57,7 +58,7 @@ final class ContentBridge {
         lang = l;
         if (voices == null || voices.allReady() || (speaker != null && speaker.isAlive())) return;
         final ContentPacks v = voices; final Context app = context;
-        speaker = new Thread(() -> v.run(() -> online(app)), "voice-packs");
+        speaker = new Thread(() -> v.run(() -> online(app) && (mobile || free(app))), "voice-packs");
         speaker.setDaemon(true);
         speaker.setPriority(Thread.MIN_PRIORITY);
         speaker.start();
@@ -74,6 +75,16 @@ final class ContentBridge {
         }
     }
 
+    /** A network that costs nothing by the megabyte (Wi-Fi at home; a phone used as a hotspot does not count). */
+    private static boolean free(Context c) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            return cm != null && !cm.isActiveNetworkMetered();
+        } catch (RuntimeException e) {
+            return false;          // not known: wait
+        }
+    }
+
     private final ContentPacks own;
 
     ContentBridge(ContentPacks p) { own = p; }
@@ -85,7 +96,11 @@ final class ContentBridge {
     @JavascriptInterface
     public void voices(String l) { fetchVoices("en".equals(l) || "hi".equals(l) ? l : ""); }
 
-    /** As state(), for the packs of the spoken lines. */
+    /** May the voices come over mobile data? (no, until the player says so: about 80 MB) */
+    @JavascriptInterface
+    public void voicesMobile(boolean yes) { mobile = yes; }
+
+    /** As state(), for the packs of the spoken lines ("online": false also while they wait for Wi-Fi). */
     @JavascriptInterface
     public String voiceState() { ContentPacks v = voices; return v == null ? "{\"online\":false,\"packs\":[]}" : v.stateJson(); }
 }
