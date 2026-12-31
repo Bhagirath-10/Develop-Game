@@ -1,0 +1,84 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "bn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_blow,ch18_end_the_last_lesson/the_kennels,ch18_end_the_last_lesson/the_kitchen,ch18_end_the_last_lesson/the_gate,ch18_end_the_last_lesson/the_chief"
+   }
+  },
+  {
+   "name": "bh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_blow,ch18_end_the_last_lesson/the_kennels,ch18_end_the_last_lesson/the_kitchen,ch18_end_the_last_lesson/the_gate,ch18_end_the_last_lesson/the_chief"
+   }
+  },
+  {
+   "name": "bt",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/kennel_trouble,ch18_end_the_last_lesson/kitchen_trouble,ch18_end_the_last_lesson/gate_trouble,ch18_end_the_last_lesson/chief_helped"
+   }
+  },
+  {
+   "name": "tla",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_a",
+    "THUMB_TO": "post_gate"
+   }
+  },
+  {
+   "name": "tlb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_b",
+    "THUMB_FROM": "the_kennels:loc_ll_kennel"
+   }
+  },
+  {
+   "name": "twa",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_water_comes",
+    "THUMB_NAME": "wat_a",
+    "THUMB_TO": "the_ox"
+   }
+  },
+  {
+   "name": "twb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_water_comes",
+    "THUMB_NAME": "wat_b",
+    "THUMB_FROM": "the_count:loc_wc_top"
+   }
+  },
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dharma,soldier"
+   }
+  }
+ ]
+}

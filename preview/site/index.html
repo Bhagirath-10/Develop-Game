@@ -535,12 +535,6 @@
   }
   @media (max-width: 640px) {
     .p-body.ch, .p-body.jr { grid-template-columns: 1fr; overflow: auto; }
-    .mp-side { display: none; }
-    /* a small phone: the legend on a tap of its button, over the map's left side; the help in a chip, clear of the marks */
-    .mp-tool.leg { display: block; }
-    .p-body.mp { position: relative; }
-    .p-body.mp.leg-on .mp-side { display: block; position: absolute; left: 8px; top: 8px; bottom: 8px; width: min(200px, 42vw); z-index: 3; padding: 8px; background: #120d07; border: 1px solid var(--u-line); border-radius: 6px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6); }
-    .p-body.mp.leg-on .mp-help { display: none; }
     .pz-info { display: none; }
     .mm-col, .pz-col { width: auto; right: 20px; }
   }
@@ -736,12 +730,12 @@
   #game-ui.hi, #hero-ui.hi { --hud-fs: 16px; --hud-fs-s: 13px; --hud-fs-l: 17px; }
   #game-ui.hi .g-top, #game-ui.hi .g-feed, #game-ui.hi .g-sub, #game-ui.hi .g-choice, #hero-ui.hi .hc-panel, #hero-ui.hi .hc-status { line-height: 1.4; }
   #game-ui.hi .g-feedline { font-size: 15px; line-height: 1.4; }
-  body.game #minimap { top: var(--hm-t, 10px); right: var(--hm-r, 10px); width: var(--radar, calc(180px * var(--hud))); height: var(--radar, calc(180px * var(--hud))); border: 1px solid var(--hud-line); box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+  body.game #minimap { top: var(--rm-t, 10px); right: var(--rm-r, 10px); width: var(--radar, calc(180px * var(--hud))); height: var(--radar, calc(180px * var(--hud))); border: 1px solid var(--hud-line); box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
   .ui-pausebtn { border-color: var(--hud-line) !important; background: var(--hud-bg) !important; }
   #game-ui .g-lang { display: none; }
   body.game:not(.debug) #help { display: none; }      /* the keys are on the pause menu's Controls page, not over the play */            /* the language is a setting (Settings), not a button in play */
   /* top centre */
-  #game-ui .g-top { position: fixed; top: var(--top-t, 10px); left: var(--top-side, 30%); right: var(--top-side, 30%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  #game-ui .g-top { position: fixed; top: var(--top-t, 10px); left: var(--top-side, max(8px, min(30%, calc(50% - 215px)))); right: var(--top-side, max(8px, min(30%, calc(50% - 215px)))); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   #game-ui .g-top > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; flex: none; }
   #game-ui .g-top > .g-hint, #game-ui .g-top > .g-warning, #game-ui .g-top > .g-toast, #game-ui .g-top > .g-timers, #game-ui .g-top > .g-teaser { position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; }
   #game-ui .g-objective, #game-ui .g-next { font-size: var(--hud-fs-l); line-height: 1.3; text-align: center; color: #fff; text-shadow: var(--hud-shadow); }
@@ -810,7 +804,7 @@
   #game-ui .g-feedline.band { font-size: 14px; background: var(--hud-bg2); }
   #game-ui .g-feedline:is(.event_blue, .event_red, .event_white, .info) { -webkit-line-clamp: 3; }   /* a phone cut off which mark to look for */
   /* the king's watch: under the bars */
-  #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
+  #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--rm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
   /* the desktop's Patra chip: left of the radar */
   #hero-ui .pt-chip { top: var(--hm-t, 10px); right: calc(var(--radar, 180px) + var(--hm-r, 10px) + 12px); border-color: var(--hud-line); background: var(--hud-bg); border-radius: var(--hud-r); padding: 4px 9px 4px 5px; }
   /* a job's card: over the middle of the screen, clear of the columns */
