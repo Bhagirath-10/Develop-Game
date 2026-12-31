@@ -1,0 +1,15 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "w1",
+   "file": "test_town_weight.mjs",
+   "env": {}
+  },
+  {
+   "name": "w2",
+   "file": "test_town_weight.mjs",
+   "env": {}
+  }
+ ]
+}
