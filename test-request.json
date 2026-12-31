@@ -1,0 +1,43 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "fa",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market"
+   }
+  },
+  {
+   "name": "fb",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market"
+   }
+  },
+  {
+   "name": "fc",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market"
+   }
+  },
+  {
+   "name": "pieces",
+   "file": "test_ground_pieces.mjs",
+   "env": {
+    "STEP": "0"
+   }
+  },
+  {
+   "name": "townlook",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "0"
+   }
+  }
+ ]
+}
