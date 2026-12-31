@@ -2,7 +2,7 @@
 // the town wall on both sides of it from the fields.  Where a shell stands, the same picture without it must differ at the landmark's roof or wall; the haze over
 // it only thins as one walks up to it (the shell and the near version share one haze); the palace is drawn once (as it
 // is, or as its shell); all shells are one mesh.
-//   node preview/test_landmarks.mjs        (after: npm run build)     Env: MARK_Q=phone,low   SITE_DIR=<page>   MARK_STEP=0..2 (the phone tier's step)   MARK_HIDE=1 (no shells: must fail)
+//   node preview/test_landmarks.mjs        (after: npm run build)     Env: MARK_Q=phone,low   SITE_DIR=<page>   MARK_STEP=0..2 (the phone tier's step)   MARK_HIDE=1 (no shells: must fail)   MARK_SHOW=1 (the gate's pixels)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,15 +38,20 @@ for (const tier of (process.env.MARK_Q || 'phone').split(',')) {
       const lum = ([px, py]) => { const D = g.getImageData(px - 4, py - 3, 9, 6).data, l = []; for (let i = 0; i < D.length; i += 4) l.push(0.2126 * D[i] + 0.7152 * D[i + 1] + 0.0722 * D[i + 2]); return l.sort((p, q) => p - q)[l.length >> 1]; };
       kind = kind.split(' ')[0];
       // (a wall is long: the middle one of seven places along it, 60 m; at one place a little tree stood before it)
+      // (a gate: all of it, 28 m wide and from its foot to its roofs, each pixel with and without the shell, the mean difference.  Its pale beam alone (with, without) is as bright as
+      // the land far off that lies behind it; its towers are what one sees)
+      const field = () => { const [x0] = at(h, -14 / 1000), [x1] = at(h, 14 / 1000), y0 = at(h + 4)[1], y1 = at(h - 8)[1], w = x1 - x0 + 1, D = g.getImageData(x0, y0, w, y1 - y0 + 1).data, l = []; for (let i = 0; i < D.length; i += 4) l.push(Math.round(0.2126 * D[i] + 0.7152 * D[i + 1] + 0.0722 * D[i + 2])); return { w, l }; };
       const bright = () => (kind === 'wall' ? [-30, -20, -10, 0, 10, 20, 30].map((d) => lum(at(h, d / 1000))).sort((p, q) => p - q)[3] : lum(at(h))); const near = (e) => (e.pieces || []).some((c) => c.userData.boxes.some((B, i) => B[5] && c.getVisibleAt(i)));
       const L = F.list.filter((l) => l.kind === kind).map((l) => l.shown), t = [...W.tiles.values()].filter((e) => e.marks.some((k) => k.kind === kind) && e.group.visible);
-      const wall = bright(); F.mesh.visible = false; await shoot(); const without = bright(); F.mesh.visible = was;
-      return { wall, without, shells: L, near: t.map(near), meshes: W.root.children.filter((o) => o.name === 'landmarks_far').length, at: at(h) };
+      const wall = bright(), A = field(); F.mesh.visible = false; await shoot(); const without = bright(), B = field(); F.mesh.visible = was;
+      const apart = kind === 'gate' ? A.l.reduce((n, v, i) => n + Math.abs(v - B.l[i]), 0) / A.l.length : Math.abs(wall - without);
+      return { wall, without, apart, A, B, on: F.list.map((l) => [l.kind, l.shown]), shells: L, near: t.map(near), meshes: W.root.children.filter((o) => o.name === 'landmarks_far').length, at: at(h) };
     }, [x, y, mx, my, wall, name, !!process.env.MARK_HIDE]);
     fs.writeFileSync(path.join(OUT, `${tier}_${name}_${m}.png`), await page.screenshot());
     (seen[name] = seen[name] || []).push([m, Math.round(r.wall)]);
     const shell = name === 'palace' ? r.shells[0] : m > 350;
-    if (shell) check(`${tier}: ${name} from ${m} m is seen (the same picture without its shell differs)`, Math.abs(r.wall - r.without) > 5, { with: Math.round(r.wall), without: Math.round(r.without), at: r.at });
+    if (process.env.MARK_SHOW && name === 'gate') for (const [k, o] of [['with', r.A], ['without', r.B]]) { console.log(k, m, JSON.stringify(r.on)); for (let i = 0; i < o.l.length; i += o.w) console.log(o.l.slice(i, i + o.w).join(' ')); }
+    if (shell) check(`${tier}: ${name} from ${m} m is seen (the same picture without its shell differs)`, r.apart > 5, { apart: Math.round(r.apart), with: Math.round(r.wall), without: Math.round(r.without), at: r.at });
     if (name === 'palace') check(`${tier}: ${name} from ${m} m is drawn once`, r.shells[0] !== r.near.some(Boolean), { shell: r.shells[0], near: r.near });
     check(`${tier}: all shells are one mesh`, r.meshes === 1, r.meshes);
   }

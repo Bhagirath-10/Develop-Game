@@ -3,6 +3,7 @@
 // it: only the colour of his own copies of the materials changes, and the vertex colours of his far body.
 //   dyeRig(rig, dye, skin)     dye: { Dhoti: [r, g, b], Choli: ... } linear rgb by material name; skin: a factor
 //   vary(g, n, id)             the dyes of the next person in this body: the ones fewest around him wear
+import { lookAt } from '../render/pictures.js';
 import * as THREE from 'three';
 import { averageColour } from '../people.js';
 
@@ -35,9 +36,9 @@ export function underPicture(m, c) {
 // the picture of a cloth without its dyes: its weave and its folds in grey, the stripes and the border only a shade (cloth of bark is of one colour)
 const _grey = new WeakMap();
 function undyed(t) {
-  if (!t || !t.image) return t; let o = _grey.get(t); if (o) return o; o = t;
+  const seen = lookAt(t); if (!seen) return t; let o = _grey.get(t); if (o) return o; o = t;
   try {
-    const S = Math.min(256, t.image.width || 256), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, S, S); const e = g.getImageData(0, 0, S, S), D = e.data; let sum = 0, n = 0;
+    const S = Math.min(256, seen.width || 256), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(seen, 0, 0, S, S); const e = g.getImageData(0, 0, S, S), D = e.data; let sum = 0, n = 0;
     const l = (i) => 0.3 * D[i] + 0.55 * D[i + 1] + 0.15 * D[i + 2]; for (let i = 0; i < D.length; i += 4) if (l(i) > 10) { sum += l(i); n++; } const mean = n ? sum / n : 128;
     for (let i = 0; i < D.length; i += 4) { const v = l(i) > 10 ? 190 + Math.max(-34, Math.min(34, (l(i) - mean) * 0.22)) : 190; D[i] = D[i + 1] = D[i + 2] = v; D[i + 3] = 255; }
     g.putImageData(e, 0, 0); o = new THREE.CanvasTexture(cv); for (const k of ['flipY', 'wrapS', 'wrapT', 'colorSpace', 'channel', 'anisotropy', 'minFilter', 'magFilter']) o[k] = t[k]; o.repeat.copy(t.repeat); o.offset.copy(t.offset);
@@ -68,11 +69,11 @@ export function dyeRig(rig, dye, skin = 1) {
     g.setIndex(s.index); g.boundingBox = s.boundingBox; g.boundingSphere = s.boundingSphere; g.userData = s.userData;
     const from = s.attributes.color, col = new Float32Array(from.array); let any = false;
     for (const r of runs) {
-      const c = dye && dye[r.mat], f = SKIN.test(r.mat) ? skin : 1; if (!c && f === 1) continue; any = true;
-      for (let v = r.v0; v < r.v1; v++) for (let k = 0; k < 3; k++) col[v * 3 + k] = c ? c[k] : col[v * 3 + k] * f;
+      const c = dye && dye[r.mat], f = SKIN.test(r.mat) || (r.head && !r.sight) ? skin : 1; if (!c && f === 1) continue; any = true;
+      for (let v = r.v0; v < r.v1; v++) for (let k = 0; k < 3; k++) col[v * 3 + k] = c && r.head ? (c[k] / Math.max(0.004, r.c[k])) * r.head[k] : c ? c[k] : col[v * 3 + k] * f;          // (r.head: these corners have their colours from the head's picture, render/face_picture.js)
     }
     // (a cloth of one colour: its corners without a place in the picture of the patterns, people.js farPicture; black and crimson stripes came back as he was drawn simply)
-    const u = s.attributes.uv; if (dye && dye.plain && u) { const q = u.clone(); for (const r of runs) if (dye[r.mat]) for (let v = r.v0; v < r.v1; v++) q.setXY(v, 0, 0); g.setAttribute('uv', q); any = true; }
+    const u = s.attributes.uv; if (dye && dye.plain && u) { const q = u.clone(); for (const r of runs) if (dye[r.mat] && !r.head) for (let v = r.v0; v < r.v1; v++) q.setXY(v, 0, 0); g.setAttribute('uv', q); any = true; }
     if (any) { g.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.geometry = g; }
   }
   return rig;

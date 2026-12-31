@@ -1,0 +1,84 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "f3",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch10_the_second_summons/angry_road",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_PHONE": "1"
+   }
+  },
+  {
+   "name": "a6",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "b3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_jackal_in_the_fire_house:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "WAY": "a",
+    "DRAWS": "1",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "s2",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch10_the_doorkeeper,ch10_the_jackal_in_the_fire_house,ch10_the_second_summons"
+   }
+  },
+  {
+   "name": "d1",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "1",
+    "SCENES": "ch10_the_doorkeeper:the_door*the_brothers*the_usher*the_barred*the_question:loc_dice_board_sabha:c_question"
+   }
+  },
+  {
+   "name": "g1",
+   "file": "test_acts_chain.mjs",
+   "env": {
+    "PART": "night"
+   }
+  },
+  {
+   "name": "t4",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch10_the_jackal_in_the_fire_house",
+    "THUMB_NAME": "jackal1",
+    "THUMB_FROM": "save_the_fire:loc_agnihotra_house",
+    "THUMB_TO": "the_queen_mother"
+   }
+  },
+  {
+   "name": "t5",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch10_the_jackal_in_the_fire_house",
+    "THUMB_NAME": "jackal2",
+    "THUMB_FROM": "the_queen_mother:loc_gandhari_quarters"
+   }
+  }
+ ]
+}

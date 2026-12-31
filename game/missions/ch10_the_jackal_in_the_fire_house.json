@@ -2,187 +2,166 @@
   "schema_version": "1.0",
   "id": "ch10_the_jackal_in_the_fire_house",
   "kind": "story",
-  "title": {"key": "m.ch10_the_jackal_in_the_fire_house.title", "en": "The Jackal in the Fire-House", "hi": "अग्निहोत्र-गृह में सियार"},
+  "title": { "key": "m.ch10_the_jackal_in_the_fire_house.title", "en": "The Jackal in the Fire-House", "hi": "अग्निहोत्र-गृह में सियार" },
   "summary": {
     "key": "m.ch10_the_jackal_in_the_fire_house.summary",
-    "en": "Behind the gallery screen Vasanti has seen everything. Then, at midday, a jackal cries in the king's fire-house, and the donkeys and the birds answer it. Run to the fire-house and see the omen, get through the guarded corridors to Queen Gandhari, be her eyes on the way to the hall, and stand by as the blind king, at last afraid, offers Draupadi a boon. Then bring the queen a fresh wrap before she walks out of the palace.",
-    "hi": "दीर्घा के परदे के पीछे वसंती ने सब देखा है। फिर, भरी दोपहर में, राजा के अग्निहोत्र-गृह में एक सियार रोता है, और गधे और पक्षी उसका उत्तर देते हैं। अग्निहोत्र-गृह तक दौड़ो और अपशकुन देखो, पहरे वाले गलियारों से होकर रानी गांधारी तक पहुँचो, सभा के रास्ते में उनकी आँखें बनो, और पास खड़ी रहो जब अंधे राजा, आख़िरकार डरकर, द्रौपदी को वर देते हैं। फिर महल से निकलने से पहले रानी के लिए नया वस्त्र ले आओ।"
+    "en": "The same night. Behind the women's screen Vasanti has heard everything. Then a jackal cries in the king's fire-house, and the donkeys answer it. Run through a palace that shuts its doors, feed the old fire breath by breath, get past the prince's men to Queen Gandhari, and be her eyes in the hall. At first light the blind king, at last afraid, offers Draupadi a boon.",
+    "hi": "वही रात। स्त्रियों के परदे के पीछे वसंती ने सब सुना है। तभी राजा के अग्निहोत्र-गृह में एक सियार रोता है, और गधे उसका उत्तर देते हैं। द्वार बंद करते महल से दौड़ो, पुरानी अग्नि को साँस-साँस जिलाओ, राजकुमार के आदमियों से बचकर रानी गांधारी तक पहुँचो, और सभा में उनकी आँखें बनो। पहली किरण पर अंधे राजा, आख़िरकार डरकर, द्रौपदी को वर देते हैं।"
+  },
+  "big": {
+    "id": "night_of_the_dice",
+    "act": 2,
+    "of": 3,
+    "next": "ch10_the_second_summons",
+    "title": { "key": "m.big.night.title", "en": "The Night of the Dice", "hi": "पासों की रात" },
+    "who": { "key": "m.big.night.who2", "en": "You are Vasanti now. Behind the women's screen, the same night.", "hi": "अब आप वसंती हैं। स्त्रियों के परदे के पीछे, वही रात।" }
   },
   "chapter": 10,
   "kingdom": "kuru",
   "tags": ["dice", "omen", "gandhari", "draupadi", "stealth", "escort", "no_switch", "hastinapura", "vasanti"],
-  "giver": {"npc": "npc_o_sharada", "location": "loc_sabha_women_gallery", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
-  "availability": {"requires": [{"type": "flag", "flag": "ch10_the_doorkeeper.done", "equals": true}], "repeatable": false, "max_kings_men": 0},
-  "trigger": {"type": "mission_passed", "mission": "ch10_the_doorkeeper", "ask_to_start": false},
-  "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": [], "keep_loadout_after": false},
-  "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
-  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
-  "fail_tips": {
-    "fire_died": {
-      "key": "m.ch10_the_jackal_in_the_fire_house.tip.fire_died",
-      "en": "The store room is next door. Run.",
-      "hi": "भंडार पास में है। दौड़ो।"
-    }
-  },
-  "replay": { "allowed": true},
+
+  "giver": { "npc": "npc_o_sharada", "location": "loc_sabha_women_gallery", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
+
+  "availability": { "requires": [ { "type": "flag", "flag": "ch10_the_doorkeeper.done", "equals": true } ], "repeatable": false, "max_kings_men": 0 },
+
+  "trigger": { "type": "mission_passed", "mission": "ch10_the_doorkeeper", "ask_to_start": false },
+
+  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": [], "keep_loadout_after": false },
+
+  "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": { "fire_died": { "key": "m.ch10_the_jackal_in_the_fire_house.tip.fire_died", "en": "The store room is next door. Run.", "hi": "भंडार पास में है। दौड़ो।" } },
+  "replay": { "allowed": true },
+
   "start_stage": "the_howl",
+
   "stages": [
     {
       "id": "the_howl",
       "checkpoint": true,
       "on_enter": [
-        {"do": "set_time", "hour": 12},
-        {"do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "head_attendant", "location": "loc_sabha_women_gallery"},
-        {"do": "spawn_npc", "id": "kuru_ladies", "npc": "npc_s_queen_attendants", "model": "noble_lady", "location": "loc_sabha_women_gallery"},
-        {"do": "play_cutscene", "conversation": "c_howl"}
+        { "do": "set_time", "hour": 3 },
+        { "do": "set_music", "value": "tension" },
+        { "do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "head_attendant", "location": "loc_sabha_women_gallery" },
+        { "do": "spawn_npc", "id": "kuru_ladies", "npc": "npc_s_queen_attendants", "model": "noble_lady", "location": "loc_sabha_women_gallery" },
+        { "do": "play_cutscene", "conversation": "c_howl" }
       ],
-      "objectives": [
-        {
-          "id": "watch_howl",
-          "type": "watch_cutscene",
-          "hud": {"key": "m.ch10_the_jackal_in_the_fire_house.o.watch_howl", "en": "A cry at midday.", "hi": "भरी दोपहर में एक चीख़।"},
-          "show_blip": false,
-          "params": {"conversation": "c_howl"}
-        }
-      ],
+      "objectives": [ { "id": "watch_howl", "type": "watch_cutscene", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.watch_howl", "en": "A cry in the night.", "hi": "रात में एक चीख़।" }, "show_blip": false, "params": { "conversation": "c_howl" } } ],
       "next": "the_fire_house"
     },
     {
       "id": "the_fire_house",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "jackal", "npc": "npc_jackal", "model": "jackal", "location": "loc_agnihotra_house"},
-        {"do": "spawn_npc", "id": "donkeys", "npc": "npc_donkey", "model": "donkey", "location": "loc_royal_stables"},
-        {"do": "spawn_npc", "id": "crows", "npc": "npc_crow", "model": "crow_flock", "location": "loc_agnihotra_house"},
-        {"do": "spawn_npc", "id": "fire_priest", "npc": "npc_x_fire_priest", "model": "a_priest", "location": "loc_agnihotra_house"}
+        { "do": "spawn_npc", "id": "jackal", "npc": "npc_jackal", "model": "jackal", "location": "loc_agnihotra_house" },
+        { "do": "spawn_npc", "id": "donkeys", "npc": "npc_donkey", "model": "donkey", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "crows", "npc": "npc_crow", "model": "crow_flock", "location": "loc_agnihotra_house" },
+        { "do": "spawn_npc", "id": "fire_priest", "npc": "npc_x_fire_priest", "model": "a_priest", "location": "loc_agnihotra_house" },
+        { "do": "play_dialogue", "conversation": "c_doors" },
+        { "do": "spawn_prop", "id": "obj_kings_fire", "model": "fire_altar", "location": "loc_fire_house_altar" }
       ],
       "objectives": [
         {
           "id": "run_fire_house",
           "type": "go_to",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.run_fire_house",
-            "en": "Run to the king's fire-house.",
-            "hi": "राजा के अग्निहोत्र-गृह तक दौड़ो।"
-          },
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.run_fire_house", "en": "Run to the king's fire-house. The doors are closing.", "hi": "राजा के अग्निहोत्र-गृह तक दौड़ो। द्वार बंद हो रहे हैं।" },
           "location": "loc_agnihotra_house",
-          "radius_m": 6
+          "radius_m": 6,
+          "params": { "shuts": 3 }
         },
-        {
-          "id": "watch_omen",
-          "type": "watch_cutscene",
-          "hud": {"key": "m.ch10_the_jackal_in_the_fire_house.o.watch_omen", "en": "The omen.", "hi": "अपशकुन।"},
-          "show_blip": false,
-          "params": {"conversation": "c_omen"}
-        }
+        { "id": "watch_omen", "type": "watch_cutscene", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.watch_omen", "en": "The omen.", "hi": "अपशकुन।" }, "show_blip": false, "params": { "conversation": "c_omen" } }
       ],
-      "on_exit": [{"do": "play_cutscene", "conversation": "c_omen"}],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_omen" } ],
       "next": "save_the_fire"
     },
     {
       "id": "save_the_fire",
       "checkpoint": true,
-      "on_enter": [{ "do": "start_timer", "timer": "fire", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fire" }, { "do": "start_timer", "timer": "fire_fast", "seconds": 45 }],
+      "on_enter": [ { "do": "set_music", "value": "tension" }, { "do": "start_timer", "timer": "fire", "seconds": 90 }, { "do": "play_dialogue", "conversation": "c_fire" }, { "do": "spawn_prop", "id": "obj_kings_fire", "model": "fire_altar", "location": "loc_fire_house_altar" } ],
       "objectives": [
         {
           "id": "bring_kusha",
           "type": "collect",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.bring_kusha",
-            "en": "Bring dry grass for the fire (3).",
-            "hi": "आग के लिए सूखी कुशा लाओ (3)।"
-          },
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.bring_kusha", "en": "Bring dry grass for the fire (3).", "hi": "आग के लिए सूखी कुशा लाओ (3)।" },
           "target": "obj_dry_kusha",
           "location": "loc_palace_store",
           "count": 3,
-          "params": { "carry_to": "loc_agnihotra_house" }
+          "params": { "carry_to": "loc_agnihotra_house", "marked": true }
+        },
+        {
+          "id": "feed_fire",
+          "type": "wait",
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.feed_fire", "en": "Blow on the embers, breath by breath.", "hi": "अंगारों को फूँको, साँस-साँस।" },
+          "location": "loc_agnihotra_house",
+          "radius_m": 8,
+          "time_limit_s": 16,
+          "params": { "after": "bring_kusha", "hands": "steady", "hands_need": 3, "hands_fail_flag": "ch10.fire_sank", "hands_misses": 3 }
         }
       ],
       "fail": [
         {
           "id": "fire_died",
-          "when": {
-            "type": "all",
-            "of": [{ "type": "timer_expired", "timer": "fire" }, { "type": "not", "of": [{ "type": "objective_done", "objective": "bring_kusha" }] }]
-          },
-          "reason": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.f.fire_died",
-            "en": "The king's fire went out. A worse omen.",
-            "hi": "राजा की अग्नि बुझ गई। और बुरा शकुन।"
-          }
+          "when": { "type": "all", "of": [ { "type": "timer_expired", "timer": "fire" }, { "type": "not", "of": [ { "type": "objective_done", "objective": "bring_kusha" } ] } ] },
+          "reason": { "key": "m.ch10_the_jackal_in_the_fire_house.f.fire_died", "en": "The king's fire went out. A worse omen.", "hi": "राजा की अग्नि बुझ गई। और बुरा शकुन।" }
         }
       ],
-      "on_exit": [{ "do": "stop_timer", "timer": "fire_fast" }],
       "next": "the_corridors"
     },
     {
       "id": "the_corridors",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_time", "hour": 3.8 },
         { "do": "spawn_npc", "id": "corridor_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_palace_corridor_women" },
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_palace_corridor_women" },
         { "do": "set_npc_task", "id": "corridor_guards", "task": "stand_guard" },
         { "do": "start_timer", "timer": "corridor_fast", "seconds": 90 },
+        { "do": "spawn_prop", "id": "obj_tray", "model": "pot_rice", "location": "loc_servants_stair" },
         {
           "do": "show_hint",
-          "text": {
-            "key": "hint.ch10_the_jackal_in_the_fire_house.corridor",
-            "en": "The prince's men have been told to keep the women's quarters quiet. Use the bathing court and the servants' stair.",
-            "hi": "राजकुमार के आदमियों को स्त्रियों का महल शांत रखने को कहा गया है। स्नान-आँगन और सेवकों की सीढ़ी से जाओ।"
-          }
+          "text": { "key": "hint.ch10_the_jackal_in_the_fire_house.corridor", "en": "Throw a stone and slip past. Or take the queen's tray from the servants' stair: a maid with a tray is not stopped.", "hi": "पत्थर फेंककर निकल जाओ। या सेवकों की सीढ़ी से रानी का थाल लो: थाल लिए दासी को कोई नहीं रोकता।" }
         }
       ],
       "objectives": [
         {
           "id": "to_gandhari",
           "type": "reach_unseen",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.to_gandhari",
-            "en": "Get to Queen Gandhari's rooms past the prince's men.",
-            "hi": "राजकुमार के आदमियों से बचकर रानी गांधारी के कक्षों तक पहुँचो।"
-          },
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.to_gandhari", "en": "Slip past the prince's men to Queen Gandhari.", "hi": "राजकुमार के आदमियों से छिपकर रानी गांधारी तक पहुँचो।" },
           "location": "loc_gandhari_quarters",
           "radius_m": 4,
-          "params": {
-            "watchers": ["corridor_guards", "kanaka"],
-            "cover": ["curtain", "water_jars", "laundry"],
-            "detect_meter_s": 1.5,
-            "seen_flag": "ch10.vasanti_stopped",
-            "routes": ["loc_bathing_court", "loc_servants_stair"]
-          }
+          "params": { "watchers": ["corridor_guards", "kanaka"], "cover": ["curtain", "water_jars", "laundry"], "detect_meter_s": 1.5, "seen_flag": "ch10.vasanti_stopped", "routes": ["loc_bathing_court", "loc_servants_stair"], "way": "a", "lure": true }
+        },
+        {
+          "id": "with_tray",
+          "type": "collect",
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.with_tray", "en": "Carry the queen's tray past them.", "hi": "रानी का थाल लेकर उनके सामने से जाओ।" },
+          "target": "obj_tray",
+          "location": "loc_servants_stair",
+          "count": 1,
+          "params": { "way": "b", "carry_to": "loc_gandhari_quarters", "tray": { "past": "kanaka", "talk": "c_tray" } }
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "corridor_fast"}],
-      "next": "the_queen_mother"
+      "on_exit": [ { "do": "stop_timer", "timer": "corridor_fast" } ],
+      "next": "the_queen_mother",
+      "complete_when": "any"
     },
     {
       "id": "the_queen_mother",
       "checkpoint": true,
-      "on_enter": [
-        {"do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_blindfold", "location": "loc_gandhari_quarters"},
-        {"do": "play_cutscene", "conversation": "c_gandhari"}
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 4.4 }, { "do": "set_music", "value": "silence", "seconds": 30 }, { "do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_blindfold", "location": "loc_gandhari_quarters" }, { "do": "play_cutscene", "conversation": "c_gandhari" } ],
       "objectives": [
-        {
-          "id": "watch_gandhari",
-          "type": "watch_cutscene",
-          "hud": {"key": "m.ch10_the_jackal_in_the_fire_house.o.watch_gandhari", "en": "Queen Gandhari.", "hi": "रानी गांधारी।"},
-          "show_blip": false,
-          "params": {"conversation": "c_gandhari"}
-        },
+        { "id": "watch_gandhari", "type": "watch_cutscene", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.watch_gandhari", "en": "Queen Gandhari.", "hi": "रानी गांधारी।" }, "show_blip": false, "params": { "conversation": "c_gandhari" } },
         {
           "id": "lead_gandhari",
           "type": "escort",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.lead_gandhari",
-            "en": "Lead Queen Gandhari to the hall, slowly.",
-            "hi": "रानी गांधारी को धीरे सभा ले चलो।"
-          },
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.lead_gandhari", "en": "Lead Queen Gandhari to the hall, slowly.", "hi": "रानी गांधारी को धीरे सभा ले चलो।" },
           "target": "npc_gandhari",
           "location": "loc_sabha_hall",
           "radius_m": 8,
-          "params": {"arm_in_arm": true, "call_steps": true, "stumble_counter": "stumbles", "pace": "slow", "joins": ["npc_vidura"]}
-        }
+          "params": { "arm_in_arm": true, "call_steps": true, "stumble_counter": "stumbles", "pace": "slow", "joins": ["npc_vidura"] }
+        },
+        { "id": "her_eyes", "type": "choose", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.her_eyes", "en": "You are her eyes. What do you say?", "hi": "तुम उनकी आँखें हो। क्या कहोगी?" }, "params": { "conversation": "c_eyes", "after": "lead_gandhari" } }
       ],
       "next": "the_boons"
     },
@@ -190,118 +169,72 @@
       "id": "the_boons",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_sabha_hall"},
-        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall"},
-        {"do": "play_cutscene", "conversation": "c_boons"}
+        { "do": "set_time", "hour": 5 },
+        { "do": "set_music", "value": "calm" },
+        { "do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_blindfold", "location": "loc_sabha_women_gallery" },
+        { "do": "play_dialogue", "conversation": "c_boons_told", "if": { "type": "flag", "flag": "ch10.gandhari_told", "equals": true } },
+        { "do": "play_cutscene", "conversation": "c_boons" }
       ],
-      "objectives": [
-        {
-          "id": "watch_boons",
-          "type": "watch_cutscene",
-          "hud": {"key": "m.ch10_the_jackal_in_the_fire_house.o.watch_boons", "en": "The king speaks.", "hi": "राजा बोलते हैं।"},
-          "show_blip": false,
-          "params": {"conversation": "c_boons"}
-        }
-      ],
+      "objectives": [ { "id": "watch_boons", "type": "watch_cutscene", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.watch_boons", "en": "The king speaks.", "hi": "राजा बोलते हैं।" }, "show_blip": false, "params": { "conversation": "c_boons" } } ],
       "next": "fresh_wrap"
     },
     {
       "id": "fresh_wrap",
       "checkpoint": true,
-      "on_enter": [{"do": "set_time", "hour": 14}, {"do": "start_timer", "timer": "pandavas_leave", "seconds": 240}],
+      "on_enter": [ { "do": "set_time", "hour": 6.4 }, { "do": "start_timer", "timer": "pandavas_leave", "seconds": 240 } ],
       "objectives": [
         {
           "id": "fetch_wrap",
           "type": "collect",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.fetch_wrap",
-            "en": "Fetch a cloth for the queen.",
-            "hi": "रानी के लिए वस्त्र लाओ।"
-          },
+          "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.fetch_wrap", "en": "Fetch a warm shawl for the queen.", "hi": "रानी के लिए गरम शाल लाओ।" },
           "target": "item_cl_wrap_silk_f",
           "count": 1,
           "location": "loc_guest_women_quarters",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": { "cut_to_m": 110, "marked": true }
         },
-        {
-          "id": "give_wrap",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.o.give_wrap",
-            "en": "Bring it to her at the palace gate.",
-            "hi": "इसे राजद्वार पर उन्हें दो।"
-          },
-          "target": "item_cl_wrap_silk_f",
-          "location": "loc_hastinapura_palace_gate",
-          "radius_m": 5
-        }
+        { "id": "give_wrap", "type": "deliver", "hud": { "key": "m.ch10_the_jackal_in_the_fire_house.o.give_wrap", "en": "Bring it to her at the palace gate.", "hi": "इसे राजद्वार पर उन्हें दो।" }, "target": "item_cl_wrap_silk_f", "location": "loc_hastinapura_palace_gate", "radius_m": 5 }
       ],
-      "fail": [
-        {
-          "id": "gone",
-          "when": {"type": "timer_expired", "timer": "pandavas_leave"},
-          "reason": {"key": "m.ch10_the_jackal_in_the_fire_house.f.gone", "en": "The Pandavas had already left the palace.", "hi": "पांडव महल से जा चुके थे।"}
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "pandavas_leave"}, {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}, {"do": "play_cutscene", "conversation": "c_farewell"}],
+      "fail": [ { "id": "gone", "when": { "type": "timer_expired", "timer": "pandavas_leave" }, "reason": { "key": "m.ch10_the_jackal_in_the_fire_house.f.gone", "en": "The Pandavas had already left the palace.", "hi": "पांडव महल से जा चुके थे।" } } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "pandavas_leave" }, { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate" }, { "do": "play_cutscene", "conversation": "c_farewell" } ],
       "next": "pass"
     }
   ],
+
   "global_fail": [
     {
       "id": "violence",
       "when": {
         "type": "any",
         "of": [
-          {"type": "npc_hurt_by_player", "npc": "npc_gandhari"},
-          {"type": "npc_hurt_by_player", "npc": "npc_dhritarashtra"},
-          {"type": "npc_hurt_by_player", "npc": "npc_vidura"},
-          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_sharada"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"},
-          {"type": "npc_hurt_by_player", "npc": "npc_s_palace_guard"},
-          {"type": "npc_hurt_by_player", "npc": "npc_x_fire_priest"}
+          { "type": "npc_hurt_by_player", "npc": "npc_gandhari" },
+          { "type": "npc_hurt_by_player", "npc": "npc_dhritarashtra" },
+          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
+          { "type": "npc_hurt_by_player", "npc": "npc_draupadi" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_sharada" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kanaka" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_palace_guard" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_fire_priest" }
         ]
       },
-      "reason": {
-        "key": "m.ch10_the_jackal_in_the_fire_house.f.violence",
-        "en": "A sairandhri who strikes is thrown out of the palace.",
-        "hi": "जो सैरंध्री हाथ उठाए, उसे महल से निकाल दिया जाता है।"
-      }
+      "reason": { "key": "m.ch10_the_jackal_in_the_fire_house.f.violence", "en": "A sairandhri who strikes is thrown out of the palace.", "hi": "जो सैरंध्री हाथ उठाए, उसे महल से निकाल दिया जाता है।" }
     },
-    {
-      "id": "died",
-      "when": {"type": "player_dead"},
-      "reason": {"key": "m.ch10_the_jackal_in_the_fire_house.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
-    }
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch10_the_jackal_in_the_fire_house.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
+
   "dialogue": [
     {
       "id": "c_howl",
       "kind": "cutscene",
       "lines": [
-        {
-          "speaker": "npc_o_sharada",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_howl.1",
-            "en": "Did you hear that? At midday. That came from the king's fire-house.",
-            "hi": "तुमने सुना? भरी दोपहर में। वह राजा के अग्निहोत्र-गृह से आया।"
-          }
-        },
-        {
-          "speaker": "npc_s_queen_attendants",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_howl.2",
-            "en": "And the asses in the stables. Listen to them. And the birds.",
-            "hi": "और अस्तबल के गधे। उन्हें सुनो। और पक्षी।"
-          }
-        },
+        { "speaker": "npc_o_sharada", "mood": "afraid", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_howl.1", "en": "Vasanti! Did you hear that? That came from the king's fire-house.", "hi": "वसंती! तुमने सुना? वह राजा के अग्निहोत्र-गृह से आया।" } },
+        { "speaker": "npc_s_queen_attendants", "mood": "afraid", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_howl.2", "en": "And the asses in the stables. Listen to them. And the birds.", "hi": "और अस्तबल के गधे। उन्हें सुनो। और पक्षी।" } },
         {
           "speaker": "p_vasanti",
           "mood": "neutral",
@@ -335,24 +268,8 @@
             "hi": "एक सियार, राजा के अपने अग्निहोत्र-गृह में, नित्य आहुति की वेदी पर! मैं बीस वर्ष से यह अग्नि रख रहा हूँ।"
           }
         },
-        {
-          "speaker": "p_vasanti",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_omen.2",
-            "en": "Do not touch it, priest. Let it go. Tell me only, what does it mean?",
-            "hi": "इसे मत छुओ, पुरोहित। इसे जाने दो। मुझे बस इतना बताओ, इसका अर्थ क्या है?"
-          }
-        },
-        {
-          "speaker": "npc_x_fire_priest",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_omen.3",
-            "en": "It means what the elders in that hall should have said an hour ago.",
-            "hi": "इसका अर्थ वही है जो उस सभा के बड़ों को एक घंटा पहले कहना चाहिए था।"
-          }
-        }
+        { "speaker": "p_vasanti", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_omen.2", "en": "Do not touch it, priest. Let it go. Tell me only, what does it mean?", "hi": "इसे मत छुओ, पुरोहित। इसे जाने दो। मुझे बस इतना बताओ, इसका अर्थ क्या है?" } },
+        { "speaker": "npc_x_fire_priest", "mood": "sad", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_omen.3", "en": "It means what the elders in that hall should have said an hour ago.", "hi": "इसका अर्थ वही है जो उस सभा के बड़ों को एक घंटा पहले कहना चाहिए था।" } }
       ]
     },
     {
@@ -362,11 +279,7 @@
         {
           "speaker": "npc_gandhari",
           "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_gandhari.1",
-            "en": "Who comes running into my rooms? I know your step. You are Vidura's sairandhri.",
-            "hi": "कौन मेरे कक्षों में दौड़ता आता है? मैं तुम्हारी आहट पहचानती हूँ। तुम विदुर की सैरंध्री हो।"
-          }
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_gandhari.1", "en": "Who comes running into my rooms? I know your step. You are Vidura's sairandhri.", "hi": "कौन मेरे कक्षों में दौड़ता आता है? मैं तुम्हारी आहट पहचानती हूँ। तुम विदुर की सैरंध्री हो।" }
         },
         {
           "speaker": "p_vasanti",
@@ -380,11 +293,7 @@
         {
           "speaker": "npc_gandhari",
           "mood": "sad",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_gandhari.3",
-            "en": "I heard the jackal. I hear everything in this house. I have heard my son for many years.",
-            "hi": "मैंने सियार सुना। मैं इस घर में सब कुछ सुनती हूँ। मैं बरसों से अपने पुत्र को सुन रही हूँ।"
-          }
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_gandhari.3", "en": "I heard the jackal. I hear everything in this house. I have heard my son for many years.", "hi": "मैंने सियार सुना। मैं इस घर में सब कुछ सुनती हूँ। मैं बरसों से अपने पुत्र को सुन रही हूँ।" }
         },
         {
           "speaker": "npc_gandhari",
@@ -413,11 +322,7 @@
         {
           "speaker": "npc_gandhari",
           "mood": "stern",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.2",
-            "en": "My lord. This is our son's doing, and it is the end of our house if it goes on.",
-            "hi": "स्वामी। यह हमारे पुत्र का किया है, और अगर यह चलता रहा तो यह हमारे कुल का अंत है।"
-          }
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.2", "en": "My lord. This is our son's doing, and it is the end of our house if it goes on.", "hi": "स्वामी। यह हमारे पुत्र का किया है, और अगर यह चलता रहा तो यह हमारे कुल का अंत है।" }
         },
         {
           "speaker": "npc_dhritarashtra",
@@ -428,38 +333,10 @@
             "hi": "दुर्योधन, मूर्ख, तुमने कुरुओं की सभा में पांडवों की पत्नी का अपमान किया है। द्रौपदी, पुत्रवधू, मुझसे वर माँगो। कुछ भी।"
           }
         },
-        {
-          "speaker": "npc_draupadi",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.4",
-            "en": "Then let Yudhishthira be free, so that my son is never called the son of a slave.",
-            "hi": "तो युधिष्ठिर स्वतंत्र हों, ताकि मेरे पुत्र को कभी दास का पुत्र न कहा जाए।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "calm",
-          "text": {"key": "d.ch10_the_jackal_in_the_fire_house.c_boons.5", "en": "Granted. Ask a second.", "hi": "दिया। दूसरा माँगो।"}
-        },
-        {
-          "speaker": "npc_draupadi",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.6",
-            "en": "Let Bhima, Arjuna, Nakula and Sahadeva be free, with their bows and their chariots.",
-            "hi": "भीम, अर्जुन, नकुल और सहदेव स्वतंत्र हों, अपने धनुषों और रथों के साथ।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.7",
-            "en": "Granted. Ask a third, child. You deserve more than two.",
-            "hi": "दिया। तीसरा माँगो, बेटी। तुम दो से अधिक की अधिकारी हो।"
-          }
-        },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.4", "en": "Then let Yudhishthira be free, so that my son is never called the son of a slave.", "hi": "तो युधिष्ठिर स्वतंत्र हों, ताकि मेरे पुत्र को कभी दास का पुत्र न कहा जाए।" } },
+        { "speaker": "npc_dhritarashtra", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.5", "en": "Granted. Ask a second.", "hi": "दिया। दूसरा माँगो।" } },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.6", "en": "Let Bhima, Arjuna, Nakula and Sahadeva be free, with their bows and their chariots.", "hi": "भीम, अर्जुन, नकुल और सहदेव स्वतंत्र हों, अपने धनुषों और रथों के साथ।" } },
+        { "speaker": "npc_dhritarashtra", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.7", "en": "Granted. Ask a third, child. You deserve more than two.", "hi": "दिया। तीसरा माँगो, बेटी। तुम दो से अधिक की अधिकारी हो।" } },
         {
           "speaker": "npc_draupadi",
           "mood": "proud",
@@ -478,35 +355,15 @@
             "hi": "हमने किसी स्त्री के ऐसे कर्म के बारे में कभी नहीं सुना। पांडु के पुत्र डूब रहे थे, और पांचाल की राजकुमारी उनकी नाव बन गई।"
           }
         },
-        {
-          "speaker": "npc_gandhari",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.10",
-            "en": "Child, you are trembling. Take me back the way we came. Slowly.",
-            "hi": "बेटी, तुम काँप रही हो। मुझे उसी रास्ते से वापस ले चलो। धीरे-धीरे।"
-          }
-        }
+        { "speaker": "npc_gandhari", "mood": "sad", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons.10", "en": "Child, you are trembling. Take me back the way we came. Slowly.", "hi": "बेटी, तुम काँप रही हो। मुझे उसी रास्ते से वापस ले चलो। धीरे-धीरे।" } }
       ]
     },
     {
       "id": "c_farewell",
       "kind": "cutscene",
       "lines": [
-        {
-          "speaker": "npc_draupadi",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.1",
-            "en": "You are the one who brought me water last night. And now this. Thank you.",
-            "hi": "तुम वही हो जो कल रात मेरे लिए जल लाई थीं। और अब यह। धन्यवाद।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "sad",
-          "text": {"key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.2", "en": "I could not do anything, queen.", "hi": "मैं कुछ नहीं कर सकी, रानी।"}
-        },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.1", "en": "You are the one who brought me water last night. And now this. Thank you.", "hi": "तुम वही हो जो कल रात मेरे लिए जल लाई थीं। और अब यह। धन्यवाद।" }, "shot": "close" },
+        { "speaker": "p_vasanti", "mood": "sad", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.2", "en": "I could not do anything, queen.", "hi": "मैं कुछ नहीं कर सकी, रानी।" } },
         {
           "speaker": "npc_draupadi",
           "mood": "stern",
@@ -514,17 +371,10 @@
             "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.3",
             "en": "You ran for Gandhari while men of fifty years sat and stared at the floor. Do not tell me you did nothing.",
             "hi": "तुम गांधारी के लिए दौड़ीं जब पचास बरस के पुरुष बैठे फ़र्श ताकते रहे। मुझसे मत कहो कि तुमने कुछ नहीं किया।"
-          }
+          },
+          "shot": "close"
         },
-        {
-          "speaker": "npc_draupadi",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.4",
-            "en": "Tell Vidura that I remember who spoke today, and who did not.",
-            "hi": "विदुर से कहना कि मुझे याद है कि आज कौन बोला, और कौन नहीं।"
-          }
-        }
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_farewell.4", "en": "Tell Vidura that I remember who spoke last night, and who did not.", "hi": "विदुर से कहना कि मुझे याद है कल रात कौन बोला, और कौन नहीं।" }, "shot": "close" }
       ]
     },
     {
@@ -532,59 +382,89 @@
       "kind": "scripted",
       "interrupt": "drop",
       "lines": [
+        { "speaker": "npc_x_fire_priest", "mood": "afraid", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_fire.1", "en": "Sixty years! It has not gone out in sixty years!", "hi": "साठ साल! साठ साल में यह कभी नहीं बुझी!" } },
+        { "speaker": "npc_x_fire_priest", "mood": "afraid", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_fire.2", "en": "The fire must not die! Kusha, from the store room!", "hi": "अग्नि बुझनी नहीं चाहिए! भंडार से कुशा!" } }
+      ]
+    },
+    {
+      "id": "c_doors",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 90,
+      "lines": [ { "speaker": "npc_s_palace_guard", "mood": "urgent", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_doors.1", "en": "Shut the doors! All of them! Nobody walks in this palace tonight!", "hi": "द्वार बंद करो! सब के सब! आज रात इस महल में कोई नहीं चलेगा!" } } ]
+    },
+    {
+      "id": "c_tray",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 20,
+      "lines": [
+        { "speaker": "npc_o_kanaka", "mood": "stern", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_tray.1", "en": "You there. What is that?", "hi": "ऐ, तुम। यह क्या है?" } },
+        { "speaker": "p_vasanti", "mood": "calm", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_tray.2", "en": "The queen's rice, sir. It is getting cold.", "hi": "रानी का भात, श्रीमान। ठंडा हो रहा है।" } },
+        { "speaker": "npc_o_kanaka", "mood": "neutral", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_tray.3", "en": "Then walk, girl. Do not stand here.", "hi": "तो चलो, लड़की। यहाँ मत खड़ी रहो।" } }
+      ]
+    },
+    {
+      "id": "c_eyes",
+      "kind": "choice",
+      "lines": [ { "speaker": "npc_gandhari", "mood": "stern", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes.1", "en": "Child. I hear a hall that does not breathe. What do you see?", "hi": "बेटी। मुझे एक सभा सुनाई देती है जो साँस नहीं ले रही। तुम क्या देखती हो?" } } ],
+      "choices": [
         {
-          "speaker": "npc_x_fire_priest",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch10_the_jackal_in_the_fire_house.c_fire.1",
-            "en": "The fire must not die! Kusha, from the store room!",
-            "hi": "अग्नि बुझनी नहीं चाहिए! भंडार से कुशा!"
-          }
+          "id": "floor",
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes.floor", "en": "I see every great man of this land. They look at the floor.", "hi": "मैं इस देश के हर बड़े पुरुष को देखती हूँ। वे फ़र्श की ओर देख रहे हैं।" },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch10.gandhari_told", "value": true }, { "do": "set_flag", "flag": "ch10.told_quiet", "value": false } ],
+          "then": "c_eyes_floor"
+        },
+        {
+          "id": "stands",
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes.stands", "en": "I see Draupadi. She stands. They all sit.", "hi": "मैं द्रौपदी को देखती हूँ। वे खड़ी हैं। बाक़ी सब बैठे हैं।" },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "pandava", "amount": 1 }, { "do": "set_flag", "flag": "ch10.gandhari_told", "value": true }, { "do": "set_flag", "flag": "ch10.told_quiet", "value": false } ],
+          "then": "c_eyes_stands"
+        },
+        {
+          "id": "quiet",
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes.quiet", "en": "It is only quiet, queen. They are tired.", "hi": "बस शांति है, रानी। वे थके हैं।" },
+          "effects": [ { "do": "set_flag", "flag": "ch10.gandhari_told", "value": false }, { "do": "set_flag", "flag": "ch10.told_quiet", "value": true } ],
+          "then": "c_eyes_quiet"
+        }
+      ]
+    },
+    { "id": "c_eyes_floor", "kind": "scripted", "lines": [ { "speaker": "npc_gandhari", "mood": "stern", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes_floor.1", "en": "Then take me in.", "hi": "तो मुझे भीतर ले चलो।" } } ] },
+    { "id": "c_eyes_stands", "kind": "scripted", "lines": [ { "speaker": "npc_gandhari", "mood": "stern", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes_stands.1", "en": "Then I will stand too. Take me in.", "hi": "तो मैं भी खड़ी रहूँगी। मुझे भीतर ले चलो।" } } ] },
+    {
+      "id": "c_eyes_quiet",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_gandhari", "mood": "sad", "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_eyes_quiet.1", "en": "You are kind, child. This house fell by such kindness. Take me in.", "hi": "तुम दयालु हो, बेटी। यह कुल ऐसी ही दया से गिरा। मुझे भीतर ले चलो।" } } ]
+    },
+    {
+      "id": "c_boons_told",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": { "key": "d.ch10_the_jackal_in_the_fire_house.c_boons_told.1", "en": "Grandsire. Teachers. My eyes are bound. I am told that yours look at the floor.", "hi": "पितामह। आचार्यो। मेरी आँखें बँधी हैं। मुझे बताया गया है कि आपकी आँखें फ़र्श पर हैं।" }
         }
       ]
     }
   ],
+
   "medals": [
-    {
-      "id": "swift",
-      "text": {
-        "key": "m.ch10_the_jackal_in_the_fire_house.medal.swift",
-        "en": "Reach Queen Gandhari within 90 seconds.",
-        "hi": "90 सेकंड के भीतर रानी गांधारी तक पहुँचो।"
-      },
-      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "corridor_fast"}]}
-    },
+    { "id": "swift", "text": { "key": "m.ch10_the_jackal_in_the_fire_house.medal.swift", "en": "Reach Queen Gandhari within 90 seconds.", "hi": "90 सेकंड के भीतर रानी गांधारी तक पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "corridor_fast" } ] } },
     {
       "id": "steady",
-      "text": {
-        "key": "m.ch10_the_jackal_in_the_fire_house.medal.steady",
-        "en": "Lead the queen to the hall without a single stumble.",
-        "hi": "रानी को बिना एक भी ठोकर के सभा तक ले चलो।"
-      },
-      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "stumbles", "value": 1}]}
+      "text": { "key": "m.ch10_the_jackal_in_the_fire_house.medal.steady", "en": "Lead the queen to the hall without a single stumble.", "hi": "रानी को बिना एक भी ठोकर के सभा तक ले चलो।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "stumbles", "value": 1 } ] }
     },
-    {
-      "id": "quick_kusha",
-      "text": {
-        "key": "m.ch10_the_jackal_in_the_fire_house.medal.quick_kusha",
-        "en": "Feed the fire in under forty-five breaths.",
-        "hi": "पैंतालीस साँसों में अग्नि को कुशा दो।"
-      },
-      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "fire_fast" }] }
-    }
+    { "id": "quick_kusha", "text": { "key": "m.ch10_the_jackal_in_the_fire_house.medal.fire_kept", "en": "Never let the king's fire sink.", "hi": "राजा की अग्नि को कभी मंद न होने दो।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch10.fire_sank", "equals": true } ] } }
   ],
-  "rewards": {"nishka": 6, "xp": 340, "dharma": 4, "skill_xp": {"gudha": 35, "bala": 15, "vak": 15}, "standing": {"kuru": 1, "pandava": 1}},
-  "outcomes": [
-    {
-      "id": "done",
-      "actions": [
-        {"do": "set_flag", "flag": "ch10_the_jackal_in_the_fire_house.done", "value": true},
-        {"do": "set_flag", "flag": "npc.gandhari.knows_vasanti", "value": true},
-        {"do": "set_flag", "flag": "npc.draupadi.trusts_vasanti", "value": true}
-      ]
-    }
-  ],
-  "cleanup": {"despawn_mission_entities": true, "keep": []},
+
+  "rewards": { "nishka": 6, "xp": 340, "dharma": 4, "skill_xp": { "gudha": 35, "bala": 15, "vak": 15 }, "standing": { "kuru": 1, "pandava": 1 } },
+
+  "outcomes": [ { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch10_the_jackal_in_the_fire_house.done", "value": true }, { "do": "set_flag", "flag": "npc.gandhari.knows_vasanti", "value": true }, { "do": "set_flag", "flag": "npc.draupadi.trusts_vasanti", "value": true } ] } ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
   "sources": [
     {
       "kind": "fact",
@@ -594,9 +474,6 @@
       "kind": "design",
       "note": "Vasanti, Sharada, the fire priest, the run to the fire-house, the corridors, leading Gandhari and the fresh wrap are our own design. In the epic Gandhari and Vidura go to the king; Vasanti only walks beside the queen. The jackal is shown as a real animal and is never harmed. New places: loc_agnihotra_house (the king's fire-house in poi raja_nivesana, Hastinapura), loc_palace_corridor_women, loc_bathing_court and loc_servants_stair (inside the women's quarters of poi raja_nivesana). Reused: loc_sabha_women_gallery, loc_gandhari_quarters, loc_guest_women_quarters, loc_sabha_hall, loc_hastinapura_palace_gate, loc_royal_stables. Extra: npc_x_fire_priest (a_priest)."
     },
-    {
-      "kind": "design",
-      "note": "Wave 8: keeping the agnihotra fire alive after the jackal is our invention; the omens of the jackal, donkeys and birds are the epic's (Sabha Parva)."
-    }
+    { "kind": "design", "note": "Wave 8: keeping the agnihotra fire alive after the jackal is our invention; the omens of the jackal, donkeys and birds are the epic's (Sabha Parva)." }
   ]
 }
