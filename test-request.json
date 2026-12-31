@@ -1,0 +1,46 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "light",
+   "file": "test_face_light.mjs",
+   "env": {
+    "FACE_PARTS": "talks"
+   }
+  },
+  {
+   "name": "draws",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "memory",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2",
+    "ONLY": "budget"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "frames2",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "crowd",
+   "file": "test_crowd.mjs",
+   "env": {
+    "CROWD_ONLY": "perf"
+   }
+  }
+ ]
+}

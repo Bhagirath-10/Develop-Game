@@ -4,12 +4,12 @@
   "kind": "story",
   "title": { "key": "m.ch01_school_of_arms.title", "en": "The School of Arms", "hi": "शस्त्र-विद्यालय" },
   "summary": {
-    "key": "m.ch01_school_of_arms.summary",
-    "en": "Carry the bows, hide a target, earn a horse."
+    "key": "m.ch01_school_of_arms.summary2",
+    "en": "Win your first fist fight. Carry the bows. Earn a horse.", "hi": "पहली मुक्केबाज़ी जीतिए। धनुष ढोइए। घोड़ा पाइए।"
   },
   "chapter": 1,
   "kingdom": "kuru",
-  "tags": ["tutorial", "bow", "stealth_intro", "hastinapura"],
+  "tags": ["tutorial", "fists", "bow", "stealth_intro", "hastinapura"],
 
   "giver": {
     "npc": "npc_o_armoury_master",
@@ -42,7 +42,6 @@
     "left_school": { "key": "m.ch01_school_of_arms.tip.left_school", "en": "Stay inside the school.", "hi": "विद्यालय के भीतर रहें।" },
     "died": { "key": "m.ch01_school_of_arms.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
     "dropped_bows": { "key": "m.ch01_school_of_arms.tip.dropped_bows", "en": "Walk with the bows. Do not drop them.", "hi": "धनुष लेकर चलें। गिराएँ नहीं।" },
-    "seen": { "key": "m.ch01_school_of_arms.tip.seen", "en": "Wait until the princes look away.", "hi": "राजकुमारों के मुड़ने तक रुकें।" },
     "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" },
     "killed_bully": { "key": "m.ch01_school_of_arms.tip.killed_bully", "en": "Use fists. Let them get up.", "hi": "मुक्के चलाएँ। उन्हें उठने दें।" }
   },
@@ -63,25 +62,68 @@
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_range" },
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_range" },
         { "do": "set_npc_task", "id": "princes", "task": "train_archery" },
-        { "do": "play_cutscene", "conversation": "c_intro" }
+        { "do": "spawn_npc", "id": "bully", "npc": "npc_x_kaurava_bully", "model": "townsman_rough", "location": "loc_school_bundle" },
+        { "do": "spawn_npc", "id": "bully_two", "npc": "npc_x_krita_boy", "model": "townsman_rough", "location": "loc_school_bundle" },
+        { "do": "spawn_prop", "id": "obj_my_bundle", "model": "cloth_bundle", "location": "loc_school_bundle" },
+        { "do": "play_cutscene", "conversation": "c_bundle" }
       ],
       "objectives": [
-        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_intro", "en": "Listen to the armoury master" }, "target": "c_intro", "show_blip": false }
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.bundle", "en": "They have your bundle", "hi": "आपकी गठरी उनके पास है" }, "target": "c_bundle", "show_blip": false }
       ],
-      "next": "carry_bows"
+      "next": "the_shove"
+    },
+    {
+      "id": "the_shove",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "bully", "npc": "npc_x_kaurava_bully", "model": "townsman_rough", "location": "loc_school_range", "if": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true } },
+        { "do": "set_npc_task", "id": "gossip", "task": "fight_player", "if": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true } },
+        { "do": "set_npc_task", "id": "bully", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "bully_two", "task": "fight_player", "if": { "type": "not", "of": [ { "type": "flag", "flag": "ch01.refused_gossip", "equals": true } ] } },
+        { "do": "set_music", "value": "combat" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch01.shove", "en": "Fists only. Block, then strike.", "hi": "केवल मुक्के। पहले रोकें, फिर मारें।" }
+        },
+        { "do": "start_timer", "timer": "shove_fast", "seconds": 40 }
+      ],
+      "objectives": [
+        {
+          "id": "beat_bullies",
+          "type": "defeat",
+          "hud": { "key": "m.ch01.o.shove", "en": "Knock both bullies down (2)", "hi": "दोनों गुंडों को गिराइए (2)" },
+          "target": "obj_bully",
+          "count": 2,
+          "params": { "group": ["bully", "bully_two", "gossip"], "non_lethal": true, "fists": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_bully",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_kaurava_retainer" }, { "type": "npc_dead", "npc": "npc_x_kaurava_bully" }, { "type": "npc_dead", "npc": "npc_x_krita_boy" } ] },
+          "reason": { "key": "m.ch01.f.killed_bully", "en": "You killed a man in the school.", "hi": "आपने विद्यालय में किसी को मार डाला।" }
+        }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "shove_fast" },
+        { "do": "set_music", "value": "auto", "sting": "victory" },
+        { "do": "despawn", "id": "obj_my_bundle" },
+        { "do": "play_dialogue", "conversation": "c_shove_after" }
+      ],
+      "next": [ { "if": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true }, "goto": "pass" }, { "goto": "carry_bows" } ]
     },
     {
       "id": "carry_bows",
       "on_enter": [
         { "do": "give_item", "item": "item_bow_bundle" },
-        { "do": "show_hint", "text": { "key": "hint.carry", "en": "Walk while carrying" } },
+        { "do": "play_dialogue", "conversation": "c_order" },
         { "do": "play_dialogue", "conversation": "c_walk_talk" }
       ],
       "objectives": [
         {
           "id": "deliver_bows", "type": "deliver",
           "hud": { "key": "m.ch01.o.deliver_bows", "en": "Carry the bows to the practice field" },
-          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 30 }
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7, "params": { "cut_to_m": 22 }
         }
       ],
       "fail": [
@@ -91,55 +133,13 @@
           "reason": { "key": "m.ch01.f.dropped", "en": "You lost the bows." }
         }
       ],
-      "on_exit": [ { "do": "take_item", "item": "item_bow_bundle" } ],
-      "next": "set_target"
-    },
-    {
-      "id": "set_target",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "give_item", "item": "item_wooden_bird" },
-        { "do": "play_dialogue", "conversation": "c_secret_order" },
-        { "do": "set_npc_task", "id": "princes", "task": "train_archery" }
-      ],
-      "objectives": [
-        {
-          "id": "place_bird", "type": "reach_unseen",
-          "hud": { "key": "m.ch01.o.place_bird", "en": "Hang the bird on the tree, unseen" },
-          "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
-          "params": { "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5 }
-        }
-      ],
-      "fail": [
-        {
-          "id": "seen",
-          "when": { "type": "flag", "flag": "ch01.seen_placing", "equals": true },
-          "reason": { "key": "m.ch01.f.seen", "en": "The princes saw you." }
-        }
-      ],
-      "on_exit": [
-        { "do": "take_item", "item": "item_wooden_bird" },
-        { "do": "spawn_prop", "id": "bird_target", "model": "wooden_bird", "location": "loc_school_tree_target" }
-      ],
-      "next": "the_test"
-    },
-    {
-      "id": "the_test",
-      "on_enter": [
-        { "do": "perform", "id": "princes", "act": "aim_bow", "target": "loc_school_tree_target" },
-        { "do": "play_cutscene", "conversation": "c_the_test" }
-      ],
-      "objectives": [
-        { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
-      ],
+      "on_exit": [ { "do": "take_item", "item": "item_bow_bundle" }, { "do": "despawn", "id": "bully" }, { "do": "despawn", "id": "bully_two" } ],
       "next": "practice"
     },
     {
       "id": "practice",
       "checkpoint": true,
       "on_enter": [
-        { "do": "perform", "id": "princes", "act": "shoot_bow", "seconds": 1 },
-        { "do": "perform", "id": "drona", "act": "embrace", "target": "arjuna", "seconds": 4 },
         { "do": "give_item", "item": "item_practice_bow" },
         { "do": "give_item", "item": "item_reed_arrows_5" },
         { "do": "play_dialogue", "conversation": "c_kripa_lesson" }
@@ -165,60 +165,75 @@
           "reason": { "key": "m.ch01.f.arrows", "en": "Out of arrows." }
         }
       ],
-      "next": "report"
+      "next": [ { "if": { "type": "any", "of": [ { "type": "objective_done", "objective": "place_bird" }, { "type": "objective_done", "objective": "leave_bird" } ] }, "goto": "report" }, { "goto": "set_target" } ]
+    },
+    {
+      "id": "set_target",
+      "checkpoint": true,
+      "complete_when": "any",
+      "on_enter": [
+        { "do": "give_item", "item": "item_wooden_bird" },
+        { "do": "play_dialogue", "conversation": "c_secret_order" },
+        { "do": "set_npc_task", "id": "princes", "task": "train_archery" },
+        { "do": "set_music", "value": "tension" },
+        { "do": "show_hint", "text": { "key": "hint.ch01.bird", "en": "They shoot: walk on. One turns? Crouch, stand still.", "hi": "वे बाण चलाएँ, तो चलते रहें। कोई मुड़े, तो झुककर रुक जाएँ।" } }
+      ],
+      "objectives": [
+        {
+          "id": "place_bird", "type": "reach_unseen",
+          "hud": { "key": "m.ch01.o.place_bird", "en": "Hang the bird on the tree, unseen" },
+          "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
+          "params": { "way": "a", "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5, "seen_flag": "ch01.seen_placing" }
+        },
+        {
+          "id": "leave_bird", "type": "talk_to",
+          "hud": { "key": "m.ch01.o.leave_bird", "en": "Or give the bird to Kripa", "hi": "या पक्षी कृप को दे दीजिए" },
+          "target": "npc_kripa", "location": "loc_school_range", "radius_m": 3,
+          "params": { "way": "b" }
+        }
+      ],
+      "on_exit": [
+        { "do": "take_item", "item": "item_wooden_bird" },
+        { "do": "spawn_prop", "id": "bird_target", "model": "wooden_bird", "location": "loc_school_tree_target" },
+        { "do": "play_dialogue", "conversation": "c_kripa_hangs", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "place_bird" } ] } }
+      ],
+      "next": "the_test"
+    },
+    {
+      "id": "the_test",
+      "on_enter": [
+        { "do": "set_music", "value": "calm" },
+        { "do": "perform", "id": "princes", "act": "aim_bow", "target": "loc_school_tree_target" },
+        { "do": "play_dialogue", "conversation": "c_test_call" }
+      ],
+      "objectives": [
+        {
+          "id": "stand_by", "type": "go_to",
+          "hud": { "key": "m.ch01.o.stand_by", "en": "Run back and stand behind the princes", "hi": "दौड़कर लौटिए, राजकुमारों के पीछे खड़े होइए" },
+          "location": "loc_school_range", "radius_m": 9
+        },
+        { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
+      ],
+      "on_exit": [
+        { "do": "perform", "id": "princes", "act": "shoot_bow", "seconds": 1 },
+        { "do": "perform", "id": "drona", "act": "embrace", "target": "arjuna", "seconds": 4 },
+        { "do": "give_item", "item": "item_reed_arrows_5", "if": { "type": "all", "of": [ { "type": "objective_done", "objective": "place_bird" }, { "type": "has_item", "item": "item_practice_bow" }, { "type": "not", "of": [ { "type": "flag", "flag": "ch01.seen_placing", "equals": true } ] } ] } },
+        { "do": "play_dialogue", "conversation": "c_kripa_gift", "if": { "type": "all", "of": [ { "type": "objective_done", "objective": "place_bird" }, { "type": "has_item", "item": "item_practice_bow" }, { "type": "not", "of": [ { "type": "flag", "flag": "ch01.seen_placing", "equals": true } ] } ] } }
+      ],
+      "next": [ { "if": { "type": "not", "of": [ { "type": "has_item", "item": "item_practice_bow" } ] }, "goto": "practice" }, { "goto": "report" } ]
     },
     {
       "id": "report",
       "on_enter": [
-        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_range" },
-        { "do": "set_blip", "id": "npc_o_armoury_master" }
+        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_range" }
       ],
       "objectives": [
-        {
-          "id": "talk_master", "type": "talk_to",
-          "hud": { "key": "m.ch01.o.report", "en": "Talk to the armoury master" },
-          "target": "npc_o_armoury_master", "location": "loc_school_range", "radius_m": 3
-        },
         {
           "id": "answer_retainer", "type": "choose",
           "hud": { "key": "m.ch01.o.retainer", "en": "Answer the servant" },
           "target": "c_retainer"
         }
       ],
-      "next": [ { "if": { "type": "flag", "flag": "ch01.refused_gossip", "equals": true }, "goto": "the_shove" }, { "goto": "pass" } ]
-    },
-    {
-      "id": "the_shove",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "bully", "npc": "npc_x_kaurava_bully", "model": "townsman_rough", "location": "loc_school_range" },
-        { "do": "set_npc_task", "id": "gossip", "task": "fight_player" },
-        { "do": "set_npc_task", "id": "bully", "task": "fight_player" },
-        { "do": "play_dialogue", "conversation": "c_shove" },
-        {
-          "do": "show_hint",
-          "text": { "key": "hint.ch01.shove", "en": "Fists only. Block, then strike.", "hi": "केवल मुक्के। पहले रोकें, फिर मारें।" }
-        },
-        { "do": "start_timer", "timer": "shove_fast", "seconds": 40 }
-      ],
-      "objectives": [
-        {
-          "id": "beat_bullies",
-          "type": "defeat",
-          "hud": { "key": "m.ch01.o.shove", "en": "Knock both bullies down (2)", "hi": "दोनों गुंडों को गिराइए (2)" },
-          "target": "obj_gossip",
-          "count": 2,
-          "params": { "group": ["gossip", "bully"], "non_lethal": true, "fists": true }
-        }
-      ],
-      "fail": [
-        {
-          "id": "killed_bully",
-          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_kaurava_retainer" }, { "type": "npc_dead", "npc": "npc_x_kaurava_bully" } ] },
-          "reason": { "key": "m.ch01.f.killed_bully", "en": "You killed a man in the school.", "hi": "आपने विद्यालय में किसी को मार डाला।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "shove_fast" }, { "do": "play_dialogue", "conversation": "c_shove_after" } ],
       "next": "pass"
     }
   ],
@@ -255,8 +270,18 @@
 
   "dialogue": [
     {
-      "id": "c_intro",
+      "id": "c_bundle",
       "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_kaurava_bully", "anim": "laugh", "mood": "amused", "text": { "key": "d.ch01.bundle.1", "en": "New boy! What did your mother pack? Rags?", "hi": "ओ नए लड़के! माँ ने क्या बाँधा है? चिथड़े?" } },
+        { "speaker": "hero", "mood": "angry", "text": { "key": "d.ch01.bundle.2", "en": "That is her bread. Give it back.", "hi": "उसमें माँ की रोटी है। लौटा दो।" } },
+        { "speaker": "npc_x_krita_boy", "anim": "beckon", "mood": "angry", "text": { "key": "d.ch01.bundle.3", "en": "We are Krita's boys. Come and take it.", "hi": "हम कृत के लड़के हैं। आकर ले लो।" } }
+      ]
+    },
+    {
+      "id": "c_order",
+      "kind": "scripted",
+      "interrupt": "next_line",
       "lines": [
         { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. Take the bows to the range." } },
         { "speaker": "hero", "mood": "calm", "text": { "key": "d.ch01.intro.3", "en": "Yes, master." } },
@@ -269,7 +294,6 @@
       "interrupt": "restart_line",
       "max_distance_m": 12,
       "lines": [
-        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "Drona came here poor. Now Bhishma himself pays him." } },
         { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall quiet one is Arjuna. Drona loves him most." } },
         { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he wants food, feed him." } }
       ]
@@ -284,12 +308,25 @@
       ]
     },
     {
-      "id": "c_the_test",
-      "kind": "cutscene",
+      "id": "c_kripa_hangs",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.4", "en": "Give it here. I will hang it myself.", "hi": "लाओ, मैं ही टाँग देता हूँ।" } } ]
+    },
+    {
+      "id": "c_test_call",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 140,
       "lines": [
         { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
         { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
-        { "speaker": "npc_drona", "mood": "stern", "anim": "stop", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
+        { "speaker": "npc_drona", "mood": "stern", "anim": "stop", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } }
+      ]
+    },
+    {
+      "id": "c_the_test",
+      "kind": "cutscene",
+      "lines": [
         { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
@@ -304,12 +341,18 @@
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [
-        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "You kept the secret well. Five arrows are yours." } },
+        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.3", "en": "Good fists. Now try five arrows.", "hi": "मुक्के अच्छे हैं। अब पाँच बाण चलाओ।" } },
         { "speaker": "npc_kripa", "mood": "calm", "text": { "key": "d.ch01.kripa.2", "en": "Feet apart. Draw to the ear. Breathe out, let go." } }
       ]
     },
     {
+      "id": "c_kripa_gift",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "You kept the secret well. Five arrows are yours." } } ]
+    },
+    {
       "id": "c_retainer",
+      "show_speaker": true,
       "kind": "choice",
       "lines": [
         { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "What does Drona tell Arjuna? Tell me, and earn a nishka." } }
@@ -349,22 +392,6 @@
       "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. More gold for more stories." } } ]
     },
     {
-      "id": "c_shove",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_x_kaurava_retainer",
-          "mood": "angry",
-          "text": { "key": "d.ch01.shove.1", "en": "No word, no gold. Then learn some manners.", "hi": "न बात, न सोना। तो तमीज़ सीखो।" }
-        },
-        {
-          "speaker": "hero",
-          "mood": "calm",
-          "text": { "key": "d.ch01.shove.2", "en": "Not here. This is the teacher's ground.", "hi": "यहाँ नहीं। यह गुरु की भूमि है।" }
-        }
-      ]
-    },
-    {
       "id": "c_shove_after",
       "kind": "scripted",
       "lines": [
@@ -372,7 +399,8 @@
           "speaker": "npc_o_armoury_master",
           "mood": "proud",
           "text": { "key": "d.ch01.shove.3", "en": "Two of them, and you still stand. Good.", "hi": "दो थे, फिर भी तुम खड़े हो। अच्छा।" }
-        }
+        },
+        { "speaker": "npc_x_krita_boy", "mood": "angry", "text": { "key": "d.ch01.shove.4", "en": "Krita will hear of this!", "hi": "यह बात कृत तक जाएगी!" } }
       ]
     }
   ],
@@ -386,11 +414,11 @@
     {
       "id": "unseen",
       "text": { "key": "m.ch01.medal.unseen", "en": "Place the bird unseen" },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch01.half_seen", "equals": true } ] }
+      "check": { "type": "all", "of": [ { "type": "objective_done", "objective": "place_bird" }, { "type": "not", "of": [ { "type": "flag", "flag": "ch01.half_seen", "equals": true } ] } ] }
     },
     {
       "id": "quick_fists",
-      "text": { "key": "m.ch01.medal.fists", "en": "Refuse the gold, win in 40 seconds", "hi": "सोना ठुकराइए, 40 सेकंड में जीतिए" },
+      "text": { "key": "m.ch01.medal.fists2", "en": "Win the fist fight in 40 seconds", "hi": "मुक्केबाज़ी 40 सेकंड में जीतिए" },
       "check": {
         "type": "all",
         "of": [ { "type": "objective_done", "objective": "beat_bullies" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "shove_fast" } ] } ]
@@ -435,7 +463,7 @@
     { "kind": "fact", "note": "Popular retellings make it the bird's eye; the older text has the head. We follow the older text.", "url": "https://storymuseum.org.uk/1001-stories/arjun-and-the-birds-eye-test" },
     { "kind": "fact", "note": "Iron arrowheads are known at Hastinapura, Atranjikhera and Jakhera; iron is new and costly (docs/research/society.txt)." },
     { "kind": "guess", "note": "Practice arrows of reed without iron heads for a servant boy." },
-    { "kind": "design", "note": "The armoury master, the retainer, the gossip choice, all timings, pay and rewards are our own invention. The player is never one of the heroes." },
-    { "kind": "design", "note": "Free roam by minute 8 (docs/design/18-gta-research.md OB3, OB5): one walk with the master at the hero's side, no chores after the test; at the pass the master lends his old mare (flag ch01.horse_lent; preview/src/game/opening.js brings the horse) and the town opens." }
+    { "kind": "design", "note": "The armoury master, Krita's two boys and the bundle, the retainer, the gossip choice, all timings, pay and rewards are our own invention. The player is never one of the heroes." },
+    { "kind": "design", "note": "Free roam by minute 8 (docs/design/18-gta-research.md OB3, OB5): a fist fight first, one short walk with the master at the hero's side, no chores after the test; at the pass the master lends his old mare (flag ch01.horse_lent; preview/src/game/opening.js brings the horse) and the town opens." }
   ]
 }
