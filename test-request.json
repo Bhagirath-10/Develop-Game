@@ -1,0 +1,57 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "views6a",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_ONLY": "south_field,ghats,girivraja,raivataka,gorge,hunters,baka,gandhara",
+    "LANDV_HOURS": "7,12,18"
+   }
+  },
+  {
+   "name": "views6b",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "13.05,4.35,180/7.45,7.5,255/9.7,8.2,275/20.0,13.25,350/12.6,4.6,215",
+    "LANDV_HOURS": "12,18,23"
+   }
+  },
+  {
+   "name": "far0",
+   "file": "test_farworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "far2",
+   "file": "test_farworld.mjs",
+   "env": {
+    "FAR_STEP": "2"
+   }
+  },
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed0",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "0"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions4",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_karnas_charge,ch08_the_nishada_king,ch12_deed_herds_scout"
+   }
+  }
+ ]
+}
