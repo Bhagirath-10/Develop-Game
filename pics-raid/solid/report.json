@@ -1,0 +1,284 @@
+{
+ "started": "2026-12-31T13:57:19.333Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch12_the_cattle_raid": {
+    "status": "passed",
+    "stage": "report",
+    "sim_s": 116,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 270,
+     "riding": 871,
+     "passenger": 700,
+     "dark": 7,
+     "hidden": 592
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch12_the_northern_raid": {
+    "status": "passed",
+    "stage": "drive_home",
+    "sim_s": 140,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 573,
+     "riding": 823,
+     "passenger": 1051,
+     "dark": 2
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch04_deed_the_tunnel": {
+    "status": "passed",
+    "stage": "be_seen",
+    "sim_s": 439,
+    "total": 5,
+    "bodies": 3,
+    "measured": 2,
+    "by": {
+     "person/person": {
+      "count": 5,
+      "seconds": 15.7,
+      "worstCm": 19.9,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc42",
+       "b": "mission:npc46",
+       "cm": 19.9,
+       "s": 7.9,
+       "from": 279.5,
+       "mission": "ch04_deed_the_tunnel",
+       "stage": "the_beam",
+       "cine": false,
+       "where": {
+        "x_km": 7.7365,
+        "y_km": 9.1909,
+        "y": 4.98
+       },
+       "names": [
+        "npc_kunti",
+        "npc_sahadeva"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 4362,
+     "dark": 16,
+     "hidden": 3
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc42",
+      "b": "mission:npc46",
+      "cm": 19.9,
+      "s": 7.9,
+      "from": 279.5,
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "the_beam",
+      "cine": false,
+      "where": {
+       "x_km": 7.7365,
+       "y_km": 9.1909,
+       "y": 4.98
+      },
+      "names": [
+       "npc_kunti",
+       "npc_sahadeva"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc41",
+      "b": "mission:npc45",
+      "cm": 15.4,
+      "s": 0.1,
+      "from": 279.9,
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "the_beam",
+      "cine": false,
+      "where": {
+       "x_km": 7.7358,
+       "y_km": 9.1908,
+       "y": 4.98
+      },
+      "names": [
+       "npc_yudhishthira",
+       "npc_bhima"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc41",
+      "b": "mission:npc43",
+      "cm": 12.6,
+      "s": 1.3,
+      "from": 279,
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "the_beam",
+      "cine": false,
+      "where": {
+       "x_km": 7.7358,
+       "y_km": 9.1907,
+       "y": 4.98
+      },
+      "names": [
+       "npc_yudhishthira",
+       "npc_arjuna"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc41",
+      "b": "mission:npc43",
+      "cm": 12.6,
+      "s": 5.9,
+      "from": 280.9,
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "the_beam",
+      "cine": false,
+      "where": {
+       "x_km": 7.7358,
+       "y_km": 9.1907,
+       "y": 4.98
+      },
+      "names": [
+       "npc_yudhishthira",
+       "npc_arjuna"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc44",
+      "b": "mission:npc46",
+      "cm": 6.6,
+      "s": 0.5,
+      "from": 280.3,
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "the_beam",
+      "cine": false,
+      "where": {
+       "x_km": 7.7365,
+       "y_km": 9.191,
+       "y": 4.98
+      },
+      "names": [
+       "npc_nakula",
+       "npc_sahadeva"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 3
+ },
+ "checks": [
+  {
+   "name": "m_ch12_the_cattle_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch12_the_northern_raid: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch04_deed_the_tunnel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 3 was played to its end",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 3 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch04_deed_the_tunnel": [
+     [
+      "person/person",
+      [
+       "npc_kunti",
+       "npc_sahadeva"
+      ],
+      19.9,
+      7.9,
+      "the_beam"
+     ],
+     [
+      "person/person",
+      [
+       "npc_yudhishthira",
+       "npc_arjuna"
+      ],
+      12.6,
+      1.3,
+      "the_beam"
+     ],
+     [
+      "person/person",
+      [
+       "npc_yudhishthira",
+       "npc_arjuna"
+      ],
+      12.6,
+      5.9,
+      "the_beam"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 176,
+ "passes": 6,
+ "failed": true
+}
