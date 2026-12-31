@@ -1,0 +1,219 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-31T08:39:14.427Z",
+ "seconds": 214,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch07_prep_hill_paths",
+   "kind": "prep",
+   "chapter": 7,
+   "title": "The Captive Kings: Goat Paths by Night",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_prep_hill_paths_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage set_out"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_2_mid.jpg",
+     "note": "stage drum_fire: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_4_end.jpg",
+     "note": "passed: stage down_by_dawn - fighting npc_x_leopard (hp -2)"
+    }
+   ],
+   "load_s": 29,
+   "stage": "down_by_dawn",
+   "stages_reached": [
+    "set_out",
+    "cairns",
+    "drum_fire",
+    "leopard",
+    "down_by_dawn"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_leopard (hp -2)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_prep_hill_paths",
+    "passed": true,
+    "medals": [
+     "silent"
+    ],
+    "outcome": "plain",
+    "seconds": 39
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_chaityaka_goat_path": "not built (tile t_19_14): flat stand-in ground",
+     "loc_chaityaka_inner_slope": "not built (tile t_19_15): flat stand-in ground",
+     "loc_chaityaka_peak": "not built (tile t_19_15): flat stand-in ground"
+    },
+    "characters": {
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "x_leopard": "not in the roster: stand-in body shishupala"
+    },
+    "props": {
+     "cairn_spot_x5": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true",
+    "start: flag ch07.kings_plan = \"hills\""
+   ],
+   "sim_s": 43,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "autopilot: jump refused, : no way to 21.00,12.80 (20.9988,12.7997: shut in on the old ground)",
+    "[gap] places loc_chaityaka_goat_path: not built (tile t_19_14): flat stand-in ground",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.75 (19.8021,14.7519: shut in on the old ground)",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.76 (19.8013,14.7550: shut in on the old ground)",
+    "road of follow_nila cut: 12276 m, on to loc_chaityaka_goat_path from 150 m",
+    "[gap] props cairn_spot_x5: no model in the preview: a plain shape",
+    "[gap] places loc_chaityaka_inner_slope: not built (tile t_19_15): flat stand-in ground",
+    "[gap] places loc_chaityaka_peak: not built (tile t_19_15): flat stand-in ground",
+    "[gap] characters s_drummer: not built: stand-in body o_w_old_charioteer",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] characters x_leopard: not in the roster: stand-in body shishupala"
+   ],
+   "seconds": 122
+  },
+  {
+   "id": "ch08_the_nishada_king",
+   "kind": "story",
+   "chapter": 8,
+   "title": "The Nishada King",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch08_the_nishada_king_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage meet_sahadeva"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_2_mid.jpg",
+     "note": "stage loud_way: skipping c_plan"
+    },
+    {
+     "file": "shots/ch08_the_nishada_king_4_end.jpg",
+     "note": "passed: stage return_cart - report_sahadeva: talking to npc_sahadeva"
+    }
+   ],
+   "load_s": 25,
+   "stage": "return_cart",
+   "stages_reached": [
+    "meet_sahadeva",
+    "the_crossing",
+    "dusk_raid",
+    "the_ruts",
+    "the_hunters",
+    "loud_way",
+    "robber_chief",
+    "the_contest",
+    "return_cart"
+   ],
+   "objectives": [],
+   "why": "report_sahadeva: talking to npc_sahadeva",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch08_the_nishada_king",
+    "passed": true,
+    "medals": [
+     "on_the_line",
+     "true_tracker",
+     "five_gourds"
+    ],
+    "outcome": "forest_justice",
+    "seconds": 139
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_charmanvati_ford": "not built (tile t_11_00): flat stand-in ground",
+     "loc_ravine_ruts": "not built (tile t_11_00): flat stand-in ground",
+     "loc_gharial_bank": "not built (tile t_10_00): flat stand-in ground",
+     "loc_robber_fort": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire": "not built (tile t_13_01): flat stand-in ground",
+     "loc_robber_fort_pens": "not built (tile t_13_00): flat stand-in ground",
+     "loc_robber_chief": "not built (tile t_13_00): flat stand-in ground",
+     "loc_nishada_fire_side": "not built (tile t_13_01): flat stand-in ground"
+    },
+    "characters": {
+     "s_cart_driver": "not built: stand-in body ekachakra_brahmin",
+     "gharial": "not built: stand-in body o_matsya_chamberlain",
+     "a_bandit": "not built: stand-in body sahadeva",
+     "a_nishada": "not built: stand-in body o_dirghabahu",
+     "dog_hunting": "not built: stand-in body b_padati_old",
+     "x_robber_chief": "not in the roster: stand-in body b_gopa_old"
+    },
+    "props": {
+     "ox_cart_column_x6": "no model in the preview: a plain shape",
+     "ford_stake_line": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape",
+     "gourd_targets_x5": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_plan: loud",
+    "c_chief: forest_law"
+   ],
+   "prereqs": [
+    "start: flag ch08_the_western_march.done = true"
+   ],
+   "sim_s": 143,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_ravine_ruts: not built (tile t_11_00): flat stand-in ground",
+    "[gap] places loc_gharial_bank: not built (tile t_10_00): flat stand-in ground",
+    "[gap] characters gharial: not built: stand-in body o_matsya_chamberlain",
+    "[gap] props ford_stake_line: no model in the preview: a plain shape",
+    "road of lead_across cut: 121 m, on to loc_ravine_ruts from 150 m",
+    "[gap] characters a_bandit: not built: stand-in body sahadeva",
+    "[gap] places loc_robber_fort: not built (tile t_13_00): flat stand-in ground",
+    "minigame tracking: won (2 wins, 0 mistakes)",
+    "[gap] places loc_nishada_fire: not built (tile t_13_01): flat stand-in ground",
+    "[gap] characters a_nishada: not built: stand-in body o_dirghabahu",
+    "[gap] characters dog_hunting: not built: stand-in body b_padati_old",
+    "talked to npc14",
+    "[gap] places loc_robber_fort_pens: not built (tile t_13_00): flat stand-in ground",
+    "[gap] places loc_robber_chief: not built (tile t_13_00): flat stand-in ground",
+    "[gap] characters x_robber_chief: not in the roster: stand-in body b_gopa_old",
+    "talked to npc18",
+    "[gap] places loc_nishada_fire_side: not built (tile t_13_01): flat stand-in ground",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] props gourd_targets_x5: no model in the preview: a plain shape",
+    "arrow: straw piece_4",
+    "arrow: straw piece_5",
+    "arrow: straw piece_3",
+    "arrow: straw piece_4",
+    "arrow: straw piece_5",
+    "talked to npc23"
+   ],
+   "seconds": 91
+  }
+ ]
+}
