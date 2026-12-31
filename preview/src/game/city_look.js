@@ -21,6 +21,7 @@ import { folkBody, folkReady, cutCloths, tuck } from './city_cloth.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
 import { skinWith } from '../render/people_look.js';
+import { held, upright } from './sweep.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const nameOf = (o) => (o.userData && o.userData.name) || o.name || '';
@@ -353,11 +354,11 @@ export class Load {
     if (d.on === 'head') { if (seatAt(n.rig, _s)) n.obj.worldToLocal(_p.copy(_s)); else _p.y += 0.17; if (n.ward && n.ward.veil && n.ward.veil.parent) _p.y += 0.012; m.position.copy(_p); return; }
     if (d.on === 'shoulder') { _p.y += 0.055; _p.x += 0.035; m.position.copy(_p); return; }
     m.position.copy(_p); if (!d.orient) return;
-    const [u, f] = d.orient; _U.set(-u[0], u[1], u[2]).normalize(); _F.set(-f[0], f[1], f[2]); _F.addScaledVector(_U, -_F.dot(_U)).normalize().negate(); _x.crossVectors(_U, _F).normalize();
+    const [u, f] = n.broomK && d.act === 'sweep' ? upright(d.orient, n.broomK) : d.orient; _U.set(-u[0], u[1], u[2]).normalize(); _F.set(-f[0], f[1], f[2]); _F.addScaledVector(_U, -_F.dot(_U)).normalize().negate(); _x.crossVectors(_U, _F).normalize();
     _M.makeBasis(_x, _U, _F); m.quaternion.setFromRotationMatrix(_M);
   }
   flicker(t) { if (this.id === 'lamp' && this.mesh) { const k = 0.85 + 0.15 * Math.sin(t * 11) + 0.1 * Math.sin(t * 23.7); this.mesh.children[0].scale.set(1, k, 1); this.mesh.children[1].scale.setScalar(0.8 + 0.12 * k); } }
 }
 // the pose of an act of acting_acts.js at its time t
-export function actPose(rig, obj, act, t) { const d = ACTS[act]; if (d && d.pose) applyPose(rig, obj, d.pose.keys ? track(d.pose.keys, (t / d.pose.period) % 1) : d.pose); }
+export function actPose(rig, obj, act, t, up = 0) { const d = ACTS[act]; if (d && d.pose) applyPose(rig, obj, held(d.pose.keys ? track(d.pose.keys, (t / d.pose.period) % 1) : d.pose, up)); }
 void [_q, _pq, _oq, _a, _b, _R, _s];

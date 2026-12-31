@@ -1,0 +1,47 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "f-dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-free",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-night",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOUR": "21"
+   }
+  },
+  {
+   "name": "f-long",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-speed",
+   "file": "test_speed.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-seen",
+   "file": "test_town_seen.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-folk",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "f-roofs",
+   "file": "test_roofs.mjs",
+   "env": {}
+  }
+ ]
+}

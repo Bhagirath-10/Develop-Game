@@ -13,16 +13,17 @@ if (!Sys || !Tracker) { check('the rules of the marks are found', false); proces
 const KIND = { watch_cutscene: 'the scene comes to him', choose: 'the question comes to him', recite: 'he says it where he stands', minigame: 'he does it where he stands', wait: 'it happens where he stands', defend: 'he stands there', survive: 'they come to him', defeat: 'they come to him, a red dot each', hit_targets: 'he stands at the line and the targets are before him' };
 // and one by one
 const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'spot_by': 'counted while he drives past' };
+Sys.prototype.kampilya = { markOf: () => ({ key: 'cart 0', pos: new THREE.Vector3(3, 0, 0) }) };          // (the burning carts of Kampilya have their own marks: kampilya.js, test_kampilya.mjs)
 const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = [], lone = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
 for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`, /_\d+$/.test(a.id || '') && a.id.replace(/_\d+$/, '')]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
   for (const s of m.stages || []) for (const o of s.objectives || []) {
-    n++; { const w = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => true }, come: () => true, entities: () => [], entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: o.id, pos: V(3, 0) }] }; Sys.prototype.markOf.call(w, o, !!o.location); if (w.eyesOn) lone.push(`${m.id}/${o.id}`); }
+    n++; { const w = { kampilya: Sys.prototype.kampilya, g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => true }, come: () => true, entities: () => [], entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: o.id, pos: V(3, 0) }] }; Sys.prototype.markOf.call(w, o, !!o.location); if (w.eyesOn) lone.push(`${m.id}/${o.id}`); }
     if (!o.hud) continue; const p = o.params || {}, key = `${m.id}/${o.id}`;
     // (a goal of the kind drive or follow may keep its place in the params)
     if (o.location) { at.place++; continue; }
     if (['talk_to', 'deliver', 'reach_unseen', 'go_to'].includes(o.type) && (/^(npc_|loc_|obj_|p_)/.test(o.target || '') || o.type === 'talk_to' && put.has(o.target))) { at.person++; continue; }
-    const fake = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
+    const fake = { kampilya: Sys.prototype.kampilya, g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
     if (Sys.prototype.markOf.call(fake, o, false)) { at.thing++; continue; }
     const why = o.show_blip === false && o.type === 'collect' ? null : KIND[o.type] ? o.type : p.spot_by ? 'spot_by' : ONE[key] ? key : null;
     if (why) used.add(why); else none.push(`${key} (${o.type}): ${o.hud.en}`);
