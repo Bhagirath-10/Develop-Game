@@ -2,66 +2,46 @@
   "schema_version": "1.0",
   "id": "ch01_teacher_in_the_river",
   "kind": "story",
-  "title": { "key": "m.ch01_teacher_in_the_river.title", "en": "The Teacher in the River", "hi": "नदी में गुरु" },
-  "summary": {
-    "key": "m.ch01_teacher_in_the_river.summary",
-    "en": "Take Drona's things to the river at dawn. A crocodile attacks. Help.", "hi": "भोर में द्रोण का सामान नदी तक ले जाइए। मगरमच्छ हमला करता है। मदद कीजिए।"
+  "big": {
+    "id": "the_cut_rope",
+    "act": 1,
+    "of": 3,
+    "next": "ch01_raising_the_arena",
+    "title": { "en": "The Cut Rope", "hi": "कटी रस्सी" },
+    "hook": { "en": "A beast in the river. A roof on a rope. A man with fire.", "hi": "नदी में मगर। रस्सी पर टिकी छत। और आग वाला आदमी।" }
   },
+  "title": { "key": "m.ch01_teacher_in_the_river.title", "en": "The Teacher in the River", "hi": "नदी में गुरु" },
+  "summary": { "key": "m.ch01_teacher_in_the_river.summary", "en": "A crocodile hunts at the bathing steps. Pull two men out of the river.", "hi": "घाट पर मगरमच्छ है। दो आदमियों को नदी से निकालिए।" },
   "chapter": 1,
   "kingdom": "kuru",
-  "tags": ["river", "swim", "rescue", "drona", "arjuna", "hastinapura"],
-
-  "giver": {
-    "npc": "npc_o_armoury_master",
-    "office": "acharya",
-    "location": "loc_school_armoury",
-    "blip": { "icon": "story", "letter": "A", "color": "gold" }
-  },
-
-  "availability": {
-    "requires": [ { "type": "flag", "flag": "ch01_iron_for_the_smith.done", "equals": true } ],
-    "hours": { "from": 3, "to": 5 },
-    "repeatable": false,
-    "max_kings_men": 0
-  },
-
+  "tags": ["river", "swim", "rescue", "drona", "arjuna", "kshema", "hastinapura"],
+  "giver": { "npc": "npc_o_armoury_master", "office": "acharya", "location": "loc_school_armoury", "blip": { "icon": "story", "letter": "A", "color": "gold" } },
+  "availability": { "requires": [ { "type": "flag", "flag": "ch01_iron_for_the_smith.done", "equals": true } ], "hours": { "from": 3, "to": 5 }, "repeatable": false, "max_kings_men": 0 },
   "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
-
-  "player": {
-    "start_as": "p_sainik",
-    "outfit": "porter",
-    "loadout": [],
-    "keep_loadout_after": true
-  },
-
+  "player": { "start_as": "p_sainik", "outfit": "porter", "loadout": [], "keep_loadout_after": true },
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
-
   "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
   "fail_tips": {
     "died": { "key": "m.ch01_teacher_in_the_river.tip.died", "en": "Keep away from the crocodile.", "hi": "मगर से दूर रहें।" },
-    "wandered": { "key": "m.ch01_teacher_in_the_river.tip.wandered", "en": "Wait on the steps by his things.", "hi": "उनके सामान के पास सीढ़ियों पर रुकें।" },
     "bather_drowned": { "key": "m.ch01_teacher_in_the_river.tip.bather_drowned", "en": "Swim to him fast.", "hi": "जल्दी तैरकर उसके पास जाएँ।" },
-    "pot_lost": { "key": "m.ch01_teacher_in_the_river.tip.pot_lost", "en": "Chase the pot down the river.", "hi": "बहते घड़े के पीछे जाएँ।" },
-    "cloth_lost": { "key": "m.ch01_teacher_in_the_river.tip.cloth_lost", "en": "Sprint. Cut the corner to the ferry.", "hi": "तेज़ दौड़ें। घाट की ओर सीधा जाएँ।" },
-    "swept_drowned": { "key": "m.ch01_teacher_in_the_river.tip.swept_drowned", "en": "Swim straight to him. No stopping.", "hi": "सीधे उसके पास तैरें। रुकें नहीं।" }
+    "swept_drowned": { "key": "m.ch01_teacher_in_the_river.tip.swept_drowned", "en": "Swim straight to him. No stopping.", "hi": "सीधे उसके पास तैरें। रुकें नहीं।" },
+    "pot_lost": { "key": "m.ch01_teacher_in_the_river.tip.pot_lost", "en": "Chase the pot down the river.", "hi": "बहते घड़े के पीछे जाएँ।" }
   },
-
-  "replay": { "allowed": true},
+  "replay": { "allowed": true },
   "start_stage": "intro",
-
   "stages": [
     {
       "id": "intro",
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 4.5 },
+        { "do": "set_weather", "value": "mist_pre_dawn" },
+        { "do": "set_music", "value": "calm" },
         { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury" },
         { "do": "spawn_npc", "id": "kripi", "npc": "npc_kripi", "model": "village_woman", "location": "loc_school_kitchen" },
         { "do": "play_cutscene", "conversation": "c_intro" }
       ],
-      "objectives": [
-        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.intro", "en": "Listen to Kripi.", "hi": "कृपी की बात सुनो।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
-      ],
+      "objectives": [ { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.intro", "en": "Listen to Kripi.", "hi": "कृपी की बात सुनो।" }, "params": { "conversation": "c_intro" }, "show_blip": false } ],
       "on_exit": [ { "do": "give_item", "item": "item_bathing_things" }, { "do": "give_item", "item": "item_drona_kamandalu" } ],
       "next": "carry"
     },
@@ -69,6 +49,7 @@
       "id": "carry",
       "on_enter": [
         { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_hastina_steps" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_school_kitchen" },
         { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_school_kitchen" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_kitchen" },
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_kitchen" },
@@ -77,138 +58,82 @@
         { "do": "set_npc_task", "id": "duryodhana", "task": "follow_player" },
         { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
         { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_walk" }
       ],
       "objectives": [
         {
-          "id": "bring_things", "type": "deliver",
-          "hud": { "key": "m.ch01r.o.carry", "en": "Take the bathing things to the river", "hi": "स्नान का सामान नदी तक ले जाइए" },
-          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5, "params": { "cut_to_m": 150 }
+          "id": "bring_things",
+          "type": "deliver",
+          "hud": { "key": "m.ch01r.o.carry", "en": "Take Drona's things to the river", "hi": "द्रोण का सामान नदी तक ले जाइए" },
+          "target": "item_bathing_things",
+          "location": "loc_hastina_steps",
+          "radius_m": 5,
+          "params": { "cut_to_m": 95 }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_bathing_things" } ],
-      "next": "wait_bath"
-    },
-    {
-      "id": "wait_bath",
-      "on_enter": [
-        { "do": "spawn_npc", "id": "bathers", "npc": "npc_a_bather", "model": "townsman", "location": "loc_hastina_steps" },
-        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
-        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" },
-        { "do": "set_npc_task", "id": "duryodhana", "task": "idle" },
-        { "do": "set_npc_task", "id": "bhima", "task": "idle" },
-        { "do": "set_npc_task", "id": "arjuna", "task": "idle" },
-        { "do": "show_hint", "text": { "key": "hint.ch01r.wait", "en": "Wait on the steps. Eyes down.", "hi": "घाट पर रुकिए। आँखें नीची।" } }
-      ],
-      "objectives": [
-        {
-          "id": "hold_cloth", "type": "wait",
-          "hud": { "key": "m.ch01r.o.wait", "en": "Wait on the steps.", "hi": "सीढ़ियों पर प्रतीक्षा करो।" },
-          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 18
-        }
-      ],
-      "fail": [
-        {
-          "id": "wandered",
-          "when": { "type": "distance_greater", "location": "loc_hastina_steps", "meters": 30 },
-          "reason": { "key": "m.ch01r.f.wander", "en": "You left the teacher's things on the steps.", "hi": "तुम गुरु का सामान सीढ़ियों पर छोड़कर चले गए।" },
-          "warn_first": { "key": "m.ch01r.w.wander", "en": "Go back to the steps.", "hi": "सीढ़ियों पर लौटो।" },
-          "warn_seconds": 10
-        }
-      ],
-      "next": "cloth_thief"
-    },
-    {
-      "id": "cloth_thief",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "page", "npc": "npc_x_kaurava_page", "model": "townsman", "location": "loc_hastina_steps" },
-        { "do": "set_npc_task", "id": "page", "task": "flee" },
-        { "do": "play_dialogue", "conversation": "c_cloth" },
-        { "do": "show_hint", "text": { "key": "hint.ch01r.run", "en": "Run! Catch him before the ferry.", "hi": "दौड़िए! घाट से पहले पकड़िए।" } }
-      ],
-      "objectives": [
-        {
-          "id": "catch_page",
-          "type": "follow",
-          "hud": { "key": "m.ch01r.o.page", "en": "Catch the boy with the cloth", "hi": "कपड़ा ले भागे लड़के को पकड़िए" },
-          "target": "obj_page",
-          "location": "loc_hastina_ferry",
-          "radius_m": 8,
-          "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch01r.cloth_lost" }
-        }
-      ],
-      "fail": [
-        {
-          "id": "cloth_lost",
-          "when": { "type": "flag", "flag": "ch01r.cloth_lost", "equals": true },
-          "reason": { "key": "m.ch01r.f.cloth", "en": "The boy got away with the cloth.", "hi": "लड़का कपड़ा लेकर भाग गया।" }
-        }
-      ],
-      "on_exit": [ { "do": "set_npc_task", "id": "page", "task": "idle" } ],
       "next": "one_arrow"
     },
     {
       "id": "one_arrow",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "mugger", "model": "mugger", "location": "loc_hastina_steps" },
-        { "do": "play_dialogue", "conversation": "c_seized" },
-        { "do": "show_hint", "text": { "key": "hint.ch01r.arrow", "en": "One arrow only. Aim at the crocodile.", "hi": "एक ही बाण है। मगरमच्छ पर निशाना साधिए।" } }
+        { "do": "spawn_npc", "id": "bathers", "npc": "npc_a_bather", "model": "townsman", "location": "loc_rope_wade" },
+        { "do": "spawn_npc", "id": "swept", "npc": "npc_a_bather", "model": "townsman", "location": "loc_rope_sweep_1" },
+        { "do": "spawn_npc", "id": "third", "npc": "npc_x_swept_boatman", "model": "townsman", "location": "loc_rope_sweep_2" },
+        { "do": "set_flag", "flag": "ch01r.men_out", "value": true },
+        { "do": "spawn_prop", "id": "mugger", "model": "mugger", "location": "loc_rope_seized" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "idle" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "idle" },
+        { "do": "set_npc_task", "id": "bhima", "task": "idle" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "idle" },
+        { "do": "set_npc_task", "id": "kshema", "task": "idle" },
+        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "set_music", "value": "chase" },
+        { "do": "play_dialogue", "conversation": "c_scream" },
+        { "do": "look", "target": "mugger", "seconds": 2 },
+        { "do": "show_hint", "text": { "key": "hint.ch01r.arrow", "en": "Four arrows. Hit the beast twice.", "hi": "चार बाण हैं। मगर को दो बार मारिए।" } }
       ],
       "objectives": [
         {
-          "id": "shoot_croc", "type": "minigame", "minigame": "archery",
-          "hud": { "key": "m.ch01r.o.arrow", "en": "Shoot the crocodile", "hi": "मगरमच्छ पर बाण चलाइए" },
+          "id": "shoot_croc",
+          "type": "minigame",
+          "minigame": "archery",
+          "hud": { "key": "m.ch01r.o.arrow", "en": "Shoot the crocodile (2)", "hi": "मगरमच्छ पर बाण चलाइए (2)" },
           "target": "obj_mugger",
-          "params": { "arrows": 1, "start_at": "loc_hastina_steps", "start_near_m": 6, "shot_at": "mugger", "beside": ["drona"], "toward": "loc_hastina_current", "distance_m": 22, "win_flag": "ch01r.hit_croc", "lost_flag": "ch01r.missed_croc" }
+          "count": 2,
+          "params": { "arrows": 4, "start_at": "loc_hastina_steps", "start_near_m": 6, "shot_at": "mugger", "toward": "loc_rope_seized", "distance_m": 23, "count_misses_in": "arrows_wasted", "win_flag": "ch01r.hit_croc", "lost_flag": "ch01r.missed_croc" }
         },
-        {
-          "id": "too_late", "type": "wait", "show_blip": false,
-          "hud": { "key": "m.ch01r.o.quick", "en": "Quick! Go to the river!", "hi": "जल्दी! नदी तक पहुँचो!" },
-          "time_limit_s": 30
-        }
+        { "id": "too_late", "type": "wait", "show_blip": false, "hud": { "key": "m.ch01r.o.quick", "en": "Quick! Shoot!", "hi": "जल्दी! बाण चलाओ!" }, "time_limit_s": 45 }
       ],
       "complete_when": "any",
-      "next": "the_crocodile"
-    },
-    {
-      "id": "the_crocodile",
-      "on_enter": [
-        { "do": "play_cutscene", "conversation": "c_crocodile" }
-      ],
-      "objectives": [
-        { "id": "watch_croc", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.croc", "en": "The teacher is in the water.", "hi": "गुरु पानी में हैं।" }, "params": { "conversation": "c_crocodile" }, "show_blip": false }
-      ],
-      "on_exit": [ { "do": "despawn", "id": "mugger" }, { "do": "take_item", "item": "item_drona_kamandalu" } ],
+      "on_exit": [ { "do": "set_npc_task", "id": "bathers", "task": "flee" } ],
       "next": "panic"
     },
     {
       "id": "panic",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "swept", "npc": "npc_a_bather", "model": "townsman", "location": "loc_hastina_current" },
-        { "do": "spawn_npc", "id": "third", "npc": "npc_x_swept_boatman", "model": "townsman", "location": "loc_hastina_current" },
-        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_hastina_steps" },
-        { "do": "set_npc_task", "id": "bathers", "task": "flee" },
-        { "do": "start_timer", "timer": "drowning", "seconds": 90 },
+        { "do": "set_music", "value": "chase" },
+        { "do": "spawn_npc", "id": "swept", "npc": "npc_a_bather", "model": "townsman", "location": "loc_rope_sweep_1", "if": { "type": "not", "of": [ { "type": "flag", "flag": "ch01r.men_out", "equals": true } ] } },
+        { "do": "spawn_npc", "id": "third", "npc": "npc_x_swept_boatman", "model": "townsman", "location": "loc_rope_sweep_2", "if": { "type": "not", "of": [ { "type": "flag", "flag": "ch01r.men_out", "equals": true } ] } },
+        { "do": "start_timer", "timer": "drowning", "seconds": 100 },
         { "do": "play_dialogue", "conversation": "c_panic" },
-        { "do": "show_hint", "text": { "key": "hint.ch01r.swim", "en": "Swim with the current", "hi": "धारा के साथ तैरिए" } }
+        { "do": "show_hint", "text": { "key": "hint.ch01r.swim", "en": "The beast circles. Keep moving.", "hi": "मगर घूम रहा है। रुकिए मत।" } }
       ],
       "objectives": [
         {
-          "id": "save_bather", "type": "escort",
-          "hud": { "key": "m.ch01r.o.save", "en": "Pull the bather to the steps", "hi": "नहाने वाले को घाट तक खींचिए" },
-          "target": "obj_swept", "location": "loc_hastina_steps", "radius_m": 14, "params": { "fetch_m": 54 }
+          "id": "save_bather",
+          "type": "escort",
+          "hud": { "key": "m.ch01r.o.save", "en": "Swim out. Pull the man to the steps.", "hi": "तैरकर जाइए। आदमी को घाट तक खींचिए।" },
+          "target": "obj_swept",
+          "location": "loc_hastina_steps",
+          "radius_m": 14,
+          "params": { "fetch_m": 56, "bite_flag": "ch01r.bitten", "circler": { "who": "mugger", "round_m": 10, "every_s": 9 } }
         }
       ],
-      "fail": [
-        {
-          "id": "bather_drowned",
-          "when": { "type": "any", "of": [ { "type": "timer_expired", "timer": "drowning" } ] },
-          "reason": { "key": "m.ch01r.f.drowned", "en": "The river took him.", "hi": "नदी उसे बहा ले गई।" }
-        }
-      ],
+      "fail": [ { "id": "bather_drowned", "when": { "type": "any", "of": [ { "type": "timer_expired", "timer": "drowning" } ] }, "reason": { "key": "m.ch01r.f.drowned", "en": "The river took him.", "hi": "नदी उसे बहा ले गई।" } } ],
       "on_exit": [ { "do": "stop_timer", "timer": "drowning" } ],
       "next": "second_bather"
     },
@@ -216,116 +141,83 @@
       "id": "second_bather",
       "checkpoint": true,
       "on_enter": [
-        { "do": "start_timer", "timer": "swept_drown", "seconds": 90 },
+        { "do": "set_music", "value": "chase" },
+        { "do": "start_timer", "timer": "swept_drown", "seconds": 120 },
         { "do": "play_dialogue", "conversation": "c_second" },
-        { "do": "show_hint", "text": { "key": "hint.ch01r.second", "en": "Another one! Swim out again.", "hi": "एक और! फिर तैरिए।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch01r.second", "en": "When it comes at you, swim aside.", "hi": "वह झपटे तो एक ओर तैरिए।" } }
       ],
       "objectives": [
         {
           "id": "save_swept",
           "type": "escort",
-          "hud": { "key": "m.ch01r.o.second", "en": "Pull the second man out", "hi": "दूसरे आदमी को बाहर खींचिए" },
+          "hud": { "key": "m.ch01r.o.second", "en": "One more, further out. Pull him in.", "hi": "एक और, ज़्यादा दूर। उसे खींच लाइए।" },
           "target": "obj_third",
           "location": "loc_hastina_steps",
           "radius_m": 14,
-          "params": { "fetch_m": 60 }
+          "params": { "fetch_m": 77, "bite_flag": "ch01r.bitten", "circler": { "who": "mugger", "round_m": 8, "every_s": 7 } }
         }
       ],
-      "fail": [
-        {
-          "id": "swept_drowned",
-          "when": { "type": "timer_expired", "timer": "swept_drown" },
-          "reason": { "key": "m.ch01r.f.swept", "en": "The current took the second man.", "hi": "धारा दूसरे आदमी को ले गई।" }
-        }
-      ],
+      "fail": [ { "id": "swept_drowned", "when": { "type": "timer_expired", "timer": "swept_drown" }, "reason": { "key": "m.ch01r.f.swept", "en": "The current took the second man.", "hi": "धारा दूसरे आदमी को ले गई।" } } ],
       "on_exit": [ { "do": "stop_timer", "timer": "swept_drown" } ],
+      "next": "the_crocodile"
+    },
+    {
+      "id": "the_crocodile",
+      "on_enter": [
+        { "do": "set_music", "value": "tension" },
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "mugger" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_rope_seized" },
+        { "do": "spawn_prop", "id": "mugger", "model": "mugger", "location": "loc_rope_seized" },
+        { "do": "play_cutscene", "conversation": "c_crocodile" }
+      ],
+      "objectives": [ { "id": "watch_croc", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.croc", "en": "The teacher is in the water.", "hi": "गुरु पानी में हैं।" }, "params": { "conversation": "c_crocodile" }, "show_blip": false } ],
+      "on_exit": [ { "do": "despawn", "id": "mugger" }, { "do": "take_item", "item": "item_drona_kamandalu" } ],
       "next": "chase_pot"
     },
     {
       "id": "chase_pot",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_music", "value": "explore" },
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_hastina_steps" },
         { "do": "spawn_prop", "id": "obj_floating_pot", "model": "kamandalu_floating", "location": "loc_hastina_current" },
-        { "do": "start_timer", "timer": "pot_gone", "seconds": 90 },
-        { "do": "start_timer", "timer": "pot_fast", "seconds": 60 },
+        { "do": "start_timer", "timer": "pot_gone", "seconds": 80 },
         { "do": "play_dialogue", "conversation": "c_pot" }
       ],
       "objectives": [
         {
-          "id": "get_pot", "type": "collect",
-          "hud": { "key": "m.ch01r.o.pot", "en": "Catch the floating pot", "hi": "बहता घड़ा पकड़िए" },
-          "target": "item_drona_kamandalu", "count": 1, "location": "loc_hastina_ferry", "time_limit_s": 90,
-          "params": { "drift": { "from": "loc_hastina_steps", "out_m": 50, "toward": "loc_hastina_current", "mps": 0.8, "prop": "obj_floating_pot" } }
+          "id": "get_pot",
+          "type": "collect",
+          "hud": { "key": "m.ch01r.o.pot", "en": "Drona's pot floats away. Catch it.", "hi": "द्रोण का घड़ा बहा जा रहा है। पकड़िए।" },
+          "target": "item_drona_kamandalu",
+          "count": 1,
+          "location": "loc_hastina_ferry",
+          "time_limit_s": 80,
+          "params": { "drift": { "from": "loc_hastina_steps", "out_m": 30, "toward": "loc_hastina_current", "mps": 0.8, "prop": "obj_floating_pot" } }
         }
       ],
-      "fail": [
-        {
-          "id": "pot_lost",
-          "when": { "type": "timer_expired", "timer": "pot_gone" },
-          "reason": { "key": "m.ch01r.f.pot", "en": "The river took the teacher's water pot.", "hi": "नदी गुरु का कमंडल बहा ले गई।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "pot_gone" }, { "do": "stop_timer", "timer": "pot_fast" } ],
+      "fail": [ { "id": "pot_lost", "when": { "type": "timer_expired", "timer": "pot_gone" }, "reason": { "key": "m.ch01r.f.pot", "en": "The river took the teacher's water pot.", "hi": "नदी गुरु का कमंडल बहा ले गई।" } } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "pot_gone" } ],
       "next": "the_gift"
     },
     {
       "id": "the_gift",
       "checkpoint": true,
-      "on_enter": [ { "do": "set_time", "hour": 6.5 }, { "do": "play_cutscene", "conversation": "c_gift" } ],
-      "objectives": [
-        {
-          "id": "to_steps",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch01r.o.gift",
-            "en": "Bring the pot to the steps.",
-            "hi": "कमंडल सीढ़ियों पर लाओ।"
-          },
-          "location": "loc_hastina_steps",
-          "radius_m": 6
-        },
-        { "id": "watch_gift", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.gift_words", "en": "Hear what Drona says.", "hi": "सुनो, द्रोण क्या कहते हैं।" }, "params": { "conversation": "c_gift" }, "show_blip": false }
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 6.5 }, { "do": "set_weather", "value": "clear" }, { "do": "set_music", "value": "calm", "sting": "conch" }, { "do": "play_cutscene", "conversation": "c_gift" } ],
+      "objectives": [ { "id": "watch_gift", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.gift_words", "en": "Hear what Drona says.", "hi": "सुनो, द्रोण क्या कहते हैं।" }, "params": { "conversation": "c_gift" }, "show_blip": false } ],
+      "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" } ],
       "next": "rumour"
     },
     {
       "id": "rumour",
-      "on_enter": [
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard" },
-        { "do": "play_dialogue", "conversation": "c_rumour" },
-        { "do": "set_npc_task", "id": "retainer", "task": "follow_player" }
-      ],
-      "on_exit": [
-        { "do": "set_npc_task", "id": "retainer", "task": "idle" }
-      ],
-      "objectives": [
-        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "Answer the servant", "hi": "सेवक को उत्तर दीजिए" }, "params": { "conversation": "c_rumour" } }
-      ],
-      "next": "return_pot"
-    },
-    {
-      "id": "return_pot",
-      "on_enter": [ { "do": "set_blip", "id": "npc_kripi" } ],
-      "objectives": [
-        {
-          "id": "pot_to_kripi", "type": "deliver",
-          "hud": { "key": "m.ch01r.o.kripi", "en": "Take the pot to Kripi", "hi": "घड़ा कृपी को दीजिए" },
-          "target": "item_drona_kamandalu", "location": "loc_school_kitchen", "radius_m": 3, "params": { "cut_to_m": 150 }
-        }
-      ],
-      "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" }, { "do": "play_dialogue", "conversation": "c_kripi" } ],
+      "on_enter": [ { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard" }, { "do": "play_dialogue", "conversation": "c_rumour" }, { "do": "set_npc_task", "id": "retainer", "task": "follow_player" } ],
+      "on_exit": [ { "do": "set_npc_task", "id": "retainer", "task": "idle" } ],
+      "objectives": [ { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "Answer the servant", "hi": "सेवक को उत्तर दीजिए" }, "params": { "conversation": "c_rumour" } } ],
       "next": "pass"
     }
   ],
-
-  "global_fail": [
-    {
-      "id": "died",
-      "when": { "type": "player_dead" },
-      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
-    }
-  ],
-
+  "global_fail": [ { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } } ],
   "dialogue": [
     {
       "id": "c_intro",
@@ -333,11 +225,9 @@
       "lines": [
         { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01r.intro.1", "en": "Up. His servant is sick. The teacher bathes before sunrise.", "hi": "उठो। उनका सेवक बीमार है। गुरु सूर्योदय से पहले नहाते हैं।" } },
         { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.intro.2", "en": "Here: the cloth, the grass, and his pot. Use both hands.", "hi": "लो: कपड़ा, घास, और उनका घड़ा। दोनों हाथों से पकड़ना।" } },
-        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01r.intro.3", "en": "Yes, mother.", "hi": "जी, माँ।" } },
-        { "speaker": "npc_kripi", "mood": "amused", "text": { "key": "d.ch01r.intro.4", "en": "Everyone calls me mother. Nobody brings back my pots.", "hi": "सब मुझे माँ कहते हैं। कोई मेरे घड़े नहीं लौटाता।" } },
-        { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.intro.5", "en": "He had that pot when we had nothing. Bring it back.", "hi": "जब हमारे पास कुछ नहीं था, तब यह घड़ा था। इसे लौटाना।" } },
         { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch01r.intro.6", "en": "Run. Walk at the steps. The river does not like noise.", "hi": "दौड़ो। घाट पर धीरे चलना। नदी को शोर पसंद नहीं।" } }
-      ]
+      ],
+      "hero_at": "loc_school_kitchen"
     },
     {
       "id": "c_walk",
@@ -345,31 +235,25 @@
       "interrupt": "restart_line",
       "max_distance_m": 20,
       "lines": [
-        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch01r.walk.1", "en": "Ashvatthama, your father loves cold water more than he loves his pupils.", "hi": "अश्वत्थामा, तुम्हारे पिता को अपने शिष्यों से ज़्यादा ठंडा पानी प्यारा है।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01r.walk.0", "en": "Four princes. And who carries the pot? You.", "hi": "चार राजकुमार। और घड़ा कौन उठाए? तुम।" } },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": { "key": "d.ch01r.walk.1", "en": "Ashvatthama, your father loves cold water more than he loves his pupils.", "hi": "अश्वत्थामा, तुम्हारे पिता को अपने शिष्यों से ज़्यादा ठंडा पानी प्यारा है।" }
+        },
         { "speaker": "npc_ashvatthama", "mood": "amused", "text": { "key": "d.ch01r.walk.2", "en": "He loves one pupil more than the water. You know which.", "hi": "उन्हें पानी से भी ज़्यादा एक शिष्य प्यारा है। तुम जानते हो कौन।" } },
         { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch01r.walk.3", "en": "Then let Arjuna go first and warm it for us.", "hi": "तो अर्जुन पहले नहाए और हमारे लिए गरम कर दे।" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.walk.4", "en": "Walk faster, brother. The teacher is already in the river.", "hi": "तेज़ चलो, भैया। गुरुजी तो नदी में उतर चुके हैं।" } }
       ]
     },
     {
-      "id": "c_seized",
+      "id": "c_scream",
       "max_distance_m": 80,
       "kind": "scripted",
+      "interrupt": "next_line",
       "lines": [
-        { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.seized.1", "en": "Crocodile! It has the teacher!", "hi": "मगरमच्छ! उसने गुरुजी को पकड़ लिया!" } },
-        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch01r.seized.2", "en": "A bow! Give me a bow, quick!", "hi": "धनुष! मुझे धनुष दो, जल्दी!" } }
-      ]
-    },
-    {
-      "id": "c_crocodile",
-      "kind": "cutscene",
-      "lines": [
-        { "speaker": "npc_drona", "mood": "urgent", "text": { "key": "d.ch01r.croc.1", "en": "A crocodile has my leg! Kill it and free me!", "hi": "मगरमच्छ ने मेरी टाँग पकड़ ली है! इसे मारो और मुझे छुड़ाओ!" } },
-        { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.croc.2", "en": "The teacher! The river has the teacher!", "hi": "गुरुजी! नदी ने गुरुजी को पकड़ लिया!" } },
-        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01r.croc.3", "en": "My arrow did nothing. Princes! Your bows!", "hi": "मेरे बाण से कुछ नहीं हुआ। राजकुमारो! अपने धनुष!" } },
-        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.croc.4", "en": "Stand still, teacher.", "hi": "स्थिर रहिए, गुरुदेव।" } },
-        { "speaker": "npc_ashvatthama", "mood": "afraid", "text": { "key": "d.ch01r.croc.5", "en": "Five arrows. Before the rest of us could even string a bow.", "hi": "पाँच बाण। हममें से बाक़ी लोग धनुष पर डोरी चढ़ा भी नहीं पाए थे।" } },
-        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01r.croc.6", "en": "The beast is gone. I am whole. Where is my pot?", "hi": "जानवर चला गया। मैं ठीक हूँ। मेरा घड़ा कहाँ है?" } }
+        { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.scream.1", "en": "Crocodile! Get out! Get out!", "hi": "मगरमच्छ! बाहर निकलो! बाहर!" } },
+        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch01r.scream.2", "en": "Hey! Here! Look at me!", "hi": "ऐ! इधर! मुझे देखो!" } }
       ]
     },
     {
@@ -382,13 +266,24 @@
         { "speaker": "npc_bhima", "mood": "urgent", "text": { "key": "d.ch01r.panic.2", "en": "Boy, the man in the water! Go, I will hold the steps!", "hi": "लड़के, पानी में वह आदमी! जाओ, मैं सीढ़ियाँ सँभालता हूँ!" } }
       ]
     },
+    { "id": "c_second", "kind": "scripted", "lines": [ { "speaker": "npc_bhima", "mood": "urgent", "text": { "key": "d.ch01r.second.1", "en": "Another one, further out! Go, boy!", "hi": "एक और, और दूर! जाओ लड़के!" } } ] },
+    {
+      "id": "c_crocodile",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "urgent", "text": { "key": "d.ch01r.croc.1", "en": "A crocodile has my leg! Kill it and free me!", "hi": "मगरमच्छ ने मेरी टाँग पकड़ ली है! इसे मारो और मुझे छुड़ाओ!" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01r.croc.3", "en": "No arrows left! Princes! Your bows!", "hi": "बाण ख़त्म! राजकुमारो! अपने धनुष!" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.croc.4", "en": "Stand still, teacher.", "hi": "स्थिर रहिए, गुरुदेव।" }, "anim": "shoot_bow" },
+        { "speaker": "npc_ashvatthama", "mood": "afraid", "text": { "key": "d.ch01r.croc.5", "en": "Five arrows. Before the rest of us could even string a bow.", "hi": "पाँच बाण। हममें से बाक़ी लोग धनुष पर डोरी चढ़ा भी नहीं पाए थे।" } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01r.croc.6", "en": "The beast is gone. I am whole. Where is my pot?", "hi": "जानवर चला गया। मैं ठीक हूँ। मेरा घड़ा कहाँ है?" } }
+      ],
+      "hero_at": "loc_hastina_steps"
+    },
     {
       "id": "c_pot",
       "kind": "scripted",
       "interrupt": "next_line",
-      "lines": [
-        { "speaker": "npc_ashvatthama", "mood": "urgent", "text": { "key": "d.ch01r.pot.1", "en": "My father's water pot! It is going with the river!", "hi": "पिताजी का कमंडल! वह नदी के साथ बहा जा रहा है!" } }
-      ]
+      "lines": [ { "speaker": "npc_ashvatthama", "mood": "urgent", "text": { "key": "d.ch01r.pot.1", "en": "My father's water pot! It is going with the river!", "hi": "पिताजी का कमंडल! वह नदी के साथ बहा जा रहा है!" } } ]
     },
     {
       "id": "c_gift",
@@ -397,25 +292,19 @@
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01r.gift.1", "en": "Arjuna. The others froze. You did not.", "hi": "अर्जुन। बाकी जम गए। तुम नहीं।" } },
         { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01r.gift.2", "en": "I give you the Brahmashira. Never use it on a man.", "hi": "मैं तुम्हें ब्रह्मशिर देता हूँ। इसे कभी मनुष्य पर मत चलाना।" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.gift.3", "en": "I will keep the rule, teacher.", "hi": "मैं नियम निभाऊँगा, गुरुदेव।" } },
-        { "speaker": "npc_drona", "mood": "neutral", "text": { "key": "d.ch01r.gift.4", "en": "And you, boy. You went in after an old man's pot.", "hi": "और तुम, लड़के। तुम एक बूढ़े के घड़े के पीछे नदी में कूदे।" } },
-        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01r.gift.5", "en": "Mother Kripi told me to bring it back, teacher.", "hi": "कृपी माँ ने कहा था इसे वापस लाना, गुरुदेव।" } },
-        { "speaker": "npc_drona", "mood": "amused", "text": { "key": "d.ch01r.gift.6", "en": "You fear her more than the crocodile. Wise. Take it to her.", "hi": "तुम मगरमच्छ से ज़्यादा उनसे डरते हो। समझदार। ले जाओ।" } }
-      ]
+        { "speaker": "npc_drona", "mood": "amused", "to": "hero", "text": { "key": "d.ch01r.gift.7", "en": "You shot first, boy. It did not die. But you shot first.", "hi": "पहला बाण तुमने चलाया, लड़के। वह मरा नहीं। पर पहला बाण तुम्हारा था।" } }
+      ],
+      "hero_at": "loc_hastina_steps"
     },
     {
       "id": "c_rumour",
       "kind": "choice",
-      "lines": [
-        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01r.rum.1", "en": "Say Duryodhana's brothers saved the teacher. Two nishka for it.", "hi": "कहो कि दुर्योधन के भाइयों ने गुरु को बचाया। दो निष्क मिलेंगे।" } }
-      ],
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01r.rum.1", "en": "Say Duryodhana's brothers saved the teacher. Two nishka for it.", "hi": "कहो कि दुर्योधन के भाइयों ने गुरु को बचाया। दो निष्क मिलेंगे।" } } ],
       "choices": [
         {
           "id": "truth",
           "text": { "key": "d.ch01r.rum.truth", "en": "Arjuna shot. Everyone saw it. I say only what I saw.", "hi": "अर्जुन ने बाण चलाया। सबने देखा। मैं वही कहूँगा जो देखा।" },
-          "effects": [
-            { "do": "add_dharma", "amount": 3 },
-            { "do": "set_flag", "flag": "ch01_river.told_truth", "value": true }
-          ],
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch01_river.told_truth", "value": true } ],
           "then": "c_rumour_truth"
         },
         {
@@ -428,13 +317,7 @@
             { "do": "add_standing", "org": "pandava", "amount": -1 },
             { "do": "set_flag", "flag": "ch01_river.spread_lie", "value": true },
             { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
-            {
-              "do": "show_hint",
-              "text": {
-                "key": "hint.ch01_teacher_in_the_river.prayaschitta.c_rumour.lie",
-                "en": "Atonement open at the river steps", "hi": "घाट पर प्रायश्चित्त खुला"
-              }
-            }
+            { "do": "show_hint", "text": { "key": "hint.ch01_teacher_in_the_river.prayaschitta.c_rumour.lie", "en": "Atonement open at the river steps", "hi": "घाट पर प्रायश्चित्त खुला" } }
           ],
           "then": "c_rumour_lie"
         }
@@ -449,103 +332,41 @@
       "id": "c_rumour_lie",
       "kind": "scripted",
       "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01r.rum.l1", "en": "Tell it at the well. Loud. Told three times, it is true.", "hi": "कुएँ पर ज़ोर से कहना। तीन बार कहो, सच हो जाता है।" } } ]
-    },
-    {
-      "id": "c_kripi",
-      "kind": "scripted",
-      "lines": [
-        { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.kripi.1", "en": "You are wet to the hair. Is he hurt?", "hi": "तुम सिर तक भीगे हो। उन्हें चोट तो नहीं लगी?" } },
-        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01r.kripi.2", "en": "A scratch on the leg, mother. Arjuna shot the crocodile.", "hi": "टाँग पर बस खरोंच है, माँ। अर्जुन ने मगरमच्छ को बाण मारा।" } },
-        { "speaker": "npc_kripi", "mood": "amused", "text": { "key": "d.ch01r.kripi.3", "en": "Of course. Sit. Eat. You brought back my pot.", "hi": "बिलकुल। बैठो। खाओ। तुम मेरा घड़ा लौटा लाए।" } }
-      ]
-    },
-    {
-      "id": "c_cloth",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_x_kaurava_page",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch01r.cloth.1",
-            "en": "A cloth for the river! Catch me, potter's boy!",
-            "hi": "नदी के लिए कपड़ा! पकड़ो मुझे, कुम्हार के लड़के!"
-          }
-        },
-        {
-          "speaker": "npc_duryodhana",
-          "mood": "amused",
-          "text": { "key": "d.ch01r.cloth.2", "en": "Run, boy. The teacher will want it dry.", "hi": "दौड़ो लड़के। गुरु को सूखा चाहिए।" }
-        }
-      ]
-    },
-    {
-      "id": "c_second",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_bhima",
-          "mood": "urgent",
-          "text": { "key": "d.ch01r.second.1", "en": "Another one, further out! Go, boy!", "hi": "एक और, और दूर! जाओ लड़के!" }
-        }
-      ]
     }
   ],
-
   "medals": [
     {
-      "id": "fast_swimmer",
-      "text": { "key": "m.ch01r.medal.pot", "en": "Catch the pot in one minute", "hi": "एक मिनट में घड़ा पकड़िए" },
-      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "pot_fast" } ] }
-    },
-    {
-      "id": "steady_steps",
-      "text": { "key": "m.ch01r.medal.steps", "en": "Wait on the steps", "hi": "घाट पर रुके रहिए" },
-      "check": { "type": "objective_done", "objective": "hold_cloth" }
+      "id": "true_arrows",
+      "text": { "key": "m.ch01r.medal.arrows", "en": "No arrow past the beast", "hi": "एक भी बाण मगर से न चूके" },
+      "check": { "type": "all", "of": [ { "type": "flag", "flag": "ch01r.hit_croc", "equals": true }, { "type": "not", "of": [ { "type": "counter_at_least", "counter": "arrows_wasted", "value": 1 } ] } ] }
     },
     {
       "id": "both_saved",
       "text": { "key": "m.ch01r.medal.both", "en": "Save both men from the river", "hi": "नदी से दोनों को बचाइए" },
-      "check": { "type": "objective_done", "objective": "save_swept" }
-    }
-  ],
-
-  "rewards": {
-    "nishka": 1,
-    "xp": 140,
-    "skill_xp": { "bala": 50, "vak": 10 },
-    "standing": { "city": 1 },
-    "unlocks": ["job:navika", "area:hastina_steps"],
-    "flags": { "ch01_teacher_in_the_river.done": true }
-  },
-
-  "outcomes": [
-    {
-      "id": "told_truth",
-      "when": { "type": "flag", "flag": "ch01_river.told_truth", "equals": true },
-      "rewards": { "standing": { "pandava": 1 } },
-      "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ]
+      "check": { "type": "all", "of": [ { "type": "objective_done", "objective": "save_bather" }, { "type": "objective_done", "objective": "save_swept" } ] }
     },
+    { "id": "no_bite", "text": { "key": "m.ch01r.medal.bite", "en": "The beast never touches you", "hi": "मगर आपको छू भी न पाए" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch01r.bitten", "equals": true } ] } }
+  ],
+  "rewards": { "nishka": 1, "xp": 140, "skill_xp": { "bala": 50, "vak": 10 }, "standing": { "city": 1 }, "unlocks": ["job:navika", "area:hastina_steps"], "flags": { "ch01_teacher_in_the_river.done": true } },
+  "outcomes": [
+    { "id": "told_truth", "when": { "type": "flag", "flag": "ch01_river.told_truth", "equals": true }, "rewards": { "standing": { "pandava": 1 } }, "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ] },
     {
       "id": "sold_story",
       "when": { "type": "flag", "flag": "ch01_river.spread_lie", "equals": true },
-      "actions": [
-        { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true },
-        { "do": "set_flag", "flag": "npc.kaurava_retainer.uses_sainik", "value": true }
-      ]
+      "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true }, { "do": "set_flag", "flag": "npc.kaurava_retainer.uses_sainik", "value": true } ]
     },
-    {
-      "id": "done",
-      "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ]
-    }
+    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ] }
   ],
-
   "cleanup": { "despawn_mission_entities": true, "keep": [] },
-
   "sources": [
-    { "kind": "fact", "note": "Drona goes to bathe in the Ganga; a crocodile seizes him by the thigh; though able to free himself he tells the pupils to kill it and rescue him. The others stand confused; Arjuna strikes it with five arrows. Pleased, Drona gives Arjuna the weapon Brahmashira and tells him never to use it against men. Adi Parva (Ganguli section 133/134, after the bird test and before the display of arms). Dialogue is our paraphrase." },
-    { "kind": "fact", "note": "Kripi is the wife of Drona and sister of Kripa; Drona was poor before he came to Hastinapura (Adi Parva)." },
+    {
+      "kind": "fact",
+      "note": "Drona goes to bathe in the Ganga; a crocodile seizes him by the thigh; though able to free himself he tells the pupils to kill it and rescue him. The others stand confused; Arjuna strikes it with five arrows. Pleased, Drona gives Arjuna the weapon Brahmashira and tells him never to use it against men. Adi Parva (Ganguli section 133/134, after the bird test and before the display of arms). Dialogue is our paraphrase."
+    },
     { "kind": "guess", "note": "The crocodile is the Ganga mugger of the roster; the text says only 'a crocodile'. Its death is shown only as arrows and a stilled river, never in close-up." },
-    { "kind": "design", "note": "The servant with the bathing things, the bather swept into the current, the floating water pot, Kripi running the kitchen, the retainer's rumour and its choice are our invention." }
+    {
+      "kind": "design",
+      "note": "The servant with the bathing things, Kshema, the bathers and the two men in the current, the servant's own arrows (they do not kill the beast), the floating water pot, the retainer's rumour and its choice are our invention. The deed is Arjuna's: his five arrows free the teacher."
+    }
   ]
 }
