@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T16:43:09.904Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_toll/the_poles, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_poles",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       1,
+       1,
+       1
+      ],
+      "median": 1
+     }
+    },
+    {
+     "name": "balance ch18_end_the_toll/the_swords, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_swords",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       1,
+       1,
+       1
+      ],
+      "median": 1
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_toll/the_poles": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_poles",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      1,
+      1,
+      1
+     ],
+     "median": 1
+    },
+    "ch18_end_the_toll/the_swords": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_swords",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      1,
+      1,
+      1
+     ],
+     "median": 1
+    }
+   }
+  }
+ },
+ "passed": true
+}
