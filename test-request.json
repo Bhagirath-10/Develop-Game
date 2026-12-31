@@ -1,0 +1,47 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "weight",
+   "file": "test_town_weight.mjs",
+   "env": {}
+  },
+  {
+   "name": "oneb",
+   "file": "test_town_one_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "clear",
+   "file": "test_clearing.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid",
+   "file": "test_solid_rules.mjs",
+   "env": {}
+  }
+ ]
+}

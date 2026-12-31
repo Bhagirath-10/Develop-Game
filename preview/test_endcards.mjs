@@ -186,7 +186,7 @@ async function partDesktop() {
   check('CE5: the credits offer "The eve of the last day" (a copy of the chapter 17 save)', /The eve of the last day/.test(credits.eve || '') && eveSlot, { credits, eveSlot });
   await E(() => { const c = document.querySelector('.en-credits'); if (c) c.scrollTop = 1e6; }); await sleep(500); await shot('03_credits', true);
   const cb = await E(() => [...document.querySelectorAll('.en-btns button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
-  check('CE5: scrolled down, the credits\' buttons clear the letterbox bars', cb.length === 3 && cb.every(([t, b]) => t >= 72 && b <= 648), cb);
+  check('CE5: scrolled down, the credits\' buttons clear the letterbox bars', cb.length === 4 && cb.every(([t, b]) => t >= 72 && b <= 648), cb);
   step('CE5: keep playing, after the war');
   await page.click('[data-ui="ending_keep"]');
   await waitFor('CE5: back in play', () => E(() => window.__preview.ui.mode() === 'play'), 90000);
