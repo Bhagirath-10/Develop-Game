@@ -30,14 +30,14 @@ check('a plain tile without layers: null (its colour file is read)', layerEdges(
   const T = tile(base, over), q = layerEdges(T), bed = BED.map((v) => v / 0.94);
   check('a tile: deep under water its bed has the one colour, no layer over it', n > 0 && near(at(q.E, 50), bed), at(q.E, 50));
   check('a tile: on dry and on shallow ground nothing changes', near(at(q.S, 20), at(layerEdges(tile(layer('ground_earth', EARTH, () => 1), layer('ground_grass', GRASS, () => 1))).S, 20)) && over.geometry.attributes.color.getW(50) === 1, at(q.S, 20));
-  const land = (h) => { const fn = { sample: (x, y, o) => Object.assign(o, { h, r: 0.2, g: 0.4, b: 0.1, farm: 1, forest: 0.8, road: 0, town: 0, sand: 0, wet: 1, rock: 0, street: 0, tile: 0 }), inTile: () => false }; const c = buildChunk(fn, 0, 0, 0.1, 4); return { col: [...c.col.slice(36, 39)], aux: [...c.aux.slice(48, 50)] }; };
+  const land = (h) => { const fn = { sample: (x, y, o) => Object.assign(o, { h, r: 0.2, g: 0.4, b: 0.1, farm: 1, forest: 0.8, road: 0, town: 0, sand: 0, wet: 1, rock: 0, street: 0, tile: 0 }), inTile: () => false, s: { settlements: [] } }; const c = buildChunk(fn, 0, 0, 0.1, 4); return { col: [...c.col.slice(36, 39)], aux: [...c.aux.slice(48, 50)] }; };
   const deep = land(WATER_Y - 3.5), dry = land(4), shallow = land(WATER_Y - 0.3);
   check('the land: the same colour deep under water, no field and no wood on it', near(deep.col, bed) && deep.aux.every((v) => v === 0), deep);
   check('the land: dry and shallow ground keep their own', !near(dry.col, bed) && !near(shallow.col, bed) && dry.aux.some((v) => v > 0), { dry, shallow });
 }
 // right at a built tile's edge the land has the tile's colour and nothing on top of it: no packed earth of a village, no wet edge, no wood, no meadow
 {
-  const at = (tile) => { const fn = { sample: (x, y, o) => Object.assign(o, { h: WATER_Y + 0.2, r: 0.15, g: 0.11, b: 0.06, farm: 0, forest: 0.9, road: 0, town: 1, sand: 0, wet: 0, rock: 0, street: 1, tile }), inTile: () => false }; return [...buildChunk(fn, 0, 0, 1, 2).col.slice(0, 3)]; };
+  const at = (tile) => { const fn = { sample: (x, y, o) => Object.assign(o, { h: WATER_Y + 0.2, r: 0.15, g: 0.11, b: 0.06, farm: 0, forest: 0.9, road: 0, town: 1, sand: 0, wet: 0, rock: 0, street: 1, tile }), inTile: () => false, s: { settlements: [] } }; return [...buildChunk(fn, 0, 0, 1, 2).col.slice(0, 3)]; };
   check('the land at a tile\'s edge: the tile\'s colour alone', near(at(1), [0.15, 0.11, 0.06]), at(1)); check('away from the tile the village\'s earth and the wet edge are there', !near(at(0), [0.15, 0.11, 0.06]), at(0));
 }
 console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

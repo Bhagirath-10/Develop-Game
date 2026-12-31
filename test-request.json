@@ -1,0 +1,45 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "b0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "f0",
+   "file": "test_fight_load.mjs",
+   "env": {
+    "FIGHTS": "ch16_shalya_takes_the_reins/flood/through/loc_field_middle/car",
+    "ONLY": "horse",
+    "CI": "1"
+   }
+  },
+  {
+   "name": "g0",
+   "file": "test_fight_load.mjs",
+   "env": {
+    "FIGHTS": "ch16_shalya_takes_the_reins/cut_off/cut_off_catch/loc_field_middle/car",
+    "ONLY": "horse",
+    "CI": "1"
+   }
+  }
+ ]
+}
