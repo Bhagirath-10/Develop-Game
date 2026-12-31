@@ -12,6 +12,7 @@ import { gltfLoader } from '../gltf.js';
 import { kitMaterials, Bins, roundHut } from '../render/kit.js';
 import { animalView } from '../render/crowd.js';
 import { woodenBird, arrowMesh } from '../game/archery.js';
+import { coatLook } from '../render/people_look.js';
 import { makeHorse, animateHorse, makeChariot, CHARIOT } from '../game/player/mount.js';
 import { MOVES, applyPose, skipped } from '../game/player/body.js';
 import { ACTS } from '../game/acting_acts.js';
@@ -71,7 +72,7 @@ export function coat(H, tint) {
     if (!c.isMesh || !c.material || Array.isArray(c.material)) return;
     const key = c.material.uuid + tint; if (!coats.has(key)) { const m = c.material.clone(); m.color.multiply(new THREE.Color(tint)); coats.set(key, m); }
     c.material = coats.get(key);
-  });
+  }); coatLook(H.o);
 }
 // near: the full beast; far (and past a few steps on a phone): its simple version.  Unseen on a phone: not drawn.
 export function beast(src, { tint = 0, shadow = true } = {}) {

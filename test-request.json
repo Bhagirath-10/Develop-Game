@@ -1,0 +1,72 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "ch",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "hb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_prep_hide_the_boat:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "pe",
+   "file": "test_people.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "op",
+   "file": "test_old_place.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "pg",
+   "file": "test_progress.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "fi",
+   "file": "test_fists.mjs",
+   "env": {
+    "CI": "1"
+   }
+  },
+  {
+   "name": "sc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch08_the_nishada_king:0:ch04.the_six=tried",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "8"
+   }
+  }
+ ]
+}

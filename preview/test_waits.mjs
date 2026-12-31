@@ -12,9 +12,9 @@ const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he
 const QUIET = {
   'ch17_the_owl_and_the_crows/the_watch/watch': watch,
   'ch18_the_forest_fire/hermitage/fire': 'she keeps the sacred fire through the night, and that is the scene',
-  'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
+  'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
   'ch03_the_new_border/crossing/cross': 'the raft crosses the river',
-  'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
+  'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
   'ch07_deed_captive_kings_scout/market/count_watch': 'he counts the guards at the gate', 'ch10_the_doorkeeper/the_usher/let_usher': 'the usher walks out to the women, and he keeps the door',
   'ch13_the_camp_ditches_k/ditch_wait/wait': watch, 'ch14_the_grandsires_secret_k/night/watch': watch, 'ch14_the_grandsires_secret_k/the_visit/stand': watch, 'ch14_the_grandsires_secret_k/night_watch/vigil': watch, 'ch14_the_grandsires_secret_p/night_watch/vigil': watch,
   'ch17_deed_night_raid/p_gate_watch/midnight': watch, 'ch18_the_turning_of_the_sun/the_solstice/dawn': watch, 'ch17_deed_night_raid/p_lines_sleep/sleep': 'he sleeps, and a scream wakes him',
@@ -22,11 +22,11 @@ const QUIET = {
   'side_job_gopa/graze/watch': 'it runs while he turns back the two cows', 'side_job_suta_driver/bath/wait': 'he waters and rubs the horses in it, if he likes', 'side_w_ascetic/lead/snake': 'a cobra lies on the path', 'side_w_singing_suta/the_song/listen': 'Ruru sings, he has just chosen the end of the song',
 };
 // not a wait at all: the time he has for what he does in it
-const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow at the crocodile' };
+const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his four arrows at the crocodile' };
 // still to be repaired, by whom
 const OPEN = {};
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count
-const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js', stampede: 'press.js' };
+const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js', stampede: 'press.js', hands: 'wait_hands.js', beam: 'house_of_lac.js' };          // (hands: he holds, steadies or keeps the beat himself)
 // ---- the timed goals "defend" and "survive": he holds something, and there has to be something to hold it against.  Longer than 22 s
 // after the talk of the stage's start, it needs one of these: people who press or run past (COMES), foes (one the goal names in
 // params.attackers, one of the stage who attacks, a fight of the stage: foes_come.js brings them to him), or work of the same time
@@ -89,7 +89,7 @@ function queued(st, after) {
   return i < 0 ? null : [...new Set(E.slice(i + 1).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))];
 }
 const alone = new Set(); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
-for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`)) fail(`${f} does not read ${k} any more`);
+for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`) && !SRC(f).includes(`params || {}).${k}`)) fail(`${f} does not read ${k} any more`);
 const rule = SRC('mission.js').match(/lineSeconds\(text\) \{ (.*) \}\n/), line = rule ? new Function('text', rule[1]) : fail('mission.js has another rule for the seconds of a line'), still = SRC('mission.js').match(/STAND_S = (\d+)/); if (!still || Number(still[1]) !== STAND_S) fail('a talk "during" begins at another second');
 const spoken = (c, g) => (c ? c.lines.reduce((s, l) => s + subtitlePages((l.text || {})[g] || '').reduce((q, t) => q + line(t), 0), 0) : 0), rows = [], quiet = new Set(); let n = 0;
 for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
