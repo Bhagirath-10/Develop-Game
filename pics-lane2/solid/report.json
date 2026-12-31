@@ -1,0 +1,150 @@
+{
+ "started": "2026-12-31T02:16:54.703Z",
+ "fix": true,
+ "parts": {
+  "brawl_lane": {
+   "total": 1,
+   "seconds": 22.2,
+   "samples": 303,
+   "by": {
+    "person/prop": {
+     "count": 1,
+     "seconds": 0.48,
+     "worstCm": 18.5,
+     "worst": {
+      "type": "person/prop",
+      "a": "mission:solid_3",
+      "b": "charpai",
+      "cm": 18.5,
+      "s": 0.48,
+      "from": 15.28,
+      "mission": null,
+      "stage": null,
+      "cine": false,
+      "where": {
+       "x_km": 8.6634,
+       "y_km": 9.1556,
+       "y": 4.47
+      },
+      "names": [
+       "solid_bandit",
+       "charpai"
+      ]
+     }
+    }
+   },
+   "exempt": {
+    "hidden": 1,
+    "rider": 45
+   },
+   "events": [
+    {
+     "type": "person/prop",
+     "a": "mission:solid_3",
+     "b": "charpai",
+     "cm": 18.5,
+     "s": 0.48,
+     "from": 15.28,
+     "mission": null,
+     "stage": null,
+     "cine": false,
+     "where": {
+      "x_km": 8.6634,
+      "y_km": 9.1556,
+      "y": 4.47
+     },
+     "names": [
+      "solid_bandit",
+      "charpai"
+     ]
+    }
+   ],
+   "down": 2,
+   "lies": {
+    "counts": {
+     "eased": 3,
+     "placed": 3,
+     "laid": 2,
+     "wall": 0,
+     "drawn": 8
+    },
+    "lies": [
+     {
+      "id": "mission:solid_1",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.1,
+      "boneLen": 1.59,
+      "len": 1.74
+     },
+     {
+      "id": "mission:solid_2",
+      "fix": 0,
+      "feetOff": 0.07,
+      "headOff": 0.21,
+      "boneLen": 1.67,
+      "len": 1.94
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "brawl_lane: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: men went down in the fight",
+   "ok": true,
+   "detail": 2,
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no body in a body, a wall, a tree or a prop (two people may brush: 12 cm, 0.6 s)",
+   "ok": false,
+   "detail": {
+    "total": 1,
+    "seconds": 22.2,
+    "by": {
+     "person/prop": "1 (0.48 s, worst 18.5 cm)"
+    },
+    "exempt": {
+     "hidden": 1,
+     "rider": 45
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "brawl_lane: no fallen body in the ground or over it",
+   "ok": true,
+   "detail": {
+    "person/prop": "1 (0.48 s, worst 18.5 cm)"
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_brawl_lane.png",
+   "note": "six foes in a narrow lane"
+  },
+  {
+   "file": "out/solid/after_brawl_lane_eye.png",
+   "note": "the same at eye height"
+  }
+ ],
+ "errors": [],
+ "seconds": 120,
+ "passes": 4,
+ "failed": true
+}
