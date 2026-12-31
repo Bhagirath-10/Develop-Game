@@ -1,0 +1,23 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "names",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_FRAMES": "names"
+   }
+  },
+  {
+   "name": "sites_a",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "teller,elephant,salt,cutters,goats,snake",
+    "SITES_CLOSE": "1",
+    "SITES_NTH": "4",
+    "SITES_NIGHT": "salt"
+   }
+  }
+ ]
+}
