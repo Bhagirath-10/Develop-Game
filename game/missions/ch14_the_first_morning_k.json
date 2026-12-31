@@ -144,8 +144,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.rules",
-            "en": "The heralds cry the rules of the war through the camp.",
-            "hi": "दूत शिविर में युद्ध के नियमों की घोषणा करते हैं।"
+            "en": "Hear the rules of the war.",
+            "hi": "युद्ध के नियम सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -185,8 +185,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.take_slot",
-            "en": "Take your patti's place in the front of the grandsire's division.",
-            "hi": "पितामह की सेना के अग्रभाग में अपनी पत्ति का स्थान लो।"
+            "en": "Take your place in Bhishma's front line.",
+            "hi": "भीष्म की अगली पंक्ति में अपनी जगह लो।"
           },
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 8,
@@ -257,8 +257,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.hold",
-            "en": "Arjuna's chariot has driven out between the two armies, and stopped. Hold your place.",
-            "hi": "अर्जुन का रथ दोनों सेनाओं के बीच चला गया है, और रुक गया है। अपना स्थान थामे रहो।"
+            "en": "Stay in your place. Arjuna has stopped.",
+            "hi": "अपनी जगह रहो। अर्जुन रुक गए हैं।"
           },
           "params": {
             "seconds": 30,
@@ -331,8 +331,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.watch_walk",
-            "en": "Yudhishthira has taken off his armour and is walking towards the Kaurava army.",
-            "hi": "युधिष्ठिर ने अपना कवच उतार दिया है और कौरव सेना की ओर चल रहे हैं।"
+            "en": "Watch Yudhishthira walk to the Kaurava army.",
+            "hi": "युधिष्ठिर को कौरव सेना की ओर जाते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -344,8 +344,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.stop_spear",
-            "en": "A spearman in your line is lifting his javelin at the unarmed king. Stop him.",
-            "hi": "तुम्हारी पंक्ति का एक भालाधारी निहत्थे राजा पर भाला उठा रहा है। उसे रोको।"
+            "en": "Stop the man who aims at the king!",
+            "hi": "राजा पर निशाना साधने वाले को रोको!"
           },
           "target": "npc_x_hothead_spearman",
           "count": 1,
@@ -359,8 +359,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.yuyutsu",
-            "en": "A son of Dhritarashtra is walking out of your army, towards the other side.",
-            "hi": "धृतराष्ट्र का एक पुत्र तुम्हारी सेना से निकलकर दूसरी ओर जा रहा है।"
+            "en": "A prince changes sides. Choose what to do.",
+            "hi": "एक राजकुमार पक्ष बदलता है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_yuyutsu_k"
@@ -430,8 +430,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.followers",
-            "en": "Abhimanyu attacks! Hold the line: drive back his foot soldiers (7).",
-            "hi": "अभिमन्यु का धावा! पंक्ति थामो: उसके पैदल सैनिकों को पीछे धकेलो (7)।"
+            "en": "Drive back Abhimanyu's foot soldiers (7).",
+            "hi": "अभिमन्यु के पैदल सैनिकों को पीछे हटाओ (7)।"
           },
           "target": "obj_enemy_foot",
           "count": 7,
@@ -446,8 +446,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.hold_line",
-            "en": "Abhimanyu's chariots strike at the grandsire's front. Hold the line of shields.",
-            "hi": "अभिमन्यु के रथ पितामह के अग्रभाग पर टूट पड़ते हैं। ढालों की पंक्ति थामे रहो।"
+            "en": "Hold the line of shields.",
+            "hi": "ढालों की पंक्ति बचाओ।"
           },
           "location": "loc_bhishma_division_slot_k",
           "radius_m": 30,
@@ -521,8 +521,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.the_line_foes",
-            "en": "Hold the line with Bhadra: throw back the breakers (4).",
-            "hi": "भद्र के साथ पंक्ति थामो: घुसने वालों को पीछे फेंको (4)।"
+            "en": "Beat the men who break the line (4).",
+            "hi": "पंक्ति तोड़ने वालों को हराओ (4)।"
           },
           "target": "obj_line_breakers",
           "count": 4
@@ -623,7 +623,7 @@
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.banner_guard",
             "en": "Optional: drive off the banner-takers (4).",
-            "hi": "वैकल्पिक: ध्वज छीनने वालों को भगाओ (4)।"
+            "hi": "चाहो तो: ध्वज छीनने वालों को भगाओ (4)।"
           },
           "target": "obj_banner_takers",
           "count": 4,
@@ -752,8 +752,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.shveta",
-            "en": "Shveta of Matsya drives at the grandsire like a storm. Stay alive in front of his charge.",
-            "hi": "मत्स्य के श्वेत तूफ़ान की तरह पितामह की ओर बढ़ते हैं। उनके धावे के सामने जीवित रहो।"
+            "en": "Stay alive! Shveta is attacking.",
+            "hi": "बचे रहो! श्वेत हमला कर रहे हैं।"
           },
           "params": {
             "after": "see_turn",
@@ -819,8 +819,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_first_morning_k.o.wounded",
-            "en": "Both sides carry their wounded now. Lift your man. Carry him to the camp.",
-            "hi": "अब दोनों ओर के लोग अपने घायल उठा रहे हैं। अपने साथी को उठाओ। उसे शिविर तक ले चलो।"
+            "en": "Carry the wounded man to the camp.",
+            "hi": "घायल को शिविर तक ले जाओ।"
           },
           "target": "obj_wounded",
           "count": 1,

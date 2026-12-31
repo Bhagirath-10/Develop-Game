@@ -152,8 +152,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_guest_by_night.o.calm",
-            "en": "Quiet the wailing women in the corridor so the guest can pass (3).",
-            "hi": "गलियारे में विलाप करती स्त्रियों को शांत करो ताकि अतिथि गुज़र सकें (3)।"
+            "en": "Ask the crying women to be quiet (3).",
+            "hi": "रोती स्त्रियों से शांत रहने को कहो (3)।"
           },
           "target": "npc_a_widow",
           "count": 3,
@@ -460,8 +460,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_guest_by_night.o.torch",
-            "en": "Run ahead of the chariot with the torch to the west gate.",
-            "hi": "मशाल लेकर रथ के आगे पश्चिमी फाटक तक दौड़ो।"
+            "en": "Run before the chariot to the west gate.",
+            "hi": "रथ के आगे पश्चिमी द्वार तक दौड़ो।"
           },
           "target": "npc_daruka",
           "location": "loc_hastinapura_west_gate",
@@ -477,8 +477,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch17_the_guest_by_night.o.mourners",
-            "en": "A funeral procession blocks the street. Ask them to open a way.",
-            "hi": "एक शवयात्रा सड़क रोकती है। उनसे रास्ता माँगो।"
+            "en": "Ask the funeral people to open the way.",
+            "hi": "शवयात्रा वालों से रास्ता माँगो।"
           },
           "target": "npc_a_priest",
           "params": {
