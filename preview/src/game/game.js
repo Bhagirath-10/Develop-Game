@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { kirtiOf, srcOfGame } from './kirti.js';
 import { Fright } from './fright.js';
 import { keepOut } from './player/keepout.js';
 import { firstShown, wholeSoon } from '../render/crowd.js';
@@ -22,7 +23,7 @@ import { Preload } from './preload.js';
 import { releaseBody } from '../people.js';
 import { plainClothes, inBark, BARK_CLOTHES } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
-import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { propLook, isCar, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { isWhite } from './white_coat.js';
 import { openView } from './openview.js';
 import { realTrees, treesOf, trunkHit, guardTrunks } from './mission_trees.js';      // the neem and the bilva of a stage
@@ -42,6 +43,7 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { thingsApart, besideWhatStands } from './things_apart.js';
 import { say as goalSay } from './goal_say.js';
 import { toHand } from './in_arms.js';
 import { comesUp } from './comes_up.js';          // who has a question comes to him with it
@@ -73,6 +75,7 @@ import { goalTip } from './fail_tips.js';
 import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 import { darken, StageFade } from './dark.js';
+import { RQ } from '../render/quality.js';
 import { LYING, afloat } from './bearing.js';          // who is carried over the shoulder
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -206,7 +209,7 @@ export class Game {
     this.fadeEl = document.getElementById('g-fade'); this.stageFade = new StageFade(this);
     const hub = this.hub = {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
-      fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene); },          // (dark.js; systems.js dim: a scene in a place he was just brought to)
+      fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene) || !!(this.places && this.places.dark); }, first: (a, c) => this.standsFirst(a, c), pace: RQ.phone ? 6 : 0,          // (dark.js; systems.js dim: a scene in a place he was just brought to)
       voice: spoken,          // (the lines said aloud: audio/spoken.js)
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
@@ -265,7 +268,7 @@ export class Game {
     if (this.campaignMode) {
       const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (data) {
-        this.campaign = new Campaign(this, data);
+        this.campaign = new Campaign(this, data); this.campaign.doors.groups = () => kirtiOf(data, srcOfGame(this)).groups;          // (fame, for the doors of the endings)
         this.campaign.register(mission);
         this.triggers = new CampaignTriggers(hub, this.runner, {}, this.campaign);
         this.campaign.eventsOn = !navigator.webdriver || this.params.get('events') === '1';
@@ -446,7 +449,7 @@ export class Game {
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
     const set = (v) => { let q = this.onGround(this.spot(v, 4, 0.5)); if (!tooDeep(this, base)) q = onDry(this, q); return this.places ? this.places.yard(q, req.model) : q; };
-    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideOthers(this, base, p, set);          // (the 4th stood on the 1st)
+    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideWhatStands(this, besideOthers(this, base, p, set));          // (the 4th stood on the 1st)
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -508,6 +511,18 @@ export class Game {
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
 
   // ------------------------------------------------------------ props (IWorld.SpawnProp)
+  // a stage stands a chariot or a cart somewhere: the stables, yards and halls round it come first (spawnProp), in pieces on a phone.  -> what to wait for, or null
+  standsFirst(a, c) {
+    if (!RQ.phone || !this.places || a.do !== 'spawn_prop' || !a.location || !isCar(a.model || '')) return null;
+    const at = c.resolveLocation(a.location); if (!at) return null; const w = this.places.soon(at, 90), g = this; this.places.carComes = !w.done; let t = 0;
+    // (then where it can stand, a look round of its own: spawnProp finds it done in the next picture)
+    return { blocking: true, get done() { if (!w.done) return false; if (!t) { t = performance.now(); try { const p = g.onGround(g.kmToF0(at)); g.stood = g.standCar(g.places.yard(p, a.model), a.model); } catch (e) { g.stood = null; } } return performance.now() - t > 3; } };
+  }
+  // open ground for a chariot or a cart near its place, and how it stands there; found a moment ago (standsFirst) it is taken from there
+  standCar(from, model) {
+    const K = this.stood; this.stood = null; if (K && K.model === model && performance.now() - K.t < 1000 && K.from.distanceToSquared(from) < 1e-4) return K; let pos = from, yaw = Math.random() * Math.PI * 2; const s = this.solid && this.solid.on;
+    if (s && this.world.heightAt(this.sceneOf(pos), false) !== null) pos = this.onGround(this.spot(pos, 8, 1.6)); const c = s && !this.beingCleared(pos) && standAt(this, pos, yaw); return { model, from: from.clone(), t: performance.now(), pos: c ? c.at : pos, yaw: c ? c.yaw : yaw };
+  }
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
     const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] }; if (this.places) p.pos = this.places.yard(p.pos, model);          // (a cart does not stand in a room: scene_places.js)
@@ -542,15 +557,15 @@ export class Game {
     } else if ((p.look = propLook(model, this.c.heroControls, isWhite(model, p.localId)))) {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
-      if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
-      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
+      const K = this.standCar(p.pos, model); p.pos = K.pos; p.car = true; p.look.position.copy(p.pos); p.look.rotation.y = K.yaw; p.obj.add(p.look); noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look); layOn(p.look, model, (x, z) => { const y = this.ground(p.pos.clone().add(V(x, 0, z))); return y == null ? 0 : y - p.pos.y; });
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length && !POLE.test(model)) thingsApart(this, p);          // (none lies in another)
+    this.root.add(p.obj); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
@@ -1778,13 +1793,13 @@ export class Game {
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
       const file = battle && nameless(n, goal);
-      el.dataset.goal = battle && [...goal].some((t) => meant(t, n)) ? '1' : '';
+      { const d = battle && [...goal].some((t) => meant(t, n)) ? '1' : ''; if (el.dataset.goal !== d) el.dataset.goal = d; }
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
       const show = !file && !(race && !race.has(n)) && n.loaded && !(n.obj && !n.obj.visible) && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      { const d = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none'; if (el.style.display !== d) el.style.display = d; }
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${nameOver(n, this.hud, wanted)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }          // (read back from the page it was written out anew for every name in every step)
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
