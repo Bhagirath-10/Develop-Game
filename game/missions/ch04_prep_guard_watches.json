@@ -211,8 +211,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen_fire",
-            "en": "Listen at the guards' fire. When Kanaka comes, get away!",
-            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो हटो!"
+            "en": "Listen at the guards' fire. Leave when Kanaka comes!",
+            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो निकलो!"
           },
           "location": "loc_purochana_post",
           "radius_m": 9,

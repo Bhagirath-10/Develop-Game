@@ -5,7 +5,7 @@
   "title": { "key": "m.ch01_iron_for_the_smith.title", "en": "Iron for the Smith", "hi": "लोहार के लिए लोहा" },
   "summary": {
     "key": "m.ch01_iron_for_the_smith.summary",
-    "en": "Bring eight iron bars from the river to the smith. Make arrowheads.", "hi": "नदी से आठ लोहे की छड़ें लोहार तक लाइए। बाण की नोकें बनाइए।"
+    "en": "Bring iron from the river to the smith. Thieves want it.", "hi": "नदी से लोहा लोहार तक लाइए। चोर भी उसे चाहते हैं।"
   },
   "chapter": 1,
   "kingdom": "kuru",
@@ -40,7 +40,6 @@
   "fail_tips": {
     "left_city": { "key": "m.ch01_iron_for_the_smith.tip.left_city", "en": "Stay inside the city walls.", "hi": "नगर की दीवारों के भीतर रहें।" },
     "died": { "key": "m.ch01_iron_for_the_smith.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "runner_gone": { "key": "m.ch01_iron_for_the_smith.tip.runner_gone", "en": "Chase the runner first. Sprint.", "hi": "पहले भागने वाले का पीछा करें।" },
     "killed_thief": { "key": "m.ch01_iron_for_the_smith.tip.killed_thief", "en": "Knock him down. Do not kill.", "hi": "उसे गिराएँ, मारें नहीं।" },
     "forge_cold": { "key": "m.ch01_iron_for_the_smith.tip.forge_cold", "en": "Go straight to the smith.", "hi": "सीधे लोहार के पास जाएँ।" }
   },
@@ -75,7 +74,7 @@
         {
           "id": "drive_cart", "type": "drive_chariot",
           "hud": { "key": "m.ch01i.o.river", "en": "Drive the cart to the river", "hi": "गाड़ी नदी तक ले जाइए" },
-          "target": "obj_iron_cart", "location": "loc_hastina_ghat", "radius_m": 15, "params": { "cart": true, "cut_to_m": 100 }
+          "target": "obj_iron_cart", "location": "loc_hastina_ghat", "radius_m": 15, "params": { "cart": true, "cut_to_m": 60 }
         }
       ],
       "next": "load_iron"
@@ -85,15 +84,17 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "boatman", "npc": "npc_s_navika", "model": "navika", "location": "loc_hastina_ghat" },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_hastina_ghat" },
+        { "do": "spawn_npc", "id": "rider_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_hastina_ghat" },
         { "do": "spawn_prop", "id": "obj_iron_boat", "model": "river_boat_cargo", "location": "loc_hastina_ghat" },
         { "do": "play_dialogue", "conversation": "c_boatman" }
       ],
       "objectives": [
         {
           "id": "load_bars", "type": "collect",
-          "hud": { "key": "m.ch01i.o.load", "en": "Load the iron bars (8)", "hi": "लोहे की छड़ें लादिए (8)" },
+          "hud": { "key": "m.ch01i.o.load3", "en": "Load three iron bars (3)", "hi": "लोहे की तीन छड़ें लादिए (3)" },
           "params": { "from": "obj_iron_boat" },
-          "target": "item_iron_bar", "count": 8
+          "target": "item_iron_bar", "count": 3
         }
       ],
       "next": "through_market"
@@ -102,28 +103,31 @@
       "id": "through_market",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "thief_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "thief_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "thief_3", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "runner", "npc": "npc_x_iron_runner", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "cart_boy", "npc": "npc_x_cart_boy", "model": "townsman", "location": "loc_market_lane" },
-        { "do": "set_npc_task", "id": "cart_boy", "task": "flee" }
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_hastina_ghat" },
+        { "do": "spawn_npc", "id": "rider_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_hastina_ghat" },
+        { "do": "start_timer", "timer": "shake_fast", "seconds": 40 },
+        { "do": "set_music", "value": "chase" },
+        { "do": "play_dialogue", "conversation": "c_on_cart" }
       ],
       "objectives": [
         {
-          "id": "cart_to_lane", "type": "drive_chariot",
-          "hud": { "key": "m.ch01i.o.market", "en": "Drive through the market to the smith", "hi": "बाज़ार से लोहार तक जाइए" },
-          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10, "params": { "cart": true, "cut_to_m": 100 }
+          "id": "shake_thieves", "type": "defeat",
+          "hud": { "key": "m.ch01i.o.shake", "en": "Shake the thieves off the cart (2)", "hi": "चोरों को गाड़ी से गिराइए (2)" },
+          "target": "npc_x_iron_thief", "count": 2,
+          "params": { "on_cart": true, "non_lethal": true }
         },
         {
-          "id": "catch_cart_boy",
-          "type": "defeat",
-          "hud": { "key": "m.ch01i.o.cart_boy", "en": "Optional: catch the boy at the cart", "hi": "वैकल्पिक: गाड़ी वाले लड़के को पकड़िए" },
-          "target": "obj_cart_boy",
-          "count": 1,
-          "optional": true,
-          "params": { "must_catch": true, "non_lethal": true }
+          "id": "cart_to_lane", "type": "drive_chariot",
+          "hud": { "key": "m.ch01i.o.market", "en": "Drive through the market to the smith", "hi": "बाज़ार से लोहार तक जाइए" },
+          "target": "obj_iron_cart", "location": "loc_market_lane", "radius_m": 10, "params": { "cart": true, "cut_to_m": 60 }
         }
+      ],
+      "on_exit": [
+        { "do": "stop_timer", "timer": "shake_fast" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" }
       ],
       "next": "ambush"
     },
@@ -131,46 +135,55 @@
       "id": "ambush",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "thief_1" },
+        { "do": "despawn", "id": "thief_2" },
+        { "do": "despawn", "id": "thief_3" },
+        { "do": "despawn", "id": "runner" },
+        { "do": "despawn", "id": "cart_boy" },
+        { "do": "spawn_npc", "id": "thief_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "thief_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "thief_3", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane_behind" },
+        { "do": "spawn_npc", "id": "thief_4", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane_behind" },
+        { "do": "spawn_npc", "id": "cart_boy", "npc": "npc_x_cart_boy", "model": "townsman", "location": "loc_market_lane" },
         { "do": "set_npc_task", "id": "thief_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thief_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thief_3", "task": "fight_player" },
-        { "do": "set_npc_task", "id": "runner", "task": "flee" },
+        { "do": "set_npc_task", "id": "thief_4", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "cart_boy", "task": "flee" },
         { "do": "take_item", "item": "item_iron_bar" },
-        { "do": "start_timer", "timer": "runner_escape", "seconds": 75 },
-        { "do": "start_timer", "timer": "runner_fast", "seconds": 45 },
+        { "do": "set_music", "value": "combat" },
         { "do": "play_dialogue", "conversation": "c_ambush" },
         { "do": "show_hint", "text": { "key": "hint.ch01i.fight", "en": "Use fists. Do not kill.", "hi": "मुक्के चलाइए। मारिए मत।" } }
       ],
       "objectives": [
         {
           "id": "beat_thieves", "type": "defeat",
-          "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves (3)", "hi": "चोरों को भगाइए (3)" },
-          "target": "npc_x_iron_thief", "count": 3,
-          "params": { "fists": "all" }
+          "hud": { "key": "m.ch01i.o.thieves4", "en": "Drive off the thieves (4)", "hi": "चोरों को भगाइए (4)" },
+          "target": "npc_x_iron_thief", "count": 4,
+          "params": { "fists": "all", "groups": [ { "count": 2, "from": "loc_market_lane" }, { "count": 2, "from": "loc_market_lane_behind", "after_felled": 2 } ] }
         },
         {
-          "id": "catch_runner", "type": "defeat",
-          "hud": { "key": "m.ch01i.o.runner", "en": "Catch the running thief", "hi": "भागते चोर को पकड़िए" },
-          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75,
-          "params": {"must_catch": true, "fists": "all"}
+          "id": "catch_cart_boy",
+          "type": "defeat",
+          "hud": { "key": "m.ch01i.o.cart_boy2", "en": "Optional: the boy took a bar. Catch him", "hi": "चाहें तो: लड़का छड़ ले भागा। उसे पकड़िए" },
+          "target": "obj_cart_boy",
+          "count": 1,
+          "optional": true,
+          "params": { "must_catch": true, "fists": "all" }
         }
       ],
       "fail": [
         {
-          "id": "runner_gone",
-          "when": { "type": "timer_expired", "timer": "runner_escape" },
-          "reason": { "key": "m.ch01i.f.runner", "en": "The thief got away with the iron.", "hi": "चोर लोहा लेकर भाग गया।" }
-        },
-        {
           "id": "killed_thief",
-          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_iron_thief" }, { "type": "npc_dead", "npc": "npc_x_iron_runner" } ] },
+          "when": { "type": "npc_dead", "npc": "npc_x_iron_thief" },
           "reason": { "key": "m.ch01i.f.killed", "en": "You killed a man in the city.", "hi": "आपने नगर में किसी को मार डाला।" }
         }
       ],
       "on_exit": [
-        { "do": "stop_timer", "timer": "runner_escape" },
-        { "do": "stop_timer", "timer": "runner_fast" },
         { "do": "give_item", "item": "item_iron_bars_8" },
+        { "do": "set_music", "value": "auto", "sting": "victory" },
         { "do": "play_dialogue", "conversation": "c_after_fight" }
       ],
       "next": "to_smith"
@@ -180,9 +193,9 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "deliver_iron", "type": "deliver",
-          "hud": { "key": "m.ch01i.o.smith", "en": "Take the iron to the smith", "hi": "लोहा लोहार तक ले जाइए" },
-          "target": "item_iron_bars_8", "location": "loc_smith_quarter", "radius_m": 6
+          "id": "deliver_iron", "type": "drive_chariot",
+          "hud": { "key": "m.ch01i.o.smith2", "en": "Drive the iron to the smith", "hi": "लोहा गाड़ी से लोहार तक ले जाइए" },
+          "target": "obj_iron_cart", "location": "loc_smith_quarter", "radius_m": 14, "params": { "cart": true, "cut_to_m": 60 }
         }
       ],
       "on_exit": [
@@ -223,22 +236,31 @@
       "id": "smith_offer",
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_offer" } ],
       "objectives": [
-        { "id": "answer_smith", "type": "choose", "hud": { "key": "m.ch01i.o.offer", "en": "The smith has an offer.", "hi": "लोहार कुछ कहना चाहता है।" }, "params": { "conversation": "c_offer" } }
+        { "id": "answer_smith", "type": "choose", "hud": { "key": "m.ch01i.o.offer", "en": "Answer the smith.", "hi": "लोहार को उत्तर दो।" }, "params": { "conversation": "c_offer" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_iron_arrowheads_20" } ],
       "next": "report"
     },
     {
       "id": "report",
-      "on_enter": [ { "do": "set_blip", "id": "npc_o_armoury_master" } ],
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "set_time", "hour": 18.5 },
+        { "do": "take_item", "item": "item_iron_arrowheads_20" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "shanku" },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_school_armoury" },
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "play_cutscene", "conversation": "c_report" }
+      ],
       "objectives": [
         {
-          "id": "bring_heads", "type": "deliver",
-          "hud": { "key": "m.ch01i.o.report", "en": "Take the arrowheads to the armoury", "hi": "नोकें शस्त्रागार ले जाइए" },
-          "target": "item_iron_arrowheads_20", "location": "loc_school_armoury", "radius_m": 3
+          "id": "watch_report", "type": "watch_cutscene",
+          "hud": { "key": "m.ch01i.o.report2", "en": "Show the arrowheads.", "hi": "नोकें दिखाइए।" },
+          "show_blip": false, "params": { "conversation": "c_report", "start_at": "loc_school_armoury" }
         }
       ],
-      "on_exit": [ { "do": "take_item", "item": "item_iron_arrowheads_20" }, { "do": "play_dialogue", "conversation": "c_report" } ],
       "next": "pass"
     }
   ],
@@ -266,8 +288,6 @@
         { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch01i.intro.1", "en": "A boat brought iron, the dark metal. Eight bars are ours.", "hi": "एक नाव लोहा लाई है, काली धातु। आठ छड़ें हमारी हैं।" } },
         { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01i.intro.2", "en": "Eight bars? Swords for every prince, and a spear for me!", "hi": "आठ छड़ें? हर राजकुमार को तलवार, और मुझे भाला!" } },
         { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01i.intro.3", "en": "Arrowheads, fool. One bar is worth more than your village.", "hi": "बाण की नोकें, मूर्ख। एक छड़ तुम्हारे गाँव से महँगी है।" } },
-        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01i.intro.4", "en": "We take the ox cart, master?", "hi": "बैलगाड़ी ले जाएँ, स्वामी?" } },
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01i.intro.5", "en": "Take the cart and this lazy one. Count the bars twice.", "hi": "गाड़ी और इस आलसी को ले जाओ। छड़ें दो बार गिनना।" } },
         { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01i.intro.6", "en": "Go by daylight. Where there is iron, there are thieves.", "hi": "दिन में जाना। जहाँ लोहा है, वहाँ चोर हैं।" } }
       ]
     },
@@ -277,8 +297,6 @@
       "interrupt": "restart_line",
       "max_distance_m": 10,
       "lines": [
-        { "speaker": "npc_o_kshema", "text": { "key": "d.ch01i.cart.1", "en": "An iron sword costs fifteen nishka. My father never saw that much.", "hi": "लोहे की तलवार पंद्रह निष्क की। मेरे पिता ने इतना कभी नहीं देखा।" } },
-        { "speaker": "p_sainik", "text": { "key": "d.ch01i.cart.2", "en": "Your father had cows.", "hi": "तुम्हारे पिता के पास गायें तो थीं।" } },
         { "speaker": "npc_o_kshema", "text": { "key": "d.ch01i.cart.3", "en": "One day I will stand in the king's line. No more cowherd's boy.", "hi": "एक दिन मैं राजा की सेना में खड़ा होऊँगा। ग्वाले का लड़का नहीं।" } },
         { "speaker": "p_sainik", "text": { "key": "d.ch01i.cart.4", "en": "They will call you the soldier who fell off an ox cart.", "hi": "तब तुम्हें कहेंगे, वह सिपाही जो बैलगाड़ी से गिर गया था।" } }
       ]
@@ -288,7 +306,17 @@
       "kind": "scripted",
       "lines": [
         { "speaker": "npc_s_navika", "mood": "neutral", "text": { "key": "d.ch01i.boat.1", "en": "Eight bars, counted. Watch the lanes. Someone asked about this cart.", "hi": "आठ छड़ें, गिनी हुई। गलियों में सावधान। कोई इस गाड़ी के बारे में पूछ रहा था।" } },
-        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch01i.boat.2", "en": "Wonderful. Now tell us he had a big knife.", "hi": "बढ़िया। अब यह भी बता दो कि उसके पास बड़ा चाकू था।" } }
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01i.boat.3", "en": "I carry five. You carry three.", "hi": "पाँच मैं उठाता हूँ। तीन तुम।" } }
+      ]
+    },
+    {
+      "id": "c_on_cart",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 40,
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch01i.oncart.1", "en": "They were at the boat! They run after us!", "hi": "ये नाव के पास थे! पीछे दौड़ रहे हैं!" } },
+        { "speaker": "npc_x_iron_thief", "mood": "amused", "text": { "key": "d.ch01i.oncart.2", "en": "Drive on, boy. We take only the iron.", "hi": "चलाते रहो, लड़के। हम बस लोहा लेंगे।" } }
       ]
     },
     {
@@ -297,7 +325,7 @@
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_x_iron_thief", "mood": "angry", "text": { "key": "d.ch01i.amb.1", "en": "Leave the cart, boys, and keep your teeth.", "hi": "गाड़ी छोड़ दो, लड़को, और अपने दाँत बचा लो।" } },
-        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch01i.amb.2", "en": "One has a bar! He is running for the river lane!", "hi": "एक के पास छड़ है! वह नदी वाली गली की ओर भाग रहा है!" } }
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch01i.amb.3", "en": "Two more, behind us!", "hi": "पीछे से दो और!" } }
       ]
     },
     {
@@ -363,10 +391,12 @@
     },
     {
       "id": "c_report",
-      "kind": "scripted",
+      "kind": "cutscene",
       "lines": [
         { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01i.rep.1", "en": "Iron heads. A prince could kill a boar with one.", "hi": "लोहे की नोकें। इनसे राजकुमार सूअर मार सकता है।" } },
-        { "speaker": "npc_o_armoury_master", "mood": "amused", "text": { "key": "d.ch01i.rep.2", "en": "And Kshema has a split lip. Good. He talks less.", "hi": "और क्षेम का होंठ फटा है। अच्छा है। अब कम बोलेगा।" } }
+        { "speaker": "npc_o_armoury_master", "mood": "amused", "text": { "key": "d.ch01i.rep.2", "en": "And Kshema has a split lip. Good. He talks less.", "hi": "और क्षेम का होंठ फटा है। अच्छा है। अब कम बोलेगा।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01i.rep.3", "en": "Those thieves knew the hour. Someone here told them.", "hi": "उन चोरों को समय पता था। यहीं किसी ने बताया।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch01i.rep.4", "en": "Now sleep. Drona goes to the river before dawn.", "hi": "अब सो जाओ। द्रोण भोर से पहले नदी जाएँगे।" } }
       ]
     }
   ],
@@ -374,8 +404,8 @@
   "medals": [
     {
       "id": "quick_catch",
-      "text": { "key": "m.ch01i.medal.catch", "en": "Catch the runner in 45 seconds", "hi": "भागने वाले चोर को 45 सेकंड में पकड़िए" },
-      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "runner_fast" } ] }
+      "text": { "key": "m.ch01i.medal.shake", "en": "Shake both thieves off in 40 seconds", "hi": "दोनों चोरों को 40 सेकंड में गिराइए" },
+      "check": { "type": "all", "of": [ { "type": "objective_done", "objective": "shake_thieves" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "shake_fast" } ] } ] }
     },
     {
       "id": "clean_forge",
