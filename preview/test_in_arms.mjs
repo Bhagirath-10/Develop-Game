@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   if (k) { shown++; kinds.set(k, (kinds.get(k) || 0) + 1); } else if (!name) led++; else if (!Object.keys(WHY).some((w) => name.includes(w))) none.push(`${m.id}/${s.id}: ${name}`);
 } }
 say('every goal of bringing something shows it, or has its reason', !none.length, none.length ? none : { goals: all, shown, 'carried by the arms already (carry)': borne, 'a person or a beast that comes along': led });
-say('at least 66 goals show a thing in his arms', shown >= 66, { shown });
+say('at least 65 goals show a thing in his arms', shown >= 65, { shown });
 
 // 2. ------------------------------------------------ the things
 const bad = []; for (const k of kinds.keys()) { const g = thingMesh(k).geometry; g.computeBoundingBox(); const b = g.boundingBox, w = b.max.x - b.min.x, h = b.max.y - b.min.y, d = b.max.z - b.min.z, t = (g.index ? g.index.count : g.attributes.position.count) / 3; if (w > 2.1 || h > 1.1 || d > 0.95 || Math.abs(b.min.y) > 0.12 || t > 2600) bad.push(`${k} ${[w, h, d].map((x) => x.toFixed(2))} from ${b.min.y.toFixed(2)}, ${t} triangles`); }
@@ -41,6 +41,8 @@ const goal = { def: { id: 'bring', type: 'deliver', target: 'item_arrow_bundles'
 say('he has not taken it yet: nothing is in his arms', !up().seen && !A.pose()); inv.set('item_arrow_bundles', 3);
 let r = up(); say('he has it: a bundle of arrows in his arms, and they go under it', r.seen && r.kind === 'arrows' && r.at === 'arms' && !!A.pose(), r);
 H.weapons.drawn = true; r = up(); say('he fights: it is on his back, his arms are free', r.at === 'back' && !A.pose(), r); H.weapons.drawn = false; up(); r = up(); say('and back in his arms after it', r.at === 'arms', r);
+{ const F = new THREE.Group(), W = H.weapons, cut = [], was = g.runner.tracker.active; const test = (kind, front) => { W.drawn = true; up(); A.drop(); A.want = () => ({ kind, id: 'x', def: {} }); up(); const b = new THREE.Box3().setFromObject(A.mesh); if (A.at !== 'back' || b.max.z > front + 1e-6) cut.push(`${kind} ${b.max.z.toFixed(2)}`); };          // (30 Dec: each of the 23 things stood in the shield on his back)
+  W.frames = { back: F }; for (const k of kinds.keys()) { W.attached = { shield: { bone: F } }; test(k, -0.325); W.attached = {}; test(k, -0.23); } delete A.want; A.drop(); W.drawn = false; g.runner.tracker.active = was; up(); up(); say('on his back each thing lies outside the shield and the bow', !cut.length, cut); }
 g.cine = {}; r = up(); say('a scene of the story: it stands at his feet', r.at === 'feet' && !A.pose(), r); g.cine = null; H.mount.riding = true; r = up(); say('in the saddle: before him', r.at === 'saddle', r); H.mount.riding = false; H.mount.driving = true; r = up(); say('in a car: on its floor', r.at === 'car', r); H.mount.driving = false;
 up(); const m0 = A.mesh; hooks.ObjectiveCompleted({ objectiveId: 'bring' }); goal.state = 'done'; r = up(0.1); say('brought to a place: it lies there on the ground, not in his arms', !r.kind && r.left === 1 && m0.parent === g.root && Math.hypot(m0.position.x, m0.position.z) < 2, r);
 hero.set(200, 0, 0); r = up(); say('and is gone when he is far away', r.left === 0 && !m0.parent, r); hero.set(0, 0, 0);

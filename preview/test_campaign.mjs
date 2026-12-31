@@ -213,7 +213,7 @@ async function randomEvent(P, name) {
   // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
   // (the cue is one of the feed's lines: a level or Dharma line can come after it, so all lines are read)
   const feedAll = () => E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent).join(' | '));
-  let st0 = await P.cam(); const cueSeen = await seen(P, (x) => [...x.feed, x.last].some((t) => /nearby/.test(t)), 20); const cue = cueSeen.ok ? 'nearby' : JSON.stringify(cueSeen);
+  let st0 = await P.cam(); const cueSeen = await seen(P, (x) => [...x.feed, x.last].some((t) => /nearby/.test(t)), 85); const cue = cueSeen.ok ? 'nearby' : JSON.stringify(cueSeen);
   for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
   check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue), { blips: st0.blips.filter((b) => b.mission), feed: cue });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);

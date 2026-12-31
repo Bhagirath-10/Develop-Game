@@ -2,319 +2,268 @@
   "schema_version": "1.0",
   "id": "ch04_deed_the_tunnel",
   "kind": "deed",
-  "title": {
-    "key": "m.ch04_deed_the_tunnel.title",
-    "en": "The Tunnel",
-    "hi": "सुरंग"
-  },
+  "title": {"key": "m.ch04_deed_the_tunnel.title2", "en": "The Last Feast", "hi": "आख़िरी भोज"},
   "summary": {
-    "key": "m.ch04_deed_the_tunnel.summary",
-    "en": "Deed finale. The night of the feast. Finish the work under the earth or ready the boat, see the queen's attendants out of the house as Vasanti, and when the house of lac burns, lead the sons of Pandu and their mother out of the tunnel to Vidura's boatman.",
-    "hi": "कारनामे का अंत। भोज की रात। धरती के नीचे का काम पूरा करो या नाव तैयार करो, वसंती बनकर रानी की सेविकाओं को घर से बाहर ले जाओ, और जब लाख का घर जले, पांडु के पुत्रों और उनकी माता को सुरंग से निकालकर विदुर के नाविक तक ले चलो।"
+    "key": "m.ch04_deed_the_tunnel.summary2",
+    "en": "The night of the feast at Varanavata. Finish the hole under Purochana's bed, get his captain out of the way, and bring Kunti and her five sons through a burning tunnel to Vidura's boatman.",
+    "hi": "वारणावत में भोज की रात। पुरोचन के पलंग के नीचे का बिल पूरा करो, उसके नायक को हटाओ, और कुंती और उनके पाँच पुत्रों को जलती सुरंग से विदुर के नाविक तक पहुँचाओ।"
+  },
+  "est_minutes": 16,
+  "big": {
+    "id": "house_of_lac",
+    "act": 1,
+    "of": 3,
+    "title": {"key": "m.big.lac.title", "en": "The House of Lac", "hi": "लाक्षागृह"},
+    "next": "ch04_ashes_of_varanavata",
+    "hook": {
+      "key": "m.big.lac.hook",
+      "en": "A palace built to burn. Six must get out before the torch.",
+      "hi": "जलाने के लिए बना महल। मशाल से पहले छह को निकालना है।"
+    },
+    "acts": [{"stage": "the_fire", "title": {"key": "m.big.lac.act2", "en": "Under the Fire", "hi": "आग के नीचे"}}]
   },
   "chapter": 4,
   "kingdom": "kuru",
-  "tags": [
-    "deed",
-    "finale",
-    "switch",
-    "stealth",
-    "escort",
-    "the_tunnel",
-    "house_of_lac",
-    "complication"
-  ],
-  "giver": {
-    "npc": "npc_khanaka",
-    "location": "loc_miner_hut",
-    "blip": {
-      "icon": "deed",
-      "letter": "V",
-      "color": "gold"
-    }
-  },
+  "tags": ["deed", "finale", "switch", "stealth", "escort", "the_tunnel", "house_of_lac", "complication", "big"],
+  "giver": {"npc": "npc_khanaka", "location": "loc_miner_hut", "blip": {"icon": "deed", "letter": "V", "color": "gold"}},
   "availability": {
-    "requires": [
-      {
-        "type": "flag",
-        "flag": "ch04_deed_tunnel_scout.done",
-        "equals": true
-      },
-      {
-        "type": "mission_passed",
-        "mission": "ch04_prep_guard_watches"
-      }
-    ],
-    "hours": {
-      "from": 18,
-      "to": 23
-    },
+    "requires": [{"type": "flag", "flag": "ch04_deed_tunnel_scout.done", "equals": true}, {"type": "mission_passed", "mission": "ch04_prep_guard_watches"}],
+    "hours": {"from": 18, "to": 23},
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": {
-    "type": "enter_blip",
-    "location": "loc_miner_hut",
-    "radius_m": 3,
-    "ask_to_start": true
-  },
+  "trigger": {"type": "enter_blip", "location": "loc_miner_hut", "radius_m": 3, "ask_to_start": true},
   "player": {
     "start_as": "p_sainik",
-    "switch_to": [
-      "npc_p_vasanti"
-    ],
+    "switch_to": ["npc_p_vasanti"],
     "outfit": "night",
-    "loadout": [
-      "item_shuttered_lamp",
-      "item_levy_spear"
-    ],
+    "loadout": ["item_shuttered_lamp", "item_levy_spear"],
     "keep_loadout_after": true
   },
   "approaches": [
     {
       "id": "under_earth",
-      "title": {
-        "key": "m.ch04_deed_the_tunnel.a.under_earth",
-        "en": "Under the earth",
-        "hi": "धरती के नीचे से"
-      },
+      "title": {"key": "m.ch04_deed_the_tunnel.a.under_earth", "en": "Under the earth", "hi": "धरती के नीचे से"},
       "description": {
         "key": "m.ch04_deed_the_tunnel.a.under_earth.d",
         "en": "A long tunnel to the thicket past the wall. Carry the last earth out unseen, then lead the family through the dark wood to the Ganga.",
         "hi": "दीवार के पार झाड़ियों तक लंबी सुरंग। आख़िरी मिट्टी चुपचाप बाहर ले जाओ, फिर परिवार को अँधेरे वन से होकर गंगा तक ले चलो।"
       },
-      "change": {"key": "m.ch04_deed_the_tunnel.a.under_earth.change", "en": "Carry the last earth out unseen. Then the dark wood.", "hi": "आख़िरी मिट्टी छिपकर निकालो। फिर अँधेरा वन।"},
-      "prep_missions": [
-        "ch04_prep_digging_tools",
-        "ch04_prep_guard_watches"
-      ],
+      "change": {
+        "key": "m.ch04_deed_the_tunnel.a.under_earth.change",
+        "en": "Carry the last earth out unseen. Then the dark wood.",
+        "hi": "आख़िरी मिट्टी छिपकर निकालो। फिर अँधेरा वन।"
+      },
+      "prep_missions": ["ch04_prep_digging_tools", "ch04_prep_guard_watches"],
       "requires": [
-        {
-          "type": "flag",
-          "flag": "ch04.tunnel_plan",
-          "equals": "under_earth"
-        },
-        {
-          "type": "mission_passed",
-          "mission": "ch04_prep_digging_tools"
-        },
-        {
-          "type": "mission_passed",
-          "mission": "ch04_prep_guard_watches"
-        }
+        {"type": "flag", "flag": "ch04.tunnel_plan", "equals": "under_earth"},
+        {"type": "mission_passed", "mission": "ch04_prep_digging_tools"},
+        {"type": "mission_passed", "mission": "ch04_prep_guard_watches"}
       ]
     },
     {
       "id": "by_river",
-      "title": {
-        "key": "m.ch04_deed_the_tunnel.a.by_river",
-        "en": "By the river",
-        "hi": "नदी के रास्ते"
-      },
+      "title": {"key": "m.ch04_deed_the_tunnel.a.by_river", "en": "By the river", "hi": "नदी के रास्ते"},
       "description": {
         "key": "m.ch04_deed_the_tunnel.a.by_river.d",
         "en": "A short tunnel to the bank of the Hindon. The hidden boat carries the family down to the Ganga, past the river watch.",
         "hi": "हिंडन के किनारे तक छोटी सुरंग। छिपी नाव परिवार को नदी के पहरे के पास से होकर गंगा तक ले जाती है।"
       },
-      "change": {"key": "m.ch04_deed_the_tunnel.a.by_river.change", "en": "A short tunnel, then the boat past the river watch.", "hi": "छोटी सुरंग, फिर नदी के पहरे से आगे नाव।"},
-      "prep_missions": [
-        "ch04_prep_hide_the_boat",
-        "ch04_prep_guard_watches"
-      ],
+      "change": {
+        "key": "m.ch04_deed_the_tunnel.a.by_river.change",
+        "en": "A short tunnel, then the boat past the river watch.",
+        "hi": "छोटी सुरंग, फिर नदी के पहरे से आगे नाव।"
+      },
+      "prep_missions": ["ch04_prep_hide_the_boat", "ch04_prep_guard_watches"],
       "requires": [
-        {
-          "type": "flag",
-          "flag": "ch04.tunnel_plan",
-          "equals": "by_river"
-        },
-        {
-          "type": "mission_passed",
-          "mission": "ch04_prep_hide_the_boat"
-        },
-        {
-          "type": "mission_passed",
-          "mission": "ch04_prep_guard_watches"
-        }
+        {"type": "flag", "flag": "ch04.tunnel_plan", "equals": "by_river"},
+        {"type": "mission_passed", "mission": "ch04_prep_hide_the_boat"},
+        {"type": "mission_passed", "mission": "ch04_prep_guard_watches"}
       ]
     }
   ],
   "crew": [
-    {
-      "role": "miner",
-      "candidates": [
-        {
-          "npc": "npc_khanaka",
-          "skill": 90,
-          "cut_percent": 0
-        },
-        {
-          "npc": "npc_a_farmer",
-          "skill": 45,
-          "cut_percent": 15
-        }
-      ]
-    },
+    {"role": "miner", "candidates": [{"npc": "npc_khanaka", "skill": 90, "cut_percent": 0}, {"npc": "npc_a_farmer", "skill": 45, "cut_percent": 15}]},
     {
       "role": "boatman",
-      "candidates": [
-        {
-          "npc": "npc_x_vidura_boatman",
-          "skill": 85,
-          "cut_percent": 10
-        },
-        {
-          "npc": "npc_s_navika",
-          "skill": 50,
-          "cut_percent": 20
-        }
-      ]
+      "candidates": [{"npc": "npc_x_vidura_boatman", "skill": 85, "cut_percent": 10}, {"npc": "npc_s_navika", "skill": 50, "cut_percent": 20}]
     },
-    {
-      "role": "scout",
-      "candidates": [
-        {
-          "npc": "npc_o_kshema",
-          "skill": 45,
-          "cut_percent": 10
-        },
-        {
-          "npc": "npc_s_spy",
-          "skill": 70,
-          "cut_percent": 25
-        }
-      ]
-    }
+    {"role": "scout", "candidates": [{"npc": "npc_o_kshema", "skill": 45, "cut_percent": 10}, {"npc": "npc_s_spy", "skill": 70, "cut_percent": 25}]}
   ],
-  "kings_men": {
-    "allowed": true,
-    "max_level": 2,
-    "clear_on_start": true
-  },
-  "retry": {
-    "from": "checkpoint",
-    "skip_after_fails": 2,
-    "on_death": "fail_mission"
-  },
-  "replay": { "allowed": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "replay": {"allowed": true},
   "start_stage": "the_plan",
   "fail_tips": {
-    "died": {"key": "m.ch04_deed_the_tunnel.tip.died", "en": "Watch the ground. Leave the red ring.", "hi": "ज़मीन देखो। लाल घेरे से बाहर निकलो।"}
+    "died": {"key": "m.ch04_deed_the_tunnel.tip2.died", "en": "Keep moving. Stay out of the rings.", "hi": "चलते रहें। घेरों से बाहर रहें।"},
+    "earth_seen": {"key": "m.ch04_deed_the_tunnel.tip2.earth", "en": "Go when he has turned away.", "hi": "उसके मुड़ने पर जाइए।"},
+    "captain_saw": {
+      "key": "m.ch04_deed_the_tunnel.tip2.captain",
+      "en": "Wait till he is inside. Then run to the door.",
+      "hi": "उसके भीतर जाने तक रुकिए। फिर द्वार तक दौड़िए।"
+    },
+    "house_wakes": {"key": "m.ch04_deed_the_tunnel.tip2.house", "en": "Steps overhead: take your thumb away.", "hi": "ऊपर क़दम सुनें तो अँगूठा हटा लें।"},
+    "roof": {"key": "m.ch04_deed_the_tunnel.tip2.roof", "en": "Try three of them, then run to the hole.", "hi": "तीन को जगाकर देखिए, फिर बिल तक दौड़िए।"},
+    "beam_fell": {"key": "m.ch04_deed_the_tunnel.tip2.beam", "en": "Hold, let go, hold. Keep the ring gold.", "hi": "दबाएँ, छोड़ें, दबाएँ। घेरा सुनहरा रखें।"},
+    "family_seen": {"key": "m.ch04_deed_the_tunnel.tip2.family", "en": "Stop when a torch comes near.", "hi": "मशाल पास आए तो रुकिए।"}
   },
   "stages": [
     {
       "id": "the_plan",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 18
-        },
-        {
-          "do": "spawn_npc",
-          "id": "miner",
-          "npc": "npc_khanaka",
-          "model": "artisan",
-          "location": "loc_miner_hut"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "sumukha",
-          "npc": "npc_o_sumukha",
-          "model": "townsman",
-          "location": "loc_miner_hut"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_last_night"
-        }
+        {"do": "set_time", "hour": 18},
+        {"do": "set_flag", "flag": "ch04.tunnel_half_seen", "value": false},
+        {"do": "set_flag", "flag": "ch04.earth_seen", "value": false},
+        {"do": "set_flag", "flag": "ch04.captain_led", "value": false},
+        {"do": "set_flag", "flag": "ch04.captain_locked", "value": false},
+        {"do": "set_flag", "flag": "ch04.captain_half", "value": false},
+        {"do": "set_flag", "flag": "ch04.captain_saw", "value": false},
+        {"do": "set_flag", "flag": "ch04.heard_under_floor", "value": false},
+        {"do": "set_flag", "flag": "ch04.house_wakes", "value": false},
+        {"do": "set_flag", "flag": "ch04.nakula_hurt", "value": false},
+        {"do": "set_flag", "flag": "ch04.beam_low", "value": false},
+        {"do": "set_flag", "flag": "ch04.beam_fell", "value": false},
+        {"do": "set_flag", "flag": "ch04.family_seen", "value": false},
+        {"do": "set_flag", "flag": "ch04.bank_alarm", "value": false},
+        {"do": "set_flag", "flag": "ch04.wrong_word", "value": false},
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_miner_hut"},
+        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "townsman", "location": "loc_miner_hut"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_cutscene", "conversation": "c_last_night"}
       ],
       "objectives": [
         {
           "id": "watch_plan",
           "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.watch_plan",
-            "en": "Tonight.",
-            "hi": "आज रात।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.watch_plan", "en": "Tonight.", "hi": "आज रात।"},
           "show_blip": false,
-          "params": {
-            "conversation": "c_last_night"
-          }
+          "params": {"conversation": "c_last_night"}
         },
         {
           "id": "approach",
           "type": "choose",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.approach",
-            "en": "Choose the way out.",
-            "hi": "निकलने का रास्ता चुनो।"
-          },
-          "params": {
-            "from": "approaches"
-          }
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.approach", "en": "Choose the way out.", "hi": "निकलने का रास्ता चुनो।"},
+          "params": {"from": "approaches"}
         },
         {
           "id": "crew",
           "type": "choose",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.crew",
-            "en": "Choose the crew.",
-            "hi": "साथी चुनो।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.crew", "en": "Choose the crew.", "hi": "साथी चुनो।"},
           "params": {
             "hired_flag": {"flag": "ch04.crew_hired_outside", "roles": ["miner", "boatman"], "best": ["npc_khanaka", "npc_x_vidura_boatman"]},
             "from": "crew"
           }
         }
       ],
-      "next": [
-        {
-          "if": {
-            "type": "approach_is",
-            "approach": "by_river"
-          },
-          "goto": "boat_ready"
-        },
-        {
-          "goto": "last_earth"
-        }
-      ]
+      "next": [{"if": {"type": "approach_is", "approach": "by_river"}, "goto": "boat_ready"}, {"goto": "last_earth"}]
     },
     {
       "id": "last_earth",
       "checkpoint": true,
       "on_enter": [
-        {"do": "set_npc_task", "id": "miner", "task": "follow_player"},
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_lac_house_inner"},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
-        {
-          "do": "spawn_prop",
-          "id": "obj_earth_baskets",
-          "model": "basket_earth_full_x8",
-          "location": "loc_lac_house_inner"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_dig"
-        },
-        {"do": "spawn_npc", "id": "purochana_men", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_purochana_post"}
+        {"do": "spawn_prop", "id": "obj_earth_baskets", "model": "basket_earth_full_x8", "location": "loc_lac_house_inner"},
+        {"do": "play_dialogue", "conversation": "c_dig"},
+        {"do": "spawn_npc", "id": "purochana_men", "npc": "npc_s_palace_guard", "model": "guard_night", "location": "loc_purochana_post"},
+        {"do": "set_music", "value": "tension"}
       ],
       "objectives": [
         {
           "id": "carry_earth",
           "type": "collect",
           "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.carry_earth",
-            "en": "Carry earth to the ditch (3). Stay unseen!",
-            "hi": "मिट्टी खाई तक ले जाओ (3)। दिखो मत!"
+            "key": "m.ch04_deed_the_tunnel.o2.carry_earth",
+            "en": "Carry earth to the ditch (2). Stay unseen!",
+            "hi": "मिट्टी खाई तक ले जाइए (2)। दिखिए मत!"
           },
           "target": "obj_earth_baskets",
-          "count": 3,
+          "count": 2,
           "params": {
             "half_seen_flag": "ch04.tunnel_half_seen",
-            "watchers": [
-              "purochana_men"
-            ],
+            "watchers": ["purochana_men"],
             "walk_only": true,
             "carry_to": "loc_earth_ditch",
             "start_at": "loc_lac_house",
@@ -328,11 +277,7 @@
       "fail": [
         {
           "id": "earth_seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.earth_seen",
-            "equals": true
-          },
+          "when": {"type": "flag", "flag": "ch04.earth_seen", "equals": true},
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.earth_seen",
             "en": "Purochana's man saw fresh earth in the ditch.",
@@ -346,42 +291,76 @@
       "id": "boat_ready",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_vidura_boat",
-          "model": "boat_sail_small",
-          "location": "loc_reed_bed_hindon"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_boat_check"
-        }
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "obj_vidura_boat", "model": "boat_sail_small", "location": "loc_reed_bed_hindon"},
+        {"do": "play_dialogue", "conversation": "c_boat_check"},
+        {"do": "spawn_npc", "id": "river_watch", "npc": "npc_s_padati", "model": "guard_night_torch", "location": "loc_hindon_river_watch"},
+        {"do": "set_music", "value": "tension"}
       ],
       "objectives": [
         {
           "id": "check_boat",
           "type": "go_to",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.check_boat",
-            "en": "Check the hidden boat in the reeds.",
-            "hi": "सरकंडों में छिपी नाव जाँचो।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.check_boat", "en": "Check the hidden boat in the reeds.", "hi": "सरकंडों में छिपी नाव जाँचो।"},
           "location": "loc_reed_bed_hindon",
           "radius_m": 5,
-          "params": {"start_at": "loc_hindon_river_watch"}
+          "params": {"start_at": "loc_hindon_tow_start"}
+        },
+        {
+          "id": "hush_reeds",
+          "type": "wait",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.hush_reeds", "en": "A guard walks by. Keep still", "hi": "पहरेदार पास से गुज़र रहा है। हिलिए मत"},
+          "time_limit_s": 14,
+          "params": {"after": "check_boat", "hands": "hush", "hands_need": 4, "hands_fail_flag": "ch04.tunnel_half_seen", "hands_misses": 3}
         },
         {
           "id": "lamp",
           "type": "deliver",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.lamp",
-            "en": "Put the lamp in the boat.",
-            "hi": "दीया नाव में रख दो।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.lamp", "en": "Put the lamp in the boat.", "hi": "दीया नाव में रख दो।"},
           "target": "item_shuttered_lamp",
           "location": "loc_reed_bed_hindon",
           "radius_m": 3,
-          "params": {"after": "check_boat"}
+          "params": {"after": "hush_reeds"}
         }
       ],
       "next": "feast"
@@ -390,61 +369,57 @@
       "id": "feast",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "miner", "task": "idle" },
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
-        {
-          "do": "set_time",
-          "hour": 20
-        },
-        {
-          "do": "spawn_npc",
-          "id": "kunti",
-          "npc": "npc_kunti",
-          "model": "elder_queen",
-          "location": "loc_lac_feast"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "yudhishthira",
-          "npc": "npc_yudhishthira",
-          "model": "prince",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "bhima",
-          "npc": "npc_bhima",
-          "model": "prince",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "purochana",
-          "npc": "npc_purochana",
-          "model": "minister",
-          "location": "loc_lac_feast_door"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "priests",
-          "npc": "npc_a_priest",
-          "model": "brahmin",
-          "location": "loc_lac_feast"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "captain",
-          "npc": "npc_s_palace_guard",
-          "model": "guard_captain",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "attendant",
-          "npc": "npc_s_queen_attendants",
-          "model": "attendant",
-          "location": "loc_lac_feast_door"
-        },
+        {"do": "set_time", "hour": 20},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_lac_feast"},
+        {"do": "spawn_npc", "id": "purochana", "npc": "npc_purochana", "model": "minister", "location": "loc_lac_feast_door"},
+        {"do": "spawn_npc", "id": "attendant", "npc": "npc_s_queen_attendants", "model": "attendant", "location": "loc_lac_feast_door"},
+        {"do": "spawn_npc", "id": "guard_1", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_lac_guard_1"},
+        {"do": "spawn_npc", "id": "guard_2", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_lac_guard_2"},
+        {"do": "spawn_npc", "id": "guard_3", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_lac_guard_3"},
+        {"do": "perform", "id": "purochana", "act": "laugh", "loop": true},
+        {"do": "set_music", "value": "explore"},
         {
           "do": "show_hint",
           "text": {
@@ -453,57 +428,350 @@
             "hi": "वसंती पर जाओ। वह भोज में सेवा कर रही है।"
           }
         },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_feast"
-        }
+        {"do": "play_cutscene", "conversation": "c_feast"}
       ],
       "objectives": [
         {
           "id": "switch",
           "type": "wait",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.switch",
-            "en": "Switch to Vasanti.",
-            "hi": "वसंती पर जाओ।"
-          },
-          "params": {
-            "switch_to": "p_vasanti"
-          }
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.switch", "en": "Switch to Vasanti.", "hi": "वसंती पर जाओ।"},
+          "params": {"switch_to": "p_vasanti"}
         },
         {
           "id": "watch_feast",
           "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.watch_feast",
-            "en": "The feast.",
-            "hi": "भोज।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.watch_feast", "en": "The feast.", "hi": "भोज।"},
           "show_blip": false,
+          "params": {"conversation": "c_feast", "after": "switch", "start_at": "loc_lac_house_yard"}
+        },
+        {
+          "id": "pour",
+          "type": "talk_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.pour", "en": "Pour wine for Purochana's guards (3)", "hi": "पुरोचन के पहरेदारों को मदिरा दीजिए (3)"},
+          "target": "npc_s_padati",
+          "count": 3,
+          "params": {"after": "watch_feast", "verb": "pour", "each_once": true}
+        },
+        {
+          "id": "count_guests",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.count_guests", "en": "Go to the far end. Count the guests", "hi": "दूर वाले छोर पर जाइए। अतिथि गिनिए"},
+          "location": "loc_lac_feast_end",
+          "radius_m": 3.5,
+          "params": {"after": "pour"}
+        },
+        {
+          "id": "hear_six",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.hear_six", "en": "Six guests", "hi": "छह अतिथि"},
+          "show_blip": false,
+          "params": {"conversation": "c_six", "after": "count_guests"}
+        }
+      ],
+      "next": "captain"
+    },
+    {
+      "id": "captain",
+      "checkpoint": true,
+      "complete_when": "any",
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
+        {"do": "set_time", "hour": 21},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_lac_feast"},
+        {"do": "spawn_npc", "id": "purochana", "npc": "npc_purochana", "model": "minister", "location": "loc_lac_feast_door"},
+        {"do": "spawn_npc", "id": "guard_1", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_lac_guard_1"},
+        {"do": "spawn_npc", "id": "guard_2", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_lac_guard_2"},
+        {"do": "perform", "id": "guard_1", "act": "sit", "loop": true},
+        {"do": "perform", "id": "guard_2", "act": "sit", "loop": true},
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_s_palace_guard", "model": "guard_captain", "location": "loc_lac_captain"},
+        {"do": "spawn_prop", "id": "obj_door_bar", "model": "planks", "location": "loc_lac_bar"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_captain"}
+      ],
+      "objectives": [
+        {
+          "id": "lead_captain",
+          "type": "escort",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.lead_captain", "en": "Lead the captain to the gate fire", "hi": "नायक को द्वार की आग तक ले जाइए"},
+          "target": "captain",
+          "location": "loc_purochana_post",
+          "radius_m": 7,
+          "params": {"way": "a", "start_at": "loc_lac_house_yard", "start_near_m": 30, "fetch_m": 41, "max_gap_m": 14}
+        },
+        {
+          "id": "take_bar",
+          "type": "collect",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.take_bar", "en": "Or take the bar behind the store", "hi": "या भंडार के पीछे से अर्गला उठाइए"},
+          "target": "obj_door_bar",
+          "location": "loc_lac_bar",
+          "count": 1,
+          "params": {"way": "b"}
+        }
+      ],
+      "next": [{"if": {"type": "objective_done", "objective": "lead_captain"}, "goto": "led_off"}, {"goto": "lock_in"}]
+    },
+    {
+      "id": "led_off",
+      "on_enter": [{"do": "set_flag", "flag": "ch04.captain_led", "value": true}, {"do": "play_dialogue", "conversation": "c_lure"}],
+      "objectives": [
+        {
+          "id": "sweet_rice",
+          "type": "talk_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.sweet_rice", "en": "Give the captain the sweet rice", "hi": "नायक को मीठे चावल दीजिए"},
+          "target": "captain",
+          "params": {"verb": "pour"}
+        }
+      ],
+      "next": "under_floor"
+    },
+    {
+      "id": "lock_in",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
+        {"do": "set_time", "hour": 21},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_lac_feast"},
+        {"do": "spawn_npc", "id": "purochana", "npc": "npc_purochana", "model": "minister", "location": "loc_lac_feast_door"},
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_s_palace_guard", "model": "guard_captain", "location": "loc_lac_store_door"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_wine"}
+      ],
+      "objectives": [
+        {
+          "id": "bar_door",
+          "type": "reach_unseen",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.bar_door", "en": "Run to the door while he is inside!", "hi": "वह भीतर हो, तभी द्वार तक दौड़िए!"},
+          "location": "loc_lac_store_door",
+          "radius_m": 1.8,
           "params": {
-            "conversation": "c_feast",
-            "after": "switch",
-            "start_at": "loc_lac_house_yard"
+            "start_at": "loc_lac_bar",
+            "start_near_m": 12,
+            "watchers": ["captain"],
+            "sight_m": 11,
+            "detect_meter_s": 1.6,
+            "half_seen_flag": "ch04.captain_half",
+            "seen_flag": "ch04.captain_saw",
+            "comes_and_goes": {"who": "captain", "at": "loc_lac_store_door", "to": "loc_lac_store", "gone_s": 10, "stay_s": 4}
           }
         },
         {
-          "id": "lure",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.lure",
-            "en": "Talk to the guard captain. Lead him away.",
-            "hi": "पहरेदारों के नायक से बात करो। उसे दूर ले जाओ।"
-          },
-          "target": "npc_s_palace_guard",
-          "location": "loc_lac_house",
+          "id": "drop_bar",
+          "type": "wait",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.drop_bar", "en": "Put the bar across the door", "hi": "द्वार पर अर्गला चढ़ाइए"},
+          "time_limit_s": 2,
+          "location": "loc_lac_store_door",
           "radius_m": 3,
-          "params": {"after": "watch_feast", "start_at": "loc_lac_house"}
+          "params": {"after": "bar_door", "activity": "lift_bar"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "captain_saw",
+          "when": {"type": "flag", "flag": "ch04.captain_saw", "equals": true},
+          "reason": {"key": "m.ch04_deed_the_tunnel.f.captain_saw", "en": "The captain saw the bar in your hands.", "hi": "नायक ने आपके हाथ में अर्गला देख ली।"}
         }
       ],
       "on_exit": [
+        {"do": "despawn", "id": "captain"},
+        {"do": "set_flag", "flag": "ch04.captain_locked", "value": true},
+        {"do": "play_dialogue", "conversation": "c_locked"}
+      ],
+      "next": "under_floor"
+    },
+    {
+      "id": "under_floor",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
+        {"do": "set_time", "hour": 22},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_lac_tunnel_hole"},
+        {"do": "spawn_npc", "id": "purochana", "npc": "npc_purochana", "model": "minister", "location": "loc_lac_feast_door"},
+        {"do": "spawn_npc", "id": "guard_1", "npc": "npc_s_padati", "model": "guard_night_torch", "location": "loc_lac_guard_2"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_lac_hole"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_lac_sleep"},
+        {"do": "set_music", "value": "tension"},
         {
-          "do": "play_dialogue",
-          "conversation": "c_lure"
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_the_tunnel.switch2",
+            "en": "Switch to the Sainik. He is under the floor.",
+            "hi": "सैनिक पर जाओ। वह फ़र्श के नीचे है।"
+          }
+        },
+        {"do": "play_dialogue", "conversation": "c_under"}
+      ],
+      "objectives": [
+        {
+          "id": "to_sainik",
+          "type": "wait",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.to_sainik", "en": "Switch to the Sainik", "hi": "सैनिक पर जाइए"},
+          "params": {"switch_to": "p_sainik"}
+        },
+        {
+          "id": "dig_up",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o2.dig_up",
+            "en": "Dig up! Strike. Stop when he walks overhead",
+            "hi": "ऊपर खोदिए! वार करें। क़दम सुनें तो रुकें"
+          },
+          "target": "obj_last_earth",
+          "count": 12,
+          "params": {
+            "after": "to_sainik",
+            "start_at": "loc_lac_tunnel_hole",
+            "start_near_m": 4,
+            "tunnel": {"at": -69.5, "face": -1, "stand": {"miner": [0.95, -67.2, -1]}},
+            "dig": {
+              "at": -72,
+              "face": -1,
+              "steps": true,
+              "spade": "ch04_prep_digging_tools",
+              "heard_flag": "ch04.heard_under_floor",
+              "lost_flag": "ch04.house_wakes"
+            }
+          }
+        },
+        {
+          "id": "hear_torch",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.hear_torch", "en": "Listen", "hi": "सुनिए"},
+          "show_blip": false,
+          "params": {"conversation": "c_torch", "after": "dig_up"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "house_wakes",
+          "when": {"type": "flag", "flag": "ch04.house_wakes", "equals": true},
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.house_wakes",
+            "en": "Purochana heard you under his bed.",
+            "hi": "पुरोचन ने पलंग के नीचे आपकी आवाज़ सुन ली।"
+          }
         }
       ],
       "next": "the_fire"
@@ -512,89 +780,386 @@
       "id": "the_fire",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 0
-        },
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
         {"do": "despawn", "id": "lac_house_big"},
-        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
-        {
-          "do": "show_hint",
-          "text": {
-            "key": "hint.ch04_deed_the_tunnel.back",
-            "en": "Switch back to the Sainik at the tunnel's end.",
-            "hi": "सुरंग के छोर पर सैनिक पर लौटो।"
-          }
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_fire"
-        }
+        {"do": "set_time", "hour": 0},
+        {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"},
+        {"do": "spawn_prop", "id": "obj_fire_jars", "model": "water_jar_x2", "location": "loc_lac_water"},
+        {"do": "spawn_npc", "id": "guest_mother", "npc": "npc_a_nishada", "model": "forest_woman", "location": "loc_lac_sleep"},
+        {"do": "spawn_npc", "id": "guest_1", "npc": "npc_a_nishada", "model": "forest_boy", "location": "loc_lac_sleep"},
+        {"do": "spawn_npc", "id": "guest_2", "npc": "npc_a_nishada", "model": "forest_boy", "location": "loc_lac_sleep"},
+        {"do": "spawn_npc", "id": "guest_3", "npc": "npc_a_nishada", "model": "forest_boy", "location": "loc_lac_sleep"},
+        {"do": "spawn_npc", "id": "guest_4", "npc": "npc_a_nishada", "model": "forest_boy", "location": "loc_lac_sleep"},
+        {"do": "spawn_npc", "id": "guest_5", "npc": "npc_a_nishada", "model": "forest_boy", "location": "loc_lac_sleep"},
+        {"do": "set_music", "value": "silence", "sting": "swell"},
+        {"do": "start_timer", "timer": "roof", "seconds": 80},
+        {"do": "play_dialogue", "conversation": "c_wake"}
       ],
       "objectives": [
         {
           "id": "switch_back",
           "type": "wait",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.switch_back",
-            "en": "Switch to the Sainik.",
-            "hi": "सैनिक पर जाओ।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.switch_back", "en": "Switch to the Sainik.", "hi": "सैनिक पर जाओ।"},
+          "params": {"switch_to": "p_sainik"}
+        },
+        {
+          "id": "wake",
+          "type": "talk_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.wake", "en": "The house burns! Wake the six guests (3)", "hi": "घर जल रहा है! छह अतिथियों को जगाइए (3)"},
+          "target": "npc_a_nishada",
+          "count": 3,
           "params": {
-            "switch_to": "p_sainik"
+            "after": "switch_back",
+            "start_at": "loc_lac_hole",
+            "start_near_m": 14,
+            "verb": "wake",
+            "each_once": true,
+            "sleepers": {
+              "who": ["guest_mother", "guest_1", "guest_2", "guest_3", "guest_4", "guest_5"],
+              "at": "loc_lac_sleep",
+              "house": "loc_lac_house",
+              "hole": "loc_lac_hole",
+              "pit": {"goal": "douse", "need": 2}
+            }
           }
         },
         {
-          "id": "watch_fire",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.watch_fire",
-            "en": "The house of lac burns.",
-            "hi": "लाख का घर जल रहा है।"
-          },
-          "show_blip": false,
+          "id": "douse",
+          "type": "collect",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.douse", "en": "Fire over the hole! Throw water on it (2)", "hi": "बिल पर आग! उस पर पानी डालिए (2)"},
+          "target": "obj_fire_jars",
+          "count": 2,
           "params": {
-            "conversation": "c_fire",
-            "after": "switch_back",
-            "start_at": "loc_tunnel_mouth"
+            "after": "wake",
+            "carry_to": "loc_lac_hole",
+            "sleepers": {"at": "loc_lac_sleep"},
+            "falling_branches": {"at": "loc_lac_house_inner", "within_m": 18, "every_s": 3.4}
+          }
+        },
+        {
+          "id": "down",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.down", "en": "They cannot wake. Go down the hole!", "hi": "वे नहीं जागते। बिल में उतरिए!"},
+          "location": "loc_lac_hole",
+          "radius_m": 1.4,
+          "params": {
+            "after": "douse",
+            "sleepers": {
+              "who": ["guest_mother", "guest_1", "guest_2", "guest_3", "guest_4", "guest_5"],
+              "at": "loc_lac_sleep",
+              "house": "loc_lac_house",
+              "hole": "loc_lac_hole"
+            },
+            "falling_branches": {"at": "loc_lac_house_inner", "within_m": 18, "every_s": 3}
           }
         }
       ],
-      "next": [
+      "fail": [
         {
-          "if": {
-            "type": "approach_is",
-            "approach": "by_river"
-          },
-          "goto": "river_run"
+          "id": "roof",
+          "when": {"type": "timer_expired", "timer": "roof"},
+          "reason": {"key": "m.ch04_deed_the_tunnel.f.roof", "en": "The burning roof came down.", "hi": "जलती छत गिर पड़ी।"}
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "roof"}],
+      "next": "the_run"
+    },
+    {
+      "id": "the_run",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 0},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_lac_tunnel_start"},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_lac_tunnel_start"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_lac_tunnel_start"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "prince", "location": "loc_lac_tunnel_start"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_lac_tunnel_start"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "prince", "location": "loc_lac_tunnel_start"},
+        {"do": "set_music", "value": "chase"},
+        {"do": "play_dialogue", "conversation": "c_run"}
+      ],
+      "objectives": [
+        {
+          "id": "run_1",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.run_1", "en": "Run! The fire is behind you", "hi": "भागिए! आग पीछे है"},
+          "location": "loc_lac_tunnel_mid",
+          "radius_m": 3,
+          "params": {
+            "start_at": "loc_lac_tunnel_start",
+            "start_near_m": 2,
+            "tunnel": {
+              "at": -62,
+              "face": 1,
+              "party": ["yudhishthira", "kunti", "arjuna", "sahadeva", "bhima"],
+              "from": -58.5,
+              "later": "nakula",
+              "clods_s": 3.4,
+              "fire": {"from": -74, "mps": 2.4, "stop": -46}
+            }
+          }
         },
         {
-          "goto": "forest_path"
+          "id": "lift_nakula",
+          "type": "talk_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.lift_nakula", "en": "Nakula is down! Go back, help him up", "hi": "नकुल गिर पड़े! लौटिए, उन्हें उठाइए"},
+          "target": "nakula",
+          "params": {"after": "run_1", "verb": "help_up", "fallen": {"who": "nakula", "at": -37, "hurt_flag": "ch04.nakula_hurt"}}
+        },
+        {
+          "id": "run_2",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.run_2", "en": "Now run! Watch the roof", "hi": "अब भागिए! छत देखिए"},
+          "location": "loc_lac_tunnel_beam",
+          "radius_m": 3,
+          "params": {"after": "lift_nakula", "tunnel": {"clods_s": 2.6, "fire": {"mps": 3, "stop": 999}}}
         }
-      ]
+      ],
+      "next": "the_beam"
+    },
+    {
+      "id": "the_beam",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 0},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "prince", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "prince", "location": "loc_lac_tunnel_beam"},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_lac_tunnel_end"},
+        {"do": "set_music", "value": "chase", "sting": "swell"},
+        {"do": "play_dialogue", "conversation": "c_beam"}
+      ],
+      "objectives": [
+        {
+          "id": "hold_beam",
+          "type": "defend",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.hold_beam", "en": "Hold the beam till all six pass", "hi": "शहतीर थामिए, जब तक छहों निकल न जाएँ"},
+          "location": "loc_lac_tunnel_beam",
+          "radius_m": 6,
+          "time_limit_s": 30,
+          "params": {
+            "start_at": "loc_lac_tunnel_beam",
+            "start_near_m": 6,
+            "tunnel": {
+              "party": ["yudhishthira", "kunti", "arjuna", "sahadeva", "bhima", "nakula"],
+              "from": 14.5,
+              "gap_m": 1.35,
+              "fire": {"from": 3, "mps": 0.35, "stop": 11},
+              "stand": {"miner": [1.3, 69, -1]}
+            },
+            "beam": {"at": 26, "lost_flag": "ch04.beam_fell", "low_flag": "ch04.beam_low"}
+          }
+        },
+        {
+          "id": "to_wall",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.to_wall", "en": "Go on in the dark. The way is shut", "hi": "अँधेरे में आगे बढ़िए। पीछे रास्ता बंद है"},
+          "location": "loc_lac_tunnel_end",
+          "radius_m": 4,
+          "params": {"after": "hold_beam", "tunnel": {"clods_s": 4}}
+        },
+        {
+          "id": "break_wall",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o2.break_wall",
+            "en": "The air is going! Strike the last earth",
+            "hi": "साँस घुट रही है! आख़िरी मिट्टी पर वार करें"
+          },
+          "target": "obj_last_earth",
+          "count": 8,
+          "params": {"after": "to_wall", "dig": {"at": 71, "face": 1, "spade": "ch04_prep_digging_tools"}}
+        }
+      ],
+      "fail": [
+        {
+          "id": "beam_fell",
+          "when": {"type": "flag", "flag": "ch04.beam_fell", "equals": true},
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.beam_fell",
+            "en": "The beam came down before all were through.",
+            "hi": "सबके निकलने से पहले शहतीर गिर गया।"
+          }
+        }
+      ],
+      "next": [{"if": {"type": "approach_is", "approach": "by_river"}, "goto": "river_run"}, {"goto": "forest_path"}]
     },
     {
       "id": "forest_path",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 1},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
-        {
-          "do": "spawn_prop",
-          "id": "obj_pandava_family",
-          "model": "group_pandavas_kunti",
-          "location": "loc_tunnel_mouth"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "fire_runners",
-          "npc": "npc_a_townsman",
-          "model": "townsman_torch",
-          "location": "loc_varanavata"
-        },
-        {
-          "do": "set_blip",
-          "id": "loc_vidura_boat_landing"
-        }
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_tunnel_mouth"},
+        {"do": "spawn_npc", "id": "fire_runners", "npc": "npc_a_townsman", "model": "townsman_torch", "location": "loc_varanavata"},
+        {"do": "set_blip", "id": "loc_vidura_boat_landing"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_wood"}
       ],
       "objectives": [
         {
@@ -611,9 +1176,7 @@
           "params": {
             "half_seen_flag": "ch04.tunnel_half_seen",
             "max_gap_m": 20,
-            "watchers": [
-              "fire_runners"
-            ],
+            "watchers": ["fire_runners"],
             "detect_meter_s": 2.0,
             "start_at": "loc_tunnel_mouth",
             "settle_s": 24,
@@ -627,11 +1190,7 @@
       "fail": [
         {
           "id": "family_seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.family_seen",
-            "equals": true
-          },
+          "when": {"type": "flag", "flag": "ch04.family_seen", "equals": true},
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.family_seen",
             "en": "The sons of Pandu were seen alive.",
@@ -639,47 +1198,71 @@
           }
         }
       ],
-      "next": "boatman"
+      "next": "the_bank"
     },
     {
       "id": "river_run",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 1},
         {"do": "spawn_prop", "id": "obj_vidura_boat", "model": "boat_sail_small", "location": "loc_reed_bed_hindon"},
-        {
-          "do": "spawn_prop",
-          "id": "obj_pandava_family",
-          "model": "group_pandavas_kunti",
-          "location": "loc_reed_bed_hindon"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "river_watch",
-          "npc": "npc_s_padati",
-          "model": "guard_night",
-          "location": "loc_hindon_river_watch"
-        },
-        {
-          "do": "set_blip",
-          "id": "loc_vidura_boat_landing"
-        }
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_reed_bed_hindon"},
+        {"do": "spawn_npc", "id": "river_watch", "npc": "npc_s_padati", "model": "guard_night", "location": "loc_hindon_river_watch"},
+        {"do": "set_blip", "id": "loc_vidura_boat_landing"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_river"}
       ],
       "objectives": [
         {
           "id": "run_river",
           "type": "reach_unseen",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.run_river",
-            "en": "Pull the boat past the guards, unseen!",
-            "hi": "नाव को पहरेदारों से छिपाकर निकालो!"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.run_river", "en": "Pull the boat past the guards, unseen!", "hi": "नाव को पहरेदारों से छिपाकर निकालो!"},
           "location": "loc_hindon_tow_start",
           "radius_m": 10,
           "params": {
             "half_seen_flag": "ch04.tunnel_half_seen",
-            "watchers": [
-              "river_watch"
-            ],
+            "watchers": ["river_watch"],
             "noise_meter": true,
             "seen_flag": "ch04.family_seen",
             "tow": "obj_vidura_boat",
@@ -689,37 +1272,376 @@
           }
         }
       ],
+      "next": "the_bank"
+    },
+    {
+      "id": "the_bank",
+      "checkpoint": true,
+      "complete_when": "any",
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 2},
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "scout_1", "npc": "npc_s_spy", "model": "townsman_rough_torch", "location": "loc_landing_scout_1"},
+        {"do": "spawn_npc", "id": "scout_2", "npc": "npc_s_spy", "model": "townsman_rough_torch", "location": "loc_landing_scout_2"},
+        {"do": "set_music", "value": "combat", "sting": "conch"},
+        {"do": "look", "location": "loc_landing_scout_1", "seconds": 2.5, "m": 14},
+        {"do": "play_dialogue", "conversation": "c_bank"}
+      ],
+      "objectives": [
+        {
+          "id": "quiet_scouts",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o2.quiet_scouts",
+            "en": "Take both scouts from behind. A stone helps",
+            "hi": "दोनों जासूसों को पीछे से दबोचिए। पत्थर काम आएगा"
+          },
+          "target": "obj_scout",
+          "location": "loc_landing_scout_1",
+          "count": 2,
+          "params": {"way": "a", "quiet": true, "alarm_flag": "ch04.bank_alarm", "start_at": "loc_landing_reeds", "start_near_m": 12}
+        },
+        {
+          "id": "stand_road",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.stand_road", "en": "Or go and stand on the road. Fight", "hi": "या रास्ते पर जाकर डटिए। लड़िए"},
+          "location": "loc_landing_road",
+          "radius_m": 3.5,
+          "params": {"way": "b"}
+        }
+      ],
+      "next": [
+        {"if": {"type": "objective_done", "objective": "stand_road"}, "goto": "bank_fight"},
+        {"if": {"type": "flag", "flag": "ch04.bank_alarm", "equals": true}, "goto": "bank_rest"},
+        {"if": {"type": "flag", "flag": "ch04.captain_led", "equals": true}, "goto": "captain_back"},
+        {"goto": "boatman"}
+      ]
+    },
+    {
+      "id": "bank_fight",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 2},
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "bank_man_1", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_scout_1"},
+        {"do": "spawn_npc", "id": "bank_man_2", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_scout_2"},
+        {"do": "spawn_npc", "id": "bank_man_3", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_west"},
+        {"do": "set_npc_task", "id": "bank_man_1", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "bank_man_2", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "bank_man_3", "task": "fight_player"},
+        {"do": "set_music", "value": "combat", "sting": "conch"}
+      ],
+      "objectives": [
+        {
+          "id": "hold_road",
+          "type": "defeat",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.hold_road", "en": "Hold the road. Beat them all (6)", "hi": "रास्ता रोकिए। सबको गिराइए (6)"},
+          "target": "obj_bank_man",
+          "location": "loc_landing_road",
+          "count": 6,
+          "params": {
+            "start_at": "loc_landing_road",
+            "start_near_m": 30,
+            "groups": [{"count": 3, "from": "loc_landing_west"}, {"count": 3, "from": "loc_landing_north", "after_felled": 2}]
+          }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch04.captain_led", "equals": true}, "goto": "captain_back"}, {"goto": "boatman"}]
+    },
+    {
+      "id": "bank_rest",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 2},
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "bank_man_1", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_scout_1"},
+        {"do": "spawn_npc", "id": "bank_man_2", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_scout_2"},
+        {"do": "spawn_npc", "id": "bank_man_3", "npc": "npc_s_spy", "model": "townsman_rough", "location": "loc_landing_west"},
+        {"do": "set_npc_task", "id": "bank_man_1", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "bank_man_2", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "bank_man_3", "task": "fight_player"},
+        {"do": "set_music", "value": "combat", "sting": "conch"}
+      ],
+      "objectives": [
+        {
+          "id": "beat_rest",
+          "type": "defeat",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.beat_rest", "en": "They heard! Beat the rest (4)", "hi": "उन्होंने सुन लिया! बाकी को गिराइए (4)"},
+          "target": "obj_bank_man",
+          "location": "loc_landing_road",
+          "count": 4,
+          "params": {
+            "start_at": "loc_landing_road",
+            "start_near_m": 45,
+            "groups": [{"count": 3, "from": "loc_landing_west"}, {"count": 1, "from": "loc_landing_north", "after_felled": 2}]
+          }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch04.captain_led", "equals": true}, "goto": "captain_back"}, {"goto": "boatman"}]
+    },
+    {
+      "id": "captain_back",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "obj_pandava_family", "model": "group_pandavas_kunti", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "feast_captain_1", "npc": "npc_s_palace_guard", "model": "guard_captain", "location": "loc_landing_road"},
+        {"do": "spawn_npc", "id": "feast_captain_2", "npc": "npc_s_palace_guard", "model": "palace_guard", "location": "loc_landing_scout_1"},
+        {"do": "spawn_npc", "id": "feast_captain_3", "npc": "npc_s_palace_guard", "model": "palace_guard", "location": "loc_landing_scout_2"},
+        {"do": "set_npc_task", "id": "feast_captain_1", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "feast_captain_2", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "feast_captain_3", "task": "fight_player"},
+        {"do": "set_music", "value": "combat"},
+        {"do": "play_dialogue", "conversation": "c_rice"}
+      ],
+      "objectives": [
+        {
+          "id": "beat_captain",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o2.beat_captain",
+            "en": "The captain and two guards! Beat them (3)",
+            "hi": "नायक और दो पहरेदार! उन्हें हराइए (3)"
+          },
+          "target": "obj_feast_captain",
+          "location": "loc_landing_road",
+          "count": 3,
+          "params": {"start_at": "loc_landing_reeds", "start_near_m": 20, "non_lethal": true}
+        }
+      ],
       "next": "boatman"
     },
     {
       "id": "boatman",
+      "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "boatman",
-          "npc": "npc_x_vidura_boatman",
-          "model": "boatman",
-          "location": "loc_vidura_boat_landing"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_boatman"
-        }
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 3},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "elder_queen", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "prince", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "prince", "location": "loc_vidura_boat_landing"},
+        {"do": "spawn_npc", "id": "boatman", "npc": "npc_x_vidura_boatman", "model": "boatman", "location": "loc_vidura_boat_landing"},
+        {"do": "set_music", "value": "silence"}
       ],
       "objectives": [
         {
+          "id": "riddle",
+          "type": "choose",
+          "hud": {"key": "m.ch04_deed_the_tunnel.o2.riddle", "en": "The boatman asks for the word", "hi": "नाविक पहचान का शब्द पूछता है"},
+          "params": {"conversation": "c_riddle", "start_at": "loc_vidura_boat_landing"}
+        },
+        {
           "id": "watch_boatman",
           "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.watch_boatman",
-            "en": "Vidura's boatman.",
-            "hi": "विदुर का नाविक।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.watch_boatman", "en": "Vidura's boatman.", "hi": "विदुर का नाविक।"},
           "show_blip": false,
-          "params": {
-            "conversation": "c_boatman",
-            "start_at": "loc_vidura_boat_landing"
-          }
+          "params": {"conversation": "c_boatman", "after": "riddle"}
         }
       ],
       "next": "be_seen"
@@ -728,35 +1650,63 @@
       "id": "be_seen",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "bank_man_1"},
+        {"do": "despawn", "id": "bank_man_2"},
+        {"do": "despawn", "id": "bank_man_3"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "sumukha"},
+        {"do": "despawn", "id": "kunti"},
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "despawn", "id": "arjuna"},
+        {"do": "despawn", "id": "nakula"},
+        {"do": "despawn", "id": "sahadeva"},
+        {"do": "despawn", "id": "purochana"},
+        {"do": "despawn", "id": "attendant"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "guard_1"},
+        {"do": "despawn", "id": "guard_2"},
+        {"do": "despawn", "id": "guard_3"},
+        {"do": "despawn", "id": "purochana_men"},
+        {"do": "despawn", "id": "guest_mother"},
+        {"do": "despawn", "id": "guest_1"},
+        {"do": "despawn", "id": "guest_2"},
+        {"do": "despawn", "id": "guest_3"},
+        {"do": "despawn", "id": "guest_4"},
+        {"do": "despawn", "id": "guest_5"},
+        {"do": "despawn", "id": "fire_runners"},
+        {"do": "despawn", "id": "river_watch"},
+        {"do": "despawn", "id": "boatman"},
+        {"do": "despawn", "id": "feast_captain_1"},
+        {"do": "despawn", "id": "feast_captain_2"},
+        {"do": "despawn", "id": "feast_captain_3"},
+        {"do": "despawn", "id": "scout_1"},
+        {"do": "despawn", "id": "scout_2"},
+        {"do": "despawn", "id": "priests"},
+        {"do": "despawn", "id": "obj_earth_baskets"},
+        {"do": "despawn", "id": "obj_vidura_boat"},
+        {"do": "despawn", "id": "obj_pandava_family"},
+        {"do": "despawn", "id": "obj_door_bar"},
+        {"do": "despawn", "id": "obj_water_jars"},
+        {"do": "despawn", "id": "obj_fire_jars"},
+        {"do": "despawn", "id": "obj_horses"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "set_time", "hour": 4},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_burning", "location": "loc_lac_house"},
-        {
-          "do": "start_timer",
-          "timer": "dawn",
-          "seconds": 90
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_water_jars",
-          "model": "water_jar_x3",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "set_blip",
-          "id": "loc_lac_house"
-        }
+        {"do": "start_timer", "timer": "dawn", "seconds": 90},
+        {"do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x3", "location": "loc_lac_house"},
+        {"do": "set_blip", "id": "loc_lac_house"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_seen"}
       ],
       "objectives": [
         {
           "id": "back_to_fire",
           "type": "go_to",
-          "hud": {
-            "key": "m.ch04_deed_the_tunnel.o.back_to_fire",
-            "en": "Go back to the burning house.",
-            "hi": "जलते घर पर लौटो।"
-          },
+          "hud": {"key": "m.ch04_deed_the_tunnel.o.back_to_fire", "en": "Go back to the burning house.", "hi": "जलते घर पर लौटो।"},
           "location": "loc_lac_house",
           "radius_m": 30,
-          "params": {"start_at": "loc_varanavata", "cut_to_m": 120, "settle_s": 3}
+          "params": {"start_at": "loc_varanavata", "cut_to_m": 60, "settle_s": 3}
         },
         {
           "id": "carry_water",
@@ -771,20 +1721,15 @@
           "params": {"after": "back_to_fire", "carry_to": "loc_lac_house", "falling_branches": {"at": "loc_lac_house", "within_m": 45, "every_s": 6}}
         }
       ],
-      "next": "pass"
+      "next": "pass",
+      "on_exit": [{"do": "set_music", "value": "auto"}]
     }
   ],
   "global_fail": [
     {
       "id": "died",
-      "when": {
-        "type": "player_dead"
-      },
-      "reason": {
-        "key": "m.ch04_deed_the_tunnel.f.died",
-        "en": "You died.",
-        "hi": "तुम्हारी मृत्यु हो गई।"
-      }
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch04_deed_the_tunnel.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
     }
   ],
   "dialogue": [
@@ -811,40 +1756,18 @@
           }
         },
         {
-          "speaker": "p_sainik",
-          "mood": "calm",
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_last_night.3",
-            "en": "And the house?",
-            "hi": "और घर?"
-          }
-        },
-        {
-          "speaker": "npc_o_sumukha",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_last_night.4",
-            "en": "That is for the sons of Pandu to decide, not for us. You do not go back inside. Whatever you see.",
-            "hi": "वह पांडु के पुत्रों को तय करना है, हमें नहीं। तुम भीतर वापस नहीं जाओगे। चाहे जो देखो।"
-          }
-        },
-        {
-          "speaker": "npc_khanaka",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_last_night.5",
-            "en": "Your share is from my master's own purse. Spend it far from Varanavata.",
-            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर ख़र्च करना।"
+            "en": "Six will go down that hole. Kunti and her five sons. Nobody else.",
+            "hi": "उस बिल में छह उतरेंगे। कुंती और उनके पाँच पुत्र। और कोई नहीं।"
           }
         },
         {
           "speaker": "p_sainik",
           "mood": "stern",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_last_night.6",
-            "en": "Then let us earn it.",
-            "hi": "तो चलो, इसे कमाएँ।"
-          }
+          "text": {"key": "d.ch04_deed_the_tunnel.c_last_night.6", "en": "Then let us earn it.", "hi": "तो चलो, इसे कमाएँ।"}
         }
       ]
     },
@@ -865,11 +1788,7 @@
         {
           "speaker": "p_sainik",
           "mood": "neutral",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_dig.2",
-            "en": "You have done this before.",
-            "hi": "आपने यह पहले भी किया है।"
-          }
+          "text": {"key": "d.ch04_deed_the_tunnel.c_dig.2", "en": "You have done this before.", "hi": "आपने यह पहले भी किया है।"}
         },
         {
           "speaker": "npc_khanaka",
@@ -932,15 +1851,6 @@
           "view_m": 7
         },
         {
-          "speaker": "npc_a_priest",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_feast.2",
-            "en": "May the house of Pandu prosper, lady.",
-            "hi": "पांडु का घर समृद्ध हो, देवी।"
-          }
-        },
-        {
           "speaker": "npc_purochana",
           "mood": "amused",
           "text": {
@@ -952,32 +1862,50 @@
           "view_m": 3
         },
         {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_feast.3", "en": "Vasanti. Keep his guards drinking.", "hi": "वसंती। उसके पहरेदारों के प्याले भरती रहना।"},
+          "view": "kunti",
+          "view_m": 3
+        }
+      ]
+    },
+    {
+      "id": "c_six",
+      "kind": "cutscene",
+      "lines": [
+        {
           "speaker": "p_vasanti",
           "mood": "sad",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_feast.4",
-            "en": "A Nishada woman has come in with her five sons. They eat at the far end. No one asks their names.",
-            "hi": "एक निषाद स्त्री अपने पाँच बेटों के साथ आई है। वे दूर वाले छोर पर खा रहे हैं। कोई उनके नाम नहीं पूछता।"
+            "key": "d.ch04_deed_the_tunnel.c_six.1",
+            "en": "A mother and five sons. Six guests, my lady. They will not wake before noon.",
+            "hi": "एक माँ और पाँच बेटे। छह अतिथि, देवी। ये दोपहर से पहले नहीं जागेंगे।"
           },
           "view": "loc_lac_feast_end",
-          "view_m": 7
+          "view_m": 5
         },
         {
-          "speaker": "npc_s_queen_attendants",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_feast.5",
-            "en": "Come, girl. The attendants sleep in the town tonight. The queen wants the house quiet.",
-            "hi": "चलो, लड़की। आज रात सेविकाएँ नगर में सोएँगी। रानी घर में शांति चाहती हैं।"
-          }
-        },
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_six.2", "en": "Six. Then the gods forgive this house.", "hi": "छह। तो देवता इस घर को क्षमा करें।"},
+          "view": "kunti",
+          "view_m": 3
+        }
+      ]
+    },
+    {
+      "id": "c_captain",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
         {
           "speaker": "p_vasanti",
-          "mood": "calm",
+          "mood": "neutral",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_feast.6",
-            "en": "I am coming.",
-            "hi": "आ रही हूँ।"
+            "key": "d.ch04_deed_the_tunnel.c_captain.1",
+            "en": "The captain sits right over the tunnel. He must go.",
+            "hi": "नायक ठीक सुरंग के ऊपर बैठा है। उसे हटाना होगा।"
           }
         }
       ]
@@ -1004,78 +1932,174 @@
             "hi": "मीठे चावल? इस समय? ... ठीक है। पहरा लंबा है।"
           }
         }
+      ],
+      "interrupt": "drop"
+    },
+    {
+      "id": "c_wine",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_wine.1",
+            "en": "One more jar. Who counts jars at a feast?",
+            "hi": "एक घड़ा और। भोज में घड़े कौन गिनता है?"
+          }
+        }
       ]
     },
     {
-      "id": "c_fire",
-      "kind": "cutscene",
+      "id": "c_locked",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "angry",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_locked.1", "en": "Hey! Who shut this door? Hey!", "hi": "अरे! द्वार किसने बंद किया? अरे!"}
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_locked.2", "en": "Drink slowly, captain. It is a long night.", "hi": "धीरे पीजिए, नायक। रात लंबी है।"}
+        }
+      ]
+    },
+    {
+      "id": "c_under",
+      "kind": "scripted",
+      "interrupt": "drop",
       "lines": [
         {
           "speaker": "npc_khanaka",
-          "mood": "urgent",
+          "mood": "calm",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.1",
-            "en": "Listen. The boards are moving. They are in the tunnel.",
-            "hi": "सुनो। तख़्ते हिल रहे हैं। वे सुरंग में हैं।"
+            "key": "d.ch04_deed_the_tunnel.c_under.1",
+            "en": "One more hand of earth. Then we are under his bed.",
+            "hi": "एक हाथ मिट्टी और। फिर हम उसके पलंग के नीचे होंगे।"
           }
         },
         {
-          "speaker": "npc_bhima",
+          "speaker": "npc_khanaka",
+          "mood": "stern",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_under.2", "en": "When he walks, you are a stone.", "hi": "वह चले, तो तुम पत्थर हो जाना।"}
+        }
+      ]
+    },
+    {
+      "id": "c_torch",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_purochana",
           "mood": "stern",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.2",
-            "en": "Go, all of you. I come last.",
-            "hi": "चलो, सब। मैं सबसे पीछे आऊँगा।"
+            "key": "d.ch04_deed_the_tunnel.c_torch.1",
+            "en": "Guard! Bring my torch. Not tomorrow. Tonight.",
+            "hi": "पहरेदार! मेरी मशाल लाओ। कल नहीं। आज रात।"
           },
-          "view": "lac_house_big",
-          "view_m": 24
+          "view": "purochana",
+          "view_m": 3.5
         },
         {
           "speaker": "p_sainik",
           "mood": "afraid",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.3",
-            "en": "The sky over Varanavata is red.",
-            "hi": "वारणावत का सारा आसमान लाल हो गया है।"
+            "key": "d.ch04_deed_the_tunnel.c_torch.2",
+            "en": "Tonight! They said tomorrow. They all said tomorrow!",
+            "hi": "आज रात! सबने कहा था, कल। सबने कल कहा था!"
           },
-          "view": "lac_house_big",
-          "view_m": 34
+          "view": "miner",
+          "view_m": 3
         },
         {
-          "speaker": "npc_yudhishthira",
-          "mood": "calm",
+          "speaker": "npc_bhima",
+          "mood": "stern",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.4",
-            "en": "Soldier. Did my uncle Vidura send you?",
-            "hi": "सैनिक। तुम्हें काका विदुर ने भेजा है?"
+            "key": "d.ch04_deed_the_tunnel.c_torch.3",
+            "en": "He wants his fire tonight? He shall have it. We light it first.",
+            "hi": "उसे आज ही आग चाहिए? मिलेगी। पहले हम जलाएँगे।"
+          },
+          "view": "bhima",
+          "view_m": 3
+        }
+      ]
+    },
+    {
+      "id": "c_wake",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_wake.1",
+            "en": "The mother and her boys! They are still asleep up there!",
+            "hi": "वह माँ और उसके बेटे! वे अब भी ऊपर सो रहे हैं!"
           }
         },
         {
           "speaker": "p_sainik",
-          "mood": "calm",
+          "mood": "urgent",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_wake.2", "en": "Wake up! Mother! Wake up! Please!", "hi": "उठो! माँ! उठो! कृपा करके!"}
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "urgent",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.5",
-            "en": "The hole is deeper than the fire, lord.",
-            "hi": "बिल आग से गहरा है, स्वामी।"
+            "key": "d.ch04_deed_the_tunnel.c_wake.3",
+            "en": "Come down, soldier! You cannot carry six. Come!",
+            "hi": "नीचे आओ, सैनिक! तुम छह को नहीं उठा सकते। आओ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "urgent",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_run.1", "en": "Mother first! Run!", "hi": "पहले माँ! भागो!"}
+        }
+      ]
+    },
+    {
+      "id": "c_beam",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_beam.1",
+            "en": "The beam! I cannot turn here. Soldier, get under it!",
+            "hi": "शहतीर! मैं यहाँ मुड़ नहीं सकता। सैनिक, उसके नीचे जाओ!"
           }
         },
         {
-          "speaker": "npc_yudhishthira",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.6",
-            "en": "Then lead. We follow.",
-            "hi": "तो आगे चलो। हम पीछे आते हैं।"
-          }
-        },
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_beam.2", "en": "Go. Go! I can hold it. Go!", "hi": "जाइए। जाइए! मैं थाम लूँगा। जाइए!"}
+        }
+      ]
+    },
+    {
+      "id": "c_wood",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
         {
           "speaker": "npc_kunti",
           "mood": "sad",
-          "text": {
-            "key": "d.ch04_deed_the_tunnel.c_fire.7",
-            "en": "I cannot run, my son.",
-            "hi": "मैं दौड़ नहीं सकती, पुत्र।"
-          }
+          "text": {"key": "d.ch04_deed_the_tunnel.c_fire.7", "en": "I cannot run, my son.", "hi": "मैं दौड़ नहीं सकती, पुत्र।"}
         },
         {
           "speaker": "npc_bhima",
@@ -1089,18 +2113,81 @@
       ]
     },
     {
-      "id": "c_boatman",
-      "kind": "cutscene",
+      "id": "c_river",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_river.1", "en": "Not a word on the water. Pull.", "hi": "पानी पर एक शब्द नहीं। खींचो।"}
+        }
+      ]
+    },
+    {
+      "id": "c_bank",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_bank.1", "en": "Men from the town. They have our track.", "hi": "नगर के आदमी। उन्हें हमारे निशान मिल गए।"}
+        }
+      ]
+    },
+    {
+      "id": "c_rice",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_rice.1",
+            "en": "Sweet rice! She fed me sweet rice while the house burned!",
+            "hi": "मीठे चावल! घर जल रहा था और वह मुझे मीठे चावल खिला रही थी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_riddle",
+      "kind": "choice",
       "lines": [
         {
           "speaker": "npc_x_vidura_boatman",
-          "mood": "calm",
+          "mood": "stern",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_boatman.1",
-            "en": "I was sent by Vidura. He told me to say the words he spoke at the gate, so that you will know me.",
-            "hi": "मुझे विदुर ने भेजा है। उन्होंने कहा कि द्वार पर कहे गए उनके शब्द आपसे कहूँ, ताकि आप मुझे पहचान लें।"
+            "key": "d.ch04_deed_the_tunnel.c_riddle.1",
+            "en": "Who are you? Say who the forest fire cannot burn.",
+            "hi": "कौन हो? बताओ, वन की आग किसे नहीं जला सकती।"
           }
+        }
+      ],
+      "choices": [
+        {
+          "id": "earth",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_riddle.earth", "en": "The one who lives in the earth.", "hi": "जो धरती के भीतर रहता है।"},
+          "effects": [{"do": "set_flag", "flag": "ch04.wrong_word", "value": false}]
         },
+        {
+          "id": "water",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_riddle.water", "en": "The one who has a boat.", "hi": "जिसके पास नाव है।"},
+          "effects": [{"do": "set_flag", "flag": "ch04.wrong_word", "value": true}]
+        },
+        {
+          "id": "king",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_riddle.king", "en": "The one the king guards.", "hi": "जिसकी रक्षा राजा करता है।"},
+          "effects": [{"do": "set_flag", "flag": "ch04.wrong_word", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_boatman",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_x_vidura_boatman",
           "mood": "calm",
@@ -1120,13 +2207,18 @@
           }
         },
         {
-          "speaker": "npc_kunti",
+          "speaker": "npc_arjuna",
           "mood": "calm",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_boatman.4",
-            "en": "And you, soldier? You stay on this bank?",
-            "hi": "और तुम, सैनिक? तुम इसी तट पर रहोगे?"
+            "key": "d.ch04_deed_the_tunnel.c_boatman.3",
+            "en": "You carried a roof today. I will not forget it.",
+            "hi": "आज तुमने एक छत उठाई। मैं यह नहीं भूलूँगा।"
           }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {"key": "d.ch04_deed_the_tunnel.c_boatman.4", "en": "And you, soldier? You stay on this bank?", "hi": "और तुम, सैनिक? तुम इसी तट पर रहोगे?"}
         },
         {
           "speaker": "p_sainik",
@@ -1136,14 +2228,21 @@
             "en": "Someone must be seen fighting the fire, lady. Go.",
             "hi": "किसी को आग बुझाते हुए दिखना चाहिए, देवी। आप जाइए।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_seen",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
         {
-          "speaker": "npc_yudhishthira",
-          "mood": "calm",
+          "speaker": "p_sainik",
+          "mood": "sad",
           "text": {
-            "key": "d.ch04_deed_the_tunnel.c_boatman.6",
-            "en": "Go back safely. We will not forget this night.",
-            "hi": "सुरक्षित लौटो। हम यह रात नहीं भूलेंगे।"
+            "key": "d.ch04_deed_the_tunnel.c_seen.1",
+            "en": "The whole town is here. Let them see me carry water.",
+            "hi": "पूरा नगर यहाँ है। वे मुझे पानी ढोते देख लें।"
           }
         }
       ]
@@ -1152,18 +2251,17 @@
   "medals": [
     {
       "id": "no_alarm",
-      "text": {
-        "key": "m.ch04_deed_the_tunnel.medal.alarm",
-        "en": "Let no guard even look up.",
-        "hi": "किसी पहरेदार को भनक तक न लगने दो।"
-      },
+      "text": {"key": "m.ch04_deed_the_tunnel.medal2.alarm", "en": "Nobody saw or heard you at the house", "hi": "घर पर किसी ने न देखा, न सुना"},
       "check": {
         "type": "not",
         "of": [
           {
-            "type": "flag",
-            "flag": "ch04.tunnel_half_seen",
-            "equals": true
+            "type": "any",
+            "of": [
+              {"type": "flag", "flag": "ch04.tunnel_half_seen", "equals": true},
+              {"type": "flag", "flag": "ch04.captain_half", "equals": true},
+              {"type": "flag", "flag": "ch04.heard_under_floor", "equals": true}
+            ]
           }
         ]
       }
@@ -1175,94 +2273,59 @@
         "en": "Be back at the fire with an hour of dark to spare.",
         "hi": "अँधेरे का एक पहर बचा रहते आग के पास लौट आओ।"
       },
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "dawn"}]}
+    },
+    {
+      "id": "beam_high",
+      "text": {"key": "m.ch04_deed_the_tunnel.medal2.beam", "en": "Never let the beam sink to their heads", "hi": "शहतीर को कभी सिर तक न झुकने दीजिए"},
       "check": {
-        "type": "not",
+        "type": "all",
+        "of": [{"type": "objective_done", "objective": "hold_beam"}, {"type": "not", "of": [{"type": "flag", "flag": "ch04.beam_low", "equals": true}]}]
+      }
+    },
+    {
+      "id": "none_hurt",
+      "text": {"key": "m.ch04_deed_the_tunnel.medal2.nakula", "en": "Lift Nakula before the fire reaches him", "hi": "आग पहुँचने से पहले नकुल को उठाइए"},
+      "check": {
+        "type": "all",
         "of": [
-          {
-            "type": "timer_expired",
-            "timer": "dawn"
-          }
+          {"type": "objective_done", "objective": "lift_nakula"},
+          {"type": "not", "of": [{"type": "flag", "flag": "ch04.nakula_hurt", "equals": true}]}
         ]
       }
     },
     {
-      "id": "best_crew",
-      "text": {
-        "key": "m.ch04_deed_the_tunnel.medal.crew",
-        "en": "Use Vidura's own miner and boatman.",
-        "hi": "विदुर के अपने खनिक और नाविक को ही लो।"
-      },
+      "id": "right_word",
+      "text": {"key": "m.ch04_deed_the_tunnel.medal2.word", "en": "Give the boatman the right word", "hi": "नाविक को सही शब्द बताइए"},
       "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch04.crew_hired_outside",
-            "equals": true
-          }
-        ]
+        "type": "all",
+        "of": [{"type": "objective_done", "objective": "riddle"}, {"type": "not", "of": [{"type": "flag", "flag": "ch04.wrong_word", "equals": true}]}]
       }
+    },
+    {
+      "id": "best_crew",
+      "text": {"key": "m.ch04_deed_the_tunnel.medal.crew", "en": "Use Vidura's own miner and boatman.", "hi": "विदुर के अपने खनिक और नाविक को ही लो।"},
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch04.crew_hired_outside", "equals": true}]}
     }
   ],
   "rewards": {
     "nishka": 80,
     "xp": 400,
     "dharma": 10,
-    "skill_xp": {
-      "gudha": 60,
-      "bala": 40,
-      "vak": 20
-    },
-    "standing": {
-      "pandava": 2
-    },
-    "unlocks": [
-      "mission:ch04_ashes_of_varanavata",
-      "area:hidimba_forest"
-    ]
+    "skill_xp": {"gudha": 60, "bala": 40, "vak": 20},
+    "standing": {"pandava": 2},
+    "unlocks": ["mission:ch04_ashes_of_varanavata", "area:hidimba_forest"]
   },
   "outcomes": [
     {
       "id": "unseen",
-      "when": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch04.tunnel_half_seen",
-            "equals": true
-          }
-        ]
-      },
-      "rewards": {
-        "nishka": 20,
-        "standing": {
-          "kuru": 1
-        }
-      },
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch04_deed_the_tunnel.done",
-          "value": true
-        }
-      ]
+      "when": {"type": "not", "of": [{"type": "flag", "flag": "ch04.tunnel_half_seen", "equals": true}]},
+      "rewards": {"nishka": 20, "standing": {"kuru": 1}},
+      "actions": [{"do": "set_flag", "flag": "ch04_deed_the_tunnel.done", "value": true}]
     },
-    {
-      "id": "close_call",
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch04_deed_the_tunnel.done",
-          "value": true
-        }
-      ]
-    }
+    {"id": "close_call", "actions": [{"do": "set_flag", "flag": "ch04_deed_the_tunnel.done", "value": true}]}
   ],
-  "cleanup": {
-    "despawn_mission_entities": true,
-    "keep": []
-  },
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
   "sources": [
     {
       "kind": "fact",
@@ -1277,6 +2340,9 @@
       "kind": "design",
       "note": "The Sainik and Vasanti in the escape, the approaches, the crew and the shares, the lamp signal, and the Sainik going back to be seen at the fire are our own invention. Vasanti leaves the house before the fire with the other attendants. The player never sets the fire: it is Bhima's act in the epic."
     },
-    { "kind": "design", "note": "Planned complication (doc 16 M11): stage feast. At the feast the guard captain stands at the inner door; Vasanti must draw him away before the family can reach the tunnel. On the river approach the river watch is out as well." }
+    {
+      "kind": "design",
+      "note": "Planned complication (doc 16 M11): stage feast. At the feast the guard captain stands at the inner door; Vasanti must draw him away before the family can reach the tunnel. On the river approach the river watch is out as well."
+    }
   ]
 }

@@ -1,0 +1,85 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "bn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/hold_road",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "bh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/hold_road",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "be",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/hold_road,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "cn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "ch",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "nn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_rest",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "nh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_rest",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "dw",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=under_earth,ch04.tunnel_plan=under_earth,passed=ch04_prep_digging_tools,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "b",
+    "STEP": "0",
+    "DRAWS": "1"
+   }
+  }
+ ]
+}
