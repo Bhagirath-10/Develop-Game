@@ -1,0 +1,93 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "bn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_kennels,ch18_end_the_last_lesson/the_kitchen,ch18_end_the_last_lesson/the_gate,ch18_end_the_last_lesson/the_chief,ch18_end_the_last_lesson/gate_trouble"
+   }
+  },
+  {
+   "name": "bh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_kennels,ch18_end_the_last_lesson/the_kitchen,ch18_end_the_last_lesson/the_gate"
+   }
+  },
+  {
+   "name": "bc",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_chief,ch18_end_the_last_lesson/chief_helped,ch18_end_the_last_lesson/gate_trouble,ch18_end_the_last_lesson/kitchen_trouble"
+   }
+  },
+  {
+   "name": "dl",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:0:door.dharma=true,ch17.night_choice=mercy,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "wh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:0:door.soldier=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "wn",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:1:door.soldier=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "WAY": "b",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "tlb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_b",
+    "THUMB_FROM": "the_kennels:loc_ll_kennel",
+    "THUMB_TO": "the_gate"
+   }
+  },
+  {
+   "name": "tlc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_c",
+    "THUMB_FROM": "the_gate:loc_ll_gate_in"
+   }
+  }
+ ]
+}
