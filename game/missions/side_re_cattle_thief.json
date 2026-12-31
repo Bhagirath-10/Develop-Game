@@ -182,8 +182,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_re_cattle_thief.o.decide",
-            "en": "The thief is on the ground. The herders are coming with torches.",
-            "hi": "चोर ज़मीन पर है। चरवाहे मशालें लेकर आ रहे हैं।"
+            "en": "The thief is down. Choose what to do.",
+            "hi": "चोर गिर गया। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_judge"
@@ -230,8 +230,8 @@
           },
           "hud": {
             "key": "m.side_re_cattle_thief.o.stop_brother",
-            "en": "His brother comes out of the dark with a staff.",
-            "hi": "उसका भाई अँधेरे से लाठी लेकर आता है।"
+            "en": "Fight his brother. He has a stick.",
+            "hi": "उसके भाई से लड़ो। उसके पास लाठी है।"
           }
         }
       ],
@@ -259,8 +259,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_cattle_thief.o.calf",
-            "en": "The calf stands by Dhanaka's pen. Lead it to its mother.",
-            "hi": "बछड़ा धनक के बाड़े के पास है। उसे माँ के पास ले चलो।"
+            "en": "Lead the calf to its mother.",
+            "hi": "बछड़े को उसकी माँ तक ले जाओ।"
           },
           "target": "obj_calf",
           "location": "loc_kuru_goshtha",

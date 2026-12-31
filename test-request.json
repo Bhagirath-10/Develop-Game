@@ -1,0 +1,49 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "radar6d",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "radar6p",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "phone"
+   }
+  },
+  {
+   "name": "hudmode6",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "gps6",
+   "file": "test_gps_land.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow6",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "assist6",
+   "file": "test_assist.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide6",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "round6",
+   "file": "test_round_map.mjs",
+   "env": {}
+  }
+ ]
+}

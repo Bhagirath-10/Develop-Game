@@ -359,6 +359,8 @@ async function run(name, opts, query) {
     check('a tap on a found town opens its card (names, ride)', !!card && /Indraprastha/.test(card), card);
     const ride = await E(() => { const b = document.querySelector('[data-ui=map_ride]'); return b ? { disabled: b.disabled } : null; });
     if (ride && !ride.disabled) {
+      // (one tap asks, the second goes: a tap on the map took him across the land)
+      const asked = await E(() => { const b = document.querySelector('[data-ui=map_ride]'); b.click(); return { here: b.isConnected, text: b.textContent }; }); check('a ride from the map asks once before it goes', asked.here && /again/i.test(asked.text), asked);
       await E(() => document.querySelector('[data-ui=map_ride]').click());
       await page.waitForTimeout(4000); await tick(4);
       const s = await E(() => window.__preview.state());
