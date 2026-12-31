@@ -1,0 +1,65 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4"
+   }
+  },
+  {
+   "name": "a3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "3",
+    "STEP": "0",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  },
+  {
+   "name": "seen",
+   "file": "test_town_seen.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem",
+   "file": "test_memory.mjs",
+   "env": {
+    "ONLY": "ride,left",
+    "GB": "2"
+   }
+  },
+  {
+   "name": "roadedge",
+   "file": "test_roadedge.mjs",
+   "env": {}
+  },
+  {
+   "name": "approach",
+   "file": "test_approach.mjs",
+   "env": {}
+  }
+ ]
+}

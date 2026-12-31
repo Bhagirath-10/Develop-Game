@@ -37,8 +37,8 @@ const NEW = {
   ch01_school_of_arms: ['the_shove'],
   ch01_ekalavya: ['the_boar'],
   ch01_iron_for_the_smith: [],
-  ch01_raising_the_arena: ['the_cut_rope'],
-  ch01_teacher_in_the_river: ['cloth_thief', 'second_bather'],
+  ch01_raising_the_arena: ['the_cut_rope', 'oil_men'],
+  ch01_teacher_in_the_river: ['one_arrow', 'second_bather'],
   ch02_crowd_guard: ['lost_child', 'both_sides'],
   ch02_karnas_challenge: ['the_lane'],
   ch02_race_for_anga: [],
@@ -217,8 +217,8 @@ try {
           if (s.stage !== ph.fight || s.passShown) break;
           // a talk while walking (the foes shout) goes on under the fight: the player strikes through it
           if (s.conversation) await P.E(() => window.__preview.game.next());
-          const foe = ph.foes[Math.floor(taps / 4) % ph.foes.length];
-          await P.E((f) => { window.__preview.game.teleport(f, 1.2); window.__preview.game.face(f); }, foe);
+          const foe = await P.E(() => { const g = window.__preview.game._game, h = g.heroF0(), d = (x) => Math.hypot(x.pos.x - h.x, x.pos.z - h.z), f = [...g.npcs.values()].filter((x) => g.sys.isFoe(x) && !x.down && !x.dead && !x.gone).sort((a, b) => d(a) - d(b))[0]; if (!f) return null; const s = g.state, q = f.pos.clone(); q.x += 1.1; s.pos.copy(g.sceneOf(g.onGround(q))); s.yaw = s.camYaw = Math.atan2(f.pos.x - q.x, f.pos.z - q.z); return f.id; }) || ph.foes[Math.floor(taps / 4) % ph.foes.length];          // (whoever comes next of a fight in groups)
+          if (ph.foes.includes(foe)) await P.E((f) => { window.__preview.game.teleport(f, 1.2); window.__preview.game.face(f); }, foe);
           const p = await btn('attack');
           if (p) { await tap(p); taps++; } else await P.frames(2);
         }
