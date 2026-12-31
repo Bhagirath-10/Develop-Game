@@ -8,6 +8,7 @@
 import { sw } from '../ui/session_words.js';
 import { deafAtFirst } from '../ui/deaf.js';
 import { lastChapter, closingWord } from './closing.js';
+import { bigCard } from './acts_chain.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -94,7 +95,7 @@ export function oneLine(def, text, summary) {
   const g = label ? firstSentence(s.slice(f.length)) : '';
   if (g && words(day + g) <= 14) return day + g;
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
-  const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
+  const o = st && (st.objectives || []).find((x) => !x.optional && !x.if && x.hud);
   const h = o ? text(o.hud) : '';
   return h && h !== f ? day + h : h || f;
 }
@@ -111,10 +112,10 @@ export function failTip(def, failId, lang, text) {
 
 // ------------------------------------------------------------------ the start card (in the HUD's .g-card)
 export function startCard(card, def, text, lang, head) {
-  const n = estMinutes(def), line = oneLine(def, text);
+  const big = bigCard(def, text, lang), n = big ? big.min : estMinutes(def), line = big ? big.line : oneLine(def, text);          // (a big mission: its name, its acts and all of its minutes)
   card.className = 'g-card mc';
-  card.innerHTML = `<small>${esc(head)}</small><h1>${esc(text(def.title))}</h1>` + (line ? `<p>${esc(line)}</p>` : '') +
-    `<em data-ui="card_minutes" data-min="${n}"><i></i>${esc(sw(lang, 'about_min', n))}</em>`;
+  card.innerHTML = `<small>${esc(head)}</small><h1>${esc(big ? big.title : text(def.title))}</h1>` + (line ? `<p>${esc(line)}</p>` : '') +
+    `<em data-ui="card_minutes" data-min="${n}"><i></i>${esc((big && big.acts ? big.acts + ' · ' : '') + sw(lang, 'about_min', n))}</em>`;
   // side work that closes at a chapter says so (closing.js, doc 21 D16)
   const last = lastChapter(def); if (last != null && def.chapter == null) card.insertAdjacentHTML('beforeend', `<em data-ui="card_until" data-ch="${last}">${esc(closingWord(lang, 'until', { n: last }))}</em>`);
   card.classList.add('on');
