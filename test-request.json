@@ -1,0 +1,37 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "lac",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch04_deed_the_tunnel,ch04_ashes_of_varanavata"
+   }
+  },
+  {
+   "name": "sites",
+   "file": "test_sites.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  }
+ ]
+}
