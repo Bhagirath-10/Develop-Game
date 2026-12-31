@@ -9,6 +9,7 @@ import { vnoise, smooth, clamp, hash2, fbm } from '../land/noise.js';
 import { gridHeight } from '../land/build.js';
 import { WATER_Y } from '../land/spec.js';
 import { landPlot } from '../land/plots.js';
+import { sitesNear } from '../land/sites.js';
 import { wear } from './wear.js';
 
 export const F_IN = 0.68;              // a plant begins to sink at this part of its distance
@@ -158,6 +159,7 @@ this.layers = [new Layer(8, L.r, [Math.ceil(L.n * 0.8), Math.ceil(L.n * 0.12), L
     for (const W of wear.net(this.land).in(x0 - P, -z1 - P, x1 + P, -z0 + P)) { const p = W.p, w = W.w + 3; for (let k = 0; k + 3 < p.length && this.legN < 128; k += 2) { const ax = p[k], az = -p[k + 1], bx = p[k + 2], bz = -p[k + 3]; if (Math.min(ax, bx) > x1 + w || Math.max(ax, bx) < x0 - w || Math.min(az, bz) > z1 + w || Math.max(az, bz) < z0 - w) continue; const o = this.legN++ * 5; this.legs[o] = ax; this.legs[o + 1] = az; this.legs[o + 2] = bx - ax; this.legs[o + 3] = bz - az; this.legs[o + 4] = W.w; } }
     const mx = x0 + size / 2, mz = z0 + size / 2;
     for (const it of c.spot) { const x = it.ax * 1000, z = -it.ay * 1000; if (Math.abs(x - mx) < 45 && Math.abs(z - mz) < 45 && this.spN < 24) { this.sp[this.spN * 3] = x; this.sp[this.spN * 3 + 1] = z; this.sp[this.spN++ * 3 + 2] = it.trod || 0; } }
+    for (const s of sitesNear(this.land.fn, mx / 1000, -mz / 1000, 0.045)) if (this.spN < 24) { this.sp[this.spN * 3] = s.at[0] * 1000; this.sp[this.spN * 3 + 1] = -s.at[1] * 1000; this.sp[this.spN++ * 3 + 2] = s.kind === 'border' ? 0 : s.R * 0.8; }          // (the roadside scenes: trodden)
     for (const it of c.sett) if (it.s) { const s = it.s, r = s.size * 500 + 115 + size; if (Math.abs(s.x * 1000 - mx) > r || Math.abs(s.y * 1000 + mz) > r || (s.kind === 'war_camp' && this.land.o.chapter && this.land.o.chapter() < 13)) continue; this.places.push(s);
       // its houses, walls and pens at this cell
       if (this.land.towns.builtSquare(s.x, s.y)) continue;          // (a built tile has the place itself: its own map says where)
