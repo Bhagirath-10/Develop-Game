@@ -73,8 +73,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.to_sharada",
-            "en": "Report to Sharada in the guest rooms of the women's quarters.",
-            "hi": "स्त्रियों के महल के अतिथि-कक्षों में शारदा के पास जाओ।"
+            "en": "Talk to Sharada in the guest rooms.",
+            "hi": "अतिथि कक्ष में शारदा से बात करो।"
           },
           "target": "npc_o_sharada",
           "location": "loc_guest_women_quarters",
@@ -85,8 +85,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.serve_queen",
-            "en": "Bring the queen of Indraprastha her evening water and lamp.",
-            "hi": "इंद्रप्रस्थ की रानी को संध्या का जल और दीपक दो।"
+            "en": "Bring the queen her water and lamp.",
+            "hi": "रानी को पानी और दीया दो।"
           },
           "target": "npc_draupadi",
           "location": "loc_guest_women_quarters",
@@ -154,8 +154,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.reach_gallery",
-            "en": "Get into the women's gallery of the new hall unseen.",
-            "hi": "बिना दिखे नई सभा की स्त्रियों की दीर्घा में पहुँचो।"
+            "en": "Sneak to the women's gallery in the hall.",
+            "hi": "सभा में स्त्रियों की दीर्घा तक छिपकर जाओ।"
           },
           "location": "loc_sabha_women_gallery",
           "radius_m": 3,
@@ -216,8 +216,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch10_the_eve_of_the_game.o.hear",
-            "en": "Listen from the gallery. Do not move while they look up.",
-            "hi": "दीर्घा से सुनो। जब वे ऊपर देखें तो हिलना मत।"
+            "en": "Stand still and listen.",
+            "hi": "स्थिर खड़े रहो और सुनो।"
           },
           "params": {
             "seconds": 50,
