@@ -1,0 +1,24 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "road",
+   "file": "test_road_view.mjs",
+   "env": {}
+  },
+  {
+   "name": "drive2",
+   "file": "test_road_view.mjs",
+   "env": {
+    "ROAD_PARTS": "drive"
+   }
+  },
+  {
+   "name": "drive3",
+   "file": "test_road_view.mjs",
+   "env": {
+    "ROAD_PARTS": "drive"
+   }
+  }
+ ]
+}
