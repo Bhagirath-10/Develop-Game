@@ -190,7 +190,7 @@ export class Land {
     this.world.nearAt = null;
     const list = [];
     e.group.traverse((o) => {
-      if (!o.isMesh || skip.has(o) || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
+      if (!o.isMesh || skip.has(o) || o.userData.one === true || o.userData.isGround || (o.parent && o.parent.name === 'ground_layers')) return;
       if (o.name !== 'collider' && KEEP.test((o.material && o.material.name) || '')) return;
       if (o.geometry.attributes.position) list.push(o);
     });
@@ -242,7 +242,9 @@ export class Land {
       if (!wall(o) || !g.boundsTree) { g.setIndex(index); continue; }
       // the collider: a new shape with its own tree; the old one holds until that is ready
       const ng = new THREE.BufferGeometry(); ng.setAttribute('position', pos); ng.setIndex(index);
-      done(); t0 = performance.now(); const tree = buildBvh(ng); steps.tree = performance.now() - t0; await tree; o.geometry = ng; t0 = performance.now();
+      done(); t0 = performance.now(); const tree = buildBvh(ng); steps.tree = performance.now() - t0; await tree; o.geometry = ng;
+      // (the old one is emptied: whoever still points at it asks the collider again before he uses it, and it held 12 MB of a town until then)
+      g.boundsTree = null; g.index = null; for (const f of this.world.leaving) f(e); t0 = performance.now();
     }
     done();
     this.world.nearAt = null;

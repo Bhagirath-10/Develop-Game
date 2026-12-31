@@ -490,7 +490,7 @@ export class MissionWorld {
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
-    k.fade = 0; darken(this.g, 'road', true);
+    k.fade = 0; darken(this.g, 'road', true); if (this.g.places && this.g.places.soon && k.goal) this.g.places.soon(this.g.f0ToKm(k.goal), 60);          // (what stands there, in pieces while the picture goes dark: putOnRoad finds it)
   }
   // who is to be carried lies there still: the road begins when he is on his shoulder.  Whoever did not lift him in three seconds was
   // set down before the camp without him, and walked 1.2 km back and the whole way with him (ch14_the_first_morning_k: 12 minutes)
