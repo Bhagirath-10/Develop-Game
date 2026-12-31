@@ -103,6 +103,8 @@ if ( plNear > 0.0 ) {
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
     float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.27, 0.93, 0.68 ) * l, plT1.x ) * plT1.y, plDay ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
+    // (in a talk his face fills the picture, and its own picture has a point every 2 mm there: within 1 to 3 m the pores show, marks of 1 to 6 mm, so that the skin is not a smooth blur)
+    float pore = plDay * abs( side * 2.0 - 1.0 ) * ( 1.0 - smoothstep( 1.0, 3.0, length( vViewPosition ) ) ); if ( pore > 0.0 ) { pore *= texture2D( plNoise, mix( P.xy, P.zy, step( 0.5, side ) ) * 37.0 ).r - 0.5; diffuseColor.rgb *= 1.0 + 0.14 * pore; }
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plDay );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plDay );
     diffuseColor.rgb *= 1.0 - hollow * plDay * vec3( 0.5, 0.5, 0.44 );
@@ -110,7 +112,7 @@ if ( plNear > 0.0 ) {
       if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
     roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
-    normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
+    normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * ( fine * 12.0 + pore * 40.0 ) );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); float q = diffuseColor.g / max( diffuseColor.r, 0.001 ), keep = smoothstep( 0.1, 0.22, q ) * ( 1.0 - smoothstep( 1.05, 1.3, q ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), mix( plT0.w, min( plT0.w, 0.12 ), keep ) );          // (red, blue and green dyes are plant dyes in the sun; white, ochre and yellow cloth keeps its colour)
        c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }

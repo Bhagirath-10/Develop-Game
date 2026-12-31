@@ -32,6 +32,8 @@ export const MISSION_A_NAMES = {
   npc_x_spearman_tall: { en: 'Tall spearman', hi: 'लंबा भालेबाज़' },
   npc_x_levy_gopa: { en: 'Gopa of the levy', hi: 'दल का गोप' },
   npc_x_levy_ugra: { en: 'Ugra of the levy', hi: 'दल का उग्र' },
+  npc_x_standard_bearer: { en: 'Standard-bearer', hi: 'ध्वजवाहक' },
+  npc_x_looted_mother: { en: 'Mother at the door', hi: 'द्वार पर खड़ी माँ' },
   npc_x_wheel_snatcher: { en: 'Gandhara groom', hi: 'गांधार का साईस' },
   npc_x_rider_whip: { en: 'Rider with a whip', hi: 'चाबुक वाला सवार' },
   npc_x_rider_lance: { en: 'Rider with a lance', hi: 'भाले वाला सवार' },

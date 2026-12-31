@@ -151,7 +151,7 @@ try {
   // ---- 3. carry the bows (and drop them once on purpose)
   s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
   check('the bow bundle is carried', s.items.item_bow_bundle === 1, s.items);
-  check('objective line: take the bows to the range', /bows to the range/.test(s.objective || ''), s.objective);
+  check('objective line: carry the bows to the practice field', /bows to the practice field/.test(s.objective || ''), s.objective);
   const steps0 = (await A()).counts.step_hero || 0;
   // sideways (A): the armoury master walks along right in front of the hero, and on a slow runner walking forward
   // only pushes against him

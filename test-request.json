@@ -1,0 +1,69 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "maharathi",
+    "OWN": "5"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "3",
+    "STEP": "0",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "a2lost",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:2:ch03.lost_one=true,ch03.lost_two=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8",
+    "STEP": "2",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "a3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "3",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "a3boat",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0:ch03.scout_spared=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "WAY": "b",
+    "OWN": "4",
+    "STEP": "0",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "kampilya",
+   "file": "test_kampilya.mjs",
+   "env": {}
+  }
+ ]
+}
