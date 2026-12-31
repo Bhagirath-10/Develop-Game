@@ -494,7 +494,7 @@ async function run(name, opts) {
   await shot('controls', 'the Controls page (pause menu)', 7);
   await E(() => window.__preview.game.lang('hi')); await E(() => { const u = window.__preview.ui; }); await sleep(300);
   await page.click('[data-ui="tab_map"]').catch(() => {}); await sleep(200);
-  await page.click('[data-ui="tab_controls"]').catch(() => {}); await sleep(400);
+  await page.click('[data-ui="map_more"]').catch(() => {}); await sleep(200); await page.click('[data-ui="tab_controls"]').catch(() => {}); await sleep(400);
   const hi = await E(() => document.querySelector('.cp h4')?.textContent);
   check('the Controls page in Hindi', /[ऀ-ॿ]/.test(hi || ''), hi);
   if (!touch) await shot('controls_hi', 'the Controls page in Hindi');
