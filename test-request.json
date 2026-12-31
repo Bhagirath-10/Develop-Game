@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "rooms2",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "west",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "1"
+   }
+  },
+  {
+   "name": "palace",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "0,1"
+   }
+  },
+  {
+   "name": "ways",
+   "file": "test_room_ways.mjs",
+   "env": {}
+  }
+ ]
+}
