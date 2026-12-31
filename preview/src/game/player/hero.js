@@ -89,7 +89,7 @@ export class HeroControl {
   dharma() { return this.game ? this.game.progress.dharma : 0; }
   addDharma(n, why) {
     const g = this.game; if (!g || !n) return;
-    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma += n;
+    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma = Math.max(-100, Math.min(100, g.progress.dharma + n));
     g.hub.log(`dharma ${n > 0 ? '+' : ''}${n}: ${why}`);
     // in the story campaign the Dharma feed shows the change with its reason (campaign.js watchNumbers); else a toast
     if (g.campaign) { const k = 'why_' + String(why).replace(/\W+/g, '_'); const t = this.w(k); g.campaign.lastReason = { kind: 'deed', text: t === k ? why : t }; }
@@ -104,7 +104,7 @@ export class HeroControl {
   hp() { return this.game ? this.game.sys.heroHp : this.localHp; }
   heal(n) { if (this.game) this.game.sys.heroHp = Math.min(100, this.game.sys.heroHp + n); else this.localHp = Math.min(100, this.localHp + n); }
   hurt(n) {
-    if (this.game && this.game.sys.view && this.game.sys.view.on) return;          // (he looks at a far place: nothing touches him, game/lookout.js)
+    if (this.game && ((this.game.sys.view && this.game.sys.view.on) || (this.game.cues && this.game.cues.showing))) return;          // (he looks at a far place, or the mission shows him something: nothing touches him, game/lookout.js, mission_cues.js)
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
     if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)
@@ -124,7 +124,8 @@ export class HeroControl {
   onLand() { this.sound('land'); }
   onAction(kind) { this.sound('land'); this.counts[kind] = (this.counts[kind] || 0) + 1; }
   setRigClip(rig, name) { setClip(rig, name); }
-  heroGesture(kind, secs) { this.gesture = { kind, t: 0, dur: secs }; }
+  // (an act done on the ground has no held pose of its own: its arms and back alone, game/works.js; one that is not known at all is not begun: the page stood still for as long as it lasted)
+  heroGesture(kind, secs) { const k = MOVES[kind] ? kind : String(kind).replace(/^act_/, 'work_'); if (MOVES[k]) this.gesture = { kind: k, t: 0, dur: secs }; }
 
   // ---- the mission's methods this file needs to step in front of
   bridge() {

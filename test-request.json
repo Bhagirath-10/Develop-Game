@@ -1,0 +1,86 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a4",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "DRAWS": "1",
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "a5",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "DIFF": "maharathi",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "c3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_second_summons:0:ch10.usher_words=little",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12",
+    "SLOW": "catch_column:110"
+   }
+  },
+  {
+   "name": "t1",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch10_the_doorkeeper",
+    "THUMB_NAME": "door"
+   }
+  },
+  {
+   "name": "t2",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch10_the_jackal_in_the_fire_house",
+    "THUMB_NAME": "jackal"
+   }
+  },
+  {
+   "name": "t3",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "summons"
+   }
+  },
+  {
+   "name": "f1",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch10_the_doorkeeper/the_push,ch10_the_doorkeeper/courier_chase,ch10_the_second_summons/angry_road",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_PHONE": "1"
+   }
+  },
+  {
+   "name": "f2",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch10_the_doorkeeper/the_push,ch10_the_doorkeeper/courier_chase,ch10_the_second_summons/angry_road",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1"
+   }
+  }
+ ]
+}

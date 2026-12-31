@@ -218,7 +218,7 @@
           "radius_m": 9,
           "params": {
             "half_seen_flag": "ch04.captain_half_seen",
-            "seconds": 34,
+            "seconds": 24, "hands": "hush", "hands_need": 4,
             "stay_in_radius": true,
             "stay_hidden": true,
             "watchers": ["kanaka"],
@@ -328,33 +328,6 @@
             "en": "Then listen, and bring it back word for word. My master trusts words, not guesses.",
             "hi": "तो सुनो, और शब्दशः लौटकर बताओ। मेरे स्वामी शब्दों पर भरोसा करते हैं, अनुमानों पर नहीं।"
           }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.4",
-            "en": "And Kanaka?",
-            "hi": "और कनक?"
-          }
-        },
-        {
-          "speaker": "npc_o_sumukha",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.5",
-            "en": "Kanaka sleeps in Purochana's own rooms. Stay out of his sight.",
-            "hi": "कनक पुरोचन के अपने कक्षों में सोता है। उसकी नज़र से दूर रहना।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.6",
-            "en": "I am a sairandhri. Nobody looks at the woman with the basket.",
-            "hi": "मैं सैरंध्री हूँ। टोकरी वाली स्त्री को कोई नहीं देखता।"
-          }
         }
       ]
     },
@@ -389,15 +362,6 @@
             "key": "d.ch04_prep_guard_watches.c_guards.3",
             "en": "He says the house guards itself. Then he laughs.",
             "hi": "कहते हैं घर अपनी रक्षा ख़ुद करता है। फिर हँसते हैं।"
-          }
-        },
-        {
-          "speaker": "npc_s_padati",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_guards.4",
-            "en": "Rich men laugh at strange things.",
-            "hi": "अमीर लोग अजीब बातों पर हँसते हैं।"
           }
         }
       ]

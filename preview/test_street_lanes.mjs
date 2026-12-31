@@ -45,6 +45,7 @@ for (const town of byTown.values()) {
       for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, v = j / n, h = P[a + 1] + (P[b + 1] - P[a + 1]) * u + (P[c + 1] - P[a + 1]) * v; if (h < g0 + 0.35 || h > g0 + 2) continue; const px = ox + P[a] + (P[b] - P[a]) * u + (P[c] - P[a]) * v, py = oy - (P[a + 2] + (P[b + 2] - P[a + 2]) * u + (P[c + 2] - P[a + 2]) * v); if (px > X0 && py > Y0 && px < X0 + N * C && py < Y0 + N * C) hard[cell(px, py)] = 1; }
     }
     for (const t of e.place.trees || []) stamp(ox + t.pos[0], oy + t.pos[1], 0.3 + 0.25 * (t.size || 1) + W);
+    for (const t of (e.place.dressSolids || []).filter((q) => q.town)) stamp(ox + t.x, oy + t.y, t.r + W);          // (the posts of the town's districts, game/town_districts.js)
     for (const t of e.place.life || []) { const r = t.type === 'prop' ? M.PROP_R[t.id] : /^(cow|bullock|horse)$/.test(t.id) ? 0.8 : /^(calf|goat|dog)$/.test(t.id) ? 0.4 : 0; if (r) stamp(ox + t.pos[0], oy + t.pos[1], r + W); }
     // the wide streets: beside each side of each block, 4.5 m out, when no other block is there; and the main street's middle
     const B = mine.flatMap((q) => (q.place.buildings || []).filter((b) => b.box).map((b) => [q.tile.x * 1000 + b.box[0], q.tile.y * 1000 + b.box[1], q.tile.x * 1000 + b.box[2], q.tile.y * 1000 + b.box[3]]));

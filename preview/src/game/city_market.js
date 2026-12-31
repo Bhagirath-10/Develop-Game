@@ -6,12 +6,14 @@
 //            when the hero has gone on), so he can talk to them, frighten them, push past them
 //   fear     a fight: the sellers duck behind their goods, the buyers run, and come back when it is quiet
 //   night    a cloth over the goods and nobody there; a few stalls are still open: their goods lie out and the seller sits by a lamp
+// The squares of the towns with a plan of their own (land/town_life.js) have their people here too: a site that is a `scene` has a cast instead of a
+// seller: who sits, stands or walks where, by day and by night (cast()); one with a `way` goes along it and back all day (walkOn()).
 // Where the stalls are is read from the placements (city_life.js findPosts, layPosts: t.stalls); nothing is a fixed place.
 // The four stalls of the trade system (economy.js) are its own: nobody of ours stands there.
 import * as THREE from 'three';
 import * as R from './city_rules.js';
 import { runDress, wornOf, clothesReady } from './city_look.js';
-import { clipOf, actPose, dropOf, KEY, KEYS, POSES, makeKit, Stills, thingKit, toolAt, toolGeo, useOf, WALK, RUNS } from './city_stills.js';
+import { clipOf, actPose, dropOf, KEY, KEYS, POSES, makeKit, Stills, thingKit, toolAt, toolGeo, TOOLS, useOf, WALK, RUNS } from './city_stills.js';
 import { setClip } from '../people.js';
 import { crowd } from '../render/crowd.js';
 import { burns } from '../render/burning.js';
@@ -30,14 +32,23 @@ const TAU = Math.PI * 2, AWAY = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 1.9, -1.9], BAC
 const DOES = {
   s: { a: 's0', b: 's1', T: 4.2, stay: [3, 8] }, sf: { a: 'sf0', b: 'sf1', T: 0.85, stay: [3, 7] }, so: { a: 'so0', b: 'so1', T: 2.6, stay: [3, 6] }, sc: { a: 'sc0', b: 'sc1', T: 1.1, stay: [2, 3.4] }, st: { a: 'st0', b: 'st1', T: 2.3, stay: [4, 8] }, sd: { a: 'sd', b: 'sd', T: 1, stay: [1, 1] },
   t: { a: 't0', b: 't1', T: 4.6, stay: [3, 8] }, tt: { a: 'tt0', b: 'tt1', T: 2.4, stay: [4, 9] }, tp: { a: 'tp0', b: 'tp1', T: 1.7, stay: [2, 4] }, tl: { a: 'tl0', b: 'tl1', T: 2.8, stay: [3, 7] }, th: { a: 'th0', b: 'th1', T: 5, stay: [4, 9] },
+  // (the squares: land/town_life.js)
+  sw: { a: 'sw0', b: 'sw1', T: 1.5, stay: [6, 14] }, sh: { a: 'sh0', b: 'sh1', T: 0.95, stay: [5, 12] }, sg: { a: 'sg0', b: 'sg1', T: 0.55, stay: [5, 12] }, sr: { a: 'sg0', b: 'sg1', T: 1.6, stay: [6, 14] }, sn: { a: 'sn0', b: 'sn1', T: 6, stay: [6, 14] },
+  tn: { a: 'tn0', b: 'tn1', T: 5, stay: [6, 14] }, tg: { a: 'tg0', b: 'tg1', T: 6, stay: [8, 16] }, tb: { a: 'tb0', b: 'tb1', T: 1.7, stay: [6, 14] }, tm: { a: 'tm0', b: 'tm1', T: 2.1, stay: [8, 16] }, tu: { a: 'tu0', b: 'tu1', T: 1.4, stay: [5, 11] }, tj: { a: 'tj0', b: 'tj1', T: 0.62, stay: [1.2, 3] }, tv: { a: 'tv0', b: 'tv1', T: 4.6, stay: [4, 9] },
   tf: { a: 'tf0', b: 'tf1', T: 4.6, stay: [4, 10] }, tk: { a: 'tk0', b: 'tk1', T: 4, stay: [3, 7] }, tw: { a: 'tw0', b: 'tw1', T: 2.4, stay: [4, 8] }, tc: { a: 'tc0', b: 'tc1', T: 1.1, stay: [2, 3.4] }, td: { a: 'td', b: 'td', T: 1, stay: [1, 1] },
 };
 for (const d of Object.values(DOES)) { d.a = KEY[d.a]; d.b = KEY[d.b]; }
 const DAY = {            // [what, how often]
   seat: [['s', 2.4], ['st', 2.4], ['so', 1.6], ['sc', 0.7]], fan: [['sf', 3.2], ['s', 1.6], ['st', 1.2], ['sc', 0.5]],
   stand: [['t', 1.2], ['tt', 2.4], ['tw', 2], ['tc', 0.8], ['tf', 0.8]], buyer: [['tl', 1.9], ['tp', 1.6], ['tt', 2.2], ['t', 1.2], ['tk', 1.1], ['th', 1], ['tf', 0.7]],
+  puller: [['tu', 5], ['t', 1]], pot: [['tv', 1]], jump: [['tj', 2], ['t', 1.4], ['tc', 1], ['tt', 0.6]], teller: [['tt', 3], ['tp', 1.6], ['tc', 1.1]], drum: [['sg', 5], ['s', 0.8]], potter: [['sw', 5], ['s', 0.6]], smith: [['sh', 5], ['s', 0.7]], grind: [['sr', 5], ['s', 0.6]], churner: [['sr', 6], ['st', 0.6]], milk: [['sr', 4], ['sw', 2]],
+  hearer: [['s', 4], ['st', 0.5], ['sn', 0.25]], hearing: [['tf', 2], ['th', 2], ['t', 1.4], ['tk', 0.8]], watcher: [['t', 2], ['tk', 1.4], ['tp', 0.8], ['tf', 1.2], ['tt', 0.8]], elder: [['s', 2.4], ['st', 2.6]], ground: [['s', 2], ['st', 2], ['so', 1.6], ['sc', 0.6]], stoker: [['tl', 3], ['t', 1]], guard: [['tg', 1]], wrestler: [['tm', 1]], hoe: [['tb', 5], ['t', 0.7]], worship: [['sn', 4], ['s', 0.7]], pray: [['tn', 5], ['t', 0.6]],
+  walk: [['t', 2], ['tt', 1]], runner: [['tj', 1], ['t', 1]], loaded: [['tv', 1]],
   friend: [['tt', 3.4], ['t', 1.2], ['tf', 1.2], ['th', 1.2], ['tk', 0.7], ['tp', 0.5]],
 };
+// what each is called (English, Hindi), and what the squares' people hold
+const JOBS = { guard: ['Guard', 'पहरेदार'], potter: ['Potter', 'कुम्हार'], smith: ['Smith', 'लोहार'], teller: ['Story-teller', 'कथावाचक'], drummer: ['Drummer', 'ढोलकिया'], seller: ['Seller', 'दुकानदार'], milk: ['Milkmaid', 'ग्वालिन'], cowherd: ['Cowherd', 'ग्वाला'], wrestler: ['Wrestler', 'पहलवान'], teacher: ['Wrestling teacher', 'अखाड़े के गुरु'], gardener: ['Gardener', 'माली'], courtier: ['Courtier', 'दरबारी'], granary: ['Granary man', 'कोठारी'], porter: ['Porter', 'कुली'], priest: ['Priest', 'पुजारी'], driver: ['Cart driver', 'गाड़ीवान'], child: ['Child', 'बच्चा'], old: ['Old man', 'बुज़ुर्ग'], woman: ['Woman', 'स्त्री'], man: ['Townsman', 'नगरवासी'] };
+const ASH = [0.12, 0.085, 0.05], IRON = [0.2, 0.2, 0.21], HOLDS = { guard: { pole: ASH, tip: IRON }, smith: { hammer: ASH }, hoe: { hoe: ASH }, pot: { pot: [0.3, 0.1, 0.045] } }, STICK = { pole: ASH };
 const chooseDo = (kind, not) => { const L = DAY[kind]; let s = 0; for (const x of L) if (x[0] !== not) s += x[1]; let r = Math.random() * s; for (const x of L) { if (x[0] === not) continue; r -= x[1]; if (r <= 0) return x[0]; } return L[0][0]; };
 
 // the colours of wares and cloths (linear rgb)
@@ -58,7 +69,7 @@ function coverGeo(stripe) {
     for (let j = 0; j + 1 < P.length; j++) { const a = n + j * 2, b = a + 1, c = a + 2, d = a + 3; I.push(a, c, b, b, c, d); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(X, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const THINGS = {
+export const THINGS = {
   cover: () => [[coverGeo(false), 0, true], [coverGeo(true), 2, true], ...[-1.3, -0.4, 0.5, 1.35].map((x, i) => [at(new THREE.OctahedronGeometry(0.1, 0), x, 0.06, 1.5 + 0.04 * (i % 2), i), 1, false])],
   mat: () => [[at(new THREE.PlaneGeometry(1.5, 0.95).rotateX(-Math.PI / 2), 0, 0.025, 0.85), 0, true], ...basket(-0.42, 0.03, 0.82, 0.25, 1, 2, true), ...basket(0.12, 0.03, 0.95, 0.22, 1, 3, true), [at(new THREE.SphereGeometry(0.2, 7, 3, 0, TAU, 0, Math.PI / 2), 0.52, 0.03, 0.72, 0, 1, 0.6, 1), 4, true], [at(new THREE.SphereGeometry(0.14, 7, 3, 0, TAU, 0, Math.PI / 2), 0.5, 0.03, 1.12, 0, 1.2, 0.6, 1), 3, false]],
   matpots: () => [[at(new THREE.PlaneGeometry(1.5, 0.95).rotateX(-Math.PI / 2), 0, 0.025, 0.85), 0, true], pot(-0.5, 0.03, 0.8, 0.34, 1, true), pot(-0.12, 0.03, 0.98, 0.28, 2, true), pot(0.22, 0.03, 0.74, 0.36, 1, true), pot(0.55, 0.03, 1.02, 0.24, 2, false), pot(0.56, 0.03, 0.66, 0.26, 2, false)],
@@ -83,7 +94,7 @@ export class Market {
   budget() { return this.phone ? [10800, 10800, 8000][this.step] ?? 10800 : 60000; }
   // is there a market round him that these people serve?
   live() { return this.on && this.S && this.S.mesh && this.kits.size > 0 && this.sites.size > 0; }
-  open() { return !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
+  open() { const S = this.C.g && this.C.g.sys; return !(S && S.kampilya && S.kampilya.empty) && !R.isNight(this.C.hour()) && !/night/i.test(this.C.c.timeName ? this.C.c.timeName() || '' : ''); }
 
   // ---------------------------------------------------------------- the bodies: the ones the street already has
   wanted() {
@@ -114,17 +125,17 @@ export class Market {
   findSites() {
     const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); if (!this.based || Math.hypot(hx - this.bx, hy - this.by) > 1500) this.rebase(hx, hy);
     const list = []; for (const [k, t] of C.tiles) if (t.stalls && t.done) for (const s of t.stalls) { const d = R.hyp(s.x - hx, s.y - hy); if (d < REACH) { s.d = d; s.t = t; s.tk = k; list.push(s); } }
-    // (the town made again, a scene's things were put into it: a stall that is still there keeps its people; they all went and others came, before his eyes)
-    for (const [k, s] of this.sites) { const T = C.tiles.get(s.tk); if (T && T !== s.t && T.done && T.stalls && T.stalls.some((q) => keyOf(q) === k)) { s.t = T; for (const p of s.people) this.claim(p); }
+    // (the town made again, a scene's things were put into it: a stall that is still there keeps its people; they all went and others came, before his eyes.  But not one who would stand in a thing that came: his stall is laid out anew)
+    for (const [k, s] of this.sites) { const T = C.tiles.get(s.tk); if (T && T !== s.t && T.done && T.stalls && T.stalls.some((q) => keyOf(q) === k) && (s.cast || !s.people.some((p) => !p.n && p.mode === 'post' && this.room(T, p.x, p.y, s.x, s.y) < 0))) { s.t = T; for (const p of s.people) this.claim(p); }
       const d = R.hyp(s.x - hx, s.y - hy), gone = !T || (T !== s.t && T.done); if (d > REACH + 14 || gone) { this.drop(s); this.sites.delete(k); } }
-    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); const yaw = C.state.yaw, fx = Math.sin(yaw), fy = -Math.cos(yaw), keeps = (s) => ((s.x - hx) * fx + (s.y - hy) * fy > -4 ? 3 : 1);
+    list.sort((a, b) => a.d - b.d); let made = 0; const fresh = this.fresh(); const yaw = C.state.yaw, fx = Math.sin(yaw), fy = -Math.cos(yaw), ahead = (s) => (s.x - hx) * fx + (s.y - hy) * fy > -4, keeps = (s) => (s.cast ? this.due(s).length * (ahead(s) ? 1 : 0.35) : ahead(s) ? 3 : 1);
     this.toCome = list.reduce((n, s) => n + (this.sites.has(keyOf(s)) ? 0 : keeps(s)), 0);
-    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome -= keeps(s); if (made >= (fresh ? 99 : 3)) break; if (!fresh) for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
+    for (const s of list) { const k = keyOf(s); if (this.sites.has(k)) continue; this.toCome -= keeps(s); if (made >= (fresh ? 99 : 3)) break; if (!fresh || s.cast) for (let i = 0, k = s.cast ? this.due(s).length : 3; i < k && this.people.length + k + 1 > this.most() && this.spare(hx, hy);) i++; if (this.people.length >= this.most() && !this.spare(hx, hy)) break; const site = this.site(s); this.sites.set(k, site); made++; }
     this.more = made >= 3 && !fresh;
     // open or closed: changed where nobody looks, or when the picture is new
     // (as with new ones: each keeps places for those still to change.  In the morning the first dozen took all the places, and the stalls from 75 m on stood open with goods and nobody for the whole day)
-    const open = this.open(), turn = []; for (const s of this.sites.values()) if (s.open !== open && (fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) { s.d = R.hyp(s.x - hx, s.y - hy); turn.push(s); this.toCome += keeps(s); }
-    for (const s of turn.sort((a, b) => a.d - b.d)) { this.toCome -= keeps(s); for (let i = 0; i < 3 && this.people.length + 4 > this.most() && this.spare(hx, hy);) i++; this.set(s, open); }
+    const open = this.open(), turn = []; for (const s of this.sites.values()) if (s.open !== open && (s.open === null || fresh || !this.sees(s.x, s.y, 3) || R.hyp(s.x - hx, s.y - hy) > 75)) { s.d = R.hyp(s.x - hx, s.y - hy); turn.push(s); this.toCome += keeps(s); }
+    for (const s of turn.sort((a, b) => a.d - b.d)) { this.toCome -= keeps(s); for (let i = 0, k = s.cast ? this.due(s, open).length : 3; i < k && this.people.length + k + 1 > this.most() && this.spare(hx, hy);) i++; this.set(s, open); }
     // (the trade system's own stalls came in after ours)
     const E = this.C.g.economy; if (E && E.built && !this.eco) { this.eco = true; for (const [k, s] of this.sites) if (this.traders(s.x, s.y, 3.6)) { this.drop(s); this.sites.delete(k); } for (const p of [...this.people]) if (this.traders(p.x, p.y, 3)) this.gone(p); } if (E && !E.built) this.eco = false;
   }
@@ -141,7 +152,7 @@ export class Market {
     // (one seller for each stall, always the same: his number is made of its place)
     const h = (Math.round(s.x * 10) * 73856093) ^ (Math.round(s.y * 10) * 19349663), r = numbers(h);
     const site = { ...s, people: [], goods: [], open: null, seed: h }; const C = this.C, own = this.traders(s.x, s.y, 3.6);
-    const g = C.world.heightAt(C.toScene(s.x, s.y, _p), false); site.g = s.base ?? g ?? C.state.pos.y; site.h = g;
+    const g = C.world.heightAt(C.toScene(s.x, s.y, _p), false); site.g = s.base ?? g ?? C.state.pos.y; site.h = g; if (s.cast) { this.set(site, this.open()); return site; }
     if (own) { site.shut = true; site.open = this.open(); return site; }
     // the seller's place: on his cushion, or on his feet behind the goods
     const places = s.land ? [{ a: rndOf(r, -0.7, 0.7), z: -1.3, seat: 0 }, { a: -0.9, z: -1.25, seat: 0 }, { a: 0.9, z: -1.25, seat: 0 }] : r() < 0.62 ? [{ a: 1.1, z: -0.5, seat: 0.63 }, { a: -0.4, z: -1.0, seat: 0 }] : [{ a: -0.45, z: -1.0, seat: 0 }, { a: 0.3, z: -1.0, seat: 0 }, { a: 1.1, z: -0.5, seat: 0.63 }];
@@ -156,9 +167,25 @@ export class Market {
   looksNear() { const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos), l = []; for (const p of this.people) if (Math.abs(p.x - hx) < 25 && Math.abs(p.y - hy) < 25) l.push(p.look); return l; }
   free(x, y) { const C = this.C, p = C.toScene(x, y, _p), g = C.world.heightAt(p, false); if (g === null || g < 0.3) return false; p.y = g; return !C.c.treeAt(p, 0.4); }
   crowdedAt(x, y, r) { const C = this.C; for (const n of C.live) if (!n.still && n.tl.mode === 'post' && R.hyp(C.wx(n.obj.position) - x, C.wy(n.obj.position) - y) < r) return true; for (const p of this.people) if (Math.abs(p.x - x) < r && Math.abs(p.y - y) < r && R.hyp(p.x - x, p.y - y) < r) return true; for (const g of this.goods) if (g.kit.id !== 'cover' && R.hyp(g.x - x, g.y - y) < r) return true; return false; }
+  // a scene's people now (land/town_life.js who): by day all but those of the night, by night those who stay; fewer on the weak phones
+  due(s, open = this.open()) { const k = this.step; return s.cast.filter((m, i) => (open ? m.n !== 2 : !!m.n) && !(m.x && (k === 2 || (k === 1 && (i + Math.round(s.x)) % 2)))); }
+  stage(site, open) {
+    for (const m of this.due(site, open)) {
+      const way = m.way && m.way.map(([a, z]) => this.wide(site, a, z)), at0 = way ? (site.nth = (site.nth ?? Math.abs(Math.round(site.x * 7 + site.y * 3))) + 1) % way.length : 0, [x, y] = way ? way[at0] : this.wide(site, m.a, m.z);
+      if (this.traders(x, y, 2.4)) continue; const p = this.person(site, 'folk', { x, y, yaw: site.yaw + m.face, seat: m.seat, up: m.up, kind: m.load ? 'loaded' : m.kind, cls: m.cls, exact: true, tools: { ...(HOLDS[m.kind] || {}), ...(m.tool === 'stick' ? STICK : {}), ...(m.load === 'pot' ? { pot: CLAY } : m.load === 'sack' ? { sack: JUTE } : {}) }, wear: m.look }, m.ware === 'matpots' ? 'stall_pottery' : m.ware ? 'stall_vegetables' : 'scene');
+      if (!p) continue; p.job = JOBS[m.job] || JOBS[m.cls] || JOBS.man; p.extra = !!m.x; if (!open) p.night = true;
+      if (way) { p.way = way; p.wi = at0; p.quick = !!m.quick; p.rest = rnd(0, 3); }
+      if (m.ware) this.thing(site, m.ware, x, y, p.g, p.yaw, m.ware === 'matpots' ? [pick(COVERS), CLAY, pick([COPPER, [0.17, 0.15, 0.13]])] : [pick(COVERS), CANE, pick(VEG), pick(VEG), pick(VEG)]);
+      if (!open && m.kind !== 'guard') { const [lx, ly] = this.wide(site, m.a + Math.sin(m.face + 0.7) * 0.6, m.z + Math.cos(m.face + 0.7) * 0.6), g = this.C.world.heightAt(this.C.toScene(lx, ly, _p), false); if (g !== null && !site.goods.length) this.thing(site, 'lamp', lx, ly, g + 0.02, 0, [CLAY, [16, 7, 1.6]]); }
+    }
+  }
+  // along his way and back, all day: a few steps' rest where it ends (there his load is no lighter); the children do not rest
+  walkOn(p) { const n = p.way.length; p.wi = (p.wi + 1) % n; this.send(p, [[p.way[p.wi][0], p.way[p.wi][1]]], p.quick ? rnd(2.7, 3.3) : p.tools.pot || p.tools.sack ? rnd(0.95, 1.12) : rnd(1.05, 1.3), 'way'); }
+  // are there men and women to choose from?  (the bodies come one after another: the first scenes were made of the first body alone, and the smith was a woman)
+  bothSexes() { const l = [...this.kits.values()]; return (l.some((k) => k.woman) && l.some((k) => !k.woman)) || this.wanted().every((b) => this.kits.has(b.body)); }
   // the stall's day or its night
   set(site, open) {
-    this.clear(site); site.open = open; if (site.shut) return; const r = Math.random, id = site.id; const wares = site.land ? ['veg', 'pots', 'rolls'][Math.floor(site.sold * 3)] : null;
+    this.clear(site); site.open = open; if (site.shut) return; if (site.cast) { if (!this.bothSexes()) { site.open = null; return; } return this.stage(site, open); } const r = Math.random, id = site.id; const wares = site.land ? ['veg', 'pots', 'rolls'][Math.floor(site.sold * 3)] : null;
     const type = site.land ? { veg: 'stall_vegetables', pots: 'stall_pottery', rolls: 'stall_cloth' }[wares] : id;
     const lay = () => this.thing(site, wares, site.x, site.y, site.g + 0.78, site.yaw, wares === 'veg' ? [CANE, pick(VEG, r), pick(VEG, r), pick(VEG, r), pick(VEG, r)] : wares === 'pots' ? [CLAY, [0.16, 0.14, 0.12]] : [pick(DYED), pick(DYED), pick(DYED), R.DYES.cotton, pick(DYED)]);
     if (!open) {
@@ -182,19 +209,19 @@ export class Market {
   lay(g) { this.S.put(g.x_, g.x - this.bx, g.z, this.by - g.y, g.yaw, 0, 0, 0, 0); if (g.fire) g.fire.position.set(g.x - this.bx, g.z + 0.2, this.by - g.y); }
   // one more: role seller, mat (he sells on the ground), buyer
   person(site, role, at, type, i = 0) {
-    if (this.people.length + (role === 'seller' ? 0 : this.toCome || 0) >= this.most()) return null; const C = this.C, kits = [...this.kits.values()], r = role === 'seller' ? numbers(site.seed + 77) : Math.random;
-    const cls = r() < 0.36 ? 'woman' : r() < 0.3 ? 'old' : 'man'; const l = kits.filter((k) => k.cls === cls), kit = l.length ? pick(l, r) : pick(kits, r); const near = this.lookN || (this.lookN = []);
+    if (this.people.length + (role === 'seller' || role === 'folk' ? 0 : this.toCome || 0) >= this.most()) return null; const C = this.C, kits = [...this.kits.values()], r = role === 'seller' ? numbers(site.seed + 77) : Math.random;
+    const cls = at.cls || (r() < 0.36 ? 'woman' : r() < 0.3 ? 'old' : 'man'), like = cls === 'guard' ? 'man' : cls === 'child' ? (r() < 0.4 ? 'woman' : 'man') : cls; let l = kits.filter((k) => k.cls === like); if (!l.length && at.cls) l = kits.filter((k) => k.woman === (like === 'woman')); const kit = l.length ? pick(l, r) : pick(kits, r); const near = this.lookN || (this.lookN = []);
     const g = C.world.heightAt(C.toScene(at.x, at.y, _p), false); if (g === null) return null;
-    const look = R.lookFor(kit.id, kit.cls, role === 'seller' ? near : near.concat(C.live.map((n) => n.look)), r, 7); near.push(look); if (near.length > 9) near.shift();
-    const seat = at.seat || 0, sit = seat > 0, stand = role === 'buyer' ? at.kind || 'buyer' : sit ? (r() < 0.45 ? 'fan' : 'seat') : 'stand';
-    const tools = {}; if (stand === 'fan') tools.fan = [0.36, 0.27, 0.11]; else if (role !== 'buyer') { if (/cloth/.test(type)) tools.cloth = pick(DYED, r); else tools.ware = /pottery/.test(type) ? CLAY : /metal/.test(type) ? COPPER : pick(VEG, r); }
-    const x_ = this.S.add(kit, look, tools); if (!x_) return null; const yaw = at.yaw !== undefined ? at.yaw + rnd(-0.15, 0.15) : role === 'buyer' ? site.yaw + Math.PI + rnd(-0.3, 0.3) + (i === 2 ? rnd(-0.5, 0.5) : 0) : site.yaw + (role === 'mat' ? rnd(-0.25, 0.25) : sit ? -0.12 : rnd(-0.15, 0.15));
-    const p = { site, role, kind: stand, kit, look, tools, x_, x: at.x, y: at.y, g, z: g + seat, seat, yaw, homeX: at.x, homeY: at.y, homeYaw: yaw, head: 0, headTo: 0, headT: rnd(0, 3), ph: rnd(0, TAU), rate: rnd(0.85, 1.18), a: 0, b: 0, k: 0, does: null, next: null, from: 0, tr: 1, trT: 0.6, left: 0, mode: 'post', path: null, v: 0, n: null, hide: 0, seen: false, strollT: rnd(8, 45), id: ++ids, post: null };
-    p.post = { kind: role === 'buyer' ? 'counter' : 'stall', x: p.x, y: p.y, yaw, seat: seat || undefined, ex: site.x, ey: site.y, id: site.id, still: p, fixed: true, taken: null }; this.start(p, sit ? 's' : 't'); if (Math.random() < 0.8) this.start(p, chooseDo(p.kind)); p.left = rnd(0.5, p.left);
+    const look = R.lookFor(kit.id, at.cls || kit.cls, role === 'seller' ? near : near.concat(C.live.map((n) => n.look)), r, 7); if (at.wear) Object.assign(look, at.wear); near.push(look); if (near.length > 9) near.shift();
+    const seat = at.seat || 0, up = at.up || 0, sit = seat > 0, stand = role === 'buyer' || role === 'folk' ? at.kind || 'buyer' : sit ? (r() < 0.45 ? 'fan' : 'seat') : 'stand';
+    const tools = { ...at.tools }; if (role === 'folk' && !/^stall/.test(type)); else if (stand === 'fan') tools.fan = [0.36, 0.27, 0.11]; else if (role !== 'buyer') { if (/cloth/.test(type)) tools.cloth = pick(DYED, r); else tools.ware = /pottery/.test(type) ? CLAY : /metal/.test(type) ? COPPER : pick(VEG, r); }
+    const x_ = this.S.add(kit, look, tools); if (!x_) return null; const yaw = at.yaw !== undefined ? at.yaw + (at.exact ? rnd(-0.05, 0.05) : rnd(-0.15, 0.15)) : role === 'buyer' ? site.yaw + Math.PI + rnd(-0.3, 0.3) + (i === 2 ? rnd(-0.5, 0.5) : 0) : site.yaw + (role === 'mat' ? rnd(-0.25, 0.25) : sit ? -0.12 : rnd(-0.15, 0.15));
+    const p = { site, role, kind: stand, kit, look, tools, x_, x: at.x, y: at.y, g, z: g + seat + up, seat, up, yaw, homeX: at.x, homeY: at.y, homeYaw: yaw, head: 0, headTo: 0, headT: rnd(0, 3), ph: rnd(0, TAU), rate: rnd(0.85, 1.18), a: 0, b: 0, k: 0, does: null, next: null, from: 0, tr: 1, trT: 0.6, left: 0, mode: 'post', path: null, v: 0, n: null, hide: 0, seen: false, strollT: rnd(8, 45), id: ++ids, post: null };
+    p.post = { kind: role === 'buyer' || role === 'folk' ? 'counter' : 'stall', x: p.x, y: p.y, yaw, seat: seat || undefined, ex: site.x, ey: site.y, id: site.id, still: p, fixed: true, taken: null }; this.start(p, sit ? 's' : 't'); if (Math.random() < 0.8) this.start(p, chooseDo(p.kind)); p.left = rnd(0.5, p.left);
     site.people.push(p); this.people.push(p); this.claim(p); return p;
   }
   // the street's own sellers and buyers keep off these places; one of them who is there already stays (ours waits)
-  claim(p) { const t = p.site.t; if (!t.posts) return; for (const q of t.posts) { if (q.ex !== p.site.x || q.ey !== p.site.y) continue; if (p.role === 'buyer' ? q.kind === 'counter' && R.hyp(q.x - p.x, q.y - p.y) < 0.8 : p.role === 'seller' && q.kind === 'stall') { if (q.taken && q.taken !== this) p.wait = q; else q.taken = this; } } }
+  claim(p) { const t = p.site.t; if (!t.posts || p.role === 'folk') return; for (const q of t.posts) { if (q.ex !== p.site.x || q.ey !== p.site.y) continue; if (p.role === 'buyer' ? q.kind === 'counter' && R.hyp(q.x - p.x, q.y - p.y) < 0.8 : p.role === 'seller' && q.kind === 'stall') { if (q.taken && q.taken !== this) p.wait = q; else q.taken = this; } } }
   gone(p, quick) { if (p.n) { const n = p.n; p.n = null; n.still = null; if (this.C.live.includes(n) && (quick || n.tl.post === p.post)) { if (n.tl.post === p.post) { n.tl.fixed = false; n.tl.post = null; } if (this.C.unseen(n.obj.position)) this.C.dismiss(n, 'left'); else this.C.resume(n); } } this.S.remove(p.x_); for (const l of [this.people, p.site.people]) { const i = l.indexOf(p); if (i >= 0) l.splice(i, 1); } }
 
   // ---------------------------------------------------------------- what he does: between two poses, then over into the next
@@ -217,24 +244,26 @@ export class Market {
   // ---------------------------------------------------------------- on his feet: to the next stall, or away from a fight
   send(p, path, v, why) { p.mode = 'go'; p.path = path; p.v = 0; p.vTo = v; p.why = why; p.wayT = 0; p.start = p.k > 0.5 ? p.b : p.a; p.tr = 0; p.cyc = Math.random(); if (!p.kit.walkN) p.kit.walkN = true; }
   go(p, dt) {
-    const run = p.vTo > 2.4, first = KEY[run ? 'r0' : 'w0'], n = run ? RUNS : WALK, st = p.kit.stride[run ? 'run' : 'walk'] || { v: run ? 4.5 : 1.4, stride: run ? 2.6 : 1.3 }; let t = p.path[0], stop = false;
+    const run = p.vTo > 2.4, first = KEY[run ? 'r0' : p.tools.pot || p.tools.sack ? 'v0' : 'w0'], n = run ? RUNS : WALK, st = p.kit.stride[run ? 'run' : 'walk'] || { v: run ? 4.5 : 1.4, stride: run ? 2.6 : 1.3 }; let t = p.path[0], stop = false;
     if (t) {
       const dx = t[0] - p.x, dy = t[1] - p.y, d = R.hyp(dx, dy), want = Math.atan2(dx, -dy); if (d < (p.path.length > 1 ? 0.5 : 0.12)) { p.path.shift(); t = p.path[0]; }
+      else if (p.why === 'way' && p.path.length === 1 && d < 1 && (p.quick || (p.wi && p.wi !== p.way.length >> 1))) { p.wi = (p.wi + 1) % p.way.length; p.path.push([p.way[p.wi][0], p.way[p.wi][1]]); }
       else { p.yaw += clamp(wrap(want - p.yaw), -(run ? 9 : 4) * dt, (run ? 9 : 4) * dt); stop = !run && this.blocked(p, dx / d, dy / d); const to = stop ? 0 : p.vTo * (Math.abs(wrap(want - p.yaw)) > 0.9 ? 0.3 : 1) * (p.path.length === 1 && d < 0.8 ? 0.35 + 0.8 * d : 1); p.v += clamp(to - p.v, -6 * dt, (run ? 9 : 3) * dt); const m = Math.min(p.v * dt, d); p.x += (dx / d) * m; p.y += (dy / d) * m; p.gT = (p.gT || 0) - dt; if (p.gT <= 0) { p.gT = 0.25; const g = this.C.world.heightAt(this.C.toScene(p.x, p.y, _p), false); if (g !== null) p.g = g; } p.z += (p.g - p.z) * Math.min(1, dt * 8); if (stop) { p.wayT += dt; if (p.wayT > 5) { if (p.why === 'back') p.trail = p.path.slice().reverse(); p.path.length = 0; } } }
     }
     if (p.tr < 1) { p.tr += dt / 0.28; p.a = p.start; p.b = first + Math.floor(p.cyc * n) % n; p.k = clamp(p.tr, 0, 1); if (p.tr >= 1) p.tr = 2; else return; }
     if (!p.path[0]) return this.arrive(p);
     // (somebody is in his way: he stops and stands, then goes on)
-    if (stop && p.v < 0.3) { if (!p.stood) { p.stood = 0.001; p.start = p.k > 0.5 ? p.b : p.a; } p.stood = Math.min(1, p.stood + dt * 4); p.a = p.start; p.b = KEY.t0; p.k = p.stood; return; }
+    if (stop && p.v < 0.3) { if (!p.stood) { p.stood = 0.001; p.start = p.k > 0.5 ? p.b : p.a; } p.stood = Math.min(1, p.stood + dt * 4); p.a = p.start; p.b = p.tools.pot || p.tools.sack ? KEY.tv0 : KEY.t0; p.k = p.stood; return; }
     if (p.stood) { p.stood = 0; p.start = p.k > 0.5 ? p.b : p.a; p.tr = 0; return; } p.cyc = (p.cyc + (dt * p.v) / (st.stride * p.look.tall)) % 1; const f = p.cyc * n, i = Math.floor(f); p.a = first + i % n; p.b = first + (i + 1) % n; p.k = f - i;
   }
   blocked(p, ux, uy) { const C = this.C; for (let i = 0; i < C.nThings; i++) { const o = C.things[i], dx = C.ox + o.x - p.x, dy = C.oy - o.z - p.y, f = dx * ux + dy * uy; if (o.of === p || f < 0.1 || f > 0.9 + o.r) continue; if (Math.abs(dx * uy - dy * ux) < 0.3 + o.r) return true; } return false; }
   arrive(p) {
     const why = p.why; p.path = null; p.a = p.k > 0.5 ? p.b : p.a; p.b = p.a; p.k = 0;
+    if (why === 'way') { p.mode = 'post'; p.away = false; p.homeX = p.x; p.homeY = p.y; p.homeYaw = p.yaw; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.yaw; p.rest = p.quick ? 0.2 : rnd(4, 11); this.turnTo(p, chooseDo(p.kind), 0.5); return; }
     if (why === 'flee') { p.mode = 'duck'; p.calm = this.C.t + rnd(9, 16); p.away = true; this.turnTo(p, Math.random() < 0.6 ? 'td' : 't', 0.4); return; }
     // (held up on his way home: he goes on with the rest of it, he does not stay in the middle of the lane)
     const off = why === 'back' && R.hyp(p.x - p.homeX, p.y - p.homeY) > 0.8; p.again = off ? (p.again || 0) + 1 : 0; if (off && p.again > 8) p.astray = true;
-    p.mode = 'post'; p.away = off && !p.astray; p.yawTo = p.homeYaw; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.homeYaw; this.turnTo(p, chooseDo(p.kind), 0.5);
+    p.mode = 'post'; p.away = off && !p.astray; p.yawTo = p.homeYaw; if (!off && p.seat) p.z = p.g + p.seat; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.homeYaw; this.turnTo(p, chooseDo(p.kind), 0.5);
   }
   // the ways he may go: over the net of the street, clear of the stalls and of the others
   clearWay(p, ax, ay, bx, by, free) { const C = this.C, d = R.hyp(bx - ax, by - ay), n = Math.ceil(d / 0.5); for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n; if (C.net.room(x, y, p.site.x, p.site.y) < 0.28) return false; if (free) for (const q of this.people) if (q !== p && !q.n && Math.abs(q.x - x) < 0.5 && Math.abs(q.y - y) < 0.5) return false; } return true; }
@@ -249,8 +278,9 @@ export class Market {
   alarm(pos, radius) {
     if (!this.live()) return; const C = this.C, x = C.wx(pos), y = C.wy(pos);
     for (const p of this.people) {
-      if (p.n) continue; const d = R.hyp(p.x - x, p.y - y); if (d > radius * 1.1) continue; p.calm = C.t + rnd(14, 26);
-      if (p.role === 'buyer' && p.mode !== 'go' && !(p.mode === 'duck' && d > 9)) { if (this.runFrom(p, x, y)) { this.stat.fled++; continue; } }
+      if (p.n) continue; const d = R.hyp(p.x - x, p.y - y); if (d > radius * 1.1) continue; p.calm = C.t + rnd(14, 26); if (p.kind === 'guard') { p.yawTo = Math.atan2(x - p.x, p.y - y); p.turned = p.calm; continue; }          // (a guard looks at it, his spear in his hand)
+      if (p.way && p.mode === 'go' && p.why === 'way') { p.homeX = p.x; p.homeY = p.y; p.homeYaw = p.yaw; p.trail = null; }
+      if ((p.role === 'buyer' || (p.role === 'folk' && p.kind !== 'guard' && !p.up && p.seat < 0.2)) && p.mode !== 'go' && !(p.mode === 'duck' && d > 9)) { if (this.runFrom(p, x, y)) { this.stat.fled++; continue; } }
       if (p.mode === 'go') { if (p.why === 'flee') continue; if (this.runFrom(p, x, y)) continue; }
       if (p.mode !== 'duck') { p.mode = 'duck'; this.stat.ducked++; this.turnTo(p, p.seat ? 'sd' : 'td', rnd(0.22, 0.4)); }
     }
@@ -265,35 +295,35 @@ export class Market {
   swapIn(p) {
     const C = this.C, n = this.pool.find((x) => !x.inUse && x.body === p.kit.id); if (!n) { this.wantBody = p.kit; return false; }
     const at = C.toScene(p.x, p.y); at.y = p.g; p.post.x = p.x; p.post.y = p.y; p.post.yaw = p.yaw; p.post.taken = null; const fear = p.mode === 'duck';
-    C.enter(n, p.role === 'buyer' ? 'buyer' : 'seller', at, { p: p.post, look: p.look }); n.still = p; n.wasStill = false; p.n = n; n.tl.timer = 1e9; n.obj.rotation.y = n.baseYaw = p.yaw; n.lift = p.seat; n.head = p.head; n.pitch = 0; n.actT = 0; n.glanceT = p.headT; n.glancing = false; n.lookAround = p.headTo || 0;
+    C.enter(n, p.role === 'buyer' ? 'buyer' : 'seller', at, { p: p.post, look: p.look }); n.still = p; n.wasStill = false; p.n = n; n.tl.timer = 1e9; n.obj.rotation.y = n.baseYaw = p.yaw; n.lift = p.seat + p.up; n.head = p.head; if (p.role === 'folk') { n.role = p.kind === 'guard' ? 'guard' : 'buyer'; n.job = p.job; if (p.kind === 'guard') n.tl.role = 'brave'; } else n.job = null; n.pitch = 0; n.actT = 0; n.glanceT = p.headT; n.glancing = false; n.lookAround = p.headTo || 0;
     // (the clip whole at once, not faded in from standing; drawn from this frame on, as the far body until the street's own rule says otherwise)
     const A = n.rig.anim, clip = clipOf(p.a); setClip(n.rig, clip === 'idle' || !A.by[clip] ? null : clip); for (const k in A.w) A.w[k] = k === clip ? 1 : 0; if (A.w[clip] === undefined && A.act.idle) A.w.idle = 1;
     const rig = n.rig; rig.lod = null; rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; if (rig.far && crowd.on) { rig.detailOn = false; n.whole = false; for (const o of rig.detail || []) o.visible = false; for (const o of rig.far.hide) o.visible = false; rig.far.mesh.visible = true; }
     if (rig.contact) rig.contact.visible = true;
-    for (const id of ['fan', 'cloth', 'ware']) if (p.tools[id]) { const T = this.tools || (this.tools = {}); let m = n.toolM; if (!m || n.toolId !== id) { if (m && m.parent) m.parent.remove(m); m = T[id + n.i] || (T[id + n.i] = new THREE.Mesh(toolGeo(id), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85, metalness: 0, name: 'city_tool' }))); m.frustumCulled = false; m.name = 'city_tool'; m.matrixAutoUpdate = false; n.toolM = m; n.toolId = id; } m.material.color.setRGB(...p.tools[id]); n.obj.add(m); }
-    if (!Object.keys(p.tools).length && n.toolM && n.toolM.parent) n.toolM.parent.remove(n.toolM);
+    this.bare(n); n.toolM = []; for (const id of TOOLS) if (p.tools[id]) { const T = this.tools || (this.tools = {}), m = T[id + n.i] || (T[id + n.i] = new THREE.Mesh(toolGeo(id), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85, metalness: 0, name: 'city_tool' }))); m.frustumCulled = false; m.name = 'city_tool'; m.matrixAutoUpdate = false; m.userData.tool = id; m.material.color.setRGB(...p.tools[id]); n.toolM.push(m); n.obj.add(m); }
     this.S.set(p.x_, -1); this.stat.swaps++; this.trace.push({ in: true, id: p.id, d: +R.hyp(p.x - C.wx(C.state.pos), p.y - C.wy(C.state.pos)).toFixed(1), t: +C.t.toFixed(2) }); if (this.trace.length > 40) this.trace.shift();
     if (fear) { n.tl.danger = C.state.pos.clone(); n.tl.calmAt = p.calm; C.cower(n); p.mode = 'post'; } return true;
   }
+  bare(n) { if (n.toolM) for (const m of n.toolM) if (m.parent) m.parent.remove(m); }
   swapOut(p) {
-    const C = this.C, n = p.n; p.n = null; n.still = null; p.head = n.head; p.yaw = n.obj.rotation.y; p.x = C.wx(n.obj.position); p.y = C.wy(n.obj.position); p.mode = 'post'; p.yawTo = p.homeYaw; n.tl.fixed = false; n.tl.post = null; if (n.toolM && n.toolM.parent) n.toolM.parent.remove(n.toolM);
+    const C = this.C, n = p.n; p.n = null; n.still = null; p.head = n.head; p.yaw = n.obj.rotation.y; p.x = C.wx(n.obj.position); p.y = C.wy(n.obj.position); p.mode = 'post'; p.yawTo = p.homeYaw; n.tl.fixed = false; n.tl.post = null; n.job = null; this.bare(n);
     n.wasStill = true; C.dismiss(n, 'still'); this.stat.back++; this.trace.push({ in: false, id: p.id, d: +R.hyp(p.x - C.wx(C.state.pos), p.y - C.wy(C.state.pos)).toFixed(1), t: +C.t.toFixed(2) });
   }
   // the street took the full one away (he ran off and was left behind): his place is empty until nobody looks
   // (a new picture, the hero somewhere else at once: his place is filled again with it)
-  lost(n, why) { const p = n.still; if (!p) return; n.still = null; p.n = null; if (n.toolM && n.toolM.parent) n.toolM.parent.remove(n.toolM); if (p.x_ && this.people.includes(p)) { p.empty = why === 'jump' || why === 'hours' ? 0 : this.C.t + 12; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; p.mode = 'post'; this.start(p, p.seat ? 's' : 't'); } }
+  lost(n, why) { const p = n.still; if (!p) return; n.still = null; p.n = null; n.job = null; this.bare(n); if (p.x_ && this.people.includes(p)) { p.empty = why === 'jump' || why === 'hours' ? 0 : this.C.t + 12; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; p.mode = 'post'; this.start(p, p.seat ? 's' : 't'); } }
   // his pose now, laid over the clip (city_life.js poseAll)
   pose(n) {
     const p = n.still, rig = n.rig; if (n.hail > 1.9 && !/c$/.test(p.does) && p.tr >= 1) p.left = 0;
     // (his clip keeps the still body's time: with a clock of its own a hand stood up to 20 cm elsewhere when they were exchanged)
     const A = rig.anim, clip = clipOf(p.a); if (A && A.act[clip] && A.by[clip] && clip === clipOf(p.b)) { const u = POSES[KEYS[p.a]].at, w = POSES[KEYS[p.b]].at; A.act[clip].time = (u + (w - u) * p.k) * A.by[clip].duration; }
     actPose(rig, n.obj, p.a, p.b, p.k); const d = dropOf(p.a, p.b, p.k); if (d) rig.root.position.y -= d * (rig.height / 1.75);
-    if (n.toolM && n.toolM.parent) { n.obj.updateWorldMatrix(true, true); toolAt(n.toolId, rig, n.obj, useOf(n.toolId, p.a, p.b, p.k), n.toolM.matrix); n.toolM.matrixWorldNeedsUpdate = true; }
+    if (n.toolM && n.toolM.length) { n.obj.updateWorldMatrix(true, true); for (const m of n.toolM) if (m.parent) { const id = m.userData.tool; toolAt(id, rig, n.obj, useOf(id, p.a, p.b, p.k), m.matrix); m.matrixWorldNeedsUpdate = true; } }
   }
 
   // ---------------------------------------------------------------- every frame (city_life.js frame, before the street's people act)
   frame(dt) {
-    const t0 = performance.now(), C = this.C; this.t += dt; this.frameN++; const some = C.market && this.on;
+    const t0 = performance.now(), C = this.C; this.t += dt; this.frameN++; const some = (C.market || C.staged) && this.on;
     if (!some && !this.sites.size) { if (this.S && this.S.mesh) this.S.mesh.visible = false; this.idle = (this.idle || 0) + dt; return; } this.idle = 0; this.make(); const S = this.S; if (!S || !S.mesh || !this.kits.size) return;
     // the picture of the last frame, a little wider
     const cam = C.camera; cam.updateMatrixWorld(); _f.setFromProjectionMatrix(_M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); cam.getWorldPosition(_w);
@@ -311,10 +341,12 @@ export class Market {
       // a fight is over: he walks back to where he stood
       if (p.away && p.mode === 'post') { const free = !this.people.some((q) => q !== p && Math.abs(q.x - p.homeX) < 0.5 && Math.abs(q.y - p.homeY) < 0.5); p.away = false; const T = p.trail; if (free && this.clearWay(p, p.x, p.y, p.homeX, p.homeY, false)) this.send(p, [[p.homeX, p.homeY]], 1.2, 'back'); else if (free && T && T.length) this.send(p, [...T].reverse(), 1.2, 'back'); else p.astray = true; }
       // (no way back: he stands where he is until nobody looks, then he is at his place again)
-      if (p.astray && p.mode === 'post' && !p.n && !seen && !this.sees(p.x, p.y) && !this.sees(p.homeX, p.homeY)) { p.astray = false; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; const g = C.world.heightAt(C.toScene(p.x, p.y, _p), false); if (g !== null) { p.g = g; p.z = g + p.seat; } }
+      if (p.astray && p.mode === 'post' && !p.n && !seen && !this.sees(p.x, p.y) && !this.sees(p.homeX, p.homeY)) { p.astray = false; p.x = p.homeX; p.y = p.homeY; p.yaw = p.homeYaw; const g = C.world.heightAt(C.toScene(p.x, p.y, _p), false); if (g !== null) { p.g = g; p.z = g + p.seat + p.up; } }
+      if (p.turned && C.t > p.turned) { p.turned = 0; p.yawTo = p.homeYaw; }
+      if (p.way && p.mode === 'post' && !p.n && p.tr >= 1 && !p.away && !p.astray && (p.rest -= dt) < 0 && !(dh < 2.4 && !p.quick) && this.C.gathered) this.walkOn(p);
       if (p.role === 'buyer' && p.mode === 'post' && !p.n && dh > 9 && seen && (p.strollT -= dt) < 0) { p.strollT = rnd(14, 45); if (p.tr >= 1 && this.C.gathered) this.stroll(p); }
       if (p.n) { const n = p.n, s = n.tl; p.lod = -1; S.set(p.x_, -1); if (s.mode === 'post' && !n.busy && !C.talking(n) && dh > rout && (p.tr >= 1 || dh > rout + 4) && !s.walking && !(s.stumble > 0)) this.swapOut(p); else continue; }
-      const hidden = p.hide || (talk && p.role === 'buyer' && (dh < 4.5 || cd < 3.5)) || (p.night === undefined && !p.site.open); if (hidden) { S.set(p.x_, -1); p.seen = false; continue; }
+      const hidden = p.hide || (talk && (p.role === 'buyer' || p.role === 'folk') && (dh < 4.5 || cd < 3.5)) || (p.night === undefined && !p.site.open); if (hidden) { S.set(p.x_, -1); p.seen = false; continue; }
       if (dh < rin && p.mode !== 'go' && p.tr >= 1) {      // (not while a hand swings from one thing to the next: there the two bodies are not quite alike)
         p.dh = dh; this.close.push(p); }
       this.lod(p, p.x_, p.x, p.y, cd, 1.1, near); if (p.x_.lod >= 0) { sum += p.kit.tris[p.x_.lod]; const w = seen ? (p.mode === 'go' ? p.x_.lod - 1 : p.x_.lod) : 0; if (w < 1 || this.force || (this.frameN + p.id) % (w + 1) === 0) S.put(p.x_, p.x - this.bx, p.z, this.by - p.y, p.yaw, p.a, p.b, p.k, p.head); }      // (near ones every frame, the others every second to fourth)
@@ -327,7 +359,7 @@ export class Market {
   lod(o, x_, x, y, d, r, k) {
     // (in the picture: a little before he is in it, and out of the list only when he is well out of it)
     // (below 0.5 the farthest buyers are left out, never a seller, and the steps come no nearer than 0.38: fewer of them, never torn clothes)
-    const C = this.C, far = o.role === 'buyer' && k < 0.5 ? 172 * k : 86; k = Math.max(0.38, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
+    const C = this.C, far = (o.role === 'buyer' || o.extra) && k < 0.5 ? 172 * k : 86; k = Math.max(0.38, k); if (this.phone && d > (x_.lod < 0 ? far : far + 4)) { o.seen = false; this.S.set(x_, -1); return; }      // (on a phone a person there is eight pixels high)
     _s.center.set(x - C.ox, C.state.pos.y + 0.8, C.oy - y); _s.radius = r + 0.9; if (!_f.intersectsSphere(_s)) { if (x_.lod < 0) { o.seen = false; return; } _s.radius = r + 4; if (!_f.intersectsSphere(_s)) { this.out.push(o); return; } }
     o.seen = true; let l = 0; for (let i = 0; i < 3; i++) if (d > LOD[i] * k * (x_.lod >= 0 && x_.lod <= i ? 1.07 : 0.95)) l = i + 1; if (this.step === 2 && l === 0) l = 1; this.S.set(x_, l);
   }
@@ -344,14 +376,19 @@ export class Market {
   guard() {
     const C = this.C, g = C.g, L = this.ban || (this.ban = []); L.length = 0; for (const n of g.npcs.values()) if (!n.gone && n.obj) { _p.copy(n.pos).add(g.root.position); if (_p.distanceTo(C.state.pos) < 90) L.push(C.wx(_p), C.wy(_p), n.trader ? 1.6 : 1.1); }
     if (g.hud && g.hud.blips) for (const b of g.hud.blips.values()) if (b.pos && /^(objective|giver|side|event|npc)$/.test(b.kind)) L.push(b.pos.x * 1000, b.pos.y * 1000, 2.2);
-    for (const p of this.people) { let h = 0; for (let i = 0; i < L.length; i += 3) if (Math.abs(L[i] - p.x) < L[i + 2] && Math.abs(L[i + 1] - p.y) < L[i + 2] && (p.role === 'buyer' || L[i + 2] < 1.7)) { h = 1; break; } if (h && p.n && !p.n.busy && !C.talking(p.n)) this.swapOut(p); p.hide = h; }
+    for (const p of this.people) { let h = 0; for (let i = 0; i < L.length; i += 3) if (Math.abs(L[i] - p.x) < L[i + 2] && Math.abs(L[i + 1] - p.y) < L[i + 2] && (p.role === 'buyer' || p.role === 'folk' || L[i + 2] < 1.7)) { h = 1; break; } if (h && p.n && !p.n.busy && !C.talking(p.n)) this.swapOut(p); p.hide = h; }
   }
   // for the others: who is in the way, who can be heard
-  gather() { if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); this.C.gathered = true; for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || p.seat > 0.1) continue; if (Math.abs(p.x - hx) > 32 || Math.abs(p.y - hy) > 32) continue; const w = p.mode === 'go' ? p.v : 0; C.thing(p.x - C.ox, C.oy - p.y, 0.3, Math.sin(p.yaw) * w, Math.cos(p.yaw) * w, null, p); } }
-  bump(q) { if (!this.live()) return null; const C = this.C, x = C.wx(q), y = C.wy(q); for (const p of this.people) if (!p.n && !p.hide && !p.empty && !p.wait && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5 && R.hyp(p.x - x, p.y - y) < 0.5) return C.lang() === 'hi' ? (p.role === 'buyer' ? 'ग्राहक' : 'दुकानदार') : p.role === 'buyer' ? 'Buyer' : 'Stall keeper'; return null; }
+  gather() { if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); this.C.gathered = true; for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || p.seat > 0.1 || p.up) continue; if (Math.abs(p.x - hx) > 32 || Math.abs(p.y - hy) > 32) continue; const w = p.mode === 'go' ? p.v : 0; C.thing(p.x - C.ox, C.oy - p.y, 0.3, Math.sin(p.yaw) * w, Math.cos(p.yaw) * w, null, p); } }
+  bump(q) { if (!this.live()) return null; const C = this.C, x = C.wx(q), y = C.wy(q); for (const p of this.people) if (!p.n && !p.hide && !p.empty && !p.wait && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5 && R.hyp(p.x - x, p.y - y) < 0.5) return p.job ? p.job[C.lang() === 'hi' ? 1 : 0] : C.lang() === 'hi' ? (p.role === 'buyer' ? 'ग्राहक' : 'दुकानदार') : p.role === 'buyer' ? 'Buyer' : 'Stall keeper'; return null; }
+  // for solid_bodies.js: each of the still ones near him as one who stands (or sits) there; who goes to the next stall gives way himself (go)
+  bodies(range, out) {
+    if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos);
+    for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || Math.abs(p.x - hx) > range || Math.abs(p.y - hy) > range) continue; const v = p.at3 || (p.at3 = V()); v.set(p.x - C.ox, p.z, C.oy - p.y); out.push({ id: 'market:' + p.id, kind: 'still', name: p.job ? p.job[0] : p.role === 'buyer' ? 'a buyer' : 'a seller', pos: v, yaw: p.yaw, h: 1.7 * (p.look.tall || 1), r: 0.24, state: p.seat > 0 || p.mode === 'duck' ? 'sit' : 'stand', obj: null, rig: null, ref: p, fixed: true, atStall: true }); }
+  }
   ears(l) { if (!this.live()) return; const C = this.C, E = this.earList || (this.earList = Array.from({ length: 10 }, () => ({ obj: new THREE.Object3D() }))), hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); let k = 0; for (const p of this.people) { if (p.n || p.hide || p.empty || k >= E.length || R.hyp(p.x - hx, p.y - hy) > 24) continue; const o = E[k++]; o.obj.position.set(p.x - C.ox, p.g, C.oy - p.y); l.push(o); } }
   // a soft patch under those who stand near (city_draw.js puts it into its own draw)
-  feet(put) { if (!this.live()) return; for (const p of this.people) if (!p.n && p.x_.lod >= 0 && p.x_.lod < 2 && p.seat < 0.1) put(p); }
+  feet(put) { if (!this.live()) return; for (const p of this.people) if (!p.n && p.x_.lod >= 0 && p.x_.lod < 2 && p.seat < 0.1 && !p.up) put(p); }
   hideAll() { if (this.S && this.S.mesh) this.S.mesh.visible = false; for (const p of this.people) if (p.n) this.swapOut(p); this.off = true; }
   // ---------------------------------------------------------------- for the automatic test (test_market.mjs)
   testApi() {
