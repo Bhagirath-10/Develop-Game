@@ -1,0 +1,77 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "look_gate",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "look_gate_b",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "WAY": "b",
+    "ANSWER": "0",
+    "PLAY_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "look_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "PLAY_TIME_S": "2100"
+   }
+  },
+  {
+   "name": "fail_gate",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_crowd_guard",
+    "ANSWER": "0",
+    "FAIL": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "fail_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "ANSWER": "0",
+    "FAIL": "1",
+    "PLAY_TIME_S": "2700"
+   }
+  },
+  {
+   "name": "gate_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "karna_h",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_karnas_challenge:2:chapter=2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "MISSIONS": "ch02_crowd_guard,ch02_karnas_challenge"
+   }
+  }
+ ]
+}

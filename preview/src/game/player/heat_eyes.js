@@ -35,7 +35,7 @@ export class WatchEyes {
     const tall = ((h.hero && h.hero.rig && h.hero.rig.height) || 1.75) >= 1.72;
     const parts = []; const wp = h.weapons;
     if (wp.drawn && wp.current !== 'fists') parts.push('w_' + wp.current);
-    if (h.mount.riding) parts.push('horse'); else if (h.mount.driving) parts.push('chariot');
+    if (h.mount.riding) parts.push('horse'); else if (h.mount.driving) parts.push(h.mount.chariot && h.mount.chariot.vehicleId === 'cart' ? 'cart' : 'chariot');      // (on a carter's ox cart the watch called "On a chariot")
     return { who: (tall ? 'tall_' : '') + (woman ? 'woman' : 'man'), parts };
   }
   // the parts of the description he still matches
@@ -56,7 +56,7 @@ export class WatchEyes {
     const d = this.desc; if (!d) return;
     const who = this.w('d_' + d.who), wpn = d.parts.find((p) => p.startsWith('w_'));
     const L = [wpn ? this.w('say_with').replace('{who}', who).replace('{w}', this.w('d_' + wpn)) : this.w('say_look').replace('{who}', who)];
-    if (d.parts.includes('horse')) L.push(this.w('say_horse')); else if (d.parts.includes('chariot')) L.push(this.w('say_chariot'));
+    if (d.parts.includes('horse')) L.push(this.w('say_horse')); else if (d.parts.includes('chariot')) L.push(this.w('say_chariot')); else if (d.parts.includes('cart')) L.push(this.w('say_cart'));
     if (fresh) L.push(this.w('say_hot'));
     this.queue = L.map((text, i) => ({ at: this.t + 1.2 + i * (EYES.lineS + 0.3), text }));
   }
