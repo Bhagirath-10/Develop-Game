@@ -162,8 +162,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.track",
-            "en": "Hunt with Nila in the western thickets: find the chital's tracks.",
-            "hi": "पश्चिमी झाड़ियों में नील के साथ शिकार: चीतल के पदचिह्न खोजो।"
+            "en": "Follow the deer's tracks with Nila.",
+            "hi": "नील के साथ हिरन के निशान देखो।"
           },
           "minigame": "tracking",
           "location": "loc_nilgai_plain",
@@ -178,8 +178,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.shot",
-            "en": "One clean shot. Only what the hermitage will eat.",
-            "hi": "एक साफ़ तीर। बस उतना जितना आश्रम खाएगा।"
+            "en": "Shoot one deer. Only one.",
+            "hi": "एक हिरन पर तीर चलाओ। बस एक।"
           },
           "minigame": "archery",
           "count": 1,
@@ -245,8 +245,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.wheel_ruts",
-            "en": "Follow the chariot ruts west through the forest.",
-            "hi": "रथ के पहियों के निशानों के सहारे वन में पश्चिम की ओर चलो।"
+            "en": "Follow the wheel marks west in the forest.",
+            "hi": "वन में पश्चिम की ओर पहियों के निशान देखो।"
           },
           "minigame": "tracking",
           "params": {
@@ -261,8 +261,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.reach_dhaumya",
-            "en": "Catch up with the priest who is following the chariots on foot.",
-            "hi": "पैदल रथों के पीछे जा रहे पुरोहित तक पहुँचो।"
+            "en": "Catch up with the priest on the road.",
+            "hi": "रास्ते में पुरोहित तक पहुँचो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_sindhu_road_kamyaka",
@@ -353,8 +353,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
-            "en": "Guard Dhaumya: break the Sindhu foot soldiers (10).",
-            "hi": "धौम्य की रक्षा करो: सिंधु के पैदल सैनिकों को तोड़ो (10)।"
+            "en": "Guard the priest: beat the soldiers (10).",
+            "hi": "पुरोहित को बचाओ: सैनिकों को हराओ (10)।"
           },
           "target": "npc_s_padati",
           "count": 10,
@@ -371,8 +371,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.guard_priest",
-            "en": "He will not stop walking toward the chariot. Keep Dhaumya alive.",
-            "hi": "वे रथ की ओर चलना नहीं रोकेंगे। धौम्य को जीवित रखो।"
+            "en": "Stay by the priest. Keep him alive.",
+            "hi": "पुरोहित के पास रहो। उन्हें बचाओ।"
           },
           "target": "npc_dhaumya",
           "time_limit_s": 90,
@@ -543,8 +543,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch11_the_sindhu_kings_raid.o.guide",
-            "en": "Guide King Jayadratha's wedding train along the forest road past Kamyaka.",
-            "hi": "राजा जयद्रथ के विवाह-काफ़िले को काम्यक के पास से वन-मार्ग पर ले चलो।"
+            "en": "Lead the wedding carts along the forest road.",
+            "hi": "बारात को वन के रास्ते ले जाओ।"
           },
           "target": "obj_sindhu_train",
           "location": "loc_exile_ashrama",
