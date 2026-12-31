@@ -265,7 +265,7 @@
     {
       "id": "robber_chief",
       "on_enter": [
-        { "do": "spawn_npc", "id": "chief", "npc": "npc_x_robber_chief", "model": "ravine_robber_chief", "location": "loc_robber_fort" },
+        { "do": "spawn_npc", "id": "chief", "npc": "npc_x_robber_chief", "model": "ravine_robber_chief", "location": "loc_robber_chief" },
         { "do": "spawn_prop", "id": "obj_pearl_cart_found", "model": "ox_cart_chests_covered", "location": "loc_robber_fort" }
       ],
       "objectives": [

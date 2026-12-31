@@ -1,0 +1,60 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sites_a",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "well,chariot,shrine,caravan,kiln,landing,hermit,pyre,watch,harvest,bones,charcoal",
+    "SITES_CLOSE": "1",
+    "SITES_NTH": "1",
+    "SITES_NIGHT": "well,kiln,charcoal,harvest"
+   }
+  },
+  {
+   "name": "sites_b",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "honey,machan,swing,threshing,mango,fish,dyers,yajna,mound,snake,salt",
+    "SITES_CLOSE": "1",
+    "SITES_NTH": "1",
+    "SITES_NIGHT": "honey,yajna,machan,mango"
+   }
+  },
+  {
+   "name": "sites_c",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "wrestlers,elephant,rest,herd,cutters,soldiers,teller,carver,goats,jackals,border",
+    "SITES_CLOSE": "1",
+    "SITES_NTH": "1",
+    "SITES_NIGHT": "soldiers,rest,elephant,goats"
+   }
+  },
+  {
+   "name": "memory2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}
