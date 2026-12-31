@@ -285,7 +285,7 @@ if (part('lite')) {
   console.log('  step 0', JSON.stringify(res[0]));
   console.log('  step 2', JSON.stringify(res[2]));
   const a = res[0], b = res[2];
-  check('lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.shrunk > 0, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
+  check('lite step: phone-lite, pictures at 512 px at most (made smaller while they are unpacked, render/pictures.js, or as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.onCard > 50 && b.largest <= 512, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
   check('lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier', b.draws < a.draws * 0.75 && b.triangles < a.triangles * 0.75, { phone: [a.draws, a.triangles], lite: [b.draws, b.triangles] });
   check('step 2: no picture on the card larger than 512', b.onCard > 50 && b.largest <= 512, { pictures: b.onCard, largest: b.largest });
   // (what the game paints itself and hands over as plain numbers three.js never makes smaller: the leaves' sheet, 1024 x 512, and the ten far trees side by side, 1280 x 128

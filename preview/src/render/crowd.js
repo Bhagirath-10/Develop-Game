@@ -98,18 +98,19 @@ const _far = [];                          // distances of the people in view pas
 
 // The horses of riders, chariots and foes (player/mount.js makeHorse) on the phone: nothing of one out of view is drawn, and one past HORSE_M m is its lighter
 // model (4,100 triangles instead of 11,600): five of them charged at the heaviest step, two of them behind his back
-const horses = new Set(), HORSE_M = 12;
+// (from HAIR_M m its mane and tail are not two dots of the picture: a draw for each horse)
+const horses = new Set(), HORSE_M = 12, HAIR_M = 48;
 // (far, r: from how many metres on, and how big it is: the elephant of the ranks, army_elephants.js)
 export function trackHorse(o, far = HORSE_M, r = 2.4) {
   const lods = [[], []]; o.traverse((c) => { if (c.isMesh) lods[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); });
   if (lods[0].length && lods[1].length) horses.add(new WeakRef(Object.assign(o, { horseStep: { lods, now: 0, far, r } })));
 }
-function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k; }
+function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k || k === 3 && j === 1 && !/hair/i.test(c.material.name || ''); }
 function stepHorses(on) {
   for (const w of horses) {
     const o = w.deref(); if (!o) { horses.delete(w); continue; } if (!on) { setHorse(o, 0); continue; } if (!inScene(o)) continue;
     o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = o.horseStep.r; const d = _p.distanceTo(crowd.cam);
-    setHorse(o, !_f.intersectsSphere(_s) ? 2 : o !== crowd.mine && d > o.horseStep.far - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
+    setHorse(o, !_f.intersectsSphere(_s) ? 2 : o !== crowd.mine && d > o.horseStep.far - (o.horseStep.now & 1 ? 1.5 : 0) ? (d > HAIR_M - (o.horseStep.now === 3 ? 2 : 0) ? 3 : 1) : 0);
   }
 }
 
