@@ -1,0 +1,59 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "iron",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sons",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "school",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "eka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_ekalavya:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "th_forge",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_iron_for_the_smith",
+    "THUMB_FROM": "to_smith:loc_market_lane"
+   }
+  }
+ ]
+}

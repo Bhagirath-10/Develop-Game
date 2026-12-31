@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { kirtiOf, srcOfGame } from './kirti.js';
 import { Fright } from './fright.js';
 import { keepOut } from './player/keepout.js';
 import { firstShown, wholeSoon } from '../render/crowd.js';
@@ -13,6 +14,7 @@ import { hideNames, inHiding } from './disguise.js';
 import { Hud } from './hud.js';
 import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
+import { Cues } from './mission_cues.js';
 import { Army } from './army.js';            // whole armies on the field, few draw calls (army.js)
 import { MissionWorld, STAND_Y, ROYAL_PART } from './systems.js';
 import { verbOf, nameOver, countsTalk, soFar, toldWord, meant, nameless } from './talk_verbs.js';
@@ -22,7 +24,7 @@ import { Preload } from './preload.js';
 import { releaseBody } from '../people.js';
 import { plainClothes, inBark, BARK_CLOTHES } from './townsfolk.js';
 import { Autopilot } from './autopilot.js';
-import { propLook, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
+import { propLook, isCar, hideDriven } from './prop_looks.js';      // a mission's chariot or cart, not a box
 import { isWhite } from './white_coat.js';
 import { openView } from './openview.js';
 import { realTrees, treesOf, trunkHit, guardTrunks } from './mission_trees.js';      // the neem and the bilva of a stage
@@ -34,7 +36,8 @@ import { Campaign, CampaignTriggers, CHAIN, bandOf, greatTalk } from './campaign
 import { accidental, clearLine } from './accident.js';             // an accident in a story fight is not an attack
 import { onDry, tooDeep } from './dry_ground.js';       // nobody is set down in the river
 import { lineActs, viewShot, tallness, layOn } from './big_scenes.js';       // the burning house, the camera on a thing, Baka's size
-import { ProgressGuard } from './progress.js';          // the story never stalls: a watchdog over the campaign
+import { ProgressGuard } from './progress.js';
+import { ActsChain } from './acts_chain.js';          // the story never stalls: a watchdog over the campaign
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
@@ -42,6 +45,7 @@ import { Encounters } from './encounters.js';
 import { Tales } from './tales.js';
 import { JobPost } from './jobpost.js';
 import { besideOthers } from './second_ring.js';
+import { thingsApart, besideWhatStands } from './things_apart.js';
 import { say as goalSay } from './goal_say.js';
 import { toHand } from './in_arms.js';
 import { comesUp } from './comes_up.js';          // who has a question comes to him with it
@@ -61,7 +65,7 @@ import { cartReady, sceneShot, cameraAt, freeBack, roomFill, sunBehind, tellerOf
 import { gather, giveBack } from './scene_cast.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
-import { ScenePlaces } from './scene_places.js';
+import { ScenePlaces } from './scene_places.js'; import { Specks } from './specks.js';
 import { Acting } from './acting.js';
 import { Leavers, OfferClock, onlyOnce, standTwice } from './comings.js';
 import { standAt, besideCars, noteCar, whereNow } from './set_down.js';
@@ -73,6 +77,7 @@ import { goalTip } from './fail_tips.js';
 import { Tallies, gameSenses } from './tallies.js';
 import { warnClosing } from './closing.js';
 import { darken, StageFade } from './dark.js';
+import { RQ } from '../render/quality.js';
 import { LYING, afloat } from './bearing.js';          // who is carried over the shoulder
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -108,8 +113,8 @@ const PEOPLE = {
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char).filter(Boolean))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
-const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro']);          // (ui.js modes with a picture of the land behind the words)
-const AT_RANGE = new Set(['set_target', 'practice', 'report', 'the_shove']);          // (the parts of the first mission after the walk with the bows)
+const NO_MARKS = new Set(['boot', 'loading', 'title', 'menu', 'who', 'intro', 'ending']);          // (ui.js modes with a picture of the land behind the words)
+const AT_RANGE = new Set(['set_target', 'practice', 'the_test', 'report']);          // (the parts of the first mission after the walk with the bows)
 const ROOM = { loc_school_range: 5, loc_school_tree_target: 4.5, loc_school_armoury: 1.5 };
 const BODY_R = 0.3;              // a person's radius for walking into other people (m); the hero is blocked at 0.55 m
 const QUEST_ITEMS = ['item_bow_bundle', 'item_wooden_bird'];
@@ -206,7 +211,7 @@ export class Game {
     this.fadeEl = document.getElementById('g-fade'); this.stageFade = new StageFade(this);
     const hub = this.hub = {
       bus: this.bus, flags: this.flags, progress: this.progress, hud: this.hud, missionLog: new MissionLog(),
-      fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene); },          // (dark.js; systems.js dim: a scene in a place he was just brought to)
+      fade: (dark, seconds) => this.stageFade.fade(dark, seconds), dark: (dt = 0) => { if (dt) this.stageFade.tick(dt); return this.stageFade.on || !!(this.sys && this.sys.dark && this.sys.dark.scene) || !!(this.places && this.places.dark); }, first: (a, c) => this.standsFirst(a, c), pace: RQ.phone ? 6 : 0, far: (a, c) => { const at = a.location && c.resolveLocation(a.location); return !!at && flat(this.kmToF0(at)).distanceTo(flat(this.heroF0())) > 120; },          // (dark.js; systems.js dim: a scene in a place he was just brought to)
       voice: spoken,          // (the lines said aloud: audio/spoken.js)
       lookup: (key, t) => (this.hud.lang === 'hi' ? HI[key] ?? t.hi ?? null : null),
       log: (m) => { this.log.push(m); if (this.log.length > 200) this.log.shift(); },
@@ -255,7 +260,8 @@ export class Game {
     this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.settled = new Settled(this); this.earlyGround = new EarlyGround(this); this.walledIn = new WalledIn(this); this.campTurn = new CampTurn(this); this.leavers = new Leavers(this); this.offers = new OfferClock(); this.fright = new Fright(this);     // coming and going, one clock for offers (comings.js)
     this.offers.busy = () => this.runner.busy; this.bus.on('MissionEnded', () => this.offers.ended());
-    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine;
+    this.runner = new MissionRunner(hub, { [mission.id]: mission }); this.runner.clockHeld = () => !!(this.sys && this.sys.mg && !this.sys.mgHidden); this.runner.barsOn = () => !!this.cine || this.cues.showing; this.cues = hub.cues = new Cues(this);          // (the music, the camera and his hands at a mission's word: mission_cues.js)
+   
     this.tallies = new Tallies({ bus: this.bus, runner: this.runner, sense: gameSenses(this), say: (t, sec) => this.hud.toast(t, sec), lang: () => this.hud.lang });     // what the medals count (tallies.js)
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     this.preload = new Preload(this);    // the people of the next stages, read in ahead (preload.js)
@@ -265,7 +271,7 @@ export class Game {
     if (this.campaignMode) {
       const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (data) {
-        this.campaign = new Campaign(this, data);
+        this.campaign = new Campaign(this, data); this.campaign.doors.groups = () => kirtiOf(data, srcOfGame(this)).groups;          // (fame, for the doors of the endings)
         this.campaign.register(mission);
         this.triggers = new CampaignTriggers(hub, this.runner, {}, this.campaign);
         this.campaign.eventsOn = !navigator.webdriver || this.params.get('events') === '1';
@@ -292,6 +298,7 @@ export class Game {
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
+    if (this.campaign) this.acts = new ActsChain(this);          // several files as the acts of one big mission (acts_chain.js)
     if (this.campaign) this.progressGuard = new ProgressGuard(this);   // nothing open, no blip, a card left behind: put right (progress.js)
     this.oneText = new OneText(this);       // one text at a time in free roam (one_text.js)
     this.setupInput();
@@ -442,11 +449,11 @@ export class Game {
       if (row === 'prince') p = base.clone().addScaledVector(this.rangePerp, 1.2 + 1.8 * i);
       else p = base.clone().addScaledVector(this.rangeDir, -3.2).addScaledVector(this.rangePerp, 2 + 2.4 * i);
     } else {
-      const one = this.locs.get(loc); if (one && one.spot && !k.other) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice)
+      const one = this.locs.get(loc); if (one && one.spot && (!k.other || ![...this.npcs.values()].some((n) => !n.gone && Math.hypot(n.pos.x - base.x, n.pos.z - base.z) < 0.7))) { k.other++; return this.onGround(this.spot(base, 1.5, 0.25)); }       // (a place for one man stands exactly there: a seat at the dice; also when he is put there again in the next stage: Shakuni sat in the back door)
       const a = (k.other++) * 2.1 + 0.7; p = base.clone().add(V(Math.sin(a) * 2.2, 0, Math.cos(a) * 2.2));
     }
     const set = (v) => { let q = this.onGround(this.spot(v, 4, 0.5)); if (!tooDeep(this, base)) q = onDry(this, q); return this.places ? this.places.yard(q, req.model) : q; };
-    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideOthers(this, base, p, set);          // (the 4th stood on the 1st)
+    p = set(p); return loc === 'loc_school_range' && this.rangeDir ? p : besideWhatStands(this, besideOthers(this, base, p, set));          // (the 4th stood on the 1st)
   }
   async loadBody(n) {
     // his own built character (cast.js); a stand-in (another built body, other clothes) only when it was not built
@@ -508,6 +515,18 @@ export class Game {
   heroHead() { return this.state.pos.clone().add(V(0, (this.c.hero.rig.height || 1.75) * 0.93, 0)); }
 
   // ------------------------------------------------------------ props (IWorld.SpawnProp)
+  // a stage stands a chariot or a cart somewhere: the stables, yards and halls round it come first (spawnProp), in pieces on a phone.  -> what to wait for, or null
+  standsFirst(a, c) {
+    if (!RQ.phone || !this.places || a.do !== 'spawn_prop' || !a.location || !isCar(a.model || '')) return null;
+    const at = c.resolveLocation(a.location); if (!at) return null; const w = this.places.soon(at, 90), g = this; this.places.carComes = !w.done; let t = 0;
+    // (then where it can stand, a look round in a picture of its own: spawnProp finds it done in the next one)
+    return { blocking: true, get done() { const now = performance.now(); if (!w.done) return false; if (!t) { t = -now; return false; } if (t < 0) { if (now + t < 3) return false; t = now; try { const p = g.onGround(g.kmToF0(at)); g.stood = g.standCar(g.places.yard(p, a.model), a.model); } catch (e) { g.stood = null; } t = performance.now(); } return performance.now() - t > 3; } };
+  }
+  // open ground for a chariot or a cart near its place, and how it stands there; found a moment ago (standsFirst) it is taken from there
+  standCar(from, model) {
+    const K = this.stood; this.stood = null; if (K && K.model === model && performance.now() - K.t < 1000 && K.from.distanceToSquared(from) < 1e-4) return K; let pos = from, yaw = Math.random() * Math.PI * 2; const s = this.solid && this.solid.on;
+    if (s && this.world.heightAt(this.sceneOf(pos), false) !== null) pos = this.onGround(this.spot(pos, 8, 1.6)); const c = s && !this.beingCleared(pos) && standAt(this, pos, yaw); return { model, from: from.clone(), t: performance.now(), pos: c ? c.at : pos, yaw: c ? c.yaw : yaw };
+  }
   spawnProp(model, pos, meta = {}) {
     const id = `prop${this.nextId++}`;
     const p = { id, model, localId: meta.localId, pos: this.onGround(this.kmToF0(pos)), obj: new THREE.Group(), pickups: [] }; if (this.places) p.pos = this.places.yard(p.pos, model);          // (a cart does not stand in a room: scene_places.js)
@@ -542,15 +561,15 @@ export class Game {
     } else if ((p.look = propLook(model, this.c.heroControls, isWhite(model, p.localId)))) {
       if (this.places) this.places.ensure(this.f0ToKm(p.pos), 90);          // (the stables and yards round it first: it was stood on open ground, and their posts and troughs came up round it)
       // (a chariot or a cart is stood on open ground: its place point was in a wall or a jar now and then; solid.js)
-      if (this.solid && this.solid.on && this.world.heightAt(this.sceneOf(p.pos), false) !== null) p.pos = this.onGround(this.spot(p.pos, 8, 1.6)); p.car = true;
-      p.look.position.copy(p.pos); p.look.rotation.y = Math.random() * Math.PI * 2; p.obj.add(p.look); if (this.solid && this.solid.on) { const s = !this.beingCleared(p.pos) && standAt(this, p.pos, p.look.rotation.y); if (s) { p.pos = s.at; p.look.position.copy(p.pos); p.look.rotation.y = s.yaw; } } noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
+      const K = this.standCar(p.pos, model); p.pos = K.pos; p.car = true; p.look.position.copy(p.pos); p.look.rotation.y = K.yaw; p.obj.add(p.look); noteCar(this, 'stood here', p.pos, p.look.rotation.y);       // a chariot or a cart (prop_looks.js)
     } else {
       // the plain shape of what it is, not a brown box (prop_plain.js); put down before the hero, not under his feet
       p.look = plainProp(model, this.c.heroControls); p.look.position.copy(p.pos); p.obj.add(p.look); layOn(p.look, model, (x, z) => { const y = this.ground(p.pos.clone().add(V(x, 0, z))); return y == null ? 0 : y - p.pos.y; });
       if (!p.look.userData.big && flat(p.pos).distanceTo(flat(this.heroF0())) < 1.4) p.look.position.copy(this.onGround(this.free(this.heroF0().addScaledVector(V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), 1.9), 3, 0.4)));
       if (!p.look.userData.big) this.sys.gap('props', model, 'no model in the preview: a plain shape');
     }
-    this.root.add(p.obj); this.props.set(id, p); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
+    this.props.set(id, p); if (!p.item && !p.bird && !p.pickups.length && !POLE.test(model)) thingsApart(this, p);          // (none lies in another)
+    this.root.add(p.obj); fireLaid(this, p); if (p.look && !p.look.userData.big) shadeUnder(p.look); if (treesOf(model)) { guardTrunks(this); realTrees(this, p); } cartReady(p); if (this.sys.folk) this.sys.folk.add(p); if (!p.item && !p.bird && !p.pickups.length) this.settled.put(p, 'prop', p.car ? 1.6 : 0.3);
     return id;
   }
   whereNow() { return whereNow(this); }          // (for the tests' log: set_down.js)
@@ -703,7 +722,7 @@ export class Game {
       // after the pass card, never over it: "The Forest Years" was written across "Mission complete" on a phone
       const show = () => {
         clearTimeout(this.chapT);
-        if (this.passResult || this.passShown || this.failInfo) { this.chapT = setTimeout(show, 300); return; }
+        if (this.passResult || this.passShown || this.failInfo || (this.acts && this.acts.flow)) { this.chapT = setTimeout(show, 300); return; }
         hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
       };
       show();
@@ -1375,7 +1394,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on)); }
+  inputLocked() { return !!(this.cine || this.stageFade.on || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning || (this.sys && this.sys.view && this.sys.view.on) || (this.cues && this.cues.showing)); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -1400,6 +1419,7 @@ export class Game {
     // the autopilot (test only) runs several logic steps a frame; else one step of the frame's time
     if (this.bigChoice) this.bigChoice.t += dt;
     if (this.autopilot && this.autopilot.on) this.autopilot.frame(dt); else this.step(dt * this.timeScale * (this.bigChoice ? 0.25 : 1));
+    if (RQ.phone) (this.specks || (this.specks = new Specks())).tick(this.props.values(), this.camera.position, dt);
     this.updatePrompt();
     this.updateMarkers(performance.now() / 1000);
     this.updateTags();
@@ -1407,6 +1427,7 @@ export class Game {
     this.updateStoryHud();
     const objBlip = this.sys && this.sys.waitsForCut(this.hud.objId) ? null : this.hud.metresOf();
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), this.blipPos(objBlip) || objBlip.pos) : null);
+    if (this.acts && this.acts.tick()) return;          // (the next act of a big mission comes instead of the pass screen)
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current && !this.runner.dialogue.queue.length) {
       // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
@@ -1419,7 +1440,7 @@ export class Game {
   // one step of the mission logic and the world's people (no drawing)
   step(gdt) {
     if (this.sys && this.sys.view && this.sys.view.on) { this.hud.tickCard(gdt); this.sys.view.update(gdt); return; }      // a place looked at from above: the story stands still (lookout.js)
-    this.hud.tickCard(gdt);
+    this.hud.tickCard(gdt); this.cues.tick(gdt);
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     if (this.world.land && this.world.land.gameTime) this.world.land.gameTime(gdt); this.settled.update(gdt); this.earlyGround.update(gdt); this.walledIn.update(); this.campTurn.update();
@@ -1609,7 +1630,7 @@ export class Game {
     if (this.jobs && this.jobs.key(e)) return true;
     if (this.encounters && this.encounters.key(e)) return true;
     if (this.jobpost && this.jobpost.key(e)) return true;
-    if (this.sys.key(e)) return true;
+    if (this.sys.key(e) || this.cues.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
       // H: the language in a scene or a talk; in play H is the hero's whistle (doc 09 C13, src/game/player)
@@ -1778,13 +1799,13 @@ export class Game {
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
       const file = battle && nameless(n, goal);
-      el.dataset.goal = battle && [...goal].some((t) => meant(t, n)) ? '1' : '';
+      { const d = battle && [...goal].some((t) => meant(t, n)) ? '1' : ''; if (el.dataset.goal !== d) el.dataset.goal = d; }
       // (a man on the ground has no name over him: he is out of it, and his name read as one more man to deal with)
       const show = !file && !(race && !race.has(n)) && n.loaded && !(n.obj && !n.obj.visible) && !n.retired && !this.cine && !this.failInfo && !n.down && !n.dead && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h) && !inFeed((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h) && this.inSight(n);
-      el.style.display = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none';
+      { const d = show || (n.meter > 0 && !n.down && !n.dead) ? 'block' : 'none'; if (el.style.display !== d) el.style.display = d; }
       if (!show && !(n.meter > 0 && !n.down && !n.dead)) continue;
       const html = `${nameOver(n, this.hud, wanted)}${n.nameNo ? ' ' + n.nameNo : ''}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
-      if (el.innerHTML !== html) el.innerHTML = html;
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }          // (read back from the page it was written out anew for every name in every step)
       if (!html) { el.style.display = 'none'; continue; }          // nobody's name: no empty plate
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`; el._dist = dist;
     }
@@ -1955,6 +1976,7 @@ export class Game {
       plan: () => g.sys.plan.testApi(),           // the plan card of a mission's approaches (approach.js)
       opening: () => (g.opening ? g.opening.testApi() : null),
       endcards: () => (g.endcards ? g.endcards.testApi() : null),
+      acts: () => (g.acts ? g.acts.testApi() : null),
       progress: () => (g.progressGuard ? g.progressGuard.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
