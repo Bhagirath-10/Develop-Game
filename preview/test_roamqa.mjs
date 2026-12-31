@@ -2,7 +2,7 @@
 // lent horse, a long free roam on a phone held sideways and on a desktop).  Each part reproduces one bug and checks
 // its fix, with real input where the bug was in the input:
 //   mount   desktop: E by his own horse while a mission person stands within 3 m (the armoury master walking with him
-//           in ch01 "Take the bows to the range") mounts the horse; before, E opened a talk with the master (the touch
+//           in ch01 "Carry the bows to the practice field") mounts the horse; before, E opened a talk with the master (the touch
 //           context button already mounted) and the prompt said "Talk: Armoury master"; F gets off, E mounts again.  Then the bows are ridden to
 //           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
 //           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
@@ -87,7 +87,7 @@ async function partMount() {
   await shot('cutscene', 'the master\'s first lines: letterbox, no prompt');
   for (let i = 0; i < 40; i++) { const s = await G(); if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
   s = await G();
-  check('ch01: "Take the bows to the range", the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
+  check('ch01: "Carry the bows to the practice field", the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
   // the horse whistled (H tapped), it comes and waits by him; the master stands by him (within 3 m)
   await page.keyboard.press('KeyH'); await frames(1);
   const end = Date.now() + 120000 * SLOW;

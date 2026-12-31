@@ -1,7 +1,8 @@
 // Every body near the hero, behind one face, for the two things that look at all of them at once: the separation
 // step that keeps bodies out of each other (solid.js) and the test's overlap detector (solid_probe.js).
 //   hero, the mission's people (game.npcs), the walker's and the town's people (main.js npcs), the hero's horse and
-//   chariot, other people's horses and carts (player/rides.js), a mission's standing chariot or cart, the animals.
+//   chariot, other people's horses and carts (player/rides.js), a mission's standing chariot or cart, the animals,
+//   the people of the street and of the market with the beasts they lead (city_life.js, city_market.js).
 // A body is a capsule: a standing person an upright one, a horse or a chariot one along its length, a fallen person
 // one from his head to his feet (from the bones, where they really are).  Positions are scene positions.
 // And the one list of deliberate contact (EXEMPT): pairs that touch on purpose and are left alone.
@@ -17,6 +18,9 @@ export const SHAPE = {
   oxcart: { back: -0.7, front: 3.2, r: 0.8, mid: 0.8 },             // with its two bullocks in the yoke (teams.js)
   elephant: { back: -0.9, front: 0.95, r: 0.8, mid: 1.5 },          // elephant_rules.js BODY
 };
+
+const LED = { cow: { back: -0.75, front: 0.8, r: 0.32, mid: 0.9 }, goat: { back: -0.35, front: 0.4, r: 0.18, mid: 0.45 } };          // (on a rope: city_life.js)
+const STILLS = 16;                       // so far round him the market's still people are bodies (m)
 
 // Deliberate contact: who may touch whom, and why.  Everything else that overlaps is a fault.
 export const EXEMPT = {
@@ -46,6 +50,8 @@ export function listBodies(c, range = 45, out = []) {
   out.push({ id: 'hero', kind: 'hero', name: 'hero', pos: hp.clone(), yaw: s.yaw, h: (c.hero.rig && c.hero.rig.height) || 1.75, r: R_PERSON, state: h && h.acts && h.acts.busy && (h.acts.busy.kind === 'sit' || h.acts.busy.ground) ? 'sit' : 'stand',        // (on a cot, a stool, the ground: he is where he sat down)
     obj: c.hero.obj, rig: c.hero.rig, ref: s, seated, fly: !!s.fast, air: !!(h && h.moves && (h.moves.air || h.moves.swim || h.moves.action || Math.abs(h.moves.vy || 0) > 0.01)) || Math.abs(s.vy || 0) > 0.01,       // a jump, a vault, a drop off a step, the water
     held: h && h.acts && h.acts.busy && h.acts.busy.kind === 'takedown' ? h.acts.busy.a.ref : null, transit: !!(m && m.transit) || !!(h && h.elephants && h.elephants.climb),
+    moving: s.speed > 0.2,
+    acts: !!(h && h.acts && h.acts.busy && h.acts.busy.kind !== 'sit'),
     robot: !!(g && g.autopilot && g.autopilot.on) });        // the tests' mission robot walks him in straight lines, through houses
   // townsmen in the saddle or on the cart's seat (player/rides.js): they sit, they do not stand
   let riders = null; if (h && h.rides) for (const R of h.rides.list) if (R.owner && (R.os === 'ride' || R.os === 'drive')) (riders || (riders = new Set())).add(R.owner);
@@ -56,12 +62,13 @@ export function listBodies(c, range = 45, out = []) {
       const down = !!(n.dead || (n.down && !n.fled));          // (who got away counts as beaten, and runs on: nobody lays him flat)
       out.push({ id: 'mission:' + n.id, kind: 'mission', name: n.npcId || n.localId || n.id, pos: _v.clone(), yaw: n.yaw, h: n.height || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting ? 'sit' : 'stand',
         obj: n.obj, rig: n.rig, ref: n, loaded: !!n.loaded, hiddenBody: !n.loaded || n.obj.visible === false || !!n.borne,
-        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.reins || !!n.mounted || !!n.rideOn || !!(n.folk && n.folk.G.boat) || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
+        seated: !!(g.sys.passengerOf && g.sys.passengerOf(n)) || !!n.raceCar || !!n.reins || !!n.mounted || !!n.rideOn || !!(n.folk && n.folk.G.boat) || !!(riders && riders.has(n)), heldDown: !!n.heldDown, touch: n.contact || null, moving: n.speed > 0.2, foe: !down && g.sys.isFoe(n), fighting: !down && n.task === 'fight_player', companion: !down && (!!n.escort || n.task === 'follow_player' || n.task === 'walk_with_player'),
         atStall: typeof n.localId === 'string' && n.localId.startsWith('econ_') });
       // a race rival's chariot (prop_looks.js rideRival) is a body of its own: two teams drove through each other
       if (n.raceCar && n.obj.visible !== false) out.push({ id: 'car:' + n.id, kind: 'chariot', name: 'the chariot of ' + (n.npcId || n.localId || n.id), pos: _v.clone(), yaw: n.yaw || 0, shape: SHAPE.chariot, state: 'mount', obj: n.raceCar, ref: n.raceCar, owner: n, ownerOn: true, fixed: true });
     }
     if (g.sys.companies) g.sys.companies.bodies(near, out, g.root.position);          // (the still people round one of a crowd: company.js)
+    if (g.places && g.places.bodies) g.places.bodies(Math.min(range, STILLS), hp, out);          // (those who watch in a dressed place: scene_places.js)
     for (const p of g.props.values()) {
       // the carts of a mission on the road, one or a column: each with its team
       const U = p.obj && p.obj.visible !== false && !p.driven && g.sys.teams ? g.sys.teams.bodies(p) : null;
@@ -78,17 +85,30 @@ export function listBodies(c, range = 45, out = []) {
     n.obj.getWorldPosition(_v); if (!near(_v)) continue;
     const down = !!(n.down || n.dead);
     out.push({ id: 'walker:' + (n.c && n.c.id), kind: 'walker', name: (n.c && (n.c.short || n.c.id)) || 'someone', pos: _v.clone(), yaw: n.obj.rotation.y, h: (n.rig && n.rig.height) || 1.75, r: R_PERSON,
-      state: down ? 'down' : n.sitting ? 'sit' : 'stand', obj: n.obj, rig: n.rig, ref: n, hiddenBody: !!n.away || n.obj.visible === false, heldDown: !!n.heldDown, touch: n.contact || null,
+      state: down ? 'down' : n.sitting ? 'sit' : 'stand', obj: n.obj, rig: n.rig, ref: n, hiddenBody: !!n.away || n.obj.visible === false, heldDown: !!n.heldDown, touch: n.contact || null, moving: !!(n.tl && n.tl.walking),
       atStall: !!(n.tl && n.tl.mode === 'stay' && (n.tl.kind === 'stall' || n.tl.kind === 'door')) });
   }
+  // the living street (city_life.js): it was in no list, so a man of the story, a foe or a horse went through its people and no
+  // test saw it (and under a test's browser the street is empty: ?city= fills it).  Who has his place there (on a seat, at his
+  // work, behind his goods) stays; the others give way like any townsman.  The still ones of the market are bodies, too
+  const C = g && g.city;
+  if (C && C.on) {
+    for (const n of C.live) {
+      if (!n.obj) continue; n.obj.getWorldPosition(_v); if (!near(_v)) continue; const down = !!(n.down || n.dead), t = n.tl;
+      out.push({ id: 'walker:' + n.c.id, kind: 'walker', name: n.role || n.c.id, pos: _v.clone(), yaw: n.obj.rotation.y, h: (n.rig && n.rig.height) || 1.75, r: R_PERSON, state: down ? 'down' : n.sitting || n.squat ? 'sit' : 'stand', obj: n.obj, rig: n.rig, ref: n,
+        hiddenBody: !!n.away || n.obj.visible === false, heldDown: !!n.heldDown, touch: null, city: true, moving: !!(t && t.walking && t.v > 0.2), fixed: !down && (!!n.still || !!(t && t.post && t.fixed && t.mode === 'post')), atStall: !!(t && t.post) });
+    }
+    C.beasts.forEach((b, i) => { if (near(b.pos)) out.push({ id: 'led:' + i, kind: 'animal', name: 'a led ' + b.id, pos: b.pos.clone(), yaw: b.yaw, shape: LED[b.id] || LED.goat, state: 'mount', obj: null, skin: b.a.o, ref: b, fixed: true }); });
+    if (C.folk && C.folk.bodies) C.folk.bodies(Math.min(range, STILLS), out);
+  }
   if (m) {
-    if (m.horse && m.horse.H && m.horse.H.o.visible !== false && near(m.horse.pos)) out.push({ id: 'horse', kind: 'horse', name: 'the hero\'s horse', pos: m.horse.pos.clone(), yaw: m.horse.yaw, shape: SHAPE.horse, state: 'mount', obj: m.horse.H.o, ref: m.horse, ridden: m.riding, own: true });
+    if (m.horse && m.horse.H && m.horse.H.o.visible !== false && near(m.horse.pos)) out.push({ id: 'horse', kind: 'horse', name: 'the hero\'s horse', pos: m.horse.pos.clone(), yaw: m.horse.yaw, shape: SHAPE.horse, state: 'mount', obj: m.horse.H.o, skin: m.horse.H.o, ref: m.horse, ridden: m.riding, own: true });
     if (m.chariot && m.chariot.C && m.chariot.C.g.visible !== false && near(m.chariot.pos)) out.push({ id: 'chariot', kind: 'chariot', name: 'the hero\'s chariot', pos: m.chariot.pos.clone(), yaw: m.chariot.yaw, shape: SHAPE.chariot, state: 'mount', obj: m.chariot.C.g, ref: m.chariot, ridden: m.driving, own: true });
   }
   if (h && h.rides) for (const R of h.rides.list) {
     const x = R.x; if (!x || !x.pos || !near(x.pos) || R.taken) continue;
     const cart = R.kind === 'cart';
-    out.push({ id: 'ride:' + R.id, kind: cart ? 'cart' : 'horse', name: cart ? 'a carter\'s cart' : 'a townsman\'s horse', pos: x.pos.clone(), yaw: x.yaw, shape: cart ? SHAPE.cart : SHAPE.horse, state: 'mount', obj: null, ref: x,
+    out.push({ id: 'ride:' + R.id, kind: cart ? 'cart' : 'horse', name: cart ? 'a carter\'s cart' : 'a townsman\'s horse', pos: x.pos.clone(), yaw: x.yaw, shape: cart ? SHAPE.cart : SHAPE.horse, state: 'mount', obj: null, skin: !cart && x.H ? x.H.o : null, ref: x,
       owner: R.owner || null, ownerOn: R.os === 'ride' || R.os === 'drive' });
   }
   // the elephant to ride (player/elephant.js; ridden, his record is mount.horse and the hero sits: exempt as riding)
@@ -105,7 +125,7 @@ export function listBodies(c, range = 45, out = []) {
   const an = c.world.animals;
   if (an && an.live) for (const [key, a] of an.live) {
     if (!a.o.visible || !near(a.o.position)) continue;
-    out.push({ id: 'animal:' + key, kind: 'animal', name: a.id, pos: a.o.position.clone(), yaw: a.o.rotation.y, shape: animalShape(a), state: 'mount', obj: a.o, ref: a, fixed: true });
+    out.push({ id: 'animal:' + key, kind: 'animal', name: a.id, pos: a.o.position.clone(), yaw: a.o.rotation.y, shape: animalShape(a), state: 'mount', obj: a.o, skin: a.o, ref: a, fixed: true });
   }
   return out;
 }

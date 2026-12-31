@@ -156,8 +156,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.dig",
-            "en": "Dig the earth out of the drain and carry it off in baskets (8).",
-            "hi": "नाली से मिट्टी खोदो और टोकरियों में ले जाओ (8)।"
+            "en": "Carry earth out of the drain (8).",
+            "hi": "नाले से मिट्टी निकालो (8)।"
           },
           "target": "obj_drain_earth",
           "count": 8,
@@ -220,8 +220,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.looter",
-            "en": "A man is stripping the dead beyond the ditch. Drive him off.",
-            "hi": "खाई के पार एक आदमी मृतकों को लूट रहा है। उसे भगाओ।"
+            "en": "Drive off the thief beyond the ditch.",
+            "hi": "खाई के पार चोर को भगाओ।"
           },
           "target": "npc_x_field_looter",
           "location": "loc_field_middle",
@@ -269,8 +269,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_prep_the_ditch_gap.o.grooms",
-            "en": "Lead three grooms through the drain to the Hiranvati and back, so they know the way in the dark (3).",
-            "hi": "तीन साईसों को नाली से हिरण्वती तक और वापस ले चलो, ताकि वे अँधेरे में रास्ता जानें (3)।"
+            "en": "Show three grooms the way through the drain (3).",
+            "hi": "तीन साईसों को नाले का रास्ता दिखाओ (3)।"
           },
           "target": "npc_s_ashvapala",
           "count": 3,
