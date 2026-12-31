@@ -1,0 +1,50 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "pic_a",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dharma,kuru,soldier"
+   }
+  },
+  {
+   "name": "pic_b",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "widows,ferry,shadow"
+   }
+  },
+  {
+   "name": "pic_c",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dogroad,lamps,song"
+   }
+  },
+  {
+   "name": "pic_d",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "golden,race,keys"
+   }
+  },
+  {
+   "name": "pic_e",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "names,seller"
+   }
+  },
+  {
+   "name": "again",
+   "file": "test_again.mjs",
+   "env": {}
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {}
+  }
+ ]
+}

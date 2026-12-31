@@ -235,8 +235,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_w_gambler.o.throws",
-            "en": "Sit at the board with Dhanaka. Three throws; win two.",
-            "hi": "धनक के साथ बिसात पर बैठो। तीन दाँव; दो जीतो।"
+            "en": "Throw dice with Dhanaka. Win two of three.",
+            "hi": "धनक के साथ पासे फेंको। तीन में दो जीतो।"
           },
           "target": "npc_x_dhanaka_winner",
           "location": "loc_dice_hall",
@@ -376,8 +376,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_w_gambler.o.sneak",
-            "en": "After dark, slip into Dhanaka's pen at the cattle pens without his herdsman seeing you.",
-            "hi": "अँधेरा होने के बाद, धनक के चरवाहे की नज़र से बचकर बाड़े में घुसो।"
+            "en": "Sneak into Dhanaka's cow pen at night.",
+            "hi": "रात में धनक के बाड़े में छिपकर जाओ।"
           },
           "location": "loc_dhanaka_pen",
           "radius_m": 6,
@@ -450,8 +450,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_gambler.o.drive",
-            "en": "Drive the three cows to the potters' village, where Kitava's wife lives with her brothers.",
-            "hi": "तीनों गायों को कुम्हारों के गाँव ले चलो, जहाँ कितव की पत्नी अपने भाइयों के साथ रहती है।"
+            "en": "Lead the three cows to the potters' village.",
+            "hi": "तीनों गायें कुम्हारों के गाँव ले जाओ।"
           },
           "target": "obj_kitava_cows",
           "location": "loc_kumbha_grama",
@@ -531,8 +531,8 @@
           },
           "hud": {
             "key": "m.side_w_gambler.o.beat_men",
-            "en": "Dhanaka sent men after the cows. Fists only.",
-            "hi": "धनक ने गायों के पीछे आदमी भेजे। केवल मुक्के।"
+            "en": "Fight Dhanaka's men. Fists only.",
+            "hi": "धनक के आदमियों से लड़ो। सिर्फ़ मुक्के।"
           }
         }
       ],
