@@ -1,0 +1,105 @@
+// The places of two last missions (docs/design/28-endings.md, package E9), standing only while their mission runs and growing with it:
+//   barley_wall   "The Barley Wall": the wall of sheaves west of the field village with its one gap; with the stakes in the gap and the
+//                 wet mats on the ricks, if he had them made; torches at night
+//   barley_store  the widows' grain store by the river, and the cord with the goat bells along the bank, if he had it tied
+//   barley_field  the field at night: black ground, one green strip, the low wall he leans on in the morning
+//   ferry_yard    "The Lord of the Ferry": the walled yard by the ferry with the great store; mats, plates and two seats for the feast
+//   toll_seat     the seat at the landing where he takes the toll, and a heap of gold that grows
+// What each shows is read from the mission's stage and its flags (stateOf below; preview/test_last_missions.mjs reads it too).
+// Metres round the place: x east, z south.  Each is one painted mesh and at most one of flames: 2 to 5 draws.
+import * as THREE from 'three';
+import { part } from './prop_plain.js';
+
+const PI = Math.PI, on = (g, id) => !!(g.runner && g.runner.state !== 'idle' && g.def && g.def.id === id), rnd = (i) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const SHEAF = [0xb98d42, 0xc79c4e, 0xa67c38, 0xd0a95c], BAND = 0x6e4f26, MUD = 0x9a7650, WOOD = 0x6b4a2c, DARK = 0x3a281a, WET = [0x54452a, 0x5f4d2f], GOLD = 0xd8a136, LEAF = 0x4c7a34, RICE = 0xefe6cf, RED = 0x9c2f22, CLAY = 0x9a5b3a;
+export const WALL_ID = 'ch18_end_the_barley_wall', TOLL_ID = 'ch18_end_the_toll';
+const yes = (g, f) => { const v = g.flags ? g.flags.get(f) : undefined; return v === true || v === 'true' || v === 1; }, stageOf = (g) => (g.runner.ctx && (g.runner.ctx.stageId || (g.runner.ctx.stage && g.runner.ctx.stage.id))) || '';
+export const NIGHT = /^(the_watch|first_wave\w*|the_saddles|the_river\w*|the_field|the_leader|the_word)$/, LATE = /^(the_field|the_leader|the_word|the_dawn|the_reaping)$/, FEAST = /^(the_feast|the_empty_seats|the_answer|over_the_wall|one_sack|the_count|the_mongoose|the_way_out)$/, SPILT = /^(one_sack|the_count|the_mongoose|the_way_out)$/;
+// what each place shows now: '' and null = it is not there
+export const stateOf = {
+  wall(g) { if (!on(g, WALL_ID)) return null; const s = stageOf(g); if (/^(the_smoke|the_bangle|the_gift|the_slings)$/.test(s)) return null; return 'wall' + (yes(g, 'widows.stakes_up') ? ' stakes' : '') + (yes(g, 'widows.wet') ? ' wet' : '') + (NIGHT.test(s) ? ' night' : ''); },
+  store(g) { if (!on(g, WALL_ID)) return null; return 'store' + (yes(g, 'widows.bells') ? ' bells' : '') + (NIGHT.test(stageOf(g)) ? ' night' : ''); },
+  field(g) { return on(g, WALL_ID) && LATE.test(stageOf(g)) ? (NIGHT.test(stageOf(g)) ? 'burns' : 'morning') : null; },
+  yard(g) { if (!on(g, TOLL_ID)) return null; const s = stageOf(g); return 'yard' + (FEAST.test(s) ? ' feast' : '') + (SPILT.test(s) ? ' spilt' : '') + (FEAST.test(s) || s === 'the_store' ? ' night' : ''); },
+  toll(g) { if (!on(g, TOLL_ID)) return null; const n = Number(g.flags && g.flags.get('toll.heap')) || 0; return n > 0 ? 'seat ' + n : null; },
+};
+
+// one run of the wall from z0 to z1 at x: three rows of tied sheaves lying across it, two standing on top, mud at the foot
+function sheaves(T, x, z0, z1, wet) {
+  const n = Math.round((z1 - z0) / 0.62);
+  for (let i = 0; i < n; i++) {
+    const z = z0 + (i + 0.5) * (z1 - z0) / n, y = T.y(x, z), q = rnd(i + z0);
+    for (let r = 0; r < 3; r++) { const c = wet && r === 2 ? WET[i % 2] : SHEAF[(i * 3 + r) % 4], w = 1.5 - r * 0.22, g = new THREE.CylinderGeometry(0.31, 0.25, w, 7, 1); part(T.P, g, c, x + (q - 0.5) * 0.2, y + 0.24 + r * 0.46, z + (r % 2 ? 0.16 : -0.1), 0, (q - 0.5) * 0.35, PI / 2 + (rnd(i * 5 + r) - 0.5) * 0.12); if ((i + r) % 2) part(T.P, new THREE.CylinderGeometry(0.325, 0.325, 0.07, 7, 1, true), BAND, x + (q - 0.5) * 0.2, y + 0.24 + r * 0.46, z + (r % 2 ? 0.16 : -0.1), 0, 0, PI / 2); }
+    if (i % 3 === 1) part(T.P, new THREE.CylinderGeometry(0.34, 0.15, 0.85, 7), wet ? WET[(i >> 1) % 2] : SHEAF[(i + 1) % 4], x + 0.12, y + 1.78, z, 0.12 * (q - 0.5), 0, 0.2 * (q - 0.5));          // (standing on top: its ears up)
+    if (i % 2 === 0) { part(T.P, new THREE.SphereGeometry(0.5, 7, 4).scale(1.7, 0.42, 1.2), MUD, x - 0.1, y, z); T.solids.push([x, z + 0.3, 0.72]); }
+  }
+}
+// a torch on a post: a man's face is seen by it from 10 m
+const torch = (T, x, z, h = 2.3, lit = true) => { const y = T.y(x, z); T.stick(WOOD, [x, y - 0.1, z], [x, y + h, z], 0.05, 0.04, 6); part(T.P, new THREE.CylinderGeometry(0.11, 0.07, 0.2, 7), DARK, x, y + h, z); if (lit) T.flame(x, y + h + 0.1, z, 0.42, 'fire'); T.solids.push([x, z, 0.16]); };
+// sharpened stakes, leaning out to the west
+const stakes = (T, x, z0, z1, skip) => { for (let z = z0, i = 0; z <= z1; z += 0.52, i++) { if (skip && z > skip[0] && z < skip[1]) continue; const a = x + (i % 2) * 0.6, y = T.y(a, z); T.stick(i % 3 ? WOOD : 0x84603a, [a + 0.35, y - 0.15, z], [a - 0.75, y + 1.25, z + 0.06 * (i % 3 - 1)], 0.075, 0.018, 6); if (i % 2) T.solids.push([a, z, 0.34]); } };
+const plate = (T, x, z, food = true) => { const y = T.y(x, z); part(T.P, new THREE.SphereGeometry(0.3, 12, 4).scale(1.1, 0.1, 0.8), LEAF, x, y + 0.05, z); if (!food) return; part(T.P, new THREE.SphereGeometry(0.14, 9, 6).scale(1, 0.65, 1), RICE, x, y + 0.08, z); part(T.P, new THREE.SphereGeometry(0.055, 7, 5), 0xc8792a, x + 0.16, y + 0.1, z + 0.05); part(T.P, new THREE.SphereGeometry(0.05, 7, 5), 0xa33a2c, x - 0.14, y + 0.1, z - 0.04); };
+const cushion = (T, x, z, c, r = 0.4, y = T.y(x, z)) => { part(T.P, new THREE.SphereGeometry(r, 14, 6).scale(1, 0.26, 1), c, x, y + 0.1, z); part(T.P, new THREE.TorusGeometry(r * 0.9, 0.024, 5, 20).rotateX(PI / 2), GOLD, x, y + 0.11, z); };
+const garland = (T, x, y, z, r) => { for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI; part(T.P, new THREE.IcosahedronGeometry(0.045, 0), i % 3 ? 0xe08a24 : 0xf2ead8, x + Math.cos(a) * r, y, z + Math.sin(a) * r * 0.85); } };
+// blades of barley, thin wedges, both sides
+function blades(T, spots, colour, h) { const Q = []; for (const [x, z, i] of spots) { const y = T.y(x, z) - 0.04, t = rnd(i * 7) * PI, c = Math.cos(t) * 0.03, d = Math.sin(t) * 0.03, k = h * (0.8 + 0.4 * rnd(i * 3)), lx = (rnd(i * 13) - 0.5) * 0.3, lz = (rnd(i * 17) - 0.5) * 0.3; const A = [x - c, y, z - d], B = [x + c, y, z + d], E = [x + lx, y + k, z + lz]; Q.push(...A, ...B, ...E, ...B, ...A, ...E); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); part(T.P, g, colour, 0, 0, 0); }
+
+export const SETS_LAST = {
+  barley_wall: {
+    see: 170, keep: 220, state: stateOf.wall,
+    make(T, state) {
+      const wet = /wet/.test(state), night = /night/.test(state); sheaves(T, 0, -40, -3.6, wet); sheaves(T, 0, 3.6, 40, wet);
+      for (const k of [-1, 1]) { const z = k * 3.3, y = T.y(0, z); T.stick(WOOD, [0, y - 0.2, z], [0, y + 2.6, z], 0.12, 0.1, 8); T.solids.push([0, z, 0.25]); torch(T, 1.6, k * 5.4, 2.5, night); torch(T, 3.5, k * 17, 2.4, night); }
+      if (/stakes/.test(state)) stakes(T, -4.2, -7.5, 7.5, [-1.1, 1.1]);
+      if (night) T.fire(10.5, -5.5, 0.75, 'hearth');
+    },
+  },
+  barley_store: {
+    see: 130, keep: 170, state: stateOf.store,
+    make(T, state) {
+      T.shed(0, -2.2, 7.2, 3.6, 0, { h: 2.6 }); const y = T.y(0, -2.2) + 0.2; for (let i = 0; i < 4; i++) { T.thing('bin', -2.55 + i * 1.7, -2.7, i, y); T.solids.push([-2.55 + i * 1.7, -2.7, 0.75]); } for (let i = 0; i < 6; i++) T.thing('sack', 4.6 + (i % 3) * 0.6, -1.2 + Math.floor(i / 3) * 0.62, i); T.solids.push([5.2, -0.9, 0.9]);
+      if (/bells/.test(state)) { const P = [[9.5, 11.5], [10.5, 6], [10.5, 0], [10, -6], [9, -11]]; P.forEach(([x, z], i) => { const b = T.y(x, z); T.stick(WOOD, [x, b - 0.2, z], [x, b + 0.95, z], 0.045, 0.04, 6); T.solids.push([x, z, 0.14]); if (!i) return; const [u, v] = P[i - 1], a = T.y(u, v); T.stick(0xb99a62, [u, a + 0.8, v], [x, b + 0.8, z], 0.014, 0.014, 4); for (const k of [0.3, 0.6]) part(T.P, new THREE.CylinderGeometry(0.03, 0.065, 0.12, 7), GOLD, u + (x - u) * k, a + (b - a) * k + 0.7, v + (z - v) * k); }); }
+      torch(T, -4.6, 1.4, 2.4, /night/.test(state)); torch(T, 7.2, 3.4, 2.4, /night/.test(state)); if (/night/.test(state)) T.fire(-7.5, 4.2, 0.7, 'hearth');
+    },
+  },
+  barley_field: {
+    see: 150, keep: 200, state: stateOf.field,
+    make(T, state) {
+      const at = (x, z) => Math.abs(x + 0.9 + z * 0.12), strip = [], ash = []; for (let i = 0; i < 900; i++) { const z = 1.1 - rnd(i * 2 + 1) * 13, x = -0.9 - z * 0.12 + (rnd(i * 5 + 2) - 0.5) * 2.5; strip.push([x, z, i]); } for (let i = 0; i < 260; i++) { const x = (rnd(i * 3 + 9) - 0.5) * 34, z = -6 + (rnd(i * 11 + 4) - 0.5) * 30; if (at(x, z) > 1.6 || z > 1.4) ash.push([x, z, i]); }
+      for (const [x, z, r] of [[7, -4, 7], [-9, -7, 6.5], [2, 6.5, 5], [-7, 4, 5], [9, 7, 4.5], [-2, -20, 6]]) T.disc(0x120f0d, r, x, z, 0.035);
+      blades(T, strip.filter((q, i) => i % 3), 0x6f8f34, 0.78); blades(T, strip.filter((q, i) => i % 3 === 0), 0xc0a552, 0.92); blades(T, ash, 0x1b1613, 0.26);
+      T.wall(1.0, -1.35, 5.2, -2.1, 1.05, 0.4); if (/burns/.test(state)) { torch(T, 3.2, 2.4, 2.2); for (const [x, z] of [[-12, -9], [12, -12], [11, 4]]) T.flame(x, T.y(x, z), z, 0.9, 'fire'); }
+    },
+  },
+  // the lord's yard: a mud wall as high as a man's chest with a gate to the river (east) and two low places in it (north, south), the
+  // great store under thatch along the west side, a kitchen fire, lamps; for the feast mats, plates and the two seats
+  ferry_yard: {
+    see: 130, keep: 170, state: stateOf.yard,
+    make(T, state) {
+      const night = /night/.test(state), feast = /feast/.test(state), spilt = /spilt/.test(state), W = (a, b, c, d) => T.wall(a, b, c, d, 1.35, 0.4); W(-13, -12, 0, -12); W(3, -12, 13, -12); W(-13, 12, -6.4, 12); W(-3.4, 12, 13, 12); W(-13, -12, -13, 12); W(13, -12, 13, -2); W(13, 2, 13, 12);
+      for (const k of [-1, 1]) { const y = T.y(13, k * 2); T.stick(WOOD, [13, y - 0.2, k * 2], [13, y + 2.9, k * 2], 0.13, 0.11, 8); T.solids.push([13, k * 2, 0.26]); torch(T, 11.4, k * 3.4, 2.3, night); } { const y = T.y(13, 0); T.stick(WOOD, [13, y + 2.85, -2.4], [13, y + 2.85, 2.4], 0.1, 0.1, 7); for (let i = 0; i < 11; i++) part(T.P, new THREE.OctahedronGeometry(1).scale(0.02, 0.17, 0.08), feast ? (i % 3 ? 0x6f7f3c : 0xd08a30) : WOOD, 13, y + 2.62, -1.9 + i * 0.38); }
+      // the store: a long roof, sacks up to the beams, three great bins
+      T.shed(-10.2, 0, 13, 3.8, PI / 2, { h: 2.9 }); const y = T.y(-10.2, 0) + 0.2; for (let k = 0; k < 3; k++) for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - (r > 2 ? 1 : 0); i++) T.thing('sack', -11.4 + (i % 2) * 0.62 + (r % 2) * 0.08, -4.9 + k * 3.9 + Math.floor(i / 2) * 0.62, i + r + k, y + r * 0.42);
+      for (let k = 0; k < 3; k++) T.solids.push([-11.1, -4.3 + k * 3.9, 1.05]); for (const z of [-2.35, 1.55]) { T.thing('bin', -11, z, z, y); T.solids.push([-11, z, 0.7]); }
+      T.fire(6.5, -9.6, night ? 0.7 : 0.45, 'hearth'); for (const [x, z] of [[8.2, -10], [8.9, -9.4], [4.6, -10.3]]) T.thing('jar', x, z, x); T.solids.push([8.6, -9.7, 0.6]);
+      for (const [x, z] of [[-1.5, -8.6], [-1.5, 8.6], [9.6, 9.2]]) torch(T, x, z, 2.3, night);
+      if (feast) {
+        T.lay(RED, 11, 1.3, 5.2, -5.4); T.lay(RED, 11, 1.3, 5.2, 5.4); for (let i = 0; i < 7; i++) for (const k of [-1, 1]) { const x = 0.6 + i * 1.52; if (spilt && (i * 5 + k) % 4 === 0) { plate(T, x + 0.3, k * 3.9, false); continue; } plate(T, x, k * 4.45); cushion(T, x, k * 5.45, i % 2 ? 0x7a3b52 : 0x2f4a6e, 0.33); }
+        T.lay(0x7a3b52, 2.6, 5.6, -4.2, 0); T.box(WOOD, 1.7, 0.26, 1.7, -4.4, T.y(-4.4, 1.2), 1.2); cushion(T, -4.4, 1.2, 0x7a3b52, 0.6, T.y(-4.4, 1.2) + 0.24); T.solids.push([-4.4, 1.2, 0.95]);
+        // his mother's seat, beside his own: laid, with flowers, never sat on
+        cushion(T, -4.2, -1.5, 0xb5482c, 0.5); garland(T, -4.2, T.y(-4.2, -1.5) + 0.25, -1.5, 0.28); plate(T, -3.2, -1.5, true); { const y = T.y(-5.6, 5.2); part(T.P, new THREE.CylinderGeometry(0.5, 0.5, 0.95, 16).rotateZ(PI / 2), 0x7a3a22, -5.6, y + 0.62, 5.2); for (const k of [-1, 1]) { part(T.P, new THREE.CylinderGeometry(0.46, 0.46, 0.03, 16).rotateZ(PI / 2), 0xe4d3ae, -5.6 + k * 0.49, y + 0.62, 5.2); part(T.P, new THREE.TorusGeometry(0.49, 0.03, 5, 18).rotateY(PI / 2), 0xb99a62, -5.6 + k * 0.46, y + 0.62, 5.2); } T.box(WOOD, 0.8, 0.16, 0.9, -5.6, y, 5.2); T.solids.push([-5.6, 5.2, 0.6]); }
+      }
+      if (spilt) { const g = new THREE.CircleGeometry(0.8, 40).rotateX(-PI / 2), q = g.attributes.position; for (let i = 1; i < q.count; i++) { const a = Math.atan2(q.getZ(i), q.getX(i)), f = 1 + 0.16 * Math.sin(a * 3 + 1) + 0.1 * Math.sin(a * 7); q.setX(i, q.getX(i) * f * 1.3); q.setZ(i, q.getZ(i) * f * 0.85); } part(T.P, g, RICE, -1.2, T.y(-1.2, 2.6) + 0.045, 2.6); for (let i = 0; i < 90; i++) { const a = i * 2.4, r = 0.8 + rnd(i) * 1.1, x = -1.2 + Math.cos(a) * r * 1.2, z = 2.6 + Math.sin(a) * r * 0.8; part(T.P, new THREE.BoxGeometry(0.06, 0.014, 0.025), RICE, x, T.y(x, z) + 0.05, z, 0, a * 3); } T.thing('sack', -2.7, 3.4, 1.2); }
+    },
+  },
+  // the seat at the landing: a cloth on poles, a bench with a cushion, the box, and the heap: a handful, a basket, a hill of gold
+  toll_seat: {
+    see: 120, keep: 160, state: stateOf.toll,
+    make(T, state) {
+      const n = Number(state.split(' ')[1]) || 1; T.awning(0, 0, 4.6, 3.4, 2.7, n > 2 ? RED : 0xb8862f, n > 2 ? GOLD : RED); T.lay(n > 1 ? RED : 0xb89a5e, 3.6, 2.6, 0, 0); T.box(WOOD, 1.7, 0.42, 0.8, 0, T.y(0, -0.7), -0.7); cushion(T, 0, -0.7, 0x7a3b52, 0.42, T.y(0, -0.7) + 0.4); T.solids.push([0, -0.7, 0.9]);
+      T.thing('chest', -1.5, 0.2, 1.2); T.solids.push([-1.5, 0.2, 0.4]); const m = [0, 14, 60, 150, 260][Math.min(4, n)], R = [0, 0.25, 0.5, 0.8, 1.05][Math.min(4, n)], y = T.y(1.5, 0.3); if (n > 1) part(T.P, new THREE.ConeGeometry(R, R * 0.75, 14), 0xb9812a, 1.5, y + R * 0.36, 0.3);
+      for (let i = 0; i < m; i++) { const a = i * 2.4, r = R * Math.sqrt((i + 0.5) / m) * 1.12, h = Math.max(0.02, (R - r) * 0.75 + 0.02); part(T.P, new THREE.CylinderGeometry(0.05, 0.05, 0.016, 7), i % 4 ? GOLD : 0xf0c45a, 1.5 + Math.cos(a) * r, y + h, 0.3 + Math.sin(a) * r, rnd(i) * 1.2 - 0.6, a, 0); } T.solids.push([1.5, 0.3, Math.max(0.35, R)]);
+      if (n > 1) T.flag(-2.7, 1.9, 4.6, RED, 1.5);
+    },
+  },
+};

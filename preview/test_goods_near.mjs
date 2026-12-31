@@ -7,8 +7,8 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { build } from 'esbuild';
 const HERE = import.meta.dirname, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'goods-')), src = (f) => JSON.stringify(path.join(HERE, 'src', f)), out = path.join(dir, 'o.mjs');
 globalThis.self = globalThis; globalThis.window = globalThis; globalThis.location = { search: '', href: 'http://x/', origin: 'http://x', hostname: 'x', pathname: '/' }; globalThis.addEventListener = () => {}; globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
-await build({ stdin: { contents: `export * as THREE from 'three'; export { NearProps } from ${src('life.js')}; export { World } from ${src('world.js')};`, resolveDir: HERE }, outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text', '.txt': 'text' } });
-const { THREE, NearProps, World } = await import(pathToFileURL(out).href); fs.rmSync(dir, { recursive: true, force: true });
+await build({ stdin: { contents: `export * as THREE from 'three'; export { NearProps } from ${src('life.js')}; export { TownHidden } from ${src('render/town_hidden.js')}; export { World } from ${src('world.js')};`, resolveDir: HERE }, outfile: out, bundle: true, format: 'esm', platform: 'browser', logLevel: 'error', nodePaths: [path.join(HERE, 'node_modules')], alias: { three: path.join(HERE, 'node_modules/three') }, loader: { '.glsl': 'text', '.txt': 'text' } });
+const { THREE, NearProps, TownHidden, World } = await import(pathToFileURL(out).href); fs.rmSync(dir, { recursive: true, force: true });
 let bad = 0; const check = (what, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${x !== undefined ? ' ' + JSON.stringify(x) : ''}`); };
 const NEAR = 14, V = (x, z) => new THREE.Vector3(x, 0, z);
 function street(things, ends, shadows = true) {
@@ -46,4 +46,9 @@ const ENDS = 50, POT = Math.max(20, 0.4 * ENDS), COT = Math.sqrt(1.9 * 0.6) * EN
   w.lookProps(c, true, V(0, -4.5), false); check('the scene ends: as before', !s.n('pot')); w.lookProps(eye(0, 20), true, V(0, -4.5), false); check('through a lens: it stands', s.n('pot') === 1);
   n = 0; w.lookProps(c, false, V(0, -40), false); check('not a phone: not touched', n === 0);
 }
+{ // a kind that comes late (on a phone they are read one after the other) in the middle of a scene: what the look has hidden behind houses stays hidden (render/town_hidden.js formOf)
+  const s = street([['pot', 0, -8], ['cot', 0, -9], ['cart', 0, -30]], 0), late = s.p.models.get('cart'), T = TownHidden.prototype, form = () => T.formOf({ tiles: new Map(), props: s.p }); s.p.models.delete('cart'); s.at(0, 0); const f0 = form(), v0 = s.im('pot', 0).instanceMatrix.version;
+  s.at(0, 0); check('laid out again just as it lay: nothing is sent to the card, no hidden house comes back', form() === f0 && s.im('pot', 0).instanceMatrix.version === v0);
+  s.p.models.set('cart', late); s.at(0, 0); check('a kind comes late: it stands there, and no hidden house comes back', s.n('cart') === 1 && s.im('cart', 1).instanceMatrix.version > 0 && form() === f0, { before: f0, now: form() });
+  s.world.tiles.get('t').place.life[0].pos[0] = 1; s.at(0, 0); const f1 = form(); check('a pot is moved: all is looked at anew', f1 !== f0); s.world.tiles.get('t').place.life.shift(); s.at(0, 0); check('and when it goes: too', form() !== f1 && !s.n('pot')); }
 console.log(bad ? `FAILED: ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
