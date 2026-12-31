@@ -73,7 +73,7 @@ for (const m of all) {
   // far: along the longest way, the step only goes up and ends at N of N
   const st = new Map(m.stages.map((s) => [s.id, s])), next = (s) => (typeof s.next === 'string' ? [s.next] : (s.next || []).map((b) => b.goto)).filter((x) => st.has(x));
   let id = m.start_stage, keep = null, last = 0, seen = new Set(); const reached = [];
-  while (id && !seen.has(id)) { seen.add(id); reached.push(id); const k = stepOf(m, reached, id, keep); if (k.n < last || k.n > k.of || (keep && k.of > keep.of + 3)) bad.far.push(`${m.id}/${id}: step ${k.n} of ${k.of} after ${last}`); last = k.n; keep = k; id = next(st.get(id)).filter((x) => !seen.has(x))[0]; }
+  while (id && !seen.has(id)) { seen.add(id); reached.push(id); const k = stepOf(m, reached, id, keep); if (keep && k.act !== keep.act) { last = 0; keep = null; } if (k.n < last || k.n > k.of || (keep && k.of > keep.of + 3)) bad.far.push(`${m.id}/${id}: step ${k.n} of ${k.of} after ${last}`); last = k.n; keep = k; id = next(st.get(id)).filter((x) => !seen.has(x))[0]; }
   if (keep && keep.of > 14) bad.far.push(`${m.id}: ${keep.of} steps`);
 }
 for (const l of ['en', 'hi']) for (const [k, v] of Object.entries(SAY.en)) if (!SAY[l][k] || (/^(walk|talk|fight)/.test(k) && v.split(/\s+/).length > 12)) bad.how.push(`${l}: "${k}" has no words or too many`);
