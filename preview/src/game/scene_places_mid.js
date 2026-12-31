@@ -438,19 +438,21 @@ export const SETS_MID = {
   // canopy, cloths on the wall, mats and cushions of the elders on both hands, lamps, attendants.  Told: the hall, the seat, the elders; the look is ours.
   court_hall: {
     see: 170, keep: 230, solids: true, crowd: { bodies: 5, tris: 420 }, floor: { x: 0, z: -1, w: 43, d: 21, lift: 0.045 },
-    make(T) {
+    make(T) { const s = this.pieces(T); while (!s.next().done); },
+    * pieces(T) {
       T.y = () => 0;                       // the floor of the hall is level (the ground under it is not)
       // (inside it is 43 m by 21 m: x -21.7 to 21.7, z -11.7 to 9.7; red lacquered pillars, painted cloths on all four walls
       // but before the two doorways, render/doorways.js: the south one at x 0, the east one at z -5.4)
       // (the carpets lie just over the trodden earth, which lies 3 cm over the stone; `floor` tells everybody to stand on them: stacked at 9 to
       // 12 cm over the stone, all feet were in the carpet)
-      court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield* court(T, { W: 21.7, N: -11.7, S: 9.7, H: 5.45, lime: 4.2, door: { w: 2.8 }, side: -5.4, X: [-17.4, -12, -6.6, 6.6, 12, 17.4], Z: [-8.6, -2.9, 2.8, 8.4], lamps: [[5.6, -5.6, 1.5, 'hand'], [5.6, 2.6, 1.5, 'hand'], [5.6, 7.6, 1.5, 'hand'], [4.4, -8.4, 1.8]] });
+      yield;
       // the ceiling: boards, joists, and a painted beam over every row of pillars, 3 cm under the town's own bare one (4.2 m), whose wood with its knots looked like a cow's hide; part of the
       // painted mesh, no draw of its own.  A plane under the beams, never drawn, keeps the camera below them
       for (const [P, y] of [[T.P, 4.17], [T.caps || (T.caps = []), 3.88]]) part(P, stuff(new THREE.PlaneGeometry(43.6, 21.6, 14, 7), IS.WOOD, (a, b) => [a, b, 9]).rotateX(Math.PI / 2), 0x9c7450, 0, y, -1);
       for (let x = -20.7; x < 21; x += 0.9) T.box(0x74502f, 0.13, 0.11, 21.5, x, 4.06, -1);
       for (const z of [-8.6, -2.9, 2.8, 8.4]) { T.box(0x8a3a26, 43.4, 0.24, 0.3, 0, 3.93, z); T.box(C.gold, 43.4, 0.05, 0.31, 0, 3.98, z); }
-      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
+      T.thing('chest', -9.6, 7.4, 1.4); T.thing('jar', 9.4, 7.2); T.thing('jar', 9.9, 7.6, 0, null, C.gold); yield; paint(T, { w: 43.8, d: 21.8, z0: -1, H: 5.45, dim: 0.64, top: 0.1, door: { x: 0, w: 2.8 } }, T.P.flames);
     },
     people(T) {
       T.y = () => 0.05; for (const k of [-1, 1]) for (let i = 0; i < 5; i++) if (!(k > 0 && i === 4)) T.watch((k > 0 && !i ? 13.6 : k * 10.8), -6.6 + i * 2.6, 0, -2 + i * 0.4, 'sit');

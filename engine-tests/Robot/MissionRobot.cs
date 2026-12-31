@@ -91,7 +91,7 @@ namespace Rathayuga.Tests.Robot
                 foreach (ObjectiveDef o in s.Objectives)
                 {
                     string conv = o.P("conversation");
-                    if (conv == null || o.Type == "watch_cutscene" || o.Type == "choose") continue;
+                    if (conv == null || o.Type == "watch_cutscene" || o.Type == "choose" || Conditional.Has(o.Raw)) continue;          // ("if": it may be left out in every play)
                     if (res.Runs.Exists(r => r.Heard.Contains(conv))) continue;
                     res.Runs[0].Problem(RobotCause.Data, "stages[" + s.Id + "].objectives[" + o.Id + "].params.conversation",
                         "conversation " + conv + " is never played: the engine plays params.conversation only for watch_cutscene and choose, not for " + o.Type,
@@ -960,7 +960,7 @@ namespace Rathayuga.Tests.Robot
                 }
                 if (ents.Count > 0)
                 {
-                    _run.Note("defeat " + d.Id + ": count " + Math.Max(1, d.Count) + " is more than the " + ents.Count +
+                    _run.Note("defeat " + d.Id + ": count " + DefeatObjective.CountOf(d) + " is more than the " + ents.Count +
                               " spawned '" + d.Target + "'; robot assumed the world sends more of them");
                 }
                 else if (d.Target != null && !d.Target.StartsWith("npc_", StringComparison.Ordinal))
