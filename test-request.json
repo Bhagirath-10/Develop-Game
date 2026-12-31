@@ -1,0 +1,50 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "d-dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "d-rooms",
+   "file": "test_room_ways.mjs",
+   "env": {}
+  },
+  {
+   "name": "d-free",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "d-lanes",
+   "file": "test_street_lanes.mjs",
+   "env": {}
+  },
+  {
+   "name": "d-carts",
+   "file": "test_carts_come.mjs",
+   "env": {}
+  },
+  {
+   "name": "d-street0",
+   "file": "test_street_run.mjs",
+   "env": {
+    "STEP": "0",
+    "WALKS": "0,1"
+   }
+  },
+  {
+   "name": "d-look",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOURS": "10"
+   }
+  },
+  {
+   "name": "d-rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  }
+ ]
+}
