@@ -40,22 +40,28 @@ export const markNear = (far) => far * NEAR_PART;
 export class Landmarks {
   constructor(root) { this.root = root; this.tiles = new Map(); this.mesh = null; this.list = []; this.mat = null; }
   // the shells of a tile just loaded: from the town's own meshes; they stay when the tile is let go
-  add(tile, marks, scene, group) {
+  add(tile, marks, scene, group) { const s = this.steps(tile, marks, scene, group); while (!s.next().done); }
+  // (3000 triangles at a time: a town has a quarter of a million)
+  * steps(tile, marks, scene, group) {
     if (!marks.length || this.tiles.has(tile.id)) return;
     group.updateMatrixWorld(true); const back = group.matrixWorld.clone().invert(), M = new THREE.Matrix4(), out = marks.map(() => ({ P: [], C: [] })), v = [0, 1, 2].map(() => new THREE.Vector3()), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), c = new THREE.Color();
-    scene.traverse((o) => {
-      if (!o.isMesh || o.userData.chunk || Array.isArray(o.material) || !markable(o.material.name)) return;
+    const all = []; scene.traverse((o) => all.push(o)); for (const o of all) {
+      if (!o.isMesh || o.userData.chunk || Array.isArray(o.material) || !markable(o.material.name)) continue;
       const g = o.geometry, pos = g.attributes.position, col = g.attributes.color, ix = g.index; M.multiplyMatrices(back, o.matrixWorld); let base = null;
-      const n = ix ? ix.count : pos.count;
+      const n = ix ? ix.count : pos.count, E = M.elements, at = [0, 0, 0];
+      // (a whole town, of which a few houses count: a corner far from all of them is left in plain numbers, nothing made for it)
       for (let t = 0; t < n; t += 3) {
-        const at = [0, 1, 2].map((k) => (ix ? ix.getX(t + k) : t + k)); v[0].fromBufferAttribute(pos, at[0]).applyMatrix4(M);
-        const near = markAt(marks, v[0].x, v[0].z); if (near < 0 && !marks.some((m) => Math.abs(v[0].x - m.x) < m.rx + 45 && Math.abs(v[0].z - m.z) < m.rz + 45)) continue;
+        if (t % 9000 === 8997) yield; for (let k = 0; k < 3; k++) at[k] = ix ? ix.getX(t + k) : t + k;
+        const px = pos.getX(at[0]), py = pos.getY(at[0]), pz = pos.getZ(at[0]), wx = E[0] * px + E[4] * py + E[8] * pz + E[12], wz = E[2] * px + E[6] * py + E[10] * pz + E[14]; let near = false;
+        for (let k = 0; k < marks.length && !near; k++) { const m = marks[k]; near = Math.abs(wx - m.x) < m.rx + 45 && Math.abs(wz - m.z) < m.rz + 45; } if (!near) continue;
+        v[0].fromBufferAttribute(pos, at[0]).applyMatrix4(M);
         v[1].fromBufferAttribute(pos, at[1]).applyMatrix4(M); v[2].fromBufferAttribute(pos, at[2]).applyMatrix4(M);
         const i = markAt(marks, (v[0].x + v[1].x + v[2].x) / 3, (v[0].z + v[1].z + v[2].z) / 3); if (i < 0 || e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).length() < 2 * FACE) continue;
         base = base || averageColour(o.material); c.copy(base); if (col && o.material.vertexColors) { let r = 0, gg = 0, b = 0; for (const a of at) { r += col.getX(a) / 3; gg += col.getY(a) / 3; b += col.getZ(a) / 3; } c.r *= r; c.g *= gg; c.b *= b; }
         for (const p of v) { out[i].P.push(p.x, p.y, p.z); out[i].C.push(c.r, c.g, c.b); }
       }
-    });
+    }
+    yield;
     this.tiles.set(tile.id, { id: tile.id, x: tile.x, y: tile.y, marks, out }); this.build();
   }
   build() {
