@@ -23,7 +23,7 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
 // where a mission wants him unseen in a room, and somebody stands in there who must not see him
 const hide = []; for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = read('missions/' + f);
   for (const st of m.stages || []) for (const o of st.objectives || []) if (o.type === 'reach_unseen' && used.has(o.location)) for (const w of (o.params && o.params.watchers) || []) { const u = used.get(o.location).find((x) => x.m === m.id && x.what === w && x.npc); if (u) hide.push({ m: m.id, st: st.id, at: o.location, R: o.radius_m || 3, s: o.params.detect_meter_s || 1.5, goes: !!o.params.comes_and_goes, u }); } }
-const IN_HOUSE = { loc_arena_gate: 'under the gate', loc_gandhari_inner_room: 'an inner room, no mission goes there' };
+const IN_HOUSE = { loc_arena_gate: 'under the gate', loc_rope_ride_15: 'under the river gate, where the rider goes out', loc_gandhari_inner_room: 'an inner room, no mission goes there' };
 async function look(cut) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10'], true); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));

@@ -13,6 +13,9 @@
 // clock on a timer a little ahead of the audio clock (slow frames do not break the rhythm); a light hit is left out
 // when many voices sound (the phone).  The mood is looked at four times a second, not every frame.
 // No tabla, sitar or shehnai (doc 13 C5: they come centuries later).
+// A mission may call a mood itself (action set_music, src/game/mission_cues.js: game.cues.mood), or a silence: the drone, the
+// flute and every drum fade out, while steps, wind, voices, the watch's drum and a sting are heard as ever.  Its call stands
+// over what the game would choose; only a quiet one (calm, explore) gives way while a fight is on him.
 // Wanted (doc 18 HUD6): no siren of a later age but the watch-post's war drum, the dundubhi, beating out over the
 // world (the effects bus: heard with the music off too) and quickening with the level: 60 beats a minute at 1 to 132 at
 // 5, the dhol joining from level 2 and its quick strokes from 4; louder while they see him.  The chase's own drive
@@ -29,6 +32,7 @@ const RAGAS = {
   night: { name: 'Malkauns', up: [-2, 0, 3, 5, 8, 10], down: [0, 3, 5, 8, 10], rest: [0, 5, 8] },
 };
 export const MOODS = ['calm', 'explore', 'tension', 'chase', 'combat'];
+export const callOf = (called, fight) => (called && fight && (called === 'calm' || called === 'explore') ? 'combat' : called || null);
 const LAYERS = ['drone', 'flute', 'vina', 'soft', 'pulse', 'drive', 'battle'];
 const MIX = {
   calm: { drone: 0.34, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0, battle: 0 },
@@ -36,9 +40,10 @@ const MIX = {
   tension: { drone: 0.4, flute: 0, vina: 0.3, soft: 0, pulse: 0.6, drive: 0, battle: 0 },
   chase: { drone: 0.22, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0.7, battle: 0 },
   combat: { drone: 0.22, flute: 0.3, vina: 0, soft: 0, pulse: 0, drive: 0.25, battle: 0.75 },
+  silence: { drone: 0, flute: 0, vina: 0, soft: 0, pulse: 0, drive: 0, battle: 0 },
 };
-const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.21 };     // seconds a step of the drum clock
-const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3 };       // the cross-fade into a mood (time constant)
+const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.21, silence: 0.36 };     // seconds a step of the drum clock
+const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3, silence: 0.35 };       // the cross-fade into a mood (time constant)
 const HOLD = { combat: 4, chase: 6, tension: 3, explore: 3, calm: 0 };                   // seconds a mood stays after its reason ends
 const ORDER = ['combat', 'chase', 'tension', 'explore'];
 export const WANTED_BPM = [0, 60, 76, 92, 112, 132];
@@ -55,6 +60,8 @@ const DUR = [0.32, 0.45, 0.6, 0.8, 1.1, 1.5], DUR_FAST = [0.14, 0.19, 0.24, 0.32
 const any = (a) => a[Math.floor(Math.random() * a.length)];
 const _v = new THREE.Vector3();
 
+// which short tune each ending has: the endings of one hero all have different ones
+const END_TUNE = { end_dharma: 'lesson', end_names: 'lesson', end_kuru: 'watch', end_shadow: 'heart', end_soldier: 'wheel', end_dogroad: 'string', end_widows: 'harvest', end_ferry: 'feast', end_golden: 'feast', end_lamps: 'river', end_song: 'river', end_race: 'race', end_keys: 'keys', end_seller: 'drop' };
 export class Music {
   constructor(s) {
     this.s = s; const ctx = s.ctx;
@@ -65,7 +72,7 @@ export class Music {
     this.live = Object.fromEntries(LAYERS.map((k) => [k, 0]));                     // audio time a fading layer still plays until
     this.wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.22, 0.09, 0.035, 0.015]));
     this.droneSrc = null; this.nextPhrase = ctx.currentTime + 4; this.phrases = 0;
-    this.mood = 'calm'; this.forced = null; this.reason = Object.fromEntries(ORDER.map((k) => [k, -1e9]));
+    this.mood = 'calm'; this.forced = null; this.called = null; this.reason = Object.fromEntries(ORDER.map((k) => [k, -1e9]));
     this.stepLen = STEP.calm; this.step = 0; this.nextStep = 0; this.hits = 0; this.skipped = 0;
     this.moveT = 0; this.fought = new Set(); this.prevHp = 100; this.quietUntil = 0; this.lastConch = -1e9;
     this.stings = { victory: 0, defeat: 0, conch: 0 }; this.log = []; this.night = false; this.vinaNote = 0;
@@ -78,10 +85,10 @@ export class Music {
   state() {
     const r2 = (v) => Math.round(v * 100) / 100;
     return {
-      on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, mood: this.mood, forced: this.forced,
+      on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, mood: this.mood, forced: this.forced, called: this.called,
       mix: { ...this.want }, gains: Object.fromEntries(LAYERS.map((k) => [k, r2(this.L[k].gain.value)])), bed: r2(this.bed.gain.value),
       drums: LAYERS.some((k) => k !== 'drone' && k !== 'flute' && k !== 'vina' && this.want[k] > 0), tabla: false, hits: this.hits, skipped: this.skipped,
-      phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
+      phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore' && this.mood !== 'silence', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
       wanted: { ...this.wanted, gain: r2(this.watchG.gain.value) },
     };
   }
@@ -102,7 +109,8 @@ export class Music {
     const s = this.s, c = s.c, now = performance.now() / 1000, R = this.reason;
     const time = c.timeName(); this.raga = RAGAS[time] || RAGAS.afternoon; this.night = time === 'evening' || time === 'night';
     const g = c.game && c.game(), ctl = (c.ctl && c.ctl()) || (g && g.c && g.c.heroControls) || null;
-    if (c.ui.mode !== 'play' && !this.forced) return;          // paused, a menu: the mood holds
+    const had = this.called; this.called = (g && g.cues && g.cues.mood) || null;          // (what the mission calls: also while a scene or the pass card is up)
+    if (c.ui.mode !== 'play' && !this.forced && !this.called) { if (had) this.setMood('calm'); return; }          // (left for the menu in the middle of its chase)          // paused, a menu: the mood holds
     {
       const st = c.state;
       // foes at hand (fight), or about (a hard ride with foes near is a chase)
@@ -141,7 +149,9 @@ export class Music {
       this.setWanted(heat);
     }
     let want = 'calm';
+    const call = callOf(this.called, now - R.combat <= HOLD.combat);
     if (this.forced) want = this.forced;
+    else if (call) want = call;
     else if (now >= this.quietUntil) for (const k of ORDER) if (now - R[k] <= HOLD[k]) { want = k; break; }
     this.setMood(want);
   }
@@ -264,9 +274,25 @@ export class Music {
     } else if (kind === 'conch') {
       duck(0.4, 2.5); this.lastConch = performance.now() / 1000;
       o('ui_start', t0, 0.7, 0.94); o('dundubhi', t0, 0.7);
-    }
+    } else if (END_TUNE[kind]) this.endTune(END_TUNE[kind], t0, o, duck);
     this.stings[kind] = (this.stings[kind] || 0) + 1;
     this.log.push('sting:' + kind); if (this.log.length > 20) this.log.shift();
+  }
+  // the short tune of an ending (docs/design/28-endings.md part 4 "Music"), 6 to 10 seconds, from the sounds that are there
+  endTune(name, t0, o, duck) {
+    const flute = (at, fast, ...n) => { if (this.L && this.L.flute) this.phrase(t0 + at, fast, n.map(([s, d], i) => ({ s, d, kan: false, meend: !fast && i > 0, last: i === n.length - 1 }))); }, vina = (at, s, g = 0.55) => o('vina', t0 + at, g, 2 ** ((s - 12) / 12));
+    duck(name === 'river' ? 0.4 : 0.06, name === 'watch' ? 9 : 7);
+    if (name === 'lesson') { for (let i = 0; i < 4; i++) { o('mrd_tha', t0 + i * 1.5, 0.5); o('mrd_nam', t0 + 0.75 + i * 1.5, 0.3); } flute(0.8, false, [0, 0.9], [2, 0.7], [4, 0.9], [7, 1.4], [4, 0.6], [2, 0.7], [0, 1.8]); o('ghanta', t0 + 7, 0.5); }          // a slow drum, the flute of the morning, one bell
+    else if (name === 'watch') for (let i = 0; i < 4; i++) o('dundubhi', t0 + i * 2.6, i === 3 ? 0.4 : 0.75, 0.86);          // the great drum alone, far apart, like a watch
+    else if (name === 'heart') for (let i = 0; i < 6; i++) { o('dundubhi', t0 + i * 1.3, 0.5 - i * 0.06, 0.62); o('dundubhi', t0 + 0.28 + i * 1.3, 0.3 - i * 0.04, 0.6); }          // a low heart that grows weaker
+    else if (name === 'string') [[0, -5], [2.2, 0], [4.6, 2], [6.4, -5]].forEach(([at, s]) => vina(at, s, 0.6));          // one string, far apart
+    else if (name === 'drop') { for (let i = 0; i < 6; i++) o('ghanta', t0 + i * 1.25, 0.11, 3.4); vina(3.2, 1, 0.35); vina(6.6, 0, 0.3); }          // a drop of water, again and again
+    else if (name === 'wheel') { for (let i = 0; i < 5; i++) o('wheel_roll', t0 + i * 0.9, 0.22, 0.7); flute(3.4, false, [0, 1.1], [3, 0.8], [5, 1.2], [3, 0.7], [0, 2]); }          // first the wheel, then a flute
+    else if (name === 'harvest') { for (let i = 0; i < 8; i++) { o('dhol_dagga', t0 + i * 0.75, 0.18 + i * 0.04, 0.9); if (i % 2) o('dhol_tilli', t0 + 0.37 + i * 0.75, 0.14 + i * 0.03); } flute(3, false, [7, 0.9], [5, 0.5], [7, 1.1], [9, 0.6], [7, 0.8], [4, 1.9]); }          // a dhol that comes near
+    else if (name === 'feast') { for (let i = 0; i < 11; i++) { o(i % 4 ? 'dhol_tilli' : 'dhol_dagga', t0 + i * 0.24, i % 4 ? 0.45 : 0.8); if (!(i % 4)) o('mrd_dhin', t0 + i * 0.24, 0.5); } vina(4.6, 0, 0.45); vina(5.7, 3, 0.4); vina(6.8, 2, 0.32); }          // the drums of the hall stop in the middle of a bar; a tune that breaks off
+    else if (name === 'river') { [0, 7, 9, 7, 4, 7, 12].forEach((s, i) => vina(i * 0.62, s, 0.5)); [1, 1.26, 1.5].forEach((r, i) => o('ghanta', t0 + 1.2 + i * 1.6, 0.26, r)); flute(2.2, false, [7, 1], [9, 0.7], [12, 1.6], [9, 0.7], [7, 0.9], [4, 0.7], [0, 2]); }          // vina, small bells and a voice of the flute over the water
+    else if (name === 'race') { for (let i = 0; i < 14; i++) o(i % 3 ? 'dhol_tilli' : 'dhol_dagga', t0 + i * 0.2, i % 3 ? 0.35 : 0.65, 1.08); flute(0.9, true, [0, 0.2], [4, 0.2], [7, 0.2], [9, 0.3], [7, 0.2], [12, 0.45], [9, 0.2], [7, 0.2], [4, 0.2], [0, 0.8]); }          // hooves and dhol, a small quick flute
+    else { [0, 0.5, 1.7, 2.1, 3.5].forEach((t, i) => o('ghanta', t0 + t, 0.14, 2.6 + 0.35 * (i % 3))); [0, 1, 7, 5, 1, 0].forEach((s, i) => vina(1.1 + i * 0.95, s, 0.5 - i * 0.04)); }          // small sounds of keys, a vina
   }
   // a phrase: a walk on the raga's notes, mostly by step, up then down, ending long on a resting note
   compose(fast) {
@@ -286,8 +312,9 @@ export class Music {
     notes.push({ s: best, d: (fast ? 0.7 : 1.8) + Math.random() * 1.2, kan: false, meend: true, last: true });
     return notes;
   }
-  phrase(t0, fast = false) {
-    const ctx = this.s.ctx, notes = this.compose(fast), f = (st) => FLUTE_SA * 2 ** (st / 12);
+  // given: the notes themselves [{ s: semitones over the Sa, d: seconds, kan, meend }] (the endings' own short tunes)
+  phrase(t0, fast = false, given = null) {
+    const ctx = this.s.ctx, notes = given || this.compose(fast), f = (st) => FLUTE_SA * 2 ** (st / 12);
     const osc = ctx.createOscillator(), vib = ctx.createOscillator(), vibG = ctx.createGain(), env = ctx.createGain();
     const breath = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), bg = ctx.createGain();
     osc.setPeriodicWave(this.wave); vib.frequency.value = 5.3; vibG.gain.value = 0;

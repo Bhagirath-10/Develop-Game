@@ -206,7 +206,10 @@ export class Army {
       Z.push({ x: p.x, z: p.z, r: Math.min(40, Math.max(8, Number(o.radius_m) || 8)) + BEAST }); if (!this.way && !o.optional) this.way = p;
     }
   }
+  // in a house or a wall of a town of the land: nobody of the ranks stands there (the Fall of Kampilya is fought in its streets)
+  housed(x, z) { const T = this.g.world && this.g.world.land && this.g.world.land.towns, r = this.g.root.position; return T && T.within && T.within(x + r.x, z + r.z, 0.35) ? 1 : 0; }
   taken(m, x, z) {
+    if (this.housed(x, z)) return 1;
     if (!this.zones || this.anyhow || (m !== this.meshes.elephant && m !== this.meshes.chariot && m !== this.meshes.horse)) return 0;
     for (const q of this.zones) if ((x - q.x) ** 2 + (z - q.z) ** 2 < q.r * q.r) return 1;
     const h = this.g.heroF0(), r = this.heroR || 6, dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz < r * r) return 1;
@@ -238,7 +241,7 @@ export class Army {
         if (man && r() < 0.05) sc.set(0, 0, 0); else sc.set(h * (man ? 0.94 + r() * 0.12 : 1), h, h);
         q.setFromAxisAngle(up, yaw + faceOff + (man ? (r() - 0.5) * 0.35 : 0)); m4.compose(p, q, sc); mesh.setMatrixAt(i, m4);
         const A = mesh.geometry.attributes.aA, Bt = mesh.geometry.attributes.aB;
-        A.setXYZW(i, r() * Math.PI * 2, s.i, rank, r()); Bt.setXYZW(i, 0, 0, this.wet(p.y), 0);
+        A.setXYZW(i, r() * Math.PI * 2, s.i, rank, r()); Bt.setXYZW(i, 0, 0, this.wet(p.y) || this.housed(p.x, p.z), 0);
         const u = r(); if (man && u < 0.08) col.setHex(0xd8ccb0).multiplyScalar(0.85 + r() * 0.2);
         else { col.copy(tint).multiplyScalar(0.7 + r() * 0.5); col.offsetHSL((r() - 0.5) * 0.04, (r() - 0.5) * 0.2, 0); }
         mesh.setColorAt(i, col);
@@ -274,9 +277,10 @@ export class Army {
     if (v === undefined) return null;
     return typeof v === 'string' ? { state: v } : { ...v };
   }
-  stage(id) {
+  stage(id, late = false) {
     if (!this.on) return;
-    const sp = this.stageSpec(id); if (!sp) return;            // a stage not named keeps what the armies were doing
+    const ran = !!this.flow; if (ran && !late) { const st = this.def && (this.def.stages || []).find((s) => s.id === id), f = st && (st.on_enter || [])[0]; if (f && f.do === 'fade_out') { this.flow.later = { id, t: (f.seconds || 0.5) + 0.05 }; return; } } if (ran) this.flow.end();          // (they ran as a crowd: karna_day.js; the ranks are laid out anew)
+    const sp = this.stageSpec(id) || (ran ? { state: this.state } : null); if (!sp) return;            // a stage not named keeps what the armies were doing
     const state = STATES.has(sp.state) ? sp.state : 'form';
     const was = this.state; this.state = state; this.spec = sp;
     const forms = [sp.formation_own ?? (sp.formation === 'camp' ? 'camp' : null), sp.formation_foe ?? (sp.formation === 'camp' ? 'camp' : null)];
@@ -301,7 +305,7 @@ export class Army {
   }
 
   // after the camera is set (main.js)
-  eye(dt) { if (this.on && this.F && eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt, this.g.camera.getWorldDirection(V()))) { this.nearDirty = this.cutTo = true; this.pickNear(0); } }
+  eye(dt) { if (this.on && this.F && eyeStep(this.U, this.seen || (this.seen = {}), this.g.camera.position.clone().sub(this.g.root.position), !!this.g.cine, this.sides[0].off, this.sides[1].off, dt, this.g.camera.getWorldDirection(V()), this.flow ? 4.5 : 10)) { this.nearDirty = this.cutTo = true; this.pickNear(0); } }
 
   // ------------------------------------------------------------ every step
   tick(dt) {
@@ -357,7 +361,7 @@ export class Army {
     // the bubbles: round the hero, and round the real people of the mission near him
     const B = U.uBub.value; let k = 0;
     // (nobody of the ranks within 12 m of him in a fight: the real fighters stand there; 6 m in the arrays and on the march)
-    const heroR = this.heroR = FIGHTING.has(st) || st === 'rout' ? 12 : 6;
+    const heroR = this.heroR = this.flow ? this.flow.r : FIGHTING.has(st) || st === 'rout' ? 12 : 6;
     B[k++].set(hero.x, hero.y, hero.z, heroR);
     const near = [];
     for (const n of this.g.npcs.values()) { if (n.gone) continue; const d = flat(n.pos).distanceTo(flat(hero)); if (d < 90) near.push([d, n, (n.tac && n.tac.mounted) || n.mountObj ? 2.2 : 0]); }
@@ -381,8 +385,8 @@ export class Army {
     // (with a new stage at once, in the dark or the cut before it; later only behind his back, or they stop at the edge)
     const stage = this.g.runner && this.g.runner.ctx && this.g.runner.ctx.stageId, fresh = stage !== this.freeAt; this.freeT = (this.freeT || 0) - dt;
     if (fresh || jumped || this.freeT <= 0) { this.freeT = 0.5; this.freeAt = stage; this.freeGround(); }
-    if (fresh && !jumped) for (const k of ['chariot', 'horse', 'elephant']) if (this.meshes[k]) this.groundRange(this.meshes[k], 0, this.meshes[k].count, true);
-    this.reground(jumped); this.holdHalted();
+    if (fresh && !jumped && !this.flow) for (const k of ['chariot', 'horse', 'elephant']) if (this.meshes[k]) this.groundRange(this.meshes[k], 0, this.meshes[k].count, true);
+    if (this.flow) this.flow.tick(dt); else { this.reground(jumped); this.holdHalted(); }
     this.riders.tick(dt, jumped || fresh); this.pickNear(dt);
     this.updateFx(dt, hero);
     if (FIGHTING.has(st)) for (const sd of this.sides) { sd.wreckT = (sd.wreckT ?? 20 + Math.random() * 20) - dt; if (sd.wreckT <= 0) { sd.wreckT = 25 + Math.random() * 25; this.wreck(sd); } }
