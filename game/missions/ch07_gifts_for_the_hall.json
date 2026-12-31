@@ -68,7 +68,7 @@
         { "do": "spawn_npc", "id": "ruru", "npc": "npc_o_w_singing_suta", "model": "bard", "location": "loc_royal_stables" }
       ],
       "objectives": [
-        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 }
+        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the stables. Take the loaded chariot.", "hi": "घुड़साल जाओ। लदा हुआ रथ लो।" }, "params": { "cut_to_m": 150 }, "location": "loc_royal_stables", "radius_m": 6 }
       ],
       "next": "the_kings_road"
     },
@@ -160,8 +160,8 @@
       ],
       "objectives": [
         { "id": "see_floor", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.floor", "en": "Look at the crystal floor.", "hi": "स्फटिक का फ़र्श देखो।" }, "location": "loc_hall_crystal_floor", "radius_m": 3 },
-        { "id": "see_pool", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.pool", "en": "Look at the lotus pool that seems to be a floor.", "hi": "वह कमल-ताल देखो जो फ़र्श जैसा लगता है।" }, "location": "loc_hall_lotus_pool", "radius_m": 3 },
-        { "id": "see_door", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.door", "en": "Look at the door that is only painted on the wall.", "hi": "वह द्वार देखो जो दीवार पर केवल चित्रित है।" }, "location": "loc_hall_painted_door", "radius_m": 3 }
+        { "id": "see_pool", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.pool", "en": "Look at the pool that seems a floor.", "hi": "वह कुंड देखो जो फ़र्श लगता है।" }, "location": "loc_hall_lotus_pool", "radius_m": 3 },
+        { "id": "see_door", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.door", "en": "Look at the door painted on the wall.", "hi": "दीवार पर बना चित्र वाला द्वार देखो।" }, "location": "loc_hall_painted_door", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_wet_feet" } ],
       "next": "the_sage"

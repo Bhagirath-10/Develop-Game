@@ -118,8 +118,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.watch_idle",
-            "en": "Karna sits in his tent with his bow across his knees.",
-            "hi": "कर्ण अपने तंबू में धनुष घुटनों पर रखे बैठे हैं।"
+            "en": "Hear Karna in his tent.",
+            "hi": "कर्ण को उनके तंबू में सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -148,8 +148,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.drive_out",
-            "en": "Drive Karna's idle chariot out onto the field in the dusk.",
-            "hi": "कर्ण के खड़े रथ को साँझ में रणभूमि पर ले चलो।"
+            "en": "Drive Karna's empty chariot onto the field.",
+            "hi": "कर्ण का ख़ाली रथ मैदान में ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_kurukshetra_middle",
@@ -220,8 +220,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.find_princes",
-            "en": "Find the fallen sons of the king by their banners, and lift them into the chariot (3).",
-            "hi": "राजा के गिरे हुए पुत्रों को उनके ध्वजों से पहचानो, और उन्हें रथ में उठाओ (3)।"
+            "en": "Lift the dead princes into the chariot (3).",
+            "hi": "मृत राजकुमारों को रथ में रखो (3)।"
           },
           "target": "obj_prince_body",
           "location": "loc_kurukshetra_middle",
@@ -248,8 +248,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.the_wounded",
-            "en": "A wounded man of the other side calls out from under a broken wheel.",
-            "hi": "दूसरी ओर का एक घायल आदमी टूटे पहिए के नीचे से पुकारता है।"
+            "en": "A wounded enemy calls out. Choose what to do.",
+            "hi": "एक घायल शत्रु पुकारता है। क्या करना है, चुनो।"
           },
           "target": "npc_x_wounded_pandava",
           "params": {
@@ -342,8 +342,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.drive_back",
-            "en": "Drive the princes home to the Kaurava camp at a walk.",
-            "hi": "राजकुमारों को धीमी चाल से कौरव शिविर तक ले चलो।"
+            "en": "Drive the dead princes to the camp. Slowly.",
+            "hi": "मृत राजकुमारों को शिविर तक ले जाओ। धीरे।"
           },
           "target": "obj_chariot",
           "location": "loc_kaurava_camp",
@@ -357,8 +357,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.council",
-            "en": "Stand by the horses while the prince speaks with Karna.",
-            "hi": "घोड़ों के पास खड़े रहो, जब राजकुमार कर्ण से बात करते हैं।"
+            "en": "Hear the prince and Karna talk.",
+            "hi": "राजकुमार और कर्ण की बात सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -398,8 +398,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.drive_prince",
-            "en": "Drive the prince through the camp to the grandsire's tent.",
-            "hi": "राजकुमार को शिविर से होकर पितामह के तंबू तक ले चलो।"
+            "en": "Drive the prince to Bhishma's tent.",
+            "hi": "राजकुमार को भीष्म के तंबू तक ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_bhishma_tent_k",

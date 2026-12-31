@@ -13,14 +13,11 @@ import { EndingScene } from '../game/ending_scene.js';          // what the four
 import { darkUntil } from '../game/dark.js';
 import { variant } from '../game/endings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
-import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
-import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
+import { foundEndings, endingsShown, knowEndings, reachedChapter, CHAIN } from '../game/campaign.js';
+import { loadSettings, storeSettings, applyCss, pickLanguage, defaults, radarMode } from './settings.js';
 import * as SV from './saves.js';
-import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { buildMapPage, mapHelp } from './map_page.js';          // the map page (map.js draws the map in it)
 import { activePad, deadZone } from './padpick.js';
-import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
-import { gpsRoute, heatCircle } from './radar.js';
-import { showsRoute } from './guidance.js';
 import './guide_words.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
@@ -46,12 +43,14 @@ import { paperLinks, buildPaper } from './papers.js';         // the privacy pol
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
+import { askBack, goBack, keepLatest, hasSource, installAgain, onAgain, pauseRows, againCards, askHome, againTestApi } from './again.js';          // the second road: another ending without losing the story
+import { agw } from './again_words.js';
+import { buildEndingsPage } from './endings_page.js';
 import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of the last day" after an ending (doc 18 CE5)
 import { activeEntry } from '../game/heroes_rules.js';
 import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
 import { ew } from '../game/endcards_words.js';
 import { installPadMode, keysMode, notePad, glyph, setPadLang } from './padmode.js';   // touch / keys / a controller (doc 18 MO7)
-import { padw } from './pad_words.js';
 const MARK_NEAR = 12, MARK_FAR = 25;                       // the player's mark on the map goes when he comes this near (m), once he was farther off
 const TITLE_S = 2.6;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
@@ -87,7 +86,7 @@ class Ui {
     this.lang = pickLanguage(this.settings, this.P);
     const force = this.P.get('title') === '1';
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
-    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
+    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.unsaved = 99; this.waypoint = null; this.saving = 0;          // (unsaved: seconds played since the last save)
     this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
     installPadMode(); setPadLang(this.lang);
     this.data = null;
@@ -126,14 +125,14 @@ class Ui {
   // ================================================================ hooks of main.js
   // the world is loaded: show the title (or go straight into play)
   async booted() {
-    this.data = await this.dataP;
+    this.data = await this.dataP; knowEndings(this.data);
     this.stopTips();
     const g = this.game;
     if (g) {
       g.hud.setLang(this.lang);
       const prev = g.hud.onLang; g.hud.onLang = (l) => { prev && prev(l); if (l !== this.lang) { this.lang = l; this.settings.language = l; storeSettings(this.settings); this.render(); } };
       this.listenGame(g);
-      g.onEnding = (end) => this.playEnding(end);
+      g.onEnding = (end) => this.playEnding(end); installAgain(this, g);
     }
     this.applyQuality(true);
     this.applyPerf();
@@ -150,7 +149,7 @@ class Ui {
   update(dt) {
     tickQuietSave(this, dt);                // quiet free play is saved every five minutes (saves_safe.js)
     if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
-    if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'play') this.unsaved += dt; if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'play' && this.waypoint) this.reachMark();
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -234,7 +233,7 @@ class Ui {
     const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
-      `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
+      `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / ${endingsShown().length}</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
     // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
     v.dataset.tap = '1';
@@ -270,6 +269,7 @@ class Ui {
       b.addEventListener('click', fn); return b;
     };
     if (latest) add('continue', this.t('continue'), () => this.continueGame(), this.saveLine(latest.save));
+    if (onAgain()) add('again_home', agw(this.lang, 'home'), () => askHome(this));
     add('new_game', this.t('new_game'), () => this.newGame());
     add('chapters', this.t('chapters'), () => this.push('chapters'));
     add('load_game', this.t('load_game'), () => this.push('load'));
@@ -277,7 +277,8 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     add('credits', this.t('credits'), () => this.push('credits'));
     const nf = foundEndings().length;
-    v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / 4</b></span>`;
+    v.querySelector('.mm-note').innerHTML = `<button type="button" class="mm-endings" data-f="main" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / ${endingsShown().length}</b> ›</button>`;
+    v.querySelector('.mm-endings').addEventListener('click', () => this.push('endings'));
     this.prof.chip(v);
     return { el: v, group: 'main', back: () => { this.stack = []; this.setMode('title'); } };
   }
@@ -314,7 +315,7 @@ class Ui {
     if (inPause) {
       const tabs = el('div', 'p-tabs', head);
       for (const tid of PAUSE_TABS) {
-        const b = el('button', 'p-tab' + (tid === id ? ' on' : ''), tabs, esc(this.t(tid))); b.type = 'button'; b.dataset.ui = 'tab_' + tid;
+        const b = el('button', 'p-tab' + (tid === (id === 'endings' ? 'path' : id) ? ' on' : ''), tabs, esc(this.t(tid))); b.type = 'button'; b.dataset.ui = 'tab_' + tid;
         if (tid === 'path') b.classList.add('path');
         b.addEventListener('click', () => { this.stack = ['pause', tid]; this.render(); });
       }
@@ -323,7 +324,7 @@ class Ui {
     const res = { el: v, group: 'p' };
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res), privacy: () => buildPaper(this, body, id), licences: () => buildPaper(this, body, id),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
-      path: () => buildPath(body, this),
+      path: () => buildPath(body, this), endings: () => buildEndingsPage(body, this, res),
       journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res), together: () => this.sabha.build(body, res), report: () => buildReport(this, body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
@@ -339,8 +340,8 @@ class Ui {
     const active = this.session.missionNow()?.ctx.def.id;
     // a chapter is open for play once the story has reached it on this device (its chapter save is kept); chapter 1 always
     const reached = reachedChapter(); const nf = foundEndings().length;
-    el('div', 'ch-endings', body, `${esc(this.t('endings_found'))}: <b>${nf} / 4</b>`).dataset.ui = 'chapters_endings';
-    const canPlay = (n) => n === 1 || (n <= reached && !!SV.readSlot(chapterSlot(n)));
+    el('div', 'ch-endings', body, `${esc(this.t('endings_found'))}: <b>${nf} / ${endingsShown().length}</b>`).dataset.ui = 'chapters_endings';
+    const canPlay = (n) => n === 1 || (n <= reached && hasSource(chapterSlot(n)));
     const show = (ch) => {
       const ms = D.missions.filter((m) => m.chapter === ch.n);
       const story = ms.filter((m) => m.kind === 'story');
@@ -380,6 +381,7 @@ class Ui {
 
   // ---------------------------------------------------------------- settings
   settingRows() {
+    this.settings.radar_mode = radarMode(this.settings);          // (shown as it is, also for who never chose)
     return [
       ['group', 's_group_lang'],
       ['language', 'choice', [['en', null, 'English'], ['hi', null, 'हिन्दी']]],
@@ -389,7 +391,8 @@ class Ui {
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
       ['quality', 'choice', [['auto', 's_auto'], ['high', 's_clear'], ['balanced', 's_smooth'], ['battery', 's_battery']], (v) => this.pictureNow(v)],
-      ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], (v) => 'hm_note_' + v],
+      ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic']], (v) => 'hm_note_' + v],
+      ['radar_mode', 'choice', [['fade', 'rm_fade'], ['round', 'rm_round'], ['strip', 'rm_strip']], (v) => 'rm_note_' + v],      // the round map (hudmode.js)
       ['guidance', 'choice', [['path', 'gd_path'], ['wind', 'gd_wind'], ['clues', 'gd_clues']], 'gd_note'],      // the way shown (guidance.js)
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
@@ -410,6 +413,7 @@ class Ui {
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['voices', 'toggle', null, null, null, null, () => this.voicesNote()],
       ['voice_volume', 'slider', 0, 100, 5, '%', () => this.voicesNote()],
+      ...(spoken.progress() || this.settings.voices_mobile ? [['voices_mobile', 'toggle', null, null, null, null, 's_voices_mob_note']] : []),      // (in the app, while they are not all in)
       ['music', 'toggle'],
       ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
@@ -420,10 +424,10 @@ class Ui {
     ];
   }
   // (how much of the voices of his language is on the phone)
-  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) : ''); }
+  voicesNote() { const p = spoken.progress(); return this.t('s_voices_note') + (p ? ' ' + this.t('s_voices_got').replace('{a}', p.got).replace('{b}', p.all) + (p.waits ? ' ' + this.t('s_voices_wait') : '') : ''); }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
-    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', mount_camera: 's_mountcam', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', radar_mode: 's_radar_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', voices: 's_voices', voice_volume: 's_voice_vol', voices_mobile: 's_voices_mob', difficulty: 's_difficulty', show_perf: 's_perf', report: 'report',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -453,7 +457,11 @@ class Ui {
         const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
         const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
         inp.addEventListener('input', () => { audio.ui('tick'); this.setSetting(key, Number(inp.value)); show(); });
-        inp.addEventListener('pointerdown', () => this.focusEl(r));
+        // (a thumb that scrolls the list over a slider moved it at the touch: the button size, the volume.  The scroll takes
+        // the touch away, pointercancel: what it was comes back)
+        let kept = s[key];
+        inp.addEventListener('pointerdown', () => { kept = s[key]; this.focusEl(r); });
+        inp.addEventListener('pointercancel', () => { this.setSetting(key, kept); show(); });
         r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
       } else if (type === 'button') {
@@ -489,7 +497,7 @@ class Ui {
     else if (key === 'invert_look' || key === 'camera_shake' || key === 'mount_camera') this.applyTune();
     else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
-    else if (key === 'music' || key === 'voices' || /_volume$/.test(key)) audio.setVolumes(s);
+    else if (key === 'music' || key === 'voices' || key === 'voices_mobile' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes
@@ -518,11 +526,11 @@ class Ui {
   }
 
   // ---------------------------------------------------------------- saves
-  saveLine(save) {
+  saveLine(save, bare = false) {
     const h = save.header; const D = this.data;
     const ch = D && D.chapters[(h.chapter || 1) - 1];
     const m = h.mission && D && D.missions.find((x) => x.id === h.mission);
-    return [ch ? `${this.t('chapter')} ${ch.n}` : '', m ? this.tx(m.title) : h.place_name ? this.lt(h.place_name) : this.t('free_roam')].filter(Boolean).join(' · ');
+    return [onAgain() && !bare ? agw(this.lang, 'second') : '', ch ? `${this.t('chapter')} ${ch.n}` : '', m ? this.tx(m.title) : h.place_name ? this.lt(h.place_name) : this.t('free_roam')].filter(Boolean).join(' · ');
   }
   fmtWhen(iso) { try { return new Date(iso).toLocaleString(this.lang === 'hi' ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; } }
   fmtPlay(s) {
@@ -558,7 +566,7 @@ class Ui {
         }
       });
     }
-    if (kind === 'load' && eveCard(this, grid)) any = true;
+    if (kind === 'load') for (const cards of onAgain() ? [eveCard, againCards] : [againCards, eveCard]) if (cards(this, grid)) any = true;          // (the last one stands first)
     if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
     if (kind === 'load') fileRow(this, body);           // all saves to a file and back (saves_safe.js)
     res.grid = true;
@@ -586,16 +594,17 @@ class Ui {
     const D = this.data; const ch = D && D.chapters[((g && g.progress.chapter) || 1) - 1];
     const tname = this.c.timeName();
     const money = g ? g.money : 0;
+    const goal = g && g.goalCard ? g.goalCard.pauseHtml() : '';          // which mission, what, where, how (goal_card.js)
     v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
-      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
-      pauseNextRow(this, g, r, esc) +
-      (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
+      `<aside class="pz-info">${goal || `<div class="pz-row"><span>${esc(this.t('mission'))}</span><b data-ui="pause_mission">${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` + pauseNextRow(this, g, r, esc)}` +
+      (g && !goal && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('purse'))}</span><b>${Math.floor(money + 1e-9)} ${esc(this.t('nishka'))}${Math.round((money - Math.floor(money + 1e-9)) * 100) > 0 ? ` · ${Math.round((money - Math.floor(money + 1e-9)) * 100)} ${esc(this.t('krishnala'))}` : ''}</b></div></aside>`;
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
-    add('resume', this.t('resume'), () => this.resume());
+    add('resume', this.t('resume'), () => this.resume()); pauseRows(this, v, add);
+    if (goal) add('goal_help', g.goalCard.w('what_now'), () => { this.resume(); setTimeout(() => { if (g.goalCard.open('ask')) g.goalCard.look(); }, 60); });
     if (r && r.state === 'stage') add('stuck', stuckWord(this.lang, 'stuck'), () => { this.resume(); setTimeout(() => stuckRetry(g), 60); });     // a way out of a mission that cannot go on (progress_ui.js)
     if (canLeave(g)) add('leave', stuckWord(this.lang, 'leave'), () => this.confirm(stuckWord(this.lang, 'leave_q'), () => { this.resume(); setTimeout(() => leaveWork(g), 60); }));
     add('map', this.t('map'), () => this.push('map'));
@@ -608,7 +617,7 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     if (g && g.sabha) add('together', this.sabha.label(), () => this.push('together'));
     add('report', this.t('report'), () => this.push('report'));
-    add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
+    add('quit_title', this.t('quit_title'), () => this.confirm(this.t(this.justSaved() ? 'quit_saved' : 'quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
   text(t) { const g = this.game; return g ? g.text(t) : this.tx(t); }
@@ -626,7 +635,7 @@ class Ui {
       const def = r.ctx.def;
       const done = r.ctx.doneObjectives;
       const objs = [];
-      for (const st of def.stages) for (const o of st.objectives || []) if (o.hud && (done.has(o.id) || st.id === r.ctx.stageId)) objs.push({ o, done: done.has(o.id) });
+      for (const st of def.stages) for (const o of r.ctx.goalsOf(st)) if (o.hud && (done.has(o.id) || st.id === r.ctx.stageId)) objs.push({ o, done: done.has(o.id) });
       now.innerHTML = `<div class="jr-ch">${esc(def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ${this.t('mission')}` : this.t('other_work'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
         `<ul class="jr-objs">${objs.map(({ o, done: d }) => `<li class="${d ? 'done' : 'now'}"><i></i>${esc(this.text(o.hud))}</li>`).join('')}</ul>`;
     } else now.innerHTML = `<h3>${esc(this.t('free_roam'))}</h3><p class="jr-sum">${esc(this.t(g ? 'j_no_mission' : 'j_none'))}</p>`;
@@ -682,63 +691,8 @@ class Ui {
   }
 
   // ---------------------------------------------------------------- the pause map
-  buildMap(body, res) {
-    body.classList.add('mp');
-    const host = el('div', 'mp-host', body);
-    const side = el('aside', 'mp-side', body);
-    const g = this.game; const m = this.c.manifest(); const w = this.c.world();
-    if (!this.data) { host.textContent = '…'; return; }
-    const places = (m.pois || []).map((p) => ({ kind: p.kind, x: p.pos_km[0], y: p.pos_km[1], id: p.id, label: this.lang === 'hi' ? (POI_HI[p.id] || p.name) : p.name }));
-    const blips = () => {
-      const out = [];
-      if (g) for (const [id, b] of g.hud.blips) {
-        if (id === 'ui:waypoint') continue;
-        const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, shape: b.shape, area: b.area, seen: b.seen, note: b.note });
-      }
-      return out;
-    };
-    const player = () => { const k = w.toWorldKm(this.c.state.pos); return { x: k.x, y: k.y, yaw: this.c.state.yaw }; };
-    this.map = new PauseMap(host, {
-      data: this.data.map, manifest: m, base: this.c.base, player, blips, places: () => places,
-      chapter: () => (g ? g.progress.chapter : 1), lang: () => this.lang, t: (k) => this.t(k),
-      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km), resume: () => this.resume(),
-    });
-    this.map.view.s = 420; this.map.centreOnPlayer();
-    // legend: select a kind to jump to the nearest one
-    const kinds = [['you', 'you'], ['giver', 'giver'], ['side', 'side_blip'], ['event', 'event_blip'], ['event_red', 'event_blip'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
-      ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint'],
-      ...Object.keys(BLIP_KINDS).filter((k) => !['waypoint', 'objective', 'area', 'npc', 'giver', 'side', 'event'].includes(k)).map((k) => [k, () => kindLabel(k, this.lang)])];
-    el('h4', 'mp-h', side, esc(this.t('legend')));
-    const leg = el('div', 'mp-leg', side);
-    for (const [k, label] of kinds) {
-      const all = () => k === 'you' ? [player()] : k === 'waypoint' ? (this.waypoint ? [this.waypoint] : []) : [...blips(), ...places].filter((b) => b.kind === k);
-      if (!all().length && k !== 'waypoint') continue;
-      const b = el('button', 'mp-item', leg); b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'legend_' + k;
-      b.appendChild(iconCanvas(k, k === 'giver' ? { letter: 'A' } : {})); el('span', '', b, esc(typeof label === 'function' ? label() : this.t(label)));
-      b.addEventListener('click', () => {
-        const list = all(); if (!list.length) return; const me = player();
-        list.sort((a, c) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(c.x - me.x, c.y - me.y));
-        this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
-      });
-    }
-    this.map.landLegend(leg, el);          // the land's towns, roads, rivers, fords and fog (src/ui/map.js, mapland.js)
-    for (const [k, on] of [['route', () => !!gpsRoute() && showsRoute()], ['search', () => !!heatCircle()]]) {
-      if (!on()) continue;
-      const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
-    }
-    const tools = el('div', 'mp-tools', host);
-    const tool = (id, label, fn, cls = '') => { const b = el('button', 'mp-tool ' + cls, tools, label); b.type = 'button'; b.title = this.t(id); b.dataset.ui = 'map_' + id; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); };
-    tool('zoom_in', '+', () => this.map.zoom(1.5)); tool('zoom_out', '−', () => this.map.zoom(1 / 1.5));
-    tool('centre', '◎', () => this.map.centreOnPlayer());
-    // names on and off, in a word (it said "Aa"); a small phone's legend is a tap away (shown over the map, tap again to hide)
-    tool('labels', esc(this.t('labels')), () => { this.map.labels = !this.map.labels; this.map.redraw(); }, 'small word');
-    tool('legend', esc(this.t('legend')), () => { body.classList.toggle('leg-on'); }, 'small word leg');
-    el('div', 'mp-cross', host);         // with a controller: the stick moves the map under this cross, X marks it
-    el('div', 'mp-help', host, this.mapHelp());
-    res.mapKeys = true;
-  }
-  mapHelp() { return this.device === 'pad' ? `${glyph('X')}${esc(padw(this.lang, 'mark'))} · ${glyph('Y')}${esc(padw(this.lang, 'me'))} · ${glyph('LT')}${glyph('RT')}${esc(padw(this.lang, 'zoom'))}` : esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')); }
+  buildMap(body, res) { buildMapPage(this, body, res); }          // (map_page.js)
+  mapHelp() { return mapHelp(this); }
   closeMap() { if (this.map) { this.map.destroy(); this.map = null; } }
   // the mark is taken away when he gets there.  It stayed, and as the mark goes before all else on the radar a job taken
   // at the marked spot had no gold line to its goal
@@ -756,6 +710,8 @@ class Ui {
   // ---------------------------------------------------------------- confirm dialog
   // yes = null: nothing is asked, only said ("Your saves are in the file."): one button, OK
   // safe: what cannot be undone (a player removed, the settings wiped): "No" is the golden button and has the focus
+  // nothing was played since the last save (it said "Unsaved play is lost" to one who had just saved)
+  justSaved() { return this.unsaved < 2; }
   confirm(msg, yes, no, safe = false) {
     const back = el('div', 'ui-modal' + (safe ? ' safe' : ''), this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
     const btns = back.querySelector('.md-btns');
@@ -782,7 +738,7 @@ class Ui {
     this.startNew();
   }
   async startNew() {
-    this.noAutosave = false;
+    keepLatest(); this.noAutosave = false;
     await this.fadeOut();
     this.session.reset(); this.memory = []; this.playTime = 0; this.setWaypoint(null);
     // the cold open: the last night of the war, at a gate, on a night without a moon (story.js ColdOpen; ch17_deed_night_raid)
@@ -933,10 +889,8 @@ class Ui {
     if (pick.note && this.game) this.game.hud.toast(saveWord(this.lang, pick.note === 'copy' ? 'opened_copy' : 'opened_older'), 5);
   }
   // a chapter from the Chapters menu: the save made when the story reached it
-  async playChapter(n) {
-    const go = () => this.loadSlot(chapterSlot(n));
-    if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
-  }
+  // (it is played beside the story, on the second road: the story he has reached stays as it is, again.js)
+  async playChapter(n) { askBack(this, { slot: chapterSlot(n) }); }
   // ---------------------------------------------------------------- the ending (story.js): cards, then the credits
   async playEnding(end) {
     const g = this.game; const E = ENDINGS[end.id];
@@ -968,13 +922,13 @@ class Ui {
   async endingDone(keep) {
     const g = this.game, S = this.endingCam; if (S && S.back) { await this.fadeOut(); S.back(); } this.ending = null; this.endingCam = null;
     if (g) { g.endingRunning = false; g.passShown = false; g.passResult = null; g.hud.failScreen(null); }
-    if (keep === 'eve') { await this.loadSlot(EVE); return; }
-    if (keep) { await this.fadeOut(); this.stack = []; this.setMode('play'); this.fadeIn(); this.autosave(); }
+    if (keep === 'eve') { await goBack(this, { slot: EVE }); return; }
+    if (keep) { await this.fadeOut(); this.stack = []; this.setMode('play'); this.fadeIn(); this.autosave(); if (keep === 'page') { await sleep(300); this.pause('endings'); } }          // (first back in play and saved, then the page over it)
     else await this.quitToTitle();
   }
-  async playMission(id) {
-    const go = async () => { this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = await this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
-    if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
+  async playMission(id, sure = false) {
+    const go = async () => { keepLatest(); this.noAutosave = false; await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(async () => { const ok = await this.session.startMission(id); if (this.game && this.game.heroes) await this.game.heroes.settle(); return ok; }); this.autosave(); };
+    if (sure) await go(); else if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
   }
   async quitToTitle() {
     await this.fadeOut();
@@ -1001,14 +955,14 @@ class Ui {
     return { header, body, pos };
   }
   async saveTo(slot, kind = 'manual') {
-    const { header, body, pos } = this.savePieces();
+    const road = SV.roadNow(), { header, body, pos } = this.savePieces();          // (the road of the moment the save is begun: the picture for it takes a while)
     this.showSaving(true);
     header.thumbnail = await this.thumbnail(); if (header.thumbnail) this.lastThumb = header.thumbnail;
-    const save = await SV.makeSave(slot, kind, header, body);
-    const ok = await SV.writeSlot(slot, save);
+    const save = await SV.makeSave(slot, kind, header, body, road);
+    const ok = await SV.writeSlot(slot, save, { road });
     if (ok) this.prof.noteSave(save);              // the player card's progress line
-    else saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
-    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
+    else if (kind !== 'chapter' || !road) saveFailed(this, kind);                   // the player is told; an autosave tries again (saves_safe.js)
+    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time }; if (ok) this.unsaved = 0;
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
     return ok;
@@ -1167,6 +1121,8 @@ class Ui {
     if (!x) return;
     for (const o of this.layer.querySelectorAll('[data-f].focus')) o.classList.remove('focus');
     x.classList.add('focus'); if (x.dataset.f) this.focusGroup = x.dataset.f;
+    // (a page that opens on a line to write in: only the frame on a phone.  The real focus brought the keyboard up over the whole page before he had read it)
+    if (quiet && this.device === 'touch' && x.matches('textarea, input[type="text"]')) return;
     try { x.focus({ preventScroll: true }); } catch { /* not focusable */ }
     if (!quiet) x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -1244,10 +1200,11 @@ class Ui {
     const u = this;
     return {
       profiles: u.prof.testApi(), medals: u.medals.testApi(), kirti: u.kirti.testApi(),
+      again: againTestApi(u),          // the second road (test_again.mjs)
       saves2: savesTestApi(u),          // broken saves, a failed load, a full storage (saves_safe.js)
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
-      screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
+      screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), setSetting: (k, v) => u.setSetting(k, v), direct: u.direct,
       focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },

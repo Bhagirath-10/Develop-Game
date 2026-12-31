@@ -34,8 +34,9 @@ export class Twists {
     if (!d) return;
     const sys = this.g.sys;
     if (d.type === 'deliver' && P(d, 'carry') && d.target && !d.target.startsWith('item_')) this.carry.set(d.id, { target: d.target, on: false });
-    if (d.type === 'defeat' && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
-    if (d.type === 'defeat' && (P(d, 'comes_after_s') || P(d, 'comes_after_felled'))) this.holdBack(d);
+    const own = Array.isArray(P(d, 'groups')) || P(d, 'quiet') === true;          // (mission_fights.js brings its men)
+    if (d.type === 'defeat' && !own && !P(d, 'champion') && (d.count || 1) > 1) this.reinforce(d);
+    if (d.type === 'defeat' && !own && (P(d, 'comes_after_s') || P(d, 'comes_after_felled'))) this.holdBack(d);
     if (d.type === 'defeat') for (const x of sys.defeatEntities(d)) if (/standard_bearer/.test(x.npcId || '') && x.obj && !this.banners.has(x)) { const b = banner(); x.obj.add(b); this.banners.set(x, b); }
     // (with the fights of player/tactics.js a champion is its own kind, named by his id: its blows, health and signs)
     if (d.type === 'defeat' && P(d, 'champion') && !(this.g.c && this.g.c.heroControls && this.g.c.heroControls.tactics)) {

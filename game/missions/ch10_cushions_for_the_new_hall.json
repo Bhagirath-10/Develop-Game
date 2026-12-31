@@ -145,8 +145,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch10_cushions_for_the_new_hall.o.to_lane",
-            "en": "Drive the cart to the weavers in the market lane.",
-            "hi": "गाड़ी बाज़ार की गली के बुनकरों तक ले जाओ।"
+            "en": "Drive the cart to the weavers' lane.",
+            "hi": "गाड़ी बुनकरों की गली तक हाँको।"
           },
           "target": "obj_cart",
           "location": "loc_market_lane",
@@ -204,7 +204,7 @@
         {
           "id": "carpet_thief_go",
           "type": "wait",
-          "hud": { "key": "m.ch10_cushions_for_the_new_hall.o.carpet_thief_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch10_cushions_for_the_new_hall.o.carpet_thief_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
@@ -284,8 +284,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch10_cushions_for_the_new_hall.o.lay_carpets",
-            "en": "Carry the carpets in and lay them round the gaming board.",
-            "hi": "दरियाँ अंदर ले जाकर बिसात के चारों ओर बिछाओ।"
+            "en": "Lay the carpets round the gaming board.",
+            "hi": "जुए की बिसात के चारों ओर क़ालीन बिछाओ।"
           },
           "target": "obj_carpets",
           "location": "loc_dice_board_sabha",
