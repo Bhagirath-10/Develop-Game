@@ -1,0 +1,103 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "h1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_wheels_for_the_levy:0/ch01_teacher_in_the_river:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "h2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0/ch01_raising_the_arena:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "h3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_crowd_guard:0/ch02_karnas_challenge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "dogbig",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_ekalavya",
+    "THUMB_NAME": "dog",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "240",
+    "THUMB_LANG": "hi",
+    "THUMB_FROM": "seven_arrows:loc_ekalavya_ground",
+    "THUMB_TO": "show_the_way"
+   }
+  },
+  {
+   "name": "prayhi",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins",
+    "THUMB_NAME": "pray",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "260",
+    "THUMB_LANG": "hi",
+    "THUMB_FROM": "calm_team:loc_royal_stables_hero"
+   }
+  },
+  {
+   "name": "race2",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins",
+    "THUMB_NAME": "race",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "360",
+    "THUMB_FROM": "ashu:loc_arena_road_gate",
+    "THUMB_TO": "scolded"
+   }
+  },
+  {
+   "name": "riverhi",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_teacher_in_the_river",
+    "THUMB_NAME": "river",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "360",
+    "THUMB_LANG": "hi",
+    "THUMB_W": "640",
+    "THUMB_FROM": "one_arrow:loc_hastina_steps"
+   }
+  },
+  {
+   "name": "charge2",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_karnas_charge",
+    "THUMB_NAME": "charge",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "260",
+    "THUMB_FROM": "drive_in:loc_kampilya_plain_back"
+   }
+  }
+ ]
+}
