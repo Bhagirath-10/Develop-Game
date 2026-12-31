@@ -1,0 +1,47 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mappage",
+   "file": "test_mappage.mjs",
+   "env": {}
+  },
+  {
+   "name": "menus",
+   "file": "test_menus.mjs",
+   "env": {}
+  },
+  {
+   "name": "cards",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "cdesk",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  }
+ ]
+}
