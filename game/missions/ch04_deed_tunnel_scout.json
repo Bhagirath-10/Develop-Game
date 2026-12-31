@@ -394,24 +394,6 @@
           }
         },
         {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_deed_tunnel_scout.c_plan.4",
-            "en": "And if Purochana's men see me walking about at night?",
-            "hi": "और अगर पुरोचन के आदमियों ने मुझे रात में घूमते देख लिया?"
-          }
-        },
-        {
-          "speaker": "npc_khanaka",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_deed_tunnel_scout.c_plan.5",
-            "en": "Then you were looking for a quiet place to drink. Guards do that.",
-            "hi": "तो तुम चुपके से पीने की जगह ढूँढ रहे थे। रक्षक ऐसा करते हैं।"
-          }
-        },
-        {
           "speaker": "npc_o_sumukha",
           "mood": "stern",
           "text": {

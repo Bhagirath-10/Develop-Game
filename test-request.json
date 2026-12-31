@@ -1,0 +1,54 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "rooms3",
+   "file": "test_rooms.mjs",
+   "env": {
+    "ROOMS": "loc_gandhari_quarters,loc_karna_house"
+   }
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "play",
+   "file": "test_town_doors_page.mjs",
+   "env": {
+    "PART": "play"
+   }
+  },
+  {
+   "name": "night",
+   "file": "test_town_doors_page.mjs",
+   "env": {
+    "PART": "look",
+    "HOURS": "22"
+   }
+  }
+ ]
+}
