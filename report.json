@@ -1,0 +1,517 @@
+{
+ "ok": true,
+ "seconds": 449,
+ "checks": [
+  {
+   "name": "the app starts (process and WebView up)",
+   "ok": true,
+   "detail": {
+    "pid": "4085",
+    "sock": "webview_devtools_remote_4085"
+   }
+  },
+  {
+   "name": "the game page is open in the app",
+   "ok": true,
+   "detail": {
+    "seconds": 5,
+    "url": "https://appassets.androidplatform.net/index.html",
+    "restarted": false
+   }
+  },
+  {
+   "name": "the game loads inside the app",
+   "ok": true,
+   "detail": {
+    "seconds": 179,
+    "ready": true,
+    "frames": 34,
+    "errors": []
+   }
+  },
+  {
+   "name": "time to the title recorded (before everything was loaded)",
+   "ok": true,
+   "detail": {
+    "title_ms": 97875,
+    "all_ms": 165193,
+    "marks": {
+     "script": 2986,
+     "manifest": 5045,
+     "start_tiles": 16520,
+     "land": 19365,
+     "hero": 19505,
+     "mission": 22124,
+     "compiled": 96480,
+     "booted": 96533,
+     "title": 97875,
+     "scene_people": 104084,
+     "people": 139672,
+     "life": 163374,
+     "near_tiles": 163374,
+     "grass": 164581,
+     "tiles": 164581,
+     "all": 165193
+    }
+   }
+  },
+  {
+   "name": "no errors while loading",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the first pack plays; the page asks the app about the rest (offline: it waits)",
+   "ok": true,
+   "detail": {
+    "split": true,
+    "bridge": true,
+    "ready": false,
+    "online": false,
+    "packs": [
+     "world:waiting",
+     "town:waiting",
+     "people1:waiting",
+     "people2:waiting",
+     "people3:waiting"
+    ],
+    "tiles": [
+     "t_08_09"
+    ]
+   }
+  },
+  {
+   "name": "the phone layout is on (touch buttons, no keyboard help)",
+   "ok": true,
+   "detail": {
+    "coarse": false,
+    "maxTouchPoints": 5,
+    "help": "none"
+   }
+  },
+  {
+   "name": "frames keep coming (not frozen)",
+   "ok": true,
+   "detail": {
+    "frames_in_20s": 23,
+    "fps": 1.6438351660725752,
+    "tier": "phone",
+    "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)"
+   }
+  },
+  {
+   "name": "the page picked the phone tier by itself",
+   "ok": true,
+   "detail": {
+    "tier": "phone",
+    "auto": true,
+    "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)",
+    "cap": 30,
+    "buffer": [
+     1120,
+     505
+    ],
+    "pixelRatio": 1.22398
+   }
+  },
+  {
+   "name": "first launch: a tap on Play on \"Who is playing?\" goes to the title",
+   "ok": true,
+   "detail": {
+    "button": true,
+    "after": "title"
+   }
+  },
+  {
+   "name": "a tap on the title opens the main menu",
+   "ok": true,
+   "detail": {
+    "before": "title",
+    "after": "menu"
+   }
+  },
+  {
+   "name": "the main menu rows are on screen (\"New game\" shown)",
+   "ok": true,
+   "detail": {
+    "shown": true,
+    "opacity": 1,
+    "text": "New game",
+    "waited_s": 2
+   }
+  },
+  {
+   "name": "Settings > Show performance shows the readout (FPS, tier, draws, GPU, load times)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "shown": true,
+    "text": "RATHAYUGA performance\nFPS 1.1  frame 951.4 ms (worst 3650)\nJS 130.1 ms/frame (worst 3484)  cap 30\ntier phone \u00b7 phone-low (auto) \u00b7 heat 0.43\ndraw 1120x505 (scale 1.00, DPR 2.63)\ndraws 81  triangles 232k\nshaders 71  textures 215  view 340 m\nnew shaders not paced, slow frames \u00b7 waiting 0 \u00b7 first draws 37 \u00b7 held 19\nGPU Android Emulator OpenGL ES Translator (Google SwiftS\nmemory 4 GB \u00b7 4 cores \u00b7 915x412 css px\nload: title 97.9 s \u00b7 play \u2026 \u00b7 all 165.2 s\nlong tasks 191 (worst 52238 ms)"
+   }
+  },
+  {
+   "name": "a drag on the left half walks the hero",
+   "ok": true,
+   "detail": {
+    "moved_m": 15.57,
+    "from": [
+     8.68,
+     9.28
+    ],
+    "to": [
+     8.68,
+     9.295565006599999
+    ],
+    "fps": 1.3953491617091227
+   }
+  },
+  {
+   "name": "a drag on the right half turns the camera",
+   "ok": true,
+   "detail": {
+    "turned_rad": 1.317
+   }
+  },
+  {
+   "name": "the hero's touch buttons are on screen (Sneak)",
+   "ok": true,
+   "detail": {
+    "shown": true,
+    "x": 1989.75,
+    "y": 963.375
+   }
+  },
+  {
+   "name": "tapping Sneak crouches the hero, tapping again stands him up",
+   "ok": true,
+   "detail": {
+    "after_first_tap": true,
+    "after_second_tap": false
+   }
+  },
+  {
+   "name": "To a file: Android's own picker opens, and the saves are written where it says",
+   "ok": true,
+   "detail": {
+    "saved_at": "2026-12-31T04:22:39.432Z",
+    "button": true,
+    "picker": true,
+    "save": {
+     "x": 927.5,
+     "y": 2274,
+     "text": "SAVE"
+    },
+    "said": "Your saves are in the file.",
+    "onDisk": "/sdcard/Download/rathayuga-saves-2026-12-31.json"
+   }
+  },
+  {
+   "name": "From a file: the file is picked in Android's own picker, and the deleted save is back",
+   "ok": true,
+   "detail": {
+    "gone": null,
+    "picker": true,
+    "file": {
+     "x": 346.5,
+     "y": 1186.5,
+     "text": "rathayuga-saves-2026-12-31.json"
+    },
+    "ask": "Replace saves with the file?",
+    "done": "Saves read from the file.",
+    "back": "2026-12-31T04:22:39.432Z"
+   }
+  },
+  {
+   "name": "the 3D graphics are still running (WebGL context not lost)",
+   "ok": true,
+   "detail": {
+    "lost": false
+   }
+  },
+  {
+   "name": "no errors while playing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the app did not crash",
+   "ok": true,
+   "detail": {
+    "other_apps": [
+     "com.android.systemui"
+    ]
+   }
+  },
+  {
+   "name": "the report knows the phone and the app version",
+   "ok": true,
+   "detail": "{\"model\":\"Google sdk_gphone64_x86_64\",\"android\":\"14\",\"sdk\":34,\"version\":\"0.1.20\",\"ended\":[]}"
+  },
+  {
+   "name": "killed while playing: after the new start the report says so",
+   "ok": true,
+   "detail": {
+    "was": {
+     "fault": 1,
+     "crash": 0,
+     "freeze": 12,
+     "slow": 1,
+     "long": 0,
+     "notes": 0
+    },
+    "now": {
+     "fault": 1,
+     "crash": 1,
+     "freeze": 12,
+     "slow": 1,
+     "long": 0,
+     "notes": 0,
+     "text": "RATHAYUGA report 2026-12-31T04:24:36\n{\"app\":{\"model\":\"Google sdk_gphone64_x86_64\",\"android\":\"14\",\"sdk\":34,\"version\":\"0.1.20\",\"ended\":[\"12-31 04:24:28 reason 13 260 MB\",\"12-31 04:24:28 closed by the user 180 MB\"]},\"browser\":\"Version/4.0\",\"screen\":\"915x412 x2.625\",\"drawn\":\"1120x504\",\"memory_gb\":4,\"cores\":4,\"gpu\":\"Android Emulator OpenGL ES Translator (Google SwiftShader)\",\"tier\":\"phone\",\"step\":\"phone-low\",\"mode\":\"auto\",\"battery\":false,\"heat\":null,\"frame_ms\":null,\"draws\":1,\"triangles\":12,\"memory\":{\"geometries\":12,\"textures\":2,\"heapMB\":33,\"tiles\":0,\"dropped\":0},\"load_ms\":{\"script\":1587,\"manifest\":2504},\"long_tasks\":{\"n\":2,\"ms\":1719,\"max\":1656,\"over200\":1},\"lang\":\"en\",\"difficulty\":\"yoddha\",\"packs\":[\"world:waiting\",\"town:waiting\",\"people1:waiting\",\"people2:waiting\",\"people3:waiting\"]}\n\nERRORS\n12-31 04:17:19 x1 [load] Failed to fetch @ 8,9\n\nRUNS\n12-31 04:17:10 played 0 min, - fps, lowest -\n12-31 04:17:20 played 3 min, 1.4 fps, lowest 0.6, STOPPED BY ITSELF\n12-31 04:24:33 played 0 min, - fps, lowest -\n\nWHAT HAPPENED\n12-31 04:21:29 freeze 6.1 @ 8.68,9.28\n12-31 04:21:32 freeze 2.4 @ 8.68,9.28\n12-31 04:21:35 freeze 1.6 @ 8.68,9.286\n12-31 04:21:39 freeze 1.6 @ 8.68,9.29\n12-31 04:21:41 freeze 1.6 @ 8.68,9.291\n12-31 04:21:44 freeze 1.6 @ 8.68,9.293\n12-31 04:21:50 freeze 1.5 @ 8.68,9.296\n12-31 04:21:53 slow 1.2 @ 8.68,9.296\n12-31 04:22:10 freeze 1.8 @ 8.68,9.296\n12-31 04:23:57 freeze 1.7 @ 8.68,9.296\n12-31 04:24:00 freeze 1.7 @ 8.68,9.296\n12-31 04:24:08 freeze 1.7 @ 8.68,9.296\n12-31 04:24:1",
+     "about": "{\"model\":\"Google sdk_gphone64_x86_64\",\"android\":\"14\",\"sdk\":34,\"version\":\"0.1.20\",\"ended\":[\"12-31 04:24:28 reason 13 260 MB\",\"12-31 04:24:28 closed by the user 180 MB\"]}"
+    }
+   }
+  },
+  {
+   "name": "the pictures show the 3D world (not an empty screen)",
+   "ok": true,
+   "detail": "all drawn"
+  }
+ ],
+ "shots": [
+  {
+   "file": "01_loaded.png",
+   "note": "the app just after the game loaded",
+   "detail_stddev": 43.6
+  },
+  {
+   "file": "01a_who.png",
+   "note": "first launch: who is playing",
+   "detail_stddev": 46.3
+  },
+  {
+   "file": "01b_menu.png",
+   "note": "the main menu after a tap on the title",
+   "detail_stddev": 61.2
+  },
+  {
+   "file": "01c_perf.png",
+   "note": "Settings with the performance readout switched on",
+   "detail_stddev": 25.4
+  },
+  {
+   "file": "02_walking.png",
+   "note": "walking: a finger held on the left half of the screen",
+   "detail_stddev": 42.2
+  },
+  {
+   "file": "03_looked.png",
+   "note": "after turning the camera with a drag on the right half",
+   "detail_stddev": 43.1
+  },
+  {
+   "file": "03b_sneak.png",
+   "note": "the hero sneaking after a tap on Sneak",
+   "detail_stddev": 42.9
+  },
+  {
+   "file": "05_saves_back.png",
+   "note": "the saves came back from the file",
+   "detail_stddev": 39.7
+  },
+  {
+   "file": "04_end.png",
+   "note": "the end of the test",
+   "detail_stddev": 43.0
+  }
+ ],
+ "screen": {
+  "w": 2402,
+  "h": 1082,
+  "dpr": 2.625
+ },
+ "quality": {
+  "tier": "phone",
+  "auto": true,
+  "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)",
+  "log": [
+   "start phone (phone: Android Emulator OpenGL ES Translator (Google SwiftShader))",
+   "step phone-low (software graphics)"
+  ],
+  "shadows": false,
+  "fps": 1.6438351660725752,
+  "ground": {
+   "grass": 9,
+   "stone": 9,
+   "leaf": 5,
+   "flower": 1
+  },
+  "pixelRatio": 1.22398,
+  "buffer": [
+   1120,
+   505
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "wide": {
+   "widths": {
+    "full": 1120,
+    "soft": 672,
+    "floor": 672,
+    "first": 1120
+   },
+   "full": 1120,
+   "ratio": 1.2239800166527894,
+   "soft": 0.6,
+   "floor": 0.6,
+   "first": 1,
+   "low": false
+  },
+  "cap": 30,
+  "mode": "auto",
+  "battery": false,
+  "warm": false,
+  "label": "balanced",
+  "thermal": {
+   "level": 1,
+   "floor": 1,
+   "heatLevel": 0,
+   "slowLevel": 0,
+   "heat": 0.427,
+   "source": "headroom",
+   "hot": false,
+   "saver": false,
+   "upHold": 20,
+   "noted": false,
+   "device": {
+    "headroom": 0.427,
+    "status": 0,
+    "saver": false,
+    "battery": 100,
+    "charging": true,
+    "font": 1,
+    "sdk": 34,
+    "ram_mb": 3921,
+    "low_ram": false,
+    "heap_mb": 192,
+    "mem_low": false
+   },
+   "web": {
+    "level": 1,
+    "charging": true
+   },
+   "log": [],
+   "updates": 62,
+   "t": 193.4,
+   "saverNow": false,
+   "saverT": null
+  },
+  "texShrunk": 0,
+  "js": 297.18,
+  "jsMax": 2426.7,
+  "jsLast": [
+   55,
+   355,
+   56,
+   60,
+   34,
+   36,
+   81,
+   23,
+   34,
+   27,
+   35,
+   179
+  ],
+  "precompileMs": 68189,
+  "crowd": {
+   "drawn": 6,
+   "hidden": 11,
+   "slow": 16,
+   "capped": 0,
+   "lens": 0
+  },
+  "calls": 69,
+  "triangles": 225309,
+  "step": 1,
+  "stepName": "phone-low",
+  "gpu": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+  "frameMs": 1591.4,
+  "frameMax": 21700,
+  "frameMed": 966.7,
+  "load": {
+   "script": 2986,
+   "manifest": 5045,
+   "start_tiles": 16520,
+   "land": 19365,
+   "hero": 19505,
+   "mission": 22124,
+   "compiled": 96480,
+   "booted": 96533,
+   "title": 97875,
+   "scene_people": 104084,
+   "people": 139672,
+   "life": 163374,
+   "near_tiles": 163374,
+   "grass": 164581,
+   "tiles": 164581,
+   "all": 165193
+  },
+  "streaming": false,
+  "memory": {
+   "geometries": 115,
+   "textures": 204,
+   "heapMB": 133,
+   "tiles": 1,
+   "dropped": 0
+  }
+ },
+ "reconnects": 3,
+ "load": {
+  "title_ms": 97875,
+  "all_ms": 165193,
+  "marks": {
+   "script": 2986,
+   "manifest": 5045,
+   "start_tiles": 16520,
+   "land": 19365,
+   "hero": 19505,
+   "mission": 22124,
+   "compiled": 96480,
+   "booted": 96533,
+   "title": 97875,
+   "scene_people": 104084,
+   "people": 139672,
+   "life": 163374,
+   "near_tiles": 163374,
+   "grass": 164581,
+   "tiles": 164581,
+   "all": 165193
+  },
+  "end": {
+   "script": 2986,
+   "manifest": 5045,
+   "start_tiles": 16520,
+   "land": 19365,
+   "hero": 19505,
+   "mission": 22124,
+   "compiled": 96480,
+   "booted": 96533,
+   "title": 97875,
+   "scene_people": 104084,
+   "people": 139672,
+   "life": 163374,
+   "near_tiles": 163374,
+   "grass": 164581,
+   "tiles": 164581,
+   "all": 165193,
+   "play": 244546,
+   "long": {
+    "n": 314,
+    "ms": 163641,
+    "max": 52238,
+    "over200": 62
+   }
+  }
+ },
+ "perf_readout": "RATHAYUGA performance\nFPS 1.4  frame 697.8 ms (worst 1733)\nJS 77.4 ms/frame (worst 1254)  cap 30\ntier phone \u00b7 phone-low (auto) \u00b7 heat 0.43\ndraw 1120x505 (scale 1.00, DPR 2.63)\ndraws 90  triangles 221k\nshaders 75  textures 219  view 340 m\nnew shaders not paced, slow frames \u00b7 waiting 0 \u00b7 first draws 40 \u00b7 held 32\nGPU Android Emulator OpenGL ES Translator (Google SwiftS\nmemory 4 GB \u00b7 4 cores \u00b7 915x412 css px\nload: title 97.9 s \u00b7 play 244.5 s \u00b7 all 165.2 s\nlong tasks 312 (worst 52238 ms)"
+}
