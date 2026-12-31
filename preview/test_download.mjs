@@ -1,7 +1,7 @@
 // Small first download, stream the rest (doc 18 MO4), on a desktop browser as the Android app plays it:
 //   PHONE_SITE=/tmp/site_phone node test_download.mjs        (a phone pack of mobile_pack.mjs; default: site/, the desktop page)
 // 1. pack_split.mjs splits the phone pack (with this commit's code) into the APK's first pack and the download packs;
-//    the first pack's size as an APK is measured (a phone pack must be under 19 MB).
+//    the first pack's size as an APK is measured (a phone pack must be under 21 MB; 1 MB of it are the sharp ground pictures of the full-HD picture).
 // 2. The app is played by the test: one server is the app's private address (MainActivity.serve: the first pack, then
 //    the packs that are in, from the files folder); the app's real downloader (android/ ContentPacks.java, compiled here
 //    with javac) runs on the desktop JVM (android/test/ContentPacksRun.java); a second server is the release that holds
@@ -106,7 +106,7 @@ report.split = sp;
 const BASE = path.join(WORK, 'split', 'base');
 const content = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/content.json'), 'utf8'));
 check('the split makes the first pack and the download packs', content.packs.length >= 1 && sp.packs.every((p) => fs.existsSync(path.join(WORK, 'split', 'packs', p.file))), sp.packs.map((p) => `${p.file} ${p.mb} MB`));
-if (isPhonePack) check(`the first pack as an APK is under 19 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 19, sp.first_pack);
+if (isPhonePack) check(`the first pack as an APK is under 21 MB (${sp.first_pack.apk_estimate_mb} MB; downloaded later: ${sp.total_download_mb} MB)`, sp.first_pack.apk_estimate_mb < 21, sp.first_pack);
 else log(`(not a phone pack: the first pack would be ${sp.first_pack.apk_estimate_mb} MB; give PHONE_SITE for the real sizes)`);
 const restOf = (pack) => Object.entries(content.rest).filter(([, id]) => id === pack).map(([r]) => r);
 const laterTiles = sp.tiles.filter((t) => !t.first).map((t) => t.id);
@@ -294,6 +294,8 @@ try {
   // the world fills in: the big tiles near the hero (stream()), every prop and animal model, the near trees
   await page.waitForFunction((later) => { const w = window.__preview.content().world; return later.every((t) => w.tiles.includes(t)) && w.trees; }, laterTiles.filter((t) => sp.tiles.find((x) => x.id === t)), { timeout: 300000, polling: 1000 }).catch(() => {});
   await sleep(3000);
+  // (on a phone a kind of goods is read when one of it comes near, life.js: here each is asked for, so that all of them are proven to come)
+  await E(async () => { const W = window.__preview.game._game.world.props; if (W && W.lazy) await Promise.all([...W.known].map((id) => W.fetch(id))); });
   c = await C(P);
   const man = JSON.parse(fs.readFileSync(path.join(BASE, 'assets/manifest.json'), 'utf8'));
   const nProps = man.life && man.life.props ? man.life.props.catalogue.length : 0, nAnimals = man.life && man.life.animals ? man.life.animals.catalogue.filter((a) => STREET.has(a.id)).length : 0;
@@ -318,6 +320,7 @@ try {
   await startJava();
   P = await open('c_offline', 'title=0&events=0');
   ({ E, page } = P);
+  await E(async () => { const W = window.__preview.game._game.world.props; if (W && W.lazy) await Promise.all([...W.known].map((id) => W.fetch(id))); });
   c = await C(P);
   check('C: everything is there from the start, offline', (await E(() => window.__preview.ready)) && c.ready && c.packs.every((p) => p.state === 'ready'), { ready: c.ready, packs: c.packs });
   const startNear = laterTiles.filter((id) => { const t = man.tiles.find((x) => x.id === id); return t && Math.abs(t.x - Math.floor(man.start.x_km)) <= 1 && Math.abs(t.y - Math.floor(man.start.y_km)) <= 1; });

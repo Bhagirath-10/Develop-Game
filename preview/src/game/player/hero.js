@@ -89,7 +89,7 @@ export class HeroControl {
   dharma() { return this.game ? this.game.progress.dharma : 0; }
   addDharma(n, why) {
     const g = this.game; if (!g || !n) return;
-    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma += n;
+    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma = Math.max(-100, Math.min(100, g.progress.dharma + n));
     g.hub.log(`dharma ${n > 0 ? '+' : ''}${n}: ${why}`);
     // in the story campaign the Dharma feed shows the change with its reason (campaign.js watchNumbers); else a toast
     if (g.campaign) { const k = 'why_' + String(why).replace(/\W+/g, '_'); const t = this.w(k); g.campaign.lastReason = { kind: 'deed', text: t === k ? why : t }; }
@@ -104,7 +104,7 @@ export class HeroControl {
   hp() { return this.game ? this.game.sys.heroHp : this.localHp; }
   heal(n) { if (this.game) this.game.sys.heroHp = Math.min(100, this.game.sys.heroHp + n); else this.localHp = Math.min(100, this.localHp + n); }
   hurt(n) {
-    if (this.game && this.game.sys.view && this.game.sys.view.on) return;          // (he looks at a far place: nothing touches him, game/lookout.js)
+    if (this.game && ((this.game.sys.view && this.game.sys.view.on) || (this.game.cues && this.game.cues.showing))) return;          // (he looks at a far place, or the mission shows him something: nothing touches him, game/lookout.js, mission_cues.js)
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
     if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)
