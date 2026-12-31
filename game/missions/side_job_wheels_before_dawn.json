@@ -280,7 +280,7 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_job_wheels_before_dawn.o.stacks",
-            "en": "Follow them to the fodder stacks.",
+            "en": "Follow the marks to the hay.",
             "hi": "निशानों के पीछे चारे के ढेर तक जाओ।"
           },
           "location": "loc_fodder_stacks_k",
@@ -444,8 +444,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_job_wheels_before_dawn.o.pin",
-            "en": "Drive the linchpins in.",
-            "hi": "धुरी की कीलें ठोको।"
+            "en": "Hit the wheel pins in.",
+            "hi": "पहियों की कीलें ठोको।"
           },
           "minigame": "wheel_fitting",
           "params": {
@@ -680,7 +680,7 @@
           "type": "collect",
           "hud": {
             "key": "m.side_job_wheels_before_dawn.o.oil",
-            "en": "Fetch oil from the fodder stacks.",
+            "en": "Fetch oil from the hay stacks.",
             "hi": "चारे के ढेर के पास से तेल लाओ।"
           },
           "target": "item_oil_flask",

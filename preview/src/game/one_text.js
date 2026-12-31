@@ -3,7 +3,7 @@
 // the most important first, the next one when the last is gone.  What the player asked for or must answer (a hint, a
 // toast, speech) is not queued: the queue waits for it.
 //   - before the first free roam (the opening battle, the first mission) nothing of it is shown: it waits;
-//   - first the horse alone (opening.js): the "Next" line hides, the next mission's card comes 20 s after the town opened;
+//   - first the horse alone (opening.js): the "Next" line hides, the next mission's card comes first when the town opened;
 //   - a meter the player does not know yet (Dharma, respect, level, Kirti) is explained the first time it matters, one
 //     per mission (flags hint.meter_*); the line itself never waits for that: it comes without the explanation, and the
 //     next one explains;
@@ -22,6 +22,10 @@ const W = {
   },
 };
 const PRIO = { event: 7, teaser: 6, mem: 5, dharma: 4, respect: 3, info: 2, level: 1, kirti: 1 };
+// the first free minutes, after the first mission: seven lines came one on the heels of the other for a minute and a half.  The most
+// useful comes first (the next mission, then help near him, work and rumours, then the one lesson), with a rest of EARLY_GAP_S between
+// two; what only counts something (respect, level, fame) waits till these minutes are over
+const EARLY = { teaser: 9, event: 8, info: 6, mem: 5, dharma: 4 }, EARLY_S = 120, EARLY_GAP_S = 9, EARLY_TEASER_S = 6;
 const GAP_S = 0.7, LESSON_S = 8, TEASER_S = 20, STALE_S = 20, OLD_HAND = 5, MOST = 14;
 const on = (e) => !!e && e.classList.contains('on');
 
@@ -56,6 +60,7 @@ export class OneText {
   }
   shows(key) { return [...this.g.hud.feed.children].some((x) => x.dataset.key === key && !x.classList.contains('out')); }
   add(x) { x.at = this.t; x.n = this.n = (this.n || 0) + 1; this.q.push(x); if (this.q.length > MOST) { const least = [...this.q].sort((a, b) => PRIO[a.k] - PRIO[b.k] || a.n - b.n)[0]; this.q = this.q.filter((y) => y !== least); } }
+  early() { return this.passed() <= 1 && this.sinceTown < EARLY_S; }
   horseFirst() { const o = this.g.opening; return !!o && (o.step === 'wait' || o.step === 'horse'); }
   // the horse, the title card and the master's last words (opening.js): the rest waits until the town has opened
   settling() { const o = this.g.opening; return this.horseFirst() || (!!o && o.step === 'town'); }
@@ -73,14 +78,14 @@ export class OneText {
     if (quiet !== this.quiet) { this.quiet = quiet; document.body.classList.toggle('one-text', quiet); }
     this.q = this.q.filter((x) => !(/^event_/.test(x.kind || '') && this.t - x.at > STALE_S));
     if (!this.q.length || g.runner.busy || this.settling() || this.busy()) { this.gap = 0; return; }
-    if ((this.gap += dt) < GAP_S) return;
-    const x = this.ready().sort((a, b) => PRIO[b.k] - PRIO[a.k] || a.n - b.n)[0]; if (!x) return;
+    const E = this.early(), P = E ? EARLY : PRIO; if ((this.gap += dt) < (E && this.sinceTown > EARLY_TEASER_S + 1 ? EARLY_GAP_S : GAP_S)) return;
+    const x = this.ready().sort((a, b) => P[b.k] - P[a.k] || a.n - b.n)[0]; if (!x) return;
     this.q = this.q.filter((y) => y !== x); this.gap = 0; this.show(x);
   }
   // what may be shown now (the next mission's card waits for a while of freedom)
   ready() {
-    const o = this.g.opening;
-    return this.q.filter((x) => x.k !== 'teaser' || (this.sinceTown >= TEASER_S && !(o && o.step === 'town')));
+    const o = this.g.opening, E = this.early(), wait = E ? EARLY_TEASER_S : TEASER_S; if (E && this.sinceTown < wait) return [];
+    return this.q.filter((x) => (E && !EARLY[x.k] ? false : x.k !== 'teaser' || (this.sinceTown >= wait && !(o && o.step === 'town'))));
   }
   show(x) {
     const g = this.g; const teach = !this.knows(x.meter) && this.mayTeach(); this.log.push(x.k + (teach ? '!' : '')); if (this.log.length > 40) this.log.shift();
@@ -90,7 +95,7 @@ export class OneText {
     this.line(`${x.html}<span class="ot-why">${(W[g.hud.lang] || W.en)[x.meter]}</span>`, x.kind, LESSON_S, x.key);
   }
   // the "What next?" card comes when nothing is said and nothing waits to be said
-  clear() { return this.off || (!this.settling() && !this.busy() && !this.ready().length); }
+  clear() { return this.off || (!this.settling() && !this.busy() && !this.ready().length && !(this.early() && this.sinceTown < EARLY_TEASER_S + 1)); }
   // the "What next?" card names the next mission itself (medals_ui.js)
   told() { this.q = this.q.filter((x) => x.k !== 'teaser'); }
   reset() { this.q = []; this.gap = 0; }
