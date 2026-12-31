@@ -54,8 +54,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.take_post",
-            "en": "Take over the door of the new hall from the old doorkeeper.",
-            "hi": "बूढ़े द्वारपाल से नए सभा-भवन का द्वार सँभालो।"
+            "en": "Take over the door from the old doorkeeper.",
+            "hi": "बूढ़े द्वारपाल से द्वार का काम लो।"
           },
           "target": "npc_s_doorkeeper"
         },
@@ -144,8 +144,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.hold_push",
-            "en": "Men push to see the queen staked. Hold them (3).",
-            "hi": "रानी का दाँव देखने को धक्का। रोको (3)।"
+            "en": "Push the crowd back from the door (3).",
+            "hi": "भीड़ को द्वार से पीछे हटाओ (3)।"
           },
           "target": "obj_gawkers",
           "count": 3,
@@ -168,8 +168,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.let_usher",
-            "en": "The usher goes out to the women's quarters. Keep the door.",
-            "hi": "प्रातिकामी स्त्रियों के महल की ओर जाता है। द्वार संभाले रहो।"
+            "en": "Stay and keep the door.",
+            "hi": "रुको और द्वार सँभालो।"
           },
           "params": {
             "seconds": 12,
@@ -256,8 +256,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch10_the_doorkeeper.o.the_courier",
-            "en": "Kanaka wants the door shut. A young courier wants to get out.",
-            "hi": "कनक द्वार बंद चाहता है। एक युवा संदेशवाहक बाहर निकलना चाहता है।"
+            "en": "A messenger wants to go out. Choose.",
+            "hi": "एक दूत बाहर जाना चाहता है। चुनो।"
           },
           "target": "npc_x_young_courier",
           "params": {"conversation": "c_runner"}

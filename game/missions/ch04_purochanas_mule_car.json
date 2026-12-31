@@ -136,8 +136,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.load_jars",
-            "en": "Load the six jars. Walk: they break if you run!",
-            "hi": "छह बंद घड़े लादो। चलो, दौड़ोगे तो टूटेंगे!"
+            "en": "Load the jars (6). Walk, do not run!",
+            "hi": "घड़े लादो (6)। चलो, दौड़ो मत!"
           },
           "target": "obj_sealed_jars",
           "location": "loc_royal_storehouse",
@@ -176,8 +176,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_varanavata",
-            "en": "Drive the mule car to Varanavata. Go easy: the jars!",
-            "hi": "खच्चर-गाड़ी वारणावत ले चलो। सँभलकर: घड़े हैं!"
+            "en": "Drive the cart to Varanavata. Slowly!",
+            "hi": "गाड़ी वारणावत तक हाँको। धीरे!"
           },
           "location": "loc_varanavata",
           "radius_m": 30,
@@ -214,8 +214,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_site",
-            "en": "Bring the car to the new house outside the town.",
-            "hi": "गाड़ी को नगर के बाहर नए घर तक लाओ।"
+            "en": "Drive the cart to the new house.",
+            "hi": "गाड़ी नए घर तक हाँको।"
           },
           "location": "loc_lac_house_yard",
           "radius_m": 12,
