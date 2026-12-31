@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "pic_a",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "lamps,dogroad"
+   }
+  },
+  {
+   "name": "pic_b",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dharma,widows"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {}
+  },
+  {
+   "name": "endcards",
+   "file": "test_endcards.mjs",
+   "env": {}
+  },
+  {
+   "name": "again",
+   "file": "test_again.mjs",
+   "env": {}
+  }
+ ]
+}
