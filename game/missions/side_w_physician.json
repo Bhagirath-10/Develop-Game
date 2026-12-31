@@ -158,8 +158,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_physician.o.herbs",
-            "en": "Gather five bunches of the herbs he showed you, while the dew is still on them.",
-            "hi": "ओस रहते हुए वैद्य की बताई जड़ी-बूटियों के पाँच गुच्छे इकट्ठे करो।"
+            "en": "Gather five bunches of herbs (5).",
+            "hi": "जड़ी-बूटी के पाँच गुच्छे जुटाओ (5)।"
           },
           "target": "item_forest_herbs",
           "count": 5,
@@ -187,8 +187,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_w_physician.o.bear",
-            "en": "Optional: the last bunch, past the bear.",
-            "hi": "चाहो तो: भालू को छेड़े बिना आख़िरी गुच्छा ले लो।"
+            "en": "Optional: pick the last bunch. Mind the bear!",
+            "hi": "चाहो तो: आख़िरी गुच्छा लो। भालू से बचो!"
           },
           "location": "loc_forest_edge_bear",
           "radius_m": 8,
@@ -263,8 +263,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_physician.o.steps",
-            "en": "A man is hurt. Run to the river steps with the basket.",
-            "hi": "घाट पर एक आदमी घायल है। टोकरी लेकर वहाँ दौड़ो।"
+            "en": "Run to the hurt man at the river steps.",
+            "hi": "घाट पर घायल आदमी के पास दौड़ो।"
           },
           "location": "loc_hastina_steps",
           "radius_m": 10,
@@ -501,8 +501,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_physician.o.find",
-            "en": "Find the driver at the sura house by the arena.",
-            "hi": "रंगभूमि के पास वाले सुरा-घर में उस सारथी को खोजो।"
+            "en": "Find the driver at the drinking house.",
+            "hi": "मदिरालय में सारथी को ढूँढो।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 6,

@@ -1,0 +1,73 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "iron",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sons",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "two",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0/ch01_ekalavya:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "th_sons",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins"
+   }
+  },
+  {
+   "name": "th_school",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_school_of_arms"
+   }
+  },
+  {
+   "name": "bal_iron",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_iron_for_the_smith/ambush",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  }
+ ]
+}

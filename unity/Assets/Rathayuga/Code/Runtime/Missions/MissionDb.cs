@@ -142,10 +142,11 @@ namespace Rathayuga.Missions
                 if (type == "set_npc_task" || type == "perform") taskIds.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "id"), where));
                 if (type == "unlock_mission") missionRefs.Add(new KeyValuePair<string, string>(MissionParser.Str(ao, "mission"), where));
             }
+            void ActIf(JToken a, string where) { if (a is JObject ao && ao["if"] != null) { if (ao["if"] is JObject c) Cond(c, where + " if"); else Errors.Add(where + ": if is not a condition"); } }
             void Acts(JArray list, string where)
             {
                 if (list == null) return;
-                for (int i = 0; i < list.Count; i++) Act(list[i], where + "[" + i + "]");
+                for (int i = 0; i < list.Count; i++) { Act(list[i], where + "[" + i + "]"); ActIf(list[i], where + "[" + i + "]"); }
             }
 
             // Header.
@@ -169,6 +170,7 @@ namespace Rathayuga.Missions
                     objectiveIds.Add(o.Id);
                     objs.Validate(o, ow, Errors);
                     JourneyLeg.Validate(o, ow, Errors);
+                    ActIf(o.Raw, ow);
                     if (o.DoneWhen != null) Cond(o.DoneWhen, ow + " done_when");
                     CheckObjectiveConversation(m, o, ow);
                     string until = o.P("until_timer");

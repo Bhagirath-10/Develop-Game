@@ -1,0 +1,81 @@
+// The round map (docs/design/27-better-map.md, 9.4; src/ui/radar.js, radar_draw.js), without a browser: how far it looks, which signs it shows, the way
+// that ends behind him, how large it is and where, its three modes and their words, and what is drawn (a canvas that writes down each call): the river, the
+// streets, a block as one flat shape with its top 2 px up, the way 5 px wide, the two sheets of a picture.
+//   node preview/test_round_map.mjs
+import * as THREE from 'three';
+let failed = 0; const check = (n, ok, d) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 300)}`); };
+class Path { constructor() { this.r = []; this.p = 0; } rect(...a) { this.r.push(a); } moveTo() { this.p++; } lineTo() { this.p++; } arc() { this.p++; } closePath() {} }
+const canvas = () => {
+  const log = [], st = { m: [1, 0, 0, 1, 0, 0] }, cv = { width: 360, height: 360, style: {}, log };
+  const own = { canvas: cv, setTransform: (...a) => { st.m = a; }, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w }), putImageData: (im) => { cv.px = im; }, getImageData: () => { cv.flushed = log.length; return { data: [0, 0, 0, 0] }; }, measureText: () => ({ width: 50 }), createRadialGradient: () => ({ addColorStop() {} }) };
+  const x = new Proxy(own, { get: (o, k) => (k in o ? o[k] : k in st ? st[k] : (...a) => { log.push({ k, a, m: st.m, fill: st.fillStyle, stroke: st.strokeStyle, w: st.lineWidth }); }), set: (o, k, v) => { st[k] = v; return true; } });
+  cv.getContext = () => x; return cv;
+};
+globalThis.Path2D = Path; globalThis.document = { createElement: canvas, body: { dataset: {}, classList: { toggle() {}, contains: () => false } }, documentElement: { lang: 'en', style: { setProperty() {} } } }; globalThis.innerWidth = 800; globalThis.innerHeight = 360;
+const D = await import('./src/ui/radar_draw.js'), { Radar } = await import('./src/ui/radar.js'), { geometry } = await import('./src/ui/touch_layout.js'), { radarMode, applyCss, defaults } = await import('./src/ui/settings.js'), { HMW } = await import('./src/ui/hudmode_words.js');
+const C = D.COL;
+
+// ---- how far: 150 m on foot (also running), 230 m at a canter, 420 m at a gallop, a slow change
+{ const r = [D.reachFor(0, false), D.reachFor(6.6, false), D.reachFor(3.6, true), D.reachFor(7.2, true), D.reachFor(12.2, true), D.reachFor(11.1, true)].map(Math.round);
+  check('it looks 150 m far on foot, 230 m at a canter, 420 m at a gallop', r.join() === '150,150,150,230,420,420', r); }
+
+// ---- which signs
+{ const q = (id, kind, d, dot) => ({ id, d, dot, b: { kind } }), goal = q('obj:1', 'objective', 900), L = [q('a', 'shop', 90), q('b', 'temple', 40), q('c', 'side', 60), q('giver:x', 'giver', 700), q('giver:y', 'giver', 30), goal, q('e', 'enemy', 20), q('f', 'smith', 10)];
+  const p = D.choose(L, goal.b, 'giver:x');
+  check('of eight marks: the goal, the next story and the two nearest others; foes are dots', p.goal === goal && p.next.id === 'giver:x' && p.others.map((e) => e.id).join() === 'f,giver:y' && p.dots.length === 1, { others: p.others.map((e) => e.id) });
+  const w = D.choose([q('s', 'shop', 5), q('t', 'inn', 6), q('w', 'witness', 120)], null, null); check('a witness who runs comes before a shop', w.others[0].id === 'w' && w.others.length === 2);
+  const kinds = ['objective', 'giver', 'side', 'shop', 'smith', 'stable', 'gamble', 'temple', 'inn', 'npc', 'horse', 'elephant', 'view', 'post', 'waypoint'].map((kind) => D.pictureOf({ kind })); check('each kind of sign has a picture, no letter', !kinds.includes('dot') && new Set(kinds).size >= 12 && D.pictureOf({ kind: 'side', job: 'archery', letter: 'A' }) === 'bow', kinds); }
+
+// ---- the way: what he passed is gone
+{ const rt = [{ x: 0, y: 0 }, { x: 0, y: 0.02 }, { x: 0, y: 0.1 }, { x: 0.1, y: 0.1 }];
+  check('the way begins at him: a bend he has passed 5 m aside is no longer drawn', D.wayAhead(rt, { x: 0.005, y: 0.05 }) === 2 && D.wayAhead(rt, { x: 0, y: 0 }) === 1 && D.wayAhead(rt, { x: 0.004, y: 0.099 }) === 3); }
+
+// ---- its size and place: 104 px on a phone 360 px high; the buttons left of it where they were (686: 800 - 12 - 94 - 8)
+{ const G = (W, H, o = {}) => geometry({ W, H, sa: { t: 0, r: 0, b: 0, l: 0 }, ...o }), a = G(800, 360), air = 800 - a.RR - a.R - a.railR;
+  check('104 px on a screen of 800 x 360, the small buttons in their old places, 4 px of air left', a.R === 104 && a.railR === 686 && air === 4, { R: a.R, rail: a.railR, air });
+  const bad = []; for (const [W, H] of [[568, 320], [640, 360], [667, 375], [740, 360], [851, 393], [915, 412], [360, 740], [412, 915]]) for (const hud of [0.75, 1, 1.3, 1.5]) { const g = G(W, H, { hud }); if (W - g.RR - g.R - g.railR < 3.5 || g.RT + g.R > g.barsT || g.barsT + 54 > H - 180 * g.u - 8 && H < W && g.R > 72) bad.push([W, H, hud, g.R]); }
+  check('on every phone and HUD size: clear of the buttons left of it, of the bars and of the big buttons under it', !bad.length, bad); }
+
+// ---- the three modes
+{ const m = ['round', 'strip', 'fade'].map((radar_mode) => radarMode({ hud_mode: 'fade', radar_mode })), old = ['classic', 'compass', 'fade'].map((hud_mode) => radarMode({ hud_mode, radar_mode: '' }));
+  check('three modes; who never chose keeps what his HUD setting gave him', m.join() === 'round,strip,fade' && old.join() === 'round,strip,fade' && defaults().radar_mode === '', { m, old });
+  const keys = ['s_radar_mode', ...['round', 'strip', 'fade'].flatMap((k) => ['rm_' + k, 'rm_note_' + k])], hi = /[\u0900-\u097f]/; check('their words in English and Hindi', keys.every((k) => HMW.en[k] && !hi.test(HMW.en[k]) && hi.test(HMW.hi[k] || '')) && HMW.hi.rm_round === 'गोल नक्शा' && HMW.hi.rm_strip === 'दिशा पट्टी' && HMW.hi.rm_fade === 'अपने आप छिपे'); }
+
+// ---- the ground: a river across a square, a hill
+const n = 65, H = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) H[j * n + i] = Math.abs(i - 32) < 3 ? -2 : 4 + (i > 45 ? (55 - Math.abs(i - 55)) * 9 - 45 * 9 : 0);
+{ const w = D.below(H, n, 1000 / 64, 0.65), m2 = w.area.r.reduce((s, r) => s + r[2] * r[3], 0); check('the river is one shape with its bank line', m2 > 55000 && m2 < 100000 && w.edge.p > 200, { m2: Math.round(m2), bank: w.edge.p }); }
+
+// ---- a town wall stays, a fence of 20 m goes
+{ const m = new Uint8Array(400 * 400); for (let i = 50; i < 350; i++) if (i % 40) m[60 * 400 + i] = 2; for (let i = 100; i < 108; i++) m[200 * 400 + i] = 2; for (let i = 200; i < 206; i++) m[i] = 2; D.crumbs(m);
+  check('a town wall stays (also in pieces, and one that goes on in the next square), a fence is no mark', m[60 * 400 + 51] === 2 && m[60 * 400 + 349] === 2 && m[202] === 2 && m[200 * 400 + 103] === 0); }
+
+// ---- a round hill, 120 m high: light from the north-west, its other side dark; and two squares of other fineness agree along their edge
+{ const hill = (m, x0) => { const n = m + 1, st = 1000 / m, h = new Float32Array(n * n), N = new Float32Array(n * n * 3), f = (x, y) => 5 + 120 * Math.exp(-((x - 1000) ** 2 + (y - 500) ** 2) / 45000); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = x0 + i * st, y = j * st, dx = (f(x + st, y) - f(x - st, y)) / 2 / st, dy = (f(x, y + st) - f(x, y - st)) / 2 / st, l = Math.hypot(dx, 1, dy); h[k] = f(x, y); N[k * 3] = -dx / l; N[k * 3 + 1] = 1 / l; N[k * 3 + 2] = dy / l; }
+    const im = D.ground(h, n, st, (k, o) => { o.farm = o.sand = o.forest = o.snow = o.town = 0; }, N).px; return (x, y) => { const i = Math.round((x - x0) / st), j = Math.round(y / st), p = ((m - j) * n + i) * 4; return [...im.data.slice(p, p + 3)]; }; };
+  const W = hill(32, 0), E = hill(64, 1000), sum = (c) => c[0] + c[1] + c[2], nw = sum(W(875, 625)), se = sum(E(1125, 375)), gap = Math.max(...[...Array(33).keys()].map((j) => Math.abs(sum(W(1000, j * 31.25)) - sum(E(1000, j * 31.25)))));
+  check('a hill has the light on its north-west side and a dark south-east side; no step between two squares', nw - se > 90 && gap < 40, { nw, se, gap }); }
+
+// ---- a picture of it: a town of four blocks, the river, the way
+const tile = { tile: { id: 't', x: 8, y: 9 }, group: new THREE.Group(), place: { buildings: [[400, 400], [464, 400], [400, 464], [464, 464]].map(([x, y]) => ({ kind: 'town_block', box: [x, y, x + 55, y + 55] })), trees: [], fields: [] }, cleared: true };
+{ // (each block: eight houses round a yard)
+  const st = new THREE.Group(); st.name = 'static'; for (const { box: b } of tile.place.buildings) for (let i = 0; i < 9; i++) if (i !== 4) { const m = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 14).translate(b[0] + 9 + (i % 3) * 18.5, 2, -(b[1] + 9 + Math.floor(i / 3) * 18.5)), new THREE.MeshBasicMaterial()); m.material.name = 'mud'; st.add(m); }
+  tile.group.add(st);
+  const N = 101, g = new THREE.PlaneGeometry(1000, 1000, 100, 100).rotateX(-Math.PI / 2).translate(500, 0, -500), p = g.attributes.position; for (let i = 0; i < N * N; i++) p.setY(i, p.getX(i) > 550 && p.getX(i) < 600 ? -2 : 4); tile.ground = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); tile.group.add(tile.ground); }
+const world = { tiles: new Map([['t', tile]]), origin: { x: 8, y: 9 }, tileAt: (x, y) => (Math.floor(x) === 8 && Math.floor(y) === 9 ? tile : null), toWorldKm: (p) => ({ x: 8 + p.x / 1000, y: 9 - p.z / 1000 }) };
+const blips = new Map([['obj:1', { kind: 'objective', pos: { x: 8.46, y: 9.9 } }], ['giver:x', { kind: 'giver', pos: { x: 8.1, y: 9.46 } }], ['s1', { kind: 'side', pos: { x: 8.9, y: 9.46 } }], ['s2', { kind: 'side', pos: { x: 8.05, y: 9.1 } }], ['m', { kind: 'shop', pos: { x: 8.47, y: 9.48 } }], ['u', { kind: 'temple', pos: { x: 8.4602, y: 9.571 } }]]);
+const seesHim = { pos: { x: 8.48, y: 9.5 }, yaw: 0, meter: 0.4 }, game = { hud: { blips, t: (k) => k }, blipPos: (b) => b.pos, f0ToKm: (p) => p, sys: { foes: () => [{ pos: { x: 8.45, y: 9.5 }, obj: 1 }] }, stealthWatchers: () => new Map([[seesHim, []]]), campaign: { next: () => ({ id: 'x' }) }, runner: { busy: false } };
+const cv = canvas(), state = { pos: new THREE.Vector3(459.5, 4, -459.5), yaw: Math.PI }, cam = new THREE.PerspectiveCamera(), r = new Radar({ cv, world, state, camera: cam, manifest: { pois: [] }, game: () => game, waypoint: () => null, phone: true });
+r.painter.pump = () => false; r.pump = () => { r.target = r.targetKm(); r.route = [{ x: 8.4595, y: 9.4595 }, { x: 8.4595, y: 9.6 }, { x: 8.46, y: 9.9 }]; r.routeOk = true; };
+for (let i = 0; i < 400 && !(r.pieces.sheet && r.pieces.sheet.rev === r.pieces.rev && !r.pieces.job && !(r.pieces.todo || []).length); i++) { r.pieces.lookT = -1e9; r.draw(1000 + i * 100); }
+{ const u = 360 / 104, sq = r.pieces.map.get('8,9'), S = r.pieces.sheet;
+  check('the four blocks are four flat shapes, their yards closed, the streets between them open', sq && sq.blockN === 4 && Math.abs(sq.block.r.reduce((s, q) => s + q[2] * q[3], 0) - 4 * 55 * 55) < 1200, sq && { n: sq.blockN, m2: sq.block.r.reduce((s, q) => s + q[2] * q[3], 0) });
+  const G = S.pic[0].canvas.log, T = S.pic[1].canvas.log, by = (L, col) => L.filter((q) => q.k === 'fill' && q.fill === col).length;
+  check('their colours: water #2f6f8f with the bank #173f55, streets #f2e4c0, blocks #b98a63, tops #d4a67c', C.water === '#2f6f8f' && C.bank === '#173f55' && C.street === '#f2e4c0' && C.side === '#b98a63' && C.top === '#d4a67c' && by(G, C.water) && by(G, C.street) && by(G, C.side) && by(T, C.top) && G.some((q) => q.k === 'stroke' && q.stroke === C.bank));
+  check('the sheets are painted step by step, none left for the picture that uses them', S.pic.every((x) => x.canvas.flushed === x.canvas.log.length), S.pic.map((x) => x.canvas.log.length - x.canvas.flushed));
+  cv.log.length = 0; const made = r.pieces.stats.sheets; r.draw(90000); const im = cv.log.filter((q) => q.k === 'drawImage'), way = cv.log.filter((q) => q.k === 'stroke' && q.stroke === '#ffbf2e');
+  check('a picture lays down two sheets and paints nothing else of the land, the tops 2 px higher', im.length === 2 && Math.abs(im[0].m[5] - im[1].m[5] - 2 * u) < 1e-6 && r.pieces.stats.sheets === made && !cv.log.some((q) => q.k === 'fill' && [C.side, C.top, C.street, C.water].includes(q.fill)), { images: im.length, up: im[1] && +((im[0].m[5] - im[1].m[5]) / u).toFixed(2) });
+  check('the way is 5 px of gold #ffbf2e with a dark edge', way.length === 1 && Math.abs(way[0].w - 5 * u) < 0.01 && cv.log.some((q) => q.k === 'stroke' && q.stroke === C.ink && Math.abs(q.w - 7.4 * u) < 0.01), way.map((q) => +(q.w / u).toFixed(2)));
+  const s = r.testApi().state();
+  check('on the rim only the goal, with its metres, and the next story; the far work only on the map screen; no half sign under the goal', s.signs.edge === 2 && s.signs.goal === 'objective' && s.signs.text === '441\u00a0m' && s.signs.next === 'giver:x' && s.signs.others === 1, s.signs);
+  check('one on guard who sees him has a red cone, a foe has a dot', s.cones === 1 && s.foes === 1 && cv.log.some((q) => q.k === 'fill' && q.fill === 'rgba(224,40,24,0.55)')); }
+console.log(failed ? `FAILED ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);
