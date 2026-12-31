@@ -456,6 +456,11 @@ function grind(i) {             // a quern: stone turning on stone
   for (let k = 0; k < a.length; k++) { const t = k / sr; a[k] = (a[k] * 3 + g[k]) * (0.55 + 0.45 * Math.sin(TAU * 1.1 * t)) * smooth(Math.min(1, t * 3, (2.6 - t) * 3)); }
   return tail(norm(a, 0.6), 60);
 }
+function anvil(i) {            // a smith at his anvil: a blow, two light ones, and again
+  const r = rng(811 + i), a = new Float32Array(N(2.6)), f = between(r, 1500, 1900); let t = 0.03;
+  for (let c = 0; c < 6; c++) { const hard = c % 3 === 0; strike(a, t, f * between(r, 0.985, 1.015), [[1, 1, 0.16], [1.48, 0.55, 0.1], [2.31, 0.35, 0.06], [0.24, 0.5, 0.03]], hard ? 1 : 0.4, r, 0.35); t += hard ? 0.44 : 0.3; }
+  return tail(norm(a, 0.8));
+}
 function pestle(i) {            // grain pounded in a wooden mortar
   const r = rng(631 + i), a = new Float32Array(N(2.4));
   for (let c = 0; c < 4; c++) {
@@ -652,7 +657,7 @@ export const RECIPES = {
   moo_cow: { n: 3, make: mono((i) => moo(i, 'cow')) }, moo_calf: { n: 2, make: mono((i) => moo(i, 'calf')) }, moo_bullock: { n: 2, make: mono((i) => moo(i, 'bullock')) },
   bleat: { n: 3, make: mono(bleat) }, bark: { n: 3, make: mono(bark) }, cluck: { n: 4, make: mono(cluck) }, rooster: { n: 1, make: mono(rooster) },
   snort: { n: 2, make: mono(snort) }, cattle_bell: { n: 4, make: mono(cattleBell) },
-  fire: { n: 1, make: () => [fireLoop()], big: true }, well: { n: 2, make: mono(wellSound) }, grind: { n: 2, make: mono(grind) }, pestle: { n: 2, make: mono(pestle) },
+  fire: { n: 1, make: () => [fireLoop()], big: true }, well: { n: 2, make: mono(wellSound) }, grind: { n: 2, make: mono(grind) }, pestle: { n: 2, make: mono(pestle) }, anvil: { n: 2, make: mono(anvil) },
   winnow: { n: 2, make: mono(winnow) }, cart: { n: 2, make: mono(cart) },
   bed_wind: { n: 1, make: windLoop, big: true, rate: 16000 }, bed_leaves: { n: 1, make: leavesLoop, big: true }, bed_river: { n: 1, make: riverLoop, big: true, rate: 16000 },
   bed_town: { n: 1, make: () => murmurLoop(), big: true, rate: 16000 }, bed_crickets: { n: 1, make: () => insectLoop('crickets'), big: true }, bed_cicadas: { n: 1, make: () => insectLoop('cicadas'), big: true },
