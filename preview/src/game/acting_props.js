@@ -71,20 +71,21 @@ const MAKE = {
   bowl: () => mergeGeometries([part(new THREE.SphereGeometry(0.09, 8, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x7a5a3a, M(0, 0.09, 0))], false),
 };
 const WEAPON_IDS = new Set(['sword', 'spear', 'mace', 'shield']);
+let wMat = null;          // (the weapons' own: it has their picture)
 const geos = new Map();
 function geoOf(id) {
   if (geos.has(id)) return geos.get(id);
   let g = null;
-  if (WEAPON_IDS.has(id)) { const m = makeWeaponMesh(id); g = m ? m.geometry : null; }
+  if (WEAPON_IDS.has(id)) { const m = makeWeaponMesh(id); if (m) { g = m.geometry; wMat = m.material; } }
   else if (MAKE[id]) g = MAKE[id]();
   geos.set(id, g); return g;
 }
 export function makeProp(id) {
   const g = geoOf(id); if (!g) return null;
-  const m = new THREE.Mesh(g, mat()); m.name = 'prop_' + id; m.castShadow = !RQ.phone; m.frustumCulled = false;
+  const m = new THREE.Mesh(g, WEAPON_IDS.has(id) ? wMat : mat()); m.name = 'prop_' + id; m.castShadow = !RQ.phone; m.frustumCulled = false;
   if (id === 'torch' || id === 'hearth') {           // a flame, in a holder that others make flicker (acting.js, townsfolk.js, sabha_people.js)
     const f = new THREE.Group(); f.add(makeFlame(id === 'torch' ? 0.26 : 0.42));
-    f.position.y = id === 'torch' ? 0.55 : 0.03; m.add(f); m.userData.flame = burns(f, id);
+    f.position.y = id === 'torch' ? 0.55 : 0.03; m.add(f); m.userData.flame = burns(f, id, id === 'hearth' ? 0.28 : 0);
   }
   return m;
 }

@@ -21,6 +21,15 @@ export const HIDING = new Set(['brahmin_disguise', 'brahmin_disguise_big', 'brah
   'exile_deerskin', 'queen_exile', 'snataka_bhima', 'snataka_arjuna', 'snataka_krishna']);
 export const ARMED = new Set(['ch12_the_cattle_raid']);
 export const inHiding = (n, mission) => /^npc_(yudhishthira|bhima|arjuna|nakula|sahadeva|draupadi|kunti|krishna)$/.test(n.npcId || '') && HIDING.has(n.model) && !ARMED.has(mission);
+// Karna before he is a king: he comes to the day of arms as a driver's son, in the gold he was born with (his armour and his earrings), and
+// Duryodhana makes him king of Anga in the middle of it.  Till the priest has spoken he has no crown and no gold on his arms; from
+// there on, and in every later chapter, he has both.  ctx as for disguised(); the missions before the crowning stand here by name
+const KING_AT = ['ch02_karnas_challenge', 'consecration', 'c_consecration', 1];          // (the line after the priest's "be king of Anga")
+export const BEFORE_KING = new Set(['ch02_sons_of_the_reins', 'ch02_crowd_guard']);
+export function crownless(id, ctx) {
+  if (id !== 'npc_karna' || !ctx || !ctx.mission) return false; if (BEFORE_KING.has(ctx.mission)) return true; const [m, stage, talk, line] = KING_AT;
+  if (ctx.mission !== m) return false; const now = ctx.stages.indexOf(ctx.stage), at = ctx.stages.indexOf(stage); return now < at || (now === at && !(ctx.talk === talk && ctx.line >= line));
+}
 const told = new Set();          // `mission stage` whose telling line has been said
 const ruleOf = (m) => HIDDEN[m] || (/^ch12_/.test(m || '') ? { who: COURT } : null);
 // the name he hides behind in this mission, told already or not (the storyteller's words may use either), or null
@@ -36,8 +45,12 @@ export function disguised(id, ctx) {
   if (ctx.talk === talk && ctx.line >= line) told.add(key); else if (ctx.talk === talk) told.delete(key);
   return told.has(key) ? null : name;
 }
-export function hideNames(g) {
+// where the story stands, for the two rules above
+export const storyAt = (g) => { const c = g.runner && g.runner.ctx, d = c && c.def; if (!d || !d.stages) return null; const t = g.runner.dialogue, cur = t && t.cur; return { mission: d.id, stage: c.stageId || d.start_stage, stages: d.stages.map((s) => s.id), talk: cur ? cur.conv.id : null, line: cur ? t.line : 0 }; };
+export function hideNames(g, kingly) {
   const plain = g.hud.name.bind(g.hud);
+  // (the crown is put on him in the scene, before everybody's eyes)
+  if (kingly) g.bus.on('DialogueLine', (e) => { if (e.conversation === KING_AT[2]) for (const n of g.npcs.values()) if (n.npcId === 'npc_karna' && n.rig) kingly(n.rig, !crownless(n.npcId, storyAt(g))); });
   g.hud.name = (id) => {
     const c = g.runner && g.runner.ctx, m = c && c.def ? c.def.id : null; if (!m || !(HIDDEN[m] || m.startsWith('ch12_'))) return plain(id);          // (asked for every person, every frame)
     const t = g.runner.dialogue, cur = t && t.cur;
