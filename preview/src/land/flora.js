@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { hash2 } from './noise.js';
 import { gridHeight } from './build.js';
 import { WATER_Y } from './spec.js';
+import { onSite } from './sites.js';
 import { TRUNK_MAT, LEAF_COLOURS } from '../world.js';
 import { landTree, treeBatch, farSheet, LAND_KINDS, WIDE, FAR_CELLS, FAR_SIZE } from '../render/crowns.js';
 import { cutout } from '../render/quality.js';
@@ -162,7 +163,7 @@ export class LandFlora {
       const c = T.chunks.get(Math.floor(x / 1000) + ',' + Math.floor(y / 1000)); if (!c || !c.data || !c.data.aux) continue;
       const D = c.data, N = D.segs + 1, st = D.size / D.segs, i = Math.min(D.segs, Math.round((x / 1000 - D.x0) / st)), j = Math.min(D.segs, Math.round((y / 1000 - D.y0) / st)), k = (j * N + i) * 4;
       const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
-      const r = hash2(gx, gy, 83);
+      const r = hash2(gx, gy, 83); if (onSite(this.fn, x / 1000, y / 1000, 2)) continue;          // (a roadside scene: sites.js)
       // (now and then a fallen trunk instead, 3 to 8 m long, lying where it fell)
       if (r > 0.97 && logs < this.logMax && this.fn.clearDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
         const h0 = gridHeight(D, x / 1000, y / 1000); if (h0 < WATER_Y + 0.4) continue;
