@@ -181,10 +181,14 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
     const sc = 0.8 + hash2(ix, iy, 95) * 0.6 + (kind === 1 && o.forest < 0.2 ? 0.5 : 0);
     out.push((x - x0) * 1000, o.h, -(y - y0) * 1000, sc, hash2(ix, iy, 96) * 6.283, kind);
   }
+  // no tree in a well, a cart or a stall by the road (the shade trees have their own place beside those)
+  const by = (fn.s.roadside || []).filter((t) => t.x > x0 - 0.01 && t.y > y0 - 0.01 && t.x < x0 + 1.01 && t.y < y0 + 1.01).map((t) => [(t.x - x0) * 1000, -(t.y - y0) * 1000]);
+  if (by.length) for (let i = out.length - 6; i >= 0; i -= 6) if (by.some((b) => Math.hypot(b[0] - out[i], b[1] - out[i + 2]) < 3)) out.splice(i, 6);
   // the shade trees by the roads (spec.js roadside): big old neems and figs
   for (const t of fn.s.roadTrees || []) {
     const [x, y, kind, at] = t; if (x < x0 || y < y0 || x >= x0 + 1 || y >= y0 + 1) continue;
-    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02 || fn.clearDist(tx, ty) < CLEAR_KM) continue;
+    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02 || o.town > 0.45 || o.street > 0.3 ||          // (in a town: towns.js leaves the things of the road out there too)
+      fn.clearDist(tx, ty) < CLEAR_KM) continue;
     out.unshift((tx - x0) * 1000, o.h, -(ty - y0) * 1000, 1.3 + hash2(Math.round(tx * 1e4), Math.round(ty * 1e4), 97) * 0.4, hash2(Math.round(tx * 1e4), 1, 98) * 6.283, kind);
   }
   // over the cap: every k-th kept, over the whole square (not its southern part only)

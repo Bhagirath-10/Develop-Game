@@ -116,6 +116,8 @@ export const PLACES = {
   saddle: () => [0, 1.0, 0.5, 0, 0, 0],
   car: () => [0.36, 0.06, 0.3, 0, 0.9, 0],
 };
+// on his back it lies outside what hangs there (weapons.js): the shield with its boss, or the bow over the quiver (a sack stood half in the shield)
+export const underIt = (w) => { const s = w && w.attached && w.attached.shield; return s && w.frames && s.bone === w.frames.back ? -0.33 : -0.235; };
 // both arms before him, the elbows at his sides (bearing.js ARMS reaches further: a man is heavier)
 export const HOLD = { armR: [0.2, -0.95, 0.22, -0.06, 0.06, 1, 1], armL: [-0.2, -0.95, 0.22, 0.06, 0.06, 1, 1], spine: [0, -0.04, 0] };
 const LIES_S = 90, LIES_M = 70;          // a thing brought to a place lies there so long, and while he is so near
@@ -159,7 +161,8 @@ export class InArms {
     if (!w) { if (this.kind) this.drop(); return; }
     if (this.kind !== w.kind) { this.drop(); this.kind = w.kind; this.mesh = thingMesh(w.kind); } this.of = w;
     const at = this.where(dt); if (this.mesh.parent !== obj) obj.add(this.mesh);          // (another hero took his place: heroes.js)
-    if (at !== this.at) { this.at = at; const [x, y, z, a, b, c] = PLACES[at](w.kind); this.mesh.position.set(x, y, z); this.mesh.rotation.set(a, b, c); }
+    const under = at === 'back' ? underIt(g.c.heroControls && g.c.heroControls.weapons) : 0;
+    if (at !== this.at || under !== this.under) { this.at = at; this.under = under; const [x, y, z, a, b, c] = PLACES[at](w.kind), B = this.mesh.geometry; if (under && !B.boundingBox) B.computeBoundingBox(); this.mesh.position.set(x, y, under ? Math.min(z, under - B.boundingBox.max.z) : z); this.mesh.rotation.set(a, b, c); }
   }
   // his arms, for hero.js poseHero: before him under the thing (the jars of loads.js too)
   pose() { return (this.mesh && this.at === 'arms') || (this.sys.loads.on && !this.g.cine) ? HOLD : null; }
