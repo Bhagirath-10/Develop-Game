@@ -1,0 +1,30 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "faces",
+   "file": "test_face_steps.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "people",
+   "file": "test_scene_faces.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  }
+ ]
+}

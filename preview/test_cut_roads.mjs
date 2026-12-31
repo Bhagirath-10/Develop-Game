@@ -26,7 +26,7 @@ const WHOLE = {
   'ch13_deed_envoys_road/vrikasthala_bhanu/fire': 'the hero changes: Bhanu begins in the village',
   'side_job_suta_driver/to_river/drive': 'the drive is the work: smooth, against the hour of the court, and the minister speaks', 'side_job_suta_driver/drive_back/back': 'the drive is the work, as on the way out',
   'side_courier_palace/travel_forest/reach_steps_travel_forest': 'two robbers at the stream on the way',
-  'ch02_sons_of_the_reins/to_river/drive_river': 'his first drive alone, through the town', 'ch02_karnas_challenge/fetch_rites/drive_store': 'against the clock of the rite', 'ch02_karnas_challenge/bring_rites/bring_things': 'against the clock of the rite',
+  'ch02_karnas_challenge/fetch_rites/drive_store': 'against the clock of the rite', 'ch02_karnas_challenge/bring_rites/bring_things': 'against the clock of the rite',
   'ch04_the_buyers_of_lac/the_wall/reach_wall': 'the trail he followed ends at this wall',
 };
 
