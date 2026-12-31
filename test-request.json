@@ -1,0 +1,25 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kkiln/12.68/3.258/320/morning,kkiln2/12.68/3.258/320/evening,kkilnn/12.68/3.258/320/night,ksq2/13.0/2.985/0/morning"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "folk1",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  }
+ ]
+}

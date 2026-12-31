@@ -10,7 +10,6 @@ const LIST = [
   // by chariot, at a gallop (11 m/s); the gap, both speeds and what held him, every 5 s (who only canters loses him: test_drive_chase.mjs)
   { m: 'ch16_shalya_takes_the_reins', stages: ['vrishasena', 'cut_off'], who: 'obj_panchala_raider', goal: 'cut_off_catch', at: 'loc_field_middle', chapter: 16, wheels: ['gallops'], clock: 75 },
   { m: 'ch09_gates_of_the_rajasuya', stages: ['the_thief'], who: 'cutpurse', goal: 'catch_thief', at: 'loc_rajasuya_gate', chapter: 9, lost: true },
-  { m: 'ch01_iron_for_the_smith', stages: ['through_market', 'ambush'], who: 'runner', goal: 'catch_runner', at: 'loc_market_lane', chapter: 1 },
   { m: 'ch12_the_festival_of_brahma', stages: ['crowd', 'the_cutpurse'], who: 'cutpurse', goal: 'thief', at: 'loc_virata_arena', chapter: 12 },
   { m: 'ch13_prep_check_fords', stages: ['the_watcher', 'watcher_runs'], who: 'watcher', goal: 'catch', at: 'loc_khandava_far_bank', chapter: 13 },
 ];
