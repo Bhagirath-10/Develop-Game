@@ -1,0 +1,272 @@
+{
+ "parts": [
+  "town"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: the stalls of the land have sellers",
+   "ok": true,
+   "detail": [
+    {
+     "x": 7289.7,
+     "y": 9497,
+     "d": 55.9,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.508030527114897,
+      4.508030527114897,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9523.3,
+     "d": 30.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.376000652313223,
+      4.376000652313223,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 1
+    },
+    {
+     "x": 7289.6,
+     "y": 9488.8,
+     "d": 64.1,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.533440041065262,
+      4.533440041065262,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.8,
+     "y": 9530,
+     "d": 24.2,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.335938052177426,
+      4.335938052177426,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9535.5,
+     "d": 19.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.305317124366752,
+      4.305317124366752,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9546.9,
+     "d": 11.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.248866098403937,
+      4.248866098403937,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9558,
+     "d": 12,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.207847144603704,
+      4.207847144603704,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9607.8,
+     "d": 56.7,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.2658757219314225,
+      4.2658757219314225,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 2
+    },
+    {
+     "x": 7289.6,
+     "y": 9542.6,
+     "d": 14,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.268405023098012,
+      4.268405023098012,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9574.3,
+     "d": 24.6,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.183871311187772,
+      4.183871311187772,
+      null
+     ],
+     "goods": [
+      [
+       "matpots",
+       4.18,
+       2
+      ]
+     ],
+     "seller": true,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9579.5,
+     "d": 29.4,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.182807262897484,
+      4.182807262897484,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.8,
+     "y": 9585.2,
+     "d": 34.8,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.190201013088199,
+      4.190201013088199,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 2
+    }
+   ]
+  },
+  {
+   "name": "town: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {}
+}
