@@ -1,0 +1,30 @@
+[
+ {
+  "name": "ch04_ashes_of_varanavata: passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: reaches its new stages the_count",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: ch04.led_spy_to_vidura set when road_home starts",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: with ch04.led_spy_to_vidura the mission goes to stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "ch04_ashes_of_varanavata: passes after stop_the_rider",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]

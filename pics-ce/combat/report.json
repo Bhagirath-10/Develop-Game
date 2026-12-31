@@ -1,0 +1,50 @@
+{
+ "started": "2026-12-31T12:09:11.592Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch04_deed_the_tunnel/captain_back, easy: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "captain_back",
+      "diff": "easy",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       94,
+       94,
+       97
+      ],
+      "median": 94
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch04_deed_the_tunnel/captain_back": {
+     "mission": "ch04_deed_the_tunnel",
+     "stage": "captain_back",
+     "diff": "easy",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      94,
+      94,
+      97
+     ],
+     "median": 94
+    }
+   }
+  }
+ },
+ "passed": true
+}
