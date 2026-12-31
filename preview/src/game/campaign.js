@@ -15,10 +15,14 @@
 //   - Dharma and standing: every change is shown at once (HUD wheel, a short toast with the reason), every answer the
 //     player gives is kept for the "Your path" page, and the great choices are staged (game.js, hud.js);
 //   - the four endings of chapter 18 (doc 02 B7): the outcome of the last mission sets flag `ending`; the ending
-//     sequence (ui story.js) plays it, and the ending is remembered on this device ("Endings found").
+//     sequence (ui story.js) plays it, and the ending is remembered on this device ("Endings found");
+//   - the threads (threads.js: what every answer and deed of the whole game weighs) and the doors to the ten further
+//     endings (doors.js; each has its switch in game/world/endings.json, and with all of them off nothing here changes).
 // The facts it needs for missions not loaded yet (availability, place, trigger) come from ui_data.json (make_data.mjs);
 // a mission file is fetched when its blip is to be shown.  Nothing here changes a mission rule.
 import { MissionCtx, TriggerManager, evalCond, inHours, flatM } from './mission.js';
+import { Threads } from './threads.js';
+import { Doors } from './doors.js';
 import { scopeKey } from '../ui/profiles.js';     // endings found and chapters reached belong to the player profile
 
 const ENDINGS_KEY = 'rathayuga.endings.v1';
@@ -32,7 +36,16 @@ export const BANDS = [
   { id: 'upright', from: 21, to: 60 }, { id: 'righteous', from: 61, to: 100 },
 ];
 export const bandOf = (d) => BANDS.find((b) => d <= b.to) || BANDS[BANDS.length - 1];
-export const ENDING_IDS = ['dharma', 'kuru', 'soldier', 'shadow'];
+// every ending the game can know: the four of the first game (their order is their number), then the ten of docs/design/28-endings.md
+export const FIRST_ENDINGS = ['dharma', 'kuru', 'soldier', 'shadow'];
+export const ENDING_IDS = [...FIRST_ENDINGS, 'widows', 'ferry', 'dogroad', 'lamps', 'song', 'golden', 'race', 'keys', 'names', 'seller'];
+// the endings the pages count and show: the first four and every further one that is switched on (data: ui_data.json, ui.js gives it once)
+let shownIds = FIRST_ENDINGS;
+export const endingsShown = () => shownIds;
+export function knowEndings(data) { const on = new Set(((data && data.doors && data.doors.doors) || []).filter((d) => d.on === true).map((d) => d.id)); shownIds = ENDING_IDS.filter((x, i) => i < FIRST_ENDINGS.length || on.has(x)); }
+// Dharma lies between these two, so the wheel can always move again
+export const DHARMA_MAX = 100;
+const held = (d) => Math.max(-DHARMA_MAX, Math.min(DHARMA_MAX, d));
 
 export function foundEndings() { try { const v = JSON.parse(localStorage.getItem(scopeKey(ENDINGS_KEY)) || '[]'); return Array.isArray(v) ? v.filter((x) => ENDING_IDS.includes(x)) : []; } catch { return []; } }
 export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) { f.push(id); try { localStorage.setItem(scopeKey(ENDINGS_KEY), JSON.stringify(f)); } catch { /* no storage */ } } return f; }
@@ -55,7 +68,7 @@ export class CampaignTriggers extends TriggerManager {
   constructor(hub, runner, missions, campaign) { super(hub, runner, missions); this.campaign = campaign; }
   isAvailable(def) { return this.campaign.isShown(def.id); }
   tick(dt) {
-    if (this.runner.busy) { this.hideAll(); this.offered = null; return; }
+    if (this.runner.busy || this.campaign.betweenActs) { this.hideAll(); this.offered = null; return; }
     this.acc += dt; if (this.acc < 0.5 && !this.offered) return; this.acc = 0;
     const cam = this.campaign;
     // several missions on one spot (ch07's preps and their deed at the village, the camps, Vidura's house): the one
@@ -93,6 +106,7 @@ export class CampaignTriggers extends TriggerManager {
   }
   accept(id) {
     const def = this.missions[id] || this.runner.missions[id]; if (!def || this.runner.busy) return false;
+    if (this.campaign.g.acts && this.campaign.g.acts.take(def)) return true;          // (an act he left at its title goes on where it began: acts_chain.js)
     const h = def.availability?.hours;
     if (h && !inHours(this.hub.clock.hour, h.from, h.to)) { this.hub.clock.setHour(h.from + 0.25); this.campaign.timePassed(); }
     this.campaign.onAccept(def);
@@ -109,23 +123,29 @@ export class Campaign {
     this.defs = new Map(); this.loading = new Map();
     this.shown = new Set(); this.teased = new Set();
     this.eventsOn = true; this.listeners = new Map();
+    this.threads = new Threads(this, data);
+    this.doors = new Doors(this, data, { found: addEnding });
     this.reset();
   }
   // ---------------------------------------------------------------- state (kept in the saves: toJson / fromJson)
   reset() {
     this.st = { choices: [], outcomes: [], chapter: 1, events: {}, ignored: 0, helped: 0 };
+    this.threads.reset();
     this.freeT = 0; this.checkT = 0; this.live = null; this.lastEventT = -1e9; this.recentDone = new Map();
     this.shown.clear(); this.teased.clear(); this.endingPending = null; this.lastReason = null;
     this.shownDharma = this.g.progress ? this.g.progress.dharma : 0; this.shownStanding = { ...(this.g.progress?.standing || {}) };
-    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null;
+    this.clockBucket = null; this.travelling = false; this.acc = 1; this.prefer = null; if (this.g.acts) this.g.acts.reset();
   }
-  toJson() { return JSON.parse(JSON.stringify({ ...this.st })); }
+  toJson() { return { ...JSON.parse(JSON.stringify(this.st)), big: this.g.acts ? this.g.acts.toJson() : null }; }          // (big: the big mission he is in: acts_chain.js)
+  get betweenActs() { return !!this.g.acts && this.g.acts.busy(); }
   fromJson(j) {
     this.reset();
     if (j && typeof j === 'object') Object.assign(this.st, { choices: j.choices || [], outcomes: j.outcomes || [], chapter: j.chapter || 1, events: j.events || {}, ignored: j.ignored || 0, helped: j.helped || 0 });
+    this.threads.fromJson(j);          // (a save from before the threads: reckoned once)
+    this.g.progress.dharma = held(this.g.progress.dharma);
     this.shownDharma = this.g.progress.dharma; this.shownStanding = { ...this.g.progress.standing };
     this.g.progress.chapter = this.chapterNow();
-    this.st.chapter = Math.max(this.st.chapter, this.g.progress.chapter);
+    this.st.chapter = Math.max(this.st.chapter, this.g.progress.chapter); if (this.g.acts) this.g.acts.fromJson(j && j.big);
     this.prefetch();
   }
   on(type, fn) { if (!this.listeners.has(type)) this.listeners.set(type, new Set()); this.listeners.get(type).add(fn); }
@@ -225,7 +245,8 @@ export class Campaign {
     const ch = this.chapterNow();
     if (ch !== g.progress.chapter) g.progress.chapter = ch;
     if (ch > this.st.chapter && !this.complete()) { this.st.chapter = ch; noteReached(ch); this.prefetch(); this.emit('ChapterStarted', { chapter: ch }); }
-    if (r.busy) return;
+    if (r.busy || this.betweenActs) return;
+    this.doors.tick();
     // what the map shows now
     const chain = this.openChain(); const side = this.openSide();
     this.show([...chain.map((m) => m.id), ...side.map((m) => m.id)]);
@@ -241,6 +262,7 @@ export class Campaign {
   // a mission ended (game.js MissionEnded)
   onEnded(e) {
     const m = this.meta(e.missionId);
+    this.threads.ended(e, m);
     if (m && m.kind === 'random_event') {
       if (this.live && this.live.id === e.missionId) this.live = null;
       this.lastEventT = this.freeT;
@@ -267,7 +289,7 @@ export class Campaign {
   // A choice's change is shown with the choice (game.js calls choiceMade); anything else (a stage's action, the rewards
   // of a pass) with the mission's name.
   watchNumbers() {
-    const p = this.g.progress;
+    const p = this.g.progress; if (p.dharma !== held(p.dharma)) p.dharma = held(p.dharma);          // (another hero of an old save)
     if (p.dharma !== this.shownDharma) {
       const d = p.dharma - this.shownDharma; const was = this.shownDharma; this.shownDharma = p.dharma;
       this.emit('Dharma', { delta: d, from: was, to: p.dharma, reason: this.lastReason || this.reasonNow() });
@@ -288,7 +310,7 @@ export class Campaign {
     const standing = {}; for (const k of new Set([...Object.keys(p.standing), ...Object.keys(before.standing)])) { const d = (p.standing[k] || 0) - (before.standing[k] || 0); if (d) standing[k] = d; }
     const side = (choice.effects || []).find((e) => e.do === 'set_flag' && e.flag === 'dharma.side');
     const night = (choice.effects || []).find((e) => e.do === 'set_flag' && e.flag === 'ch17.night_choice');
-    const weighty = big || dharma !== 0 || Object.keys(standing).length > 0 || !!side || !!night;
+    const weighty = big || dharma !== 0 || Object.keys(standing).length > 0 || !!side || !!night || (choice.effects || []).some((e) => e.do === 'add_dharma' && e.amount);          // (the last: at 100 he gets no more, and still he said it)
     if (weighty) {
       this.st.choices.push({ mission: def.id, chapter: def.chapter ?? null, title: pick(def.title), conv: conv.id, choice: choice.id, text: pick(choice.text),
         dharma, standing, big: !!big, side: side ? side.value : null, night: night ? night.value : null });

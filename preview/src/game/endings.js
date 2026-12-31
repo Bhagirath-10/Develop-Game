@@ -8,6 +8,8 @@
 //   bonds(g)            { pandava: { v, need, tier }, kuru: {...} }  (tier: close at the rule's number, warm at half)
 //   variant(g, id)      { id, walk, bond, bird, song, key }
 //   variantCards(g, id, cards)  the ending's cards with the variants put in (story.js endingCards)
+// The ten later endings (docs/design/28-endings.md part 4) have fewer cards: their own, the old friend beside him as that friend's ending
+// left him (`beside`), what it cost, and the last words of game/world/endings.json; the last words stand over the ending's own picture.
 //   becauseExtra(g, id) "Because you…" lines for the last walk and the bonds (echoes.js because)
 import { bandOf } from './campaign.js';
 import { ENDW } from './endings_words.js';
@@ -45,15 +47,27 @@ export function variant(g, id) {
 
 // cards: the ending's own cards (strings.js ENDINGS, Kshema's card already picked); the bond card takes the place of the
 // sons of Pandu's card (or comes after the third), then what it cost, then the last morning
+const MORNINGS = new Set(['dharma', 'kuru', 'soldier', 'shadow']);          // the first four, whose last card is "The last morning"
+const doorsOf = (g) => (g.campaign && g.campaign.data && g.campaign.data.doors) || { heroes: {}, doors: [] };
+export const lastWords = (g, id) => (doorsOf(g).doors.find((d) => d.id === id) || {}).words || null;
+const costCard = (id) => ({ who: both('cost', (x) => x.who), ...both(id, (x) => x.cost), variant: 'cost:' + id });
+// Bhanu and Vasanti in an ending of the Sainik, once their own ends are told
+function besideCard(g, id) {
+  const H = doorsOf(g).heroes; if (id === 'lamps' || id === 'shadow' || !H.p_bhanu || (doorsOf(g).doors.find((d) => d.id === id) || {}).hero !== 'p_sainik') return null;
+  const ends = [['bhanu', g.flags.get(H.p_bhanu.flag)], ['vasanti', g.flags.get(H.p_vasanti.flag)]].filter(([, e]) => ENDW.en.beside[e]); if (!ends.length) return null;
+  const say = (L) => ends.map(([, e]) => ENDW[L].beside[e]).join(' '); return { who: both(ends.length > 1 ? 'friends' : ends[0][0], (x) => x.who), en: say('en'), hi: say('hi'), variant: 'beside:' + ends.map(([, e]) => e).join('+') };
+}
 export function variantCards(g, id, cards) {
   if (!g || !g.flags) return cards;
+  const beside = besideCard(g, id);
+  if (!MORNINGS.has(id)) { const w = lastWords(g, id); return [...cards, ...(beside ? [beside] : []), costCard(id), ...(w ? [{ who: both('last', (x) => x.who), en: w.en, hi: w.hi, variant: 'last:' + id }] : [])]; }
   const v = variant(g, id); const out = cards.slice();
   if (v.open) out[0] = { ...out[0], en: ENDW.en.open[v.open], hi: ENDW.hi.open[v.open], variant: 'open:' + v.open };
   const whoKey = v.bond === 'pandava' ? 'pandava' : v.bond === 'kuru' ? 'parikshit' : 'palace';
   const bondCard = { who: both(whoKey, (x) => x.who), ...both(v.bond, (x) => x.bond), variant: 'bond:' + v.bond };
   const at = out.findIndex((c) => c.who && c.who.en === 'The sons of Pandu');
   if (at >= 0) out[at] = bondCard; else out.splice(Math.min(3, out.length), 0, bondCard);
-  out.push({ who: both('cost', (x) => x.who), ...both(id, (x) => x.cost), variant: 'cost:' + id });
+  if (beside) out.push(beside); out.push(costCard(id));
   const morning = (L) => [ENDW[L].bird[v.bird], v.song ? ENDW[L].song[v.song] : ''].filter(Boolean).join(' ');
   out.push({ who: both('morning', (x) => x.who), en: morning('en'), hi: morning('hi'), variant: `morning:${v.bird}/${v.song || '-'}` });
   return out;
@@ -61,6 +75,7 @@ export function variantCards(g, id, cards) {
 
 // "Because you…": the last walk and the bonds that mattered for this ending
 export function becauseExtra(g, id) {
+  if (!MORNINGS.has(id)) return [];
   const w = W(g).because; const v = variant(g, id); const b = bonds(g); const out = [];
   if (v.walk && w['walk_' + v.walk]) out.push(w['walk_' + v.walk]);
   if (b.pandava.tier === 'close') out.push(w.bond_pandava);

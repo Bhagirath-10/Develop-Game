@@ -1,0 +1,38 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "marketw",
+   "file": "test_market.mjs",
+   "env": {
+    "MARKET_PARTS": "women"
+   }
+  },
+  {
+   "name": "markett",
+   "file": "test_market.mjs",
+   "env": {
+    "MARKET_PARTS": "town"
+   }
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_places.mjs",
+   "env": {
+    "WALK_ONLY": "market"
+   }
+  },
+  {
+   "name": "walk2",
+   "file": "test_walk_places.mjs",
+   "env": {
+    "WALK_ONLY": "market"
+   }
+  },
+  {
+   "name": "wild",
+   "file": "test_wild.mjs",
+   "env": {}
+  }
+ ]
+}
