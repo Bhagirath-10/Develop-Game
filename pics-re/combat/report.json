@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T08:59:11.067Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch04_deed_the_tunnel/bank_fight/beat_riders, easy: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "bank_fight",
+      "diff": "easy",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       78,
+       93,
+       94
+      ],
+      "median": 93
+     }
+    },
+    {
+     "name": "balance ch04_deed_the_tunnel/captain_back, easy: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch04_deed_the_tunnel",
+      "stage": "captain_back",
+      "diff": "easy",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       91,
+       95,
+       95
+      ],
+      "median": 95
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch04_deed_the_tunnel/bank_fight/beat_riders": {
+     "mission": "ch04_deed_the_tunnel",
+     "stage": "bank_fight",
+     "diff": "easy",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      78,
+      93,
+      94
+     ],
+     "median": 93
+    },
+    "ch04_deed_the_tunnel/captain_back": {
+     "mission": "ch04_deed_the_tunnel",
+     "stage": "captain_back",
+     "diff": "easy",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      91,
+      95,
+      95
+     ],
+     "median": 95
+    }
+   }
+  }
+ },
+ "passed": true
+}
