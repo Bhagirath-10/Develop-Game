@@ -41,6 +41,7 @@ export class Autopilot {
   campaignNext() {
     const g = this.g; const cam = g.campaign; if (!cam) { this.status = 'failed'; this.why = 'no campaign'; return false; }
     if (g.endingRunning) { this.status = 'ending'; this.renderLeft = 3; return false; }
+    if (g.acts && g.acts.busy()) return false;          // (the next act of a big mission begins by itself)
     if (g.passShown && !g.endingRunning) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; return false; }
     // a story mission already running when the campaign autopilot is switched on (New game starts the first): play it
     const run = g.runner.busy && g.runner.ctx ? g.runner.ctx.def : null;

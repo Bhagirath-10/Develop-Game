@@ -33,7 +33,7 @@ function gridOf(e) {
       put(crowns, t.pos[0], t.pos[1], cr, { x: t.pos[0], y: t.pos[1], z: (t.z ?? 0) + h * 0.68, rh: cr, rv: h * 0.28 });
     }
   }
-  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r, { x: s.x, y: s.y, r: s.r, kind: 'solid' });
+  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r + 0.3, { x: s.x, y: s.y, r: s.r, kind: 'solid' });          // (0.3: a man beside it over the cell's edge)
   for (const d of P.dressTrees || []) put(crowns, d.x, d.y, d.r, { x: d.x, y: d.y, z: 4 + d.r * 0.5, rh: d.r * 0.9, rv: 2.6 + d.r * 0.25, ground: true });
   for (const l of P.life || []) {
     if (l.type !== 'prop') continue; const r = PROP_R[l.id]; if (!r) continue;
@@ -53,6 +53,15 @@ export function solidAt(world, p, pad) {
   const g = gridOf(e); const a = g.cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); if (!a) return null;
   for (const s of a) { const r = s.r + pad; if ((s.x - lx) ** 2 + (s.y - ly) ** 2 < r * r) return s.kind; }
   return null;
+}
+
+// does anything of the street stand or lie within r of the scene point p: a trunk, a stall, but a mat, a bed of pots or a basket too
+// (ridden over they are no wall; a team that is brought and stands does not stand in them)
+export function thingAt(world, p, r) {
+  if (solidAt(world, p, r)) return true;
+  const km = world.toWorldKm(p), e = world.tileAt(km.x, km.y); if (!e || !e.place) return false; const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z), k = r + 0.35;
+  for (const l of e.place.life || []) if (l.type === 'prop' && (l.pos[0] - lx) ** 2 + (l.pos[1] - ly) ** 2 < k * k) return true;
+  return false;
 }
 
 // the trunks, solids and props of the cell round the scene point p (tile coordinates: x east, y north), and p in them

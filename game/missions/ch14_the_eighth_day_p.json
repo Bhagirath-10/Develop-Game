@@ -152,8 +152,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.mount",
-            "en": "Whistle for your horse. Ride to the Naga horsemen.",
-            "hi": "सीटी से घोड़ा बुलाओ। नाग घुड़सेना तक जाओ।"
+            "en": "Call your horse. Ride to the Naga riders.",
+            "hi": "घोड़ा बुलाओ। नाग सवारों तक जाओ।"
           },
           "location": "loc_naga_horse_p",
           "radius_m": 15,
@@ -202,8 +202,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.ride",
-            "en": "The charge! Keep up with Iravan's horsemen across the open ground.",
-            "hi": "धावा! खुले मैदान में इरावान के घुड़सवारों के साथ बने रहो।"
+            "en": "Ride fast! Keep up with Iravan's riders.",
+            "hi": "तेज़ चलो! इरावान के सवारों के साथ रहो।"
           },
           "location": "loc_gandhara_horse_k",
           "radius_m": 30,
@@ -266,7 +266,7 @@
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.captain",
             "en": "Optional: unhorse their captain.",
-            "hi": "वैकल्पिक: उनके नायक को घोड़े से गिराओ।"
+            "hi": "चाहो तो: उनके नायक को घोड़े से गिराओ।"
           },
           "target": "obj_gandhara_captain",
           "count": 1,
@@ -382,8 +382,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.cut_off_carry",
-            "en": "A Naga rider is down. Bring him back.",
-            "hi": "एक नाग सवार गिरा है। उसे वापस लाओ।"
+            "en": "Bring back the hurt rider.",
+            "hi": "घायल सवार को वापस लाओ।"
           },
           "target": "obj_naga_rider_down",
           "location": "loc_gandhara_horse_k",
@@ -484,8 +484,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.body",
-            "en": "Iravan is dead. Bring his body and his horse back to the Pandava line before the field closes over it.",
-            "hi": "इरावान मर गए। रणभूमि के उन्हें ढँकने से पहले उनका शरीर और उनका घोड़ा पांडव पंक्ति तक लाओ।"
+            "en": "Bring Iravan's body back to the camp.",
+            "hi": "इरावान का शव शिविर तक लाओ।"
           },
           "target": "obj_iravan_bier",
           "location": "loc_vajra_slot_p",
@@ -541,8 +541,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_eighth_day_p.o.choice",
-            "en": "On the field at dusk, men of both sides are looking for their dead.",
-            "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
+            "en": "Men look for their dead. Choose what to do.",
+            "hi": "लोग अपने मृतकों को ढूँढ रहे हैं। चुनो।"
           },
           "target": "npc_x_enemy_searcher",
           "location": "loc_kurukshetra_middle",
