@@ -6945,6 +6945,27 @@
    "period": "Carried to the school range (ch01)."
   },
   {
+   "id": "item_camel_pin",
+   "name": "Camel pin of Gandhara",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "A shawl pin with a camel, lost in the mud by Kanaka (ch01, The Cut Rope)."
+  },
+  {
    "id": "item_drona_kamandalu",
    "name": "Drona's water pot",
    "kind": "quest",

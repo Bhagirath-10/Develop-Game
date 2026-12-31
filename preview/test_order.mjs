@@ -60,7 +60,7 @@ for (const f of fs.readdirSync(D).sort()) {
           ok(asked.filter((x) => x === d.id).length <= 1, `${at}: asked for more than once`);
         }
         if (!any && !d.optional && o.state === 'active') for (const x of O.slice(i + 1)) {
-          if (x.optional) continue;
+          if (x.optional || !by(x.id)) continue;          // (not there: its `if` says no in this play)
           if (isGame(x)) ok(!asked.includes(x.id), `${at}: still open, and the small game after it (${x.id}) is asked for already`);
           else if (isTalk(x) && !onWay(x) && (isGame(d) || BEFORE_TALK.has(d.type))) ok(!by(x.id).started && !heard.has(convOf(x)), `${at}: he is still on it (${d.type}), and the talk after it (${x.id}) begins already`);
         }

@@ -1,0 +1,47 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "groups",
+   "file": "test_people.mjs",
+   "env": {
+    "PEOPLE_PARTS": "groups"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "scene,battle"
+   }
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "again",
+   "file": "test_again.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "cphone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  }
+ ]
+}
