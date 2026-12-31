@@ -69,7 +69,7 @@
         { "do": "play_dialogue", "conversation": "c_line" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Hold the foot line (3 charges).", "hi": "पैदल पंक्ति थामे रहो (3 धावे)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "left_counter": "line_breaks" } }
+        { "id": "hold", "type": "survive", "hud": { "key": "m.ch08_the_elephant_king.o.hold", "en": "Stay alive in the front line (3 attacks).", "hi": "अगली पंक्ति में बचे रहो (3 हमले)।" }, "time_limit_s": 105, "params": { "waves": 3, "torch_turns_charge": true, "count_beast_wounds_in": "elephants_wounded", "left_counter": "line_breaks" } }
       ],
       "next": "the_peace"
     },
@@ -132,8 +132,8 @@
           "id": "ride_after", "type": "go_to",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.after",
-            "en": "A young elephant has bolted. Reach the terai village first.",
-            "hi": "एक युवा हाथी भाग निकला है। हाथी से पहले तराई के गाँव पहुँचो।"
+            "en": "A young elephant ran away. Reach the village first.",
+            "hi": "एक छोटा हाथी भाग गया। पहले गाँव पहुँचो।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_terai_grama", "radius_m": 20
@@ -178,8 +178,8 @@
           "id": "turn_elephant", "type": "follow",
           "hud": {
             "key": "m.ch08_the_elephant_king.o.turn",
-            "en": "Stay close to the mahout, all the way to the stockade.",
-            "hi": "बाड़े तक महावत के पास रहो।"
+            "en": "Follow the elephant driver to the pen.",
+            "hi": "महावत के पीछे बाड़े तक चलो।"
           },
           "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
           "params": { "herd_target": "young_elephant", "torch_steers": true, "cut_to_m": 150 }
@@ -217,7 +217,7 @@
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_lying", "location": "loc_rhino_grass" }
       ],
       "objectives": [
-        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone is calling for water. Walk back through the battle grass.", "hi": "कोई पानी माँग रहा है। युद्ध की घास से वापस चलो।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
+        { "id": "find_wounded", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.wounded", "en": "Someone calls for water. Go to him.", "hi": "कोई पानी माँग रहा है। उसके पास जाओ।" }, "params": { "cut_to_m": 150 }, "location": "loc_rhino_grass", "radius_m": 10 },
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch08_the_elephant_king.o.decide", "en": "A wounded driver of Bhagadatta's elephants.", "hi": "भगदत्त के हाथियों का एक घायल महावत।" }, "target": "npc_x_wounded_mahout", "params": { "conversation": "c_wounded" } }
       ],
       "next": [
