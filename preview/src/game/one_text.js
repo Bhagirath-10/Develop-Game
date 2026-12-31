@@ -8,7 +8,8 @@
 //     per mission (flags hint.meter_*); the line itself never waits for that: it comes without the explanation, and the
 //     next one explains;
 //   - "someone nearby needs help" goes before all else: he is near only now;
-//   - nothing is dropped but that line when it is 20 s old (its blip stands on the map),
+//   - nothing is dropped but that line when nobody waits for him there any more, or when it is 90 s old (it waited 20 s: with the
+//     "What next?" card open he never heard that someone called),
 //     and the least important line when more than 14 wait.
 // Inside later missions the feed is as it was.  The older tests (no title screen) play on undisturbed: ?next=1 turns it on.
 const W = {
@@ -26,7 +27,7 @@ const PRIO = { event: 7, teaser: 6, mem: 5, dharma: 4, respect: 3, info: 2, leve
 // useful comes first (the next mission, then help near him, work and rumours, then the one lesson), with a rest of EARLY_GAP_S between
 // two; what only counts something (respect, level, fame) waits till these minutes are over
 const EARLY = { teaser: 9, event: 8, info: 6, mem: 5, dharma: 4 }, EARLY_S = 120, EARLY_GAP_S = 9, EARLY_TEASER_S = 6;
-const GAP_S = 0.7, LESSON_S = 8, TEASER_S = 20, STALE_S = 20, OLD_HAND = 5, MOST = 14;
+const GAP_S = 0.7, LESSON_S = 8, TEASER_S = 20, STALE_S = 90, OLD_HAND = 5, MOST = 14;
 const on = (e) => !!e && e.classList.contains('on');
 
 const meterOf = (kind, key) => (key === 'dharma' || (!key && /\bband\b/.test(kind)) ? 'dharma' : /^st:/.test(key || '') ? 'respect' : key === 'level' || key === 'rank' ? 'level' : key === 'kirti' ? 'kirti' : null);
@@ -76,7 +77,8 @@ export class OneText {
     this.sinceTown = o && o.step === 'done' && this.wasStep && this.wasStep !== 'done' ? 0 : (this.sinceTown ?? 1e9) + dt; if (o) this.wasStep = o.step;
     const quiet = this.horseFirst() || on(g.hud.teaserBox);
     if (quiet !== this.quiet) { this.quiet = quiet; document.body.classList.toggle('one-text', quiet); }
-    this.q = this.q.filter((x) => !(/^event_/.test(x.kind || '') && this.t - x.at > STALE_S));
+    const L = g.campaign.live, calls = !!L && !L.started;
+    this.q = this.q.filter((x) => !(/^event_/.test(x.kind || '') && (!calls || this.t - x.at > STALE_S)));
     if (!this.q.length || g.runner.busy || this.settling() || this.busy()) { this.gap = 0; return; }
     const E = this.early(), P = E ? EARLY : PRIO; if ((this.gap += dt) < (E && this.sinceTown > EARLY_TEASER_S + 1 ? EARLY_GAP_S : GAP_S)) return;
     const x = this.ready().sort((a, b) => P[b.k] - P[a.k] || a.n - b.n)[0]; if (!x) return;
