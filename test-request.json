@@ -1,0 +1,69 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kkiln/12.68/3.258/320/morning,ksq2/13.0/2.985/0/morning,hast/8.9975/9.26/0/morning"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "folk1",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "a3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  }
+ ]
+}
