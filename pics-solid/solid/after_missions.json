@@ -1,0 +1,104 @@
+{
+ "started": "2026-12-31T18:02:40.887Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch18_end_the_last_lesson": {
+    "status": "passed",
+    "stage": "the_opening",
+    "sim_s": 234,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 2332,
+     "dark": 8
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_end_the_water_comes": {
+    "status": "running",
+    "stage": "the_wheel",
+    "why": "autopilot error: Maximum call stack size exceeded",
+    "sim_s": 1,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 10
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 0
+ },
+ "checks": [
+  {
+   "name": "m_ch18_end_the_last_lesson: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_end_the_water_comes: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 2 was played to its end",
+   "ok": false,
+   "detail": [
+    "ch18_end_the_water_comes/the_wheel: running (autopilot error: Maximum call stack size exceeded)"
+   ],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": false,
+   "detail": [
+    "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+    "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+    "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+    "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded"
+   ],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [
+  "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+  "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+  "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded",
+  "m_ch18_end_the_water_comes: RangeError: Maximum call stack size exceeded"
+ ],
+ "seconds": 509,
+ "passes": 4,
+ "failed": true
+}
