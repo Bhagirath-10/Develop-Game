@@ -77,6 +77,7 @@ const at = (x, y) => (W) => { for (let i = 0; i < 40; i++) { const dx = x - W.he
 
 family({ name: 'a jolt', param: 'jolt_counter', type: 'drive_chariot', setup: (W) => E(W, 'PlayerVehicleChanged', { vehicle: 'car' }), bad: knock(5), good: (W) => { knock(1.6)(W); body({ driving: true, gait: 4, speed: 11 }, 3)(W); } });
 family({ name: 'a cart led in haste', param: 'cargo_counter', type: 'escort', extra: { target: 'ox' }, bad: body({ mode: 'sprint', speed: 6 }, 2), good: body({ mode: 'run', speed: 4 }, 3) });
+family({ name: 'a stone on his car', param: 'touched_counter', type: 'drive_chariot', setup: (W) => E(W, 'PlayerVehicleChanged', { vehicle: 'car' }), bad: (W) => { for (const id of ['o1', 'o2']) E(W, 'StoneHit', { objectiveId: id }); }, good: (W) => E(W, 'StoneHit', { objectiveId: 'another' }) });
 family({ name: 'a jar spilled', param: 'spill_counter', type: 'deliver', bad: body({ mode: 'run', speed: 4 }, 1.5), good: body({ mode: 'walk', speed: 1.4 }, 4) });
 family({ name: 'a jump with the old queen', param: 'stumble_counter', type: 'escort', extra: { target: 'ox' }, bad: body({ mode: 'air' }, 0.3) });
 family({ name: 'a bystander struck', param: 'hurt_counter', type: 'defend', bad: (W) => E(W, 'Crime', { kind: 'strike_person', victimId: 'mission:man' }), good: (W) => E(W, 'NpcHurt', { entityId: 'foe', byPlayer: true }) });
@@ -110,8 +111,12 @@ family({ name: 'a beast wounded', param: 'count_wounds_in', type: 'defend', bad:
 family({ name: 'picked at a run', param: 'wrong_pick_flag', type: 'collect', extra: { target: 'horse' }, bad: (W) => { W.body.mode = 'run'; E(W, 'ItemPicked', { entityId: 'horse', tag: 'horse' }); }, good: (W) => { W.body.mode = 'walk'; E(W, 'ItemPicked', { entityId: 'horse', tag: 'horse' }); } });
 family({ name: 'by the short way', param: 'shortcut_flag', params: { shortcut: 'loc_short' }, type: 'go_to', setup: (W) => { W.places.loc_short = { x: 0.1, y: 0.2 }; }, bad: at(0.1, 0.12), good: at(0.1, 0) });
 family({ name: 'the herd left alone', param: 'lost_counter', at: 3, type: 'defend', extra: { location: 'loc_a' }, bad: (W) => { at(0.06, 0)(W); W.tick(13); }, good: (W) => { at(0.06, 0)(W); W.tick(5); at(0, 0)(W); W.tick(5); } });
+family({ name: 'the roof hangs low', param: 'low_flag', type: 'defend', bad: (W, id) => E(W, 'SetPiece', { what: 'low', objectiveId: id }), good: (W, id) => E(W, 'SetPiece', { what: 'bite', objectiveId: id }) });
+family({ name: 'the beast bites', param: 'bite_flag', type: 'escort', extra: { target: 'ox' }, bad: (W, id) => E(W, 'SetPiece', { what: 'bite', objectiveId: id }), good: (W, id) => E(W, 'SetPiece', { what: 'low', objectiveId: id }) });
 family({ name: 'a stranger hired', param: 'hired_flag', params: { hired_flag: { best: ['npc_a'], roles: ['miner'] }, from: 'crew' }, type: 'choose', bad: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_b' }), good: (W) => E(W, 'CrewChosen', { role: 'miner', npcId: 'npc_a' }) });
 family({ name: 'a runner killed', param: 'fleeing_killed_flag', type: 'defeat', extra: { target: 'npc_foe' }, bad: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: true }), good: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: false }) });
+// (a fight in groups counts for a medal like any other, and is over with the last man of the last group: no count is written)
+family({ name: 'a runner killed in a fight in groups', param: 'fleeing_killed_flag', type: 'defeat', params: { groups: [{ count: 2 }, { count: 4, from: 'loc_b', after_felled: 1 }] }, extra: { target: 'npc_foe' }, bad: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: true }), good: (W) => E(W, 'NpcDown', { entityId: 'foe', killed: false }) });
 
 // too far from the herd he guards: he is told so, not to go slower; who drives it too fast is told to go slower
 {
@@ -170,6 +175,12 @@ const FILES = fs.readdirSync(path.join(HERE, '../game/missions')).filter((f) => 
     for (let k = 0; k < o.count; k++) { const g = countsTalk(open(), W.runner.ctx, n); W.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); words.push(soFar(g)); }
     ok(words.every((w, k) => w === ` · ${k + 1} / ${o.count}`) && !open().length && countsTalk(open(), W.runner.ctx, n) === null && soFar(null) === '', `${m} ${o.id}: "Talk: ...${words.join('", "')}"`);
   }
+}
+// a fight in groups: what is left, and guards to be taken unseen: seen is no failed goal of the old kind (mission_fights.js sets the alarm)
+{
+  const goal = (params, extra = {}) => { const W = world({ id: 'm', title: 'x', start_stage: 'one', stages: [{ id: 'one', objectives: [{ id: 'f', type: 'defeat', hud: 'x', target: 'npc_foe', params, ...extra }], next: 'pass' }], medals: [] }); return { W, down: (k) => { for (let i = 0; i < k; i++) W.bus.emit('NpcDown', { entityId: 'z' + i, npcId: 'npc_foe', killed: false }); W.tick(0.3); } }; };
+  for (const [what, params, extra, want] of [['three groups', { groups: [{ count: 3 }, { count: 4, after_felled: 2 }, { count: 3, after_s: 20 }] }, {}, 10], ['a count of the file is kept', { groups: [{ count: 3 }, { count: 4 }] }, { count: 5 }, 5], ['no groups', {}, {}, 1]]) { const G = goal(params, extra); if (want > 1) G.down(want - 1); const before = G.W.runner.state; G.down(1); ok(before === 'stage' && G.W.runner.state === 'idle', `${what}: over with man ${want}, not before (${before}, ${G.W.runner.state})`); }
+  const G = goal({ quiet: true, alarm_flag: 'x.alarm', detect_meter_s: 2 }, { count: 2 }); G.W.bus.emit('WatcherAlert', { watcherId: 'foe', watcherEntityId: 'foe', meter: 1 }); G.W.tick(1); const kept = G.W.runner.state; G.down(2); ok(kept === 'stage' && G.W.runner.state === 'idle', `seen in a quiet goal: nothing has failed, it can still be won (${kept}, ${G.W.runner.state})`);
 }
 const all = new Set(Object.values(TALLIES).flatMap((r) => [r.on, ...Object.values(r.by || {})].flat())); const left = [...all].filter((f) => !seen.has(f));
 ok(!left.length, `every family has a case here${left.length ? ', but not: ' + left.join(', ') : ''}`);
