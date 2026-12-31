@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-31T16:15:06.448Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_ready, normal: 3 of 4 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_ready",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 4,
+      "lows": [
+       71,
+       80,
+       84,
+       100
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_river_ready": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_ready",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 4,
+     "lows": [
+      71,
+      80,
+      84,
+      100
+     ],
+     "median": 82
+    }
+   }
+  }
+ },
+ "passed": true
+}

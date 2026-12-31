@@ -1,0 +1,54 @@
+{
+ "started": "2026-12-31T16:17:32.106Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_late, hard: 3 of 5 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_late",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 5,
+      "lows": [
+       26,
+       45,
+       77,
+       100,
+       100
+      ],
+      "median": 77
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_river_late": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_late",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 5,
+     "lows": [
+      26,
+      45,
+      77,
+      100,
+      100
+     ],
+     "median": 77
+    }
+   }
+  }
+ },
+ "passed": false
+}
