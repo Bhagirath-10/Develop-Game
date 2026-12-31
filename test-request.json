@@ -1,0 +1,45 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "views8",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "7.9,8.75,283/12.6,4.6,235/1.12,6.6,300",
+    "LANDV_HOURS": "12,23"
+   }
+  },
+  {
+   "name": "views8b",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_ONLY": "raiders,govardhana,ghats",
+    "LANDV_HOURS": "12,18"
+   }
+  },
+  {
+   "name": "far0",
+   "file": "test_farworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "far2",
+   "file": "test_farworld.mjs",
+   "env": {
+    "FAR_STEP": "2"
+   }
+  },
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed0",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "0"
+   }
+  }
+ ]
+}
