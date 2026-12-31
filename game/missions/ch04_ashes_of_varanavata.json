@@ -2,143 +2,110 @@
   "schema_version": "1.0",
   "id": "ch04_ashes_of_varanavata",
   "kind": "story",
-  "title": {
-    "key": "m.ch04_ashes_of_varanavata.title",
-    "en": "Ashes of Varanavata",
-    "hi": "वारणावत की राख"
-  },
+  "title": {"key": "m.ch04_ashes_of_varanavata.title", "en": "Ashes of Varanavata", "hi": "वारणावत की राख"},
   "summary": {
     "key": "m.ch04_ashes_of_varanavata.summary",
     "en": "Morning over the ashes. The town finds six bodies and believes the sons of Pandu are dead. Keep Kanaka away while the miner fills the tunnel, shake off his rider on the road home, watch the court mourn, and report to Vidura.",
     "hi": "राख पर सुबह। नगर को छह शव मिलते हैं और वह मान लेता है कि पांडु के पुत्र मर गए। खनिक के सुरंग भरने तक कनक को दूर रखो, घर लौटते हुए उसके घुड़सवार से पीछा छुड़ाओ, सभा का शोक देखो, और विदुर को सूचना दो।"
   },
+  "est_minutes": 9,
+  "big": {"id": "house_of_lac", "act": 3, "of": 3, "title": {"key": "m.big.lac.title", "en": "The House of Lac", "hi": "लाक्षागृह"}},
   "chapter": 4,
   "kingdom": "kuru",
-  "tags": [
-    "stealth",
-    "tail",
-    "court",
-    "mourning",
-    "vasanti",
-    "vidura"
-  ],
-  "giver": {
-    "npc": "npc_o_sumukha",
-    "office": "kshattri",
-    "location": "loc_lac_house",
-    "blip": {
-      "icon": "story",
-      "letter": "V",
-      "color": "gold"
-    }
-  },
+  "tags": ["stealth", "tail", "court", "mourning", "vasanti", "vidura", "big"],
+  "giver": {"npc": "npc_o_sumukha", "office": "kshattri", "location": "loc_lac_house", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
   "availability": {
     "requires": [
-      {
-        "type": "flag",
-        "flag": "ch04_escort_to_varanavata.done",
-        "equals": true
-      },
-      {
-        "type": "flag",
-        "flag": "ch04_deed_the_tunnel.done",
-        "equals": true
-      }
+      {"type": "flag", "flag": "ch04_escort_to_varanavata.done", "equals": true},
+      {"type": "flag", "flag": "ch04_deed_the_tunnel.done", "equals": true}
     ],
-    "hours": {
-      "from": 5,
-      "to": 9
-    },
+    "hours": {"from": 5, "to": 9},
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": {
-    "type": "mission_passed",
-    "mission": "ch04_deed_the_tunnel",
-    "ask_to_start": true
-  },
-  "player": {
-    "start_as": "p_vasanti",
-    "outfit": "own",
-    "loadout": [],
-    "keep_loadout_after": true
-  },
-  "kings_men": {
-    "allowed": true,
-    "max_level": 1,
-    "clear_on_start": true
-  },
-  "retry": {
-    "from": "checkpoint",
-    "skip_after_fails": 2,
-    "on_death": "fail_mission"
-  },
-  "replay": { "allowed": true},
+  "trigger": {"type": "mission_passed", "mission": "ch04_deed_the_tunnel", "ask_to_start": true},
+  "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": [], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "replay": {"allowed": true},
   "start_stage": "dawn",
   "stages": [
     {
       "id": "dawn",
       "checkpoint": true,
       "on_enter": [
+        {"do": "set_flag", "flag": "ch04.vasanti_wailed", "value": false},
+        {"do": "set_flag", "flag": "ch04.vasanti_accused", "value": false},
+        {"do": "set_flag", "flag": "ch04.vasanti_led_away", "value": false},
+        {"do": "set_flag", "flag": "ch04.kanaka_near", "value": false},
+        {"do": "set_flag", "flag": "ch04.kanaka_found_tunnel", "value": false},
+        {"do": "set_flag", "flag": "ch04.led_spy_to_vidura", "value": false},
+        {"do": "set_flag", "flag": "ch04.rider_reached_shakuni", "value": false},
+        {"do": "set_flag", "flag": "ch04.board_moved", "value": false},
+        {"do": "despawn", "id": "townswoman"},
+        {"do": "despawn", "id": "townsman"},
+        {"do": "despawn", "id": "elder"},
+        {"do": "despawn", "id": "kanaka"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "kanaka_rider"},
+        {"do": "despawn", "id": "dhritarashtra"},
+        {"do": "despawn", "id": "bhishma"},
+        {"do": "despawn", "id": "vidura"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "kanaka2"},
+        {"do": "despawn", "id": "ash_prints_1"},
+        {"do": "despawn", "id": "ash_prints_2"},
+        {"do": "despawn", "id": "ash_prints_3"},
+        {"do": "despawn", "id": "obj_hole_board"},
+        {"do": "despawn", "id": "obj_attendants_cart"},
+        {"do": "despawn", "id": "lac_house_big"},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
-        {
-          "do": "set_time",
-          "hour": 6
-        },
-        {
-          "do": "spawn_npc",
-          "id": "townswoman",
-          "npc": "npc_a_townswoman",
-          "model": "townswoman",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "townsman",
-          "npc": "npc_a_townsman",
-          "model": "townsman",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "elder",
-          "npc": "npc_a_elder",
-          "model": "townsman_old",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "kanaka",
-          "npc": "npc_o_kanaka",
-          "model": "gandhara_townsman",
-          "location": "loc_lac_house"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "miner",
-          "npc": "npc_khanaka",
-          "model": "artisan",
-          "location": "loc_lac_house_inner"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_dawn"
-        }
+        {"do": "set_time", "hour": 6},
+        {"do": "spawn_npc", "id": "townswoman", "npc": "npc_a_townswoman", "model": "townswoman", "location": "loc_lac_guard_1"},
+        {"do": "spawn_npc", "id": "townsman", "npc": "npc_a_townsman", "model": "townsman", "location": "loc_lac_house"},
+        {"do": "spawn_npc", "id": "elder", "npc": "npc_a_elder", "model": "townsman_old", "location": "loc_lac_guard_2"},
+        {"do": "perform", "id": "townswoman", "act": "mourn", "loop": true},
+        {"do": "perform", "id": "elder", "act": "sad", "loop": true},
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_lac_house_yard"},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_lac_hole"},
+        {"do": "set_music", "value": "silence"},
+        {"do": "play_cutscene", "conversation": "c_dawn"}
       ],
       "objectives": [
         {
           "id": "watch_dawn",
           "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch04_ashes_of_varanavata.o.watch_dawn",
-            "en": "Morning over the ashes.",
-            "hi": "राख पर सुबह।"
-          },
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o.watch_dawn", "en": "Morning over the ashes.", "hi": "राख पर सुबह।"},
           "show_blip": false,
-          "params": {
-            "conversation": "c_dawn",
-            "start_at": "loc_lac_house"
-          }
+          "params": {"conversation": "c_dawn", "start_at": "loc_lac_house"}
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch04.captain_locked", "equals": true}, "goto": "the_captain"}, {"goto": "cover_miner"}]
+    },
+    {
+      "id": "the_captain",
+      "on_enter": [
+        {"do": "spawn_npc", "id": "captain", "npc": "npc_s_palace_guard", "model": "guard_captain", "location": "loc_lac_store_door"},
+        {"do": "set_music", "value": "tension"}
+      ],
+      "objectives": [
+        {
+          "id": "captain_out",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o2.captain_out",
+            "en": "The captain is out of the store. Talk to him first!",
+            "hi": "नायक भंडार से निकल आया। पहले उससे बात कीजिए!"
+          },
+          "target": "captain"
+        },
+        {
+          "id": "answer_captain",
+          "type": "choose",
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o2.answer_captain", "en": "He knows who barred the door", "hi": "वह जानता है द्वार किसने बंद किया"},
+          "params": {"conversation": "c_blame", "after": "captain_out"}
         }
       ],
       "next": "cover_miner"
@@ -147,15 +114,38 @@
       "id": "cover_miner",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "townswoman"},
+        {"do": "despawn", "id": "townsman"},
+        {"do": "despawn", "id": "elder"},
+        {"do": "despawn", "id": "kanaka"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "kanaka_rider"},
+        {"do": "despawn", "id": "dhritarashtra"},
+        {"do": "despawn", "id": "bhishma"},
+        {"do": "despawn", "id": "vidura"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "kanaka2"},
+        {"do": "despawn", "id": "ash_prints_1"},
+        {"do": "despawn", "id": "ash_prints_2"},
+        {"do": "despawn", "id": "ash_prints_3"},
+        {"do": "despawn", "id": "obj_hole_board"},
+        {"do": "despawn", "id": "obj_attendants_cart"},
+        {"do": "despawn", "id": "lac_house_big"},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_ashes", "location": "loc_lac_house"},
-        {
-          "do": "set_npc_task",
-          "id": "miner",
-          "task": "work"
-        },
-        { "do": "spawn_prop", "id": "ash_prints_1", "model": "ash_footprints", "location": "loc_lac_house_inner" },
-        { "do": "spawn_prop", "id": "ash_prints_2", "model": "ash_footprints", "location": "loc_lac_house_inner" },
-        { "do": "spawn_prop", "id": "ash_prints_3", "model": "ash_footprints", "location": "loc_lac_house_inner" }
+        {"do": "spawn_npc", "id": "townswoman", "npc": "npc_a_townswoman", "model": "townswoman", "location": "loc_lac_guard_1"},
+        {"do": "spawn_npc", "id": "townsman", "npc": "npc_a_townsman", "model": "townsman", "location": "loc_lac_house"},
+        {"do": "spawn_npc", "id": "elder", "npc": "npc_a_elder", "model": "townsman_old", "location": "loc_lac_guard_2"},
+        {"do": "perform", "id": "townswoman", "act": "mourn", "loop": true},
+        {"do": "perform", "id": "elder", "act": "sad", "loop": true},
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_lac_house"},
+        {"do": "spawn_npc", "id": "miner", "npc": "npc_khanaka", "model": "artisan", "location": "loc_lac_hole"},
+        {"do": "set_npc_task", "id": "miner", "task": "work"},
+        {"do": "spawn_prop", "id": "ash_prints_1", "model": "ash_footprints", "location": "loc_lac_house_inner"},
+        {"do": "spawn_prop", "id": "ash_prints_2", "model": "ash_footprints", "location": "loc_lac_sleep"},
+        {"do": "spawn_prop", "id": "ash_prints_3", "model": "ash_footprints", "location": "loc_lac_hole"},
+        {"do": "set_music", "value": "tension"}
       ],
       "objectives": [
         {
@@ -166,39 +156,41 @@
             "en": "Kanaka is walking toward the inner room. Stop him.",
             "hi": "कनक भीतरी कक्ष की ओर जा रहा है। उसे रोको।"
           },
-          "params": {
-            "conversation": "c_kanaka"
-          }
+          "params": {"conversation": "c_kanaka"}
         },
         {
           "id": "hold_kanaka",
           "type": "defend",
           "hud": {
-            "key": "m.ch04_ashes_of_varanavata.o.hold_kanaka",
-            "en": "Wait near the miner while he works.",
-            "hi": "सुरंग खोदने वाला काम कर रहा है। पास रुको।"
+            "key": "m.ch04_ashes_of_varanavata.o2.hold_kanaka",
+            "en": "Keep near the miner while he fills the hole",
+            "hi": "खनिक बिल भर रहा है। उसके पास रहिए"
           },
           "target": "npc_khanaka",
-          "time_limit_s": 40,
+          "time_limit_s": 30,
           "params": {"after": "face_kanaka"}
         },
         {
           "id": "sweep_prints",
           "type": "collect",
-          "hud": { "key": "m.ch04a.o.prints", "en": "Sweep away the footprints (3). Hide from Kanaka!", "hi": "पैरों के निशान मिटाओ (3)। कनक से छिपो!" },
+          "hud": {"key": "m.ch04a.o.prints", "en": "Sweep away the footprints (3). Hide from Kanaka!", "hi": "पैरों के निशान मिटाओ (3)। कनक से छिपो!"},
           "target": "obj_ash_prints",
           "count": 3,
-          "params": {"after": "face_kanaka", "watchers": ["kanaka"], "detect_flag": "ch04.kanaka_found_tunnel", "half_seen_flag": "ch04.kanaka_near", "sight_m": 9, "detect_meter_s": 1.8, "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}}
+          "params": {
+            "after": "face_kanaka",
+            "watchers": ["kanaka"],
+            "detect_flag": "ch04.kanaka_found_tunnel",
+            "half_seen_flag": "ch04.kanaka_near",
+            "sight_m": 9,
+            "detect_meter_s": 1.8,
+            "comes_and_goes": {"who": "kanaka", "at": "loc_lac_house_inner", "away_m": 22, "gone_s": 11, "stay_s": 4}
+          }
         }
       ],
       "fail": [
         {
           "id": "tunnel_found",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.kanaka_found_tunnel",
-            "equals": true
-          },
+          "when": {"type": "flag", "flag": "ch04.kanaka_found_tunnel", "equals": true},
           "reason": {
             "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
             "en": "Kanaka found the tunnel. Shakuni will know everything.",
@@ -206,29 +198,70 @@
           }
         }
       ],
+      "next": "the_count"
+    },
+    {
+      "id": "the_count",
+      "on_enter": [
+        {"do": "spawn_prop", "id": "obj_hole_board", "model": "planks", "location": "loc_lac_hole"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_count"}
+      ],
+      "objectives": [
+        {
+          "id": "on_the_board",
+          "type": "go_to",
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o2.on_the_board", "en": "Stand on the board over the hole!", "hi": "बिल के तख़्ते पर खड़ी हो जाइए!"},
+          "location": "loc_lac_hole",
+          "radius_m": 1.6
+        },
+        {
+          "id": "stand_still",
+          "type": "wait",
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o2.stand_still", "en": "He counts the dead. Do not move", "hi": "वह शव गिन रहा है। हिलिए मत"},
+          "time_limit_s": 22,
+          "location": "loc_lac_hole",
+          "radius_m": 2.5,
+          "params": {"after": "on_the_board", "hands": "steady", "hands_need": 3, "hands_fail_flag": "ch04.board_moved", "hands_misses": 3}
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_six_lie",
+          "if": {"type": "not", "of": [{"type": "flag", "flag": "ch04.board_moved", "equals": true}]}
+        },
+        {"do": "play_dialogue", "conversation": "c_creak", "if": {"type": "flag", "flag": "ch04.board_moved", "equals": true}}
+      ],
       "next": "road_home"
     },
     {
       "id": "road_home",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_attendants_cart",
-          "model": "ox_cart_covered",
-          "location": "loc_varanavata"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "kanaka_rider",
-          "npc": "npc_s_spy",
-          "model": "gandhara_rider",
-          "location": "loc_vidura_house"
-        },
-        {
-          "do": "set_blip",
-          "id": "loc_vidura_house"
-        }
+        {"do": "despawn", "id": "townswoman"},
+        {"do": "despawn", "id": "townsman"},
+        {"do": "despawn", "id": "elder"},
+        {"do": "despawn", "id": "kanaka"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "kanaka_rider"},
+        {"do": "despawn", "id": "dhritarashtra"},
+        {"do": "despawn", "id": "bhishma"},
+        {"do": "despawn", "id": "vidura"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "kanaka2"},
+        {"do": "despawn", "id": "ash_prints_1"},
+        {"do": "despawn", "id": "ash_prints_2"},
+        {"do": "despawn", "id": "ash_prints_3"},
+        {"do": "despawn", "id": "obj_hole_board"},
+        {"do": "despawn", "id": "obj_attendants_cart"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_prop", "id": "obj_attendants_cart", "model": "ox_cart_covered", "location": "loc_varanavata"},
+        {"do": "spawn_npc", "id": "kanaka_rider", "npc": "npc_s_spy", "model": "gandhara_rider", "location": "loc_vidura_house"},
+        {"do": "set_blip", "id": "loc_vidura_house"},
+        {"do": "set_music", "value": "tension"}
       ],
       "objectives": [
         {
@@ -242,9 +275,7 @@
           "location": "loc_vidura_house",
           "radius_m": 5,
           "params": {
-            "watchers": [
-              "kanaka_rider"
-            ],
+            "watchers": ["kanaka_rider"],
             "seen_flag": "ch04.led_spy_to_vidura",
             "start_at": "loc_hastinapura_west_gate",
             "cut_to_m": 110,
@@ -254,93 +285,72 @@
           }
         }
       ],
-      "next": [ { "if": { "type": "flag", "flag": "ch04.led_spy_to_vidura", "equals": true }, "goto": "stop_the_rider" }, { "goto": "the_court" } ]
+      "next": [{"if": {"type": "flag", "flag": "ch04.led_spy_to_vidura", "equals": true}, "goto": "stop_the_rider"}, {"goto": "the_court"}]
     },
     {
       "id": "stop_the_rider",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "kanaka_rider", "task": "flee" },
-        { "do": "play_dialogue", "conversation": "c_rider" },
+        {"do": "set_music", "value": "chase"},
+        {"do": "set_npc_task", "id": "kanaka_rider", "task": "flee"},
+        {"do": "play_dialogue", "conversation": "c_rider"},
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch04a.rider", "en": "Cut through the lanes. He keeps to the road.", "hi": "गलियों से काटो। वह सड़क पर रहता है।" }
+          "text": {"key": "hint.ch04a.rider", "en": "Cut through the lanes. He keeps to the road.", "hi": "गलियों से काटो। वह सड़क पर रहता है।"}
         }
       ],
       "objectives": [
         {
           "id": "catch_rider",
           "type": "follow",
-          "hud": {
-            "key": "m.ch04a.o.rider",
-            "en": "The rider saw you! Stop him before Shakuni's door",
-            "hi": "सवार ने देख लिया! शकुनि के द्वार से पहले रोको"
-          },
+          "hud": {"key": "m.ch04a.o.rider", "en": "The rider saw you! Stop him before Shakuni's door", "hi": "सवार ने देख लिया! शकुनि के द्वार से पहले रोको"},
           "target": "obj_kanaka_rider",
           "location": "loc_shakuni_house",
           "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni", "head_start_m": 28, "lose_distance_m": 110 }
+          "params": {"catch_m": 3, "lost_flag": "ch04.rider_reached_shakuni", "head_start_m": 28, "lose_distance_m": 110}
         }
       ],
       "fail": [
         {
           "id": "rider_told",
-          "when": { "type": "flag", "flag": "ch04.rider_reached_shakuni", "equals": true },
-          "reason": { "key": "m.ch04a.f.rider", "en": "The rider told Shakuni where you went.", "hi": "सवार ने शकुनि को बता दिया कि तुम कहाँ गईं।" }
+          "when": {"type": "flag", "flag": "ch04.rider_reached_shakuni", "equals": true},
+          "reason": {"key": "m.ch04a.f.rider", "en": "The rider told Shakuni where you went.", "hi": "सवार ने शकुनि को बता दिया कि तुम कहाँ गईं।"}
         }
       ],
-      "on_exit": [ { "do": "set_npc_task", "id": "kanaka_rider", "task": "idle" }, { "do": "play_dialogue", "conversation": "c_rider_caught" } ],
+      "on_exit": [{"do": "set_npc_task", "id": "kanaka_rider", "task": "idle"}, {"do": "play_dialogue", "conversation": "c_rider_caught"}],
       "next": "the_court"
     },
     {
       "id": "the_court",
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "dhritarashtra",
-          "npc": "npc_dhritarashtra",
-          "model": "king_blind",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "bhishma",
-          "npc": "npc_bhishma",
-          "model": "elder_warrior",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "vidura",
-          "npc": "npc_vidura",
-          "model": "minister",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "duryodhana",
-          "npc": "npc_duryodhana",
-          "model": "prince",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "shakuni",
-          "npc": "npc_shakuni",
-          "model": "gandhara_prince",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "kanaka2",
-          "npc": "npc_o_kanaka",
-          "model": "gandhara_townsman",
-          "location": "loc_sabha_hall"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_mourning"
-        }
+        {"do": "despawn", "id": "townswoman"},
+        {"do": "despawn", "id": "townsman"},
+        {"do": "despawn", "id": "elder"},
+        {"do": "despawn", "id": "kanaka"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "kanaka_rider"},
+        {"do": "despawn", "id": "dhritarashtra"},
+        {"do": "despawn", "id": "bhishma"},
+        {"do": "despawn", "id": "vidura"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "kanaka2"},
+        {"do": "despawn", "id": "ash_prints_1"},
+        {"do": "despawn", "id": "ash_prints_2"},
+        {"do": "despawn", "id": "ash_prints_3"},
+        {"do": "despawn", "id": "obj_hole_board"},
+        {"do": "despawn", "id": "obj_attendants_cart"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_warrior", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara_prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "kanaka2", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_sabha_hall"},
+        {"do": "play_cutscene", "conversation": "c_mourning"},
+        {"do": "perform", "id": "dhritarashtra", "act": "weep", "loop": true},
+        {"do": "set_music", "value": "silence"}
       ],
       "objectives": [
         {
@@ -352,10 +362,7 @@
             "hi": "सभा के शोक के समय सेविकाओं के साथ खड़ी रहो।"
           },
           "show_blip": false,
-          "params": {
-            "conversation": "c_mourning",
-            "start_at": "loc_sabha_hall"
-          }
+          "params": {"conversation": "c_mourning", "start_at": "loc_sabha_hall"}
         }
       ],
       "next": "report",
@@ -364,7 +371,29 @@
     {
       "id": "report",
       "checkpoint": true,
-      "on_enter": [{"do": "despawn", "id": "vidura"}, {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"}],
+      "on_enter": [
+        {"do": "despawn", "id": "townswoman"},
+        {"do": "despawn", "id": "townsman"},
+        {"do": "despawn", "id": "elder"},
+        {"do": "despawn", "id": "kanaka"},
+        {"do": "despawn", "id": "miner"},
+        {"do": "despawn", "id": "captain"},
+        {"do": "despawn", "id": "kanaka_rider"},
+        {"do": "despawn", "id": "dhritarashtra"},
+        {"do": "despawn", "id": "bhishma"},
+        {"do": "despawn", "id": "vidura"},
+        {"do": "despawn", "id": "duryodhana"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "kanaka2"},
+        {"do": "despawn", "id": "ash_prints_1"},
+        {"do": "despawn", "id": "ash_prints_2"},
+        {"do": "despawn", "id": "ash_prints_3"},
+        {"do": "despawn", "id": "obj_hole_board"},
+        {"do": "despawn", "id": "obj_attendants_cart"},
+        {"do": "despawn", "id": "lac_house_big"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"},
+        {"do": "set_music", "value": "calm"}
+      ],
       "objectives": [
         {
           "id": "to_vidura_room",
@@ -380,17 +409,23 @@
           "params": {"start_at": "loc_vidura_house"}
         },
         {
+          "id": "the_six",
+          "type": "choose",
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o2.the_six", "en": "Vidura asks about the six", "hi": "विदुर उन छह के बारे में पूछते हैं"},
+          "params": {"conversation": "c_the_six", "after": "to_vidura_room"}
+        },
+        {
           "id": "answer",
           "type": "choose",
-          "hud": {
-            "key": "m.ch04_ashes_of_varanavata.o.answer",
-            "en": "Vidura asks who helped you.",
-            "hi": "विदुर पूछते हैं किसने तुम्हारी सहायता की।"
-          },
-          "params": {
-            "conversation": "c_report",
-            "after": "to_vidura_room"
-          }
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o.answer", "en": "Vidura asks who helped you.", "hi": "विदुर पूछते हैं किसने तुम्हारी सहायता की।"},
+          "params": {"conversation": "c_report", "after": "the_six"}
+        },
+        {
+          "id": "water",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch04_ashes_of_varanavata.o2.water", "en": "Sit down", "hi": "बैठ जाइए"},
+          "show_blip": false,
+          "params": {"conversation": "c_water", "after": "answer"}
         }
       ],
       "next": "pass"
@@ -402,22 +437,10 @@
       "when": {
         "type": "any",
         "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_khanaka"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhritarashtra"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhishma"
-          }
+          {"type": "npc_hurt_by_player", "npc": "npc_vidura"},
+          {"type": "npc_hurt_by_player", "npc": "npc_khanaka"},
+          {"type": "npc_hurt_by_player", "npc": "npc_dhritarashtra"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhishma"}
         ]
       },
       "reason": {
@@ -428,14 +451,8 @@
     },
     {
       "id": "died",
-      "when": {
-        "type": "player_dead"
-      },
-      "reason": {
-        "key": "m.ch04_ashes_of_varanavata.f.died",
-        "en": "You died.",
-        "hi": "तुम्हारी मृत्यु हो गई।"
-      }
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch04_ashes_of_varanavata.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
     }
   ],
   "dialogue": [
@@ -463,24 +480,6 @@
           }
         },
         {
-          "speaker": "npc_a_elder",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_dawn.3",
-            "en": "Hush. Such words reach Hastinapura faster than a chariot.",
-            "hi": "चुप। ऐसे शब्द रथ से भी तेज़ हस्तिनापुर पहुँचते हैं।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_dawn.4",
-            "en": "Six bodies. A mother and five sons. I saw them eat last night. I never learned their names.",
-            "hi": "छह शव। एक माँ और पाँच बेटे। कल रात मैंने उन्हें खाते देखा था। उनके नाम कभी नहीं जान पाई।"
-          }
-        },
-        {
           "speaker": "npc_o_kanaka",
           "mood": "calm",
           "text": {
@@ -497,6 +496,33 @@
             "en": "He is looking for the hole. The miner is still filling it.",
             "hi": "वह बिल ढूँढ रहा है। खनिक अभी उसे भर रहा है।"
           }
+        }
+      ]
+    },
+    {
+      "id": "c_blame",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "angry",
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_blame.1", "en": "You. You barred that door on me.", "hi": "तुम। तुमने ही वह द्वार बंद किया था।"}
+        }
+      ],
+      "choices": [
+        {
+          "id": "alive",
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_blame.alive", "en": "And the house burned, and you did not.", "hi": "और घर जल गया, और आप नहीं जले।"},
+          "effects": [{"do": "set_flag", "flag": "ch04.captain_word", "value": "alive"}]
+        },
+        {
+          "id": "drunk",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_blame.drunk",
+            "en": "You were drunk on watch. Shall I tell Kanaka?",
+            "hi": "आप पहरे पर नशे में थे। कनक को बताऊँ?"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch04.captain_word", "value": "drunk"}]
         }
       ]
     },
@@ -525,11 +551,7 @@
         {
           "speaker": "npc_o_kanaka",
           "mood": "calm",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_kanaka.3",
-            "en": "How lucky you are.",
-            "hi": "भाग्य अच्छा है तुम्हारा।"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_kanaka.3", "en": "How lucky you are.", "hi": "भाग्य अच्छा है तुम्हारा।"}
         }
       ],
       "choices": [
@@ -540,13 +562,7 @@
             "en": "(Fall to your knees and mourn the queen aloud, until the whole street gathers round.)",
             "hi": "(घुटनों पर गिरकर रानी के लिए ऊँचे स्वर में शोक करो, जब तक पूरी गली इकट्ठी न हो जाए।)"
           },
-          "effects": [
-            {
-              "do": "set_flag",
-              "flag": "ch04.vasanti_wailed",
-              "value": true
-            }
-          ]
+          "effects": [{"do": "set_flag", "flag": "ch04.vasanti_wailed", "value": true}]
         },
         {
           "id": "accuse",
@@ -555,27 +571,11 @@
             "en": "Lucky? Ask your master Purochana about luck. Oh. You cannot.",
             "hi": "भाग्य? अपने स्वामी पुरोचन से भाग्य के बारे में पूछो। ओह। नहीं पूछ सकते।"
           },
-          "requires": {
-            "type": "skill_at_least",
-            "skill": "vak",
-            "value": 25
-          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 25},
           "effects": [
-            {
-              "do": "add_standing",
-              "org": "gandhara",
-              "amount": -1
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch04.vasanti_accused",
-              "value": true
-            },
-            {
-              "do": "set_npc_task",
-              "id": "kanaka",
-              "task": "flee"
-            }
+            {"do": "add_standing", "org": "gandhara", "amount": -1},
+            {"do": "set_flag", "flag": "ch04.vasanti_accused", "value": true},
+            {"do": "set_npc_task", "id": "kanaka", "task": "flee"}
           ]
         },
         {
@@ -585,13 +585,86 @@
             "en": "Something shines in the ashes by the gate. Gold, perhaps. Come, I will show you.",
             "hi": "द्वार के पास राख में कुछ चमक रहा है। शायद सोना। आओ, दिखाती हूँ।"
           },
-          "effects": [
-            {
-              "do": "set_flag",
-              "flag": "ch04.vasanti_led_away",
-              "value": true
-            }
-          ]
+          "effects": [{"do": "set_flag", "flag": "ch04.vasanti_led_away", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_count",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_count.1",
+            "en": "Six. I count six. Why do I not believe six?",
+            "hi": "छह। मैं छह गिनता हूँ। तो मुझे छह पर भरोसा क्यों नहीं?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_six_lie",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_six_lie.1",
+            "en": "Count again, sir. I will hold your shawl.",
+            "hi": "फिर गिन लीजिए, श्रीमान। मैं आपकी शॉल पकड़ लेती हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "stern",
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_six_lie.2", "en": "No. Six is what my master will hear.", "hi": "नहीं। मेरे स्वामी छह ही सुनेंगे।"}
+        }
+      ]
+    },
+    {
+      "id": "c_creak",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_creak.1",
+            "en": "That board. It sings. ... A burnt house creaks.",
+            "hi": "वह तख़्ता। बोलता है। ... जला घर चरमराता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rider",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04a.rider.1",
+            "en": "He saw me at Vidura's door. He rides for Shakuni.",
+            "hi": "उसने मुझे विदुर के द्वार पर देखा। वह शकुनि की ओर जा रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rider_caught",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {"key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज दिन ही ख़राब है।"}
         }
       ]
     },
@@ -618,15 +691,6 @@
           }
         },
         {
-          "speaker": "npc_vidura",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_mourning.3",
-            "en": "Let the rites be done, brother.",
-            "hi": "भैया, संस्कार हों।"
-          }
-        },
-        {
           "speaker": "p_vasanti",
           "mood": "calm",
           "text": {
@@ -638,34 +702,22 @@
         {
           "speaker": "npc_duryodhana",
           "mood": "sad",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_mourning.5",
-            "en": "A terrible fire. A terrible night.",
-            "hi": "भयानक आग। भयानक रात।"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_mourning.5", "en": "A terrible fire. A terrible night.", "hi": "भयानक आग। भयानक रात।"}
         },
         {
           "speaker": "npc_shakuni",
           "mood": "calm",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_mourning.6",
-            "en": "All six bodies?",
-            "hi": "सभी छह शव?"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_mourning.6", "en": "All six bodies?", "hi": "सभी छह शव?"}
         },
         {
           "speaker": "npc_o_kanaka",
           "mood": "calm",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_mourning.7",
-            "en": "All six, master.",
-            "hi": "सभी छह, स्वामी।"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_mourning.7", "en": "All six, master.", "hi": "सभी छह, स्वामी।"}
         }
       ]
     },
     {
-      "id": "c_report",
+      "id": "c_the_six",
       "kind": "choice",
       "lines": [
         {
@@ -689,11 +741,7 @@
         {
           "speaker": "npc_vidura",
           "mood": "calm",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_report.3",
-            "en": "And the six who were found?",
-            "hi": "और जो छह मिले?"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_report.3", "en": "And the six who were found?", "hi": "और जो छह मिले?"}
         },
         {
           "speaker": "p_vasanti",
@@ -703,7 +751,33 @@
             "en": "A Nishada mother and her five sons. They came for the feast.",
             "hi": "एक निषाद माँ और उसके पाँच बेटे। वे भोज में आए थे।"
           }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tried",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_the_six.tried",
+            "en": "The soldier went back in. He tried to wake them.",
+            "hi": "सैनिक फिर भीतर गया। उसने उन्हें जगाना चाहा।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch04.the_six", "value": "tried"}]
         },
+        {
+          "id": "asleep",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_the_six.asleep",
+            "en": "They were asleep. They felt nothing.",
+            "hi": "वे सो रहे थे। उन्हें कुछ पता नहीं चला।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch04.the_six", "value": "asleep"}]
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
         {
           "speaker": "npc_vidura",
           "mood": "sad",
@@ -716,11 +790,7 @@
         {
           "speaker": "npc_vidura",
           "mood": "stern",
-          "text": {
-            "key": "d.ch04_ashes_of_varanavata.c_report.6",
-            "en": "Did anyone else help you?",
-            "hi": "क्या किसी और ने तुम्हारी सहायता की?"
-          }
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_report.6", "en": "Did anyone else help you?", "hi": "क्या किसी और ने तुम्हारी सहायता की?"}
         }
       ],
       "choices": [
@@ -731,23 +801,8 @@
             "en": "A suta of Karna's house warned me about the jars. Bhanu.",
             "hi": "कर्ण के घर के एक सूत ने मुझे घड़ों के बारे में बताया था। भानु।"
           },
-          "requires": {
-            "type": "flag",
-            "flag": "ch04.bhanu_told_vasanti",
-            "equals": true
-          },
-          "effects": [
-            {
-              "do": "add_standing",
-              "org": "kuru",
-              "amount": 1
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch04.vidura_knows_bhanu",
-              "value": true
-            }
-          ]
+          "requires": {"type": "flag", "flag": "ch04.bhanu_told_vasanti", "equals": true},
+          "effects": [{"do": "add_standing", "org": "kuru", "amount": 1}, {"do": "set_flag", "flag": "ch04.vidura_knows_bhanu", "value": true}]
         },
         {
           "id": "keep_bhanu",
@@ -756,22 +811,8 @@
             "en": "A friend. His name stays with me.",
             "hi": "एक मित्र। उसका नाम मेरे पास ही रहेगा।"
           },
-          "requires": {
-            "type": "flag",
-            "flag": "ch04.bhanu_told_vasanti",
-            "equals": true
-          },
-          "effects": [
-            {
-              "do": "add_dharma",
-              "amount": 2
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch04.vasanti_kept_bhanu",
-              "value": true
-            }
-          ]
+          "requires": {"type": "flag", "flag": "ch04.bhanu_told_vasanti", "equals": true},
+          "effects": [{"do": "add_dharma", "amount": 2}, {"do": "set_flag", "flag": "ch04.vasanti_kept_bhanu", "value": true}]
         },
         {
           "id": "no_one",
@@ -780,49 +821,21 @@
             "en": "No one, master. Only the miner, the soldier and your steward.",
             "hi": "कोई नहीं, स्वामी। बस खनिक, सैनिक और आपके प्रबंधक।"
           },
-          "requires": {
-            "type": "not",
-            "of": [
-              {
-                "type": "flag",
-                "flag": "ch04.bhanu_told_vasanti",
-                "equals": true
-              }
-            ]
-          },
-          "effects": [
-            {
-              "do": "set_flag",
-              "flag": "ch04.vasanti_alone",
-              "value": true
-            }
-          ]
+          "requires": {"type": "not", "of": [{"type": "flag", "flag": "ch04.bhanu_told_vasanti", "equals": true}]},
+          "effects": [{"do": "set_flag", "flag": "ch04.vasanti_alone", "value": true}]
         }
       ]
     },
     {
-      "id": "c_rider",
-      "kind": "scripted",
+      "id": "c_water",
+      "kind": "cutscene",
       "lines": [
         {
-          "speaker": "p_vasanti",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch04a.rider.1",
-            "en": "He saw me at Vidura's door. He rides for Shakuni.",
-            "hi": "उसने मुझे विदुर के द्वार पर देखा। वह शकुनि की ओर जा रहा है।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_rider_caught",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "p_vasanti",
-          "mood": "amused",
-          "text": { "key": "d.ch04a.rider.2", "en": "A loose stone, a fallen rider. Such bad luck today.", "hi": "ढीला पत्थर, गिरा सवार। आज दिन ही ख़राब है।" }
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {"key": "d.ch04_ashes_of_varanavata.c_water.1", "en": "Sit. Tonight I pour the water for you.", "hi": "बैठो। आज जल मैं तुम्हें देता हूँ।"},
+          "view": "vidura",
+          "view_m": 3
         }
       ]
     }
@@ -830,16 +843,8 @@
   "medals": [
     {
       "id": "quiet",
-      "text": {
-        "key": "m.ch04_ashes_of_varanavata.medal.quiet",
-        "en": "Keep Kanaka away without making a scene.",
-        "hi": "बिना कोई हंगामा किए कनक को दूर रखो।"
-      },
-      "check": {
-        "type": "flag",
-        "flag": "ch04.vasanti_led_away",
-        "equals": true
-      }
+      "text": {"key": "m.ch04_ashes_of_varanavata.medal.quiet", "en": "Keep Kanaka away without making a scene.", "hi": "बिना कोई हंगामा किए कनक को दूर रखो।"},
+      "check": {"type": "flag", "flag": "ch04.vasanti_led_away", "equals": true}
     },
     {
       "id": "lost_tail",
@@ -852,60 +857,34 @@
     },
     {
       "id": "clean_ash",
-      "text": { "key": "m.ch04a.medal.prints", "en": "Sweep the prints while you hold Kanaka", "hi": "कनक को रोकते हुए निशान मिटाओ" },
-      "check": { "type": "objective_done", "objective": "sweep_prints" }
+      "text": {"key": "m.ch04a.medal.prints", "en": "Sweep the prints while you hold Kanaka", "hi": "कनक को रोकते हुए निशान मिटाओ"},
+      "check": {"type": "objective_done", "objective": "sweep_prints"}
+    },
+    {
+      "id": "still",
+      "text": {"key": "m.ch04_ashes_of_varanavata.medal2.still", "en": "Stand on the board without a sound", "hi": "तख़्ते पर बिना आवाज़ खड़ी रहिए"},
+      "check": {
+        "type": "all",
+        "of": [
+          {"type": "objective_done", "objective": "stand_still"},
+          {"type": "not", "of": [{"type": "flag", "flag": "ch04.board_moved", "equals": true}]}
+        ]
+      }
     }
   ],
-  "rewards": {
-    "nishka": 6,
-    "xp": 170,
-    "skill_xp": {
-      "gudha": 40,
-      "vak": 30
-    },
-    "standing": {
-      "kuru": 1
-    },
-    "unlocks": [
-      "mission:ch04_the_cart_for_baka"
-    ]
-  },
+  "rewards": {"nishka": 6, "xp": 170, "skill_xp": {"gudha": 40, "vak": 30}, "standing": {"kuru": 1}, "unlocks": ["mission:ch04_the_cart_for_baka"]},
   "outcomes": [
     {
       "id": "vidura_knows_bhanu",
-      "when": {
-        "type": "flag",
-        "flag": "ch04.vidura_knows_bhanu",
-        "equals": true
-      },
+      "when": {"type": "flag", "flag": "ch04.vidura_knows_bhanu", "equals": true},
       "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch04_ashes_of_varanavata.done",
-          "value": true
-        },
-        {
-          "do": "set_flag",
-          "flag": "npc.vidura.trusts_bhanu",
-          "value": true
-        }
+        {"do": "set_flag", "flag": "ch04_ashes_of_varanavata.done", "value": true},
+        {"do": "set_flag", "flag": "npc.vidura.trusts_bhanu", "value": true}
       ]
     },
-    {
-      "id": "plain",
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch04_ashes_of_varanavata.done",
-          "value": true
-        }
-      ]
-    }
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch04_ashes_of_varanavata.done", "value": true}]}
   ],
-  "cleanup": {
-    "despawn_mission_entities": true,
-    "keep": []
-  },
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
   "sources": [
     {
       "kind": "fact",
@@ -918,10 +897,7 @@
     }
   ],
   "fail_tips": {
-    "rider_told": {
-      "key": "m.ch04_ashes_of_varanavata.tip.rider_told",
-      "en": "Run! Take the lane to the gate.",
-      "hi": "दौड़ो! गली से द्वार तक पहुँचो।"
-    }
+    "rider_told": {"key": "m.ch04_ashes_of_varanavata.tip.rider_told", "en": "Run! Take the lane to the gate.", "hi": "दौड़ो! गली से द्वार तक पहुँचो।"},
+    "tunnel_found": {"key": "m.ch04_ashes_of_varanavata.tip2.found", "en": "Sweep when Kanaka has turned away.", "hi": "कनक के मुड़ने पर निशान मिटाइए।"}
   }
 }
