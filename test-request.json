@@ -1,0 +1,27 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a3hard",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "maharathi",
+    "OWN": "3"
+   }
+  },
+  {
+   "name": "a3easy",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0:ch03.scout_spared=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "katha",
+    "WAY": "b"
+   }
+  }
+ ]
+}

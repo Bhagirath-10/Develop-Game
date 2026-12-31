@@ -232,6 +232,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   // ---------------------------------------------------------------- how many now
   allowed() {
     const g = this.g; if (!this.on || (g.sabha && g.sabha.on)) return false;
+    if (g.sys && g.sys.kampilya && g.sys.kampilya.empty) return false;          // (a battle in this town: they are in their houses)
     if (g.coldOpen) return false;                      // the last night of the war, at the camp's gate: no townspeople, no cows
     if (g.cine && this.ownCrowd()) return false;
     return true;

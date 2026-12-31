@@ -118,7 +118,7 @@
         {
           "id": "catch_cart_boy",
           "type": "defeat",
-          "hud": { "key": "m.ch01i.o.cart_boy", "en": "Optional: catch the boy at the cart", "hi": "वैकल्पिक: गाड़ी वाले लड़के को पकड़िए" },
+          "hud": { "key": "m.ch01i.o.cart_boy", "en": "Optional: catch the boy at the cart", "hi": "चाहो तो: गाड़ी वाले लड़के को पकड़िए" },
           "target": "obj_cart_boy",
           "count": 1,
           "optional": true,
@@ -223,7 +223,7 @@
       "id": "smith_offer",
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_offer" } ],
       "objectives": [
-        { "id": "answer_smith", "type": "choose", "hud": { "key": "m.ch01i.o.offer", "en": "The smith has an offer.", "hi": "लोहार कुछ कहना चाहता है।" }, "params": { "conversation": "c_offer" } }
+        { "id": "answer_smith", "type": "choose", "hud": { "key": "m.ch01i.o.offer", "en": "Answer the smith.", "hi": "लोहार को उत्तर दो।" }, "params": { "conversation": "c_offer" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_iron_arrowheads_20" } ],
       "next": "report"
