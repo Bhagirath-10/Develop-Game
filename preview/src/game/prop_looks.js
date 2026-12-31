@@ -21,8 +21,9 @@ export function cover(g) {
 }
 
 // white: his team is white whatever the model's name says (white_coat.js).  An "unyoked" car stands without its team
+export const isCar = (model) => WHOLE.test(model) && !NOT.test(model);
 export function propLook(model, hc, white = isWhite(model)) {
-  if (!WHOLE.test(model) || NOT.test(model)) return null;
+  if (!isCar(model)) return null;
   const chariot = /chariot/.test(model);
   const C = makeChariot(!chariot); C.g.userData.car = { wheels: C.wheels, horses: [] };          // (player/foe_car.js turns them)
   if (/covered/.test(model)) cover(C.g);

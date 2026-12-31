@@ -1,33 +1,85 @@
-// The painted map of the town (src/ui/mappaint.js, the radar and the pause map) shows whole houses: one picture a map
-// piece, and a house that stands on two pieces belongs to one of them; the king's palace was painted only by half.  In
-// node on the town's real tiles: every roof or wall seen from above that hangs 2 m or more over its piece's edge must be
-// painted in the picture next door, whichever of the two is painted first.  The canvas is a stand-in that keeps what is
-// filled.
-//   node test_mappaint.mjs        TILES=<assets/tiles>  the real tiles        PROVE=0  without the second part (the repair taken out: must fail)
-import { code, worldOf, realTiles } from './doc21_world.mjs';
+// The painted map (docs/design/27-better-map.md, 9.1 and 9.2, package M1; src/ui/mapland.js, map_ground.js, map_art.js, mappaint.js), without a browser:
+// the pause map is drawn on a canvas that writes down each call, at the plan's zooms, in both languages, with a new game's fog and with all land seen.
+//   node test_mappaint.mjs        PROVE=0  without the second part (each rule taken out: its check must fail)
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { build } from 'esbuild';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.join(HERE, 'src'), world = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../game/world', f)));
+const REG = world('regions.json'), LOC = world('locations.json');
 
-const INK = { mud: '#7d5f45', brick: '#7d5f45', earthwork: '#7d5f45', stone: '#7d5f45', thatch: '#b4925a', tile: '#b0603f', lime: '#ddd2bb' };
-const noop = () => {}; let failed = 0; const say = (what, ok, extra) => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what} ${JSON.stringify(extra)}`); };
-const paper = { createElement: () => {
-  const fills = []; let path = [], poly = null; const ctx = { fills, beginPath() { path = []; }, moveTo(x, y) { path.push(poly = [x, y]); }, lineTo(x, y) { if (poly) poly.push(x, y); }, closePath: noop, fill() { if (path.length) fills.push([ctx.fillStyle, path]); path = []; }, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) };
-  for (const k of ['putImageData', 'drawImage', 'fillRect', 'save', 'restore', 'translate', 'rotate', 'stroke', 'arc']) ctx[k] = noop; return { width: 0, height: 0, getContext: () => ctx };
-} };
-const inside = (t, x, y) => { let p = 0, n = 0; for (let i = 0; i < 3; i++) { const a = i * 2, b = ((i + 1) % 3) * 2, c = (t[b] - t[a]) * (y - t[a + 1]) - (t[b + 1] - t[a + 1]) * (x - t[a]); if (c > 1e-6) p++; if (c < -1e-6) n++; } return !p || !n; };
-
-async function look(cut, near) {
-  delete globalThis.document; const M = await code(cut), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10']); if (!tiles) return null; const w = worldOf(M, tiles), v = new M.THREE.Vector3();
-  for (const e of tiles) { e.st.name = 'static'; e.group.add(e.st); e.tile.counts = { buildings: 1 }; e.group.updateMatrixWorld(true); }
-  globalThis.document = paper; const P = new M.TileMapPainter(w, { pois: [] }); while (P.pump(1000, near)); const over = {}; let all = 0, shown = 0;
-  for (const e of tiles) e.st.traverse((o) => {
-    if (!o.isMesh || !INK[o.material.name]) return; const p = o.geometry.attributes.position, I = o.geometry.index; for (let k = 0; k < I.count; k += 3) {
-      const q = [0, 1, 2].map((j) => { v.fromBufferAttribute(p, I.getX(k + j)).applyMatrix4(o.matrixWorld); return [v.x, -v.z]; }), area = Math.abs((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0])) / 2; if (area < 1) continue;
-      const X = 8000 + (q[0][0] + q[1][0] + q[2][0]) / 3, Y = 9000 + (q[0][1] + q[1][1] + q[2][1]) / 3, x0 = e.tile.x * 1000, y0 = e.tile.y * 1000; if (Math.max(x0 - X, X - x0 - 1000, y0 - Y, Y - y0 - 1000) < 2) continue;
-      const to = w.tileAt(X / 1000, Y / 1000); if (!to || to === e) continue; all++; const c = P.get(to.tile.id), N = c.width / 1000, px = (X - to.tile.x * 1000) * N, py = (1000 - (Y - to.tile.y * 1000)) * N;
-      if (c.getContext('2d').fills.some(([s, l]) => s === INK[o.material.name] && l.some((t) => t.length === 6 && inside(t, px, py)))) shown++; else { const at = `${Math.round(X / 50) * 50},${Math.round(Y / 50) * 50}`; over[at] = (over[at] || 0) + 1; }
-    }
-  });
-  return { all, shown, missing_near: over, ms: Math.round(P.stats.ms) };
+// ---- a canvas that writes down what is drawn
+class Path { constructor() { this.n = 0; this.pts = []; this.r = []; } moveTo(x, y) { this.pts.push([x, y, 1]); } lineTo(x, y) { this.pts.push([x, y]); } quadraticCurveTo(a, b, x, y) { this.pts.push([x, y]); } bezierCurveTo() {} arc() {} rect(...a) { this.r.push(a); } closePath() {} }
+const canvas = () => {
+  const log = [], st = { font: '10px x' }, cv = { width: 1, height: 1, style: {}, log, clientWidth: 760, clientHeight: 360, addEventListener() {}, remove() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 760, height: 360 }) };
+  const own = { canvas: cv, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }), putImageData: (im) => { cv.im = im; }, getImageData: () => ({ data: [0, 0, 0, 0] }), measureText: (t) => ({ width: t.length * parseFloat(/([\d.]+)px/.exec(st.font)[1]) * 0.56 }), createPattern: () => ({}), createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }), getTransform: () => ({ a: 1, b: 0 }) };
+  const x = new Proxy(own, { get: (o, k) => (k in o ? o[k] : k in st ? st[k] : (...a) => { log.push({ k, a, font: st.font, fill: st.fillStyle, stroke: st.strokeStyle, w: st.lineWidth, alpha: st.globalAlpha }); }), set: (o, k, v) => { st[k] = v; return true; } }); cv.getContext = () => x; return cv;
+};
+const G = globalThis; Object.assign(G, { Path2D: Path, ImageData: class { constructor(d, w, h) { Object.assign(this, { data: d, width: w, height: h }); } }, window: G, devicePixelRatio: 2, innerWidth: 800, innerHeight: 360, addEventListener() {}, requestAnimationFrame: () => 0, ResizeObserver: class { observe() {} disconnect() {} }, localStorage: { getItem: () => null, setItem() {} }, document: { createElement: canvas, createElementNS: canvas, querySelector: () => null, addEventListener() {}, body: { dataset: { guidance: 'path' }, classList: { contains: () => false, toggle() {} } } } });
+async function code(cut) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'painted_')), J = (f) => JSON.stringify(path.join(SRC, f)); let used = !cut;
+  try {
+    await build({ stdin: { contents: `export { PauseMap } from ${J('ui/map.js')}; export * from ${J('ui/mapland.js')}; export { MAPCOL } from ${J('ui/map_ground.js')}; export { MAP_ART } from ${J('ui/map_art.js')}; export { TileMapPainter } from ${J('ui/mappaint.js')}; export { Pieces } from ${J('ui/radar_draw.js')}; export { makeSpec } from ${J('land/spec.js')}; export { LandFn } from ${J('land/height.js')}; export { LandTowns } from ${J('land/towns.js')}; export { LandExplore } from ${J('land/explore.js')}; export { paintLand } from ${J('land/build.js')}; export * as THREE from 'three';`, resolveDir: HERE }, outfile: path.join(dir, 'o.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'error', loader: { '.txt': 'text', '.glsl': 'text' },
+      plugins: [{ name: 'cut', setup(b) { b.onLoad({ filter: /\.js$/ }, (a) => { if (!cut || path.relative(SRC, a.path) !== cut[0]) return; const s = fs.readFileSync(a.path, 'utf8'); if (s.split(cut[1]).length !== 2) throw new Error('not found once: ' + cut[1]); used = true; return { contents: s.replace(cut[1], () => cut[2]), loader: 'js' }; }); } }] });
+    if (!used) throw new Error('the rule to take out was not met'); return await import(pathToFileURL(path.join(dir, 'o.mjs')));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
-for (const [name, near] of [['the west painted first', { x: 8.2, y: 9.5 }], ['the east painted first', { x: 9.8, y: 9.5 }]]) { const r = await look(null, near); if (!r) { console.log("skipped: the town's real tiles are not at hand"); process.exit(0); } say(`what hangs over a piece's edge is painted next door, ${name}`, r.all > 50 && r.shown === r.all, r); }
-if (process.env.PROVE !== '0') { const r = await look([['ui/mappaint.js', 'yield* this.over(o.e, r); yield* this.over(r.e, o);', '']], { x: 8.2, y: 9.5 }); say('without the repair the check fails', r.shown < r.all, r); }
+// a built town's tile as its placements file tells it (four blocks round yards, a palace, the four gates of a small wall); its meshes are NOT loaded
+const PLACE = { settlements: [{ name: 'Varanavata', kind: 'city' }], buildings: [[180, 480], [244, 480], [180, 640], [244, 640]].map(([x, y]) => ({ kind: 'town_block', box: [x, y, x + 55, y + 55] })).concat([{ kind: 'palace', pos: [400, 600] }, ...[[300, 460], [420, 600], [300, 740], [160, 600]].map((pos) => ({ kind: 'gate', pos }))]), trees: [{ pos: [20, 20] }], fields: [{ pos: [600, 200], size: [40, 30], rot: 0.2 }] };
+G.fetch = async () => ({ ok: true, json: async () => PLACE });
+const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, contrast = (a, b) => { const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x); return (p + 0.05) / (q + 0.05); };
+
+const BL = [[9.9, 8.2], [8.6, 7.2], [6.2, 5.5], [10.6, 8.9], [5.2, 8], [9, 5.6], [2.6, 2.4], [12.4, 5.2], [7.8, 3], [3.2, 9.4]].map(([x, y], i) => ({ kind: ['objective', 'side', 'shop', 'giver'][i % 4], x, y }));
+async function run(cut) {
+  const bad = [], out = []; const check = (n, ok, d) => { out.push([n, ok, d]); if (!ok) bad.push(n); }; const X = await code(cut), C = X.MAPCOL, T = X.THREE, spec = X.makeSpec(REG, LOC), fn = new X.LandFn(spec); let chapter = 1, made = [], signs = true;
+  const w = { tiles: new Map(), m: {}, base: '', tileAt: () => null, toWorldKm: (p) => ({ x: p.x / 1000, y: -p.z / 1000 }), toLocal: (x, y) => new T.Vector3(x * 1000, 0, -y * 1000), heightAt: () => 2 }, man = { tiles: [{ id: 't_07_09', x: 7, y: 9, placements: 'p.json' }] };
+  const land = { world: w, spec, fn, phone: true, terrain: { chunks: new Map() }, worker: { busy: () => 0, run: async (m) => { made.push([m.w, m.h]); return { px: new Uint8ClampedArray(m.w * m.h * 4) }; } } }; w.land = land;
+  land.towns = new X.LandTowns({ world: w, group: new T.Group(), fn, spec, phone: false }); land.towns.chapter = () => chapter; land.explore = new X.LandExplore({ land, world: w, state: {}, game: () => null, ctl: () => null, lang: () => 'en' });
+  const ml = X.setMapLand(land), E = land.explore, painter = new X.TileMapPainter(w, man); new X.Pieces(w, {}); await ml.paint(); await painter.load();
+  const see = (all) => { E.found.clear(); if (all) { E.seen.fill(1); for (const t of spec.settlements) E.found.add(t.id); } else { E.seen.fill(0); E.reveal(9.2, 8.6, 1.2); E.reveal(8, 9.3, 1); E.reveal(7, 8.6, 0.8); } E.rev++; };
+  const list = Object.values(REG.regions || REG).filter((r) => r && r.bbox_km).map((r) => ({ ...r, bbox: r.bbox_km, chapter: Number(r.chapter || r.unlock_chapter || r.opens_chapter || 1), name: { en: r.name || r.name_en, hi: r.name_hi || r.name } }));
+  const regions = DATA ? DATA.regions : list;
+  let lang = 'en', me = { x: 9.2, y: 8.6, yaw: 1 }; const pm = new X.PauseMap({ appendChild() {}, querySelectorAll: () => [], getBoundingClientRect: () => ({ left: 0, top: 0 }) }, { data: { ...(DATA || {}), size_km: [22, 16], regions, rivers: [], roads: [], tiles: [], biomes: {} }, manifest: man, base: '', player: () => me, blips: () => (signs ? BL : []), places: () => [], chapter: () => chapter, lang: () => lang, t: (k) => k, waypoint: () => null, onWaypoint() {}, resume() {} }); pm.redraw = () => {};
+  const draw = async (x, y, s, page = null) => { ml.setPage(page); ml.lastView = null; Object.assign(pm.view, { x, y, s }); for (let i = 0; i < 40; i++) { pm.cv.log.length = 0; pm.draw(); if (!ml.busy) break; while (ml.busy) await new Promise((q) => setTimeout(q, 2)); } return pm.cv.log.slice(); };
+  const words = (log) => log.filter((e) => e.k === 'fillText').map((e) => ({ t: e.a[0], px: parseFloat(/([\d.]+)px/.exec(e.font)[1]), fill: e.fill })), HI = /[\u0900-\u097f]/;
+
+  // ---- the far realms
+  { const by = Object.fromEntries(regions.map((r) => [r.id, r])); check('the far realms stand in the boxes of regions.json', Object.entries(X.REALMS).every(([id, r]) => by[id] && by[id].bbox.join() === r.box.join()), Object.keys(X.REALMS));
+    see(true); chapter = 14; const far = /dwaraka|girivraja|takshashila|shakala|manipura/i, on = []; for (const s of [19.5, 30, 46, 61, 100, 160, 420]) for (const [x, y] of [[8.5, 8.5], [15.4, 8], [15.4, 2], [15.4, 14]]) { await draw(x, y, s); for (const p of ml.places(pm, 760, 360)) if (far.test(p.t.id)) on.push([s, p.t.id]); }
+    check('they are nowhere beside Panchala on the main page, at any zoom', !on.length, on.slice(0, 4)); await draw(8.5, 8.5, 46); const c = ml.circles(pm); check('three round pictures stand at the edge of the Land zoom, none nearer', c.length === 3 && (await draw(8.5, 8.5, 160), ml.circles(pm).length === 0) && c.every((q) => q.x < 60 || q.x > 640), c.map((q) => [q.to, Math.round(q.x), Math.round(q.y)]));
+    await draw(8.5, 8.5, 46); const k = c.find((q) => q.to === 'anarta'); const turned = ml.tap(pm, k.x, k.y) && ml.page === 'anarta'; await draw(pm.view.x, pm.view.y, pm.view.s, ml.page); const there = ml.places(pm, 760, 360).map((p) => p.t.id), hero = pm.at(me), b = ml.circles(pm)[0]; const back = ml.tap(pm, b.x, b.y) && ml.page === null;
+    check('a tap turns to Dwaraka, its town is there, he stands at the way back; a tap there turns home', turned && back && there.includes('dwaraka') && hero && Math.hypot(hero[0] - b.x, hero[1] - b.y) < 45, { there, hero });
+    chapter = 3; await draw(8.5, 8.5, 46); const l = ml.circles(pm).find((q) => q.to === 'anarta'); ml.tap(pm, l.x, l.y); check('one the story has not opened stays shut', ml.page === null && !l.open); me = { x: 20, y: 8, yaw: 0 }; pm.centreOnPlayer(); check('the map opens on the page where he stands', ml.page === 'anarta'); me = { x: 9.2, y: 8.6, yaw: 1 }; pm.centreOnPlayer();
+    pm.view.s = 420; for (let i = 0; i < 60; i++) { pm.pan(400, 0); pm.draw(); } const east = [ml.page, pm.view.x]; Object.assign(pm.view, { x: 20, y: 8 }); pm.draw(); check('a finger that drags east stays in the Kuru land; a jump from the list of signs turns the page', east[0] === null && east[1] < 18 && ml.page === 'anarta', { east, page: ml.page }); pm.centreOnPlayer(); }
+
+  // ---- lettering
+  { const small = [], over = [], dim = [], both = [], under = []; let n = 0; for (const all of [false, true]) for (const ch of [1, 14]) for (const L of ['en', 'hi']) for (const [x, y, s] of [[8.5, 8.5, 19.5], [8.5, 8.5, 34], [8.5, 8.5, 46], [6.5, 5, 46], [8.5, 8, 61], [4, 4, 90], [8.6, 8.6, 160], [3, 3, 160], [12.6, 5, 160], [9, 8.7, 420], [7.3, 9.6, 1500]]) {
+      see(all); chapter = ch; lang = L; const log = await draw(x, y, s); for (const q of words(log)) { if (/^\d/.test(q.t) || q.t.length < 2) continue; n++; if (q.px < (HI.test(q.t) ? 14 : 13)) small.push([s, q.t, q.px]); if (L === 'en' ? HI.test(q.t) : !HI.test(q.t)) both.push([s, q.t]); if (q.fill && q.fill[0] === '#' && Math.max(contrast(q.fill, C.light), contrast(q.fill, C.bank)) < 7) dim.push([q.t, q.fill]); }
+      const b = pm.drawn.names.filter((q) => q[2] - q[0] < 900); for (let i = 0; i < b.length; i++) for (let j = 0; j < i; j++) if (b[i][0] < b[j][2] - 1 && b[i][2] > b[j][0] + 1 && b[i][1] < b[j][3] - 1 && b[i][3] > b[j][1] + 1) over.push([L, s, x, b[i].map(Math.round), b[j].map(Math.round)]);
+      for (const q of b) for (const [X, Y] of pm.drawn.icons) if (X > q[0] - 5 && X < q[2] + 5 && Y > q[1] - 5 && Y < q[3] + 5 && q[1] < 320 && s > 30) under.push([L, s, q.map(Math.round), [X, Y].map(Math.round)]); }
+    signs = false; check('every word is 13 px or more, Hindi 14 px', n > 300 && !small.length, small.length ? small.slice(0, 5) : { words: n }); check('ink on its light edge has a contrast of 7 to 1 or more', !dim.length && contrast(C.ink, C.light) > 12, dim.slice(0, 4)); check('one language at a time', !both.length, both.slice(0, 4)); check('no name lies on another name or on the scale bar', !over.length, over.slice(0, 3)); check('no name lies under a sign (from 34 px a km on: ten signs in 300 px have no room for all)', !under.length, under.slice(0, 4)); }
+
+  // ---- borders, no stripes, the lock
+  { let far = 0, n = 0; for (const x of [2, 4, 6, 8, 10, 12, 14]) for (let y = 0.5; y < 16; y += 0.5) { n++; far += Math.abs(X.bent(x, y)[0] - x) > 0.06 ? 1 : 0; } see(false); chapter = 1; lang = 'en'; const log = await draw(8.5, 8.5, 46); ml.bd = null; const P = ml.borders(regions); const st = P.pts.length;
+    check('a border bends with the land, it is no rectangle', far / n > 0.6 && st > 300 && !log.some((e) => e.k === 'strokeRect'), { bent: +(far / n).toFixed(2), points: st }); const t = words(log).map((q) => q.t); check('a land not opened yet says its chapter', t.some((q) => /^opens in chapter \d+$/.test(q)) && (lang = 'hi', words(await draw(8.5, 8.5, 46)).some((q) => /^अध्याय \d+ में खुलेगा$/.test(q.t)))); lang = 'en'; }
+
+  // ---- not seen yet: light cloth
+  { see(false); const f = ml.fogPic(), im = f.im, i = (128 * 256 + 60) * 4; const c = [...im.data.slice(i, i + 4)]; check('land not seen is light unpainted cloth, not dark', c.join() === '217,199,158,255' && lum(C.cloth) > 0.5, c); await draw(8.5, 8.5, 160); const l = []; const n = Math.round(Math.log2(27 / 160)), k0 = pm.toKm(0, 360), k1 = pm.toKm(760, 0); let drawn = ml.stats.signs; see(true); await draw(8.5, 8.5, 160); check('and no tree or hill is drawn there', drawn > 5 && drawn < ml.stats.signs * 0.9, { seen: drawn, all: ml.stats.signs });
+    see(false); const S = ml.sketch(); check('but its rivers and roads as thin lines', S.bank.pts.length > 500 && S.road.pts.length > 100, [S.bank.pts.length, S.road.pts.length]); }
+
+  // ---- the towns: their own blocks at every zoom from 60 on, also of a tile that is not loaded
+  { see(true); const poor = []; for (const s of [61, 90, 160, 420, 1500]) for (const t of spec.settlements.filter((q) => q.walled && q.kind !== 'fort' && !X.realmAt(q.x, q.y))) { await draw(t.x, t.y, s); let r = 0; for (let y = Math.floor(t.y - t.wallS); y <= Math.floor(t.y + t.wallS); y++) for (let x = Math.floor(t.x - t.wallS); x <= Math.floor(t.x + t.wallS); x++) { const q = ml.square(x, y, [], s); if (q && q.block) r += q.block.r.length + q.block.pts.length; } if (r < 4) poor.push([s, t.id]); }
+    check('every town (the small watch fort has only its wall) has its own blocks at 61, 90, 160, 420 and 1,500 px a km, no tile loaded', !poor.length && w.tiles.size === 0, poor.slice(0, 6)); check('a built town has the wall its gates tell', painter.wall.length === 1 && Math.abs(painter.wall[0].box[0] - 7.16) < 0.001, painter.wall[0] && painter.wall[0].box); }
+
+  // ---- the rivers' banks are the land's own
+  { let n = 0, ok = 0; const o = {}; for (const r of ml.rivers()) { if (r.lake) continue; for (let i = 20; i < r.mid.length - 20; i += 37) for (const side of [r.left, r.right]) { const [x, y] = side[i], [a, b] = r.mid[i], d = Math.hypot(x - a, y - b), ux = (x - a) / d, uy = (y - b) / d; if (a < 0 || b < 0 || a > 16 || b > 16 || fn.sample(a, b, o).h > 0.4) continue; const inn = fn.sample(x - ux * 0.014, y - uy * 0.014, o).h, outp = fn.sample(x + ux * 0.012, y + uy * 0.012, o).h; n++; if (inn < 0.75 && outp > 0.4) ok++; } }
+    check("the drawn banks are the land's own banks (12 m to each side)", n > 300 && ok / n > 0.85, { points: n, right: +(ok / n).toFixed(3) }); }
+
+  // ---- what it costs
+  { const mb = made.reduce((s, [a, b]) => s + a * b * 4, 0) / 1048576; check('the ground costs under 2 MB, and no picture of a tile is kept', mb < 2 && painter.get('t_07_09') === null, { MB: +mb.toFixed(2) }); let most = 0; for (const s of [20, 46, 61, 90, 160, 300, 420, 1500]) { await draw(6, 6, s); most = Math.max(most, ml.stats.signs); } check('at most 420 small signs in a picture', most < 420, most); }
+  return { bad, out };
+}
+const uf = path.join(HERE, 'site/assets/game/ui_data.json'), DATA = fs.existsSync(uf) ? JSON.parse(fs.readFileSync(uf)).map : null; if (!DATA) { console.log('FAIL the game data is not built (npm run build)'); process.exit(1); }
+const r = await run(null); for (const [n, ok, d] of r.out) console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 320)}`); let failed = r.bad.length;
+if (process.env.PROVE !== '0') for (const [what, cut] of [
+  ['bends', ['ui/mapland.js', '* 0.8; X = x - a; Y = y - b; }', '* 0.8; X = x; Y = y; }']], ['no name lies', ['ui/mapland.js', 'if (this.nameBoxes.some(on) || this.kept.some(on)) return false;', '']], ['13 px', ['ui/mapland.js', `const px = lang === 'hi' ? 14 : 13; for`, 'const px = 11; for']],
+  ['under a sign', ['ui/map.js', 'chapter, lang, this.labels, marks);', 'chapter, lang, this.labels);']], ['nowhere beside', ['ui/mapland.js', 'shows(t) { return realmAt(t.x, t.y) === this.page && ', 'shows(t) { return ']], ['its own blocks at', ['ui/mapland.js', 'const S = this.land.spec.settlements.filter((q) => {', 'if (s < 900) return null; const S = this.land.spec.settlements.filter((q) => {']], ['own banks', ['ui/mapland.js', '* 16) + 7.5; d +=', '* 16) + 40; d +=']], ['no tree or hill', ['ui/mapland.js', "seenBy(x, y) { if", 'seenBy(x, y) { return true; if']],
+]) { const q = await run(cut), hit = q.bad.some((b) => b.includes(what)); if (!hit) failed++; console.log(`${hit ? 'PASS' : 'FAIL'} without its rule the check "... ${what} ..." fails`); }
 console.log(failed ? `${failed} FAILED` : 'PASSED'); process.exit(failed ? 1 : 0);
