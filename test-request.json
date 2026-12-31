@@ -1,0 +1,32 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cards8",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "menus8",
+   "file": "test_menus.mjs",
+   "env": {}
+  },
+  {
+   "name": "gps8",
+   "file": "test_gps_land.mjs",
+   "env": {}
+  },
+  {
+   "name": "paint8",
+   "file": "test_mappaint.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow8",
+   "file": "test_mapflow.mjs",
+   "env": {
+    "MAPFLOW_PARTS": "maps"
+   }
+  }
+ ]
+}
