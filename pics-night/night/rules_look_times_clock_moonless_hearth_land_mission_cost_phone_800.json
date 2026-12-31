@@ -1,0 +1,2373 @@
+{
+ "q": "phone",
+ "checks": [
+  {
+   "name": "rules: the evening, the night and the morning run into each other without a step",
+   "ok": true,
+   "detail": [
+    0.0093,
+    "28.77 #1"
+   ]
+  },
+  {
+   "name": "rules: the light changes its place only in the dark of the blue hour",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "rules: the evening, the night and the morning run into each other without a step (no moon)",
+   "ok": true,
+   "detail": [
+    0.0093,
+    "28.77 #1"
+   ]
+  },
+  {
+   "name": "rules: the light changes its place only in the dark of the blue hour (no moon)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "rules: the hours of the day look as they did",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "rules: 20:00 to 4:00 is the full night",
+   "ok": true
+  },
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "market 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 41.2,
+    "dark": 0.034,
+    "hot": 0.0001,
+    "rgb": [
+     37.9,
+     40.8,
+     54.9
+    ],
+    "hero": 45.9,
+    "heroSpread": 26.7,
+    "beside": 29.7,
+    "ground": 32.3
+   }
+  },
+  {
+   "name": "market 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    37.9,
+    40.8,
+    54.9
+   ]
+  },
+  {
+   "name": "market 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 32.3
+  },
+  {
+   "name": "market 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 45.9,
+    "spread": 26.7,
+    "beside": 29.7
+   }
+  },
+  {
+   "name": "lane 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 43,
+    "dark": 0.006,
+    "hot": 0,
+    "rgb": [
+     32.1,
+     44.1,
+     63.5
+    ],
+    "hero": 48.3,
+    "heroSpread": 26,
+    "beside": 46.5,
+    "ground": 52.4
+   }
+  },
+  {
+   "name": "lane 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    32.1,
+    44.1,
+    63.5
+   ]
+  },
+  {
+   "name": "lane 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 52.4
+  },
+  {
+   "name": "lane 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 48.3,
+    "spread": 26,
+    "beside": 46.5
+   }
+  },
+  {
+   "name": "gate 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 48.6,
+    "dark": 0.004,
+    "hot": 0,
+    "rgb": [
+     38.8,
+     49.6,
+     67
+    ],
+    "hero": 50,
+    "heroSpread": 27.5,
+    "beside": 50.7,
+    "ground": 54.3
+   }
+  },
+  {
+   "name": "gate 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    38.8,
+    49.6,
+    67
+   ]
+  },
+  {
+   "name": "gate 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 54.3
+  },
+  {
+   "name": "gate 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 50,
+    "spread": 27.5,
+    "beside": 50.7
+   }
+  },
+  {
+   "name": "village 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 36,
+    "dark": 0.002,
+    "hot": 0,
+    "rgb": [
+     23,
+     37.8,
+     56.6
+    ],
+    "hero": 47.4,
+    "heroSpread": 27.8,
+    "beside": 29.6,
+    "ground": 25.7
+   }
+  },
+  {
+   "name": "village 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    23,
+    37.8,
+    56.6
+   ]
+  },
+  {
+   "name": "village 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 25.7
+  },
+  {
+   "name": "village 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 47.4,
+    "spread": 27.8,
+    "beside": 29.6
+   }
+  },
+  {
+   "name": "open 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 51.2,
+    "dark": 0.002,
+    "hot": 0,
+    "rgb": [
+     32.6,
+     53.8,
+     80.3
+    ],
+    "hero": 26.5,
+    "heroSpread": 19.6,
+    "beside": 47.7,
+    "ground": 46.4
+   }
+  },
+  {
+   "name": "open 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    32.6,
+    53.8,
+    80.3
+   ]
+  },
+  {
+   "name": "open 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 46.4
+  },
+  {
+   "name": "open 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 26.5,
+    "spread": 19.6,
+    "beside": 47.7
+   }
+  },
+  {
+   "name": "river 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 40.6,
+    "dark": 0.002,
+    "hot": 0,
+    "rgb": [
+     16.2,
+     43.8,
+     81.5
+    ],
+    "hero": 26.2,
+    "heroSpread": 18.4,
+    "beside": 23.2,
+    "ground": 37.2
+   }
+  },
+  {
+   "name": "river 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    16.2,
+    43.8,
+    81.5
+   ]
+  },
+  {
+   "name": "river 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 37.2
+  },
+  {
+   "name": "river 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 26.2,
+    "spread": 18.4,
+    "beside": 23.2
+   }
+  },
+  {
+   "name": "forest 22:00: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 26.7,
+    "dark": 0.021,
+    "hot": 0,
+    "rgb": [
+     15.5,
+     28.9,
+     38.1
+    ],
+    "hero": 45.5,
+    "heroSpread": 26.3,
+    "beside": 26.4,
+    "ground": 28.4
+   }
+  },
+  {
+   "name": "forest 22:00: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    15.5,
+    28.9,
+    38.1
+   ]
+  },
+  {
+   "name": "forest 22:00: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 28.4
+  },
+  {
+   "name": "forest 22:00: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 45.5,
+    "spread": 26.3,
+    "beside": 26.4
+   }
+  },
+  {
+   "name": "clock: no jump in the picture (three minutes of the clock, four fifths of the picture)",
+   "ok": true,
+   "detail": [
+    8,
+    4.8
+   ]
+  },
+  {
+   "name": "no moon: market: no moon stands in the sky",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "no moon: market: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 38.3,
+    "dark": 0.023,
+    "hot": 0.0001,
+    "rgb": [
+     34.9,
+     37.9,
+     52.3
+    ],
+    "hero": 27.6,
+    "heroSpread": 17.3,
+    "beside": 30.8,
+    "ground": 33.1
+   }
+  },
+  {
+   "name": "no moon: market: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    34.9,
+    37.9,
+    52.3
+   ]
+  },
+  {
+   "name": "no moon: market: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 33.1
+  },
+  {
+   "name": "no moon: market: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 27.6,
+    "spread": 17.3,
+    "beside": 30.8
+   }
+  },
+  {
+   "name": "no moon: market: the ground 8 to 18 m ahead is as bright as under the moon, no darker and not much brighter",
+   "ok": true,
+   "detail": [
+    32.5,
+    33.1
+   ]
+  },
+  {
+   "name": "no moon: lane: no moon stands in the sky",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "no moon: lane: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 41.7,
+    "dark": 0.005,
+    "hot": 0,
+    "rgb": [
+     30.4,
+     43,
+     62.7
+    ],
+    "hero": 30.6,
+    "heroSpread": 19.4,
+    "beside": 49,
+    "ground": 55
+   }
+  },
+  {
+   "name": "no moon: lane: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    30.4,
+    43,
+    62.7
+   ]
+  },
+  {
+   "name": "no moon: lane: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 55
+  },
+  {
+   "name": "no moon: lane: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 30.6,
+    "spread": 19.4,
+    "beside": 49
+   }
+  },
+  {
+   "name": "no moon: lane: the ground 8 to 18 m ahead is as bright as under the moon, no darker and not much brighter",
+   "ok": true,
+   "detail": [
+    52.4,
+    55
+   ]
+  },
+  {
+   "name": "no moon: gate: no moon stands in the sky",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "no moon: gate: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 42.1,
+    "dark": 0.019,
+    "hot": 0,
+    "rgb": [
+     32.2,
+     43.2,
+     60.9
+    ],
+    "hero": 30.3,
+    "heroSpread": 19.3,
+    "beside": 53.6,
+    "ground": 56.9
+   }
+  },
+  {
+   "name": "no moon: gate: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    32.2,
+    43.2,
+    60.9
+   ]
+  },
+  {
+   "name": "no moon: gate: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 56.9
+  },
+  {
+   "name": "no moon: gate: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 30.3,
+    "spread": 19.3,
+    "beside": 53.6
+   }
+  },
+  {
+   "name": "no moon: gate: the ground 8 to 18 m ahead is as bright as under the moon, no darker and not much brighter",
+   "ok": true,
+   "detail": [
+    54.3,
+    56.9
+   ]
+  },
+  {
+   "name": "no moon: village: no moon stands in the sky",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "no moon: village: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 31.7,
+    "dark": 0.005,
+    "hot": 0,
+    "rgb": [
+     19,
+     33.4,
+     51.4
+    ],
+    "hero": 28.5,
+    "heroSpread": 17.7,
+    "beside": 30.6,
+    "ground": 25.7
+   }
+  },
+  {
+   "name": "no moon: village: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    19,
+    33.4,
+    51.4
+   ]
+  },
+  {
+   "name": "no moon: village: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 25.7
+  },
+  {
+   "name": "no moon: village: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 28.5,
+    "spread": 17.7,
+    "beside": 30.6
+   }
+  },
+  {
+   "name": "no moon: village: the ground 8 to 18 m ahead is as bright as under the moon, no darker and not much brighter",
+   "ok": true,
+   "detail": [
+    25.7,
+    25.7
+   ]
+  },
+  {
+   "name": "no moon: the next night has its moon again",
+   "ok": true
+  },
+  {
+   "name": "hearth: there is one near",
+   "ok": true,
+   "detail": [
+    8.842699987792969,
+    9.350980010986328,
+    25.375790121055136
+   ]
+  },
+  {
+   "name": "land: town: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 51.4,
+    "dark": 0.006,
+    "hot": 0,
+    "rgb": [
+     43.5,
+     51.8,
+     70
+    ],
+    "hero": 48.2,
+    "heroSpread": 26.5,
+    "beside": 45.2,
+    "ground": 50.5
+   }
+  },
+  {
+   "name": "land: town: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    43.5,
+    51.8,
+    70
+   ]
+  },
+  {
+   "name": "land: town: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 50.5
+  },
+  {
+   "name": "land: town: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 48.2,
+    "spread": 26.5,
+    "beside": 45.2
+   }
+  },
+  {
+   "name": "land: town: its lamps burn",
+   "ok": true,
+   "detail": {
+    "lamps": 200,
+    "live": 4,
+    "ms": 0.469,
+    "todo": false
+   }
+  },
+  {
+   "name": "land: towngate: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 29.2,
+    "dark": 0.018,
+    "hot": 0,
+    "rgb": [
+     18.9,
+     30.4,
+     47.6
+    ],
+    "hero": 45.4,
+    "heroSpread": 27.6,
+    "beside": 17.5,
+    "ground": 26.8
+   }
+  },
+  {
+   "name": "land: towngate: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    18.9,
+    30.4,
+    47.6
+   ]
+  },
+  {
+   "name": "land: towngate: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 26.8
+  },
+  {
+   "name": "land: towngate: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 45.4,
+    "spread": 27.6,
+    "beside": 17.5
+   }
+  },
+  {
+   "name": "land: towngate: its lamps burn",
+   "ok": true,
+   "detail": {
+    "lamps": 52,
+    "live": 0,
+    "ms": 0.018,
+    "todo": false
+   }
+  },
+  {
+   "name": "land: camp: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 43.4,
+    "dark": 0.001,
+    "hot": 0.0001,
+    "rgb": [
+     27.1,
+     46,
+     65.8
+    ],
+    "hero": 48.5,
+    "heroSpread": 26.9,
+    "beside": 38.5,
+    "ground": 42
+   }
+  },
+  {
+   "name": "land: camp: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    27.1,
+    46,
+    65.8
+   ]
+  },
+  {
+   "name": "land: camp: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 42
+  },
+  {
+   "name": "land: camp: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 48.5,
+    "spread": 26.9,
+    "beside": 38.5
+   }
+  },
+  {
+   "name": "land: camp: its lamps burn",
+   "ok": true,
+   "detail": {
+    "lamps": 7,
+    "live": 0,
+    "ms": 0.025,
+    "todo": false
+   }
+  },
+  {
+   "name": "land: bigcity: the picture is neither black nor washed out",
+   "ok": true,
+   "detail": {
+    "mean": 55.8,
+    "dark": 0.004,
+    "hot": 0,
+    "rgb": [
+     40.7,
+     57.6,
+     82.5
+    ],
+    "hero": 50.1,
+    "heroSpread": 26.8,
+    "beside": 63.2,
+    "ground": 73.1
+   }
+  },
+  {
+   "name": "land: bigcity: a blue night, not an orange evening",
+   "ok": true,
+   "detail": [
+    40.7,
+    57.6,
+    82.5
+   ]
+  },
+  {
+   "name": "land: bigcity: the ground 8 to 18 m ahead can be seen",
+   "ok": true,
+   "detail": 73.1
+  },
+  {
+   "name": "land: bigcity: the hero stands out",
+   "ok": true,
+   "detail": {
+    "hero": 50.1,
+    "spread": 26.8,
+    "beside": 63.2
+   }
+  },
+  {
+   "name": "land: bigcity: its lamps burn",
+   "ok": true,
+   "detail": {
+    "lamps": 110,
+    "live": 0,
+    "ms": 0.037,
+    "todo": false
+   }
+  },
+  {
+   "name": "cost: market: at most 2 more draws and 2000 triangles at night",
+   "ok": true,
+   "detail": {
+    "stars": [
+     1,
+     0
+    ],
+    "night_flames": [
+     1,
+     776
+    ]
+   }
+  },
+  {
+   "name": "cost: market: the lamps' own work in the page stays under 0.3 ms a frame",
+   "ok": true,
+   "detail": 0.184
+  },
+  {
+   "name": "cost: lane: at most 2 more draws and 2000 triangles at night",
+   "ok": true,
+   "detail": {
+    "stars": [
+     1,
+     0
+    ],
+    "night_flames": [
+     1,
+     476
+    ]
+   }
+  },
+  {
+   "name": "cost: lane: the lamps' own work in the page stays under 0.3 ms a frame",
+   "ok": true,
+   "detail": 0.029
+  },
+  {
+   "name": "cost: no light more or less at night",
+   "ok": true,
+   "detail": [
+    2,
+    2
+   ]
+  },
+  {
+   "name": "cost: the night makes at most 5 new shaders (flames, stars, the mix of two skies)",
+   "ok": true,
+   "detail": [
+    80,
+    80
+   ]
+  },
+  {
+   "name": "cost: by day nothing of it is drawn",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "mission ch12_the_night_watch: torches close together do not make the hall white",
+   "ok": true,
+   "detail": {
+    "mean": 86.6,
+    "dark": 0.001,
+    "hot": 0,
+    "rgb": [
+     129.4,
+     76.8,
+     57.5
+    ],
+    "hero": 84.6,
+    "heroSpread": 27.2,
+    "beside": 106,
+    "ground": 81.4
+   }
+  }
+ ],
+ "errors": [
+  "TimeoutError: page.waitForFunction: Timeout 240000ms exceeded."
+ ],
+ "numbers": {
+  "market_22": {
+   "mean": 41.2,
+   "dark": 0.034,
+   "hot": 0.0001,
+   "rgb": [
+    37.9,
+    40.8,
+    54.9
+   ],
+   "hero": 45.9,
+   "heroSpread": 26.7,
+   "beside": 29.7,
+   "ground": 32.3,
+   "light": {
+    "name": "night",
+    "hour": 22.063888888888858,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.26,
+     "todo": false
+    }
+   }
+  },
+  "lane_22": {
+   "mean": 43,
+   "dark": 0.006,
+   "hot": 0,
+   "rgb": [
+    32.1,
+    44.1,
+    63.5
+   ],
+   "hero": 48.3,
+   "heroSpread": 26,
+   "beside": 46.5,
+   "ground": 52.4,
+   "light": {
+    "name": "night",
+    "hour": 22.080554444444406,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 119,
+     "live": 0,
+     "ms": 0.718,
+     "todo": false
+    }
+   }
+  },
+  "gate_22": {
+   "mean": 48.6,
+   "dark": 0.004,
+   "hot": 0,
+   "rgb": [
+    38.8,
+    49.6,
+    67
+   ],
+   "hero": 50,
+   "heroSpread": 27.5,
+   "beside": 50.7,
+   "ground": 54.3,
+   "light": {
+    "name": "night",
+    "hour": 22.078333333333294,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 82,
+     "live": 0,
+     "ms": 0.296,
+     "todo": false
+    }
+   }
+  },
+  "village_22": {
+   "mean": 36,
+   "dark": 0.002,
+   "hot": 0,
+   "rgb": [
+    23,
+    37.8,
+    56.6
+   ],
+   "hero": 47.4,
+   "heroSpread": 27.8,
+   "beside": 29.6,
+   "ground": 25.7,
+   "light": {
+    "name": "night",
+    "hour": 22.07444555555552,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 9,
+     "live": 0,
+     "ms": 0.07,
+     "todo": false
+    }
+   }
+  },
+  "open_22": {
+   "mean": 51.2,
+   "dark": 0.002,
+   "hot": 0,
+   "rgb": [
+    32.6,
+    53.8,
+    80.3
+   ],
+   "hero": 26.5,
+   "heroSpread": 19.6,
+   "beside": 47.7,
+   "ground": 46.4,
+   "light": {
+    "name": "night",
+    "hour": 22.180368888888804,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0.033,
+     "todo": false
+    }
+   }
+  },
+  "river_22": {
+   "mean": 40.6,
+   "dark": 0.002,
+   "hot": 0,
+   "rgb": [
+    16.2,
+    43.8,
+    81.5
+   ],
+   "hero": 26.2,
+   "heroSpread": 18.4,
+   "beside": 23.2,
+   "ground": 37.2,
+   "light": {
+    "name": "night",
+    "hour": 22.080925555555517,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0.185,
+     "todo": false
+    }
+   }
+  },
+  "forest_22": {
+   "mean": 26.7,
+   "dark": 0.021,
+   "hot": 0,
+   "rgb": [
+    15.5,
+    28.9,
+    38.1
+   ],
+   "hero": 45.5,
+   "heroSpread": 26.3,
+   "beside": 26.4,
+   "ground": 28.4,
+   "light": {
+    "name": "night",
+    "hour": 22.07463111111108,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0.091,
+     "todo": false
+    }
+   }
+  },
+  "times_7": {
+   "mean": 91.3,
+   "dark": 0.005,
+   "hot": 0.0008,
+   "rgb": [
+    121.5,
+    86.4,
+    50.8
+   ],
+   "hero": 73.4,
+   "heroSpread": 48.3,
+   "beside": 67.4,
+   "ground": 75.5,
+   "light": {
+    "name": "morning",
+    "hour": 7.074998888888899,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 0,
+    "exposure": 1.01,
+    "sunI": 4.6,
+    "night": 0,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   }
+  },
+  "times_11": {
+   "mean": 105.2,
+   "dark": 0.017,
+   "hot": 0.0003,
+   "rgb": [
+    121.3,
+    103.1,
+    78.6
+   ],
+   "hero": 69.9,
+   "heroSpread": 47.2,
+   "beside": 98,
+   "ground": 104.1,
+   "light": {
+    "name": "noon",
+    "hour": 11.02333333333333,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 0,
+    "exposure": 0.6,
+    "sunI": 5,
+    "night": 0,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   }
+  },
+  "times_15": {
+   "mean": 102,
+   "dark": 0.01,
+   "hot": 0.0001,
+   "rgb": [
+    119.2,
+    99.6,
+    74.7
+   ],
+   "hero": 90.5,
+   "heroSpread": 53.1,
+   "beside": 84.1,
+   "ground": 91.2,
+   "light": {
+    "name": "afternoon",
+    "hour": 15.034073333333334,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 0,
+    "exposure": 0.74,
+    "sunI": 4.8,
+    "night": 0,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   }
+  },
+  "times_17.5": {
+   "mean": 85.1,
+   "dark": 0.003,
+   "hot": 0.0002,
+   "rgb": [
+    122.8,
+    77.9,
+    45.7
+   ],
+   "hero": 59.4,
+   "heroSpread": 47.4,
+   "beside": 62.3,
+   "ground": 70.4,
+   "light": {
+    "name": "evening",
+    "hour": 17.56740666666664,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 0,
+    "exposure": 1.27,
+    "sunI": 3.8,
+    "night": 0,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   }
+  },
+  "times_18.5": {
+   "mean": 64.5,
+   "dark": 0.001,
+   "hot": 0.0001,
+   "rgb": [
+    84.5,
+    60.2,
+    49.1
+   ],
+   "hero": 53.4,
+   "heroSpread": 36.3,
+   "beside": 41.9,
+   "ground": 48.2,
+   "light": {
+    "name": "evening",
+    "hour": 18.5690733333333,
+    "byClock": true,
+    "easing": false,
+    "moon": 0.09506172839506137,
+    "lamps": 0.42777777777777615,
+    "exposure": 1.4411111111111103,
+    "sunI": 1.2333333333333432,
+    "night": 0.33271604938271476,
+    "field": {
+     "lamps": 144,
+     "live": 0,
+     "ms": 0.314,
+     "todo": false
+    }
+   }
+  },
+  "times_19": {
+   "mean": 47.8,
+   "dark": 0.007,
+   "hot": 0.0001,
+   "rgb": [
+    55.3,
+    45.5,
+    48.5
+   ],
+   "hero": 41.2,
+   "heroSpread": 27.7,
+   "beside": 25.8,
+   "ground": 29.3,
+   "light": {
+    "name": "night",
+    "hour": 19.061294444444414,
+    "byClock": true,
+    "easing": false,
+    "moon": 0.44722222222222274,
+    "lamps": 0.7972222222222227,
+    "exposure": 1.334259259259259,
+    "sunI": 0.25123456790123355,
+    "night": 0.8515432098765439,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.12,
+     "todo": false
+    }
+   }
+  },
+  "times_19.5": {
+   "mean": 40.6,
+   "dark": 0.02,
+   "hot": 0.0001,
+   "rgb": [
+    43.6,
+    38.8,
+    49.5
+   ],
+   "hero": 42.2,
+   "heroSpread": 25.4,
+   "beside": 24.5,
+   "ground": 27.1,
+   "light": {
+    "name": "night",
+    "hour": 19.569075555555525,
+    "byClock": true,
+    "easing": false,
+    "moon": 0.7814814814814807,
+    "lamps": 0.9514403292181068,
+    "exposure": 1.2382716049382718,
+    "sunI": 0.9002057613168691,
+    "night": 1,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.092,
+     "todo": false
+    }
+   }
+  },
+  "times_21": {
+   "mean": 42,
+   "dark": 0.034,
+   "hot": 0.0001,
+   "rgb": [
+    38.5,
+    41.7,
+    56.1
+   ],
+   "hero": 47.9,
+   "heroSpread": 28.3,
+   "beside": 29.9,
+   "ground": 32.5,
+   "light": {
+    "name": "night",
+    "hour": 21.070554444444415,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.084,
+     "todo": false
+    }
+   }
+  },
+  "times_3": {
+   "mean": 39.1,
+   "dark": 0.035,
+   "hot": 0.0001,
+   "rgb": [
+    32.5,
+    39.4,
+    55.8
+   ],
+   "hero": 46.7,
+   "heroSpread": 27,
+   "beside": 29.2,
+   "ground": 32.5,
+   "light": {
+    "name": "night",
+    "hour": 3.065925555555553,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 93,
+     "live": 0,
+     "ms": 0.028,
+     "todo": false
+    }
+   }
+  },
+  "times_4.4": {
+   "mean": 49.7,
+   "dark": 0.007,
+   "hot": 0.0001,
+   "rgb": [
+    53.8,
+    48.3,
+    51.9
+   ],
+   "hero": 47.4,
+   "heroSpread": 28.5,
+   "beside": 29.1,
+   "ground": 32.4,
+   "light": {
+    "name": "night",
+    "hour": 4.46537000000001,
+    "byClock": true,
+    "easing": false,
+    "moon": 0.34509803921568605,
+    "lamps": 0.5519607843137253,
+    "exposure": 1.2972549019607844,
+    "sunI": 0.2196078431372559,
+    "night": 0.8970588235294112,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.081,
+     "todo": false
+    }
+   }
+  },
+  "times_4.8": {
+   "mean": 84.1,
+   "dark": 0,
+   "hot": 0,
+   "rgb": [
+    108,
+    79.9,
+    54.9
+   ],
+   "hero": 69.2,
+   "heroSpread": 41.7,
+   "beside": 59.6,
+   "ground": 67.2,
+   "light": {
+    "name": "night",
+    "hour": 4.8642622222222345,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 0.1427469135802466,
+    "exposure": 1.1641666666666663,
+    "sunI": 2.887037037037041,
+    "night": 0.1427469135802466,
+    "field": {
+     "lamps": 59,
+     "live": 0,
+     "ms": 0.133,
+     "todo": false
+    }
+   }
+  },
+  "clock": [
+   [
+    17.9,
+    115.2,
+    0
+   ],
+   [
+    17.95,
+    115.1,
+    3.4
+   ],
+   [
+    18,
+    114.9,
+    0.7
+   ],
+   [
+    18.05,
+    112.3,
+    3.2
+   ],
+   [
+    18.1,
+    109.6,
+    3.2
+   ],
+   [
+    18.15,
+    107.2,
+    3
+   ],
+   [
+    18.2,
+    104.2,
+    3.6
+   ],
+   [
+    18.25,
+    101.5,
+    3.3
+   ],
+   [
+    18.3,
+    98.5,
+    3.7
+   ],
+   [
+    18.35,
+    95.7,
+    3.4
+   ],
+   [
+    18.4,
+    92.8,
+    3.5
+   ],
+   [
+    18.45,
+    89.6,
+    3.8
+   ],
+   [
+    18.5,
+    86.5,
+    3.6
+   ],
+   [
+    18.55,
+    83.1,
+    4.3
+   ],
+   [
+    18.6,
+    79.9,
+    3.8
+   ],
+   [
+    18.65,
+    77.7,
+    2.6
+   ],
+   [
+    18.7,
+    74.9,
+    3.4
+   ],
+   [
+    18.75,
+    72.3,
+    3.3
+   ],
+   [
+    18.8,
+    69.7,
+    3.4
+   ],
+   [
+    18.85,
+    66.9,
+    3.5
+   ],
+   [
+    18.9,
+    63.6,
+    4.2
+   ],
+   [
+    18.95,
+    60.7,
+    3.6
+   ],
+   [
+    19,
+    57.6,
+    3.8
+   ],
+   [
+    19.05,
+    54.5,
+    3.7
+   ],
+   [
+    19.1,
+    51,
+    4.4
+   ],
+   [
+    19.15,
+    47.5,
+    4.4
+   ],
+   [
+    19.2,
+    43.7,
+    5
+   ],
+   [
+    19.25,
+    43.5,
+    1.9
+   ],
+   [
+    19.3,
+    43.3,
+    1.9
+   ],
+   [
+    19.35,
+    43,
+    1.9
+   ],
+   [
+    19.4,
+    42.9,
+    1.7
+   ],
+   [
+    19.45,
+    42.7,
+    1.7
+   ],
+   [
+    19.5,
+    42.6,
+    1.9
+   ],
+   [
+    19.55,
+    42.5,
+    1.6
+   ],
+   [
+    19.6,
+    42.5,
+    1.7
+   ],
+   [
+    19.65,
+    42.4,
+    1.8
+   ],
+   [
+    19.7,
+    42.5,
+    1.6
+   ],
+   [
+    19.75,
+    42.5,
+    1.6
+   ],
+   [
+    19.8,
+    42.6,
+    1.6
+   ],
+   [
+    19.85,
+    42.7,
+    1.6
+   ],
+   [
+    19.9,
+    42.8,
+    1.5
+   ],
+   [
+    19.95,
+    42.9,
+    0.8
+   ],
+   [
+    20,
+    42.9,
+    0
+   ],
+   [
+    20.05,
+    42.9,
+    0
+   ],
+   [
+    3.9,
+    42.7,
+    0
+   ],
+   [
+    3.95,
+    42.7,
+    0
+   ],
+   [
+    4,
+    42.9,
+    0.7
+   ],
+   [
+    4.05,
+    42.7,
+    2.2
+   ],
+   [
+    4.1,
+    42.7,
+    2.1
+   ],
+   [
+    4.15,
+    42.9,
+    2.1
+   ],
+   [
+    4.2,
+    43.3,
+    2.1
+   ],
+   [
+    4.25,
+    43.9,
+    2.1
+   ],
+   [
+    4.3,
+    44.9,
+    2.6
+   ],
+   [
+    4.35,
+    45.9,
+    2.4
+   ],
+   [
+    4.4,
+    47.1,
+    2.7
+   ],
+   [
+    4.45,
+    51.7,
+    5.2
+   ],
+   [
+    4.5,
+    58.1,
+    7.7
+   ],
+   [
+    4.55,
+    63.9,
+    7.4
+   ],
+   [
+    4.6,
+    68.9,
+    6.3
+   ],
+   [
+    4.65,
+    74.2,
+    6.4
+   ],
+   [
+    4.7,
+    78.9,
+    5.5
+   ],
+   [
+    4.75,
+    83.5,
+    5.3
+   ],
+   [
+    4.8,
+    85.8,
+    8
+   ],
+   [
+    4.85,
+    91.2,
+    7.8
+   ],
+   [
+    4.9,
+    95.3,
+    6.5
+   ],
+   [
+    4.95,
+    99.2,
+    6.4
+   ],
+   [
+    5,
+    102.1,
+    5
+   ],
+   [
+    5.05,
+    102.1,
+    0.2
+   ],
+   [
+    5.1,
+    102.1,
+    0.3
+   ],
+   [
+    5.15,
+    102.1,
+    0.7
+   ]
+  ],
+  "moon_market": {
+   "mean": 42,
+   "dark": 0.034,
+   "hot": 0.0001,
+   "rgb": [
+    38.4,
+    41.6,
+    56
+   ],
+   "hero": 47,
+   "heroSpread": 27.2,
+   "beside": 29.8,
+   "ground": 32.5,
+   "light": {
+    "name": "night",
+    "hour": 22.05555555555553,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.035,
+     "todo": false
+    }
+   }
+  },
+  "dark_market": {
+   "mean": 38.3,
+   "dark": 0.023,
+   "hot": 0.0001,
+   "rgb": [
+    34.9,
+    37.9,
+    52.3
+   ],
+   "hero": 27.6,
+   "heroSpread": 17.3,
+   "beside": 30.8,
+   "ground": 33.1,
+   "light": {
+    "name": "night",
+    "hour": 22.0572222222222,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.006,
+     "todo": false
+    }
+   }
+  },
+  "moon_lane": {
+   "mean": 42.9,
+   "dark": 0.006,
+   "hot": 0,
+   "rgb": [
+    32.1,
+    44.1,
+    63.4
+   ],
+   "hero": 49.3,
+   "heroSpread": 26.8,
+   "beside": 46.5,
+   "ground": 52.4,
+   "light": {
+    "name": "night",
+    "hour": 22.05796222222219,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 119,
+     "live": 0,
+     "ms": 0.015,
+     "todo": false
+    }
+   }
+  },
+  "dark_lane": {
+   "mean": 41.7,
+   "dark": 0.005,
+   "hot": 0,
+   "rgb": [
+    30.4,
+    43,
+    62.7
+   ],
+   "hero": 30.6,
+   "heroSpread": 19.4,
+   "beside": 49,
+   "ground": 55,
+   "light": {
+    "name": "night",
+    "hour": 22.055925555555532,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 119,
+     "live": 0,
+     "ms": 0.024,
+     "todo": false
+    }
+   }
+  },
+  "moon_gate": {
+   "mean": 48.6,
+   "dark": 0.004,
+   "hot": 0,
+   "rgb": [
+    38.7,
+    49.6,
+    67
+   ],
+   "hero": 48.9,
+   "heroSpread": 26.3,
+   "beside": 50.8,
+   "ground": 54.3,
+   "light": {
+    "name": "night",
+    "hour": 22.057036666666637,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 82,
+     "live": 0,
+     "ms": 0.09,
+     "todo": false
+    }
+   }
+  },
+  "dark_gate": {
+   "mean": 42.1,
+   "dark": 0.019,
+   "hot": 0,
+   "rgb": [
+    32.2,
+    43.2,
+    60.9
+   ],
+   "hero": 30.3,
+   "heroSpread": 19.3,
+   "beside": 53.6,
+   "ground": 56.9,
+   "light": {
+    "name": "night",
+    "hour": 22.055001111111086,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 82,
+     "live": 0,
+     "ms": 0.012,
+     "todo": false
+    }
+   }
+  },
+  "moon_village": {
+   "mean": 36,
+   "dark": 0.002,
+   "hot": 0,
+   "rgb": [
+    23,
+    37.8,
+    56.6
+   ],
+   "hero": 46.8,
+   "heroSpread": 26.9,
+   "beside": 29.6,
+   "ground": 25.7,
+   "light": {
+    "name": "night",
+    "hour": 22.055741111111082,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 9,
+     "live": 0,
+     "ms": 0.019,
+     "todo": false
+    }
+   }
+  },
+  "dark_village": {
+   "mean": 31.7,
+   "dark": 0.005,
+   "hot": 0,
+   "rgb": [
+    19,
+    33.4,
+    51.4
+   ],
+   "hero": 28.5,
+   "heroSpread": 17.7,
+   "beside": 30.6,
+   "ground": 25.7,
+   "light": {
+    "name": "night",
+    "hour": 22.058331111111087,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 9,
+     "live": 0,
+     "ms": 0.101,
+     "todo": false
+    }
+   }
+  },
+  "dark_sky": {
+   "mean": 35.8,
+   "dark": 0.002,
+   "hot": 0.0003,
+   "rgb": [
+    16.3,
+    37.8,
+    74.1
+   ],
+   "hero": 36.1,
+   "heroSpread": 22.1,
+   "beside": 49.8,
+   "ground": 32.4,
+   "light": {
+    "name": "night",
+    "hour": 22.154998888888805,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 9,
+     "live": 0,
+     "ms": 0.014,
+     "todo": false
+    }
+   }
+  },
+  "moonless": {
+   "market": [
+    32.5,
+    33.1
+   ],
+   "lane": [
+    52.4,
+    55
+   ],
+   "gate": [
+    54.3,
+    56.9
+   ],
+   "village": [
+    25.7,
+    25.7
+   ]
+  },
+  "hearth": {
+   "mean": 45.6,
+   "dark": 0.013,
+   "hot": 0.0003,
+   "rgb": [
+    42.4,
+    45.2,
+    58.4
+   ],
+   "hero": 50,
+   "heroSpread": 27.4,
+   "beside": 62.8,
+   "ground": 51.5,
+   "light": {
+    "name": "night",
+    "hour": 21.14444555555548,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 121,
+     "live": 0,
+     "ms": 0.014,
+     "todo": false
+    }
+   }
+  },
+  "land_town": {
+   "mean": 51.4,
+   "dark": 0.006,
+   "hot": 0,
+   "rgb": [
+    43.5,
+    51.8,
+    70
+   ],
+   "hero": 48.2,
+   "heroSpread": 26.5,
+   "beside": 45.2,
+   "ground": 50.5,
+   "light": {
+    "name": "night",
+    "hour": 21.139446666666604,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 200,
+     "live": 4,
+     "ms": 0.704,
+     "todo": false
+    }
+   }
+  },
+  "land_towngate": {
+   "mean": 29.2,
+   "dark": 0.018,
+   "hot": 0,
+   "rgb": [
+    18.9,
+    30.4,
+    47.6
+   ],
+   "hero": 45.4,
+   "heroSpread": 27.6,
+   "beside": 17.5,
+   "ground": 26.8,
+   "light": {
+    "name": "night",
+    "hour": 21.13296222222215,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 52,
+     "live": 0,
+     "ms": 0.034,
+     "todo": false
+    }
+   }
+  },
+  "land_camp": {
+   "mean": 43.4,
+   "dark": 0.001,
+   "hot": 0.0001,
+   "rgb": [
+    27.1,
+    46,
+    65.8
+   ],
+   "hero": 48.5,
+   "heroSpread": 26.9,
+   "beside": 38.5,
+   "ground": 42,
+   "light": {
+    "name": "night",
+    "hour": 21.16907555555548,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 7,
+     "live": 0,
+     "ms": 0.022,
+     "todo": false
+    }
+   }
+  },
+  "land_bigcity": {
+   "mean": 55.8,
+   "dark": 0.004,
+   "hot": 0,
+   "rgb": [
+    40.7,
+    57.6,
+    82.5
+   ],
+   "hero": 50.1,
+   "heroSpread": 26.8,
+   "beside": 63.2,
+   "ground": 73.1,
+   "light": {
+    "name": "night",
+    "hour": 21.17666666666658,
+    "byClock": true,
+    "easing": false,
+    "moon": 1,
+    "lamps": 1,
+    "exposure": 1.18,
+    "sunI": 1.75,
+    "night": 1,
+    "field": {
+     "lamps": 110,
+     "live": 0,
+     "ms": 0.077,
+     "todo": false
+    }
+   }
+  },
+  "cost": {
+   "market day": {
+    "lights": 2,
+    "programs": 80,
+    "calls": 86,
+    "triangles": 368422,
+    "ms": 8.5,
+    "night": {},
+    "js": 0,
+    "field": {
+     "lamps": 0,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   },
+   "market night": {
+    "lights": 2,
+    "programs": 80,
+    "calls": 88,
+    "triangles": 369198,
+    "ms": 10.4,
+    "night": {
+     "stars": [
+      1,
+      0
+     ],
+     "night_flames": [
+      1,
+      776
+     ]
+    },
+    "js": 0.184,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0.184,
+     "todo": false
+    }
+   },
+   "market night, no lamps": {
+    "lights": 2,
+    "programs": 80,
+    "calls": 87,
+    "triangles": 368422,
+    "ms": 11,
+    "night": {
+     "stars": [
+      1,
+      0
+     ]
+    },
+    "js": 0,
+    "field": {
+     "lamps": 194,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   },
+   "lane day": {
+    "lights": 2,
+    "programs": 82,
+    "calls": 69,
+    "triangles": 257425,
+    "ms": 7.4,
+    "night": {},
+    "js": 0,
+    "field": {
+     "lamps": 97,
+     "live": 0,
+     "ms": 0,
+     "todo": true
+    }
+   },
+   "lane night": {
+    "lights": 2,
+    "programs": 82,
+    "calls": 71,
+    "triangles": 257901,
+    "ms": 7.4,
+    "night": {
+     "stars": [
+      1,
+      0
+     ],
+     "night_flames": [
+      1,
+      476
+     ]
+    },
+    "js": 0.029,
+    "field": {
+     "lamps": 119,
+     "live": 0,
+     "ms": 0.029,
+     "todo": false
+    }
+   },
+   "lane night, no lamps": {
+    "lights": 2,
+    "programs": 82,
+    "calls": 70,
+    "triangles": 257425,
+    "ms": 7.3,
+    "night": {
+     "stars": [
+      1,
+      0
+     ]
+    },
+    "js": 0,
+    "field": {
+     "lamps": 119,
+     "live": 0,
+     "ms": 0,
+     "todo": false
+    }
+   }
+  },
+  "mission_ch12_the_night_watch_hall": {
+   "mean": 86.6,
+   "dark": 0.001,
+   "hot": 0,
+   "rgb": [
+    129.4,
+    76.8,
+    57.5
+   ],
+   "hero": 84.6,
+   "heroSpread": 27.2,
+   "beside": 106,
+   "ground": 81.4,
+   "light": {
+    "name": "night",
+    "hour": 1,
+    "byClock": true,
+    "easing": false,
+    "moon": 0,
+    "lamps": 1,
+    "exposure": 1.22,
+    "sunI": 1.08,
+    "night": 1,
+    "field": {
+     "lamps": 43,
+     "live": 19,
+     "ms": 0.338,
+     "todo": false
+    }
+   }
+  }
+ }
+}
