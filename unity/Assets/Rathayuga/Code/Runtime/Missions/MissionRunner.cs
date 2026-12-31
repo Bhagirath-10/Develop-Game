@@ -241,6 +241,7 @@ namespace Rathayuga.Missions
             }
             State = MissionState.Stage;
             ctx.StageId = stageId;
+            ctx.DecideObjectives();
             ctx.StagesReached.Add(stageId);
             _warnLeft.Clear();
             HideHudTimers();
@@ -268,6 +269,7 @@ namespace Rathayuga.Missions
         private void BeginObjectives()
         {
             _phase = Phase.Running;
+            Ctx.DecideObjectives();
             Tracker.StartStage(Ctx.Stage, Ctx);
         }
 
@@ -477,6 +479,7 @@ namespace Rathayuga.Missions
             if (InLastScene) return; // he has done it all: the last scene plays
             MissionCtx ctx = Ctx;
             State = MissionState.Failed;
+            CueActions.GiveBack(ctx);
             Tracker.Stop();
             Dialogue.StopAll();
             _queue.Clear();
@@ -618,6 +621,7 @@ namespace Rathayuga.Missions
         private void RestoreTo(MissionCheckpoint cp)
         {
             MissionCtx ctx = Ctx;
+            CueActions.GiveBack(ctx);
             Tracker.Stop();
             Dialogue.StopAll();
             _queue.Clear();
@@ -730,6 +734,7 @@ namespace Rathayuga.Missions
         {
             MissionCtx ctx = Ctx;
             State = MissionState.Cleanup;
+            CueActions.GiveBack(ctx);
             ClearLastScene();
             Tracker.Stop();
             // A pass lets the conversations it started finish (the final stage's on_exit and the

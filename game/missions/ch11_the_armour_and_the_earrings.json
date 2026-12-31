@@ -198,8 +198,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.drive",
-            "en": "Drive Karna to the river steps for his worship of the Sun.",
-            "hi": "कर्ण को सूर्य-उपासना के लिए नदी की सीढ़ियों तक ले चलो।"
+            "en": "Drive Karna to the river steps.",
+            "hi": "कर्ण को नदी के घाट तक ले जाओ।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_hastina_steps",
@@ -211,8 +211,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.line",
-            "en": "Line up the askers by the wall (5).",
-            "hi": "माँगने वालों को दीवार के साथ कतार में लगाओ (5)।"
+            "en": "Ask the poor to stand in line (5).",
+            "hi": "माँगने वालों को पंक्ति में खड़ा करो (5)।"
           },
           "target": "npc_a_mendicant",
           "count": 5,
@@ -334,8 +334,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.carry_child",
-            "en": "Lift him out of the water. Carry him to the steps.",
-            "hi": "उसे पानी से उठाओ। सीढ़ियों तक ले चलो।"
+            "en": "Carry the child to the river steps.",
+            "hi": "बच्चे को घाट की सीढ़ियों तक ले जाओ।"
           },
           "target": "obj_river_child",
           "location": "loc_hastina_steps",
@@ -461,8 +461,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch11_the_armour_and_the_earrings.o.physician",
-            "en": "Run to the physician in the potters' lane and bring his salve.",
-            "hi": "कुम्हारों की गली के वैद्य के पास दौड़ो और उनका लेप लाओ।"
+            "en": "Run to the physician. Bring his salve.",
+            "hi": "वैद्य के पास दौड़ो। लेप लाओ।"
           },
           "target": "item_herb_paste",
           "location": "loc_karna_house",
