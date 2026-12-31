@@ -1,0 +1,340 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-31T06:36:58.113Z",
+ "seconds": 273,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_the_second_assault",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The King Alive",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_the_second_assault_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage orders"
+    },
+    {
+     "file": "shots/ch03_the_second_assault_2_mid.jpg",
+     "note": "stage drupada_taken: fighting npc_x_standard_bearer (hp 0)"
+    },
+    {
+     "file": "shots/ch03_the_second_assault_4_end.jpg",
+     "note": "passed: stage stop_looters - stage actions running (exiting)"
+    }
+   ],
+   "load_s": 28,
+   "stage": "stop_looters",
+   "stages_reached": [
+    "orders",
+    "the_gate",
+    "hold_the_line",
+    "the_flank",
+    "the_bearer",
+    "drupada_taken",
+    "surrender",
+    "stop_looters"
+   ],
+   "objectives": [],
+   "why": "stage actions running (exiting)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch03_the_second_assault",
+    "passed": true,
+    "medals": [
+     "clean_war",
+     "stopped_looters"
+    ],
+    "outcome": "kept_hands_clean",
+    "seconds": 118
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_edge": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_near_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_field": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate_mace": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_landing": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate_arch": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate_side": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_market": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_west": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_north": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_east": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_square_east": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_duel": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_ring_left": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_kings_side": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_ring_right": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_ring": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_kings_car": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_front": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_wall": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_side_street": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_yard_west": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_yard_east": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_door": "not built (tile t_12_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_spearman_white": "not in the roster: stand-in body town_cowherd_gopu",
+     "model soldier": "no roster id: stand-in body b_driver",
+     "s_rathin": "not built: stand-in body b_padati_old",
+     "x_standard_bearer": "not in the roster: stand-in body jimuta",
+     "x_spearman_old": "not in the roster: stand-in body shveta",
+     "x_spearman_tall": "not in the roster: stand-in body shikhandi",
+     "x_levy_gopa": "not in the roster: stand-in body ashvatthama",
+     "x_levy_ugra": "not in the roster: stand-in body b_padati_3",
+     "x_looted_mother": "not in the roster: stand-in body b_widow"
+    },
+    "props": {
+     "boat_dugout": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_loot: stop"
+   ],
+   "prereqs": [
+    "start: flag ch03_karnas_charge.done = true"
+   ],
+   "sim_s": 153,
+   "teleports": 32,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_ring: not built (tile t_13_03): flat stand-in ground",
+    "the player is brought to loc_kampilya_ring",
+    "army: withdraw",
+    "[mission ch03_the_second_assault] despawn: nothing called drupada",
+    "[mission ch03_the_second_assault] despawn: nothing called satyajit",
+    "[mission ch03_the_second_assault] despawn: nothing called arjuna",
+    "[mission ch03_the_second_assault] despawn: nothing called bhima",
+    "[mission ch03_the_second_assault] despawn: nothing called obj_kings_car",
+    "[gap] places loc_kampilya_kings_car: not built (tile t_12_03): flat stand-in ground",
+    "army: none",
+    "[mission ch03_the_second_assault] despawn: nothing called wounded_spearman",
+    "[mission ch03_the_second_assault] despawn: nothing called kshema",
+    "[gap] places loc_kampilya_house_front: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_house_wall: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_side_street: not built (tile t_12_03): flat stand-in ground",
+    "the player is brought to loc_kampilya_side_street",
+    "[mission ch03_the_second_assault] despawn: nothing called looter_1",
+    "[mission ch03_the_second_assault] despawn: nothing called looter_2",
+    "[mission ch03_the_second_assault] despawn: nothing called mother",
+    "[gap] places loc_kampilya_yard_west: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_levy_gopa: not in the roster: stand-in body ashvatthama",
+    "[gap] places loc_kampilya_yard_east: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_levy_ugra: not in the roster: stand-in body b_padati_3",
+    "[gap] places loc_kampilya_house_door: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_looted_mother: not in the roster: stand-in body b_widow"
+   ],
+   "seconds": 90
+  },
+  {
+   "id": "ch07_prep_hill_paths",
+   "kind": "prep",
+   "chapter": 7,
+   "title": "The Captive Kings: Goat Paths by Night",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_prep_hill_paths_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage set_out"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_2_mid.jpg",
+     "note": "stage drum_fire: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_4_end.jpg",
+     "note": "passed: stage down_by_dawn - fighting npc_x_leopard (hp -2)"
+    }
+   ],
+   "load_s": 33,
+   "stage": "down_by_dawn",
+   "stages_reached": [
+    "set_out",
+    "cairns",
+    "drum_fire",
+    "leopard",
+    "down_by_dawn"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_leopard (hp -2)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_prep_hill_paths",
+    "passed": true,
+    "medals": [
+     "silent"
+    ],
+    "outcome": "plain",
+    "seconds": 39
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_chaityaka_goat_path": "not built (tile t_19_14): flat stand-in ground",
+     "loc_chaityaka_inner_slope": "not built (tile t_19_15): flat stand-in ground",
+     "loc_chaityaka_peak": "not built (tile t_19_15): flat stand-in ground"
+    },
+    "characters": {
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "x_leopard": "not in the roster: stand-in body shishupala"
+    },
+    "props": {
+     "cairn_spot_x5": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true",
+    "start: flag ch07.kings_plan = \"hills\""
+   ],
+   "sim_s": 43,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "autopilot: jump refused, : no way to 21.00,12.80 (20.9988,12.7997: shut in on the old ground)",
+    "[gap] places loc_chaityaka_goat_path: not built (tile t_19_14): flat stand-in ground",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.75 (19.8021,14.7519: shut in on the old ground)",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.76 (19.8013,14.7550: shut in on the old ground)",
+    "road of follow_nila cut: 12276 m, on to loc_chaityaka_goat_path from 150 m",
+    "[gap] props cairn_spot_x5: no model in the preview: a plain shape",
+    "[gap] places loc_chaityaka_inner_slope: not built (tile t_19_15): flat stand-in ground",
+    "[gap] places loc_chaityaka_peak: not built (tile t_19_15): flat stand-in ground",
+    "[gap] characters s_drummer: not built: stand-in body o_w_old_charioteer",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] characters x_leopard: not in the roster: stand-in body shishupala"
+   ],
+   "seconds": 113
+  },
+  {
+   "id": "ch11_the_gandharva_grove",
+   "kind": "story",
+   "chapter": 11,
+   "title": "The Gandharva Grove",
+   "stages": 21,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch11_the_gandharva_grove_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage which_shore"
+    },
+    {
+     "file": "shots/ch11_the_gandharva_grove_4_end.jpg",
+     "note": "passed: stage p_end - skipping c_p_release"
+    }
+   ],
+   "load_s": 24,
+   "stage": "p_end",
+   "stages_reached": [
+    "which_shore",
+    "p_call",
+    "p_march",
+    "p_parley",
+    "p_fight",
+    "p_second_wave",
+    "p_chitrasena",
+    "p_free",
+    "p_end"
+   ],
+   "objectives": [],
+   "why": "skipping c_p_release",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch11_the_gandharva_grove",
+    "passed": true,
+    "medals": [],
+    "outcome": "plain",
+    "seconds": 242
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_dvaita_lake": "not built (tile t_03_08): flat stand-in ground",
+     "loc_dvaita_ashrama": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove_east": "not built (tile t_03_08): flat stand-in ground",
+     "loc_gandharva_grove_west": "not built (tile t_02_07): flat stand-in ground",
+     "loc_kaurava_cattle_camp": "not built (tile t_04_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_lake_runner": "not in the roster: stand-in body baka",
+     "a_gandharva": "not built: stand-in body indra_brahmin",
+     "x_gandharva_captain": "not in the roster: stand-in body o_w_singing_suta",
+     "x_gandharva_archer_tall": "not in the roster: stand-in body ekalavya",
+     "x_gandharva_archer_old": "not in the roster: stand-in body b_prince_boy",
+     "x_gandharva_archer_young": "not in the roster: stand-in body kirmira",
+     "c_kaurava_brother": "not built: stand-in body o_w_horse_trader"
+    },
+    "props": {
+     "rope_bonds_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "approach: beside_arjuna"
+   ],
+   "prereqs": [
+    "start: flag ch11_the_cattle_expedition.done = true"
+   ],
+   "sim_s": 242,
+   "teleports": 18,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_dvaita_lake: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_lake_runner: not in the roster: stand-in body baka",
+    "[gap] places loc_dvaita_ashrama: not built (tile t_03_08): flat stand-in ground",
+    "[gap] places loc_gandharva_grove: not built (tile t_03_08): flat stand-in ground",
+    "road of follow_arjuna cut: 481 m, on to loc_gandharva_grove from 150 m",
+    "[gap] characters a_gandharva: not built: stand-in body indra_brahmin",
+    "[gap] characters x_gandharva_captain: not in the roster: stand-in body o_w_singing_suta",
+    "[gap] characters x_gandharva_archer_tall: not in the roster: stand-in body ekalavya",
+    "[gap] places loc_gandharva_grove_east: not built (tile t_03_08): flat stand-in ground",
+    "[gap] characters x_gandharva_archer_old: not in the roster: stand-in body b_prince_boy",
+    "[gap] places loc_gandharva_grove_west: not built (tile t_02_07): flat stand-in ground",
+    "[gap] characters x_gandharva_archer_young: not in the roster: stand-in body kirmira",
+    "[gap] props rope_bonds_x6: no model in the preview: a plain shape",
+    "obj_prisoner_bonds: 2.2 m aside, it lay in something",
+    "[gap] characters c_kaurava_brother: not built: stand-in body o_w_horse_trader",
+    "[gap] places loc_kaurava_cattle_camp: not built (tile t_04_07): flat stand-in ground",
+    "road of ladies cut: 882 m, on to loc_kaurava_cattle_camp from 150 m"
+   ],
+   "seconds": 69
+  }
+ ]
+}
