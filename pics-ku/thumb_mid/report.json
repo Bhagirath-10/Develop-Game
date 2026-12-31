@@ -1,0 +1,1269 @@
+{
+  "started": "2026-12-31T16:34:59.277Z",
+  "checks": [
+    {
+      "name": "karna_b: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 634,
+        "lost": 0
+      }
+    },
+    {
+      "name": "karna_b: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/karna_b_01_karna_b_position_0.png",
+      "note": "Drive the spare chariot to the field's edge. · 1.7 km",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_02_karna_b_position_4s.png",
+      "note": "Drive the spare chariot to the field's edge. · 265 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_03_drive_position.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_04_karna_b_stay_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_05_karna_b_stay_4s.png",
+      "note": "Stay here · 20 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_06_karna_b_signal_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_07_karna_b_signal_4s.png",
+      "note": "Run to Karna with arrows. Then run back! · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_08_karna_b_hold_horses_0.png",
+      "note": "The horses are frightened by the roar. Calm them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_09_karna_b_hold_horses_4s.png",
+      "note": "The horses are frightened by the roar. Calm them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_10_karna_b_race_in_0.png",
+      "note": "Karna's wheel sinks. Drive to him! · 83 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_11_karna_b_race_in_4s.png",
+      "note": "Karna's wheel sinks. Drive to him! · 83 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_12_drive_race_in.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_13_karna_b_run_in_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_14_karna_b_run_in_4s.png",
+      "note": "Run to the wheel, to Karna! · 22 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_15_karna_b_heave_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_16_karna_b_heave_4s.png",
+      "note": "Hold PUSH. Lift the wheel with Karna.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_17_karna_b_claim_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_18_karna_b_claim_4s.png",
+      "note": "Take his bow home, slowly, between the two armies. · 342 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_19_drive_claim.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_20_karna_b_sainik_escort_k_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_21_karna_b_sainik_escort_k_4s.png",
+      "note": "Drive with the soldiers to the Kaurava line · 655 m",
+      "audit": {
+        "cut": [
+          "span.t \"Drive with the soldiers to the Kaurava l\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_22_karna_b_the_looter_catch_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_23_karna_b_the_looter_catch_4s.png",
+      "note": "A looter grabbed Karna's sword. Get it back! · 50 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_24_karna_b_to_king_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_25_drive_to_king.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.poi \"Duryodhana's council tent\" x span.t \"Bring Karna's bow to Duryodhana's tent.\"",
+          "div.label.poi \"Duryodhana's council tent\" x span.d \"· 257 m\"",
+          "div.label.g-tag \"Shalya\" x div.g-toastline \"Near: Duryodhana's council tent\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_26_karna_b_to_king_4s.png",
+      "note": "Bring Karna's bow to Duryodhana's tent · 253 m",
+      "audit": {
+        "cut": [
+          "span.t \"Bring Karna's bow to Duryodhana's tent\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_27_karna_b_answer_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_28_karna_b_choice.png",
+      "note": "He asked for his chariot to be lifted, my king. And he thought of his father and his mother, Adhiratha and Radha. | My king... he was not the suta's son. He was the eldest son of Kunti.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "22 words: He asked for his chariot to be lifted, my king. And he thought of his father and his mothe",
+          "15 words: My king... he was not the suta's son. He was the eldest son of Kunti."
+        ],
+        "n": 5
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_29_karna_b_last_word_0.png",
+      "note": "Kripa asks one thing more.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_30_karna_b_last_word_4s.png",
+      "note": "Kripa asks one thing more.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_31_karna_b_choice.png",
+      "note": "No one, teacher. He was quiet. He looked at the sun. | (A kind lie.) His mother. He called for Radha. | He called me friend, and told me to go. To save me.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_32_karna_b_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "karna_b_01_karna_b_position_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "karna_b_02_karna_b_position_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "karna_b_03_drive_position.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "karna_b_04_karna_b_stay_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_b_05_karna_b_stay_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_06_karna_b_signal_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "karna_b_07_karna_b_signal_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_08_karna_b_hold_horses_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_09_karna_b_hold_horses_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_10_karna_b_race_in_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "karna_b_11_karna_b_race_in_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "karna_b_12_drive_race_in.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_13_karna_b_run_in_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_14_karna_b_run_in_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_15_karna_b_heave_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_16_karna_b_heave_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_b_17_karna_b_claim_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_b_18_karna_b_claim_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_b_19_drive_claim.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_20_karna_b_sainik_escort_k_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_b_21_karna_b_sainik_escort_k_4s.png",
+      "cut": [
+        "span.t \"Drive with the soldiers to the Kaurava l\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_b_22_karna_b_the_looter_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "karna_b_23_karna_b_the_looter_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_b_24_karna_b_to_king_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_25_drive_to_king.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.poi \"Duryodhana's council tent\" x span.t \"Bring Karna's bow to Duryodhana's tent.\"",
+        "div.label.poi \"Duryodhana's council tent\" x span.d \"· 257 m\"",
+        "div.label.g-tag \"Shalya\" x div.g-toastline \"Near: Duryodhana's council tent\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "karna_b_26_karna_b_to_king_4s.png",
+      "cut": [
+        "span.t \"Bring Karna's bow to Duryodhana's tent\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_27_karna_b_answer_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_28_karna_b_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "22 words: He asked for his chariot to be lifted, my king. And he thought of his father and his mothe",
+        "15 words: My king... he was not the suta's son. He was the eldest son of Kunti."
+      ],
+      "n": 5
+    },
+    {
+      "file": "karna_b_29_karna_b_last_word_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "karna_b_30_karna_b_last_word_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "karna_b_31_karna_b_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "karna_b_32_karna_b_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    }
+  ],
+  "plays": {
+    "karna_b": {
+      "goals": [
+        {
+          "id": "position",
+          "stage": "duel_ground",
+          "first": {
+            "says": "Drive the spare chariot to the field's edge. · 1.7 km",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the spare chariot to the field's edge. · 265 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Near: Ground of the last duel",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Near: Ground of the last duel",
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 70
+        },
+        {
+          "id": "stay",
+          "stage": "duel_ground",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Stay here · 20 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "hp": 100,
+          "words": [
+            "Get off",
+            "Drive"
+          ],
+          "wall": 0,
+          "lastD": 0.316666666635706,
+          "s": 22
+        },
+        {
+          "id": "signal",
+          "stage": "duel_ground",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 11.424742274018191,
+          "four": {
+            "says": "Run to Karna with arrows. Then run back! · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "hold_horses",
+          "stage": "crown",
+          "first": {
+            "says": "The horses are frightened by the roar. Calm them.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He shies! Stand in the ring, calm him.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The horses are frightened by the roar. Calm them.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "said": [
+            "He pulls loose! Be quicker.",
+            "He shies! Stand in the ring, calm him."
+          ],
+          "s": 18
+        },
+        {
+          "id": "race_in",
+          "stage": "wheel",
+          "first": {
+            "says": "Karna's wheel sinks. Drive to him! · 83 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Karna's wheel sinks. Drive to him! · 83 m",
+            "hint": "Arrows! See the red ring. Keep moving.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Arrows! See the red ring. Keep moving.",
+            "Arrows hit you",
+            "Too late for the medal."
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 29
+        },
+        {
+          "id": "run_in",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Run to the wheel, to Karna! · 22 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 22.322495321505034,
+          "s": 6
+        },
+        {
+          "id": "heave",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Press and hold: push the wheel with him.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold PUSH. Lift the wheel with Karna.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "It sinks back. Hold again!",
+            "Once more. Hold!",
+            "The earth holds it. No one can lift it."
+          ],
+          "s": 33
+        },
+        {
+          "id": "claim",
+          "stage": "take_home",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 1",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Take his bow home, slowly, between the two armies. · 342 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 75
+        },
+        {
+          "id": "sainik_escort_k",
+          "stage": "escort_k",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive with the soldiers to the Kaurava line · 655 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 26.893340027266284,
+          "s": 67
+        },
+        {
+          "id": "the_looter_catch",
+          "stage": "the_looter",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:00"
+            ],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A looter grabbed Karna's sword. Get it back! · 50 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:55"
+            ],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "t_the_looter": 36
+          },
+          "s": 24
+        },
+        {
+          "id": "to_king",
+          "stage": "camp",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Near: Duryodhana's council tent"
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "four": {
+            "says": "Bring Karna's bow to Duryodhana's tent · 253 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 74
+        },
+        {
+          "id": "answer",
+          "stage": "camp",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "last_word",
+          "stage": "camp",
+          "first": {
+            "says": "Kripa asks one thing more.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Kripa asks one thing more.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 4
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "He asked for his chariot to be lifted, my king. And he thought of his father and his mother, Adhiratha and Radha.",
+        "No one, teacher. He was quiet. He looked at the sun."
+      ],
+      "games": [],
+      "seen": {
+        "duel_ground/position": {
+          "shown": 70.3,
+          "done": 73.9
+        },
+        "duel_ground/stay": {
+          "shown": 21.9,
+          "done": 103.7
+        },
+        "duel_ground/signal": {
+          "shown": 7.5
+        },
+        "duel_ground/second": {
+          "shown": 0,
+          "optional": true
+        },
+        "crown/watch": {
+          "shown": 0,
+          "done": 142.7
+        },
+        "crown/hold_horses": {
+          "shown": 21
+        },
+        "wheel/race_in": {
+          "shown": 32.3,
+          "done": 211.3
+        },
+        "wheel/run_in": {
+          "shown": 5.6,
+          "done": 221.8
+        },
+        "wheel/heave": {
+          "shown": 33.3,
+          "done": 255.7
+        },
+        "wheel/the_end": {
+          "shown": 0
+        },
+        "take_home/lift": {
+          "shown": 0,
+          "done": 314.9
+        },
+        "take_home/claim": {
+          "shown": 74.7
+        },
+        "escort_k/sainik_escort_k": {
+          "shown": 66.9
+        },
+        "the_looter/the_looter_catch": {
+          "shown": 23.7
+        },
+        "camp/to_king": {
+          "shown": 70.7,
+          "done": 565
+        },
+        "camp/grief": {
+          "shown": 0,
+          "done": 597.9
+        },
+        "camp/answer": {
+          "shown": 0,
+          "done": 610.8
+        },
+        "camp/last_word": {
+          "shown": 14.7
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe Sunken WheelSilverRun the bundle to Karna within 45 seconds.NewReach the sinking wheel within 25 seconds.Keep Karna's secret.NewBring him home without striking anyone after sunset.NewRan in two bundles+15 Nishka+7 Dharma+850 XPChapter 162 / 6Story 85%ReplayContinue",
+      "s": 634
+    }
+  },
+  "passed": true,
+  "seconds": 4789
+}

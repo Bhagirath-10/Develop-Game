@@ -1,0 +1,158 @@
+{
+ "started": "2026-12-31T16:33:25.322Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch16_shalya_takes_the_reins": {
+    "status": "passed",
+    "stage": "charge",
+    "sim_s": 292,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 38,
+     "passenger": 1389,
+     "riding": 2731,
+     "dark": 138,
+     "hidden": 1
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch16_the_sunken_wheel": {
+    "status": "passed",
+    "stage": "camp",
+    "sim_s": 160,
+    "total": 1,
+    "bodies": 1,
+    "measured": 0,
+    "by": {
+     "person/person": {
+      "count": 1,
+      "seconds": 0.2,
+      "worstCm": 18.5,
+      "worst": {
+       "type": "person/person",
+       "a": "hero",
+       "b": "mission:npc8",
+       "cm": 18.5,
+       "s": 0.2,
+       "from": 67.9,
+       "mission": "ch16_the_sunken_wheel",
+       "stage": "wheel",
+       "cine": false,
+       "where": {
+        "x_km": 3.3566,
+        "y_km": 11.9122,
+        "y": 4.25
+       },
+       "names": [
+        "hero",
+        "npc_shalya"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 655,
+     "riding": 926,
+     "rider": 593,
+     "dark": 3,
+     "passenger": 431
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "hero",
+      "b": "mission:npc8",
+      "cm": 18.5,
+      "s": 0.2,
+      "from": 67.9,
+      "mission": "ch16_the_sunken_wheel",
+      "stage": "wheel",
+      "cine": false,
+      "where": {
+       "x_km": 3.3566,
+       "y_km": 11.9122,
+       "y": 4.25
+      },
+      "names": [
+       "hero",
+       "npc_shalya"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 1
+ },
+ "checks": [
+  {
+   "name": "m_ch16_shalya_takes_the_reins: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch16_the_sunken_wheel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 2 was played to its end",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch16_the_sunken_wheel": [
+     [
+      "person/person",
+      [
+       "hero",
+       "npc_shalya"
+      ],
+      18.5,
+      0.2,
+      "wheel"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 94,
+ "passes": 5,
+ "failed": true
+}
