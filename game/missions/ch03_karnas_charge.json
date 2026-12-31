@@ -208,7 +208,7 @@
           "hud": {
             "key": "m.ch03_karnas_charge.o.pass_ashu",
             "en": "Optional: reach the gate before Ashu.",
-            "hi": "वैकल्पिक: आशु से पहले द्वार तक पहुँचो।"
+            "hi": "चाहो तो: आशु से पहले द्वार तक पहुँचो।"
           },
           "target": "npc_o_ashu",
           "location": "loc_kampilya_gate",
@@ -456,8 +456,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch03_karnas_charge.o.lose_pursuers",
-            "en": "Outrun the Panchala chariots to the camp",
-            "hi": "पांचाल रथों से पहले छावनी पहुँचिए"
+            "en": "Drive to the camp. Enemy chariots follow!",
+            "hi": "शिविर तक रथ ले जाओ। शत्रु के रथ पीछे हैं!"
           },
           "location": "loc_levy_camp",
           "radius_m": 25,
@@ -499,8 +499,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch03_karnas_charge.o.answer",
-            "en": "Duryodhana wants to know who turned first.",
-            "hi": "दुर्योधन जानना चाहता है कि पहले कौन मुड़ा।"
+            "en": "Tell Duryodhana who turned first.",
+            "hi": "दुर्योधन को बताओ कि पहले कौन मुड़ा।"
           },
           "params": {
             "conversation": "c_blame"

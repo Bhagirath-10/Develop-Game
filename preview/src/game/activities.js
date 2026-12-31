@@ -26,6 +26,7 @@ import { inTopBand } from '../ui/labelzone.js';
 import { ActivityTwists } from './activities_twists.js';
 import { burns } from '../render/burning.js';
 import { Maker, setMeshes } from './scene_places.js';
+import { rivalPace, TIRES, FRESH } from './race_pace.js';
 import { ridge } from './scene_places_mid.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -91,6 +92,9 @@ export class Activities {
     b.on('TargetHit', () => this.onArrow());
     b.on('MinigameResult', (e) => { if (e.objectiveId === 'job_archery') this.archeryDone(); });
     b.on('NpcDown', (e) => { const r = this.run; if (r && r.kind === 'bounty' && e.entityId === r.npc) { r.downed = e.killed ? 'slain' : 'alive'; } });
+    // beaten down by the bandit: the bounty is lost for now (he got up with a little health between the same three men and
+    // fell again, over and over: a first player never came out of it)
+    b.on('PlayerDied', () => { const r = this.run; if (r && r.kind === 'bounty' && r.stage === 'fight') r.beaten = true; });
     b.on('MissionStarted', () => { if (this.run) this.abandon('mission_started'); this.closeMenu(); });
   }
   // the records (kept in the save) and everything back to a new game
@@ -290,8 +294,9 @@ export class Activities {
   // the prompt: the offer; '' hides the mission's talk prompt over the opponent of a bout or the dasyu; null: none of ours
   promptText() {
     if (this.run && (this.run.kind === 'malla' || (this.run.kind === 'bounty' && this.run.stage === 'fight'))) return '';
-    if (this.menu || this.run || !this.wantsInteract()) return null;
-    return `${this.w(this.offered === 'courier' ? 'take' : 'wager')}: ${this.w(this.offered)}`;
+    if (this.menu) return this.w('leave');          // (the round button closes the board: it said Talk)
+    if (this.run || !this.wantsInteract()) return null;
+    return `${this.w(this.offered === 'courier' ? 'take' : 'join')}: ${this.w(this.offered)}`;
   }
   interact() {
     if (this.menu) { this.closeMenu(); return true; }
@@ -310,7 +315,8 @@ export class Activities {
     }
     list.push({ id: 'leave', label: this.w('leave') });
     this.menu = { kind, list };
-    g.hud.choices(list, (id) => this.pick(id));
+    this.card.classList.remove('on'); this.cardLeft = 0;          // the last round's card lay over the question and the first answers
+    g.hud.choices(list, (id) => this.pick(id), { q: `${this.w(kind)}: ${this.w('q_' + kind)}` });          // ("No bet · +2 nishka" alone did not say for what)
     const n = this.people.get(kind); if (n) n.lookUntil = performance.now() + 4000;
   }
   closeMenu() { if (!this.menu) return; this.menu = null; if (!this.g.choice) this.g.hud.choices(null); }
@@ -375,9 +381,8 @@ export class Activities {
       const A = this.spotF0('race'), P = g.locF0('loc_arena_road_post');
       r.route = [A.clone(), P.clone(), A.clone()]; r.marks = [P.clone(), A.clone()]; r.next = 0;
       r.len = flat(A).distanceTo(flat(P)) * 2;
-      r.speed = 7.9 + 0.25 * Math.min(4, this.rec.race.wins);
       r.rd = 0; r.rv = 0; r.stage = 'mount'; r.count = 3;
-      this.makeRival();
+      this.makeRival(); if (h && h.rides) h.rides.course = { a: r.route[0].clone(), b: r.route[1].clone() };          // (nobody else rides or stands with his horse on the course: rides.js aside)
       this.objective(() => this.w('o_race_mount'));
     } else if (kind === 'bounty') {
       const camp = this.spotF0('bounty');
@@ -402,6 +407,7 @@ export class Activities {
   placeName(id) { const l = this.g.locs.get(id); return l && l.name ? (this.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : id; }
   update(dt) {
     const r = this.run, g = this.g, h = this.hero; r.t += dt;
+    if (r.beaten && h && h.hp() > 0) { this.finish(false, { res: this.w('r_bounty_lost') }); return; }      // (as he gets up again: the camp is gone)
     if (!this.tw.pre(dt, r)) return;
     const me = g.heroF0();
     switch (r.kind) {
@@ -472,21 +478,25 @@ export class Activities {
     const riding = !!(h && h.mount.riding);
     if (r.stage === 'mount') {
       this.placeRival(r, 0, dt, 0);
-      if (riding && flat(me).distanceTo(flat(r.route[0])) < 20) { r.stage = 'count'; r.count = 3; this.status(this.w('s_countdown', { n: 3 })); }
+      if (riding && flat(me).distanceTo(flat(r.route[0])) < 20) { r.stage = 'count'; r.count = 3; this.status(this.w('s_countdown', { n: 3 })); g.hud.toast(this.w('race_tip'), 3); }
       else this.status(this.w(riding ? 'o_race_mount' : 'on_horse_needed'));
       if (flat(me).distanceTo(flat(r.route[0])) > 300) this.abandon('left_area');
       return;
     }
     if (r.stage === 'count') {
       r.count -= dt; this.placeRival(r, 0, dt, 0);
+      // (he may have come from any side: while they count, a standing horse and the look turn to the post, or the other was off before he had found it)
+      if (riding && h.mount.horse && !h.mount.gait) { const x = h.mount.horse, m = r.marks[0], to = Math.atan2(m.x - me.x, m.z - me.z), k = Math.min(1, dt * 2.5), by = (a) => { const d = to - a; return Math.atan2(Math.sin(d), Math.cos(d)) * k; }; x.yaw += by(x.yaw); h.state.yaw = x.yaw; h.state.camYaw += by(h.state.camYaw); }
       if (r.count > 0) { this.status(this.w('s_countdown', { n: Math.ceil(r.count) })); return; }
-      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); this.objective(() => this.w('o_race'));
+      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); if (h) h.mount.racing = true; if (h && h.mount.horse) { h.mount.horse.stamina = 100; h.mount.horse.spent = false; } this.objective(() => this.w('o_race'));          // (every horse starts fresh)
       g.hud.setBlip('job:target', { pos: g.f0ToKm(r.marks[0]), kind: 'objective', radius: 12 });
       return;
     }
-    // the rider: up to speed in 4 s, a little slower round the post
+    if (h) this.breathWords(r, h);
+    // the rider: he gallops and rests his horse by turns (race_pace.js), up to speed in 4 s, a little slower round the post
+    const v = rivalPace(r, dt, this.rec.race.wins, document.body.dataset.difficulty); if (r.rests && !r.saidRest && r.rd < r.len * 0.9) { r.saidRest = true; g.hud.toast(this.w('rival_rests'), 2); }
     const nearPost = Math.abs(r.rd - r.len / 2) < 15;
-    r.rv += ((nearPost ? r.speed * 0.55 : r.speed) - r.rv) * Math.min(1, dt * 0.8);
+    r.rv += ((nearPost ? v * 0.55 : v) - r.rv) * Math.min(1, dt * 0.8);
     r.rd = Math.min(r.len, r.rd + r.rv * dt);
     this.placeRival(r, r.rd, dt, r.rv);
     // the player's marks
@@ -507,6 +517,13 @@ export class Activities {
       this.rec.race.races++;
       this.finish(false, { res: this.w('r_rival_first'), rows: [[this.w('best'), this.rec.race.best != null ? fmt(this.rec.race.best) : this.w('record_none')]] });
     } else if (this.offRoute(r, me) > 300) this.abandon('left_area');
+  }
+  // what to do with the horse, said when it is time to do it (and not again and again: once each time his breath goes down or is back)
+  breathWords(r, h) {
+    const m = h.mount, x = m.horse, dev = h.input.device, on = dev === 'pad' ? '_pad' : dev === 'touch' ? '' : '_kb'; if (!x || !m.riding) return;
+    if (x.spent) { if (!r.saidSpent) { r.saidSpent = true; r.told = 'ease'; this.g.hud.toast(this.w('spent'), 2.5); } return; } r.saidSpent = false;
+    if (r.told !== 'ease' && m.gait === 4 && x.stamina < TIRES) { r.told = 'ease'; this.g.hud.toast(this.w('ease', { b: this.w('slow' + on) }), 2.5); }
+    else if (r.told === 'ease' && x.stamina > FRESH) { r.told = 'go'; if (m.gait < 4) this.g.hud.toast(this.w('again', { b: this.w('fast' + on) }), 2.5); }
   }
   routeAt(r, d, out) {
     for (let i = 0; i < r.route.length - 1; i++) { const a = r.route[i], b = r.route[i + 1]; const L = flat(a).distanceTo(flat(b)); if (d <= L || i === r.route.length - 2) { const k = L > 0 ? Math.min(1, d / L) : 1; out.lerpVectors(a, b, k); return { i, dir: yawTo(a, b) }; } d -= L; }
@@ -557,7 +574,7 @@ export class Activities {
     fire.position.set(0.5, 0.08, 0.5);
     // the embers and a low flame in the ring, and two logs to sit on
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), new THREE.MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 1 }));
-    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire');
+    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire', 0.5);
     const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
     logs.position.set(0.5, 0.16, 2.0);
     grp.add(fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
@@ -611,7 +628,7 @@ export class Activities {
     if (this.objText) { if (g.hud.render.objective === this.objText) g.hud.setObjective(null); this.objText = null; }
     if (r.kind === 'malla' && h) { const sp = r.actor && h.melee.spars.get(r.actor.id); if (sp && !sp.over) { sp.over = true; sp.phase = 'over'; h.melee.practiceOnly = false; if (h.melee.lock === r.actor) h.melee.lock = null; } }
     if (r.kind === 'archery' && g.arch && g.arch.objectiveId === 'job_archery') g.stopArchery();
-    if (r.kind === 'race') { this.clearHorse(); this.despawnPerson('race'); }
+    if (r.kind === 'race') { if (this.hero) { this.hero.mount.racing = false; if (this.hero.rides) this.hero.rides.course = null; } this.clearHorse(); this.despawnPerson('race'); }
     if (r.kind === 'bounty') { this.despawnPerson('bounty'); this.clearCamp(); }
     this.tw.cleanup(r);
     this.acc = 1;

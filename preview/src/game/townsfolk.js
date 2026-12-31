@@ -16,6 +16,7 @@ import { onHead } from './acting.js';
 import { seatOn } from './crown.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { dyeFar } from './city_look.js';
+import { waits, held, upright } from './sweep.js';
 
 // body: the built character (the first built of the list; the last one is the fallback of game/characters/scene_cast.json); colours: the clothes dyed (linear rgb, by material); hide: the meshes / materials put away
 const JEWELS = /^(gold|ruby|emerald|pearl|silver|capcloth|feather|forest_feather|quill|quiverleather|arrow_wood|bone|bead)/i;
@@ -84,7 +85,7 @@ export function dress(rig, c) {
 // the work, after main.js posed the people (townlife.pose): the pose of the act and its props, while he is at home
 // (not under way, not afraid, not talking to the hero) and not the one of his group who speaks now
 const _v = new THREE.Vector3();
-export function work(n, dt, talking) {
+export function work(n, dt, talking, hero = null) {
   const c = n.c; const t = c && c.town; if (!t || !n.rig || !n.rig.anim) return;
   const s = n.tl; const home = s && (s.mode === 'home' || (s.mode === 'stay' && s.kind !== 'shrine')) && !s.walking && !n.busy && !n.away;
   const W = n.work || (n.work = { t: Math.random() * 5, props: {}, act: null });
@@ -105,19 +106,20 @@ export function work(n, dt, talking) {
     if (def.clip === 'sit_cross') { if (!n.sitting) { setClip(n.rig, 'sit_cross'); n.sitting = true; } }
     else if (n.sitting && t.work === 'pray_fire' && !act) { setClip(n.rig, null); n.sitting = false; }
   }
+  // (her broom stands still while he is in its way: sweep.js)
+  const up = act === 'sweep' ? waits(n, n.obj.getWorldPosition(_v), n.obj.rotation.y, hero, dt) : 0; if (up) W.t -= dt * up;
   if (!act || skipped(n.rig)) return;
   const def = ACTS[act];
-  if (def.pose && act !== 'talk') applyPose(n.rig, n.obj, def.pose.keys ? track(def.pose.keys, (W.t / def.pose.period) % 1) : def.pose);
+  if (def.pose && act !== 'talk') applyPose(n.rig, n.obj, held(def.pose.keys ? track(def.pose.keys, (W.t / def.pose.period) % 1) : def.pose, up));
   if (def.hop) n.rig.root.position.y = -n.rig.footY + Math.max(0, Math.sin(W.t * 6)) * 0.06;
   for (const k of ['R', 'L', 'head']) {
     const p = W.props[k]; if (!p) continue;
     const o = k === 'head' ? [[0, 1, 0], [0, 0, 1]] : (def.orient && def.orient[k]) || (ACTS[t.work].orient && ACTS[t.work].orient[k]);
-    if (o) orient(p, n.obj, o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
+    if (o) orient(p, n.obj, up ? upright(o, up) : o, def.sway && def.pose ? Math.sin((W.t / def.pose.period) * Math.PI * 2) * def.sway * (1 - up) : 0);
   }
   const f = W.props.front && W.props.front.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(W.t * 9)), 1);
   if (def.head && !talking) turnHead(n.rig, 0, def.head * 0.5);
   if (W.props.head) onHead(W.props.head, n.obj, n.rig, t.child && n.c.body !== t.id ? 0.72 : 1);       // (last: as his head is now)
-  void _v;
 }
 function props(n, W, want) {
   const B = n.rig.bones;

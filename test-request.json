@@ -1,0 +1,122 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "mem4",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "4",
+    "ONLY": "start,row,budget,ride"
+   }
+  },
+  {
+   "name": "frames1",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "frames2",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "skin",
+   "file": "test_skin.mjs",
+   "env": {}
+  },
+  {
+   "name": "sharp",
+   "file": "test_sharp.mjs",
+   "env": {}
+  },
+  {
+   "name": "people",
+   "file": "test_people.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "hair_far",
+   "file": "test_hair_far.mjs",
+   "env": {}
+  },
+  {
+   "name": "white_horse",
+   "file": "test_white_horse.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk1",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene2",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "opening",
+   "file": "test_opening.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "combat",
+   "file": "test_combat.mjs",
+   "env": {}
+  },
+  {
+   "name": "download",
+   "file": "test_download.mjs",
+   "env": {}
+  },
+  {
+   "name": "thermal",
+   "file": "test_thermal.mjs",
+   "env": {}
+  },
+  {
+   "name": "feel",
+   "file": "test_feel.mjs",
+   "env": {}
+  }
+ ]
+}
