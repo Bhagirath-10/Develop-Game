@@ -1,0 +1,59 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "radar7d",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "radar7p",
+   "file": "test_radar.mjs",
+   "env": {
+    "RADAR_ONLY": "phone"
+   }
+  },
+  {
+   "name": "hudmode7",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow7",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "world7",
+   "file": "test_world.mjs",
+   "env": {}
+  },
+  {
+   "name": "paint7",
+   "file": "test_mappaint.mjs",
+   "env": {}
+  },
+  {
+   "name": "round7",
+   "file": "test_round_map.mjs",
+   "env": {}
+  },
+  {
+   "name": "cards7",
+   "file": "test_cards.mjs",
+   "env": {}
+  },
+  {
+   "name": "goalcard7",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "text7",
+   "file": "test_text.mjs",
+   "env": {}
+  }
+ ]
+}

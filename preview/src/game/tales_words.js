@@ -63,7 +63,7 @@ export const TW = {
     post: 'Job post', read: 'Read', board: 'Work on the post', close: 'Close', more: 'More', none: 'No work open now.',
     about_min: 'About {n} min', marked: 'Marked: {t}', tokens: 'Tokens', token_got: '+1 token: {h}',
     nishka: 'nishka', xp: 'xp', k_job: 'Job', k_tale: 'Tale', k_side: 'Side work',
-    h_kuru: 'Kuru court', h_suta: 'Sutas', h_nishada: 'Nishadas', h_temple: 'Temple',
+    for_whom: 'Work for:', h_kuru: 'Kuru court', h_suta: 'Sutas', h_nishada: 'Nishadas', h_temple: 'Temple',
   },
   hi: {
     suta: 'सूत कीर्तिमान', listen: 'सुनो', go_on: 'आगे', suta_blip: 'सूत', new_tale: 'नई कथा',
@@ -71,7 +71,7 @@ export const TW = {
     post: 'काम-स्तंभ', read: 'पढ़ो', board: 'स्तंभ पर काम', close: 'बंद करो', more: 'और', none: 'अभी कोई काम खुला नहीं।',
     about_min: 'लगभग {n} मिनट', marked: 'चिह्न: {t}', tokens: 'मुहरें', token_got: '+1 मुहर: {h}',
     nishka: 'निष्क', xp: 'अनुभव', k_job: 'काम', k_tale: 'कथा', k_side: 'अन्य काम',
-    h_kuru: 'कुरु सभा', h_suta: 'सूत', h_nishada: 'निषाद', h_temple: 'मंदिर',
+    for_whom: 'किसका काम:', h_kuru: 'कुरु सभा', h_suta: 'सूत', h_nishada: 'निषाद', h_temple: 'मंदिर',
   },
 };
 
