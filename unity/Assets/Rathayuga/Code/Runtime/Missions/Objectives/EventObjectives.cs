@@ -51,10 +51,28 @@ namespace Rathayuga.Missions
     }
 
     /// <summary>defeat: count (default 1) of the target group are down or fled. params.must_catch: he is to be caught,
-    /// so who gets away does not count; the stage's clock ends it.</summary>
+    /// so who gets away does not count; the stage's clock ends it.
+    /// params.groups: [{count, from, after_s | after_felled}]: the men come in groups; without "count" all of them are to be felled.
+    /// params.quiet: they are to be felled unseen. A full detect meter of one of them is the alarm: it sets params.alarm_flag;
+    /// is the other way (params.way) a fight, this one is closed and that one goes on; else this fight goes on loud.</summary>
     public sealed class DefeatObjective : Objective
     {
         private int _n;
+
+        /// <summary>He was seen (params.quiet).</summary>
+        public bool Alarm { get; private set; }
+
+        /// <summary>How many of the target are to be felled: "count", else the men of all groups, else 1.</summary>
+        public static int CountOf(ObjectiveDef def)
+        {
+            if (def.Count > 0) return def.Count;
+            int sum = 0;
+            if (def.Params["groups"] is JArray groups)
+                foreach (JToken g in groups) if (g is JObject o) sum += Math.Max(1, MissionParser.Int(o, "count", 1));
+            return Math.Max(1, sum);
+        }
+
+        public int Left => Math.Max(0, CountOf(Def) - _n);
 
         protected override void OnStart()
         {
@@ -65,7 +83,15 @@ namespace Rathayuga.Missions
                 CountInto(1, "count_in");
                 if (d.Killed) CountInto(1, "kill_counter", "count_kills_in");
                 if (d.Killed) SetFlagParam("on_kill_flag", true);
-                if (_n >= Count()) RuleMet();
+                if (_n >= CountOf(Def)) RuleMet();
+            });
+            if (!Def.PBool("quiet")) return;
+            Listen<WatcherAlert>(a =>
+            {
+                if (Alarm || a.Meter < 1f || !Matches(new NpcDown { EntityId = a.WatcherEntityId })) return;
+                Alarm = true;
+                SetFlagParam("alarm_flag", true);
+                if (OtherWayIsAFight) Leave();
             });
         }
 

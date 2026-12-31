@@ -1,0 +1,80 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "tall1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:1:door.ferry=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "tnonehi2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:2:door.ferry=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "wnone0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_barley_wall:0:door.widows=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "wallhi2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_barley_wall:2:door.widows=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "beast",
+   "file": "test_beast_build.mjs",
+   "env": {}
+  },
+  {
+   "name": "bn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_toll/the_store,ch18_end_the_toll/the_swords,ch18_end_the_barley_wall/the_river_late"
+   }
+  },
+  {
+   "name": "bh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/first_wave_foot,ch18_end_the_barley_wall/the_river_ready,ch18_end_the_barley_wall/the_river_late",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "be",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/first_wave_foot,ch18_end_the_barley_wall/the_river_ready,ch18_end_the_barley_wall/the_river_late",
+    "BALANCE_DIFF": "easy"
+   }
+  }
+ ]
+}
