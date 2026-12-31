@@ -1,0 +1,470 @@
+{
+  "started": "2026-12-31T20:53:46.612Z",
+  "checks": [
+    {
+      "name": "karna_b: by the thumb as far as vrishasena",
+      "ok": true,
+      "detail": {
+        "s": 285,
+        "lost": 0
+      }
+    },
+    {
+      "name": "karna_b: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/karna_b_01_karna_b_see_0.png",
+      "note": "Bhima finds Duhshasana.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_02_karna_b_hold_0.png",
+      "note": "Your own army runs! Hold the horses. Stay alive.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_03_karna_b_hold_4s.png",
+      "note": "Your own army runs! Hold the horses. Stay alive.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_04_karna_b_through_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_05_karna_b_through_4s.png",
+      "note": "Drive against the running men, back to Karna. · 457 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+        ],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_06_drive_through.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+        ],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_07_karna_b_cut_off_catch_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_08_karna_b_cut_off_catch_4s.png",
+      "note": "Catch it! · 92 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_09_karna_b_arrows_son_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_10_karna_b_arrows_son_4s.png",
+      "note": "Race back to Karna's son! · 270 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "karna_b_01_karna_b_see_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "karna_b_02_karna_b_hold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+      ],
+      "n": 19
+    },
+    {
+      "file": "karna_b_03_karna_b_hold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "karna_b_04_karna_b_through_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_05_karna_b_through_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+      ],
+      "n": 17
+    },
+    {
+      "file": "karna_b_06_drive_through.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+      ],
+      "n": 17
+    },
+    {
+      "file": "karna_b_07_karna_b_cut_off_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_b_08_karna_b_cut_off_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_09_karna_b_arrows_son_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_10_karna_b_arrows_son_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "karna_b": {
+      "goals": [
+        {
+          "id": "see",
+          "stage": "duhshasana",
+          "first": {
+            "says": "Bhima finds Duhshasana.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hold",
+          "stage": "duhshasana",
+          "first": {
+            "says": "Your own army runs! Hold the horses. Stay alive.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "The crowd runs! Keep out of its way.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Your own army runs! Hold the horses. Stay alive.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "s": 24
+        },
+        {
+          "id": "through",
+          "stage": "flood",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive against the running men, back to Karna. · 457 m",
+            "hint": "Drive where the men leave a lane, and keep away from loose chariots.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Drive where the men leave a lane, and keep away from loose chariots.",
+            "You are hit!",
+            "A jolt!"
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 137
+        },
+        {
+          "id": "cut_off_catch",
+          "stage": "cut_off",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:40"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch it! · 92 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [
+              "Time1:34"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "t_cut_off": 29
+          },
+          "said": [
+            "Arrows hit you"
+          ],
+          "s": 71
+        },
+        {
+          "id": "arrows_son",
+          "stage": "vrishasena",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hurry! Follow the gold mark",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Race back to Karna's son! · 270 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows hit you",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Arrows hit you"
+          ],
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "duhshasana/see": {
+          "shown": 0,
+          "done": 39.5
+        },
+        "duhshasana/hold": {
+          "shown": 26.2
+        },
+        "flood/through": {
+          "shown": 137.5
+        },
+        "cut_off/cut_off_catch": {
+          "shown": 71.1
+        },
+        "vrishasena/arrows_son": {
+          "shown": 5.4
+        },
+        "vrishasena/fall": {
+          "shown": 0
+        }
+      },
+      "s": 285
+    }
+  },
+  "passed": true,
+  "seconds": 1362
+}
