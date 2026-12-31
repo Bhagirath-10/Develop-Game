@@ -38,15 +38,19 @@ for (const tier of (process.env.MARK_Q || 'phone').split(',')) {
       const lum = ([px, py]) => { const D = g.getImageData(px - 4, py - 3, 9, 6).data, l = []; for (let i = 0; i < D.length; i += 4) l.push(0.2126 * D[i] + 0.7152 * D[i + 1] + 0.0722 * D[i + 2]); return l.sort((p, q) => p - q)[l.length >> 1]; };
       kind = kind.split(' ')[0];
       // (a wall is long: the middle one of seven places along it, 60 m; at one place a little tree stood before it)
+      // (a gate: seven places across its two towers and the pale beam between them, each with and without the shell, the middle one of the differences.  At the beam alone the field
+      // reaches down to the horizon, where the land far off is as bright as the beam)
+      const across = () => [-6, -4, -2, 0, 2, 4, 6].map((d) => lum(at(h, d / 1000)));
       const bright = () => (kind === 'wall' ? [-30, -20, -10, 0, 10, 20, 30].map((d) => lum(at(h, d / 1000))).sort((p, q) => p - q)[3] : lum(at(h))); const near = (e) => (e.pieces || []).some((c) => c.userData.boxes.some((B, i) => B[5] && c.getVisibleAt(i)));
       const L = F.list.filter((l) => l.kind === kind).map((l) => l.shown), t = [...W.tiles.values()].filter((e) => e.marks.some((k) => k.kind === kind) && e.group.visible);
-      const wall = bright(); F.mesh.visible = false; await shoot(); const without = bright(); F.mesh.visible = was;
-      return { wall, without, shells: L, near: t.map(near), meshes: W.root.children.filter((o) => o.name === 'landmarks_far').length, at: at(h) };
+      const wall = bright(), A = across(); F.mesh.visible = false; await shoot(); const without = bright(), B = across(); F.mesh.visible = was;
+      const apart = kind === 'gate' ? A.map((v, i) => Math.abs(v - B[i])).sort((p, q) => p - q)[3] : Math.abs(wall - without);
+      return { wall, without, apart, shells: L, near: t.map(near), meshes: W.root.children.filter((o) => o.name === 'landmarks_far').length, at: at(h) };
     }, [x, y, mx, my, wall, name, !!process.env.MARK_HIDE]);
     fs.writeFileSync(path.join(OUT, `${tier}_${name}_${m}.png`), await page.screenshot());
     (seen[name] = seen[name] || []).push([m, Math.round(r.wall)]);
     const shell = name === 'palace' ? r.shells[0] : m > 350;
-    if (shell) check(`${tier}: ${name} from ${m} m is seen (the same picture without its shell differs)`, Math.abs(r.wall - r.without) > 5, { with: Math.round(r.wall), without: Math.round(r.without), at: r.at });
+    if (shell) check(`${tier}: ${name} from ${m} m is seen (the same picture without its shell differs)`, r.apart > 5, { apart: Math.round(r.apart), with: Math.round(r.wall), without: Math.round(r.without), at: r.at });
     if (name === 'palace') check(`${tier}: ${name} from ${m} m is drawn once`, r.shells[0] !== r.near.some(Boolean), { shell: r.shells[0], near: r.near });
     check(`${tier}: all shells are one mesh`, r.meshes === 1, r.meshes);
   }

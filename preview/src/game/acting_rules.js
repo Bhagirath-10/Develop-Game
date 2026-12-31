@@ -74,7 +74,7 @@ const MOUNTS = [
 const ROLES = [
   [/(^|_)dead(_|$)|corpse|_covered|king_dead/, { act: 'dead' }],
   [/((^|_)boy|(^|_)girl|(^|_)child).*_lying(_|$)/, { act: 'lie', child: true }],
-  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher(?!_pair)/, { act: 'lie' }],
+  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)/, { act: 'lie' }],
   [/asleep|sleeping|sleepy|(^|_)sleep(_|$)/, { act: 'sleep' }],
   [/wounded|(^|_)hurt(_|$)|injured|burned/, { act: 'wounded' }],
   [/(^|_)bound(_|$)|captive|prisoner|chained/, { act: 'bound' }],
@@ -115,7 +115,7 @@ const ROLES = [
   [/herald|(^|_)s_herald/, { act: 'proclaim' }],
   [/bard|singing_suta/, { act: 'talk' }],
   [/courier|messenger/, { act: 'read_scroll', R: 'scroll' }],
-  [/porter|(^|_)carrier|stretcher_pair|tribute_bearers/, { act: 'carry', R: 'bundle' }],
+  [/porter|(^|_)carrier|stretcher|tribute_bearers/, { act: 'carry', R: 'bundle' }],
   [/attendant|servant|maid|retainer|steward|groom|stable_boy|camp_follower/, { act: 'attend' }],
   [/brahmin|scribe/, { act: 'attend' }],
 ];

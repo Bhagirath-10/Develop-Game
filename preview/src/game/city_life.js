@@ -25,6 +25,7 @@ import { TownLife } from './townlife.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { CITY_WORDS, CITY_NAMES } from './city_words.js';
 import { Wardrobe, Load, actPose, clothesReady } from './city_look.js';
+import { waits } from './sweep.js';
 import * as R from './city_rules.js';
 import { CityDraw } from './city_draw.js';
 import { Market } from './city_market.js';
@@ -57,6 +58,7 @@ export class CityLife extends TownLife {
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
     this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
 this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; this.strip = null; this.sort = 'town';
+    if (o.world && o.world.leaving) o.world.leaving.push((e) => { if (o.world.tiles.get(e.tile.id) !== e) this.tiles.delete(e.tile.x * 10007 + e.tile.y); });          // (set far away in the dark, a town was remembered for good)
     this.net = new R.StreetNet((x, y) => {
       const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : t.was;          // (a town made again, because a scene's things were put into it: the walls of before hold until the new ones are in; without them all stood in the wall for some pictures)
       for (let i = 0; i < this.lands.length; i++) { const L = this.lands[i]; if (Math.abs(x - L.x0) < L.R && Math.abs(y - L.y0) < L.R) return L.done ? L.S : null; }
@@ -111,7 +113,9 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // (new, or its placements were changed: a dressed place put in later)
       // (who sits on a cot that has gone with its house gets up: land/open_ground.js)
       if (t && t.posts) for (const n of this.live) { const p = n.tl.post; if (p && p.seat && t.posts.includes(p) && !(pl.life || []).some((l) => l.id === p.id && R.hyp(l.pos[0] + x0 - p.ex, l.pos[1] + y0 - p.ey) < 0.1)) this.resume(n); }
-      t = { e, sum, done: false, S: new R.Solids(), was: t && t.e === e ? t.done ? t.S : t.was : null, x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
+      // (only what stands there, not the tile with its walls: a market's stalls keep t when the town has long been let go)
+      const own = e.cityOwn || (e.cityOwn = { tile: e.tile, place: e.place });
+      t = { e: own, sum, done: false, S: new R.Solids(), was: t && t.e === own ? t.done ? t.S : t.was : null, x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
       this.net.cells.clear(); if (!work) work = t;
     }
     if (this.world.land) work = this.landPlaces(hx, hy) || work;
@@ -147,8 +151,8 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
     for (const it of t.lay.items) {
       const own = { ex: t.x0 + it.x, ey: t.y0 + it.y, id: it.k }; const s = Math.sin(it.rot), c = Math.cos(it.rot); // (its front is (s, -c) east, north)
       if (it.k === 'stall') {
-        // (the ring of stalls: the buyers inside it, the seller behind his counter)
-        const l = R.hyp(it.x, it.y + 20) || 1, ux = it.x / l, uy = (it.y + 20) / l, k = ux * s - uy * c > 0 ? 1 : -1, fx = s * k, fy = -c * k; (t.stalls || (t.stalls = [])).push({ x: own.ex, y: own.ey, yaw: Math.atan2(-fx, fy), id: 'stall', land: true, base: (t.s.h ?? null) === null ? undefined : t.s.h - 0.05 });
+        // (the ring of stalls: the buyers inside it, the seller behind his counter; in a town with a plan of its own, town_plans.js, each stall has its front to the buyers)
+        const l = R.hyp(it.x, it.y + 20) || 1, ux = it.x / l, uy = (it.y + 20) / l, k = !t.lay.look && ux * s - uy * c > 0 ? 1 : -1, fx = s * k, fy = -c * k; (t.stalls || (t.stalls = [])).push({ x: own.ex, y: own.ey, yaw: Math.atan2(-fx, fy), id: 'stall', land: true, base: (t.s.h ?? null) === null ? undefined : t.s.h - 0.05 });
         put('stall', it.x + fx * 1.25, it.y + fy * 1.25, -fx, -fy, own); for (const a of [-0.8, 0.8]) put('counter', it.x - fx * 1.95 + c * a, it.y - fy * 1.95 + s * a, fx, fy, own);
       } else if (it.k === 'well') for (const a of [0.6, 2.4, 4.4]) put('well', it.x + Math.cos(a) * 2.15, it.y + Math.sin(a) * 2.15, -Math.cos(a), -Math.sin(a), { ...own, still: true });
       else if (/^(flat|thatch|tall|round)$/.test(it.k) && it.w < 20) {
@@ -232,6 +236,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   // ---------------------------------------------------------------- how many now
   allowed() {
     const g = this.g; if (!this.on || (g.sabha && g.sabha.on)) return false;
+    if (g.sys && g.sys.kampilya && g.sys.kampilya.empty) return false;          // (a battle in this town: they are in their houses)
     if (g.coldOpen) return false;                      // the last night of the war, at the camp's gate: no townspeople, no cows
     if (g.cine && this.ownCrowd()) return false;
     return true;
@@ -389,7 +394,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   behind(x, y, z) {
     for (let i = 0; i < this.lands.length; i++) { const B = this.lands[i].B; if (B && B.hide(this.wx(_w), this.wy(_w), _w.y, x + this.ox, this.oy - z, y)) return true; }
     _d.set(x - _w.x, y - _w.y, z - _w.z); const d = _d.length(); _d.divideScalar(d); this.ray.set(_w, _d); this.ray.far = d - 0.4;
-    for (const t of this.tiles.values()) if (t.e.collider && this.ray.intersectObject(t.e.collider, false).length) return true;
+    for (const t of this.tiles.values()) { const e = t.e.tile && this.world.tiles.get(t.e.tile.id); if (e && e.collider && this.ray.intersectObject(e.collider, false).length) return true; }
     return false;
   }
 
@@ -762,6 +767,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // on his seat, on his heels
       const post = s.mode === 'post' ? s.post : null; const lift = post && post.seat ? post.seat : n.squat && !n.busy ? -DROP.heels * (rig.height / 1.75) : 0;
       n.lift += (lift - n.lift) * Math.min(1, s.legs ? dt * 6 : 1); rig.root.position.y = -rig.footY + n.lift;
+      if (n.broomK && !(post && post.kind === 'door')) n.broomK = 0;
       if (skipped(rig)) continue;
       if (!fear && !(s.stumble > 0) && !n.down) {
         if (post && !n.busy && n.still) this.folk.pose(n);
@@ -771,7 +777,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
           else if (kind === 'work') actPose(rig, n.obj, 'tend', n.actT);
           else if (kind === 'well') actPose(rig, n.obj, 'draw_water', n.actT);
           else if (kind === 'shrine') actPose(rig, n.obj, 'pray', n.actT);
-          else if (kind === 'door') { if (n.load.id !== 'broom') n.load.set('broom'); actPose(rig, n.obj, 'sweep', n.actT); }
+          else if (kind === 'door') { if (n.load.id !== 'broom') n.load.set('broom'); const up = waits(n, n.obj.position, n.obj.rotation.y, hp, dt); n.actT -= dt * up; actPose(rig, n.obj, 'sweep', n.actT, up); }
         }
         const L = n.load.def; if (L && L.pose && !n.loadDown) applyPose(rig, n.obj, L.pose);
         else if (n.nod > 0 && !post) applyPose(rig, n.obj, { armR: MOVES.namaste.armR, armL: MOVES.namaste.armL });
