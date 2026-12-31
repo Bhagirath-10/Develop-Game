@@ -5,6 +5,7 @@
 // the collider is made of), the school's huts, fences and footpaths, the river, and the trees as round crowns.
 // Painted a few ms at a time after the tile has loaded (time-sliced like the GPS planner): nothing at load, nothing
 // per frame once it is done.  One picture per tile: 1024 px for a town tile, 512 px for open country.
+import { RQ } from '../render/quality.js';
 import * as THREE from 'three';
 import { PATHS as SCHOOL_PATHS } from '../school.js';
 
@@ -75,7 +76,7 @@ export class TileMapPainter {
   * paint(r) {
     const e = r.e, t = e.tile;
     const big = (t.counts && t.counts.buildings > 0) || (t.settlements && t.settlements.length);
-    const N = big ? 1024 : 512, k = N / 1000;
+    const N = (big ? 1024 : 512) * (RQ.low ? 0.75 : 1), k = N / 1000;
     const cv = r.cv = document.createElement('canvas'); cv.width = cv.height = N;
     const x = cv.getContext('2d');
     x.lineJoin = 'round'; x.lineCap = 'round';
@@ -314,10 +315,11 @@ function* tris(mesh, inv, k, x, minArea, N = 0) {
     const a = pos.getX(i), b = pos.getY(i), c = pos.getZ(i);
     PX[i] = (e[0] * a + e[4] * b + e[8] * c + e[12]) * k;
     PY[i] = (1000 + (e[2] * a + e[6] * b + e[10] * c + e[14])) * k;          // -z is north: y = 1000 - north
+    if (i % 12000 === 11999) yield;
   }
   const n = idx ? idx.count : nv, ia = idx ? idx.array : null;
   const min2 = minArea * 2 * k * k;
-  const STEP = 2500;
+  const STEP = RQ.phone ? 1000 : 2500;
   for (let s = 0; s < n; s += STEP * 3) {
     x.beginPath(); let any = false;
     const end = Math.min(n, s + STEP * 3);
