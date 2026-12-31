@@ -1,0 +1,82 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k6_h_door",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "6",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "k6_h_duel",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists",
+    "BALANCE_TRIES": "4",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "k6_n",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/hold_the_door/stop_jailers,ch07_the_freed_kings/loyalists/stop_loyalists",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "k6_solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch07_deed_captive_kings,ch07_the_freed_kings,ch07_deed_captive_kings_scout"
+   }
+  },
+  {
+   "name": "k6_gate_a_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_deed_captive_kings:2:approach=snataka,ch07.kings_plan=snataka,passed=ch07_prep_snataka_garb,passed=ch07_prep_gate_servant",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6",
+    "WAY": "a",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k6_sky_hi",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch07_the_freed_kings:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "5",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "k6_missions_b",
+   "file": "test_missions_b.mjs",
+   "env": {}
+  },
+  {
+   "name": "k6_thumb_sky",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_freed_kings",
+    "THUMB_NAME": "sky"
+   }
+  }
+ ]
+}

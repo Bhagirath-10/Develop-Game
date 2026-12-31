@@ -8,7 +8,7 @@
 // Men or beasts who are only chased away (scare_only) too: the looters at the fallen king struck a man on his chariot (ch17).
 export function stepDownForFight(g, def, stage, driven = false) {
   const p = (def && def.params) || {};
-  if (p.mounted || p.vehicle || p.by_chariot) return false;
+  if (p.mounted || p.vehicle || p.by_chariot || p.on_cart) return false;
   if (!driven && stage && (stage.objectives || []).some((o) => o.type === 'drive_chariot' || o.type === 'race')) return false;
   const m = g.c && g.c.heroControls && g.c.heroControls.mount;
   if (!m || !m.driving) return false;

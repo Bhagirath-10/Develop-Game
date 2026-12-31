@@ -40,6 +40,7 @@ const ANIMALS = [
   [/(^|_)vultures?(_|$)/, { animal: 'vulture' }],
   [/(^|_)crows?(_|$)/, { animal: 'crow' }],
   [/(^|_)jackals?(_|$)/, { animal: 'jackal' }],
+  [/(^|_)mongoose(_|$)/, { animal: 'mongoose' }],          // (half of it gold: The Lord of the Ferry; a drawing stands in while the build has no model of it)
   [/(^|_)(gharials?|mugger)(_|$)/, { animal: 'gharial' }],
   [/(^|_)(wild_boar|boar)(_|$)/, { animal: 'calf', stand: 'wild boar', look: { scale: 1, tint: [0.16, 0.13, 0.11] } }],
   [/(^|_)(dog|dogs|hunting_dog)(_|$)|dog_/, { animal: 'dog' }],
@@ -74,9 +75,10 @@ const MOUNTS = [
 const ROLES = [
   [/(^|_)dead(_|$)|corpse|_covered|king_dead/, { act: 'dead' }],
   [/((^|_)boy|(^|_)girl|(^|_)child).*_lying(_|$)/, { act: 'lie', child: true }],
-  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher(?!_pair)/, { act: 'lie' }],
+  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)/, { act: 'lie' }],
   [/asleep|sleeping|sleepy|(^|_)sleep(_|$)/, { act: 'sleep' }],
   [/wounded|(^|_)hurt(_|$)|injured|burned/, { act: 'wounded' }],
+  [/^freed_\w*_staff(_|$)/, { act: 'hold_weapon', R: 'staff' }], [/^freed_/, { act: 'idle' }],          // (freed: his name still says captive, his hands are not bound any more)
   [/(^|_)bound(_|$)|captive|prisoner|chained/, { act: 'bound' }],
   [/mourning|mourner|widow|funeral|grieving/, { act: 'mourn' }],
   [/infant|(^|_)child|children|(^|_)boy(_|$)|(^|_)girl(_|$)|boy_small|girl_small/, { act: 'play', child: true }],
@@ -115,7 +117,7 @@ const ROLES = [
   [/herald|(^|_)s_herald/, { act: 'proclaim' }],
   [/bard|singing_suta/, { act: 'talk' }],
   [/courier|messenger/, { act: 'read_scroll', R: 'scroll' }],
-  [/porter|(^|_)carrier|stretcher_pair|tribute_bearers/, { act: 'carry', R: 'bundle' }],
+  [/porter|(^|_)carrier|stretcher|tribute_bearers/, { act: 'carry', R: 'bundle' }],
   [/attendant|servant|maid|retainer|steward|groom|stable_boy|camp_follower/, { act: 'attend' }],
   [/brahmin|scribe/, { act: 'attend' }],
 ];
@@ -233,3 +235,5 @@ export function listenAct(line) {
   if (m === 'amused') return 'nod';
   return 'listen';
 }
+// a beast no higher than a man's knee (the mongoose): the camera comes down to it (from a man's height it was a twig on the rice)
+export const smallBeast = (n) => !!n.animalObj && (n.height || 1) <= 0.6;

@@ -7,13 +7,15 @@
 import * as THREE from 'three';
 import { spoken } from '../audio/spoken.js';
 import { COLD_OPEN, ENDINGS, CREDITS, CREDITS_HI } from './strings.js';
-import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
+import { bandOf, BANDS, foundEndings, endingsShown } from '../game/campaign.js';
 import { dharmaWheelSvg } from '../game/hud.js';
 import { ORGS } from '../game/text.js';
 import { ColdFight } from './coldfight.js';
-import { variantCards, bondRow } from '../game/endings.js';
+import { variantCards, bondRow, lastWords } from '../game/endings.js';
+import { endingDeeds, deedsCard } from './ending_deeds.js';
 import { hasEve } from './eve.js';                                // the eve of the last day (doc 18 CE5)
 import { ew } from '../game/endcards_words.js';
+import { agw } from './again_words.js';
 import { burns } from '../render/burning.js';
 import { flameTexture } from '../render/flame.js';
 
@@ -246,7 +248,8 @@ export function buildPath(body, ui) {
     (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
     `<div class="pth-road"><small>${esc(t('p_road'))}</small><p>${esc(t('omen_' + cam.omen()))}</p></div>` +
-    `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / 4</b></div>`;
+    `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / ${endingsShown().length}</b></div><button type="button" class="ui-btn pth-ends" data-f="p" data-ui="path_endings">${esc(agw(L, 'all_endings'))} ›</button>`;
+  left.querySelector('.pth-ends').addEventListener('click', () => ui.push('endings'));
   const right = document.createElement('section'); right.className = 'pth-right'; body.appendChild(right);
   const choices = cam.st.choices.slice().reverse();
   let html = `<h4>${esc(t('p_choices'))}</h4>`;
@@ -276,18 +279,29 @@ export function buildPath(body, ui) {
 let went = null;
 const howItWent = (base) => (went ||= fetch(base + 'game/ui/how_it_went.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).catch(() => { went = null; return {}; }));
 
+// the cards of the ending with "How it came to this" after the first one, and the deeds themselves (kept for the page of endings)
+export async function endingDeck(ui, id) {
+  const g = ui.game; let deeds = []; try { deeds = endingDeeds(g, id, await Promise.race([howItWent(ui.c.base), new Promise((ok) => setTimeout(() => ok({}), 4000))])); } catch (e) { console.warn('deeds', e); }
+  const cards = endingCards(id, g.flags, g), d = deedsCard(deeds); if (d && cards.length) cards.splice(1, 0, d); return { cards, deeds };
+}
+// another ending of his that stands open now (doors.js): he may play it at once
+function alsoOpen(g, id) {
+  const cam = g && g.campaign, D = cam && cam.doors, st = cam && cam.st.threads; if (!D || !st) return null;
+  for (const o of Object.values(st.offer || {})) for (const x of (o && o.ids) || []) { const d = D.door(x); if (x !== id && d && D.on(d) && !foundEndings().includes(x)) return x; }
+  return null;
+}
 // the ending sequence's view (ui.js mode 'ending'): a card, or the credits
 export function renderEnding(layer, ui) {
   const E = ui.ending; const id = E.id; const D = ENDINGS[id]; const L = ui.lang; const t = (k) => ui.t(k);
   const T = (o) => (o ? (L === 'hi' ? o.hi || o.en : o.en) : '');
   const v = document.createElement('div'); v.className = 'ui-ending'; layer.appendChild(v);
-  const touch = ui.device === 'touch';
+  const touch = ui.device === 'touch'; echoStyle();
   if (E.step < E.cards.length) {
-    const c = E.cards[E.step];
+    const c = E.cards[E.step], all = endingsShown().includes(id) ? endingsShown() : [...endingsShown(), id];
     if (E.said !== E.step) { E.said = E.step; spoken.line('narrator', L === 'hi' ? c.hi : c.en); }          // (the storyteller reads the card)
     v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}"${c.variant ? ` data-variant="${esc(c.variant)}"` : ''}>` +
-      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>` : '') +
-      `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
+      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${all.indexOf(id) + 1} ${esc(t('ending_of'))} ${all.length}</div><h1>${esc(T(D.title))}</h1>` : '') +
+      `<small>${esc(T(c.who))}</small>${c.list ? `<ul class="en-list">${c.list.map((d) => `<li><i>${esc(t('chapter'))} ${d.ch}</i> ${esc(T(d))}</li>`).join('')}</ul>` : `<p>${esc(L === 'hi' ? c.hi : c.en)}</p>`}` +
       `<div class="en-dots">${E.cards.map((_, k) => `<i class="${k === E.step ? 'on' : k < E.step ? 'done' : ''}"></i>`).join('')}</div>` +
       `<button type="button" class="en-next" data-ui="ending_next" data-f="main">${esc(touch ? t('tap_next') : t('enter_next'))}</button></div>`;
     v.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; e.preventDefault(); ui.endingNext(); });
@@ -300,18 +314,22 @@ export function renderEnding(layer, ui) {
   const side = g && g.flags.get('dharma.side');
   const found = foundEndings();
   const cam = g && g.campaign;
+  const say = lastWords(g, id), also = alsoOpen(g, id); echoStyle();
   const roll = (L === 'hi' ? CREDITS_HI : CREDITS).map(([h, x]) => `<div class="en-cr"><h4>${esc(h)}</h4><p>${esc(x)}</p></div>`).join('');
   v.innerHTML = `<div class="en-credits"><div class="en-roll">` +
-    `<div class="en-end">${esc(t('the_end'))}</div><h1>${esc(T(D.title))}</h1>` +
-    `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / 4</b><div>${ENDING_IDS.map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
+    `<div class="en-end">${esc(t('the_end'))}</div><h1>${esc(T(D.title))}</h1>${say ? `<p class="en-say">${esc(T(say))}</p>` : ''}` +
+    `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / ${endingsShown().length}</b><div>${endingsShown().map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
     `<div class="en-story"><h4>${esc(t('your_story'))}</h4><p>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : '')}</p>` +
     `<p>${esc(t('p_dharma'))}: <b>${esc(g ? g.hud.t('band_' + band.id) : band.id)}</b> (${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}) · ${esc(t('p_choices'))}: ${cam ? cam.st.choices.length : 0}</p></div>` +
     becauseHtml(g, id) +
     roll + `<div class="en-btns"><button type="button" class="ui-btn gold" data-ui="ending_keep" data-f="main">${esc(t('keep_playing'))}</button>` +
     (hasEve() ? `<button type="button" class="ui-btn eve" data-ui="ending_eve" data-f="main">${esc(ew(L, 'eve'))}<small>${esc(ew(L, 'eve_sub'))}</small></button>` : '') +
-    `<button type="button" class="ui-btn" data-ui="ending_title" data-f="main">${esc(t('to_title'))}</button></div></div></div>`;
+    (also ? `<button type="button" class="ui-btn" data-ui="ending_also" data-f="main">${esc(agw(L, 'also', { t: T(ENDINGS[also].title) }))}<small>${esc(agw(L, 'play_now'))}</small></button>` : '') +
+    `<button type="button" class="ui-btn" data-ui="ending_page" data-f="main">${esc(agw(L, 'all_endings'))}</button><button type="button" class="ui-btn" data-ui="ending_title" data-f="main">${esc(t('to_title'))}</button></div></div></div>`;
   v.querySelector('[data-ui="ending_keep"]').addEventListener('click', () => ui.endingDone(true));
   v.querySelector('[data-ui="ending_eve"]')?.addEventListener('click', () => ui.endingDone('eve'));
+  v.querySelector('[data-ui="ending_also"]')?.addEventListener('click', () => { g.campaign.doors.openAlso(also); g.campaign.acc = 1; ui.endingDone(true); });
+  v.querySelector('[data-ui="ending_page"]').addEventListener('click', () => ui.endingDone('page'));
   v.querySelector('[data-ui="ending_title"]').addEventListener('click', () => ui.endingDone(false));
   return { el: v, group: 'main' };
 }
@@ -336,7 +354,9 @@ let echoStyled = false;
 function echoStyle() {
   if (echoStyled) return; echoStyled = true;
   const st = document.createElement('style');
-  st.textContent = `.en-because { margin: 0 auto 18px; text-align: left; max-width: 560px; }
+  st.textContent = `.en-list { list-style: none; margin: 4px auto 0; padding: 0; max-width: 620px; text-align: left; } .en-list li { margin: 3px 0; font-size: clamp(14px, 1.5vw, 18px); line-height: 1.3; } .en-list li i { font-style: normal; font-size: 0.78em; color: var(--u-gold, #d9a441); margin-right: 5px; white-space: nowrap; }
+@media (max-height: 420px) { .en-list li { margin: 1px 0; font-size: 13.5px; } } .en-say { font-style: italic; max-width: 560px; margin: 2px auto 10px; }
+.en-because { margin: 0 auto 18px; text-align: left; max-width: 560px; }
 .en-because h4 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold, #d9a441); text-align: center; }
 .en-because ul { list-style: none; margin: 0; padding: 0; }
 .en-because li { position: relative; padding: 4px 0 4px 18px; font-size: 14px; line-height: 1.45; color: #e2d5bb; }

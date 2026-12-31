@@ -692,16 +692,26 @@ Haze, tone mapping and the colour grade are on in every tier, so low and phone s
 
 The **phone tier** (`src/render/quality.js`, `phone.js`, `crowd.js`) is made for a mid-range phone (Snapdragon 6xx/7xx,
 Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the school of arms, a steady 30 FPS.
-- The picture is drawn straight to the screen in full HD: 1920 px across, or the screen's own width if that is smaller
-  (`quality.js` WIDTHS; the first APK drew 1116 and the owner found it blurred), with the GPU's own anti-aliasing, also
-  for the cut-out edges of leaves, grass and hair (alpha to coverage). At most 30 frames a second (every 2nd refresh on
-  60 Hz; the Android app asks for a 60 Hz screen and the sustained performance mode).
-- **When frames come late, the sharpness goes last**: first a little (1680), then the steps below (shadows, view
-  distance, grass, people), and only on the lightest step down to 1440. Below that a point is wider than the eye can
-  make out at arm's length (a 15 cm picture at 35 cm: 0.1 mm, 1440 points), so only the weakest GPUs, Smooth play, the
-  battery mode and a really hot phone go under it. A step up that fails is tried again after a longer and longer wait,
-  and when a smaller picture is no faster (the processor is what is slow) the sharp one comes back. `test_sharp.mjs`
-  plays phones of every speed through these rules.
+- The picture is drawn straight to the screen with every point of the screen its own (2400 across on the usual phone; a
+  finer screen 2400 in Auto, all of them in "Clear picture"; `quality.js` WIDTHS; 1920 stretched over 2400 was soft, the
+  first APK's 1116 a blur). The browser says how many points the canvas really covers (`look.js` watchView: 2400 / 2.625
+  is 914.29 CSS pixels, and 914 of them made 2399). The GPU's own anti-aliasing, also for the cut-out edges of leaves,
+  grass and hair (alpha to coverage). At most 30 frames a second (every 2nd refresh on 60 Hz; the Android app asks for a
+  60 Hz screen and the sustained performance mode).
+- **The phone's strength decides, and the sharpness goes last**: a good phone starts at all its points; when frames come
+  late, the shadow, the view distance, the grass and the far people go first (step 1), then a little of the width (1920),
+  the rest (1440) only on the lightest step. A weak GPU (step 1) begins at 1680 and goes up while it keeps up; one of the
+  weakest, or a phone with little memory (step 2), is smooth first: 1280, at most 1600. One frame in ten late for 6 s
+  counts as slow. A step up that fails is tried again after a longer and longer wait, and when a smaller picture is no
+  faster (the processor is what is slow) the sharp one comes back. `test_sharp.mjs` plays phones of every speed through
+  these rules.
+- **Near the eye** the pictures have a point every 5 to 12 mm and the screen one every 2: `grit.js` lays sand, crumbs,
+  small stones and straw over the earth and a fine grit over walls (`phone.js` grain), `gear_picture.js` gives weapons,
+  shields and the chariot their hide, leather, wood, metal and cane. Both are made in code, nothing to download: 1.4 and
+  2.8 MB on the graphics card (step 1: 0.35 and 0.7; step 2: none and 0.2).
+- **People from near**: `skin_picture.js` makes one more small picture (1.4 MB; step 1: 0.35; step 2: 0.09): pores and
+  fine lines of skin, the weave of cloth, the grain of leather. `people_look.js` reads it once a point, on skin to 5 m.
+  A woman's and a child's skin have 0.4 of it (`people.js` softSkin). `test_skin.mjs` measures it and that no colour changes.
 - Pictures seen at a slant are read 8 times (4 and 2 on the weaker steps), a little sharper than usual while the picture
   is stretched to the screen (`PH.hazeSharp`), and near walls and earth get a fine grain of their own (`phone.js` grain).
 - No image chain: the height haze is laid on in every material's own shader, and the exposure, ACES tone mapping,

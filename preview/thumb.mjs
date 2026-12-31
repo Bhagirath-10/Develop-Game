@@ -307,15 +307,18 @@ export async function trailHand(P, me, s, cur) {
   if (m) { if (m.d > 25) await P.pace(200); await steer(P, { push: m.d > 25 ? 78 : 48, near: m.d > 12 ? 11 : 1, max: 5 }); return; }          // (the ring on the ground near him: he walks into it)
   cur.lost = (cur.lost || 0) + 1; if (cur.lost < 4) await P.shot(`trail_nothing_${left}_${cur.lost}`); await P.sec(0.7); const y = P.vp.height * 0.45, x = P.vp.width * 0.62; await P.touch('touchStart', x, y, 2); for (let i = 1; i <= 5; i++) { await P.touch('touchMove', x - i * 22, y, 2); await P.frames(1); } await P.touch('touchEnd', x, y, 2); await P.sec(0.4);
 }
-// Creeping as a person does who looks at the small map: he bends down (Sneak), goes for the mark, and when a watcher's fan turns red he is startled (0.7 s),
-// goes straight away from him until it is no longer red, waits, and tries again.  o.bold: he only walks on (who has not understood)
+// Creeping as a person does who looks at the small map: he bends down (Sneak) and goes for the mark in long steps while the watcher is far or looks away; while one who is near looks
+// his way he waits (8 s, then he tries it).  When a fan turns red he is startled (0.7 s) and goes straight away from him until it is no longer red.  o.bold: he only walks on (who has not
+// understood).  (A step of 0.8 s and 3.2 s of waiting at every first shade of red: 25 m in 110 s, and the torches came back three times before he was over the hill)
 export async function creepHand(P, me, s, cur, o = {}) {
-  const { E, frames } = P, W = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(); return [...g.stealthWatchers().keys()].map((w) => ({ d: Math.hypot(w.pos.x - h.x, w.pos.z - h.z), bearing: Math.atan2(h.x - w.pos.x, h.z - w.pos.z), meter: Math.round((w.meter || 0) * 100) / 100, camYaw: g.state.camYaw, turned: Math.abs(Math.atan2(Math.sin(Math.atan2(h.x - w.pos.x, h.z - w.pos.z) - w.yaw), Math.cos(Math.atan2(h.x - w.pos.x, h.z - w.pos.z) - w.yaw))) })); });
-  if (!o.bold && !cur.bent) { cur.bent = true; const b = s.btn.find((x) => /crouch|sneak/i.test(x[0]) || /sneak/i.test(x[1])); cur.sneak = b ? b[1] || b[0] : 'no Sneak button'; if (b) await P.tapBtn(b[0], 0, 3000); }
-  const ws = await W(); cur.meter = Math.max(cur.meter || 0, ...ws.map((w) => w.meter)); const red = ws.filter((w) => w.meter > 0).sort((x, y) => y.meter - x.meter)[0];
+  const { E } = P, W = () => E(() => { const g = window.__preview.game._game, h = g.heroF0(); return [...g.stealthWatchers().keys()].map((w) => ({ d: Math.hypot(w.pos.x - h.x, w.pos.z - h.z), bearing: Math.atan2(h.x - w.pos.x, h.z - w.pos.z), meter: Math.round((w.meter || 0) * 100) / 100, camYaw: g.state.camYaw, turned: Math.abs(Math.atan2(Math.sin(Math.atan2(h.x - w.pos.x, h.z - w.pos.z) - w.yaw), Math.cos(Math.atan2(h.x - w.pos.x, h.z - w.pos.z) - w.yaw))) })); });
+  const ws = await W(); cur.meter = Math.max(cur.meter || 0, ...ws.map((w) => w.meter)); const red = ws.filter((w) => w.meter > 0.12).sort((x, y) => y.meter - x.meter)[0];
+  // (the torch is a hill away: he walks upright; he bends down again in good time)
+  const low = !o.bold && (cur.bent === undefined || ws.some((w) => w.d < (cur.bent ? 34 : 27))); if (!o.bold && low !== !!cur.bent) { cur.bent = low; const b = s.btn.find((x) => /crouch|sneak/i.test(x[0]) || /sneak|stand/i.test(x[1])); cur.sneak = b ? b[1] || b[0] : 'no Sneak button'; if (b) await P.tapBtn(b[0], 0, 3000); }
   if (red && !o.bold) { cur.red = (cur.red || 0) + 1; if (cur.red < 4) await P.shot(`creep_red_${cur.id}_${cur.red}`, JSON.stringify(red)); await P.sec(0.7);
-    await steer(P, { push: 48, near: 0, max: 3, target: () => { const g = window.__preview.game._game, h = g.heroF0(), w = [...g.stealthWatchers().keys()].sort((x, y) => (y.meter || 0) - (x.meter || 0))[0]; return w && w.meter > 0 ? { d: 99, bearing: Math.atan2(h.x - w.pos.x, h.z - w.pos.z), camYaw: g.state.camYaw } : null; } }); await P.sec(2.5); return; }
-  await markHand(P, me, s, cur, { push: o.bold ? 48 : 40, max: 0.8 });
+    await steer(P, { push: 48, near: 0, max: 2.4, target: () => { const g = window.__preview.game._game, h = g.heroF0(), w = [...g.stealthWatchers().keys()].sort((x, y) => (y.meter || 0) - (x.meter || 0))[0]; return w && w.meter > 0.05 ? { d: 99, bearing: Math.atan2(h.x - w.pos.x, h.z - w.pos.z), camYaw: g.state.camYaw } : null; } }); cur.waited = 0; await P.sec(0.6); return; }
+  if (!o.bold && ws.some((w) => w.d < 17 && w.turned < 1.05) && (cur.waited = (cur.waited || 0) + 0.6) < 8) { await P.sec(0.6); return; } if ((cur.waited || 0) >= 8) cur.waited = 4;
+  await markHand(P, me, s, cur, { push: o.bold || !low ? 48 : 44, max: 1.8 });
 }
 // The bow at a mark: he waits until the view has turned, holds Draw, slides until the point is on the middle of what he is to hit (he knows nothing
 // of the arrow's fall), and lets go.  He tells how long that took and what is drawn of the mark
@@ -380,5 +383,13 @@ export async function gameHand(P, me, s) {
   const at = { x: P.vp.width * 0.5, y: P.vp.height * 0.6 }; if (q.phase !== 'play') { if (q.phase === 'ready') { await P.sec(1.5); await P.tapAt(at); } else await frames(4); return; } if (q.done) { await frames(4); return; }
   if (q.keys.includes('hold') && q.band) { await P.touch('touchStart', at.x, at.y, 5); for (let k = 0; k < 90; k++) { await frames(1); q = await look(); if (!q || q.done || q.v >= (REACTS ? q.band[0] : (q.band[0] + q.band[1]) / 2 - 0.03)) break; } await frames(REACTS ? 6 : 2); await P.touch('touchEnd'); await P.sec(0.6); return; }          // (he sees it coming and lets go 0.13 s after the middle; THUMB_REACTS=1: he waits until it lights up and lets go 0.4 s later)
   await P.sec(0.5); if (q.keys.length) await E((k) => { const e = document.querySelector(`.g-minigame [data-k="${k}"]`); if (e) e.click(); }, q.keys[0]);
+}
+// The round thing that is held and let go (set_pieces.js Grip: the rope of the roof, the door of the cell): his thumb goes down as the ring sinks to the lower
+// gold line and up as it comes to the upper one, a tenth of a second late, as he sees it
+export async function gripHand(P, me, s) {
+  const { E, frames } = P, look = () => E(() => { const k = window.__preview.game._game.sys, G = [k.kings, k.pieces].map((q) => q && q.grip).find((q) => q && q.on && q.S && q.el); if (!G) return null; const r = G.el.querySelector('button').getBoundingClientRect(); return { v: G.S.v, down: G.down, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const goal = s.goal; let q = await look(), down = false; if (!q) { await P.sec(0.3); return; } if (!(me.out.grips ||= []).includes(goal)) { me.out.grips.push(goal); await P.sec(0.8); }
+  for (let k = 0; k < 240; k++) { q = await look(); if (!q || (await E(see)).goal !== goal) break; if (!down && q.v < 0.5) { await frames(3); await P.touch('touchStart', q.x, q.y, 5); down = true; } else if (down && q.v > 0.62) { await frames(3); await P.touch('touchEnd'); down = false; } await frames(1); }
+  if (down) await P.touch('touchEnd');
 }
 const REACTS = process.env.THUMB_REACTS === '1';
