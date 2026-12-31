@@ -9,12 +9,13 @@
 // No recording (still being downloaded, or the line is new): the phone's own voice (SpeechBridge.java), else the text alone.
 // Nothing here waits, throws or stops the game: every step that fails ends in "not said".
 import * as THREE from 'three';
+import { memory, letGo } from '../render/memory.js';
 import { lineKey, saidSeconds, spokenPages, spokenText, voiceOf } from './spoken_key.js';
 
 const GAP_S = 0.35;                       // a breath between two lines
 const LOAD_S = 1.2;                       // so much longer the line stands for a file that is still being read: later than that the talk goes on without it
 const JAW = 0.055;                        // how far the mouth opens at a loud sound (radians): looked at close by; from 0.08 on the inside, which has the colour of the skin, shows
-const KEEP = 24;                          // so many decoded recordings are kept (a line of 5 s is about 1 MB)
+const KEEP = () => memory.row.lines;      // so many unpacked recordings are kept (a line of 5 s is about 1 MB; on a phone with little memory only the ones that are said now and next)
 const _v = new THREE.Vector3();
 
 export class Spoken {
@@ -25,7 +26,7 @@ export class Spoken {
     this.n = { file: 0, phone: 0, silent: 0, late: 0, missing: 0 }; this.log = []; this.jaws = new WeakMap(); this.open = null;
   }
   // ---------------------------------------------------------------- set up (audio.js, main.js)
-  attach(sound) { this.s = sound; }
+  attach(sound) { this.s = sound; letGo('lines', () => { const n = this.cache.size, k = this.now && this.now.key, c = k && this.cache.get(k); this.cache.clear(); if (c) this.cache.set(k, c); return n; }); }
   // the table of voices and the list of recordings (copy_data.mjs writes an empty one, android.yml puts the real one there); both may be missing (then the text alone)
   async load(base) {
     this.base = base;
@@ -34,7 +35,8 @@ export class Spoken {
     this.table = t; this.parts = (p && p.parts) || null; this.choose();
   }
   // which language, on or off, how loud (ui.js: the settings)
-  set({ lang, on, volume } = {}) {
+  set({ lang, on, volume, mobile } = {}) {
+    if (mobile !== undefined && mobile !== this.mobile) { this.mobile = mobile; try { window.RathayugaContent.voicesMobile(!!mobile); } catch { /* not in the app, or an older one */ } }
     if (volume !== undefined) { this.volume = volume; this.level(); }
     const was = `${this.lang} ${this.on}`;
     if (lang) this.lang = lang === 'hi' ? 'hi' : 'en';
@@ -70,7 +72,7 @@ export class Spoken {
 
   // MB of this language on the phone and in all; null: not in the app, or all are in
   progress() {
-    try { const P = JSON.parse(window.RathayugaContent.voiceState()).packs.filter((p) => p.id.startsWith(`voice_${this.lang}_`)), mb = (k) => Math.round(P.reduce((s, p) => s + p[k], 0) / 1e6); return P.length && P.some((p) => p.state !== 'ready') ? { got: mb('got'), all: mb('bytes') } : null; } catch { return null; }
+    try { const P = JSON.parse(window.RathayugaContent.voiceState()).packs.filter((p) => p.id.startsWith(`voice_${this.lang}_`)), mb = (k) => Math.round(P.reduce((s, p) => s + p[k], 0) / 1e6); return P.length && P.some((p) => p.state !== 'ready') ? { got: mb('got'), all: mb('bytes'), waits: !this.mobile && !JSON.parse(window.RathayugaContent.voiceState()).online } : null; } catch { return null; }
   }
 
   // ---------------------------------------------------------------- the line
@@ -131,7 +133,7 @@ export class Spoken {
     const c = this.cache.get(key); if (c) { this.cache.delete(key); this.cache.set(key, c); return c; }
     const s = this.s, job = fetch(`${this.base}voice/${this.lang}/${key.slice(-2)}/${key}.ogg`).then((r) => (r.ok ? r.arrayBuffer() : null))
       .then((a) => (a ? s.ctx.decodeAudioData(a) : null)).catch(() => null).then((b) => { if (!b) this.cache.delete(key); return b; });
-    this.cache.set(key, job); while (this.cache.size > KEEP) this.cache.delete(this.cache.keys().next().value);
+    this.cache.set(key, job); while (this.cache.size > KEEP()) this.cache.delete(this.cache.keys().next().value);
     return job;
   }
   // the lines that come next are read in beforehand
