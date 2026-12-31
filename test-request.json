@@ -1,0 +1,66 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4"
+   }
+  },
+  {
+   "name": "a3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "3",
+    "STEP": "0",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "kamp",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "k_gate/13.0/3.40/180/morning,k_square/12.985/3.015/300/afternoon,k_well/12.945/3.086/275/morning,k_market/13.085/2.94/90/afternoon,k_palace/12.924/3.118/0/morning,k_street/12.84/3.15/160/morning,k_lane/12.90/2.885/90/morning,k_air/13.0/2.95/0/noon/air"
+   }
+  },
+  {
+   "name": "people",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kp_roof/12.96/2.9479/50/morning/8,kp_roof2/13.0253/3.0508/210/morning/9,kp_street/13.0/3.2/180/morning,ip_roof/5.5381/6.8329/330/morning/12,ip_mid/5.47/6.87/50/morning,mp_roof/7.044/2.1907/280/morning/9.6,mp_street/7.0/2.3/180/morning,ap_roof/13.809/8.7547/340/morning/9,ap_street/13.9/8.8/270/morning"
+   }
+  },
+  {
+   "name": "walls",
+   "file": "test_walls.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem",
+   "file": "test_memory.mjs",
+   "env": {
+    "ONLY": "ride,left",
+    "GB": "2"
+   }
+  }
+ ]
+}
