@@ -1,0 +1,110 @@
+{
+ "started": "2026-12-31T12:58:11.968Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_foot, hard: 1 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_foot",
+      "diff": "hard",
+      "wins": 1,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       31
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_ready, hard: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_ready",
+      "diff": "hard",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       100
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_late, hard: 0 of 3 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_late",
+      "diff": "hard",
+      "wins": 0,
+      "tries": 3,
+      "lows": [
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/first_wave_foot": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_foot",
+     "diff": "hard",
+     "wins": 1,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      31
+     ],
+     "median": 0
+    },
+    "ch18_end_the_barley_wall/the_river_ready": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_ready",
+     "diff": "hard",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      100
+     ],
+     "median": 0
+    },
+    "ch18_end_the_barley_wall/the_river_late": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_late",
+     "diff": "hard",
+     "wins": 0,
+     "tries": 3,
+     "lows": [
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}
