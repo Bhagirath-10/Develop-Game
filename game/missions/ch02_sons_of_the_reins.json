@@ -128,7 +128,7 @@
       "objectives": [
         {
           "id": "answer_father", "type": "choose",
-          "hud": { "key": "m.ch02r.o.scolded", "en": "Adhiratha waits at the gate", "hi": "अधिरथ द्वार पर राह देख रहे हैं" },
+          "hud": { "key": "m.ch02r.o.scolded", "en": "Answer Adhiratha", "hi": "अधिरथ को उत्तर दीजिए" },
           "params": { "conversation": "c_after_race" }
         }
       ],
