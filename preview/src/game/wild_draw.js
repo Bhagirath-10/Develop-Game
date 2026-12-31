@@ -11,6 +11,7 @@
 //   Blobs  the soft patch under each body, one draw for all;  Birds  every small bird, one draw for all (made here:
 //          a body, a neck, a tail and two jointed wings, folded on the ground and beating in the air)
 // Nothing is made while they run; dispose() gives everything back (the model itself belongs to life.js).
+import { lookAt } from '../render/pictures.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
@@ -105,7 +106,7 @@ vec3 objectNormal = mat3( wildM ) * w1.xyz;`)
 }
 // the model's picture, small and soft (a far animal is a few dots high): { d, w, h }
 function pixels(mat) {
-  const im = mat.map && mat.map.image; if (!im) return null; if (mat.map.matrixAutoUpdate) mat.map.updateMatrix();
+  const im = lookAt(mat.map); if (!im) return null; if (mat.map.matrixAutoUpdate) mat.map.updateMatrix();
   try { const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, S, S); const d = g.getImageData(0, 0, S, S).data, mean = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120) { n++; for (let c = 0; c < 3; c++) mean[c] += d[i + c]; } return { d, w: S, h: S, flip: mat.map.flipY, mean: mean.map((x) => Math.round(x / (n || 1))) }; } catch { return null; }
 }
 

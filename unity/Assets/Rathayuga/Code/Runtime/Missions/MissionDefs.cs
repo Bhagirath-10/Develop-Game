@@ -27,6 +27,8 @@ namespace Rathayuga.Missions
         public RetryDef Retry = new RetryDef();
         public KingsMenDef KingsMen = new KingsMenDef();
         public ReplayDef Replay = new ReplayDef();
+        /// <summary>One or more acts of one big mission (doc 26 N1), or null: an ordinary mission.</summary>
+        public BigDef Big;
 
         public string StartStage;
         /// <summary>Stages in file order.</summary>
@@ -70,6 +72,25 @@ namespace Rathayuga.Missions
         public string BlipIcon;
         public string BlipLetter;
         public string BlipColor;
+    }
+
+    /// <summary>
+    /// "big": this file is one or more acts of ONE big mission (doc 26 N1). The browser game plays the files
+    /// one after the other (preview/src/game/acts_chain.js); here the field is read and kept.
+    /// </summary>
+    public sealed class BigDef
+    {
+        public string Id;
+        /// <summary>The number of the first act in this file, from 1.</summary>
+        public int Act;
+        /// <summary>How many acts the whole big mission has.</summary>
+        public int Of;
+        /// <summary>The files that may come next; the first that is open is taken. Empty in the last file.</summary>
+        public readonly List<string> Next = new List<string>();
+        public JObject Title;
+        public JObject Hook;
+        /// <summary>Stages of this file where a further act begins, with the act's title.</summary>
+        public readonly List<KeyValuePair<string, JObject>> Acts = new List<KeyValuePair<string, JObject>>();
     }
 
     public sealed class AvailabilityDef
@@ -399,6 +420,15 @@ namespace Rathayuga.Missions
             else if (o["replay"] != null) errors.Add(where + ": replay is not an object");
 
             m.StartStage = Str(o, "start_stage");
+
+            if (o["big"] is JObject bg)
+            {
+                m.Big = new BigDef { Id = Str(bg, "id"), Act = Int(bg, "act", 1), Of = Int(bg, "of", 1), Title = bg["title"] as JObject, Hook = bg["hook"] as JObject };
+                if (bg["next"] is JArray nx) { foreach (JToken n in nx) if (n.Type == JTokenType.String) m.Big.Next.Add((string)n); }
+                else if (Str(bg, "next") != null) m.Big.Next.Add(Str(bg, "next"));
+                if (bg["acts"] is JArray ac) foreach (JToken a in ac) if (a is JObject ao && Str(ao, "stage") != null) m.Big.Acts.Add(new KeyValuePair<string, JObject>(Str(ao, "stage"), ao["title"] as JObject));
+            }
+            else if (o["big"] != null) errors.Add(where + ": big is not an object");
 
             if (o["stages"] is JArray stages)
             {

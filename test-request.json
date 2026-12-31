@@ -1,0 +1,48 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "road",
+   "file": "test_road_view.mjs",
+   "env": {}
+  },
+  {
+   "name": "karna",
+   "file": "test_karna_crown.mjs",
+   "env": {}
+  },
+  {
+   "name": "hudmode",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal_card",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "fight_look",
+   "file": "test_fight_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "follow,missions,cost",
+    "SOLID_MISSIONS": "ch11_karnas_conquest,ch13_deed_envoys_road,side_act_chariot_race,ch10_the_doorkeeper"
+   }
+  },
+  {
+   "name": "hud",
+   "file": "test_hud.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide",
+   "file": "test_guide.mjs",
+   "env": {}
+  }
+ ]
+}
