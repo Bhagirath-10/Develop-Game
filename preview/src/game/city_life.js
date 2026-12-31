@@ -25,6 +25,7 @@ import { TownLife } from './townlife.js';
 import { NAMES_PLAIN } from './names_plain.js';
 import { CITY_WORDS, CITY_NAMES } from './city_words.js';
 import { Wardrobe, Load, actPose, clothesReady } from './city_look.js';
+import { waits } from './sweep.js';
 import * as R from './city_rules.js';
 import { CityDraw } from './city_draw.js';
 import { Market } from './city_market.js';
@@ -762,6 +763,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // on his seat, on his heels
       const post = s.mode === 'post' ? s.post : null; const lift = post && post.seat ? post.seat : n.squat && !n.busy ? -DROP.heels * (rig.height / 1.75) : 0;
       n.lift += (lift - n.lift) * Math.min(1, s.legs ? dt * 6 : 1); rig.root.position.y = -rig.footY + n.lift;
+      if (n.broomK && !(post && post.kind === 'door')) n.broomK = 0;
       if (skipped(rig)) continue;
       if (!fear && !(s.stumble > 0) && !n.down) {
         if (post && !n.busy && n.still) this.folk.pose(n);
@@ -771,7 +773,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
           else if (kind === 'work') actPose(rig, n.obj, 'tend', n.actT);
           else if (kind === 'well') actPose(rig, n.obj, 'draw_water', n.actT);
           else if (kind === 'shrine') actPose(rig, n.obj, 'pray', n.actT);
-          else if (kind === 'door') { if (n.load.id !== 'broom') n.load.set('broom'); actPose(rig, n.obj, 'sweep', n.actT); }
+          else if (kind === 'door') { if (n.load.id !== 'broom') n.load.set('broom'); const up = waits(n, n.obj.position, n.obj.rotation.y, hp, dt); n.actT -= dt * up; actPose(rig, n.obj, 'sweep', n.actT, up); }
         }
         const L = n.load.def; if (L && L.pose && !n.loadDown) applyPose(rig, n.obj, L.pose);
         else if (n.nod > 0 && !post) applyPose(rig, n.obj, { armR: MOVES.namaste.armR, armL: MOVES.namaste.armL });

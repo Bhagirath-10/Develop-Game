@@ -1,0 +1,17 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "night",
+   "file": "test_night.mjs",
+   "env": {
+    "NIGHT_PARTS": "mission"
+   }
+  }
+ ]
+}
