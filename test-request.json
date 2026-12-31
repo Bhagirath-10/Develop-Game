@@ -1,0 +1,27 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "cost"
+   }
+  },
+  {
+   "name": "shapes",
+   "file": "test_body_shapes.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  }
+ ]
+}
