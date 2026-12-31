@@ -41,7 +41,7 @@ const CHECKS = {
         const hub = { bus, flags: new Map(), hud: new Proxy({}, { get: () => none }), log: none, lookup: () => null, progress: { chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, kingsMen: 0 }, clock: { hour: 9, day: 1, setHour: none }, inventory: { count: () => 1, give: none, take: none, nishka: () => 9, addNishka: none },
           world: { heroId: 'p_sainik', playerPosition: () => g.f0ToKm(g.hero), resolveLocation: () => ({ x: 0, y: 0 }), position: (id) => (id === 'npc_x_kaurava_retainer' ? g.f0ToKm(n.pos) : null), spawnProp: () => 'p', despawn: none },
           npcs: { spawn: () => 'n', setTask: none, position: (id) => (id === 'n' ? g.f0ToKm(n.pos) : null), isDead: () => false, isDown: () => false, wasHurtByPlayer: () => false, exists: () => true, despawn: none, comesUp: () => M.comesUp(g, n) } };
-        const s = def.stages.find((x) => x.id === 'report'), d2 = { ...def, start_stage: 'report', global_fail: [], stages: [{ ...s, objectives: s.objectives.slice(1) }, ...def.stages.filter((x) => x.id !== 'report')] };
+        const s = def.stages.find((x) => x.id === 'report'), d2 = { ...def, start_stage: 'report', global_fail: [], stages: [{ ...s, objectives: s.objectives.filter((o) => o.type === 'choose') }, ...def.stages.filter((x) => x.id !== 'report')] };
         let at = null, t = 0; bus.on('DialogueStarted', () => { if (at === null) at = { t, m: n.pos.distanceTo(g.hero) }; }); const R = new M.MissionRunner(hub, { [def.id]: d2 }); R.start(def.id);
         for (; t < 25 && !at; t += 0.1) { g.simT += 0.1; R.tick(0.1); if (n.task === 'walk_to' && !stuck) { const to = g.kmToF0({ x: n.taskArgs.x_km, y: n.taskArgs.y_km }), way = to.sub(n.pos), m = way.length(); if (m <= (n.taskArgs.near || 1)) n.task = null; else n.pos.addScaledVector(way.normalize(), Math.min(m, 0.1 * (n.taskArgs.run ? 3.6 : 1.35))); } }
         return at; };
@@ -53,7 +53,7 @@ const CHECKS = {
       for (const f of fs.readdirSync(MISSIONS).filter((x) => /^ch0[123]/.test(x))) for (const s of mission(f.slice(0, -5)).stages) for (const o of s.objectives) if (o.type === 'choose') all.push([f, o.hud]);
       const no = all.filter(([, h]) => !deed.test(h.en)); return [all.length >= 17 && !no.length, `${all.length} goals${no.length ? ', no deed: ' + no.map(([f, h]) => f + ' ' + h.en).join('; ') : ''}`]; } },
   // ---- 3: 123 m to report and 115 m back, after a saved game went on
-  MASTER: { what: 'the armoury master is at the range to be reported to, also when a saved game goes on at the shooting', cut: [['game/game.js', "const AT_RANGE = new Set(['set_target', 'practice', 'report', 'the_shove']);", "const AT_RANGE = new Set(['set_target']);"]],
+  MASTER: { what: 'the armoury master is at the range to be reported to, also when a saved game goes on at the shooting', cut: [['game/game.js', "const AT_RANGE = new Set(['set_target', 'practice', 'the_test', 'report']);", "const AT_RANGE = new Set(['set_target']);"]],
     async run(M) {
       const v = V(M), out = []; for (const stage of ['set_target', 'practice', 'report']) {
         const heard = {}, m = { id: 'm', pos: v(26, 0, -16), home: v(26, 0, -16) }, g = game(M, { def: mission('ch01_school_of_arms'), hud: new Proxy({}, { get: () => none }), bus: { on: (k, f) => { (heard[k] = heard[k] || []).push(f); } }, placeNpc: (n, p) => n.pos.copy(p), runner: { ctx: null } });

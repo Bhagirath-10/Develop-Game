@@ -12,6 +12,10 @@
 // the great roads leave the heartland at its gates and go on to the edge of the drawn land.
 import { hash2, clamp, vnoise } from './noise.js';
 import { TILE_RIVERS, TILES, HOLD, REACH } from './tile_rivers.js';
+import { planForms } from './forms.js';
+import { planSea } from './sea.js';
+import { planSites } from './sites.js';
+import { planLooks } from './region_look.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
@@ -346,7 +350,10 @@ export function makeSpec(regions, locs) {
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
     // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water, l.trodden_m || 0]); }      // (the seventh: it lies in the water, height.js; the eighth: so far round it no plant stands, green_place.js)
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water, l.trodden_m || 0, l.set ? (l.clear_radius_m || 0) + 2 : 0]); }      // (the seventh: it lies in the water, height.js; the ninth: so much room the yard, the hamlet or the market takes that stands there, scene_places.js; the eighth: so far round it no plant stands, green_place.js)
+    // (nor does a stall, a well or a cart by the road stand in such a place, or in a mission's open ground: a seller's awning stood in the
+    // snake people's yard and one in Maya's hall)
+    { const room = spec.spots.filter((q) => q[8] || q[4]), free = (x, y) => !room.some((q) => Math.hypot(q[0] - x, q[1] - y) * 1000 < Math.max(q[8] || 0, q[4] || 0) + 2.5); spec.roadside = spec.roadside.filter((t) => free(t.x, t.y)); spec.roadTrees = spec.roadTrees.filter((t) => !t[3] || free(t[3][0], t[3][1])); }
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
@@ -369,5 +376,6 @@ export function makeSpec(regions, locs) {
     }
   }
   for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }
+  for (const plan of [planForms, planSea, planSites, planLooks]) plan(spec, regions, locs);          // (the better map, docs/design/27: each in its own file)
   return spec;
 }
