@@ -1,0 +1,794 @@
+{
+  "started": "2026-12-31T20:42:16.152Z",
+  "checks": [
+    {
+      "name": "charge: by the thumb as far as load_two",
+      "ok": false,
+      "detail": {
+        "s": 264,
+        "lost": 0,
+        "stuck": {
+          "stage": "the_streets",
+          "goal": "the_streets_arrows",
+          "says": "Bring Karna his arrows · 28 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "charge: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/charge_01_charge_watch_eager_0.png",
+      "note": "The princes will not wait.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_02_charge_follow_karna_0.png",
+      "note": "The charge! Drive behind Karna to the gate · 42 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_03_charge_look_8s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-5.37,4.16,-2.84],\"blocked\":\"\",\"km\":[12.596,3.628],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[12.64,3.604],\"by\":\"12.596/3.628 12.6353/3.6061\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_04_charge_follow_karna_4s.png",
+      "note": "The charge! Drive behind Karna to the gate · 45 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_05_drive_follow_karna.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_06_charge_look_31s.png",
+      "note": "{\"cam\":[-0.28,1.11,4.2,-5.97,4.16,-2.4],\"blocked\":\"\",\"km\":[12.6069,3.6228],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":71,\"to\":[12.673,3.592],\"by\":\"12.6069/3.6228 12.6709/3.5929\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_07_charge_look_39s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-7.08,4.33,-3.95],\"blocked\":\"\",\"km\":[12.6383,3.6048],\"y\":3.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[12.677,3.58],\"by\":\"12.6379/3.605 12.6765/3.5818\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_08_charge_look_48s.png",
+      "note": "{\"cam\":[-0.28,0.89,4.2,-6.64,4.33,-4.65],\"blocked\":\"\",\"km\":[12.6957,3.56],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":10,\"to\":[12.703,3.553],\"by\":\"12.6957/3.56 12.7026/3.5528\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_09_charge_look_59s.png",
+      "note": "{\"cam\":[-0.28,0.83,4.2,-5.66,4.24,-4.51],\"blocked\":\"\",\"km\":[12.7239,3.5335],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":24,\"to\":[12.742,3.517],\"by\":\"12.7239/3.5335 12.7415/3.5178\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_10_charge_look_67s.png",
+      "note": "{\"cam\":[-0.28,0.9,4.2,-6.65,4.27,-4.63],\"blocked\":\"\",\"km\":[12.7535,3.5089],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":18,\"to\":[12.772,3.495],\"by\":\"12.7535/3.5089 12.7672/3.4978\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_11_charge_look_79s.png",
+      "note": "{\"cam\":[-0.28,1.01,4.2,-7.14,4.25,-3.85],\"blocked\":\"\",\"km\":[12.8009,3.4764],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":19,\"to\":[12.818,3.466],\"by\":\"12.8009/3.4764 12.8173/3.4667\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_12_charge_look_90s.png",
+      "note": "{\"cam\":[-0.28,1.43,4.2,-6.42,4.19,-0.41],\"blocked\":\"\",\"km\":[12.8309,3.4628],\"y\":1.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":11,\"to\":[12.844,3.461],\"by\":\"12.8308/3.4628 12.8413/3.4613\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_13_charge_look_101s.png",
+      "note": "{\"cam\":[-0.28,1.55,4.2,-6.42,4.15,0.36],\"blocked\":\"\",\"km\":[12.8545,3.4613],\"y\":1.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":6,\"to\":[12.866,3.461],\"by\":\"12.8544/3.4613 12.8601/3.4611\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_14_charge_look_112s.png",
+      "note": "{\"cam\":[-0.28,1.5,4.2,-6.43,4.16,0.02],\"blocked\":\"\",\"km\":[12.879,3.4617],\"y\":1.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_15_charge_look_123s.png",
+      "note": "{\"cam\":[-0.28,1.64,4.2,-6.36,4.13,0.93],\"blocked\":\"\",\"km\":[12.896,3.4615],\"y\":1.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_16_charge_look_133s.png",
+      "note": "{\"cam\":[-0.28,1.58,4.2,-6.4,4.17,0.57],\"blocked\":\"\",\"km\":[12.9129,3.4615],\"y\":1.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_17_charge_look_144s.png",
+      "note": "{\"cam\":[-0.28,1.58,4.2,-6.41,4.16,0.52],\"blocked\":\"\",\"km\":[12.9298,3.4614],\"y\":1.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_18_charge_look_155s.png",
+      "note": "{\"cam\":[-0.28,1.52,4.2,-6.43,4.17,0.18],\"blocked\":\"\",\"km\":[12.947,3.4613],\"y\":1.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_19_charge_the_streets_arrows_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_20_charge_look_168s.png",
+      "note": "{\"cam\":[-0.28,2.92,4.2,-0.96,4.17,6.36],\"blocked\":\"\",\"km\":[12.842,3.1661],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":113,\"to\":[12.924,3.112],\"by\":\"12.842/3.1661 12.868/3.116 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_21_charge_the_streets_arrows_4s.png",
+      "note": "Bring Karna his arrows · 98 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_22_charge_look_194s.png",
+      "note": "{\"cam\":[-0.28,6.21,4.2,-0.02,4.15,-6.43],\"blocked\":\"\",\"km\":[12.8394,3.1938],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":141,\"to\":[12.924,3.112],\"by\":\"12.8394/3.1938 12.844/3.182 12.846/3.144 12.864/3.12 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Townsman\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_23_charge_look_202s.png",
+      "note": "{\"cam\":[-0.28,6.38,4.2,-1.13,4.17,-6.33],\"blocked\":\"\",\"km\":[12.8423,3.1807],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":127,\"to\":[12.924,3.112],\"by\":\"12.8423/3.1807 12.846/3.144 12.864/3.12 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_24_charge_look_211s.png",
+      "note": "{\"cam\":[-0.28,6.38,4.2,-1.15,4.15,-6.33],\"blocked\":\"\",\"km\":[12.8437,3.167],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":114,\"to\":[12.924,3.112],\"by\":\"12.8436/3.1671 12.846/3.144 12.864/3.12 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Townsman\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_25_charge_look_222s.png",
+      "note": "{\"cam\":[-0.28,6.38,4.2,-1.14,4.17,-6.33],\"blocked\":\"\",\"km\":[12.8454,3.1496],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":96,\"to\":[12.924,3.112],\"by\":\"12.8454/3.1497 12.846/3.144 12.864/3.12 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_26_charge_look_230s.png",
+      "note": "{\"cam\":[-0.28,6.88,4.2,-4.02,4.16,-5.02],\"blocked\":\"\",\"km\":[12.8519,3.1377],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":82,\"to\":[12.924,3.112],\"by\":\"12.8519/3.1378 12.864/3.12 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_27_charge_look_244s.png",
+      "note": "{\"cam\":[-0.28,7.71,4.2,-6.41,4.17,-0.44],\"blocked\":\"\",\"km\":[12.8663,3.1211],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":58,\"to\":[12.924,3.112],\"by\":\"12.8663/3.1211 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_28_charge_look_252s.png",
+      "note": "{\"cam\":[-0.28,7.7,4.2,-6.41,4.17,-0.5],\"blocked\":\"\",\"km\":[12.8793,3.119],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[12.924,3.112],\"by\":\"12.8792/3.119 12.924/3.112\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_29_charge_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "charge_01_charge_watch_eager_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "charge_02_charge_follow_karna_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_03_charge_look_8s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "charge_04_charge_follow_karna_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_05_drive_follow_karna.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_06_charge_look_31s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_07_charge_look_39s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_08_charge_look_48s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_09_charge_look_59s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_10_charge_look_67s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_11_charge_look_79s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_12_charge_look_90s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_13_charge_look_101s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_14_charge_look_112s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_15_charge_look_123s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_16_charge_look_133s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_17_charge_look_144s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_18_charge_look_155s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_19_charge_the_streets_arrows_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "charge_20_charge_look_168s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_21_charge_the_streets_arrows_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_22_charge_look_194s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Townsman\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_23_charge_look_202s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_24_charge_look_211s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Townsman\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_25_charge_look_222s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_26_charge_look_230s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_27_charge_look_244s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "charge_28_charge_look_252s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_29_charge_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "charge": {
+      "goals": [
+        {
+          "id": "watch_eager",
+          "stage": "drive_in",
+          "first": {
+            "says": "The princes will not wait.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Kampilya",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "follow_karna",
+          "stage": "drive_in",
+          "first": {
+            "says": "The charge! Drive behind Karna to the gate · 42 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The charge! Drive behind Karna to the gate · 45 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            3,
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2,
+            3,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "said": [
+            "Too far! Get closer",
+            "Arrows hit you"
+          ],
+          "s": 158
+        },
+        {
+          "id": "the_streets_arrows",
+          "stage": "the_streets",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Bring Karna his arrows · 98 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "load_1": 0
+          },
+          "door": {
+            "x": 12.864,
+            "y": 3.12
+          },
+          "wall": 0,
+          "lastD": 35.34829289264471,
+          "s": 96
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "drive_in/watch_eager": {
+          "shown": 0
+        },
+        "drive_in/follow_karna": {
+          "shown": 159
+        },
+        "the_streets/the_streets_arrows": {
+          "shown": 95.7
+        }
+      },
+      "stuck": {
+        "stage": "the_streets",
+        "goal": "the_streets_arrows",
+        "says": "Bring Karna his arrows · 28 m",
+        "why": "time"
+      },
+      "s": 264
+    }
+  },
+  "passed": false,
+  "seconds": 2536
+}
