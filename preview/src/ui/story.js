@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { spoken } from '../audio/spoken.js';
 import { COLD_OPEN, ENDINGS, CREDITS, CREDITS_HI } from './strings.js';
-import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
+import { bandOf, BANDS, foundEndings, endingsShown } from '../game/campaign.js';
 import { dharmaWheelSvg } from '../game/hud.js';
 import { ORGS } from '../game/text.js';
 import { ColdFight } from './coldfight.js';
@@ -246,7 +246,7 @@ export function buildPath(body, ui) {
     (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
     `<div class="pth-road"><small>${esc(t('p_road'))}</small><p>${esc(t('omen_' + cam.omen()))}</p></div>` +
-    `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / 4</b></div>`;
+    `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / ${endingsShown().length}</b></div>`;
   const right = document.createElement('section'); right.className = 'pth-right'; body.appendChild(right);
   const choices = cam.st.choices.slice().reverse();
   let html = `<h4>${esc(t('p_choices'))}</h4>`;
@@ -286,7 +286,7 @@ export function renderEnding(layer, ui) {
     const c = E.cards[E.step];
     if (E.said !== E.step) { E.said = E.step; spoken.line('narrator', L === 'hi' ? c.hi : c.en); }          // (the storyteller reads the card)
     v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}"${c.variant ? ` data-variant="${esc(c.variant)}"` : ''}>` +
-      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>` : '') +
+      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${endingsShown().indexOf(id) + 1} ${esc(t('ending_of'))} ${endingsShown().length}</div><h1>${esc(T(D.title))}</h1>` : '') +
       `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
       `<div class="en-dots">${E.cards.map((_, k) => `<i class="${k === E.step ? 'on' : k < E.step ? 'done' : ''}"></i>`).join('')}</div>` +
       `<button type="button" class="en-next" data-ui="ending_next" data-f="main">${esc(touch ? t('tap_next') : t('enter_next'))}</button></div>`;
@@ -303,7 +303,7 @@ export function renderEnding(layer, ui) {
   const roll = (L === 'hi' ? CREDITS_HI : CREDITS).map(([h, x]) => `<div class="en-cr"><h4>${esc(h)}</h4><p>${esc(x)}</p></div>`).join('');
   v.innerHTML = `<div class="en-credits"><div class="en-roll">` +
     `<div class="en-end">${esc(t('the_end'))}</div><h1>${esc(T(D.title))}</h1>` +
-    `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / 4</b><div>${ENDING_IDS.map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
+    `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / ${endingsShown().length}</b><div>${endingsShown().map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
     `<div class="en-story"><h4>${esc(t('your_story'))}</h4><p>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : '')}</p>` +
     `<p>${esc(t('p_dharma'))}: <b>${esc(g ? g.hud.t('band_' + band.id) : band.id)}</b> (${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}) · ${esc(t('p_choices'))}: ${cam ? cam.st.choices.length : 0}</p></div>` +
     becauseHtml(g, id) +

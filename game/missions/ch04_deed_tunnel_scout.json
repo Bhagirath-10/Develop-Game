@@ -155,8 +155,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.mark_thicket",
-            "en": "Leave the miner a mark in the thicket by the wood.",
-            "hi": "जंगल के पास की झाड़ी में खनक के लिए निशान छोड़ो।"
+            "en": "Stand by the wood. Leave the miner a sign.",
+            "hi": "लकड़ी के पास रुको। खोदने वाले के लिए निशान छोड़ो।"
           },
           "location": "loc_tunnel_mouth",
           "radius_m": 4,
@@ -264,8 +264,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.floor",
-            "en": "Knock on the inner floor. Hide when the servant comes!",
-            "hi": "भीतर का फ़र्श ठोको। सेवक आए तो छिप जाओ!"
+            "en": "Knock on the floor. Hide when the servant comes!",
+            "hi": "फ़र्श पर खटखटाओ। नौकर आए तो छिपो!"
           },
           "location": "loc_lac_house_inner",
           "radius_m": 4,
@@ -330,7 +330,7 @@
       ],
       "objectives": [
         {"id": "switch_back", "type": "wait", "hud": {"key": "m.ch04_deed_tunnel_scout.o.switch_back", "en": "Switch to the Sainik.", "hi": "सैनिक बनो।"}, "params": {"switch_to": "p_sainik"}},
-        {"id": "back_hut", "type": "go_to", "hud": {"key": "m.ch04_deed_tunnel_scout.o.back_hut", "en": "Back to the miner's hut.", "hi": "खनक की झोपड़ी में लौटो।"}, "location": "loc_miner_hut", "radius_m": 3, "params": {"after": "switch_back", "start_at": "loc_tunnel_mouth", "cut_to_m": 60}},
+        {"id": "back_hut", "type": "go_to", "hud": {"key": "m.ch04_deed_tunnel_scout.o.back_hut", "en": "Go back to the miner's hut.", "hi": "खोदने वाले की झोंपड़ी पर लौटो।"}, "location": "loc_miner_hut", "radius_m": 3, "params": {"after": "switch_back", "start_at": "loc_tunnel_mouth", "cut_to_m": 60}},
         {
           "id": "choose",
           "type": "choose",

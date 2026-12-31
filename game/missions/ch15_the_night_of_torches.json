@@ -123,8 +123,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.light",
-            "en": "Fix torches and oil on the reserve chariot (4 torches).",
-            "hi": "सुरक्षित रथ पर मशालें और तेल लगाओ (4 मशालें)।"
+            "en": "Fix torches to the chariot (4).",
+            "hi": "रथ पर मशालें लगाओ (4)।"
           },
           "params": { "from": "obj_reserve_chariot" },
           "target": "item_torch",
@@ -135,8 +135,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.night_drive",
-            "en": "Follow Karna into the night battle. Keep your torches alight.",
-            "hi": "रात्रि-युद्ध में कर्ण के पीछे चलो। अपनी मशालें जलाए रखो।"
+            "en": "Follow Karna. Keep your torches burning.",
+            "hi": "कर्ण के पीछे चलो। मशालें जलती रखो।"
           },
           "target": "npc_karna",
           "location": "loc_field_middle",
@@ -157,8 +157,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.dark_attack",
-            "en": "Stop the warriors who come out of the dark at the torches (4).",
-            "hi": "अँधेरे से मशालों की ओर आते योद्धाओं को रोको (4)।"
+            "en": "Stop the men who attack the torches (4).",
+            "hi": "मशालों पर हमला करने वालों को रोको (4)।"
           },
           "params": {
             "after": "night_drive"
@@ -375,8 +375,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.get_clear",
-            "en": "The giant has fallen. Drive the chariot out past him!",
-            "hi": "विशालकाय गिर चुका है। उसके पास से रथ निकाल ले जाओ!"
+            "en": "Drive past the fallen giant!",
+            "hi": "गिरे हुए राक्षस के पास से रथ निकालो!"
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 20,
@@ -391,7 +391,7 @@
           "hud": {
             "key": "m.ch15_the_night_of_torches.o.pull_men",
             "en": "Optional: stop and pull the crushed men out (3).",
-            "hi": "वैकल्पिक: रुको और दबे हुए सैनिकों को बाहर निकालो (3)।"
+            "hi": "चाहो तो: रुको और दबे हुए सैनिकों को बाहर निकालो (3)।"
           },
           "location": "loc_water_row_near",
           "radius_m": 6,

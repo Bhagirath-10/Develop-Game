@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "hudm",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hud.mjs",
+   "env": {}
+  },
+  {
+   "name": "radar",
+   "file": "test_radar.mjs",
+   "env": {}
+  },
+  {
+   "name": "mapflow",
+   "file": "test_mapflow.mjs",
+   "env": {}
+  },
+  {
+   "name": "guide",
+   "file": "test_guide.mjs",
+   "env": {}
+  },
+  {
+   "name": "assist",
+   "file": "test_assist.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "padpatra",
+   "file": "test_padpatra.mjs",
+   "env": {}
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "fightlook",
+   "file": "test_fight_look.mjs",
+   "env": {}
+  }
+ ]
+}
