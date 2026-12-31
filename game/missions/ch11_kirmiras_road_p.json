@@ -271,8 +271,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.send_home",
-            "en": "Optional: gently turn back the townsfolk who want to follow (4).",
-            "hi": "वैकल्पिक: पीछे आना चाहने वाले नगरवासियों को प्यार से लौटाओ (4)।"
+            "en": "Optional: ask the townsfolk to go home (4).",
+            "hi": "चाहो तो: नगर वालों से लौटने को कहो (4)।"
           },
           "target": "npc_a_townsman",
           "count": 4,
@@ -353,8 +353,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.fruit",
-            "en": "Optional: shake down bilva fruit for the hungry followers (5).",
-            "hi": "वैकल्पिक: भूखे साथियों के लिए बेल के फल तोड़ो (5)।"
+            "en": "Optional: gather fruit for the hungry (5).",
+            "hi": "चाहो तो: भूखों के लिए फल जुटाओ (5)।"
           },
           "params": { "from": "obj_bilva_tree" },
           "target": "item_fruit_bilva",
@@ -435,8 +435,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.torches",
-            "en": "Light the torches on the carts before the trees close in (3).",
-            "hi": "पेड़ घने होने से पहले गाड़ियों पर मशालें जलाओ (3)।"
+            "en": "Light the torches on the carts (3).",
+            "hi": "गाड़ियों की मशालें जलाओ (3)।"
           },
           "target": "obj_cart_torch",
           "count": 3
@@ -503,8 +503,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.down_warriors",
-            "en": "Keep the clan off the carts! Knock down the warriors (4).",
-            "hi": "कबीले को गाड़ियों से दूर रखो! योद्धाओं को गिराओ (4)।"
+            "en": "Knock down the men at the carts (4).",
+            "hi": "गाड़ियों पर आए लोगों को गिराओ (4)।"
           },
           "target": "obj_clan",
           "count": 4,
@@ -515,8 +515,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.keep_light",
-            "en": "Optional: relight every torch they knock down.",
-            "hi": "वैकल्पिक: जो भी मशाल वे गिराएँ, उसे फिर जलाओ।"
+            "en": "Optional: light every fallen torch again.",
+            "hi": "चाहो तो: हर गिरी मशाल फिर जलाओ।"
           },
           "target": "obj_cart_torch",
           "count": 3,
@@ -530,8 +530,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.defend_carts",
-            "en": "The clan is beaten off. Relight the fallen torches (3).",
-            "hi": "कबीला पीछे हटा। गिरी हुई मशालें फिर जलाओ (3)।"
+            "en": "Light the fallen torches again (3).",
+            "hi": "गिरी मशालें फिर जलाओ (3)।"
           },
           "target": "obj_exile_carts",
           "time_limit_s": 90,
@@ -631,8 +631,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_kirmiras_road_p.o.reeds",
-            "en": "Cut reeds at the forest pool for the huts (8).",
-            "hi": "झोंपड़ियों के लिए वन-सरोवर से सरकंडे काटो (8)।"
+            "en": "Cut reeds by the forest pool (8).",
+            "hi": "वन के ताल पर सरकंडे काटो (8)।"
           },
           "params": { "cut_to_m": 150 },
           "target": "item_mat_reed_bundle",

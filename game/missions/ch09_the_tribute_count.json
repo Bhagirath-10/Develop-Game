@@ -98,7 +98,7 @@
           "id": "load_pearls", "type": "collect",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.load_pearls",
-            "en": "Put the pearls of the southern sea on the cart. Gently.", "hi": "दक्षिणी समुद्र के मोती गाड़ी पर रखो। धीरे से।"
+            "en": "Put the pearls on the cart.", "hi": "मोती गाड़ी पर रखो।"
           },
           "target": "item_trade_pearls", "count": 1, "location": "loc_ip_ghat",
           "params": { "after": "load_wool", "on_foot": true }
@@ -107,7 +107,7 @@
           "id": "cart_up", "type": "drive_chariot",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.cart_up",
-            "en": "Drive the loaded cart up to the store. Slowly: jars crack on hard bumps.", "hi": "लदी गाड़ी भंडार तक ले जाओ। धीरे: ज़ोर के झटकों से घड़े चटकते हैं।"
+            "en": "Drive the cart to the store. Slowly!", "hi": "गाड़ी भंडार तक हाँको। धीरे!"
           },
           "target": "obj_gift_cart", "location": "loc_tribute_store", "radius_m": 14,
           "params": { "after": "load_pearls", "cart": true, "load": "gifts", "count_jolts_in": "cracks", "cut_to_m": 250 }
@@ -198,8 +198,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.tally",
-            "en": "Help the clerks tally the heaps: gold, cloth, horses, elephants.",
-            "hi": "मुंशियों के साथ ढेरों की गिनती करो: सोना, कपड़ा, घोड़े, हाथी।"
+            "en": "Help the clerks count the gifts.",
+            "hi": "भेंट गिनने में लेखकों की मदद करो।"
           },
           "minigame": "recite_message",
           "params": {"mode": "tally", "items": 8, "mistakes_counter": "tally_mistakes", "lost_flag": "ch09.the_tribute_count_tally_lost"}
@@ -240,7 +240,7 @@
         {
           "id": "run_down",
           "type": "follow",
-          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "He runs with the pearls! Run him down with the chariot!", "hi": "वह मोती लेकर भागा! रथ से उसे पकड़ो!" },
+          "hud": { "key": "m.ch09_the_tribute_count.o.run_down", "en": "He has the pearls! Catch him with the chariot!", "hi": "उसके पास मोती हैं! रथ से उसे पकड़ो!" },
           "target": "npc_x_pearl_runner",
           "location": "loc_ip_ring_road_halt",
           "params": { "by_chariot": true, "vehicle": "obj_light_chariot", "catch_m": 6, "head_start_m": 18, "lost_flag": "ch09.pearls_gone" }
