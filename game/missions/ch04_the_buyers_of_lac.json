@@ -103,7 +103,7 @@
         { "do": "spawn_prop", "id": "obj_lac_cart", "model": "ox_cart_jars", "location": "loc_shakuni_house" },
         { "do": "play_dialogue", "conversation": "c_buyer_cart" }
       ],
-      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "His cart is gone, but it drops red lac. Follow the trail (6).", "hi": "गाड़ी चली गई। गिरी हुई लाल लाख के पीछे जाओ (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
+      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "Follow the trail of red wax (6).", "hi": "लाल लाख के निशानों के पीछे चलो (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
       "next": "the_wall"
     },
     {
@@ -122,8 +122,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.reach_wall",
-            "en": "Get under the window of Shakuni's house without the doorkeeper seeing you.",
-            "hi": "शकुनि के घर की खिड़की के नीचे पहुँचो, द्वारपाल की नज़र में आए बिना।"
+            "en": "Sneak to the window of Shakuni's house.",
+            "hi": "शकुनि के घर की खिड़की तक छिपकर जाओ।"
           },
           "location": "loc_shakuni_house_window",
           "radius_m": 3,
@@ -200,8 +200,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.count_jars",
-            "en": "Look over the jars. Find what does not belong (3).",
-            "hi": "घड़ों में वह खोजो जो यहाँ का नहीं है (3)।"
+            "en": "Look at the jars. Find what is wrong (3).",
+            "hi": "घड़े देखो। जो ग़लत हो, ढूँढो (3)।"
           },
           "target": "obj_store_clue",
           "location": "loc_royal_storehouse",
@@ -229,8 +229,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.say_it",
-            "en": "Tell Vidura what the house is to be made of, word for word.",
-            "hi": "विदुर को बताओ कि वह घर किससे बनेगा, शब्दशः।"
+            "en": "Tell Vidura what you heard, word for word.",
+            "hi": "जो सुना, विदुर को वैसा ही बताओ।"
           },
           "params": {
             "minigame": "recite_message",

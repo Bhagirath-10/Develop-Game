@@ -158,8 +158,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.to_hall",
-            "en": "Go to the assembly hall, where Vidura has gone to ask the king.",
-            "hi": "सभा-भवन जाओ, जहाँ विदुर राजा से माँगने गए हैं।"
+            "en": "Go to Vidura in the assembly hall.",
+            "hi": "सभा भवन में विदुर के पास जाओ।"
           },
           "location": "loc_sabha_hall",
           "radius_m": 10,
@@ -184,8 +184,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.stand",
-            "en": "Stand at the back of the hall with the other attendants and listen.",
-            "hi": "दूसरी सेविकाओं के साथ सभा के पीछे खड़ी होकर सुनो।"
+            "en": "Stand at the back of the hall and listen.",
+            "hi": "सभा में पीछे खड़े रहो और सुनो।"
           },
           "params": {
             "seconds": 50,
@@ -240,8 +240,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.load_gifts",
-            "en": "Count the gifts onto the carts: cloth, gold, and the tally of the cows (3).",
-            "hi": "भेंटें गाड़ियों पर गिनकर चढ़ाओ: वस्त्र, सोना, और गायों की गिनती (3)।"
+            "en": "Count the gifts on the carts (3).",
+            "hi": "गाड़ियों की भेंट गिनो (3)।"
           },
           "target": "obj_gift_bundle",
           "location": "loc_raja_nivesana",
@@ -269,8 +269,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.lead_carts",
-            "en": "Lead the gift carts down the royal road to the rites ghat.",
-            "hi": "भेंट की गाड़ियों को राजमार्ग से होकर संस्कार-घाट तक ले चलो।"
+            "en": "Lead the gift carts to the river steps.",
+            "hi": "भेंट की गाड़ियाँ घाट तक ले जाओ।"
           },
           "target": "obj_gift_carts",
           "location": "loc_ganga_rites_meadow",
@@ -284,8 +284,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.meet_bhima",
-            "en": "Bhima stands in the road and watches the carts go by.",
-            "hi": "भीम सड़क पर खड़े होकर गाड़ियों को जाते देखते हैं।"
+            "en": "Bhima stops the carts. Choose what to say.",
+            "hi": "भीम गाड़ियाँ रोकते हैं। क्या कहना है, चुनो।"
           },
           "target": "npc_bhima",
           "params": {
@@ -453,8 +453,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.the_gifts",
-            "en": "At the ghat, the line of those who have come for the gifts is long.",
-            "hi": "घाट पर भेंट लेने आए लोगों की पंक्ति लंबी है।"
+            "en": "Many people want gifts. Choose who is first.",
+            "hi": "बहुत लोग भेंट चाहते हैं। पहले कौन, चुनो।"
           },
           "target": "npc_x_gift_steward",
           "params": {
@@ -466,8 +466,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.rites",
-            "en": "Stand behind the old king as he gives the water to his dead.",
-            "hi": "बूढ़े राजा के पीछे खड़ी रहो जब वे अपने मृतकों को जल देते हैं।"
+            "en": "Watch the old king pray for his dead.",
+            "hi": "बूढ़े राजा को मृतकों के लिए जल देते देखो।"
           },
           "show_blip": false,
           "params": {

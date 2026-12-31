@@ -269,7 +269,7 @@ async function partFirst() {
   await P.frames(6);
   const apart = await E(() => { const g = window.__preview.game._game; const m = g.npcByMission('npc_o_armoury_master'); const me = g.heroF0(); return m ? Math.round(Math.hypot(m.pos.x - me.x, m.pos.z - me.z) * 100) / 100 : null; });
   check('first: after the master\'s first words he does not stand inside the hero (0.6 m or more)', apart === null || apart >= 0.6, { metres: apart });
-  a = await shot('ch01_bows', 'Take the bows to the range: objective, radar route, the buttons');
+  a = await shot('ch01_bows', 'Carry the bows to the practice field: objective, radar route, the buttons');
   check('first: the play HUD on an 800 x 360 phone has no text over other text', a.overlap.length === 0 && a.cut.length === 0, { overlap: a.overlap, cut: a.cut });
   if (FIRST_HI) check('first: goal and buttons are in Hindi', await E(() => [document.querySelector('#game-ui .g-objective'), document.querySelector('#hero-ui .hc-btn.on[data-hc="attack"]')].every((e) => e && /[\u0900-\u097F]/.test(e.textContent))), { goal: await E(() => document.querySelector('#game-ui .g-objective')?.textContent || null), latin: a.latin });
   const toRange = () => { const g = window.__preview.game._game; const R = g.locF0('loc_school_range'); const me = g.heroF0(); const st = g.state;
@@ -566,7 +566,7 @@ async function playLater(P, n, id, look) {
   const near = await E(() => !window.__preview.game.campaign().state().travel);      // (no Travel when the mission is a walk away)
   check(`later ${tag}: back in the chapter, far from the mission, the context button offers Travel (none when it is near)`, /Travel|Go there/i.test(w || '') || near, { word: w, near, waited_s: res.travelWaitS, hud: res.hud });
   if (/Travel|Go there/i.test(w || '')) {
-    await tapBtn('context', 0, 5000);
+    await tapBtn('context', 0, 5000); await frames(1); await tapBtn('context', 0, 5000);          // (the first tap asks, the second goes)
     await page.waitForFunction(() => !window.__preview.game._game.campaign.travelling, null, { timeout: 60000 * SLOW, polling: 300 }).catch(() => {});
     await frames(6);
     await shot(`${tag}_travelled`, 'after Travel: by the mission');
@@ -1060,9 +1060,10 @@ async function partHour() {
   });
 
   await does('river', async () => {          // no. 11
-    check('hour river: the one arrow', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
+    check('hour river: the four arrows', (await begin('ch01_teacher_in_the_river', 'one_arrow', 'loc_hastina_steps')) === 'one_arrow');
     await page.waitForFunction(() => !!window.__preview.game._game.arch && !!document.querySelector('.g-tbtn.draw'), null, { timeout: 120000 * SLOW }).catch(() => {}); const t0 = await E(() => performance.now());          // (30 s to shoot: one picture only, it costs seconds here)
-    const s = await shootOne('river_drawn'); s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
+    const s = await shootOne('river_drawn'); for (let k = 0; k < 3 && (await G()).stage === 'one_arrow'; k++) { await frames(4); if (await E(() => !!window.__preview.game._game.arch)) await shootOne(); }          // (four arrows, two of them must hit)
+    s.seconds = Math.round((await E(() => performance.now()) - t0) / 100) / 10; await page.waitForFunction(() => window.__preview.game.state().stage !== 'one_arrow', null, { timeout: 120000 * SLOW }).catch(() => {});
     const flags = await E(() => ['ch01r.hit_croc', 'ch01r.missed_croc'].filter((f) => window.__preview.game._game.flags.get(f))); check('hour river: the arrow is shot by the thumb and the story knows it', flags.length === 1, { s, flags });
     // the two men in the current, each with the thumb on the ring (1.15 m/s, who does not know better) and with it past the ring (1.9): one touch that
     // stays down, a second to turn round when he has the man, all by the game's own clock.  HOUR_SWIMS=3: so many tries of each

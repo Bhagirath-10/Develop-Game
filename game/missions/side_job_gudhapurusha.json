@@ -180,8 +180,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.side_job_gudhapurusha.o.sura",
-            "en": "Listen behind the sura house, where the retainers drink.",
-            "hi": "सुरा-घर के पीछे सुनो, जहाँ सामंतों के आदमी पीते हैं।"
+            "en": "Sneak behind the drinking house and listen.",
+            "hi": "मदिरालय के पीछे छिपकर सुनो।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 6,
@@ -243,8 +243,8 @@
           "type": "follow",
           "hud": {
             "key": "m.side_job_gudhapurusha.o.tail",
-            "en": "The man in the dice-hall lane is listening too. Follow him at a distance.",
-            "hi": "जुआघर की गली वाला आदमी भी सुन रहा है। दूरी रखकर उसका पीछा करो।"
+            "en": "Follow the man in the lane. Not too close.",
+            "hi": "गली के आदमी के पीछे चलो। बहुत पास नहीं।"
           },
           "target": "npc_x_kanaka_watcher",
           "location": "loc_shakuni_house",
@@ -374,8 +374,8 @@
           "type": "recite",
           "hud": {
             "key": "m.side_job_gudhapurusha.o.tell",
-            "en": "Tell the steward what you heard, word for word.",
-            "hi": "प्रबंधक को जो सुना वह शब्दशः बताओ।"
+            "en": "Tell the king's man what you heard.",
+            "hi": "जो सुना, राजा के आदमी को वैसा ही बताओ।"
           },
           "target": "npc_o_sumukha",
           "minigame": "recite_message",

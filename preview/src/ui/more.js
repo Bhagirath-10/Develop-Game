@@ -12,9 +12,9 @@ function look(box) {
 export function watchMore(box) {
   if (!box || seen.has(box)) return;
   seen.add(box); box.classList.add('u-more');
-  const sign = document.createElement('i'); sign.className = 'u-more-dn'; sign.setAttribute('aria-hidden', 'true'); box.appendChild(sign); box.style.setProperty('--more-pb', getComputedStyle(box).paddingBottom);
+  const arrow = (c) => { const i = document.createElement('i'); i.className = c; i.setAttribute('aria-hidden', 'true'); return i; }, sign = arrow('u-more-dn'), up = arrow('u-more-up'); box.appendChild(sign); box.prepend(up); { const st = getComputedStyle(box); box.style.setProperty('--more-pb', st.paddingBottom); box.style.setProperty('--more-gap', /\d/.test(st.rowGap) ? st.rowGap : '0px'); }
   box.addEventListener('scroll', () => look(box), { passive: true });
   ro ||= typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((es) => { for (const e of es) look(e.target.classList.contains('u-more') ? e.target : e.target.parentElement); });
-  if (ro) { ro.observe(box); for (const c of box.children) if (c !== sign) ro.observe(c); }
+  if (ro) { ro.observe(box); for (const c of box.children) if (c !== sign && c !== up) ro.observe(c); }
   look(box);
 }
