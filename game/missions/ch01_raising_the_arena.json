@@ -7,6 +7,7 @@
     "key": "m.ch01_raising_the_arena.summary",
     "en": "The princes will show their skill. Clear the field, raise the posts, then go home.", "hi": "राजकुमार अपना कौशल दिखाएँगे। मैदान साफ़ कीजिए, खंभे खड़े कीजिए, फिर घर जाइए।"
   },
+  "big": { "id": "the_cut_rope", "act": 2, "of": 2, "title": { "en": "The Cut Rope", "hi": "कटी रस्सी" } },
   "chapter": 1,
   "kingdom": "kuru",
   "tags": ["building", "cart", "arena", "vidura", "drona", "home", "hastinapura"],

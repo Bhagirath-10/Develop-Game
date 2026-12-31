@@ -529,6 +529,7 @@ async function openChapter(P, n, pics) {
   const ok = await tapSel(`[data-ui="play_chapter_${n}"]`, 10000);
   check(`later: chapter ${n} has its Play button (its save is kept)`, ok);
   if (!ok) return false;
+  await sleep(500); await tapSel('[data-ui="modal_yes"]', 10000);          // (it is played on the second road; the question says that his story stays)
   const tL = Date.now(); let pic = false;
   for (const end = Date.now() + 240000 * SLOW; Date.now() < end;) {
     const m = await E(() => window.__preview.ui.mode());

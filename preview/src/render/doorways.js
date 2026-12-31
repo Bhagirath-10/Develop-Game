@@ -20,7 +20,8 @@ const RUNS = [[[-75, -60], [-7, -60]], [[7, -60], [75, -60]], [[-75, 60], [75, 6
 
 const _v = [0, 1, 2].map(() => new THREE.Vector3());
 const corner = (o, i, v) => v.fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
-function* triangles(o) { const ix = o.geometry.index, n = ix ? ix.count : o.geometry.attributes.position.count; for (let t = 0; t < n; t += 3) yield [0, 1, 2].map((k) => (ix ? ix.getX(t + k) : t + k)).concat(t); }
+const _t = [0, 0, 0, 0];          // (one list, written anew for each: read it before the next)
+function* triangles(o) { const ix = o.geometry.index, n = ix ? ix.count : o.geometry.attributes.position.count; for (let t = 0; t < n; t += 3) { if (ix) { _t[0] = ix.getX(t); _t[1] = ix.getX(t + 1); _t[2] = ix.getX(t + 2); } else { _t[0] = t; _t[1] = t + 1; _t[2] = t + 2; } _t[3] = t; yield _t; } }
 
 // new corners and triangles at the end of a mesh; add: [{ p, from: [[corner, share], ...], uv, c, n }], tris: indices into add.
 // drop: the first index places of the triangles taken out.  What a new corner does not say it has from the old ones.
@@ -79,7 +80,9 @@ function boxes(o, list, like) {
 }
 
 // place: the tile's placements; scene: its town, before anything is made of it.  -> what was done
-export function openPalace(place, scene) {
+// (a step at a time, so that the page can draw between them: a quarter of a second in one piece on a small phone, as he rode up to the palace)
+export function openPalace(place, scene) { const s = palaceSteps(place, scene); let r; do r = s.next(); while (!r.done); return r.value; }
+export function* palaceSteps(place, scene) {
   const done = { steps: 0, doors: 0, plinth: 0 }, homes = ((place && place.buildings) || []).filter((b) => b.kind === 'palace' && b.pos); if (!homes.length) return done;
   // (the rooms one can walk into, in the tile's metres east and north: main.js freeSpot)
   place.halls = homes.map(({ pos: [x, y] }) => ({ x, y: y + HALL.y, w: HALL.w, d: HALL.d }));
@@ -90,28 +93,28 @@ export function openPalace(place, scene) {
   for (const { pos: [cx, cy] } of homes) {
     // the front of the first step: its stone, its height
     const zf = -(cy + STEP.y); let src = null, lo = Infinity, hi = -Infinity, like = null, built = false;      // (built: the tile has its lower step already, pipeline/city.py)
-    for (const o of stone) { for (const [a, b, c] of triangles(o)) { [a, b, c].forEach((i, k) => corner(o, i, _v[k])); if (_v.every((v) => Math.abs(v.z - zf - STEP.deep) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) built = true; if (!_v.every((v) => Math.abs(v.z - zf) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) continue; src = o; for (const v of _v) { lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
+    for (const o of stone) { yield; for (const [a, b, c] of triangles(o)) { if (Math.abs(corner(o, a, _v[0]).z - zf) > NEAR + STEP.deep) continue; [a, b, c].forEach((i, k) => corner(o, i, _v[k])); if (_v.every((v) => Math.abs(v.z - zf - STEP.deep) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) built = true; if (!_v.every((v) => Math.abs(v.z - zf) < NEAR && Math.abs(v.x - cx) < STEP.w / 2 + NEAR)) continue; src = o; for (const v of _v) { lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); }
       const U = o.geometry.attributes.uv, C = o.geometry.attributes.color; if (!like) { const d = _v[0].distanceTo(_v[1]) || 1; like = { uv: U ? [U.getX(a), U.getY(a)] : [0, 0], per: U ? Math.hypot(U.getX(b) - U.getX(a), U.getY(b) - U.getY(a)) / d : 0, c: [0, 1, 2, 3].map((k) => (C ? (k === 3 ? 1 : 0.8) : 1)) }; } } if (src) break; }
     if (!src) continue;
     const add = []; if (!built && hi - lo > STEP.first) { add.push([cx, lo + (hi - lo) / 4 - 0.1, zf + STEP.deep / 2, STEP.w, (hi - lo) / 2 + 0.2, STEP.deep]); done.steps++; }
     for (const door of DOORS) for (const o of lime) {
-      const w = cut(o, door, cx, cy); if (!w) continue; done.doors++;
+      yield; const w = cut(o, door, cx, cy); if (!w) continue; done.doors++;
       const post = [DOOR.w / 2 + POST / 2, w.foot + DOOR.h / 2 - 0.1, POST, DOOR.h + 0.2]; for (const s of [-1, 1]) add.push(w.south ? [w.mid + s * post[0], post[1], w.at, post[2], post[3], DEEP] : [w.at, post[1], w.mid + s * post[0], DEEP, post[3], post[2]]);
       const over = [w.foot + DOOR.h + LINTEL / 2, DOOR.w + 2 * POST + 0.3, DEEP + 0.12]; add.push(w.south ? [w.mid, over[0], w.at, over[1], LINTEL, over[2]] : [w.at, over[0], w.mid, over[2], LINTEL, over[1]]);
       // (a post of the veranda stood in the middle of the way to the south door)
-      if (w.south) for (const t of timber) { const g = t.geometry, ia = g.index && g.index.array; if (!ia) continue; let n = 0; for (const [a, b, c, k] of triangles(t)) { corner(t, a, _v[0]); if (Math.abs(_v[0].x - w.mid) > 0.3 || Math.abs(_v[0].z - w.at - 0.9) > 0.5) continue; corner(t, b, _v[1]); corner(t, c, _v[2]); if (_v.every((v) => Math.abs(v.x - w.mid) < 0.3 && Math.abs(v.z - w.at - 0.9) < 0.5 && v.y < w.foot + 4.25)) { ia[k + 1] = ia[k + 2] = a; n++; } } if (n) g.index.needsUpdate = true; }
+      if (w.south) for (const t of timber) { yield; const g = t.geometry, ia = g.index && g.index.array; if (!ia) continue; let n = 0; for (const [a, b, c, k] of triangles(t)) { corner(t, a, _v[0]); if (Math.abs(_v[0].x - w.mid) > 0.3 || Math.abs(_v[0].z - w.at - 0.9) > 0.5) continue; corner(t, b, _v[1]); corner(t, c, _v[2]); if (_v.every((v) => Math.abs(v.x - w.mid) < 0.3 && Math.abs(v.z - w.at - 0.9) < 0.5 && v.y < w.foot + 4.25)) { ia[k + 1] = ia[k + 2] = a; n++; } } if (n) g.index.needsUpdate = true; }
       break;
     }
     // the wall's foot at a spot: its lowest corner near there (the walls follow the ground, straight from end to end)
     const ends = [...RUNS.flat(), ...TOWERS.map((x) => [x, -60])].map(([x, y]) => ({ x: cx + x, z: -(cy + y), y: Infinity })), tall = ends.map((e, i) => (i < RUNS.length * 2 ? 1 : 3.7));
-    for (const o of lime) for (let i = 0, n = o.geometry.attributes.position.count; i < n; i++) { const v = corner(o, i, _v[0]); ends.forEach((e, k) => { if (v.y < e.y && Math.hypot(v.x - e.x, v.z - e.z) < tall[k]) e.y = v.y; }); }
+    yield; for (const o of lime) for (let i = 0, n = o.geometry.attributes.position.count; i < n; i++) { const v = corner(o, i, _v[0]); ends.forEach((e, k) => { if (v.y < e.y && Math.hypot(v.x - e.x, v.z - e.z) < tall[k]) e.y = v.y; }); }
     const block = (x, foot, z, w, d) => { add.push([x, foot + PLINTH.tuck - PLINTH.deep / 2, z, w, PLINTH.deep, d, PLINTH.fine]); done.plinth++; };
     RUNS.forEach((r, i) => {
       const [a, b] = [ends[i * 2], ends[i * 2 + 1]]; if (!isFinite(a.y + b.y)) return; const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(L / PLINTH.piece), ew = Math.abs(b.x - a.x) > 1;
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, w = L / n + (k && k < n - 1 ? 0 : 0.01); block(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, ew ? w : PLINTH.wide, ew ? PLINTH.wide : w); }
     });
     TOWERS.forEach((x, i) => { const e = ends[RUNS.length * 2 + i]; if (isFinite(e.y)) block(e.x, e.y, e.z, PLINTH.tower, PLINTH.tower); });
-    if (add.length) boxes(src, add, like);
+    yield; if (add.length) boxes(src, add, like);
   }
   return done;
 }

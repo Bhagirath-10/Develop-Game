@@ -9,6 +9,7 @@ export const SAY = {
     take: 'Walk to the gold light. You pick it up there.', take_more: 'Walk to each gold light, one by one.', look: 'Go to the gold light and look.',
     bring: 'Go into the gold ring with your load.', bring_who: 'Go to him. Tap {talk}.',
     hide: 'Tap {crouch}. Stay behind their backs.',
+    choke: 'Tap {crouch}. Come close behind him. Tap “Choke”.',
     fight: 'Go close. Tap {attack}. Hold {block} to be safe.', fight_bow: 'Hold {draw}, aim, let go.', catch: 'Run after him. Hit him with {attack}.',
     guard: 'Stay close. Hit whoever attacks.', guard_place: 'Stay in the gold ring. Hit whoever attacks.', live: 'Stay alive till the time is over. {dodge} saves you.', live_plain: 'Stay alive till the time is over.',
     follow: 'Go behind {who}. Stay near.', follow_hid: 'Stay far behind {who}. Do not be seen.', chase: 'Run after {who}. Get close.',
@@ -25,6 +26,7 @@ export const SAY = {
     take: 'सुनहरी रोशनी तक चलें। वहाँ वह उठ जाएगा।', take_more: 'हर सुनहरी रोशनी तक जाएँ, एक-एक करके।', look: 'सुनहरी रोशनी तक जाकर देखें।',
     bring: 'भार लेकर सुनहरे घेरे में जाएँ।', bring_who: 'उनके पास जाएँ। {talk} दबाएँ।',
     hide: '{crouch} दबाएँ। उनकी पीठ के पीछे रहें।',
+    choke: '{crouch} दबाएँ। पीछे से पास जाएँ। “गला दबाएँ” छुएँ।',
     fight: 'पास जाएँ। {attack} दबाएँ। बचने को {block} दबाए रखें।', fight_bow: '{draw} दबाए रखें, साधें, छोड़ दें।', catch: 'उसके पीछे दौड़ें। {attack} से मारें।',
     guard: 'पास रहें। जो हमला करे, उसे मारें।', guard_place: 'सुनहरे घेरे में रहें। हमलावर को मारें।', live: 'समय पूरा होने तक बचे रहें। {dodge} से बचें।', live_plain: 'समय पूरा होने तक बचे रहें।',
     follow: '{who} के पीछे चलें। पास रहें।', follow_hid: '{who} से दूर, पीछे रहें। दिखें नहीं।', chase: '{who} के पीछे दौड़ें। पास पहुँचें।',
@@ -60,7 +62,7 @@ export function howOf(d, s = {}) {
     case 'collect': return P(d, 'observe') || P(d, 'spot_by') ? 'look' : go(d.count > 1 ? 'take_more' : 'take');
     case 'deliver': return String(P(d, 'deliver_to') || '').startsWith('npc_') && !d.location ? 'bring_who' : s.driving || byCar(d) ? 'drive_to' : 'bring';
     case 'reach_unseen': return s.driving || s.riding ? 'hide_drive' : 'hide';
-    case 'defeat': return P(d, 'must_catch') === true ? 'catch' : s.bow ? 'fight_bow' : 'fight';
+    case 'defeat': return P(d, 'quiet') === true && !s.alarm ? 'choke' : P(d, 'must_catch') === true ? 'catch' : s.bow ? 'fight_bow' : 'fight';
     case 'defend': return P(d, 'sparks') ? 'sparks' : P(d, 'falling_branches') && !P(d, 'attackers') && !P(d, 'until_objective') ? 'branches' : d.location && (P(d, 'stay_in_radius_m') || P(d, 'stay_in_radius')) ? 'guard_place' : 'guard';
     case 'survive': return s.driving || s.riding ? 'live_drive' : /(\bRun!|Ride away|Do not fight|hunts? you)/.test(words(d)) ? 'flee' :  s.fight === false ? 'live_plain' : 'live';
     case 'follow': return isChasing(d) ? 'chase' : hidden(d) ? 'follow_hid' : 'follow';
@@ -77,7 +79,7 @@ export function howOf(d, s = {}) {
   }
 }
 // the button (its meaning, controls.js) that the way of doing it names, for the light on it
-export const BUTTON = { live: 'dodge', flee: 'dodge', talk: 'context', talk_far: 'context', talk_ride: 'context', bring_who: 'context', hide: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
+export const BUTTON = { live: 'dodge', flee: 'dodge', talk: 'context', talk_far: 'context', talk_ride: 'context', bring_who: 'context', hide: 'crouch', choke: 'crouch', fight: 'attack', catch: 'attack', fight_bow: 'draw', shoot: 'draw', drive: 'faster', race: 'faster', drive_to: 'faster', ride_to: 'faster', ride: 'whistle', start: 'context', travel: 'context', guard: 'attack', guard_place: 'attack' };
 // every word in braces of a line of SAY
 export const slots = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 
