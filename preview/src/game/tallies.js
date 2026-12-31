@@ -29,6 +29,8 @@ export const TALLIES = {
   tangle_counter: { on: 'jolt', gallop: true, say: 'tangle' },
   lost_counter: { on: 'jolt', by: { defend: 'away' }, only: ['escort', 'drive_chariot', 'defend'], say: 'strayed' },
   count_losses_in: { on: 'jolt', only: ['escort', 'drive_chariot'], say: 'strayed' },
+  // stones thrown at his car (day_of_arms.js)
+  touched_counter: { on: 'touched', only: ['drive_chariot'] },
   loss_counter: { on: 'jolt', only: ['collect', 'escort'], say: 'strayed' },
   stray_counter: { on: 'jolt', only: ['escort'], say: 'behind' },
   // on foot with a jar, or an old queen on his arm: he runs or jumps
@@ -111,6 +113,9 @@ export const TALLIES = {
   near_counter: { on: 'near', say: 'near' },
   // the men he hired: anyone but those in "best" ({ "flag": "x", "best": ["npc_a", "npc_b"], "roles": ["miner"] })
   hired_flag: { on: 'crew', only: ['choose'] },
+  // the big moments (set_pieces.js): the roof on his rope came down to their heads; the beast in the river had his arm
+  low_flag: { on: 'piece', what: 'low', only: ['defend'] },
+  bite_flag: { on: 'piece', what: 'bite', only: ['escort'] },
 };
 
 const JOLT_MS = 2.5;               // a knock slower than this breaks nothing (a team that sets off, a gate post brushed)
@@ -122,6 +127,7 @@ const hurried = (s, strict) => (s.driving || s.riding ? s.gait >= (strict ? 3 : 
 // t: one param of one running objective: t.st (its state), t.rule, t.o (the objective), t.time (seconds of play),
 // t.tell(key, gap) counts once; the same key again only gap seconds later
 const FAMILIES = {
+  touched: { say: 'touched', StoneHit(t, e) { if (e.objectiveId === t.o.def.id) t.tell('stone', 0.3); } },
   jolt: {
     say: 'jolt',
     MountBump(t, e) { if (e.speed >= JOLT_MS) t.tell('bump', 2); },
@@ -274,12 +280,14 @@ const FAMILIES = {
   crew: {
     CrewChosen(t, e) { const r = t.rule; if ((!r.roles || r.roles.includes(e.role)) && Array.isArray(r.best) && !r.best.includes(e.npcId)) t.tell('crew', 0); },
   },
+  piece: { SetPiece(t, e) { if (e.what === t.rule.what && e.objectiveId === t.o.def.id) t.tell(e.what, 2); } },
 };
 const EVENTS = [...new Set(Object.values(FAMILIES).flatMap((f) => Object.keys(f).filter((k) => /^[A-Z]/.test(k))))];
 const who = (id) => String(id || '').replace(/^mission:/, '');
 
 // the word for the player: short, on the screen for two seconds
 const WORDS = {
+  touched: ['A stone hit you! Faster!', 'पत्थर लगा! और तेज़!'],
   jolt: ['A jolt!', 'झटका लगा!'], cargo: ['Something cracked!', 'कुछ चटक गया!'], shied: ['An animal shied! Slower.', 'पशु बिदक गया! धीरे।'], strayed: ['One strayed! Go slower.', 'एक भटक गया! धीरे चलो।'], behind: ['Too fast! They lose you.', 'बहुत तेज़! वे पीछे छूटे।'],
   tangle: ['The ropes tangle! Slower.', 'रस्सियाँ उलझीं! धीरे।'], spill: ['It spilled! Walk.', 'छलक गया! धीरे चलो।'], stumble: ['A stumble! Walk.', 'ठोकर लगी! धीरे चलो।'],
   hurt: ['You hurt someone!', 'किसी को चोट लगी!'], rule: ['Against the rules of war!', 'युद्ध के नियम के विरुद्ध!'], blow: ['You are hit!', 'वार लगा!'],

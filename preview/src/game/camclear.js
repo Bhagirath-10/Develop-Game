@@ -2,11 +2,11 @@
 // the hero and a cutscene line's camera behind the listener's shoulder were put there unchecked, so with a wall or a
 // bank at his back the picture was the inside of the wall.  The follow camera has its own rays (main.js updateCamera).
 import * as THREE from 'three';
+import { WATER_Y } from './water_level.js';          // the river's surface, or a flood's
 
 const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
 const _d = new THREE.Vector3();
 const GAP = 0.25;                 // kept off a wall (m)
-const WATER_Y = 0.65;             // the river's surface (tile_build.py, main.js)
 
 // the lowest a camera may be over ground height gy: clear of the ground, and of the water where the ground is under it
 export const camFloor = (gy, pad = 0.3) => (gy === null || gy === undefined ? -Infinity : gy < WATER_Y - 0.05 ? Math.max(gy + pad, WATER_Y + 0.2) : gy + pad);

@@ -1,0 +1,2407 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_last_lesson",
+ "kind": "story",
+ "title": {"key": "m.e7l.title", "en": "The Last Lesson", "hi": "आख़िरी पाठ"},
+ "summary": {
+  "key": "m.e7l.summary",
+  "en": "A young man with a broken bow comes to your school. At night the road robbers come too. Four boys, three doors, and one rule: nobody dies.",
+  "hi": "टूटा धनुष लिए एक युवक आपके विद्यालय आता है। रात में राह के लुटेरे भी आते हैं। चार लड़के, तीन जगहें, और एक नियम: कोई नहीं मरेगा।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["sainik", "school", "night", "defence", "ending", "finale"],
+ "giver": {"npc": "npc_o_armoury_master", "office": "wanderer", "location": "loc_ll_yard", "blip": {"icon": "story", "letter": "S", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.dharma", "equals": true}], "hours": {"from": 6, "to": 19}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_ll_yard", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_bow_great", "item_arrow_iron", "item_water_skin"], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "fail_tips": {
+  "died": {"key": "m.e7l.tip.died", "en": "Hold the shield up. Let one come, then strike.", "hi": "ढाल उठाए रखिए। एक को आने दीजिए, फिर मारिए।"},
+  "fled": {"key": "m.e7l.tip.fled", "en": "The boys look at you. Stay at the school.", "hi": "लड़के आपको देखते हैं। विद्यालय में रहिए।"}
+ },
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "the_blow",
+ "big": {
+  "id": "last_lesson",
+  "act": 1,
+  "of": 4,
+  "title": {"key": "m.e7l.title", "en": "The Last Lesson", "hi": "आख़िरी पाठ"},
+  "hook": {"key": "m.e7l.hook", "en": "He came to kill you. Or to learn.", "hi": "वह आपको मारने आया। या सीखने।"},
+  "acts": [
+   {"stage": "the_oil", "title": {"key": "m.e7l.act2", "en": "Six Silent Dogs", "hi": "छह चुप कुत्ते"}},
+   {"stage": "the_kennels", "title": {"key": "m.e7l.act3", "en": "Three Doors", "hi": "तीन द्वार"}},
+   {"stage": "the_names", "title": {"key": "m.e7l.act4", "en": "Ten Fingers", "hi": "दस उँगलियाँ"}}
+  ]
+ },
+ "global_fail": [
+  {
+   "id": "fled",
+   "when": {"type": "distance_greater", "location": "loc_ll_yard", "meters": 500},
+   "reason": {"key": "m.e7l.f.fled", "en": "You left the boys alone.", "hi": "आपने लड़कों को अकेला छोड़ दिया।"},
+   "warn_first": {"key": "m.e7l.w.fled", "en": "Go back to the school.", "hi": "विद्यालय लौटिए।"},
+   "warn_seconds": 15
+  },
+  {"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e7l.f.died", "en": "The boys saw you fall.", "hi": "लड़कों ने आपको गिरते देखा।"}}
+ ],
+ "medals": [
+  {
+   "id": "right_boys",
+   "text": {"key": "m.e7l.medal.right_boys", "en": "Put each boy in his right place", "hi": "हर लड़के को सही जगह दीजिए"},
+   "check": {"type": "all", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "titu"}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}, {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}
+  },
+  {
+   "id": "nobody_dies",
+   "text": {"key": "m.e7l.medal.nobody_dies", "en": "Nobody dies in the school", "hi": "विद्यालय में कोई न मरे"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "lesson.killed", "equals": true}]}
+  },
+  {
+   "id": "own_string",
+   "text": {"key": "m.e7l.medal.own_string", "en": "Udaya strings the bow himself", "hi": "उदय खुद डोरी चढ़ाए"},
+   "check": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.killed", "equals": true}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}]}
+  }
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"dhanus": 30, "vak": 20}, "standing": {"kuru": 1}},
+ "outcomes": [
+  {
+   "id": "strung",
+   "when": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.killed", "equals": true}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}]},
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_the_last_lesson.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.sainik", "value": "dharma"},
+    {"do": "set_flag", "flag": "ending", "value": "dharma"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  },
+  {
+   "id": "bow_left",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_the_last_lesson.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.sainik", "value": "dharma"},
+    {"do": "set_flag", "flag": "ending", "value": "dharma"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {"kind": "design", "note": "The four boys, the young man Udaya, the attack on the school and the choice at the gate are ours."},
+  {"kind": "fact", "note": "Mausala Parva 7: robbers of the Abhiras fall upon the caravan from Dvaraka and Arjuna cannot stop them; our road robbers are bold since then."},
+  {"kind": "fact", "note": "Mahaprasthanika Parva 1: Kripa is made the teacher of young Parikshit when the Pandavas leave. Our school is a small one beside it."},
+  {"kind": "fact", "note": "Adi Parva: Ekalavya the Nishada gives Drona his thumb as a fee. The child who wants to keep ten fingers answers that story."}
+ ],
+ "stages": [
+  {
+   "id": "the_blow",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "set_flag", "flag": "lesson.ajit", "value": false},
+    {"do": "set_flag", "flag": "lesson.ayasi", "value": false},
+    {"do": "set_flag", "flag": "lesson.chief", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.gate", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.hurt_gate", "value": false},
+    {"do": "set_flag", "flag": "lesson.hurt_kennel", "value": false},
+    {"do": "set_flag", "flag": "lesson.hurt_kitchen", "value": false},
+    {"do": "set_flag", "flag": "lesson.kennel", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.killed", "value": false},
+    {"do": "set_flag", "flag": "lesson.kin", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.kitchen", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.kshema", "value": false},
+    {"do": "set_flag", "flag": "lesson.kshema_dead", "value": false},
+    {"do": "set_flag", "flag": "lesson.nila", "value": false},
+    {"do": "set_flag", "flag": "lesson.no_friend", "value": false},
+    {"do": "set_flag", "flag": "lesson.shabara", "value": false},
+    {"do": "set_flag", "flag": "lesson.udaya", "value": "none"},
+    {"do": "set_flag", "flag": "lesson.word", "value": "none"},
+    {
+     "do": "set_flag",
+     "flag": "lesson.kshema",
+     "value": true,
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {
+     "do": "set_flag",
+     "flag": "lesson.nila",
+     "value": true,
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "any",
+        "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+       },
+       {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+      ]
+     }
+    },
+    {"do": "set_flag", "flag": "lesson.ayasi", "value": true, "if": {"type": "flag", "flag": "npc.east_lane_smith.trusts_sainik", "equals": true}},
+    {"do": "set_flag", "flag": "lesson.ajit", "value": true, "if": {"type": "flag", "flag": "re.deserter.choice", "equals": "hide"}},
+    {"do": "set_flag", "flag": "lesson.shabara", "value": true, "if": {"type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high"}},
+    {"do": "set_flag", "flag": "lesson.kshema_dead", "value": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}]}},
+    {
+     "do": "set_flag",
+     "flag": "lesson.no_friend",
+     "value": true,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [
+         {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]},
+         {
+          "type": "all",
+          "of": [
+           {
+            "type": "any",
+            "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+           },
+           {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+          ]
+         },
+         {"type": "flag", "flag": "npc.east_lane_smith.trusts_sainik", "equals": true},
+         {"type": "flag", "flag": "re.deserter.choice", "equals": "hide"},
+         {"type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high"}
+        ]
+       }
+      ]
+     }
+    },
+    {"do": "set_flag", "flag": "lesson.kin", "value": "nobody"},
+    {
+     "do": "set_flag",
+     "flag": "lesson.kin",
+     "value": "trigarta",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "any",
+          "of": [
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "mercy"},
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "blood"},
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "stood_by"}
+          ]
+         }
+        ]
+       },
+       {"type": "any", "of": [{"type": "flag", "flag": "ch08.trigarta_youth", "equals": "spared"}, {"type": "flag", "flag": "ch08.trigarta_youth", "equals": "bound"}]}
+      ]
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "lesson.kin",
+     "value": "beaten",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "any",
+          "of": [
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "mercy"},
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "blood"},
+           {"type": "flag", "flag": "ch17.night_choice", "equals": "stood_by"}
+          ]
+         }
+        ]
+       },
+       {"type": "flag", "flag": "ch08.trigarta_youth", "equals": "beaten"}
+      ]
+     }
+    },
+    {"do": "set_flag", "flag": "lesson.kin", "value": "mercy", "if": {"type": "flag", "flag": "ch17.night_choice", "equals": "mercy"}},
+    {"do": "set_flag", "flag": "lesson.kin", "value": "blood", "if": {"type": "flag", "flag": "ch17.night_choice", "equals": "blood"}},
+    {"do": "set_flag", "flag": "lesson.kin", "value": "stood", "if": {"type": "flag", "flag": "ch17.night_choice", "equals": "stood_by"}},
+    {"do": "set_time", "hour": 16},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_udaya"},
+    {"do": "set_npc_task", "id": "udaya", "task": "fight_player"},
+    {"do": "perform", "id": "titu", "act": "cower", "loop": true},
+    {"do": "set_music", "value": "combat", "sting": "swell"},
+    {"do": "play_dialogue", "conversation": "c_blow"}
+   ],
+   "objectives": [
+    {
+     "id": "stop_him",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.stop_him", "en": "Stop the young man. Do not kill him", "hi": "युवक को रोकिए। मारिए मत"},
+     "target": "udaya",
+     "count": 1,
+     "params": {"non_lethal": true, "start_at": "loc_ll_stand", "start_near_m": 12, "banner": {"who": "udaya", "hp": 260}}
+    }
+   ],
+   "next": "the_bow"
+  },
+  {
+   "id": "the_bow",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_udaya"},
+    {"do": "perform", "id": "udaya", "act": "kneel", "loop": true},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_mercy", "if": {"type": "flag", "flag": "lesson.kin", "equals": "mercy"}},
+    {"do": "play_dialogue", "conversation": "c_blood", "if": {"type": "flag", "flag": "lesson.kin", "equals": "blood"}},
+    {"do": "play_dialogue", "conversation": "c_stood", "if": {"type": "flag", "flag": "lesson.kin", "equals": "stood"}},
+    {"do": "play_dialogue", "conversation": "c_trigarta", "if": {"type": "flag", "flag": "lesson.kin", "equals": "trigarta"}},
+    {"do": "play_dialogue", "conversation": "c_beaten", "if": {"type": "flag", "flag": "lesson.kin", "equals": "beaten"}},
+    {"do": "play_dialogue", "conversation": "c_nobody", "if": {"type": "flag", "flag": "lesson.kin", "equals": "nobody"}},
+    {"do": "play_dialogue", "conversation": "c_bow"}
+   ],
+   "objectives": [
+    {
+     "id": "his_place",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.his_place", "en": "He has nowhere to go. Decide", "hi": "उसके पास जाने की जगह नहीं। तय कीजिए"},
+     "params": {"conversation": "c_bow", "start_at": "loc_ll_stand", "start_near_m": 12}
+    }
+   ],
+   "next": "the_stance"
+  },
+  {
+   "id": "the_stance",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "set_time", "hour": 16.6},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_udaya", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "in"}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_wall_seat", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "watch"}},
+    {"do": "perform", "id": "udaya", "act": "sit", "loop": true, "if": {"type": "flag", "flag": "lesson.udaya", "equals": "watch"}},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_mid", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "play_dialogue", "conversation": "c_stance"},
+    {"do": "play_dialogue", "conversation": "c_sent", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}}
+   ],
+   "objectives": [
+    {
+     "id": "feet_titu",
+     "type": "talk_to",
+     "hud": {"key": "m.e7l.o.feet_titu", "en": "Lesson one: feet. Teach little Titu to stand", "hi": "पहला पाठ: पैर। छोटे टीटू को खड़ा होना सिखाइए"},
+     "target": "npc_x_boy_titu",
+     "location": "loc_ll_b_1",
+     "radius_m": 2.6,
+     "params": {"conversation": "c_titu", "start_at": "loc_ll_stand", "start_near_m": 12}
+    },
+    {
+     "id": "feet_soma",
+     "type": "talk_to",
+     "hud": {"key": "m.e7l.o.feet_soma", "en": "Teach Soma to stand, the cook's son", "hi": "सोमा को खड़ा होना सिखाइए, रसोइए का बेटा"},
+     "target": "npc_x_boy_soma",
+     "location": "loc_ll_b_2",
+     "radius_m": 2.6,
+     "params": {"conversation": "c_soma"}
+    },
+    {
+     "id": "feet_bhola",
+     "type": "talk_to",
+     "hud": {"key": "m.e7l.o.feet_bhola", "en": "Teach big Bhola to stand", "hi": "बड़े भोला को खड़ा होना सिखाइए"},
+     "target": "npc_x_boy_bhola",
+     "location": "loc_ll_b_3",
+     "radius_m": 2.6,
+     "params": {"conversation": "c_bhola"}
+    },
+    {
+     "id": "feet_kesha",
+     "type": "talk_to",
+     "hud": {"key": "m.e7l.o.feet_kesha", "en": "Teach Kesha, who shuts his eyes", "hi": "केशा को सिखाइए, जो आँखें मूँद लेता है"},
+     "target": "npc_x_boy_kesha",
+     "location": "loc_ll_b_4",
+     "radius_m": 2.6,
+     "params": {"conversation": "c_kesha"}
+    }
+   ],
+   "next": "the_breath"
+  },
+  {
+   "id": "the_breath",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "set_time", "hour": 17.1},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_udaya", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "in"}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_wall_seat", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "watch"}},
+    {"do": "perform", "id": "udaya", "act": "sit", "loop": true, "if": {"type": "flag", "flag": "lesson.udaya", "equals": "watch"}},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_breath"}
+   ],
+   "objectives": [
+    {
+     "id": "breathe",
+     "type": "wait",
+     "hud": {"key": "m.e7l.o.breathe", "en": "Lesson two: hold your breath with the boys", "hi": "दूसरा पाठ: साँस। लड़कों के साथ धीरे साँस लीजिए"},
+     "location": "loc_ll_stand",
+     "radius_m": 3.2,
+     "time_limit_s": 13,
+     "params": {"hands": "steady", "start_at": "loc_ll_stand", "start_near_m": 12}
+    }
+   ],
+   "next": "the_arrows"
+  },
+  {
+   "id": "the_arrows",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "set_time", "hour": 17.6},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_r_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_r_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_r_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_r_4"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_r_5", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "play_dialogue", "conversation": "c_arrows"}
+   ],
+   "objectives": [
+    {
+     "id": "three_arrows",
+     "type": "hit_targets",
+     "hud": {"key": "m.e7l.o.three_arrows", "en": "Lesson three: three arrows. Hit the straw (3)", "hi": "तीसरा पाठ: तीन बाण। पुआल पर मारिए (3)"},
+     "target": "straw_targets",
+     "count": 3,
+     "minigame": "archery",
+     "params": {"arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "lesson_hits", "start_at": "loc_ll_range", "start_near_m": 8}
+    }
+   ],
+   "next": "the_oil"
+  },
+  {
+   "id": "the_oil",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 20.3},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_oil"}
+   ],
+   "objectives": [
+    {
+     "id": "oil_spear",
+     "type": "wait",
+     "hud": {"key": "m.e7l.o.oil_spear", "en": "Oil the spears with old Shanku", "hi": "बूढ़े शंकु के साथ भालों पर तेल लगाइए"},
+     "location": "loc_ll_oil",
+     "radius_m": 3,
+     "time_limit_s": 12,
+     "params": {"hands": "steady", "start_at": "loc_ll_oil", "start_near_m": 14}
+    }
+   ],
+   "next": "the_silence"
+  },
+  {
+   "id": "the_silence",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 20.8},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "set_music", "value": "silence", "seconds": 25},
+    {"do": "play_dialogue", "conversation": "c_silence"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_dogs",
+     "type": "wait",
+     "hud": {"key": "m.e7l.o.hear_dogs", "en": "The dogs are silent. Stand still and listen", "hi": "कुत्ते चुप हैं। बिना हिले सुनिए"},
+     "location": "loc_ll_oil",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {"hands": "hush", "start_at": "loc_ll_oil", "start_near_m": 14}
+    }
+   ],
+   "next": "post_kennel"
+  },
+  {
+   "id": "post_kennel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_told", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "play_dialogue", "conversation": "c_told_shanku", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "play_dialogue", "conversation": "c_f_kshema", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_f_dead", "if": {"type": "flag", "flag": "lesson.kshema_dead", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_f_ajit", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_f_ayasi", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_kennel"}
+   ],
+   "objectives": [
+    {
+     "id": "who_kennel",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.who_kennel", "en": "They come from three sides. Who holds the kennels?", "hi": "वे तीन ओर से आएँगे। कुत्तों का बाड़ा कौन थामे?"},
+     "params": {"conversation": "c_kennel", "start_at": "loc_ll_stand", "start_near_m": 34}
+    }
+   ],
+   "next": "post_kitchen"
+  },
+  {
+   "id": "post_kitchen",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_kitchen"}
+   ],
+   "objectives": [
+    {
+     "id": "who_kitchen",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.who_kitchen", "en": "Who holds the kitchen?", "hi": "रसोई कौन थामे?"},
+     "params": {"conversation": "c_kitchen", "start_at": "loc_ll_stand", "start_near_m": 34}
+    }
+   ],
+   "next": "post_gate"
+  },
+  {
+   "id": "post_gate",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_gate"}
+   ],
+   "objectives": [
+    {
+     "id": "who_gate",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.who_gate", "en": "Who holds the gate?", "hi": "द्वार कौन थामे?"},
+     "params": {"conversation": "c_gate", "start_at": "loc_ll_stand", "start_near_m": 34}
+    }
+   ],
+   "next": "the_bows"
+  },
+  {
+   "id": "the_bows",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_bows"},
+    {"do": "set_time", "hour": 21.3},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_prop", "id": "obj_bows", "model": "arrow_bundles_x3", "location": "loc_ll_bows"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_bows"}
+   ],
+   "objectives": [
+    {
+     "id": "hide_bows",
+     "type": "collect",
+     "hud": {"key": "m.e7l.o.hide_bows", "en": "Hide the good bows under the dogs' straw (3)", "hi": "अच्छे धनुष कुत्तों के पुआल के नीचे छिपाइए (3)"},
+     "target": "obj_bows",
+     "count": 3,
+     "params": {"carry_to": "loc_ll_hide", "start_at": "loc_ll_oil", "start_near_m": 60}
+    }
+   ],
+   "next": "the_kennels"
+  },
+  {
+   "id": "the_kennels",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_bows"},
+    {"do": "set_time", "hour": 21.8},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_k_1"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat", "sting": "swell"},
+    {"do": "look", "seconds": 2.2, "m": 20, "location": "loc_ll_k_1"},
+    {"do": "play_dialogue", "conversation": "c_at_kennel"}
+   ],
+   "objectives": [
+    {
+     "id": "kennel_men",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.kennel_men", "en": "Drive them from the kennels. Kill nobody (4)", "hi": "उन्हें बाड़े से भगाइए। किसी को मत मारिए (4)"},
+     "target": "robber",
+     "location": "loc_ll_kennel",
+     "count": 4,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 2, "from": "loc_ll_k_1"}, {"count": 2, "from": "loc_ll_k_2", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_kennel",
+      "start_near_m": 16,
+      "hard_men": 3
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.ajit", "equals": true}]}]},
+     "goto": "kennel_trouble"
+    },
+    {"goto": "the_kitchen"}
+   ]
+  },
+  {
+   "id": "kennel_trouble",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "perform", "id": "titu", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "perform", "id": "soma", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "perform", "id": "bhola", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_k_2"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"},
+    {"do": "play_dialogue", "conversation": "c_kennel_trouble"}
+   ],
+   "objectives": [
+    {
+     "id": "kennel_two",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.kennel_two", "en": "He is down! Get the men away from him (2)", "hi": "वह गिर गया! उन्हें उससे दूर हटाइए (2)"},
+     "target": "robber",
+     "location": "loc_ll_kennel",
+     "count": 2,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 1, "from": "loc_ll_k_2"}, {"count": 1, "from": "loc_ll_k_1", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_kennel",
+      "start_near_m": 40
+     }
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "lesson.hurt_kennel", "value": true}],
+   "next": "the_kitchen"
+  },
+  {
+   "id": "the_kitchen",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_c_1"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"},
+    {"do": "look", "seconds": 2.5, "m": 18, "location": "loc_ll_thatch"},
+    {"do": "play_dialogue", "conversation": "c_dogs", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_kennel_saved",
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]}, {"type": "flag", "flag": "lesson.ajit", "equals": true}]}
+    },
+    {"do": "play_dialogue", "conversation": "c_at_kitchen"}
+   ],
+   "objectives": [
+    {
+     "id": "kitchen_men",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.kitchen_men", "en": "Run to the kitchen. Drive them off (4)", "hi": "रसोई की ओर दौड़िए। उन्हें भगाइए (4)"},
+     "target": "robber",
+     "location": "loc_ll_kitchen",
+     "count": 4,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 2, "from": "loc_ll_c_1"}, {"count": 2, "from": "loc_ll_c_2", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_kitchen",
+      "start_near_m": 110,
+      "hard_men": 3,
+      "blaze": {"at": ["loc_ll_thatch"], "high_m": 2.5, "stays": true}
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.ayasi", "equals": true}]}]},
+     "goto": "kitchen_trouble"
+    },
+    {"if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}, "goto": "the_fire"},
+    {"goto": "late_fire"}
+   ]
+  },
+  {
+   "id": "kitchen_trouble",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "perform", "id": "titu", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "perform", "id": "soma", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "perform", "id": "bhola", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_c_2"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"},
+    {"do": "play_dialogue", "conversation": "c_kitchen_trouble"}
+   ],
+   "objectives": [
+    {
+     "id": "kitchen_two",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.kitchen_two", "en": "He is down! Get the men away from him (2)", "hi": "वह गिर गया! उन्हें उससे दूर हटाइए (2)"},
+     "target": "robber",
+     "location": "loc_ll_kitchen",
+     "count": 2,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 1, "from": "loc_ll_c_2"}, {"count": 1, "from": "loc_ll_c_1", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_kitchen",
+      "start_near_m": 40,
+      "blaze": {"at": ["loc_ll_thatch"], "high_m": 2.5, "stays": true}
+     }
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "lesson.hurt_kitchen", "value": true}],
+   "next": "late_fire"
+  },
+  {
+   "id": "the_fire",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_water_jars"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x3", "location": "loc_ll_jars"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_fire_soma"}
+   ],
+   "objectives": [
+    {
+     "id": "douse",
+     "type": "collect",
+     "hud": {"key": "m.e7l.o.douse", "en": "Carry the last water jar to the burning roof", "hi": "पानी का आख़िरी घड़ा जलती छत तक ले जाइए"},
+     "target": "obj_water_jars",
+     "count": 1,
+     "params": {"carry_to": "loc_ll_pour", "start_at": "loc_ll_kitchen", "start_near_m": 30, "blaze": {"at": ["loc_ll_thatch"], "high_m": 2.5, "stays": true}}
+    }
+   ],
+   "next": "the_gate"
+  },
+  {
+   "id": "late_fire",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_water_jars"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x3", "location": "loc_ll_jars"},
+    {"do": "set_music", "value": "tension"},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_kitchen_saved",
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]}, {"type": "flag", "flag": "lesson.ayasi", "equals": true}]}
+    },
+    {"do": "play_dialogue", "conversation": "c_fire_not"}
+   ],
+   "objectives": [
+    {
+     "id": "douse_all",
+     "type": "collect",
+     "hud": {"key": "m.e7l.o.douse_all", "en": "Carry the water jars to the burning roof (3)", "hi": "पानी के घड़े जलती छत तक ले जाइए (3)"},
+     "target": "obj_water_jars",
+     "count": 3,
+     "params": {"carry_to": "loc_ll_pour", "start_at": "loc_ll_kitchen", "start_near_m": 30, "blaze": {"at": ["loc_ll_thatch"], "high_m": 2.5, "stays": true}}
+    }
+   ],
+   "next": "the_gate"
+  },
+  {
+   "id": "the_gate",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_water_jars"},
+    {"do": "set_time", "hour": 22.6},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_g_1"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat", "sting": "swell"},
+    {"do": "look", "seconds": 2.5, "m": 22, "location": "loc_ll_g_1"},
+    {"do": "play_dialogue", "conversation": "c_at_gate"}
+   ],
+   "objectives": [
+    {
+     "id": "gate_men",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.gate_men", "en": "The gate breaks! Hold the opening (5)", "hi": "द्वार टूट रहा है! रास्ता रोकिए (5)"},
+     "target": "robber",
+     "location": "loc_ll_gate_in",
+     "count": 5,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 3, "from": "loc_ll_g_1"}, {"count": 2, "from": "loc_ll_g_2", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_gate_in",
+      "start_near_m": 40,
+      "hard_men": 4
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.kshema", "equals": true}]}]},
+     "goto": "gate_trouble"
+    },
+    {"goto": "the_call"}
+   ]
+  },
+  {
+   "id": "gate_trouble",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_oil_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "perform", "id": "titu", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "perform", "id": "soma", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "perform", "id": "bhola", "act": "cower", "loop": true, "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "robber", "npc": "npc_x_road_robbers_tall", "model": "robber_night", "location": "loc_ll_g_3"},
+    {"do": "set_npc_task", "id": "robber", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"},
+    {"do": "play_dialogue", "conversation": "c_gate_trouble"}
+   ],
+   "objectives": [
+    {
+     "id": "gate_two",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.gate_two", "en": "He is down! Get the men away from him (2)", "hi": "वह गिर गया! उन्हें उससे दूर हटाइए (2)"},
+     "target": "robber",
+     "location": "loc_ll_gate_in",
+     "count": 2,
+     "params": {
+      "non_lethal": true,
+      "groups": [{"count": 1, "from": "loc_ll_g_3"}, {"count": 1, "from": "loc_ll_g_1", "after_felled": 1}],
+      "strikes_at_once": 2,
+      "strikes_on_hard": 1,
+      "start_at": "loc_ll_gate_in",
+      "start_near_m": 40
+     }
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "lesson.hurt_gate", "value": true}],
+   "next": "the_call"
+  },
+  {
+   "id": "the_call",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "robber"},
+    {"do": "despawn", "id": "chief"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 23},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "chief", "npc": "npc_x_school_robber_chief", "model": "ravine_robber_chief_torch", "location": "loc_ll_chief"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_q_5", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "set_music", "value": "silence", "seconds": 20},
+    {"do": "look", "seconds": 2.5, "m": 12, "location": "loc_ll_chief"},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_gate_saved",
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}, {"type": "flag", "flag": "lesson.kshema", "equals": true}]}
+    },
+    {"do": "play_dialogue", "conversation": "c_call_in", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "play_dialogue", "conversation": "c_call_sent", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}}
+   ],
+   "objectives": [
+    {
+     "id": "to_gate",
+     "type": "go_to",
+     "hud": {"key": "m.e7l.o.to_gate", "en": "Step into the gate. Face their chief", "hi": "द्वार में खड़े होइए। सरदार के सामने"},
+     "location": "loc_ll_gate_mid",
+     "radius_m": 2.6,
+     "params": {"start_at": "loc_ll_knee", "start_near_m": 20}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "lesson.udaya", "equals": "in"}, "goto": "chief_helped"}, {"goto": "the_chief"}]
+  },
+  {
+   "id": "chief_helped",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "chief"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "chief", "npc": "npc_x_school_robber_chief", "model": "ravine_robber_chief_torch", "location": "loc_ll_chief"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_q_5", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "set_npc_task", "id": "chief", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"}
+   ],
+   "objectives": [
+    {
+     "id": "duel_help",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.duel_help", "en": "Udaya took his torch. Beat the chief", "hi": "उदय ने मशाल छीन ली। सरदार को हराइए"},
+     "target": "chief",
+     "count": 1,
+     "params": {"champion": true, "non_lethal": true, "start_at": "loc_ll_gate_mid", "start_near_m": 14, "banner": {"who": "chief", "hp": 300}}
+    }
+   ],
+   "next": "his_hand"
+  },
+  {
+   "id": "the_chief",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "chief"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "chief", "npc": "npc_x_school_robber_chief", "model": "ravine_robber_chief_torch", "location": "loc_ll_chief"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_q_5", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "set_npc_task", "id": "chief", "task": "fight_player"},
+    {"do": "set_music", "value": "combat"}
+   ],
+   "objectives": [
+    {
+     "id": "duel",
+     "type": "defeat",
+     "hud": {"key": "m.e7l.o.duel", "en": "Beat the chief, man against man", "hi": "सरदार को हराइए, आमने-सामने"},
+     "target": "chief",
+     "count": 1,
+     "params": {"champion": true, "non_lethal": true, "start_at": "loc_ll_gate_mid", "start_near_m": 14, "banner": {"who": "chief", "hp": 400}}
+    }
+   ],
+   "next": "his_hand"
+  },
+  {
+   "id": "his_hand",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "chief"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kennel_boy", "if": {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_kitchen_boy", "if": {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "titu"}},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "soma"}},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_gate_boy", "if": {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_gate_boy_2"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_oil_by"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_gate_free", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_kennel_f", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_kitchen_f", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "dog_a", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ll_dog_1"},
+    {"do": "perform", "id": "kshema", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "perform", "id": "ajit", "act": "spear_guard", "loop": true, "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "chief", "npc": "npc_x_school_robber_chief", "model": "ravine_robber_chief_torch", "location": "loc_ll_chief"},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_gate_u", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_q_5", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}},
+    {"do": "perform", "id": "chief", "act": "kneel", "loop": true},
+    {"do": "set_music", "value": "silence", "seconds": 20},
+    {"do": "play_dialogue", "conversation": "c_hand"}
+   ],
+   "objectives": [
+    {
+     "id": "his_fate",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.his_fate", "en": "Four boys are watching you. Decide", "hi": "चार लड़के आपको देख रहे हैं। तय कीजिए"},
+     "params": {"conversation": "c_hand", "great_choice": true, "start_at": "loc_ll_gate_mid", "start_near_m": 14}
+    }
+   ],
+   "next": "the_names"
+  },
+  {
+   "id": "the_names",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "chief"},
+    {"do": "despawn", "id": "dog_a"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 5.7},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ll_w_4", "if": {"type": "flag", "flag": "lesson.nila", "equals": true}},
+    {
+     "do": "perform",
+     "id": "titu",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "titu"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "soma",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "soma"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "bhola",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}
+      ]
+     }
+    },
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_string_by"},
+    {"do": "set_music", "value": "calm"},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_unhurt",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.hurt_gate", "equals": true}]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_hurt",
+     "if": {
+      "type": "any",
+      "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.hurt_gate", "equals": true}]
+     }
+    },
+    {"do": "play_dialogue", "conversation": "c_n_kshema", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_n_dead", "if": {"type": "flag", "flag": "lesson.kshema_dead", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_n_ayasi", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_n_ajit", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_n_nila", "if": {"type": "flag", "flag": "lesson.nila", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_n_alone", "if": {"type": "flag", "flag": "lesson.no_friend", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_war"}
+   ],
+   "objectives": [
+    {
+     "id": "the_answer",
+     "type": "choose",
+     "hud": {"key": "m.e7l.o.the_answer", "en": "Kesha asks you something. Answer him", "hi": "केशा कुछ पूछता है। उसे उत्तर दीजिए"},
+     "params": {"conversation": "c_war", "start_at": "loc_ll_stand", "start_near_m": 14}
+    }
+   ],
+   "next": [
+    {
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.killed", "equals": true}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}]},
+     "goto": "the_string"
+    },
+    {"goto": "the_bow_left"}
+   ]
+  },
+  {
+   "id": "the_string",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 6},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ll_w_4", "if": {"type": "flag", "flag": "lesson.nila", "equals": true}},
+    {
+     "do": "perform",
+     "id": "titu",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "titu"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "soma",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "soma"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "bhola",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}
+      ]
+     }
+    },
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_string_by"},
+    {"do": "play_dialogue", "conversation": "c_string"}
+   ],
+   "objectives": [
+    {
+     "id": "hold_bow",
+     "type": "wait",
+     "hud": {"key": "m.e7l.o.hold_bow", "en": "Hold the mended bow still. Udaya strings it himself", "hi": "जुड़ा धनुष स्थिर थामिए। डोरी उदय खुद चढ़ाएगा"},
+     "location": "loc_ll_string",
+     "radius_m": 3,
+     "time_limit_s": 11,
+     "params": {"hands": "steady", "start_at": "loc_ll_string", "start_near_m": 40}
+    }
+   ],
+   "next": "the_opening"
+  },
+  {
+   "id": "the_bow_left",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "set_time", "hour": 6},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ll_w_4", "if": {"type": "flag", "flag": "lesson.nila", "equals": true}},
+    {
+     "do": "perform",
+     "id": "titu",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "titu"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "soma",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "soma"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "bhola",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}
+      ]
+     }
+    },
+    {"do": "spawn_npc", "id": "udaya", "npc": "npc_x_udaya", "model": "youth_archer", "location": "loc_ll_string_by"},
+    {"do": "play_dialogue", "conversation": "c_leave_killed", "if": {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}},
+    {"do": "play_dialogue", "conversation": "c_leave_sent", "if": {"type": "flag", "flag": "lesson.udaya", "equals": "sent"}}
+   ],
+   "objectives": [
+    {
+     "id": "take_bow",
+     "type": "wait",
+     "hud": {"key": "m.e7l.o.take_bow", "en": "Hold the bow he leaves with you", "hi": "वह धनुष आपके पास छोड़ जाता है। पल भर थामिए"},
+     "location": "loc_ll_string",
+     "radius_m": 3,
+     "time_limit_s": 11,
+     "params": {"hands": "steady", "start_at": "loc_ll_string", "start_near_m": 40}
+    }
+   ],
+   "next": "the_opening"
+  },
+  {
+   "id": "the_opening",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "udaya"},
+    {"do": "despawn", "id": "shanku"},
+    {"do": "despawn", "id": "titu"},
+    {"do": "despawn", "id": "soma"},
+    {"do": "despawn", "id": "bhola"},
+    {"do": "despawn", "id": "kesha"},
+    {"do": "despawn", "id": "ten"},
+    {"do": "despawn", "id": "new_a"},
+    {"do": "despawn", "id": "new_b"},
+    {"do": "despawn", "id": "new_c"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "set_time", "hour": 6.3},
+    {"do": "spawn_npc", "id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "location": "loc_ll_b_1"},
+    {"do": "spawn_npc", "id": "soma", "npc": "npc_x_boy_soma", "model": "village_boy", "location": "loc_ll_b_2"},
+    {"do": "spawn_npc", "id": "bhola", "npc": "npc_x_boy_bhola", "model": "village_boy", "location": "loc_ll_b_3"},
+    {"do": "spawn_npc", "id": "kesha", "npc": "npc_x_boy_kesha", "model": "boy_child", "location": "loc_ll_b_4"},
+    {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "location": "loc_ll_shanku"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ll_w_1", "if": {"type": "flag", "flag": "lesson.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_ll_w_2", "if": {"type": "flag", "flag": "lesson.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_ll_w_3", "if": {"type": "flag", "flag": "lesson.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ll_w_4", "if": {"type": "flag", "flag": "lesson.nila", "equals": true}},
+    {
+     "do": "perform",
+     "id": "titu",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "titu"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "soma",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "soma"}]}
+      ]
+     }
+    },
+    {
+     "do": "perform",
+     "id": "bhola",
+     "act": "sit",
+     "loop": true,
+     "if": {
+      "type": "any",
+      "of": [
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kennel", "equals": true}, {"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_kitchen", "equals": true}, {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}]},
+       {"type": "all", "of": [{"type": "flag", "flag": "lesson.hurt_gate", "equals": true}, {"type": "flag", "flag": "lesson.gate", "equals": "bhola"}]}
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "udaya",
+     "npc": "npc_x_udaya",
+     "model": "youth_archer",
+     "location": "loc_ll_gate_u",
+     "if": {"type": "all", "of": [{"type": "not", "of": [{"type": "flag", "flag": "lesson.killed", "equals": true}]}, {"type": "not", "of": [{"type": "flag", "flag": "lesson.udaya", "equals": "sent"}]}]}
+    },
+    {"do": "spawn_npc", "id": "ten", "npc": "npc_x_ten_fingers", "model": "boy_small", "location": "loc_ll_q_1"},
+    {"do": "spawn_npc", "id": "new_a", "npc": "npc_x_school_child", "model": "girl_small", "location": "loc_ll_q_2"},
+    {"do": "spawn_npc", "id": "new_b", "npc": "npc_x_school_child", "model": "boy_child", "location": "loc_ll_q_3"},
+    {"do": "spawn_npc", "id": "new_c", "npc": "npc_x_school_child", "model": "village_boy", "location": "loc_ll_q_4"},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_ll_q_5", "if": {"type": "flag", "flag": "lesson.shabara", "equals": true}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_children"}
+   ],
+   "objectives": [
+    {
+     "id": "to_children",
+     "type": "go_to",
+     "hud": {"key": "m.e7l.o.to_children", "en": "There are children before the gate. Go to them", "hi": "द्वार के सामने बच्चे हैं। उनके पास जाइए"},
+     "location": "loc_ll_gate_mid",
+     "radius_m": 2.2,
+     "params": {"start_at": "loc_ll_knee", "start_near_m": 20}
+    },
+    {
+     "id": "ask_child",
+     "type": "talk_to",
+     "hud": {"key": "m.e7l.o.ask_child", "en": "Ask the first child what he wants", "hi": "पहले बच्चे से पूछिए, उसे क्या चाहिए"},
+     "target": "npc_x_ten_fingers",
+     "location": "loc_ll_q_1",
+     "radius_m": 3,
+     "params": {"conversation": "c_ten", "after": "to_children"}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_blow",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "angry", "text": {"key": "d.e7l.blow.1", "en": "Sainik! Turn round! My grandfather sends me!", "hi": "सैनिक! इधर देखो! मेरे दादा ने भेजा है!"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.blow.2", "en": "Boys, step back. This is not a lesson yet.", "hi": "लड़को, पीछे हटो। यह अभी पाठ नहीं है।"}}
+   ]
+  },
+  {
+   "id": "c_mercy",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "sad", "text": {"key": "d.e7l.mercy.1", "en": "You caught him in the night raid. You let him live.", "hi": "रात के धावे में तुमने उन्हें पकड़ा था। और जीने दिया।"}},
+    {"speaker": "npc_x_udaya", "mood": "angry", "text": {"key": "d.e7l.mercy.2", "en": "He told it every evening. I had to see your face.", "hi": "वे हर शाम यही सुनाते थे। मुझे तुम्हारा चेहरा देखना था।"}}
+   ]
+  },
+  {
+   "id": "c_blood",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "angry", "text": {"key": "d.e7l.blood.1", "en": "He was a prisoner in the night raid. You killed him.", "hi": "वे रात के धावे में बंदी थे। तुमने उन्हें मार डाला।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.blood.2", "en": "I remember him. Every night.", "hi": "मुझे वे याद हैं। हर रात।"}}
+   ]
+  },
+  {
+   "id": "c_stood",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "angry", "text": {"key": "d.e7l.stood.1", "en": "They killed him in the night raid. You stood there.", "hi": "रात के धावे में उन्हें मारा गया। तुम खड़े देखते रहे।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.stood.2", "en": "Yes. I stood there.", "hi": "हाँ। मैं खड़ा रहा।"}}
+   ]
+  },
+  {
+   "id": "c_trigarta",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "neutral",
+     "text": {"key": "d.e7l.trigarta.1", "en": "He was a boy of Trigarta. You let him go in the western march.", "hi": "वे त्रिगर्त के लड़के थे। पश्चिम के अभियान में तुमने छोड़ दिया था।"}
+    },
+    {"speaker": "npc_x_udaya", "mood": "sad", "text": {"key": "d.e7l.trigarta.2", "en": "He said: go and see if it was luck.", "hi": "उन्होंने कहा: जाकर देख, वह संयोग तो नहीं था।"}}
+   ]
+  },
+  {
+   "id": "c_beaten",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "angry",
+     "text": {"key": "d.e7l.beaten.1", "en": "He was a boy of Trigarta. You beat him before his friends.", "hi": "वे त्रिगर्त के लड़के थे। तुमने उन्हें साथियों के सामने पीटा।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.beaten.2", "en": "Then I owe him one lesson.", "hi": "तो उनका एक पाठ मुझ पर उधार है।"}}
+   ]
+  },
+  {
+   "id": "c_nobody",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "angry",
+     "text": {"key": "d.e7l.nobody.1", "en": "You broke his bow in the great war. You did not even look at him.", "hi": "महायुद्ध में तुमने उनका धनुष तोड़ा। उन्हें देखा तक नहीं।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.nobody.2", "en": "No. I did not look at anybody.", "hi": "नहीं। मैंने किसी को नहीं देखा।"}}
+   ]
+  },
+  {
+   "id": "c_bow",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "sad",
+     "text": {"key": "d.e7l.bow.1", "en": "His bow is broken. I came to kill you. Or to learn. I do not know.", "hi": "उनका धनुष टूटा है। मैं तुम्हें मारने आया था। या सीखने। पता नहीं।"}
+    },
+    {"speaker": "npc_o_armoury_master", "mood": "stern", "text": {"key": "d.e7l.bow.2", "en": "He could at least know that before he hits people.", "hi": "मारने से पहले इतना तो पता होना चाहिए।"}}
+   ],
+   "choices": [
+    {
+     "id": "in",
+     "text": {"key": "d.e7l.bow.choice.in", "en": "Stand in the line. Fifth from the left.", "hi": "कतार में खड़े हो जाओ। बाएँ से पाँचवें।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.udaya", "value": "in"}, {"do": "add_dharma", "amount": 3}]
+    },
+    {
+     "id": "watch",
+     "text": {"key": "d.e7l.bow.choice.watch", "en": "Sit by the wall. Watch. Then decide.", "hi": "दीवार के पास बैठो। देखो। फिर तय करना।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.udaya", "value": "watch"}]
+    },
+    {
+     "id": "sent",
+     "text": {"key": "d.e7l.bow.choice.sent", "en": "Go home. I teach nobody who hates me.", "hi": "घर जाओ। जो मुझसे घृणा करे, उसे नहीं सिखाता।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.udaya", "value": "sent"}]
+    }
+   ]
+  },
+  {
+   "id": "c_sent",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_udaya", "mood": "angry", "text": {"key": "d.e7l.sent.1", "en": "Then I know people who will take me.", "hi": "तो मैं उन्हें जानता हूँ जो मुझे रख लेंगे।"}}]
+  },
+  {
+   "id": "c_stance",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.stance.1", "en": "Three lessons today. Feet. Breath. Arrow. In that order.", "hi": "आज तीन पाठ। पैर। साँस। बाण। इसी क्रम में।"}}]
+  },
+  {
+   "id": "c_titu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_boy_titu", "mood": "afraid", "text": {"key": "d.e7l.titu.1", "en": "Master, a dog is sitting on my foot.", "hi": "गुरुजी, मेरे पैर पर कुत्ता बैठा है।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7l.titu.2", "en": "All six dogs follow you, Titu. Why?", "hi": "छहों कुत्ते तुम्हारे पीछे चलते हैं, टीटू। क्यों?"}},
+    {"speaker": "npc_x_boy_titu", "mood": "amused", "text": {"key": "d.e7l.titu.3", "en": "I know their names. All of them.", "hi": "मुझे सबके नाम आते हैं।"}}
+   ]
+  },
+  {
+   "id": "c_soma",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_boy_soma", "mood": "neutral", "text": {"key": "d.e7l.soma.1", "en": "Something burns. Mother forgot the lentils.", "hi": "कुछ जल रहा है। माँ दाल भूल गई।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7l.soma.2", "en": "The kitchen is a hundred steps away.", "hi": "रसोई सौ क़दम दूर है।"}},
+    {"speaker": "npc_x_boy_soma", "mood": "proud", "text": {"key": "d.e7l.soma.3", "en": "I smell smoke before it is smoke.", "hi": "धुआँ बनने से पहले मुझे गंध आ जाती है।"}}
+   ]
+  },
+  {
+   "id": "c_bhola",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e7l.bhola.1", "en": "I push. You do not move. Good.", "hi": "मैं धकेलता हूँ। तुम हिलते नहीं। अच्छा।"}},
+    {"speaker": "npc_x_boy_bhola", "mood": "calm", "text": {"key": "d.e7l.bhola.2", "en": "I am not strong, Master. I am only slow to leave.", "hi": "मैं बलवान नहीं, गुरुजी। बस देर से हटता हूँ।"}}
+   ]
+  },
+  {
+   "id": "c_kesha",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e7l.kesha.1", "en": "Kesha. Open your eyes when you shoot.", "hi": "केशा। बाण छोड़ते समय आँखें खोलो।"}},
+    {"speaker": "npc_x_boy_kesha", "mood": "afraid", "text": {"key": "d.e7l.kesha.2", "en": "But then I see where it goes.", "hi": "पर तब दिखता है कि कहाँ लगता है।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.kesha.3", "en": "Yes. That is the hardest part.", "hi": "हाँ। सबसे कठिन वही है।"}}
+   ]
+  },
+  {
+   "id": "c_breath",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.breath.1", "en": "In. Hold. Out. An angry man shoots the sky.", "hi": "भीतर। रोको। बाहर। क्रोधी आदमी आकाश को मारता है।"}}]
+  },
+  {
+   "id": "c_arrows",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_boy_bhola", "mood": "amused", "text": {"key": "d.e7l.arrows.1", "en": "Master, show us! Three in the straw!", "hi": "गुरुजी, आप दिखाइए! तीनों पुआल में!"}},
+    {"speaker": "npc_o_armoury_master", "mood": "amused", "text": {"key": "d.e7l.arrows.2", "en": "Do not miss. I have bet a sweet on you.", "hi": "चूकना मत। मैंने आप पर एक लड्डू लगाया है।"}}
+   ]
+  },
+  {
+   "id": "c_oil",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_armoury_master",
+     "mood": "calm",
+     "text": {"key": "d.e7l.oil.1", "en": "Oil the spear, not the floor. Fifty years I say this.", "hi": "तेल भाले पर, फ़र्श पर नहीं। पचास बरस से कह रहा हूँ।"}
+    },
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7l.oil.2", "en": "In fifty years I never listened.", "hi": "पचास बरस में मैंने कभी नहीं सुना।"}}
+   ]
+  },
+  {
+   "id": "c_silence",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_armoury_master", "mood": "calm", "text": {"key": "d.e7l.silence.1", "en": "Hear that?", "hi": "सुना?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.silence.2", "en": "I hear nothing.", "hi": "कुछ नहीं सुनाई देता।"}},
+    {"speaker": "npc_o_armoury_master", "mood": "afraid", "text": {"key": "d.e7l.silence.3", "en": "Six dogs. And nothing.", "hi": "छह कुत्ते। और कुछ नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_told",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "afraid",
+     "text": {"key": "d.e7l.told.1", "en": "It is my fault. I met men on the road. I told them how many spears you have.", "hi": "दोष मेरा है। राह में कुछ लोग मिले। मैंने बता दिया कि यहाँ कितने भाले हैं।"}
+    },
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.told.2", "en": "And how many boys?", "hi": "और लड़के कितने हैं?"}},
+    {"speaker": "npc_x_udaya", "mood": "sad", "text": {"key": "d.e7l.told.3", "en": "They laughed about the boys.", "hi": "लड़कों पर वे हँसे थे।"}}
+   ]
+  },
+  {
+   "id": "c_told_shanku",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_armoury_master",
+     "mood": "stern",
+     "text": {"key": "d.e7l.told_shanku.1", "en": "The road robbers. Since the caravan they fear nobody.", "hi": "राह के लुटेरे। काफ़िले के बाद से वे किसी से नहीं डरते।"}
+    },
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.told_shanku.2", "en": "And the young man knows our gate.", "hi": "और वह युवक हमारा द्वार जानता है।"}}
+   ]
+  },
+  {
+   "id": "c_f_kshema",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "stern",
+     "text": {"key": "d.e7l.f_kshema.1", "en": "I sleep on your wall one night, and there is a war. Typical.", "hi": "एक रात तुम्हारी दीवार पर सोया, और युद्ध आ गया। यही होता है।"}
+    }
+   ]
+  },
+  {
+   "id": "c_f_dead",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_armoury_master", "mood": "sad", "text": {"key": "d.e7l.f_dead.1", "en": "That place on the wall was for Kshema.", "hi": "दीवार पर वह जगह क्षेम की थी।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.f_dead.2", "en": "It stays free.", "hi": "वह खाली रहेगी।"}}
+   ]
+  },
+  {
+   "id": "c_f_ajit",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_grown_deserter",
+     "mood": "calm",
+     "text": {"key": "d.e7l.f_ajit.1", "en": "I ran once. You hid me. Tonight I stand by the kennels.", "hi": "मैं एक बार भागा था। आपने छिपाया। आज बाड़े पर खड़ा रहूँगा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_f_ayasi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_smith_daughter",
+     "mood": "proud",
+     "text": {"key": "d.e7l.f_ayasi.1", "en": "I came to mend hinges. The hammer can do more.", "hi": "मैं कब्ज़े ठीक करने आई थी। हथौड़ा और भी कर सकता है।"}
+    }
+   ]
+  },
+  {
+   "id": "c_kennel",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_sainik",
+     "mood": "stern",
+     "text": {"key": "d.e7l.kennel.1", "en": "Three doors, three boys. First the kennels. Nobody shall make the dogs quiet again.", "hi": "तीन जगहें, तीन लड़के। पहले बाड़ा। कुत्तों को फिर कोई चुप न करे।"}
+    }
+   ],
+   "choices": [
+    {"id": "titu", "text": {"key": "d.e7l.kennel.choice.titu", "en": "Titu. The dogs know him.", "hi": "टीटू। कुत्ते उसे जानते हैं।"}, "effects": [{"do": "set_flag", "flag": "lesson.kennel", "value": "titu"}]},
+    {
+     "id": "soma",
+     "text": {"key": "d.e7l.kennel.choice.soma", "en": "Soma. He smells smoke early.", "hi": "सोमा। उसे धुएँ की गंध पहले आती है।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.kennel", "value": "soma"}]
+    },
+    {"id": "bhola", "text": {"key": "d.e7l.kennel.choice.bhola", "en": "Bhola. He does not move.", "hi": "भोला। वह हिलता नहीं।"}, "effects": [{"do": "set_flag", "flag": "lesson.kennel", "value": "bhola"}]}
+   ]
+  },
+  {
+   "id": "c_kitchen",
+   "kind": "choice",
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.kitchen.1", "en": "The kitchen. Straw roof. They will bring fire.", "hi": "अब रसोई। पुआल की छत है। वे आग लाएँगे।"}}],
+   "choices": [
+    {
+     "id": "titu",
+     "text": {"key": "d.e7l.kitchen.choice.titu", "en": "Titu. The dogs know him.", "hi": "टीटू। कुत्ते उसे जानते हैं।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "titu"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.kitchen", "value": "titu"}]
+    },
+    {
+     "id": "soma",
+     "text": {"key": "d.e7l.kitchen.choice.soma", "en": "Soma. He smells smoke early.", "hi": "सोमा। उसे धुएँ की गंध पहले आती है।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "soma"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.kitchen", "value": "soma"}]
+    },
+    {
+     "id": "bhola",
+     "text": {"key": "d.e7l.kitchen.choice.bhola", "en": "Bhola. He does not move.", "hi": "भोला। वह हिलता नहीं।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.kitchen", "value": "bhola"}]
+    }
+   ]
+  },
+  {
+   "id": "c_gate",
+   "kind": "choice",
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.gate.1", "en": "And the gate. There somebody must simply stand.", "hi": "और द्वार। वहाँ किसी को बस खड़े रहना है।"}}],
+   "choices": [
+    {
+     "id": "titu",
+     "text": {"key": "d.e7l.gate.choice.titu", "en": "Titu. The dogs know him.", "hi": "टीटू। कुत्ते उसे जानते हैं।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "titu"}, {"type": "flag", "flag": "lesson.kitchen", "equals": "titu"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.gate", "value": "titu"}]
+    },
+    {
+     "id": "soma",
+     "text": {"key": "d.e7l.gate.choice.soma", "en": "Soma. He smells smoke early.", "hi": "सोमा। उसे धुएँ की गंध पहले आती है।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "soma"}, {"type": "flag", "flag": "lesson.kitchen", "equals": "soma"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.gate", "value": "soma"}]
+    },
+    {
+     "id": "bhola",
+     "text": {"key": "d.e7l.gate.choice.bhola", "en": "Bhola. He does not move.", "hi": "भोला। वह हिलता नहीं।"},
+     "requires": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "lesson.kennel", "equals": "bhola"}, {"type": "flag", "flag": "lesson.kitchen", "equals": "bhola"}]}]},
+     "effects": [{"do": "set_flag", "flag": "lesson.gate", "value": "bhola"}]
+    }
+   ]
+  },
+  {
+   "id": "c_bows",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_armoury_master", "mood": "urgent", "text": {"key": "d.e7l.bows.1", "en": "They want the good bows. Where does no thief look?", "hi": "उन्हें अच्छे धनुष चाहिए। चोर कहाँ नहीं देखता?"}},
+    {"speaker": "npc_x_boy_kesha", "mood": "neutral", "text": {"key": "d.e7l.bows.2", "en": "Under a dog.", "hi": "कुत्ते के नीचे।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7l.bows.3", "en": "That boy will go far.", "hi": "यह लड़का दूर तक जाएगा।"}}
+   ]
+  },
+  {
+   "id": "c_at_kennel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_sainik",
+     "mood": "stern",
+     "text": {"key": "d.e7l.at_kennel.1", "en": "Hit the arms, hit the legs. Nobody dies in my school.", "hi": "हाथ पर मारो, पैर पर मारो। मेरे विद्यालय में कोई नहीं मरेगा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_dogs",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_boy_titu", "mood": "amused", "text": {"key": "d.e7l.dogs.1", "en": "Moti! Kalu! Bite the cloth, not the man!", "hi": "मोती! कालू! धोती काटो, आदमी नहीं!"}}]
+  },
+  {
+   "id": "c_kennel_trouble",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7l.kennel_trouble.1", "en": "The dogs do not know you! Lie still! I am coming!", "hi": "कुत्ते तुम्हें नहीं पहचानते! हिलो मत! मैं आया!"}}]
+  },
+  {
+   "id": "c_kitchen_trouble",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7l.kitchen_trouble.1", "en": "He did not smell the smoke. Get away from that boy!", "hi": "उसे धुएँ की गंध नहीं आई। उस लड़के से दूर हटो!"}}]
+  },
+  {
+   "id": "c_gate_trouble",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7l.gate_trouble.1", "en": "He is too light for that gate! Behind me, boy!", "hi": "उस द्वार के लिए वह बहुत हलका है! मेरे पीछे आओ!"}}]
+  },
+  {
+   "id": "c_kennel_saved",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_grown_deserter",
+     "mood": "stern",
+     "text": {"key": "d.e7l.kennel_saved.1", "en": "The dogs did not know him. I pulled him out by the ear.", "hi": "कुत्ते उसे नहीं पहचानते थे। मैंने कान पकड़कर खींच लिया।"}
+    }
+   ]
+  },
+  {
+   "id": "c_kitchen_saved",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_smith_daughter",
+     "mood": "stern",
+     "text": {"key": "d.e7l.kitchen_saved.1", "en": "He saw nothing till it burned. He is behind me, and whole.", "hi": "जलने तक उसे कुछ नहीं दिखा। वह मेरे पीछे है, सही-सलामत।"}
+    }
+   ]
+  },
+  {
+   "id": "c_gate_saved",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "stern",
+     "text": {"key": "d.e7l.gate_saved.1", "en": "Who puts a feather at a gate? I held him by the belt.", "hi": "द्वार पर पंख को कौन खड़ा करता है? मैंने कमर से पकड़ रखा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_at_kitchen",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_boy_kesha", "mood": "urgent", "text": {"key": "d.e7l.at_kitchen.1", "en": "(far away) Fire! Fire on the store room!", "hi": "(दूर से) आग! भंडार की छत पर आग!"}}]
+  },
+  {
+   "id": "c_fire_soma",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_boy_soma", "mood": "proud", "text": {"key": "d.e7l.fire_soma.1", "en": "I smelled it early. One jar is on it already!", "hi": "गंध पहले ही आ गई। एक घड़ा डाल चुका हूँ!"}}]
+  },
+  {
+   "id": "c_fire_not",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.fire_not.1", "en": "Nobody saw the smoke in time. Water, quick!", "hi": "धुआँ किसी ने समय पर नहीं देखा। पानी, जल्दी!"}}]
+  },
+  {
+   "id": "c_at_gate",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_boy_bhola", "mood": "stern", "text": {"key": "d.e7l.at_gate.1", "en": "Master! They are at the gate!", "hi": "गुरुजी! वे द्वार पर हैं!"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7l.at_gate.2", "en": "Behind me. Feet. Breath.", "hi": "मेरे पीछे। पैर। साँस।"}}
+   ]
+  },
+  {
+   "id": "c_call_in",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_school_robber_chief",
+     "mood": "amused",
+     "text": {"key": "d.e7l.call_in.1", "en": "Udaya! Good work, boy. Open the armoury and take your part.", "hi": "उदय! अच्छा काम किया। शस्त्रागार खोल और अपना हिस्सा ले।"}
+    },
+    {"speaker": "npc_x_udaya", "mood": "stern", "text": {"key": "d.e7l.call_in.2", "en": "I told you a number. I did not tell you his name.", "hi": "मैंने गिनती बताई थी। नाम नहीं बताया था।"}},
+    {"speaker": "npc_x_school_robber_chief", "mood": "neutral", "text": {"key": "d.e7l.call_in.3", "en": "What name?", "hi": "कौन सा नाम?"}},
+    {"speaker": "npc_x_udaya", "mood": "proud", "text": {"key": "d.e7l.call_in.4", "en": "My teacher.", "hi": "मेरे गुरु।"}}
+   ]
+  },
+  {
+   "id": "c_call_sent",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_school_robber_chief", "mood": "amused", "text": {"key": "d.e7l.call_sent.1", "en": "See, old man? Your pupil stands with me.", "hi": "देखा, बूढ़े? तुम्हारा शिष्य मेरे साथ है।"}},
+    {"speaker": "npc_x_udaya", "mood": "sad", "text": {"key": "d.e7l.call_sent.2", "en": "He sent me away. I had only you.", "hi": "उन्होंने मुझे निकाल दिया। बस तुम ही बचे थे।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.call_sent.3", "en": "That was my mistake. Not yours.", "hi": "वह मेरी भूल थी। तुम्हारी नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_hand",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_x_school_robber_chief", "mood": "afraid", "text": {"key": "d.e7l.hand.1", "en": "My men are gone. Finish it.", "hi": "मेरे आदमी भाग गए। काम पूरा करो।"}},
+    {"speaker": "npc_x_boy_kesha", "mood": "neutral", "text": {"key": "d.e7l.hand.2", "en": "Master? What is the lesson now?", "hi": "गुरुजी? अब पाठ क्या है?"}}
+   ],
+   "choices": [
+    {
+     "id": "spare",
+     "text": {"key": "d.e7l.hand.choice.spare", "en": "The lesson is: we stop here. Go.", "hi": "पाठ यह है: हम यहीं रुकते हैं। जाओ।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.chief", "value": "spared"}, {"do": "add_dharma", "amount": 4}]
+    },
+    {
+     "id": "work",
+     "text": {"key": "d.e7l.hand.choice.work", "en": "You broke my gate. You will mend it.", "hi": "तुमने मेरा द्वार तोड़ा। तुम ही बनाओगे।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.chief", "value": "mends"}, {"do": "add_dharma", "amount": 3}]
+    },
+    {
+     "id": "kill",
+     "text": {"key": "d.e7l.hand.choice.kill", "en": "Shut your eyes, Kesha.", "hi": "आँखें मूँद लो, केशा।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.chief", "value": "killed"}, {"do": "set_flag", "flag": "lesson.killed", "value": true}, {"do": "add_dharma", "amount": -5}]
+    }
+   ]
+  },
+  {
+   "id": "c_unhurt",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_armoury_master", "mood": "amused", "text": {"key": "d.e7l.unhurt.1", "en": "Four boys, eight legs, all there. I counted twice.", "hi": "चार लड़के, आठ पैर, सब पूरे। दो बार गिना।"}}]
+  },
+  {
+   "id": "c_hurt",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_armoury_master",
+     "mood": "sad",
+     "text": {"key": "d.e7l.hurt.1", "en": "A bandage or two. He stood in the wrong place, and he stood.", "hi": "एक-दो पट्टियाँ। गलत जगह खड़ा था, पर खड़ा रहा।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.hurt.2", "en": "I put him there.", "hi": "वहाँ मैंने खड़ा किया था।"}}
+   ]
+  },
+  {
+   "id": "c_n_kshema",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_kshema", "mood": "amused", "text": {"key": "d.e7l.n_kshema.1", "en": "Your boys fight like us. Badly, and to the end.", "hi": "तुम्हारे लड़के हमारी तरह लड़ते हैं। बुरा, पर अंत तक।"}}]
+  },
+  {
+   "id": "c_n_dead",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_boy_bhola", "mood": "neutral", "text": {"key": "d.e7l.n_dead.1", "en": "Nobody stood on that place, Master. We went round it.", "hi": "उस जगह कोई नहीं खड़ा हुआ, गुरुजी। हम घूमकर गए।"}}]
+  },
+  {
+   "id": "c_n_ayasi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_smith_daughter",
+     "mood": "amused",
+     "text": {"key": "d.e7l.n_ayasi.1", "en": "Two hinges, one roof, four robbers. You will hear my price.", "hi": "दो कब्ज़े, एक छत, चार लुटेरे। मेरा दाम सुन लेना।"}
+    }
+   ]
+  },
+  {
+   "id": "c_n_ajit",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_grown_deserter",
+     "mood": "amused",
+     "text": {"key": "d.e7l.n_ajit.1", "en": "The dogs stood with me. I think they knew I used to run too.", "hi": "कुत्ते मेरे साथ खड़े रहे। शायद जानते थे, मैं भी भागता था।"}
+    }
+   ]
+  },
+  {
+   "id": "c_n_nila",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_nila",
+     "mood": "amused",
+     "text": {
+      "key": "d.e7l.n_nila.1",
+      "en": "I bring children over the river. They want to see the man who held a gate all night.",
+      "hi": "नदी पार से बच्चे लाई हूँ। वे उस आदमी को देखना चाहते हैं जिसने रात भर द्वार थामा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_n_alone",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_armoury_master", "mood": "calm", "text": {"key": "d.e7l.n_alone.1", "en": "No friend came tonight. Only us.", "hi": "आज रात कोई मित्र नहीं आया। बस हम थे।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.n_alone.2", "en": "You were enough.", "hi": "तुम सब काफ़ी थे।"}}
+   ]
+  },
+  {
+   "id": "c_war",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_x_boy_kesha", "mood": "calm", "text": {"key": "d.e7l.war.1", "en": "Master. When I am big, will the king send me to a war?", "hi": "गुरुजी। बड़ा होऊँगा, तो राजा मुझे युद्ध में भेजेंगे?"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.war.2", "en": "Some of you. Yes.", "hi": "तुममें से कुछ को। हाँ।"}}
+   ],
+   "choices": [
+    {
+     "id": "eyes",
+     "text": {"key": "d.e7l.war.choice.eyes", "en": "Then keep your eyes open there. All your life.", "hi": "तो वहाँ आँखें खुली रखना। जीवन भर।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.word", "value": "eyes"}]
+    },
+    {
+     "id": "home",
+     "text": {"key": "d.e7l.war.choice.home", "en": "Then I teach you the hardest part: coming home.", "hi": "तो मैं सबसे कठिन बात सिखाता हूँ: घर लौटना।"},
+     "effects": [{"do": "set_flag", "flag": "lesson.word", "value": "home"}]
+    }
+   ]
+  },
+  {
+   "id": "c_string",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "calm", "text": {"key": "d.e7l.string.1", "en": "Shanku glued it in the night. Nobody has pulled it yet.", "hi": "शंकु ने रात में जोड़ दिया। अभी किसी ने खींचा नहीं।"}},
+    {
+     "speaker": "p_sainik",
+     "mood": "calm",
+     "text": {"key": "d.e7l.string.2", "en": "I hold. You put the string on. Your grandfather would want that.", "hi": "मैं थामता हूँ। डोरी तुम चढ़ाओ। तुम्हारे दादा यही चाहते।"}
+    }
+   ]
+  },
+  {
+   "id": "c_leave_killed",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_udaya",
+     "mood": "sad",
+     "text": {"key": "d.e7l.leave_killed.1", "en": "He was on his knees. My grandfather was once on his knees too.", "hi": "वह घुटनों पर था। मेरे दादा भी कभी घुटनों पर थे।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.leave_killed.2", "en": "Keep the bow, at least.", "hi": "धनुष तो रख लो।"}},
+    {"speaker": "npc_x_udaya", "mood": "calm", "text": {"key": "d.e7l.leave_killed.3", "en": "No. You need it more. To remember.", "hi": "नहीं। तुम्हें चाहिए। याद रखने के लिए।"}}
+   ]
+  },
+  {
+   "id": "c_leave_sent",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_udaya", "mood": "sad", "text": {"key": "d.e7l.leave_sent.1", "en": "I let them in. I cannot stand in your line.", "hi": "मैंने उन्हें राह दिखाई। आपकी कतार में नहीं खड़ा हो सकता।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7l.leave_sent.2", "en": "The fifth place stays free.", "hi": "पाँचवीं जगह खाली रहेगी।"}},
+    {"speaker": "npc_x_udaya", "mood": "calm", "text": {"key": "d.e7l.leave_sent.3", "en": "Take the bow. Perhaps I come for it.", "hi": "धनुष रखिए। शायद कभी लेने आऊँ।"}}
+   ]
+  },
+  {
+   "id": "c_children",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_armoury_master", "mood": "amused", "text": {"key": "d.e7l.children.1", "en": "Master. There is a queue. I hate queues.", "hi": "गुरुजी। बाहर कतार है। मुझे कतारें पसंद नहीं।"}}]
+  },
+  {
+   "id": "c_ten",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_ten_fingers", "mood": "afraid", "text": {"key": "d.e7l.ten.1", "en": "I am a Nishada. Do you teach Nishadas here?", "hi": "मैं निषाद हूँ। यहाँ निषादों को सिखाते हैं?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.ten.2", "en": "What do you bring me for it?", "hi": "बदले में क्या लाए हो?"}},
+    {"speaker": "npc_x_ten_fingers", "mood": "proud", "text": {"key": "d.e7l.ten.3", "en": "Ten fingers. I want to keep them all.", "hi": "दस उँगलियाँ। सब अपने पास रखूँगा।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7l.ten.4", "en": "Good. Come in.", "hi": "अच्छा है। भीतर आओ।"}}
+   ]
+  }
+ ]
+}
