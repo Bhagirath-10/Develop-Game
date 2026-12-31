@@ -1,0 +1,1166 @@
+{
+  "started": "2026-12-31T21:53:59.980Z",
+  "checks": [
+    {
+      "name": "les_a: by the thumb as far as the_oil",
+      "ok": true,
+      "detail": {
+        "s": 163,
+        "lost": 0
+      }
+    },
+    {
+      "name": "les_a: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/les_a_01_les_a_stop_him_0.png",
+      "note": "Stop the young man. Do not kill him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_02_les_a_stop_him_4s.png",
+      "note": "Stop the young man.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_03_fight_stop_him.png",
+      "note": "1 foes, the nearest 7.1 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_04_les_a_his_place_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_05_les_a_his_place_4s.png",
+      "note": "He has nowhere to go. Decide",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_06_les_a_choice.png",
+      "note": "Stand in the line. Fifth from the left. | Sit by the wall. Watch. Then decide. | Go home. I teach nobody who hates me.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_07_les_a_feet_titu_0.png",
+      "note": "Lesson one: feet. Teach little Titu to stand",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_08_les_a_feet_titu_4s.png",
+      "note": "Lesson one: feet. Teach little Titu to stand",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_09_les_a_feet_soma_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_10_les_a_feet_soma_4s.png",
+      "note": "Teach Soma to stand, the cook's son",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_11_les_a_feet_bhola_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_12_les_a_feet_bhola_4s.png",
+      "note": "Teach big Bhola to stand",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_13_les_a_feet_kesha_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_14_les_a_feet_kesha_4s.png",
+      "note": "Teach Kesha, who shuts his eyes",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_15_les_a_breathe_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [
+          "div.label.g-tag \"Soma\" [97,343 50x22]"
+        ],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_16_les_a_breathe_4s.png",
+      "note": "Lesson two: hold your breath with the boys · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [
+          "div.label.g-tag \"Soma\" [97,343 50x22]"
+        ],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_17_les_a_three_arrows_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_18_les_a_three_arrows_4s.png",
+      "note": "Lesson three: three arrows. Hit the straw (3)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_19_bow_sees.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0261,\"pitch\":0.0385,\"d\":19.2,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":123.13581969930428}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_20_bow_drawn.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":127.13581969930434}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_21_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_22_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_23_bow_sees.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":133.00248636597073}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_24_bow_drawn.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":135.26915303263726}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_25_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_26_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_27_bow_sees.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":139.20248636597037}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_28_bow_drawn.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":141.4691530326369}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_29_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_30_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_31_bow_sees.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":145.20248636597003}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_32_bow_drawn.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":147.26915303263658}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_33_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_34_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_35_bow_sees.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":151.06915303263636}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_36_bow_drawn.png",
+      "note": "{\"id\":\"straw_t2\",\"yaw\":0.0115,\"pitch\":-0.002,\"d\":16.9,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":153.1358196993029}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_37_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_38_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_39_les_a_oil_spear_0.png",
+      "note": "Oil the spears with old Shanku",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_a_40_les_a_oil_spear_4s.png",
+      "note": "Oil the spears with old Shanku",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "les_a_01_les_a_stop_him_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_a_02_les_a_stop_him_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_a_03_fight_stop_him.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_a_04_les_a_his_place_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_a_05_les_a_his_place_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_a_06_les_a_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_a_07_les_a_feet_titu_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_a_08_les_a_feet_titu_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_a_09_les_a_feet_soma_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_10_les_a_feet_soma_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_a_11_les_a_feet_bhola_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "les_a_12_les_a_feet_bhola_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_a_13_les_a_feet_kesha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "les_a_14_les_a_feet_kesha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_a_15_les_a_breathe_0.png",
+      "cut": [],
+      "off": [
+        "div.label.g-tag \"Soma\" [97,343 50x22]"
+      ],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "les_a_16_les_a_breathe_4s.png",
+      "cut": [],
+      "off": [
+        "div.label.g-tag \"Soma\" [97,343 50x22]"
+      ],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "les_a_17_les_a_three_arrows_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "les_a_18_les_a_three_arrows_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_19_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_20_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_21_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_22_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_23_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_24_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_25_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_26_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_27_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_28_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_29_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_30_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_31_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_32_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_33_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_a_34_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_35_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_36_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "les_a_37_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_a_38_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "les_a_39_les_a_oil_spear_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "les_a_40_les_a_oil_spear_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "les_a": {
+      "goals": [
+        {
+          "id": "stop_him",
+          "stage": "the_blow",
+          "first": {
+            "says": "Stop the young man. Do not kill him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the young man.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 98,
+          "fight": {
+            "taps": 17,
+            "blocks": 8,
+            "foes": 1
+          },
+          "did": "strike",
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "He is open. Strike now!",
+            "Counter!",
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 30
+        },
+        {
+          "id": "his_place",
+          "stage": "the_bow",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He has nowhere to go. Decide",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 23
+        },
+        {
+          "id": "feet_titu",
+          "stage": "the_stance",
+          "first": {
+            "says": "Lesson one: feet. Teach little Titu to stand",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lesson one: feet. Teach little Titu to stand",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "s": 12
+        },
+        {
+          "id": "feet_soma",
+          "stage": "the_stance",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Titu",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Teach Soma to stand, the cook's son",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        },
+        {
+          "id": "feet_bhola",
+          "stage": "the_stance",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Soma",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Teach big Bhola to stand",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        },
+        {
+          "id": "feet_kesha",
+          "stage": "the_stance",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Bhola",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Teach Kesha, who shuts his eyes",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        },
+        {
+          "id": "breathe",
+          "stage": "the_breath",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lesson two: hold your breath with the boys · 5 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk",
+            "Gesture"
+          ],
+          "wall": 8,
+          "lastD": 0.2904667040311759,
+          "s": 12
+        },
+        {
+          "id": "three_arrows",
+          "stage": "the_arrows",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lesson three: three arrows. Hit the straw (3)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 38
+        },
+        {
+          "id": "oil_spear",
+          "stage": "the_oil",
+          "first": {
+            "says": "Oil the spears with old Shanku",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Oil the spears with old Shanku",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Stand in the line. Fifth from the left."
+      ],
+      "games": [],
+      "seen": {
+        "the_blow/stop_him": {
+          "shown": 31.1
+        },
+        "the_bow/his_place": {
+          "shown": 23.2
+        },
+        "the_stance/feet_titu": {
+          "shown": 19.4,
+          "done": 76.4
+        },
+        "the_stance/feet_soma": {
+          "shown": 4.7,
+          "done": 83.4
+        },
+        "the_stance/feet_bhola": {
+          "shown": 5.3,
+          "done": 91.1
+        },
+        "the_stance/feet_kesha": {
+          "shown": 5
+        },
+        "the_breath/breathe": {
+          "shown": 12.3
+        },
+        "the_arrows/three_arrows": {
+          "shown": 37.9
+        },
+        "the_oil/oil_spear": {
+          "shown": 12.5
+        }
+      },
+      "s": 163
+    }
+  },
+  "passed": true,
+  "seconds": 2183
+}

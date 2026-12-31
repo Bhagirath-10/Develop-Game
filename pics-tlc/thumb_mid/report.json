@@ -1,0 +1,825 @@
+{
+  "started": "2026-12-31T21:54:12.481Z",
+  "checks": [
+    {
+      "name": "les_c: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 272,
+        "lost": 0,
+        "stuck": {
+          "stage": null,
+          "goal": null,
+          "says": "",
+          "why": "no mission"
+        }
+      }
+    },
+    {
+      "name": "les_c: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/les_c_01_les_c_gate_men_0.png",
+      "note": "The gate breaks! Hold the opening (7) · 4 left, 3 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_02_les_c_gate_men_4s.png",
+      "note": "Hold the opening · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_03_fight_gate_men.png",
+      "note": "4 foes, the nearest 3.5 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_04_les_c_gate_two_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_05_les_c_gate_two_4s.png",
+      "note": "He is down! Get the men away from him (2) · 1 left, 1 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_06_fight_gate_two.png",
+      "note": "1 foes, the nearest 9.7 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_07_les_c_to_gate_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_08_les_c_to_gate_4s.png",
+      "note": "Step into the gate. Face their chief",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_09_les_c_duel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Chief of the road robbers\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_10_les_c_duel_4s.png",
+      "note": "Beat the chief, man against man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Chief of the road robbers\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_11_fight_duel.png",
+      "note": "1 foes, the nearest 1.7 m, hp 85",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Chief of the road robbers\" x i.fw.heavy \"!!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_12_les_c_choice.png",
+      "note": "The lesson is: we stop here. Go. | You broke my gate. You will mend it. | Shut your eyes, Kesha.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_13_les_c_the_answer_0.png",
+      "note": "Kesha asks you something. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_14_les_c_the_answer_4s.png",
+      "note": "Kesha asks you something. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_15_les_c_choice.png",
+      "note": "Then keep your eyes open there. All your life. | Then I teach you the hardest part: coming home.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_16_les_c_hold_bow_0.png",
+      "note": "Hold the mended bow still. Udaya strings it himself · 9 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_17_les_c_hold_bow_4s.png",
+      "note": "Hold the mended bow still. Udaya strings it himself · 9 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_18_les_c_to_children_0.png",
+      "note": "There are children before the gate. Go to them · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_19_les_c_to_children_4s.png",
+      "note": "There are children before the gate. Go to them · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_20_les_c_ask_child_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_21_les_c_ask_child_4s.png",
+      "note": "Ask the first child what he wants",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_c_22_les_c_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "les_c_01_les_c_gate_men_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "les_c_02_les_c_gate_men_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_c_03_fight_gate_men.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_c_04_les_c_gate_two_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "les_c_05_les_c_gate_two_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_c_06_fight_gate_two.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_c_07_les_c_to_gate_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_c_08_les_c_to_gate_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_c_09_les_c_duel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Chief of the road robbers\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "les_c_10_les_c_duel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Chief of the road robbers\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_c_11_fight_duel.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Chief of the road robbers\" x i.fw.heavy \"!!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_c_12_les_c_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "les_c_13_les_c_the_answer_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "les_c_14_les_c_the_answer_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_c_15_les_c_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "les_c_16_les_c_hold_bow_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_c_17_les_c_hold_bow_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_c_18_les_c_to_children_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_c_19_les_c_to_children_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_c_20_les_c_ask_child_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "les_c_21_les_c_ask_child_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_c_22_les_c_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    }
+  ],
+  "plays": {
+    "les_c": {
+      "goals": [
+        {
+          "id": "gate_men",
+          "stage": "the_gate",
+          "first": {
+            "says": "The gate breaks! Hold the opening (7) · 4 left, 3 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the opening · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 4.357133422778542,
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "3 more! From behind you!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Smooth play is on. You can change it in Settings.",
+            "He is open. Strike now!",
+            "Their leader fell. They lose heart.",
+            "He slipped away"
+          ],
+          "hp": 86,
+          "fight": {
+            "taps": 16,
+            "blocks": 5,
+            "foes": 4,
+            "rolls": 5
+          },
+          "did": "strike",
+          "s": 45
+        },
+        {
+          "id": "gate_two",
+          "stage": "gate_trouble",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He is down! Get the men away from him (2) · 1 left, 1 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Put away",
+            "Parry!",
+            "One more! From behind you!",
+            "Counter!",
+            "Checkpoint"
+          ],
+          "hp": 91,
+          "fight": {
+            "taps": 12,
+            "blocks": 4,
+            "foes": 1,
+            "rolls": 2
+          },
+          "did": "strike",
+          "wall": 1,
+          "lastD": 4.520285620833764,
+          "s": 43
+        },
+        {
+          "id": "to_gate",
+          "stage": "the_call",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Step into the gate. Face their chief",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 0,
+          "lastD": 3.189999986298884,
+          "s": 5
+        },
+        {
+          "id": "duel",
+          "stage": "the_chief",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Beat the chief, man against man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 21,
+          "fight": {
+            "taps": 37,
+            "blocks": 13,
+            "foes": 1,
+            "rolls": 10
+          },
+          "did": "strike",
+          "said": [
+            "He turned your blow",
+            "Out of breath",
+            "Parry!",
+            "Counter!",
+            "He slipped away"
+          ],
+          "s": 57
+        },
+        {
+          "id": "the_answer",
+          "stage": "the_names",
+          "first": {
+            "says": "Kesha asks you something. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Kesha asks you something. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 24
+        },
+        {
+          "id": "hold_bow",
+          "stage": "the_string",
+          "first": {
+            "says": "Hold the mended bow still. Udaya strings it himself · 9 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the mended bow still. Udaya strings it himself · 9 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 8.593203547810665,
+          "s": 8
+        },
+        {
+          "id": "to_children",
+          "stage": "the_opening",
+          "first": {
+            "says": "There are children before the gate. Go to them · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "There are children before the gate. Go to them · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 0,
+          "lastD": 7.55059234781059,
+          "s": 8
+        },
+        {
+          "id": "ask_child",
+          "stage": "the_opening",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Ask the first child what he wants",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Talk: Nishada child"
+          ],
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The lesson is: we stop here. Go.",
+        "Then keep your eyes open there. All your life."
+      ],
+      "games": [],
+      "seen": {
+        "the_gate/gate_men": {
+          "shown": 44.7
+        },
+        "gate_trouble/gate_two": {
+          "shown": 42.7
+        },
+        "the_call/to_gate": {
+          "shown": 5.4
+        },
+        "the_chief/duel": {
+          "shown": 56.9
+        },
+        "his_hand/his_fate": {
+          "shown": 0
+        },
+        "the_names/the_answer": {
+          "shown": 29.7
+        },
+        "the_string/hold_bow": {
+          "shown": 14.8
+        },
+        "the_opening/to_children": {
+          "shown": 13.4,
+          "done": 224.9
+        },
+        "the_opening/ask_child": {
+          "shown": 6.7
+        }
+      },
+      "stuck": {
+        "stage": null,
+        "goal": null,
+        "says": "",
+        "why": "no mission"
+      },
+      "s": 272
+    }
+  },
+  "passed": false,
+  "seconds": 3970
+}

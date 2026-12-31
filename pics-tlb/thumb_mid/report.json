@@ -1,0 +1,399 @@
+{
+  "started": "2026-12-31T21:51:12.895Z",
+  "checks": [
+    {
+      "name": "les_b: by the thumb as far as the_gate",
+      "ok": false,
+      "detail": {
+        "s": 241,
+        "lost": 0,
+        "stuck": {
+          "stage": "the_kitchen",
+          "goal": "kitchen_men",
+          "says": "Run to the kitchen. Drive them off (5) · 3 left, 2 more coming",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "les_b: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/les_b_01_les_b_kennel_men_0.png",
+      "note": "Drive them from the kennels. Kill nobody (5) · 3 left, 2 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_02_les_b_kennel_men_4s.png",
+      "note": "Drive them from the kennels · 3 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Tall road robber 1\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_03_fight_kennel_men.png",
+      "note": "3 foes, the nearest 3.7 m, hp 94",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_04_les_b_kennel_two_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_05_les_b_kennel_two_4s.png",
+      "note": "He is down! Get the men away from him (2) · 1 left, 1 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_06_fight_kennel_two.png",
+      "note": "1 foes, the nearest 4.6 m, hp 82",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_07_les_b_kitchen_men_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_08_les_b_kitchen_men_4s.png",
+      "note": "Run to the kitchen. Drive them off (5) · 3 left, 2 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_09_fight_kitchen_men.png",
+      "note": "3 foes, the nearest 21.2 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/les_b_10_les_b_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "les_b_01_les_b_kennel_men_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_b_02_les_b_kennel_men_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Tall road robber 1\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "les_b_03_fight_kennel_men.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "les_b_04_les_b_kennel_two_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "les_b_05_les_b_kennel_two_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_b_06_fight_kennel_two.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_b_07_les_b_kitchen_men_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_b_08_les_b_kitchen_men_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "les_b_09_fight_kitchen_men.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "les_b_10_les_b_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "les_b": {
+      "goals": [
+        {
+          "id": "kennel_men",
+          "stage": "the_kennels",
+          "first": {
+            "says": "Drive them from the kennels. Kill nobody (5) · 3 left, 2 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive them from the kennels · 3 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 3,
+          "lastD": 4.5333162457098535,
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "He is open. Strike now!",
+            "Smooth play is on. You can change it in Settings.",
+            "He slipped away",
+            "2 more! From your left!",
+            "You are down. Get up."
+          ],
+          "hp": 1,
+          "fight": {
+            "taps": 38,
+            "blocks": 40,
+            "foes": 3,
+            "rolls": 20
+          },
+          "did": "block",
+          "s": 170
+        },
+        {
+          "id": "kennel_two",
+          "stage": "kennel_trouble",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He is down! Get the men away from him (2) · 1 left, 1 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Copper sword",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Copper sword",
+            "One more! From your right!",
+            "Put away",
+            "Parry!",
+            "Checkpoint"
+          ],
+          "hp": 82,
+          "fight": {
+            "taps": 10,
+            "blocks": 1,
+            "foes": 1
+          },
+          "did": "strike",
+          "wall": 0,
+          "lastD": 4.267729459496998,
+          "s": 39
+        },
+        {
+          "id": "kitchen_men",
+          "stage": "the_kitchen",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Run to the kitchen. Drive them off (5) · 3 left, 2 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.6796875,
+            "y": 9.3328125
+          },
+          "wall": 0,
+          "lastD": 7.702252693208412,
+          "hp": 100,
+          "fight": {
+            "taps": 0,
+            "blocks": 0,
+            "foes": 3
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Copper sword"
+          ],
+          "s": 27
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_kennels/kennel_men": {
+          "shown": 169.5
+        },
+        "kennel_trouble/kennel_two": {
+          "shown": 38.9
+        },
+        "the_kitchen/kitchen_men": {
+          "shown": 27
+        }
+      },
+      "stuck": {
+        "stage": "the_kitchen",
+        "goal": "kitchen_men",
+        "says": "Run to the kitchen. Drive them off (5) · 3 left, 2 more coming",
+        "why": "time"
+      },
+      "s": 241
+    }
+  },
+  "passed": false,
+  "seconds": 3107
+}
