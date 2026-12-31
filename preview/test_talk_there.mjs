@@ -19,6 +19,7 @@ const FINE = {
 // he is on his way when his turn comes, and the player waits for him: more than MOST seconds is too long.  In the page these are there at
 // once, set down out of sight (ways.js rejoin); looked at in a played run (seconds of the stage in the log)
 const THERE = {
+  'ch16_shalya_takes_the_reins/harness/c_shalya/npc_shalya': '35 s of way for 40 s of yoking and of words with Karna',
   'side_re_funeral_wood/woodseller/c_seller/npc_x_woodseller': '5 s for 5 s of words', 'ch17_the_owl_and_the_crows/the_runner/c_runner/npc_kritavarma': '17 s for 13 s of words',
   'side_re_runaway_bull/lead_home/c_owner/npc_a_milk_seller': 'made anew on fix/stage-directions', 'side_re_runaway_bull/lead_home/c_owner/npc_a_child': 'made anew on fix/stage-directions',
 };
