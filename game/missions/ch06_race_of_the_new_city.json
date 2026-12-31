@@ -268,8 +268,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.look_moat",
-            "en": "Look well at the moat where it meets the river.",
-            "hi": "जहाँ खाई नदी से मिलती है, उसे ध्यान से देखो।"
+            "en": "Go and look where the ditch meets the river.",
+            "hi": "जाकर देखो, खाई नदी से कहाँ मिलती है।"
           },
           "target": "obj_moat_mouth",
           "count": 1,

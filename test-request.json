@@ -1,0 +1,33 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "fr1",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  },
+  {
+   "name": "fr2",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "places,parts"
+   }
+  },
+  {
+   "name": "m4",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "4",
+    "ONLY": "row,budget,ride,trim"
+   }
+  },
+  {
+   "name": "m2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2",
+    "ONLY": "left,row,budget,ride"
+   }
+  }
+ ]
+}

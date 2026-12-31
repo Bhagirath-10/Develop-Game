@@ -224,8 +224,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.walk",
-            "en": "Guide her feet; she sees the field, not the ground. Walk beside Gandhari onto the field.",
-            "hi": "उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं। गांधारी के साथ मैदान पर चलो।"
+            "en": "Walk beside Gandhari onto the field.",
+            "hi": "गांधारी के साथ मैदान में चलो।"
           },
           "target": "npc_gandhari",
           "location": "loc_field_middle",
@@ -242,8 +242,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.beasts",
-            "en": "Drive the jackals and vultures off the dead around the women.",
-            "hi": "स्त्रियों के चारों ओर मृतकों से सियारों और गिद्धों को भगाओ।"
+            "en": "Drive the jackals away from the dead.",
+            "hi": "सियारों को मृतकों से दूर भगाओ।"
           },
           "location": "loc_field_middle",
           "radius_m": 30,
@@ -278,8 +278,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.cover",
-            "en": "Cover the faces of the dead where the women will pass (5).",
-            "hi": "जहाँ से स्त्रियाँ गुज़रेंगी वहाँ मृतकों के चेहरे ढको (5)।"
+            "en": "Cover the faces of the dead (5).",
+            "hi": "मृतकों के चेहरे ढको (5)।"
           },
           "target": "obj_field_dead",
           "count": 5,
@@ -444,8 +444,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_the_women_on_the_field.o.find",
-            "en": "A woman is taking the gold bracelets from the dead.",
-            "hi": "एक स्त्री मृतकों से सोने के कंगन उतार रही है।"
+            "en": "Go to the woman who robs the dead.",
+            "hi": "मृतकों के गहने लेती स्त्री के पास जाओ।"
           },
           "location": "loc_field_south_flank",
           "radius_m": 10,

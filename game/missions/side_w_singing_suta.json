@@ -163,8 +163,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_singing_suta.o.seller",
-            "en": "Find the garland seller who stood at the arena gate that day.",
-            "hi": "उस दिन रंगभूमि के द्वार पर खड़ी माला बेचने वाली को खोजो।"
+            "en": "Hear the garland seller at the arena gate.",
+            "hi": "रंगभूमि के द्वार पर माला वाली को सुनो।"
           },
           "target": "npc_a_garland_seller",
           "location": "loc_arena_gate",
@@ -262,8 +262,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_w_singing_suta.o.to_sura_house",
-            "en": "Get Ruru's lute from the sura house.",
-            "hi": "सुरा-घर से रुरु की वीणा छुड़ाओ।"
+            "en": "Get Ruru's lute from the drinking house.",
+            "hi": "मदिरालय से रुरु की वीणा लाओ।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 5
@@ -324,8 +324,8 @@
           "radius_m": 4,
           "hud": {
             "key": "m.side_w_singing_suta.o.catch_snatcher",
-            "en": "A boy snatched the lute at the door! After him!",
-            "hi": "द्वार पर एक लड़का वीणा छीन ले गया! पीछा करो!"
+            "en": "A boy took the lute! Run after him!",
+            "hi": "एक लड़का वीणा ले भागा! उसके पीछे दौड़ो!"
           },
           "params": {
             "head_start_m": 40,
@@ -421,8 +421,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_w_singing_suta.o.drive",
-            "en": "Drive Ruru to the fair at the great banyan before the evening crowd leaves.",
-            "hi": "शाम की भीड़ जाने से पहले रुरु को बड़े बरगद के मेले तक रथ से ले चलो।"
+            "en": "Drive Ruru to the fair at the banyan.",
+            "hi": "रुरु को बरगद के मेले तक ले जाओ।"
           },
           "location": "loc_great_banyan_kuru",
           "radius_m": 25,
