@@ -342,8 +342,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch15_the_horse_lines_at_night.o.bind",
-            "en": "Salve and bind the cuts.",
-            "hi": "घावों पर लेप लगाकर पट्टी बाँधो।"
+            "en": "Stand still and treat his wounds.",
+            "hi": "स्थिर रहो और उसके घावों पर लेप करो।"
           },
           "location": "loc_karna_tent",
           "radius_m": 5,

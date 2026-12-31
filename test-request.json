@@ -1,0 +1,37 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "lane1",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "brawl",
+    "SOLID_LANE": "1"
+   }
+  },
+  {
+   "name": "lane2",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "brawl",
+    "SOLID_LANE": "1"
+   }
+  },
+  {
+   "name": "follow",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "follow,labels,grooms,detector"
+   }
+  },
+  {
+   "name": "karna",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch03_karnas_charge,ch02_crowd_guard",
+    "SOLID_TRACE": "all"
+   }
+  }
+ ]
+}

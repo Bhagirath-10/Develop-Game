@@ -177,8 +177,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.lead",
-            "en": "Gandhari holds the king's shoulder; Kunti holds Gandhari's. Lead the blind king and queen out through the city.",
-            "hi": "गांधारी राजा का कंधा पकड़ती हैं; कुंती गांधारी का। अंधे राजा और रानी को नगर से बाहर ले चलो।"
+            "en": "Lead the old king and queens out.",
+            "hi": "बूढ़े राजा और रानियों को बाहर ले जाओ।"
           },
           "target": "npc_dhritarashtra",
           "location": "loc_hastinapura_west_gate",
@@ -365,8 +365,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.follow",
-            "en": "Vidura, thin as a stick, walks into the trees. Follow him. Do not call out.",
-            "hi": "लकड़ी जैसे दुबले विदुर वृक्षों में चले जाते हैं। उनके पीछे चलो। पुकारो मत।"
+            "en": "Follow Vidura into the trees. Do not call him.",
+            "hi": "विदुर के पीछे पेड़ों में जाओ। पुकारो मत।"
           },
           "target": "npc_vidura",
           "location": "loc_vidura_tree",
@@ -484,8 +484,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.smoke",
-            "en": "Two years later. Smoke in the forest. Run back to the hermitage.",
-            "hi": "दो वर्ष बाद। वन में धुआँ। आश्रम की ओर दौड़ो।"
+            "en": "Run back to the huts! The forest burns.",
+            "hi": "कुटियों पर दौड़कर लौटो! वन जल रहा है।"
           },
           "location": "loc_elders_hermitage",
           "radius_m": 10,
@@ -512,8 +512,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.message",
-            "en": "Remember Kunti's words for her sons, exactly.",
-            "hi": "कुंती के पुत्रों के लिए उनके शब्द ठीक-ठीक याद रखो।"
+            "en": "Remember Kunti's words, exactly.",
+            "hi": "कुंती के शब्द ठीक-ठीक याद रखो।"
           },
           "minigame": "recite_message",
           "params": {
@@ -606,8 +606,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_forest_fire.o.cow",
-            "en": "The hermitage cow is tied. Cut her loose and drive her ahead.",
-            "hi": "आश्रम की गाय बँधी है। उसे खोलो और आगे हाँको।"
+            "en": "Free the cow and lead her away.",
+            "hi": "गाय को खोलो और दूर ले जाओ।"
           },
           "target": "npc_cow",
           "location": "loc_gangadvara_ghat",

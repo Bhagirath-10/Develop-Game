@@ -43,7 +43,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
 const FIX = process.env.SOLID !== '0';                  // 0: the separation off, as the game was (the "before" numbers)
-const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'beasts', 'brawl', 'mount', 'hero', 'place', 'labels', 'missions', 'cost'];
+const ALL = ['rules', 'detector', 'grooms', 'town', 'follow', 'beasts', 'brawl', 'mount', 'hero', 'place', 'broom', 'labels', 'missions', 'cost'];
 knownParts('SOLID_PARTS', ALL);
 const PARTS = (process.env.SOLID_PARTS || ALL.join(',')).split(',');
 // a sample of every chapter (short ones with people, fights, escorts, cutscenes)
@@ -111,7 +111,7 @@ async function openPage(name, opts = DESK, query = '?q=low', fix = FIX) {
   return { ctx, page, E, frames, shot, roam, run, probe };
 }
 const brief = (r) => ({ total: r.total, seconds: r.seconds, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, `${v.count} (${v.seconds} s, worst ${v.worstCm} cm)`])), exempt: r.exempt });
-const keep = (name, r) => { report.parts[name] = { total: r.total, seconds: r.seconds, samples: r.samples, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: r.events.slice(0, 12) }; };
+const keep = (name, r) => { for (const e of (r.events || []).filter((e) => !/ground/.test(e.type) && !brush(e)).slice(0, 8)) console.log(`  ${name}: ${e.type} ${(e.names || [e.a, e.b]).join(' / ')} (${e.a}) ${e.cm} cm ${e.s} s from ${e.from} at ${JSON.stringify(e.where)}`); report.parts[name] = { total: r.total, seconds: r.seconds, samples: r.samples, by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, { count: v.count, seconds: v.seconds, worstCm: v.worstCm, worst: v.worst }])), exempt: r.exempt, events: r.events.slice(0, 12) }; };
 // the bodies' faults (the ground and camera kinds are listed apart)
 // in a mission run a step is a tenth of a second: what is there for one step only is no more than a picture or two, and what is
 // under a second and under 10 cm nobody sees; both are written down as seen by the measuring only (docs/design/21 A1)
@@ -164,7 +164,9 @@ async function partDetector() {
     if (wall) {
       S.hero(wall.point.clone().addScaledVector(wall.normal, 4));
       S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, 0.24 - 0.12)); out.inWall12 = S.cm(S.faults(id), 'person/wall');
-      S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, -0.35)); out.insideWall = S.cm(S.faults(id), 'person/wall');
+      // (in the middle of it: 35 cm behind its face he had come out of a thin one on the other side)
+      const into = wall.point.clone().addScaledVector(wall.normal, -0.02); into.y += 1.15; const far = pr.cast(pr.colliders(into), into, wall.normal.clone().negate(), 3); out.wallThick = far ? +(far.t + 0.02).toFixed(2) : null;
+      S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, -Math.min(0.35, (out.wallThick || 0.7) / 2))); out.insideWall = S.cm(S.faults(id), 'person/wall');
       S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, 0.24 + 0.12)); out.offWall = S.faults(id).filter((f) => f.type === 'person/wall').length;
       // fallen, feet 0.5 m before the wall, head into it: the head lies to (-cos yaw, 0, sin yaw)
       S.putWalker(w, wall.point.clone().addScaledVector(wall.normal, 0.5)); w.down = true; w.obj.rotation.z = Math.PI / 2; w.obj.rotation.y = Math.atan2(-wall.normal.z, wall.normal.x); w.obj.updateMatrixWorld(true);
@@ -204,7 +206,7 @@ async function partDetector() {
   check('detector: the hero standing on a fallen man: 15 cm or more; 1.5 m beside him: nothing', r.heroOnFallen >= 15 && r.heroByFallen === 0, [r.heroOnFallen, r.heroByFallen], true);
   check('detector: a real wall was found', r.wall, null, true);
   check('detector: a man 12 cm in a wall: 12 cm; 12 cm off it: nothing', near(r.inWall12, 12, 2.5) && r.offWall === 0, [r.inWall12, r.offWall], true);
-  check('detector: a man inside a wall: his radius and more', r.insideWall >= 24, r.insideWall, true);
+  check('detector: a man inside a wall: his radius and more', r.insideWall >= 24, [r.insideWall, r.wallThick], true);
   check('detector: a fallen man with his head through a wall: 40 cm or more; lying away from it: nothing', r.fallenInWall >= 40 && r.fallenFromWall === 0, [r.fallenInWall, r.fallenFromWall], true);
   check('detector: the camera in a wall is found, before the wall not', r.camInWall >= 1 && r.camFree === 0, [r.camInWall, r.camFree], true);
   check('detector: the camera in a head is found, 60 cm beside it not', r.camInHead >= 1 && r.camByHead === 0, [r.camInHead, r.camByHead], true);
@@ -263,7 +265,8 @@ async function partGrooms() {
   // both before the lens: he looks from the wall into the open, the other groom is set beside this one
   await E(() => { const S = window.S, g = S.g, n = S.wall.normal, side = S.V(-n.z, 0, n.x); S.g1.task = null; for (const [m, k] of [[S.g1, -1.2], [S.g3, 1.2]]) { const q = S.c.state.pos.clone().addScaledVector(n, 5).addScaledVector(side, k); g.placeNpc(m, g.onGround(q.sub(g.root.position))); } S.c.state.camYaw = S.c.state.yaw = Math.atan2(n.x, n.z); S.c.state.camPitch = 0; });
   await frames(12); await shot('grooms_two', 'two standing men of one name');
-  const two = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
+  // (of these two: another man of the town, "Rider", who comes by has his own name and needs no number)
+  const two = await E(() => { const S = window.S; return [S.g1, S.g3].map((n) => S.g.tags.get(n.id)).filter((e) => e && e.style.display !== 'none').map((e) => e.textContent); });
   check('grooms: two standing men of one name are told apart (a number on each tag that is shown)', two.length >= 1 && new Set(two).size === two.length && two.every((t) => /\d$/.test(t)), two);
   await P.ctx.close();
 }
@@ -531,6 +534,27 @@ async function partPlace() {
 }
 
 // ---------------------------------------------------------------- labels: no name on another, none over a fallen man
+// the woman who sweeps before her door: he walks up to her and stays there, before her and at her side.  Her broom keeps out of his legs
+async function partBroom() {
+  const P = await openPage('broom', DESK, '?q=low'); const { E, roam, frames, shot, run } = P;
+  step('broom'); await roam(); await frames(10);
+  const ok = await page_wait(P, () => window.S.c.npcs().some((n) => !n.away && n.work && n.work.act === 'sweep' && n.work.props.R));
+  check('broom: a woman sweeps before her door', ok, null, true); if (!ok) { await P.ctx.close(); return; }
+  await E(() => { const S = window.S, n = S.k = S.c.npcs().find((n) => !n.away && n.work && n.work.act === 'sweep' && n.work.props.R); n.tl.timer = 1e9; S.at = () => n.obj.getWorldPosition(S.V());
+    S.broom = () => { const m = n.work.props.R, a = m.geometry.attributes.position, p = S.V(), h = S.c.state.pos; let d = 9, low = 9; m.updateWorldMatrix(true, false); for (let i = 0; i < a.count; i++) { p.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); if (p.y < h.y + 1.7) d = Math.min(d, Math.hypot(p.x - h.x, p.z - h.z)); low = Math.min(low, p.y); } return [d, low - S.at().y]; }; });
+  const out = {};
+  for (const [who, f, r] of [['before her', 0.75, 0], ['to her right', 0.7, -0.45], ['to her left', 0.7, 0.45], ['a step before her', 1.1, 0.1]]) {
+    await E(([f, r]) => { const S = window.S, p = S.at(), y = S.k.obj.rotation.y, s = Math.sin(y), c = Math.cos(y); S.hero(p.clone().add(S.V(s * (f + 2.2), 0, c * (f + 2.2)))); S.to = p.clone().add(S.V(s * f + c * r, 0, c * f - s * r)); }, [f, r]); await run(1);
+    await E(() => { const S = window.S; S.hero(S.to, Math.atan2(S.at().x - S.to.x, S.at().z - S.to.z)); }); await run(0.6); let deep = 0, secs = 0, low = 9;
+    await run(3, async () => { const [d, l] = await E(() => window.S.broom()); deep = Math.max(deep, 0.17 - d); if (d < 0.17) secs++; low = Math.min(low, l); }); out[who] = { cm: Math.round(deep * 100), times: secs, low: Math.round(low * 100) };
+    if (f === 0.75) { await E(() => { const S = window.S; S.c.state.camYaw = Math.atan2(S.at().x - S.c.state.pos.x, S.at().z - S.c.state.pos.z) + 1.4; }); await shot('broom', 'the hero stands before the woman who sweeps'); }
+  }
+  report.parts.broom = out; console.log('  broom', JSON.stringify(out));
+  check('broom: while he stands in its reach it is not in his legs, and it is not in the ground', Object.values(out).every((o) => o.cm <= 2 && o.low > -8), out);
+  // he goes away: she sweeps on
+  await E(() => { const S = window.S, y = S.k.obj.rotation.y; S.hero(S.at().add(S.V(Math.sin(y) * 5, 0, Math.cos(y) * 5))); }); const y0 = []; await run(3); await run(2, async () => y0.push(await E(() => window.S.k.work.props.R.getWorldQuaternion(new window.S.g.camera.quaternion.constructor()).toArray())));
+  check('broom: when he has gone she sweeps on', y0.length > 3 && y0.some((q) => Math.abs(q[0] - y0[0][0]) + Math.abs(q[1] - y0[0][1]) > 0.02), y0.length); await P.ctx.close();
+}
 async function partLabels() {
   const P = await openPage('labels');
   const { E, roam, frames, shot } = P;
@@ -540,8 +564,10 @@ async function partLabels() {
     S.three = [0, 1, 2].map((i) => S.spawn(['npc_o_bahu', 'npc_o_shona', 'npc_s_ashvapala'][i], 'world', hp.clone().addScaledVector(f, 9 + i * 0.7).addScaledVector(side, (i - 1) * 0.25), null)); });
   await page_wait(P, () => window.S.three.every((n) => n.loaded)); await frames(8);
   const read = () => E(() => [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && e.offsetWidth).map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
-  let tags = await read(); for (let i = 0; i < 40 && tags.length < 2; i++) { await frames(4); tags = await read(); }          // (on a busy machine the names were read before they were drawn)
+  // (the picture first: a name is set by the camera as it was last drawn, and here nothing is drawn unless asked: read before the picture, all names stood
+  // where the camera of the loading page had looked, off the screen, and the list was empty)
   await shot('labels', 'three people close together: their names');
+  let tags = await read(); for (let i = 0; i < 40 && tags.length < 2; i++) { await E(() => window.__preview.draw(2)); await frames(4); tags = await read(); }
   let over = 0; for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) { const a = tags[i], b = tags[j]; if (a.l < b.r - 2 && b.l < a.r - 2 && a.t < b.b - 2 && b.t < a.b - 2) over++; }
   report.parts.labels = { tags, over };
   check('labels: no name lies on another', over === 0 && tags.length >= 2, tags.map((t) => [t.text, Math.round(t.l), Math.round(t.t)]));
@@ -552,13 +578,14 @@ async function partLabels() {
 }
 
 // ---------------------------------------------------------------- missions: a sample of every chapter, by the autopilot
+// (SOLID_TRACE=all: before every overlap of any two bodies, and everybody within 30 m of the hero)
 // SOLID_TRACE=1: before every overlap with a car or a horse deeper than 8 cm the last steps are printed: where the hero's car and everybody within 7 m of it stood before and
 // after solid.js put them apart, who moved them, whether they could be moved, and in a race where the rivals were
-function traced() {
+function traced(all) {
   const W = window.__preview, G = W.game._game, S = G.solid, pr = W.solidProbe(), m = W.hero._h.mount, ring = [], out = window.__trace = [], O = () => G.root.position, r = (v) => Math.round(v * 100) / 100; let hot = 0;
-  const say = (x) => { if (hot > 0) out.push(x); else { ring.push(x); if (ring.length > 26) ring.shift(); } }, car = () => m.chariot, at = (p) => [r(p.x + O().x), r(p.z + O().z)], close = (p, d) => !!car() && Math.hypot(p.x + O().x - car().pos.x, p.z + O().z - car().pos.z) < d;
+  const say = (x) => { if (hot > 0) out.push(x); else { ring.push(x); if (ring.length > 26) ring.shift(); } }, car = () => m.chariot, at = (p) => [r(p.x + O().x), r(p.z + O().z)], close = (p, d) => all ? Math.hypot(p.x + O().x - G.c.state.pos.x, p.z + O().z - G.c.state.pos.z) < 30 : !!car() && Math.hypot(p.x + O().x - car().pos.x, p.z + O().z - car().pos.z) < d;
   const who = () => [...G.npcs.values()].filter((n) => !n.gone && n.obj && close(n.pos, 7)).map((n) => [n.npcId || n.localId, ...at(n.pos), r(n.pos.y), n.task, n.tac && n.tac.state, n.sitting ? 'sits' : '', n.heldDown ? 'held' : '', n.down ? 'down' : '', n.obj.visible ? '' : 'hidden', n.contact ? 'touch' : ''].filter((x) => x !== '' && x !== undefined && x !== null).join(' ')).join(' | ');
-  const note = pr.note.bind(pr); pr.note = (type, a, b, cm, p, x) => { if (/mount/.test(type) && cm > 8) { if (hot <= 0) out.push('----', ...ring.splice(0)); hot = 1; out.push(`OVERLAP ${type} ${(x.names || []).join(' / ')} ${Math.round(cm)} cm`); } return note(type, a, b, cm, p, x); };
+  const note = pr.note.bind(pr); pr.note = (type, a, b, cm, p, x) => { if ((all ? /^(person|fallen|mount)\/(person|fallen|mount)/ : /mount/).test(type) && cm > 8) { if (hot <= 0) out.push('----', ...ring.splice(0)); hot = 1; out.push(`OVERLAP ${type} ${(x.names || []).join(' / ')} ${Math.round(cm)} cm`); } return note(type, a, b, cm, p, x); };
   const step = S.step.bind(S); S.step = (dt) => { const b = who(), c = car(); step(dt); hot -= dt; const F = G.autopilot && G.autopilot.feet, R = G.sys.race;
     say(`dt ${r(dt)}${G.cine ? ', a scene' : ''} | ${G.runner.ctx && G.runner.ctx.stageId}: ${G.autopilot && G.autopilot.why}, put ${F && F.puts} | car ${c ? [r(c.pos.x), r(c.pos.z), r(c.pos.y), 'yaw ' + r(c.yaw), r(c.speed || 0) + ' m/s', m.driving ? 'driven' : 'stands'].join(' ') : 'none'} | before ${b} | after ${who()}`);
     if (R && R.lanes) say('   race: ' + R.rivals.map((v) => { const q = R.lanes.cars.get(v); return q ? `${v.id} ${at(q)} yaw ${r(q.yaw)} m ${r(v.m || 0)} held ${r(v.held || 0)} back ${r(v.back || 0)} through ${r(v.thru || 0)}` : v.id; }).join(' | ')); };
@@ -579,7 +606,7 @@ async function partMissions() {
     const { E, shot } = P;
     try {
       await E(() => { const P = window.__preview; P.game.autopilot({ simPerFrame: 1.0, pictures: false }); const pr = P.solidProbe(); pr.reset(); pr.start(); });
-      if (process.env.SOLID_TRACE) await E(traced);
+      if (process.env.SOLID_TRACE) await E(traced, process.env.SOLID_TRACE === 'all');
       const end = Date.now() + LIMIT * 1000; let st;
       for (;;) { await sleep(1500); st = await E(() => { const s = window.__preview.game.autopilot().status(); return { status: s.status, stage: s.stage, sim: s.simSeconds, why: s.why, done: s.done, act: s.objectives.map((o) => o.id + ':' + o.state).join(' ') }; }); // (SOLID_DEBUG=<stage>: once in that stage, where the mission's carts and the hero's own chariot stand)
         if (process.env.SOLID_DEBUG === st.stage && !out._dbg) { out._dbg = 1; console.log('  debug', JSON.stringify(await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h, m = h && h.mount; const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10];
@@ -639,6 +666,7 @@ try {
   if (PARTS.includes('mount')) await partMount();
   if (PARTS.includes('hero') && FIX) await partHero();
   if (PARTS.includes('place') && FIX) await partPlace();
+  if (PARTS.includes('broom') && FIX) await partBroom();
   if (PARTS.includes('labels') && FIX) await partLabels();
   if (PARTS.includes('missions')) await partMissions();
   if (PARTS.includes('cost') && FIX) await partCost();
