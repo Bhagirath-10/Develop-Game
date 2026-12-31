@@ -1,0 +1,36 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {
+    "MARK_SHOW": "1"
+   }
+  },
+  {
+   "name": "hidden",
+   "file": "test_landmarks.mjs",
+   "env": {
+    "MARK_HIDE": "1"
+   }
+  },
+  {
+   "name": "mark2",
+   "file": "test_landmarks.mjs",
+   "env": {
+    "MARK_STEP": "2"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "places",
+   "file": "test_places.mjs",
+   "env": {}
+  }
+ ]
+}
