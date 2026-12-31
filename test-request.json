@@ -1,0 +1,64 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "look0",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "0",
+    "TURNS": "6",
+    "AT": "loc_hastinapura_palace_gate,loc_market_lane,loc_hastina_ghat"
+   }
+  },
+  {
+   "name": "look2",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "2",
+    "TURNS": "4",
+    "AT": "loc_hastinapura_palace_gate,loc_market_lane"
+   }
+  },
+  {
+   "name": "frames1",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "scene,battle"
+   }
+  },
+  {
+   "name": "frames2",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "scene,battle"
+   }
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {
+    "WALKS": "0",
+    "SECS": "80"
+   }
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "bodies",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}

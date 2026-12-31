@@ -12,6 +12,7 @@ import { DOMAIN, WATER_Y } from './spec.js';
 import { buildChunk, buildTrees, chunkIndex, gridHeight, paintLand } from './build.js';
 import { GROUND_U, addGroundDetail } from '../render/terrain.js';
 import { photoTexture } from '../materials.js';
+import { grain } from '../render/phone.js';
 import { span } from '../render/perf.js';
 import { onLook } from '../render/in_view.js';
 
@@ -74,8 +75,8 @@ function landMaterial(far = false) {
     sh.uniforms.landPhoto = { value: sand };
     sh.uniforms.uLandOrigin = GROUND_U.uOrigin;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y; }');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aux;\n#ifdef GRAIN_OWN\nvarying vec2 vGrit;\n#endif\nvarying vec4 vAux;\nvarying vec2 vLandAbs;\nvarying float vLandH;\nuniform vec2 uLandOrigin;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); vLandAbs = vec2(lw.x, -lw.z) + uLandOrigin; vAux = aux; vLandH = lw.y;\n#ifdef GRAIN_OWN\nvGrit = position.xz / 1.1;\n#endif\n}');
     if (far) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', THREE.ShaderChunk.opaque_fragment).replace('outgoingLight = phHazeApply( outgoingLight, vFogDir );',
       `if ( vLandH < 230.0 ) discard;
       outgoingLight = mix( outgoingLight, phScatter( normalize( vFogDir ) ), clamp( 0.9 - 0.5 * smoothstep( 250.0, 3000.0, vLandH ), 0.0, 1.0 ) );`);
@@ -134,6 +135,7 @@ function landMaterial(far = false) {
   };
   m.customProgramCacheKey = () => (far ? 'land-ground-far' : 'land-ground');
   addGroundDetail(m, { layer: 'base' });
+  if (!far) grain(m, { own: true });          // (sand, crumbs and small stones, as in the built tiles)
   m.name = 'land_ground';
   return m;
 }
@@ -261,18 +263,17 @@ export class LandTerrain {
     }
     // gone out of range: dropped
     for (const [key, c] of this.chunks) if (!want.has(key) && !c.busy) { this.drop(c); c.gone = true; this.chunks.delete(key); this.farDirty = true; }
-    // tiles: a chunk on a loaded tile is hidden
-    for (const c of this.chunks.values()) if (c.mesh) { const t = this.hasTile(c.x, c.y); if (c.mesh.visible === t) { c.mesh.visible = !t; this.farDirty = true; } }
+    // a chunk on a loaded tile is hidden; on the phone also one past the view distance.  (Asked once: shown by the first rule and hidden by the second, a far chunk
+    // had the whole far mesh cut anew in every picture, a third of all the page's work)
+    const past = viewDist && viewDist < 1e6 && cam ? (viewDist + 150) ** 2 : 0;
+    for (const c of this.chunks.values()) if (c.mesh) {
+      let v = !this.hasTile(c.x, c.y);
+      if (v && past) { const lx = cam.x - c.mesh.position.x, lz = cam.z - c.mesh.position.z, ddx = Math.max(0 - lx, 0, lx - 1000), ddz = Math.max(-1000 - lz, 0, lz - 0); v = ddx * ddx + ddz * ddz < past; }
+      if (v !== c.mesh.visible) { c.mesh.visible = v; this.farDirty = true; }
+    }
     // builds: the nearest first; a chunk built for older tile edges is made again
     const todo = [...this.chunks.values()].filter((c) => !c.busy && (c.segs !== c.want || c.stale || (c.trees && !c.treeList)) && !this.hasTile(c.x, c.y)).sort((a, b) => a.d - b.d);
     for (const c of todo) { if (this.worker.busy() >= 2) break; this.build(c); }
-    // the phone: chunks past the view distance are not drawn
-    if (viewDist && viewDist < 1e6 && cam) for (const c of this.chunks.values()) if (c.mesh && !this.hasTile(c.x, c.y)) {
-      const lx = cam.x - c.mesh.position.x, lz = cam.z - c.mesh.position.z;
-      const ddx = Math.max(0 - lx, 0, lx - 1000), ddz = Math.max(-1000 - lz, 0, lz - 0);
-      const v = ddx * ddx + ddz * ddz < (viewDist + 150) ** 2;
-      if (v !== c.mesh.visible) { c.mesh.visible = v; this.farDirty = true; }
-    }
     // the built tiles drawn now (the world hides those past the view distance): the far mesh is cut under those only
     let sig = ''; for (const e of this.world.tiles.values()) if (e.group.visible) sig += e.tile.id;
     if (sig !== this.tileSig) { this.tileSig = sig; this.farDirty = true; }
@@ -312,27 +313,31 @@ export class LandTerrain {
     const covered = new Set();
     for (const c of this.chunks.values()) if (c.mesh && c.mesh.visible) covered.add(c.x + ',' + c.y);
     for (const e of this.world.tiles.values()) if (e.group.visible) covered.add(e.tile.x + ',' + e.tile.y);
+    this.stats.cuts = (this.stats.cuts || 0) + 1; const hid = new Uint8Array((n / per) * (n / per) || 1), wide = Math.round(n / per); for (let y = 0; y < wide; y++) for (let x = 0; x < wide; x++) if (covered.has((U.x0 + x) + ',' + (U.y0 + y))) hid[y * wide + x] = 1;
     if (this.phone) {
-      const near = [], ring = [];
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        if (covered.has((U.x0 + Math.floor(i / per)) + ',' + (U.y0 + Math.floor(j / per)))) continue;
-        const dx = U.x0 + (i + 0.5) * U.cell - km.x, dy = U.y0 + (j + 0.5) * U.cell - km.y, q = (j * n + i) * 6;
-        if (Math.hypot(dx, dy) < FAR_NEAR * U.cell) near.push(q); else ring.push({ q, a: Math.atan2(dx, dy) });
-      }
-      ring.sort((a, b) => a.a - b.a); const out = new (full.constructor)((near.length + ring.length * 2) * 6); let k = 0;
-      const put = (q) => { for (let t = 0; t < 6; t++) out[k++] = full[q + t]; };
-      near.forEach(put); for (let r = 0; r < 2; r++) for (const c of ring) put(c.q);
-      f.geometry.setIndex(new THREE.BufferAttribute(out, 1)); this.farRing = { near: near.length * 6, angles: Float32Array.from(ring, (c) => c.a) }; this.farLook = null;
+      // (numbers in one plain list, sorted as numbers: the angle in millionths before the square's own number)
+      const near = [], keys = new Float64Array(n * n), R2 = (FAR_NEAR * U.cell) ** 2; let m = 0;
+      for (let j = 0; j < n; j++) { const row = Math.floor(j / per) * wide, dy = U.y0 + (j + 0.5) * U.cell - km.y; for (let i = 0; i < n; i++) {
+        if (hid[row + Math.floor(i / per)]) continue; const dx = U.x0 + (i + 0.5) * U.cell - km.x, q = j * n + i;
+        if (dx * dx + dy * dy < R2) near.push(q); else keys[m++] = Math.round((Math.atan2(dx, dy) + Math.PI) * 1e6) * 131072 + q;
+      } }
+      const ring = keys.subarray(0, m).sort(), L = this.farList(f.geometry, full.constructor, (n * n * 2 + 1) * 6), out = L.array, angles = new Float32Array(m); let k = 0;
+      const put = (r) => { const q = r * 6; for (let t = 0; t < 6; t++) out[k++] = full[q + t]; };
+      near.forEach(put); for (let r = 0; r < m; r++) { const a = Math.floor(ring[r] / 131072); put(ring[r] - a * 131072); angles[r] = a / 1e6 - Math.PI; } out.copyWithin(k, near.length * 6, k); k += m * 6;
+      L.count = k; L.clearUpdateRanges(); L.addUpdateRange(0, k); L.needsUpdate = true; this.farRing = { near: near.length * 6, angles }; this.farLook = null;
       if (!Array.isArray(f.material)) f.material = [this.farMat];      // (two pieces of one list: the near squares, the part before the camera)
       return;
     }
-    const out = new (full.constructor)(full.length); let k = 0;
+    const L = this.farList(f.geometry, full.constructor, full.length), out = L.array; let k = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const x = U.x0 + Math.floor(i / per), y = U.y0 + Math.floor(j / per);
-      if (covered.has(x + ',' + y)) continue;
+      if (hid[Math.floor(j / per) * wide + Math.floor(i / per)]) continue;
       const q = (j * n + i) * 6; for (let t = 0; t < 6; t++) out[k++] = full[q + t];
     }
-    f.geometry.setIndex(new THREE.BufferAttribute(out.subarray(0, k), 1));
+    L.count = k; L.clearUpdateRanges(); L.addUpdateRange(0, k); L.needsUpdate = true;
+  }
+  // the far mesh's list of triangles: one for good, written anew (a new one for each cut lay on the graphics card until the next big clean-up)
+  farList(g, Kind, most) {
+    if (g.userData.list) return g.userData.list; const full = g.index, a = (g.userData.list = new THREE.BufferAttribute(new Kind(most), 1)); a.setUsage(THREE.DynamicDrawUsage); full.array = full.array.slice(0, 3); full.count = 3; g.setIndex(a); return a;
   }
   // which part of the far squares the camera looks at: as wide as the picture's corners, and FAR_WIDE on each side (half a square four squares away, and the
   // steps in which this is done).  Looking down or up so far that the corners say nothing: all of them
