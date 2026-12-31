@@ -1,5 +1,5 @@
 // The map look, the flow of the first mission and the mounts' collisions (wave 2, "mapflow"):
-//  1. ch01 "Take the bows to the range": started as New game does, the bows carried to the range with real keys on
+//  1. ch01 "Carry the bows to the practice field": started as New game does, the bows carried to the range with real keys on
 //     foot from two sides and on horseback from two sides (one behind the archery fence: the GPS line goes round it),
 //     each time the stage must finish; the drop point has its ground ring the size of the place and its beam, and the
 //     radar's GPS line ends there.
@@ -58,7 +58,7 @@ async function run(name, opts, query, plan) {
   await frames(4);
   for (let i = 0; i < 30; i++) { const s = await G(); if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
   let s = await G();
-  check('ch01: "Take the bows to the range" with the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
+  check('ch01: "Carry the bows to the practice field" with the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
 
   // the drop point: ring the size of the place, the beam; the GPS line ends there
   const drop = await E(() => { const g = window.__preview.game._game; const b = g.hud.blips.get('obj:deliver_bows'); const m = g.markers.get('obj:deliver_bows'); const km = g.location('loc_school_range');

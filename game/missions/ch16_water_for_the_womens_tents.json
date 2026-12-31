@@ -170,8 +170,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_water_for_the_womens_tents.o.back_up",
-            "en": "Bring the maids and the water back to the women's tents.",
-            "hi": "सेविकाओं और पानी को स्त्रियों के तंबुओं तक वापस लाओ।"
+            "en": "Bring the maids and water to the women's tents.",
+            "hi": "दासियों और पानी को स्त्रियों के तंबुओं तक लाओ।"
           },
           "target": "npc_s_queen_attendants",
           "location": "loc_kaurava_women_quarter",
@@ -322,8 +322,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch16_water_for_the_womens_tents.o.meet_widow",
-            "en": "Speak to the young widow who is weeping by the carts.",
-            "hi": "गाड़ियों के पास रोती युवा विधवा से बात करो।"
+            "en": "Talk to the young widow by the carts.",
+            "hi": "गाड़ियों के पास युवा विधवा से बात करो।"
           },
           "target": "npc_x_young_widow",
           "location": "loc_kaurava_women_quarter",

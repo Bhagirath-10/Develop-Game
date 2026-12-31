@@ -1,0 +1,33 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "darkn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "darkh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "fistn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_fist,ch02_the_dice_hall/outside",
+    "BALANCE_TRIES": "3"
+   }
+  }
+ ]
+}
