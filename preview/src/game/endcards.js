@@ -16,7 +16,7 @@
 //         A card on the way in: "After the war", "Endings found n / 4".  The eve of the last day is ui/eve.js.
 import { EW, NAME, ew } from './endcards_words.js';
 import { dharmaWheelSvg } from './hud.js';
-import { foundEndings } from './campaign.js';
+import { foundEndings, endingsShown } from './campaign.js';
 import { audio } from '../audio/audio.js';
 
 export const OB6 = { lineSeen: false };            // the title card after the cold open showed the line (ui.js)
@@ -202,7 +202,7 @@ export class EndCards {
   afterCard() {
     const b = this.g.hud.chapterBox; if (!b) return;
     const n = foundEndings().length; this.after.cards++;
-    b.innerHTML = `<small>${esc(this.w('place'))}</small><h1>${esc(this.w('after'))}</h1><em>${esc(this.w('found'))} ${n} / 4</em>`;
+    b.innerHTML = `<small>${esc(this.w('place'))}</small><h1>${esc(this.w('after'))}</h1><em>${esc(this.w('found'))} ${n} / ${endingsShown().length}</em>`;
     b.dataset.ui = 'after_card';
     b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
     clearTimeout(this.afterT); this.afterT = setTimeout(() => b.classList.remove('on'), 7000);

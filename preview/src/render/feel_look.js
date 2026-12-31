@@ -193,16 +193,17 @@ function smokeMaterial(T) {
   const m = new THREE.PointsMaterial({ color: 0xb9b2a8, size: 5, map: puffTexture(), transparent: true, depthWrite: false, opacity: 0.32, sizeAttenuation: true });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uT = T;
-    sh.vertexShader = 'uniform float uT;\nattribute vec3 aPuff;\nvarying float vPuff;\n' + sh.vertexShader
+    sh.vertexShader = 'uniform float uT;\nattribute vec3 aPuff;\nvarying float vPuff, vDark;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', `
-        float pf = fract( uT * 0.045 * ( 0.8 + aPuff.y * 0.4 ) + aPuff.x );
+        vDark = step( 1.5, aPuff.y ); float ph = aPuff.y - 2.0 * vDark;          // (2 and more: a kiln's or a forge's, dark and dense; the thin grey of a hearth is lost before a pale sky)
+        float pf = fract( uT * 0.045 * ( vDark > 0.5 ? 1.0 : 0.8 + ph * 0.4 ) + aPuff.x );          // (all of a kiln's at one speed: at their own they gathered to black balls with gaps between)
         vec3 transformed = vec3( position );
         transformed.y += pf * aPuff.z;
         transformed.x += pf * pf * 9.0 + sin( uT * 0.4 + aPuff.x * 20.0 ) * pf * 1.5;
-        transformed.z += pf * pf * 3.5 + cos( uT * 0.3 + aPuff.y * 20.0 ) * pf * 1.2;
-        vPuff = smoothstep( 0.0, 0.08, pf ) * ( 1.0 - pf );`)
+        transformed.z += pf * pf * 3.5 + cos( uT * 0.3 + ph * 20.0 ) * pf * 1.2;
+        vPuff = smoothstep( 0.0, vDark > 0.5 ? 0.02 : 0.08, pf ) * ( 1.0 - pf );`)
       .replace('gl_PointSize = size;', 'gl_PointSize = size * ( 0.6 + pf * 3.2 );');
-    sh.fragmentShader = 'varying float vPuff;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity * vPuff );');
+    sh.fragmentShader = 'varying float vPuff, vDark;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse * ( 1.0 - 0.55 * vDark ), opacity * vPuff * ( 1.0 + 0.35 * vDark ) );');
   };
   m.customProgramCacheKey = () => 'feel-smoke';
   return m;
@@ -248,6 +249,11 @@ export class SkyLife {
   scan(km) {
     const g = this.c.game && this.c.game(); const w = this.c.world; if (!g || !g.locs || !w) return;
     let added = false;
+    // (the kilns and the forges of the land's towns: land/town_life.js; they go with their town)
+    if (w.land && w.land.towns && w.land.towns.places) {
+      const L = this.places.smoke, has = new Set(); for (const pl of w.land.towns.places.values()) for (const [i, q] of (pl.lay.smokes || []).entries()) { const id = `${pl.s.id}:${i}`; has.add(id); if (L.some((o) => o.land === id)) continue; const x = pl.s.x + q.x / 1000, y = pl.s.y + q.y / 1000; if (Math.hypot(x - km.x, y - km.y) > 1.2 || !this.spareSmoke(km)) continue; const gy = w.heightAt(w.toLocal(x, y), false); if (gy == null) continue; L.push({ x, y, h: gy + q.h - 2.5, k: q.k, land: id }); added = true; }
+      for (let i = L.length - 1; i >= 0; i--) if (L[i].land && !has.has(L[i].land)) { L.splice(i, 1); added = true; }
+    }
     for (const l of g.locs.values()) {
       if (this.seen.has(l.id)) continue;
       const sm = SMOKE_KINDS.has(l.kind) || /kitchen/.test(l.id), bn = BANNER_KINDS.has(l.kind);
@@ -257,7 +263,7 @@ export class SkyLife {
       const local = w.toLocal(p.x, p.y); const gy = w.heightAt(local, false); if (gy == null) continue;
       if (bn && w.land && w.land.beingCleared && w.land.beingCleared(p, 12)) continue;          // (the old houses there go in a moment: a pole on such a roof hung in the sky)
       this.seen.add(l.id);
-      if (sm && this.places.smoke.length < MAX_SMOKE) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy }); added = true; }
+      if (sm && this.spareSmoke(km)) { this.places.smoke.push({ x: p.x + 0.004, y: p.y + 0.003, h: gy, loc: l.id }); added = true; }
       if (bn && this.places.banners.length < MAX_BANNERS) {
         // a banner each side of the place; on a roof or a wall top when there is one
         for (const s of [-1, 1]) {
@@ -269,16 +275,25 @@ export class SkyLife {
         added = true;
       }
     }
+    // (the forges, kilns and altars of a town's districts, game/town_districts.js: the six nearest)
+    const near = []; for (const e of w.tiles.values()) for (const s of (e.place && e.place.townSmoke) || []) { const d = Math.hypot(s.x / 1000 - km.x, s.y / 1000 - km.y); if (d < 0.4) near.push([d, s]); }
+    near.sort((a, b) => a[0] - b[0]); const six = near.slice(0, 6).map((q) => q[1]), key = six.map((s) => `${s.x | 0},${s.y | 0}`).sort().join(' '); if (key !== (this.townKey || '')) { this.townKey = key; this.places.town = six.map((s) => ({ x: s.x / 1000, y: s.y / 1000, h: s.z - 2.5 })); added = true; }
     if (added) this.build();
   }
+  // a place for one more smoke: the farthest gives its own, if he is well away from it (all eight stayed with the town the game began in, and no other ever had one)
+  spareSmoke(km) {
+    const L = this.places.smoke; if (L.length < MAX_SMOKE) return true; let k = -1, far = 1.6; L.forEach((q, i) => { const d = Math.hypot(q.x - km.x, q.y - km.y); if (d > far) { far = d; k = i; } });
+    if (k < 0) return false; this.seen.delete(L[k].loc); L.splice(k, 1); return true;
+  }
   build() {
-    if (!this.anchor) this.anchor = { x: Math.floor(this.places.smoke[0]?.x ?? this.places.banners[0]?.x ?? 0), y: Math.floor(this.places.smoke[0]?.y ?? this.places.banners[0]?.y ?? 0) };
+    if (!this.anchor) { const a = this.places.smoke[0] || this.places.banners[0] || (this.places.town || [])[0]; this.anchor = { x: Math.floor(a?.x ?? 0), y: Math.floor(a?.y ?? 0) }; }
     const A = this.anchor, off = (q) => [(q.x - A.x) * 1000, -(q.y - A.y) * 1000];
     // smoke: a column of puffs over each place
     if (this.smoke) { this.group.remove(this.smoke); this.smoke.geometry.dispose(); }
-    if (this.places.smoke.length) {
-      const n = this.places.smoke.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
-      this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
+    const fumes = this.places.smoke.concat(this.places.town || []); this.smoke = null;
+    if (fumes.length) {
+      const n = fumes.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
+      fumes.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7) + (s.land ? 2 : 0), (16 + hash(j) * 10) * (s.k || 1)], k * 3); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aPuff', new THREE.BufferAttribute(Q, 3));
       this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = dull(smokeMaterial(this.T)))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
       this.group.add(this.smoke);

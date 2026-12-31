@@ -1,0 +1,90 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "dl",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:0:door.dharma=true,ch17.night_choice=mercy,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "LANG2": "hi",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "dw",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:1:door.soldier=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "WAY": "b",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "dh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:1:door.dharma=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844",
+    "DIFF": "maharathi",
+    "LOSE": "three_arrows"
+   }
+  },
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dharma,soldier"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_the_last_lesson,ch18_end_the_water_comes"
+   }
+  },
+  {
+   "name": "tla",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_a",
+    "THUMB_TO": "the_oil",
+    "THUMB_MAX": "240"
+   }
+  },
+  {
+   "name": "tlb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_b",
+    "THUMB_FROM": "the_kennels:loc_ll_kennel",
+    "THUMB_TO": "the_gate",
+    "THUMB_MAX": "240"
+   }
+  },
+  {
+   "name": "tlc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_last_lesson",
+    "THUMB_NAME": "les_c",
+    "THUMB_FROM": "the_gate:loc_ll_gate_in",
+    "THUMB_MAX": "300"
+   }
+  }
+ ]
+}
