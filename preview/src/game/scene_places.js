@@ -21,6 +21,7 @@ import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
 import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
+import { thingsRound } from './things_apart.js';
 import { SETS_OWL } from './owl_tree.js';          // the night under the banyan (ch17)
 import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
 import { SETS_LATE } from './scene_places_late.js';          // chapters 7 and later
@@ -127,7 +128,7 @@ export class Maker {
   // a standing chariot or farm cart, its pole on a prop
   chariot(x, z, ry = 0, cart = false) {
     const c = makeChariot(cart).g, m = new THREE.Matrix4().compose(V(x, this.y(x, z), z), new THREE.Quaternion().setFromAxisAngle(UP, ry), V(1, 1, 1)); c.updateMatrixWorld(true);
-    c.traverse((o) => { if (o.isMesh) { this.P.push(o.geometry.applyMatrix4(o.matrixWorld).applyMatrix4(m)); o.material.dispose(); } }); this.solids.push([x, z, 0.95]);
+    c.traverse((o) => { if (o.isMesh) { o.geometry.deleteAttribute('uv'); this.P.push(o.geometry.applyMatrix4(o.matrixWorld).applyMatrix4(m)); o.material.dispose(); } }); this.solids.push([x, z, 0.95]);
   }
   // a wheel that leans or lies: spokes, rim, hub
   wheel(x, z, ry = 0, lean = 0.18, lift = 0, r = 0.55, bare = false) {
@@ -469,19 +470,24 @@ export class ScenePlaces {
   constructor(g) { this.g = g; this.talk = new TalkRoom(g); this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
   tick(dt) {
     // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
-    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20 || !!g.cine !== this.cine; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
+    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20 || !!g.cine !== this.cine; this.t -= dt; if (this.job) { let end; do end = this.job.next().done; while (far && !end); if (end) this.job = null; if (!far) return; }          // (set down elsewhere: what was begun is ended first)
+    if (this.t > 0 && now - this.real < 500 && !far) return;
     this.t = 0.5; this.real = now; this.at = p.clone(); this.cine = !!g.cine;
     { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     this.plans(); const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z) || this.talk.has(x, z); if (A) this.talk.tick(A);
+    const make = [];
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
       if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (L.tile && L.near !== this.tilesRound(at).length) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
-      if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
+      if (!L && d < S.see && state) { make.push([d, l, S, at, state]); continue; }
       if (L && S.plan) { const o = L.group.position, h = g.heroF0(), F = L.floor, x = (h.x - o.x) * F.c - (h.z - o.z) * F.s, z = (h.z - o.z) * F.c + (h.x - o.x) * F.s, deep = Math.abs(x) < S.plan.w / 2 && Math.abs(z) < S.plan.d / 2 && z < S.plan.d / 2 - 3; if (deep !== !!L.deep) { L.deep = deep; this.walls(); } }          // (is he well inside: the camera stays in)
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
+    // (the nearest first; on a phone one at a time and in pieces, `steps`: a market of stalls in one go held a small phone's picture for a quarter of a second and more)
+    make.sort((a, b) => a[0] - b[0]); if (RQ.phone && make.length > 1) { make.length = 1; this.t = 0; }
+    for (const [m0, ...m] of make) if (RQ.phone && !(far && m0 < 60)) this.job = this.steps(...m); else this.build(...m);
   }
   // the places within `m` of a point are set up now, before a way there is made and he is put on it (a cut road: he
   // stood behind the wall of a yard that was not there yet)
@@ -512,7 +518,7 @@ export class ScenePlaces {
   yard(p, model) { const q = /cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '') ? this.outside(p) : null; return q ? q.pos : p; }
   // a stage that begins in a room and goes on somewhere else, with nobody speaking first: he looks to the door, not into a corner
   toDoor(id) {
-    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && st.objectives && st.objectives.find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
+    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && c.goalsOf(st).find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
     const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
     for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
   }
@@ -536,14 +542,17 @@ export class ScenePlaces {
     return null;
   }
   fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
-  build(l, S, at, state) {
+  build(l, S, at, state) { const s = this.steps(l, S, at, state); while (!s.next().done); }
+  // a place in three pieces of work, one a step while he comes nearer (tick); at once when he is set down in it (ensure)
+  * steps(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const turn = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, tc = Math.cos(turn), ts = Math.sin(turn), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy; T.town = !!e;          // (the river's level, land/height.js)
     if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; const land = T.y; T.land = (x, z) => land(x, z) - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
-    S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
+    S.make(T, state, g); yield; const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { for (const q of P) q.deleteAttribute('stuff'); const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
+    yield; if (this.live.has(l.id)) { group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); g.root.remove(group); return; }          // (set up at once meanwhile)
     const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts, skirt: T.skirt || 0, steps: T.steps || [] } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
@@ -554,7 +563,7 @@ export class ScenePlaces {
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r, room: !!S.plan }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
     if (!e && !S.plan && L.solids.length) L.wall = { id: 'set_' + l.id, x: km.x, y: km.y, size: 0, walled: false, tile: false, rot: 0, L: { solids: L.solids.map((q) => ({ x: q.x - o.x, y: o.z - q.z, hw: q.r * 0.9, hd: q.r * 0.9, rot: 0 })), R: Math.max(...L.solids.map((q) => Math.hypot(q.x - o.x, q.z - o.z) + q.r)) } };
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); if (g.props && g.props.size) thingsRound(g, o, 45); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near
@@ -562,6 +571,13 @@ export class ScenePlaces {
     if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
     if (!on) { L.group.remove(L.who); L.who.userData.gone = true; L.who.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); L.who = null; return; }
     L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, { ...S.crowd, ...(S.crowdIn && S.crowdIn[L.state]) }).catch(() => {});
+  }
+  // for solid_bodies.js: those who watch, as people who stand or sit there (they were in no list: the hero and the mission's men went through them)
+  bodies(range, hero, out) {
+    const o = this.g.root.position; for (const [id, L] of this.live) {
+      if (!L.who || !L.T.seats || !L.T.seats.length) continue; const G = L.group.position; if (Math.hypot(G.x + o.x - hero.x, G.z + o.z - hero.z) > range + 80) continue; const c = Math.cos(L.group.rotation.y), s = Math.sin(L.group.rotation.y);
+      L.T.seats.forEach((q, i) => { const x = G.x + o.x + q.x * c + q.z * s, z = G.z + o.z + q.z * c - q.x * s; if (Math.abs(x - hero.x) > range || Math.abs(z - hero.z) > range) return; const b = q.body || (q.body = { id: `watch:${id}:${i}`, kind: 'still', name: 'one who watches', pos: V(), yaw: 0, h: 1.65 * (q.s || 1), r: 0.24, state: /sit|sleep|lie|pray|eat|kneel/.test(q.act) ? 'sit' : 'stand', obj: null, rig: null, ref: q, fixed: true, atStall: true }); b.pos.set(x, G.y + o.y + (q.y || 0), z); b.yaw = q.yaw + L.group.rotation.y; out.push(b); });
+    }
   }
   // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
   // mission's frame) on the floor at y stands that much higher

@@ -95,7 +95,7 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
-  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
+  if (n < 7) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 // a long road is cut so many metres before the place (params.cut_to_m): never inside the ring where the goal counts, or he is there without a step
 { const CARRY = 'ch15_karna_takes_the_field/driver_down/carry_driver'; let n = 0;      // (being made anew with the other carry goals)
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));

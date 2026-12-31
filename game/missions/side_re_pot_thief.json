@@ -119,8 +119,8 @@
           "type": "follow",
           "hud": {
             "key": "m.side_re_pot_thief.o.run_down",
-            "en": "Run the thief down before he loses you in the lanes.",
-            "hi": "चोर के गलियों में खो जाने से पहले उसे पकड़ो।"
+            "en": "Run after the thief and catch him.",
+            "hi": "चोर के पीछे दौड़ो और उसे पकड़ो।"
           },
           "target": "npc_x_pot_thief",
           "location": "loc_milk_sellers_yard",
@@ -204,8 +204,8 @@
           },
           "hud": {
             "key": "m.side_re_pot_thief.o.beat_toughs",
-            "en": "His friends want the pot. Fists only.",
-            "hi": "उसके साथी घड़ा लेने आते हैं। केवल मुक्के।"
+            "en": "Beat the thief's friends. Fists only.",
+            "hi": "चोर के साथियों को हराओ। सिर्फ़ मुक्के।"
           }
         }
       ],
@@ -233,8 +233,8 @@
           "type": "choose", "target": "npc_x_pot_thief",
           "hud": {
             "key": "m.side_re_pot_thief.o.decide",
-            "en": "He is on his knees, the pot in his arms.",
-            "hi": "वह घुटनों पर है, घड़ा उसकी बाँहों में।"
+            "en": "The thief begs. Choose what to do.",
+            "hi": "चोर विनती करता है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_thief"
@@ -251,8 +251,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_pot_thief.o.return_pot",
-            "en": "Take the pot back to the woman at the well.",
-            "hi": "घड़ा कुएँ पर उस स्त्री को लौटाओ।"
+            "en": "Give the pot to the woman at the well.",
+            "hi": "कुएँ पर स्त्री को घड़ा दो।"
           },
           "target": "npc_x_well_woman",
           "location": "loc_lodging_lane_well",

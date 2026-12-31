@@ -133,8 +133,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.watch",
-            "en": "Bhadra sends your patti to stand with the Gandhara horse of Shakuni's brothers.",
-            "hi": "भद्र तुम्हारी पत्ति को शकुनि के भाइयों की गांधार घुड़सेना के साथ खड़ा करते हैं।"
+            "en": "Hear where Bhadra sends your men.",
+            "hi": "भद्र तुम्हारे सैनिकों को कहाँ भेजते हैं, सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -146,8 +146,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.slot",
-            "en": "Take your spearmen to the front of the Gandhara horse.",
-            "hi": "अपने भालाधारियों को गांधार घुड़सेना के आगे ले चलो।"
+            "en": "Lead your men to the front line.",
+            "hi": "अपने सैनिकों को सबसे आगे ले जाओ।"
           },
           "location": "loc_gandhara_horse_k",
           "radius_m": 10,
@@ -220,8 +220,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.spears",
-            "en": "Horsemen with snake banners come at a gallop. Set the spear butts in the ground and hold!",
-            "hi": "साँप की ध्वजाओं वाले घुड़सवार सरपट आते हैं। भालों के सिरे ज़मीन में गाड़ो और थामे रहो!"
+            "en": "Hold the line! Riders are coming.",
+            "hi": "पंक्ति बचाओ! सवार आ रहे हैं।"
           },
           "location": "loc_gandhara_horse_k",
           "radius_m": 15,
@@ -236,8 +236,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.riders",
-            "en": "Bring down the riders who break into the spears (6).",
-            "hi": "भालों में घुसने वाले सवारों को गिराओ (6)।"
+            "en": "Bring down the riders in your line (6).",
+            "hi": "पंक्ति में घुसे सवारों को गिराओ (6)।"
           },
           "target": "npc_a_naga",
           "count": 6,
@@ -254,7 +254,7 @@
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.loose",
             "en": "Optional: catch two loose horses.",
-            "hi": "वैकल्पिक: दो छूटे घोड़े पकड़ो।"
+            "hi": "चाहो तो: दो छूटे घोड़े पकड़ो।"
           },
           "target": "obj_loose_horse",
           "count": 2,
@@ -300,8 +300,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.gap_foes",
-            "en": "Close the gap on the left: bring down the riders (3).",
-            "hi": "बाईं दरार भरो: सवारों को गिराओ (3)।"
+            "en": "Bring down the riders on the left (3).",
+            "hi": "बाईं ओर के सवारों को गिराओ (3)।"
           },
           "target": "obj_naga_breakers",
           "count": 3,
@@ -408,8 +408,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.bodies",
-            "en": "Bring the bodies of Shakuni's brothers back to his tent (2 litters, with your men).",
-            "hi": "शकुनि के भाइयों के शव उनके तंबू तक लाओ (2 डोलियाँ, अपने आदमियों के साथ)।"
+            "en": "Carry the dead to Shakuni's tent (2).",
+            "hi": "मृतकों को शकुनि के तंबू तक ले जाओ (2)।"
           },
           "target": "obj_litters",
           "count": 2,
@@ -484,8 +484,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch14_the_eighth_day_k.o.choice",
-            "en": "On the field at dusk, men of both sides are looking for their dead.",
-            "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
+            "en": "Men look for their dead. Choose what to do.",
+            "hi": "लोग अपने मृतकों को ढूँढ रहे हैं। चुनो।"
           },
           "target": "npc_x_enemy_searcher",
           "location": "loc_kurukshetra_middle",

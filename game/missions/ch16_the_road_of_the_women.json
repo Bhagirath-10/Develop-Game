@@ -197,8 +197,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.women",
-            "en": "Gather the queens and their attendants from the tents (6).",
-            "hi": "तंबुओं से रानियों और उनकी सेविकाओं को एकत्र करो (6)।"
+            "en": "Ask the queens and maids to come (6).",
+            "hi": "रानियों और दासियों को बुलाओ (6)।"
           },
           "target": "npc_s_queen_attendants",
           "count": 6,
@@ -214,8 +214,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.carts",
-            "en": "Get the ox carts yoked before the looters reach them (3).",
-            "hi": "लुटेरों के पहुँचने से पहले बैलगाड़ियाँ जोत दो (3)।"
+            "en": "Get the ox carts ready. Hurry (3)!",
+            "hi": "बैलगाड़ियाँ तैयार करो। जल्दी (3)!"
           },
           "target": "obj_ox_carts",
           "count": 3
@@ -225,8 +225,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.looters",
-            "en": "Optional: slip into the stores and take back the grain cart from the looters unseen.",
-            "hi": "वैकल्पिक: भंडार में चुपचाप घुसो और लुटेरों से अनाज की गाड़ी बिना देखे वापस लो।"
+            "en": "Optional: sneak in and take the grain cart.",
+            "hi": "चाहो तो: छिपकर अनाज की गाड़ी वापस लो।"
           },
           "location": "loc_kaurava_stores",
           "radius_m": 8,
@@ -278,8 +278,8 @@
           "type": "choose", "target": "npc_yuyutsu",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.stand_off",
-            "en": "Yuyutsu's riders arrive. The last camp guards bar the way.",
-            "hi": "युयुत्सु के घुड़सवार आते हैं। शिविर के अंतिम रक्षक रास्ता रोकते हैं।"
+            "en": "Guards block Yuyutsu's riders. Choose what to do.",
+            "hi": "पहरेदार युयुत्सु के सवारों को रोकते हैं। चुनो।"
           },
           "params": {
             "conversation": "c_yuyutsu"
@@ -342,8 +342,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.lead",
-            "en": "Lead the cart column up the road to Hastinapura beside Yuyutsu.",
-            "hi": "युयुत्सु के साथ गाड़ियों की पंक्ति को हस्तिनापुर के मार्ग पर ले चलो।"
+            "en": "Lead the carts to Hastinapura with Yuyutsu.",
+            "hi": "युयुत्सु के साथ गाड़ियाँ हस्तिनापुर ले जाओ।"
           },
           "target": "obj_ox_carts",
           "location": "loc_road_hastina_kurukshetra_mid",
@@ -395,8 +395,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.hide",
-            "en": "If you left the road: keep the carts hidden in the trees until the deserters pass.",
-            "hi": "यदि तुमने मार्ग छोड़ा: भगोड़ों के निकलने तक गाड़ियों को पेड़ों में छिपाए रखो।"
+            "en": "Hide the carts in the trees until men pass.",
+            "hi": "लोग निकल जाएँ, तब तक गाड़ियाँ पेड़ों में छिपाओ।"
           },
           "location": "loc_road_hastina_kurukshetra_mid",
           "radius_m": 60,
@@ -613,8 +613,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.fetch",
-            "en": "The gatekeeper will not open. Run to Vidura's house by the water gate and bring him.",
-            "hi": "द्वारपाल नहीं खोलेगा। जल-द्वार से विदुर के घर दौड़ो और उन्हें लाओ।"
+            "en": "The gate is shut. Run and fetch Vidura!",
+            "hi": "द्वार बंद है। दौड़कर विदुर को लाओ!"
           },
           "location": "loc_vidura_house",
           "radius_m": 6,
