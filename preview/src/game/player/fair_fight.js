@@ -36,7 +36,7 @@ export class FairFight {
     this.h = h; this.g = h.game; this.men = []; this.turn = null; this.rest = 0; this.down = null; this.stopped = 0; this.downs = 0; this.talked = 0;
     const g = this.g, sys = g.sys;
     const hurt = sys.hurtHero.bind(sys);
-    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule(); return hurt(this.mine ? n : n * ((R && R.params.blow) || FAIR.soft)); };
+    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule() || this.objective(); return hurt(this.mine ? n : n * ((R && R.params && R.params.blow) || FAIR.soft)); };
     const task = sys.npcTask.bind(sys);
     sys.npcTask = (n, hero, dt) => (n.task === 'fight_player' && n.loaded && !n.ai && !n.down && !n.dead && this.isMan(n) ? this.move(n, hero, dt) : task(n, hero, dt));
     g.bus.on('MissionRetry', () => this.clear());

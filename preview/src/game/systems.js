@@ -17,6 +17,8 @@ import { Teams } from './teams.js';
 import { fleePace, roundTrunks } from './chase_way.js';
 import { Rathin } from './rathin.js';
 import { Beside } from './beside.js';
+import { DayOfArms } from './day_of_arms.js';
+import { HouseOfLac } from './house_of_lac.js';          // under the house of lac: the tunnel, the fire in it, the beam, the last earth
 import { Ways } from './ways.js';
 import { Headway } from './headway.js';      // never a stuck mission: no headway for some seconds, let through unseen
 import * as THREE from 'three';
@@ -40,12 +42,18 @@ import { drawCourse, forSport, removeCourse } from './race_course.js';      // f
 import { Lanes, laneOf, cornersOf, stillAhead, comesIn } from './race_lane.js';      // the rivals' lanes, off the walls
 import { Dangers } from './dangers.js';  // who comes and goes, burning wood that falls, a fire that comes after him
 import { plainProp, piecesOf, MUGGER_DEEP } from './prop_plain.js';
+import { CartThief } from './cart_thief.js';      // a thief on the moving cart, shaken off with the reins
 import { Press } from './press.js';      // people who press forward, run across, walk behind him
 import { Lookout } from './lookout.js';      // a place looked at from above (params.observe)
 import { BoatRide } from './boat.js';      // a boat he rows himself
 import { dryStart } from './shore.js';     // a scene's start on dry ground
 import { FoesCome } from './foes_come.js';      // who attacks in a goal that only lasts is on his way when it begins
+import { Fights } from './mission_fights.js';          // a fight in groups, guards who can be taken unseen, a stone that draws one off
+import { Kampilya } from './kampilya.js';          // the big moments of The Fall of Kampilya: three carts, the gate, the turn, the men of the line
+import { TwoWays } from './two_ways.js';          // two goals to choose from by doing: both on the screen
+import { SlowShot } from './slow_shot.js';          // slow time with the bow, told once where archers stand off
 import { Rings } from './rings.js';      // a horse to calm, sparks to beat out
+import { SetPieces } from './set_pieces.js';
 import { Tow } from './tow.js';          // a boat pulled along the bank (params.tow)
 import { Works } from './works.js';      // work with the hands: the pose and the bar (params.activity)
 import { Folk } from './folk_groups.js';      // a group of people put down as one thing
@@ -122,12 +130,17 @@ export class MissionWorld {
     this.g = game;
     this.gaps = { places: {}, characters: {}, props: {}, systems: {}, notes: [] };
     this.pickups = []; this.mg = null; this.small = null; this.mgWait = []; this.mgHidden = false; this.race = null; this.boards = []; this.cuts = []; this.dark = null;
-    this.plan = new PlanCard(game); this.loads = new Loads(this); this.inArms = new InArms(this); this.companies = new Companies(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
+    this.plan = new PlanCard(game); this.loads = new Loads(this); this.inArms = new InArms(this); this.companies = new Companies(this); this.apart = new Apart(this); this.folk = new Folk(this); this.works = new Works(this); this.dangers = new Dangers(this); this.foesCome = new FoesCome(this); this.fights = new Fights(this); this.twoWays = new TwoWays(this); this.slowShot = new SlowShot(this); this.tow = new Tow(this); this.crowdPress = new Press(this); this.rings = new Rings(this); this.boat = new BoatRide(this); this.view = new Lookout(this);
     this.heroHp = 100; this.day = 1; this.vehicle = null; this.standIns = new Map();
     this.rigs = 0; this.ways = new Ways(game);          // everybody's way round walls, houses and water (ways.js)
     this.teams = new Teams(this);            // the mission's carts on the road, their bullocks, a column one behind the other (teams.js)
     this.aboard = new Aboard(this);          // who rides on the player's chariot (aboard.js)
+    this.cartThief = new CartThief(this);    // thieves who jump on his moving cart (cart_thief.js)
+    this.kampilya = new Kampilya(this);
     this.rathin = new Rathin(this);          // and shoots from it, a battle from the chariot (rathin.js)
+    this.dayOfArms = new DayOfArms(this);    // a drive against the sunset, people who cross the street, stones (day_of_arms.js)
+    this.lac = new HouseOfLac(this);
+    this.pieces = new SetPieces(this);       // the big moments of a big mission: the roof on a rope, the beast round the swimmer ... (set_pieces.js)
     this.beside = new Beside(game);          // after Retry, Skip or a load his companions stand beside him (beside.js)
     const self = this;
     // the clock gets game days (wait params.game_days) and the hero can be switched (wait params.switch_to)
@@ -289,7 +302,8 @@ export class MissionWorld {
     if (Number(P(d, 'cut_to_m')) > 0) this.planCut(d);
     if (t === 'talk_to' || t === 'recite') this.ensureEntity(d.target, d.location, t, d);
     if ((t === 'watch_cutscene' || t === 'choose') && d.target && d.target.startsWith('npc_')) this.ensureEntity(d.target, d.location ?? P(d, 'at'), t);
-    if (t === 'defeat' || t === 'defend' || t === 'survive' || t === 'escort' || t === 'follow' || t === 'hit_targets') this.ensureEntity(d.target, d.location, t, d);
+    const own = !!this.fights && this.fights.mine(d); if (own) this.fights.begin(d); else if (this.fights) this.fights.lureGoal(d);          // (params.groups, quiet, lure: mission_fights.js brings its men itself)
+    if ((t === 'defeat' && !own) || t === 'defend' || t === 'survive' || t === 'escort' || t === 'follow' || t === 'hit_targets') this.ensureEntity(d.target, d.location, t, d);
     // params.on_foot: hands or feet are needed here (a rope to hold, a man to run to), he steps down from the cart he came on
     if ((t === 'collect' || t === 'go_to') && P(d, 'on_foot')) { const m = this.g.c.heroControls && this.g.c.heroControls.mount; if (m && m.driving) m.leaveChariot(); else if (m && m.riding) m.dismount(true); }
     if (t === 'defend' && P(d, 'threat')) for (const x of this.entities(P(d, 'threat'))) if (!this.isProp(x)) x.den = x.pos.clone();
@@ -348,7 +362,7 @@ export class MissionWorld {
       if (x.hp == null) x.hp = 100; x.hostileFor = d.id;
       // PREVIEW: foes spawned at a far place of the stand-in field (ch14: "the foot soldiers in front of your prong" stood
       // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
-      if (!this.isProp(x) && !x.down && !x.gone) {
+      if (!this.isProp(x) && !x.down && !x.gone && !x.oneMan) {
         const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
         // (each on his own place of an arc before him, 3 m apart: they were all brought to one spot and stood in each other)
         if (dist > 150 && !this.cutsNow.length) { to.normalize(); const k = (this.broughtN = (this.broughtFor === d.id ? this.broughtN + 1 : 0)); this.broughtFor = d.id; const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.15; to.applyAxisAngle(V(0, 1, 0), a);
@@ -473,7 +487,7 @@ export class MissionWorld {
       if (wait) { /* dark a moment longer */ } else if (there && D.snap && !D.blind) { D.t = past(most - SPOT_S - 0.3) ? 0.2 : 0; this.layAgain(D); }
       else if (t > 0.4 && (past(most) || (!D.wait && (!D.late || D.blind) && (!km || there)))) { (this.darkFor || (this.darkFor = [])).push({ s: Math.round((now - D.at) / 100) / 10, game: Math.round(D.all * 10) / 10, blind: !!D.blind, late: !!D.late, cleared: !there || !this.g.clearingNear(this.g.kmToF0(km)) }); this.darkFor.splice(0, this.darkFor.length - 20); if (D.blind && this.g.walledIn) this.g.walledIn.watch(); this.light(); }
     }
-    if (!this.cuts.length || !this.ctx) return;
+    if (!this.cuts.length || !this.ctx || (this.cartThief && this.cartThief.holds)) return;
     // only the road of the goal he is at: "Bring the carts home" stands in the stage with "Find the attendants", and three
     // seconds after the scene he was at the palace gate, five kilometres from them
     const due = this.cuts.findIndex((c) => c.fade != null || this.cutTurn(c.d) || (!c.back && this.setOut(c))); if (due < 0) return; if (due > 0) this.cuts.unshift(this.cuts.splice(due, 1)[0]);
@@ -490,7 +504,7 @@ export class MissionWorld {
     const gone = hero.distanceTo(flat(k.from));
     if (gone < 150 && (k.t < 3 || talking || (k.d.type === 'reach_unseen' && gone < 60))) return;      // unseen: first away from the watchers
     if (k.d.optional && !this.setOut(k)) return;          // one he need not do: only when he sets out for it himself
-    k.fade = 0; darken(this.g, 'road', true);
+    k.fade = 0; darken(this.g, 'road', true); if (this.g.places && this.g.places.soon && k.goal) this.g.places.soon(this.g.f0ToKm(k.goal), 60);          // (what stands there, in pieces while the picture goes dark: putOnRoad finds it)
   }
   // who is to be carried lies there still: the road begins when he is on his shoulder.  Whoever did not lift him in three seconds was
   // set down before the camp without him, and walked 1.2 km back and the whole way with him (ch14_the_first_morning_k: 12 minutes)
@@ -700,6 +714,7 @@ export class MissionWorld {
   // counted as he drives past.  A goal with a place too, once he has come there: the mark stayed at the first of eight pegs, 139 m behind him
   markOf(d, placed) {
     const g = this.g, hero = flat(g.heroF0()), L = this.loads, m = (e) => flat(e.pos).distanceTo(hero); if (P(d, 'spot_by') && !isApart(d)) return null;
+    if (P(d, 'carts')) return this.kampilya.markOf(d);          // (the cart that burns, the man with the torch)
     if (P(d, 'fetch_m')) { const x = this.entities(d.target).find((e) => e.fetch === d.id && !e.gone); return x ? { key: x.id, pos: g.f0ToKm(x.pos), follow: x.id } : null; }          // (first to the one who waits, then to the place)
     if (L.def && L.def.id === d.id && L.on) { const to = L.goal(); return to && { key: 'to', pos: g.f0ToKm(to) }; }
     if (d.type === 'collect' ? !placed || !isApart(d) || this.apart.near(d, m) || this.pickups.some((p) => p.objectiveId === d.id && p.taken) : d.type === 'deliver') {
@@ -1017,7 +1032,7 @@ export class MissionWorld {
   // the shots of the warrior on his chariot, not his own ("give your warrior 10 good shots": he is the driver and strikes no one, rathin.js)
   warriorsShots(d) { const k = P(d, 'counter'); return !!k && ((this.ctx.stage && this.ctx.stage.objectives) || []).some((o) => P(o, 'warrior_hits_counter') === k); }
   setupTargets(d) {
-    const g = this.g; if (this.warriorsShots(d)) return;
+    const g = this.g; if (this.warriorsShots(d) || P(d, 'dig')) return;
     if (P(d, 'shot_at')) { this.setupShotAt(d); if (!d.minigame) this.armTargets(d); return; }
     const device = this.entities(d.target).find((x) => this.isProp(x) && x.look && x.look.userData.mark); if (device) { this.setupDevice(d, device); if (!d.minigame) this.armTargets(d); return; }
     const thing = this.entities(d.target).find((x) => this.isProp(x) && x.look && !x.car && piecesOf(x.model)); if (thing) { this.setupPieces(d, thing); if (!d.minigame) this.armTargets(d); return; }
@@ -1276,7 +1291,7 @@ export class MissionWorld {
 
   // ------------------------------------------------------------ fights: a simple health model
   defeatEntities(d) {
-    const out = new Set(this.entities(d.target));
+    const out = new Set(this.entities(d.target)), made = this.fights && this.fights.men(d); if (made) for (const x of made) out.add(x);
     const grp = P(d, 'group'); if (Array.isArray(grp)) for (const t of grp) for (const x of this.entities(t)) out.add(x);
     return [...out];
   }
@@ -1294,7 +1309,7 @@ export class MissionWorld {
   }
   // can the player strike this one?  defeat targets and people who fight him
   isFoe(x) {
-    if (!x || x.gone || x.dead || x.down) return false;
+    if (!x || x.gone || x.dead || x.down || x.onCart) return false;          // (a thief on the moving cart is shaken off, not struck: cart_thief.js)
     if (x.task === 'fight_player') return true;
     return this.activeDefeat().some((o) => this.defeatEntities(o.def).includes(x));
   }
@@ -1329,7 +1344,7 @@ export class MissionWorld {
     if (x.downFor !== (def ? def.id : null)) {
       const left = def ? Math.max(1, (def.count || 1) - (obj.n || 0)) : x.standsFor || 1;          // (standsFor: the men of a goal that lasts, foes_come.js)
       const up = def ? this.defeatEntities(def).filter((e) => !e.down && !e.dead).length : 1;
-      x.downFor = def ? def.id : null; x.downsLeft = Math.ceil(left / Math.max(1, up));
+      x.downFor = def ? def.id : null; x.downsLeft = x.oneMan ? 1 : Math.ceil(left / Math.max(1, up));
     }
     x.downsLeft--;
     const killed = !nonlethal && byPlayer;
@@ -1370,7 +1385,7 @@ export class MissionWorld {
   }
   // how many of the men a goal counts he stands for: as many as he would have gone down for (damage)
   standsFor(n) {
-    const o = this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), def = o && o.def; if (!def) return 1;
+    const o = this.activeDefeat().find((x) => this.defeatEntities(x.def).includes(n)), def = o && o.def; if (!def || n.oneMan) return 1;
     if (n.downFor === def.id) return Math.max(1, n.downsLeft || 1);
     return Math.ceil(Math.max(1, (def.count || 1) - (o.n || 0)) / Math.max(1, this.defeatEntities(def).filter((e) => !e.down && !e.dead).length));
   }
@@ -1531,14 +1546,16 @@ export class MissionWorld {
     const g = this.g; const hero = g.heroF0();
     (this.headway || (this.headway = new Headway(g))).frame(t);
     this.ways.tick(dt);
-    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.inArms && this.inArms.update(dt); this.companies && this.companies.update(dt); this.works.update(dt); this.dangers.update(dt); this.foesCome.update(dt); this.tow.update(dt); this.rings.update(dt); this.crowdPress.update(); this.boat.update(dt);
+    this.updateCut(dt); this.dropFarTalk(dt); this.loads.update(dt); this.inArms && this.inArms.update(dt); this.companies && this.companies.update(dt); this.works.update(dt); this.dangers.update(dt); this.foesCome.update(dt); this.fights && this.fights.update(dt); this.twoWays && this.twoWays.update(dt); this.slowShot && this.slowShot.update(dt); this.tow.update(dt); this.rings.update(dt); this.crowdPress.update(); this.boat.update(dt);
     if (this.ox && !g.runner.ctx) this.leaveCart();
     const seat = g.c.heroControls && (g.c.heroControls.mount.riding || g.c.heroControls.mount.driving);
     for (const n of g.npcs.values()) if (n.pace || n.carFor) this.paceCar(n, !!seat || !!n.carFor);
-    this.aboard.update(dt); this.rathin.update(dt);
+    this.aboard.update(dt); this.rathin.update(dt); this.kampilya.update(dt); this.cartThief && this.cartThief.update(dt);
     this.updatePickups(t); this.folk.tick();
     if (this.chase) { if (this.chase.ctx !== g.runner.ctx) { this.chase.clear(); this.chase = null; } else this.chase.update(dt); }      // a chase through the lanes (chase.js)
     this.updateRace(dt);
+    this.dayOfArms.update(dt);
+    this.pieces.update(dt); this.lac.update(dt);
     if (this.getsOn && g.c.heroControls.mount.riding) { g.despawnNpc(this.getsOn.id); this.getsOn = null; }
     this.updateMinigame(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
@@ -1552,6 +1569,7 @@ export class MissionWorld {
     const tac = g.c.heroControls?.tactics; if (tac) tac.safe('tick', () => tac.tick(dt));      // turns, slots, reactions, arrows (player/tactics.js)
     if (this.heroHp > 0 && this.heroHp < 100 && !this.rathin.o && !this.foes().some((f) => f.task === 'fight_player' && flat(f.pos).distanceTo(flat(hero)) < 6)) this.heroHp = Math.min(100, this.heroHp + dt * 4);
     if (this.board && !g.choice && !g.hud.choiceBox?.classList?.contains('on') && !this.plan.open) this.drawBoard();
+    this.cartThief && this.cartThief.hold();
   }
   key(e) {
     if (this.view.key(e)) return true;

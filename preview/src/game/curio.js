@@ -110,7 +110,7 @@ export class Curio {
     return y;
   }
   // a high place's foot and top heights (null while its tile is not in)
-  climbY(cl) { return { bY: this.spotY('base:' + cl.id, cl.base, 'ground'), tY: this.spotY('top:' + cl.id, cl.top, cl.y || 'top') }; }
+  climbY(cl) { if (cl.town) return { bY: cl.bY, tY: cl.tY }; return { bY: this.spotY('base:' + cl.id, cl.base, 'ground'), tY: this.spotY('top:' + cl.id, cl.top, cl.y || 'top') }; }
   heroKm() { return this.world.toWorldKm(this.state.pos); }
   distKm(km) { const me = this.heroKm(); return Math.hypot(me.x - km[0], me.y - km[1]) * 1000; }
 
@@ -185,7 +185,7 @@ export class Curio {
     this.t += dt;
     // the floating origin moved: everything is placed again
     const o = this.world.origin; if (o.x !== this.origin.x || o.y !== this.origin.y) { this.origin = { ...o }; this.yCache.clear(); for (const m of this.ladders.values()) { this.group.remove(m); m.geometry.dispose(); } this.ladders.clear(); this.dropAnimals(); this.acc = 1; }
-    this.glintMat.opacity = this.glintNow();
+    this.glintMat.opacity = this.glintNow(); this.glint.visible = this.glintMat.opacity > 0.002;
     this.tickPan(dt); this.tickLore(dt);
     for (const a of this.animals.values()) a.frame(dt);
     this.acc += dt; if (this.acc < 0.25) return;
@@ -209,6 +209,7 @@ export class Curio {
       at(this.local(cl.base, bY), CLIMB_M, { act: 'climb_up', climb: cl });
       at(this.local(cl.top, tY), CLIMB_M + 0.6, { act: 'climb_down', climb: cl });
     }
+    for (const cl of this.more || []) { at(this.local(cl.base, cl.bY), CLIMB_M, { act: 'climb_up', climb: cl }); at(this.local(cl.top, cl.tY), CLIMB_M, { act: 'climb_down', climb: cl }); }          // (Hastinapura's roofs and towers: roof_way.js)
     for (const a of this.animals.values()) if (a.cache && !a.opened) at(a.cache.position, 1.8, { act: 'open_cache', animal: a });
     return best;
   }
@@ -321,10 +322,11 @@ export class Curio {
   endPan() { if (!this.pan) return; const s = this.state; s.camFar = undefined; s.camPitch = this.pan.pitch0; this.pan = null; }
   arrived(cl) {
     const g = this.g, first = !this.st.up[cl.id];
-    this.st.up[cl.id] = 1; this.st.k[cl.id] = 1;
+    if (cl.town && !cl.view) return; if (!cl.town) { this.st.up[cl.id] = 1; this.st.k[cl.id] = 1; }          // (the town's own ladders are not among the high places that are counted)
     if (!cl.view) { this.write(); return; }
     const marks = this.reveal(cl);
     this.write(); this.markAll();
+    if (cl.town) { if (cl.seen && !marks.length) return; cl.seen = true; }          // (up the same tower again: he goes about freely, nothing is said)
     g.hud.consequence(`<b>◭</b> ${esc(this.w('view_top'))}${marks.length ? ' — ' + esc(this.w('view_marks', { n: marks.length })) : ''}`, 'info', 6);
     if (!marks.length && !first) g.hud.toast(this.w('view_none'), 2);
     // the pan: from where he looks, slowly round toward the new marks (or a half turn over the land)
