@@ -1,0 +1,38 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "da",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=under_earth,ch04.tunnel_plan=under_earth,passed=ch04_prep_digging_tools,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "a"
+   }
+  },
+  {
+   "name": "db",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=by_river,ch04.tunnel_plan=by_river,passed=ch04_prep_hide_the_boat,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "b",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "aa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_ashes_of_varanavata:1:",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "OWN": "6"
+   }
+  }
+ ]
+}

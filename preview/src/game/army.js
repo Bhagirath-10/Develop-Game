@@ -206,7 +206,10 @@ export class Army {
       Z.push({ x: p.x, z: p.z, r: Math.min(40, Math.max(8, Number(o.radius_m) || 8)) + BEAST }); if (!this.way && !o.optional) this.way = p;
     }
   }
+  // in a house or a wall of a town of the land: nobody of the ranks stands there (the Fall of Kampilya is fought in its streets)
+  housed(x, z) { const T = this.g.world && this.g.world.land && this.g.world.land.towns, r = this.g.root.position; return T && T.within && T.within(x + r.x, z + r.z, 0.35) ? 1 : 0; }
   taken(m, x, z) {
+    if (this.housed(x, z)) return 1;
     if (!this.zones || this.anyhow || (m !== this.meshes.elephant && m !== this.meshes.chariot && m !== this.meshes.horse)) return 0;
     for (const q of this.zones) if ((x - q.x) ** 2 + (z - q.z) ** 2 < q.r * q.r) return 1;
     const h = this.g.heroF0(), r = this.heroR || 6, dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz < r * r) return 1;
@@ -238,7 +241,7 @@ export class Army {
         if (man && r() < 0.05) sc.set(0, 0, 0); else sc.set(h * (man ? 0.94 + r() * 0.12 : 1), h, h);
         q.setFromAxisAngle(up, yaw + faceOff + (man ? (r() - 0.5) * 0.35 : 0)); m4.compose(p, q, sc); mesh.setMatrixAt(i, m4);
         const A = mesh.geometry.attributes.aA, Bt = mesh.geometry.attributes.aB;
-        A.setXYZW(i, r() * Math.PI * 2, s.i, rank, r()); Bt.setXYZW(i, 0, 0, this.wet(p.y), 0);
+        A.setXYZW(i, r() * Math.PI * 2, s.i, rank, r()); Bt.setXYZW(i, 0, 0, this.wet(p.y) || this.housed(p.x, p.z), 0);
         const u = r(); if (man && u < 0.08) col.setHex(0xd8ccb0).multiplyScalar(0.85 + r() * 0.2);
         else { col.copy(tint).multiplyScalar(0.7 + r() * 0.5); col.offsetHSL((r() - 0.5) * 0.04, (r() - 0.5) * 0.2, 0); }
         mesh.setColorAt(i, col);
