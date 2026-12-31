@@ -1,0 +1,315 @@
+[
+ {
+  "name": "640x360 en",
+  "what": "the map is drawn the moment it opens",
+  "ok": true,
+  "d": {
+   "ms": 243,
+   "drawn": true,
+   "draw": 221
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "opened again it takes under a quarter of a second, also on this slow machine",
+  "ok": true,
+  "d": {
+   "ms": 23,
+   "drawn": true,
+   "draw": 14
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the map fills the screen, edge to edge",
+  "ok": true,
+  "d": {
+   "l": 0,
+   "t": 0,
+   "r": 0,
+   "b": 0
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "what floats on the map: 44 px and more, none on another, no word cut",
+  "ok": false,
+  "d": {
+   "n": 7,
+   "small": [],
+   "over": [
+    [
+     "mp-help mp-over",
+     "mp-goal mp-over"
+    ]
+   ],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "no sign on another, no word on another, the player and his mark free, at six zooms",
+  "ok": true,
+  "d": {
+   "46": [],
+   "160": [
+    "The School of Arms"
+   ],
+   "420": [
+    "The School of Arms",
+    "Archery contest",
+    "Bandit bounty",
+    "Palace courier",
+    "Job post",
+    "Trader",
+    "West gate"
+   ],
+   "900": [
+    "The School of Arms",
+    "Archery contest",
+    "Wrestling bout",
+    "Soldiers' lodging",
+    "West gate"
+   ],
+   "1600": [
+    "The School of Arms",
+    "Archery contest",
+    "Wrestling bout",
+    "School of arms of Drona",
+    "Well",
+    "Soldiers' lodging"
+   ],
+   "3200": [
+    "The School of Arms",
+    "Archery contest",
+    "Wrestling bout",
+    "School of arms of Drona",
+    "Soldiers' lodging",
+    "Archery ground"
+   ]
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "close up the street says what is there",
+  "ok": false,
+  "d": [
+   "Trader",
+   "Milk sellers' yard"
+  ]
+ },
+ {
+  "name": "640x360 en",
+  "what": "a tap on a sign: what it is, how far, and \"Mark\"",
+  "ok": true,
+  "d": {
+   "t": "Milk sellers' yard Place · 250 m Mark ✕",
+   "buttons": [
+    "map_mark",
+    "map_close"
+   ]
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the card: 44 px and more, none on another, no word cut",
+  "ok": true,
+  "d": {
+   "n": 8,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "\"Mark\" sets his mark there",
+  "ok": true
+ },
+ {
+  "name": "640x360 en",
+  "what": "a tap on a sign with a number: the list of them, or nearer",
+  "ok": false,
+  "d": {
+   "c": {
+    "t": "Your mark 200 m Take mark away ✕",
+    "buttons": [
+     "map_mark",
+     "map_close"
+    ]
+   },
+   "s0": 1300,
+   "s1": 420,
+   "n": 2
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the list: 44 px a row",
+  "ok": true,
+  "d": {
+   "n": 8,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "a town far off, he in the school yard: \"Go there\" is shut, the way to the gate is offered",
+  "ok": false,
+  "d": {
+   "t": "Your mark 200 m Take mark away ✕",
+   "buttons": [
+    "map_mark",
+    "map_close"
+   ]
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the town's card: 44 px and more, none on another, no word cut",
+  "ok": true,
+  "d": {
+   "n": 8,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the gold way goes by the streets, not through the houses",
+  "ok": true,
+  "d": {
+   "n": 322,
+   "hit": 0,
+   "ok": true,
+   "planning": false,
+   "boxes": 245,
+   "m": 625
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "\"Show\": six switches of a thumb's size, and what each sign means",
+  "ok": true,
+  "d": {
+   "sw": 6,
+   "leg": 21,
+   "p": {
+    "n": 16,
+    "small": [],
+    "over": [],
+    "cut": [],
+    "out": [],
+    "tiny": [],
+    "under": []
+   }
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "a switch takes its signs off the map, the player stays",
+  "ok": true,
+  "d": {
+   "n0": 12,
+   "n1": 0
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "\"More\": the other pages, 44 px a row",
+  "ok": false,
+  "d": {
+   "n": 15,
+   "small": [],
+   "over": [
+    [
+     "mp-help mp-over",
+     "mp-goal mp-over"
+    ]
+   ],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "Back closes the open menu first, the map stays",
+  "ok": true
+ },
+ {
+  "name": "640x360 en",
+  "what": "from the map to the journal",
+  "ok": true
+ },
+ {
+  "name": "640x360 en",
+  "what": "the goal stands at the lower left, with its distance",
+  "ok": true,
+  "d": "Carry the bows to the practice field 120 m"
+ },
+ {
+  "name": "640x360 en",
+  "what": "a tap on it goes there and says what it is",
+  "ok": true,
+  "d": {
+   "c": {
+    "t": "Carry the bows to the practice field Goal · Archery range · 120 m Mark ✕",
+    "buttons": [
+     "map_mark",
+     "map_close"
+    ]
+   },
+   "p": {
+    "n": 8,
+    "small": [],
+    "over": [],
+    "cut": [],
+    "out": [],
+    "tiny": [],
+    "under": []
+   }
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "the goal and the player are free there",
+  "ok": true,
+  "d": {
+   "on": [],
+   "hid": [],
+   "tw": [],
+   "n": 6,
+   "groups": 0,
+   "you": true,
+   "words": [
+    "Archery range",
+    "Trader",
+    "School of arms of Drona",
+    "West gate"
+   ]
+  }
+ },
+ {
+  "name": "640x360 en",
+  "what": "no page errors",
+  "ok": true,
+  "d": []
+ }
+]
