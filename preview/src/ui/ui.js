@@ -3,7 +3,7 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
-import { pauseNextRow, stuckRetry, stuckWord, canLeave, leaveWork } from '../game/progress_ui.js';
+import { whenDrawn } from '../render/when_drawn.js'; import { pauseNextRow, stuckRetry, stuckWord, canLeave, leaveWork } from '../game/progress_ui.js';
 import { pickContinue, pickSlot, saveFailed, tickQuietSave, watchLoading, savesCss, sw as saveWord, heroKit, restoreKit, savesTestApi, fileRow, horseBack } from './saves_safe.js';     // saves that do not lose the game (doc 21 P4)      // the pause menu's "Next" line in free roam
 import { MedalsUi } from './medals_ui.js';
 import { KirtiUi } from './kirti_ui.js';
@@ -13,7 +13,7 @@ import { EndingScene } from '../game/ending_scene.js';          // what the four
 import { darkUntil } from '../game/dark.js';
 import { variant } from '../game/endings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
-import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
+import { foundEndings, endingsShown, knowEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
@@ -126,7 +126,7 @@ class Ui {
   // ================================================================ hooks of main.js
   // the world is loaded: show the title (or go straight into play)
   async booted() {
-    this.data = await this.dataP;
+    this.data = await this.dataP; knowEndings(this.data);
     this.stopTips();
     const g = this.game;
     if (g) {
@@ -164,16 +164,17 @@ class Ui {
   mustDraw() { return !!this.thumbWanted || this.needRender > 0; }
   afterRender(canvas) {
     if (this.needRender > 0) this.needRender--;
-    if (!this.thumbWanted) return;
+    const want = this.thumbWanted; if (!want) return; this.thumbWanted = null;
     const [w, h] = (this.data && this.data.ui.save.thumbnail_px) || [320, 180];
     try {
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
       const r = canvas.width / canvas.height, rr = w / h; let sw = canvas.width, sh = canvas.height, sx = 0, sy = 0;
       if (r > rr) { sw = sh * rr; sx = (canvas.width - sw) / 2; } else { sh = sw / rr; sy = (canvas.height - sh) / 2; }
       x.drawImage(canvas, sx, sy, sw, sh, 0, 0, w, h);
-      this.thumbWanted(c.toDataURL('image/jpeg', 0.62));
-    } catch { this.thumbWanted(null); }
-    this.thumbWanted = null;
+      // (read back and packed when the graphics card says that this picture is finished: asked for before, the page stood still until it was, 0.1 s and more at every checkpoint, seconds on a slow card)
+      const pack = () => { try { c.toBlob((b) => { if (!b) { want(null); return; } const r = new FileReader(); r.onload = () => want(r.result); r.onerror = () => want(null); r.readAsDataURL(b); }, 'image/jpeg', 0.62); } catch { want(null); } };
+      whenDrawn(canvas.getContext('webgl2'), pack);
+    } catch { want(null); }
   }
   thumbnail() {
     return new Promise((ok) => { let done = false; this.thumbWanted = (d) => { if (!done) { done = true; ok(d); } }; setTimeout(() => { if (!done) { done = true; this.thumbWanted = null; ok(null); } }, 8000); });
@@ -234,7 +235,7 @@ class Ui {
     const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
-      `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
+      `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / ${endingsShown().length}</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     // the menu opens when the finger goes up (data-tap: tap.js clicks it and drops the browser's own click of that touch):
     // opened on the press, the rest of the same tap pressed whatever the menu had under the finger
     v.dataset.tap = '1';
@@ -277,7 +278,7 @@ class Ui {
     add('journey', this.t('journey'), () => this.push('journey'));
     add('credits', this.t('credits'), () => this.push('credits'));
     const nf = foundEndings().length;
-    v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / 4</b></span>`;
+    v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / ${endingsShown().length}</b></span>`;
     this.prof.chip(v);
     return { el: v, group: 'main', back: () => { this.stack = []; this.setMode('title'); } };
   }
@@ -339,7 +340,7 @@ class Ui {
     const active = this.session.missionNow()?.ctx.def.id;
     // a chapter is open for play once the story has reached it on this device (its chapter save is kept); chapter 1 always
     const reached = reachedChapter(); const nf = foundEndings().length;
-    el('div', 'ch-endings', body, `${esc(this.t('endings_found'))}: <b>${nf} / 4</b>`).dataset.ui = 'chapters_endings';
+    el('div', 'ch-endings', body, `${esc(this.t('endings_found'))}: <b>${nf} / ${endingsShown().length}</b>`).dataset.ui = 'chapters_endings';
     const canPlay = (n) => n === 1 || (n <= reached && !!SV.readSlot(chapterSlot(n)));
     const show = (ch) => {
       const ms = D.missions.filter((m) => m.chapter === ch.n);
@@ -1257,7 +1258,7 @@ class Ui {
       saves2: savesTestApi(u),          // broken saves, a failed load, a full storage (saves_safe.js)
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
-      screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
+      screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), setSetting: (k, v) => u.setSetting(k, v), direct: u.direct,
       focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
