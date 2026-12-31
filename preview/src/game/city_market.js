@@ -5,7 +5,7 @@
 //   near     the nearest few become full people of the street in the same clothes, place and pose (and still ones again
 //            when the hero has gone on), so he can talk to them, frighten them, push past them
 //   fear     a fight: the sellers duck behind their goods, the buyers run, and come back when it is quiet
-//   night    a cloth over the goods and nobody there; at a few stalls one still sits by a lamp
+//   night    a cloth over the goods and nobody there; a few stalls are still open: their goods lie out and the seller sits by a lamp
 // Where the stalls are is read from the placements (city_life.js findPosts, layPosts: t.stalls); nothing is a fixed place.
 // The four stalls of the trade system (economy.js) are its own: nobody of ours stands there.
 import * as THREE from 'three';
@@ -160,12 +160,13 @@ export class Market {
   set(site, open) {
     this.clear(site); site.open = open; if (site.shut) return; const r = Math.random, id = site.id; const wares = site.land ? ['veg', 'pots', 'rolls'][Math.floor(site.sold * 3)] : null;
     const type = site.land ? { veg: 'stall_vegetables', pots: 'stall_pottery', rolls: 'stall_cloth' }[wares] : id;
+    const lay = () => this.thing(site, wares, site.x, site.y, site.g + 0.78, site.yaw, wares === 'veg' ? [CANE, pick(VEG, r), pick(VEG, r), pick(VEG, r), pick(VEG, r)] : wares === 'pots' ? [CLAY, [0.16, 0.14, 0.12]] : [pick(DYED), pick(DYED), pick(DYED), R.DYES.cotton, pick(DYED)]);
     if (!open) {
-      if (site.lamp && site.seller) { const p = this.person(site, 'seller', site.seller, type); if (p) { p.night = true; const [x, y] = site.seller.seat ? this.wide(site, 0.45, -0.1) : this.wide(site, 0.2, 0); this.thing(site, 'lamp', x, y, site.g + (site.land ? 0.8 : 0.45), site.yaw, [CLAY, [16, 7, 1.6]]); } }
+      if (site.lamp && site.seller) { const p = this.person(site, 'seller', site.seller, type); if (p) { p.night = true; const [x, y] = site.seller.seat ? this.wide(site, 0.45, -0.1) : this.wide(site, 0.2, 0); this.thing(site, 'lamp', x, y, site.g + (site.land ? 0.8 : 0.45), site.yaw, [CLAY, [16, 7, 1.6]]); if (site.land) lay(); } }          // (he sat behind an empty board: whoever is there at night still sells)
       else if (!site.land) this.thing(site, 'cover', site.x, site.y, site.h ?? site.g, site.yaw, [COVERS[Math.floor(site.looks * COVERS.length)], [0.25, 0.22, 0.18], STRIPES[Math.floor(site.sold * STRIPES.length)]]);
       return;
     }
-    if (site.land) this.thing(site, wares, site.x, site.y, site.g + 0.78, site.yaw, wares === 'veg' ? [CANE, pick(VEG, r), pick(VEG, r), pick(VEG, r), pick(VEG, r)] : wares === 'pots' ? [CLAY, [0.16, 0.14, 0.12]] : [pick(DYED), pick(DYED), pick(DYED), R.DYES.cotton, pick(DYED)]);
+    if (site.land) lay();
     if (site.seller) this.person(site, 'seller', site.seller, type);
     if (site.mat) { const pots = r() < 0.35, m = this.person(site, 'mat', { ...site.mat, seat: 0.02 }, pots ? 'stall_pottery' : 'stall_vegetables'); if (m) this.thing(site, pots ? 'matpots' : 'mat', site.mat.x, site.mat.y, m.g, m.yaw, pots ? [pick(COVERS), CLAY, pick([COPPER, [0.17, 0.15, 0.13]])] : [pick(COVERS), CANE, pick(VEG), pick(VEG), pick(VEG)]); }
     // the buyers: none, one, or two or three together
@@ -348,6 +349,11 @@ export class Market {
   // for the others: who is in the way, who can be heard
   gather() { if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); this.C.gathered = true; for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || p.seat > 0.1) continue; if (Math.abs(p.x - hx) > 32 || Math.abs(p.y - hy) > 32) continue; const w = p.mode === 'go' ? p.v : 0; C.thing(p.x - C.ox, C.oy - p.y, 0.3, Math.sin(p.yaw) * w, Math.cos(p.yaw) * w, null, p); } }
   bump(q) { if (!this.live()) return null; const C = this.C, x = C.wx(q), y = C.wy(q); for (const p of this.people) if (!p.n && !p.hide && !p.empty && !p.wait && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5 && R.hyp(p.x - x, p.y - y) < 0.5) return C.lang() === 'hi' ? (p.role === 'buyer' ? 'ग्राहक' : 'दुकानदार') : p.role === 'buyer' ? 'Buyer' : 'Stall keeper'; return null; }
+  // for solid_bodies.js: each of the still ones near him as one who stands (or sits) there; who goes to the next stall gives way himself (go)
+  bodies(range, out) {
+    if (!this.live()) return; const C = this.C, hx = C.wx(C.state.pos), hy = C.wy(C.state.pos);
+    for (const p of this.people) { if (p.n || p.hide || p.empty || p.wait || Math.abs(p.x - hx) > range || Math.abs(p.y - hy) > range) continue; const v = p.at3 || (p.at3 = V()); v.set(p.x - C.ox, p.z, C.oy - p.y); out.push({ id: 'market:' + p.id, kind: 'still', name: p.role === 'buyer' ? 'a buyer' : 'a seller', pos: v, yaw: p.yaw, h: 1.7 * (p.look.tall || 1), r: 0.24, state: p.seat > 0 || p.mode === 'duck' ? 'sit' : 'stand', obj: null, rig: null, ref: p, fixed: true, atStall: true }); }
+  }
   ears(l) { if (!this.live()) return; const C = this.C, E = this.earList || (this.earList = Array.from({ length: 10 }, () => ({ obj: new THREE.Object3D() }))), hx = C.wx(C.state.pos), hy = C.wy(C.state.pos); let k = 0; for (const p of this.people) { if (p.n || p.hide || p.empty || k >= E.length || R.hyp(p.x - hx, p.y - hy) > 24) continue; const o = E[k++]; o.obj.position.set(p.x - C.ox, p.g, C.oy - p.y); l.push(o); } }
   // a soft patch under those who stand near (city_draw.js puts it into its own draw)
   feet(put) { if (!this.live()) return; for (const p of this.people) if (!p.n && p.x_.lod >= 0 && p.x_.lod < 2 && p.seat < 0.1) put(p); }

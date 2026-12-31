@@ -1,0 +1,80 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "win0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:0:approach=win_it,ch02_dice.cloak=true,ch02_dice.lamp=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "win1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:1:approach=win_it,ch02_dice.bolt=true,ch02_dice.lamp=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "take0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:0:approach=take_it,ch02_dice.bolt=true,ch02_dice.cloak=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "prep2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_prep_a_seat_at_the_table:2",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop,branches",
+    "MISSIONS": "ch02_the_dice_hall,ch02_prep_a_seat_at_the_table",
+    "BRANCH": "ch02_the_dice_hall"
+   }
+  },
+  {
+   "name": "darkn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "darke",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "darkh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch02_the_dice_hall/the_dark",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  }
+ ]
+}
