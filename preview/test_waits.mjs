@@ -26,7 +26,7 @@ const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow a
 // still to be repaired, by whom
 const OPEN = {};
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count
-const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js', stampede: 'press.js' };
+const COMES = { comes_and_goes: 'dangers.js', falling_branches: 'dangers.js', fire_front: 'dangers.js', horses_spook: 'rings.js', calm_animals: 'rings.js', sparks: 'rings.js', press: 'press.js', stampede: 'press.js', hands: 'wait_hands.js' };          // (hands: he holds, steadies or keeps the beat himself)
 // ---- the timed goals "defend" and "survive": he holds something, and there has to be something to hold it against.  Longer than 22 s
 // after the talk of the stage's start, it needs one of these: people who press or run past (COMES), foes (one the goal names in
 // params.attackers, one of the stage who attacks, a fight of the stage: foes_come.js brings them to him), or work of the same time
@@ -89,7 +89,7 @@ function queued(st, after) {
   return i < 0 ? null : [...new Set(E.slice(i + 1).filter((a) => a.do === 'play_dialogue').map((a) => a.conversation))];
 }
 const alone = new Set(); let bad = 0; const fail = (t) => { bad++; console.log('FAIL ' + t); };
-for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`)) fail(`${f} does not read ${k} any more`);
+for (const [k, f] of Object.entries(COMES)) if (!SRC(f).includes(`'${k}'`) && !SRC(f).includes(`params || {}).${k}`)) fail(`${f} does not read ${k} any more`);
 const rule = SRC('mission.js').match(/lineSeconds\(text\) \{ (.*) \}\n/), line = rule ? new Function('text', rule[1]) : fail('mission.js has another rule for the seconds of a line'), still = SRC('mission.js').match(/STAND_S = (\d+)/); if (!still || Number(still[1]) !== STAND_S) fail('a talk "during" begins at another second');
 const spoken = (c, g) => (c ? c.lines.reduce((s, l) => s + subtitlePages((l.text || {})[g] || '').reduce((q, t) => q + line(t), 0), 0) : 0), rows = [], quiet = new Set(); let n = 0;
 for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {

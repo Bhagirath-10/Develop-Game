@@ -194,7 +194,7 @@ export class Tactics {
   }
   // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
   standsForMany(n) {
-    if (n.standsFor > 1) return true; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    if (n.standsFor > 1) return true; if (n.oneMan) return false; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
     const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
     return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
   }
@@ -252,7 +252,7 @@ export class Tactics {
     if (b.leader || b.fell) return;
     const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => isLeader(m.npcId, m.localId, m.id));
     const L = named || (members.length >= 3 ? members.find((m) => m.tac.kind === 'soldier') || members.find((m) => m.tac.kind === 'bandit') : null);
-    if (!L) return;
+    if (!L || (!named && this.h.fair && this.h.fair.rule && this.h.fair.rule())) return;          // (nobody carries a flag into a brawl with fists)
     b.leader = L; L.tac.leader = true;
     if (L.obj) { const f = flagMesh(); f.position.set(-0.12, 1.15, -0.2); L.obj.add(f); L.tac.flag = f; }
     if (L.tac.kind !== 'champion') { L.maxHp = Math.round(L.maxHp * 1.25); L.hp = Math.max(L.hp, L.maxHp); }

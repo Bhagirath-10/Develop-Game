@@ -1,0 +1,340 @@
+{
+  "schema_version": "1.0",
+  "id": "ch02_prep_a_seat_at_the_table",
+  "kind": "prep",
+  "title": {"key": "m.ch02_prep_a_seat_at_the_table.title", "en": "A Seat at the Table", "hi": "चौकी पर एक आसन"},
+  "summary": {"key": "m.ch02_prep_a_seat_at_the_table.summary", "en": "Kshema lost the school's spear at dice. Look the hall over and make a plan.", "hi": "क्षेम ने विद्यालय का भाला जुए में हारा। द्यूतशाला को परखिए और योजना बनाइए।"},
+  "big": {"id": "spear_in_the_dice_hall", "of": 3, "title": {"key": "m.big.spear.title", "en": "The Spear in the Dice Hall", "hi": "द्यूतशाला का भाला"}, "act": 1, "next": "ch02_the_dice_hall", "hook": {"key": "m.big.spear.hook", "en": "A friend lost a spear at dice. Steal it back before dawn.", "hi": "मित्र जुए में भाला हार गया। भोर से पहले उसे वापस लाओ।"}},
+  "chapter": 2,
+  "kingdom": "kuru",
+  "tags": ["prep", "dice", "friend", "night", "heist", "hastinapura"],
+  "giver": {"npc": "npc_o_armoury_master", "office": "acharya", "location": "loc_school_armoury", "blip": {"icon": "story", "letter": "A", "color": "gold"}},
+  "availability": {"requires": [{"type": "flag", "flag": "ch02_race_for_anga.done", "equals": true}, {"type": "not", "of": [{"type": "mission_passed", "mission": "ch02_the_dice_hall"}]}], "hours": {"from": 19, "to": 23}, "repeatable": false, "max_kings_men": 0},
+  "trigger": {"type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "own", "loadout": [], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+  "fail_tips": {"died": {"key": "m.ch02_prep_a_seat_at_the_table.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकिए, फिर वार कीजिए।"}},
+  "replay": {"allowed": true},
+  "start_stage": "intro",
+  "global_fail": [
+    {"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}}
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 19},
+        {"do": "set_music", "value": "explore"},
+        {"do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury"},
+        {"do": "play_cutscene", "conversation": "c_intro"}
+      ],
+      "objectives": [
+        {"id": "watch_intro", "type": "watch_cutscene", "hud": {"key": "m.ch02p.o.intro", "en": "The armoury master counts the spears", "hi": "शस्त्रागार के स्वामी भाले गिन रहे हैं"}, "show_blip": false, "params": {"conversation": "c_intro"}}
+      ],
+      "next": "the_wall"
+    },
+    {
+      "id": "the_wall",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 20},
+        {"do": "despawn", "id": "shanku"},
+        {"do": "despawn", "id": "gambler"},
+        {"do": "despawn", "id": "krita"},
+        {"do": "despawn", "id": "player_1"},
+        {"do": "despawn", "id": "cheat"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "obj_nut_heap"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper"},
+        {"do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1"},
+        {"do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table"},
+        {"do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat"},
+        {"do": "perform", "id": "krita", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "player_1", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "cheat", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "shakuni", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_watch_kshema"},
+        {"do": "spawn_npc", "id": "gambler", "npc": "npc_o_w_gambler", "model": "gambler", "location": "loc_dice_gambler"},
+        {"do": "perform", "id": "gambler", "act": "sit", "loop": true},
+        {"do": "set_music", "value": "explore"},
+        {"do": "play_dialogue", "conversation": "c_wall"}
+      ],
+      "objectives": [
+        {"id": "look_over", "type": "collect", "hud": {"key": "m.ch02p.o.look", "en": "Look the hall over: two doors and a rope (3)", "hi": "शाला को परखिए: दो द्वार और एक डोरी (3)"}, "target": "obj_dice_sights", "count": 3, "location": "loc_dice_front_way", "params": {"start_at": "loc_dice_watch_wall", "apart_at": ["loc_dice_front_way", "loc_dice_lamp_cord", "loc_dice_back_door"], "observe": ["loc_dice_front_way", "loc_dice_lamp_cord", "loc_dice_back_door"], "observe_to": ["loc_dice_table", "loc_dice_table", "loc_dice_table"], "observe_m": [15, 9, 10], "hold_focus_s": 2.5}}
+      ],
+      "next": "the_gambler"
+    },
+    {
+      "id": "the_gambler",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "gambler"},
+        {"do": "despawn", "id": "krita"},
+        {"do": "despawn", "id": "player_1"},
+        {"do": "despawn", "id": "cheat"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "obj_nut_heap"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper"},
+        {"do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1"},
+        {"do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table"},
+        {"do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat"},
+        {"do": "perform", "id": "krita", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "player_1", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "cheat", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "shakuni", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_watch_kshema"},
+        {"do": "spawn_npc", "id": "gambler", "npc": "npc_o_w_gambler", "model": "gambler", "location": "loc_dice_gambler"},
+        {"do": "perform", "id": "gambler", "act": "sit", "loop": true},
+        {"do": "set_time", "hour": 20.3}
+      ],
+      "objectives": [
+        {"id": "meet_gambler", "type": "talk_to", "hud": {"key": "m.ch02p.o.gambler", "en": "Talk to the old gambler by the hall", "hi": "शाला के पास बूढ़े जुआरी से बात कीजिए"}, "target": "npc_o_w_gambler", "location": "loc_dice_gambler", "radius_m": 3}
+      ],
+      "on_exit": [
+        {"do": "play_cutscene", "conversation": "c_gambler"}
+      ],
+      "next": "the_lesson"
+    },
+    {
+      "id": "the_lesson",
+      "objectives": [
+        {"id": "learn_hands", "type": "minigame", "hud": {"key": "m.ch02p.o.learn", "en": "Follow the nut (best of three)", "hi": "गुठली पर नज़र रखिए (तीन में दो)"}, "target": "npc_o_w_gambler", "minigame": "dice", "params": {"mode": "watch_hands", "rounds": 3, "need_wins": 2, "success_flag": "ch02_dice.learned", "lost_flag": "ch02_dice.slow_learner", "count_misses_in": "nut_missed", "skill": "gudha"}}
+      ],
+      "next": "two_of_three"
+    },
+    {
+      "id": "two_of_three",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_flag", "flag": "ch02_dice.cloak", "value": false},
+        {"do": "set_flag", "flag": "ch02_dice.bolt", "value": false},
+        {"do": "set_flag", "flag": "ch02_dice.lamp", "value": false},
+        {"do": "despawn", "id": "gambler"},
+        {"do": "despawn", "id": "krita"},
+        {"do": "despawn", "id": "player_1"},
+        {"do": "despawn", "id": "cheat"},
+        {"do": "despawn", "id": "shakuni"},
+        {"do": "despawn", "id": "obj_nut_heap"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_keeper"},
+        {"do": "spawn_npc", "id": "player_1", "npc": "npc_a_dice_player", "model": "gambler", "location": "loc_dice_player_1"},
+        {"do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table"},
+        {"do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_cheat_seat"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_guest_seat"},
+        {"do": "perform", "id": "krita", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "player_1", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "cheat", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "perform", "id": "shakuni", "act": "sit", "loop": true, "target": "loc_dice_table"},
+        {"do": "spawn_npc", "id": "gambler", "npc": "npc_o_w_gambler", "model": "gambler", "location": "loc_dice_gambler"},
+        {"do": "perform", "id": "gambler", "act": "sit", "loop": true},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_plan_kshema"}
+      ],
+      "objectives": [
+        {"id": "pick_two", "type": "choose", "hud": {"key": "m.ch02p.o.two", "en": "Choose two of three. Time is short.", "hi": "तीन में से दो चुनिए। समय कम है।"}, "params": {"conversation": "c_two"}}
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch02_dice.cloak", "equals": true}, "goto": "the_cloak"}, {"goto": "the_bolt"}]
+    },
+    {
+      "id": "the_cloak",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_flag", "flag": "ch02_dice.scolded", "value": false},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "despawn", "id": "washer"},
+        {"do": "despawn", "id": "obj_clean_cloak"},
+        {"do": "spawn_prop", "id": "obj_clean_cloak", "model": "linen_folded", "location": "loc_dice_cloth_line"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_side_kshema"},
+        {"do": "spawn_npc", "id": "washer", "npc": "npc_a_washer", "model": "washerwoman", "location": "loc_dice_washer"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_line"},
+        {"do": "show_hint", "text": {"key": "hint.ch02p.line", "en": "She comes and goes. Take it while she is away.", "hi": "वह आती-जाती है। उसके जाते ही उठा लीजिए।"}}
+      ],
+      "objectives": [
+        {"id": "take_cloak", "type": "collect", "hud": {"key": "m.ch02p.o.cloak", "en": "Take a clean cloak from the line", "hi": "तार से एक साफ़ चादर उठाइए"}, "target": "obj_clean_cloak", "count": 1, "location": "loc_dice_cloth_line", "radius_m": 2, "params": {"start_at": "loc_dice_side", "start_near_m": 22, "watchers": ["washer"], "detect_meter_s": 2.2, "sight_m": 8, "seen_flag": "ch02_dice.scolded", "comes_and_goes": {"who": "washer", "at": "loc_dice_washer", "to": "loc_dice_yard_east", "gone_s": 12, "stay_s": 5}}}
+      ],
+      "on_exit": [
+        {"do": "play_dialogue", "conversation": "c_scolded", "if": {"type": "flag", "flag": "ch02_dice.scolded", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_onions", "if": {"type": "not", "of": [{"type": "flag", "flag": "ch02_dice.scolded", "equals": true}]}}
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch02_dice.bolt", "equals": true}, "goto": "the_bolt"}, {"goto": "the_lamp_cord"}]
+    },
+    {
+      "id": "the_bolt",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "despawn", "id": "washer"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_bolt_kshema"},
+        {"do": "set_music", "value": "tension"},
+        {"do": "play_dialogue", "conversation": "c_bolt"}
+      ],
+      "objectives": [
+        {"id": "loosen_bolt", "type": "wait", "hud": {"key": "m.ch02p.o.bolt", "en": "Pull the bolt of the back door loose", "hi": "पिछले द्वार की अर्गला ढीली कीजिए"}, "location": "loc_dice_back_door", "radius_m": 2.5, "time_limit_s": 16, "params": {"hands": "hush", "hands_need": 2, "hands_flag": "ch02_dice.bolt_quiet", "start_at": "loc_dice_yard_mid", "start_near_m": 30}}
+      ],
+      "on_exit": [
+        {"do": "play_dialogue", "conversation": "c_cough"}
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch02_dice.lamp", "equals": true}, "goto": "the_lamp_cord"}, {"goto": "ready"}]
+    },
+    {
+      "id": "the_lamp_cord",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "despawn", "id": "kshema"},
+        {"do": "despawn", "id": "washer"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_cord_kshema"},
+        {"do": "set_music", "value": "explore"},
+        {"do": "play_dialogue", "conversation": "c_claps"}
+      ],
+      "objectives": [
+        {"id": "teach_claps", "type": "wait", "hud": {"key": "m.ch02p.o.claps", "en": "Teach Kshema the sign: clap, clap, clap", "hi": "क्षेम को संकेत सिखाइए: ताली, ताली, ताली"}, "location": "loc_dice_lamp_cord", "radius_m": 4, "time_limit_s": 14, "params": {"hands": "beat", "hands_need": 3, "hands_flag": "ch02_dice.claps_known", "start_at": "loc_dice_cord_step", "start_near_m": 25}}
+      ],
+      "on_exit": [
+        {"do": "play_dialogue", "conversation": "c_who_claps"}
+      ],
+      "next": "ready"
+    },
+    {
+      "id": "ready",
+      "on_enter": [
+        {"do": "despawn", "id": "washer"},
+        {"do": "despawn", "id": "kshema"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "townsman_unarmed", "location": "loc_dice_watch_kshema"},
+        {"do": "play_cutscene", "conversation": "c_ready"}
+      ],
+      "objectives": [
+        {"id": "watch_ready", "type": "watch_cutscene", "hud": {"key": "m.ch02p.o.ready", "en": "Two things are ready", "hi": "दो काम हो गए"}, "show_blip": false, "params": {"conversation": "c_ready"}}
+      ],
+      "next": "pass"
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        {"speaker": "npc_o_armoury_master", "mood": "angry", "text": {"key": "d.ch02d.intro.1", "en": "Thirty-nine spears came back. Forty went out. Where is your friend?", "hi": "उनतालीस भाले लौटे। चालीस गए थे। तुम्हारा मित्र कहाँ है?"}},
+        {"speaker": "p_sainik", "mood": "afraid", "text": {"key": "d.ch02d.intro.2", "en": "Kshema? He said he would bring his spear back after supper.", "hi": "क्षेम? उसने कहा था कि खाने के बाद भाला लौटा देगा।"}},
+        {"speaker": "npc_o_armoury_master", "mood": "stern", "text": {"key": "d.ch02d.intro.3", "en": "He went into the dice hall with a spear. He came out without.", "hi": "वह भाला लेकर द्यूतशाला गया। बिना भाले के निकला।"}},
+        {"speaker": "npc_o_armoury_master", "mood": "stern", "text": {"key": "d.ch02d.intro.4", "en": "At dawn I count again. If one is missing, he is whipped.", "hi": "भोर में फिर गिनूँगा। एक भी कम हुआ, तो उसे कोड़े पड़ेंगे।"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch02d.intro.5", "en": "I will bring it back, master.", "hi": "मैं वापस लाऊँगा, स्वामी।"}},
+        {"speaker": "npc_o_armoury_master", "mood": "neutral", "text": {"key": "d.ch02d.intro.6", "en": "I heard nothing. I sleep early. The count is at first light.", "hi": "मैंने कुछ नहीं सुना। मैं जल्दी सोता हूँ। गिनती पहली रोशनी में।"}}
+      ]
+    },
+    {
+      "id": "c_wall",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.wall.1", "en": "There. My spear. He leans on it like a king.", "hi": "वह रहा मेरा भाला। राजा की तरह उस पर टिका है।"}, "mood": "sad"},
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.wall.2", "en": "Two doors and a rope. Let us look first.", "hi": "दो द्वार और एक डोरी। पहले देख लें।"}, "mood": "calm"}
+      ]
+    },
+    {
+      "id": "c_gambler",
+      "kind": "cutscene",
+      "lines": [
+        {"speaker": "npc_o_w_gambler", "text": {"key": "d.ch02p.gam.1", "en": "Do not watch the nuts. Watch the hand that sleeps.", "hi": "गुठलियाँ मत देखो। जो हाथ सोता है, उसे देखो।"}, "mood": "amused"},
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.gam.2", "en": "And what do you want for that?", "hi": "और इसके बदले क्या चाहिए?"}, "mood": "calm"},
+        {"speaker": "npc_o_w_gambler", "text": {"key": "d.ch02p.gam.3", "en": "Win. I have not seen it in ten years.", "hi": "जीत जाओ। दस साल से किसी को जीतते नहीं देखा।"}, "mood": "sad"}
+      ]
+    },
+    {
+      "id": "c_two",
+      "kind": "choice",
+      "choices": [
+        {"id": "cloak_bolt", "text": {"key": "d.ch02p.two.cloak_bolt", "en": "A clean cloak, and the back door open.", "hi": "साफ़ चादर, और पिछला द्वार खुला।"}, "effects": [{"do": "set_flag", "flag": "ch02_dice.cloak", "value": true}, {"do": "set_flag", "flag": "ch02_dice.bolt", "value": true}]},
+        {"id": "cloak_lamp", "text": {"key": "d.ch02p.two.cloak_lamp", "en": "A clean cloak, and you at the lamp rope.", "hi": "साफ़ चादर, और तुम दीपों की डोरी पर।"}, "effects": [{"do": "set_flag", "flag": "ch02_dice.cloak", "value": true}, {"do": "set_flag", "flag": "ch02_dice.lamp", "value": true}]},
+        {"id": "bolt_lamp", "text": {"key": "d.ch02p.two.bolt_lamp", "en": "The back door open, and you at the lamp rope.", "hi": "पिछला द्वार खुला, और तुम दीपों की डोरी पर।"}, "effects": [{"do": "set_flag", "flag": "ch02_dice.bolt", "value": true}, {"do": "set_flag", "flag": "ch02_dice.lamp", "value": true}]}
+      ],
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.two.1", "en": "A cloak, a bolt, a lamp rope. We have time for two.", "hi": "चादर, अर्गला, दीपों की डोरी। समय बस दो का है।"}, "mood": "urgent"}
+      ]
+    },
+    {
+      "id": "c_line",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.line.1", "en": "No clean cloak, no high table. Look, a whole line of them!", "hi": "साफ़ चादर नहीं, तो ऊँचा आसन नहीं। देखो, पूरी कतार टँगी है!"}, "mood": "amused"}
+      ]
+    },
+    {
+      "id": "c_scolded",
+      "kind": "scripted",
+      "max_distance_m": 30,
+      "lines": [
+        {"speaker": "npc_a_washer", "text": {"key": "d.ch02p.scold.1", "en": "Thief! That is the prince's cook's cloak!", "hi": "चोर! यह राजकुमार के रसोइए की चादर है!"}, "mood": "angry"},
+        {"speaker": "npc_a_washer", "text": {"key": "d.ch02p.scold.2", "en": "Take it. He owes me for nine washes.", "hi": "ले जाओ। उस पर मेरी नौ धुलाई बाकी हैं।"}, "mood": "amused"}
+      ]
+    },
+    {
+      "id": "c_onions",
+      "kind": "scripted",
+      "max_distance_m": 30,
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.onion.1", "en": "It smells of onions.", "hi": "इसमें से प्याज़ की गंध आती है।"}, "mood": "amused"},
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.onion.2", "en": "It is clean.", "hi": "यह साफ़ है।"}, "mood": "calm"},
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.onion.3", "en": "Clean onions.", "hi": "साफ़ प्याज़।"}, "mood": "amused"}
+      ]
+    },
+    {
+      "id": "c_bolt",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.bolt.1", "en": "When it squeaks, I cough.", "hi": "जब यह चरमराएगी, मैं खाँसूँगा।"}, "mood": "urgent"}
+      ]
+    },
+    {
+      "id": "c_cough",
+      "kind": "scripted",
+      "max_distance_m": 30,
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.cough.1", "en": "Now I really have a cough.", "hi": "अब सच में खाँसी हो गई।"}, "mood": "sad"}
+      ]
+    },
+    {
+      "id": "c_claps",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.clap.1", "en": "Three claps, and you pull. Not before.", "hi": "तीन तालियाँ, फिर खींचना। उससे पहले नहीं।"}, "mood": "calm"}
+      ]
+    },
+    {
+      "id": "c_who_claps",
+      "kind": "scripted",
+      "max_distance_m": 30,
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.who.1", "en": "And if somebody else claps?", "hi": "और अगर किसी और ने ताली बजाई?"}, "mood": "afraid"},
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.who.2", "en": "Who claps in a dice hall?", "hi": "द्यूतशाला में ताली कौन बजाता है?"}, "mood": "amused"}
+      ]
+    },
+    {
+      "id": "c_ready",
+      "kind": "cutscene",
+      "lines": [
+        {"speaker": "npc_o_kshema", "text": {"key": "d.ch02p.ready.1", "en": "All done. My knees are shaking.", "hi": "सब हो गया। मेरे घुटने काँप रहे हैं।"}, "mood": "afraid"},
+        {"speaker": "p_sainik", "text": {"key": "d.ch02p.ready.2", "en": "Then sit down when we are inside. Come.", "hi": "तो भीतर जाकर बैठ जाना। चलो।"}, "mood": "calm"}
+      ]
+    }
+  ],
+  "medals": [
+    {"id": "every_nut", "text": {"key": "m.ch02p.medal.nut", "en": "Never lose sight of the nut", "hi": "गुठली को एक बार भी न खोएँ"}, "check": {"type": "all", "of": [{"type": "flag", "flag": "ch02_dice.learned", "equals": true}, {"type": "not", "of": [{"type": "counter_at_least", "counter": "nut_missed", "value": 1}]}]}}
+  ],
+  "rewards": {"xp": 60, "skill_xp": {"gudha": 15}},
+  "outcomes": [
+    {"id": "done", "actions": [{"do": "set_flag", "flag": "ch02_prep_a_seat_at_the_table.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {"kind": "fact", "note": "Dice are played with vibhitaka nuts; the throws krita (win) and kali (loss) are old names; the gambler's lament is Rigveda 10.34. The exact rules of the epic game are uncertain (doc 02, B4.3); our counting in fours is a reconstruction."},
+    {"kind": "design", "note": "The evening before the dice: the walk round the hall, Kitava the gambler and his lesson, the washing line, the bolt and the lamp rope are our invention. Kitava ('the gambler') is the man of the lament in Rigveda 10.34; that he sits outside this hall is ours."}
+  ]
+}

@@ -1,0 +1,99 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "prep0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_prep_a_seat_at_the_table:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "prep1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_prep_a_seat_at_the_table:1:seen=ch02_dice.scolded",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "win0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:0:approach=win_it,ch02_dice.cloak=true,ch02_dice.lamp=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "win1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:1:approach=win_it,ch02_dice.bolt=true,ch02_dice.lamp=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "800x360"
+   }
+  },
+  {
+   "name": "take0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:0:approach=take_it,ch02_dice.bolt=true,ch02_dice.cloak=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "takes",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:2:approach=take_it,ch02_dice.cloak=true,ch02_dice.lamp=true,seen=ch02_dice.yard_seen",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "takee",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:1:approach=take_it,ch02_dice.bolt=true,ch02_dice.lamp=true,seen=ch02_dice.yard_seen",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "sneeze",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_the_dice_hall:2:approach=win_it,ch02_dice.bolt=true,ch02_dice.lamp=true,seen=ch02_dice.sneezed",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  },
+  {
+   "name": "missions_a",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop,branches",
+    "MISSIONS": "ch02_the_dice_hall,ch02_prep_a_seat_at_the_table",
+    "BRANCH": "ch02_the_dice_hall"
+   }
+  },
+  {
+   "name": "approach",
+   "file": "test_approach.mjs",
+   "env": {}
+  },
+  {
+   "name": "plan_card",
+   "file": "test_plan_card.mjs",
+   "env": {}
+  }
+ ]
+}
