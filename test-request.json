@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "c-street0a",
+   "file": "test_street_run.mjs",
+   "env": {
+    "STEP": "0",
+    "WALKS": "0,1"
+   }
+  },
+  {
+   "name": "c-street0b",
+   "file": "test_street_run.mjs",
+   "env": {
+    "STEP": "0",
+    "WALKS": "2,3"
+   }
+  },
+  {
+   "name": "c-look-day",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOUR": "10"
+   }
+  },
+  {
+   "name": "c-mem",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "c-rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "c-mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "c-seen",
+   "file": "test_town_seen.mjs",
+   "env": {}
+  },
+  {
+   "name": "c-dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  }
+ ]
+}

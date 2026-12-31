@@ -3,8 +3,8 @@
 import { BufferAttribute, Matrix3, Matrix4, Vector3 } from 'three';
 
 const THREE = { BufferAttribute, Matrix3, Matrix4, Vector3 };
-export const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, feather: 7, joined: 9 };
-// pl, 4 bytes a corner: x skin: how red; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
+export const KIND = { skin: 1, cloth: 2, hair: 3, metal: 4, coat: 5, other: 6, feather: 7, leather: 8, joined: 9, wood: 10 };
+// pl, 4 bytes a corner: x skin: how red; wood: which way it lies; hair: how light most of its picture is; y: at an open edge of the piece; skin: how
 // near the hair's edge; z: in a hollow (skin: over a half; under it, how much it shines); w: what it is; skin: how light the
 // hair there is; hair: how it is combed.  (Lightness as its root, 8 bits are few.)
 const SOME = 64;
@@ -32,6 +32,8 @@ function* cornersOf(geo, bind, kind, red, tone) {
   yield;
   // (a long beard is all strands, each corner on an edge: it is not cut again)
   const line = [], into = []; if (kind === KIND.hair) { const got = new Uint8Array(m); let c = 0; for (let i = 0; i < n; i++) if (open[id[i]] && !got[id[i]]) { got[id[i]] = 1; c++; const a = id[i]; line.push(new THREE.Vector3(X[i * 3], X[i * 3 + 1], X[i * 3 + 2])); into.push(new THREE.Vector3(S[a * 3], S[a * 3 + 1], S[a * 3 + 2]).normalize()); } if (c > m * 0.3) open.fill(0); else line.into = into; }          // (into: the way from its edge into the piece; none for loose strands)
+  // which way a bow or a shaft lies on the standing body (from upright, as he is seen from before): its grain runs along it
+  if (kind === KIND.wood) { let mx = 0, my = 0, a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { mx += X[i * 3] / n; my += X[i * 3 + 1] / n; } for (let i = 0; i < n; i++) { const x = X[i * 3] - mx, y = X[i * 3 + 1] - my; a += x * x; b += x * y; c += y * y; } tone = 0.5 + Math.atan2(2 * b, c - a) / 2 / Math.PI; }
   const nm = new THREE.Matrix3().getNormalMatrix(bind), skin = kind === KIND.skin;
   for (let i = 0; i < n; i++) {
     const a = id[i]; let h = 0; if (Q) w.fromBufferAttribute(Q, i).applyMatrix3(nm).normalize(); if (Q && C[a] && !open[a]) { h = (w.x * S[a * 3] + w.y * S[a * 3 + 1] + w.z * S[a * 3 + 2]) / Math.max(1e-6, L[a]); }
@@ -62,8 +64,10 @@ function* hairline(skin, lines, face, thin) {
       if (++j % 4 === 0) yield; let on = false; for (const q of round(p)) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2 < (ON_M * 1.5) ** 2) { on = true; break; } if (!on) continue;
       const m = new THREE.Vector3(), g = new THREE.Vector3(); let n = 0; for (const [o, into] of edge.values()) { const d = p.distanceTo(o); if (d >= MIDDLE_M) continue; const w = 1 - d / MIDDLE_M; m.addScaledVector(o, w); g.addScaledVector(into, w / (into.length() || 1)); n += w; } if (g.length() > 0.2 * n) soft.push([m.divideScalar(n), g.normalize()]);
     }
-    const had = new Set(), nq = [], nw = []; let some = 0; for (let j = 0; j < l.at.length; j++) {          // (a beard's strands stand close: one for every 4 mm)
-      const p = l.at[j]; if (edge.size && p.y > face) continue; const c = (Math.round(p.x / 0.004) + 500) * 1e6 + Math.round(p.y / 0.004) * 1e3 + Math.round(p.z / 0.004) + 500; if (had.has(c)) continue; had.add(c); let on = Infinity, near = 0; if (++some % 4 === 0) yield;
+    // (under a beard the skin is hairy all over, not at its edge alone: between the hairs of its picture bare skin shone, light specks in a black beard)
+    const on_ = [...l.at]; { const H = l.o.geometry.attributes.position; for (let i = 0; i < H.count; i++) { if (i % SOME === 0) yield; const p = new THREE.Vector3().fromBufferAttribute(H, i).applyMatrix4(l.o.bindMatrix); if (p.y < face) on_.push(p); } }
+    const had = new Set(), nq = [], nw = []; let some = 0; for (let j = 0; j < on_.length; j++) {          // (a beard's strands stand close: one for every 4 mm)
+      const p = on_[j]; if (edge.size && p.y > face) continue; const c = (Math.round(p.x / 0.004) + 500) * 1e6 + Math.round(p.y / 0.004) * 1e3 + Math.round(p.z / 0.004) + 500; if (had.has(c)) continue; had.add(c); let on = Infinity, near = 0; if (++some % 4 === 0) yield;
       for (const q of round(p)) { const d = Math.sqrt((q.x - p.x) ** 2 + (q.y - p.y) ** 2 + (q.z - p.z) ** 2); if (d < on) on = d; const w = p.y < face ? d * (q.y < p.y ? 3 : 1.8) : d * thin; if (w < q.d) { nq[near] = q; nw[near++] = w; } }
       if (on < ON_M * 1.5) for (let i = 0; i < near; i++) { nq[i].d = nw[i]; nq[i].t = l.tone; }
     }
