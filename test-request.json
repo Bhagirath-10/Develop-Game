@@ -1,0 +1,18 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "h-dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "h-look",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOUR": "10",
+    "AT": "rich_street,market_lane,palace"
+   }
+  }
+ ]
+}
