@@ -1,0 +1,84 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "da",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=under_earth,ch04.tunnel_plan=under_earth,passed=ch04_prep_digging_tools,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "a"
+   }
+  },
+  {
+   "name": "db",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=by_river,ch04.tunnel_plan=by_river,passed=ch04_prep_hide_the_boat,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "b"
+   }
+  },
+  {
+   "name": "aa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_ashes_of_varanavata:0:ch04.captain_locked=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1500",
+    "OWN": "4"
+   }
+  },
+  {
+   "name": "rn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/the_bank,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "rh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/the_bank,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "re",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/the_bank,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "pw",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_prep_guard_watches:0/ch04_prep_digging_tools:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1200"
+   }
+  },
+  {
+   "name": "ps",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_tunnel_scout:0/ch04_prep_hide_the_boat:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1200"
+   }
+  }
+ ]
+}

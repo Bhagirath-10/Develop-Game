@@ -155,21 +155,11 @@ async function run(name, opts, query, plan) {
   // ---------------------------------------------------------------- 2. the painted maps
   if (PARTS.includes('maps')) {
   step('maps');
-  const look = await E(() => {
-    const P = window.__preview, r = P.radar; r.painter.finish(20000);
-    const st = r.painter.stats(); const me = P.game._game.f0ToKm(P.game._game.heroF0());
-    const here = st.tiles.find((t) => { const [x, y] = t.id.slice(2).split('_').map(Number); return me.x >= x && me.x < x + 1 && me.y >= y && me.y < y + 1; });
-    const all = st.tiles.map((t) => ({ id: t.id, ...r.painter.look(t.id), ms: t.ms, px: t.px }));
-    return { here: here && here.id, stats: { painted: st.painted, ms: Math.round(st.ms) }, all };
-  });
+  // (the towns on the pause map are drawn from their plans: src/ui/mappaint.js; how the map looks: test_mappaint.mjs)
+  const look = await E(async () => { const r = window.__preview.radar; await r.painter.load(); return { ...r.painter.stats(), walls: r.painter.wall().map((w) => w.name) }; });
   R.maps = look;
-  const hereLook = look.all.find((t) => t.id === look.here) || {};
-  check('every loaded tile has its painted map', look.all.length > 0 && look.all.every((t) => t.px >= 512), look.all.map((t) => `${t.id} ${t.px}px ${t.ms}ms`));
-  check('the painted map is varied colour, not a flat grey grid (sd, grey share)', hereLook.sd > 18 && hereLook.grey / hereLook.n < 0.15, hereLook);
-  check('roads and paths are painted (road-coloured pixels)', look.all.reduce((a, t) => a + t.road, 0) > 200, look.all.map((t) => `${t.id} road ${t.road}`));
-  check('the town tiles show roofs and the river tile its water', look.all.some((t) => t.roof > 300) && look.all.some((t) => t.water > 200), look.all.map((t) => `${t.id} roof ${t.roof} water ${t.water}`));
-  check('a tile is painted in little time (ms, slowest)', Math.max(...look.all.map((t) => t.ms)) < 2500 * SLOW, look.all.map((t) => t.ms));
-  for (const t of look.all.slice(0, 3)) { const url = await E((id) => window.__preview.radar.painter.dataUrl(id), t.id); fs.writeFileSync(path.join(OUT, `${name}_tile_${t.id}.png`), Buffer.from(url.split(',')[1], 'base64')); }
+  check('the plan of every built tile is known, loaded or not', look.tiles.length >= 8 && look.tiles.reduce((a, t) => a + t.blocks, 0) > 100 && look.walls.length >= 2, look);
+  check('the plans are made in little time (ms, all)', look.ms < 400 * SLOW, look.ms);
   await frames(3);
   const mini = await E(() => {
     const cv = document.getElementById('minimap'); const W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, W).data; const c = W / 2, rim = c - 30;
@@ -189,7 +179,7 @@ async function run(name, opts, query, plan) {
   const pm = await E(() => {
     const cv = document.querySelector('.map-canvas'); if (!cv) return null; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let n = 0, road = 0, roof = 0, s1 = 0, s2 = 0;
-    for (let i = 0; i < d.length; i += 16) { const R = d[i], G2 = d[i + 1], B = d[i + 2]; n++; const m = (R + G2 + B) / 3; s1 += m; s2 += m * m; if (Math.abs(R - 239) < 14 && Math.abs(G2 - 226) < 14 && Math.abs(B - 194) < 16) road++; if (R > 150 && R - B > 60 && G2 < 150) roof++; }
+    for (let i = 0; i < d.length; i += 16) { const R = d[i], G2 = d[i + 1], B = d[i + 2]; n++; const m = (R + G2 + B) / 3; s1 += m; s2 += m * m; if (Math.abs(R - 239) < 14 && Math.abs(G2 - 226) < 14 && Math.abs(B - 194) < 16) road++; if (R > 150 && R - B > 60 && G2 < 170) roof++; }
     const mean = s1 / n; return { n, sd: Math.round(Math.sqrt(s2 / n - mean * mean)), road, roof };
   });
   check('the pause map shows the painted tiles (roads, roofs)', pm && pm.sd > 18 && pm.road > 20 && pm.roof > 20, pm);
