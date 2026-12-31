@@ -1,6 +1,7 @@
-// The radar (the mini-map, top right; doc 11 C1) in the GTA manner: round, turning with the camera so that up is
-// where the camera looks, a north mark on its rim, the blips upright (the kinds table, src/ui/radar_kinds.js) and the
-// far ones that matter held on the rim with an arrow, red dots for foes and the king's watch, the watch's search area
+// The radar (the round map, top right; doc 11 C1, doc 27 section 9.4): round, turning with the camera so that up is
+// where the camera looks, a north mark on its rim, the land and the towns as a clean painted map (radar_draw.js), four
+// signs at most (the goal, the next story, the two nearest others; the goal and the next story held on the rim when far,
+// the goal with its metres; all the rest is on the map screen), red dots for foes and the king's watch, the watch's search area
 // flashing red and saffron while the hero is wanted (g.heat), and a gold GPS line to the way mark or the objective,
 // planned over the built tiles' walk grid (src/game/nav.js) a few ms at a time and planned again as the hero moves.
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
@@ -10,15 +11,16 @@ import { TileWays } from '../game/ways_tile.js';
 import { LandNav } from '../game/nav_land.js';
 import { overTiles } from '../game/ways_land.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
+import { Pieces, COL, REACH, REACH_RATE, reachFor, wayAhead, drawWay, choose, settle, drawSign, drawEdgeArrow, drawWords, drawCone, drawHero, SIGN_PX } from './radar_draw.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
 import { mapLand } from './mapland.js';
 import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
-const GOLD = '#f2c14e', DARK = '#1b140d';
-const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
+const GOLD = COL.way, DARK = COL.ink;
 const REPLAN_MS = 1500, REPLAN_M = 10;     // the route is planned again after 1.5 s of moving, or 10 m
 const ARRIVED_M = 8;
+const FOE = 1.15;                          // (a foe's dot: 4 px across and a little more)
 const MOST_MS = 2000;                      // a search that has worked this long ends without a way (20 s at 3 ms a picture, less with the time between them)
 let current = null;                         // the one radar (the pause map asks it for the route)
 
@@ -36,16 +38,19 @@ export class Radar {
   constructor(o) {
     this.o = o; this.cv = o.cv; this.ctx = o.cv.getContext('2d');
     this.cv.style.borderRadius = '50%';
-    // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
+    this.pieces = new Pieces(o.world);        // what the round map draws, in squares of 1 km (radar_draw.js)
+    // the pause map's picture of each built tile (src/ui/mappaint.js), made here a few ms at a time after the tile has loaded
     this.painter = new TileMapPainter(o.world, o.manifest);
     this.nav = new Nav(o.world); this.landNav = new LandNav(o.world); this.felt = null;
     this.route = null; this.job = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
-    this.R = R_WALK; this.speed = 0; this.last = null;
+    this.R = REACH.foot; this.speed = 0; this.css = 0; this.last = null;
     this.heading = 0;                         // compass bearing of the camera (0 north, +pi/2 east)
     this.foes = []; this.foesT = 0;
     this.drawMs = []; this.planMs = 0; this.jobMs = 0;       // (the work of the search that runs, without the grids of the tiles)
     this._dir = new THREE.Vector3();
+    // how large it stands on the screen: a line of 5 px is 5 px on every phone
+    if (typeof ResizeObserver === 'function' && o.cv.isConnected !== undefined) new ResizeObserver(() => { this.css = this.cv.clientWidth || this.css; }).observe(o.cv);
     current = this;
   }
   game() { return this.o.game ? this.o.game() : null; }
@@ -53,15 +58,15 @@ export class Radar {
 
   // where the GPS goes: the way mark, else the blip of the lowest route number (the objective)
   targetKm() {
-    const wp = this.o.waypoint && this.o.waypoint(); if (wp) return { x: wp.x, y: wp.y, kind: 'waypoint' };
+    const wp = this.o.waypoint && this.o.waypoint(); if (wp) return { x: wp.x, y: wp.y, kind: 'waypoint', blip: null };
     const g = this.game(); if (!g || !g.hud) return null;
     // (the goal whose words and metres stand on the screen comes first.  A goal that waits for another one has the newest mark: the line of the
     // night raid led away from the drain, to the healers' tents of the goal one may leave, while the metres beside the words grew)
-    const own = g.hud.metresOf && g.hud.metresOf(), at = own && blipSpec(own.kind).route === 1 && g.blipPos(own); if (at) return { x: at.x, y: at.y, kind: own.kind };
+    const own = g.hud.metresOf && g.hud.metresOf(), at = own && blipSpec(own.kind).route === 1 && g.blipPos(own); if (at) return { x: at.x, y: at.y, kind: own.kind, blip: own };
     let best = null, rank = 1e9;
     for (const b of g.hud.blips.values()) {
       const r = blipSpec(b.kind).route; if (r === undefined || r >= rank) continue;
-      const p = g.blipPos(b); if (!p) continue; best = { x: p.x, y: p.y, kind: b.kind }; rank = r;
+      const p = g.blipPos(b); if (!p) continue; best = { x: p.x, y: p.y, kind: b.kind, blip: b }; rank = r;
     }
     return best;
   }
@@ -71,8 +76,8 @@ export class Radar {
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
 
-  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second)
-  hurry(now) { this.picture(); if (this.job && !this.route) this.pump(now, 4); }
+  // no line yet: on with the plan in the frames between two pictures of the radar too (it is drawn ten times a second); else with a sheet that is being painted
+  hurry(now) { this.picture(); if (this.job && !this.route) this.pump(now, 4); else if (this.pieces.paint && this.v) this.pieces.sheets(1.5, this.v); }
   // how long after the last picture this one comes (a phone's radar is drawn on every third only: hurry counts the others)
   picture() { const t = performance.now(); this.gapMs = t - (this.pictureAt ?? -1e9); this.pictureAt = t; return t; }
 
@@ -153,6 +158,8 @@ export class Radar {
     if (now - this.foesT < 300) return; this.foesT = now; this.foes.length = 0;
     const g = this.game(); if (!g) return;
     try {
+      // the next story: the one the line at the top of the screen names (none while a mission runs)
+      const nx = g.campaign && g.runner && !g.runner.busy ? g.campaign.next() : null; this.nextId = nx ? 'giver:' + nx.id : null;
       if (g.sys && g.sys.foes) for (const n of g.sys.foes()) if (n.pos && n.obj && !n.gone) { const k = g.f0ToKm(n.pos); this.foes.push({ x: k.x, y: k.y, kind: 'enemy' }); }
       const guards = g.heat && typeof g.heat.guards === 'function' ? g.heat.guards() : null;
       if (guards) for (const n of guards) {
@@ -168,10 +175,12 @@ export class Radar {
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast
     let dt = 0;
-    if (this.last) { dt = (now - this.last.t) / 1000; if (dt > 0.02) { const v = Math.hypot(me.x - this.last.x, me.y - this.last.y) * 1000 / dt; this.speed += (Math.min(v, 40) - this.speed) * Math.min(1, dt * 2.5); this.last = { x: me.x, y: me.y, t: now }; } else dt = 0; }
+    if (this.last) { dt = (now - this.last.t) / 1000; if (dt > 0.02) { const v = Math.hypot(me.x - this.last.x, me.y - this.last.y) * 1000 / dt, l = this.pieces.lead, f = Math.min(1, dt * 1.5), go = v > 1 && v < 40 ? 25 / 1000 / dt : 0;          // (lead: where he will be in 25 s)
+      l.x += ((me.x - this.last.x) * 1000 * go - l.x) * f; l.y += ((me.y - this.last.y) * 1000 * go - l.y) * f; this.speed += (Math.min(v, 40) - this.speed) * Math.min(1, dt * 2.5); this.last = { x: me.x, y: me.y, t: now }; } else dt = 0; }
     else this.last = { x: me.x, y: me.y, t: now };
-    const want = R_WALK + (R_FAST - R_WALK) * THREE.MathUtils.smoothstep(this.speed, 6, 14);
-    this.R += (want - this.R) * Math.min(1, dt * 1.6);
+    const g = this.game(), mt = g && g.c && g.c.heroControls && g.c.heroControls.mount;
+    const want = reachFor(this.speed, !!(mt && (mt.riding || mt.driving)));
+    this.R += (want - this.R) * Math.min(1, dt * REACH_RATE);
     const k = rim / this.R;                        // pixels a metre
     // up = where the camera looks
     o.camera.getWorldDirection(this._dir);
@@ -188,24 +197,15 @@ export class Radar {
     ctx.clearRect(0, 0, W, W);
     ctx.save();
     ctx.beginPath(); ctx.arc(c, c, rim, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = '#9c8d62'; ctx.fillRect(0, 0, W, W);              // land off the built tiles
-    if (this.painter.pump(o.phone ? 2 : 4, me)) this.painter.idle(me);        // and on in the idle time
-    // the built tiles' painted maps, turned
-    ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
-    ctx.imageSmoothingEnabled = true;
-    const reach = this.R * 1.5;
-    const ml = mapLand(); if (ml) ml.drawRadar(ctx, mx, my, reach);          // the land round the tiles (src/ui/mapland.js)
-    for (const e of o.world.tiles.values()) {
-      const t = e.tile; const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
-      if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
-      const im = this.painter.get(t.id);
-      if (im) ctx.drawImage(im, x, y, 1000, 1000);
-    }
-    ctx.restore();
+    ctx.fillStyle = COL.plain; ctx.fillRect(0, 0, W, W);              // (a square that is not made yet)
+    // one of the three a picture, never two: the sheets of what lies round him, the squares they are painted from, the pause map's pictures; on in the idle time
+    const u = this.u = W / (this.css || 104), v = this.v = { x: me.x, y: me.y, R: this.R, want, rim, k, cs, sn, c, u }, reach = Math.max(this.R, want) * 1.35, ms = o.phone ? 2 : 4;          // (u: canvas pixels a pixel of the screen)
+    if (this.pieces.sheets(ms, v)); else if (this.pieces.pump(ms, me, reach)) this.pieces.idle(me, reach); else if (this.painter.pump(ms, me)) this.painter.idle(me);
+    const ml = mapLand(); if (ml && !ml.pics && !ml.painting) ml.paint();          // (the pause map's land, painted in the worker while he plays)
+    this.pieces.draw(ctx, v);
     // a soft dark rim, so the blips and the line read over any ground
-    const vg = this._vg || (this._vg = (() => { const gr = ctx.createRadialGradient(c, c, rim * 0.55, c, c, rim); gr.addColorStop(0, 'rgba(20,14,8,0)'); gr.addColorStop(1, 'rgba(20,14,8,0.32)'); return gr; })());
+    const vg = this._vg || (this._vg = (() => { const gr = ctx.createRadialGradient(c, c, rim * 0.75, c, c, rim); gr.addColorStop(0, 'rgba(20,14,8,0)'); gr.addColorStop(1, 'rgba(20,14,8,0.22)'); return gr; })());
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, W);
-    const g = this.game();
     // the watch's search area: red and saffron by turns, like the lamps of the night watch
     const h = this.heatKm();
     // the hot places (doc 18 HUD6, heat_eyes.js): where a crime was seen, watched till dawn: a dashed, hatched ring
@@ -223,81 +223,62 @@ export class Radar {
       ctx.fillStyle = on ? 'rgba(214,48,36,0.30)' : 'rgba(243,156,31,0.30)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    // watchers and where they look during a stealth part
-    if (g && g.stealthWatchers) {
-      for (const w of g.stealthWatchers().keys()) {
-        const p = g.f0ToKm(w.pos); S(p.x, p.y, q);
-        ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.PI - w.yaw - th);
-        ctx.fillStyle = w.meter > 0 ? 'rgba(230,60,40,0.35)' : 'rgba(240,220,160,0.18)';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 45 * k, -Math.PI / 2 - 1.05, -Math.PI / 2 + 1.05); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#e04a2f'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      }
+    // the way (Settings > Guide: Path only; guidance.js), from him on: what he has passed is gone
+    const rt = this.route, line = rt && rt.length >= 2 && showsRoute(); this.shownWay = null;
+    if (line) {
+      const pts = [[c, c]]; for (let i = wayAhead(rt, me); i < rt.length; i++) { S(rt[i].x, rt[i].y, q); pts.push([q[0], q[1]]); }
+      drawWay(ctx, pts, this.routeOk, u); this.shownWay = pts;
     }
-    // the GPS line (Settings > Guide: Path only; guidance.js)
-    const rt = this.route;
-    if (rt && rt.length >= 2 && showsRoute()) {
-      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
-      // no way found (doc 21 N2): a dashed line, not a road through the walls
-      ctx.setLineDash(this.routeOk ? [] : [16, 12]);
-      ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
-      ctx.strokeStyle = GOLD; ctx.lineWidth = 6.5; ctx.stroke();
-      ctx.setLineDash([]);
+    // foes and the watch: red dots (only those in view); on guard while he sneaks, each with a cone where he looks, red when he sees the hero
+    this.cones = 0;
+    if (g && g.stealthWatchers) for (const w of g.stealthWatchers().keys()) {
+      const p = g.f0ToKm(w.pos); S(p.x, p.y, q); if (Math.hypot(q[0] - c, q[1] - c) > rim + 45 * k) continue;
+      drawCone(ctx, q[0], q[1], Math.PI - w.yaw - th, (w.sight || 45) * k, w.meter > 0); drawBlip(ctx, 'enemy', q[0], q[1], FOE * u / 3.46, {}, now); this.cones++;
     }
-    // foes and the watch: red dots (only those in view)
-    for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], 1, f, now); }
+    for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], FOE * u / 3.46, f, now); }
     ctx.restore();
-    // the rim and the north mark on it
-    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(27,20,13,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 1, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (!access.calm && Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
-    const nx = c - Math.sin(th) * (rim - 18), ny = c - Math.cos(th) * (rim - 18);
-    ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(nx, ny, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#e0ad4f'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 21px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', nx, ny + 1);
-    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-    // the blips, upright; the ones that matter held on the rim with an arrow when far
-    const edge = rim - 16;
-    const blips = g && g.hud ? g.hud.blips.values() : (o.waypoint && o.waypoint() ? [{ kind: 'waypoint', pos: o.waypoint() }] : []);
-    for (const b of blips) {
+    // the rim: dark, gold, dark; the north mark on it
+    const ring = (r, w, col) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.stroke(); };
+    ring(rim - 2, 11, DARK); ring(rim - 2, 5, h ? (!access.calm && Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : COL.gold);
+    // the signs, upright: the goal, the next story, the two nearest others in view (radar_draw.js choose)
+    const edge = rim - (SIGN_PX / 2 + 5) * u, list = [], tg = this.target;
+    for (const [id, b] of g && g.hud ? g.hud.blips : (o.waypoint && o.waypoint() ? [['ui:waypoint', { kind: 'waypoint', pos: o.waypoint() }]] : [])) {
       let p = g ? g.blipPos(b) : b.pos; if (!p) continue;
-      const spec = blipSpec(b.kind);
-      // Clues mode (guidance.js): a rough circle round the place, not a pin, until the hero is close; on the rim its arrow
+      // Clues mode (guidance.js): a rough circle round the place, not a pin, until the hero is close
       const ca = clueArea(b.kind, p, me); if (ca) p = ca;
-      S(p.x, p.y, q); let dx = q[0] - c, dy = q[1] - c; const d = Math.hypot(dx, dy);
-      if (ca && d < edge + ca.r * 1000 * k) {
-        ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
-        drawClueArea(ctx, q[0], q[1], ca.r * 1000 * k, 4); ctx.restore(); continue;
-      }
-      // a rumour: its rough circle on the land while any of it is in view (clipped to the radar), else on the rim
-      if (b.kind === 'rumour' && b.area > 0 && d < edge + b.area * k) {
-        ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
-        drawRumourArea(ctx, q[0], q[1], b.area * k, null, (p.x * 1000) % 7, 30, 7); ctx.restore(); continue;
-      }
-      const out = d > edge;
-      if (out && !spec.edge) continue;
-      if (!out && b.kind === 'objective' && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
-      if (out) {
-        dx *= edge / d; dy *= edge / d;
-        const a = Math.atan2(dy, dx);
-        ctx.save(); ctx.translate(c + dx, c + dy); ctx.rotate(a);
-        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : b.shape ? b.color : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
-        drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
-      } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);
+      list.push({ id, b, p, ca, d: Math.hypot(p.x - me.x, p.y - me.y) * 1000, dot: blipSpec(b.kind).shape === 'dot' });
     }
+    const goalBlip = tg && (tg.blip || (tg.kind === 'waypoint' ? (list.find((e) => e.b.kind === 'waypoint') || {}).b : null));
+    const seen = (e) => e.d * k < edge + (e.ca ? e.ca.r * 1000 * k : e.b.kind === 'rumour' && e.b.area > 0 ? e.b.area * k : 0);
+    const pick = choose(list.filter((e) => e.b === goalBlip || e.id === this.nextId || e.b.kind === 'giver' || e.dot || seen(e)), goalBlip, this.nextId);
+    this.signs = { goal: null, next: null, others: 0, edge: 0, text: null };
+    // where each lies: none on another (settle); a rough area is no sign
+    const area = (fn) => { ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 8, 0, Math.PI * 2); ctx.clip(); fn(); ctx.restore(); }, w = (n) => (g && g.hud && g.hud.t ? g.hud.t(n) : n);
+    const areaOf = (e) => (e.ca && seen(e) ? e.ca.r * 1000 * k : e.b.kind === 'rumour' && e.b.area > 0 && seen(e) ? e.b.area * k : 0);
+    const drawArea = (e) => { S(e.p.x, e.p.y, q); area(() => { if (e.ca) drawClueArea(ctx, q[0], q[1], areaOf(e), 4); else drawRumourArea(ctx, q[0], q[1], areaOf(e), null, (e.p.x * 1000) % 7, 30, 7); }); };
+    const spot = (e) => { S(e.p.x, e.p.y, q); return { x: q[0], y: q[1], out: Math.hypot(q[0] - c, q[1] - c) > edge }; };
+    for (const e of [pick.next, pick.goal, ...pick.others]) if (e && areaOf(e)) drawArea(e);
+    const goal = pick.goal && !areaOf(pick.goal) ? spot(pick.goal) : null, next = pick.next && !areaOf(pick.next) ? spot(pick.next) : null, rest = pick.others.filter((e) => !areaOf(e));
+    // the goal out of view: its metres beside it (none in Clues mode; the way's metres are the crow's, as everywhere on the screen)
+    const m = pick.goal ? pick.goal.d : 0, words = goal && goal.out && !pick.goal.ca ? (m >= 1000 ? `${(m / 1000).toFixed(1)}\u00a0${w('km')}` : `${Math.round(m)}\u00a0${w('m')}`) : null;
+    const at = settle({ c, u, rim, goal, next, others: rest.map(spot), half: words ? (words.length * 3.1 + 2) * u : 0, north: -Math.PI / 2 - th, was: this.was }); this.was = at.was; this.settled = at;
+    const [nx, ny] = at.north; ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(nx, ny, 6.2 * u, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = COL.gold; ctx.lineWidth = 0.9 * u; ctx.stroke();
+    ctx.fillStyle = COL.cream; ctx.font = `bold ${Math.round(9 * u)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', nx, ny + 0.4 * u); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    const sign = (e, [x, y, a]) => {
+      const b = e.b, spec = blipSpec(b.kind), pulse = spec.pulse && !access.calm ? 0.12 * Math.sin(now / 160) : 0;
+      if (a === null && b.kind === 'objective' && b.radius > 0) { ctx.fillStyle = 'rgba(255,191,46,0.35)'; ctx.beginPath(); ctx.arc(x, y, Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
+      if (a !== null) { drawEdgeArrow(ctx, x, y, a, u, '#ffd76a'); this.signs.edge++; }
+      drawSign(ctx, b, x, y, u, { spec, pulse });
+    };
+    for (const e of pick.dots) { S(e.p.x, e.p.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, e.b.kind, q[0], q[1], FOE * u / 3.46, e.b, now); }
+    rest.forEach((e, i) => { if (at.others[i]) { sign(e, at.others[i]); this.signs.others++; } });
+    if (pick.next) { this.signs.next = pick.next.id; if (next) sign(pick.next, at.next); }
+    if (pick.goal) { this.signs.goal = pick.goal.b.kind; if (goal) sign(pick.goal, at.goal); if (words && at.words) { this.signs.text = words; drawWords(ctx, words, ...at.words, u, COL.cream); } }
     // "No road": the GPS found no way there (the dashed line is only the direction)
-    if (rt && rt.length >= 2 && showsRoute() && !this.routeOk && !this.job) {
-      const L = (document.documentElement.lang || '').startsWith('hi') ? 'कोई मार्ग नहीं' : 'No road';
-      ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 5; ctx.strokeStyle = DARK; ctx.strokeText(L, c, W - 34); ctx.fillStyle = GOLD; ctx.fillText(L, c, W - 34);
-      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-    }
+    if (line && !this.routeOk && !this.job) drawWords(ctx, (document.documentElement.lang || '').startsWith('hi') ? 'कोई मार्ग नहीं' : 'No road', c, W - 13 * u, u, GOLD, 9.5);
     // the hero: the arrow turned by where he faces against the camera
-    const face = Math.PI - o.state.yaw;
-    ctx.save(); ctx.translate(c, c); ctx.rotate(face - th);
-    ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = DARK; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(10, 11); ctx.lineTo(0, 5.5); ctx.lineTo(-10, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
-    const ms = performance.now() - t0; this.drawMs.push(ms); if (this.drawMs.length > 60) this.drawMs.shift();
+    drawHero(ctx, c, Math.PI - o.state.yaw - th, u);
+    this.drawMs.push(performance.now() - t0); if (this.drawMs.length > 60) this.drawMs.shift();
   }
 
   // the test hooks (window.__preview.radar)
@@ -306,9 +287,9 @@ export class Radar {
     return {
       state: () => {
         const me = this.heroKm(); const tg = this.target;
-        return { heading: this.heading, R: this.R, speed: this.speed, target: tg, hero: me, route: this.route ? this.route.map((p) => ({ x: p.x, y: p.y })) : null, routeOk: !!this.routeOk,
+        return { heading: this.heading, R: this.R, speed: this.speed, target: tg && { x: tg.x, y: tg.y, kind: tg.kind }, hero: me, route: this.route ? this.route.map((p) => ({ x: p.x, y: p.y })) : null, routeOk: !!this.routeOk,
           routeM: this.routeLengthM(), straightM: tg ? Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 : 0, planning: !!this.job, doing: !this.job ? null : this.nav.making ? `the grid of ${this.nav.making}` : 'looking', jobMs: Math.round(this.jobMs), planMs: this.planMs, drawMs: avg(this.drawMs), drawMax: this.drawMs.length ? Math.max(...this.drawMs) : 0,
-          nav: { ...this.nav.stats, grids: this.nav.grids.size }, heat: this.heatKm(), foes: this.foes.length, planAt: { ...this.planAt } };
+          nav: { ...this.nav.stats, grids: this.nav.grids.size }, heat: this.heatKm(), foes: this.foes.length, cones: this.cones || 0, signs: this.signs || null, way: this.shownWay, css: this.css, u: this.u, planAt: { ...this.planAt } };
       },
       blockedKm: (x, y) => this.nav.blockedKm(x, y),
       // does the line between two km points, 1 m (and 1.6 m) over the ground, cross a tile collider?  how many times
@@ -331,6 +312,8 @@ export class Radar {
         const h = ray.intersectObjects(cols, false); return h.length > 0 && h[0].point.y > g + 0.6;
       },
       painter: this.painter.testApi(),
+      // the squares of the round map: how many, how long they took, what they hold
+      pieces: () => ({ ...this.pieces.stats, region: { ...this.pieces.region.stats, fine: !!this.pieces.region.now }, busy: !!(this.pieces.job || this.pieces.region.gen || this.pieces.region.asked || (this.pieces.todo || []).length), list: [...this.pieces.map.values()].map((p) => ({ id: p.x + ',' + p.y, img: p.img ? p.img.width : 0, blocks: p.blockN || 0, walls: p.wallN || 0, gold: p.goldN || 0, water: !!p.water, trees: !!p.tree })) }),
       planNow: (ms = 2000) => { this.pump(performance.now(), ms, true); return !this.job; },
       ...extra,
     };

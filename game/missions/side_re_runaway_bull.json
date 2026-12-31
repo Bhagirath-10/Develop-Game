@@ -129,8 +129,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_re_runaway_bull.o.horns",
-            "en": "Catch the bull by the horns and bring its head down.",
-            "hi": "साँड को सींगों से पकड़ो और उसका सिर नीचे करो।"
+            "en": "Catch the bull by its horns.",
+            "hi": "बैल को सींगों से पकड़ो।"
           },
           "target": "npc_bull",
           "minigame": "wrestling",
@@ -202,8 +202,8 @@
           "target": "npc_x_rope_cutter",
           "hud": {
             "key": "m.side_re_runaway_bull.o.catch_cutter",
-            "en": "The man who cut the rope is running. Catch him!",
-            "hi": "जिसने रस्सी काटी वह भाग रहा है। पकड़ो!"
+            "en": "Catch the man who cut the rope!",
+            "hi": "रस्सी काटने वाले को पकड़ो!"
           },
           "params": { "catch_m": 3, "chase": true }
         }
@@ -263,8 +263,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_re_runaway_bull.o.lead",
-            "en": "Lead the bull by the nose rope back to the milk seller's yard.",
-            "hi": "साँड को नकेल की रस्सी से दूध वाले के बाड़े तक ले चलो।"
+            "en": "Lead the bull back to its yard.",
+            "hi": "बैल को उसके आँगन तक ले जाओ।"
           },
           "target": "npc_bull",
           "location": "loc_milk_sellers_yard",

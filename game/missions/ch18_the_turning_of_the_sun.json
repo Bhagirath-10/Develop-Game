@@ -134,8 +134,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.line",
-            "en": "Stand guard on the royal road for the new king.",
-            "hi": "नए राजा के लिए राजमार्ग पर पहरा दो।"
+            "en": "Guard the road for the new king.",
+            "hi": "नए राजा के लिए रास्ता सुरक्षित रखो।"
           },
           "location": "loc_hastina_royal_road",
           "radius_m": 40,
@@ -151,8 +151,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.grief",
-            "en": "A Kaurava widow steps into the road to face the new king. Ask her gently to let him pass, or stand aside.",
-            "hi": "एक कौरव विधवा नए राजा का सामना करने सड़क पर आती है। उससे धीरे से रास्ता देने को कहो, या हट जाओ।"
+            "en": "Ask the widow to let the king pass.",
+            "hi": "विधवा से राजा को रास्ता देने को कहो।"
           },
           "target": "npc_x_road_widow",
           "params": {
@@ -190,8 +190,8 @@
           "type": "follow",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.cutpurse_catch",
-            "en": "A cutpurse robs a widow in the crowd. Catch him!",
-            "hi": "भीड़ में एक जेबकतरे ने विधवा को लूटा। उसे पकड़ो!"
+            "en": "A thief robs a widow. Catch him!",
+            "hi": "चोर ने विधवा को लूटा। उसे पकड़ो!"
           },
           "target": "npc_x_cutpurse",
           "params": {
@@ -354,8 +354,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.ring",
-            "en": "Keep the circle around the bed of arrows. Let the sages through; keep the curious back.",
-            "hi": "शर-शय्या के चारों ओर घेरा रखो। ऋषियों को जाने दो; उत्सुक भीड़ को पीछे रखो।"
+            "en": "Keep the crowd away from Bhishma's bed.",
+            "hi": "भीड़ को भीष्म की शय्या से दूर रखो।"
           },
           "location": "loc_bed_of_arrows",
           "radius_m": 30,
@@ -379,8 +379,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.water",
-            "en": "Bring water for the princes who sit all day listening (5).",
-            "hi": "दिन भर सुनते बैठे राजकुमारों के लिए जल लाओ (5)।"
+            "en": "Bring water to the princes (5).",
+            "hi": "राजकुमारों के लिए पानी लाओ (5)।"
           },
           "target": "obj_water_jars",
           "count": 5,
@@ -393,8 +393,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.learn",
-            "en": "Remember it in order. In the evening, say back what you heard today.",
-            "hi": "क्रम से याद रखो। संध्या को जो आज सुना वह दोहराओ।"
+            "en": "Say again what you heard today.",
+            "hi": "आज जो सुना, फिर से कहो।"
           },
           "minigame": "recite_message",
           "params": {
@@ -484,8 +484,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch18_the_turning_of_the_sun.o.bier",
-            "en": "Carry the grandsire's bier with the princes to the Ganga.",
-            "hi": "राजकुमारों के साथ पितामह की अर्थी गंगा तक ले चलो।"
+            "en": "Carry Bhishma's body to the river.",
+            "hi": "भीष्म का शव नदी तक ले जाओ।"
           },
           "target": "obj_bhishma_bier",
           "location": "loc_ganga_rites_ghat",
