@@ -1,0 +1,45 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_doorkeeper:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "10",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "b0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_jackal_in_the_fire_house:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "10",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "c0",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch10_the_second_summons:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "10",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "d0",
+   "file": "test_scene_bodies.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  }
+ ]
+}

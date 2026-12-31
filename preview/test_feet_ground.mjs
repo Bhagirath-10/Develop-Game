@@ -27,7 +27,7 @@ async function look(cut) {
 const FLOATS = /boat|raft|ferry|sail/, r = await look(null), bad = (q) => q.rows.filter((x) => !FLOATS.test(x.model) && (Math.abs(x.off) > 0.03 || Math.abs(x.body) > 1e-6));
 console.log(`  ${r.all} people and things with a place; ${r.rows.filter((x) => Math.abs(x.was) > 0.15).length} of them would be more than 15 cm off, were each put down from afar`);
 say('each stands on the ground when the player is there, his body with him', r.all > 2500 && !bad(r).length, bad(r).slice(0, 5));
-const peak = r.spot.get('loc_chaityaka_peak'), off0 = r.fn.height(peak.x, peak.y) - r.real(peak); say('the peak of Chaityaka is such a place', off0 > 2, +off0.toFixed(2));
+const peak = r.spot.get('loc_chaityaka_peak'), off0 = r.fn.height(peak.x, peak.y) - r.real(peak); say('the peak of Chaityaka is such a place (2 m before the hill had its level top, land/forms.js)', off0 > 0.3, +off0.toFixed(2));
 const left = (x) => Math.abs(r.off(x) - off0) < 0.03, t = (more, f) => { const x = r.put(peak, true, more); if (f) f(x); r.come(x); return x; };
 { const table = r.put(peak, true, { up: 0.8 }); r.come(table); say('who stands on something higher stays there', Math.abs(r.off(table) - off0 - 0.8) < 1e-6); }
 say('a boat stays on its water', left(t({ model: 'boat_sail_small' })));

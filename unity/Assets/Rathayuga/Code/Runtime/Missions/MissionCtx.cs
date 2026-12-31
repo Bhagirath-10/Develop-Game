@@ -115,7 +115,29 @@ namespace Rathayuga.Missions
         /// <summary>The hero the player controls now (p_sainik when the world does not say).</summary>
         public string HeroId => Hub.World?.ActiveHeroId ?? "p_sainik";
 
-        public StageDef Stage => Def?.GetStage(StageId);
+        /// <summary>The stage that runs, without the objectives left out by their "if". Which ones is decided when the stage
+        /// is entered, and once more when its objectives begin (on_enter may set what they ask for); then it stays.</summary>
+        public StageDef Stage
+        {
+            get
+            {
+                StageDef s = Def?.GetStage(StageId);
+                if (s != _playedOf) { _playedOf = s; _played = Conditional.Played(s, this); }
+                return _played;
+            }
+        }
+        internal void DecideObjectives() => _playedOf = null;
+        private StageDef _playedOf, _played;
+
+        /// <summary>Objectives of this mission left out by their "if" (none that waits for one of them waits for ever).</summary>
+        public readonly HashSet<string> LeftOut = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>Done, or left out.</summary>
+        public bool IsOver(string objectiveId) => DoneObjectives.Contains(objectiveId) || LeftOut.Contains(objectiveId);
+
+        /// <summary>The mission has called a mood (set_music) that is still to be given back.</summary>
+        internal bool MusicCalled;
+        /// <summary>The look actions already shown in this run.</summary>
+        internal readonly HashSet<Newtonsoft.Json.Linq.JObject> Looked = new HashSet<Newtonsoft.Json.Linq.JObject>();
 
         // ------------------------------------------------------------ small helpers
 
