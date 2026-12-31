@@ -59,17 +59,18 @@ try {
   await until('the sound runs', async () => (await E(() => window.__preview.audio.state().context)) === 'running');
 
   // ---------------------------------------------------------------- 1. a talk of the first mission
-  await E(() => { window.__seen = []; setInterval(() => { const s = window.__preview.audio.voice, w = s.now, r = window.__preview.game._game.hud.render.sub; window.__seen.push({ t: performance.now(), sub: r && r.text, who: w && w.who, said: w && w.src ? s.s.ctx.currentTime - w.t0 : null, speaking: !!(w && w.speaking), at: !!(w && w.pan) }); }, 50); });
+  await E(() => { window.__seen = []; setInterval(() => { const s = window.__preview.audio.voice, w = s.now, r = window.__preview.game._game.hud.render.sub; window.__seen.push({ jaw: s.state().jaw, t: performance.now(), sub: r && r.text, who: w && w.who, said: w && w.src ? s.s.ctx.currentTime - w.t0 : null, speaking: !!(w && w.speaking), at: !!(w && w.pan) }); }, 50); });
   await E(() => window.__preview.game.campaign().start('ch01_school_of_arms'));
   v = await until('the first line is said aloud', (x) => x.speaking && x.now && x.now.how === 'file' && x.now.said > 0.2, 60);
   check('the first line is said aloud with its own recording', v.now && v.now.key === LONG.key && v.sub === LONG.text, { now: v.now, sub: v.sub });
   const at = v.now && v.now.at, npc = await E(() => { const n = window.__preview.game._game.npcByMission('npc_o_armoury_master'); if (!n) return null; const q = n.pos.clone().add(window.__preview.game._game.root.position); return [q.x, q.y, q.z]; });
   check('it comes from where he stands', at && npc && Math.hypot(at[0] - npc[0], at[2] - npc[2]) < 1, { at, npc });
   v = await until('the music and the crowd step back', (x) => x.duck.music < 0.2 && x.duck.amb < 0.5 && x.duck.sfx < 0.7, 10); check('the music, the crowd and the clatter step back', v.duck.music < 0.2 && v.duck.amb < 0.5 && v.duck.sfx < 0.7, v.duck);
-  let jaw = 0; for (let i = 0; i < 25; i++) { jaw = Math.max(jaw, (await V()).jaw || 0); if (jaw > 0.3) break; await sleep(60); }
+  let jaw = 0; for (let i = 0; i < 100; i++) { const x = await V(); jaw = Math.max(jaw, x.jaw || 0); if (jaw > 0.3 || (!x.speaking && i > 25)) break; await sleep(60); }      // (it opens from picture to picture: a slow machine draws two in a second)
   await shot('1_speaks'); check('his mouth moves', jaw > 0.2, jaw);
   // ---------------------------------------------------------------- 2. the player taps on (the made-up answer of the hero is 12 s)
   if (!REAL) { await until('the hero answers', (x) => x.speaking && x.now.who === 'p_sainik' && x.now.said > 0.1, 60);
+    { let own = 0, x = null; for (let i = 0; i < 90 && own <= 0.1; i++) { x = await V(); if (!x.speaking || (x.now && x.now.said > 6) || !x.now || x.now.who !== 'p_sainik') break; own = Math.max(own, x.jaw || 0); await sleep(60); } check('his own mouth moves with his voice', own > 0.1, { own, jaw: x && x.jaw, said: x && x.now && x.now.said }); }
     const cut = await E(() => { const d = window.__preview.game._game.runner.dialogue, s = window.__preview.audio.voice, k = s.now && s.now.key, was = !!(s.now && s.now.speaking); d.nextLine(); return { was, still: !!(s.now && s.now.key === k && s.now.speaking), k }; }); check('a tap ends the voice at once', cut.was && !cut.still, cut);
     v = await until('and the next line comes', (x) => x.sub === GONE.text, 20); check('and the next line comes', v.sub === GONE.text, v.sub); }
   // ---------------------------------------------------------------- 3. the talk goes on by itself, as long as each voice needs; one line has no recording
@@ -101,13 +102,16 @@ try {
   const b = await E(() => { const h = window.__preview.hero._h, g = window.__preview.game._game, n = [...g.npcs.values()].find((x) => !x.gone && x.obj) ; if (!n) return null; const a = h.actorFor('mission', n), s = window.__preview.audio.voice; n.pos.copy(h.state.pos).sub(g.root.position); n.pos.x += 3; const secs = s.bubble(a, 'Namaskara. Be well.'); return { secs, now: s.now && { voice: s.now.info.voice, bubble: !!s.now.info.bubble, at: !!s.now.at } }; });
   check('a line over somebody\'s head has a voice of the street, from there', b && b.now && b.now.bubble && b.now.at && /^(man|woman)/.test(b.now.voice), b);
   // the app fetches the chosen language only; the settings say in simple words what there is
-  await E(() => { window.__asked = []; const P = (id, got, bytes, state) => ({ id, got, bytes, state }); window.RathayugaContent = { state: () => '{"online":true,"packs":[]}', voices: (l) => window.__asked.push(l), voiceState: () => JSON.stringify({ online: true, packs: [P('voice_en_1', 20e6, 20e6, 'ready'), P('voice_en_2', 5e6, 12e6, 'downloading'), P('voice_hi_1', 0, 20e6, 'waiting')] }) };
+  await E(() => { window.__asked = []; const P = (id, got, bytes, state) => ({ id, got, bytes, state }); window.RathayugaContent = { state: () => '{"online":true,"packs":[]}', voices: (l) => window.__asked.push(l), voicesMobile: (y) => { window.__mobile = y; }, voiceState: () => JSON.stringify({ online: !!window.__mobile, packs: [P('voice_en_1', 20e6, 20e6, 'ready'), P('voice_en_2', 5e6, 12e6, 'downloading'), P('voice_hi_1', 0, 20e6, 'waiting')] }) };
     const u = window.__preview.ui.profiles; u.setSetting('language', 'hi'); });
   await until('the app is told the language', async () => (await E(() => window.__asked.length)) > 0, 10); await E(() => window.__preview.ui.profiles.setSetting('language', 'en')); await until('and the next', async () => (await E(() => window.__asked.length)) > 1, 10); await E(() => window.__preview.ui.profiles.setSetting('voices', false)); await sleep(200);
   const told = await E(() => window.__asked.slice()); check('the app is asked for the chosen language only, and for none when the voices are off', JSON.stringify(told) === '["hi","en",""]', told); await E(() => window.__preview.ui.profiles.setSetting('voices', true));
   await E(() => window.__preview.ui.pause('settings')); await sleep(600);
   const S = await E(() => { const r = document.querySelector('[data-ui="set_voices"]'), q = document.querySelector('[data-ui="set_voice_volume"]'); if (!r || !q) return null; r.scrollIntoView({ block: 'center' }); r.focus(); return { a: r.innerText.trim(), b: q.innerText.trim(), note: document.querySelector('.set-note').textContent }; });
   await sleep(300); await shot('3_settings'); check('two rows in the settings, and how much is on the phone', S && /^Voices/.test(S.a) && /^Voice volume/.test(S.b) && /25 of 32 MB/.test(S.note), S);
+  check('on mobile data the voices wait, and the settings say so', S && /comes on Wi-Fi/.test(S.note), S && S.note);
+  const M = await E(() => { const r = document.querySelector('[data-ui="set_voices_mobile"]'), was = window.__mobile; window.__preview.ui.profiles.setSetting('voices_mobile', true); return { row: r && r.innerText.trim(), was, now: window.__mobile, note: null }; }); await sleep(300); if (M) M.note = await E(() => { const r = document.querySelector('[data-ui="set_voices"]'); r.blur(); r.focus(); return document.querySelector('.set-note').textContent; });
+  check('till the player lets them come over mobile data', M && /^Voices on mobile data/.test(M.row || '') && !M.was && M.now === true && !/Wi-Fi/.test(M.note), M);
   check('no errors in the page', report.errors.length === 0, report.errors.slice(0, 5)); report.last = await V();
 } catch (e) { check('the test ran to its end', false, String(e && e.stack || e).slice(0, 600)); }
 report.asked = asked.length; fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); await browser.close(); server.close();

@@ -500,6 +500,7 @@ export class TownLife {
     for (const dist of [20, 12]) for (const da of [lean, lean + 0.55, lean - 0.55, lean + 1.1, lean - 1.1]) {
       const q = V(p.x + Math.sin(a0 + da) * dist, p.y, p.z + Math.cos(a0 + da) * dist);
       if (!this.standOk(q) || this.crowded(q, n)) continue;
+      if ((this.live || this.people()).some((m) => m !== n && m.tl && m.tl.mode === 'flee' && m.tl.path.length && Math.hypot(m.tl.path[m.tl.path.length - 1].x - q.x, m.tl.path[m.tl.path.length - 1].z - q.z) < 1)) continue;          // (another one runs to just there: they stood in each other)
       if (this.clear(p, q)) { this.uncower(n); this.setWalk(n, [q], RUN * rnd(0.9, 1.08), 'flee'); s.mode = 'flee'; return; }
     }
     this.cower(n);

@@ -336,7 +336,7 @@
         {
           "id": "store_thief_go",
           "type": "wait",
-          "hud": { "key": "m.ch09_the_steward_of_the_sacrifice.o.store_thief_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch09_the_steward_of_the_sacrifice.o.store_thief_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
