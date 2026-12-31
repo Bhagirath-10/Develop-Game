@@ -34,6 +34,7 @@ import { cast } from './cast.js';
 import { LIES_ON_ARROWS, BED_Y, layOn, bedLine } from './arrow_bed.js';
 import { RQ } from '../render/quality.js'; import { patchUnder } from '../render/ground_shade.js';
 
+const BARE = /_unarmed$/;          // ("townsman_unarmed" in a mission file: Kshema has lost his spear at dice, and stood there with it)
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _oq = new THREE.Quaternion();
 const AX = { r: V(), u: V(), f: V() };
@@ -53,7 +54,7 @@ export const SPACING = { talk: [1.2, 0.95], listen: [1.2, 0.95], give: [0.8, 0.6
 export const CONTACT = new Set(['embrace', 'touch_feet', 'held']);
 // what a man on a horse or in a chariot can do there (else he rides or drives)
 const ARMS = new Set(['sword', 'spear', 'mace', 'bow', 'shield']);
-const MOUNT_ACTS = new Set(['fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim', 'sad']);                          // those this near the speaker turn to him
+const MOUNT_ACTS = new Set(['end_scold', 'fight', 'hold_bow', 'aim_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive', 'ride', 'hold_torch', 'conch', 'cheer', 'proclaim', 'sad']);                          // those this near the speaker turn to him
 
 // who drives whom, where the driver is a person of the mission (model `charioteer`)
 const DRIVES = { npc_krishna: 'npc_arjuna', npc_uttara: 'npc_arjuna' };
@@ -339,7 +340,7 @@ export class Acting {
     if (id === 'hold_weapon' && role.props.R) want.R = role.props.R;
     if (id === 'spear_guard' && role.props.R === 'torch') want.R = 'torch';
     if (role.props.L === 'shield') want.L = 'shield';
-    if (n.unarmed) { want.R = null; want.L = null; }              // a fight with fists (player/fair_fight.js)
+    if (n.unarmed || BARE.test(n.model || '')) { want.R = null; want.L = null; }              // a fight with fists (player/fair_fight.js)
     // who has fought him has the weapons of the fight in his hands (player/tactics.js dress): not a second sword in the same fist
     a.armed = !!(n.tac && n.tac.dressed);
     if (a.armed) { const T = n.tac; if ((T.blade || T.bow) && ARMS.has(want.R)) want.R = null; if ((T.shield || T.bow) && ARMS.has(want.L)) want.L = null;
@@ -350,7 +351,7 @@ export class Acting {
     const put = (m, away) => { if (!!m.userData.away !== away) { m.userData.away = away; m.visible = !away && !(n.rig.far && n.rig.far.mesh.visible); } };      // (render/crowd.js shows his parts again when he comes near: not these)
     for (const m of n.ownBow) put(m, !!((a.props.L && a.props.L.id === 'bow') || (n.tac && n.tac.bow)));
     // and the spear of a guard's body, which stands in his right hand, while he holds something else there (a sword and a spear in one fist)
-    for (const m of n.ownSpear) put(m, !!(n.unarmed || a.props.R || (n.tac && n.tac.blade && n.tac.blade.visible)));
+    for (const m of n.ownSpear) put(m, !!(n.unarmed || BARE.test(n.model || '') || a.props.R || (n.tac && n.tac.blade && n.tac.blade.visible)));
   }
   clip(n, name) {
     const A = n.rig.anim; if (!A) return;
