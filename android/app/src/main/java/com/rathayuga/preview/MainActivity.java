@@ -7,6 +7,7 @@ import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -14,11 +15,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.view.Display;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -47,6 +50,11 @@ public class MainActivity extends Activity {
     private SaveFiles files;          // the player's saves in a file of his own, and back (doc 21 M6)
     private SpeechBridge speech;      // the phone's own voice
     private ContentPacks packs;       // the rest of the files (null: all inside the APK)
+    private boolean front;            // the game is on the screen
+    private boolean renew;            // the page was ended while the game was behind another app: a new one when he comes back
+    private static int lost;          // how often Android ended the page (its own process) in a short time, and when the last time was
+    private static long lostAt;
+    private static boolean fresh;     // the next page takes the place of one that was ended
 
     @Override
     protected void onCreate(Bundle state) {
@@ -105,6 +113,16 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());   // stay inside the game: no outside pages
             }
+
+            // The page runs in a process of its own, and Android ends that one first when the phone's memory is full. Without this the whole
+            // app closed. A new page takes its place and goes on from the last save (preview/src/ui/comeback.js, ?back=).
+            @Override
+            @android.annotation.TargetApi(Build.VERSION_CODES.O)
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail d) {
+                Log.w("RathayugaWeb", "the page was ended " + (d.didCrash() ? "(crash)" : "(memory)"));
+                pageGone(view);
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -141,12 +159,43 @@ public class MainActivity extends Activity {
         web.requestFocus();
         hideBars();
         // a saved page comes back after Android closed the app in the background; with nothing to bring back, start the game
-        if (state == null || web.restoreState(state) == null || web.getUrl() == null) {
+        int back = fresh ? lost : 0;
+        fresh = false;
+        if (state == null || back > 0 || web.restoreState(state) == null || web.getUrl() == null) {
             // test builds only: extra page settings from the launch (am start --es query "q=low&pr=0.5"), used by the
             // phone test on an emulator without a GPU
             String q = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? getIntent().getStringExtra("query") : null;
-            web.loadUrl("https://" + HOST + "/index.html" + (q != null && q.matches("[A-Za-z0-9=&._-]*") ? "?" + q : ""));
+            web.loadUrl("https://" + HOST + "/index.html" + query(q, back));
         }
+    }
+
+    // the page's settings: those of a test build's launch, and how often the page has been ended (0: a usual start)
+    static String query(String test, int back) {
+        String q = test != null && test.matches("[A-Za-z0-9=&._-]*") ? test : "";
+        if (back > 0) q += (q.isEmpty() ? "" : "&") + "back=" + back;
+        return q.isEmpty() ? "" : "?" + q;
+    }
+
+    // ended again within ten minutes: once more (the page then comes back in its lightest form)
+    static int lostAgain(int before, long sinceMs) { return sinceMs < 10 * 60_000 ? before + 1 : 1; }
+
+    private void pageGone(WebView view) {
+        if (web != view) return;
+        web = null;
+        if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+        view.destroy();
+        long now = SystemClock.elapsedRealtime();
+        lost = lostAgain(lost, now - lostAt);
+        lostAt = now;
+        fresh = true;
+        if (front) recreate(); else renew = true;
+    }
+
+    // Android asks for memory: the page lets go what nobody needs now (preview/src/ui/comeback.js)
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (web != null) web.evaluateJavascript("window.__rathayugaMemory && window.__rathayugaMemory(" + level + ")", null);
     }
 
     // The page draws at most 30 frames a second on a phone (preview/src/render/quality.js): ask for a 60 Hz screen on
@@ -333,7 +382,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
     // put away (home button, a call, the screen off): the game writes its suspend save first (preview/src/ui/resume.js;
@@ -341,15 +390,21 @@ public class MainActivity extends Activity {
     // stops its timers
     @Override
     protected void onPause() {
-        web.evaluateJavascript("window.__rathayugaSuspend && window.__rathayugaSuspend()", null);
+        front = false;
+        if (web != null) web.evaluateJavascript("window.__rathayugaSuspend && window.__rathayugaSuspend()", null);
         super.onPause();
-        web.onPause();
+        if (web != null) web.onPause();
         if (speech != null) speech.stop();
     }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); }
+    protected void onResume() {
+        super.onResume();
+        front = true;
+        if (web != null) web.onResume();
+        else if (renew) { renew = false; recreate(); }
+    }
 
     @Override
-    protected void onDestroy() { WebView w = web; web = null; w.destroy(); if (speech != null) speech.close(); super.onDestroy(); }
+    protected void onDestroy() { WebView w = web; web = null; if (w != null) w.destroy(); if (speech != null) speech.close(); super.onDestroy(); }
 }

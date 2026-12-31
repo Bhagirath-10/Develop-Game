@@ -1,0 +1,142 @@
+{
+  "about": "The doors to the endings, as data (docs/design/28-endings.md 3.2, 3.3 and part 8). Read by preview/src/game/doors.js and threads.js and by tests/check_endings.py. A door counts in the game only when its \"on\" is true: switch it on when its last mission is built, never before.",
+  "floor": 12,
+  "streets": [
+    {"thread": "mercy", "deeds": {"kill": -0.5}, "cap": -4},
+    {"thread": "mercy", "deeds": {"alms": 0.1, "kind": 0.1}, "cap": 1.5},
+    {"thread": "gold", "deeds": {"theft": 0.3, "horse": 0.5}, "cap": 3},
+    {"thread": "gold", "deeds": {"alms": -0.1}, "cap": -1.5},
+    {"thread": "home", "deeds": {"side": 0.3}, "cap": 3},
+    {"thread": "word", "deeds": {"witness": -0.3}, "cap": -1}
+  ],
+  "fame": {"groups": {"side": 10, "tales": 5, "stones": 10, "wild": 5, "horses": 5, "rumours": 5, "gold": 10}, "full": 20},
+  "heroes": {"p_sainik": {"after": "ch18_the_caravan_from_dwaraka", "flag": "ending.sainik"}, "p_bhanu": {"after": "ch18_the_son_at_manipura", "flag": "ending.bhanu"}, "p_vasanti": {"after": "ch18_the_forest_fire", "flag": "ending.vasanti"}},
+  "doors": [
+    {
+      "id": "dharma", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_last_lesson",
+      "all": [["mercy", ">=", 4], ["word", ">=", 3]], "strength": ["mercy", "word"],
+      "title": {"en": "The Master of Arms", "hi": "शस्त्र-आचार्य"},
+      "words": {"en": "He taught them to keep the rules when nobody looks.", "hi": "उसने सिखाया: नियम तब भी निभाओ जब कोई न देखे।"},
+      "picture": "dharma", "after": {"en": "He lives at the school. A lesson every morning.", "hi": "वह गुरुकुल में रहता है। हर सुबह एक पाठ।"}, "back": 10,
+      "hint": {"en": "Say what you saw. Spare the man who lies on the ground.", "hi": "जो देखा, वही कहो। गिरे हुए को छोड़ दो।"},
+      "signs": [{"thread": "mercy", "mission": "ch05_the_bow_contest", "stage": "to_the_field"}, {"thread": "mercy", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}, {"thread": "mercy", "mission": "ch08_the_tribute_column", "stage": "cattle_fair"}]
+    },
+    {
+      "id": "kuru", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_boy_kings_first_road",
+      "all": [["banner", ">=", 1.5], ["word", ">=", -3]], "any": [["fame", ">=", 3], ["banner", ">=", 6]], "strength": ["banner", "banner", "fame"],
+      "title": {"en": "The Last Kuru Spear", "hi": "अंतिम कुरु भाला"},
+      "words": {"en": "Asked which side was right, he said: ask which was kind.", "hi": "पूछा गया, कौन सही था? वह बोला: पूछो, दयालु कौन था।"},
+      "picture": "kuru", "after": {"en": "He keeps the palace gate. The young king knows his name.", "hi": "वह महल का द्वार रखता है। युवा राजा उसका नाम जानता है।"}, "back": 13,
+      "hint": {"en": "Do what your captain asks, and let people know your face.", "hi": "नायक जो कहे, करो। लोग तुम्हारा चेहरा पहचानें।"},
+      "signs": []
+    },
+    {
+      "id": "soldier", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_water_comes",
+      "all": [["home", ">=", 2], ["mercy", ">", -3]], "strength": ["home"], "else": true,
+      "title": {"en": "The Potter's Wheel", "hi": "कुम्हार का चाक"},
+      "words": {"en": "His pots were crooked. Nobody in the village drank from any other.", "hi": "उसके घड़े टेढ़े बनते। पर गाँव में सब उन्हीं से पानी पीते।"},
+      "picture": "soldier", "after": {"en": "He is home. He makes pots, and the village grows again.", "hi": "वह घर पर है। घड़े बनाता है, गाँव फिर बसता है।"}, "back": 13,
+      "hint": {"en": "Never forget who gave you your first bowl of rice.", "hi": "मत भूलो, चावल का पहला कटोरा किसने दिया था।"},
+      "signs": [{"thread": "home", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}]
+    },
+    {
+      "id": "widows", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_barley_wall",
+      "all": [["home", ">=", 7], ["gold", "<=", -3], ["mercy", ">=", 2]], "strength": ["home", "home", "-gold"],
+      "title": {"en": "The Barley Wall", "hi": "जौ की दीवार"},
+      "words": {"en": "The king gave him a village. He gave it back to the dead men's wives.", "hi": "राजा ने उसे गाँव दिया। उसने वह मरे साथियों की स्त्रियों को दे दिया।"},
+      "picture": "widows", "after": {"en": "He lives among the women of the field village. Bread and a bed cost nothing.", "hi": "वह खेत वाले गाँव की स्त्रियों के बीच रहता है। रोटी और खाट मुफ़्त।"}, "back": 10,
+      "hint": {"en": "Give to small people, again and again. Keep little for yourself.", "hi": "छोटे लोगों को दो, बार-बार। अपने लिए कम रखो।"},
+      "signs": [{"thread": "home", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}, {"thread": "mercy", "mission": "ch08_the_tribute_column", "stage": "cattle_fair"}, {"thread": "mercy", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}]
+    },
+    {
+      "id": "ferry", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_toll",
+      "all": [["gold", ">=", 3]], "any": [["word", "<=", 1], ["home", "<=", 1]], "strength": ["gold"], "dark": true,
+      "title": {"en": "The Lord of the Ferry", "hi": "घाट का मालिक"},
+      "words": {"en": "He had grain for a hundred years, and he counted it every night.", "hi": "उसके पास सौ बरस का अन्न था। वह हर रात उसे गिनता।"},
+      "picture": "ferry", "after": {"en": "A big house, toll every day, and nobody to eat with. He can open the store at any time.", "hi": "बड़ा घर, रोज़ का कर, और साथ खाने वाला कोई नहीं। वह जब चाहे भंडार खोल सकता है।"}, "back": 6,
+      "hint": {"en": "Everything can be sold, also at the water.", "hi": "सब कुछ बिकता है, पानी के किनारे भी।"},
+      "signs": []
+    },
+    {
+      "id": "shadow", "on": false, "hero": "p_sainik", "mission": "ch18_end_the_night_that_came_back",
+      "all": [["mercy", "<=", -3]], "any": [["word", "<=", 0], ["home", "<=", 0]], "strength": ["-mercy"], "shuts": true, "spares": ["ferry"], "dark": true,
+      "title": {"en": "The Man at the Gate", "hi": "फाटक वाला मनुष्य"},
+      "words": {"en": "Ruru made songs of many men of that war. Of him, none.", "hi": "रुरु ने उस युद्ध के बहुत लोगों पर गीत बनाए। उस पर एक भी नहीं।"},
+      "picture": "shadow", "after": {"en": "A hut on the empty field. The river stays open to him: one deed for each name.", "hi": "सूने मैदान में एक झोपड़ी। नदी उसके लिए खुली है: हर नाम के लिए एक काम।"}, "back": 10,
+      "hint": {"en": "Doors close along a street, one after another.", "hi": "गली में एक के बाद एक द्वार बंद होते हैं।"},
+      "signs": [{"thread": "mercy", "mission": "ch05_the_bow_contest", "stage": "to_the_field"}, {"thread": "mercy", "mission": "ch08_the_tribute_column", "stage": "cattle_fair"}, {"thread": "mercy", "mission": "ch18_the_caravan_from_dwaraka", "stage": "the_departure"}]
+    },
+    {
+      "id": "dogroad", "on": false, "hero": "p_sainik", "mission": "ch18_end_seven_tracks",
+      "all": [["mercy", ">=", 6], ["word", ">=", 6], ["gold", "<=", -6], ["fame", "<=", 6]], "strength": ["mercy", "word", "-gold"], "hidden": true, "asks": "road",
+      "title": {"en": "The Dog's Road", "hi": "कुत्ते की राह"},
+      "words": {"en": "Go back, said the king. So he went back a little way, and stayed.", "hi": "राजा ने कहा, लौट जाओ। वह थोड़ा लौटा, और वहीं ठहर गया।"},
+      "picture": "dogroad", "after": {"en": "A hut at the last well under the snow. Travellers come and tell.", "hi": "बर्फ़ के नीचे आख़िरी कुएँ पर एक झोपड़ी। राही आते हैं, बातें सुनाते हैं।"}, "back": 3,
+      "hint": {"en": "Somebody waits at a well.", "hi": "कोई कुएँ पर इंतज़ार करता है।"},
+      "signs": [{"thread": "mercy", "mission": "ch05_the_bow_contest", "stage": "to_the_field"}, {"thread": "mercy", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}, {"thread": "mercy", "mission": "ch08_the_tribute_column", "stage": "cattle_fair"}]
+    },
+    {
+      "id": "lamps", "on": false, "hero": "p_sainik", "mission": "ch18_end_one_last_deed",
+      "all": [["three", ">=", 3], ["nila", ">=", 4], ["kshema", ">=", 0], ["fame", ">=", 4]], "strength": ["three", "nila"], "hidden": true, "no_dark": true,
+      "title": {"en": "Three Lamps", "hi": "तीन दीये"},
+      "words": {"en": "They read until morning. Then they were hungry, and they laughed, and went to look for breakfast.", "hi": "वे सुबह तक नाम पढ़ते रहे। फिर भूख लगी, वे हँसे, और नाश्ता ढूँढ़ने चले।"},
+      "picture": "lamps", "after": {"en": "The three walk together. Call, and they come.", "hi": "तीनों साथ चलते हैं। पुकारो, तो आते हैं।"}, "back": 4,
+      "hint": {"en": "Three lamps on one river. Nobody is missing.", "hi": "एक नदी पर तीन दीये। कोई छूटा नहीं।"},
+      "signs": [{"thread": "nila", "mission": "ch08_the_nishada_king", "stage": "the_hunters"}]
+    },
+    {
+      "id": "song", "on": false, "hero": "p_bhanu", "mission": "ch18_end_the_song_on_the_road",
+      "all": [["word", ">=", 4], ["mercy", ">=", 2]], "strength": ["word", "mercy"],
+      "title": {"en": "The Song of Karna", "hi": "कर्ण का गीत"},
+      "words": {"en": "They still sing it. They have forgotten who made it. He would like that.", "hi": "लोग आज भी गाते हैं। किसने बनाया, भूल गए। उसे यही अच्छा लगता।"},
+      "picture": "song", "after": {"en": "He sings for bread at every halt, and the streets hum with him.", "hi": "हर पड़ाव पर वह रोटी के लिए गाता है, और गलियाँ साथ गुनगुनाती हैं।"}, "back": 10,
+      "hint": {"en": "Tell it as it was, also when the hall wants it otherwise.", "hi": "जैसा था, वैसा कहो, चाहे सभा कुछ और सुनना चाहे।"},
+      "signs": []
+    },
+    {
+      "id": "golden", "on": false, "hero": "p_bhanu", "mission": "ch18_end_the_better_song",
+      "all": [], "any": [{"all": [["word", "<=", 1], {"any": [["gold", ">=", 3], ["banner", ">=", 5]]}]}, ["word", "<=", -4]], "strength": ["-word", "gold"], "shuts": true, "spares": [], "dark": true,
+      "title": {"en": "The Golden Seat", "hi": "सोने का आसन"},
+      "words": {"en": "It was the most famous song in Hastinapura. Nobody cried at it.", "hi": "हस्तिनापुर का सबसे प्रसिद्ध गीत। उसे सुनकर कोई रोया नहीं।"},
+      "picture": "golden", "after": {"en": "A town house and a gold chariot. At the river steps the second line still waits.", "hi": "शहर में घर और सोने का रथ। घाट पर दूसरी पंक्ति अब भी इंतज़ार करती है।"}, "back": 6,
+      "hint": {"en": "Sing what they pay for.", "hi": "वही गाओ जिसका दाम मिले।"},
+      "signs": []
+    },
+    {
+      "id": "race", "on": false, "hero": "p_bhanu", "mission": "ch18_end_two_old_fools",
+      "all": [["ashu", ">=", -3]], "any": [["fame", ">=", 5], ["word", "<", 4]], "strength": ["fame"], "else": true,
+      "title": {"en": "The Last Race", "hi": "आख़िरी दौड़"},
+      "words": {"en": "They raced every winter. Nobody ever agreed on who won.", "hi": "वे हर जाड़े दौड़ते। कौन जीता, इस पर कभी एक मत नहीं हुए।"},
+      "picture": "race", "after": {"en": "A stable of his own and young drivers to teach.", "hi": "अपना अस्तबल, और सिखाने को नए सारथी।"}, "back": 13,
+      "hint": {"en": "Keep the horses quick and the old rival close.", "hi": "घोड़े तेज़ रखो, और पुराने प्रतिद्वंद्वी को पास।"},
+      "signs": []
+    },
+    {
+      "id": "keys", "on": false, "hero": "p_vasanti", "mission": "ch18_end_one_last_door",
+      "all": [["word", ">=", 4]], "strength": ["word"], "else": true,
+      "title": {"en": "The Keeper of the Keys", "hi": "चाबियों की रखवाली"},
+      "words": {"en": "No one wrote her name. But for thirty years nobody in that house was afraid at night.", "hi": "किसी ने उसका नाम नहीं लिखा। पर तीस बरस उस घर में रात को कोई नहीं डरा।"},
+      "picture": "keys", "after": {"en": "Every door of the palace is hers, and girls learn the sound of each key.", "hi": "महल का हर द्वार उसका है, और लड़कियाँ हर चाबी की आवाज़ सीखती हैं।"}, "back": 13,
+      "hint": {"en": "Tell the old man the whole of what you heard.", "hi": "बूढ़े मंत्री को वह सब कहो जो तुमने सुना।"},
+      "signs": []
+    },
+    {
+      "id": "names", "on": false, "hero": "p_vasanti", "mission": "ch18_end_the_night_of_the_river",
+      "all": [["mercy+home", ">=", 8], ["gold", "<=", 2]], "strength": ["mercy", "home"],
+      "title": {"en": "The House of Names", "hi": "नामों का घर"},
+      "words": {"en": "The kings had pillars of stone. The others had this wall.", "hi": "राजाओं के पास पत्थर के खंभे थे। बाकी सबके पास यह दीवार थी।"},
+      "picture": "names", "after": {"en": "Her house is a place in the city. People come and ask for somebody.", "hi": "उसका घर नगर की एक जगह है। लोग आकर किसी को पूछते हैं।"}, "back": 13,
+      "hint": {"en": "Care for the women nobody counts.", "hi": "उन स्त्रियों का ध्यान रखो जिन्हें कोई नहीं गिनता।"},
+      "signs": []
+    },
+    {
+      "id": "seller", "on": false, "hero": "p_vasanti", "mission": "ch18_end_the_price_of_a_name",
+      "all": [], "any": [{"all": [["gold", ">=", 3], ["word", "<=", 4]]}, ["word", "<=", -3]], "strength": ["gold", "-word"], "shuts": true, "spares": [], "dark": true,
+      "title": {"en": "The Seller of Secrets", "hi": "रहस्यों की सौदागर"},
+      "words": {"en": "She knew everything about everyone. Nobody could have said one thing about her.", "hi": "वह सबके बारे में सब जानती थी। उसके बारे में कोई एक बात न बता सकता।"},
+      "picture": "seller", "after": {"en": "Every secret has a price. She can let the girls go, one by one.", "hi": "हर रहस्य का दाम है। वह लड़कियों को एक-एक कर छोड़ सकती है।"}, "back": 10,
+      "hint": {"en": "A name is worth more than a ring.", "hi": "एक नाम अँगूठी से महँगा होता है।"},
+      "signs": []
+    }
+  ]
+}
