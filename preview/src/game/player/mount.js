@@ -7,6 +7,7 @@
 // The horse is the village horse model the world already has (assets/animals/horse.glb, its walk and trot clips;
 // the gallop is the trot played faster); the chariot is made here from simple parts (two draws), no new asset files.
 import * as THREE from 'three';
+import { PLAIN_L, gearPicture, into } from '../../render/gear_picture.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gltfLoader } from '../../gltf.js';
@@ -40,13 +41,15 @@ export function loadHorse(base, world) {
   horseSrc.catch(() => { horseSrc = null; });          // (a bad line: the next who asks tries again; there was no horse until the page was loaded anew)
   return horseSrc;
 }
+// (how large it is, from its bones and skin: measured once for all copies of a model, 15 ms each)
+const boxes = new WeakMap(), boxOf = (g, o) => { let b = boxes.get(g); if (!b) boxes.set(g, b = new THREE.Box3().setFromObject(o)); return b; };
 export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
   o.traverse((c) => { if (c.isMesh) { if (/_LOD1(_\d+)?$/.test(c.name)) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   trackHorse(o); coatLook(o);
   const mixer = new THREE.AnimationMixer(o); const acts = {};
   for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
-  const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
+  const box = boxOf(g, o), size = box.getSize(V());
   return { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y, length: Math.max(size.z, size.x), minZ: box.min.z, maxZ: box.max.z };
 }
 export function animateHorse(H, speed, dt, grazing = false) {
@@ -60,7 +63,8 @@ export function animateHorse(H, speed, dt, grazing = false) {
 }
 
 // ---- the chariot: two spoked wheels on an axle, a small car with a wicker rail, a pole up to the yoke, a banner staff
-const vc = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k); const c = new THREE.Color(hex); const n = g.attributes.position.count; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+// (its wood has a grain and its front is woven, out of the weapons' picture: a floor of one brown was the largest thing before the driver's eyes)
+const vc = (g, hex, cell = 'WOOD', turn = false) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); into(g, cell, turn); const c = new THREE.Color(hex); const n = g.attributes.position.count; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)));
 const stick = (a, b, r, hex) => { const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r, r, d.length(), 6); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1))); return vc(g, hex); };
 export const CHARIOT = { wheelR: 0.62, track: 1.5, deck: 0.74, poleTo: 2.5, yokeY: 1.22, horseZ: 1.35, horseX: 0.52 };
@@ -68,28 +72,28 @@ export const CHARIOT = { wheelR: 0.62, track: 1.5, deck: 0.74, poleTo: 2.5, yoke
 export function makeChariot(cart = false) {
   const C = CHARIOT, WOOD = 0x6b4526, DARK = 0x3e2a18, WICKER = 0x9a7a4a, COPPER = 0xa0643a, CLOTH = 0xb5541c;
   const body = [];
-  body.push(at(vc(new THREE.BoxGeometry(1.15, 0.07, 0.95), WOOD), 0, C.deck, 0));                      // the floor of the car
+  for (let i = 0; i < 6; i++) body.push(at(vc(new THREE.BoxGeometry(0.187, 0.07, 0.95), i % 2 ? WOOD : 0x643f22), (i - 2.5) * 0.1925, C.deck, 0));                      // the floor of the car: six boards
   for (const [x0, z0, x1, z1] of [[-0.57, 0.47, 0.57, 0.47], [-0.57, -0.47, -0.57, 0.47], [0.57, -0.47, 0.57, 0.47]]) {
     body.push(stick(V(x0, C.deck + 0.62, z0), V(x1, C.deck + 0.62, z1), 0.025, DARK));                     // the top rail (open at the back)
     const n = 6; for (let i = 0; i <= n; i++) { const t = i / n; const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; body.push(stick(V(x, C.deck, z), V(x, C.deck + 0.62, z), 0.012, WICKER)); }
   }
-  body.push(at(vc(new THREE.BoxGeometry(1.1, 0.3, 0.02), WICKER), 0, C.deck + 0.2, 0.46));              // the woven front
+  body.push(at(vc(new THREE.BoxGeometry(1.1, 0.3, 0.02), WICKER, 'CANE'), 0, C.deck + 0.2, 0.46));              // the woven front
   body.push(stick(V(-C.track / 2 - 0.1, C.wheelR, 0), V(C.track / 2 + 0.1, C.wheelR, 0), 0.04, DARK));   // the axle
   body.push(stick(V(0, C.deck - 0.02, 0.1), V(0, C.yokeY, C.poleTo), 0.045, WOOD));                     // the pole
   body.push(stick(V(-C.horseX, C.yokeY, C.poleTo), V(C.horseX, C.yokeY, C.poleTo), 0.04, WOOD));         // the yoke, from horse to horse (its ends came out of their outer flanks: a dark round hole)
-  for (const x of [-0.52, 0.52]) body.push(at(vc(new THREE.TorusGeometry(0.16, 0.025, 4, 10, Math.PI), DARK), x, C.yokeY - 0.02, C.poleTo, 0, 0, Math.PI));
-  if (cart) for (const [x, z, r] of [[-0.25, -0.2, 0.3], [0.25, -0.15, -0.2], [0, 0.18, 0.1]]) body.push(at(vc(new THREE.SphereGeometry(0.26, 7, 5).scale(1, 0.7, 1.25), 0xb8a47a), x, C.deck + 0.2, z, 0, r, 0));   // sacks
+  for (const x of [-0.52, 0.52]) body.push(at(vc(new THREE.TorusGeometry(0.16, 0.025, 4, 10, Math.PI), DARK, 'WOOD', true), x, C.yokeY - 0.02, C.poleTo, 0, 0, Math.PI));
+  if (cart) for (const [x, z, r] of [[-0.25, -0.2, 0.3], [0.25, -0.15, -0.2], [0, 0.18, 0.1]]) body.push(at(vc(new THREE.SphereGeometry(0.26, 7, 5).scale(1, 0.7, 1.25), 0xb8a47a, 'LEATHER'), x, C.deck + 0.2, z, 0, r, 0));   // sacks
   else {
     body.push(stick(V(-0.5, C.deck, -0.42), V(-0.5, C.deck + 2.6, -0.42), 0.02, DARK));                    // the banner staff (dhvaja)
-    const flag = new THREE.BufferGeometry(); flag.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, C.deck + 2.55, -0.42, -0.5, C.deck + 2.15, -0.42, 0.1, C.deck + 2.4, -0.42], 3)); flag.computeVertexNormals();
-    body.push(vc(flag, CLOTH));
-    body.push(at(vc(new THREE.SphereGeometry(0.05, 6, 4), COPPER), -0.5, C.deck + 2.62, -0.42));
+    const flag = new THREE.BufferGeometry(); flag.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, C.deck + 2.55, -0.42, -0.5, C.deck + 2.15, -0.42, 0.1, C.deck + 2.4, -0.42], 3)); flag.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0.5], 2)); flag.computeVertexNormals();
+    body.push(vc(flag, CLOTH, 'LEATHER'));
+    body.push(at(vc(new THREE.SphereGeometry(0.05, 6, 4), COPPER, 'METAL'), -0.5, C.deck + 2.62, -0.42));
   }
-  const bodyMesh = new THREE.Mesh(mergeGeometries(body, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); bodyMesh.castShadow = true; bodyMesh.name = 'chariot_body';
+  const bodyMesh = new THREE.Mesh(mergeGeometries(body, false), new THREE.MeshStandardMaterial({ vertexColors: true, map: gearPicture(), color: new THREE.Color().setScalar(1 / PLAIN_L), roughness: 0.8, side: THREE.DoubleSide })); bodyMesh.castShadow = true; bodyMesh.name = 'chariot_body';
   // the wheels (one mesh turning on the axle): rim, ten spokes, hub, each side
   const wheel = [];
   for (const x of [-C.track / 2, C.track / 2]) {
-    wheel.push(at(vc(new THREE.TorusGeometry(C.wheelR, 0.035, 5, 24), DARK), x, 0, 0, 0, Math.PI / 2, 0));
+    wheel.push(at(vc(new THREE.TorusGeometry(C.wheelR, 0.035, 5, 24), DARK, 'WOOD', true), x, 0, 0, 0, Math.PI / 2, 0));
     wheel.push(at(vc(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 8), WOOD), x, 0, 0, 0, 0, Math.PI / 2));
     for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; wheel.push(stick(V(x, 0, 0), V(x, Math.cos(a) * C.wheelR, Math.sin(a) * C.wheelR), 0.014, WOOD)); }
   }
