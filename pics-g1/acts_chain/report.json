@@ -1,0 +1,394 @@
+{
+ "started": "2026-12-31T21:11:39.196Z",
+ "checks": [
+  {
+   "name": "the way through: titles, no card between, one card with the time, the medals and the earnings of all",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a fail, Retry and From start in each act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "a skipped part leads on, into the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Quit in act 2 and 3: the map leads back to that act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the page gone at any moment: the save comes back there",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "Later on both titles, a save, and back from the map",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the hero changed after Later",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that waits for a prep",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "an act that cannot be read or breaks: free play",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the safety net finds the next act",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "stages and acts that are gone from the files",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "the chariot he came with",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "without it that fails: acts are not chained (as before)",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the pass card is not held back",
+   "ok": true,
+   "detail": "no title before act 3"
+  },
+  {
+   "name": "without it that fails: the start of an act is not kept",
+   "ok": true,
+   "detail": "From start in act 2 goes to t_road_a/yard"
+  },
+  {
+   "name": "without it that fails: the state is not in the save",
+   "ok": true,
+   "detail": "between: act 3 did not come (null, null)"
+  },
+  {
+   "name": "without it that fails: the time is not in the save",
+   "ok": true,
+   "detail": "stage:title: 12 s"
+  },
+  {
+   "name": "without it that fails: the earnings are not added up",
+   "ok": true,
+   "detail": "t_road_a/yard: earned 0"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "the key"
+  },
+  {
+   "name": "without it that fails: an act inside a file is not taken up again",
+   "ok": true,
+   "detail": "without the key of act 1"
+  },
+  {
+   "name": "without it that fails: his things are not made the hero's own",
+   "ok": true,
+   "detail": "his money changed: 0"
+  },
+  {
+   "name": "without it that fails: the key of act 1 comes twice",
+   "ok": true,
+   "detail": "he has the key twice"
+  },
+  {
+   "name": "without it that fails: a stage that is gone does not start the mission",
+   "ok": true,
+   "detail": "null idle"
+  },
+  {
+   "name": "without it that fails: the map does not know what waits",
+   "ok": true,
+   "detail": "not told what comes first: "
+  },
+  {
+   "name": "without it that fails: no Later when it cannot begin",
+   "ok": true,
+   "detail": "it hangs"
+  },
+  {
+   "name": "without it that fails: no safety net",
+   "ok": true,
+   "detail": "between for ever"
+  },
+  {
+   "name": "without it that fails: a stage that is gone is not noticed",
+   "ok": true,
+   "detail": "the file from its start, then failed"
+  },
+  {
+   "name": "without it that fails: the chariot is left behind",
+   "ok": true,
+   "detail": "the chariot stayed 3526 m away"
+  },
+  {
+   "name": "the Journey: one row for the whole, its files under it",
+   "ok": true,
+   "detail": [
+    [
+     "big_test",
+     "open"
+    ],
+    [
+     "t_x",
+     "open"
+    ]
+   ]
+  },
+  {
+   "name": "the start card: the big name, its acts, its hook, all of its minutes; a later act says which",
+   "ok": true,
+   "detail": [
+    {
+     "title": "The Long Road",
+     "line": "Two short walks, then a third.",
+     "acts": "3 acts",
+     "min": 4,
+     "act": 1,
+     "of": 3
+    },
+    {
+     "title": "The Long Road",
+     "line": "अंक 3 / 3 · The Last Mile",
+     "acts": "",
+     "min": 2,
+     "act": 3,
+     "of": 3
+    }
+   ]
+  },
+  {
+   "name": "of two files for one act the better one counts; next takes one or a list",
+   "ok": true
+  },
+  {
+   "name": "old saves: 175 story missions, 1576 saves, each loads where it was (a stage that is gone: the mission's start)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the night: the title of act 2 says who he is now",
+   "ok": true,
+   "detail": "THE NIGHT OF THE DICE Act 2 of 3 The Jackal in the Fire-House You are Vasanti now. Behind the women's screen, the same night. Later"
+  },
+  {
+   "name": "the night: act 2 is played as p_vasanti, at its hour",
+   "ok": true,
+   "detail": {
+    "at": "ch10_the_jackal_in_the_fire_house/the_howl",
+    "state": "stage",
+    "flow": null,
+    "st": {
+     "id": "night_of_the_dice",
+     "phase": "run",
+     "next": null,
+     "cur": {
+      "id": "ch10_the_jackal_in_the_fire_house",
+      "had": [],
+      "at": {
+       "money": 6,
+       "dharma": 0,
+       "xp": 380
+      },
+      "d0": null
+     },
+     "recs": {
+      "ch10_the_doorkeeper": {
+       "s": 7,
+       "medals": [
+        "no_breach",
+        "gentle",
+        "clean_staff"
+       ],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 380
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "begins",
+      "id": "ch10_the_doorkeeper",
+      "act": 1
+     },
+     {
+      "k": "won",
+      "id": "ch10_the_doorkeeper",
+      "next": "ch10_the_jackal_in_the_fire_house"
+     },
+     {
+      "k": "title",
+      "kind": "next",
+      "act": 2
+     },
+     {
+      "k": "begins",
+      "id": "ch10_the_jackal_in_the_fire_house",
+      "act": 2
+     }
+    ],
+    "hero": "p_vasanti",
+    "km": {
+     "x": 8.986103588114833,
+     "y": 9.50555201412561
+    },
+    "hour": 3,
+    "money": 1,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_a"
+   }
+  },
+  {
+   "name": "the night: the title of act 3 says who he is now",
+   "ok": true,
+   "detail": "THE NIGHT OF THE DICE Act 3 of 3 The Second Summons You are Bhanu now, Karna's driver. The royal stables, the next morning. Later"
+  },
+  {
+   "name": "the night: act 3 is played as p_bhanu, at its hour",
+   "ok": true,
+   "detail": {
+    "at": "ch10_the_second_summons/stable_yard",
+    "state": "stage",
+    "flow": null,
+    "st": {
+     "id": "night_of_the_dice",
+     "phase": "run",
+     "next": null,
+     "cur": {
+      "id": "ch10_the_second_summons",
+      "had": [],
+      "at": {
+       "money": 13,
+       "dharma": 4,
+       "xp": 720
+      },
+      "d0": null
+     },
+     "recs": {
+      "ch10_the_doorkeeper": {
+       "s": 7,
+       "medals": [
+        "no_breach",
+        "gentle",
+        "clean_staff"
+       ],
+       "had": [],
+       "d": {
+        "money": 5,
+        "dharma": 0,
+        "xp": 380
+       }
+      },
+      "ch10_the_jackal_in_the_fire_house": {
+       "s": 2,
+       "medals": [
+        "swift",
+        "steady",
+        "quick_kusha"
+       ],
+       "had": [],
+       "d": {
+        "money": 6,
+        "dharma": 4,
+        "xp": 340
+       }
+      }
+     },
+     "held": null
+    },
+    "log": [
+     {
+      "k": "won",
+      "id": "ch10_the_doorkeeper",
+      "next": "ch10_the_jackal_in_the_fire_house"
+     },
+     {
+      "k": "title",
+      "kind": "next",
+      "act": 2
+     },
+     {
+      "k": "begins",
+      "id": "ch10_the_jackal_in_the_fire_house",
+      "act": 2
+     },
+     {
+      "k": "won",
+      "id": "ch10_the_jackal_in_the_fire_house",
+      "next": "ch10_the_second_summons"
+     },
+     {
+      "k": "title",
+      "kind": "next",
+      "act": 3
+     },
+     {
+      "k": "begins",
+      "id": "ch10_the_second_summons",
+      "act": 3
+     }
+    ],
+    "hero": "p_bhanu",
+    "km": {
+     "x": 9.248419579328427,
+     "y": 9.251530447810566
+    },
+    "hour": 8,
+    "money": 1,
+    "dark": false,
+    "mode": "play",
+    "card": false,
+    "next": "t_road_a"
+   }
+  },
+  {
+   "name": "the night: one card for the three acts",
+   "ok": true,
+   "detail": [
+    "ch10_the_doorkeeper",
+    "ch10_the_jackal_in_the_fire_house",
+    "ch10_the_second_summons"
+   ]
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "shots": [
+  "11_night_act1.png",
+  "12_night_title2.png",
+  "12_night_act2.png",
+  "13_night_title3.png",
+  "13_night_act3.png",
+  "14_night_card.png"
+ ]
+}

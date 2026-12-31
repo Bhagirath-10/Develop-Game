@@ -1,0 +1,366 @@
+{
+  "started": "2026-12-31T21:09:47.294Z",
+  "checks": [
+    {
+      "name": "jackal1: by the thumb as far as the_queen_mother",
+      "ok": true,
+      "detail": {
+        "s": 432,
+        "lost": 0
+      }
+    },
+    {
+      "name": "jackal1: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/jackal1_01_jackal1_bring_kusha_0.png",
+      "note": "Bring dry grass for the fire (3). · 16 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_02_jackal1_bring_kusha_4s.png",
+      "note": "Bring dry grass for the fire (3). · 16 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_03_jackal1_feed_fire_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_04_jackal1_feed_fire_4s.png",
+      "note": "Blow on the embers, breath by breath.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_05_jackal1_to_gandhari_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_06_jackal1_to_gandhari_4s.png",
+      "note": "Slip past the prince's men to Queen Gandhari. · 118 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_07_jackal1_lead_gandhari_0.png",
+      "note": "Lead Queen Gandhari to the hall, slowly. · 123 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/jackal1_08_jackal1_lead_gandhari_4s.png",
+      "note": "Lead Queen Gandhari to the hall, slowly. · 123 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "jackal1_01_jackal1_bring_kusha_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "jackal1_02_jackal1_bring_kusha_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "jackal1_03_jackal1_feed_fire_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "jackal1_04_jackal1_feed_fire_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "jackal1_05_jackal1_to_gandhari_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "jackal1_06_jackal1_to_gandhari_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "jackal1_07_jackal1_lead_gandhari_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "jackal1_08_jackal1_lead_gandhari_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "jackal1": {
+      "goals": [
+        {
+          "id": "bring_kusha",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "Bring dry grass for the fire (3). · 16 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:30"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring dry grass for the fire (3). · 16 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:21"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 34
+          },
+          "wall": 0,
+          "lastD": 3.6316762938704708,
+          "s": 55
+        },
+        {
+          "id": "feed_fire",
+          "stage": "save_the_fire",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "3 / 3",
+            "timers": [
+              "Time0:33"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "fire": 17
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 49,
+          "lastD": 0.23363242879287316,
+          "four": {
+            "says": "Blow on the embers, breath by breath.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:28"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 16
+        },
+        {
+          "id": "to_gandhari",
+          "stage": "the_corridors",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Pick up a stone. Throw it: he goes to look.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "corridor_fast": 0
+          },
+          "said": [
+            "Throw a stone and slip past.",
+            "Or take the queen's tray from the servants' stair:",
+            "a maid with a tray is not stopped."
+          ],
+          "bent": true,
+          "sneak": "Sneak",
+          "meter": 0,
+          "door": {
+            "x": 8.95,
+            "y": 9.610999999999999
+          },
+          "wall": 0,
+          "lastD": 4.0793534800466285,
+          "four": {
+            "says": "Slip past the prince's men to Queen Gandhari. · 118 m",
+            "hint": "Or take the queen's tray from the servants' stair:",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 304
+        },
+        {
+          "id": "lead_gandhari",
+          "stage": "the_queen_mother",
+          "first": {
+            "says": "Lead Queen Gandhari to the hall, slowly. · 123 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Lead Queen Gandhari to the hall, slowly. · 123 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "save_the_fire/bring_kusha": {
+          "shown": 56.4,
+          "done": 58.3
+        },
+        "save_the_fire/feed_fire": {
+          "shown": 15.5
+        },
+        "the_corridors/to_gandhari": {
+          "shown": 304.2
+        },
+        "the_corridors/with_tray": {
+          "shown": 0
+        },
+        "the_queen_mother/watch_gandhari": {
+          "shown": 0,
+          "done": 423.2
+        },
+        "the_queen_mother/lead_gandhari": {
+          "shown": 7
+        },
+        "the_queen_mother/her_eyes": {
+          "shown": 0
+        }
+      },
+      "s": 432
+    }
+  },
+  "passed": true,
+  "seconds": 5762
+}

@@ -1,0 +1,50 @@
+{
+ "started": "2026-12-31T21:10:53.173Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch10_the_second_summons/angry_road, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_second_summons",
+      "stage": "angry_road",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       31,
+       60,
+       68
+      ],
+      "median": 60
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch10_the_second_summons/angry_road": {
+     "mission": "ch10_the_second_summons",
+     "stage": "angry_road",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      31,
+      60,
+      68
+     ],
+     "median": 60
+    }
+   }
+  }
+ },
+ "passed": true
+}
