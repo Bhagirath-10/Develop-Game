@@ -138,8 +138,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round1",
-            "en": "Round one: five arrows at the straw targets, 25 paces.",
-            "hi": "पहला दौर: भूसे के निशानों पर पाँच बाण, 25 कदम।"
+            "en": "Shoot five arrows at the straw targets.",
+            "hi": "पुआल के निशानों पर पाँच बाण चलाओ।"
           },
           "target": "straw_targets",
           "count": 1,
@@ -173,8 +173,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round2",
-            "en": "Round two: five more arrows at the straw targets.",
-            "hi": "दूसरा दौर: भूसे के निशानों पर पाँच और बाण।"
+            "en": "Shoot five more arrows at the straw targets.",
+            "hi": "पुआल के निशानों पर पाँच और बाण चलाओ।"
           },
           "target": "straw_targets",
           "count": 1,
@@ -213,8 +213,8 @@
           "count": 1,
           "hud": {
             "key": "m.side_act_archery_contest.o.gust_round",
-            "en": "Shoot-off in the gust: three arrows, one must hit.",
-            "hi": "झोंके में मुकाबला: तीन तीर, एक लगना ही चाहिए।"
+            "en": "Shoot three arrows. One must hit.",
+            "hi": "तीन बाण चलाओ। एक लगना चाहिए।"
           },
           "params": {
             "arrows": 3,
@@ -257,8 +257,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_act_archery_contest.o.round3",
-            "en": "Round three: one arrow at the wooden bird.",
-            "hi": "तीसरा दौर: लकड़ी की चिड़िया पर एक ही बाण।"
+            "en": "Shoot one arrow at the wooden bird.",
+            "hi": "लकड़ी की चिड़िया पर एक बाण चलाओ।"
           },
           "target": "obj_wooden_bird",
           "count": 1,

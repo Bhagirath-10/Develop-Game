@@ -89,7 +89,7 @@ export class HeroControl {
   dharma() { return this.game ? this.game.progress.dharma : 0; }
   addDharma(n, why) {
     const g = this.game; if (!g || !n) return;
-    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma += n;
+    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma = Math.max(-100, Math.min(100, g.progress.dharma + n));
     g.hub.log(`dharma ${n > 0 ? '+' : ''}${n}: ${why}`);
     // in the story campaign the Dharma feed shows the change with its reason (campaign.js watchNumbers); else a toast
     if (g.campaign) { const k = 'why_' + String(why).replace(/\W+/g, '_'); const t = this.w(k); g.campaign.lastReason = { kind: 'deed', text: t === k ? why : t }; }

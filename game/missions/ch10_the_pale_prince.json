@@ -241,8 +241,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch10_the_pale_prince.o.to_hall",
-            "en": "At dawn, go to the assembly hall, where carpenters are already measuring.",
-            "hi": "भोर में सभा-भवन जाओ, जहाँ बढ़ई पहले से नाप ले रहे हैं।"
+            "en": "Go to the assembly hall at dawn.",
+            "hi": "भोर में सभा भवन जाओ।"
           },
           "location": "loc_sabha_hall",
           "radius_m": 15
@@ -273,7 +273,7 @@
         {
           "id": "go_vidura",
           "type": "go_to",
-          "hud": { "key": "m.ch10_the_pale_prince.o.go_vidura", "en": "Go to Vidura's house before the king sends for him.", "hi": "राजा के बुलाने से पहले विदुर के घर पहुँचो।" },
+          "hud": { "key": "m.ch10_the_pale_prince.o.go_vidura", "en": "Go to Vidura's house. Hurry!", "hi": "विदुर के घर जाओ। जल्दी!" },
           "location": "loc_vidura_house",
           "radius_m": 5
         },

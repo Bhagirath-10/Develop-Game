@@ -418,8 +418,7 @@ export class Heat {
     if (L <= 2 && this.canPay(bribe)) opts.push({ id: 'bribe', label: this.w('bribe', bribe) });
     opts.push({ id: 'run', label: this.w('run') });
     this.parley = { opts, guard: this.nearestGuard(4) };
-    g.hud.choices(opts, (id) => this.pick(id));
-    g.hud.toast(this.w('yield_q'), 3);
+    g.hud.choices(opts, (id) => this.pick(id), { q: this.w('yield_q') });          // (as a toast it was gone after 2.5 s, the answers stayed without a question)
     this.log.push('yield');
     return true;
   }
