@@ -1,0 +1,37 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "kamp",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "k_gate/13.0/3.40/180/morning,k_square/12.985/3.015/300/afternoon,k_well/12.945/3.086/275/morning,k_market/13.085/2.94/90/afternoon,k_palace/12.924/3.098/0/morning,k_street/12.84/3.15/160/morning,k_lane/13.1/3.0/270/evening,k_air/13.0/2.95/0/noon/air"
+   }
+  },
+  {
+   "name": "indra",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "i_gate/5.5/7.32/180/morning,i_square/5.52/6.88/320/afternoon,i_sabha/5.5/7.06/0/morning,i_lane/5.28/7.0/90/morning,i_east/5.9/6.9/270/evening,i_air/5.5/6.85/0/noon/air"
+   }
+  },
+  {
+   "name": "math",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "m_gate/7.0/2.46/180/morning,m_square/7.02/2.19/320/afternoon,m_lane/6.9/2.3/90/morning,m_east/7.25/2.2/270/evening,m_air/7.0/2.15/0/noon/air"
+   }
+  },
+  {
+   "name": "ahi",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "a_gate/13.8/9.1/180/morning,a_square/13.82/8.79/320/afternoon,a_lane/13.85/8.95/90/morning,a_west/13.5/8.8/90/evening,a_air/13.8/8.75/0/noon/air"
+   }
+  }
+ ]
+}
