@@ -41,7 +41,7 @@ const ANIMALS = [
   [/(^|_)crows?(_|$)/, { animal: 'crow' }],
   [/(^|_)jackals?(_|$)/, { animal: 'jackal' }],
   [/(^|_)(gharials?|mugger)(_|$)/, { animal: 'gharial' }],
-  [/(^|_)(wild_boar|boar)(_|$)/, { animal: 'calf', stand: 'wild boar', look: { scale: 1, tint: [0.16, 0.13, 0.11] } }],
+  [/(^|_)(wild_boar|boar)(_|$)/, { animal: 'calf', stand: 'wild boar', look: { scale: 1.08, tint: [0.3, 0.25, 0.21] } }],
   [/(^|_)(dog|dogs|hunting_dog)(_|$)|dog_/, { animal: 'dog' }],
   [/(^|_)(wolf|wolves)(_|$)/, { animal: 'jackal', stand: 'wolf', look: { scale: 1.3, tint: [0.5, 0.5, 0.52] } }],
   [/(^|_)leopard(_|$)/, { animal: 'jackal', stand: 'leopard', look: { scale: 1.35, tint: [1.0, 0.78, 0.42] } }],
@@ -74,7 +74,7 @@ const MOUNTS = [
 const ROLES = [
   [/(^|_)dead(_|$)|corpse|_covered|king_dead/, { act: 'dead' }],
   [/((^|_)boy|(^|_)girl|(^|_)child).*_lying(_|$)/, { act: 'lie', child: true }],
-  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)|stretcher(?!_pair)/, { act: 'lie' }],
+  [/arrow_bed|bhishma_arrows|(^|_)lying(_|$)/, { act: 'lie' }],
   [/asleep|sleeping|sleepy|(^|_)sleep(_|$)/, { act: 'sleep' }],
   [/wounded|(^|_)hurt(_|$)|injured|burned/, { act: 'wounded' }],
   [/(^|_)bound(_|$)|captive|prisoner|chained/, { act: 'bound' }],
@@ -115,7 +115,7 @@ const ROLES = [
   [/herald|(^|_)s_herald/, { act: 'proclaim' }],
   [/bard|singing_suta/, { act: 'talk' }],
   [/courier|messenger/, { act: 'read_scroll', R: 'scroll' }],
-  [/porter|(^|_)carrier|stretcher_pair|tribute_bearers/, { act: 'carry', R: 'bundle' }],
+  [/porter|(^|_)carrier|stretcher|tribute_bearers/, { act: 'carry', R: 'bundle' }],
   [/attendant|servant|maid|retainer|steward|groom|stable_boy|camp_follower/, { act: 'attend' }],
   [/brahmin|scribe/, { act: 'attend' }],
 ];

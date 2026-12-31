@@ -1,0 +1,85 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "charge5",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_karnas_charge",
+    "THUMB_NAME": "charge",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "8",
+    "THUMB_MAX": "260",
+    "THUMB_FROM": "drive_in:loc_kampilya_plain_back",
+    "THUMB_TO": "load_two"
+   }
+  },
+  {
+   "name": "card",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "hon1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0/ch01_teacher_in_the_river:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "hon2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_school_of_arms:0/ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "hon3",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0/ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "hon4",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_karnas_challenge:0/ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "anga5",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_race_for_anga",
+    "THUMB_NAME": "anga",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "15",
+    "THUMB_MAX": "240"
+   }
+  },
+  {
+   "name": "schoolhi",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_school_of_arms",
+    "THUMB_NAME": "school",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "20",
+    "THUMB_MAX": "260",
+    "THUMB_LANG": "hi"
+   }
+  }
+ ]
+}
