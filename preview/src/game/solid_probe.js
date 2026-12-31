@@ -142,6 +142,7 @@ export class SolidProbe {
         this.note(type, A.id, B.id, cm, c1.clone().add(c2).multiplyScalar(0.5), { names: [A.name, B.name] });
       }
       if (A.hiddenBody || A.fly || (A.kind === 'hero' && A.seated) || A.seated || A.kind === 'animal') continue;
+      if (A.kind === 'still') continue;          // (a still one of the market, one who watches in a dressed place: he stands on the floor and by the things of his own set)
       if (A.robot) { this.exempt.robot = (this.exempt.robot || 0) + 1; continue; }       // the mission robot's hero walks through houses: his walls and ground are not the game's
       // walls
       const cols = this.colliders(A.pos);
