@@ -1,0 +1,67 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "light",
+   "file": "test_face_light.mjs",
+   "env": {
+    "FACE_PARTS": "talks"
+   }
+  },
+  {
+   "name": "draws",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "memory",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2",
+    "ONLY": "budget"
+   }
+  },
+  {
+   "name": "steps0",
+   "file": "test_face_steps.mjs",
+   "env": {
+    "FACE_STEP": "0",
+    "FACE_TAG": "s0_",
+    "FACE_WHO": "karna,arjuna,krishna,yudhishthira,bhishma,draupadi,gandhari,kunti,vyasa,b_boy_small,b_girl,b_townsman_1,b_townswoman_1,b_old_woman,b_farmer,b_padati_1"
+   }
+  },
+  {
+   "name": "steps1",
+   "file": "test_face_steps.mjs",
+   "env": {
+    "FACE_STEP": "1",
+    "FACE_TAG": "s1_",
+    "FACE_WHO": "karna,draupadi,arjuna,bhishma,b_boy_small,b_townsman_1,b_townswoman_1,b_padati_1"
+   }
+  },
+  {
+   "name": "steps2",
+   "file": "test_face_steps.mjs",
+   "env": {
+    "FACE_STEP": "2",
+    "FACE_TAG": "s2_",
+    "FACE_WHO": "karna,draupadi,arjuna,bhishma,b_boy_small,b_townsman_1,b_townswoman_1,b_padati_1"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  },
+  {
+   "name": "people",
+   "file": "test_people.mjs",
+   "env": {
+    "PEOPLE_PARTS": "all",
+    "PEOPLE_FROM": "0/4"
+   }
+  }
+ ]
+}
