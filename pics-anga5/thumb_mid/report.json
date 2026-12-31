@@ -1,0 +1,612 @@
+{
+  "started": "2026-12-31T19:10:15.219Z",
+  "checks": [
+    {
+      "name": "anga: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 242,
+        "lost": 0,
+        "stuck": {
+          "stage": "sneak_in",
+          "goal": "reach_pin",
+          "says": "Sneak into the stable, unseen · 551 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "anga: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/anga_01_anga_talk.png",
+      "note": "Arena master: Hear, Hastinapura! A race at sunrise, for the king of Anga!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_02_anga_talk.png",
+      "note": "Bhanu: Last again, Ashu? I saw your dust from far ahead.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_03_anga_go_stables_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_04_anga_look_31s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.96,2.73,2.79],\"blocked\":\"\",\"km\":[9.3438,9.1339],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":149,\"to\":[9.25,9.25],\"by\":\"9.3438/9.1339 9.2516/9.2484 9.25/9.25\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_05_anga_go_stables_4s.png",
+      "note": "Check your chariot at the stables · 149 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_06_anga_look_47s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,3.49,2.73,3.41],\"blocked\":\"\",\"km\":[9.2919,9.1975],\"y\":6.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":68,\"to\":[9.25,9.25],\"by\":\"9.2919/9.1975 9.2516/9.2453 9.2516/9.2484 9.25/9.25\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_07_anga_check_pins_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_08_anga_look_62s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.96,2.73,2.79],\"blocked\":\"\",\"km\":[9.2519,9.2468],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_09_anga_talk.png",
+      "note": "Bhanu: This is not my pin. This one is cracked.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_10_anga_reach_pin_0.png",
+      "note": "Sneak into the stable, unseen · 602 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_11_anga_look_82s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.96,2.73,2.79],\"blocked\":\"\",\"km\":[9.2526,9.2504],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":769,\"to\":[8.73,9.55],\"by\":\"9.2526/9.2504 9.2484/9.2484 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_12_anga_reach_pin_4s.png",
+      "note": "Sneak into the stable, unseen · 602 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_13_anga_look_97s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,3.08,2.39,2.69],\"blocked\":\"\",\"km\":[9.247,9.2455],\"y\":5.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":761,\"to\":[8.73,9.55],\"by\":\"9.247/9.2455 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_14_anga_look_112s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,3.11,2.38,2.76],\"blocked\":\"\",\"km\":[9.2398,9.2418],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":753,\"to\":[8.73,9.55],\"by\":\"9.2398/9.2418 9.2359/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_15_anga_look_128s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,3.11,2.39,2.82],\"blocked\":\"\",\"km\":[9.2312,9.2404],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":743,\"to\":[8.73,9.55],\"by\":\"9.2312/9.2404 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_16_anga_look_145s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,1.46,2.24,3.19],\"blocked\":\"\",\"km\":[9.2283,9.2477],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":731,\"to\":[8.73,9.55],\"by\":\"9.2283/9.2477 9.2234/9.2516 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_17_anga_look_161s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,1.81,1.85,1.54],\"blocked\":\"\",\"km\":[9.2273,9.2551],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":723,\"to\":[8.73,9.55],\"by\":\"9.2273/9.2551 9.2234/9.2578 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_18_anga_look_176s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.97,1.99,2.94],\"blocked\":\"\",\"km\":[9.2264,9.2637],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":714,\"to\":[8.73,9.55],\"by\":\"9.2264/9.2637 9.2234/9.2672 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_19_anga_look_193s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.96,2.2,2.89],\"blocked\":\"\",\"km\":[9.2255,9.2724],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":704,\"to\":[8.73,9.55],\"by\":\"9.2255/9.2724 9.2234/9.2922 9.2234/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047 9.0703/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_20_anga_look_209s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.31,1.38,2.13],\"blocked\":\"\",\"km\":[9.2245,9.2818],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":695,\"to\":[8.73,9.55],\"by\":\"9.2245/9.2818 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047 9.0703/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_21_anga_look_225s.png",
+      "note": "{\"cam\":[-0.28,-2.45,4.2,2.99,2.38,2.9],\"blocked\":\"\",\"km\":[9.2224,9.2904],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":685,\"to\":[8.73,9.55],\"by\":\"9.2224/9.2904 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0766/9.3047 9.0734/9.3047 9.0703/9.3047 9.0672/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/anga_22_anga_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "anga_01_anga_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "anga_02_anga_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "anga_03_anga_go_stables_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "anga_04_anga_look_31s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "anga_05_anga_go_stables_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "anga_06_anga_look_47s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "anga_07_anga_check_pins_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "anga_08_anga_look_62s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_09_anga_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "anga_10_anga_reach_pin_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "anga_11_anga_look_82s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "anga_12_anga_reach_pin_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "anga_13_anga_look_97s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_14_anga_look_112s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_15_anga_look_128s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_16_anga_look_145s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_17_anga_look_161s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_18_anga_look_176s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_19_anga_look_193s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_20_anga_look_209s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_21_anga_look_225s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "anga_22_anga_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "anga": {
+      "goals": [
+        {
+          "id": "go_stables",
+          "stage": "night_check",
+          "first": {
+            "says": "",
+            "hint": "Check the axle pins",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Check your chariot at the stables · 149 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Near: Royal stables of Hastinapura",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Near: Royal stables of Hastinapura"
+          ],
+          "door": {
+            "x": 9.2515625,
+            "y": 9.2484375
+          },
+          "wall": 0,
+          "lastD": 27.088228903398086,
+          "s": 29
+        },
+        {
+          "id": "check_pins",
+          "stage": "night_check",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 3.3133506189838897,
+          "s": 3
+        },
+        {
+          "id": "reach_pin",
+          "stage": "sneak_in",
+          "first": {
+            "says": "Sneak into the stable, unseen · 602 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Sneak into the stable, unseen · 602 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "bent": true,
+          "sneak": "Sneak",
+          "meter": 0,
+          "door": {
+            "x": 8.7765625,
+            "y": 9.4984375
+          },
+          "wall": 0,
+          "lastD": 551.6517104219832,
+          "s": 164
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "intro/watch_intro": {
+          "shown": 0
+        },
+        "night_check/go_stables": {
+          "shown": 26.5,
+          "done": 59.4
+        },
+        "night_check/check_pins": {
+          "shown": 2.9
+        },
+        "sneak_in/reach_pin": {
+          "shown": 171.9
+        },
+        "sneak_in/take_pin": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "stage": "sneak_in",
+        "goal": "reach_pin",
+        "says": "Sneak into the stable, unseen · 551 m",
+        "why": "time"
+      },
+      "s": 242
+    }
+  },
+  "passed": false,
+  "seconds": 3721
+}

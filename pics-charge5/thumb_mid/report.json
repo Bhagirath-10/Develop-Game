@@ -1,0 +1,833 @@
+{
+  "started": "2026-12-31T19:19:07.822Z",
+  "checks": [
+    {
+      "name": "charge: by the thumb as far as load_two",
+      "ok": false,
+      "detail": {
+        "s": 173,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "charge: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/charge_01_charge_watch_eager_0.png",
+      "note": "The princes will not wait.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_02_charge_follow_karna_0.png",
+      "note": "The charge! Drive behind Karna to the gate · 42 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_03_charge_look_11s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-5.37,4.16,-2.84],\"blocked\":\"\",\"km\":[12.596,3.628],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":107,\"to\":[12.693,3.584],\"by\":\"12.596/3.628 12.6934/3.5842\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_04_charge_follow_karna_4s.png",
+      "note": "The charge! Drive behind Karna to the gate · 100 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_05_drive_follow_karna.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_06_charge_lost_0.png",
+      "note": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_07_charge_follow_karna_0.png",
+      "note": "The charge! Drive behind Karna to the gate · 39 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_08_charge_look_44s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-5.36,4.16,-2.85],\"blocked\":\"\",\"km\":[12.6,3.628],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":48,\"to\":[12.642,3.605],\"by\":\"12.6/3.628 12.6417/3.6049\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_09_charge_follow_karna_4s.png",
+      "note": "The charge! Drive behind Karna to the gate · 48 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_10_drive_follow_karna.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_11_charge_look_66s.png",
+      "note": "{\"cam\":[-0.28,1.11,4.2,-5.97,4.15,-2.39],\"blocked\":\"\",\"km\":[12.61,3.6231],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":85,\"to\":[12.688,3.588],\"by\":\"12.61/3.6231 12.6877/3.5875\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_12_charge_look_74s.png",
+      "note": "{\"cam\":[-0.28,1.01,4.2,-7.1,4.27,-3.9],\"blocked\":\"\",\"km\":[12.6407,3.6053],\"y\":3.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":87,\"to\":[12.714,3.558],\"by\":\"12.6403/3.6056 12.7136/3.5585\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_13_charge_lost_1.png",
+      "note": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_14_charge_follow_karna_0.png",
+      "note": "The charge! Drive behind Karna to the gate · 39 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_15_charge_look_88s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-5.36,4.16,-2.85],\"blocked\":\"\",\"km\":[12.6,3.628],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":48,\"to\":[12.641,3.604],\"by\":\"12.6/3.628 12.6412/3.6038\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_16_charge_follow_karna_4s.png",
+      "note": "The charge! Drive behind Karna to the gate · 48 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_17_drive_follow_karna.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_18_charge_look_110s.png",
+      "note": "{\"cam\":[-0.28,1.11,4.2,-5.96,4.16,-2.4],\"blocked\":\"\",\"km\":[12.6105,3.6227],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":82,\"to\":[12.69,3.586],\"by\":\"12.6105/3.6227 12.6851/3.5875\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_19_charge_look_118s.png",
+      "note": "{\"cam\":[-0.28,1.01,4.2,-7.11,4.28,-3.9],\"blocked\":\"\",\"km\":[12.6411,3.6048],\"y\":3.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":85,\"to\":[12.716,3.557],\"by\":\"12.6407/3.6051 12.7125/3.5602\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_20_charge_lost_2.png",
+      "note": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_21_charge_follow_karna_0.png",
+      "note": "The charge! Drive behind Karna to the gate · 39 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_22_charge_look_133s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-5.36,4.16,-2.85],\"blocked\":\"\",\"km\":[12.6,3.628],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":48,\"to\":[12.641,3.604],\"by\":\"12.6/3.628 12.641/3.6035\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_23_charge_follow_karna_4s.png",
+      "note": "The charge! Drive behind Karna to the gate · 48 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_24_drive_follow_karna.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_25_charge_look_155s.png",
+      "note": "{\"cam\":[-0.28,1.09,4.2,-5.92,4.16,-2.5],\"blocked\":\"\",\"km\":[12.6105,3.6226],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":84,\"to\":[12.689,3.586],\"by\":\"12.6105/3.6226 12.686/3.5868\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_26_charge_look_163s.png",
+      "note": "{\"cam\":[-0.28,1,4.2,-7.11,4.32,-3.9],\"blocked\":\"\",\"km\":[12.6404,3.6051],\"y\":3.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":86,\"to\":[12.715,3.557],\"by\":\"12.6404/3.6051 12.7128/3.5592\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/charge_27_charge_lost_3.png",
+      "note": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "charge_01_charge_watch_eager_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "charge_02_charge_follow_karna_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "charge_03_charge_look_11s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_04_charge_follow_karna_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_05_drive_follow_karna.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_06_charge_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "charge_07_charge_follow_karna_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "charge_08_charge_look_44s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_09_charge_follow_karna_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_10_drive_follow_karna.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_11_charge_look_66s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_12_charge_look_74s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_13_charge_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "charge_14_charge_follow_karna_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "charge_15_charge_look_88s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_16_charge_follow_karna_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_17_drive_follow_karna.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_18_charge_look_110s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_19_charge_look_118s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_20_charge_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "charge_21_charge_follow_karna_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "charge_22_charge_look_133s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_23_charge_follow_karna_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "charge_24_drive_follow_karna.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "charge_25_charge_look_155s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "charge_26_charge_look_163s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "charge_27_charge_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "charge": {
+      "goals": [
+        {
+          "id": "watch_eager",
+          "stage": "drive_in",
+          "first": {
+            "says": "The princes will not wait.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Kampilya",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "follow_karna",
+          "stage": "drive_in",
+          "first": {
+            "says": "The charge! Drive behind Karna to the gate · 42 m",
+            "hint": "Stay near Karna, but not too close.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The charge! Drive behind Karna to the gate · 100 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "Too far! Get closer",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Too far! Get closer"
+          ],
+          "drove": true,
+          "gaits": [
+            0
+          ],
+          "v": 0,
+          "stuck": 1,
+          "s": 10
+        },
+        {
+          "id": "follow_karna",
+          "stage": "drive_in",
+          "first": {
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The charge! Drive behind Karna to the gate · 48 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "v": 7,
+          "stuck": 0,
+          "said": [
+            "Too far! Get closer"
+          ],
+          "s": 37
+        },
+        {
+          "id": "follow_karna",
+          "stage": "drive_in",
+          "first": {
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The charge! Drive behind Karna to the gate · 48 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "v": 7,
+          "stuck": 0,
+          "said": [
+            "Too far! Get closer"
+          ],
+          "s": 37
+        },
+        {
+          "id": "follow_karna",
+          "stage": "drive_in",
+          "first": {
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The charge! Drive behind Karna to the gate · 48 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "v": 7,
+          "stuck": 0,
+          "said": [
+            "Too far! Get closer"
+          ],
+          "s": 38
+        }
+      ],
+      "fails": [
+        {
+          "stage": "drive_in",
+          "goal": "follow_karna",
+          "text": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "drive_in",
+            "goal": "follow_karna",
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "timers": [],
+            "clocks": [],
+            "m": 39,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "drive_in",
+          "goal": "follow_karna",
+          "text": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "drive_in",
+            "goal": "follow_karna",
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "timers": [],
+            "clocks": [],
+            "m": 39,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "drive_in",
+          "goal": "follow_karna",
+          "text": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "drive_in",
+            "goal": "follow_karna",
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "timers": [],
+            "clocks": [],
+            "m": 39,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "drive_in",
+          "goal": "follow_karna",
+          "text": "Mission failedYou failed: The charge!TipKeep them in sight. Not too close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "drive_in",
+            "goal": "follow_karna",
+            "says": "The charge! Drive behind Karna to the gate · 39 m",
+            "timers": [],
+            "clocks": [],
+            "m": 39,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "drive_in/watch_eager": {
+          "shown": 0
+        },
+        "drive_in/follow_karna": {
+          "shown": 162.9
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 173
+    }
+  },
+  "passed": false,
+  "seconds": 453
+}

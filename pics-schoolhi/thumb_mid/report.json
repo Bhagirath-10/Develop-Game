@@ -1,0 +1,1244 @@
+{
+  "started": "2026-12-31T19:17:29.477Z",
+  "checks": [
+    {
+      "name": "school: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 266,
+        "lost": 0,
+        "stuck": {
+          "stage": "report",
+          "goal": "answer_retainer",
+          "says": "सेवक को उत्तर दीजिए · 60 मी",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "school: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/school_01_school_watch_intro_0.png",
+      "note": "आपकी गठरी उनके पास है",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_02_school_talk.png",
+      "note": "कृत का लड़का: ओ नए लड़के! माँ ने क्या बाँधा है? चिथड़े?छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_03_school_beat_bullies_0.png",
+      "note": "दोनों गुंडों को गिराइए (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_04_school_look_21s.png",
+      "note": "{\"cam\":[-0.28,-1.38,4.2,3.87,2.71,-1.26],\"blocked\":\"\",\"km\":[8.726,9.316],\"y\":4.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_05_school_beat_bullies_4s.png",
+      "note": "दोनों गुंडों को गिराइए (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_06_fight_beat_bullies.png",
+      "note": "2 foes, the nearest 2.5 m, hp 82",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_07_school_look_41s.png",
+      "note": "{\"cam\":[-0.28,-1.38,4.2,3.98,2.71,-0.95],\"blocked\":\"\",\"km\":[8.7258,9.3194],\"y\":4.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_08_school_look_61s.png",
+      "note": "{\"cam\":[-0.28,-1.38,4.2,3.83,2.71,-1.31],\"blocked\":\"\",\"km\":[8.7296,9.3181],\"y\":4.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_09_school_deliver_bows_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_10_school_deliver_bows_4s.png",
+      "note": "धनुष अभ्यास के मैदान तक ले जाइए · 127 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_11_school_look_82s.png",
+      "note": "{\"cam\":[-0.28,-1.38,4.2,3.88,2.71,-1.27],\"blocked\":\"\",\"km\":[8.7287,9.3141],\"y\":4.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":123,\"to\":[8.61,9.28],\"by\":\"8.7287/9.3141 8.61/9.28\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_12_school_shoot_straw_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_13_school_look_110s.png",
+      "note": "{\"cam\":[-0.08,4.49,4.2,4.2,1.89,0.42],\"blocked\":\"\",\"km\":[8.6098,9.2769],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_14_school_shoot_straw_4s.png",
+      "note": "घास के निशानों पर तीर चलाइए (3 / 5)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_15_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":0.1705,\"pitch\":0.0446,\"d\":19.1,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":118.27736653204417}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_16_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":123.87736653204425}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_17_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_18_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_19_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":129.07736653204424}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_20_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":131.1440331987108}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_21_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_22_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_23_school_look_133s.png",
+      "note": "{\"cam\":[-0.03,4.66,4.2,1.86,1.65,0.66],\"blocked\":\"\",\"km\":[8.6098,9.2769],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_24_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":136.47736653204382}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_25_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":138.54403319871037}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_26_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_27_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_28_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":142.47736653204348}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_29_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":144.74403319871}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_30_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_31_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_32_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":148.47736653204313}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_33_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0114,\"pitch\":-0.0001,\"d\":16.8,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":150.54403319870968}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_34_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_35_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_36_school_place_bird_0.png",
+      "note": "लकड़ी की चिड़िया छिपकर पेड़ पर टाँगिए · 80 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_37_school_look_163s.png",
+      "note": "{\"cam\":[-0.03,4.66,4.2,4.22,1.66,-0.26],\"blocked\":\"\",\"km\":[8.6098,9.2769],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":80,\"to\":[8.53,9.28],\"by\":\"8.6098/9.2769 8.53/9.28\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_38_school_place_bird_4s.png",
+      "note": "लकड़ी की चिड़िया छिपकर पेड़ पर टाँगिए · 80 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_39_school_look_185s.png",
+      "note": "{\"cam\":[-0.03,4.66,4.2,4.71,1.66,-0.24],\"blocked\":\"\",\"km\":[8.5582,9.2789],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":28,\"to\":[8.53,9.28],\"by\":\"8.5582/9.2789 8.53/9.28\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_40_school_stand_by_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_41_school_stand_by_4s.png",
+      "note": "दौड़कर लौटिए, राजकुमारों के पीछे खड़े होइए · 79 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_42_school_look_207s.png",
+      "note": "{\"cam\":[-0.03,1.57,4.2,-4.86,1.66,0.5],\"blocked\":\"\",\"km\":[8.5359,9.28],\"y\":4.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":74,\"to\":[8.61,9.28],\"by\":\"8.5359/9.28 8.61/9.28\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_43_school_talk.png",
+      "note": "बाकी भी वैसा ही कहते हैं। सब हटा दिए जाते हैं।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_44_school_talk.png",
+      "note": "अर्जुन: केवल पक्षी। न पेड़, न आप।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_45_school_talk.png",
+      "note": "पक्षी का सिर गिरता है। गुरु शिष्य को गले लगाते हैं।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_46_school_answer_retainer_0.png",
+      "note": "सेवक को उत्तर दीजिए · 60 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/school_47_school_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "school_01_school_watch_intro_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "school_02_school_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "school_03_school_beat_bullies_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "school_04_school_look_21s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "school_05_school_beat_bullies_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "school_06_fight_beat_bullies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "school_07_school_look_41s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "school_08_school_look_61s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "school_09_school_deliver_bows_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "school_10_school_deliver_bows_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "school_11_school_look_82s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "school_12_school_shoot_straw_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "school_13_school_look_110s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_14_school_shoot_straw_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_15_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_16_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_17_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_18_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_19_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_20_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_21_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_22_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_23_school_look_133s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_24_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_25_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_26_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_27_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_28_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_29_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_30_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "school_31_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_32_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_33_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "school_34_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "school_35_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "school_36_school_place_bird_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "school_37_school_look_163s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "school_38_school_place_bird_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "school_39_school_look_185s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "school_40_school_stand_by_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "school_41_school_stand_by_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "school_42_school_look_207s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "school_43_school_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "school_44_school_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "school_45_school_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "school_46_school_answer_retainer_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "school_47_school_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "school": {
+      "goals": [
+        {
+          "id": "watch_intro",
+          "stage": "intro",
+          "first": {
+            "says": "आपकी गठरी उनके पास है",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "मिला: हस्तिनापुर",
+            "timers": [],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "beat_bullies",
+          "stage": "the_shove",
+          "first": {
+            "says": "दोनों गुंडों को गिराइए (2)",
+            "hint": "केवल मुक्के। पहले रोकें, फिर मारें।",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार रोकें लात लुढ़कें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "दोनों गुंडों को गिराइए (2)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार रोकें लात लुढ़कें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "shove_fast": 0
+          },
+          "hp": 1,
+          "fight": {
+            "taps": 53,
+            "blocks": 0,
+            "foes": 2
+          },
+          "did": "strike",
+          "said": [
+            "तेज़ खेल चालू है। इसे सेटिंग्स में बदल सकते हैं।",
+            "आप गिर गए। उठिए।",
+            "पहले रोकें, फिर वार करें",
+            "साँस फूली"
+          ],
+          "s": 49
+        },
+        {
+          "id": "deliver_bows",
+          "stage": "carry_bows",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "धनुष अभ्यास के मैदान तक ले जाइए · 127 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 10.401318417232178,
+          "s": 36
+        },
+        {
+          "id": "shoot_straw",
+          "stage": "practice",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [],
+            "buttons": "शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "घास के निशानों पर तीर चलाइए (3 / 5)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 42
+        },
+        {
+          "id": "place_bird",
+          "stage": "set_target",
+          "first": {
+            "says": "लकड़ी की चिड़िया छिपकर पेड़ पर टाँगिए · 80 मी",
+            "hint": "वे बाण चलाएँ, तो चलते रहें। कोई मुड़े, तो झुककर रुक जाएँ।",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "लकड़ी की चिड़िया छिपकर पेड़ पर टाँगिए · 80 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "bent": true,
+          "sneak": "no Sneak button",
+          "meter": 0,
+          "wall": 0,
+          "lastD": 4.131828121744035,
+          "s": 42
+        },
+        {
+          "id": "stand_by",
+          "stage": "the_test",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "✓",
+            "timers": [],
+            "buttons": "वार चुपके कूदें शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "दौड़कर लौटिए, राजकुमारों के पीछे खड़े होइए · 79 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 17.108330656453294,
+          "s": 26
+        },
+        {
+          "id": "answer_retainer",
+          "stage": "report",
+          "first": {
+            "says": "सेवक को उत्तर दीजिए · 60 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 0
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "intro/watch_intro": {
+          "shown": 0
+        },
+        "the_shove/beat_bullies": {
+          "shown": 61.3
+        },
+        "carry_bows/deliver_bows": {
+          "shown": 36.3
+        },
+        "practice/shoot_straw": {
+          "shown": 42.3
+        },
+        "set_target/place_bird": {
+          "shown": 47.8
+        },
+        "set_target/leave_bird": {
+          "shown": 0
+        },
+        "the_test/stand_by": {
+          "shown": 26.1,
+          "done": 223.9
+        },
+        "the_test/watch_test": {
+          "shown": 0
+        },
+        "report/answer_retainer": {
+          "shown": 10.8
+        }
+      },
+      "stuck": {
+        "stage": "report",
+        "goal": "answer_retainer",
+        "says": "सेवक को उत्तर दीजिए · 60 मी",
+        "why": "time"
+      },
+      "s": 266
+    }
+  },
+  "passed": false,
+  "seconds": 1281
+}
