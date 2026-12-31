@@ -1,0 +1,36 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ta",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market"
+   }
+  },
+  {
+   "name": "tb",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market"
+   }
+  },
+  {
+   "name": "play",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "ride,map,menus,scene,fight,battle"
+   }
+  },
+  {
+   "name": "rest",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "still,places,body,smooth"
+   }
+  }
+ ]
+}

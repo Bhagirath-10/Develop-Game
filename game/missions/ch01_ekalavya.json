@@ -5,7 +5,7 @@
   "title": { "key": "m.ch01_ekalavya.title", "en": "The Dog and the Archer", "hi": "कुत्ता और धनुर्धर" },
   "summary": {
     "key": "m.ch01_ekalavya.summary",
-    "en": "Follow the princes on the hunt. Find the lost dog, and a Nishada archer.", "hi": "शिकार पर राजकुमारों के पीछे चलिए। खोया कुत्ता ढूँढिए, और एक निषाद धनुर्धर।"
+    "en": "Hunt with the princes. Find the lost dog, and a Nishada archer.", "hi": "राजकुमारों के साथ शिकार पर जाइए। खोया कुत्ता ढूँढिए, और एक निषाद धनुर्धर।"
   },
   "chapter": 1,
   "kingdom": "kuru",
@@ -80,10 +80,10 @@
         { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_school_of_arms" },
         { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_of_arms" },
         { "do": "set_npc_task", "id": "dog", "task": "follow_player" },
-        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_deer_meadow" },
-        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_deer_meadow" },
-        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_deer_meadow" },
-        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_deer_meadow" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_deer_meadow_watch" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_deer_meadow_watch" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_deer_meadow_watch" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_deer_meadow_watch" },
         { "do": "show_hint", "text": { "key": "hint.ch01e.leash", "en": "Keep the dog close", "hi": "कुत्ते को पास रखिए" } },
         { "do": "play_dialogue", "conversation": "c_road" }
       ],
@@ -91,7 +91,7 @@
         {
           "id": "follow_princes", "type": "follow",
           "hud": { "key": "m.ch01e.o.follow", "en": "Follow the princes to the meadow", "hi": "राजकुमारों के पीछे मैदान तक चलिए" },
-          "target": "npc_arjuna", "location": "loc_deer_meadow", "radius_m": 20, "params": { "cut_to_m": 150 }
+          "target": "npc_arjuna", "location": "loc_deer_meadow_watch", "radius_m": 16, "params": { "cut_to_m": 50 }
         }
       ],
       "fail": [
@@ -111,18 +111,14 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "herd", "npc": "npc_chital", "model": "chital", "location": "loc_deer_meadow" },
         { "do": "spawn_prop", "id": "obj_net_posts", "model": "net_post_group_3", "location": "loc_deer_meadow_netline" },
-        { "do": "set_npc_task", "id": "arjuna", "task": "idle" }
+        { "do": "set_npc_task", "id": "arjuna", "task": "idle" },
+        { "do": "play_dialogue", "conversation": "c_nets" }
       ],
       "objectives": [
         {
           "id": "hang_nets", "type": "deliver",
-          "hud": { "key": "m.ch01e.o.nets", "en": "Hang the nets on the posts", "hi": "खूँटों पर जाल टाँगिए" },
+          "hud": { "key": "m.ch01e.o.nets2", "en": "Run! Hang the nets on the posts", "hi": "दौड़िए! खूँटों पर जाल टाँगिए" },
           "target": "item_hunt_nets", "location": "loc_deer_meadow_netline", "radius_m": 3
-        },
-        {
-          "id": "track_herd", "type": "minigame", "optional": true,
-          "hud": { "key": "m.ch01e.o.herd", "en": "Optional: find the deer tracks", "hi": "चाहो तो: हिरनों के निशान ढूँढिए" },
-          "target": "npc_chital", "minigame": "tracking", "params": { "difficulty": 1 }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_hunt_nets" } ],
@@ -132,9 +128,11 @@
       "id": "the_boar",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "boar", "npc": "npc_wild_boar", "model": "wild_boar", "location": "loc_deer_meadow" },
+        { "do": "spawn_npc", "id": "boar", "npc": "npc_wild_boar", "model": "wild_boar", "location": "loc_deer_meadow_boar" },
         { "do": "set_npc_task", "id": "boar", "task": "fight_player" },
         { "do": "set_npc_task", "id": "dog", "task": "follow_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "start_timer", "timer": "boar_fast", "seconds": 40 },
         { "do": "play_dialogue", "conversation": "c_boar" },
         {
           "do": "show_hint",
@@ -147,15 +145,14 @@
           "type": "defend",
           "hud": { "key": "m.ch01e.o.boar", "en": "Keep the boar off the dog", "hi": "सूअर को कुत्ते से दूर रखिए" },
           "target": "obj_dog",
-          "time_limit_s": 30
+          "params": { "until_objective": "turn_boar" }
         },
         {
           "id": "turn_boar",
           "type": "defeat",
-          "hud": { "key": "m.ch01e.o.turn_boar", "en": "Optional: drive the boar off", "hi": "चाहो तो: सूअर को भगाइए" },
+          "hud": { "key": "m.ch01e.o.turn_boar2", "en": "Strike the boar till he runs", "hi": "सूअर को मारिए, जब तक वह भागे नहीं" },
           "target": "obj_boar",
           "count": 1,
-          "optional": true,
           "params": { "non_lethal": true }
         }
       ],
@@ -166,7 +163,7 @@
           "reason": { "key": "m.ch01e.f.dog_killed", "en": "The princes' dog is dead.", "hi": "राजकुमारों का कुत्ता मर गया।" }
         }
       ],
-      "on_exit": [ { "do": "set_npc_task", "id": "boar", "task": "flee" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "boar_fast" }, { "do": "set_npc_task", "id": "boar", "task": "flee" }, { "do": "set_music", "value": "auto", "sting": "victory" } ],
       "next": "dog_runs"
     },
     {
@@ -176,6 +173,7 @@
         { "do": "take_item", "item": "item_dog_leash" },
         { "do": "set_npc_task", "id": "dog", "task": "flee" },
         { "do": "start_timer", "timer": "dog_fast", "seconds": 120 },
+        { "do": "set_music", "value": "tension" },
         { "do": "show_hint", "text": { "key": "hint.ch01e.track", "en": "Follow the paw prints", "hi": "पंजों के निशान देखिए" } }
       ],
       "objectives": [
@@ -188,17 +186,33 @@
         {
           "id": "reach_dog", "type": "go_to",
           "hud": { "key": "m.ch01e.o.reach_dog", "en": "Follow the barking", "hi": "भौंकने की आवाज़ के पीछे चलिए" },
-          "location": "loc_ekalavya_ground", "radius_m": 14, "params": { "cut_to_m": 150 }
+          "location": "loc_ekalavya_edge", "radius_m": 14, "params": { "cut_to_m": 80 }
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "dog_fast" } ],
+      "next": "barking_stops"
+    },
+    {
+      "id": "barking_stops",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_seat" },
+        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_shrine" },
+        { "do": "set_flag", "flag": "ch01_ekalavya.arrows", "value": true },
+        { "do": "set_music", "value": "silence" },
+        { "do": "play_dialogue", "conversation": "c_silence" }
+      ],
+      "objectives": [
+        {
+          "id": "look_for_dog", "type": "go_to",
+          "hud": { "key": "m.ch01e.o.silence", "en": "Go and see. Why is he silent?", "hi": "जाकर देखिए। वह चुप क्यों है?" },
+          "location": "loc_ekalavya_ground", "radius_m": 9
+        }
+      ],
       "next": "seven_arrows"
     },
     {
       "id": "seven_arrows",
       "on_enter": [
-        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_seat" },
-        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_shrine" },
         { "do": "play_cutscene", "conversation": "c_seven_arrows" }
       ],
       "objectives": [
@@ -211,13 +225,33 @@
       "id": "bring_princes",
       "checkpoint": true,
       "on_enter": [
-        { "do": "show_hint", "text": { "key": "hint.ch01e.back", "en": "The princes wait at the meadow", "hi": "राजकुमार मैदान में रुके हैं" } }
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "despawn", "id": "bhima" },
+        { "do": "despawn", "id": "yudhishthira" },
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_ekalavya_edge" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_ekalavya_edge" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_ekalavya_edge" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_ekalavya_edge" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_ekalavya_ground" },
+        { "do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_ekalavya_ground" },
+        { "do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_ekalavya_ground" },
+        { "do": "set_npc_task", "id": "duryodhana", "task": "walk_to", "location": "loc_ekalavya_ground" },
+        { "do": "set_flag", "flag": "ch01_ekalavya.arrows", "value": true },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_alone" }
       ],
       "objectives": [
         {
-          "id": "return_dog", "type": "go_to",
-          "hud": { "key": "m.ch01e.o.return", "en": "Bring the dog to the princes", "hi": "कुत्ता राजकुमारों तक लाइए" },
-          "location": "loc_deer_meadow", "radius_m": 15, "params": { "cut_to_m": 100 }
+          "id": "hold_dog", "type": "wait",
+          "hud": { "key": "m.ch01e.o.hold_dog", "en": "Hold the dog. Keep him calm", "hi": "कुत्ते को पकड़िए। उसे शांत रखिए" },
+          "location": "loc_ekalavya_ground", "radius_m": 12, "time_limit_s": 12,
+          "params": { "hands": "hush", "start_at": "loc_ekalavya_ground", "start_near_m": 40 }
+        },
+        {
+          "id": "watch_meet", "type": "watch_cutscene",
+          "hud": { "key": "m.ch01e.o.meet", "en": "The princes meet the archer.", "hi": "राजकुमार धनुर्धर से मिलते हैं।" },
+          "show_blip": false, "params": { "conversation": "c_meet", "after": "hold_dog" }
         }
       ],
       "next": "show_archer"
@@ -226,24 +260,29 @@
       "id": "show_archer",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
-        { "do": "set_npc_task", "id": "bhima", "task": "follow_player" },
-        { "do": "set_npc_task", "id": "yudhishthira", "task": "follow_player" },
-        { "do": "set_npc_task", "id": "duryodhana", "task": "follow_player" },
-        { "do": "show_hint", "text": { "key": "hint.ch01e.lead", "en": "Lead the princes to the clearing", "hi": "राजकुमारों को खुले मैदान तक ले जाइए" } }
+        { "do": "despawn", "id": "arjuna", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "despawn", "id": "bhima", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "despawn", "id": "yudhishthira", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "despawn", "id": "duryodhana", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_ekalavya_ground", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_ekalavya_ground", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_ekalavya_ground", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_ekalavya_ground", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "despawn", "id": "dog", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "spawn_npc", "id": "dog", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_ekalavya_ground", "if": { "type": "not", "of": [ { "type": "objective_done", "objective": "hold_dog" } ] } },
+        { "do": "set_npc_task", "id": "dog", "task": "follow_player" },
+        { "do": "set_flag", "flag": "ch01_ekalavya.arrows", "value": true },
+        { "do": "play_dialogue", "conversation": "c_gently" }
       ],
       "objectives": [
         {
-          "id": "lead_princes", "type": "escort",
-          "hud": { "key": "m.ch01e.o.lead", "en": "Lead the princes to the archer", "hi": "राजकुमारों को धनुर्धर तक ले जाइए" },
-          "target": "npc_arjuna", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150 }
-        },
-        {
-          "id": "watch_meet", "type": "watch_cutscene",
-          "hud": { "key": "m.ch01e.o.meet", "en": "The princes meet the archer.", "hi": "राजकुमार धनुर्धर से मिलते हैं।" },
-          "show_blip": false, "params": { "conversation": "c_meet" }
+          "id": "pull_arrows", "type": "wait",
+          "hud": { "key": "m.ch01e.o.pull", "en": "Pull the arrows out, gently (7)", "hi": "बाण निकालिए, धीरे से (7)" },
+          "location": "loc_ekalavya_ground", "radius_m": 12, "time_limit_s": 14,
+          "params": { "hands": "steady", "hands_good_counter": "arrows_out", "start_at": "loc_ekalavya_ground", "start_near_m": 40 }
         }
       ],
+      "on_exit": [ { "do": "set_flag", "flag": "ch01_ekalavya.arrows", "value": false } ],
       "next": "teacher_comes"
     },
     {
@@ -269,16 +308,68 @@
     {
       "id": "show_the_way",
       "checkpoint": true,
+      "complete_when": "any",
       "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
         { "do": "give_item", "item": "item_drona_kamandalu" },
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_ekalavya_path" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_ekalavya_path" },
         { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_ekalavya_ground" },
-        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_ekalavya_ground" }
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_ekalavya_ground" },
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "set_music", "value": "tension" },
+        { "do": "play_dialogue", "conversation": "c_promise" }
       ],
       "objectives": [
         {
+          "id": "outrun", "type": "go_to",
+          "hud": { "key": "m.ch01e.o.outrun", "en": "Run ahead of Drona. Warn the archer!", "hi": "द्रोण से आगे दौड़िए। धनुर्धर को चेताइए!" },
+          "location": "loc_ekalavya_ground", "radius_m": 9, "params": { "way": "a", "start_at": "loc_ekalavya_path", "start_near_m": 30 }
+        },
+        {
           "id": "walk_before", "type": "follow",
-          "hud": { "key": "m.ch01e.o.teacher", "en": "Walk with Drona to the archer", "hi": "द्रोण के साथ धनुर्धर तक जाओ" },
-          "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "cut_to_m": 150, "item": "item_drona_kamandalu" }
+          "hud": { "key": "m.ch01e.o.teacher2", "en": "Or walk with Drona, in silence", "hi": "या द्रोण के साथ चुपचाप चलिए" },
+          "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10, "params": { "way": "b", "item": "item_drona_kamandalu", "min_gap_m": 0 }
+        }
+      ],
+      "next": [ { "if": { "type": "objective_done", "objective": "outrun" }, "goto": "run_ahead" }, { "goto": "the_fee" } ]
+    },
+    {
+      "id": "run_ahead",
+      "on_enter": [
+        { "do": "set_flag", "flag": "ch01_ekalavya.warned", "value": true }
+      ],
+      "objectives": [
+        {
+          "id": "warn", "type": "talk_to",
+          "hud": { "key": "m.ch01e.o.warn", "en": "Warn Ekalavya, quickly!", "hi": "एकलव्य को चेताइए, जल्दी!" },
+          "target": "npc_ekalavya", "location": "loc_ekalavya_seat", "radius_m": 3, "params": { "conversation": "c_warn" }
+        }
+      ],
+      "next": "in_the_way"
+    },
+    {
+      "id": "in_the_way",
+      "on_enter": [
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_ekalavya_come" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_ekalavya_come" },
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_ekalavya_way" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_ekalavya_way" }
+      ],
+      "objectives": [
+        {
+          "id": "stand_in_way", "type": "go_to",
+          "hud": { "key": "m.ch01e.o.stand", "en": "Stand in Drona's way", "hi": "द्रोण का रास्ता रोकिए" },
+          "location": "loc_ekalavya_way", "radius_m": 3
+        },
+        {
+          "id": "watch_aside", "type": "watch_cutscene",
+          "hud": { "key": "m.ch01e.o.aside", "en": "Face the teacher.", "hi": "गुरु के सामने खड़े रहिए।" },
+          "show_blip": false, "params": { "conversation": "c_aside", "after": "stand_in_way" }
         }
       ],
       "next": "the_fee"
@@ -286,18 +377,29 @@
     {
       "id": "the_fee",
       "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_ekalavya_ground" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_ekalavya_ground" },
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "set_music", "value": "silence" },
         { "do": "perform", "id": "ekalavya", "act": "kneel", "target": "drona" },
         { "do": "play_cutscene", "conversation": "c_the_fee" }
       ],
       "objectives": [
-        { "id": "watch_fee", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.fee", "en": "Stand back and keep silent.", "hi": "पीछे खड़े रहो और चुप रहो।" }, "params": { "conversation": "c_the_fee", "camera": "on_player_face", "hide_act": true }, "show_blip": false }
+        { "id": "watch_fee", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.fee", "en": "Stand back and keep silent.", "hi": "पीछे खड़े रहो और चुप रहो।" }, "params": { "conversation": "c_the_fee", "camera": "on_player_face", "hide_act": true, "start_at": "loc_ekalavya_ground" }, "show_blip": false }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" }, { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_school_of_arms" } ],
       "next": "after_choice"
     },
     {
       "id": "after_choice",
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_after" } ],
+      "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_freely" },
+        { "do": "play_dialogue", "conversation": "c_you_ran", "if": { "type": "flag", "flag": "ch01_ekalavya.warned", "equals": true } },
+        { "do": "play_dialogue", "conversation": "c_after" }
+      ],
       "objectives": [
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch01e.o.decide", "en": "Drona leaves. Stay or go?", "hi": "द्रोण जा रहे हैं। रुकें या चलें?" }, "params": { "conversation": "c_after" } }
       ],
@@ -326,18 +428,24 @@
     },
     {
       "id": "report",
-      "on_enter": [ { "do": "set_time", "hour": 19 }, { "do": "set_blip", "id": "npc_o_armoury_master" } ],
-      "objectives": [
-        {
-          "id": "talk_master", "type": "talk_to",
-          "hud": { "key": "m.ch01e.o.report", "en": "Report to the armoury master.", "hi": "शस्त्रागार के स्वामी को सूचना दो।" },
-          "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3, "params": { "cut_to_m": 60 }
-        }
-      ],
-      "on_exit": [
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "set_time", "hour": 19 },
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "despawn", "id": "ekalavya" },
         { "do": "take_item", "item": "item_dog_leash" },
         { "do": "set_npc_task", "id": "dog", "task": "sleep" },
-        { "do": "play_dialogue", "conversation": "c_report" }
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "set_music", "value": "auto" },
+        { "do": "play_cutscene", "conversation": "c_report" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_home", "type": "watch_cutscene",
+          "hud": { "key": "m.ch01e.o.home", "en": "Listen. It is night at the school.", "hi": "सुनिए। विद्यालय में रात हो गई है।" },
+          "show_blip": false, "params": { "conversation": "c_report", "start_at": "loc_school_armoury" }
+        }
       ],
       "next": "pass"
     }
@@ -372,11 +480,9 @@
       "id": "c_intro",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.1", "en": "The princes hunt today. Drona says a hunt teaches more than straw.", "hi": "आज राजकुमार शिकार पर हैं। गुरु कहते हैं, शिकार घास से अधिक सिखाता है।" } },
         { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.2", "en": "You carry the nets and the dog. Walk behind them.", "hi": "तुम जाल और कुत्ता ले चलो। उनके पीछे चलना।" } },
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.intro.3", "en": "Which dog, master?", "hi": "कौन-सा कुत्ता, स्वामी?" } },
         { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01e.intro.4", "en": "Bhairava. The one that bit the cook.", "hi": "भैरव। वही जिसने रसोइए को काटा था।" } },
-        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01e.intro.5", "en": "He only bit the cook for stealing his meat. Feed him well.", "hi": "उसने रसोइये को काटा क्योंकि उसने मांस चुराया। उसे अच्छे से खिलाना।" } },
         { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.6", "en": "Lose the princes' dog, and do not come back.", "hi": "राजकुमारों का कुत्ता खोया, तो लौटना मत।" } },
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.intro.7", "en": "I will not lose him.", "hi": "नहीं खोऊँगा।" } }
       ]
@@ -399,15 +505,11 @@
       "id": "c_seven_arrows",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch01e.seven.1", "en": "Bhairava! Bhairava, come back!", "hi": "भैरव! भैरव, लौट आओ!" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.2", "en": "Do not shout. You will frighten him more.", "hi": "चिल्लाओ मत। वह और डर जाएगा।" } },
-        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.3", "en": "His mouth... there are arrows in his mouth!", "hi": "इसके मुँह में... इसके मुँह में बाण हैं!" } },
+        { "speaker": "p_sainik", "mood": "afraid", "view": "dog", "text": { "key": "d.ch01e.seven.3", "en": "His mouth... there are arrows in his mouth!", "hi": "इसके मुँह में... इसके मुँह में बाण हैं!" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.4", "en": "Seven arrows hold his jaws shut. He is quiet, and unhurt.", "hi": "सात बाण उसका मुँह बंद रखते हैं। वह चुप है, और सुरक्षित।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.5", "en": "Seven arrows, before he closed his mouth? Who taught you?", "hi": "मुँह बंद होने से पहले सात बाण? तुम्हें किसने सिखाया?" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "anim": "point", "text": { "key": "d.ch01e.seven.6", "en": "My teacher. There he stands.", "hi": "मेरे गुरु ने। वे वहाँ खड़े हैं।" } },
-        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch01e.seven.7", "en": "That is clay. That is... the face of Drona?", "hi": "वह तो मिट्टी है। वह... वह तो द्रोणाचार्य का चेहरा है?" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.8", "en": "He would not teach a Nishada. So I learned alone. I am Ekalavya.", "hi": "वे निषाद को नहीं सिखाते। तो मैंने अकेले सीखा। मैं एकलव्य हूँ।" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.9", "en": "Take the dog home. Pull the arrows out gently.", "hi": "कुत्ते को घर ले जाओ। बाण धीरे से निकालना।" } }
+        { "speaker": "p_sainik", "mood": "neutral", "view": "obj_clay_teacher", "text": { "key": "d.ch01e.seven.7", "en": "That is clay. That is... the face of Drona?", "hi": "वह तो मिट्टी है। वह... वह तो द्रोणाचार्य का चेहरा है?" } }
       ]
     },
     {
@@ -418,8 +520,7 @@
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.meet.2", "en": "I did, prince. I am a pupil of Drona.", "hi": "मैंने, राजकुमार। मैं द्रोण का शिष्य हूँ।" } },
         { "speaker": "npc_arjuna", "mood": "sad", "text": { "key": "d.ch01e.meet.3", "en": "A pupil of Drona.", "hi": "द्रोण का शिष्य।" } },
         { "speaker": "npc_duryodhana", "mood": "amused", "text": { "key": "d.ch01e.meet.4", "en": "Drona teaches kings' sons. And he teaches you in a forest?", "hi": "द्रोण राजपुत्रों को सिखाते हैं। और तुम्हें वन में?" } },
-        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.meet.5", "en": "He teaches me in my heart. The clay is for my eyes.", "hi": "वे मेरे मन में सिखाते हैं। मिट्टी की मूर्ति मेरी आँखों के लिए है।" } },
-        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01e.meet.6", "en": "Then we honour your skill, Ekalavya. Come, brothers. The day is gone.", "hi": "तब हम तुम्हारी कला का सम्मान करते हैं, एकलव्य। चलो, भाइयो। दिन ढल गया।" } }
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.meet.5", "en": "He teaches me in my heart. The clay is for my eyes.", "hi": "वे मेरे मन में सिखाते हैं। मिट्टी की मूर्ति मेरी आँखों के लिए है।" } }
       ]
     },
     {
@@ -441,8 +542,7 @@
         { "speaker": "npc_drona", "mood": "stern", "anim": "point", "text": { "key": "d.ch01e.fee.4", "en": "Give me the thumb of your right hand.", "hi": "मुझे अपने दाहिने हाथ का अँगूठा दो।" } },
         { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.fee.5", "en": "His thumb. Without it he cannot draw a bow.", "hi": "उसका अँगूठा। उसके बिना वह धनुष कैसे खींचेगा।" } },
         { "speaker": "npc_ekalavya", "mood": "calm", "anim": "give", "text": { "key": "d.ch01e.fee.6", "en": "It is yours, teacher.", "hi": "यह आपका है, गुरुदेव।" } },
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.7", "en": "It is done. Come, Arjuna.", "hi": "हो गया। चलो, अर्जुन।" } },
-        { "speaker": "npc_ekalavya", "mood": "sad", "text": { "key": "d.ch01e.fee.8", "en": "Do not look at me like that. I gave it freely.", "hi": "ऐसे मत देखो। मैंने यह अपनी इच्छा से दिया।" } }
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.7", "en": "It is done. Come, Arjuna.", "hi": "हो गया। चलो, अर्जुन।" } }
       ]
     },
     {
@@ -483,12 +583,88 @@
     },
     {
       "id": "c_report",
-      "kind": "scripted",
+      "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.rep.1", "en": "You are late. The teacher came back at lamp-lighting.", "hi": "तुम देर से आए। गुरुजी दीया जलने के समय लौट आए थे।" } },
         { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch01e.rep.2", "en": "Master, in the forest the teacher asked a Nishada for...", "hi": "स्वामी, वन में गुरुजी ने एक निषाद से माँगा..." } },
         { "speaker": "npc_o_armoury_master", "mood": "calm", "text": { "key": "d.ch01e.rep.3", "en": "Do not tell me. I see it on your face.", "hi": "मत बताओ। तुम्हारे चेहरे पर दिखता है।" } },
-        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01e.rep.4", "en": "Eat. Sleep. Tomorrow iron comes up the river.", "hi": "खाओ। सो जाओ। कल नदी से लोहा आएगा।" } }
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch01e.rep.5", "en": "Iron comes tomorrow. The thieves know it too.", "hi": "कल लोहा आएगा। चोरों को भी पता है।" } }
+      ]
+    },
+    {
+      "id": "c_nets",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_arjuna", "mood": "urgent", "text": { "key": "d.ch01e.nets.1", "en": "The herd is moving. Quick, the nets!", "hi": "झुंड चल पड़ा। जल्दी, जाल!" } }
+      ]
+    },
+    {
+      "id": "c_silence",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.silence.1", "en": "The barking has stopped.", "hi": "भौंकना बंद हो गया।" } }
+      ]
+    },
+    {
+      "id": "c_alone",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 45,
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.8", "en": "He would not teach a Nishada. So I learned alone. I am Ekalavya.", "hi": "वे निषाद को नहीं सिखाते। तो मैंने अकेले सीखा। मैं एकलव्य हूँ।" } },
+        { "speaker": "npc_bhima", "mood": "urgent", "text": { "key": "d.ch01e.alone.1", "en": "There is our dog! What is in his mouth?", "hi": "वह रहा हमारा कुत्ता! उसके मुँह में क्या है?" } }
+      ]
+    },
+    {
+      "id": "c_gently",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.9", "en": "Take the dog home. Pull the arrows out gently.", "hi": "कुत्ते को घर ले जाओ। बाण धीरे से निकालना।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01e.meet.6", "en": "Then we honour your skill, Ekalavya. Come, brothers. The day is gone.", "hi": "तब हम तुम्हारी कला का सम्मान करते हैं, एकलव्य। चलो, भाइयो। दिन ढल गया।" } }
+      ]
+    },
+    {
+      "id": "c_promise",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 120,
+      "lines": [
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.promise.1", "en": "I gave you my word, Arjuna. I will keep it.", "hi": "मैंने तुम्हें वचन दिया था, अर्जुन। उसे निभाऊँगा।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.promise.2", "en": "I know this path. I can be there first.", "hi": "यह रास्ता मैं जानता हूँ। पहले पहुँच सकता हूँ।" } },
+        { "speaker": "npc_arjuna", "mood": "sad", "text": { "key": "d.ch01e.promise.3", "en": "He learned alone, teacher. From clay.", "hi": "उसने अकेले सीखा, गुरुदेव। मिट्टी से।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.promise.4", "en": "Say no more. Walk.", "hi": "अब कुछ मत कहो। चलो।" } }
+      ]
+    },
+    {
+      "id": "c_warn",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch01e.warn.1", "en": "Drona is coming! Go! Hide in the forest!", "hi": "द्रोण आ रहे हैं! भागो! वन में छिप जाओ!" } },
+        { "speaker": "npc_ekalavya", "mood": "amused", "text": { "key": "d.ch01e.warn.2", "en": "My teacher comes to me? Then I stay.", "hi": "मेरे गुरु मेरे पास आ रहे हैं? तब तो मैं यहीं रहूँगा।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.warn.3", "en": "He did not come to bless you!", "hi": "वे आशीर्वाद देने नहीं आ रहे!" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.warn.4", "en": "He is my teacher. I do not hide from him.", "hi": "वे मेरे गुरु हैं। मैं उनसे नहीं छिपता।" } }
+      ]
+    },
+    {
+      "id": "c_aside",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.aside.1", "en": "Teacher, please. He only learned.", "hi": "गुरुदेव, दया कीजिए। उसने बस सीखा है।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.aside.2", "en": "Stand aside, boy.", "hi": "हट जाओ, लड़के।" } }
+      ]
+    },
+    {
+      "id": "c_freely",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "sad", "text": { "key": "d.ch01e.fee.8", "en": "Do not look at me like that. I gave it freely.", "hi": "ऐसे मत देखो। मैंने यह अपनी इच्छा से दिया।" } }
+      ]
+    },
+    {
+      "id": "c_you_ran",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.ran.1", "en": "You ran to save me. I will remember it.", "hi": "तुम मुझे बचाने दौड़े थे। मैं याद रखूँगा।" } }
       ]
     },
     {
@@ -516,14 +692,14 @@
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "dog_fast" } ] }
     },
     {
-      "id": "read_the_herd",
-      "text": { "key": "m.ch01e.medal.herd", "en": "Find the deer tracks", "hi": "हिरनों के निशान ढूँढिए" },
-      "check": { "type": "objective_done", "objective": "track_herd" }
+      "id": "warned_archer",
+      "text": { "key": "m.ch01e.medal.warned", "en": "Run ahead and warn Ekalavya", "hi": "आगे दौड़कर एकलव्य को चेताइए" },
+      "check": { "type": "objective_done", "objective": "warn" }
     },
     {
       "id": "turned_boar",
-      "text": { "key": "m.ch01e.medal.boar", "en": "Drive the boar off", "hi": "सूअर को भगाइए" },
-      "check": { "type": "objective_done", "objective": "turn_boar" }
+      "text": { "key": "m.ch01e.medal.boar2", "en": "Drive the boar off in 40 seconds", "hi": "सूअर को 40 सेकंड में भगाइए" },
+      "check": { "type": "all", "of": [ { "type": "objective_done", "objective": "turn_boar" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "boar_fast" } ] } ] }
     }
   ],
 
@@ -557,7 +733,7 @@
   "sources": [
     { "kind": "fact", "note": "Ekalavya, son of Hiranyadhanus king of the Nishadas, is refused by Drona because of his birth. He makes a clay image of Drona and teaches himself. The princes go hunting; an attendant follows with a dog; the dog barks at Ekalavya, who fills its mouth with seven arrows; the dog returns to the princes. Ekalavya says he is Drona's pupil. Arjuna reminds Drona of his promise; Drona goes to Ekalavya with Arjuna and asks for his right thumb as the teacher's fee, and Ekalavya gives it. Adi Parva (Ganguli section 132; 123 in some editions). Dialogue is our paraphrase, not a quote." },
     { "kind": "guess", "note": "The text says the dog came back with its mouth full of arrows; that it was not wounded is our reading, so that no animal is shown suffering." },
-    { "kind": "design", "note": "The player is the attendant with the dog. The dog's name, the nets, the tracking, the walk with Drona's water pot, the choice to stay and bind Ekalavya's hand, Shanku and Kshema are our invention. The cutting itself is never shown: the camera stays on the Sainik's face (doc 03, Part 8, rule 6: the injustice of birth is shown as injustice)." },
+    { "kind": "design", "note": "The player is the attendant with the dog. The dog's name, the nets, the boar, the tracking, the walk with Drona's water pot, the run ahead and the warning (Ekalavya does not listen: he stays and gives the thumb, as in the text), the choice to stay and bind Ekalavya's hand, Shanku and Kshema are our invention. The cutting itself is never shown: the camera stays on the Sainik's face (doc 03, Part 8, rule 6: the injustice of birth is shown as injustice)." },
     { "kind": "design", "note": "Requires the school mission. ch01_school_of_arms sets 'ch01.school_of_arms' and not 'ch01_school_of_arms.done', so the check also accepts mission_passed." },
     { "kind": "design", "note": "The clay teacher that Ekalavya made is in the epic; the leaf roof over it, the garland, the hut and the fire are ours." }
   ]
