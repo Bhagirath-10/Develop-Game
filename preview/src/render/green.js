@@ -111,11 +111,13 @@ export class Green {
     const g = this.hers; this.mine = false; this.meshes[BIG].count = 0; this.meshes[BIG].visible = false; this.shown.fill(0); this.near.fill(0); if (!g) return;
     for (let k = 0; k < 4; k++) { const m = this.meshes[k], n = this.herN(k), a = m.instanceMatrix; g.mats[HERS[k]].userData.uniforms.uRadius.value = g.s.radius; m.count = n; if (n) { a.array.set(this.nM[k].subarray(0, n * 16)); a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; } }
   }
+  // (a built tile that is let go: neither it nor the map of its ground is remembered)
+  placeIn(world) { const p = (this.place = new GreenPlace(world)); if (world.leaving) world.leaving.push((e) => { if (this.asked === e) this.asked = null; if (this.gl === p.lastG) this.gl = null; p.lastKey = p.lastG = null; }); }
   show(on) { this.on = on; if (!on && this.meshes[BIG]) this.release(); else this.dirty = true; }
 
   // under the loading screen: the ground round him filled
   prepare(world, pos) {
-    if (!world.land || !this.on) return; this.setLevel(levelOf(this.tier())); this.place = new GreenPlace(world); this.setLevel(this.level);
+    if (!world.land || !this.on) return; this.setLevel(levelOf(this.tier())); this.placeIn(world); this.setLevel(this.level);
     this.place.fill(pos.x + world.origin.x * 1000, pos.z - world.origin.y * 1000, 0, 400); for (const Y of this.place.layers) for (const c of Y.cells) c.born = -1;
   }
 
@@ -123,7 +125,7 @@ export class Green {
   update(dt, world, ground) {
     const land = world.land; if (!land || !this.on) return;
     const t0 = performance.now(), want = levelOf(this.tier()), S = this.stats;
-    if (!this.place) { this.place = new GreenPlace(world); this.level = ''; }
+    if (!this.place) { this.placeIn(world); this.level = ''; }
     if (want !== this.level) this.setLevel(want);
     const cam = this.camera.position, O = world.origin; this.t += dt;
     if (ground && ground.meshes) {

@@ -1,0 +1,19 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "widows,ferry"
+   }
+  },
+  {
+   "name": "lastq",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "lamps,keys"
+   }
+  }
+ ]
+}
