@@ -121,8 +121,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.watch_scales",
-            "en": "Watch the gold being weighed.",
-            "hi": "सोने की तौल देखो।"
+            "en": "Wait and watch the gold being weighed.",
+            "hi": "रुको और सोना तुलते देखो।"
           },
           "params": {
             "seconds": 20,
@@ -247,8 +247,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.ploughing",
-            "en": "Watch the prince plough the ground with the golden plough.",
-            "hi": "राजकुमार को सोने के हल से भूमि जोतते देखो।"
+            "en": "Watch the prince plough with the golden plough.",
+            "hi": "राजकुमार को सोने का हल चलाते देखो।"
           },
           "show_blip": false,
           "params": { "conversation": "c_plough" }
@@ -274,8 +274,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch11_the_golden_plough.o.say_it",
-            "en": "Tell Vidura, word for word, what the son of Pandu sent back.",
-            "hi": "विदुर को शब्दशः बताओ कि पांडु के पुत्र ने क्या उत्तर भेजा।"
+            "en": "Tell Vidura the Pandava's answer, word for word.",
+            "hi": "पांडव का उत्तर विदुर को वैसा ही सुनाओ।"
           },
           "params": {
             "minigame": "recite_message",

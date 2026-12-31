@@ -78,6 +78,11 @@ async function partTitle() {
     if (fx === 0.5 && fy === 0.5) await P.shot('menu', 'after one tap in the middle of the title');
     await again();
   }
+  // the letters move under the finger (their font comes, the "Continue" is set in): it is one tap on the title all the same
+  await P.page.waitForFunction(() => !document.querySelector('.ui-shield'), null, { polling: 50 }); await sleep(500);
+  const nm = await P.E(() => { const r = document.querySelector('.t-name').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 6, id: 6 }; });
+  await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [nm] }); await P.E(() => { document.querySelector('.t-mid').style.marginTop = '-90px'; }); await sleep(120); await P.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await P.page.waitForFunction(() => window.__preview.ui.mode() === 'menu', null, { polling: 100, timeout: 15000 }).catch(() => {}); const mv = await at(); check('title: the letters move under the finger, the tap opens the menu all the same', mv.mode === 'menu' && !mv.panel, mv); await again();
   await P.ctx.close();
 }
 
@@ -203,7 +208,8 @@ async function partAfter() {
   check('after: while the horse waits: no card, no feed, no Next line', !L.some((x) => (x.step === 'horse' || x.step === 'wait') && (x.k.includes('teaser') || x.k.includes('card') || x.k.includes('feed') || x.next)), L.filter((x) => x.step === 'horse').slice(0, 5));
   check('after: riding, "What next?" is one line, not a card over the horse', !!pic.pill && !L.some((x) => x.k.includes('card')), pic);
   const one = await P.E(() => ({ st: window.__preview.game._game.oneText.state(), flags: [...window.__preview.game._game.flags].filter(([k]) => /hint\.meter/.test(k)) })); console.log('METERS', JSON.stringify(one));
-  check('after: one meter explained after this mission', one.flags.filter(([k, v]) => v === true).length === 1, one);
+  // (respect, level and fame, and the lesson that belongs to one of them, wait till the first two free minutes are over: one_text.js EARLY)
+  check('after: at most one meter explained, and what only counts waits', one.flags.filter(([k, v]) => v === true).length <= 1 && (one.st.waiting.includes('respect') || one.flags.length === 1), one);
   if (pic.pill && (await P.E(() => !!document.querySelector('.nx.mini:not(.out) header')))) { await P.page.tap('.nx.mini header'); await P.frames(3); await P.shot('card', 'the tap opens the card'); check('after: a tap on the line opens the card', await P.E(() => !!document.querySelector('.nx:not(.mini):not(.out)')));
     const R = await P.E(() => [...document.querySelectorAll('.nx header small, .nx-o, .nx-x')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.ui || 'title', l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; }));
     check('after: story, side job and rumour can all be tapped, none over another', R.length === 5 && R.every((a, i) => a.r - a.l > 30 && R.every((b, j) => j <= i || a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t)), R); }
@@ -221,8 +227,10 @@ async function partMarker() {
       const look = () => P.E(() => { const q = (x) => { const e = document.querySelector('.g-next ' + x), r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), o: +getComputedStyle(e).opacity, text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 }; };
         const b = document.querySelector('.g-next').getBoundingClientRect(); return { box: [Math.round(b.left), Math.round(b.width), Math.round(b.height)], t: q('.t'), d: q('.d') }; });
       await P.E(([n, d]) => { const h = window.__preview.game._game.hud, C = Object.getPrototypeOf(h); h.setNext = () => {}; h.nextDistance = () => {}; C.setNext.call(h, h.t('next') + ': ' + n, 'A'); C.nextDistance.call(h, d); }, [name, m]);
-      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: one line with the name`, a.box[2] <= 26 && a.d.h <= 26 && a.t.w > 60 && !/ /.test(a.d.text), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
-      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: then only the letter and the distance`, b.t.w === 0 && b.box[1] < 110 && b.box[2] <= 26, b); if (!i) await P.shot('short', 'after seven seconds');
+      // (two lines since the goal line names what it is, ui/goal_card.js: what kind of goal on top, the name and the way under it; the name stays)
+      const fits = (v) => v.box[2] <= 56 && v.t.h <= 26 && v.d.h <= 26 && v.t.w > 60 && !/ /.test(v.d.text) && v.box[0] >= 0 && v.box[0] + v.box[1] <= 664;
+      const a = await look(); check(`marker${mouse ? ' (mouse)' : ''}: the name and the way in one line under what it is`, fits(a), { name, ...a }); await P.shot(`name${i}`, 'a new goal: ' + name);
+      await sleep(8500); const b = await look(); check(`marker${mouse ? ' (mouse)' : ''}: the name stays`, fits(b) && b.t.o > 0.5, b); if (!i) await P.shot('stays', 'after eight seconds');
     }
     console.log('  its own line:', own); await P.ctx.close();
   }

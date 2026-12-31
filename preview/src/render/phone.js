@@ -1,5 +1,7 @@
 // Shader parts of the phone tier (src/render/quality.js), shared by every material: see PH below.
 import * as THREE from 'three';
+import { gritPicture } from './grit.js';
+import { RQ } from './quality.js';
 
 // The phone tier (quality.js) has no image chain: the haze is laid on in every material (before tone mapping, as the
 // image chain does), and the exposure, ACES tone mapping, colour grade and vignette are three.js's "custom" tone
@@ -112,19 +114,64 @@ C.map_fragment = C.map_fragment.replace('vec4 sampledDiffuseColor = texture2D( m
     vec4 sampledDiffuseColor = texture2D( map, vMapUv );
   #endif`);
 // A wall or the earth close to the eye: their pictures have a point every 5 to 12 mm, and the screen one every 2: what is nearer than some 8 m was
-// a blur.  There a grain of its own is laid over it, as fine as the screen (one more read; not on weak GPUs).  GRAIN: how many times its 0.64 m go into one repeat of the picture
+// a blur.  There a picture as fine as the screen is laid over it (grit.js: one for all of them).
+//   earth  sand, crumbs, small stones and straw, and their slopes turn toward the sun as real ones do; the same once more, four times as large and turned, for the
+//          ground from 5 to 50 m, which ran into long smears (that second look not on weak GPUs)
+//   wall   an even fine grit
+// GRAIN: how many times it goes into one repeat of the material's own picture.  GRAIN_OWN: the material says itself where it is (vGrit: land/terrain.js)
+// At the end of all that makes the colour (terrain.js, room_look.js): the roughness comes next.
 const GRAIN = { value: null };
 for (const k of ['standard', 'physical']) THREE.ShaderLib[k].uniforms.phGrain = GRAIN;
-C.map_pars_fragment += '\n#if defined( GRAIN ) && defined( USE_FOG )\nuniform sampler2D phGrain;\n#endif\n';
-C.map_fragment += `
+C.map_pars_fragment += `
 #if defined( GRAIN ) && defined( USE_FOG )
-  { vec4 gr = texture2D( phGrain, vMapUv * GRAIN ); float gn = 1.0 - smoothstep( 3.0, 10.0, length( vViewPosition ) ); diffuseColor.rgb *= 1.0 + gn * ( 1.0 - 0.6 * min( 1.0, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ) ) * ( ( gr.r - 0.5 ) * 0.95 + ( gr.g - 0.5 ) * 0.35 ); }
-#endif`;
-// m: a material with a picture that repeats every so many metres
-export function grain(m, repeat, picture) {
-  if (!m.map || m.defines && m.defines.GRAIN) return m;
-  GRAIN.value ||= picture();
-  m.defines = { ...(m.defines || {}), GRAIN: (repeat / 0.64).toFixed(3) }; return m;
+uniform sampler2D phGrain;
+vec2 phDh = vec2( 0.0 );
+#ifdef GRAIN_OWN
+varying vec2 vGrit;
+#endif
+#endif
+`;
+C.roughnessmap_fragment = `
+#if defined( GRAIN ) && defined( USE_FOG )
+  {
+    #ifdef GRAIN_OWN
+      vec2 gu = vGrit;
+    #else
+      vec2 gu = vMapUv * GRAIN;
+    #endif
+    float gd = length( vViewPosition ), glum = 1.0 - 0.5 * min( 1.0, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) );
+    vec4 gr = texture2D( phGrain, gu );
+    #ifdef GRAIN_EARTH
+      float gn = 1.0 - smoothstep( 9.0, 26.0, gd ), gk = ( gr.r - 0.5 ) * 2.8 * gn; vec2 gs = ( gr.gb - 0.5 ) * 4.0 * gn;
+      #ifdef GRAIN_FAR
+        const mat2 GT = mat2( 0.1892, - 0.1478, 0.1478, 0.1892 );          // (0.24 of its size, turned)
+        float gf = smoothstep( 3.0, 9.0, gd ) * ( 1.0 - smoothstep( 45.0, 90.0, gd ) );
+        vec4 g2 = texture2D( phGrain, GT * gu ); gk += ( g2.r - 0.5 ) * 2.2 * gf; gs += ( ( g2.gb - 0.5 ) * GT ) * 9.0 * gf;
+      #endif
+      diffuseColor.rgb *= max( 0.3, 1.0 + glum * gk );
+      vec2 gm = gs * ( 1.1 * GRAIN_RELIEF ); phDh = vec2( dot( gm, dFdx( gu ) ), dot( gm, dFdy( gu ) ) );
+    #else
+      diffuseColor.rgb *= 1.0 + ( 1.0 - smoothstep( 4.0, 13.0, gd ) ) * glum * ( gr.a - 0.5 ) * 1.05;
+    #endif
+  }
+#endif
+` + C.roughnessmap_fragment;
+// (the surface tilted by a slope given along the screen, as three.js does a bump map)
+C.normal_fragment_maps += `
+#if defined( GRAIN ) && defined( USE_FOG ) && defined( GRAIN_EARTH )
+  {
+    vec3 gx = dFdx( - vViewPosition ), gy = dFdy( - vViewPosition ), ga = cross( gy, normal ), gb = cross( normal, gx ); float gdet = dot( gx, ga ) * ( gl_FrontFacing ? 1.0 : - 1.0 );
+    if ( abs( gdet ) > 1e-12 ) normal = normalize( abs( gdet ) * normal - sign( gdet ) * ( phDh.x * ga + phDh.y * gb ) );
+  }
+#endif
+`;
+// m: a material with a picture (own: it gives vGrit itself, in units of the picture's 1.1 m); earth: false for a wall.  The pictures of walls repeat every 1.5 to 2.5 m, those of the
+// earth every 4 to 6: one number for each of the two, so that all walls keep one shader between them (it was one for each repeat: five more to make at the start)
+export function grain(m, { earth = true, own = false } = {}) {
+  if (!RQ.phone || RQ.lite || (!m.map && !own) || (m.defines && m.defines.GRAIN)) return m;
+  GRAIN.value ||= gritPicture(Math.min(4, RQ.aniso), RQ.low ? 256 : 512);
+  m.defines = { ...(m.defines || {}), GRAIN: earth ? '4.5' : '2.0', ...(own ? { GRAIN_OWN: '' } : {}), ...(earth ? { GRAIN_EARTH: '', GRAIN_RELIEF: '0.5' } : {}), ...(earth && !RQ.low ? { GRAIN_FAR: '' } : {}) };
+  return m;
 }
 // What the sharp picture is paid with (three times as many points as before, each of them cheaper):
 // - dull things (earth, walls, cloth, leaves: rough 0.86 and more) mirror nothing: the sky's light on them is the light they have from it already, not a second look at it

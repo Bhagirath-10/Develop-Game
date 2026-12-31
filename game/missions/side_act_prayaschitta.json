@@ -176,8 +176,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_act_prayaschitta.o.to_ghat",
-            "en": "Go down to the bathing ghat.",
-            "hi": "स्नान-घाट पर उतरो।"
+            "en": "Go down to the river steps.",
+            "hi": "नदी के घाट पर जाओ।"
           },
           "location": "loc_hastina_ghat",
           "radius_m": 6
@@ -193,8 +193,8 @@
           "type": "wait",
           "hud": {
             "key": "m.side_act_prayaschitta.o.stand",
-            "en": "Stand in the river to the waist and say the names of those you wronged.",
-            "hi": "कमर तक नदी में खड़े होकर उनके नाम लो जिनके साथ तुमने अन्याय किया।"
+            "en": "Stand in the river and say the names.",
+            "hi": "नदी में खड़े रहो और नाम लो।"
           },
           "params": {
             "seconds": 18,
@@ -342,8 +342,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_act_prayaschitta.o.go_pen",
-            "en": "Go to the cow pen of the brahmins outside the city.",
-            "hi": "नगर के बाहर ब्राह्मणों की गोशाला जाओ।"
+            "en": "Go to the cow pen outside the city.",
+            "hi": "नगर के बाहर गोशाला जाओ।"
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
@@ -373,8 +373,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_act_prayaschitta.o.fodder",
-            "en": "Cut and carry fodder to the stalls (4).",
-            "hi": "चारा काटकर थानों तक ले जाओ (4)।"
+            "en": "Cut grass and bring it to the cows (4).",
+            "hi": "घास काटकर गायों तक लाओ (4)।"
           },
           "target": "obj_fodder",
           "location": "loc_kuru_goshtha",
@@ -440,8 +440,8 @@
           "radius_m": 4,
           "hud": {
             "key": "m.side_act_prayaschitta.o.catch_cow",
-            "en": "The old cow bolted! Catch her rope.",
-            "hi": "बूढ़ी गाय भागी! उसकी रस्सी पकड़ो।"
+            "en": "The old cow ran away! Catch her.",
+            "hi": "बूढ़ी गाय भागी! उसे पकड़ो।"
           },
           "params": {
             "head_start_m": 45,
@@ -503,8 +503,8 @@
           "radius_m": 8,
           "hud": {
             "key": "m.side_act_prayaschitta.o.clean",
-            "en": "Sweep out the stalls and wash the old cow's sores.",
-            "hi": "थान साफ़ करो और बूढ़ी गाय के घाव धोओ।"
+            "en": "Stay and clean the cows' stalls.",
+            "hi": "रुको और गायों की जगह साफ़ करो।"
           },
           "params": {
             "activity": "arrange",
@@ -531,8 +531,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_act_prayaschitta.o.rest",
-            "en": "Sit with the cowherd at the end of the day.",
-            "hi": "दिन के अंत में ग्वाले के साथ बैठो।"
+            "en": "Sit with the cowherd and listen.",
+            "hi": "ग्वाले के साथ बैठो और सुनो।"
           },
           "show_blip": false,
           "params": {

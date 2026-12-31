@@ -16,7 +16,7 @@ const CAMPS = [['kaurava_camp', 'loc_kaurava_camp', 'loc_kaurava_camp_ditch', 'l
 const FORD = WATER_Y - 0.45, ST = 2, N = 520;          // m: as deep as a ford; the step of the net, its cells a side
 // what is cut off from the camp's middle: every cell of the net he can walk to
 function cutOff(spec, id, mid) {
-  const s = spec.settlements.find((q) => q.id === id), land = new LandFn(spec), L = layout(s, 16, spec.spots, (x, y) => land.height(x, y)), free = new Uint8Array(N * N), at = (x, y) => Math.round(y / ST + N / 2) * N + Math.round(x / ST + N / 2);
+  const s = spec.settlements.find((q) => q.id === id), land = new LandFn(spec), L = layout(s, 16, spec.spots, (x, y) => land.height(x, y), (x, y) => land.sample(x, y, {}).road), free = new Uint8Array(N * N), at = (x, y) => Math.round(y / ST + N / 2) * N + Math.round(x / ST + N / 2);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) free[j * N + i] = land.height(s.x + ((i - N / 2) * ST) / 1000, s.y + ((j - N / 2) * ST) / 1000) >= FORD ? 1 : 0;
   for (const o of L.solids) { const r = Math.hypot(o.hw, o.hd), c = Math.cos(o.rot), q = Math.sin(o.rot); for (let y = o.y - r - ST; y <= o.y + r + ST; y += ST) for (let x = o.x - r - ST; x <= o.x + r + ST; x += ST) { const k = at(x, y), X = (k % N - N / 2) * ST - o.x, Y = (Math.floor(k / N) - N / 2) * ST - o.y; if (Math.abs(X * c + Y * q) < o.hw + 0.35 && Math.abs(Y * c - X * q) < o.hd + 0.35) free[k] = 0; } }
   const P = (l) => { const p = spec.spots.find((q) => q[3] === l); return [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000]; }, seen = new Int32Array(N * N), todo = [at(...P(mid))], M = P(mid); seen[todo[0]] = 1;

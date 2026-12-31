@@ -1,0 +1,98 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cost",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "cost"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  },
+  {
+   "name": "shapes",
+   "file": "test_body_shapes.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene1",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "scene2",
+   "file": "test_scene_bodies.mjs",
+   "env": {}
+  },
+  {
+   "name": "folk1",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "team",
+   "file": "test_team_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "props",
+   "file": "test_props_drawn.mjs",
+   "env": {}
+  },
+  {
+   "name": "hud",
+   "file": "test_hudmode.mjs",
+   "env": {}
+  },
+  {
+   "name": "goal",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "session",
+   "file": "test_session.mjs",
+   "env": {}
+  },
+  {
+   "name": "controls-phone",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "market",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "combat",
+   "file": "test_combat.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "levy",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  }
+ ]
+}
