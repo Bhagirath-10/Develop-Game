@@ -1,0 +1,1210 @@
+{
+  "started": "2026-12-31T08:26:24.859Z",
+  "runs": {
+    "desktop": {
+      "checks": [
+        {
+          "name": "page loaded without errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "title screen first (?title=1)",
+          "ok": true
+        },
+        {
+          "name": "desktop: the title came up before the rest was loaded (title 31473 ms, everything 53919 ms)",
+          "ok": true,
+          "detail": {
+            "title_ms": 31473,
+            "all_ms": 53919,
+            "marks": {
+              "script": 715,
+              "manifest": 1125,
+              "start_tiles": 4961,
+              "land": 6015,
+              "hero": 6035,
+              "mission": 6754,
+              "compiled": 30664,
+              "booted": 30670,
+              "title": 31473,
+              "scene_people": 31652,
+              "people": 43766,
+              "life": 45088,
+              "near_tiles": 45088,
+              "grass": 45175,
+              "tiles": 50100,
+              "all": 53919
+            },
+            "play_ms": 142590,
+            "long_tasks": {
+              "n": 189,
+              "ms": 44651,
+              "max": 4749,
+              "over200": 34
+            }
+          }
+        },
+        {
+          "name": "title camera moves",
+          "ok": true,
+          "detail": {
+            "cam0": [
+              1258.918605600948,
+              40.79375523367963,
+              -442.8651155192419
+            ],
+            "cam1": [
+              1256.2380150393508,
+              40.55979752870763,
+              -445.00958796851955
+            ]
+          }
+        },
+        {
+          "name": "title -> main menu",
+          "ok": true
+        },
+        {
+          "name": "no Continue before any save",
+          "ok": true
+        },
+        {
+          "name": "keyboard moves the menu focus",
+          "ok": true
+        },
+        {
+          "name": "chapters open",
+          "ok": true
+        },
+        {
+          "name": "chapter 1 lists the playable mission",
+          "ok": true
+        },
+        {
+          "name": "later chapters have no Play",
+          "ok": true
+        },
+        {
+          "name": "back to the main menu",
+          "ok": true
+        },
+        {
+          "name": "Back puts the focus on the entry that opened the panel",
+          "ok": true
+        },
+        {
+          "name": "settings open",
+          "ok": true
+        },
+        {
+          "name": "English is the default language",
+          "ok": true
+        },
+        {
+          "name": "language Hindi applies to menus and HUD",
+          "ok": true,
+          "detail": {
+            "ui": "hi",
+            "hud": "hi",
+            "title": "सेटिंग्स",
+            "html": "hi"
+          }
+        },
+        {
+          "name": "Hindi uses the bundled Devanagari font (site/fonts)",
+          "ok": true,
+          "detail": {
+            "faces": [
+              "loaded"
+            ],
+            "files": [
+              "/fonts/noto-sans-devanagari.woff2",
+              "/fonts/tiro-devanagari-hindi.woff2"
+            ]
+          }
+        },
+        {
+          "name": "back to English",
+          "ok": true
+        },
+        {
+          "name": "subtitle size applies",
+          "ok": true,
+          "detail": "26px"
+        },
+        {
+          "name": "sound settings: master, music on/off, music, effects and ambience",
+          "ok": true,
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "name": "sound settings apply and are kept (ambience 40 %, music off)",
+          "ok": true,
+          "detail": {
+            "set": {
+              "ambience_volume": 40,
+              "music": false
+            },
+            "kept": {
+              "ambience_volume": 40,
+              "music": false
+            },
+            "audio": {
+              "master": 80,
+              "music": 70,
+              "sfx": 80,
+              "ambience": 40,
+              "musicOn": false
+            }
+          }
+        },
+        {
+          "name": "sound settings back (ambience 80 %, music on)",
+          "ok": true
+        },
+        {
+          "name": "credits open",
+          "ok": true
+        },
+        {
+          "name": "load screen with no saves says so",
+          "ok": true
+        },
+        {
+          "name": "holding fills the skip ring",
+          "ok": true,
+          "detail": {
+            "ring": 98.9757,
+            "line": 1
+          }
+        },
+        {
+          "name": "holding skips the opening",
+          "ok": true,
+          "detail": {
+            "line": 1
+          }
+        },
+        {
+          "name": "new game starts ch01_school_of_arms",
+          "ok": true,
+          "detail": {
+            "mission": "stage",
+            "stage": "intro",
+            "def": "ch01_school_of_arms"
+          }
+        },
+        {
+          "name": "autosave at the start of the mission",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "mission moved on to the set_target checkpoint",
+          "ok": true,
+          "detail": "set_target"
+        },
+        {
+          "name": "autosave at the checkpoint",
+          "ok": true
+        },
+        {
+          "name": "world frozen while paused",
+          "ok": true,
+          "detail": {
+            "p0": [
+              8.726283140658914,
+              9.313496536355284
+            ],
+            "p1": [
+              8.726283140658914,
+              9.313496536355284
+            ]
+          }
+        },
+        {
+          "name": "sound: the world is muffled under the pause menu",
+          "ok": true,
+          "detail": {
+            "context": "running",
+            "muffled": true
+          }
+        },
+        {
+          "name": "pause map opens",
+          "ok": true
+        },
+        {
+          "name": "map zooms",
+          "ok": true,
+          "detail": {
+            "x": 8.726283140658914,
+            "y": 9.313496536355284,
+            "s": 1075.2
+          }
+        },
+        {
+          "name": "map sets a way mark",
+          "ok": true
+        },
+        {
+          "name": "journal opens",
+          "ok": true
+        },
+        {
+          "name": "settings in the pause",
+          "ok": true
+        },
+        {
+          "name": "quality High applies",
+          "ok": true,
+          "detail": {
+            "tier": "high",
+            "step": null,
+            "mode": "high"
+          }
+        },
+        {
+          "name": "quality Balanced applies",
+          "ok": true,
+          "detail": {
+            "tier": "medium",
+            "step": null,
+            "mode": "balanced"
+          }
+        },
+        {
+          "name": "quality Battery (30 fps) applies",
+          "ok": true,
+          "detail": {
+            "tier": "low",
+            "battery": true,
+            "cap": 30
+          }
+        },
+        {
+          "name": "quality Auto goes back to the tier of the URL",
+          "ok": true,
+          "detail": {
+            "tier": "low",
+            "auto": false,
+            "battery": false
+          }
+        },
+        {
+          "name": "Show performance: the readout shows FPS, tier, draws, GPU and load times",
+          "ok": true,
+          "detail": {
+            "shown": true,
+            "text": "RATHAYUGA performance\nFPS 0.1  frame 8879.5 ms (worst 29579)\nJS 10.3 ms/frame (worst 217)  cap none\ntier low\ndraw 1280x720 (scale 1.00, DPR 1.00)\ndraws 137  triangles 681k\nshaders 146  textures 624  view 900 m\nnew shaders paced · waiting 0 · first draws 63 · held 0\nGPU Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (\nmemory 16 GB · 4 cores · 1280x720 css px\nload: title 31.5 s · play 142.6 s · all 53.9 s\nlong tasks 177 (worst 4749 ms)"
+          }
+        },
+        {
+          "name": "Show performance off hides the readout",
+          "ok": true,
+          "detail": {
+            "shown": false
+          }
+        },
+        {
+          "name": "save screen",
+          "ok": true
+        },
+        {
+          "name": "manual save written",
+          "ok": true,
+          "detail": {
+            "slot": "auto_2",
+            "ok": true,
+            "position": {
+              "region": "hastinapura",
+              "x_km": 8.72628,
+              "y_km": 9.3135,
+              "z_m": 4.11,
+              "heading_deg": 54.1
+            },
+            "mission": "ch01_school_of_arms",
+            "checkpoint": "set_target",
+            "time": "morning"
+          }
+        },
+        {
+          "name": "back to the pause menu",
+          "ok": true
+        },
+        {
+          "name": "quit to title",
+          "ok": true
+        },
+        {
+          "name": "Continue offered after a save",
+          "ok": true
+        },
+        {
+          "name": "continue puts the position back",
+          "ok": true,
+          "detail": {
+            "saved": [
+              8.72628,
+              9.3135
+            ],
+            "now": [
+              8.72628,
+              9.3135
+            ],
+            "metres": 0
+          }
+        },
+        {
+          "name": "continue puts the mission back at its checkpoint",
+          "ok": true,
+          "detail": {
+            "saved": "ch01_school_of_arms",
+            "checkpoint": "set_target",
+            "now": "stage",
+            "stage": "set_target",
+            "load": {
+              "slot": "manual_01",
+              "mission": {
+                "id": "ch01_school_of_arms",
+                "stage": "set_target"
+              },
+              "heat": 0,
+              "opened": null
+            }
+          }
+        },
+        {
+          "name": "continue puts the time of day back",
+          "ok": true,
+          "detail": {
+            "saved": "morning",
+            "now": "morning"
+          }
+        },
+        {
+          "name": "continue shows no mission start card (the mission was already started)",
+          "ok": true
+        },
+        {
+          "name": "load lists the saves (autosave and manual)",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "sound: not muffled after resuming",
+          "ok": true
+        },
+        {
+          "name": "credits again from the menu",
+          "ok": true
+        },
+        {
+          "name": "second continue puts the mission back at its checkpoint",
+          "ok": true,
+          "detail": {
+            "stage": "set_target",
+            "checkpoint": "set_target"
+          }
+        },
+        {
+          "name": "second continue shows no mission start card",
+          "ok": true
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "no request outside the page (fonts included)",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "errors": [],
+      "console": [
+        "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "screenshots": [
+        {
+          "file": "out/screens/01_loading.png",
+          "note": "loading screen at start: wheel, bar and a rotating tip"
+        },
+        {
+          "file": "out/screens/02_title.png",
+          "note": "title over the live world, the camera slowly circling at golden hour"
+        },
+        {
+          "file": "out/screens/03_main_menu.png",
+          "note": "main menu"
+        },
+        {
+          "file": "out/screens/04_chapters.png",
+          "note": "chapters: all eighteen, story missions of chapter 1, the playable one marked"
+        },
+        {
+          "file": "out/screens/05_chapters_later.png",
+          "note": "a later chapter: its missions shown as not in this preview"
+        },
+        {
+          "file": "out/screens/06_settings.png",
+          "note": "settings from the main menu"
+        },
+        {
+          "file": "out/screens/07_settings_hindi.png",
+          "note": "settings in Hindi"
+        },
+        {
+          "file": "out/screens/08_credits.png",
+          "note": "credits"
+        },
+        {
+          "file": "out/screens/09_load_empty.png",
+          "note": "load game before any save"
+        },
+        {
+          "file": "out/screens/10_intro_1.png",
+          "note": "opening, shot 1: Hastinapura from over the Ganga, the first narration line"
+        },
+        {
+          "file": "out/screens/11_intro_2.png",
+          "note": "opening, shot 2: the palace"
+        },
+        {
+          "file": "out/screens/12_play.png",
+          "note": "in play after the opening (the mission has begun)"
+        },
+        {
+          "file": "out/screens/13_pause.png",
+          "note": "pause menu over the frozen world"
+        },
+        {
+          "file": "out/screens/14_map.png",
+          "note": "pause map: built tiles, the player arrow, blips"
+        },
+        {
+          "file": "out/screens/15_map_zoomed.png",
+          "note": "pause map zoomed in, a way mark set"
+        },
+        {
+          "file": "out/screens/16_map_wide.png",
+          "note": "pause map zoomed out: the heartland, land not yet open hatched"
+        },
+        {
+          "file": "out/screens/17_journal.png",
+          "note": "journal (Smriti): the mission, objectives, what was said, missions by chapter"
+        },
+        {
+          "file": "out/screens/18_pause_settings.png",
+          "note": "settings in the pause"
+        },
+        {
+          "file": "out/screens/19_perf.png",
+          "note": "Show performance on: FPS, frame time, tier, drawing size, draws, GPU, memory, load times"
+        },
+        {
+          "file": "out/screens/20_save.png",
+          "note": "save screen: own saves and a slot for a new one"
+        },
+        {
+          "file": "out/screens/21_saved.png",
+          "note": "the save with its picture"
+        },
+        {
+          "file": "out/screens/22_quit_confirm.png",
+          "note": "quit to title asks first"
+        },
+        {
+          "file": "out/screens/23_main_menu_continue.png",
+          "note": "main menu with Continue"
+        },
+        {
+          "file": "out/screens/24_loading_continue.png",
+          "note": "loading a save, with a tip"
+        },
+        {
+          "file": "out/screens/25_continued.png",
+          "note": "play again after Continue"
+        },
+        {
+          "file": "out/screens/26_load.png",
+          "note": "load screen with saves"
+        },
+        {
+          "file": "out/screens/27_continued_again.png",
+          "note": "play after a second Continue: no mission start card"
+        }
+      ],
+      "load": {
+        "title_ms": 31473,
+        "all_ms": 53919,
+        "marks": {
+          "script": 715,
+          "manifest": 1125,
+          "start_tiles": 4961,
+          "land": 6015,
+          "hero": 6035,
+          "mission": 6754,
+          "compiled": 30664,
+          "booted": 30670,
+          "title": 31473,
+          "scene_people": 31652,
+          "people": 43766,
+          "life": 45088,
+          "near_tiles": 45088,
+          "grass": 45175,
+          "tiles": 50100,
+          "all": 53919
+        },
+        "play_ms": 142590,
+        "long_tasks": {
+          "n": 189,
+          "ms": 44651,
+          "max": 4749,
+          "over200": 34
+        }
+      },
+      "seconds": 335
+    },
+    "phone": {
+      "checks": [
+        {
+          "name": "page loaded without errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "title screen first (?title=1)",
+          "ok": true
+        },
+        {
+          "name": "phone: the title came up before the rest was loaded (title 18714 ms, everything 43703 ms)",
+          "ok": true,
+          "detail": {
+            "title_ms": 18714,
+            "all_ms": 43703,
+            "marks": {
+              "script": 588,
+              "manifest": 987,
+              "start_tiles": 5325,
+              "land": 6006,
+              "hero": 6040,
+              "mission": 6981,
+              "compiled": 17378,
+              "booted": 17386,
+              "title": 18714,
+              "scene_people": 18961,
+              "people": 27251,
+              "life": 31526,
+              "near_tiles": 31527,
+              "grass": 32204,
+              "tiles": 37055,
+              "all": 43703
+            },
+            "play_ms": 118360,
+            "long_tasks": {
+              "n": 198,
+              "ms": 43224,
+              "max": 3693,
+              "over200": 29
+            }
+          }
+        },
+        {
+          "name": "phone: the phone tier is picked by itself",
+          "ok": true,
+          "detail": {
+            "tier": "phone",
+            "auto": true,
+            "why": "phone: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+          }
+        },
+        {
+          "name": "phone: drawing size about 1100 px across, 30 FPS cap",
+          "ok": true,
+          "detail": {
+            "buffer": [
+              1120,
+              467
+            ],
+            "pixelRatio": 1.29801,
+            "cap": 30
+          }
+        },
+        {
+          "name": "phone: no image chain (no post-processing passes)",
+          "ok": true
+        },
+        {
+          "name": "title camera moves",
+          "ok": true,
+          "detail": {
+            "cam0": [
+              1286.7999037521263,
+              43.227190843183294,
+              -420.5600769982994
+            ],
+            "cam1": [
+              1278.5761642512005,
+              42.509435865049696,
+              -427.1390685990402
+            ]
+          }
+        },
+        {
+          "name": "title -> main menu",
+          "ok": true
+        },
+        {
+          "name": "no Continue before any save",
+          "ok": true
+        },
+        {
+          "name": "chapters open",
+          "ok": true
+        },
+        {
+          "name": "chapter 1 lists the playable mission",
+          "ok": true
+        },
+        {
+          "name": "later chapters have no Play",
+          "ok": true
+        },
+        {
+          "name": "back to the main menu",
+          "ok": true
+        },
+        {
+          "name": "settings open",
+          "ok": true
+        },
+        {
+          "name": "English is the default language",
+          "ok": true
+        },
+        {
+          "name": "language Hindi applies to menus and HUD",
+          "ok": true,
+          "detail": {
+            "ui": "hi",
+            "hud": "hi",
+            "title": "सेटिंग्स",
+            "html": "hi"
+          }
+        },
+        {
+          "name": "Hindi uses the bundled Devanagari font (site/fonts)",
+          "ok": true,
+          "detail": {
+            "faces": [
+              "loaded"
+            ],
+            "files": [
+              "/fonts/noto-sans-devanagari.woff2",
+              "/fonts/tiro-devanagari-hindi.woff2"
+            ]
+          }
+        },
+        {
+          "name": "back to English",
+          "ok": true
+        },
+        {
+          "name": "subtitle size applies",
+          "ok": true,
+          "detail": "26px"
+        },
+        {
+          "name": "sound settings: master, music on/off, music, effects and ambience",
+          "ok": true,
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "name": "sound settings apply and are kept (ambience 40 %, music off)",
+          "ok": true,
+          "detail": {
+            "set": {
+              "ambience_volume": 40,
+              "music": false
+            },
+            "kept": {
+              "ambience_volume": 40,
+              "music": false
+            },
+            "audio": {
+              "master": 80,
+              "music": 70,
+              "sfx": 80,
+              "ambience": 40,
+              "musicOn": false
+            }
+          }
+        },
+        {
+          "name": "sound settings back (ambience 80 %, music on)",
+          "ok": true
+        },
+        {
+          "name": "credits open",
+          "ok": true
+        },
+        {
+          "name": "load screen with no saves says so",
+          "ok": true
+        },
+        {
+          "name": "holding fills the skip ring",
+          "ok": true,
+          "detail": {
+            "ring": 99.1097,
+            "line": 1
+          }
+        },
+        {
+          "name": "holding skips the opening",
+          "ok": true,
+          "detail": {
+            "line": 1
+          }
+        },
+        {
+          "name": "new game starts ch01_school_of_arms",
+          "ok": true,
+          "detail": {
+            "mission": "stage",
+            "stage": "intro",
+            "def": "ch01_school_of_arms"
+          }
+        },
+        {
+          "name": "autosave at the start of the mission",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "phone cutscene: tap hint, no RUN button over the subtitle",
+          "ok": true,
+          "detail": {
+            "cine": true,
+            "hint": "Tap: next",
+            "run": "hidden"
+          }
+        },
+        {
+          "name": "mission moved on to the set_target checkpoint",
+          "ok": true,
+          "detail": "set_target"
+        },
+        {
+          "name": "autosave at the checkpoint",
+          "ok": true
+        },
+        {
+          "name": "phone budget: at most 200 draw calls a frame (two frames on average; each under 230)",
+          "ok": true,
+          "detail": [
+            {
+              "calls": 82,
+              "triangles": 299828,
+              "view": "follow"
+            },
+            {
+              "calls": 82,
+              "triangles": 299828,
+              "view": "follow"
+            }
+          ]
+        },
+        {
+          "name": "phone: the pause button answers a tap while the other thumb walks",
+          "ok": true
+        },
+        {
+          "name": "world frozen while paused",
+          "ok": true,
+          "detail": {
+            "p0": [
+              8.726305710783414,
+              9.313512871050492
+            ],
+            "p1": [
+              8.726305710783414,
+              9.313512871050492
+            ]
+          }
+        },
+        {
+          "name": "sound: the world is muffled under the pause menu",
+          "ok": true,
+          "detail": {
+            "context": "running",
+            "muffled": true
+          }
+        },
+        {
+          "name": "pause map opens",
+          "ok": true
+        },
+        {
+          "name": "map zooms",
+          "ok": true,
+          "detail": {
+            "x": 8.726305710783414,
+            "y": 9.313512871050492,
+            "s": 1075.2
+          }
+        },
+        {
+          "name": "map sets a way mark",
+          "ok": true
+        },
+        {
+          "name": "journal opens",
+          "ok": true
+        },
+        {
+          "name": "settings in the pause",
+          "ok": true
+        },
+        {
+          "name": "quality High applies",
+          "ok": true,
+          "detail": {
+            "tier": "phone",
+            "step": 0,
+            "mode": "high"
+          }
+        },
+        {
+          "name": "quality Balanced applies",
+          "ok": true,
+          "detail": {
+            "tier": "phone",
+            "step": 2,
+            "mode": "balanced"
+          }
+        },
+        {
+          "name": "quality Battery (30 fps) applies",
+          "ok": true,
+          "detail": {
+            "tier": "phone",
+            "battery": true,
+            "cap": 30
+          }
+        },
+        {
+          "name": "quality Auto goes back to the phone tier",
+          "ok": true,
+          "detail": {
+            "tier": "phone",
+            "auto": true,
+            "battery": false
+          }
+        },
+        {
+          "name": "Show performance: the readout shows FPS, tier, draws, GPU and load times",
+          "ok": true,
+          "detail": {
+            "shown": true,
+            "text": "RATHAYUGA performance\nFPS 0.1  frame 7047.3 ms (worst 26516)\nJS 11.2 ms/frame (worst 120)  cap 30\ntier phone · phone-low (auto)\ndraw 1120x467 (scale 1.00, DPR 2.63)\ndraws 82  triangles 300k\nshaders 79  textures 316  view 340 m\nnew shaders paced · waiting 0 · first draws 36 · held 0\nGPU Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (\nmemory 16 GB · 4 cores · 863x360 css px\nload: title 18.7 s · play 118.4 s · all 43.7 s\nlong tasks 163 (worst 3649 ms)"
+          }
+        },
+        {
+          "name": "phone: the readout names the phone tier",
+          "ok": true,
+          "detail": "tier phone · phone-low (auto)"
+        },
+        {
+          "name": "Show performance off hides the readout",
+          "ok": true,
+          "detail": {
+            "shown": false
+          }
+        },
+        {
+          "name": "save screen",
+          "ok": true
+        },
+        {
+          "name": "manual save written",
+          "ok": true,
+          "detail": {
+            "slot": "auto_2",
+            "ok": true,
+            "position": {
+              "region": "hastinapura",
+              "x_km": 8.72628,
+              "y_km": 9.3135,
+              "z_m": 4.11,
+              "heading_deg": 54.1
+            },
+            "mission": "ch01_school_of_arms",
+            "checkpoint": "set_target",
+            "time": "morning"
+          }
+        },
+        {
+          "name": "back to the pause menu",
+          "ok": true
+        },
+        {
+          "name": "quit to title",
+          "ok": true
+        },
+        {
+          "name": "Continue offered after a save",
+          "ok": true
+        },
+        {
+          "name": "continue puts the position back",
+          "ok": true,
+          "detail": {
+            "saved": [
+              8.72628,
+              9.3135
+            ],
+            "now": [
+              8.72628,
+              9.3135
+            ],
+            "metres": 0
+          }
+        },
+        {
+          "name": "continue puts the mission back at its checkpoint",
+          "ok": true,
+          "detail": {
+            "saved": "ch01_school_of_arms",
+            "checkpoint": "set_target",
+            "now": "stage",
+            "stage": "set_target",
+            "load": {
+              "slot": "manual_01",
+              "mission": {
+                "id": "ch01_school_of_arms",
+                "stage": "set_target"
+              },
+              "heat": 0,
+              "opened": null
+            }
+          }
+        },
+        {
+          "name": "continue puts the time of day back",
+          "ok": true,
+          "detail": {
+            "saved": "morning",
+            "now": "morning"
+          }
+        },
+        {
+          "name": "continue shows no mission start card (the mission was already started)",
+          "ok": true
+        },
+        {
+          "name": "load lists the saves (autosave and manual)",
+          "ok": true,
+          "detail": 3
+        },
+        {
+          "name": "sound: not muffled after resuming",
+          "ok": true
+        },
+        {
+          "name": "credits again from the menu",
+          "ok": true
+        },
+        {
+          "name": "second continue puts the mission back at its checkpoint",
+          "ok": true,
+          "detail": {
+            "stage": "set_target",
+            "checkpoint": "set_target"
+          }
+        },
+        {
+          "name": "second continue shows no mission start card",
+          "ok": true
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": []
+        },
+        {
+          "name": "no request outside the page (fonts included)",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "errors": [],
+      "console": [
+        "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "screenshots": [
+        {
+          "file": "out/screens/phone/01_loading.png",
+          "note": "loading screen at start: wheel, bar and a rotating tip"
+        },
+        {
+          "file": "out/screens/phone/02_title.png",
+          "note": "title over the live world, the camera slowly circling at golden hour"
+        },
+        {
+          "file": "out/screens/phone/03_main_menu.png",
+          "note": "main menu"
+        },
+        {
+          "file": "out/screens/phone/04_chapters.png",
+          "note": "chapters: all eighteen, story missions of chapter 1, the playable one marked"
+        },
+        {
+          "file": "out/screens/phone/05_chapters_later.png",
+          "note": "a later chapter: its missions shown as not in this preview"
+        },
+        {
+          "file": "out/screens/phone/06_settings.png",
+          "note": "settings from the main menu"
+        },
+        {
+          "file": "out/screens/phone/07_settings_hindi.png",
+          "note": "settings in Hindi"
+        },
+        {
+          "file": "out/screens/phone/08_credits.png",
+          "note": "credits"
+        },
+        {
+          "file": "out/screens/phone/09_load_empty.png",
+          "note": "load game before any save"
+        },
+        {
+          "file": "out/screens/phone/10_intro_1.png",
+          "note": "opening, shot 1: Hastinapura from over the Ganga, the first narration line"
+        },
+        {
+          "file": "out/screens/phone/11_intro_2.png",
+          "note": "opening, shot 2: the palace"
+        },
+        {
+          "file": "out/screens/phone/12_play.png",
+          "note": "in play after the opening (the mission has begun)"
+        },
+        {
+          "file": "out/screens/phone/13_pause.png",
+          "note": "pause menu over the frozen world"
+        },
+        {
+          "file": "out/screens/phone/14_map.png",
+          "note": "pause map: built tiles, the player arrow, blips"
+        },
+        {
+          "file": "out/screens/phone/15_map_zoomed.png",
+          "note": "pause map zoomed in, a way mark set"
+        },
+        {
+          "file": "out/screens/phone/16_map_wide.png",
+          "note": "pause map zoomed out: the heartland, land not yet open hatched"
+        },
+        {
+          "file": "out/screens/phone/17_journal.png",
+          "note": "journal (Smriti): the mission, objectives, what was said, missions by chapter"
+        },
+        {
+          "file": "out/screens/phone/18_pause_settings.png",
+          "note": "settings in the pause"
+        },
+        {
+          "file": "out/screens/phone/19_perf.png",
+          "note": "Show performance on: FPS, frame time, tier, drawing size, draws, GPU, memory, load times"
+        },
+        {
+          "file": "out/screens/phone/20_save.png",
+          "note": "save screen: own saves and a slot for a new one"
+        },
+        {
+          "file": "out/screens/phone/21_saved.png",
+          "note": "the save with its picture"
+        },
+        {
+          "file": "out/screens/phone/22_quit_confirm.png",
+          "note": "quit to title asks first"
+        },
+        {
+          "file": "out/screens/phone/23_main_menu_continue.png",
+          "note": "main menu with Continue"
+        },
+        {
+          "file": "out/screens/phone/24_loading_continue.png",
+          "note": "loading a save, with a tip"
+        },
+        {
+          "file": "out/screens/phone/25_continued.png",
+          "note": "play again after Continue"
+        },
+        {
+          "file": "out/screens/phone/26_load.png",
+          "note": "load screen with saves"
+        },
+        {
+          "file": "out/screens/phone/27_continued_again.png",
+          "note": "play after a second Continue: no mission start card"
+        }
+      ],
+      "load": {
+        "title_ms": 18714,
+        "all_ms": 43703,
+        "marks": {
+          "script": 588,
+          "manifest": 987,
+          "start_tiles": 5325,
+          "land": 6006,
+          "hero": 6040,
+          "mission": 6981,
+          "compiled": 17378,
+          "booted": 17386,
+          "title": 18714,
+          "scene_people": 18961,
+          "people": 27251,
+          "life": 31526,
+          "near_tiles": 31527,
+          "grass": 32204,
+          "tiles": 37055,
+          "all": 43703
+        },
+        "play_ms": 118360,
+        "long_tasks": {
+          "n": 198,
+          "ms": 43224,
+          "max": 3693,
+          "over200": 29
+        }
+      },
+      "phoneBudget": [
+        {
+          "calls": 82,
+          "triangles": 299828,
+          "view": "follow"
+        },
+        {
+          "calls": 82,
+          "triangles": 299828,
+          "view": "follow"
+        }
+      ],
+      "seconds": 350
+    }
+  },
+  "passed": false,
+  "seconds": 350
+}
