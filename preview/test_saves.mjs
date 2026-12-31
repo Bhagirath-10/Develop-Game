@@ -9,6 +9,7 @@
 //   M9, D14  the mace on his back and the horse he rode come back with the save;
 //   M6  all saves to a file and back; a foreign, broken, changed, too big or newer file and a full storage change no
 //       save; a header with page code in it is cleaned; the Android app's file bridge (SaveFiles.java) is called;
+//   27  a saved height that lies deep under the ground of today (a new hill: docs/design/27-better-map.md) is dropped;
 //   O7  a load that hangs: Back to title on the loading screen.
 //   cd preview && npm run build && node test_saves.mjs        (CI=1: slow-runner waits)
 // Writes preview/out/saves/report.json and pictures; exits 1 on a failed check or a page error.
@@ -144,6 +145,21 @@ async function run(name, ctxOpts) {
   // D14 on Retry: the horse left far behind comes to stand beside him
   const hb = await E(() => { const h = window.__preview.hero._h; h.mount.dismount(true); h.mount.horse.pos.x += 200; const ok = window.__preview.ui.saves2.horseBack(); return { ok, d: h.mount.horse.pos.distanceTo(h.state.pos) }; });
   check(`${name}: D14 after a Retry his horse, left far behind, stands beside him`, hb.ok && hb.d < 4, hb);
+
+  // plan 27: a save made before a hill was put there: its height lies deep under the ground of today.  He is put on the ground, in the town, by its
+  // houses and out on the land; a height that is only a little lower (a step, a floor) still holds
+  {
+    const low = await E(() => {
+      const P = window.__preview, st = P.state(), out = { n: 0, deep: [], near: null }, X = st.x_km, Y = st.y_km;
+      const at = []; for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) at.push([X + i * 0.043, Y + j * 0.039]);
+      for (const [x, y] of [[8.35, 3.05], [8.2, 3.1], [2.1, 2.2], [18.7, 7.9], ...at]) {
+        const g = P.heightAtKm(x, y); if (g === null) continue;
+        for (const d of [2.2, 3, 9]) { P.placeKm(x, y, g - d, 0); const q = P.state(); out.n++; if (q.y < g - 0.6) out.deep.push([+x.toFixed(3), +y.toFixed(3), d, +(q.y - g).toFixed(2)]); }
+      }
+      const g = P.heightAtKm(X, Y); P.placeKm(X, Y, g + 0.05, 0); out.near = +(P.state().y - g).toFixed(2); return out;
+    });
+    check(`${name}: a saved height deep under the ground of today is dropped: he stands on the ground`, low.n > 300 && !low.deep.length && Math.abs(low.near) < 0.6, low);
+  }
 
   // M6: all saves to a file, the browser's storage cleared, the file read back: the same game
   {
