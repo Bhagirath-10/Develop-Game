@@ -185,7 +185,7 @@ export class Curio {
     this.t += dt;
     // the floating origin moved: everything is placed again
     const o = this.world.origin; if (o.x !== this.origin.x || o.y !== this.origin.y) { this.origin = { ...o }; this.yCache.clear(); for (const m of this.ladders.values()) { this.group.remove(m); m.geometry.dispose(); } this.ladders.clear(); this.dropAnimals(); this.acc = 1; }
-    this.glintMat.opacity = this.glintNow();
+    this.glintMat.opacity = this.glintNow(); this.glint.visible = this.glintMat.opacity > 0.002;
     this.tickPan(dt); this.tickLore(dt);
     for (const a of this.animals.values()) a.frame(dt);
     this.acc += dt; if (this.acc < 0.25) return;

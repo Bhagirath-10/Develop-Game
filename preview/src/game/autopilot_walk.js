@@ -72,6 +72,9 @@ export class Feet {
     const x = (b.z - a.z) / L * 1.1, z = -(b.x - a.x) / L * 1.1, f = Math.min(4, L / 2) / L, at = (p, s) => this.g.onGround(V(p.x + x * s, 0, p.z + z * s)), from = V(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f);
     return this.ways.clear(at(from, 1), at(b, 1), 0.2, true) && this.ways.clear(at(from, -1), at(b, -1), 0.2, true);
   }
+  // may the first corner be left out, the second one in a straight line?  (not through the walls of a story's own place: "sees" knows only the town's;
+  // he left out every corner round the dice hall and pushed at its back wall from inside for four hours)
+  past(h, q) { const p = this.g.onGround(V(q.x, 0, q.z)); return this.sees(h, p, 0.7) && !(d2(h, p) < 40 && this.ways.trunk(h, p)); }
   // the next corner toward p
   corner(p, dt, stop = 0) {
     const g = this.g, h = g.heroF0(); if (this.was && d2(this.was, h) > 20) { this.way = this.leads = this.out = this.stuck = this.ring = null; this.known.clear(); } this.was = { x: h.x, z: h.z };          // (a road was cut: the corners of the old way are behind him, he ran back to them)
@@ -93,8 +96,8 @@ export class Feet {
       if (d2(h, p) < 200 && this.sees(h, p, 0.5) && !(d2(h, p) < 40 && this.ways.trunk(h, p))) w = this.way = { to: V().copy(p), look: this.t + 0.4, pts: null };
       else if (!w || !w.pts || moved > Math.max(3, d2(h, p) * 0.1) || w.again) { const r = this.route(h, p); w = this.way = { to: V().copy(p), look: this.t + (r.pts ? 0.4 : 5), pts: r.pts ? r.pts.slice() : null, why: r.pts ? null : r.why }; if (!r.pts) this.refuse(p, r.why, 'walking');
         // (after somebody who runs the way is made anew every moment, and its first corner is often a step behind him: he ran to and fro at the corner of a house)
-        else for (let i = 0; i < 2 && w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7); i++) w.pts.shift(); }
-      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.sees(h, g.onGround(V(w.pts[1].x, 0, w.pts[1].z)), 0.7)) w.pts.shift(); }
+        else for (let i = 0; i < 2 && w.pts.length > 1 && this.past(h, w.pts[1]); i++) w.pts.shift(); }
+      else { w.look = this.t + 0.4; if (w.pts.length > 1 && this.past(h, w.pts[1])) w.pts.shift(); }
     }
     if (w.pts) { const near = this.seat ? 3 : 0.7; while (w.pts.length > 1 && d2(w.pts[0], h) < near) w.pts.shift(); return w.pts.length > 1 || d2(w.pts[0], h) > near ? w.pts[0] : p; }      // (the last corner is up to a few metres beside the place itself)
     return p;
