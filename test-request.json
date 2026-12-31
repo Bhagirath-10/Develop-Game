@@ -1,0 +1,78 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "wall",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:0:door.soldier=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390"
+   }
+  },
+  {
+   "name": "wnone",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:1:door.soldier=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844"
+   }
+  },
+  {
+   "name": "lall",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:0:door.dharma=true,ch17.night_choice=mercy,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390"
+   }
+  },
+  {
+   "name": "lnone",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:1:door.dharma=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844"
+   }
+  },
+  {
+   "name": "lkill",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:2:door.dharma=true,ch17.night_choice=blood",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_the_last_lesson,ch18_end_the_water_comes"
+   }
+  },
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dharma,soldier"
+   }
+  },
+  {
+   "name": "branches",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop,branches",
+    "MISSIONS": "ch18_end_the_last_lesson,ch18_end_the_water_comes"
+   }
+  }
+ ]
+}
