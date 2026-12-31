@@ -3,7 +3,7 @@
 //   measured: [draws, thousands of triangles], and where.  A street has walks: the heaviest of every whole walk there is of it (the people walk differently each time); its limit is the highest of
 //   them and 5 %, and never over CAP triangles (or the line's own cap).  To repair one is to take its line out.  Checked without a browser: node test_known_points.mjs
 export const KNOWN = [
-  { test: 'folk_draws', name: 'ch06_a_bride_comes_to_hastinapura/arrival', step: '0', measured: [123, 583], they_add: [4, 51], from: '25 Dec 2026, the first shot of the arrival, 3 to 8 s' },
+  { test: 'folk_draws', name: 'ch06_a_bride_comes_to_hastinapura/arrival', step: '0', measured: [151, 583], they_add: [4, 51], from: '30 Dec 2026, the first shot of the arrival, 3 to 8 s; the released version measured 149 there too' },
   { test: 'scene_bodies', name: 'ch10_the_jackal_in_the_fire_house/the_boons', step: '0', measured: [108, 502], from: '25 Dec 2026, the houses come back while the camera glides, about half a second' },
   { test: 'scene_bodies', name: 'ch18_the_white_horse/release', step: '0', measured: [106, 477], from: '25 Dec 2026, late in the first shot, one picture' },
   { test: 'street_run', name: 'palace gate', step: '0', walks: [[123, 400]], from: '26 Dec 2026' },

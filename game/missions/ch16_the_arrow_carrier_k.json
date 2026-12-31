@@ -202,8 +202,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.runs",
-            "en": "Run the bundles to Bhanu's reserve chariot as it swings past.",
-            "hi": "जब भानु का सुरक्षित रथ पास से निकले, गट्ठर उस तक पहुँचाओ।"
+            "en": "Bring the arrows to Bhanu's chariot.",
+            "hi": "बाण भानु के रथ तक ले जाओ।"
           },
           "target": "item_arrow_bundles_6",
           "count": 4,
@@ -223,8 +223,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.cover",
-            "en": "Drive off the Pandava skirmishers who shoot at the carriers (6).",
-            "hi": "वाहकों पर बाण चलाते पांडव झड़पियों को भगाओ (6)।"
+            "en": "Drive off the archers (6).",
+            "hi": "धनुर्धरों को भगाओ (6)।"
           },
           "target": "npc_s_archer",
           "count": 6,
@@ -334,8 +334,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.last_run",
-            "en": "Karna is pressing Nakula. Get the last bundle to Karna's own chariot.",
-            "hi": "कर्ण नकुल पर दबाव डाल रहे हैं। अंतिम गट्ठर कर्ण के अपने रथ तक पहुँचाओ।"
+            "en": "Bring the last arrows to Karna's chariot.",
+            "hi": "आख़िरी बाण कर्ण के रथ तक ले जाओ।"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
@@ -407,8 +407,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.take_word",
-            "en": "At sunset Karna gives you a message for the king.",
-            "hi": "सूर्यास्त पर कर्ण तुम्हें राजा के लिए एक संदेश देते हैं।"
+            "en": "Talk to Karna. He has a message.",
+            "hi": "कर्ण से बात करो। उनका एक संदेश है।"
           },
           "target": "npc_karna",
           "location": "loc_karna_tent",
@@ -422,8 +422,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.say",
-            "en": "Say it to Duryodhana word for word: 'Give me Shalya to drive me, and the carts of arrows behind me, and tomorrow I kill Arjuna or die.'",
-            "hi": "दुर्योधन से शब्दशः कहो: 'मुझे सारथी के रूप में शल्य दीजिए, और मेरे पीछे बाणों की गाड़ियाँ, और कल मैं अर्जुन को मारूँगा या मरूँगा।'"
+            "en": "Tell Duryodhana Karna's words, exactly.",
+            "hi": "दुर्योधन को कर्ण के शब्द वैसे ही सुनाओ।"
           },
           "minigame": "recite_message",
           "params": {
@@ -495,8 +495,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.guard",
-            "en": "Guard the door of the king's tent while he talks with Shalya.",
-            "hi": "जब राजा शल्य से बात करें, उनके तंबू के द्वार पर पहरा दो।"
+            "en": "Guard the door of the king's tent.",
+            "hi": "राजा के तंबू का द्वार बचाओ।"
           },
           "location": "loc_kaurava_council_tent",
           "radius_m": 8,

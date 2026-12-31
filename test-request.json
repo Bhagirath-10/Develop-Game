@@ -1,0 +1,23 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "look_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "PLAY_TIME_S": "2100"
+   }
+  },
+  {
+   "name": "fail_karna",
+   "file": "test_arms_look.mjs",
+   "env": {
+    "ONLY": "ch02_karnas_challenge",
+    "ANSWER": "0",
+    "FAIL": "1",
+    "PLAY_TIME_S": "2700"
+   }
+  }
+ ]
+}

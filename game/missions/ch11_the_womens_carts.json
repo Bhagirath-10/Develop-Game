@@ -196,8 +196,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch11_the_womens_carts.o.free_wheel",
-            "en": "A cart is stuck in the mud. Lever the wheel out.",
-            "hi": "एक गाड़ी कीचड़ में फँसी। पहिया निकालो।"
+            "en": "Lift the cart's wheel out of the mud.",
+            "hi": "गाड़ी का पहिया कीचड़ से निकालो।"
           },
           "target": "obj_covered_carts",
           "minigame": "wheel_fitting",
@@ -270,8 +270,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch11_the_womens_carts.o.find_women",
-            "en": "Find the queens' attendants.",
-            "hi": "रानियों की सेविकाओं को ढूँढो।"
+            "en": "Find the queens' maids.",
+            "hi": "रानियों की दासियों को ढूँढो।"
           },
           "target": "npc_x_queens_attendant",
           "location": "loc_kaurava_cattle_camp",
@@ -340,7 +340,7 @@
         {
           "id": "rumour_go",
           "type": "wait",
-          "hud": { "key": "m.ch11_the_womens_carts.o.rumour_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch11_the_womens_carts.o.rumour_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
