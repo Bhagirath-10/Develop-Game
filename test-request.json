@@ -1,0 +1,94 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "h1",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/first_wave_foot,ch18_end_the_barley_wall/first_wave_riders",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "h2",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/the_river_ready,ch18_end_the_barley_wall/the_river_late",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "h3",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/first_wave_foot",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_SET": "strikes_on_hard:2"
+   }
+  },
+  {
+   "name": "h4",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/the_river_ready,ch18_end_the_barley_wall/the_river_late",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_SET": "strikes_on_hard:2"
+   }
+  },
+  {
+   "name": "n1",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/the_river_ready,ch18_end_the_barley_wall/the_river_late"
+   }
+  },
+  {
+   "name": "n2",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_TRIES": "3",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRACE": "1",
+    "BALANCE_FIGHTS": "ch18_end_the_barley_wall/first_wave_foot,ch18_end_the_barley_wall/first_wave_riders"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_the_barley_wall,ch18_end_the_toll"
+   }
+  },
+  {
+   "name": "tall1",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:0:door.ferry=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3,npc.east_lane_smith.trusts_sainik=true,re.deserter.choice=hide,wan.nishada_boy.trust=high,nishka=50",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400"
+   }
+  }
+ ]
+}

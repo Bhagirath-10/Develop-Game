@@ -36,6 +36,7 @@ namespace Rathayuga.Tests.Missions
             // The school of Drona near the heartland centre (8, 8) km. 1 m = 0.001 km.
             W.Locations["loc_hastinapura_school"] = new WorldPos(8.000, 9.000);
             W.Locations["loc_school_armoury"] = new WorldPos(8.000, 9.030);
+            W.Locations["loc_school_bundle"] = new WorldPos(7.995, 9.027);
             W.Locations["loc_school_range"] = new WorldPos(8.040, 9.000);
             W.Locations["loc_school_tree_target"] = new WorldPos(8.060, 9.010);
             W.PlayerPosition = new WorldPos(7.5, 9.0); // 500 m west of the school
@@ -103,7 +104,16 @@ namespace Rathayuga.Tests.Missions
         public void Intro()
         {
             Assert.Equal("intro", Stage);
-            RunUntil(() => Stage == "carry_bows", 60, "intro cutscene to end");
+            RunUntil(() => Stage == "the_shove", 60, "intro cutscene to end");
+        }
+
+        /// <summary>the_shove: Krita's two boys have his bundle; both go down (defeat, non-lethal, fists).</summary>
+        public void Shove()
+        {
+            Assert.Equal("the_shove", Stage);
+            W.Publish(new NpcDown { EntityId = Entity("bully"), NpcId = "npc_x_kaurava_bully" });
+            W.Publish(new NpcDown { EntityId = Entity("bully_two"), NpcId = "npc_x_krita_boy" });
+            RunUntil(() => Stage == "carry_bows", 5, "the fist fight to end");
         }
 
         /// <summary>carry_bows: walk to the range holding the bows (deliver).</summary>
@@ -112,7 +122,7 @@ namespace Rathayuga.Tests.Missions
             Assert.Equal("carry_bows", Stage);
             Assert.Equal(1, W.Count(null, "item_bow_bundle"));
             W.MovePlayerTo("loc_school_range", 0, 2);
-            RunUntil(() => Stage == "set_target", 5, "bows delivered");
+            RunUntil(() => Stage == "practice", 5, "bows delivered");
         }
 
         /// <summary>set_target: reach the tree unseen (reach_unseen). halfSeen = a prince turned his head.</summary>
@@ -124,11 +134,12 @@ namespace Rathayuga.Tests.Missions
             RunUntil(() => Stage == "the_test", 5, "bird placed");
         }
 
-        /// <summary>the_test: the cutscene of the bird's head.</summary>
+        /// <summary>the_test: back to the princes, then the cutscene of the bird's head.</summary>
         public void TheTest()
         {
             Assert.Equal("the_test", Stage);
-            RunUntil(() => Stage == "practice", 120, "test cutscene to end");
+            W.MovePlayerTo("loc_school_range", 0, 2);
+            RunUntil(() => Stage == "report", 120, "test cutscene to end");
         }
 
         /// <summary>practice: shoot the straw targets (hit_targets with the archery minigame).</summary>
@@ -138,30 +149,17 @@ namespace Rathayuga.Tests.Missions
             for (int i = 0; i < hits; i++) W.Publish(new TargetHit { Target = "straw_targets" });
             // The archery round ends: the minigame uses up the five reed arrows.
             W.Publish(new MinigameResult { Minigame = "archery", Success = hits >= 3, Score = hits });
-            RunUntil(() => Stage == "report", 5, "practice done");
+            RunUntil(() => Stage != "practice", 5, "practice done");
             W.Take(null, "item_reed_arrows_5", 1);
         }
 
-        /// <summary>report: talk to the armoury master and answer the retainer (choice). A refusal makes the retainer
-        /// and a friend start a scuffle (the_shove): both are knocked down with fists.</summary>
+        /// <summary>report: answer the retainer (choice), and the mission is over.</summary>
         public void Report(string choice)
         {
             Assert.Equal("report", Stage);
-            W.Publish(new TalkedTo { NpcId = "npc_o_armoury_master", EntityId = "npc_o_armoury_master" });
             RunUntil(() => ChoiceOffers.Exists(c => c.Conversation == "c_retainer"), 60, "retainer's question");
             W.Publish(new PlayerChoseOption { Conversation = "c_retainer", ChoiceId = choice });
-            RunUntil(() => Runner.State == MissionState.Idle || Stage == "the_shove", 5, "mission end or the scuffle");
-            if (Runner.State == MissionState.Idle) return;
-            Shove();
-        }
-
-        /// <summary>the_shove: the retainer and his friend fight; both go down (defeat, non-lethal).</summary>
-        public void Shove()
-        {
-            Assert.Equal("the_shove", Stage);
-            W.Publish(new NpcDown { EntityId = Entity("gossip"), NpcId = "npc_x_kaurava_retainer" });
-            W.Publish(new NpcDown { EntityId = Entity("bully"), NpcId = "npc_x_kaurava_bully" });
-            RunUntil(() => Runner.State == MissionState.Idle, 5, "mission end");
+            RunUntil(() => Runner.State == MissionState.Idle, 10, "mission end");
         }
 
         /// <summary>Plays from the trigger up to (not into) the given stage.</summary>
@@ -170,14 +168,16 @@ namespace Rathayuga.Tests.Missions
             StartByTrigger();
             if (stage == "intro") return;
             Intro();
+            if (stage == "the_shove") return;
+            Shove();
             if (stage == "carry_bows") return;
             CarryBows();
+            if (stage == "practice") return;
+            Practice(5);
             if (stage == "set_target") return;
             SetTarget();
             if (stage == "the_test") return;
             TheTest();
-            if (stage == "practice") return;
-            Practice(5);
             if (stage == "report") return;
             throw new ArgumentException("unknown stage " + stage);
         }

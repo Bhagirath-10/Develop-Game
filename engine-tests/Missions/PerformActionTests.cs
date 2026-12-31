@@ -46,7 +46,7 @@ namespace Rathayuga.Tests.Missions
             {
                 MissionDef m = db.Get(id);
                 Assert.NotNull(m);
-                foreach (StageDef s in m.Stages) foreach (JToken t in s.OnEnter) if ((string)t["do"] == "perform") performs++;
+                foreach (StageDef s in m.Stages) foreach (JToken t in s.OnEnter.Concat(s.OnExit)) if ((string)t["do"] == "perform") performs++;
             }
             Assert.True(performs >= 4, "perform actions: " + performs);
         }
@@ -60,14 +60,16 @@ namespace Rathayuga.Tests.Missions
                 h.Hub.Npcs = acting;
                 h.StartByTrigger();
                 h.Intro();
+                h.Shove();
                 h.CarryBows();
+                h.Practice(5);
                 h.SetTarget();
                 Assert.Contains(acting.Acts, a => a.Act == "aim_bow" && a.Target == "loc_school_tree_target" && a.Loop);
                 Assert.Equal(4, acting.Acts.Count(a => a.Act == "aim_bow"));            // the four princes, each by his entity id
                 Assert.All(acting.Acts, a => Assert.True(h.W.Exists(a.EntityId), a.EntityId));
                 h.TheTest();
                 Assert.Contains(acting.Acts, a => a.Act == "embrace" && a.EntityId == h.Entity("drona") && a.Target == "arjuna" && !a.Loop && a.Seconds == 4f);
-                Assert.Equal("practice", h.Stage);
+                Assert.Equal("report", h.Stage);
             }
         }
 
@@ -78,10 +80,12 @@ namespace Rathayuga.Tests.Missions
             {
                 h.StartByTrigger();
                 h.Intro();
+                h.Shove();
                 h.CarryBows();
+                h.Practice(5);
                 h.SetTarget();
                 h.TheTest();
-                Assert.Equal("practice", h.Stage);
+                Assert.Equal("report", h.Stage);
             }
         }
 
