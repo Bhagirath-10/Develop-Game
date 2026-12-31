@@ -59,6 +59,7 @@ class Sense {
   constructor(world) {
     this.w = world; this.key = new Int32Array(NS * NS * 2).fill(2 ** 31 - 1); this.H = new Float32Array(NS * NS); this.F = new Uint8Array(NS * NS);
     this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true; this.o = V(); this.hits = []; this.tiles = new Map(); this.far = new Map(); this.rays = 0; this.lands = new Map(); this.homes = new Map(); this.gen = 1; this.tileKey = 0; this.look = {};
+    if (world.leaving) world.leaving.push((e) => { const T = this.tiles.get(e.tile.id); if (T && T.e === e && world.tiles.get(e.tile.id) !== e) this.tiles.delete(e.tile.id); if (this.last === e) this.last = null; });          // (a town let go: not remembered, near its herds or not)
   }
   ox() { return this.w.origin.x * 1000; }
   oz() { return -this.w.origin.y * 1000; }

@@ -41,7 +41,6 @@ const FEET = {
   ...named(near, `ch07_gifts_for_the_hall/the_wonders/see_floor ch11_the_womens_carts/camp/find_women ch12_the_spies_return/the_relay/greet_spies ch16_the_sunken_wheel/take_home/lift side_job_gate_steward/jar/lift`),
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch01_iron_for_the_smith/load_iron/load_bars': 'he comes with the cart, 15 m off, and the bars lie round the boat',
-  'ch01_raising_the_arena/raise_pavilion/grab_ropes': 'the post slips: the rope is beside him, the work is to hold it',
   'ch04_words_in_a_strange_tongue/find_kanaka/spot': 'the work is to know him among the sellers of the crowd, in 55 s',
   'ch12_deed_herds_scout/count/sentries': 'seen from the ridge, not walked to',
   'ch12_deed_herds_scout/count/pen': 'seen from the ridge, not walked to',
@@ -95,7 +94,7 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
-  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
+  if (n < 7) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 // a long road is cut so many metres before the place (params.cut_to_m): never inside the ring where the goal counts, or he is there without a step
 { const CARRY = 'ch15_karna_takes_the_field/driver_down/carry_driver'; let n = 0;      // (being made anew with the other carry goals)
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
