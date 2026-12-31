@@ -1,0 +1,48 @@
+{
+ "started": "2026-12-31T04:27:23.369Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch02_the_dice_hall/the_dark, hard: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch02_the_dice_hall",
+      "stage": "the_dark",
+      "diff": "hard",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       1,
+       24
+      ],
+      "median": 12.5
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch02_the_dice_hall/the_dark": {
+     "mission": "ch02_the_dice_hall",
+     "stage": "the_dark",
+     "diff": "hard",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      1,
+      24
+     ],
+     "median": 12.5
+    }
+   }
+  }
+ },
+ "passed": true
+}
