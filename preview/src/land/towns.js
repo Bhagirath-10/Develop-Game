@@ -12,6 +12,8 @@ import { hash2 } from './noise.js';
 import { seenOnly, unseen } from '../render/in_view.js';
 import { photoTexture } from '../materials.js';
 import { WATER_Y } from './spec.js';
+import { townPlan } from './town_plans.js';
+import { TOWN_PIECES } from './town_pieces.js';
 
 // ---------------------------------------------------------------- the pieces (1 m units, standing on 0, centred)
 const S2L = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -77,7 +79,7 @@ export const PIECES = {
   post: () => box(1, 1, 1, 0, 0, 0, WOOD),
   well: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.5, 0.7, 10, 1, true).translate(0, 0.35, 0), BRICK), box(1.1, 0.06, 0.06, 0, 1.2, 0, WOOD), box(0.06, 1.25, 0.06, 0.5, 0, 0, WOOD), box(0.06, 1.25, 0.06, -0.5, 0, 0, WOOD)]),
   altar: () => merge([box(1, 0.2, 1, 0, 0, 0, BRICK), box(0.6, 0.2, 0.6, 0, 0.2, 0, BRICK)]),
-  banner: () => merge([box(0.1, 1, 0.1, 0, 0, 0, WOOD), box(0.03, 0.32, 1.0, 0, 0.64, 0.52, CLOTH_R), box(0.035, 0.05, 1.02, 0, 0.6, 0.52, C(220, 180, 60))]),
+  banner: () => merge([box(0.1, 1, 0.1, 0, 0, 0, WOOD), box(0.03, 0.32, 1.0, 0, 0.64, 0.52, CLOTH_R), box(0.07, 0.05, 1.02, 0, 0.6, 0.52, C(220, 180, 60))]),
   logs: () => merge([0, 1, 2].map((i) => paint(new THREE.CylinderGeometry(0.15, 0.15, 1, 6).rotateZ(Math.PI / 2).translate(0, 0.15 + i * 0.25, (i - 1) * 0.15), WOOD))),
   stone: () => box(1, 1, 1, 0, 0, 0, STONE),
   // by the road and in the camps: a parked bullock cart (bed with its boards, two solid wheels, axle, pole and yoke), stretched to 3.4 x 1.6 x 1.9 m: the
@@ -105,12 +107,15 @@ export const PIECES = {
   merlon: () => box(1, 1, 1, 0, 0, 0, BRICK),
   gatehouse: () => merge([box(1, 1, 1, 0, 0, 0, BRICK), box(1.04, 0.08, 1.04, 0, 1, 0, MUD_D), ...[-0.3, -0.1, 0.1, 0.3].map((x) => box(0.06, 0.3, 1.02, x, 0.45, 0, C(40, 30, 22))), hip(1.15, 1.15, 0.55, 1.08, TILE, 0.2)]),
   door: () => merge([box(1, 1, 1, 0, 0, 0, WOOD), ...[0.2, 0.5, 0.8].map((y) => box(1.02, 0.05, 1.3, 0, y, 0, C(70, 52, 36)))]),
+  // the footing of earth under a house on a slope
+  footing: () => box(1, 1, 1, 0, 0, 0, EARTH), footingR: () => paint(new THREE.CylinderGeometry(0.54, 0.58, 1, 12, 1).translate(0, 0.5, 0), EARTH),
   // a camp's fire: a ring of stones, the ashes and a few sticks
   fire: () => merge([paint(new THREE.CylinderGeometry(0.5, 0.55, 0.25, 9, 1, true).translate(0, 0.12, 0), STONE), paint(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 9).translate(0, 0.04, 0), C(70, 52, 40)),
     box(0.8, 0.08, 0.08, 0, 0.1, 0, WOOD), box(0.08, 0.08, 0.8, 0, 0.14, 0, WOOD)]),
   // the stands of a contest field: three tiers of planks on posts, a cloth awning over the top one
   stand: () => merge([box(1, 0.35, 0.34, 0, 0, -0.33, MUD), box(1, 0.68, 0.33, 0, 0, 0, MUD_D), box(1, 1, 0.33, 0, 0, 0.33, MUD), box(1, 0.05, 0.4, 0, 1.55, 0.3, CLOTH_R), box(0.03, 0.6, 0.03, 0.48, 1, 0.48, WOOD), box(0.03, 0.6, 0.03, -0.48, 1, 0.48, WOOD)]),
 };
+Object.assign(PIECES, TOWN_PIECES);
 // ---------------------------------------------------------------- the houses of the villages, seen from near
 // (the plain boxes above stay for the hundreds of houses of a walled town, seen over its wall; a village's 8 to 34 houses
 // are one merged mesh, so these cost no draw): a plinth of beaten earth to sit on, a door in its frame, small barred
@@ -261,11 +266,21 @@ function villageHouse(it, m) {
 // ground: (x, y km) -> the land's height; with it nothing of an open place (a camp, a village) stands in a river: a piece
 // whose foot would lie lower than DRY_H is left out, a hut or a pen looks for a dry spot round the middle first
 const FOOT = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+// how much the ground falls under a piece (H: metres east, north of the place's middle -> height), and what is too much for a hut
+const corners = (H, o, f) => FOOT.map(([u, v]) => { const a = u * o.w * f, b = v * o.d * f, c = Math.cos(o.rot), s = Math.sin(o.rot); return H(o.x + a * c - b * s, o.y + a * s + b * c); });
+const FOOT_MS = 2.5;
+const slopeOf = (H, o) => { const h = corners(H, o, 0.5); return Math.max(...h) - Math.min(...h); }, STEEP = 1.1;
+const ON_FOOT = new Set(['thatch', 'flat', 'round', 'tall', 'leaf', 'tent', 'tentR', 'well', 'altar']);
+// a piece's roof from above (a turned box; what has none: its own room), and whether two of them lie over each other
+const roofOf = (o) => { const f = (HIPS[o.k] || [0.5])[0]; return { x: o.x, y: o.y, c: Math.cos(o.rot), s: Math.sin(o.rot), hw: o.w * f, hd: o.d * f }; };
+const roofsMeet = (a, b) => { for (const [u, v] of [[a.c, a.s], [-a.s, a.c], [b.c, b.s], [-b.s, b.c]]) { const r = (o) => o.hw * Math.abs(u * o.c + v * o.s) + o.hd * Math.abs(v * o.c - u * o.s); if (Math.abs((a.x - b.x) * u + (a.y - b.y) * v) >= r(a) + r(b)) return false; } return true; };
 export const DRY_H = WATER_Y + 0.5;
-export function layout(s, chapter = 1, spots = [], ground = null) {
+// roads: (x, y km) -> 0..1, the road there; with it nothing of an open place stands on a road, and the well or the fire of the middle, where
+// the roads meet, stands beside them (30 Dec: 114 villages had their well in the middle of the road, and 120 huts, tents and stakes stood on one)
+export function layout(s, chapter = 1, spots = [], ground = null, roads = null) {
   const R = (i) => hash2(Math.round(s.x * 997) + i * 13, Math.round(s.y * 991) - i * 7, 77);
   const items = [], solids = [], streets = [];
-  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2], s.kind === 'war_camp' ? Math.max(9, p[4] || 0) : 9, p[3]]);          // (a war camp's council tent needs more room than 9 m: clear_radius_m)
+  const near = spots.filter((p) => Math.abs(p[0] - s.x) < s.size + 0.2 && Math.abs(p[1] - s.y) < s.size + 0.2).map((p) => [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000, p[2], Math.max(9, s.kind === 'war_camp' ? p[4] || 0 : 0, p[8] || 0), p[3]]);          // (a war camp's council tent needs more room than 9 m: clear_radius_m; so does what the story has built there: Ekachakra's yard and the ferry hamlet stood in the village's own houses)
   const KEEP = new Set(['wall', 'tower', 'post', 'well', 'altar', 'banner']);
   // is the ground dry under a piece (its middle and corners)?  The heights are asked every 40 m first: most pieces of a
   // camp lie well above the water, and only those near it are looked at one by one
@@ -279,6 +294,10 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
     for (const [u, v] of FOOT) { const a = (u * w) / 2, b = (v * d) / 2; if (H(x + a * c - b * q, y + a * q + b * c) < DRY_H) return false; }
     return true;
   };
+  const onRoad = (x, y, rot, w, d) => {
+    if (!roads || s.walled) return false; const at = (a, b) => roads(s.x + a / 1000, s.y + b / 1000) > 0.4; if (at(x, y)) return true;
+    const c = Math.cos(rot) * 0.45, q = Math.sin(rot) * 0.45; return FOOT.some(([u, v]) => at(x + u * w * c - v * d * q, y + u * w * q + v * d * c));
+  };
   // the nearest dry spot to (x, y) for a thing w x d (null: none within `far` metres)
   const dryNear = (x, y, w, d, far = 160) => {
     if (dry(x, y, 0, w, d)) return [x, y];
@@ -286,7 +305,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
     return null;
   };
   const add = (k, x, y, rot, w, h, d, solid = true) => {
-    if (!dry(x, y, rot, w, d)) return;
+    if (!dry(x, y, rot, w, d) || onRoad(x, y, rot, w, d)) return;
     if (!KEEP.has(k) && near.some(([px, py, , r]) => Math.hypot(px - x, py - y) < Math.max(w, d) / 2 + r)) return;
     // (the door stands out by 0.02 of the depth: at the king's house a block of nearly a metre)
     items.push({ k, x, y, rot, w, h, d }); if (!solid) return; const [a, b] = TAKES[k] || [0.5, 0.5];
@@ -296,12 +315,15 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
   // there stands in the well), on the side away from the places
   const aside = (x, y, w = 2.4) => {
     { const p = dryNear(x, y, w, w); if (p) [x, y] = p; }
+    // (on a road: the nearest place beside it, away from the places of the missions and of what stands there)
+    if (onRoad(x, y, 0, w, w)) for (let r = 3; r <= 24; r += 1) for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (!onRoad(X, Y, 0, w + 0.8, w + 0.8) && dry(X, Y, 0, w, w) && !near.some(([px, py]) => Math.hypot(px - X, py - Y) < 3 + w / 2) && !items.some((o) => Math.hypot(o.x - X, o.y - Y) < (Math.max(o.w, o.d) + w) / 2)) return [X, Y]; }
     if (!near.some(([px, py]) => Math.hypot(px - x, py - y) < 3 + 1.4)) return [x, y];
     let best = [x + 6, y], bd = -1;
     for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, cx = x + Math.cos(a) * 6.5, cy = y + Math.sin(a) * 6.5, d = !dry(cx, cy, 0, w, w) ? -1 : Math.min(...near.map(([px, py]) => Math.hypot(px - cx, py - cy))); if (d > bd) { bd = d; best = [cx, cy]; } }
     return best;
   };
   const Rm = s.size * 500;
+  const own = s.walled && townPlan(s, { chapter, near, Rm, R, add, aside, dryNear, items, solids, streets }); if (own) return own;          // (a capital with a plan of its own)
   if (s.walled) {
     const S = s.wallS * 1000, gate = 7, cap = s.kind === 'capital' || s.kind === 'city';
     const H = cap ? 9 : 7;
@@ -375,19 +397,24 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
       const m = (v0, v1) => [v0 === 0 ? 8 : 3.5, v1 === 0 ? -8 : -3.5];
       const [ax, bx] = m(x0, x1), [ay, by] = m(y0, y1);
       const X0 = x0 + ax, X1 = x1 + bx, Y0 = y0 + ay, Y1 = y1 + by;
-      // round the block's edge, facing out
+      // round the block's edge, facing out; row: what stands there (the middle and half the room, metres)
+      const row = [];
       // (each edge with its outward side: the doors face the street)
       for (const [sx, sy, ex, ey, ox, oy] of [[X0, Y0, X1, Y0, 0, -1], [X1, Y0, X1, Y1, 1, 0], [X1, Y1, X0, Y1, 0, 1], [X0, Y1, X0, Y0, -1, 0]]) {
         const rot = Math.atan2(ox, -oy);
         const L = Math.hypot(ex - sx, ey - sy); let u = 0;
+        // the room of a house is its roof's, wall to wall and eave to eave (HIPS): the walls stand in under it.  And past the corner a side begins
+        // where the last house of the other side ends.  (30 Dec: every corner of every town had two houses in each other, up to 12 m, and
+        // the thatch of each house stood in its neighbour's wall.)
+        const spot = (w, d) => { const t = (u + w / 2) / L, cx = sx + (ex - sx) * t, cy = sy + (ey - sy) * t; return [cx - ox * (d / 2), cy - oy * (d / 2), (ox ? d : w) / 2, (ox ? w : d) / 2]; };
         while (u < L - 6) {
           const r1 = R(k++), w = 7 + r1 * 6, d = 9 + R(k++) * 5; if (u + w > L) break;
           if (R(k++) < 0.08) { u += w + 3; continue; }          // a gap: a lane into the yard
-          const t = (u + w / 2) / L, cx = sx + (ex - sx) * t, cy = sy + (ey - sy) * t;
-          const px = cx - ox * (d / 2), py2 = cy - oy * (d / 2);
+          let q = spot(w, d); while (u + w <= L && row.some((o) => Math.abs(o[0] - q[0]) < o[2] + q[2] && Math.abs(o[1] - q[1]) < o[3] + q[3])) { u += 0.5; q = spot(w, d); } if (u + w > L) break;
+          const [px, py2] = q; row.push(q);
           const r2 = R(k++), kind = cap ? (r2 < 0.3 ? 'tall' : r2 < 0.75 ? 'flat' : 'thatch') : (r2 < 0.1 ? 'tall' : r2 < 0.55 ? 'flat' : 'thatch');
-          const hgt = kind === 'tall' ? 6.5 + R(k++) * 2 : kind === 'flat' ? 3.4 + R(k++) * 1.4 : 3.2 + R(k++);
-          add(kind, px, py2, rot, w - 0.4, hgt, d);
+          const hgt = kind === 'tall' ? 6.5 + R(k++) * 2 : kind === 'flat' ? 3.4 + R(k++) * 1.4 : 3.2 + R(k++), eave = 2 * HIPS[kind][0];
+          add(kind, px, py2, rot, (w - 0.1) / eave, hgt, d / eave);
           u += w + 0.3;
         }
       }
@@ -439,13 +466,15 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
     const w = k === 'round' ? 5 + R(i) * 2 : k === 'leaf' ? 3.2 : k === 'tent' ? 3.5 : 6 + R(i) * 3;
     const d = k === 'round' ? w : k === 'leaf' ? 4.5 : k === 'tent' ? 5 : 6 + R(i + 1) * 3;
     const h = k === 'round' ? 3.2 : k === 'leaf' ? 2.6 : k === 'tent' ? 2.4 : 3.3;
-    const taken = (x, y) => items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.73);
+    const taken = (x, y) => { const rot = Math.atan2(ox - x, y - oy), me = roofOf({ k, x, y, rot, w, d }); return items.some((o) => Math.hypot(o.x - x, o.y - y) < (o.w + w) * 0.6 || roofsMeet(me, roofOf(o))) || onRoad(x, y, rot, w, d) || (!!ground && slopeOf(H, { x, y, rot, w, d }) > STEEP); };
     // (round the middle; where that is water, the first dry spot further round it or further out)
     let x = ox + Math.cos(a) * r, y = oy + Math.sin(a) * r;
     if (!dry(x, y, Math.atan2(ox - x, y - oy), w, d)) for (let t = 1; t < 60; t++) {
       const b = a + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 0.35, q = r + Math.floor(t / 18) * 9, X = ox + Math.cos(b) * q, Y = oy + Math.sin(b) * q;
       if (dry(X, Y, Math.atan2(ox - X, Y - oy), w, d) && !taken(X, Y)) { x = X; y = Y; break; }
     }
+    // (no place for its roof beside the others': a little further out, else a little further round)
+    if (taken(x, y)) { for (let t = 1; t < 40; t++) { const b = a + (t % 2 ? 1 : -1) * Math.ceil((t % 8) / 2) * 0.12, q = r + Math.floor(t / 8) * 3 + 1.5, X = ox + Math.cos(b) * q, Y = oy + Math.sin(b) * q; if (dry(X, Y, Math.atan2(ox - X, Y - oy), w, d) && !taken(X, Y)) { x = X; y = Y; break; } } }
     if (taken(x, y)) continue;
     add(k, x, y, Math.atan2(ox - x, y - oy), w, h, d);                              // the door to the middle
   }
@@ -462,7 +491,7 @@ export function layout(s, chapter = 1, spots = [], ground = null) {
       solids.push({ x: cx, y: cy, ring: pr });
     }
   }
-  if (kind === 'camp' && /timber|raft|charcoal|angara/.test(s.id)) for (let i = 0; i < 6; i++) add('logs', ox + 22 + i * 4, oy - 10 + R(i + 200) * 8, R(i) * 0.4, 4, 1, 1.4);
+  if (kind === 'camp' && /timber|raft|charcoal|angara/.test(s.id)) for (let i = 0; i < 6; i++) { const x = ox + 22 + i * 5.2, y = oy - 10 + R(i + 200) * 8, a = R(i) * 0.4; if (!items.some((o) => roofsMeet(roofOf({ k: 'logs', x, y, rot: a, w: 4, d: 1.4 }), roofOf(o)))) add('logs', x, y, a, 4, 1, 1.4); };
   if (kind === 'camp' && /quarry/.test(s.id)) for (let i = 0; i < 9; i++) add('stone', ox + 18 + (i % 3) * 3, oy - 6 + Math.floor(i / 3) * 3, R(i) * 0.6, 1.6, 1 + R(i + 3), 1.4);
   return { items, solids, streets, R: Rm + 40 + Math.hypot(ox, oy) };
 }
@@ -493,7 +522,7 @@ function armyCamp(s, Rm, R, add, items, solids, streets, aside, council) {
   const hx = half + 14;
   for (const ry of [-24, 0, 24]) {
     add('rope', hx, ry, Math.PI / 2, 30, 1.2, 1, false);
-    for (let k = -12; k <= 12; k += 2.2) add('horse', hx + 1.6, ry + k, Math.PI / 2 + (R(k + ry) - 0.5) * 0.3, 2.2, 1.6, 0.6);
+    for (let k = -11; k <= 9; k += 2.4) add('horse', hx + 1.6, ry + k, Math.PI / 2 + (R(k + ry) - 0.5) * 0.3, 2.2, 1.6, 0.6);
   }
   // the palisade, a gap on each side
   const F = half + 26;
@@ -519,7 +548,7 @@ export class LandTowns {
   }
   // the look of a place that hangs on the story: a war camp has its tents from chapter 13 on, before it is an empty field
   time(s) { return s.kind === 'war_camp' && this.chapter() >= 13 ? 1 : 0; }
-  lay(s) { const k = s.id + ':' + this.time(s); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y)); this.cache.set(k, l); } return l; }
+  lay(s) { const k = s.id + ':' + this.time(s); let l = this.cache.get(k); if (!l) { l = layout(s, this.chapter(), this.spec.spots, (x, y) => this.fn.height(x, y), (x, y) => this.fn.roadAt(x, y)); this.cache.set(k, l); } return l; }
   // every few frames: places within reach made (one a frame), those far off taken away
   update(km) {
     const O = this.world.origin;
@@ -532,7 +561,7 @@ export class LandTowns {
       const built = this.world.tileAt(s.x, s.y) || this.builtSquare(s.x, s.y);          // a built tile has the place itself (also one still to come in)
       // (a camp of another time than the story's is made again: at once when he is too far to see it change, else game/story_chapter.js does it in a short dark)
       if (have && (d > reach + 0.5 || built || (have.time !== this.time(s) && d > CHANGE_KM + s.size * 0.5))) { this.remove(have); this.places.delete(s.id); continue; }
-      if (!have && d < reach && !built && made < 1) { this.make(s, km); made++; }
+      if (!have && d < reach && !built && made < 1) { if (!this.phone || d < s.size * 0.5 + 0.3 || this.footed(s)) this.make(s, km); made++; }          // (far off: the ground under its houses first, a little in each picture)
       // the phone: a walled town's houses only round the hero (its walls, towers and gates all), made again as he goes
       else if (have && this.phone && s.walled && made < 1 && Math.hypot(have.at.x - km.x, have.at.y - km.y) > 0.09) { this.remove(have); this.make(s, km); made++; }
     }
@@ -577,6 +606,7 @@ export class LandTowns {
       // (a war camp's 4,000 tents, stakes and fires were 124,000 triangles in every picture, wherever the camera looked)
       if (this.phone) { const G = m.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); const b = G.boundingSphere, big = list.reduce((a, it) => Math.max(a, it.w, it.h, it.d), 1); seenOnly(m, big * (b.radius + b.center.length()), { step: 6, far: SMALL.has(k) ? 230 * Math.max(...list.map((it) => it.h)) : 0 }); }
     }
+    for (const it of L.items) if (it.low !== undefined && it.y0 - it.low > 0.12) { const h = it.y0 - it.low + 0.2; few.push(geo(it.k === 'round' ? 'footingR' : 'footing').clone().applyMatrix4(_m.compose(_p.set(it.x, it.low - 0.19, -it.y), _q.setFromAxisAngle(_up, it.rot), _s.set(it.w * 1.13, h, it.d * 1.17)))); }
     if (few.length) { const fg = mergeGeometries(few); for (const q of few) q.dispose(); const m = new THREE.Mesh(fg, this.mat); m.castShadow = !this.phone; m.receiveShadow = true; m.name = 'town_few'; g.add(m); }
     const p = { s, group: g, lay: L, time: this.time(s), at: km ? { x: km.x, y: km.y } : { x: s.x, y: s.y } };
     this.place(p); this.group.add(g); this.places.set(s.id, p);
@@ -593,9 +623,11 @@ export class LandTowns {
     for (const it of this.spec.roadside) {
       if (!SZ[it.kind] || Math.abs(it.x - km.x) > R || Math.abs(it.y - km.y) > R || parts.length >= (this.phone ? 60 : 260)) continue;
       if (this.world.tileAt(it.x, it.y)) continue;
-      const o = this.fn.sample(it.x, it.y, {}); if (o.h < 1.2 || o.town > 0.45 || o.street > 0.3) continue;
+      const o = this.fn.sample(it.x, it.y, {}); if (o.h < 1.2 || o.town > 0.45 || o.street > 0.3 || o.road > 0.6) continue;          // (road: where another one crosses there)
       const [w, h, d] = SZ[it.kind];
-      _p.set((it.x - O.x) * 1000, o.h - 0.05, -(it.y - O.y) * 1000); _q.setFromAxisAngle(_up, it.rot); _s.set(w, h, d);
+      // (on a slope at the height of its lower side; none where it would be half in the hill: a tree's platform stood 7 m in the air)
+      let low = o.h; for (let k = 0; k < 8; k++) low = Math.min(low, this.fn.height(it.x + Math.cos(k * Math.PI / 4) * w / 2000, it.y + Math.sin(k * Math.PI / 4) * w / 2000)); if (o.h - low > 0.7) continue;
+      _p.set((it.x - O.x) * 1000, low - 0.02, -(it.y - O.y) * 1000); _q.setFromAxisAngle(_up, it.rot); _s.set(w, h, d);
       parts.push(geo(it.kind).clone().applyMatrix4(_m.compose(_p, _q, _s)));
       this.rsSolid.push({ x: _p.x, z: _p.z, r: Math.max(w, d) * 0.45 });
     }
@@ -760,8 +792,20 @@ export class LandTowns {
     }
     return best;
   }
-  // the ground a piece of the place s stands on (inside the walls it is level)
-  foot(s, it) { return (s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12 ? s.h ?? this.fn.height(s.x, s.y) : this.fn.height(s.x + it.x / 1000, s.y + it.y / 1000)) - 0.05; }
+  // the ground under all pieces of a place, FOOT_MS of it at a time; is it done?  (A camp of the war in the hills: 100 ms in one picture as he rode up)
+  footed(s) {
+    const L = this.lay(s), I = L.items, t0 = performance.now(); let i = L.footAt || 0;
+    for (; i < I.length; i++) { if (!I[i].lift) this.foot(s, I[i]); if (performance.now() - t0 > FOOT_MS) { i++; break; } }
+    L.footAt = i; return i >= I.length;
+  }
+  // the ground a piece of the place s stands on (inside the walls it is level).  On a slope a house stands so high that its upper side is not
+  // deep in the ground, and make() lays a footing of earth under the side that hangs over it (30 Dec: in the hills one stood 3 m in the air)
+  foot(s, it) {
+    if (it.y0 !== undefined && it.at0 === s) return it.y0; let y;
+    if (s.walled && Math.abs(it.x) < s.wallS * 1000 - 12 && Math.abs(it.y) < s.wallS * 1000 - 12) y = s.h ?? this.fn.height(s.x, s.y);
+    else { const H = (x, z) => this.fn.height(s.x + x / 1000, s.y + z / 1000); y = H(it.x, it.y); if (ON_FOOT.has(it.k) && it.w) { const h = corners(H, it, it.k === 'round' ? 0.4 : 0.55); y = Math.max(y, Math.max(...h) - 0.3); it.low = Math.min(...h); } }
+    it.at0 = s; return (it.y0 = y - 0.05);
+  }
   // the roofs near p: f(roof, x, y): p in the house's own directions; w, d half its roof, lo and hi the heights of the eave's underside and the top (scene)
   roofsNear(p, dist, f) {
     const O = this.world.origin; for (const pl of this.places.values()) {
