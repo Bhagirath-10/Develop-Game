@@ -1,0 +1,2675 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_end_the_barley_wall",
+  "kind": "story",
+  "title": { "key": "m.e9w.title", "en": "The Barley Wall", "hi": "जौ की दीवार" },
+  "summary": {
+    "key": "m.e9w.summary",
+    "en": "Robbers come for a village of widows. One day to build a wall out of barley, one night to hold it, and only true friends come to help.",
+    "hi": "लुटेरे विधवाओं के गाँव पर आ रहे हैं। एक दिन में जौ की दीवार बनाइए, एक रात उसे थामिए। मदद को केवल सच्चे मित्र आएँगे।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": ["mausala_parva", "sainik", "defence", "night", "ending", "finale"],
+  "giver": { "npc": "npc_x_widow_suti", "office": "wanderer", "location": "loc_bw_yard", "blip": {"icon": "story", "letter": "W", "color": "gold"} },
+  "availability": { "requires": [{"type": "flag", "flag": "door.widows", "equals": true}], "hours": {"from": 6, "to": 18}, "repeatable": false, "max_kings_men": 0 },
+  "trigger": { "type": "enter_blip", "location": "loc_bw_yard", "radius_m": 5, "ask_to_start": true },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": ["item_spear", "item_shield_hide", "item_bow_great", "item_arrow_iron", "item_water_skin"],
+    "keep_loadout_after": true
+  },
+  "kings_men": { "allowed": false },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "died": { "key": "m.e9w.tip.died", "en": "Let the women hold the line. Step back and block.", "hi": "पंक्ति स्त्रियों को थामने दीजिए। पीछे हटकर बचाव कीजिए।" },
+    "fled": { "key": "m.e9w.tip.fled", "en": "Stay with the village.", "hi": "गाँव के साथ रहिए।" }
+  },
+  "replay": { "allowed": false, "reason": "Its choices belong to the end of the story." },
+  "start_stage": "the_smoke",
+  "stages": [
+    {
+      "id": "the_smoke",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_0" },
+        { "do": "set_flag", "flag": "widows.fed", "value": false },
+        { "do": "set_flag", "flag": "widows.bound", "value": false },
+        { "do": "set_flag", "flag": "widows.sent", "value": false },
+        { "do": "set_flag", "flag": "widows.plan_stakes", "value": false },
+        { "do": "set_flag", "flag": "widows.plan_water", "value": false },
+        { "do": "set_flag", "flag": "widows.plan_bells", "value": false },
+        { "do": "set_flag", "flag": "widows.stakes_up", "value": false },
+        { "do": "set_flag", "flag": "widows.wet", "value": false },
+        { "do": "set_flag", "flag": "widows.bells", "value": false },
+        { "do": "set_flag", "flag": "widows.women_ready", "value": false },
+        { "do": "set_flag", "flag": "widows.women_weak", "value": false },
+        { "do": "set_flag", "flag": "widows.gap_weak", "value": false },
+        { "do": "set_flag", "flag": "widows.warned", "value": false },
+        { "do": "set_flag", "flag": "widows.suti_down", "value": false },
+        { "do": "set_flag", "flag": "widows.strip_burnt", "value": false },
+        { "do": "set_flag", "flag": "widows.stack_1_lost", "value": false },
+        { "do": "set_flag", "flag": "widows.stack_2_lost", "value": false },
+        { "do": "set_flag", "flag": "widows.stack_3_lost", "value": false },
+        { "do": "set_flag", "flag": "widows.gap_friend", "value": false },
+        { "do": "set_flag", "flag": "widows.river_friend", "value": false },
+        { "do": "set_flag", "flag": "widows.lane_friend", "value": false },
+        { "do": "set_flag", "flag": "widows.suti_river", "value": false },
+        { "do": "set_flag", "flag": "widows.left_gap", "value": false },
+        { "do": "set_flag", "flag": "widows.gap_strong", "value": false },
+        { "do": "set_flag", "flag": "widows.river_watched", "value": false },
+        { "do": "set_flag", "flag": "widows.kshema", "value": false },
+        { "do": "set_flag", "flag": "widows.nila", "value": false },
+        { "do": "set_flag", "flag": "widows.ayasi", "value": false },
+        { "do": "set_flag", "flag": "widows.ajit", "value": false },
+        { "do": "set_flag", "flag": "widows.shabara", "value": false },
+        {
+          "do": "set_flag",
+          "flag": "widows.kshema",
+          "value": true,
+          "if": {
+            "type": "all",
+            "of": [
+              { "type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true },
+              { "type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}] }
+            ]
+          }
+        },
+        {
+          "do": "set_flag",
+          "flag": "widows.nila",
+          "value": true,
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 2 },
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 3 },
+                  { "type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true }
+                ]
+              },
+              { "type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}] }
+            ]
+          }
+        },
+        { "do": "set_flag", "flag": "widows.ayasi", "value": true, "if": {"type": "flag", "flag": "npc.east_lane_smith.trusts_sainik", "equals": true} },
+        { "do": "set_flag", "flag": "widows.ajit", "value": true, "if": {"type": "flag", "flag": "re.deserter.choice", "equals": "hide"} },
+        { "do": "set_flag", "flag": "widows.shabara", "value": true, "if": {"type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high"} },
+        { "do": "set_time", "hour": 15 },
+        { "do": "spawn_prop", "id": "obj_stack_0", "model": "straw_rick", "location": "loc_bw_smoke" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_yard" },
+        { "do": "spawn_npc", "id": "obj_raider", "npc": "npc_x_abhira_scout", "model": "herdsman_torch", "location": "loc_bw_smoke_near" },
+        { "do": "set_npc_task", "id": "obj_raider", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "swell" },
+        { "do": "look", "seconds": 2.5, "m": 16, "location": "loc_bw_smoke" },
+        { "do": "play_dialogue", "conversation": "c_smoke" }
+      ],
+      "objectives": [
+        {
+          "id": "smoke_fight",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.smoke_fight", "en": "Stop the men with torches (3)", "hi": "मशाल वाले आदमियों को रोकिए (3)" },
+          "target": "obj_raider",
+          "location": "loc_bw_smoke",
+          "count": 3,
+          "params": {
+            "start_at": "loc_bw_yard",
+            "start_near_m": 14,
+            "non_lethal": true,
+            "groups": [{"count": 1, "from": "loc_bw_smoke_near"}, {"count": 1, "from": "loc_bw_smoke_side"}, {"count": 1, "from": "loc_bw_smoke"}],
+            "blaze": { "at": ["loc_bw_smoke"], "high_m": 0.8, "stays": true }
+          }
+        }
+      ],
+      "next": "the_bangle"
+    },
+    {
+      "id": "the_bangle",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "spawn_npc", "id": "scout", "npc": "npc_x_abhira_scout", "model": "herdsman_young", "location": "loc_bw_scout" },
+        { "do": "perform", "id": "scout", "act": "bound", "loop": true },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_smoke_near" },
+        { "do": "set_music", "value": "tension" },
+        { "do": "play_dialogue", "conversation": "c_bangle" }
+      ],
+      "objectives": [
+        {
+          "id": "scout_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.scout_choice", "en": "Decide what happens to the boy", "hi": "तय कीजिए, इस लड़के का क्या हो" },
+          "params": { "conversation": "c_bangle", "start_at": "loc_bw_smoke_near", "start_near_m": 12, "blaze": {"at": ["loc_bw_smoke"], "high_m": 0.8, "out": true} }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "scout"}, {"do": "despawn", "id": "obj_stack_0"}],
+      "next": "the_gift"
+    },
+    {
+      "id": "the_gift",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_meet_1" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_meet_2" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_meet_3" },
+        { "do": "spawn_prop", "id": "obj_deed", "model": "seal_clay", "location": "loc_bw_meet_4" },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_gift" }
+      ],
+      "objectives": [
+        {
+          "id": "give_village",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.give_village", "en": "Give the village. Then plan the night", "hi": "गाँव सौंपिए। फिर रात की तैयारी तय कीजिए" },
+          "params": { "conversation": "c_gift", "great_choice": true, "start_at": "loc_bw_meet", "start_near_m": 14 }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_deed"}],
+      "next": [{"if": {"type": "flag", "flag": "widows.plan_stakes", "equals": true}, "goto": "the_stakes"}, {"goto": "the_bows"}]
+    },
+    {
+      "id": "the_stakes",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 8 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_gap_r" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_3" },
+        { "do": "perform", "id": "vimala", "act": "carry", "loop": true },
+        { "do": "perform", "id": "mena", "act": "hammer", "loop": true },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_stakes" }
+      ],
+      "objectives": [
+        {
+          "id": "drive_stakes",
+          "type": "wait",
+          "hud": { "key": "m.e9w.o.drive_stakes", "en": "Drive the stakes in, blow by blow", "hi": "खूँटे गाड़िए, चोट पर चोट" },
+          "location": "loc_bw_gap",
+          "radius_m": 4,
+          "time_limit_s": 14,
+          "params": { "hands": "beat", "hands_need": 3, "hands_good_counter": "widows_blows", "start_at": "loc_bw_gap_in", "start_near_m": 16 }
+        }
+      ],
+      "on_exit": [{"do": "set_flag", "flag": "widows.stakes_up", "value": true}],
+      "next": "the_bows"
+    },
+    {
+      "id": "the_bows",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 10 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_range_1" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_range_2" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_range_3" },
+        { "do": "perform", "id": "suti", "act": "hold_bow", "loop": true },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_bows" }
+      ],
+      "objectives": [
+        {
+          "id": "show_bows",
+          "type": "hit_targets",
+          "hud": { "key": "m.e9w.o.show_bows", "en": "Show the women: hit the straw (3)", "hi": "स्त्रियों को दिखाइए: पुआल पर निशाना (3)" },
+          "target": "straw_targets",
+          "count": 3,
+          "minigame": "archery",
+          "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "widows_hits", "start_at": "loc_bw_range", "start_near_m": 8 }
+        }
+      ],
+      "on_exit": [
+        { "do": "set_flag", "flag": "widows.women_ready", "value": true, "if": {"type": "objective_done", "objective": "show_bows"} },
+        { "do": "set_flag", "flag": "widows.women_weak", "value": true, "if": {"type": "not", "of": [{"type": "objective_done", "objective": "show_bows"}]} }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "widows.plan_water", "equals": true}, "goto": "the_water"}, {"goto": "the_bells"}]
+    },
+    {
+      "id": "the_water",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_water_jars" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 13 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_3" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_gap_4" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_yard" },
+        { "do": "perform", "id": "suti", "act": "carry_pot", "loop": true },
+        { "do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x3", "location": "loc_bw_jars" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_water" }
+      ],
+      "objectives": [
+        {
+          "id": "wet_stacks",
+          "type": "collect",
+          "hud": { "key": "m.e9w.o.wet_stacks", "en": "Bring water. Pour it on the stacks (3)", "hi": "पानी लाइए। ढेरियों पर डालिए (3)" },
+          "target": "obj_water_jars",
+          "count": 3,
+          "params": { "carry_to": "loc_bw_wet", "start_at": "loc_bw_yard", "start_near_m": 20 }
+        }
+      ],
+      "on_exit": [{"do": "set_flag", "flag": "widows.wet", "value": true}, {"do": "despawn", "id": "obj_water_jars"}],
+      "next": [{"if": {"type": "flag", "flag": "widows.plan_bells", "equals": true}, "goto": "the_bells"}, {"goto": "the_road"}]
+    },
+    {
+      "id": "the_bells",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 16 },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_bank_1" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_store_1" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_bells" }
+      ],
+      "objectives": [
+        {
+          "id": "tie_bells",
+          "type": "wait",
+          "hud": { "key": "m.e9w.o.tie_bells", "en": "Tie the goat bells along the river", "hi": "नदी के किनारे बकरियों की घंटियाँ बाँधिए" },
+          "location": "loc_bw_bank",
+          "radius_m": 4,
+          "time_limit_s": 12,
+          "params": { "hands": "steady", "start_at": "loc_bw_store", "start_near_m": 24 }
+        }
+      ],
+      "on_exit": [{"do": "set_flag", "flag": "widows.bells", "value": true}],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_gap_r" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_road_1",
+          "if": { "type": "flag", "flag": "widows.kshema", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "boatwoman",
+          "location": "loc_bw_road_2",
+          "if": { "type": "flag", "flag": "widows.nila", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_road_3",
+          "if": { "type": "flag", "flag": "widows.ayasi", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_road_4",
+          "if": { "type": "flag", "flag": "widows.ajit", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shabara",
+          "npc": "npc_o_w_nishada_boy",
+          "model": "spearman_village",
+          "location": "loc_bw_road_5",
+          "if": { "type": "flag", "flag": "widows.shabara", "equals": true }
+        },
+        { "do": "set_music", "value": "silence", "seconds": 12 },
+        {
+          "do": "look",
+          "seconds": 3,
+          "m": 20,
+          "location": "loc_bw_road_1",
+          "if": {
+            "type": "not",
+            "of": [
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "any",
+                    "of": [
+                      { "type": "flag", "flag": "widows.kshema", "equals": true },
+                      { "type": "flag", "flag": "widows.nila", "equals": true },
+                      { "type": "flag", "flag": "widows.ayasi", "equals": true },
+                      { "type": "flag", "flag": "widows.ajit", "equals": true },
+                      { "type": "flag", "flag": "widows.shabara", "equals": true }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        { "do": "play_dialogue", "conversation": "c_road" }
+      ],
+      "objectives": [
+        {
+          "id": "see_road",
+          "type": "go_to",
+          "hud": { "key": "m.e9w.o.see_road", "en": "Go out. See who comes to help", "hi": "बाहर जाइए। देखिए, मदद को कौन आया" },
+          "location": "loc_bw_road",
+          "radius_m": 4.5,
+          "params": { "start_at": "loc_bw_gap_in", "start_near_m": 14 }
+        }
+      ],
+      "on_exit": [],
+      "next": "the_posts"
+    },
+    {
+      "id": "the_posts",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 18.6 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_gap_r" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_road_1",
+          "if": { "type": "flag", "flag": "widows.kshema", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "boatwoman",
+          "location": "loc_bw_road_2",
+          "if": { "type": "flag", "flag": "widows.nila", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_road_3",
+          "if": { "type": "flag", "flag": "widows.ayasi", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_road_4",
+          "if": { "type": "flag", "flag": "widows.ajit", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shabara",
+          "npc": "npc_o_w_nishada_boy",
+          "model": "spearman_village",
+          "location": "loc_bw_road_5",
+          "if": { "type": "flag", "flag": "widows.shabara", "equals": true }
+        },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_come_kshema", "if": {"type": "flag", "flag": "widows.kshema", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_come_nila", "if": {"type": "flag", "flag": "widows.nila", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_come_ayasi", "if": {"type": "flag", "flag": "widows.ayasi", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_come_ajit", "if": {"type": "flag", "flag": "widows.ajit", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_come_shabara", "if": {"type": "flag", "flag": "widows.shabara", "equals": true} },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_come_nobody",
+          "if": {
+            "type": "not",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  { "type": "flag", "flag": "widows.kshema", "equals": true },
+                  { "type": "flag", "flag": "widows.nila", "equals": true },
+                  { "type": "flag", "flag": "widows.ayasi", "equals": true },
+                  { "type": "flag", "flag": "widows.ajit", "equals": true },
+                  { "type": "flag", "flag": "widows.shabara", "equals": true }
+                ]
+              }
+            ]
+          }
+        },
+        { "do": "play_dialogue", "conversation": "c_missing_nila", "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.nila", "equals": true}]} },
+        { "do": "play_dialogue", "conversation": "c_missing_kshema", "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.kshema", "equals": true}]} },
+        { "do": "spawn_prop", "id": "obj_spears", "model": "weapon_stack_x4", "location": "loc_bw_spears" }
+      ],
+      "objectives": [
+        {
+          "id": "hand_spears",
+          "type": "collect",
+          "hud": { "key": "m.e9w.o.hand_spears", "en": "Carry the old spears to the gap (3)", "hi": "पुराने भाले फाटक पर पहुँचाइए (3)" },
+          "target": "obj_spears",
+          "count": 3,
+          "params": { "carry_to": "loc_bw_gap", "start_at": "loc_bw_road", "start_near_m": 20 }
+        },
+        {
+          "id": "post_gap",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.post_gap", "en": "Choose who stands with you in the gap", "hi": "चुनिए, फाटक पर आपके साथ कौन रहेगा" },
+          "params": { "conversation": "c_gap", "after": "hand_spears" }
+        },
+        {
+          "id": "post_river",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.post_river", "en": "Choose who watches the river store", "hi": "चुनिए, नदी वाले भंडार पर कौन रहेगा" },
+          "params": { "conversation": "c_river", "after": "post_gap" }
+        },
+        {
+          "id": "post_lane",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.post_lane", "en": "Choose who holds the north lane", "hi": "चुनिए, उत्तर की गली कौन रोकेगा" },
+          "params": { "conversation": "c_lane", "after": "post_river" }
+        }
+      ],
+      "complete_when": "all",
+      "on_exit": [
+        { "do": "despawn", "id": "obj_spears" },
+        { "do": "set_flag", "flag": "widows.gap_weak", "value": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.gap_strong", "equals": true}]} },
+        {
+          "do": "set_flag",
+          "flag": "widows.warned",
+          "value": true,
+          "if": {
+            "type": "any",
+            "of": [
+              { "type": "flag", "flag": "widows.fed", "equals": true },
+              { "type": "flag", "flag": "widows.bells", "equals": true },
+              { "type": "flag", "flag": "widows.river_watched", "equals": true }
+            ]
+          }
+        }
+      ],
+      "next": "the_watch"
+    },
+    {
+      "id": "the_watch",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 21 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_gap_5",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_river", "equals": true}] }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "kshema" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "ayasi" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_gap_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "scout",
+          "npc": "npc_x_abhira_scout",
+          "model": "herdsman_young",
+          "location": "loc_bw_turn",
+          "if": { "type": "flag", "flag": "widows.fed", "equals": true }
+        },
+        { "do": "set_music", "value": "silence", "seconds": 20 },
+        { "do": "play_dialogue", "conversation": "c_watch", "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.fed", "equals": true}]} },
+        { "do": "play_dialogue", "conversation": "c_fed", "if": {"type": "flag", "flag": "widows.fed", "equals": true} }
+      ],
+      "objectives": [
+        {
+          "id": "night_watch",
+          "type": "wait",
+          "hud": { "key": "m.e9w.o.night_watch", "en": "Stand still and listen to the dark", "hi": "बिना हिले अँधेरे को सुनिए" },
+          "location": "loc_bw_gap_in",
+          "radius_m": 4,
+          "time_limit_s": 12,
+          "params": { "hands": "hush", "start_at": "loc_bw_gap_in", "start_near_m": 10 }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "scout"}],
+      "next": [{"if": {"type": "flag", "flag": "widows.stakes_up", "equals": true}, "goto": "first_wave_foot"}, {"goto": "first_wave_riders"}]
+    },
+    {
+      "id": "first_wave_foot",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_rider" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 21.3 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_gap_5",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_river", "equals": true}] }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "kshema" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "ayasi" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_gap_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        { "do": "spawn_npc", "id": "obj_raider", "npc": "npc_x_horse_raider", "model": "robber_night_torch", "location": "loc_bw_west" },
+        { "do": "set_npc_task", "id": "obj_raider", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "look", "seconds": 2.5, "m": 14, "location": "loc_bw_west" },
+        { "do": "play_dialogue", "conversation": "c_wave_stakes" }
+      ],
+      "objectives": [
+        {
+          "id": "guard_foot",
+          "type": "defend",
+          "hud": { "key": "m.e9w.o.guard_foot", "en": "Stay at the gap. Put out burning stacks", "hi": "फाटक पर रहिए। जलती ढेरियाँ बुझाइए" },
+          "target": "loc_bw_gap_in",
+          "location": "loc_bw_gap_in",
+          "radius_m": 26,
+          "time_limit_s": 150,
+          "params": {
+            "start_at": "loc_bw_gap_in",
+            "start_near_m": 14,
+            "left_m": 60,
+            "left_flag": "widows.left_gap",
+            "until_objective": "wave_foot",
+            "line": {
+              "at": "loc_bw_gap_in",
+              "always": 1,
+              "carts": ["widows.women_weak", "widows.gap_weak", "widows.stack_1_lost"],
+              "each": 2,
+              "with": ["kshema", "ayasi", "ajit", "vimala", "mena"],
+              "model": "village_woman"
+            },
+            "carts": {
+              "wave": "wave_foot",
+              "what": "stack",
+              "slow_flag": "widows.wet",
+              "list": [
+                { "prop": "obj_stack_1", "flag": "widows.stack_1_lost", "name": {"en": "well", "hi": "कुएँ वाली"}, "at": "loc_bw_stack_well" },
+                { "prop": "obj_stack_2", "flag": "widows.stack_2_lost", "name": {"en": "road", "hi": "सड़क वाली"}, "at": "loc_bw_stack_road" },
+                { "prop": "obj_stack_3", "flag": "widows.stack_3_lost", "name": {"en": "lane", "hi": "गली वाली"}, "at": "loc_bw_stack_lane" }
+              ]
+            }
+          }
+        },
+        {
+          "id": "wave_foot",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.wave_foot", "en": "Hold the gap! They come on foot (12)", "hi": "फाटक रोकिए! वे पैदल आ रहे हैं (12)" },
+          "target": "obj_raider",
+          "location": "loc_bw_gap",
+          "count": 12,
+          "params": {
+            "groups": [
+              { "count": 4, "from": "loc_bw_west" },
+              { "count": 3, "from": "loc_bw_south", "after_felled": 1 },
+              { "count": 3, "from": "loc_bw_north", "after_felled": 5 },
+              { "count": 2, "from": "loc_bw_west", "after_felled": 8 }
+            ],
+            "strikes_at_once": 2,
+            "start_at": "loc_bw_gap_in",
+            "start_near_m": 14
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_raider"}, {"do": "despawn", "id": "obj_rider"}],
+      "next": "the_saddles"
+    },
+    {
+      "id": "first_wave_riders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_rider" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 21.3 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_gap_5",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_river", "equals": true}] }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "kshema" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "ayasi" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_gap_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        { "do": "spawn_npc", "id": "obj_rider", "npc": "npc_x_horse_raider", "model": "horseman", "location": "loc_bw_west" },
+        { "do": "set_npc_task", "id": "obj_rider", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "look", "seconds": 2.5, "m": 14, "location": "loc_bw_west" },
+        { "do": "play_dialogue", "conversation": "c_wave_riders" }
+      ],
+      "objectives": [
+        {
+          "id": "guard_ride",
+          "type": "defend",
+          "hud": { "key": "m.e9w.o.guard_ride", "en": "Stay at the gap. Put out burning stacks", "hi": "फाटक पर रहिए। जलती ढेरियाँ बुझाइए" },
+          "target": "loc_bw_gap_in",
+          "location": "loc_bw_gap_in",
+          "radius_m": 26,
+          "time_limit_s": 150,
+          "params": {
+            "start_at": "loc_bw_gap_in",
+            "start_near_m": 14,
+            "left_m": 60,
+            "left_flag": "widows.left_gap",
+            "until_objective": "wave_ride",
+            "line": {
+              "at": "loc_bw_gap_in",
+              "always": 1,
+              "carts": ["widows.women_weak", "widows.gap_weak", "widows.stack_1_lost"],
+              "each": 2,
+              "with": ["kshema", "ayasi", "ajit", "vimala", "mena"],
+              "model": "village_woman"
+            },
+            "carts": {
+              "wave": "wave_ride",
+              "what": "stack",
+              "slow_flag": "widows.wet",
+              "list": [
+                { "prop": "obj_stack_1", "flag": "widows.stack_1_lost", "name": {"en": "well", "hi": "कुएँ वाली"}, "at": "loc_bw_stack_well" },
+                { "prop": "obj_stack_2", "flag": "widows.stack_2_lost", "name": {"en": "road", "hi": "सड़क वाली"}, "at": "loc_bw_stack_road" },
+                { "prop": "obj_stack_3", "flag": "widows.stack_3_lost", "name": {"en": "lane", "hi": "गली वाली"}, "at": "loc_bw_stack_lane" }
+              ]
+            }
+          }
+        },
+        {
+          "id": "wave_ride",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.wave_ride", "en": "Hold the gap! Riders come at you (8)", "hi": "फाटक रोकिए! घुड़सवार आ रहे हैं (8)" },
+          "target": "obj_rider",
+          "location": "loc_bw_gap",
+          "count": 8,
+          "params": {
+            "groups": [{"count": 3, "from": "loc_bw_west"}, {"count": 2, "from": "loc_bw_south", "after_felled": 1}, {"count": 3, "from": "loc_bw_north", "after_felled": 3}],
+            "strikes_at_once": 3,
+            "start_at": "loc_bw_gap_in",
+            "start_near_m": 14,
+            "charge_every_s": 7
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_raider"}, {"do": "despawn", "id": "obj_rider"}],
+      "next": "the_saddles"
+    },
+    {
+      "id": "the_saddles",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_rider" },
+        { "do": "despawn", "id": "obj_stack_1" },
+        { "do": "despawn", "id": "obj_stack_2" },
+        { "do": "despawn", "id": "obj_stack_3" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_1",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_well",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_2",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_road",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick_wet",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "flag", "flag": "widows.wet", "equals": true }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stack_3",
+          "model": "straw_rick",
+          "location": "loc_bw_stack_lane",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.wet", "equals": true}] }
+        },
+        { "do": "set_time", "hour": 21.7 },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_gap_l" },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_gap_4" },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_gap_5",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_river", "equals": true}] }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "kshema" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ayasi",
+          "npc": "npc_o_w_smith_daughter",
+          "model": "village_woman",
+          "location": "loc_bw_gap_r",
+          "if": { "type": "flag", "flag": "widows.gap_friend", "equals": "ayasi" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_gap_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        { "do": "set_music", "value": "tension", "sting": "swell" },
+        { "do": "play_dialogue", "conversation": "c_saddles" }
+      ],
+      "objectives": [
+        {
+          "id": "stand_gap",
+          "type": "survive",
+          "hud": { "key": "m.e9w.o.stand_gap", "en": "More riders! Keep out of their way", "hi": "और घुड़सवार! उनके रास्ते से हटिए" },
+          "location": "loc_bw_gap_in",
+          "time_limit_s": 9,
+          "params": { "start_at": "loc_bw_gap_in", "start_near_m": 12, "riderless": {"from": ["loc_bw_west_far", "loc_bw_west_far_2"], "to": "loc_bw_turn", "n": 5, "turn_m": 9} }
+        },
+        {
+          "id": "run_river",
+          "type": "go_to",
+          "hud": { "key": "m.e9w.o.run_river", "en": "The saddles are empty! Run to the river store", "hi": "काठियाँ खाली हैं! नदी वाले भंडार को दौड़िए" },
+          "location": "loc_bw_store",
+          "radius_m": 8,
+          "params": { "after": "stand_gap", "turn": {"n": 4, "to": "loc_bw_store", "model": "village_woman"}, "drum": {"every_s": 0.8} }
+        }
+      ],
+      "complete_when": "all",
+      "next": [{"if": {"type": "flag", "flag": "widows.warned", "equals": true}, "goto": "the_river_ready"}, {"goto": "the_river_late"}]
+    },
+    {
+      "id": "the_river_ready",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "set_time", "hour": 21.9 },
+        { "do": "spawn_npc", "id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "location": "loc_bw_store_2" },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "boatwoman",
+          "location": "loc_bw_store_1",
+          "if": { "type": "flag", "flag": "widows.river_friend", "equals": "nila" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shabara",
+          "npc": "npc_o_w_nishada_boy",
+          "model": "spearman_village",
+          "location": "loc_bw_store_1",
+          "if": { "type": "flag", "flag": "widows.river_friend", "equals": "shabara" }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_store_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        { "do": "spawn_npc", "id": "obj_raider", "npc": "npc_x_horse_raider", "model": "robber_night", "location": "loc_bw_river_1" },
+        { "do": "set_npc_task", "id": "obj_raider", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "play_dialogue", "conversation": "c_river_warned" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_few",
+          "type": "defend",
+          "hud": { "key": "m.e9w.o.hold_few", "en": "Stay by the grain store", "hi": "अन्न के भंडार के पास रहिए" },
+          "target": "loc_bw_store",
+          "location": "loc_bw_store",
+          "radius_m": 24,
+          "time_limit_s": 150,
+          "params": {
+            "start_at": "loc_bw_store",
+            "start_near_m": 16,
+            "left_m": 60,
+            "until_objective": "river_few",
+            "line": { "at": "loc_bw_store", "always": 1, "carts": ["widows.women_weak"], "each": 2, "with": ["suti", "nila", "shabara", "ajit"], "model": "village_woman" }
+          }
+        },
+        {
+          "id": "river_few",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.river_few", "en": "Drive them back into the river (8)", "hi": "उन्हें वापस नदी में धकेलिए (8)" },
+          "target": "obj_raider",
+          "location": "loc_bw_store",
+          "count": 8,
+          "params": {
+            "groups": [{"count": 4, "from": "loc_bw_river_1"}, {"count": 4, "from": "loc_bw_river_2", "after_felled": 1}],
+            "strikes_at_once": 2,
+            "start_at": "loc_bw_store",
+            "start_near_m": 16
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_raider"}],
+      "next": "the_field"
+    },
+    {
+      "id": "the_river_late",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "set_time", "hour": 21.9 },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_lying",
+          "location": "loc_bw_store_2",
+          "if": { "type": "flag", "flag": "widows.suti_river", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_store_2",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_river", "equals": true}] }
+        },
+        { "do": "set_flag", "flag": "widows.suti_down", "value": true, "if": {"type": "flag", "flag": "widows.suti_river", "equals": true} },
+        {
+          "do": "spawn_npc",
+          "id": "ajit",
+          "npc": "npc_x_grown_deserter",
+          "model": "spearman_village",
+          "location": "loc_bw_store_3",
+          "if": { "type": "flag", "flag": "widows.lane_friend", "equals": true }
+        },
+        { "do": "spawn_npc", "id": "obj_raider", "npc": "npc_x_horse_raider", "model": "robber_night", "location": "loc_bw_river_1" },
+        { "do": "set_npc_task", "id": "obj_raider", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "play_dialogue", "conversation": "c_river_late" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_all",
+          "type": "defend",
+          "hud": { "key": "m.e9w.o.hold_all", "en": "Stay by the grain store", "hi": "अन्न के भंडार के पास रहिए" },
+          "target": "loc_bw_store",
+          "location": "loc_bw_store",
+          "radius_m": 24,
+          "time_limit_s": 150,
+          "params": {
+            "start_at": "loc_bw_store",
+            "start_near_m": 16,
+            "left_m": 60,
+            "until_objective": "river_all",
+            "line": { "at": "loc_bw_store", "always": 1, "carts": ["widows.women_weak"], "each": 2, "with": ["ajit"], "model": "village_woman" }
+          }
+        },
+        {
+          "id": "river_all",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.river_all", "en": "Drive them back into the river (13)", "hi": "उन्हें वापस नदी में धकेलिए (13)" },
+          "target": "obj_raider",
+          "location": "loc_bw_store",
+          "count": 13,
+          "params": {
+            "groups": [
+              { "count": 4, "from": "loc_bw_river_1" },
+              { "count": 4, "from": "loc_bw_river_2", "after_felled": 1 },
+              { "count": 3, "from": "loc_bw_river_3", "after_felled": 5 },
+              { "count": 2, "from": "loc_bw_river_1", "after_felled": 8 }
+            ],
+            "strikes_at_once": 2,
+            "start_at": "loc_bw_store",
+            "start_near_m": 16
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_raider"}],
+      "next": "the_field"
+    },
+    {
+      "id": "the_field",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "obj_firer" },
+        { "do": "set_time", "hour": 22.3 },
+        { "do": "spawn_npc", "id": "mena", "npc": "npc_x_widow_mena", "model": "village_woman_old", "location": "loc_bw_fire_in" },
+        { "do": "perform", "id": "mena", "act": "sweep", "loop": true },
+        { "do": "set_music", "value": "tension", "sting": "swell" },
+        { "do": "play_dialogue", "conversation": "c_field" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_field",
+          "type": "defend",
+          "hud": { "key": "m.e9w.o.beat_field", "en": "Save the green strip! Beat out each fire", "hi": "हरी पट्टी बचाइए! हर आग बुझाइए" },
+          "target": "loc_bw_strip",
+          "location": "loc_bw_strip",
+          "time_limit_s": 38,
+          "params": {
+            "start_at": "loc_bw_fire_in",
+            "start_near_m": 60,
+            "left_m": 60,
+            "sparks": { "limit": 4, "around_m": 9, "lost_flag": "widows.strip_burnt" },
+            "blaze": { "at": ["loc_bw_fire_1", "loc_bw_fire_2", "loc_bw_fire_3"], "high_m": 0, "stays": true }
+          }
+        }
+      ],
+      "next": "the_leader"
+    },
+    {
+      "id": "the_leader",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "set_time", "hour": 22.6 },
+        { "do": "spawn_npc", "id": "leader", "npc": "npc_x_horse_leader", "model": "ravine_robber_chief_torch", "location": "loc_bw_leader" },
+        { "do": "set_music", "value": "silence", "seconds": 12 },
+        { "do": "look", "seconds": 3, "m": 5, "target": "leader" },
+        { "do": "play_dialogue", "conversation": "c_leader_name", "if": {"type": "flag", "flag": "widows.sent", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_leader", "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.sent", "equals": true}]} },
+        { "do": "set_npc_task", "id": "leader", "task": "fight_player" }
+      ],
+      "objectives": [
+        {
+          "id": "duel_leader",
+          "type": "defeat",
+          "hud": { "key": "m.e9w.o.duel_leader", "en": "Beat their leader, man against man", "hi": "उनके सरदार को अकेले हराइए" },
+          "target": "leader",
+          "count": 1,
+          "params": {
+            "champion": true,
+            "non_lethal": true,
+            "start_at": "loc_bw_duel",
+            "start_near_m": 12,
+            "banner": { "who": "leader", "hp": 480 },
+            "blaze": { "at": ["loc_bw_fire_1", "loc_bw_fire_2", "loc_bw_fire_3"], "high_m": 0, "out": true }
+          }
+        }
+      ],
+      "on_exit": [{"do": "set_music", "value": "silence", "seconds": 10}],
+      "next": "the_word"
+    },
+    {
+      "id": "the_word",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "set_time", "hour": 22.8 },
+        { "do": "spawn_npc", "id": "leader", "npc": "npc_x_horse_leader", "model": "ravine_robber_chief", "location": "loc_bw_knee" },
+        { "do": "perform", "id": "leader", "act": "kneel", "loop": true },
+        { "do": "spawn_npc", "id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "location": "loc_bw_duel" },
+        { "do": "play_dialogue", "conversation": "c_word" }
+      ],
+      "objectives": [
+        {
+          "id": "leader_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9w.o.leader_choice", "en": "Decide what the robbers may take", "hi": "तय कीजिए, लुटेरे क्या ले जाएँ" },
+          "params": { "conversation": "c_word", "start_at": "loc_bw_duel", "start_near_m": 14 }
+        }
+      ],
+      "next": "the_dawn"
+    },
+    {
+      "id": "the_dawn",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "covered_1" },
+        { "do": "despawn", "id": "covered_2" },
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_prop", "id": "covered_1", "model": "body_covered", "location": "loc_bw_dead_1" },
+        { "do": "spawn_prop", "id": "covered_2", "model": "body_covered", "location": "loc_bw_dead_2" },
+        {
+          "do": "spawn_npc",
+          "id": "vimala",
+          "npc": "npc_x_widow_vimala",
+          "model": "widow",
+          "location": "loc_bw_dawn_1",
+          "if": { "type": "flag", "flag": "widows.suti_down", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_dawn_1",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_down", "equals": true}] }
+        },
+        { "do": "spawn_npc", "id": "helper_1", "npc": "npc_a_widow", "model": "village_woman", "location": "loc_bw_dawn_2" },
+        { "do": "perform", "id": "helper_1", "act": "mourn", "loop": true },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_dawn_3",
+          "if": { "type": "flag", "flag": "widows.kshema", "equals": true }
+        },
+        { "do": "set_music", "value": "silence", "seconds": 30 },
+        { "do": "play_dialogue", "conversation": "c_dawn_suti", "if": {"type": "flag", "flag": "widows.suti_down", "equals": true} },
+        { "do": "play_dialogue", "conversation": "c_dawn_vimala", "if": {"type": "not", "of": [{"type": "flag", "flag": "widows.suti_down", "equals": true}]} }
+      ],
+      "objectives": [
+        {
+          "id": "to_dead",
+          "type": "go_to",
+          "hud": { "key": "m.e9w.o.to_dead", "en": "Go to the two who do not rise", "hi": "उन दो के पास जाइए, जो नहीं उठीं" },
+          "location": "loc_bw_dead_1",
+          "radius_m": 4,
+          "params": { "start_at": "loc_bw_dawn", "start_near_m": 14 }
+        }
+      ],
+      "next": "the_reaping"
+    },
+    {
+      "id": "the_reaping",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "vimala" },
+        { "do": "despawn", "id": "suti" },
+        { "do": "despawn", "id": "mena" },
+        { "do": "despawn", "id": "scout" },
+        { "do": "despawn", "id": "leader" },
+        { "do": "despawn", "id": "obj_raider" },
+        { "do": "despawn", "id": "raider_torch" },
+        { "do": "despawn", "id": "raider_1" },
+        { "do": "despawn", "id": "raider_2" },
+        { "do": "despawn", "id": "raider_3" },
+        { "do": "despawn", "id": "raider_4" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "nila" },
+        { "do": "despawn", "id": "ayasi" },
+        { "do": "despawn", "id": "ajit" },
+        { "do": "despawn", "id": "shabara" },
+        { "do": "despawn", "id": "covered_1" },
+        { "do": "despawn", "id": "covered_2" },
+        { "do": "despawn", "id": "helper_1" },
+        { "do": "despawn", "id": "helper_2" },
+        { "do": "set_time", "hour": 6.3 },
+        { "do": "spawn_prop", "id": "covered_1", "model": "body_covered", "location": "loc_bw_dead_1" },
+        { "do": "spawn_prop", "id": "covered_2", "model": "body_covered", "location": "loc_bw_dead_2" },
+        {
+          "do": "spawn_npc",
+          "id": "vimala",
+          "npc": "npc_x_widow_vimala",
+          "model": "widow",
+          "location": "loc_bw_reap_1",
+          "if": { "type": "flag", "flag": "widows.suti_down", "equals": true }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suti",
+          "npc": "npc_x_widow_suti",
+          "model": "widow_young",
+          "location": "loc_bw_reap_1",
+          "if": { "type": "not", "of": [{"type": "flag", "flag": "widows.suti_down", "equals": true}] }
+        },
+        { "do": "spawn_npc", "id": "helper_1", "npc": "npc_a_widow", "model": "village_woman", "location": "loc_bw_reap_2" },
+        { "do": "perform", "id": "helper_1", "act": "sweep", "loop": true },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "warrior_old",
+          "location": "loc_bw_dawn_3",
+          "if": { "type": "flag", "flag": "widows.kshema", "equals": true }
+        },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_reap" }
+      ],
+      "objectives": [
+        {
+          "id": "first_cut",
+          "type": "wait",
+          "hud": { "key": "m.e9w.o.first_cut", "en": "Cut the first barley with them", "hi": "उनके साथ पहला जौ काटिए" },
+          "location": "loc_bw_reap",
+          "radius_m": 4,
+          "time_limit_s": 9,
+          "params": { "hands": "beat", "start_at": "loc_bw_dead_1", "start_near_m": 14 }
+        },
+        {
+          "id": "sit_down",
+          "type": "go_to",
+          "hud": { "key": "m.e9w.o.sit_down", "en": "Sit down against the low wall", "hi": "नीची दीवार से टिककर बैठिए" },
+          "location": "loc_bw_rest",
+          "radius_m": 2,
+          "params": { "after": "first_cut" }
+        }
+      ],
+      "complete_when": "all",
+      "next": "pass"
+    }
+  ],
+  "big": {
+    "id": "barley_wall",
+    "act": 1,
+    "of": 3,
+    "title": { "key": "m.e9w.title", "en": "The Barley Wall", "hi": "जौ की दीवार" },
+    "hook": { "key": "m.e9w.hook", "en": "Robbers come tomorrow night. You have barley and thirty hands.", "hi": "लुटेरे कल रात आएँगे। आपके पास जौ है और तीस हाथ।" },
+    "acts": [
+      { "stage": "the_watch", "title": {"key": "m.e9w.act2", "en": "The Night", "hi": "रात"} },
+      { "stage": "the_dawn", "title": {"key": "m.e9w.act3", "en": "The Morning", "hi": "सुबह"} }
+    ]
+  },
+  "global_fail": [
+    {
+      "id": "fled",
+      "when": { "type": "distance_greater", "location": "loc_bw_yard", "meters": 600 },
+      "reason": { "key": "m.e9w.f.fled", "en": "You left the village alone.", "hi": "आपने गाँव को अकेला छोड़ दिया।" },
+      "warn_first": { "key": "m.e9w.w.fled", "en": "Go back to the village.", "hi": "गाँव लौटिए।" },
+      "warn_seconds": 15
+    },
+    { "id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e9w.f.died", "en": "You fell at the barley wall.", "hi": "आप जौ की दीवार पर गिर गए।"} }
+  ],
+  "dialogue": [
+    {
+      "id": "c_smoke",
+      "kind": "scripted",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "urgent",
+          "text": { "key": "d.e9w.smoke.1", "en": "Smoke! Men with torches in our barley!", "hi": "धुआँ! हमारे जौ में मशाल वाले आदमी!" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": { "key": "d.e9w.smoke.2", "en": "Take the children in. I'll go and ask them about it.", "hi": "बच्चों को भीतर ले जाओ। मैं उनसे पूछकर आता हूँ।" }
+        }
+      ]
+    },
+    {
+      "id": "c_bangle",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_abhira_scout",
+          "mood": "afraid",
+          "text": { "key": "d.e9w.bangle.1", "en": "Not again! I only look. I count houses.", "hi": "और नहीं! मैं बस देखता हूँ। घर गिनता हूँ।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.e9w.bangle.2",
+            "en": "That bangle is from Dwaraka. I know the woman you took it from.",
+            "hi": "यह कंगन द्वारका का है। जिससे छीना, उसे मैं जानता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_abhira_scout",
+          "mood": "afraid",
+          "text": { "key": "d.e9w.bangle.3", "en": "Everybody took something on that road.", "hi": "उस सड़क पर सबने कुछ न कुछ लिया।" }
+        },
+        { "speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e9w.bangle.4", "en": "How many are you?", "hi": "तुम कितने हो?"} },
+        {
+          "speaker": "npc_x_abhira_scout",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9w.bangle.5",
+            "en": "Twenty-five. Tomorrow night. They said: only widows live there. Easy.",
+            "hi": "पच्चीस। कल रात। उन्होंने कहा: वहाँ बस विधवाएँ हैं। आसान है।"
+          }
+        },
+        { "speaker": "npc_x_widow_suti", "mood": "angry", "text": {"key": "d.e9w.bangle.6", "en": "Easy, he says.", "hi": "आसान, कहता है।"} }
+      ],
+      "choices": [
+        {
+          "id": "feed",
+          "text": { "key": "d.e9w.bangle.choice.feed", "en": "Eat first. Then run home.", "hi": "पहले खाओ। फिर घर भाग जाओ।" },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "widows.fed", "value": true}]
+        },
+        {
+          "id": "bind",
+          "text": { "key": "d.e9w.bangle.choice.bind", "en": "Tie him to a goat. Tomorrow he can count goats.", "hi": "इसे बकरी से बाँध दो। कल बकरियाँ गिनेगा।" },
+          "effects": [{"do": "set_flag", "flag": "widows.bound", "value": true}]
+        },
+        {
+          "id": "send",
+          "text": { "key": "d.e9w.bangle.choice.send", "en": "Go. Tell your leader who stands here.", "hi": "जाओ। अपने सरदार को बताओ, यहाँ कौन खड़ा है।" },
+          "effects": [{"do": "add_dharma", "amount": 1}, {"do": "set_flag", "flag": "widows.sent", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_gift",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": { "key": "d.e9w.gift.1", "en": "The king gave me this village. I give it to you.", "hi": "राजा ने मुझे यह गाँव दिया। मैं इसे तुम्हें देता हूँ।" }
+        },
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": { "key": "d.e9w.gift.2", "en": "Our men died beside you. And you bring us a village.", "hi": "हमारे आदमी तुम्हारे साथ मरे। और तुम हमारे लिए गाँव लाए हो।" }
+        },
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9w.gift.3",
+            "en": "One day before the robbers come. The king chooses his days well.",
+            "hi": "लुटेरों के आने से एक दिन पहले। राजा दिन अच्छा चुनता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "proud",
+          "text": { "key": "d.e9w.gift.4", "en": "What do we fight with? We have barley and thirty hands.", "hi": "लड़ेंगे किससे? हमारे पास जौ है और तीस हाथ।" }
+        },
+        { "speaker": "p_sainik", "mood": "proud", "text": {"key": "d.e9w.gift.5", "en": "Then we build a wall of barley.", "hi": "तो हम जौ की दीवार बनाएँगे।"} },
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9w.gift.6",
+            "en": "That takes half the hands. We can do two things more. Not three.",
+            "hi": "उसमें आधे हाथ लगेंगे। दो काम और हो सकते हैं। तीन नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "stern",
+          "text": { "key": "d.e9w.gift.7", "en": "Nobody comes over the river. It is too deep.", "hi": "नदी से कोई नहीं आता। वह बहुत गहरी है।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stakes_water",
+          "text": { "key": "d.e9w.gift.choice.stakes_water", "en": "Stakes in the gap. Water on the straw stacks.", "hi": "फाटक में खूँटे। पुआल की ढेरियों पर पानी।" },
+          "effects": [{"do": "set_flag", "flag": "widows.plan_stakes", "value": true}, {"do": "set_flag", "flag": "widows.plan_water", "value": true}]
+        },
+        {
+          "id": "stakes_bells",
+          "text": { "key": "d.e9w.gift.choice.stakes_bells", "en": "Stakes in the gap. Goat bells along the river.", "hi": "फाटक में खूँटे। नदी के किनारे बकरियों की घंटियाँ।" },
+          "effects": [{"do": "set_flag", "flag": "widows.plan_stakes", "value": true}, {"do": "set_flag", "flag": "widows.plan_bells", "value": true}]
+        },
+        {
+          "id": "water_bells",
+          "text": { "key": "d.e9w.gift.choice.water_bells", "en": "Water on the stacks. Goat bells along the river.", "hi": "ढेरियों पर पानी। नदी के किनारे बकरियों की घंटियाँ।" },
+          "effects": [{"do": "set_flag", "flag": "widows.plan_water", "value": true}, {"do": "set_flag", "flag": "widows.plan_bells", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_stakes",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9w.stakes.1",
+            "en": "My husband made fences for thirty years. Hit it like you owe it money.",
+            "hi": "मेरे पति ने तीस साल बाड़ बनाई। ऐसे मारो, जैसे इसने तुम्हारा उधार न लौटाया हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bows",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9w.bows.1",
+            "en": "These bows hung on the wall for eighteen years. They were our husbands'.",
+            "hi": "ये धनुष अठारह साल से दीवार पर टँगे थे। हमारे पतियों के हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "proud",
+          "text": { "key": "d.e9w.bows.2", "en": "Show us once. Slowly. Then go away and let us miss.", "hi": "एक बार दिखाओ। धीरे-धीरे। फिर हटो, और हमें चूकने दो।" }
+        }
+      ]
+    },
+    {
+      "id": "c_water",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "stern",
+          "text": { "key": "d.e9w.water.1", "en": "Wet straw does not burn. Wet women complain. Hurry.", "hi": "गीला पुआल नहीं जलता। गीली औरतें शिकायत करती हैं। जल्दी करो।" }
+        }
+      ]
+    },
+    {
+      "id": "c_bells",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "amused",
+          "text": { "key": "d.e9w.bells.1", "en": "The goats are angry. They look naked.", "hi": "बकरियाँ नाराज़ हैं। नंगी लग रही हैं।" }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9w.bells.2", "en": "If the river rings tonight, we run.", "hi": "आज रात नदी बजे, तो हम दौड़ेंगे।"} }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": { "key": "d.e9w.road.1", "en": "The sun is going. Somebody is on the road, or nobody.", "hi": "सूरज जा रहा है। सड़क पर कोई है, या कोई नहीं।" }
+        }
+      ]
+    },
+    {
+      "id": "c_come_kshema",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": { "key": "d.e9w.come_kshema.1", "en": "You said: come if you can. I can't. Here I am.", "hi": "तुमने कहा था: आ सको तो आना। नहीं आ सकता था। आ गया।" }
+        }
+      ]
+    },
+    {
+      "id": "c_come_nila",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9w.come_nila.1",
+            "en": "I heard about the river. You will want somebody who hears water.",
+            "hi": "मैंने नदी के बारे में सुना। तुम्हें कोई चाहिए, जो पानी को सुन सके।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_come_ayasi",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_w_smith_daughter",
+          "mood": "proud",
+          "text": {
+            "key": "d.e9w.come_ayasi.1",
+            "en": "You brought my father iron in full weight. I brought his hammer.",
+            "hi": "तुम मेरे पिता के लिए पूरे तौल का लोहा लाए थे। मैं उनका हथौड़ा लाई हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_come_ajit",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_grown_deserter",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9w.come_ajit.1",
+            "en": "You hid a boy who ran from the war. The boy has stopped running.",
+            "hi": "तुमने युद्ध से भागे एक लड़के को छिपाया था। लड़के ने भागना छोड़ दिया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_come_shabara",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9w.come_shabara.1",
+            "en": "You once told me I would be a big man. Look. I was hungry, but I grew.",
+            "hi": "तुमने कहा था, मैं बड़ा आदमी बनूँगा। देखो। भूखा रहा, पर बढ़ गया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_come_nobody",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        { "speaker": "npc_x_widow_mena", "mood": "neutral", "text": {"key": "d.e9w.come_nobody.1", "en": "Who are you waiting for?", "hi": "किसकी राह देखते हो?"} },
+        { "speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e9w.come_nobody.2", "en": "Nobody.", "hi": "किसी की नहीं।"} },
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "amused",
+          "text": { "key": "d.e9w.come_nobody.3", "en": "Good. He is always on time.", "hi": "अच्छा है। वह हमेशा समय पर आता है।" }
+        },
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "proud",
+          "text": { "key": "d.e9w.come_nobody.4", "en": "We are thirty. And you're here. I can count to thirty-one.", "hi": "हम तीस हैं। और तुम हो। इकतीस तक गिनना मुझे आता है।" }
+        }
+      ]
+    },
+    {
+      "id": "c_missing_nila",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": { "key": "d.e9w.missing_nila.1", "en": "The boatwoman did not come. She was asked.", "hi": "नाव वाली नहीं आई। उससे कहा गया था।" }
+        }
+      ]
+    },
+    {
+      "id": "c_missing_kshema",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "neutral",
+          "text": { "key": "d.e9w.missing_kshema.1", "en": "No man from your old company either.", "hi": "तुम्हारे पुराने दल का भी कोई नहीं।" }
+        }
+      ]
+    },
+    {
+      "id": "c_gap",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "stern",
+          "text": { "key": "d.e9w.gap.1", "en": "The gap is where they will hit. Who stands there with you?", "hi": "वे फाटक पर ही टूटेंगे। वहाँ तुम्हारे साथ कौन रहेगा?" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "kshema",
+          "text": { "key": "d.e9w.gap.choice.kshema", "en": "Kshema. In the gap, like in the old days.", "hi": "क्षेम। फाटक पर, पुराने दिनों की तरह।" },
+          "requires": { "type": "flag", "flag": "widows.kshema", "equals": true },
+          "effects": [{"do": "set_flag", "flag": "widows.gap_friend", "value": "kshema"}, {"do": "set_flag", "flag": "widows.gap_strong", "value": true}]
+        },
+        {
+          "id": "ayasi",
+          "text": { "key": "d.e9w.gap.choice.ayasi", "en": "Ayasi. And the hammer.", "hi": "अयसी। और हथौड़ा।" },
+          "requires": { "type": "flag", "flag": "widows.ayasi", "equals": true },
+          "effects": [{"do": "set_flag", "flag": "widows.gap_friend", "value": "ayasi"}, {"do": "set_flag", "flag": "widows.gap_strong", "value": true}]
+        },
+        {
+          "id": "women",
+          "text": { "key": "d.e9w.gap.choice.women", "en": "You. It is your wall.", "hi": "तुम। दीवार तुम्हारी है।" },
+          "effects": [{"do": "set_flag", "flag": "widows.gap_friend", "value": false}]
+        }
+      ]
+    },
+    {
+      "id": "c_river",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "neutral",
+          "text": { "key": "d.e9w.river.1", "en": "And the river? I still say nobody comes that way.", "hi": "और नदी? मैं अब भी कहती हूँ, उधर से कोई नहीं आता।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "nila",
+          "text": { "key": "d.e9w.river.choice.nila", "en": "Nila. If the water speaks, she will hear it.", "hi": "नीला। पानी बोलेगा, तो वह सुन लेगी।" },
+          "requires": { "type": "flag", "flag": "widows.nila", "equals": true },
+          "effects": [{"do": "set_flag", "flag": "widows.river_friend", "value": "nila"}, {"do": "set_flag", "flag": "widows.river_watched", "value": true}]
+        },
+        {
+          "id": "shabara",
+          "text": { "key": "d.e9w.river.choice.shabara", "en": "Shabara. You grew up on a river.", "hi": "शबर। तुम नदी पर ही पले हो।" },
+          "requires": { "type": "flag", "flag": "widows.shabara", "equals": true },
+          "effects": [{"do": "set_flag", "flag": "widows.river_friend", "value": "shabara"}, {"do": "set_flag", "flag": "widows.river_watched", "value": true}]
+        },
+        {
+          "id": "suti",
+          "text": { "key": "d.e9w.river.choice.suti", "en": "Suti. You have the best legs.", "hi": "सुति। तुम सबसे तेज़ दौड़ती हो।" },
+          "effects": [{"do": "set_flag", "flag": "widows.suti_river", "value": true}]
+        },
+        {
+          "id": "nobody",
+          "text": { "key": "d.e9w.river.choice.nobody", "en": "Nobody. I need all of you at the gap.", "hi": "कोई नहीं। मुझे सब फाटक पर चाहिए।" },
+          "effects": [{"do": "set_flag", "flag": "widows.suti_river", "value": false}]
+        }
+      ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "neutral",
+          "text": { "key": "d.e9w.lane.1", "en": "And the north lane? A goat could hold it.", "hi": "और उत्तर की गली? उसे तो बकरी भी रोक ले।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "ajit",
+          "text": { "key": "d.e9w.lane.choice.ajit", "en": "The man who stopped running. That lane is yours.", "hi": "जिसने भागना छोड़ दिया। वह गली तुम्हारी है।" },
+          "requires": { "type": "flag", "flag": "widows.ajit", "equals": true },
+          "effects": [{"do": "set_flag", "flag": "widows.lane_friend", "value": true}]
+        },
+        {
+          "id": "carts",
+          "text": { "key": "d.e9w.lane.choice.carts", "en": "Push a cart across it. That must do.", "hi": "गली में गाड़ी आड़ी लगा दो। उसी से काम चलेगा।" },
+          "effects": [{"do": "set_flag", "flag": "widows.lane_friend", "value": false}]
+        },
+        {
+          "id": "goat",
+          "text": { "key": "d.e9w.lane.choice.goat", "en": "Then find me a brave goat.", "hi": "तो कोई बहादुर बकरी ढूँढो।" },
+          "effects": [{"do": "set_flag", "flag": "widows.lane_friend", "value": false}]
+        }
+      ]
+    },
+    {
+      "id": "c_watch",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9w.watch.1",
+            "en": "My husband said: before a fight, hear the dark. When it stops singing, they are there.",
+            "hi": "मेरे पति कहते थे: लड़ाई से पहले अँधेरे को सुनो। वह गाना बंद करे, तो वे आ गए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fed",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_abhira_scout",
+          "mood": "urgent",
+          "text": { "key": "d.e9w.fed.1", "en": "It's me! The horses are a trick. The rest come over the river.", "hi": "मैं हूँ! घोड़े तो चाल हैं। बाकी नदी से आएँगे।" }
+        },
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "neutral",
+          "text": { "key": "d.e9w.fed.2", "en": "All that for one bowl of barley.", "hi": "बस एक कटोरा जौ के बदले, इतना सब।" }
+        }
+      ]
+    },
+    {
+      "id": "c_wave_stakes",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "proud",
+          "text": {
+            "key": "d.e9w.wave_stakes.1",
+            "en": "The horses will not take the stakes. They must walk! Now!",
+            "hi": "घोड़े खूँटों पर नहीं चढ़ेंगे। उन्हें पैदल आना होगा! अब!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wave_riders",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "urgent",
+          "text": { "key": "d.e9w.wave_riders.1", "en": "Riders! There is nothing in the gap but us!", "hi": "घुड़सवार! फाटक में हमारे सिवा कुछ नहीं!" }
+        }
+      ]
+    },
+    {
+      "id": "c_saddles",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "urgent",
+          "text": { "key": "d.e9w.saddles.1", "en": "More horses! They are burning!", "hi": "और घोड़े! वे जल रहे हैं!" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": { "key": "d.e9w.saddles.2", "en": "Look at the saddles. Nobody sits on them.", "hi": "काठियाँ देखो। उन पर कोई नहीं बैठा।" }
+        },
+        { "speaker": "npc_x_widow_vimala", "mood": "afraid", "text": {"key": "d.e9w.saddles.3", "en": "Then where are the men?", "hi": "तो आदमी कहाँ हैं?"} },
+        { "speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e9w.saddles.4", "en": "At the river. Run!", "hi": "नदी पर। दौड़ो!"} }
+      ]
+    },
+    {
+      "id": "c_river_warned",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "proud",
+          "text": {
+            "key": "d.e9w.river_warned.1",
+            "en": "They come out wet, and we are waiting! Look at their faces!",
+            "hi": "वे भीगे निकल रहे हैं, और हम तैयार हैं! उनके चेहरे देखो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_river_late",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "angry",
+          "text": { "key": "d.e9w.river_late.1", "en": "They are at the store already. To me! All of you!", "hi": "वे भंडार तक पहुँच गए। मेरे पास आओ! सब!" }
+        }
+      ]
+    },
+    {
+      "id": "c_field",
+      "kind": "scripted",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "angry",
+          "text": { "key": "d.e9w.field.1", "en": "They can't have it, so they burn it! Take a wet cloth. Come!", "hi": "ले नहीं सकते, तो जला रहे हैं! गीला कपड़ा लो। आओ!" }
+        },
+        {
+          "speaker": "npc_x_widow_mena",
+          "mood": "stern",
+          "text": { "key": "d.e9w.field.2", "en": "Leave the rest. Save this one strip. One strip is seed.", "hi": "बाकी छोड़ो। यह एक पट्टी बचाओ। एक पट्टी, यानी बीज।" }
+        }
+      ]
+    },
+    {
+      "id": "c_leader",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_horse_leader",
+          "mood": "angry",
+          "text": { "key": "d.e9w.leader.1", "en": "Women with sticks. And one old soldier. Who are you?", "hi": "लाठी वाली औरतें। और एक बूढ़ा सिपाही। तुम कौन हो?" }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9w.leader.2", "en": "The one old soldier.", "hi": "वही एक बूढ़ा सिपाही।"} }
+      ]
+    },
+    {
+      "id": "c_leader_name",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_horse_leader",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9w.leader_name.1",
+            "en": "The boy told us who stands here. We laughed. I have stopped laughing.",
+            "hi": "लड़के ने बताया था, यहाँ कौन खड़ा है। हम हँसे थे। अब मैं नहीं हँसता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_word",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_horse_leader",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9w.word.1",
+            "en": "The sea took the harbour. Then the rain forgot us. My people eat leaves.",
+            "hi": "समुद्र बंदरगाह ले गया। फिर बारिश हमें भूल गई। मेरे लोग पत्ते खाते हैं।"
+          }
+        },
+        { "speaker": "npc_x_widow_vimala", "mood": "stern", "text": {"key": "d.e9w.word.2", "en": "You could have asked.", "hi": "माँग भी सकते थे।"} },
+        {
+          "speaker": "npc_x_horse_leader",
+          "mood": "sad",
+          "text": { "key": "d.e9w.word.3", "en": "Nobody asks widows for bread.", "hi": "विधवाओं से कोई रोटी नहीं माँगता।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "sack",
+          "text": { "key": "d.e9w.word.choice.sack", "en": "Take one sack. Next time, ask.", "hi": "एक बोरी ले जाओ। अगली बार माँगना।" },
+          "effects": [{"do": "add_dharma", "amount": 4}, {"do": "set_flag", "flag": "widows.word", "value": "sack"}]
+        },
+        {
+          "id": "walk",
+          "text": { "key": "d.e9w.word.choice.walk", "en": "Leave the horses. Walk home.", "hi": "घोड़े यहीं छोड़ो। पैदल घर जाओ।" },
+          "effects": [{"do": "set_flag", "flag": "widows.word", "value": "walk"}]
+        },
+        {
+          "id": "work",
+          "text": { "key": "d.e9w.word.choice.work", "en": "Stay till the seed is in the ground. Then eat with us.", "hi": "बीज बोने तक यहीं रुको। फिर हमारे साथ खाओ।" },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "widows.word", "value": "work"}]
+        }
+      ]
+    },
+    {
+      "id": "c_dawn_suti",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_vimala",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9w.dawn_suti.1",
+            "en": "Mena, beside the strip she saved. And Suti, from the river.",
+            "hi": "मेना, उसी पट्टी के पास जो उसने बचाई। और सुति, नदी से।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e9w.dawn_suti.2", "en": "I sent her there.", "hi": "उसे मैंने वहाँ भेजा था।"} },
+        { "speaker": "npc_x_widow_vimala", "mood": "calm", "text": {"key": "d.e9w.dawn_suti.3", "en": "Yes.", "hi": "हाँ।"} }
+      ]
+    },
+    {
+      "id": "c_dawn_vimala",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "sad",
+          "text": { "key": "d.e9w.dawn_vimala.1", "en": "Mena, beside the strip she saved. And Vimala.", "hi": "मेना, उसी पट्टी के पास जो उसने बचाई। और विमला।" }
+        },
+        {
+          "speaker": "npc_x_widow_suti",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9w.dawn_vimala.2",
+            "en": "She sat down when it was over. She said: wake me for the harvest.",
+            "hi": "सब ख़त्म हुआ, तो वह बैठ गई। बोली: कटाई के समय जगा देना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_reap",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_a_widow",
+          "mood": "calm",
+          "text": { "key": "d.e9w.reap.1", "en": "It is harvest. Whoever can stand, cuts.", "hi": "कटाई का समय है। जो खड़ा हो सके, वह काटे।" }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_wall",
+      "text": { "key": "m.e9w.medal.fast_wall", "en": "Not one straw stack is lost", "hi": "पुआल की एक भी ढेरी न जले" },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "any",
+            "of": [
+              { "type": "flag", "flag": "widows.stack_1_lost", "equals": true },
+              { "type": "flag", "flag": "widows.stack_2_lost", "equals": true },
+              { "type": "flag", "flag": "widows.stack_3_lost", "equals": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_strip",
+      "text": { "key": "m.e9w.medal.green_strip", "en": "Save the green strip", "hi": "हरी पट्टी बचाइए" },
+      "check": { "type": "not", "of": [{"type": "flag", "flag": "widows.strip_burnt", "equals": true}] }
+    },
+    {
+      "id": "river_heard",
+      "text": { "key": "m.e9w.medal.river_heard", "en": "Know of the river before they come", "hi": "उनके आने से पहले नदी का पता लगाइए" },
+      "check": { "type": "flag", "flag": "widows.warned", "equals": true }
+    }
+  ],
+  "rewards": { "xp": 1500, "skill_xp": {"shakti": 30, "bala": 20, "vak": 10}, "standing": {"kuru": 1} },
+  "outcomes": [
+    {
+      "id": "held",
+      "actions": [
+        { "do": "set_flag", "flag": "ch18_end_the_barley_wall.done", "value": true },
+        { "do": "set_flag", "flag": "ch18.done", "value": true },
+        { "do": "set_flag", "flag": "ending.sainik", "value": "widows" },
+        { "do": "set_flag", "flag": "ending", "value": "soldier" },
+        { "do": "set_flag", "flag": "game.complete", "value": true }
+      ]
+    }
+  ],
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+  "sources": [
+    { "kind": "fact", "note": "The Abhira herdsmen who robbed Arjuna's caravan of women on the way from Dwaraka: Mausala Parva 7 (Ganguli)." },
+    { "kind": "fact", "note": "After the war gifts are given for the widows and the poor who lost their men: Shanti Parva 42 (Ganguli)." },
+    {
+      "kind": "design",
+      "note": "The village of the soldier's dead companions, the wall of barley sheaves, the night fight, the horses with empty saddles and all words are ours. The horses run free; none is hurt."
+    }
+  ]
+}

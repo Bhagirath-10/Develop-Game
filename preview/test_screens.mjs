@@ -291,7 +291,7 @@ async function run(name, opts) {
   const q0 = await qNext();
   check('quality High applies', q0.mode === 'high' && !q0.auto && (name === 'phone' ? q0.tier === 'phone' && q0.step === 0 && !(await ui(() => !!window.__preview.three.look.composer)) : q0.tier === 'high'), { tier: q0.tier, step: q0.step, mode: q0.mode });
   const q1 = await qNext();
-  check('quality Balanced applies', q1.mode === 'balanced' && (name === 'phone' ? q1.tier === 'phone' && q1.step === 1 : q1.tier === 'medium'), { tier: q1.tier, step: q1.step, mode: q1.mode });
+  check('quality Balanced applies', q1.mode === 'balanced' && (name === 'phone' ? q1.tier === 'phone' && q1.step === 2 : q1.tier === 'medium'), { tier: q1.tier, step: q1.step, mode: q1.mode });
   const q2 = await qNext();
   check('quality Battery (30 fps) applies', q2.mode === 'battery' && q2.battery && q2.cap === 30 && q2.tier === (name === 'phone' ? 'phone' : 'low'), { tier: q2.tier, battery: q2.battery, cap: q2.cap });
   const q3 = await qNext();

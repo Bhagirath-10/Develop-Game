@@ -16,6 +16,7 @@
 // the people's shouts, screams and calls and the crowd (voices.js, on the game's Crime / Commotion / HeatChanged /
 // MoneyChanged events).  window.__preview.audio.state() is the test hook.
 import * as THREE from 'three';
+import { memory } from '../render/memory.js';
 import { SR, impulse, tanpuraJobs, withRate } from './synth.js';
 import { RECIPES } from './recipes.js';
 import { Ambience } from './ambience.js';
@@ -35,7 +36,7 @@ function synthWorker() {
     let next = 0, dead = false; const jobs = new Map();
     w.onmessage = ({ data }) => { const j = jobs.get(data.id); if (!j) return; jobs.delete(data.id); if (data.error) j.no(new Error(data.error)); else j.ok(data); };
     w.onerror = () => { dead = true; for (const j of jobs.values()) j.no(new Error('synth worker failed')); jobs.clear(); };
-    return { make: (name, i) => new Promise((ok, no) => { if (dead) { no(new Error('synth worker failed')); return; } const id = ++next; jobs.set(id, { ok, no }); w.postMessage({ id, name, i }); }) };
+    return { end: () => w.terminate(), make: (name, i) => new Promise((ok, no) => { if (dead) { no(new Error('synth worker failed')); return; } const id = ++next; jobs.set(id, { ok, no }); w.postMessage({ id, name, i }); }) };
   } catch { return null; }
 }
 
@@ -136,7 +137,7 @@ class Sound {
       for (const [name, R] of Object.entries(RECIPES)) if (!!R.big === big) for (let i = 0; i < R.n; i++) order.push([name, i]);
       if (!big) order.push(['tanpura', 0]);
     }
-    this.toMake = order.length;
+    this.toMake = order.length; let left = order.length; const over = () => { if (!--left) worker.end(); };          // (all made: its thread and memory go)
     for (const [name, i] of order) {
       const key = name + ':' + i;
       worker.make(name, i).then((d) => { if (!this.buffers.has(key)) this.buffers.set(key, this.makeBuffer(d.chans, d.rate)); this.made++; })
@@ -147,7 +148,7 @@ class Sound {
             else this.buffers.set(key, this.make(RECIPES[name], i));
           });
           if (this.queue.length === 1) this.pump();
-        });
+        }).finally(over);
     }
   }
   pump() {
@@ -169,6 +170,8 @@ class Sound {
       for (let i = 0; i < n; i++) { const x = i * k, j = Math.floor(x), f = x - j; o[i] = c[j] * (1 - f) + (c[j + 1] ?? 0) * f; }
       return o;
     });
+    // (a phone with little memory: the long beds, wind, crowd and drone, at half the rate; they are dull sounds, and it is half of 37 MB)
+    if (memory.row.dropMs < 20000 && to > 20000 && to === rate && chans[0].length > to) { to /= 2; chans = chans.map((c) => { const n = c.length >> 1, o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = (c[i * 2 - 1] ?? c[0]) * 0.25 + c[i * 2] * 0.5 + (c[i * 2 + 1] ?? 0) * 0.25; return o; }); }
     const b = this.ctx.createBuffer(chans.length, chans[0].length, to);
     chans.forEach((c, k) => b.copyToChannel(c, k));
     return b;
@@ -386,7 +389,7 @@ class Sound {
       }),
       // the score's mood by hand (null: back to the game's own), a sting, an event on the game's bus (the contracts),
       // the work of the sound per frame from now on
-      force: (mood) => { if (!s.music || (mood && !MOODS.includes(mood))) return false; s.music.forced = mood || null; s.music.decide(0); return true; },
+      force: (mood) => { if (!s.music || (mood && mood !== 'silence' && !MOODS.includes(mood))) return false; s.music.forced = mood || null; s.music.decide(0); return true; },
       sting: (kind) => { if (s.music) s.music.sting(kind); return !!s.music; },
       emit: (name, payload = {}) => {
         const g = s.c && s.c.game && s.c.game(); if (!g || !g.bus) return false;

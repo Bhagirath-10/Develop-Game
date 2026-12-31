@@ -104,7 +104,7 @@ export class FoesCome {
     const C = x.comes, s = this.s; if (!C) return x.charges ? this.charge(x, hero, dt) : false;
     C.t += dt; const d = flat(x.pos).distanceTo(flat(hero)), to = !C.back && this.guarded(C.d); const end = () => { x.comes = null; if (x.charges) x.charges.t = 0; const T = this.tac; if (T) (x.tac || T.init(x)).alerted = true; };
     if (C.back) { const L = flat(x.pos).distanceTo(flat(C.back)); if (L > 3 && C.t < 25) { s.step(x, C.back, dt, C.v, 1.5); return true; } x.speed = 0; if (!x.charges) return true; if (x.charges.left <= 0) { this.last(C.id); return true; } if (C.t < C.rest) return true; x.charges.left--; x.hp = x.maxHp || 100; x.comes = { id: C.id, d: C.d, v: C.v, big: C.big, t: 0 }; return true; }
-    if (onCar(x) || x.hurt || C.t > 60 || d < (C.big ? 12 : HAND_M) || !this.goals().some((o) => o.id === C.id)) { end(); return false; }
+    if (onCar(x) || x.hurt || C.t > 60 || d < (C.big ? 12 : HAND_M) || !(this.goals().some((o) => o.id === C.id) || (s.fights && s.fights.on.has(C.id)))) { end(); return false; }
     x.faceTarget = null; s.step(x, to && flat(to).distanceTo(flat(x.pos)) > 6 ? to : hero, dt, C.v, 0); return true;
   }
   // a charge has struck, or lasted 9 s: back to where she came from, a few seconds there, and the next one
