@@ -269,16 +269,20 @@ export class SkyLife {
         added = true;
       }
     }
+    // (the forges, kilns and altars of a town's districts, game/town_districts.js: the six nearest)
+    const near = []; for (const e of w.tiles.values()) for (const s of (e.place && e.place.townSmoke) || []) { const d = Math.hypot(s.x / 1000 - km.x, s.y / 1000 - km.y); if (d < 0.4) near.push([d, s]); }
+    near.sort((a, b) => a[0] - b[0]); const six = near.slice(0, 6).map((q) => q[1]), key = six.map((s) => `${s.x | 0},${s.y | 0}`).sort().join(' '); if (key !== (this.townKey || '')) { this.townKey = key; this.places.town = six.map((s) => ({ x: s.x / 1000, y: s.y / 1000, h: s.z - 2.5 })); added = true; }
     if (added) this.build();
   }
   build() {
-    if (!this.anchor) this.anchor = { x: Math.floor(this.places.smoke[0]?.x ?? this.places.banners[0]?.x ?? 0), y: Math.floor(this.places.smoke[0]?.y ?? this.places.banners[0]?.y ?? 0) };
+    if (!this.anchor) { const a = this.places.smoke[0] || this.places.banners[0] || (this.places.town || [])[0]; this.anchor = { x: Math.floor(a?.x ?? 0), y: Math.floor(a?.y ?? 0) }; }
     const A = this.anchor, off = (q) => [(q.x - A.x) * 1000, -(q.y - A.y) * 1000];
     // smoke: a column of puffs over each place
     if (this.smoke) { this.group.remove(this.smoke); this.smoke.geometry.dispose(); }
-    if (this.places.smoke.length) {
-      const n = this.places.smoke.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
-      this.places.smoke.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
+    const fumes = this.places.smoke.concat(this.places.town || []); this.smoke = null;
+    if (fumes.length) {
+      const n = fumes.length * PUFFS, P = new Float32Array(n * 3), Q = new Float32Array(n * 3);
+      fumes.forEach((s, j) => { const [x, z] = off(s); for (let i = 0; i < PUFFS; i++) { const k = j * PUFFS + i; P.set([x, s.h + 2.5, z], k * 3); Q.set([i / PUFFS + hash(k) * 0.03, hash(k + 7), 16 + hash(j) * 10], k * 3); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aPuff', new THREE.BufferAttribute(Q, 3));
       this.smoke = new THREE.Points(g, this.smokeMat || (this.smokeMat = dull(smokeMaterial(this.T)))); this.smoke.frustumCulled = false; this.smoke.name = 'smoke'; this.smoke.renderOrder = 9;
       this.group.add(this.smoke);
