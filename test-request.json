@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "b-look-day",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOUR": "10"
+   }
+  },
+  {
+   "name": "b-look-night",
+   "file": "test_town_look.mjs",
+   "env": {
+    "HOUR": "21"
+   }
+  },
+  {
+   "name": "b-street0",
+   "file": "test_street_run.mjs",
+   "env": {
+    "STEP": "0"
+   }
+  },
+  {
+   "name": "b-street1",
+   "file": "test_street_run.mjs",
+   "env": {
+    "STEP": "1"
+   }
+  },
+  {
+   "name": "b-folk",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "b-mem",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "b-speed",
+   "file": "test_speed.mjs",
+   "env": {}
+  },
+  {
+   "name": "b-long",
+   "file": "test_long_frames.mjs",
+   "env": {}
+  }
+ ]
+}
