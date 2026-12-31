@@ -122,8 +122,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_kuntis_message.o.watch_leave",
-            "en": "Wait on Kunti while Krishna takes his leave of her.",
-            "hi": "कृष्ण के विदा लेते समय कुंती की सेवा में रहो।"
+            "en": "Watch Krishna say goodbye to Kunti.",
+            "hi": "कृष्ण को कुंती से विदा लेते देखो।"
           },
           "show_blip": false,
           "params": {
@@ -190,8 +190,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch13_kuntis_message.o.to_sutas",
-            "en": "Go to the quarter of the sutas, where Karna's father lives.",
-            "hi": "सूतों की बस्ती जाओ, जहाँ कर्ण के पिता रहते हैं।"
+            "en": "Go to the house of Karna's father.",
+            "hi": "कर्ण के पिता के घर जाओ।"
           },
           "location": "loc_suta_quarter",
           "radius_m": 10,
@@ -250,8 +250,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_kuntis_message.o.walk_path",
-            "en": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it.",
-            "hi": "भोर से पहले कर्ण के स्नान-स्थान तक का रास्ता चलो, और देखो कि उस पर राजकुमार का कोई गुप्तचर न हो।"
+            "en": "Walk the river path. Look out for spies.",
+            "hi": "नदी का रास्ता चलो। जासूसों को देखो।"
           },
           "location": "loc_karna_prayer_place",
           "radius_m": 6,
@@ -317,8 +317,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch13_kuntis_message.o.lead_kunti",
-            "en": "Lead the veiled queen through the sleeping city to the river.",
-            "hi": "घूँघट ओढ़ी रानी को सोते नगर से होकर नदी तक ले चलो।"
+            "en": "Lead the queen through the city to the river.",
+            "hi": "रानी को नगर से होकर नदी तक ले जाओ।"
           },
           "target": "npc_kunti",
           "location": "loc_karna_prayer_place",

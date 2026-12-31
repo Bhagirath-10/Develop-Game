@@ -136,8 +136,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.drive",
-            "en": "Drive the prince down the west road to the relay station past Matsya.",
-            "hi": "राजकुमार को पश्चिमी मार्ग से मत्स्य के आगे के घोड़ा-बदल पड़ाव तक ले चलो।"
+            "en": "Drive the prince west to the road station.",
+            "hi": "राजकुमार को पश्चिम के पड़ाव तक ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_west_road_relay",
@@ -159,7 +159,7 @@
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.gentle",
             "en": "Optional: keep the horses fresh.",
-            "hi": "वैकल्पिक: घोड़ों को ताज़ा रखो।"
+            "hi": "चाहो तो: घोड़ों को ताज़ा रखो।"
           },
           "optional": true,
           "params": {
@@ -214,8 +214,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.tend",
-            "en": "Feed and rub down the horses at the relay station.",
-            "hi": "पड़ाव पर घोड़ों को दाना दो और मालिश करो।"
+            "en": "Wait while the horses eat and rest.",
+            "hi": "घोड़े खाएँ और सुस्ताएँ, तब तक रुको।"
           },
           "location": "loc_west_road_relay",
           "radius_m": 5,
@@ -229,8 +229,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.ashu",
-            "en": "Ashu has a plan for the other chariot in the yard.",
-            "hi": "आँगन में खड़े दूसरे रथ के लिए आशु के पास एक योजना है।"
+            "en": "Ashu has a plan. Choose your answer.",
+            "hi": "आशु की एक योजना है। उत्तर चुनो।"
           },
           "params": {
             "conversation": "c_ashu"
@@ -350,8 +350,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.race_gate",
-            "en": "The prince must walk in first. Race to the gate of Dwaraka.",
-            "hi": "राजकुमार को पहले भीतर जाना है। द्वारका के द्वार तक दौड़ लगाओ।"
+            "en": "Race to the gate of Dwaraka. Get there first!",
+            "hi": "द्वारका के द्वार तक दौड़ लगाओ। पहले पहुँचो!"
           },
           "target": "obj_chariot",
           "location": "loc_dwaraka_west_arrival",
@@ -484,8 +484,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.drive_bal",
-            "en": "Drive the prince to the house of Balarama.",
-            "hi": "राजकुमार को बलराम के भवन तक ले चलो।"
+            "en": "Drive the prince to his teacher's house.",
+            "hi": "राजकुमार को उनके गुरु के घर तक ले जाओ।"
           },
           "target": "obj_chariot",
           "location": "loc_balarama_house_dwaraka",
@@ -586,8 +586,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_the_two_guests_at_dwaraka.o.tell_karna",
-            "en": "Karna wants to know what you saw at the bedside.",
-            "hi": "कर्ण जानना चाहते हैं कि तुमने शय्या के पास क्या देखा।"
+            "en": "Karna asks what you saw. Choose what to say.",
+            "hi": "कर्ण पूछते हैं, क्या देखा। क्या कहना है, चुनो।"
           },
           "params": {
             "conversation": "c_karna"

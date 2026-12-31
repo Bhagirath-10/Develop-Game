@@ -112,8 +112,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.side_job_suta_driver.o.harness",
-            "en": "Optional: yoke the bays, check the pins.",
-            "hi": "चाहो तो: घोड़े स्वयं जोतो और कीलें जाँचो।"
+            "en": "Optional: tie the horses, check the pins.",
+            "hi": "चाहो तो: घोड़े जोतो और कीलें जाँचो।"
           },
           "target": "obj_minister_chariot",
           "minigame": "wheel_fitting",
@@ -253,8 +253,8 @@
           "minigame": "wheel_fitting",
           "hud": {
             "key": "m.side_job_suta_driver.o.refit",
-            "en": "A linchpin is gone. Fit the spare before he comes back.",
-            "hi": "एक कील ग़ायब है। उसके लौटने से पहले नई लगाओ।"
+            "en": "Fit the spare pin to the wheel.",
+            "hi": "पहिए में नई कील लगाओ।"
           },
           "params": {
             "variant": "yoke_and_pins",
@@ -323,8 +323,8 @@
           "type": "race",
           "hud": {
             "key": "m.side_job_suta_driver.o.race",
-            "en": "Race Ashu to the palace gate, with the minister holding on behind you.",
-            "hi": "मंत्री को पीछे बिठाए आशु से राजद्वार तक दौड़ लगाओ।"
+            "en": "Race Ashu to the palace gate.",
+            "hi": "आशु के साथ राजद्वार तक दौड़ लगाओ।"
           },
           "target": "npc_o_ashu",
           "location": "loc_hastinapura_palace_gate",
@@ -356,8 +356,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_job_suta_driver.o.back",
-            "en": "Bring the minister to the palace gate before the court sits.",
-            "hi": "सभा बैठने से पहले मंत्री को राजद्वार तक पहुँचाओ।"
+            "en": "Drive the minister to the palace gate.",
+            "hi": "मंत्री को राजद्वार तक ले जाओ।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
