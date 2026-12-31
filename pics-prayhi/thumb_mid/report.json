@@ -1,0 +1,758 @@
+{
+  "started": "2026-12-31T15:15:01.915Z",
+  "checks": [
+    {
+      "name": "pray: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 176,
+        "lost": 0
+      }
+    },
+    {
+      "name": "pray: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/pray_01_pray_calm_pair_0.png",
+      "note": "दौड़ से घोड़े भड़के हैं। उन्हें शांत कीजिए · 7 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_02_pray_look_6s.png",
+      "note": "{\"cam\":[-0.28,-3.45,4.2,-0.75,2.73,4],\"blocked\":\"\",\"km\":[9.2486,9.2454],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_03_pray_calm_pair_4s.png",
+      "note": "दौड़ से घोड़े भड़के हैं। उन्हें शांत कीजिए · 7 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_04_pray_drive_down_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_05_pray_look_21s.png",
+      "note": "{\"cam\":[-0.28,-3.45,4.2,-1.37,4.16,5.92],\"blocked\":\"\",\"km\":[9.2504,9.2512],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":634,\"to\":[9.689,9.414],\"by\":\"9.2504/9.2512 9.2516/9.2453 9.2547/9.2422 9.2609/9.2391 9.4141/9.2391 9.4172/9.2422 9.4172/9.3109 9.4172/9.3141 9.4172/9.3172 9.4172/9.3203 9.4172/9.3234 9.4172/9.3422 9.4172/9.3453 9.4172/9.3484\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_06_pray_drive_down_4s.png",
+      "note": "कर्ण के लिए नदी तक जाइए · 468 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_07_drive_drive_down.png",
+      "note": "[\"ध्यान\",\"उतरें\",\"तेज़\",\"धीमे\",\"शस्त्र\",\"झोला\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_08_pray_look_37s.png",
+      "note": "{\"cam\":[-0.28,1.48,4.2,-6.43,4.18,-0.07],\"blocked\":\"\",\"km\":[9.5851,9.4232],\"y\":8.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":104,\"to\":[9.689,9.414],\"by\":\"9.5851/9.4232 9.689/9.414\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_09_pray_look_48s.png",
+      "note": "{\"cam\":[-0.28,1.48,4.2,-7.24,4.36,-0.16],\"blocked\":\"\",\"km\":[9.6179,9.4203],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":71,\"to\":[9.689,9.414],\"by\":\"9.6179/9.4203 9.689/9.414\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_10_pray_look_58s.png",
+      "note": "{\"cam\":[-0.28,1.48,4.2,-7.25,4.34,-0.13],\"blocked\":\"\",\"km\":[9.6538,9.4171],\"y\":3.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":35,\"to\":[9.689,9.414],\"by\":\"9.6538/9.4171 9.689/9.414\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_11_pray_look_68s.png",
+      "note": "{\"cam\":[-0.28,1.88,4.2,48.1,0.33,-3.03],\"blocked\":\"\",\"km\":[9.6754,9.4164],\"y\":2.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_12_pray_wait_prayer_0.png",
+      "note": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_13_pray_look_79s.png",
+      "note": "{\"cam\":[-0.28,1.64,4.2,61.58,-0.05,-6.9],\"blocked\":\"\",\"km\":[9.6754,9.4164],\"y\":2.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":14,\"to\":[9.689,9.414],\"by\":\"9.6754/9.4164 9.689/9.414\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_14_pray_wait_prayer_4s.png",
+      "note": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_15_hands_wait_prayer.png",
+      "note": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_16_hands_wait_prayer_2.png",
+      "note": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_17_pray_talk.png",
+      "note": "कर्ण: भानु। तुमने प्रार्थना तक प्रतीक्षा की। पिता ने अच्छा सिखाया।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_18_pray_drive_home_0.png",
+      "note": "कर्ण को धीरे से घर ले जाइए · 494 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_19_pray_look_105s.png",
+      "note": "{\"cam\":[-0.28,1.86,4.2,-5.66,4.16,2.22],\"blocked\":\"\",\"km\":[9.6727,9.4156],\"y\":2.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":638,\"to\":[9.31,9.08],\"by\":\"9.6727/9.4156 9.5109/9.4297 9.5078/9.4297 9.5047/9.4297 9.5016/9.4297 9.4984/9.4297 9.4953/9.4297 9.4922/9.4297 9.4891/9.4297 9.4859/9.4297 9.4828/9.4297 9.4797/9.4297 9.4766/9.4297 9.4734/9.4297\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_20_pray_drive_home_4s.png",
+      "note": "कर्ण को धीरे से घर ले जाइए · 494 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_21_drive_drive_home.png",
+      "note": "[\"ध्यान\",\"उतरें\",\"तेज़\",\"धीमे\",\"शस्त्र\",\"झोला\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_22_pray_look_126s.png",
+      "note": "{\"cam\":[-0.28,-0.66,4.2,3.53,4.16,-5.38],\"blocked\":\"\",\"km\":[9.3638,9.1627],\"y\":6.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":104,\"to\":[9.31,9.08],\"by\":\"9.3638/9.1627 9.3078/9.0891 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_23_pray_look_136s.png",
+      "note": "{\"cam\":[-0.28,-0.65,4.2,3.98,4.26,-6.06],\"blocked\":\"\",\"km\":[9.3435,9.136],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":71,\"to\":[9.31,9.08],\"by\":\"9.3435/9.136 9.3078/9.0891 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_24_pray_look_147s.png",
+      "note": "{\"cam\":[-0.28,-0.68,4.2,4.15,4.3,-5.94],\"blocked\":\"\",\"km\":[9.3211,9.1066],\"y\":6.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":34,\"to\":[9.31,9.08],\"by\":\"9.3211/9.1066 9.3078/9.0891 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_25_pray_talk.png",
+      "note": "अधिरथ: क्या उसने कहा कि कल वह रथ चलाएगा?छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_26_pray_talk.png",
+      "note": "कर्ण: कल, भानु। वहाँ खड़े होना, जहाँ से मैं दिखूँ।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/pray_27_pray_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "pray_01_pray_calm_pair_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "pray_02_pray_look_6s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "pray_03_pray_calm_pair_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "pray_04_pray_drive_down_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "pray_05_pray_look_21s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pray_06_pray_drive_down_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "pray_07_drive_drive_down.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_08_pray_look_37s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_09_pray_look_48s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_10_pray_look_58s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_11_pray_look_68s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "pray_12_pray_wait_prayer_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pray_13_pray_look_79s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pray_14_pray_wait_prayer_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pray_15_hands_wait_prayer.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "pray_16_hands_wait_prayer_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "pray_17_pray_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "pray_18_pray_drive_home_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pray_19_pray_look_105s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pray_20_pray_drive_home_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pray_21_drive_drive_home.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "pray_22_pray_look_126s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_23_pray_look_136s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_24_pray_look_147s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "pray_25_pray_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "pray_26_pray_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "pray_27_pray_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "pray": {
+      "goals": [
+        {
+          "id": "calm_pair",
+          "stage": "calm_team",
+          "first": {
+            "says": "दौड़ से घोड़े भड़के हैं। उन्हें शांत कीजिए · 7 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "दौड़ से घोड़े भड़के हैं। उन्हें शांत कीजिए · 7 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "tries": 2,
+          "s": 13
+        },
+        {
+          "id": "drive_down",
+          "stage": "to_river",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "four": {
+            "says": "कर्ण के लिए नदी तक जाइए · 468 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            1
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "झटका लगा!"
+          ],
+          "s": 52
+        },
+        {
+          "id": "wait_prayer",
+          "stage": "karna_prayer",
+          "first": {
+            "says": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "four": {
+            "says": "कर्ण प्रार्थना में हैं। घोड़ों को शांत रखिए · 14 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 7
+        },
+        {
+          "id": "drive_home",
+          "stage": "drive_karna",
+          "first": {
+            "says": "कर्ण को धीरे से घर ले जाइए · 494 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "four": {
+            "says": "कर्ण को धीरे से घर ले जाइए · 494 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "ध्यान उतरें तेज़ धीमे शस्त्र झोला 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 49
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "calm_team/calm_pair": {
+          "shown": 13.9
+        },
+        "to_river/drive_down": {
+          "shown": 51.9
+        },
+        "karna_prayer/wait_prayer": {
+          "shown": 8.3
+        },
+        "drive_karna/drive_home": {
+          "shown": 59.2
+        },
+        "at_the_door/watch_door": {
+          "shown": 0
+        }
+      },
+      "passed": true,
+      "card": "मिशन पूरारास के बेटेताम्रअस्तबल तक आशु को हराओ।कर्ण को बिना झटके घर ले जाइएनयानदी तक बिना टक्कर जाइए40 सेकंड में बछेड़ा पकड़िए+2 निष्क+150 अनुभवनक्शे पर नयाध्रुवक की आख़िरी दौड़अध्याय 21 / 4कहानी 3.8%फिर खेलेंआगे",
+      "s": 176
+    }
+  },
+  "passed": true,
+  "seconds": 1400
+}

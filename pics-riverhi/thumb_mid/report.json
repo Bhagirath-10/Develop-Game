@@ -1,0 +1,1581 @@
+{
+  "started": "2026-12-31T15:16:53.470Z",
+  "checks": [
+    {
+      "name": "river: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 365,
+        "lost": 2,
+        "stuck": {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 46 मी",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "river: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/river_01_river_talk.png",
+      "note": "स्नान करने वाला: मगरमच्छ! बाहर निकलो! बाहर!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_02_river_shoot_croc_0.png",
+      "note": "मगरमच्छ पर बाण चलाइए (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_03_river_look_13s.png",
+      "note": "{\"cam\":[-0.08,1.46,4.2,-4.22,1.89,0.03],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_04_bow_sees.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0184,\"pitch\":0.008,\"d\":27.2,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":17.43333333333314}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_05_bow_drawn.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":21.0999999999996}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_06_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_07_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_08_river_shoot_croc_4s.png",
+      "note": "मगरमच्छ पर बाण चलाइए (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_09_bow_sees.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":26.23333333333264}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_10_bow_drawn.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":28.29999999999919}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_11_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [
+          "div.g-toastline \"तेज़ खेल चालू है। इसे सेटिंग्स में बदल स\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_12_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_13_river_look_29s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-1.79,1.74,-0.82],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_14_bow_sees.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":33.433333333332236}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_15_bow_drawn.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":35.499999999998785}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_16_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_17_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_18_bow_sees.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":39.29999999999864}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_19_bow_drawn.png",
+      "note": "{\"id\":\"shot_at_0\",\"yaw\":0.0104,\"pitch\":-0.0006,\"d\":24.9,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":41.43333333333208}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_20_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_21_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_22_river_save_bather_0.png",
+      "note": "तैरकर जाइए। आदमी को घाट तक खींचिए। · 52 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_23_river_look_54s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4.22,1.86,-0.11],\"blocked\":\"\",\"km\":[9.728,9.3],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":56,\"to\":[9.779,9.288],\"by\":\"9.728/9.3 9.7672/9.2828 9.7703/9.2859 9.7787/9.2881\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_24_river_save_bather_4s.png",
+      "note": "तैरकर जाइए। आदमी को घाट तक खींचिए। · 52 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_25_river_look_68s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4.91,1.9,0.04],\"blocked\":\"\",\"km\":[9.7704,9.286],\"y\":-0.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":9,\"to\":[9.779,9.288],\"by\":\"9.7704/9.286 9.7787/9.2881\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_26_river_look_80s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-3.65,1.82,0.06],\"blocked\":\"\",\"km\":[9.7561,9.2903],\"y\":-0.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":34,\"to\":[9.724,9.3],\"by\":\"9.7561/9.2903 9.724/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_27_river_save_swept_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_28_river_look_92s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4.22,1.86,-0.11],\"blocked\":\"\",\"km\":[9.7309,9.2979],\"y\":0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":87,\"to\":[9.796,9.272],\"by\":\"9.7309/9.2979 9.7672/9.2609 9.7703/9.2578 9.7749/9.2625 9.7839/9.2715 9.7959/9.2725\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_29_river_save_swept_4s.png",
+      "note": "एक और, ज़्यादा दूर। उसे खींच लाइए। · 70 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_30_river_look_105s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4.92,1.89,0.01],\"blocked\":\"\",\"km\":[9.7639,9.2687],\"y\":-0.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":32,\"to\":[9.796,9.272],\"by\":\"9.7639/9.2687 9.7839/9.2725 9.7959/9.2725\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_31_river_look_116s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4.53,2.22,-0.09],\"blocked\":\"\",\"km\":[9.7859,9.2714],\"y\":-0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":10,\"to\":[9.796,9.272],\"by\":\"9.7859/9.2714 9.7959/9.2725\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_32_river_look_126s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-4,2.21,-0.25],\"blocked\":\"\",\"km\":[9.7878,9.2686],\"y\":-0.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":83,\"to\":[9.724,9.3],\"by\":\"9.7878/9.2686 9.7703/9.2578 9.724/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_33_river_look_138s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-3.84,1.99,-0.36],\"blocked\":\"\",\"km\":[9.7746,9.2605],\"y\":-0.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":68,\"to\":[9.724,9.3],\"by\":\"9.7746/9.2605 9.7703/9.2578 9.724/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_34_river_look_149s.png",
+      "note": "{\"cam\":[-0.07,1.42,4.2,-3.76,1.82,0.29],\"blocked\":\"\",\"km\":[9.7487,9.2807],\"y\":0.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":31,\"to\":[9.724,9.3],\"by\":\"9.7487/9.2807 9.724/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_35_river_talk.png",
+      "note": "द्रोण: मगरमच्छ ने मेरी टाँग पकड़ ली है! इसे मारो और मुझे छुड़ाओ!छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_36_river_talk.png",
+      "note": "अश्वत्थामा: पाँच बाण। हममें से बाक़ी लोग धनुष पर डोरी चढ़ा भी नहीं पाए थे।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_37_river_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_38_river_look_185s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.724,9.3],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.724/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_39_river_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_40_river_look_197s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.95,1.9,-4.37],\"blocked\":\"\",\"km\":[9.7286,9.254],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":54,\"to\":[9.734,9.2],\"by\":\"9.7286/9.254 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_41_river_look_209s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.83,1.89,-5.45],\"blocked\":\"\",\"km\":[9.7349,9.2076],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_42_river_look_219s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.2001],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_43_river_look_229s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.2001],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_44_river_look_239s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.2001],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_45_river_look_250s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.2001],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_46_river_lost_0.png",
+      "note": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेबाहर",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_47_river_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_48_river_look_267s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.724,9.3],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.724/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_49_river_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_50_river_look_280s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.98,1.87,-4.93],\"blocked\":\"\",\"km\":[9.7304,9.247],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":47,\"to\":[9.734,9.2],\"by\":\"9.7304/9.247 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_51_river_look_290s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.92,1.86,-4.18],\"blocked\":\"\",\"km\":[9.734,9.1994],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_52_river_look_300s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.1994],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_53_river_look_310s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.1994],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_54_river_look_320s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.1994],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_55_river_look_331s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.734,9.1994],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_56_river_lost_1.png",
+      "note": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेछोड़ेंयह भाग छोड़ेंबाहर",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_57_river_get_pot_0.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_58_river_look_351s.png",
+      "note": "{\"cam\":[-0.07,0.1,4.2,-0.91,1.86,-4.12],\"blocked\":\"\",\"km\":[9.724,9.3],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[9.734,9.2],\"by\":\"9.724/9.3 9.734/9.2\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_59_river_get_pot_4s.png",
+      "note": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/river_60_river_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "river_01_river_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_02_river_shoot_croc_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_03_river_look_13s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_04_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_05_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_06_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_07_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_08_river_shoot_croc_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_09_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_10_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_11_bow_flies.png",
+      "cut": [
+        "div.g-toastline \"तेज़ खेल चालू है। इसे सेटिंग्स में बदल स\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_12_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_13_river_look_29s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_14_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_15_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_16_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "river_17_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_18_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_19_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_20_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_21_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "river_22_river_save_bather_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "river_23_river_look_54s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_24_river_save_bather_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_25_river_look_68s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_26_river_look_80s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_27_river_save_swept_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_28_river_look_92s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_29_river_save_swept_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_30_river_look_105s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_31_river_look_116s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "river_32_river_look_126s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "river_33_river_look_138s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_34_river_look_149s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_35_river_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "river_36_river_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "river_37_river_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_38_river_look_185s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_39_river_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_40_river_look_197s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_41_river_look_209s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_42_river_look_219s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_43_river_look_229s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_44_river_look_239s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_45_river_look_250s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_46_river_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "river_47_river_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_48_river_look_267s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_49_river_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_50_river_look_280s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_51_river_look_290s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "river_52_river_look_300s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_53_river_look_310s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_54_river_look_320s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_55_river_look_331s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "river_56_river_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "river_57_river_get_pot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "river_58_river_look_351s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_59_river_get_pot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "river_60_river_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "river": {
+      "goals": [
+        {
+          "id": "shoot_croc",
+          "stage": "one_arrow",
+          "first": {
+            "says": "मगरमच्छ पर बाण चलाइए (2)",
+            "hint": "“खींचें” दबाए रखें",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "said": [
+            "“खींचें” दबाए रखें"
+          ],
+          "four": {
+            "says": "मगरमच्छ पर बाण चलाइए (2)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 27
+        },
+        {
+          "id": "save_bather",
+          "stage": "panic",
+          "first": {
+            "says": "तैरकर जाइए। आदमी को घाट तक खींचिए। · 52 मी",
+            "hint": "छड़ी को घेरे से बाहर धकेलें। तेज़ तैरें।",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:57"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "तैरकर जाइए। आदमी को घाट तक खींचिए। · 52 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:46"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "drowning": 80
+          },
+          "s": 37
+        },
+        {
+          "id": "save_swept",
+          "stage": "second_bather",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय2:00"
+            ],
+            "buttons": "वार चुपके कूदें शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "एक और, ज़्यादा दूर। उसे खींच लाइए। · 70 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:55"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "swept_drown": 58
+          },
+          "said": [
+            "वह आ रहा है! एक ओर तैरो!",
+            "उसने पकड़ लिया। अब घाट पर!"
+          ],
+          "s": 62
+        },
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:19"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:10"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 0
+          },
+          "wall": 182,
+          "lastD": 0.07911046112675461,
+          "words": [
+            "मुद्रा"
+          ],
+          "s": 79
+        },
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:19"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:12"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 0
+          },
+          "wall": 211,
+          "lastD": 0.60435301992124,
+          "words": [
+            "मुद्रा"
+          ],
+          "s": 79
+        },
+        {
+          "id": "get_pot",
+          "stage": "chase_pot",
+          "first": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [
+              "समय1:19"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "समय1:12"
+            ],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "left": {
+            "pot_gone": 64
+          },
+          "wall": 0,
+          "lastD": 73.10875620907642,
+          "s": 14
+        }
+      ],
+      "fails": [
+        {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "text": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेबाहर",
+          "again": {
+            "stage": "chase_pot",
+            "goal": "get_pot",
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "timers": [
+              "समय1:19"
+            ],
+            "clocks": [
+              [
+                "pot_gone",
+                79
+              ]
+            ],
+            "m": 100,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "chase_pot",
+          "goal": "get_pot",
+          "text": "मिशन विफलनदी गुरु का कमंडल बहा ले गई।सुझावबहते घड़े के पीछे जाएँ।फिर सेपड़ाव सेशुरू सेशुरू सेछोड़ेंयह भाग छोड़ेंबाहर",
+          "again": {
+            "stage": "chase_pot",
+            "goal": "get_pot",
+            "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 100 मी",
+            "timers": [
+              "समय1:19"
+            ],
+            "clocks": [
+              [
+                "pot_gone",
+                79
+              ]
+            ],
+            "m": 100,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "one_arrow/watch_intro": {
+          "shown": 0
+        },
+        "one_arrow/shoot_croc": {
+          "shown": 36.5
+        },
+        "one_arrow/too_late": {
+          "shown": 0
+        },
+        "panic/save_bather": {
+          "shown": 43.3
+        },
+        "second_bather/save_swept": {
+          "shown": 61.9
+        },
+        "the_crocodile/watch_croc": {
+          "shown": 0
+        },
+        "chase_pot/get_pot": {
+          "shown": 104.7
+        }
+      },
+      "stuck": {
+        "stage": "chase_pot",
+        "goal": "get_pot",
+        "says": "द्रोण का घड़ा बहा जा रहा है। पकड़िए। · 46 मी",
+        "why": "time"
+      },
+      "s": 365
+    }
+  },
+  "passed": false,
+  "seconds": 4276
+}

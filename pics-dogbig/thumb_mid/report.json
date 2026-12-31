@@ -1,0 +1,449 @@
+{
+  "started": "2026-12-31T15:15:03.055Z",
+  "checks": [
+    {
+      "name": "dog: by the thumb as far as show_the_way",
+      "ok": true,
+      "detail": {
+        "s": 111,
+        "lost": 0
+      }
+    },
+    {
+      "name": "dog: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/dog_01_dog_talk.png",
+      "note": "सैनिक: इसके मुँह में... इसके मुँह में बाण हैं!छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_02_dog_talk.png",
+      "note": "सैनिक: मुँह बंद होने से पहले सात बाण? तुम्हें किसने सिखाया?छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_03_dog_hold_dog_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_04_dog_look_29s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,1.97,1.12,-1.63],\"blocked\":\"\",\"km\":[8.904,12.4],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_05_dog_hold_dog_4s.png",
+      "note": "कुत्ते को पकड़िए। उसे शांत रखिए",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_06_dog_talk.png",
+      "note": "अर्जुन: ये बाण किसने चलाए? यहाँ कोई इतना तेज़ नहीं।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_07_dog_talk.png",
+      "note": "एकलव्य: वे मेरे मन में सिखाते हैं।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_08_dog_pull_arrows_0.png",
+      "note": "बाण निकालिए, धीरे से (7)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_09_dog_look_63s.png",
+      "note": "{\"cam\":[-0.28,1.88,4.2,2.5,1.12,-0.5],\"blocked\":\"\",\"km\":[8.9021,12.4001],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_10_dog_pull_arrows_4s.png",
+      "note": "बाण निकालिए, धीरे से (7)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_11_dog_talk.png",
+      "note": "अर्जुन: गुरुदेव, आपने कहा था कोई शिष्य मुझसे आगे नहीं होगा।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_12_dog_talk.png",
+      "note": "द्रोण: लड़के। तुमने उसे खोजा था। मेरा कमंडल उठाओ और आगे चलो।छुएँ: आगे",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_13_dog_outrun_0.png",
+      "note": "द्रोण से आगे दौड़िए। धनुर्धर को चेताइए! · 104 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_14_dog_look_102s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,2.71,4.04],\"blocked\":\"\",\"km\":[8.891,12.2968],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":104,\"to\":[8.9,12.4],\"by\":\"8.891/12.2968 8.9/12.4\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/dog_15_dog_outrun_4s.png",
+      "note": "द्रोण से आगे दौड़िए। धनुर्धर को चेताइए! · 104 मी",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "dog_01_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_02_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_03_dog_hold_dog_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "dog_04_dog_look_29s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "dog_05_dog_hold_dog_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_06_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_07_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_08_dog_pull_arrows_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "dog_09_dog_look_63s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "dog_10_dog_pull_arrows_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "dog_11_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dog_12_dog_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dog_13_dog_outrun_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "dog_14_dog_look_102s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "dog_15_dog_outrun_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    }
+  ],
+  "plays": {
+    "dog": {
+      "goals": [
+        {
+          "id": "hold_dog",
+          "stage": "bring_princes",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "पड़ाव",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "कुत्ते को पकड़िए। उसे शांत रखिए",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 8
+        },
+        {
+          "id": "pull_arrows",
+          "stage": "show_archer",
+          "first": {
+            "says": "बाण निकालिए, धीरे से (7)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "बाण निकालिए, धीरे से (7)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "चुपके कूदें बात शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "outrun",
+          "stage": "show_the_way",
+          "first": {
+            "says": "द्रोण से आगे दौड़िए। धनुर्धर को चेताइए! · 104 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "four": {
+            "says": "द्रोण से आगे दौड़िए। धनुर्धर को चेताइए! · 104 मी",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "वार चुपके कूदें मुद्रा शस्त्र झोला 2 सीटी",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "seven_arrows/watch_arrows": {
+          "shown": 0
+        },
+        "bring_princes/hold_dog": {
+          "shown": 7.6,
+          "done": 37
+        },
+        "bring_princes/watch_meet": {
+          "shown": 0
+        },
+        "show_archer/pull_arrows": {
+          "shown": 15
+        },
+        "teacher_comes/watch_told": {
+          "shown": 0
+        },
+        "show_the_way/outrun": {
+          "shown": 18.4
+        },
+        "show_the_way/walk_before": {
+          "shown": 0
+        }
+      },
+      "s": 111
+    }
+  },
+  "passed": true,
+  "seconds": 345
+}
