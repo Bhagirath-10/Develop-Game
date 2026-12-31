@@ -1,0 +1,517 @@
+{
+ "started": "2026-12-31T03:46:10.369Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land is 64 x 64 km round the 16 km heartland",
+     "ok": true,
+     "detail": {
+      "x0": -24,
+      "y0": -20,
+      "x1": 40,
+      "y1": 44
+     }
+    },
+    {
+     "name": "rivers, roads and places come from the map data",
+     "ok": true,
+     "detail": {
+      "rivers": 12,
+      "roads": 206,
+      "settlements": 218,
+      "named": 66,
+      "fords": 46,
+      "ferries": 32,
+      "domain": {
+       "x0": -24,
+       "y0": -20,
+       "x1": 40,
+       "y1": 44
+      },
+      "initMs": 928
+     }
+    },
+    {
+     "name": "roads cross rivers at fords and ferries",
+     "ok": true,
+     "detail": {
+      "fords": 46,
+      "ferries": 32
+     }
+    },
+    {
+     "name": "the Ganga and the Yamuna are deep water",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the plain lies at the built tiles' level",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the Himavat rises far to the north, the foothills nearer",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "Indraprastha is levelled where it stands",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the GPS line to Kampilya follows the roads (many bends, no shorter than straight)",
+     "ok": true,
+     "detail": {
+      "n": 93,
+      "routeM": 9248,
+      "straightM": 8006
+     }
+    },
+    {
+     "name": "the land's relief is painted for the map",
+     "ok": true
+    },
+    {
+     "name": "the pause map draws the gold GPS line (as it opens)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 187,
+      "sd": 26,
+      "blue": 807,
+      "dark": 1209,
+      "gold": 394,
+      "light": 27228
+     }
+    },
+    {
+     "name": "zoomed out: all Bharata, the sea round the south (blue)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 153,
+      "sd": 50,
+      "blue": 67587,
+      "dark": 1901,
+      "gold": 8,
+      "light": 65099
+     }
+    },
+    {
+     "name": "the heartland: painted relief, rivers, roads, names (varied, not flat)",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 185,
+      "sd": 26,
+      "blue": 398,
+      "dark": 1732,
+      "gold": 403,
+      "light": 8090
+     }
+    },
+    {
+     "name": "land not seen is light unpainted cloth, seen land is painted",
+     "ok": true,
+     "detail": {
+      "fog": [
+       189,
+       3
+      ],
+      "seen": [
+       184,
+       62
+      ]
+     }
+    },
+    {
+     "name": "street level: the town's houses and walls are drawn",
+     "ok": true,
+     "detail": {
+      "n": 157381,
+      "mean": 178,
+      "sd": 31,
+      "blue": 0,
+      "dark": 662,
+      "gold": 0,
+      "light": 48949
+     }
+    },
+    {
+     "name": "the legend shows the land (towns, camps, roads, rivers, fords, fog)",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "a tap on a found town opens its card (names, ride)",
+     "ok": true,
+     "detail": "Indraprastha\nCapital · 8 min ride\nRide there\nMark"
+    },
+    {
+     "name": "a ride from the map asks once before it goes",
+     "ok": true,
+     "detail": {
+      "here": true,
+      "text": "Tap again to go"
+     }
+    },
+    {
+     "name": "the ride takes him to the town's gate",
+     "ok": true,
+     "detail": {
+      "x": 5.5,
+      "y": 6.377000000000001
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/desktop_map_open.png",
+     "note": "the pause map as it opens: the GPS line to Kampilya"
+    },
+    {
+     "file": "out/world/desktop_map_bharata.png",
+     "note": "the map zoomed out: Bharata, the Kuru land in it, the far realms"
+    },
+    {
+     "file": "out/world/desktop_map_heartland.png",
+     "note": "the heartland: relief, rivers, king's roads, names in English and Hindi, fog over the unseen"
+    },
+    {
+     "file": "out/world/desktop_map_street.png",
+     "note": "the map at street level: Indraprastha's walls, gate and houses"
+    }
+   ],
+   "perf": {
+    "loadS": 20
+   },
+   "spec": {
+    "rivers": 12,
+    "roads": 206,
+    "settlements": 218,
+    "named": 66,
+    "fords": 46,
+    "ferries": 32,
+    "domain": {
+     "x0": -24,
+     "y0": -20,
+     "x1": 40,
+     "y1": 44
+    },
+    "initMs": 928
+   },
+   "heights": {
+    "ganga": -3.2486288213756787,
+    "yamuna": -2.8651839007662985,
+    "plain": 3.4732188226881813,
+    "himavat": 1165.4350275634588,
+    "foot": 26.347948471728806,
+    "indra": 6.783523905920939,
+    "indraH": 6.783523905920939
+   }
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded with the land",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "the land is 64 x 64 km round the 16 km heartland",
+     "ok": true,
+     "detail": {
+      "x0": -24,
+      "y0": -20,
+      "x1": 40,
+      "y1": 44
+     }
+    },
+    {
+     "name": "rivers, roads and places come from the map data",
+     "ok": true,
+     "detail": {
+      "rivers": 12,
+      "roads": 206,
+      "settlements": 218,
+      "named": 66,
+      "fords": 46,
+      "ferries": 32,
+      "domain": {
+       "x0": -24,
+       "y0": -20,
+       "x1": 40,
+       "y1": 44
+      },
+      "initMs": 495
+     }
+    },
+    {
+     "name": "roads cross rivers at fords and ferries",
+     "ok": true,
+     "detail": {
+      "fords": 46,
+      "ferries": 32
+     }
+    },
+    {
+     "name": "the Ganga and the Yamuna are deep water",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the plain lies at the built tiles' level",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the Himavat rises far to the north, the foothills nearer",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "Indraprastha is levelled where it stands",
+     "ok": true,
+     "detail": {
+      "ganga": -3.2486288213756787,
+      "yamuna": -2.8651839007662985,
+      "plain": 3.4732188226881813,
+      "himavat": 1165.4350275634588,
+      "foot": 26.347948471728806,
+      "indra": 6.783523905920939,
+      "indraH": 6.783523905920939
+     }
+    },
+    {
+     "name": "the GPS line to Kampilya follows the roads (many bends, no shorter than straight)",
+     "ok": true,
+     "detail": {
+      "n": 93,
+      "routeM": 9248,
+      "straightM": 8006
+     }
+    },
+    {
+     "name": "the land's relief is painted for the map",
+     "ok": true
+    },
+    {
+     "name": "the pause map draws the gold GPS line (as it opens)",
+     "ok": true,
+     "detail": {
+      "n": 357651,
+      "mean": 182,
+      "sd": 41,
+      "blue": 3095,
+      "dark": 5496,
+      "gold": 1715,
+      "light": 132221
+     }
+    },
+    {
+     "name": "zoomed out: all Bharata, the sea round the south (blue)",
+     "ok": true,
+     "detail": {
+      "n": 357651,
+      "mean": 146,
+      "sd": 53,
+      "blue": 172219,
+      "dark": 11076,
+      "gold": 21,
+      "light": 130189
+     }
+    },
+    {
+     "name": "the heartland: painted relief, rivers, roads, names (varied, not flat)",
+     "ok": true,
+     "detail": {
+      "n": 357651,
+      "mean": 180,
+      "sd": 39,
+      "blue": 2476,
+      "dark": 12912,
+      "gold": 1362,
+      "light": 25697
+     }
+    },
+    {
+     "name": "land not seen is light unpainted cloth, seen land is painted",
+     "ok": true,
+     "detail": {
+      "fog": [
+       190,
+       3
+      ],
+      "seen": [
+       183,
+       68
+      ]
+     }
+    },
+    {
+     "name": "street level: the town's houses and walls are drawn",
+     "ok": true,
+     "detail": {
+      "n": 357651,
+      "mean": 176,
+      "sd": 33,
+      "blue": 0,
+      "dark": 4211,
+      "gold": 0,
+      "light": 106411
+     }
+    },
+    {
+     "name": "the legend shows the land (towns, camps, roads, rivers, fords, fog)",
+     "ok": true,
+     "detail": 8
+    },
+    {
+     "name": "a tap on a found town opens its card (names, ride)",
+     "ok": true,
+     "detail": "Indraprastha\nCapital · 8 min ride\nRide there\nMark"
+    },
+    {
+     "name": "a ride from the map asks once before it goes",
+     "ok": true,
+     "detail": {
+      "here": true,
+      "text": "Tap again to go"
+     }
+    },
+    {
+     "name": "the ride takes him to the town's gate",
+     "ok": true,
+     "detail": {
+      "x": 5.5,
+      "y": 6.377000000000001
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/world/phone_map_open.png",
+     "note": "the pause map as it opens: the GPS line to Kampilya"
+    },
+    {
+     "file": "out/world/phone_map_bharata.png",
+     "note": "the map zoomed out: Bharata, the Kuru land in it, the far realms"
+    },
+    {
+     "file": "out/world/phone_map_heartland.png",
+     "note": "the heartland: relief, rivers, king's roads, names in English and Hindi, fog over the unseen"
+    },
+    {
+     "file": "out/world/phone_map_street.png",
+     "note": "the map at street level: Indraprastha's walls, gate and houses"
+    }
+   ],
+   "perf": {
+    "loadS": 15
+   },
+   "spec": {
+    "rivers": 12,
+    "roads": 206,
+    "settlements": 218,
+    "named": 66,
+    "fords": 46,
+    "ferries": 32,
+    "domain": {
+     "x0": -24,
+     "y0": -20,
+     "x1": 40,
+     "y1": 44
+    },
+    "initMs": 495
+   },
+   "heights": {
+    "ganga": -3.2486288213756787,
+    "yamuna": -2.8651839007662985,
+    "plain": 3.4732188226881813,
+    "himavat": 1165.4350275634588,
+    "foot": 26.347948471728806,
+    "indra": 6.783523905920939,
+    "indraH": 6.783523905920939
+   }
+  }
+ },
+ "passes": 40,
+ "failed": false
+}
