@@ -164,8 +164,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_prep_chariot_wheels.o.pins",
-            "en": "Bring a set of new linchpins from the smith at the east gate.",
-            "hi": "पूर्वी द्वार के लोहार से नई कीलें लाओ।"
+            "en": "Bring wheel pins from the smith.",
+            "hi": "लोहार से पहियों की कीलें लाओ।"
           },
           "target": "npc_s_karmara",
           "location": "loc_virata_east_gate",
@@ -177,8 +177,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch12_prep_chariot_wheels.o.oil",
-            "en": "Bring two flasks of oil for the axles from the oil-presser's shop.",
-            "hi": "तेली की दुकान से धुरियों के लिए तेल की दो कुप्पियाँ लाओ।"
+            "en": "Bring two flasks of oil from the shop.",
+            "hi": "दुकान से तेल की दो कुप्पियाँ लाओ।"
           },
           "target": "obj_oil_shop",
           "location": "loc_viratanagara",
@@ -190,8 +190,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_chariot_wheels.o.spare",
-            "en": "Optional: find the spare wheels the stable boys hid under the straw (2).",
-            "hi": "वैकल्पिक: अस्तबल के लड़कों के भूसे में छिपाए अतिरिक्त पहिये खोजो (2)।"
+            "en": "Optional: find the hidden spare wheels (2).",
+            "hi": "चाहो तो: छिपाए हुए पहिए ढूँढो (2)।"
           },
           "target": "obj_spare_wheel",
           "count": 2,
@@ -218,8 +218,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_prep_chariot_wheels.o.four",
-            "en": "Fit and pin the wheels on four war chariots before noon.",
-            "hi": "दोपहर से पहले चार युद्ध-रथों पर पहिये चढ़ाकर कीलें लगाओ।"
+            "en": "Fit the wheels on four chariots.",
+            "hi": "चार रथों के पहिए लगाओ।"
           },
           "target": "obj_chariots",
           "minigame": "wheel_fitting",
@@ -267,8 +267,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_prep_chariot_wheels.o.drive",
-            "en": "Drive the heaviest chariot out of the west gate, round the herd field and back, fast.",
-            "hi": "सबसे भारी रथ को पश्चिमी द्वार से निकालकर, गोचर के चारों ओर और वापस, तेज़ी से चलाओ।"
+            "en": "Drive the chariot round the field and back. Fast!",
+            "hi": "रथ मैदान के चारों ओर हाँककर लौटाओ। तेज़!"
           },
           "location": "loc_west_gate",
           "radius_m": 15,

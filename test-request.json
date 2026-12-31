@@ -1,0 +1,74 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a1hard",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "maharathi",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "a1release",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_march_of_the_levy:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "katha"
+   }
+  },
+  {
+   "name": "a2",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "a2lost",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:2:ch03.lost_one=true,ch03.lost_two=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "maharathi",
+    "OWN": "10"
+   }
+  },
+  {
+   "name": "a3none",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:0:ch03.cart_well_lost=true,ch03.cart_road_lost=true,ch03.cart_trees_lost=true,ch03.lost_one=true,ch03.lost_two=true,ch03.lost_all=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "DIFF": "maharathi",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "a3killed",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:2:ch03.scout_killed=true,ch03.cart_well_lost=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "WAY": "b",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "kampilya",
+   "file": "test_kampilya.mjs",
+   "env": {}
+  }
+ ]
+}

@@ -16,7 +16,8 @@ try {
   await a.evaluate(() => new Promise((r) => requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 2500); requestAnimationFrame(() => requestAnimationFrame(r)); }))); check('a picture that stands still 2.5 s', (await counts(a)).freeze >= 1, await counts(a));
   const b = await open(); const c1 = await counts(b); check('a new start: all of it is still there, and the end nobody asked for', c1.fault === 3 && c1.crash === 1, c1); await a.close();
   await b.bringToFront(); await b.keyboard.press('Escape'); await b.waitForSelector('[data-ui="report"]'); await b.evaluate(() => document.querySelector('[data-ui="report"]').scrollIntoView({ block: 'center' })); await b.screenshot({ path: path.join(OUT, '1_pause.png') });
-  await b.tap('[data-ui="report"]'); await b.waitForSelector('[data-ui="report_note"]'); await b.tap('[data-ui="report_note"]');
+  await b.tap('[data-ui="report"]'); await b.waitForSelector('[data-ui="report_note"]');
+  check('the page opens without the keyboard: it waits for a tap on the box', await b.evaluate(() => document.activeElement !== document.querySelector('[data-ui="report_note"]'))); await b.tap('[data-ui="report_note"]');
   await b.keyboard.type('The horse stood in a wall. Map: Make it bigger please'); await b.keyboard.press('Enter'); await b.keyboard.type('m p j');
   const v = await b.evaluate(() => ({ v: document.querySelector('[data-ui="report_note"]').value, mode: window.__preview.ui.mode(), at: window.__preview.report.d.notes[0] })); check('typing goes into the box, not into the game', v.v === 'The horse stood in a wall. Map: Make it bigger please\nm p j' && v.mode === 'pause' && v.at && v.at.text === v.v, v);
   await b.screenshot({ path: path.join(OUT, '2_report.png') });
@@ -30,5 +31,14 @@ try {
   await b.tap('[data-ui="report_clear"]'); await b.waitForSelector('.ui-modal'); await b.tap('.ui-modal [data-ui="modal_yes"]'); const e = await counts(b); check('Clear: all gone', Object.values(e).every((x) => !x), e);
   await b.keyboard.press('Escape'); await b.waitForTimeout(400);
   const back = await b.evaluate(() => window.__preview.ui.mode()); check('back in the pause menu', back === 'pause', back);
+  // a thumb that scrolls the settings over a slider leaves it as it was (the button size went from 100 to 130, the volume too); a drag along it still sets it
+  if (await b.evaluate(() => !document.querySelector('[data-ui="settings"]'))) { await b.tap('[data-ui="back"]'); await b.waitForSelector('[data-ui="settings"]'); }      // (the first Esc left the text box)
+  await b.evaluate(() => { const e = document.querySelector('[data-ui="settings"]'); e.scrollIntoView({ block: 'center' }); }); await b.tap('[data-ui="settings"]'); await b.waitForSelector('[data-ui="set_touch_button_scale"] input'); await b.waitForTimeout(400);
+  const cdp = await b.context().newCDPSession(b), size = () => b.evaluate(() => window.__preview.ui.settings().touch_button_scale), top = () => b.evaluate(() => document.querySelector('.p-body.set').scrollTop);
+  const at = () => b.evaluate(() => { const e = document.querySelector('[data-ui="set_touch_button_scale"] input'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width * 0.75, y: r.top + r.height / 2, w: r.width }; });
+  const drag = async (p, dx, dy) => { const f = (k) => [{ x: p.x + dx * k, y: p.y + dy * k, id: 7 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: f(0) }); for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: f(i / 8) }); await b.waitForTimeout(30); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await b.waitForTimeout(500); };
+  let p = await at(); const s0 = await size(), t0 = await top(); await drag(p, 1, -90); const s1 = await size(), t1 = await top();
+  check('scrolling the settings with the thumb on a slider: the list moves, the setting does not', s1 === s0 && t1 > t0 + 20, { s0, s1, t0, t1 });
+  p = await at(); await drag(p, -p.w * 0.6, 2); const s2 = await size(); check('a drag along the slider sets it', s2 < s0, { s0, s2 });
 } catch (e) { check('the test ran to its end', false, String(e).slice(0, 500)); }
 await browser.close(); server.close(); console.log(failed ? `FAILED: ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

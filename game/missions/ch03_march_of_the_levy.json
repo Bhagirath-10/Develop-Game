@@ -2,185 +2,68 @@
   "schema_version": "1.0",
   "id": "ch03_march_of_the_levy",
   "kind": "story",
-  "title": {
-    "key": "m.ch03_march_of_the_levy.title",
-    "en": "March of the Levy",
-    "hi": "सैन्य-दल का कूच"
-  },
+  "title": { "key": "m.ch03_march_of_the_levy.title", "en": "The Night of the Carts", "hi": "गाड़ियों की रात" },
   "summary": {
     "key": "m.ch03_march_of_the_levy.summary",
-    "en": "Drona's fee is King Drupada, taken alive. Guard the grain carts on the road to Kampilya.",
-    "hi": "द्रोण की दक्षिणा है राजा द्रुपद, जीवित। कांपिल्य के रास्ते पर अनाज की गाड़ियों की रक्षा कीजिए।"
+    "en": "Drona's fee is King Drupada, taken alive. On the road to Kampilya, raiders come for your three carts.",
+    "hi": "द्रोण की दक्षिणा है राजा द्रुपद, जीवित। कांपिल्य की राह पर हमलावर आपकी तीन गाड़ियाँ जलाने आते हैं।"
+  },
+  "big": {
+    "id": "fall_of_kampilya",
+    "act": 1,
+    "of": 3,
+    "next": "ch03_karnas_charge",
+    "title": { "en": "The Fall of Kampilya", "hi": "कांपिल्य का पतन" },
+    "hook": { "en": "Drona wants one king, alive. First, the king's men find you.", "hi": "द्रोण को एक राजा जीवित चाहिए। पर पहले राजा के सैनिक आपको ढूँढ लेते हैं।" }
   },
   "chapter": 3,
   "kingdom": "kuru",
-  "tags": [
-    "levy",
-    "escort",
-    "night_fight",
-    "mercy_choice",
-    "road_to_kampilya"
-  ],
-  "giver": {
-    "npc": "npc_o_bhadra",
-    "office": "senani",
-    "location": "loc_great_banyan_kuru",
-    "blip": {
-      "icon": "story",
-      "letter": "S",
-      "color": "gold"
-    }
-  },
-  "availability": {
-    "requires": [
-      {
-        "type": "flag",
-        "flag": "ch03_wheels_for_the_levy.done",
-        "equals": true
-      }
-    ],
-    "hours": {
-      "from": 5,
-      "to": 12
-    },
-    "repeatable": false,
-    "max_kings_men": 0
-  },
-  "trigger": {
-    "type": "enter_blip",
-    "location": "loc_great_banyan_kuru",
-    "radius_m": 6,
-    "ask_to_start": true
-  },
+  "tags": ["levy", "night_fight", "mercy_choice", "road_to_kampilya"],
+  "giver": { "npc": "npc_o_bhadra", "office": "senani", "location": "loc_great_banyan_kuru", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
+  "availability": { "requires": [{ "type": "flag", "flag": "ch03_wheels_for_the_levy.done", "equals": true }], "hours": { "from": 5, "to": 12 }, "repeatable": false, "max_kings_men": 0 },
+  "trigger": { "type": "enter_blip", "location": "loc_great_banyan_kuru", "radius_m": 6, "ask_to_start": true },
   "player": {
     "start_as": "p_sainik",
     "outfit": "warrior",
-    "loadout": [
-      "item_levy_spear",
-      "item_hide_shield",
-      "item_practice_bow",
-      "item_reed_arrows_20"
-    ],
+    "loadout": ["item_levy_spear", "item_hide_shield", "item_practice_bow", "item_reed_arrows_20"],
     "keep_loadout_after": true
   },
-  "kings_men": {
-    "allowed": true,
-    "max_level": 1,
-    "clear_on_start": true
-  },
-  "retry": {
-    "from": "checkpoint",
-    "skip_after_fails": 2,
-    "on_death": "fail_mission"
-  },
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
   "fail_tips": {
     "hurt_own": { "key": "m.ch03_march_of_the_levy.tip.hurt_own", "en": "Strike only the raiders.", "hi": "केवल हमलावरों पर वार करें।" },
     "deserted": { "key": "m.ch03_march_of_the_levy.tip.deserted", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
-    "died": { "key": "m.ch03_march_of_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "died": {
+      "key": "m.ch03_march_of_the_levy.tip.died",
+      "en": "Block first, then strike. Do not stand between two of them.",
+      "hi": "पहले रोकें, फिर वार करें। दो के बीच में मत रहो।"
+    },
     "kshema_down": { "key": "m.ch03_march_of_the_levy.tip.kshema_down", "en": "Keep Kshema at your side.", "hi": "क्षेम को साथ रखें।" },
-    "kshema_down_wave": { "key": "m.ch03_march_of_the_levy.tip.kshema_down_wave", "en": "Fight beside Kshema. Do not run off.", "hi": "क्षेम के साथ लड़ो। दूर मत भागो।" }
+    "kshema_down_wave": { "key": "m.ch03_march_of_the_levy.tip.kshema_down_wave", "en": "Fight beside Kshema. Do not run off.", "hi": "क्षेम के साथ लड़ो। दूर मत भागो।" },
+    "kshema_down_riders": { "key": "m.ch03_march_of_the_levy.tip.kshema_down_riders", "en": "Fight beside Kshema. Do not run off.", "hi": "क्षेम के साथ लड़ो। दूर मत भागो।" }
   },
-  "replay": { "allowed": true},
+  "replay": { "allowed": true },
   "start_stage": "the_fee",
   "stages": [
     {
       "id": "the_fee",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 6
-        },
-        {
-          "do": "spawn_npc",
-          "id": "drona",
-          "npc": "npc_drona",
-          "model": "guru",
-          "location": "loc_school_talk_teacher"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "duryodhana",
-          "npc": "npc_duryodhana",
-          "model": "prince",
-          "location": "loc_school_talk_left"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "arjuna",
-          "npc": "npc_arjuna",
-          "model": "prince",
-          "location": "loc_school_talk_right"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "shanku",
-          "npc": "npc_o_armoury_master",
-          "model": "guard",
-          "location": "loc_school_talk_near"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_fee"
-        }
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_school_talk_teacher" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_talk_left" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_talk_right" },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_talk_near" },
+        { "do": "play_cutscene", "conversation": "c_fee" },
+        { "do": "set_music", "value": "silence", "seconds": 30 }
       ],
       "objectives": [
         {
           "id": "watch_fee",
           "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.watch_fee",
-            "en": "Hear the teacher name his fee.",
-            "hi": "गुरु की दक्षिणा सुनो।"
-          },
+          "hud": { "key": "m.ch03_march_of_the_levy.o.watch_fee", "en": "Hear the teacher name his fee.", "hi": "गुरु की दक्षिणा सुनो।" },
           "show_blip": false,
-          "params": {
-            "conversation": "c_fee"
-          }
-        }
-      ],
-      "next": "muster"
-    },
-    {
-      "id": "muster",
-      "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "bhadra",
-          "npc": "npc_o_bhadra",
-          "model": "guard",
-          "location": "loc_great_banyan_kuru"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "kshema",
-          "npc": "npc_o_kshema",
-          "model": "guard",
-          "location": "loc_great_banyan_kuru"
-        },
-        {
-          "do": "set_blip",
-          "id": "npc_o_bhadra"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "report_bhadra",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.report_bhadra",
-            "en": "Report to Bhadra at the great banyan",
-            "hi": "बड़े बरगद के पास भद्र से मिलिए"
-          },
-          "target": "npc_o_bhadra",
-          "location": "loc_great_banyan_kuru",
-          "radius_m": 4, "params": { "cut_to_m": 150 }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_muster"
+          "params": { "conversation": "c_fee" }
         }
       ],
       "next": "march"
@@ -189,48 +72,81 @@
       "id": "march",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_time", "hour": 21 },
+        { "do": "despawn", "id": "drona" },
+        { "do": "despawn", "id": "duryodhana" },
+        { "do": "despawn", "id": "arjuna" },
+        { "do": "despawn", "id": "shanku" },
+        { "do": "despawn", "id": "obj_grain_carts" },
+        { "do": "set_flag", "flag": "ch03.cart_well_lost", "value": false },
+        { "do": "set_flag", "flag": "ch03.cart_road_lost", "value": false },
+        { "do": "set_flag", "flag": "ch03.cart_trees_lost", "value": false },
+        { "do": "set_flag", "flag": "ch03.lost_one", "value": false },
+        { "do": "set_flag", "flag": "ch03.lost_two", "value": false },
+        { "do": "set_flag", "flag": "ch03.lost_all", "value": false },
+        { "do": "set_flag", "flag": "ch03.torch_signal_seen", "value": false },
+        { "do": "set_flag", "flag": "ch03.left_the_carts", "value": false },
+        { "do": "set_flag", "flag": "ch03.scout_spared", "value": false },
+        { "do": "set_flag", "flag": "ch03.scout_released", "value": false },
+        { "do": "set_flag", "flag": "ch03.scout_killed", "value": false },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_station_cart_road" },
         { "do": "set_npc_task", "id": "bhadra", "task": "follow_player" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
         {
           "do": "spawn_prop",
-          "id": "obj_grain_carts",
-          "model": "ox_cart_grain_x3",
-          "location": "loc_great_banyan_kuru"
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
         },
         {
-          "do": "set_npc_task",
-          "id": "kshema",
-          "task": "follow_player"
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_march"
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
         },
-        {
-          "do": "show_hint",
-          "text": {
-            "key": "hint.ch03_march_of_the_levy.carts",
-            "en": "Oxen are slow. Stay beside the carts.",
-            "hi": "बैल धीमे हैं। गाड़ियों के साथ रहिए।"
-          }
-        }
+        { "do": "set_music", "value": "explore" },
+        { "do": "look", "location": "loc_station_embers", "seconds": 4, "m": 34 },
+        { "do": "play_dialogue", "conversation": "c_march" }
       ],
       "objectives": [
         {
-          "id": "escort_carts",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.escort_carts",
-            "en": "Walk the grain carts to the waystation",
-            "hi": "अनाज की गाड़ियाँ पड़ाव तक ले चलिए"
-          },
-          "target": "obj_grain_carts",
-          "location": "loc_doab_waystation",
-          "radius_m": 15,
-          "params": {
-            "cut_to_m": 150,
-            "max_gap_m": 40,
-            "road": "road_hastina_kampilya"
-          }
+          "id": "see_well",
+          "type": "go_to",
+          "hud": { "key": "m.ch03m.o.see_well", "en": "See your three carts. First, by the well", "hi": "अपनी तीन गाड़ियाँ देखिए। पहले कुएँ वाली" },
+          "location": "loc_station_cart_well",
+          "radius_m": 5,
+          "params": { "start_at": "loc_station_embers", "start_near_m": 12, "fires": { "at": "loc_doab_waystation", "n": 200 } }
+        },
+        {
+          "id": "see_trees",
+          "type": "go_to",
+          "hud": { "key": "m.ch03m.o.see_trees", "en": "Go to the cart by the trees", "hi": "पेड़ों के पास वाली गाड़ी पर जाइए" },
+          "location": "loc_station_cart_trees",
+          "radius_m": 5,
+          "params": { "after": "see_well" }
+        },
+        {
+          "id": "see_road",
+          "type": "talk_to",
+          "hud": { "key": "m.ch03m.o.see_road", "en": "Kshema is at the road cart. Ask him", "hi": "क्षेम सड़क वाली गाड़ी पर है। उससे पूछिए" },
+          "target": "npc_o_kshema",
+          "location": "loc_station_cart_road",
+          "radius_m": 4,
+          "params": { "after": "see_trees", "fires": { "at": "loc_doab_waystation", "n": 200 } }
         }
       ],
       "next": "the_torch"
@@ -239,9 +155,40 @@
       "id": "the_torch",
       "checkpoint": true,
       "on_enter": [
-        { "do": "set_time", "hour": 21 },
+        { "do": "set_time", "hour": 22 },
+        { "do": "despawn", "id": "torchman" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
         { "do": "spawn_npc", "id": "torchman", "npc": "npc_x_torch_porter", "model": "porter", "location": "loc_doab_waystation" },
         { "do": "set_npc_task", "id": "torchman", "task": "flee" },
+        { "do": "set_music", "value": "chase" },
         { "do": "play_dialogue", "conversation": "c_torch" }
       ],
       "objectives": [
@@ -255,18 +202,19 @@
           "params": { "head_start_m": 15, "catch_m": 3, "lost_flag": "ch03.torch_signal_seen" }
         }
       ],
-      "on_exit": [ { "do": "set_npc_task", "id": "torchman", "task": "idle" } ],
-      "next": [ { "if": { "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true }, "goto": "signal_seen" }, { "goto": "the_traitor" } ]
+      "on_exit": [{ "do": "set_npc_task", "id": "torchman", "task": "idle" }],
+      "next": [{ "if": { "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true }, "goto": "signal_seen" }, { "goto": "the_traitor" }]
     },
     {
       "id": "the_traitor",
+      "on_enter": [{ "do": "set_music", "value": "tension" }],
       "objectives": [
         {
           "id": "hear_traitor",
           "type": "watch_cutscene",
           "hud": { "key": "m.ch03m.o.traitor", "en": "Hear the porter", "hi": "कुली की बात सुनो" },
-          "params": { "conversation": "c_traitor" },
-          "show_blip": false
+          "show_blip": false,
+          "params": { "conversation": "c_traitor" }
         }
       ],
       "next": "night_raid"
@@ -275,18 +223,50 @@
       "id": "signal_seen",
       "checkpoint": true,
       "on_enter": [
-        { "do": "play_dialogue", "conversation": "c_signal_seen" },
-        { "do": "spawn_npc", "id": "early_1", "npc": "npc_x_panchala_archer", "model": "panchala_scout", "location": "loc_doab_waystation" },
-        { "do": "set_npc_task", "id": "early_1", "task": "fight_player" }
+        { "do": "despawn", "id": "torchman" },
+        { "do": "despawn", "id": "early_1" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "spawn_npc", "id": "early_1", "npc": "npc_x_panchala_archer", "model": "panchala_scout", "location": "loc_doab_waystation_west" },
+        { "do": "set_npc_task", "id": "early_1", "task": "fight_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "play_dialogue", "conversation": "c_signal_seen" }
       ],
       "objectives": [
         {
           "id": "brace_carts",
           "type": "defend",
-          "hud": { "key": "m.ch03m.o.brace", "en": "They saw the signal. Guard the carts", "hi": "उन्होंने संकेत देख लिया। गाड़ियाँ बचाओ" },
-          "target": "obj_grain_carts",
+          "hud": { "key": "m.ch03m.o.brace", "en": "He got away! Stop the first raider", "hi": "वह भाग गया! पहले हमलावर को रोकिए" },
+          "target": "loc_station_embers",
           "time_limit_s": 40,
-          "params": { "until_down": "early" }
+          "params": { "until_down": "early", "start_at": "loc_station_embers" }
         }
       ],
       "next": "night_raid"
@@ -297,103 +277,159 @@
       "on_enter": [
         { "do": "set_time", "hour": 23 },
         { "do": "despawn", "id": "torchman" },
-        { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
-        { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
+        { "do": "despawn", "id": "early_1" },
+        { "do": "despawn", "id": "scout_1" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "spawn_npc", "id": "scout_1", "npc": "npc_x_torchman_spear", "model": "panchala_scout", "location": "loc_station_dark_west" },
+        { "do": "set_npc_task", "id": "scout_1", "task": "fight_player" },
         { "do": "start_timer", "timer": "raid_fast", "seconds": 75 },
-        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Stay close to the carts. The scouts want to burn them.", "hi": "गाड़ियों के पास रहिए। गुप्तचर इन्हें जलाना चाहते हैं।" } }
+        { "do": "set_music", "value": "combat" },
+        { "do": "play_dialogue", "conversation": "c_raid" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_march_of_the_levy.torches",
+            "en": "They run at the carts with torches. Stop them. If a cart burns, stand by it.",
+            "hi": "वे मशाल लेकर गाड़ियों की ओर दौड़ेंगे। रोकिए। गाड़ी जले तो उसके पास खड़े हो जाइए।"
+          }
+        }
       ],
       "objectives": [
         {
+          "id": "save_carts",
+          "type": "defend",
+          "hud": { "key": "m.ch03m.o.save_save_carts", "en": "Save the carts! Raiders from the west", "hi": "गाड़ियाँ बचाइए! पश्चिम से हमलावर" },
+          "target": "loc_station_embers",
+          "time_limit_s": 90,
+          "params": {
+            "start_at": "loc_station_embers",
+            "until_objective": "drive_off",
+            "left_m": 60,
+            "left_flag": "ch03.left_the_carts",
+            "carts": {
+              "wave": "drive_off",
+              "list": [
+                { "prop": "obj_cart_well", "flag": "ch03.cart_well_lost", "name": "well", "at": "loc_station_cart_well" },
+                { "prop": "obj_cart_road", "flag": "ch03.cart_road_lost", "name": "road", "at": "loc_station_cart_road" },
+                { "prop": "obj_cart_trees", "flag": "ch03.cart_trees_lost", "name": "trees", "at": "loc_station_cart_trees" }
+              ]
+            }
+          }
+        },
+        {
           "id": "drive_off",
           "type": "defeat",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.drive_off",
-            "en": "Drive off the Panchala scouts (4).",
-            "hi": "पांचाल गुप्तचरों को खदेड़ो (4)।"
-          },
-          "target": "obj_panchala_scouts",
-          "count": 4,
-          "params": { "non_lethal": true }
-        },
-        {
-          "id": "save_carts",
-          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "drive_off"},
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.save_carts",
-            "en": "Keep the grain carts from burning.",
-            "hi": "अनाज की गाड़ियों को जलने से बचाओ।"
-          },
-          "target": "obj_grain_carts",
-          "time_limit_s": 150
-        },
-        {
-          "id": "take_alive",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.take_alive",
-            "en": "Optional: take one scout alive",
-            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़िए"
-          },
-          "target": "obj_panchala_scouts",
-          "count": 1,
-          "optional": true,
-          "params": {
-            "must_catch": true,
-            "non_lethal": true,
-            "count_in": "alive_taken"
-          }
+          "hud": { "key": "m.ch03m.o.raid1", "en": "Stop the raiders from the west (3)", "hi": "पश्चिम से आए हमलावरों को रोकिए (3)" },
+          "target": "obj_scout",
+          "count": 3,
+          "params": { "non_lethal": true, "groups": [{ "count": 2, "from": "loc_station_dark_west" }, { "count": 1, "from": "loc_station_dark_west", "after_s": 8 }] }
         }
       ],
       "fail": [
         {
           "id": "kshema_down",
-          "when": {
-            "type": "npc_dead",
-            "npc": "npc_o_kshema"
-          },
-          "reason": {
-            "key": "m.ch03_march_of_the_levy.f.kshema_down",
-            "en": "Kshema fell in the dark.",
-            "hi": "क्षेम अँधेरे में गिर पड़ा।"
-          }
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch03_march_of_the_levy.f.kshema_down", "en": "Kshema fell in the dark.", "hi": "क्षेम अँधेरे में गिर पड़ा।" }
         }
       ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "raid_fast"
-        }
-      ],
+      "on_exit": [{ "do": "stop_timer", "timer": "raid_fast" }, { "do": "despawn", "id": "scout_1" }],
       "next": "second_wave"
     },
     {
       "id": "second_wave",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_torchman_spear", "model": "panchala_scout", "location": "loc_doab_station_well" },
-        { "do": "spawn_npc", "id": "torch_2", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_doab_waystation" },
-        { "do": "spawn_npc", "id": "torch_3", "npc": "npc_x_torchman_club", "model": "panchala_scout", "location": "loc_doab_station_well" },
-        { "do": "set_npc_task", "id": "torch_1", "task": "fight_player" },
-        { "do": "set_npc_task", "id": "torch_2", "task": "fight_player" },
-        { "do": "set_npc_task", "id": "torch_3", "task": "fight_player" },
+        { "do": "despawn", "id": "torch_1" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
-        { "do": "play_dialogue", "conversation": "c_second_wave" },
-        { "do": "start_timer", "timer": "wave_fast", "seconds": 60 }
+        { "do": "spawn_npc", "id": "torch_1", "npc": "npc_x_torchman_axe", "model": "panchala_scout", "location": "loc_station_dark_south" },
+        { "do": "set_npc_task", "id": "torch_1", "task": "fight_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "play_dialogue", "conversation": "c_second_wave" }
       ],
       "objectives": [
         {
-          "id": "stop_torches",
-          "type": "defeat",
-          "hud": { "key": "m.ch03m.o.torches", "en": "Torches by the well! Stop them (3)", "hi": "कुएँ के पास मशालें! रोकिए (3)" },
-          "target": "obj_torch",
-          "count": 3
+          "id": "carts_again",
+          "type": "defend",
+          "hud": { "key": "m.ch03m.o.save_carts_again", "en": "Save the carts! More from the well", "hi": "गाड़ियाँ बचाइए! कुएँ से और आए" },
+          "target": "loc_station_embers",
+          "time_limit_s": 100,
+          "params": {
+            "until_objective": "stop_torches",
+            "left_m": 60,
+            "left_flag": "ch03.left_the_carts",
+            "carts": {
+              "wave": "stop_torches",
+              "list": [
+                { "prop": "obj_cart_well", "flag": "ch03.cart_well_lost", "name": "well", "at": "loc_station_cart_well" },
+                { "prop": "obj_cart_road", "flag": "ch03.cart_road_lost", "name": "road", "at": "loc_station_cart_road" },
+                { "prop": "obj_cart_trees", "flag": "ch03.cart_trees_lost", "name": "trees", "at": "loc_station_cart_trees" }
+              ]
+            }
+          }
         },
         {
-          "id": "carts_again",
-          "type": "defend", "params": {"left_m": 40, "left_flag": "ch03.left_the_carts", "until_objective": "stop_torches"},
-          "hud": { "key": "m.ch03m.o.carts_again", "en": "Keep the carts from burning", "hi": "गाड़ियों को जलने से बचाओ" },
-          "target": "obj_grain_carts",
-          "time_limit_s": 60
+          "id": "stop_torches",
+          "type": "defeat",
+          "hud": { "key": "m.ch03m.o.raid2", "en": "Stop the men from the well (4)", "hi": "कुएँ से आए आदमियों को रोकिए (4)" },
+          "target": "obj_torch",
+          "count": 4,
+          "params": { "non_lethal": true, "groups": [{ "count": 2, "from": "loc_station_dark_south" }, { "count": 2, "from": "loc_station_dark_west", "after_s": 9 }] }
         }
       ],
       "fail": [
@@ -403,36 +439,278 @@
           "reason": { "key": "m.ch03m.f.kshema2", "en": "Kshema fell in the dark.", "hi": "क्षेम अँधेरे में गिर पड़ा।" }
         }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "wave_fast" } ],
-      "next": [ { "if": { "type": "counter_at_least", "counter": "alive_taken", "value": 1 }, "goto": "prisoner" }, { "goto": "to_camp" } ]
+      "on_exit": [{ "do": "despawn", "id": "torch_1" }],
+      "next": "the_riders"
     },
     {
-      "id": "prisoner",
+      "id": "the_riders",
+      "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
         {
-          "do": "spawn_npc",
-          "id": "young_scout",
-          "npc": "npc_s_padati",
-          "model": "panchala_scout_young",
-          "location": "loc_doab_waystation"
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
         },
         {
-          "do": "play_dialogue",
-          "conversation": "c_prisoner"
-        }
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_x_panchala_rider", "model": "horseman", "location": "loc_station_dark_east" },
+        { "do": "set_npc_task", "id": "rider_1", "task": "fight_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "play_dialogue", "conversation": "c_riders" }
       ],
       "objectives": [
         {
+          "id": "carts_last",
+          "type": "defend",
+          "hud": { "key": "m.ch03m.o.save_carts_last", "en": "Save the carts! Riders from the trees", "hi": "गाड़ियाँ बचाइए! पेड़ों से घुड़सवार" },
+          "target": "loc_station_embers",
+          "time_limit_s": 90,
+          "params": {
+            "until_objective": "stop_riders",
+            "left_m": 60,
+            "left_flag": "ch03.left_the_carts",
+            "carts": {
+              "wave": "stop_riders",
+              "list": [
+                { "prop": "obj_cart_well", "flag": "ch03.cart_well_lost", "name": "well", "at": "loc_station_cart_well" },
+                { "prop": "obj_cart_road", "flag": "ch03.cart_road_lost", "name": "road", "at": "loc_station_cart_road" },
+                { "prop": "obj_cart_trees", "flag": "ch03.cart_trees_lost", "name": "trees", "at": "loc_station_cart_trees" }
+              ]
+            }
+          }
+        },
+        {
+          "id": "stop_riders",
+          "type": "defeat",
+          "hud": { "key": "m.ch03m.o.raid3", "en": "Stop the riders from the trees (3)", "hi": "पेड़ों से आए घुड़सवारों को रोकिए (3)" },
+          "target": "obj_rider",
+          "count": 3,
+          "params": { "non_lethal": true, "groups": [{ "count": 2, "from": "loc_station_dark_east" }, { "count": 1, "from": "loc_station_dark_east", "after_felled": 1 }] }
+        }
+      ],
+      "fail": [
+        {
+          "id": "kshema_down_riders",
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch03m.f.kshema3", "en": "Kshema fell in the dark.", "hi": "क्षेम अँधेरे में गिर पड़ा।" }
+        }
+      ],
+      "on_exit": [{ "do": "despawn", "id": "rider_1" }, { "do": "set_music", "value": "silence", "seconds": 20 }],
+      "next": "embers"
+    },
+    {
+      "id": "embers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_flag",
+          "flag": "ch03.lost_one",
+          "value": true,
+          "if": {
+            "type": "any",
+            "of": [
+              { "type": "flag", "flag": "ch03.cart_well_lost", "equals": true },
+              { "type": "flag", "flag": "ch03.cart_road_lost", "equals": true },
+              { "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }
+            ]
+          }
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.lost_two",
+          "value": true,
+          "if": {
+            "type": "any",
+            "of": [
+              { "type": "all", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }, { "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] },
+              { "type": "all", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }, { "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] },
+              { "type": "all", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }, { "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+            ]
+          }
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.lost_all",
+          "value": true,
+          "if": {
+            "type": "all",
+            "of": [
+              { "type": "flag", "flag": "ch03.cart_well_lost", "equals": true },
+              { "type": "flag", "flag": "ch03.cart_road_lost", "equals": true },
+              { "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }
+            ]
+          }
+        },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_music", "value": "silence", "seconds": 20 }
+      ],
+      "objectives": [
+        {
+          "id": "to_fire",
+          "type": "go_to",
+          "hud": { "key": "m.ch03m.o.to_fire", "en": "It is over. Go to Bhadra at the fire", "hi": "सब शांत है। आग के पास भद्र से मिलिए" },
+          "location": "loc_station_embers",
+          "radius_m": 6
+        },
+        {
+          "id": "hear_three",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.hear", "en": "Hear what is left", "hi": "सुनिए, क्या बचा" },
+          "show_blip": false,
+          "params": { "conversation": "c_count_three", "after": "to_fire" },
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.lost_one", "equals": true }] }
+        },
+        {
+          "id": "hear_two",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.hear", "en": "Hear what is left", "hi": "सुनिए, क्या बचा" },
+          "show_blip": false,
+          "params": { "conversation": "c_count_two", "after": "to_fire" },
+          "if": {
+            "type": "all",
+            "of": [{ "type": "flag", "flag": "ch03.lost_one", "equals": true }, { "type": "not", "of": [{ "type": "flag", "flag": "ch03.lost_two", "equals": true }] }]
+          }
+        },
+        {
+          "id": "hear_one",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.hear", "en": "Hear what is left", "hi": "सुनिए, क्या बचा" },
+          "show_blip": false,
+          "params": { "conversation": "c_count_one", "after": "to_fire" },
+          "if": {
+            "type": "all",
+            "of": [{ "type": "flag", "flag": "ch03.lost_two", "equals": true }, { "type": "not", "of": [{ "type": "flag", "flag": "ch03.lost_all", "equals": true }] }]
+          }
+        },
+        {
+          "id": "hear_none",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.hear", "en": "Hear what is left", "hi": "सुनिए, क्या बचा" },
+          "show_blip": false,
+          "params": { "conversation": "c_count_none", "after": "to_fire" },
+          "if": { "type": "flag", "flag": "ch03.lost_all", "equals": true }
+        }
+      ],
+      "next": "prisoner"
+    },
+    {
+      "id": "prisoner",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "young_scout" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_station_embers" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_doab_waystation" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_well",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_well",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_well_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_road",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_road",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_road_lost", "equals": true }] }
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_trees",
+          "model": "ox_cart_grain",
+          "location": "loc_station_cart_trees",
+          "if": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.cart_trees_lost", "equals": true }] }
+        },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "spawn_npc", "id": "young_scout", "npc": "npc_s_padati", "model": "panchala_scout_young", "location": "loc_station_hidden" },
+        { "do": "perform", "id": "young_scout", "act": "cower", "loop": true },
+        { "do": "set_music", "value": "silence", "seconds": 20 },
+        { "do": "play_dialogue", "conversation": "c_hidden" }
+      ],
+      "objectives": [
+        {
+          "id": "find_him",
+          "type": "go_to",
+          "hud": { "key": "m.ch03m.o.find_him", "en": "Somebody hides in the dark. Go and see", "hi": "अँधेरे में कोई छिपा है। जाकर देखिए" },
+          "location": "loc_station_hidden",
+          "radius_m": 4
+        },
+        {
           "id": "decide",
           "type": "choose",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.decide",
-            "en": "A young scout begs for his life.",
-            "hi": "एक युवा गुप्तचर प्राणों की भीख माँग रहा है।"
-          },
-          "params": {
-            "conversation": "c_prisoner"
-          }
+          "hud": { "key": "m.ch03_march_of_the_levy.o.decide", "en": "Decide: spare the young scout or not.", "hi": "तय करो: युवा गुप्तचर को छोड़ें या नहीं।" },
+          "params": { "conversation": "c_prisoner", "after": "find_him" }
+        }
+      ],
+      "next": [{ "if": { "type": "flag", "flag": "ch03.scout_killed", "equals": true }, "goto": "to_camp" }, { "goto": "the_thanks" }]
+    },
+    {
+      "id": "the_thanks",
+      "checkpoint": false,
+      "on_enter": [],
+      "objectives": [
+        {
+          "id": "hear_scout",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.thanks", "en": "Hear what the boy says", "hi": "लड़के की सुनिए" },
+          "show_blip": false,
+          "params": { "conversation": "c_steps" }
         }
       ],
       "next": "to_camp"
@@ -441,59 +719,36 @@
       "id": "to_camp",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "despawn",
-          "id": "bhadra"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "bhadra",
-          "npc": "npc_o_bhadra",
-          "model": "guard",
-          "location": "loc_levy_camp"
-        },
-        {
-          "do": "set_time",
-          "hour": 16
-        },
-        {
-          "do": "set_blip",
-          "id": "loc_levy_camp"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "kshema",
-          "task": "follow_player"
-        }
+        { "do": "set_time", "hour": 16 },
+        { "do": "despawn", "id": "young_scout" },
+        { "do": "despawn", "id": "bhadra" },
+        { "do": "despawn", "id": "kshema" },
+        { "do": "despawn", "id": "obj_cart_well" },
+        { "do": "despawn", "id": "obj_cart_road" },
+        { "do": "despawn", "id": "obj_cart_trees" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "guard", "location": "loc_levy_camp_edge" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_levy_camp_near_right" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "look", "location": "loc_kampilya_gate", "seconds": 4 },
+        { "do": "play_dialogue", "conversation": "c_walls" }
       ],
       "objectives": [
         {
-          "id": "reach_camp",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.reach_camp",
-            "en": "Bring the carts to the levy camp",
-            "hi": "गाड़ियाँ सैन्य-शिविर तक ले चलिए"
-          },
-          "target": "obj_grain_carts",
-          "location": "loc_levy_camp",
-          "radius_m": 20,
-          "params": {
-            "cut_to_m": 150,
-            "max_gap_m": 40
-          }
-        },
-        {
           "id": "report_tally",
           "type": "talk_to",
-          "hud": {
-            "key": "m.ch03_march_of_the_levy.o.report_tally",
-            "en": "Give Bhadra the count of the grain.",
-            "hi": "भद्र को अनाज की गिनती बताओ।"
-          },
+          "hud": { "key": "m.ch03m.o.camp", "en": "Kampilya! Go and stand with Bhadra", "hi": "कांपिल्य! भद्र के पास जाइए" },
           "target": "npc_o_bhadra",
-          "location": "loc_levy_camp",
-          "radius_m": 4
+          "location": "loc_levy_camp_edge",
+          "radius_m": 4,
+          "params": { "start_at": "loc_levy_camp_hero" }
+        },
+        {
+          "id": "hear_plan",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch03m.o.plan", "en": "Hear Bhadra", "hi": "भद्र की सुनिए" },
+          "show_blip": false,
+          "params": { "conversation": "c_tomorrow", "after": "report_tally" }
         }
       ],
       "next": "pass"
@@ -505,64 +760,23 @@
       "when": {
         "type": "any",
         "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_bhadra"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_kshema"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_drona"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duryodhana"
-          }
+          { "type": "npc_hurt_by_player", "npc": "npc_o_bhadra" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" },
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" }
         ]
       },
-      "reason": {
-        "key": "m.ch03_march_of_the_levy.f.hurt_own",
-        "en": "You struck your own side.",
-        "hi": "आपने अपने ही पक्ष पर वार किया।"
-      }
+      "reason": { "key": "m.ch03_march_of_the_levy.f.hurt_own", "en": "You struck your own side.", "hi": "आपने अपने ही पक्ष पर वार किया।" }
     },
     {
       "id": "deserted",
-      "when": {
-        "type": "distance_greater",
-        "location": "loc_levy_camp",
-        "meters": 30000
-      },
-      "reason": {
-        "key": "m.ch03_march_of_the_levy.f.deserted",
-        "en": "You ran from the levy.",
-        "hi": "आप सेना से भाग गए।"
-      },
-      "warn_first": {
-        "key": "m.ch03_march_of_the_levy.w.deserted",
-        "en": "Go back to the levy.",
-        "hi": "सेना में वापस जाओ।"
-      },
+      "when": { "type": "distance_greater", "location": "loc_levy_camp", "meters": 30000 },
+      "reason": { "key": "m.ch03_march_of_the_levy.f.deserted", "en": "You ran from the levy.", "hi": "आप सेना से भाग गए।" },
+      "warn_first": { "key": "m.ch03_march_of_the_levy.w.deserted", "en": "Go back to the levy.", "hi": "सेना में वापस जाओ।" },
       "warn_seconds": 20
     },
-    {
-      "id": "died",
-      "when": {
-        "type": "player_dead"
-      },
-      "reason": {
-        "key": "m.ch03_march_of_the_levy.f.died",
-        "en": "You died.",
-        "hi": "तुम्हारी मृत्यु हो गई।"
-      }
-    }
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch03_march_of_the_levy.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
   "dialogue": [
     {
@@ -577,15 +791,6 @@
             "key": "d.ch03_march_of_the_levy.c_fee.1",
             "en": "Your training is finished. A pupil who has learned must pay his teacher.",
             "hi": "तुम्हारी शिक्षा पूरी हुई। जो शिष्य सीख लेता है, वह गुरु को दक्षिणा देता है।"
-          }
-        },
-        {
-          "speaker": "npc_drona",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.1b",
-            "en": "I have not asked you for gold.",
-            "hi": "मैंने तुमसे सोना नहीं माँगा।"
           }
         },
         {
@@ -609,30 +814,9 @@
         {
           "speaker": "npc_drona",
           "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.3b",
-            "en": "Bring him to me alive. That is my fee.",
-            "hi": "उसे जीवित मेरे पास लाओ। यही मेरी दक्षिणा है।"
-          }
+          "text": { "key": "d.ch03_march_of_the_levy.c_fee.3b", "en": "Bring him to me alive. That is my fee.", "hi": "उसे जीवित मेरे पास लाओ। यही मेरी दक्षिणा है।" }
         },
-        {
-          "speaker": "npc_arjuna",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.4",
-            "en": "It will be done, teacher.",
-            "hi": "ऐसा ही होगा, गुरुदेव।"
-          }
-        },
-        {
-          "speaker": "npc_o_armoury_master",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.5",
-            "en": "You heard him. A king's war needs more than princes.",
-            "hi": "सुना तुमने? राजा के युद्ध में राजकुमारों से अधिक लोग चाहिए।"
-          }
-        },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch03_march_of_the_levy.c_fee.4", "en": "It will be done, teacher.", "hi": "ऐसा ही होगा, गुरुदेव।" } },
         {
           "speaker": "npc_o_armoury_master",
           "mood": "neutral",
@@ -645,154 +829,7 @@
         {
           "speaker": "p_sainik",
           "mood": "calm",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.6",
-            "en": "A spear instead of a bundle of bows.",
-            "hi": "धनुषों के गट्ठर की जगह भाला।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.6b",
-            "en": "My mother will not be glad.",
-            "hi": "माँ खुश नहीं होगी।"
-          }
-        },
-        {
-          "speaker": "npc_o_armoury_master",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.7",
-            "en": "Mothers never are. Go to Bhadra at the great banyan.",
-            "hi": "माँएँ कभी खुश नहीं होतीं। बड़े बरगद के पास भद्र से मिलो।"
-          }
-        },
-        {
-          "speaker": "npc_o_armoury_master",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_fee.7b",
-            "en": "Tell him Shanku sent you.",
-            "hi": "कहना, शंकु ने भेजा है।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_muster",
-      "kind": "scripted",
-      "interrupt": "restart_line",
-      "max_distance_m": 10,
-      "lines": [
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.1",
-            "en": "Shanku's boy? You can carry, I hear. Good.",
-            "hi": "शंकु का लड़का? सुना है तुम बोझ उठा सकते हो। अच्छा।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.1b",
-            "en": "A levy that cannot carry starves before it fights.",
-            "hi": "जो दल बोझ नहीं उठा सकता, वह लड़ने से पहले भूखा मर जाता है।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.2",
-            "en": "He can carry. He cannot sing.",
-            "hi": "उठा तो सकता है, गा नहीं सकता।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.2b",
-            "en": "Keep him at the back of the line when we march.",
-            "hi": "कूच में इसे पंक्ति के पीछे रखना।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.3",
-            "en": "Kshema! They took you too?",
-            "hi": "क्षेम! तुम्हें भी ले लिया?"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.4",
-            "en": "Took me? I asked.",
-            "hi": "ले लिया? मैंने खुद माँगा।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.4b",
-            "en": "Two nishka for the march, and whatever the Panchalas drop.",
-            "hi": "कूच के दो निष्क, और जो पांचाल गिरा दें वह अलग।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.5",
-            "en": "What the Panchalas drop belongs to the king.",
-            "hi": "पांचाल जो गिराएँ, वह राजा का है।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.5b",
-            "en": "You two walk with the grain carts.",
-            "hi": "तुम दोनों अनाज की गाड़ियों के साथ चलोगे।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.5c",
-            "en": "If a cart is lost, I take it out of your pay.",
-            "hi": "गाड़ी खोई तो तुम्हारे वेतन से कटेगी।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.6",
-            "en": "The road to Kampilya. Ten days for carts.",
-            "hi": "कांपिल्य का रास्ता। गाड़ियों से दस दिन।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_muster.6b",
-            "en": "Eight, if the oxen like you.",
-            "hi": "आठ, अगर बैल तुम्हें पसंद करें।"
-          }
+          "text": { "key": "d.ch03_march_of_the_levy.c_fee.6", "en": "A spear instead of a bundle of bows.", "hi": "धनुषों के गट्ठर की जगह भाला।" }
         }
       ]
     },
@@ -800,34 +837,17 @@
       "id": "c_march",
       "kind": "scripted",
       "interrupt": "restart_line",
-      "max_distance_m": 15,
+      "max_distance_m": 45,
       "lines": [
         {
-          "speaker": "npc_o_kshema",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.1",
-            "en": "Why does the teacher want Drupada?",
-            "hi": "गुरु को द्रुपद क्यों चाहिए?"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.1b",
-            "en": "A brahmin does not hate a king for nothing.",
-            "hi": "कोई ब्राह्मण यूँ ही किसी राजा से बैर नहीं करता।"
-          }
-        },
-        {
           "speaker": "npc_o_bhadra",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.2",
-            "en": "They were boys together, in the hermitage of the teacher's father.",
-            "hi": "दोनों बचपन में साथ थे, गुरु के पिता के आश्रम में।"
-          }
+          "mood": "stern",
+          "text": { "key": "d.ch03m.camp.1", "en": "Three carts. Save what you can. We eat what you save.", "hi": "तीन गाड़ियाँ। जो बचा सको, बचाओ। जो बचेगा, वही खाएँगे।" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": { "key": "d.ch03_march_of_the_levy.c_march.1", "en": "Why does the teacher want Drupada?", "hi": "गुरु को द्रुपद क्यों चाहिए?" }
         },
         {
           "speaker": "npc_o_bhadra",
@@ -841,194 +861,17 @@
         {
           "speaker": "npc_o_bhadra",
           "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.3",
-            "en": "Years later the teacher came to his court, poor, with a hungry son.",
-            "hi": "बरसों बाद गुरु उसकी सभा में गए, निर्धन, एक भूखे बेटे के साथ।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.3b",
-            "en": "Drupada laughed at him.",
-            "hi": "द्रुपद उन पर हँसा।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.3c",
-            "en": "A king, he said, is no friend to a man who has nothing.",
-            "hi": "बोला, राजा उसका मित्र नहीं होता जिसके पास कुछ न हो।"
-          }
+          "text": { "key": "d.ch03_march_of_the_levy.c_march.3b", "en": "Drupada laughed at him.", "hi": "द्रुपद उन पर हँसा।" }
         },
         {
           "speaker": "p_sainik",
           "mood": "calm",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.4",
-            "en": "So we walk ten days for an old insult.",
-            "hi": "तो हम एक पुराने अपमान के लिए दस दिन चलेंगे।"
-          }
+          "text": { "key": "d.ch03_march_of_the_levy.c_march.4", "en": "So we walk ten days for an old insult.", "hi": "तो हम एक पुराने अपमान के लिए दस दिन चलेंगे।" }
         },
         {
           "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.5",
-            "en": "We walk because the house of Kuru pays the teacher's fee.",
-            "hi": "हम इसलिए चलते हैं क्योंकि कुरुवंश गुरु की दक्षिणा चुका रहा है।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.5b",
-            "en": "Keep your thoughts for the fire at night.",
-            "hi": "अपने विचार रात की आग के लिए रखो।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_march.6",
-            "en": "At night he is asleep before the fire is lit.",
-            "hi": "रात को तो ये आग जलने से पहले सो जाता है।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_prisoner",
-      "kind": "choice",
-      "lines": [
-        {
-          "speaker": "npc_s_padati",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.1",
-            "en": "Mercy! I am a herdsman's son from the kiln village.",
-            "hi": "दया करो! मैं भट्ठा-गाँव के ग्वाले का बेटा हूँ।"
-          }
-        },
-        {
-          "speaker": "npc_s_padati",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.1b",
-            "en": "They gave me a torch and told me to burn the carts.",
-            "hi": "उन्होंने मुझे मशाल दी और कहा गाड़ियाँ जला दो।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.2",
-            "en": "He would have burned our grain.",
-            "hi": "ये हमारा अनाज जला देता।"
-          }
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.2b",
-            "en": "Finish it, or let Bhadra deal with him in the morning.",
-            "hi": "निपटा दो, या सुबह भद्र इससे निपटे।"
-          }
-        }
-      ],
-      "choices": [
-        {
-          "id": "spare",
-          "remember": {"who": "npc_x_kiln_herdsman", "name": {"key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा"}},
-          "payoff_ids": ["po_herdsman_spared"],
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.spare",
-            "en": "Put down the torch. Come to the captain, and you will live.",
-            "hi": "मशाल नीचे रखो। नायक के पास चलो, और जीवित रहोगे।"
-          },
-          "effects": [
-            {
-              "do": "add_dharma",
-              "amount": 3
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch03.scout_spared",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": "release",
-          "remember": {"who": "npc_x_kiln_herdsman", "name": {"key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा"}},
-          "payoff_ids": ["po_herdsman_spared"],
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.release",
-            "en": "Go home to your herd. Run, before the others wake.",
-            "hi": "अपने पशुओं के पास घर जाओ। भागो, इससे पहले कि बाकी जागें।"
-          },
-          "effects": [
-            {
-              "do": "add_dharma",
-              "amount": 2
-            },
-            {
-              "do": "add_standing",
-              "org": "kuru",
-              "amount": -1
-            },
-            {
-              "do": "add_standing",
-              "org": "panchala",
-              "amount": 1
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch03.scout_released",
-              "value": true
-            },
-            {
-              "do": "set_npc_task",
-              "id": "young_scout",
-              "task": "flee"
-            }
-          ]
-        },
-        {
-          "id": "kill",
-          "text": {
-            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.kill",
-            "en": "You came with fire. You do not leave.",
-            "hi": "तुम आग लेकर आए थे। अब लौटोगे नहीं।"
-          },
-          "effects": [
-            {
-              "do": "add_dharma",
-              "amount": -10
-            },
-            {
-              "do": "set_flag",
-              "flag": "ch03.scout_killed",
-              "value": true
-            },
-            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
-            {
-              "do": "show_hint",
-              "text": {
-                "key": "hint.ch03_march_of_the_levy.prayaschitta.c_prisoner.kill",
-                "en": "To atone, see the old river priest.",
-                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
-              }
-            }
-          ]
+          "mood": "neutral",
+          "text": { "key": "d.ch03m.camp.2", "en": "Kampilya is one day off. If they come, they come tonight.", "hi": "कांपिल्य एक दिन दूर है। वे आएँगे, तो आज रात।" }
         }
       ]
     },
@@ -1075,161 +918,298 @@
       ]
     },
     {
+      "id": "c_raid",
+      "kind": "scripted",
+      "lines": [{ "speaker": "npc_o_bhadra", "mood": "urgent", "text": { "key": "d.ch03m.raid.1", "en": "Here they come! To the carts!", "hi": "वे आ गए! गाड़ियों की ओर!" } }]
+    },
+    {
       "id": "c_second_wave",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": { "key": "d.ch03m.wave.3", "en": "They come from the well too! From the well!", "hi": "वे कुएँ से भी आ रहे हैं! कुएँ से!" }
+        },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch03m.wave.2", "en": "I am at your shoulder. Go!", "hi": "मैं तुम्हारे कंधे पर हूँ। चलो!" } }
+      ]
+    },
+    {
+      "id": "c_riders",
       "kind": "scripted",
       "lines": [
         {
           "speaker": "npc_o_bhadra",
           "mood": "urgent",
-          "text": { "key": "d.ch03m.wave.1", "en": "More torches by the well! The other side!", "hi": "कुएँ के पास और मशालें! दूसरी ओर!" }
+          "text": { "key": "d.ch03m.riders.1", "en": "Horses! From the trees! Spears up!", "hi": "घोड़े! पेड़ों की ओर से! भाले उठाओ!" }
+        }
+      ]
+    },
+    {
+      "id": "c_count_three",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03m.count.3",
+            "en": "All three carts stand! Karna gets three loads of arrows from them.",
+            "hi": "तीनों गाड़ियाँ खड़ी हैं! कर्ण को इनसे तीन बार बाण मिलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03m.count.3b",
+            "en": "And three groups of men have food, and will stand beside you in the town.",
+            "hi": "और तीन टुकड़ियों का पेट भरेगा। वे नगर में तुम्हारे साथ खड़ी होंगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_count_two",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": { "key": "d.ch03m.count.2", "en": "Two carts stand. That is two loads of arrows for Karna.", "hi": "दो गाड़ियाँ बचीं। यानी कर्ण को दो बार बाण।" }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03m.count.2b",
+            "en": "And two groups of men beside you in the town. The third goes home hungry.",
+            "hi": "और नगर में तुम्हारे साथ दो टुकड़ियाँ। तीसरी भूखी घर लौटेगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_count_one",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": { "key": "d.ch03m.count.1", "en": "One cart. One load of arrows for Karna.", "hi": "एक गाड़ी। कर्ण को एक ही बार बाण।" }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03m.count.1b",
+            "en": "And one small group of men beside you in the town. We will feel this night.",
+            "hi": "और नगर में तुम्हारे साथ एक छोटी टुकड़ी। यह रात हमें याद रहेगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_count_none",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch03m.count.0",
+            "en": "Nothing. All ash. Karna gets one load, the one on our backs.",
+            "hi": "कुछ नहीं बचा। सब राख। कर्ण को एक बार बाण मिलेंगे, जो हमारी पीठ पर हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": { "key": "d.ch03m.count.0b", "en": "And in the town you will have only Kshema and me.", "hi": "और नगर में तुम्हारे साथ केवल क्षेम और मैं।" }
+        }
+      ]
+    },
+    {
+      "id": "c_hidden",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": { "key": "d.ch03m.hidden.1", "en": "Wait. Somebody breathes, there in the dark.", "hi": "रुको। वहाँ अँधेरे में कोई साँस ले रहा है।" }
+        }
+      ]
+    },
+    {
+      "id": "c_prisoner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.1",
+            "en": "Mercy! I am a herdsman's son from the kiln village.",
+            "hi": "दया करो! मैं भट्ठा-गाँव के ग्वाले का बेटा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.1b",
+            "en": "They gave me a torch and told me to burn the carts.",
+            "hi": "उन्होंने मुझे मशाल दी और कहा गाड़ियाँ जला दो।"
+          }
         },
         {
           "speaker": "npc_o_kshema",
-          "mood": "urgent",
-          "text": { "key": "d.ch03m.wave.2", "en": "I am at your shoulder. Go!", "hi": "मैं तुम्हारे कंधे पर हूँ। चलो!" }
+          "mood": "angry",
+          "text": { "key": "d.ch03_march_of_the_levy.c_prisoner.2", "en": "He would have burned our grain.", "hi": "ये हमारा अनाज जला देता।" }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "angry",
+          "text": { "key": "d.ch03_march_of_the_levy.c_prisoner.2b", "en": "Finish it, or let Bhadra deal with him in the morning.", "hi": "निपटा दो, या सुबह भद्र इससे निपटे।" }
         }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "remember": { "who": "npc_x_kiln_herdsman", "name": { "key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा" } },
+          "payoff_ids": ["po_herdsman_spared"],
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.spare",
+            "en": "Put down the torch. Come to the captain, and you will live.",
+            "hi": "मशाल नीचे रखो। नायक के पास चलो, और जीवित रहोगे।"
+          },
+          "effects": [{ "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch03.scout_spared", "value": true }]
+        },
+        {
+          "id": "release",
+          "remember": { "who": "npc_x_kiln_herdsman", "name": { "key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा" } },
+          "payoff_ids": ["po_herdsman_spared"],
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.release",
+            "en": "Go home to your herd. Run, before the others wake.",
+            "hi": "अपने पशुओं के पास घर जाओ। भागो, इससे पहले कि बाकी जागें।"
+          },
+          "effects": [
+            { "do": "add_dharma", "amount": 2 },
+            { "do": "add_standing", "org": "kuru", "amount": -1 },
+            { "do": "add_standing", "org": "panchala", "amount": 1 },
+            { "do": "set_flag", "flag": "ch03.scout_released", "value": true }
+          ]
+        },
+        {
+          "id": "kill",
+          "text": { "key": "d.ch03_march_of_the_levy.c_prisoner.choice.kill", "en": "You came with fire. You do not leave.", "hi": "तुम आग लेकर आए थे। अब लौटोगे नहीं।" },
+          "effects": [
+            { "do": "add_dharma", "amount": -10 },
+            { "do": "set_flag", "flag": "ch03.scout_killed", "value": true },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch03_march_of_the_levy.prayaschitta.c_prisoner.kill",
+                "en": "To atone, see the old river priest.",
+                "hi": "प्रायश्चित्त के लिए घाट के पुरोहित से मिलो।"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_steps",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "calm",
+          "text": { "key": "d.ch03m.steps.1", "en": "You let me live. Then hear me. The river steps.", "hi": "तुमने मुझे जीने दिया। तो सुनो। नदी की सीढ़ियाँ।" }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "calm",
+          "text": { "key": "d.ch03m.steps.2", "en": "They watch the gate, not the water.", "hi": "वे द्वार पर पहरा देते हैं, पानी पर नहीं।" }
+        }
+      ]
+    },
+    {
+      "id": "c_walls",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": { "key": "d.ch03m.walls.1", "en": "Look at those walls. How does anybody get in there?", "hi": "वे दीवारें देखो। कोई भीतर कैसे जाएगा?" }
+        }
+      ]
+    },
+    {
+      "id": "c_tomorrow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03m.walls.2",
+            "en": "The king's sons go first, at dawn, with Karna. They will not wait for Arjuna.",
+            "hi": "भोर में पहले राजकुमार जाएँगे, कर्ण के साथ। वे अर्जुन की प्रतीक्षा नहीं करेंगे।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch03m.walls.3", "en": "And if they lose?", "hi": "और अगर वे हार गए?" } },
+        { "speaker": "npc_o_bhadra", "mood": "stern", "text": { "key": "d.ch03m.walls.4", "en": "Then we go.", "hi": "तो हम जाएँगे।" } }
       ]
     }
   ],
   "medals": [
     {
-      "id": "fast_defence",
-      "text": {
-        "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts within 75 seconds",
-        "hi": "75 सेकंड में भेदियों को भगाइए"
-      },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "timer_expired",
-            "timer": "raid_fast"
-          }
-        ]
-      }
-    },
-    {
-      "id": "one_alive",
-      "text": {
-        "key": "m.ch03_march_of_the_levy.medal.alive",
-        "en": "Take a scout alive.",
-        "hi": "एक भेदिये को जीवित पकड़ो।"
-      },
-      "check": {
-        "type": "counter_at_least",
-        "counter": "alive_taken",
-        "value": 1
-      }
-    },
-    {
-      "id": "no_damage",
-      "text": {
-        "key": "m.ch03_march_of_the_levy.medal.carts",
-        "en": "Never leave the carts in the raid",
-        "hi": "हमले में गाड़ियों को कभी न छोड़िए"
-      },
-      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch03.left_the_carts", "equals": true}]}
+      "id": "all_carts",
+      "text": { "key": "m.ch03m.medal.all_carts", "en": "Save all three carts", "hi": "तीनों गाड़ियाँ बचाइए" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.lost_one", "equals": true }] }
     },
     {
       "id": "caught_traitor",
       "text": { "key": "m.ch03m.medal.traitor", "en": "Catch the man with the torch", "hi": "मशाल वाले को पकड़ो" },
-      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true } ] }
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.torch_signal_seen", "equals": true }] }
     },
     {
-      "id": "wave_fast",
-      "text": { "key": "m.ch03m.medal.wave", "en": "Stop the second wave in 60 seconds", "hi": "दूसरी लहर 60 सेकंड में रोको" },
-      "check": {
-        "type": "all",
-        "of": [ { "type": "objective_done", "objective": "stop_torches" }, { "type": "not", "of": [ { "type": "timer_expired", "timer": "wave_fast" } ] } ]
-      }
+      "id": "fast_defence",
+      "text": { "key": "m.ch03_march_of_the_levy.medal.fast", "en": "Drive off the scouts within 75 seconds", "hi": "75 सेकंड में भेदियों को भगाइए" },
+      "check": { "type": "not", "of": [{ "type": "timer_expired", "timer": "raid_fast" }] }
+    },
+    {
+      "id": "no_damage",
+      "text": { "key": "m.ch03_march_of_the_levy.medal.carts", "en": "Never leave the carts in the raid", "hi": "हमले में गाड़ियों को कभी न छोड़िए" },
+      "check": { "type": "not", "of": [{ "type": "flag", "flag": "ch03.left_the_carts", "equals": true }] }
     }
   ],
   "rewards": {
     "nishka": 3,
     "xp": 160,
-    "skill_xp": {
-      "shakti": 40,
-      "bala": 25,
-      "dhanus": 15
-    },
-    "standing": {
-      "kuru": 1
-    },
-    "unlocks": [
-      "area:panchala_south",
-      "area:doab_villages",
-      "mission:ch03_karnas_charge"
-    ]
+    "skill_xp": { "shakti": 40, "bala": 25, "dhanus": 15 },
+    "standing": { "kuru": 1 },
+    "unlocks": ["area:panchala_south", "area:doab_villages", "mission:ch03_karnas_charge"]
   },
   "outcomes": [
     {
       "id": "merciful",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch03.scout_spared",
-            "equals": true
-          },
-          {
-            "type": "flag",
-            "flag": "ch03.scout_released",
-            "equals": true
-          }
-        ]
-      },
-      "rewards": {
-        "skill_xp": {
-          "vak": 10
-        }
-      },
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch03_march_of_the_levy.done",
-          "value": true
-        }
-      ]
+      "when": { "type": "any", "of": [{ "type": "flag", "flag": "ch03.scout_spared", "equals": true }, { "type": "flag", "flag": "ch03.scout_released", "equals": true }] },
+      "rewards": { "skill_xp": { "vak": 10 } },
+      "actions": [{ "do": "set_flag", "flag": "ch03_march_of_the_levy.done", "value": true }]
     },
     {
       "id": "harsh",
-      "when": {
-        "type": "flag",
-        "flag": "ch03.scout_killed",
-        "equals": true
-      },
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch03_march_of_the_levy.done",
-          "value": true
-        },
-        {
-          "do": "set_flag",
-          "flag": "npc.o_kshema.saw_kill",
-          "value": true
-        }
-      ]
+      "when": { "type": "flag", "flag": "ch03.scout_killed", "equals": true },
+      "actions": [{ "do": "set_flag", "flag": "ch03_march_of_the_levy.done", "value": true }, { "do": "set_flag", "flag": "npc.o_kshema.saw_kill", "value": true }]
     },
-    {
-      "id": "plain",
-      "actions": [
-        {
-          "do": "set_flag",
-          "flag": "ch03_march_of_the_levy.done",
-          "value": true
-        }
-      ]
-    }
+    { "id": "plain", "actions": [{ "do": "set_flag", "flag": "ch03_march_of_the_levy.done", "value": true }] }
   ],
-  "cleanup": {
-    "despawn_mission_entities": true,
-    "keep": [
-      "obj_grain_carts"
-    ]
-  },
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_cart_well", "obj_cart_road", "obj_cart_trees"] },
   "sources": [
     {
       "kind": "fact",
@@ -1241,12 +1221,13 @@
     },
     {
       "kind": "fact",
-      "note": "The road Hastinapura - Ekachakra - Kampilya is about 212 km in a straight line (docs/research/story.txt); bullock carts make 15-20 km a day, hence ten days."
+      "note": "The road Hastinapura - Ekachakra - Kampilya is about 212 km in a straight line (docs/research/story.txt); bullock carts make 15-20 km a day, hence ten days. The march itself is not shown: he is set down at the night camp, one day before Kampilya."
     },
     {
       "kind": "design",
-      "note": "The levy, Bhadra, Kshema, Shanku, the grain carts, the Panchala night scouts and the mercy choice are our own invention. The player is never one of the heroes of the epic."
+      "note": "The levy, Bhadra, Kshema, Shanku, the three carts, the raid in the night with torches and riders, the young scout who tells of the river steps, and the mercy choice are our own invention. The player is never one of the heroes of the epic."
     },
     { "kind": "design", "note": "The road station with its fires is our invention." }
-  ]
+  ],
+  "est_minutes": 9
 }

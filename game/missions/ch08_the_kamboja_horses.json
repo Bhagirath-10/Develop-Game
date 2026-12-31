@@ -145,8 +145,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.ch08_the_kamboja_horses.o.find_trader",
-            "en": "Find Paktha the horse trader.",
-            "hi": "घोड़ों के व्यापारी पक्थ को ढूँढो।"
+            "en": "Find the man who sells horses.",
+            "hi": "घोड़े बेचने वाले को ढूँढो।"
           },
           "target": "npc_o_w_horse_trader",
           "location": "loc_cattle_fair",
@@ -194,7 +194,7 @@
         {
           "id": "stallion_go",
           "type": "wait",
-          "hud": { "key": "m.ch08_the_kamboja_horses.o.stallion_go", "en": "He runs! After him!", "hi": "वह भागा! पीछा करो!" },
+          "hud": { "key": "m.ch08_the_kamboja_horses.o.stallion_go", "en": "He runs! Run after him!", "hi": "वह भागा! उसके पीछे दौड़ो!" },
           "show_blip": false,
           "params": { "seconds": 3 }
         }
@@ -299,8 +299,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch08_the_kamboja_horses.o.lead_home",
-            "en": "Lead the four horses through the city to the royal stables.",
-            "hi": "चारों घोड़ों को नगर से होकर राजकीय अस्तबल ले जाओ।"
+            "en": "Lead the four horses to the royal stables.",
+            "hi": "चारों घोड़ों को राजा की घुड़साल तक ले जाओ।"
           },
           "target": "npc_horse_riding",
           "location": "loc_royal_stables",
