@@ -1,0 +1,261 @@
+{
+ "started": "2026-12-31T04:35:03.044Z",
+ "fix": true,
+ "parts": {
+  "follow": {
+   "total": 0,
+   "seconds": 26.1,
+   "samples": 902,
+   "by": {},
+   "exempt": {
+    "lens": 37,
+    "rider": 272
+   },
+   "events": []
+  },
+  "missions": {
+   "ch11_karnas_conquest": {
+    "status": "passed",
+    "stage": "home",
+    "sim_s": 96,
+    "total": 1,
+    "bodies": 0,
+    "measured": 0,
+    "by": {
+     "feet under ground": {
+      "count": 1,
+      "seconds": 1,
+      "worstCm": 9.8,
+      "worst": {
+       "type": "feet under ground",
+       "a": "mission:npc_karna",
+       "b": "ground",
+       "cm": 9.8,
+       "s": 1,
+       "from": 0.1,
+       "mission": null,
+       "stage": null,
+       "cine": false,
+       "where": {
+        "x_km": 9.0014,
+        "y_km": 9.5983,
+        "y": 4.89
+       },
+       "names": [
+        "npc_karna",
+        "ground"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 605,
+     "riding": 358,
+     "passenger": 668
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch13_deed_envoys_road": {
+    "status": "passed",
+    "stage": "to_the_city",
+    "sim_s": 191,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 1720,
+     "dark": 179,
+     "hidden": 1,
+     "passenger": 1340
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "side_act_chariot_race": {
+    "status": "passed",
+    "stage": "results",
+    "sim_s": 394,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 103,
+     "hidden": 240,
+     "riding": 3817,
+     "passenger": 567
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 0,
+  "cost": {
+   "crowd": {
+    "ms": 0.367,
+    "bodies": 11,
+    "js": 14.17,
+    "tier": "low"
+   },
+   "brawl": {
+    "ms": 0.463,
+    "bodies": 17,
+    "js": 7.67
+   },
+   "note": "ms of the separation step a frame, beside the page's whole script time a frame (js), on this machine's software renderer"
+  }
+ },
+ "checks": [
+  {
+   "name": "follow: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "follow: no body in a body, a wall, a tree or a prop (two people may brush: 12 cm, 0.6 s)",
+   "ok": true,
+   "detail": {
+    "total": 0,
+    "seconds": 26.1,
+    "by": {},
+    "exempt": {
+     "lens": 37,
+     "rider": 272
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: the brush lets nothing else pass",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "follow: a place from where the companion is seen 30 m ahead",
+   "ok": true,
+   "detail": [
+    4,
+    -1
+   ],
+   "counted": true
+  },
+  {
+   "name": "follow: a companion left 30 m behind in plain sight is never moved more than 2 m in a step, and is back within 15 s (doc 21 A9)",
+   "ok": true,
+   "detail": {
+    "maxSeen": 0.08,
+    "back": 5.8,
+    "frames": 348,
+    "seenFrames": 346,
+    "inPicture": 348,
+    "left": 4.9
+   },
+   "counted": true
+  },
+  {
+   "name": "follow: no companion stays between the camera and the hero",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "m_ch11_karnas_conquest: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch13_deed_envoys_road: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_side_act_chariot_race: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 3 was played to its end",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 3 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "cost: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "cost: the step takes under 0.5 ms a frame in the town and in a brawl (phone tier)",
+   "ok": true,
+   "detail": [
+    {
+     "ms": 0.367,
+     "bodies": 11,
+     "js": 14.17,
+     "tier": "low"
+    },
+    {
+     "ms": 0.463,
+     "bodies": 17,
+     "js": 7.67
+    }
+   ],
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_follow_wall.png",
+   "note": "two followers, along a wall"
+  },
+  {
+   "file": "out/solid/after_follow_back.png",
+   "note": "two followers, turned round and walked back through them"
+  }
+ ],
+ "errors": [],
+ "seconds": 261,
+ "passes": 15,
+ "failed": false
+}
