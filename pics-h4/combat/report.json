@@ -1,0 +1,81 @@
+{
+ "started": "2026-12-31T15:25:13.634Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_ready, hard: 2 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_ready",
+      "diff": "hard",
+      "wins": 2,
+      "tries": 3,
+      "lows": [
+       0,
+       18,
+       72
+      ],
+      "median": 18
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/the_river_late, hard: 2 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_river_late",
+      "diff": "hard",
+      "wins": 2,
+      "tries": 3,
+      "lows": [
+       0,
+       13,
+       77
+      ],
+      "median": 13
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_river_ready": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_ready",
+     "diff": "hard",
+     "wins": 2,
+     "tries": 3,
+     "lows": [
+      0,
+      18,
+      72
+     ],
+     "median": 18
+    },
+    "ch18_end_the_barley_wall/the_river_late": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_river_late",
+     "diff": "hard",
+     "wins": 2,
+     "tries": 3,
+     "lows": [
+      0,
+      13,
+      77
+     ],
+     "median": 13
+    }
+   },
+   "set": true
+  }
+ },
+ "passed": true
+}

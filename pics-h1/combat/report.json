@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T15:26:42.847Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_foot, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_foot",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       62,
+       69,
+       73
+      ],
+      "median": 69
+     }
+    },
+    {
+     "name": "balance ch18_end_the_barley_wall/first_wave_riders, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "first_wave_riders",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       56,
+       82,
+       100
+      ],
+      "median": 82
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/first_wave_foot": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_foot",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      62,
+      69,
+      73
+     ],
+     "median": 69
+    },
+    "ch18_end_the_barley_wall/first_wave_riders": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "first_wave_riders",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      56,
+      82,
+      100
+     ],
+     "median": 82
+    }
+   }
+  }
+ },
+ "passed": true
+}
