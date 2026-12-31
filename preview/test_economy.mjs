@@ -67,6 +67,7 @@ async function run(name, opts) {
   check('the market lane has a place (loc_market_lane) and a map blip of kind shop', !!km && (await S()).blip?.kind === 'shop', { km, blip: (await S()).blip });
   await E((k) => { window.__preview.teleportKm(k.x + 0.02, k.y); window.__preview.face(270); }, km);
   let s = await until('the stalls are built and their four keepers come', (x) => x.built && x.keepers.every((k) => k.keeper && k.loaded));
+  { const near = await E(() => { const S = window.__preview.game._game.root.children.filter((o) => /^stall_(food|healer|smith|horse)/.test(o.name)).map((o) => o.position); let m = 99; S.forEach((p, i) => { for (let j = 0; j < i; j++) m = Math.min(m, Math.hypot(p.x - S[j].x, p.z - S[j].z)); }); return [S.length, m]; }); check('no stall stands in another (the healer\'s stood in the smith\'s)', near[0] === 4 && near[1] > 3, near); }
   check('four stalls with keepers (built characters as stand-ins)', s.keepers.length === 4 && s.keepers.every((k) => k.loaded), s.keepers);
   await E(() => window.__preview.econ.goTo('food')); await frames(4);
   s = await until('at the food stall', (x) => x.near === 'food');
