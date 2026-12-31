@@ -1,0 +1,58 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "views5a",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_ONLY": "south_field,ghats,ridge,govardhana,raiders,virata"
+   }
+  },
+  {
+   "name": "views5b",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "13.05,4.35,180/6.35,7.35,240/19.35,14.55,300/2.2,5.95,80/9.2,7.35,240/4.9,6.9,300/20.0,13.25,350/12.6,4.4,215",
+    "LANDV_HOURS": "12,18,23"
+   }
+  },
+  {
+   "name": "far0",
+   "file": "test_farworld.mjs",
+   "env": {}
+  },
+  {
+   "name": "far2",
+   "file": "test_farworld.mjs",
+   "env": {
+    "FAR_STEP": "2"
+   }
+  },
+  {
+   "name": "landmarks",
+   "file": "test_landmarks.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed2",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "2"
+   }
+  },
+  {
+   "name": "missions2",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_deed_captive_kings,ch11_the_sindhu_kings_raid,ch06_warn_the_naga_village"
+   }
+  },
+  {
+   "name": "missions3",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch11_the_gandharva_grove,ch07_prep_hill_paths,ch03_the_second_assault"
+   }
+  }
+ ]
+}
