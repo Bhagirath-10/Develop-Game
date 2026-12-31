@@ -1,0 +1,800 @@
+{
+  "started": "2026-12-31T19:33:12.271Z",
+  "checks": [
+    {
+      "name": "karna_b: by the thumb as far as vrishasena",
+      "ok": false,
+      "detail": {
+        "s": 528,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "karna_b: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/karna_b_01_karna_b_see_0.png",
+      "note": "Bhima finds Duhshasana.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_02_karna_b_hold_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_03_karna_b_hold_4s.png",
+      "note": "Your own army runs! Hold the horses. Stay alive.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+        ],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_04_karna_b_through_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_05_karna_b_through_4s.png",
+      "note": "Drive against the running men, back to Karna. · 457 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+        ],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_06_drive_through.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+        ],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_07_karna_b_cut_off_catch_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_08_karna_b_cut_off_catch_4s.png",
+      "note": "Catch it! · 104 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_09_karna_b_lost_0.png",
+      "note": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_10_karna_b_cut_off_catch_0.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 76 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_11_karna_b_cut_off_catch_4s.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 131 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_12_karna_b_lost_1.png",
+      "note": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_13_karna_b_cut_off_catch_0.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 74 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_14_karna_b_cut_off_catch_4s.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 128 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_15_karna_b_lost_2.png",
+      "note": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_16_karna_b_cut_off_catch_0.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 75 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_17_karna_b_cut_off_catch_4s.png",
+      "note": "A Panchala chariot took Vrishasena's bow. Catch it! · 129 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_b_18_karna_b_lost_3.png",
+      "note": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "karna_b_01_karna_b_see_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "karna_b_02_karna_b_hold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_b_03_karna_b_hold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+      ],
+      "n": 10
+    },
+    {
+      "file": "karna_b_04_karna_b_through_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_05_karna_b_through_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+      ],
+      "n": 17
+    },
+    {
+      "file": "karna_b_06_drive_through.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Drive where the men leave a lane, and keep away from loose chariots."
+      ],
+      "n": 17
+    },
+    {
+      "file": "karna_b_07_karna_b_cut_off_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "karna_b_08_karna_b_cut_off_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_b_09_karna_b_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "karna_b_10_karna_b_cut_off_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "karna_b_11_karna_b_cut_off_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_b_12_karna_b_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "karna_b_13_karna_b_cut_off_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "karna_b_14_karna_b_cut_off_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_15_karna_b_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "karna_b_16_karna_b_cut_off_catch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "karna_b_17_karna_b_cut_off_catch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_b_18_karna_b_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "karna_b": {
+      "goals": [
+        {
+          "id": "see",
+          "stage": "duhshasana",
+          "first": {
+            "says": "Bhima finds Duhshasana.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hold",
+          "stage": "duhshasana",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "The crowd runs! Keep out of its way.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Your own army runs! Hold the horses. Stay alive.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "s": 26
+        },
+        {
+          "id": "through",
+          "stage": "flood",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive against the running men, back to Karna. · 457 m",
+            "hint": "Drive where the men leave a lane, and keep away from loose chariots.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Drive where the men leave a lane, and keep away from loose chariots.",
+            "You are hit!",
+            "A jolt!"
+          ],
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 141
+        },
+        {
+          "id": "cut_off_catch",
+          "stage": "cut_off",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:15"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Catch it! · 104 m",
+            "hint": "Arrows! See the red ring. Keep moving.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:10"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "t_cut_off": 4
+          },
+          "said": [
+            "Arrows! See the red ring. Keep moving.",
+            "Arrows hit you"
+          ],
+          "s": 71
+        },
+        {
+          "id": "cut_off_catch",
+          "stage": "cut_off",
+          "first": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 76 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:15"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 131 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:08"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "t_cut_off": 0
+          },
+          "said": [
+            "Arrows hit you"
+          ],
+          "s": 74
+        },
+        {
+          "id": "cut_off_catch",
+          "stage": "cut_off",
+          "first": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 74 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:15"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 128 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:08"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "t_cut_off": 3
+          },
+          "s": 71
+        },
+        {
+          "id": "cut_off_catch",
+          "stage": "cut_off",
+          "first": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 75 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:15"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 129 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:08"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "t_cut_off": 3
+          },
+          "said": [
+            "Arrows hit you"
+          ],
+          "s": 72
+        }
+      ],
+      "fails": [
+        {
+          "stage": "cut_off",
+          "goal": "cut_off_catch",
+          "text": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "cut_off",
+            "goal": "cut_off_catch",
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 76 m",
+            "timers": [
+              "Time1:15"
+            ],
+            "clocks": [
+              [
+                "t_cut_off",
+                75
+              ]
+            ],
+            "m": 865,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "cut_off",
+          "goal": "cut_off_catch",
+          "text": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "cut_off",
+            "goal": "cut_off_catch",
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 74 m",
+            "timers": [
+              "Time1:15"
+            ],
+            "clocks": [
+              [
+                "t_cut_off",
+                75
+              ]
+            ],
+            "m": 865,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "cut_off",
+          "goal": "cut_off_catch",
+          "text": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "cut_off",
+            "goal": "cut_off_catch",
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 75 m",
+            "timers": [
+              "Time1:15"
+            ],
+            "clocks": [
+              [
+                "t_cut_off",
+                75
+              ]
+            ],
+            "m": 865,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "cut_off",
+          "goal": "cut_off_catch",
+          "text": "Mission failedThe raider got away with the son's bow.TipTap Faster until the horses gallop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "cut_off",
+            "goal": "cut_off_catch",
+            "says": "A Panchala chariot took Vrishasena's bow. Catch it! · 76 m",
+            "timers": [
+              "Time1:15"
+            ],
+            "clocks": [
+              [
+                "t_cut_off",
+                75
+              ]
+            ],
+            "m": 865,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "duhshasana/see": {
+          "shown": 0,
+          "done": 37.7
+        },
+        "duhshasana/hold": {
+          "shown": 25.6
+        },
+        "flood/through": {
+          "shown": 141
+        },
+        "cut_off/cut_off_catch": {
+          "shown": 313.5
+        }
+      },
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 528
+    }
+  },
+  "passed": false,
+  "seconds": 3495
+}

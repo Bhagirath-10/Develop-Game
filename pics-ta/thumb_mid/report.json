@@ -1,0 +1,598 @@
+{
+  "started": "2026-12-31T19:25:17.552Z",
+  "checks": [
+    {
+      "name": "karna_a: by the thumb as far as duhshasana",
+      "ok": true,
+      "detail": {
+        "s": 441,
+        "lost": 0
+      }
+    },
+    {
+      "name": "karna_a: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/karna_a_01_karna_a_yoke_0.png",
+      "note": "Tie the four white horses to the chariot (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_02_karna_a_yoke_4s.png",
+      "note": "Tie the four white horses to the chariot (4).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_03_trail_sees_3.png",
+      "note": "{\"d\":3.3437189532212055,\"px\":49,\"x\":346,\"y\":196,\"bearing\":-2.9288175879348968,\"camYaw\":3.141592653589793}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_04_karna_a_meet_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: So this is the chariot. And you are the boy who sweeps it."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_05_karna_a_meet_4s.png",
+      "note": "The king of Madra arrives.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_06_karna_a_choice.png",
+      "note": "The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. She is ready for you. | He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that take? | (Bow your head and hand him the reins.)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "21 words: The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. Sh",
+          "20 words: He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that ta"
+        ],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_07_karna_a_follow_0.png",
+      "note": "Drive the reserve chariot behind Shalya and Karna. · 23 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_08_karna_a_follow_4s.png",
+      "note": "Drive the reserve chariot behind Shalya and Karna. · 56 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_09_karna_a_listen_0.png",
+      "note": "",
+      "audit": {
+        "cut": [
+          "span.t \"Listen to the talk on the great chariot\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_10_karna_a_listen_4s.png",
+      "note": "Listen to the talk on the great chariot · 53 m",
+      "audit": {
+        "cut": [
+          "span.t \"Listen to the talk on the great chariot\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_11_karna_a_sweep_0.png",
+      "note": "Drive round the archers. Vrishasena shoots. · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Bhanu! Take my son on your chariot. Today he shoots, and you drive."
+        ],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_12_karna_a_sweep_4s.png",
+      "note": "Drive round the archers. · 17 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_13_drive_sweep.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_14_karna_a_hold_0.png",
+      "note": "Your own army runs! Hold the horses. Stay alive.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a_15_karna_a_hold_4s.png",
+      "note": "Your own army runs! Hold the horses. Stay alive.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "karna_a_01_karna_a_yoke_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_a_02_karna_a_yoke_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "karna_a_03_trail_sees_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_a_04_karna_a_meet_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: So this is the chariot. And you are the boy who sweeps it."
+      ],
+      "n": 18
+    },
+    {
+      "file": "karna_a_05_karna_a_meet_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_a_06_karna_a_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "21 words: The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. Sh",
+        "20 words: He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that ta"
+      ],
+      "n": 8
+    },
+    {
+      "file": "karna_a_07_karna_a_follow_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_a_08_karna_a_follow_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "karna_a_09_karna_a_listen_0.png",
+      "cut": [
+        "span.t \"Listen to the talk on the great chariot\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "karna_a_10_karna_a_listen_4s.png",
+      "cut": [
+        "span.t \"Listen to the talk on the great chariot\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "karna_a_11_karna_a_sweep_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Bhanu! Take my son on your chariot. Today he shoots, and you drive."
+      ],
+      "n": 20
+    },
+    {
+      "file": "karna_a_12_karna_a_sweep_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_a_13_drive_sweep.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_a_14_karna_a_hold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Hold the horses! If they bolt with the crowd we lose the chariot!"
+      ],
+      "n": 18
+    },
+    {
+      "file": "karna_a_15_karna_a_hold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "karna_a": {
+      "goals": [
+        {
+          "id": "yoke",
+          "stage": "harness",
+          "first": {
+            "says": "Tie the four white horses to the chariot (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 4",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Tie the four white horses to the chariot (4).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 3,
+              "d": 3,
+              "px": 49
+            }
+          ],
+          "at": 3,
+          "lost": 0,
+          "s": 24
+        },
+        {
+          "id": "meet",
+          "stage": "harness",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "4 / 4",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The king of Madra arrives.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 16
+        },
+        {
+          "id": "follow",
+          "stage": "drive_out",
+          "first": {
+            "says": "Drive the reserve chariot behind Shalya and Karna. · 23 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the reserve chariot behind Shalya and Karna. · 56 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 1367.5851050672752,
+          "s": 165
+        },
+        {
+          "id": "listen",
+          "stage": "drive_out",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Listen to the talk on the great chariot · 53 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 14.243000228709786,
+          "s": 64
+        },
+        {
+          "id": "sweep",
+          "stage": "best_hour",
+          "first": {
+            "says": "Drive round the archers. Vrishasena shoots. · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time1:05"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive round the archers. · 17 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "You are hit!",
+            "timers": [
+              "Time0:59"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "You are hit!"
+          ],
+          "drove": true,
+          "gaits": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "v": 7,
+          "stuck": 0,
+          "s": 64
+        },
+        {
+          "id": "hold",
+          "stage": "duhshasana",
+          "first": {
+            "says": "Your own army runs! Hold the horses. Stay alive.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "The crowd runs! Keep out of its way.",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Your own army runs! Hold the horses. Stay alive.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. She is ready for you."
+      ],
+      "games": [],
+      "seen": {
+        "harness/yoke": {
+          "shown": 24.3,
+          "done": 40.3
+        },
+        "harness/meet": {
+          "shown": 16.8
+        },
+        "drive_out/follow": {
+          "shown": 166.6,
+          "done": 240.5
+        },
+        "drive_out/listen": {
+          "shown": 63.8
+        },
+        "best_hour/sweep": {
+          "shown": 64.7
+        },
+        "they_break/they_run": {
+          "shown": 0
+        },
+        "duhshasana/see": {
+          "shown": 0,
+          "done": 429.5
+        },
+        "duhshasana/hold": {
+          "shown": 9.4
+        }
+      },
+      "s": 441
+    }
+  },
+  "passed": true,
+  "seconds": 1050
+}
