@@ -127,8 +127,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.go_ghosha",
-            "en": "Go to the second herd station, where the cowherd families gather in the evening.",
-            "hi": "दूसरी गोशाला जाओ, जहाँ ग्वालों के परिवार शाम को इकट्ठा होते हैं।"
+            "en": "Go to the second herd station.",
+            "hi": "दूसरी गोशाला जाओ।"
           },
           "location": "loc_matsya_ghosha_2",
           "radius_m": 20
@@ -138,8 +138,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.persuade",
-            "en": "Ask the cowherds to come into the pass at night.",
-            "hi": "ग्वालों से रात को दर्रे में चलने को कहो।"
+            "en": "Ask the cowherds to help at night. Choose.",
+            "hi": "रात में मदद के लिए ग्वालों से कहो। चुनो।"
           },
           "params": {
             "conversation": "c_cowherds"
@@ -174,8 +174,8 @@
           "type": "minigame",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.bout",
-            "en": "Only a throw counts. Wrestle their strongest young man, Gopala, on the threshing floor.",
-            "hi": "केवल पटकना गिना जाएगा। खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो।"
+            "en": "Wrestle Gopala, the strongest cowherd.",
+            "hi": "सबसे बलवान ग्वाले गोपाल से कुश्ती लड़ो।"
           },
           "target": "npc_x_gopala_wrestler",
           "minigame": "wrestling",
@@ -238,8 +238,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.torches",
-            "en": "Carry the torches and the oil over from the headman's store (2).",
-            "hi": "मुखिया के भंडार से मशालें और तेल उठा लाओ (2)।"
+            "en": "Carry the torches and the oil here (2).",
+            "hi": "मशालें और तेल यहाँ लाओ (2)।"
           },
           "target": "obj_torch_store",
           "location": "loc_matsya_ghosha_2",
@@ -255,8 +255,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.conch",
-            "en": "The priest will want to know why. Optional: borrow a conch from the shrine at the herd station.",
-            "hi": "पुजारी जानना चाहेंगे क्यों। वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ।"
+            "en": "Optional: borrow a conch from the shrine.",
+            "hi": "चाहो तो: मंदिर से शंख माँग लाओ।"
           },
           "target": "obj_shrine_conch",
           "count": 1,
@@ -298,8 +298,8 @@
           "type": "recite",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.signals",
-            "en": "Teach the cowherds the signals: one long note, everyone still; two short, torches up; three short, drums.",
-            "hi": "ग्वालों को संकेत सिखाओ: एक लंबा स्वर, सब शांत; दो छोटे, मशालें ऊपर; तीन छोटे, ढोल।"
+            "en": "Teach the cowherds the three signals.",
+            "hi": "ग्वालों को तीन संकेत सिखाओ।"
           },
           "params": {
             "sequence": [
@@ -316,8 +316,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.places",
-            "en": "Place the cowherds at the three bends below the pass (3).",
-            "hi": "दर्रे के नीचे के तीन मोड़ों पर ग्वालों को खड़ा करो (3)।"
+            "en": "Place the cowherds at three spots (3).",
+            "hi": "ग्वालों को तीन जगह खड़ा करो (3)।"
           },
           "target": "obj_bend_mark",
           "count": 3,
@@ -398,8 +398,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_prep_drums_and_torches.o.k_tell",
-            "en": "On the way back, a man steps out of the trees.",
-            "hi": "लौटते हुए, पेड़ों से एक आदमी निकलता है।"
+            "en": "A man stops you on the way. Choose.",
+            "hi": "रास्ते में एक आदमी रोकता है। चुनो।"
           },
           "params": {
             "conversation": "c_k_drums"

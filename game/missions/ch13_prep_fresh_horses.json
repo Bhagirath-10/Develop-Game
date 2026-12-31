@@ -141,8 +141,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.inspect",
-            "en": "Walk the line and pick six sound horses: look at the hooves, the eyes, the breath (6).",
-            "hi": "कतार में चलो और छह स्वस्थ घोड़े चुनो: खुर, आँखें, साँस देखो (6)।"
+            "en": "Pick six healthy horses (6).",
+            "hi": "छह स्वस्थ घोड़े चुनो (6)।"
           },
           "target": "obj_sound_horse",
           "count": 6,
@@ -227,8 +227,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.riders",
-            "en": "Riders out of the dark want the horses. Drive them off (3).",
-            "hi": "अँधेरे से घुड़सवार घोड़े छीनने आए हैं। उन्हें भगाओ (3)।"
+            "en": "Stop the men who want the horses (3).",
+            "hi": "घोड़े चाहने वालों को रोको (3)।"
           },
           "target": "npc_x_ashu_rider",
           "count": 3,
@@ -300,8 +300,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.deliver_fodder",
-            "en": "Give the relay keeper the fodder and settle the horses.",
-            "hi": "पड़ाव-रक्षक को चारा दो और घोड़ों को बसाओ।"
+            "en": "Give the hay to the relay keeper.",
+            "hi": "चारा पड़ाव के रखवाले को दो।"
           },
           "target": "item_fodder_green",
           "location": "loc_doab_relay",
@@ -312,8 +312,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.rub",
-            "en": "Salve the leg of the mare who kicked the rider.",
-            "hi": "उस घोड़ी के पैर पर मरहम लगाओ जिसने सवार को लात मारी।"
+            "en": "Stand still and treat the horse's leg.",
+            "hi": "स्थिर रहो और घोड़ी के पैर पर लेप करो।"
           },
           "location": "loc_doab_relay",
           "radius_m": 5,
@@ -328,8 +328,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch13_prep_fresh_horses.o.tell",
-            "en": "Ashu's mark is on one of the riders' saddle cloths. What will you do with it?",
-            "hi": "एक सवार के ज़ीन-कपड़े पर आशु का चिह्न है। तुम इसका क्या करोगे?"
+            "en": "One rider is Ashu's man. Choose what to do.",
+            "hi": "एक सवार आशु का आदमी है। क्या करना है, चुनो।"
           },
           "params": {
             "conversation": "c_choice"

@@ -145,8 +145,8 @@
           },
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.yoke",
-            "en": "Yoke the four white horses (4).",
-            "hi": "चार श्वेत घोड़ों को जोतो (4)।"
+            "en": "Tie the four white horses to the chariot (4).",
+            "hi": "चार सफ़ेद घोड़ों को रथ में जोतो (4)।"
           },
           "target": "obj_white_horses",
           "count": 4
@@ -301,8 +301,8 @@
           "type": "survive",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.hold",
-            "en": "Your own men are running past you in terror. Keep the horses from bolting with them.",
-            "hi": "तुम्हारे अपने सैनिक डर से तुम्हारे पास से भाग रहे हैं। घोड़ों को उनके साथ भागने से रोको।"
+            "en": "Hold the horses. Stay alive.",
+            "hi": "घोड़ों को सँभालो। बचे रहो।"
           },
           "params": {
             "after": "see",
@@ -421,8 +421,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.arrows_son",
-            "en": "Vrishasena rides against Arjuna. Get spare arrows to his chariot.",
-            "hi": "वृषसेन अर्जुन पर धावा करते हैं। वृषसेन के रथ तक अतिरिक्त बाण पहुँचाओ।"
+            "en": "Bring arrows to Karna's son. Hurry!",
+            "hi": "कर्ण के पुत्र तक बाण ले जाओ। जल्दी!"
           },
           "location": "loc_field_middle",
           "radius_m": 12,
@@ -544,8 +544,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_shalya_takes_the_reins.o.bring_home",
-            "en": "Vrishasena lies on your chariot. Drive him slowly to the Kaurava tents.",
-            "hi": "वृषसेन तुम्हारे रथ पर हैं। उन्हें धीरे-धीरे कौरव तंबुओं तक ले चलो।"
+            "en": "Drive Vrishasena to the tents. Slowly.",
+            "hi": "वृषसेन को तंबुओं तक ले जाओ। धीरे।"
           },
           "location": "loc_karna_tent",
           "radius_m": 15,

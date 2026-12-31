@@ -119,8 +119,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch13_prep_escort_riders.o.watch_brief",
-            "en": "Dridha has six riders who want the honour of the escort.",
-            "hi": "दृढ़ के पास छह घुड़सवार हैं जो रक्षक दल का सम्मान चाहते हैं।"
+            "en": "Hear Dridha and his six riders.",
+            "hi": "दृढ़ और उसके छह सवारों को सुनो।"
           },
           "show_blip": false,
           "params": {
@@ -145,8 +145,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch13_prep_escort_riders.o.course",
-            "en": "Ride the course with the six: round the posts, over the ditch, back to the drum.",
-            "hi": "छहों के साथ मार्ग पर घोड़ा दौड़ाओ: खंभों के चारों ओर, खाई के ऊपर, ढोल तक वापस।"
+            "en": "Race the six riders round the posts.",
+            "hi": "छह सवारों के साथ खंभों के चारों ओर दौड़ लगाओ।"
           },
           "location": "loc_upaplavya_parade_ground",
           "radius_m": 10,
@@ -187,8 +187,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch13_prep_escort_riders.o.pegs",
-            "en": "From the saddle, hit five of the eight targets with arrows.",
-            "hi": "घोड़े पर बैठे-बैठे आठ में से पाँच निशानों पर बाण मारो।"
+            "en": "Shoot the targets from your horse (5 of 8).",
+            "hi": "घोड़े से निशाने लगाओ (5 / 8)।"
           },
           "target": "obj_straw_men",
           "count": 5,

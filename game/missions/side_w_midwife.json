@@ -112,8 +112,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_midwife.o.watch_meet",
-            "en": "A boy from the ferry hamlet is pulling at an old woman's sleeve.",
-            "hi": "घाट-बस्ती का एक लड़का एक बूढ़ी स्त्री की बाँह खींच रहा है।"
+            "en": "Hear the boy and the old woman.",
+            "hi": "लड़के और बूढ़ी स्त्री को सुनो।"
           },
           "params": {
             "conversation": "c_meet"
@@ -153,8 +153,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_pushkala",
-            "en": "Her legs are old; stay at her side. Walk Pushkala down the road past the burning ground.",
-            "hi": "उसके पैर बूढ़े हैं; उसके साथ रहो। पुष्कला को श्मशान वाले रास्ते से ले चलो।"
+            "en": "Walk with Pushkala past the burning ground.",
+            "hi": "पुष्कला के साथ श्मशान के पास से चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_shmashana",
@@ -225,8 +225,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_midwife.o.drive_off",
-            "en": "Two men are stripping the ornaments from a fresh pyre. One comes at you with a knife; the other runs. Drive them off.",
-            "hi": "दो आदमी एक ताज़ा चिता से गहने उतार रहे हैं। एक छुरा लेकर तुम पर झपटता है; दूसरा भागता है। उन्हें भगाओ।"
+            "en": "Drive the thieves away from the dead (2).",
+            "hi": "चोरों को मृतक से दूर भगाओ (2)।"
           },
           "target": "npc_x_pyre_robber",
           "count": 2,
@@ -278,8 +278,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_midwife.o.walk_on",
-            "en": "She says she can hear the mother from here. Go on with Pushkala to the ferry hamlet.",
-            "hi": "वह कहती है उसे यहाँ से माँ की आवाज़ सुनाई दे रही है। पुष्कला को आगे घाट-बस्ती तक ले चलो।"
+            "en": "Walk with Pushkala to the ferry village.",
+            "hi": "पुष्कला के साथ नाविकों की बस्ती तक चलो।"
           },
           "target": "npc_x_pushkala",
           "location": "loc_hastina_ghat",
@@ -378,8 +378,8 @@
           "type": "wait",
           "hud": {
             "key": "m.side_w_midwife.o.keep_door",
-            "en": "Stand at the hut door and keep the curious men of the hamlet out while Pushkala works.",
-            "hi": "झोंपड़ी के द्वार पर खड़े रहो और पुष्कला के काम करते समय बस्ती के उत्सुक आदमियों को बाहर रखो।"
+            "en": "Stand at the door. Let no man in.",
+            "hi": "द्वार पर खड़े रहो। किसी को अंदर न आने दो।"
           },
           "location": "loc_hastina_ghat",
           "radius_m": 8,
@@ -402,8 +402,8 @@
           },
           "hud": {
             "key": "m.side_w_midwife.o.hold_door",
-            "en": "The pyre thieves followed! Put them down at the door.",
-            "hi": "चिता-चोर पीछे आए! द्वार पर उन्हें गिराओ।"
+            "en": "Fight the thieves at the door.",
+            "hi": "द्वार पर चोरों से लड़ो।"
           }
         }
       ],
@@ -455,8 +455,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_midwife.o.watch_born",
-            "en": "A child's cry from the hut, and a man running up from the river.",
-            "hi": "झोंपड़ी से बच्चे का रोना, और नदी की ओर से दौड़कर आता एक आदमी।"
+            "en": "Hear the child. Watch the man who comes.",
+            "hi": "बच्चे का रोना सुनो। आते आदमी को देखो।"
           },
           "params": {
             "conversation": "c_born"
@@ -473,8 +473,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_w_midwife.o.decide",
-            "en": "The ferryman is the man who ran from the burning ground.",
-            "hi": "मल्लाह वही आदमी है जो श्मशान से भागा था।"
+            "en": "The ferryman is one of the thieves. Choose.",
+            "hi": "नाविक उन्हीं चोरों में से है। चुनो।"
           },
           "params": {
             "conversation": "c_fee"

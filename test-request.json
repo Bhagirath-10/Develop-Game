@@ -1,0 +1,15 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "a3end",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_the_second_assault:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "3"
+   }
+  }
+ ]
+}

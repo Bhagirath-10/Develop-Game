@@ -116,8 +116,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_old_charioteer.o.watch_meet",
-            "en": "An old suta is talking to two old horses as if they were princes.",
-            "hi": "एक बूढ़ा सूत दो बूढ़े घोड़ों से ऐसे बात कर रहा है जैसे वे राजकुमार हों।"
+            "en": "Hear the old driver talk to his horses.",
+            "hi": "बूढ़े सारथी को घोड़ों से बात करते सुनो।"
           },
           "params": {
             "conversation": "c_meet"
@@ -142,8 +142,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_old_charioteer.o.fit_harness",
-            "en": "Optional: fetch reins, yoke pin and strap.",
-            "hi": "चाहो तो: नई लगाम, जुए की कील और पट्टा लाओ।"
+            "en": "Optional: fetch the new straps and pin.",
+            "hi": "चाहो तो: नए पट्टे और कील लाओ।"
           },
           "target": "obj_old_harness",
           "count": 3,
@@ -154,8 +154,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_w_old_charioteer.o.say_ready",
-            "en": "Fetch the new harness if you like, then tell Dhruvaka that you are ready.",
-            "hi": "चाहो तो नया साज़ ले आओ, फिर ध्रुवक से कहो कि तुम तैयार हो।"
+            "en": "Talk to Dhruvaka when you are ready.",
+            "hi": "तैयार हों तो ध्रुवक से बात करो।"
           },
           "target": "npc_x_dhruvaka",
           "location": "loc_royal_stables",
@@ -184,8 +184,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.side_w_old_charioteer.o.drive_line",
-            "en": "Drive the spare car to the start line of the arena road.",
-            "hi": "दूसरा रथ रंगभूमि मार्ग की आरंभ-रेखा तक ले चलो।"
+            "en": "Drive the chariot to the start line.",
+            "hi": "रथ को आरंभ की रेखा तक ले जाओ।"
           },
           "target": "obj_spare_chariot",
           "location": "loc_arena_road_start",
@@ -212,8 +212,8 @@
           "type": "race",
           "hud": {
             "key": "m.side_w_old_charioteer.o.race_dhruvaka",
-            "en": "One lap against Dhruvaka: round the turning post on the inside, and back to the line.",
-            "hi": "ध्रुवक से एक चक्कर: मोड़ के खंभे को भीतर की ओर से घूमो, और रेखा पर लौटो।"
+            "en": "Race Dhruvaka round the post and back.",
+            "hi": "ध्रुवक के साथ खंभे के चारों ओर दौड़ लगाओ।"
           },
           "target": "obj_spare_chariot",
           "location": "loc_arena_road_start",
@@ -325,8 +325,8 @@
           "target": "npc_x_halter_thief",
           "hud": {
             "key": "m.side_w_old_charioteer.o.catch_thief",
-            "en": "A groom runs off with the old mare's halter. Catch him!",
-            "hi": "एक साईस बूढ़ी घोड़ी की रस्सी लेकर भागा। पकड़ो!"
+            "en": "A groom took the mare's rope. Catch him!",
+            "hi": "साईस घोड़ी की रस्सी ले भागा। उसे पकड़ो!"
           },
           "params": {
             "catch_m": 3,
@@ -386,8 +386,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_old_charioteer.o.beat_grooms",
-            "en": "Fists only. Put the two Gandhara grooms in the dust.",
-            "hi": "केवल घूँसे। दोनों गांधार साईसों को धूल चटाओ।"
+            "en": "Beat the two grooms. Fists only (2).",
+            "hi": "दोनों साईसों को हराओ। सिर्फ़ मुक्के (2)।"
           },
           "target": "npc_x_gandhara_groom",
           "count": 2,
@@ -434,8 +434,8 @@
           "type": "escort",
           "hud": {
             "key": "m.side_w_old_charioteer.o.walk_home",
-            "en": "He walks slowly; stay with him. Walk Dhruvaka and his horses home to the sutas' quarter.",
-            "hi": "वह धीरे चलता है; उसके साथ रहो। ध्रुवक और उसके घोड़ों को सूतों की बस्ती तक घर पहुँचाओ।"
+            "en": "Walk Dhruvaka and his horses home.",
+            "hi": "ध्रुवक और उसके घोड़ों को घर तक ले जाओ।"
           },
           "target": "npc_x_dhruvaka",
           "location": "loc_suta_quarter",
@@ -469,8 +469,8 @@
           "type": "choose",
           "hud": {
             "key": "m.side_w_old_charioteer.o.sing",
-            "en": "At the drivers' fire the young sutas want the song of the old lord of the north gate.",
-            "hi": "सारथियों की आग के पास युवा सूत उत्तर-द्वार के बूढ़े स्वामी का गीत सुनना चाहते हैं।"
+            "en": "The drivers want a song. Choose.",
+            "hi": "सारथी एक गीत चाहते हैं। चुनो।"
           },
           "params": {
             "conversation": "c_song"
