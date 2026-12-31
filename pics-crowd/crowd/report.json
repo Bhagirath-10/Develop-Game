@@ -1,0 +1,73 @@
+{
+  "started": "2026-12-31T14:42:33.167Z",
+  "checks": [
+    {
+      "name": "phone tier: the page runs on the phone tier with the crowd culling on",
+      "ok": true,
+      "detail": {
+        "tier": "phone",
+        "crowd": {
+          "drawn": 8,
+          "hidden": 5,
+          "slow": 12,
+          "capped": 0,
+          "lens": 0
+        }
+      }
+    },
+    {
+      "name": "phone tier: the frame time is not worse with town life (JS ms a frame within 15% + 1 ms, frame within 20%)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "js": 22.76,
+          "frameMs": 1425.8
+        },
+        "with": {
+          "js": 20.65,
+          "frameMs": 1392.7,
+          "moving": 3
+        }
+      }
+    },
+    {
+      "name": "phone tier: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "shots": [],
+  "perf": {
+    "before (?townlife=0)": {
+      "js": 22.76,
+      "frameMs": 1425.8,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 9,
+        "hidden": 4,
+        "slow": 12,
+        "capped": 0,
+        "lens": 0
+      },
+      "moving": 0,
+      "errors": []
+    },
+    "with town life": {
+      "js": 20.65,
+      "frameMs": 1392.7,
+      "tier": "phone",
+      "crowd": {
+        "drawn": 8,
+        "hidden": 5,
+        "slow": 12,
+        "capped": 0,
+        "lens": 0
+      },
+      "moving": 3,
+      "errors": []
+    }
+  },
+  "ended": "2026-12-31T14:50:33.478Z",
+  "failed": false
+}
