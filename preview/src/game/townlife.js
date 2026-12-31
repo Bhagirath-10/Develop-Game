@@ -171,15 +171,17 @@ export class TownLife {
     const mid = V(); for (const n of list) mid.add(n.tl ? n.tl.home : n.obj.position); mid.divideScalar(list.length);
     const out = [];
     for (const e of this.world.tiles.values()) {
+      // (a person keeps his spot when the town has long been let go: only where the town stands, never the town itself, 25 MB)
+      const own = e.standsAt || (e.standsAt = { group: { position: e.group.position } });
       const ox = e.group.position.x, oz = e.group.position.z, pl = e.place || {};
       const near = (x, y) => Math.hypot(ox + x - mid.x, oz - y - mid.z) < 60;
       for (const t of pl.life || []) {
         if (t.type !== 'prop') continue;
         let kind = PROP_KIND[t.id]; if (!kind && t.zone === 'house_front' && /water_pot|pot_stack|grain_basket/.test(t.id)) kind = 'door';
         if (!kind || !near(t.pos[0], t.pos[1])) continue;
-        out.push({ e, x: t.pos[0], y: t.pos[1], kind, taken: null });
+        out.push({ e: own, x: t.pos[0], y: t.pos[1], kind, taken: null });
       }
-      for (const s of pl.dressSpots || []) if (near(s.x, s.y)) out.push({ e, x: s.x, y: s.y, kind: s.kind, face: s.face, taken: null });
+      for (const s of pl.dressSpots || []) if (near(s.x, s.y)) out.push({ e: own, x: s.x, y: s.y, kind: s.kind, face: s.face, taken: null });
     }
     // keep what was taken
     if (this.spots) for (const s of out) { const o = this.spots.find((x) => x.e === s.e && x.x === s.x && x.y === s.y); if (o) s.taken = o.taken; }
@@ -500,6 +502,7 @@ export class TownLife {
     for (const dist of [20, 12]) for (const da of [lean, lean + 0.55, lean - 0.55, lean + 1.1, lean - 1.1]) {
       const q = V(p.x + Math.sin(a0 + da) * dist, p.y, p.z + Math.cos(a0 + da) * dist);
       if (!this.standOk(q) || this.crowded(q, n)) continue;
+      if ((this.live || this.people()).some((m) => m !== n && m.tl && m.tl.mode === 'flee' && m.tl.path.length && Math.hypot(m.tl.path[m.tl.path.length - 1].x - q.x, m.tl.path[m.tl.path.length - 1].z - q.z) < 1)) continue;          // (another one runs to just there: they stood in each other)
       if (this.clear(p, q)) { this.uncower(n); this.setWalk(n, [q], RUN * rnd(0.9, 1.08), 'flee'); s.mode = 'flee'; return; }
     }
     this.cower(n);
