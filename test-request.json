@@ -1,0 +1,35 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sites",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "well,hermit,shrine",
+    "SITES_NTH": "6",
+    "SITES_NIGHT": "shrine"
+   }
+  },
+  {
+   "name": "sites_w",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "shrine,well",
+    "SITES_NTH": "6",
+    "SITES_NIGHT": "well"
+   }
+  },
+  {
+   "name": "rides_1",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides_2",
+   "file": "test_rides.mjs",
+   "env": {}
+  }
+ ]
+}

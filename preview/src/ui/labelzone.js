@@ -12,7 +12,7 @@ export function inTopBand(y) {
   if (now - at > 500) {
     at = now; top = parseFloat(document.documentElement.style.getPropertyValue('--top-t')) || 0;
     col = col && col.isConnected ? col : document.querySelector('#game-ui .g-top');
-    let b = 0; if (col) for (const e of col.children) { if (!e.offsetHeight) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; }
+    let b = 0; const side = document.body.classList.contains('view-clear'); if (col) for (const e of col.children) { if (!e.offsetHeight || (side && e.classList.contains('g-timers'))) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; }
     foot = b ? b + NAME_H : 0;
   }
   return (top > 0 && y < top + BAND) || (foot > 0 && y < foot);
