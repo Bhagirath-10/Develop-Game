@@ -1,0 +1,574 @@
+{
+ "started": "2026-12-31T11:39:23.174Z",
+ "parts": [
+  "herd",
+  "flee",
+  "night",
+  "vultures",
+  "land",
+  "elephant",
+  "kill",
+  "off",
+  "spawn",
+  "measure"
+ ],
+ "tier": "phone",
+ "lent": {},
+ "checks": [
+  {
+   "what": "a herd of cattle on the meadow",
+   "ok": true,
+   "d": [
+    9.365,
+    10.449
+   ]
+  },
+  {
+   "what": "they are drawn",
+   "ok": true,
+   "d": {
+    "shown": 6,
+    "models": [
+     [
+      "cow",
+      [
+       0,
+       3,
+       1
+      ],
+      [
+       11600,
+       3954,
+       564
+      ]
+     ],
+     [
+      "calf",
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       7700,
+       2628,
+       564
+      ]
+     ],
+     [
+      "bullock",
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       11600,
+       3954,
+       564
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "what": "nobody in a tree, a wall or water; feet on the ground (0.1 m)",
+   "ok": true,
+   "d": {
+    "bad": [],
+    "feet": 0
+   }
+  },
+  {
+   "what": "a cow stands in his way, stepping back is free, also from inside",
+   "ok": true,
+   "d": {
+    "into": "cow",
+    "back": null,
+    "out": null
+   }
+  },
+  {
+   "what": "he stands among them: they stay, and nobody stands in him",
+   "ok": true,
+   "d": {
+    "fled": false,
+    "inHim": 0,
+    "was": "calm"
+   }
+  },
+  {
+   "what": "deer graze and stand",
+   "ok": true,
+   "d": [
+    "idle",
+    "graze",
+    "graze",
+    "graze",
+    "graze"
+   ]
+  },
+  {
+   "what": "24 m off, walking pace: they look up",
+   "ok": true,
+   "d": "look"
+  },
+  {
+   "what": "a gallop: they flee",
+   "ok": true,
+   "d": [
+    "deer 7 at 24 m",
+    "myna ground 7 at 8 m",
+    "deer: flee"
+   ]
+  },
+  {
+   "what": "away together at a run",
+   "ok": true,
+   "d": {
+    "from": 23,
+    "to": 49,
+    "vmax": 8.16,
+    "clips": [
+     "run",
+     "trot"
+    ],
+    "spread": 4.6
+   }
+  },
+  {
+   "what": "the birds went up too",
+   "ok": true,
+   "d": [
+    {
+     "kind": "myna",
+     "how": "up",
+     "n": 7,
+     "d": 66,
+     "y": 11.1
+    }
+   ]
+  },
+  {
+   "what": "egrets and mynas take off at a gallop",
+   "ok": true,
+   "d": [
+    {
+     "kind": "egret",
+     "how": "up",
+     "n": 5,
+     "d": 6,
+     "y": 9.3
+    },
+    {
+     "kind": "myna",
+     "how": "up",
+     "n": 7,
+     "d": 4,
+     "y": 9.3
+    }
+   ]
+  },
+  {
+   "what": "at night jackals are about, cattle and goats are not",
+   "ok": true,
+   "d": {
+    "jackals": 32,
+    "deer": 16
+   }
+  },
+  {
+   "what": "they keep 90 m off houses and 40 m off fires",
+   "ok": true,
+   "d": {
+    "t": 104.74283030355858,
+    "f": 109.05521949911514
+   }
+  },
+  {
+   "what": "they howl, one after the other",
+   "ok": true,
+   "d": [
+    "jackals 2 at 11 m",
+    "jackals 2 at 29 m",
+    "jackals: howl"
+   ]
+  },
+  {
+   "what": "no model but those of the streets is loaded before a herd wants it",
+   "ok": true,
+   "d": [
+    "cow",
+    "bullock",
+    "calf",
+    "goat",
+    "chicken",
+    "dog",
+    "horse"
+   ]
+  },
+  {
+   "what": "vultures on the ground, others turn above; only their model came",
+   "ok": true,
+   "d": [
+    "cow",
+    "bullock",
+    "calf",
+    "goat",
+    "chicken",
+    "dog",
+    "horse",
+    "vulture"
+   ]
+  },
+  {
+   "what": "they spring up and fly off",
+   "ok": true,
+   "d": [
+    "idle",
+    "peck",
+    "takeoff",
+    "fly"
+   ]
+  },
+  {
+   "what": "and are gone",
+   "ok": true
+  },
+  {
+   "what": "their model is given back when nobody needs it, and comes again",
+   "ok": true,
+   "d": {
+    "away": false,
+    "shown": 3,
+    "models": [
+     {
+      "id": "vulture",
+      "ready": true,
+      "bakeMs": 27.9,
+      "tris": [
+       5600,
+       1888,
+       596
+      ],
+      "failed": false,
+      "now": [
+       0,
+       3,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "what": "herds come by themselves in most places of the land",
+   "ok": true,
+   "d": 11
+  },
+  {
+   "what": "several kinds, by the land",
+   "ok": true,
+   "d": {
+    "cattle": 4,
+    "goats": 1,
+    "deer": 3,
+    "donkeys": 2,
+    "crows": 1
+   }
+  },
+  {
+   "what": "none in a tree, a house or deep water, off villages and roads; feet on the ground (0.12 m)",
+   "ok": true,
+   "d": {
+    "bad": [],
+    "feet": 0.004
+   }
+  },
+  {
+   "what": "near: the warning",
+   "ok": true,
+   "d": [
+    "elephants 3 at 19 m",
+    "elephants: warn"
+   ]
+  },
+  {
+   "what": "the warning is on the screen, 12 words at most, over nothing",
+   "ok": false,
+   "d": {
+    "text": "",
+    "out": [
+     "no toast"
+    ]
+   }
+  },
+  {
+   "what": "he stays close: it charges",
+   "ok": true,
+   "d": [
+    "elephants 3 at 19 m",
+    "elephants: warn",
+    "elephants: charge"
+   ]
+  },
+  {
+   "what": "it hits him once, he lives, and is thrown clear",
+   "ok": true,
+   "d": {
+    "hp0": 100,
+    "hp": 70,
+    "log": [
+     "elephants: warn",
+     "elephants: charge",
+     "elephants: hit",
+     "hit"
+    ]
+   }
+  },
+  {
+   "what": "no second blow right after",
+   "ok": true,
+   "d": {
+    "hp": 70,
+    "hp2": 87.93280000000004
+   }
+  },
+  {
+   "what": "the warning in Hindi at 640 wide, over nothing",
+   "ok": false,
+   "d": {
+    "text": "",
+    "out": [
+     "no toast"
+    ]
+   }
+  },
+  {
+   "what": "an arrow kills a deer",
+   "ok": true,
+   "d": 4
+  },
+  {
+   "what": "Dharma falls by 2, once; no money, nothing to carry",
+   "ok": true,
+   "d": {
+    "a": {
+     "dharma": 0,
+     "money": 0,
+     "items": "[]"
+    },
+    "b": {
+     "dharma": -2,
+     "money": 0,
+     "items": "[]"
+    }
+   }
+  },
+  {
+   "what": "the others flee",
+   "ok": true,
+   "d": "flee"
+  },
+  {
+   "what": "he is told what it was, and the number",
+   "ok": true,
+   "d": [
+    "OrdinaryDharma 0",
+    "You killed a peaceful animal",
+    "−2 Dharma",
+    "OrdinaryDharma -2"
+   ]
+  },
+  {
+   "what": "the line can be seen, over nothing (en)",
+   "ok": true,
+   "d": {
+    "text": "You killed a peaceful animal",
+    "out": []
+   }
+  },
+  {
+   "what": "the line can be seen, over nothing (hi)",
+   "ok": true,
+   "d": {
+    "text": "तुमने शांत पशु को मारा",
+    "out": []
+   }
+  },
+  {
+   "what": "the arrow stays in it",
+   "ok": true,
+   "d": 1
+  },
+  {
+   "what": "30 blows of the fist: driven off, alive",
+   "ok": true
+  },
+  {
+   "what": "killing a cow: Dharma -10",
+   "ok": true,
+   "d": {
+    "c0": -2,
+    "c1": -12
+   }
+  },
+  {
+   "what": "his own blow (melee) lands on it",
+   "ok": true,
+   "d": {
+    "n": 1,
+    "hp": 70,
+    "now": 64
+   }
+  },
+  {
+   "what": "off under a test driver without ?wild=1",
+   "ok": true,
+   "d": {
+    "off": "off"
+   }
+  },
+  {
+   "what": "the test ran to its end",
+   "ok": false,
+   "d": "page.waitForFunction: Timeout 360000ms exceeded.\n    at P.loaded (/home/runner/work/Develop-Game/Develop-Game/preview/test_wild.mjs:73:25)\n    at Object.off (/home/runner/work/Develop-Game/Develop-Game/preview/test_wild.mjs:171:141)\n    at async file:///home/runner/work/Develop-Game/Develop-Game/preview/test_wild.mjs:224:125"
+  },
+  {
+   "what": "no page errors",
+   "ok": true,
+   "d": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "birds in the air at": [
+   9,
+   -2,
+   -1
+  ],
+  "vultures at": [
+   17,
+   2,
+   0
+  ],
+  "sal_forest": {
+   "land": "forest",
+   "biome": "sal_forest",
+   "town": 77,
+   "max": 8.8,
+   "off": [],
+   "herds": [
+    "cattle 6 109 m"
+   ],
+   "birds": [
+    "egret ground"
+   ]
+  },
+  "elephant_river": {
+   "land": "forest",
+   "biome": "dry_deciduous_forest",
+   "town": 636,
+   "max": 9.7,
+   "off": [],
+   "herds": [
+    "cattle 7 103 m"
+   ],
+   "birds": [
+    "egret ground",
+    "myna ground"
+   ]
+  },
+  "farmland": {
+   "land": "farmland",
+   "biome": "riverine_farmland",
+   "town": 512,
+   "max": 3.1,
+   "off": [],
+   "herds": [
+    "cattle 5 83 m",
+    "goats 5 114 m"
+   ],
+   "birds": [
+    "egret ground",
+    "myna ground"
+   ]
+  },
+  "aravalli": {
+   "land": "scrub",
+   "biome": "aravalli_scrub",
+   "town": 553,
+   "max": 2.3,
+   "off": [],
+   "herds": [
+    "deer 7 113 m",
+    "donkeys 3 56 m"
+   ],
+   "birds": [
+    "myna ground"
+   ]
+  },
+  "terai": {
+   "land": "forest",
+   "biome": "terai_grassland",
+   "town": 1820,
+   "max": 1,
+   "off": [],
+   "herds": [
+    "deer 6 81 m"
+   ],
+   "birds": [
+    "myna ground"
+   ]
+  },
+  "desert": {
+   "land": "scrub",
+   "biome": "thar_desert",
+   "town": 31623,
+   "max": 1.1,
+   "off": [],
+   "herds": [
+    "donkeys 5 91 m",
+    "crows 5 58 m"
+   ],
+   "birds": [
+    "myna ground"
+   ]
+  },
+  "foothills": {
+   "land": "forest",
+   "biome": "siwalik_foothills",
+   "town": 3208,
+   "max": 3.8,
+   "off": [],
+   "herds": [
+    "deer 9 44 m"
+   ],
+   "birds": [
+    "myna ground"
+   ]
+  },
+  "grassland": {
+   "land": "grassland",
+   "biome": "dry_grassland",
+   "town": 1639,
+   "max": 0.7,
+   "off": [],
+   "herds": [
+    "cattle 8 49 m"
+   ],
+   "birds": [
+    "egret ground"
+   ]
+  },
+  "kinds that came": {
+   "cattle": 4,
+   "goats": 1,
+   "deer": 3,
+   "donkeys": 2,
+   "crows": 1
+  },
+  "longest moment of ours, ms": 9.7
+ },
+ "failed": 3
+}
