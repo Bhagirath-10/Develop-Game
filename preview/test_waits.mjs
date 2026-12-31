@@ -12,7 +12,7 @@ const watch = 'he keeps a watch or his post, and that is the scene', hides = 'he
 const QUIET = {
   'ch17_the_owl_and_the_crows/the_watch/watch': watch,
   'ch18_the_forest_fire/hermitage/fire': 'she keeps the sacred fire through the night, and that is the scene',
-  'ch01_raising_the_arena/the_rite/stand_silent': prays, 'ch01_teacher_in_the_river/wait_bath/hold_cloth': prays, 'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
+  'ch02_sons_of_the_reins/karna_prayer/wait_prayer': prays, 'side_act_prayaschitta/stand_in_water/stand': prays,
   'ch03_the_new_border/crossing/cross': 'the raft crosses the river',
   'ch04_prep_digging_tools/wait_sleep/hide_wait': hides, 'ch12_prep_the_stable_gate/lift_key/wait_sleep': hides,
   'ch07_deed_captive_kings_scout/market/count_watch': 'he counts the guards at the gate', 'ch10_the_doorkeeper/the_usher/let_usher': 'the usher walks out to the women, and he keeps the door',
@@ -22,7 +22,7 @@ const QUIET = {
   'side_job_gopa/graze/watch': 'it runs while he turns back the two cows', 'side_job_suta_driver/bath/wait': 'he waters and rubs the horses in it, if he likes', 'side_w_ascetic/lead/snake': 'a cobra lies on the path', 'side_w_singing_suta/the_song/listen': 'Ruru sings, he has just chosen the end of the song',
 };
 // not a wait at all: the time he has for what he does in it
-const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his one arrow at the crocodile' };
+const LIMIT = { 'ch01_teacher_in_the_river/one_arrow/too_late': 'his four arrows at the crocodile' };
 // still to be repaired, by whom
 const OPEN = {};
 // what happens to him while he waits, and who does it; a name nobody reads any more does not count

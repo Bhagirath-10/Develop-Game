@@ -1,0 +1,68 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "kamp",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "k_gate/13.0/3.40/180/morning,k_square/12.985/3.015/300/afternoon,k_well/12.945/3.086/275/morning,k_market/13.085/2.94/90/afternoon,k_palace/12.924/3.118/0/morning,k_street/12.84/3.15/160/morning,k_lane/12.90/2.885/90/morning,k_air/13.0/2.95/0/noon/air"
+   }
+  },
+  {
+   "name": "indra",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "i_gate/5.5/7.32/180/morning,i_square/5.52/6.88/320/afternoon,i_sabha/5.52/7.06/60/morning,i_market/5.5/6.83/180/morning,i_lake/5.38/7.11/280/evening,i_lane/5.39/6.9/320/morning,i_air/5.5/6.95/20/noon/air"
+   }
+  },
+  {
+   "name": "math",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "m_gate/7.0/2.46/180/morning,m_square/7.02/2.19/320/afternoon,m_butter/7.06/2.14/60/morning,m_ring/7.118/2.24/0/evening,m_posts/7.242/2.13/10/morning,m_lane/6.93/2.235/330/morning"
+   }
+  },
+  {
+   "name": "ahi",
+   "file": "test_look.mjs",
+   "env": {
+    "LOOK_TIERS": "phone0",
+    "LOOK_AT": "a_gate/13.8/9.1/180/morning,a_square/13.82/8.79/320/afternoon,a_inner/13.8/8.98/180/morning,a_west/13.5/8.8/90/evening,a_grain/13.84/8.815/70/morning,a_lane/13.61/8.896/300/morning"
+   }
+  },
+  {
+   "name": "map",
+   "file": "test_town_map.mjs",
+   "env": {}
+  },
+  {
+   "name": "people",
+   "file": "test_town_map.mjs",
+   "env": {
+    "TOWNS": "",
+    "PEOPLE": "kp_street/13.0/3.2/180/morning,kp_market/13.09/2.94/90/morning,kp_roof/12.9606/2.9557/50/morning/8.2,ip_street/5.5/6.75/180/morning,ip_roof/5.5333/6.7966/340/morning/12,mp_street/7.0/2.3/180/morning,mp_roof/7.044/2.1907/45/morning/9.4,ap_street/13.9/8.8/270/morning,ap_roof/13.809/8.7547/330/morning/8.7"
+   }
+  },
+  {
+   "name": "mem",
+   "file": "test_memory.mjs",
+   "env": {
+    "ONLY": "ride,left",
+    "GB": "2"
+   }
+  },
+  {
+   "name": "stall",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch05_a_stall_in_the_market:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "6"
+   }
+  }
+ ]
+}
