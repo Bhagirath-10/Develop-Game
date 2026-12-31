@@ -1,10 +1,10 @@
-// The HUD modes (doc 18 HUD1), Settings > HUD:
+// The HUD modes (doc 18 HUD1), Settings > HUD, and the small map (doc 27, 9.4), Settings > Small map:
 //   Always on (classic): every piece of the HUD stays on screen (as before).
 //   Fade (the default): the world is the show.  The bars (prana, bala, dhyana, the horse) show when they change and
 //     fade 4 s later; they stay in a fight, while the hero is hurt badly or wanted.  The weapon line and the Dharma
-//     wheel show for 4 s when they change.  The radar shows while he rides, a mission runs, the king's watch wants him,
-//     the way to the next mission is on it (Guide: Path), a way mark is set, or for 6 s after a tap on its corner.  The controls, the objective and what he carries stay.
-//   Compass: as Fade, and in place of the radar a thin strip at the top: the four quarters, the sun, the target of the
+//     wheel show for 4 s when they change.  The round map's own row says: always there (round), the strip in its place (strip), or fade: it shows while he rides, a mission runs, the king's watch wants him,
+//     the way to the next mission is on it (Guide: Path), a way mark is set, or after a tap on its corner, and for 6 s after.  The controls, the objective and what he carries stay.
+//   The strip (Compass, in the test hooks): in place of the round map a thin strip at the top: the four quarters, the sun, the target of the
 //     way (the gold mark) and the story's places near (small marks).
 // In first person (Fade, Compass) the info steps aside but for a dot in the middle.  Cutscenes, letters and the map
 // hide the HUD as before (controls.js, index.html).  The mode is a class on <body> (settings.js applyCss).
@@ -13,14 +13,15 @@ import * as THREE from 'three';
 import { hmw } from './hudmode_words.js';
 import { gpsTarget } from './radar.js';
 import { clueArea, showsRoute } from './guidance.js';
+import { RoadView } from './road_view.js';
 
 const SHOW_MS = 4000, PEEK_MS = 6000;
 const CSS = `
 .hm-f { transition: opacity 0.5s; }
 .hm-f.hm-off { opacity: 0 !important; pointer-events: none !important; }
 #minimap.hm-f { transition: opacity 0.5s; }
-.hm-peek { position: fixed; top: var(--hm-t, 10px); right: var(--hm-r, 10px); width: var(--radar, 110px); height: var(--radar, 110px); border: 0; padding: 0; margin: 0; background: transparent; opacity: 0; pointer-events: auto; display: none; touch-action: none; }
-body.hm-fade.hero-touch:not(.hc-modal):not(.hc-menu) .hm-peek.on { display: block; }
+.hm-peek { position: fixed; top: var(--rm-t, 10px); right: var(--rm-r, 10px); width: var(--radar, 110px); height: var(--radar, 110px); border: 0; padding: 0; margin: 0; background: transparent; opacity: 0; pointer-events: auto; display: none; touch-action: none; }
+body.hero-touch:not(.hc-modal):not(.hc-menu) .hm-peek.on { display: block; }
 .hm-strip { position: fixed; top: var(--cmp-t, 62px); left: 50%; width: var(--cmp-w, 300px); height: 26px; margin-left: calc(var(--cmp-w, 300px) / -2); overflow: hidden; display: none; pointer-events: none;
   border-radius: var(--hud-r, 8px); background: linear-gradient(90deg, transparent, var(--hud-bg, rgba(14,11,8,0.6)) 18%, var(--hud-bg, rgba(14,11,8,0.6)) 82%, transparent); box-sizing: border-box; }
 body.hm-compass .hm-strip { display: block; }
@@ -60,20 +61,24 @@ export class HudMode {
     this.goEl = document.createElement('i'); this.goEl.className = 'go'; this.cmp.appendChild(this.goEl);
     this.places = [];
     this.dot = document.createElement('i'); this.dot.className = 'hm-dot'; root.appendChild(this.dot);
-    this.barsT = -1e9; this.statT = -1e9; this.peekT = -1e9; this.vals = null; this.statKey = null;
+    this.barsT = -1e9; this.statT = -1e9; this.peekT = -1e9; this.whyT = -1e9; this.vals = null; this.statKey = null;
     this.shown = { radar: true, bars: true, status: true };
     this.lang = null; this._d = new THREE.Vector3();
     this.mm = document.getElementById('minimap'); if (this.mm) this.mm.classList.add('hm-f');
     ctl.bars.classList.add('hm-f'); ctl.wpnLine.classList.add('hm-f');
-    if (window.__preview) window.__preview.hudmode = this.testApi();
+    this.road = new RoadView(ctl);                            // (while he rides, drives or fights the words go to the top edge)
+    if (window.__preview) { window.__preview.hudmode = this.testApi(); window.__preview.road = this.road.testApi(); }
   }
-  mode() { const m = document.body.dataset.hudMode; return m === 'classic' || m === 'compass' ? m : 'fade'; }
+  bars() { return document.body.dataset.hudMode === 'classic' ? 'classic' : 'fade'; }          // the bars and the weapon line: always on, or fading
+  radar() { const m = document.body.dataset.radarMode; return m === 'round' || m === 'strip' ? m : 'fade'; }
+  mode() { return this.radar() === 'strip' ? 'compass' : this.bars(); }
   peek() { this.peekT = performance.now(); this.c.tick = 0; }
   // the bars, the weapon line and the Dharma wheel just changed: show them (the game calls it too, e.g. a hit)
   ping(what = 'bars') { if (what === 'bars') this.barsT = performance.now(); else this.statT = performance.now(); }
 
   update(now) {
-    const h = this.h, g = h.game, mode = this.mode(), bd = document.body.classList;
+    this.road.update(now);
+    const h = this.h, g = h.game, mode = this.mode(), bars0 = this.bars(), map = this.radar(), bd = document.body.classList;
     if (!bd.contains('hm-' + mode)) { bd.remove('hm-classic', 'hm-fade', 'hm-compass'); bd.add('hm-' + mode); this.c.placeKey = ''; }
     // what changed: the bars' values (a step of 1 % or more), the weapon line, the Dharma
     const v = [h.hp(), h.moves.bala, h.bow.dhyana, h.mount.horse && h.mount.riding ? h.mount.horse.stamina : -1];
@@ -83,19 +88,23 @@ export class HudMode {
     const sk = `${this.c.wpnKey}|${dh}`;
     if (this.statKey !== null && sk !== this.statKey) this.statT = now;
     this.statKey = sk;
-    const first = !!(h.view && h.view.first) && mode !== 'classic';
+    const first = !!(h.view && h.view.first) && bars0 !== 'classic';
     if (bd.contains('hm-first') !== first) bd.toggle('hm-first', first);
     const heat = (g && g.heat && g.heat.level) || 0;
     const fight = h.ctxNow === 'melee' || !!h.melee.lock || !!h.bow.aiming || !!h.bow.focus;
     const riding = !!(h.mount.riding || h.mount.driving);
     const mission = !!(g && g.hud && g.hud.render && g.hud.render.objective);
     let radar = true, bars = true, status = true;
-    if (mode !== 'classic') {
+    if (bars0 !== 'classic') {
       bars = now - this.barsT < SHOW_MS || fight || heat > 0 || h.hp() < 40;
       status = now - this.statT < SHOW_MS || fight;
-      radar = mode === 'fade' && (riding || mission || (showsRoute() && !!(g && g.hud && g.hud.nextBox && g.hud.nextBox.classList.contains('on'))) || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
-      if (first) { radar = false; bars = bars && fight; status = false; }
     }
+    if (map !== 'round') {
+      // (its reason gone, it stays 6 s: it went at the very moment he had read it)
+      if (riding || mission || (showsRoute() && !!(g && g.hud && g.hud.nextBox && g.hud.nextBox.classList.contains('on'))) || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint)) this.whyT = now;
+      radar = map === 'fade' && now - Math.max(this.whyT, this.peekT) < PEEK_MS;
+    }
+    if (first) { radar = radar && map === 'round'; bars = bars && fight; status = false; }
     // (the tests: the bars' age at the frame that hid them, and at the frame before; a slow computer's frames are seconds apart)
     if (this.shown.bars && !bars) this.hid = { age: now - this.barsT, prev: this.barsAge }; else if (bars) this.hid = null;
     this.barsAge = now - this.barsT;
@@ -104,8 +113,8 @@ export class HudMode {
     this.c.bars.classList.toggle('hm-off', !bars);
     this.c.wpnLine.classList.toggle('hm-off', !status);
     if (g && g.hud && g.hud.dharmaBox) { const d = g.hud.dharmaBox; if (!d.classList.contains('hm-f')) d.classList.add('hm-f'); d.classList.toggle('hm-off', !status); }
-    this.peekBtn.classList.toggle('on', mode === 'fade' && !radar && !first);
-    if (mode === 'compass') this.drawCompass(g);
+    this.peekBtn.classList.toggle('on', map === 'fade' && !radar && !first);
+    if (map === 'strip') this.drawCompass(g);
   }
 
   // ---- the compass strip: bearings in degrees, 0 north, 90 east; the camera's heading in the middle
@@ -140,7 +149,7 @@ export class HudMode {
 
   testApi() {
     return {
-      mode: () => this.mode(), shown: () => ({ ...this.shown }), peek: () => this.peek(),
+      mode: () => this.mode(), map: () => this.radar(), shown: () => ({ ...this.shown }), peek: () => this.peek(),
       since: () => ({ bars: performance.now() - this.barsT, status: performance.now() - this.statT }),
       hid: () => (this.hid ? { ...this.hid } : null),
       compass: () => ({ on: getComputedStyle(this.cmp).display !== 'none', marks: [...this.cmp.querySelectorAll('i')].filter((e) => e.style.display !== 'none').map((e) => e.className + (e.textContent ? ':' + e.textContent : '')) }),
