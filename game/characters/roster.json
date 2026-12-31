@@ -13283,6 +13283,24 @@
    ]
   },
   {
+   "id": "mongoose",
+   "name": "Mongoose",
+   "kind": "wild",
+   "roles": [
+    "story"
+   ],
+   "regions": [
+    "kuru"
+   ],
+   "variants": 1,
+   "rig": "quadruped",
+   "priority": 2,
+   "notes": "The mongoose with one golden half: Ashvamedhika Parva 90. It comes to the feast of The Lord of the Ferry.",
+   "sources": [
+    "docs/design/28-endings.md"
+   ]
+  },
+  {
    "id": "fox",
    "name": "Fox",
    "kind": "wild",

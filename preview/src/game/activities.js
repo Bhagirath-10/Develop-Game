@@ -574,7 +574,7 @@ export class Activities {
     fire.position.set(0.5, 0.08, 0.5);
     // the embers and a low flame in the ring, and two logs to sit on
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), new THREE.MeshStandardMaterial({ color: 0xff8a2a, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 1 }));
-    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire');
+    flame.position.set(0.5, 0.32, 0.5); burns(flame, 'fire', 0.5);
     const logs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 }));
     logs.position.set(0.5, 0.16, 2.0);
     grp.add(fire, flame, logs); grp.position.copy(at); this.g.root.add(grp); this.camp = grp;
