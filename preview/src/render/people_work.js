@@ -1,6 +1,7 @@
 // A body that was just read in is worn at once, with the plain look; its marks (people_marks.js) come after, into the same arrays:
 // from a worker, so that no picture waits for them.  Without a worker (or ?meshworkers=0, or when it fails) here, in small pieces.
 // (Seven people of a scene, put down together, came 1.5 to 2 s later when each waited for his marks.)
+import { lookAt } from './pictures.js';
 import * as THREE from 'three';
 import { span } from './perf.js';
 import { KIND, marks, nameOf } from './people_marks.js';
@@ -26,8 +27,8 @@ function getWorker() {
 // how light most of a hair's picture is (the middle one of its points, without the clear ones), linear
 const mids = new Map();
 function middleOf(m) {
-  const t = m.map; if (!t || !t.image) return 1; if (mids.has(t.uuid)) return mids.get(t.uuid); let k = 1;
-  try { const c = document.createElement('canvas'), n = (c.width = c.height = 32), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(t.image, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, l = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) l.push(0.3 * d[i] + 0.6 * d[i + 1] + 0.1 * d[i + 2]); l.sort((a, b) => a - b); if (l.length) k = Math.max(0.004, (l[l.length >> 1] / 255) ** 2.2); } catch { /* a picture that cannot be read: any lightness */ }
+  const t = m.map, seen = lookAt(t); if (!seen) return 1; if (mids.has(t.uuid)) return mids.get(t.uuid); let k = 1;
+  try { const c = document.createElement('canvas'), n = (c.width = c.height = 32), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(seen, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, l = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) l.push(0.3 * d[i] + 0.6 * d[i + 1] + 0.1 * d[i + 2]); l.sort((a, b) => a - b); if (l.length) k = Math.max(0.004, (l[l.length >> 1] / 255) ** 2.2); } catch { /* a picture that cannot be read: any lightness */ }
   mids.set(t.uuid, k); return k;
 }
 const lightOf = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
