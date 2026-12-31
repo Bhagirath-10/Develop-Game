@@ -19,10 +19,13 @@ import { sightCut } from '../render/sightcut.js';
 import { flameTexture } from '../render/flame.js';
 import { setFloors } from '../render/groundlife.js';
 import { RQ } from '../render/quality.js';
+import { darken } from './dark.js';
 import { TalkRoom } from './talk_room.js';
 import { storyChapter } from './story_chapter.js';
+import { thingsRound, cellSteps } from './things_apart.js';
 import { SETS_OWL } from './owl_tree.js';          // the night under the banyan (ch17)
 import { SETS_MID, cover } from './scene_places_mid.js';          // chapters 4 to 6
+import { tunnelSet } from './lac_tunnel.js';          // the miner's tunnel (ch04)
 import { SETS_LATE } from './scene_places_late.js';          // chapters 7 and later
 import { SETS_LAKES } from './scene_places_lakes.js';          // the banks of the story's lakes
 import { rooms } from './scene_rooms.js';
@@ -127,7 +130,7 @@ export class Maker {
   // a standing chariot or farm cart, its pole on a prop
   chariot(x, z, ry = 0, cart = false) {
     const c = makeChariot(cart).g, m = new THREE.Matrix4().compose(V(x, this.y(x, z), z), new THREE.Quaternion().setFromAxisAngle(UP, ry), V(1, 1, 1)); c.updateMatrixWorld(true);
-    c.traverse((o) => { if (o.isMesh) { this.P.push(o.geometry.applyMatrix4(o.matrixWorld).applyMatrix4(m)); o.material.dispose(); } }); this.solids.push([x, z, 0.95]);
+    c.traverse((o) => { if (o.isMesh) { o.geometry.deleteAttribute('uv'); this.P.push(o.geometry.applyMatrix4(o.matrixWorld).applyMatrix4(m)); o.material.dispose(); } }); this.solids.push([x, z, 0.95]);
   }
   // a wheel that leans or lies: spokes, rim, hub
   wheel(x, z, ry = 0, lean = 0.18, lift = 0, r = 0.55, bare = false) {
@@ -177,14 +180,44 @@ export class Maker {
   }
 }
 
+// The old dice hall in "The Spear in the Dice Hall" (ch02): its back door stands open when the bolt is drawn; the ring of lamps
+// falls, and from then on it is dark in there and nobody watches.  Else the door is shut and all lamps burn
+const HALL_OPEN = /^(the_cook|lift_spear|high_table|the_truth|the_clap)$/, HALL_DARK = /^(the_dark|the_broom|the_leg|cheat_runs|caught|second_runner|the_lane|outside|tall_man|what_spear|the_carts|the_ox|return_spear|the_watchman|news)$/;
+export function diceHall(g) {
+  const R = g.runner, st = R && R.state !== 'idle' && g.def && g.def.id === 'ch02_the_dice_hall' && R.ctx && R.ctx.stage ? R.ctx.stage.id : '';
+  return HALL_DARK.test(st) ? 'dark' : HALL_OPEN.test(st) ? 'open' : 'shut';
+}
+// a plank door in a mud wall, its bolt on the outside (-z); open it is swung out against the wall
+function backDoor(T, x, z, w, shut) {
+  const y = T.y(x, z), W = w - 0.16; T.box('mud', w + 0.1, 1.2, 0.34, x, y + 2.12, z, 0, 0, 0, 2.2); for (const k of [-1, 1]) T.box('timber', 0.13, 2.2, 0.42, x + k * w / 2, y - 0.05, z); T.box('timber', w + 0.4, 0.16, 0.44, x, y + 2.08, z);
+  if (shut) { T.box('timber', W, 2.02, 0.07, x, y + 0.03, z - 0.05); T.box(C.dark, W * 0.8, 0.1, 0.09, x, y + 1.05, z - 0.14); for (const k of [-0.55, 0, 0.55]) T.solids.push([x + k, z, 0.32]); } else { T.box('timber', 0.07, 2.02, W, x - w / 2 - 0.02, y + 0.03, z - W / 2 - 0.16); T.box(C.dark, 0.09, 0.1, W * 0.8, x - w / 2 - 0.1, y + 1.05, z - W / 2 - 0.16); }
+}
+// six lamps on a wooden ring over the board, on one rope that is tied to the south-west pillar.  down: it lies on the mat
+function lampRing(T, H, down) {
+  const x = 0, z = -4.2, r = 1.05, y = down ? T.y(x, z) + 0.2 : 2.62, P = [-7, 0.6], py = T.y(...P);
+  T.open(() => {
+    part(T.P, new THREE.TorusGeometry(r, 0.045, 6, 28), C.wood, x, y, z, Math.PI / 2, 0, 0); T.stick(C.dark, [x - r, y, z], [x + r, y, z], 0.03, 0.03, 5); T.stick(C.dark, [x, y, z - r], [x, y, z + r], 0.03, 0.03, 5);
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.4, lx = x + Math.cos(a) * r, lz = z + Math.sin(a) * r; part(T.P, new THREE.CylinderGeometry(0.1, 0.045, 0.07, 8), C.clay, lx, y + 0.06, lz); T.flame(lx, y + 0.09, lz, 0.15, i % 3 ? 'hand' : 'torch'); }
+    if (!down) { for (let i = 0; i < 3; i++) { const a = i * 2.094; T.stick(C.rope || C.linen, [x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x, H - 0.25, z], 0.014, 0.014, 4); } T.stick(C.linen, [x, H - 0.25, z], [P[0], H - 0.3, P[1] + 0.3], 0.018, 0.018, 4); }
+    T.stick(C.linen, [P[0], down ? py + 2.2 : H - 0.3, P[1] + 0.3], [P[0] - 0.05, py + 1.25, P[1] + 0.3], 0.02, 0.02, 4);
+    part(T.P, new THREE.TorusGeometry(0.16, 0.035, 5, 14), C.linen, P[0] - 0.02, py + 1.2, P[1] + 0.3, 0.1, 0, 0); part(T.P, new THREE.ConeGeometry(0.06, 0.24, 6), C.red, P[0] - 0.02, py + 0.94, P[1] + 0.32);
+  });
+}
+// a line between two poles behind the hall, the washing of the palace on it, a basket below
+function washingLine(T, x0, x1, z) {
+  const h = 1.95, n = 5, w = (x1 - x0) / n, D = [C.linen, C.ochre, C.linen, C.blue, C.linen];
+  T.open(() => { for (const x of [x0, x1]) T.stick(C.wood, [x, T.y(x, z) - 0.2, z], [x, T.y(x, z) + h + 0.1, z], 0.05, 0.04, 6); T.stick(C.linen, [x0, T.y(x0, z) + h, z], [x1, T.y(x1, z) + h, z], 0.014, 0.014, 4);
+    for (let i = 0; i < n; i++) { const x = x0 + w * (i + 0.5); T.hang(D[i], w * 0.8, i % 2 ? 1.05 : 1.35, x, T.y(x, z) + h, z, 0, 3); } });
+  for (const x of [x0, x1]) T.solids.push([x, z, 0.12]); T.thing('basket', x1 + 0.9, z + 0.3);
+}
 // ---------------------------------------------------------------- the sets
 export const SETS = {
   // The old dice hall by the palace (ch02, ch09): a pillared hall under thatch, open to the lane on the south, a mat in the
   // middle with the dice ground, lamps on stands, a raised seat for guests at the back, cloths on the wall, the keeper's chest.
   // The critical edition's dice are vibhitaka nuts, thrown and counted by fours; the look of the hall is our invention.
   dice_hall: {
-    see: 150, keep: 210, solids: true,
-    make(T) {
+    see: 150, keep: 210, solids: true, state: diceHall, bare: [0, -5.2, 15.4, 13],          // (bare: its floor of clay, x, z, wide, deep: no grass grows through it)
+    make(T, state) {
       const H = 3.5, X = [-7, -3.5, 3.5, 7], Z = [-11, -7.2, -3.4, 0.6];
       T.lay(C.clay, 15.4, 13, 0, -5.2, 0, 0.015, 1.6);                       // the floor: beaten earth with cow dung and red clay
       T.open(() => { for (const z of Z) for (const x of X) if (!(z === -11)) T.pillar(x, z, H); });          // (see-through between lens and hero)
@@ -192,7 +225,7 @@ export const SETS = {
       for (const x of X) T.box('timber', 0.2, 0.2, 12.4, x, H + 0.14, -5.2);
       T.bins.add('thatch', hip(17.2, 14.6, 3.1), new THREE.Matrix4().makeTranslation(0, H + 0.6, -5.2), { scale: [1, 1] }, (x, y, z, c) => { const t = Math.min(1, Math.max(0, (y - H) / 3.4)), k = 0.78 + 0.3 * t; c.setRGB(k, k * 0.99, k * 0.97); });
       // the walls: the back one whole, the sides to the breast and open above
-      T.wall(-7.3, -11.4, 7.3, -11.4, 3.3); T.wall(-7.4, -11.2, -7.4, -4, 1.05); T.wall(7.4, -11.2, 7.4, -4, 1.05);
+      T.wall(-7.3, -11.4, 1.8, -11.4, 3.3); T.wall(3.6, -11.4, 7.3, -11.4, 3.3); backDoor(T, 2.7, -11.4, 1.8, state === 'shut'); T.wall(-7.4, -11.2, -7.4, -4, 1.05); T.wall(7.4, -11.2, 7.4, -4, 1.05);
       for (const [x, c] of [[-5.2, C.red], [0, C.ochre], [5.2, C.red]]) { T.hang(c, 2.3, 2.1, x, 3.0, -11.12); T.hang(C.linen, 2.3, 0.22, x, 0.98, -11.1); }
       // the dice ground: a reed mat with a red border, the low board, the nuts, what is staked
       T.lay(C.red, 5.6, 5, 0, -4.2, 0, 0.03); T.lay(C.mat, 5.2, 4.6, 0, -4.2, 0, 0.042);
@@ -201,9 +234,10 @@ export const SETS = {
       // the guests' seat: a blue rug with a gold hem, a bolster, two low lamps (a living guest sits on it, so it is flat)
       T.lay(C.blue, 4.4, 2.3, 0, -9.3, 0, 0.03); T.lay(C.gold, 4.4, 0.16, 0, -8.2, 0, 0.04); T.lay(C.gold, 4.4, 0.16, 0, -10.4, 0, 0.04);
       part(T.P, new THREE.CapsuleGeometry(0.19, 1.3, 3, 8), C.red, 0, T.y(0, -10.3) + 0.2, -10.2, 0, 0, Math.PI / 2);
-      T.open(() => { T.lamp(-1.7, -8.9, 0.8, 'hand'); T.lamp(1.7, -8.9, 0.8);
+      T.open(() => { T.lamp(-1.8, -10.2, 0.8, 'hand'); T.lamp(1.5, -10.4, 0.8, 'hand');
         for (const [x, z] of [[-2.9, -6.6], [2.9, -6.6], [-3.1, -1.7], [3.1, -1.7], [-5.6, -9.9], [5.6, -9.9]]) T.lamp(x, z, 1.15, 'hand');
         T.lamp(-3.4, 1.9, 1.9); T.lamp(3.4, 1.9, 1.9, 'hand'); });
+      lampRing(T, H, state === 'dark'); washingLine(T, -9, -1.8, -15.5);
       // the keeper's corner: his chest, jars of sura, the pledges that were lost here
       T.thing('chest', -5.4, -7.6, 1.2); T.thing('chest', -5.9, -6.4, 1.6); T.thing('jar', 5.7, -7.3); T.thing('jar', 6.2, -6.8); T.thing('jar', 5.6, -6.5, 0, null, C.dark); T.thing('rolls', 5.6, -8.6, 0.6);
       T.thing('rolls', -5.7, -8.9, 0.2); T.thing('basket', -5.0, -5.4);
@@ -211,13 +245,14 @@ export const SETS = {
       // before the hall: two water jars, a bench, the shoes' step
       T.thing('jar', -4.6, 1.7); T.thing('bench', 5.6, 2.1, 0); T.thing('bench', -6.1, 2.2, 0.1);
       T.box('stone', 3.4, 0.14, 0.7, 0, T.y(0, 1.3) - 0.06, 1.35);
+      if (state === 'dark') T.P.flames.length = 0;          // (somebody has pulled the rope)
     },
     // in the evening it is full: men who watch the game, for whoever looks in
     people(T) {
-      for (const [x, z, a] of [[-4.6, -4.6, 1.5], [-4.7, -3.2, 1.75], [4.6, -5.0, -1.6], [4.7, -3.7, -1.75], [6.4, -0.9, -2.0], [-4.3, -10.2, 0.5], [6.3, -5.5, -1.5], [-6.4, -4.7, 1.5]]) T.seat(x, z, a, 'sit');
-      for (const [x, z, a] of [[-5.6, -1.6, 2.0], [5.6, -2.1, -2.0], [-5.4, -2.6, 1.8], [5.0, -7.9, -0.9], [-6.2, -3.4, 1.7]]) T.seat(x, z, a, x < 0 ? 'attend' : 'idle');
+      for (const [x, z, a] of [[6.5, -7.2, -1.2], [-4.7, -3.2, 1.75], [4.6, -5.0, -1.6], [6.6, -3.9, -1.75], [6.4, -0.9, -2.0], [-4.3, -10.2, 0.5], [6.3, -5.5, -1.5], [-6.4, -4.7, 1.5]]) T.seat(x, z, a, 'sit');
+      for (const [x, z, a] of [[-5.6, -1.6, 2.0], [6.6, -2.4, -1.9], [-5.4, -2.6, 1.8], [5.0, -7.9, -0.9], [-6.2, -3.4, 1.7]]) T.seat(x, z, a, x < 0 ? 'attend' : 'idle');
     },
-    open: (h) => h >= 17.5 || h < 5,
+    open: (h, state) => state !== 'dark' && (h >= 17.5 || h < 5),
   },
 
   // The field of the display of arms (ch01 raises it, ch02 plays on it).  The critical edition: level ground measured by Drona, an
@@ -226,7 +261,7 @@ export const SETS = {
     see: 260, keep: 330, seen: 130, crowd: { hop: true, sides: 6, plain: true },
     state(g) {
       const id = g.runner && g.runner.state !== 'idle' && g.def ? g.def.id : '', st = g.runner && g.runner.ctx && g.runner.ctx.stage ? g.runner.ctx.stage.id : '', ch = (id && g.def.chapter) || g.progress.chapter;
-      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|the_confession)$/.test(st) ? 'frame' : 'built';
+      if (id === 'ch01_raising_the_arena') return /^(intro|clear_ground|measure|the_rite)$/.test(st) ? 'ground' : /^(haul_timber|raise_pavilion|the_cut_rope|kshema_has_him|the_confession)$/.test(st) ? 'frame' : 'built';
       if (/^ch02_(crowd_guard|karnas_challenge)$/.test(id)) return 'show';
       if (ch <= 1 && !g.flags.get('ch01_raising_the_arena.done')) return null;
       return ch <= 3 ? 'built' : 'old';
@@ -364,6 +399,8 @@ export const SETS = {
   // cloth, seats on a carpet, lamps, two standards.  The council stands in it, before the seats; open to the street (+z).  Ours.
   council_tent_k: { see: 230, keep: 300, state: atWar, make(T) { councilTent(T, C.red, C.gold, C.blue); } },
   council_tent_p: { see: 230, keep: 300, state: atWar, make(T) { councilTent(T, C.linen, C.red, C.ochre); } },
+  // The royal stable of Girivraja (ch07): the stalls to the north, before them the lane from the gate into the town, with ricks and a loaded cart to hide behind.
+  girivraja_stable: { see: 150, keep: 190, make(T) { stable(T, C.red, 4); T.flag(9.6, -2.4, 5.4, C.red, 1.7); cover(T, 'hay', -21, -0.6); cover(T, 'cart', -10.4, 5.2); cover(T, 'hay', 10.6, 5.4); cover(T, 'hay', 21, -0.8); cover(T, 'woodpile', 30, 5); } },
   // A halt on the road (ch03, the waystation of the Doab): a roofed resting place, a trough, the night's fires, carters who sleep by their load.
   waystation: { see: 150, keep: 210, make(T) { T.shed(0, -8.4, 11, 4.6, 0, { h: 2.6 }); const y = T.y(0, -8.4) + 0.2; for (const x of [-3.8, -1.2, 1.6]) T.box(C.mat, 1.0, 0.03, 2.0, x, y, -8.6, 0.05 * x); for (let i = 0; i < 6; i++) T.thing('sack', 3.4 + (i % 3) * 0.6, -9.6 + Math.floor(i / 3) * 0.7, i, y); T.thing('jar', -4.9, -7, 0, y); T.thing('jar', -4.4, -6.8, 0, y); T.lamp(-5.9, -5.4, 1.6); T.lamp(5.9, -5.4, 1.6); T.fire(-8, -2.2, 0.55, 'fire'); T.fire(8.6, 3.2, 0.5, 'hearth'); T.box('timber', 3, 0.5, 0.7, 11, T.y(11, -4), -4, 0.2); T.box(0x3b4a4c, 2.8, 0.02, 0.5, 11, T.y(11, -4) + 0.46, -4, 0.2); T.thing('bundle', -10.6, -5.6, 0.4); T.thing('logs', -10, -0.4, 1.2); T.chariot(-12.6, -7, 1.2, true); T.beast('bullock', 13, -5.4, -0.5, 1); T.beast('bullock', 13.2, -2.6, -2.2, 0); T.flag(6.8, -5.2, 5.4, C.ochre, 1.7); },
     people(T) { for (const [x, z, tx, tz] of [[-9.4, -3, -8, -2.2], [-8.4, -3.9, -8, -2.2], [-6.5, -1.6, -8, -2.2]]) T.watch(x, z, tx, tz, 'sit'); }, crowd: { bodies: 3 } },
@@ -412,7 +449,7 @@ export const SETS = {
     open: () => true,
   },
 };
-Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, SETS_LATE, rooms());
+Object.assign(SETS, SETS_MID, SETS_OWL, SETS_LAKES, SETS_LATE, rooms(), { lac_tunnel: tunnelSet });
 // a low hip roof with a thick edge, its eaves at y = 0
 export function hip(w, d, h, th = 0.34) {
   const W = w / 2, D = d / 2, r = Math.max(0.3, W - D), p = [], uv = [], k = 1 / 1.6, sl = Math.hypot(D, h);
@@ -465,23 +502,57 @@ export function nuts(T, x, z, n, y) { for (let i = 0; i < n; i++) { const a = i 
 
 // ---------------------------------------------------------------- near the hero they stand, far away they go
 const DOOR_M = 3;
+const RUSH_MS = 5, HELD_MS = 4000, DARK_MS = 1500, BLACK_M = 35;          // (soon: work a picture; a place set up before he comes stays so long; never dark longer; dark for what comes up this near: the rest is behind walls)
 export class ScenePlaces {
-  constructor(g) { this.g = g; this.talk = new TalkRoom(g); this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
+  constructor(g) { this.g = g; this.talk = new TalkRoom(g); this.t = 0; this.live = new Map(); this.list = null; this.log = []; this.blockers = []; this.rush = []; g.bus.on('StageStarted', (e) => this.toDoor(e.stageId)); }
   tick(dt) {
     // twice a second, also while the story stands still; at once when he was set down somewhere else (a checkpoint, a ride)
-    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20 || !!g.cine !== this.cine; this.t -= dt; if (this.t > 0 && now - this.real < 500 && !far) return;
+    const g = this.g, p = g.state.pos, now = performance.now(), far = !this.at || Math.hypot(p.x - this.at.x, p.z - this.at.z) > 20 || !!g.cine !== this.cine; this.t -= dt; if (this.rush.length) { this.hurry(); if (!far) return; }
+    if (this.job) { if (this.job.next().done) this.job = null; if (!far) return; if (this.job) { this.rush.push(this.job.as); this.job = null; } }          // (set down elsewhere: what was begun is ended too)
+    if (this.t > 0 && now - this.real < 500 && !far) return;
     this.t = 0.5; this.real = now; this.at = p.clone(); this.cine = !!g.cine;
     { let n = 0; for (const p of g.props.values()) if (p.look && p.look.userData.walls) n += p.look.id; if (n !== this.houses) { this.houses = n; this.walls(); } }         // (a house a mission builds: big_scenes.js)
     if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
     this.plans(); const km = g.hub.world.playerPosition(), hour = g.hub.clock.hour, A = g.world.animals; if (A && !A.keepOut) A.keepOut = (x, z) => this.grazing(x, z) || this.talk.has(x, z); if (A) this.talk.tick(A);
+    const make = [];
     for (const l of this.list) {
       const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) continue;
       const d = Math.hypot(at.x - km.x, at.y - km.y) * 1000, L = this.live.get(l.id), state = S.state ? S.state(g) : 'on';
-      if (L && (d > S.keep || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (L.tile && L.near !== this.tilesRound(at).length) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
-      if (!L && d < S.see && state) { this.build(l, S, at, state); continue; }
+      if (L && ((d > S.keep && !(L.until > now)) || L.state !== state || L.tile !== g.world.tileAt(at.x, at.y) || (L.tile && L.near !== this.tilesRound(at).length) || (!L.fine && this.fine(at)))) { this.drop(l.id); continue; }
+      if (!L && d < S.see && state) { make.push([d, l, S, at, state]); continue; }
       if (L && S.plan) { const o = L.group.position, h = g.heroF0(), F = L.floor, x = (h.x - o.x) * F.c - (h.z - o.z) * F.s, z = (h.z - o.z) * F.c + (h.x - o.x) * F.s, deep = Math.abs(x) < S.plan.w / 2 && Math.abs(z) < S.plan.d / 2 && z < S.plan.d / 2 - 3; if (deep !== !!L.deep) { L.deep = deep; this.walls(); } }          // (is he well inside: the camera stays in)
       if (L) { L.group.visible = !(RQ.phone && (L.tile || S.town)) || d < 60 + L.r || !!g.camOverride; this.life(L, S, d, hour); }          // (in a town nobody sees further than the next street)
     }
+    // (the nearest first; on a phone one at a time and in pieces, `steps`: a market of stalls in one go held a small phone's picture for a quarter of a second and more)
+    make.sort((a, b) => a[0] - b[0]);
+    if (RQ.phone && far && make.some((m) => m[0] < 60)) { this.soon(km, 60, true); return; }          // (set down among them: behind the dark, in pieces too)
+    if (RQ.phone && make.length > 1) { make.length = 1; this.t = 0; }
+    for (const [, ...m] of make) if (RQ.phone) { this.job = this.steps(...m); this.job.as = { it: this.job, id: m[0].id, state: m[3] }; } else this.build(...m);
+  }
+  // what lacks within `m` of a point (km) and can be set up now: [metres, place, its set, where, state], the nearest first
+  lacking(km, m) {
+    const g = this.g, out = []; if (!this.list) this.list = [...g.locs.values()].filter((l) => l.set && SETS[l.set]);
+    for (const l of this.list) {
+      const S = SETS[l.set], at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id), d = at ? Math.hypot(at.x - km.x, at.y - km.y) * 1000 : Infinity; if (d > m) continue;
+      const L = this.live.get(l.id); if (L && L.tile === g.world.tileAt(at.x, at.y)) continue;
+      const state = S.state ? S.state(g) : 'on'; if (state && !(g.sys.builtTile(at) && !g.world.tileAt(at.x, at.y))) out.push([d, l, S, at, state]);
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+  // The places within `m` of a point are wanted in a moment (a stage stands a chariot between them, he was set down there, a road is cut to
+  // them).  A phone sets them up in pieces, some RUSH_MS of work a picture: five halls stand round Vidura's house, and in one go they held the
+  // picture of a small phone for a second.  Until those close by stand it is dark for who is set down among them (dark: hub.dark waits too, no goal and no word
+  // before).  -> { done }; a computer does it at once
+  soon(km, m, dark = false) {
+    const h = { done: false, blocking: true }, need = this.lacking(km, m); if (!RQ.phone) { for (const [, ...q] of need) { if (this.live.has(q[0].id)) this.drop(q[0].id); this.build(...q); } h.done = true; return h; }
+    for (const [d, l, S, at, state] of need) { let r = this.rush.find((r) => r.id === l.id && r.state === state); if (!r) { if (this.live.has(l.id)) this.drop(l.id); this.rush.push(r = { it: this.steps(l, S, at, state), id: l.id, state }); } if (dark && d < BLACK_M) r.dark = true; }
+    if (!this.rush.length) { h.done = true; return h; }
+    if (!this.dark && this.rush.some((r) => r.dark)) { this.dark = performance.now(); darken(this.g, 'place', true, true); } this.rush[this.rush.length - 1].ends = [...(this.rush[this.rush.length - 1].ends || []), h]; return h;
+  }
+  hurry() {
+    const t0 = performance.now(); do { const r = this.rush[0]; let end = true; try { end = r.it.next().done; } catch (e) { console.error('place', r.id, e); } if (end) { this.rush.shift(); const L = r.id && this.live.get(r.id); if (L) L.until = t0 + HELD_MS; for (const h of r.ends || []) h.done = true; } } while (this.rush.length && performance.now() - t0 < RUSH_MS);
+    if (!this.rush.length) this.carComes = false;
+    if (this.dark && (!this.rush.some((r) => r.dark) || t0 - this.dark > DARK_MS)) { this.dark = null; darken(this.g, 'place', false); this.t = 0; }
   }
   // the places within `m` of a point are set up now, before a way there is made and he is put on it (a cut road: he
   // stood behind the wall of a yard that was not there yet)
@@ -497,7 +568,7 @@ export class ScenePlaces {
   // the walls of the rooms, for the ways of the people and the gold line of the radar: always, also while a room is
   // not put together yet (a way is planned 2 km ahead); again when a room comes or goes with the story
   plans() {
-    const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), stand = [...this.live].filter(([, L]) => !L.tile && L.wall), key = on.map((l) => l.id).join() + '|' + stand.map(([id, L]) => id + L.group.id).join(); if (key === this.planned) return;
+    const g = this.g, w = g.world, on = this.list.filter((l) => { const S = SETS[l.set]; if (!S.plan) return false; const st = S.state ? S.state(g) : 'on'; return st && st !== 'raw'; }), stand = [...this.live].filter(([, L]) => !L.tile && L.wall), clay = this.list.filter((l) => { const S = SETS[l.set]; return S.bare && (S.bareIn ? S.bareIn(g) : !S.state || S.state(g)); }), key = on.concat(clay).map((l) => l.id).join() + '|' + stand.map(([id, L]) => id + L.group.id).join(); if (key === this.planned) return;
     const out = [], yards = []; let all = true; for (const l of on) {
       const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; }
       const S = SETS[l.set], P = wallsOfRoom(S.plan), a = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(a), s = Math.sin(a); yards.push({ at, c, s, w: S.plan.w / 2 + 0.5, d: S.plan.d / 2 + 0.5, x: P.door[0], step: S.plan.porch ? 2.8 : 0, out: S.plan.d / 2 + (S.plan.porch ? 7.4 : 4.6) });
@@ -506,13 +577,17 @@ export class ScenePlaces {
     }
     // (and what stands in the other places out on the open land, a market, a well, a camp: the ways led through it.  On a built tile the walk grid has it)
     for (const [, L] of stand) out.push(L.wall);
-    if (all) this.planned = key; this.yards = yards; setFloors(w, yards); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
+    this.yards = yards; const floors = [...yards]; for (const l of clay) {
+      const at = g.rawLocation(l.id, 0) ?? g.sys.rawPlace(l.id); if (!at) { all = false; continue; } const S = SETS[l.set], [x, z, W, D] = S.bare, t = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, c = Math.cos(t), n = Math.sin(t);
+      floors.push({ at: { x: at.x + (x * c + z * n) / 1000, y: at.y + (x * n - z * c) / 1000 }, c, s: n, w: W / 2, d: D / 2 });
+    }
+    if (all) this.planned = key; setFloors(w, floors); w.rooms = out; w.roomsAt = (w.roomsAt || 0) + 1;
   }
   // a cart, a chariot, a horse that a mission puts at a place with a room of ours stands before its door, not between the beds
   yard(p, model) { const q = /cart|chariot|wagon|horse|bullock|elephant|_ox/.test(model || '') ? this.outside(p) : null; return q ? q.pos : p; }
   // a stage that begins in a room and goes on somewhere else, with nobody speaking first: he looks to the door, not into a corner
   toDoor(id) {
-    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && st.objectives && st.objectives.find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
+    const g = this.g, c = g.runner.ctx, st = c && c.def.stages.find((s) => s.id === id), o = st && c.goalsOf(st).find((x) => !x.optional); if (!o || !o.location || (st.on_enter || []).some((x) => /play_/.test(x.do))) return;
     const h = g.heroF0(), at = c.resolveLocation(o.location), to = at && g.kmToF0(at); if (!to || Math.hypot(to.x - h.x, to.z - h.z) < 8) return;
     for (const Y of this.yards || []) { const q = g.kmToF0(Y.at), a = h.x - q.x, b = h.z - q.z, x = a * Y.c - b * Y.s, z = b * Y.c + a * Y.s; if (Math.abs(x) > Y.w || Math.abs(z) > Y.d) continue; const X = Y.x - x, Z = Math.max(1, Y.d - z); g.state.yaw = g.state.camYaw = Math.atan2(X * Y.c + Z * Y.s, Z * Y.c - X * Y.s); return; }
   }
@@ -536,15 +611,20 @@ export class ScenePlaces {
     return null;
   }
   fine(at) { const T = this.g.world.land && this.g.world.land.terrain, c = T && !this.g.world.tileAt(at.x, at.y) && T.chunks.get(Math.floor(at.x) + ',' + Math.floor(at.y)); return !!(c && c.data && c.segs === 64); }
-  build(l, S, at, state) {
+  build(l, S, at, state) { const s = this.steps(l, S, at, state); while (!s.next().done); }
+  // a place in three pieces of work, one a step while he comes nearer (tick); at once when he is set down in it (ensure)
+  * steps(l, S, at, state) {
     const g = this.g, o = g.kmToF0(at), gy = g.ground(o); if (gy === null) return; const e = g.world.tileAt(at.x, at.y); if (!e && g.sys.builtTile(at)) { this.t = 0.05; return; }       // (its ground is still coming)
     o.y = gy; const turn = l.set_turn ? l.set_turn * Math.PI / 180 : S.turn || 0, tc = Math.cos(turn), ts = Math.sin(turn), at2 = (x, z) => [x * tc + z * ts, z * tc - x * ts];
     const T = new Maker((x, z) => { const [a, b] = at2(x, z), y = g.world.heightAt(g.sceneOf(V(o.x + a, 0, o.z + b)), false); return y === null ? 0 : y - gy; }); T.sea = 0.65 - gy; T.town = !!e;          // (the river's level, land/height.js)
     if (S.level) { const F = S.floor; let hi = 0, lo = 0; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const h = T.y(F.x + (i / 12 - 0.5) * F.w, F.z + (j / 12 - 0.5) * F.d); hi = Math.max(hi, h); lo = Math.min(lo, h); } hi = Math.min(1.2, hi) + 0.08; o.y += hi; T.low = lo - hi; const land = T.y; T.land = (x, z) => land(x, z) - hi; T.y = () => 0; }          // (a room: its floor level, over the highest ground under it)
-    S.make(T, state, g); const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
+    if (S.pieces) yield* S.pieces(T, state, g); else S.make(T, state, g); yield; const group = new THREE.Group(); group.name = 'set:' + l.set; group.position.copy(o); group.rotation.y = turn;
     for (const [x, z, w, h, d, ry] of T.shades) part(T.caps || (T.caps = []), new THREE.BoxGeometry(w, h, d), C.linen, x, T.y(x, z) + h / 2, z, 0, ry, 0);         // (tents)
     group.add(...setMeshes(T, g, !!e || S.town, !!S.people)); for (const [P, name] of [[T.caps, 'set_cap'], [T.veils, 'set_veil'], [T.fronts, 'set_front']]) if (P) { for (const q of P) q.deleteAttribute('stuff'); const m = new THREE.Mesh(mergeGeometries(P, false), plainMat); m.name = name; m.visible = false; group.add(m); } g.root.add(group);
-    const L = { group, state, tile: e, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts, skirt: T.skirt || 0, steps: T.steps || [] } : null }; this.live.set(l.id, L);
+    yield; const twice = () => { if (!this.live.has(l.id)) return false; group.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); g.root.remove(group); return true; }; if (twice()) return;          // (set up at once meanwhile)
+    // (where it has something, for the things that stand by it: things_apart.js; a piece of work of its own, or the first thing a stage lays down here does it all at once)
+    let cells = null; if (RQ.phone) { cells = new Set(); yield* cellSteps(group, group.position, g.root.position, cells); yield; if (twice()) return; }
+    const L = { group, state, tile: e, cells, fine: this.fine(at), solids: [], T, who: null, r: l.set === 'arena' ? 80 : l.clear_radius_m || 9, floor: S.floor ? { ...S.floor, level: S.level, c: tc, s: ts, skirt: T.skirt || 0, steps: T.steps || [] } : null }; this.live.set(l.id, L);
     if (T.beasts.length) beasts(g, group, T.beasts).catch(() => {});
     // what is in the way: on a built tile told to its list (main.js treeAt), on the open land asked by game.js bump
     // (a room on the line between two tiles is told to both: the king's house stands on x = 9 km)
@@ -554,14 +634,22 @@ export class ScenePlaces {
       for (const q of near) { const s = { x: (km.x - q.tile.x) * 1000 + a, y: (km.y - q.tile.y) * 1000 - b, r, room: !!S.plan }; if (s.x < -2 || s.y < -2 || s.x > 1002 || s.y > 1002) continue; (q.place.dressSolids || (q.place.dressSolids = [])).push(s); L.solids.push(s); }
     }
     if (!e && !S.plan && L.solids.length) L.wall = { id: 'set_' + l.id, x: km.x, y: km.y, size: 0, walled: false, tile: false, rot: 0, L: { solids: L.solids.map((q) => ({ x: q.x - o.x, y: o.z - q.z, hw: q.r * 0.9, hd: q.r * 0.9, rot: 0 })), R: Math.max(...L.solids.map((q) => Math.hypot(q.x - o.x, q.z - o.z) + q.r)) } };
-    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
+    this.walls(); this.log.push(`${l.id}: ${l.set} ${state}`); if (g.props && g.props.size) thingsRound(g, o, 45); T.bins = null; T.P = null; T.flat = null; T.caps = T.veils = T.fronts = null;
   }
   tilesRound(at) { const out = []; for (const e of this.g.world.tiles.values()) if (e.place && at.x > e.tile.x - 0.06 && at.x < e.tile.x + 1.06 && at.y > e.tile.y - 0.06 && at.y < e.tile.y + 1.06) out.push(e); return out; }
   // those who watch: only while the place is open and he is near
   life(L, S, d, hour) {
-    if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)); if (on === !!L.who) return;
+    if (!S.people) return; const on = d < (S.seen || 90) && (!S.open || S.open(hour, L.state)) && !(S.town && this.g.sys && this.g.sys.kampilya && this.g.sys.kampilya.empty);          // (a battle in this town: they are in their houses)
+    if (on === !!L.who) return;
     if (!on) { L.group.remove(L.who); L.who.userData.gone = true; L.who.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); L.who = null; return; }
     L.who = new THREE.Group(); L.group.add(L.who); L.T.seats = []; S.people(L.T, L.state, this.g); onlookers(this.g, L.who, L.T.seats, plainMat, { ...S.crowd, ...(S.crowdIn && S.crowdIn[L.state]) }).catch(() => {});
+  }
+  // for solid_bodies.js: those who watch, as people who stand or sit there (they were in no list: the hero and the mission's men went through them)
+  bodies(range, hero, out) {
+    const o = this.g.root.position; for (const [id, L] of this.live) {
+      if (!L.who || !L.T.seats || !L.T.seats.length) continue; const G = L.group.position; if (Math.hypot(G.x + o.x - hero.x, G.z + o.z - hero.z) > range + 80) continue; const c = Math.cos(L.group.rotation.y), s = Math.sin(L.group.rotation.y);
+      L.T.seats.forEach((q, i) => { const x = G.x + o.x + q.x * c + q.z * s, z = G.z + o.z + q.z * c - q.x * s; if (Math.abs(x - hero.x) > range || Math.abs(z - hero.z) > range) return; const b = q.body || (q.body = { id: `watch:${id}:${i}`, kind: 'still', name: 'one who watches', pos: V(), yaw: 0, h: 1.65 * (q.s || 1), r: 0.24, state: /sit|sleep|lie|pray|eat|kneel/.test(q.act) ? 'sit' : 'stand', obj: null, rig: null, ref: q, fixed: true, atStall: true }); b.pos.set(x, G.y + o.y + (q.y || 0), z); b.yaw = q.yaw + L.group.rotation.y; out.push(b); });
+    }
   }
   // a carpet over a floor (S.floor: a rectangle of the place, and how far over the floor it lies): who stands at v (the
   // mission's frame) on the floor at y stands that much higher
@@ -618,7 +706,7 @@ export function setMeshes(T, g, town = false, crowd = false) {
     flameMat = flameMat || new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, depthWrite: false, name: 'set_flame' });
     const m = new THREE.Mesh(mergeGeometries(T.P.flames.flatMap(([x, y, z, h], i) => [0, 1, 2, 3].map((k) => new THREE.PlaneGeometry(h * 0.78, h * 1.25).rotateY(i + k * Math.PI / 2).translate(x, y + h * 0.59, z)))), flameMat);
     m.name = 'set_flames'; m.onBeforeRender = () => { const t = performance.now() / 1000; flameMat.color.setScalar(0.9 + 0.07 * Math.sin(t * 9.1) + 0.05 * Math.sin(t * 17.7)); }; out.push(m);
-    for (const [x, y, z, h, kind] of T.P.flames) { const o = new THREE.Object3D(); o.position.set(x, y + h / 2, z); out.push(burns(o, kind || (h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand'))); }
+    for (const [x, y, z, h, kind] of T.P.flames) { const o = new THREE.Object3D(); o.position.set(x, y + h / 2, z); out.push(burns(o, kind || (h > 0.45 ? 'fire' : h > 0.2 ? 'torch' : 'hand'), h > 0.3 ? 0.5 : 0)); }
   }
   return out;
 }

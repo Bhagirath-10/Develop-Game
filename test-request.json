@@ -1,0 +1,83 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "k_th_keep",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "keep",
+    "THUMB_FROM": "the_keepers:loc_peak_begin",
+    "THUMB_TO": "the_challenge"
+   }
+  },
+  {
+   "name": "k_th_hill",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "hill",
+    "THUMB_FROM": "over_the_hill:loc_peak_edge",
+    "THUMB_TO": "the_challenge"
+   }
+  },
+  {
+   "name": "k_th_duel",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "duel",
+    "THUMB_FROM": "the_long_duel:loc_pit_crowd",
+    "THUMB_TO": "the_fall"
+   }
+  },
+  {
+   "name": "k_th_hold",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "hold",
+    "THUMB_FROM": "the_cells:loc_prison_in",
+    "THUMB_TO": "open_the_cells"
+   }
+  },
+  {
+   "name": "k_th_end",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "end",
+    "THUMB_FROM": "open_the_cells:loc_cell_broken"
+   }
+  },
+  {
+   "name": "k_missions_b",
+   "file": "test_missions_b.mjs",
+   "env": {}
+  },
+  {
+   "name": "k_th_sky",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_freed_kings",
+    "THUMB_NAME": "sky"
+   }
+  },
+  {
+   "name": "k_bal_h2",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch07_deed_captive_kings/the_warder/stop_warder,ch07_the_freed_kings/loyalists/stop_loyalists,ch07_deed_captive_kings/hold_the_door/stop_jailers",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  }
+ ]
+}

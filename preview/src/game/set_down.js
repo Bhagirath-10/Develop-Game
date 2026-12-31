@@ -19,7 +19,9 @@ export function bodyOn(g, d) {
   return P(d, 'mounted') || P(d, 'mount') ? 'horse' : 'foot';
 }
 // dry: may a man, a horse or a wheel stand here?
-export function dry(g, p, wade = WADE) { const q = g.onGround(p.clone()), L = g.world.land; if (q.y < WATER_Y - wade) return false; const k = g.f0ToKm(p); return !(L && L.fn && !g.world.tileAt(k.x, k.y) && L.fn.height(k.x, k.y) < WATER_Y - wade); }
+export function dry(g, p, wade = WADE) { return dryHere(g, g.onGround(p.clone()), wade); }
+// (q stands on the ground already: its height is a ray through the town, not asked twice)
+function dryHere(g, q, wade) { const p = q, L = g.world.land; if (q.y < WATER_Y - wade) return false; const k = g.f0ToKm(p); return !(L && L.fn && !g.world.tileAt(k.x, k.y) && L.fn.height(k.x, k.y) < WATER_Y - wade); }
 // is there a floor or a roof close over his head at p?  The ground goes on inside the palace's great plinth, whose underside is
 // 1.7 m over it: a way over the open land ended there, he was set down in the stone and drove out through its face
 const _up = new THREE.Vector3(0, 1, 0), upRay = new THREE.Raycaster(); upRay.firstHitOnly = true;
@@ -42,12 +44,13 @@ export function roomFor(g, p, yaw, body, wade = WADE) {
   // apart, and the posts and the trough of the stables' shed stood between them)
   const W = g.world, hard = (q) => (!W || !W.toWorldKm ? null : body === 'foot' ? solidHit(W, q, 0.12, -0.45) : solidAt(W, q, 0.25)), k = Math.max(1, Math.ceil(2 * B.half / 0.5));
   for (let i = 0, m = Math.ceil(L / 0.5); i <= m; i++) for (let j = 0; j <= k; j++) if (hard(g.sceneOf(p.clone().addScaledVector(f, -B.behind + L * i / m).addScaledVector(s, -B.half + 2 * B.half * j / k)))) return false;
+  let left = null, right = null;          // (the points along both sides: asked once, the walls are looked for from the same ones)
   for (const b of body === 'stood' ? [0, -1, 1, -B.half, B.half] : [0, -B.half, B.half]) {
-    let was = null;
-    for (let i = 0; i <= n; i++) { const q = at(-B.behind + L * i / n, b); if (!dry(g, q, wade) || (was !== null && Math.abs(q.y - was) > STEP_M)) return false; was = q.y; if (tree && tree(g.sceneOf(q), 0.12)) return false; }
-    if (wall && (wall(g.sceneOf(at(-B.behind, b)), f, L) || wall(g.sceneOf(at(B.ahead, b)), f.clone().negate(), L))) return false;
+    let was = null; const row = []; if (b === -B.half) left = row; else if (b === B.half) right = row;
+    for (let i = 0; i <= n; i++) { const q = at(-B.behind + L * i / n, b); row.push(q); if (!dryHere(g, q, wade) || (was !== null && Math.abs(q.y - was) > STEP_M)) return false; was = q.y; if (tree && tree(g.sceneOf(q), 0.12)) return false; }
+    if (wall && (wall(g.sceneOf(row[0]), f, L) || wall(g.sceneOf(row[n]), f.clone().negate(), L))) return false;
   }
-  if (wall) for (let i = 0; i <= n; i += 2) { const a = -B.behind + L * i / n; if (wall(g.sceneOf(at(a, -B.half)), s, 2 * B.half) || wall(g.sceneOf(at(a, B.half)), s.clone().negate(), 2 * B.half)) return false; }
+  if (wall) for (let i = 0; i <= n; i += 2) { if (wall(g.sceneOf(left[i]), s, 2 * B.half) || wall(g.sceneOf(right[i]), s.clone().negate(), 2 * B.half)) return false; }
   return true;
 }
 // the spot about m metres before the end of the way `line` (frame 0, from the goal back), with its yaw toward the goal:

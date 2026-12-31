@@ -3,9 +3,11 @@
 export function collidersNear(world, p, reach, out = []) {
   out.length = 0; if (!world.tiles) return out;
   for (const e of world.tiles.values()) {
-    const c = e.collider; if (!c) continue; const g = c.geometry; if (!g.boundingBox) g.computeBoundingBox();
-    const b = g.boundingBox, o = e.group.position, x = p.x - o.x, z = p.z - o.z;
-    if (x > b.min.x - reach && x < b.max.x + reach && z > b.min.z - reach && z < b.max.z + reach) out.push(c);
+    for (const c of [e.collider, e.walls2]) {          // (walls2: the towers, boards and stands of the town's districts, town_districts.js)
+      if (!c) continue; const g = c.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox, o = e.group.position, x = p.x - o.x, z = p.z - o.z;
+      if (x > b.min.x - reach && x < b.max.x + reach && z > b.min.z - reach && z < b.max.z + reach) out.push(c);
+    }
   }
   return out;
 }

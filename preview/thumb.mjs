@@ -381,4 +381,12 @@ export async function gameHand(P, me, s) {
   if (q.keys.includes('hold') && q.band) { await P.touch('touchStart', at.x, at.y, 5); for (let k = 0; k < 90; k++) { await frames(1); q = await look(); if (!q || q.done || q.v >= (REACTS ? q.band[0] : (q.band[0] + q.band[1]) / 2 - 0.03)) break; } await frames(REACTS ? 6 : 2); await P.touch('touchEnd'); await P.sec(0.6); return; }          // (he sees it coming and lets go 0.13 s after the middle; THUMB_REACTS=1: he waits until it lights up and lets go 0.4 s later)
   await P.sec(0.5); if (q.keys.length) await E((k) => { const e = document.querySelector(`.g-minigame [data-k="${k}"]`); if (e) e.click(); }, q.keys[0]);
 }
+// The round thing that is held and let go (set_pieces.js Grip: the rope of the roof, the door of the cell): his thumb goes down as the ring sinks to the lower
+// gold line and up as it comes to the upper one, a tenth of a second late, as he sees it
+export async function gripHand(P, me, s) {
+  const { E, frames } = P, look = () => E(() => { const k = window.__preview.game._game.sys, G = [k.kings, k.pieces].map((q) => q && q.grip).find((q) => q && q.on && q.S && q.el); if (!G) return null; const r = G.el.querySelector('button').getBoundingClientRect(); return { v: G.S.v, down: G.down, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  const goal = s.goal; let q = await look(), down = false; if (!q) { await P.sec(0.3); return; } if (!(me.out.grips ||= []).includes(goal)) { me.out.grips.push(goal); await P.sec(0.8); }
+  for (let k = 0; k < 240; k++) { q = await look(); if (!q || (await E(see)).goal !== goal) break; if (!down && q.v < 0.5) { await frames(3); await P.touch('touchStart', q.x, q.y, 5); down = true; } else if (down && q.v > 0.62) { await frames(3); await P.touch('touchEnd'); down = false; } await frames(1); }
+  if (down) await P.touch('touchEnd');
+}
 const REACTS = process.env.THUMB_REACTS === '1';
