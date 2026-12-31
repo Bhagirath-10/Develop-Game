@@ -19,6 +19,7 @@ import { RQ } from '../render/quality.js';
 import { content } from '../ui/content.js';
 import { STREET_ANIMALS } from '../life.js';
 import { gridHeight } from '../land/build.js';
+import { sitesNear } from '../land/sites.js';
 
 import { ShaderWarmer } from '../render/warmup.js';
 import { SPECIES, HERDS, FLOCKS, CLIPS, CELL, Herd, Flock, activity, cellPlan, fits, gaits, gaitAt, hash, landOf, musterOf, partOfDay, rng, wrap } from './wild_mind.js';
@@ -59,6 +60,7 @@ class Sense {
   constructor(world) {
     this.w = world; this.key = new Int32Array(NS * NS * 2).fill(2 ** 31 - 1); this.H = new Float32Array(NS * NS); this.F = new Uint8Array(NS * NS);
     this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true; this.o = V(); this.hits = []; this.tiles = new Map(); this.far = new Map(); this.rays = 0; this.lands = new Map(); this.homes = new Map(); this.gen = 1; this.tileKey = 0; this.look = {};
+    if (world.leaving) world.leaving.push((e) => { const T = this.tiles.get(e.tile.id); if (T && T.e === e && world.tiles.get(e.tile.id) !== e) this.tiles.delete(e.tile.id); if (this.last === e) this.last = null; });          // (a town let go: not remembered, near its herds or not)
   }
   ox() { return this.w.origin.x * 1000; }
   oz() { return -this.w.origin.y * 1000; }
@@ -151,6 +153,8 @@ class Sense {
       const x = X + A[q], z = Z + A[q + 2], r = TRUNK[A[q + 5] | 0] * A[q + 3] + 0.1; T.trees.push(x, z);
       for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) { const k = i * 65536 + j; let a = T.cells.get(k); if (!a) T.cells.set(k, (a = [])); a.push(x, z, r); }
     }
+    // (the roadside scenes: no herd grazes through a camp)
+    for (const s of sitesNear(e.land.fn, X / 1000 + 0.5, -Z / 1000 + 0.5, 0.75)) { const x = s.at[0] * 1000, z = -s.at[1] * 1000, r = s.kind === 'border' ? 2 : s.R; for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) { const k = i * 65536 + j; let a = T.cells.get(k); if (!a) T.cells.set(k, (a = [])); a.push(x, z, r); } }
     return T;
   }
   disc(x, z, r) {

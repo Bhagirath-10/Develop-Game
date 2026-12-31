@@ -3,10 +3,17 @@
 import { smooth, lerp, hash2, fbm, vnoise } from './noise.js';
 import { WATER_Y, CLEAR_KM, BED, bedAt } from './spec.js';
 import { landPlot } from './plots.js';
+import { siteTrees } from './sites.js';
+import { townTrees, townEarth } from './town_plans.js';
 
 const SAND = [0.52, 0.43, 0.29], ROAD = [0.36, 0.29, 0.2], EARTH = [0.27, 0.22, 0.15], ROCK = [0.2, 0.18, 0.15], SNOW = [0.82, 0.84, 0.88];
 const MEADOW = [0.11, 0.13, 0.06];
 const PHOTO = 0.94;                                  // what the land's own sand photo leaves of a colour (terrain.js landMaterial; edge_colour.js)
+
+// the walled town round (x, y) and the colour of its trodden ground, or null
+let _t = null;
+const townAt = (fn, x, y) => { const on = (t) => Math.abs(x - t.x) < t.wallS + 0.01 && Math.abs(y - t.y) < t.wallS + 0.01; if (_t && on(_t)) return _t; _t = fn.s.settlements.find((t) => t.walled && on(t)) || null; return _t; };
+const earthAt = (fn, x, y) => { const t = townAt(fn, x, y); return t && townEarth(t.id); };
 
 // The ground of a square: x0, y0 (km, its south-west corner), size (km), segs (squares a side); skirt: the depth (m) of
 // the curtain round its edge that hides the cracks between chunks of other detail.  Positions in metres from the
@@ -57,8 +64,10 @@ export function buildChunk(fn, x0, y0, size, segs, skirt = 0, seam = false) {
     const wetDark = lerp(Math.min(1 - 0.2 * L.wet * (1 - L.sand), 0.58 + 0.42 * smooth(WATER_Y - 0.1, wl, h)), 1, L.tile);          // (beside a built tile its colour has the wet edge in it already)
     r *= wetDark; g *= wetDark; b *= wetDark;
     // packed earth of roads, yards and streets
-    const ro = Math.max(L.road * 0.9, L.street * 0.5, smooth(0.5, 1, L.town) * 0.3) * (1 - L.tile);          // (a built tile's edge has its own: with it twice the land stood paler all along the tile)
-    const E = L.road > L.town ? ROAD : EARTH;
+    // (inside the walls of a capital with streets of its own the ground is trodden bare, the colour of its earth: town_plans.js)
+    const own = L.street > 0.02 && earthAt(fn, x, y);
+    const ro = Math.max(L.road * 0.9, L.street * (own ? 0.94 : 0.5), smooth(0.5, 1, L.town) * 0.3) * (1 - L.tile);          // (a built tile's edge has its own: with it twice the land stood paler all along the tile)
+    const E = own || (L.road > L.town ? ROAD : EARTH);
     r = lerp(r, E[0], ro); g = lerp(g, E[1], ro); b = lerp(b, E[2], ro);
     const bed = bedAt(h); if (bed) { r = lerp(r, BED[0] / PHOTO, bed); g = lerp(g, BED[1] / PHOTO, bed); b = lerp(b, BED[2] / PHOTO, bed); }
     col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
@@ -137,7 +146,7 @@ export function gridHeight(c, x, y) {
 // Returns Float32Array of [x m east, height m, z m (-north), scale, turn, kind] from the square's south-west corner.
 // kind: 0 big neem, 1 fig / banyan, 2 neem, 3 small neem, 4 bush, 5 pine (high hills), 6 sal (tall, slim)
 export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
-  const out = [], o = {};
+  let out = []; const o = {};
   const n = Math.round(1 / cell);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const ix = Math.round(x0) * 1000 + i, iy = Math.round(y0) * 1000 + j;
@@ -181,47 +190,26 @@ export function buildTrees(fn, x0, y0, cell = 0.013, max = 4000, box = null) {
     const sc = 0.8 + hash2(ix, iy, 95) * 0.6 + (kind === 1 && o.forest < 0.2 ? 0.5 : 0);
     out.push((x - x0) * 1000, o.h, -(y - y0) * 1000, sc, hash2(ix, iy, 96) * 6.283, kind);
   }
+  // no tree in a well, a cart or a stall by the road (the shade trees have their own place beside those)
+  const by = (fn.s.roadside || []).filter((t) => t.x > x0 - 0.01 && t.y > y0 - 0.01 && t.x < x0 + 1.01 && t.y < y0 + 1.01).map((t) => [(t.x - x0) * 1000, -(t.y - y0) * 1000]);
+  if (by.length) for (let i = out.length - 6; i >= 0; i -= 6) if (by.some((b) => Math.hypot(b[0] - out[i], b[1] - out[i + 2]) < 3)) out.splice(i, 6);
   // the shade trees by the roads (spec.js roadside): big old neems and figs
   for (const t of fn.s.roadTrees || []) {
     const [x, y, kind, at] = t; if (x < x0 || y < y0 || x >= x0 + 1 || y >= y0 + 1) continue;
-    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02 || fn.clearDist(tx, ty) < CLEAR_KM) continue;
+    const tx = at ? at[0] : x, ty = at ? at[1] : y; fn.sample(tx, ty, o); if (o.h < WATER_Y + 0.5 || o.tile > 0.02 || o.town > 0.45 || o.street > 0.3 ||          // (in a town: towns.js leaves the things of the road out there too)
+      fn.clearDist(tx, ty) < CLEAR_KM) continue;
     out.unshift((tx - x0) * 1000, o.h, -(ty - y0) * 1000, 1.3 + hash2(Math.round(tx * 1e4), Math.round(ty * 1e4), 97) * 0.4, hash2(Math.round(tx * 1e4), 1, 98) * 6.283, kind);
   }
+  // the trees of the capitals' squares and yards (town_plans.js: the plan leaves them their room)
+  for (const t of fn.s.settlements) if (t.walled && t.x > x0 - 1 && t.y > y0 - 1 && t.x < x0 + 2 && t.y < y0 + 2) for (const [ex, ny, kind, size = 1] of townTrees(t.id)) {
+    const x = t.x + ex / 1000, y = t.y + ny / 1000; if (x < x0 || y < y0 || x >= x0 + 1 || y >= y0 + 1) continue; fn.sample(x, y, o);
+    out.unshift((x - x0) * 1000, o.h, -(y - y0) * 1000, size, hash2(Math.round(x * 1e4), Math.round(y * 1e4), 98) * 6.283, kind);
+  }
   // over the cap: every k-th kept, over the whole square (not its southern part only)
-  if (out.length > max * 6) { const k = out.length / 6 / max, th = []; for (let i = 0; i < out.length / 6; i++) if (Math.floor(i / k) !== Math.floor((i - 1) / k)) for (let q = 0; q < 6; q++) th.push(out[i * 6 + q]); return new Float32Array(th); }
+  if (out.length > max * 6) { const k = out.length / 6 / max, th = []; for (let i = 0; i < out.length / 6; i++) if (Math.floor(i / k) !== Math.floor((i - 1) / k)) for (let q = 0; q < 6; q++) th.push(out[i * 6 + q]); out = th; }
+  if (!box) siteTrees(fn, x0, y0, out);          // (none in a roadside scene but its own: sites.js)
   return new Float32Array(out);
 }
 
-// The painted map of a box of the land: rgba bytes, w x h pixels (north up), relief shading lit from the north-west,
-// water, sand, forest green, fields, roads left to the map's own lines.  box = [x0, y0, x1, y1] km.
-export function paintLand(fn, box, w, h) {
-  const px = new Uint8ClampedArray(w * h * 4), o = {};
-  const sx = (box[2] - box[0]) / w, sy = (box[3] - box[1]) / h;
-  const H = new Float32Array((w + 1) * (h + 1));
-  const T = (c) => Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255)));
-  const look = [];
-  for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) {
-    const x = box[0] + i * sx, y = box[3] - j * sy;
-    fn.sample(x, y, o); H[j * (w + 1) + i] = o.h;
-    if (i < w && j < h) look.push(o.r, o.g, o.b, o.forest * smooth(0.32, 0.58, fbm(x * 2.2, y * 2.2, 2, 61)), o.farm, o.sand, o.town);
-  }
-  const mpp = sx * 1000;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = j * w + i, L = k * 7, hh = H[j * (w + 1) + i];
-    let r = look[L], g = look[L + 1], b = look[L + 2];
-    // forests greener and darker, fields a fresh green-gold, towns earthen
-    r = lerp(r, 0.05, look[L + 3] * 0.8); g = lerp(g, 0.075, look[L + 3] * 0.8); b = lerp(b, 0.03, look[L + 3] * 0.8);
-    r = lerp(r, 0.2, look[L + 4] * 0.55); g = lerp(g, 0.22, look[L + 4] * 0.55); b = lerp(b, 0.07, look[L + 4] * 0.55);
-    r = lerp(r, SAND[0] * 1.2, look[L + 5] * 0.8); g = lerp(g, SAND[1] * 1.2, look[L + 5] * 0.8); b = lerp(b, SAND[2] * 1.2, look[L + 5] * 0.8);
-    const tw = smooth(0.6, 1, look[L + 6]) * 0.35; r = lerp(r, 0.34, tw); g = lerp(g, 0.27, tw); b = lerp(b, 0.18, tw);
-    // the hill shade: the slope toward the light in the north-west, stronger on steep ground
-    const dzx = (H[j * (w + 1) + i + 1] - hh) / mpp, dzy = (H[(j + 1) * (w + 1) + i] - hh) / mpp;
-    const shade = Math.max(0.55, Math.min(1.35, 1 + (-dzx + dzy) * 1.6));
-    r *= shade; g *= shade; b *= shade;
-    // snow and high ground paler
-    const snow = smooth(2900, 3500, hh); r = lerp(r, 0.85, snow); g = lerp(g, 0.87, snow); b = lerp(b, 0.9, snow);
-    if (hh < WATER_Y) { const d = Math.min(1, (WATER_Y - hh) / 3); r = lerp(0.2, 0.12, d); g = lerp(0.36, 0.27, d); b = lerp(0.42, 0.36, d); }
-    px[k * 4] = T(r * 1.25); px[k * 4 + 1] = T(g * 1.25); px[k * 4 + 2] = T(b * 1.25); px[k * 4 + 3] = 255;
-  }
-  return px;
-}
+// the painted map's ground (ui/map_ground.js), made in the worker
+export { paintCloth as paintLand } from '../ui/map_ground.js';
