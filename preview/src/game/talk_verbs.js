@@ -11,7 +11,7 @@ export const nameless = (n, targets) => (!n.npcId || /^npc_[sx]_/.test(n.npcId) 
 const V = {
   pour: { en: 'Pour', hi: 'जल दो' }, mount: { en: 'Mount', hi: 'चढ़ो' }, calm: { en: 'Calm', hi: 'शांत करो' }, pull_clear: { en: 'Pull clear', hi: 'खींचो' },
   offer_seat: { en: 'Offer a seat', hi: 'आसन दो' }, namaskara: { en: 'Greet', hi: 'नमस्कार' }, inspect: { en: 'Look over', hi: 'जाँचो' },
-  wake: { en: 'Wake', hi: 'जगाओ' }, help_up: { en: 'Help up', hi: 'उठाओ' },
+  wake: { en: 'Wake', hi: 'जगाओ' }, help_up: { en: 'Help up', hi: 'उठाओ' }, light: { en: 'Light the lamp', hi: 'दीया जलाओ' },
 };
 // the verb of the running goal that wants this person (or animal); null: the plain "Talk"
 export function verbOf(active, n, lang) {
