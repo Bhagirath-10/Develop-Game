@@ -194,7 +194,7 @@ export class Tactics {
   }
   // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
   standsForMany(n) {
-    if (n.standsFor > 1) return true; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    if (n.standsFor > 1) return true; if (n.oneMan) return false; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
     const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
     return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
   }
@@ -248,11 +248,13 @@ export class Tactics {
     if (!b) { b = { key: n.tac.band, leader: null, fell: false, calledAt: -99, hinted: false }; this.bands.set(n.tac.band, b); }
     return b;
   }
+  // the fight is against one man: he leads nobody (the captain of the valley carried a flag on his back, "The man with the flag leads them")
+  alone() { const o = (this.g.sys.activeDefeat && this.g.sys.activeDefeat()) || []; return o.length > 0 && o.every((x) => x.def && x.def.count === 1); }
   pickLeader(b, members) {
-    if (b.leader || b.fell) return;
+    if (b.leader || b.fell || members.length < 2 && this.alone()) return;
     const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => isLeader(m.npcId, m.localId, m.id));
     const L = named || (members.length >= 3 ? members.find((m) => m.tac.kind === 'soldier') || members.find((m) => m.tac.kind === 'bandit') : null);
-    if (!L) return;
+    if (!L || (!named && this.h.fair && this.h.fair.rule && this.h.fair.rule())) return;          // (nobody carries a flag into a brawl with fists)
     b.leader = L; L.tac.leader = true;
     if (L.obj) { const f = flagMesh(); f.position.set(-0.12, 1.15, -0.2); L.obj.add(f); L.tac.flag = f; }
     if (L.tac.kind !== 'champion') { L.maxHp = Math.round(L.maxHp * 1.25); L.hp = Math.max(L.hp, L.maxHp); }
@@ -463,15 +465,15 @@ export class Tactics {
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
   }
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
-  // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
+  // Hard, or strikes_on_hard; on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
   // the axemen of the elephant screen won 3 of 3; the six fights on foot that had to be made easier all came right with two
   // a goal that is held out for a time says it the same way (the three sons at the ford, chapter 11: 0, 0 and 33 prana with two at a time)
   // a drive through a battle says it with its own goal (the cattle battle of chapter 11: one blow and one arrow at a time, or it was lost by where the car stood)
   driveCap() { const r = this.g.runner, o = r && r.ctx && r.tracker && r.tracker.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && x.def.params && x.def.params.strikes_at_once > 0); return o ? Number(o.def.params.strikes_at_once) + (this.diff === 'hard' ? 1 : 0) : 99; }
   holds() { const r = this.g.runner; return ((r && r.tracker && r.tracker.active) || []).filter((o) => o.state === 'active' && (o.def.type === 'survive' || o.def.type === 'defend')); }
   strikesCap() {
-    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...(this.holds ? this.holds() : [])].map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
-    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
+    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...(this.holds ? this.holds() : [])].map((o) => o.def.params || {}).filter((p) => p.strikes_at_once > 0).map((p) => (this.diff === 'hard' ? Number(p.strikes_on_hard) || Number(p.strikes_at_once) + 1 : Number(p.strikes_at_once)));          // (strikes_on_hard: twelve men with three at a time felled him in 15 s, 0 of 3)
+    return own.length ? Math.min(...own) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
   }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? Math.min(D.archers, this.driveCap()) : kind === 'riders' ? D.riders : this.fromCar() && this.diff !== 'hard' ? 1 : D.attackers;      // (at the wheels of his car one strikes at a time)

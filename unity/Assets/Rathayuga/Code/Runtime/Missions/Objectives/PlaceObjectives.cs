@@ -156,6 +156,7 @@ namespace Rathayuga.Missions
         public static UnseenRule For(ObjectiveDef def, MissionCtx ctx)
         {
             string t = def.Type;
+            if (t == "defeat" && def.PBool("quiet")) return null;          // (its own alarm: DefeatObjective)
             bool own = t == "reach_unseen" || t == "follow";
             bool marks = Has(def, "watchers") || Has(def, "patrols") || Has(def, "detect_meter_s") || def.PBool("stay_hidden")
                 || Any(def, SeenParams) || Any(def, HalfParams) || (t == "follow" && Has(def, "fail_flag"));
