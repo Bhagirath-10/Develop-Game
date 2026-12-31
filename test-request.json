@@ -1,0 +1,87 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "dc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:0:approach=under_earth,ch04.tunnel_plan=under_earth,passed=ch04_prep_digging_tools,passed=ch04_prep_guard_watches,seen=ch04.bank_alarm",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "a"
+   }
+  },
+  {
+   "name": "dh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_deed_the_tunnel:1:approach=by_river,ch04.tunnel_plan=by_river,passed=ch04_prep_hide_the_boat,passed=ch04_prep_guard_watches",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "4",
+    "WAY": "b",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "ah",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch04_ashes_of_varanavata:1:ch04.captain_locked=true,seen=ch04.led_spy_to_vidura",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "OWN": "4",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "rn",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/beat_riders,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3"
+   }
+  },
+  {
+   "name": "rh",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/beat_riders,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "re",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_fight/beat_riders,ch04_deed_the_tunnel/captain_back",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "easy"
+   }
+  },
+  {
+   "name": "rr",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch04_deed_the_tunnel/bank_rest",
+    "BALANCE_TRIES": "3",
+    "BALANCE_DIFF": "hard"
+   }
+  },
+  {
+   "name": "ma",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "PART": "desktop,branches",
+    "MISSIONS": "ch04_ashes_of_varanavata",
+    "BRANCH": "ch04_ashes_of_varanavata"
+   }
+  }
+ ]
+}
