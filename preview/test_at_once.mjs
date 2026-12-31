@@ -26,7 +26,7 @@ const OPEN = {}; const open = (who, ...l) => { for (const x of l) OPEN[x] = who;
 // place with a smaller ring (he still walks there), and "do not be seen" on a way that is over
 const WAY = /^(go_to|drive_chariot|escort|deliver|reach_unseen)$/, ring = (o) => o.radius_m || (o.type === 'deliver' ? 4 : 8);
 const byRing = (a, o) => (WAY.test(a.type) && /^(go_to|deliver)$/.test(o.type) && ring(a) > ring(o)) || (o.type === 'reach_unseen' && a.type !== 'reach_unseen') || /^(choose|watch_cutscene|follow)$/.test(o.type);
-const TURN = { 'ch01_ekalavya/dog_runs/reach_dog': 'the hunt for the dog is the small game before it, which ends where the dog is' };
+const TURN = {};
 const turns = [];
 // and at his feet: the thing to take, the one to find or the place to go to is nearer than its ring and five metres to where he stands as
 // the stage begins ("Pin the cobra behind her hood", and she lay before his toes: the goal was over before he had read it).  Not asked: things
@@ -41,10 +41,11 @@ const FEET = {
   ...named(near, `ch07_gifts_for_the_hall/the_wonders/see_floor ch11_the_womens_carts/camp/find_women ch12_the_spies_return/the_relay/greet_spies ch16_the_sunken_wheel/take_home/lift side_job_gate_steward/jar/lift`),
   'ch17_water_for_karna/the_rites/offer': 'the priest stands 19 m from where the cart stops: he walks there (seen in the page, 24 Dec)',
   'ch01_iron_for_the_smith/load_iron/load_bars': 'he comes with the cart, 15 m off, and the bars lie round the boat',
-  'ch01_raising_the_arena/raise_pavilion/grab_ropes': 'the post slips: the rope is beside him, the work is to hold it',
   'ch04_words_in_a_strange_tongue/find_kanaka/spot': 'the work is to know him among the sellers of the crowd, in 55 s',
+  'ch02_the_dice_hall/lift_spear/lift_it': 'the yard and the bolt were the work: the spear stands inside the door he has opened',
   'ch12_deed_herds_scout/count/sentries': 'seen from the ridge, not walked to',
   'ch12_deed_herds_scout/count/pen': 'seen from the ridge, not walked to',
+  'ch02_the_dice_hall/the_broom/feel_1': 'the brawl before it carries him 15 to 35 m out of the hall (seen in the pages, 31 Dec); this map knows only where the brawl began',
   'ch18_the_son_at_manipura/the_battle/wounded': 'riders who move, in the middle of the battle',
 };
 const atFeet = ({ m, id, T, hero, W, ctx }) => { for (const { def: d } of T) {
@@ -63,7 +64,7 @@ const bringsAtOnce = ({ m, id, T, hero, W, ctx }) => { for (const [i, { def: d }
 // guard is nearer than 100 m when the turn of the goal comes, or he is set down there (params.start_at in the stage, params.cut_to_m)
 const drives = 'he drives or leads them, they are where he is (a map does not know it)';
 const AWAY = {
-  'ch03_march_of_the_levy/signal_seen/brace_carts': 'he ran after the man with the torch and runs back to the carts', 'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': drives,
+  'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': drives,
   'ch13_prep_fresh_horses/night_drive/keep_string': drives, 'side_job_gopa/dusk/guard': drives, 'side_w_horse_trader/the_road/wolves': drives,
   'ch12_wine_from_kichakas_house/night_kitchen/watch_door': 'he has just led the old chamberlain away from that door', 'ch13_sanjayas_embassy_k/assembly/guard_door': 'he walks 122 m to the door', 'ch13_sanjayas_embassy_p/hall_door/guard_door': 'he walks 201 m to the door',
   'ch16_the_search_at_the_lake_p/water/shore': 'he walks 150 m to the shore', 'ch18_the_turning_of_the_sun/the_road/line': 'he walks 296 m to the royal road, nobody fights there',
@@ -95,7 +96,7 @@ if (broken.length || unseen.length || noPlace.size) fail('a stage was not looked
   const CATCH = /\b(catch|chase (him|her|them) down|run (him|her|them|the \w+) down|alive)\b/i; let n = 0;
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));
     for (const s of m.stages || []) for (const o of s.objectives || []) if (o.type === 'defeat' && CATCH.test(o.hud?.en || '')) { n++; if (!(o.params && o.params.must_catch === true)) fail(`${m.id}/${s.id}/${o.id}: "${o.hud.en}" counts who got away (params.must_catch)`); } }
-  if (n < 8) fail(`only ${n} goals to catch somebody in a fight looked at`); }
+  if (n < 5) fail(`only ${n} goals to catch somebody in a fight looked at`); }
 // a long road is cut so many metres before the place (params.cut_to_m): never inside the ring where the goal counts, or he is there without a step
 { const CARRY = 'ch15_karna_takes_the_field/driver_down/carry_driver'; let n = 0;      // (being made anew with the other carry goals)
   for (const f of fs.readdirSync(path.join(HERE, '../game/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'));

@@ -3,22 +3,25 @@
 // is missing, out of one small picture of noise made in code (nothing to download) and the place of each point on the
 // standing body, so it stays on him as he moves and needs no uv:
 //   skin    not one colour: slightly blotched, redder at elbows, knees, knuckles, nose and ears, darker in the small
-//           hollows, its shine uneven
-//   cloth   folds that hang down and bend the light, the thread close by, dust at the hem, a seam along the edge
+//           hollows, its shine uneven; from near pores and a net of fine lines, which bend the light
+//   cloth   folds that hang down and bend the light, the weave close by, dust at the hem, a seam along the edge; silk shines a little
 //   hair    strands from the crown down, thinner toward its edge, where the skin shows between them
 //   metal   small dents, darker in the hollows, bright where it looks at the sky and dark where it looks at the ground
 //   coat    a horse's short hair: a broken sheen, darker legs (not a white one's), dust at the hooves
+//   leather a grain and worn places    wood    a grain along the bow and the shaft
 // It runs out between 6.5 and 9.5 m (the simple bodies begin at 11 m on a phone: crowd.js).  No draw, no material and no hook more: a
 // define on people's own materials (as the rim: feel_look.js) and a few lines in the shader's own chunk.  2 to 4 looks
-// into the noise a pixel.  LOOK.x = 0: as it was (for a picture of before).
+// into the two small pictures a pixel (noise, made below; pores, threads and leather: skin_picture.js).  LOOK.x = 0: as it was (for a picture of before).
 import * as THREE from 'three';
 import { KIND } from './people_marks.js';          // (what it knows of each corner of a body is made there)
+import { RQ } from './quality.js';
+import { skinData } from './skin_picture.js';
 import './feel_look.js';          // (first: its lines and the haze's, phone.js, stand round the ones added below)
 
-export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.35 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust
-export const LOOK = { x: 1, y: 1, z: 0, w: 0 };          // x: all of it; y: the dust; w: how much night it is (main.js)
+export const TUNE = [{ x: 4.0, y: 1.7, z: 0.6, w: 0.35 }, { x: 0.18, y: 1.0, z: 1.6, w: 2.0 }, { x: 0.7, y: 1.7, z: 1.0, w: 0.9 }, { x: 0.4, y: 0.36, z: 0.5, w: 0 }, { x: 0.3, y: 0.02, z: 0.7, w: 0 }];      // fold slope, fold dark, whitest cloth, less dye | skin less orange, darker, blotches, hollows | strands, metal, coat, dust | skin's relief, its lines' dark, weave | coat's hairs, their relief, leather's relief
+export const LOOK = { x: 1, y: 1, z: 1, w: 0 };          // x: all of it; y: the dust; z: how often the fine picture is repeated (a small one oftener); w: how much night it is (main.js)
 // (A phone gets warm or slow with a speaker close by?  Turn first the reach at `float plNear` below: 6.5 to 9.5 m down to 2.5 to 4 m on step 1.  LOOK.x = 0 is the old look and its cost;
-// both without a new program.  A pixel of cloth or hair takes 5 reads of the noise, skin and metal 2)
+// both without a new program.  A pixel of cloth or hair takes 4 or 5 reads of the noise and the fine picture, skin 3, metal, leather, wood and a coat 2)
 const N = 256;
 // value noise that repeats: cx by cy cells over the picture
 function noise(cx, cy, seed) {
@@ -40,7 +43,13 @@ function noisePicture() {
   tex.clone = () => tex;          // (a material's copy of the uniforms takes this one, not a second picture on the card)
   return tex;
 }
-for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniforms; u.plNoise = { value: noisePicture() }; u.plOn = { value: LOOK }; TUNE.forEach((t, i) => { u['plT' + i] = { value: t }; }); }
+// the pores, the threads and the grain of leather (skin_picture.js): made when the first person is dressed, for then it is known how strong the phone is
+const FINE = { value: null };
+function finePicture() {
+  if (FINE.value) return; const n = RQ.lite ? 128 : RQ.low ? 256 : 512, t = FINE.value = new THREE.DataTexture(skinData(n), n, n, THREE.RGBAFormat); LOOK.z = 512 / n;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = RQ.lite ? 1 : 2; t.needsUpdate = true; t.name = 'people_skin'; t.clone = () => t;
+}
+for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniforms; u.plFine = FINE; u.plNoise = { value: noisePicture() }; u.plOn = { value: LOOK }; TUNE.forEach((t, i) => { u['plT' + i] = { value: t }; }); }
 {
   const C = THREE.ShaderChunk;
   const FAR = '#if defined( RIM_LIGHT ) && ! defined( PEOPLE_LOOK )\n';          // (the simple body, and the few parts that are of no kind)
@@ -58,10 +67,13 @@ for (const k of ['standard', 'physical']) { const u = THREE.ShaderLib[k].uniform
 ` + C.project_vertex;
   C.color_pars_fragment = `#ifdef PEOPLE_LOOK
 uniform sampler2D plNoise;
+uniform sampler2D plFine;
 uniform vec4 plOn;
 uniform vec4 plT0;
 uniform vec4 plT1;
 uniform vec4 plT2;
+uniform vec4 plT3;
+uniform vec4 plT4;
 varying vec4 vPL;
 varying vec3 vPLp;
 varying vec3 vPLn;
@@ -103,14 +115,24 @@ if ( plNear > 0.0 ) {
   float dust = plOn.y * smoothstep( 0.42, 0.0, P.y ) * ( 0.25 + 0.75 * cloud.r ) * 0.62 * plT2.w;
   if ( plK == 1 ) {
     float fine = texture2D( plNoise, mix( P.xy, P.zy, side ) * 11.0 ).r - 0.5, big = cloud.r - 0.5; { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 1.27, 0.93, 0.68 ) * l, plT1.x ) * plT1.y, plDay ); } fine *= plT1.z; big *= plT1.z; float oil = max( 0.0, 1.0 - 2.0 * hollow ); hollow = min( 1.0, max( 0.0, 2.0 * hollow - 1.0 ) * plT1.w );
+    // (in a talk his face fills the picture, and its own picture has a point every 2 mm there: within 2 to 5 m his skin has pores and a net of fine lines, 2 mm wide on the
+    // face, 4 on the arms: laid on by the picture of the body itself, which has no seam where anybody looks.  They bend the light, so it breaks up as on skin and is no gloss.
+    // smooth: a woman and a child (people.js) have a third of it)
+    float pore = 0.0; vec2 poreDh = vec2( 0.0 );
+    #ifdef USE_MAP
+      float skinK = plNear * ( 1.0 - 0.4 * plOn.w ) * ( 1.0 - smoothstep( 2.0, 5.0, length( vViewPosition ) ) ) * ( roughnessFactor > 0.62 ? 0.4 : 1.0 );
+      if ( skinK > 0.0 ) { vec2 su = vMapUv * ( 11.0 * plOn.z ); vec4 sk = texture2D( plFine, su ); skinK *= 1.0 + 0.6 * vPL.x; pore = ( sk.b - 0.5 ) * skinK; vec2 sl = ( sk.rg - 0.5 ) * ( skinK * plT3.x ); poreDh = vec2( dot( sl, dFdx( vMapUv ) ), dot( sl, dFdy( vMapUv ) ) );
+        diffuseColor.rgb *= 1.0 + pore * plT3.y * vec3( 0.8, 1.0, 1.05 ); }          // (a line in the skin is redder, not black)
+    #endif
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.0 + 0.13 * big + 0.05 * fine, 1.0 + 0.04 * big + 0.05 * fine, 1.0 - 0.06 * big + 0.04 * fine ), plDay );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.2, 0.82, 0.74 ), vPL.x * 0.9 * plDay );
     diffuseColor.rgb *= 1.0 - hollow * plDay * vec3( 0.5, 0.5, 0.44 );
     #if PEOPLE_LOOK == 1
-      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = smoothstep( 0.465, 0.53, vPL.y + st * mix( 0.045, 0.1, side ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
+      if ( vPL.y > 0.38 ) { float st = texture2D( plNoise, vec2( atan( P.x, P.z + 0.01 ) * 2.387, P.y * 1.3 ) ).a - 0.5, hr = 0.45 * smoothstep( 0.38, 0.5, vPL.y + st * 0.16 ) + 0.55 * smoothstep( 0.47, 0.55, vPL.y + st * mix( 0.09, 0.12, side ) );          // (first single short hairs with his skin between them, then the hair)
+         diffuseColor.rgb = mix( diffuseColor.rgb, vPL.w * vPL.w * vec3( 1.2, 1.0, 0.82 ) + 0.01 + max( 0.0, st ) * 0.03, 0.94 * hr * plNear ); fine *= 1.0 - hr; }
     #endif
-    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
-    normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 );
+    roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + fine * 0.1 - pore * 0.3 + 0.15 - 0.24 * oil, 0.42, 1.0 ), plDay );
+    normal = plBend( normal, plDay * 0.0011 * vec2( dot( dx, vec3( 1.0 ) ), dot( dy, vec3( 1.0 ) ) ) * fine * 12.0 + poreDh );
   } else if ( plK == 2 ) {
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), m = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ); float q = diffuseColor.g / max( diffuseColor.r, 0.001 ), keep = smoothstep( 0.1, 0.22, q ) * ( 1.0 - smoothstep( 1.05, 1.3, q ) ); vec3 c = mix( diffuseColor.rgb, vec3( l ), mix( plT0.w, min( plT0.w, 0.12 ), keep ) );          // (red, blue and green dyes are plant dyes in the sun; white, ochre and yellow cloth keeps its colour)
        c *= min( 1.0, plT0.z / max( 0.01, m ) * ( 0.75 + 0.25 * min( 1.0, m ) ) ); diffuseColor.rgb = mix( diffuseColor.rgb, c, plNear ); }
@@ -119,11 +141,12 @@ if ( plNear > 0.0 ) {
     vec4 fx = texture2D( plNoise, vec2( P.x * 1.9, P.y * 0.55 ) ), fz = texture2D( plNoise, vec2( P.z * 1.9 + 0.37, P.y * 0.55 ) );
     float sx = ( fx.g - 0.5 ) * ( 1.0 - side ), sz = ( fz.g - 0.5 ) * side, high = mix( fx.b, fz.b, side );
     normal = plBend( normal, plNear * hang * plT0.x * vec2( dx.x * sx + dx.z * sz, dy.x * sx + dy.z * sz ) );
-    float pale = smoothstep( 0.2, 0.42, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ); vec2 w = mix( P.xy, P.zy, side ) * 12.0; float thread = texture2D( plNoise, w ).a + texture2D( plNoise, w.yx ).a - 1.0;
-    plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * mix( 0.2, 0.12, pale ) + ( cloud.r - 0.5 ) * mix( 0.12, 0.02, pale ) - hollow * 0.5 ); diffuseColor.rgb *= plFold;
+    float silk = 1.0 - step( 0.8, roughnessFactor );          // (people.js: the nobles' cloth came smoother than cotton)
+    float pale = smoothstep( 0.2, 0.42, dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ) ); float thread = texture2D( plFine, ( side > 0.5 ? P.zy : P.xy ) * ( 10.0 * plOn.z ) ).a - 0.5;          // (one thread over, one under)
+    plFold = 1.0 + plNear * max( -0.42, hang * ( high - 0.62 ) * plT0.y + thread * plT3.z * ( 1.0 - 0.5 * silk ) * ( 1.0 - 0.25 * pale ) + ( cloud.r - 0.5 ) * mix( 0.12, 0.02, pale ) - hollow * 0.5 ); diffuseColor.rgb *= plFold;
     diffuseColor.rgb *= 1.0 - plNear * 0.3 * smoothstep( 0.72, 0.95, edge );
     float graze = 1.0 - abs( dot( normal, plV ) ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.2 + 0.02, plNear * graze * graze );
-    roughnessFactor = min( 1.0, roughnessFactor + plNear * 0.1 );
+    roughnessFactor = mix( min( 1.0, roughnessFactor + plNear * 0.1 ), roughnessFactor - plNear * ( 0.18 + 0.2 * thread ), silk );          // (silk shines a little along its folds, cotton does not)
   } else if ( plK == 3 ) {
     // (a moustache's picture has light hairs in black ones, on so few points it looked grey: none is lighter than most of his hair)
     { float l = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ), most = 1.3 * vPL.x * vPL.x * dot( diffuse, vec3( 0.3, 0.6, 0.1 ) ) + 0.003; diffuseColor.rgb *= mix( 1.0, min( 1.0, most / max( l, 0.001 ) ), plNear ); }
@@ -160,11 +183,22 @@ if ( plNear > 0.0 ) {
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.7, 0.54, 0.36 ) / plT2.y, vec3( 1.2 ), smoothstep( -0.35, 0.6, up ) ) * ( 1.0 - 0.5 * hollow ) * ( 1.0 + 0.2 * d ), plDay );      // (what mirrors the ground is brown, not olive)
     roughnessFactor = mix( roughnessFactor, clamp( roughnessFactor + d * 0.3, 0.12, 1.0 ), plDay );
   } else if ( plK == 5 ) {
-    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec4 h = texture2D( plNoise, mix( P.zy, P.xy, 1.0 - side ) * vec2( 9.0, 18.0 ) );          // (hairs of 1 to 3 cm: 15 cm long they were the grain of planed wood)
-    diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( ( h.a - 0.5 ) * 0.1 + ( cloud.r - 0.5 ) * 0.34 );
+    // a horse's hair: 1 to 3 cm long, lying down and back, in tufts of 1 to 5 mm that catch the light one by one; its shine is broken by them
+    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) ); vec2 hp = side > 0.5 ? P.zy : P.xy, hq = vec2( hp.x + 0.45 * hp.y, hp.y - 0.45 * hp.x ); float h = texture2D( plNoise, hq * vec2( 8.0, 30.0 ) + cloud.r * 0.15 ).a - 0.5;
+    diffuseColor.rgb *= 1.0 + plNear * plT2.z * ( h * plT4.x + ( cloud.r - 0.5 ) * 0.34 );
     diffuseColor.rgb *= 1.0 - plNear * 0.55 * ( 1.0 - smoothstep( 0.22, 0.45, lum ) ) * smoothstep( 0.85, 0.35, P.y );
-    normal = plBend( normal, plNear * 0.006 * ( h.a - 0.5 ) * vec2( dx.z + dx.x, dy.z + dy.x ) );
-    roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.55, plNear ) ) + plNear * ( h.a - 0.5 ) * 0.15, 0.35, 1.0 );
+    { vec2 hx = side > 0.5 ? vec2( dx.z, dy.z ) : vec2( dx.x, dy.x ); normal = plBend( normal, plNear * plT4.y * h * ( hx + 0.45 * vec2( dx.y, dy.y ) ) ); }
+    roughnessFactor = clamp( min( roughnessFactor, mix( roughnessFactor, 0.6, plNear ) ) - plNear * h * 0.3, 0.35, 1.0 );
+  #if PEOPLE_LOOK > 7
+  } else if ( plK == 8 ) {
+    // leather: the grain of skin, 5 mm wide, worn pale where it is high and at its edges
+    vec2 lp = ( side > 0.5 ? P.zy : P.xy ) * ( 4.5 * plOn.z ); vec4 g = texture2D( plFine, lp ); vec2 sl = ( g.rg - 0.5 ) * ( plNear * plT4.z );
+    diffuseColor.rgb = diffuseColor.rgb * ( 1.0 + plNear * ( ( g.b - 0.5 ) * 1.6 + ( cloud.r - 0.5 ) * 0.9 - hollow * 0.4 ) ) + plNear * vec3( 0.05, 0.03, 0.016 ) * ( smoothstep( 0.5, 0.75, cloud.r ) * 0.6 + smoothstep( 0.75, 1.0, edge ) );
+    normal = plBend( normal, vec2( dot( sl, dFdx( lp ) ), dot( sl, dFdy( lp ) ) ) / ( 4.5 * plOn.z ) ); roughnessFactor = clamp( roughnessFactor - plNear * ( g.b - 0.5 ) * 0.5, 0.35, 1.0 );
+  } else if ( plK == 10 ) {
+    // wood: the grain runs along the bow and the shaft
+    float wa = ( vPL.x - 0.5 ) * 3.14159, wc = cos( wa ), ws = sin( wa ); float g = texture2D( plNoise, vec2( ( P.x * wc - P.y * ws + P.z ) * 4.0, ( P.x * ws + P.y * wc ) * 1.0 ) ).a - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( g * 0.7 + ( cloud.r - 0.5 ) * 0.5 - hollow * 0.3 ); roughnessFactor = clamp( roughnessFactor - plNear * g * 0.3, 0.35, 1.0 );
+  #endif
   } else {
     float d = texture2D( plNoise, mix( P.xy, P.zy, side ) * 13.0 ).r - 0.5; diffuseColor.rgb *= 1.0 + plNear * ( d * 0.45 + ( cloud.r - 0.5 ) * 0.25 - hollow * 0.4 );
   }
@@ -215,6 +249,7 @@ export function skinWith(geo, name, off, light) {
 export function skinsAgain(geo) { for (const { g, off, light } of Object.values(skins.get(geo) || {})) { shaved(geo, g.attributes.pl.array, off, light); g.attributes.pl.needsUpdate = true; } }
 // their materials (a copy of a material loses its defines: again for every copy)
 export function peopleLook(root, kindOf) {
+  finePicture();
   root.traverse((o) => {
     if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.pl) return; const m = o.material, k = m.name === 'joined_parts' ? 'joined' : m.map && /^peacock/i.test(m.name) ? 'feather' : kindOf(m); if (!k || !(m.isMeshStandardMaterial) || (m.defines && 'PEOPLE_LOOK' in m.defines)) return;
     if (/^moustache/.test(o.name)) { m.roughness = 1; m.envMapIntensity = 0.1; }          // (loose hairs: the sky on them was a grey patch in a black beard)
@@ -222,5 +257,5 @@ export function peopleLook(root, kindOf) {
   });
 }
 // a horse (its light body too): the coat needs nothing at its corners
-export function coatLook(root) { root.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !(m.defines && 'PEOPLE_LOOK' in m.defines) && !m.transparent) { m.defines = { ...(m.defines || {}), PEOPLE_LOOK: KIND.coat }; m.needsUpdate = true; } }); }
+export function coatLook(root) { finePicture(); root.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m.isMeshStandardMaterial && !(m.defines && 'PEOPLE_LOOK' in m.defines) && !m.transparent) { m.defines = { ...(m.defines || {}), PEOPLE_LOOK: KIND.coat }; m.needsUpdate = true; } }); }
 if (typeof window !== 'undefined') { window.__people_look = LOOK; window.__people_tune = TUNE; }          // (for pictures of before)
