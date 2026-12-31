@@ -1,0 +1,48 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "hair",
+   "file": "test_hair_far.mjs",
+   "env": {}
+  },
+  {
+   "name": "skin",
+   "file": "test_skin.mjs",
+   "env": {}
+  },
+  {
+   "name": "sharp",
+   "file": "test_sharp.mjs",
+   "env": {}
+  },
+  {
+   "name": "crown",
+   "file": "test_karna_crown.mjs",
+   "env": {}
+  },
+  {
+   "name": "draws",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  },
+  {
+   "name": "memory",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2",
+    "ONLY": "budget"
+   }
+  },
+  {
+   "name": "light",
+   "file": "test_face_light.mjs",
+   "env": {}
+  },
+  {
+   "name": "near",
+   "file": "test_near_men.mjs",
+   "env": {}
+  }
+ ]
+}

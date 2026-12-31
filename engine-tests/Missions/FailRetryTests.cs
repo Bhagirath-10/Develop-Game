@@ -35,9 +35,10 @@ namespace Rathayuga.Tests.Missions
                 // NPCs of the checkpoint are spawned again, with their tasks.
                 Assert.Equal(6, h.W.Npcs.Count);
                 Assert.All(h.W.Npcs.Values.Where(n => n.Model == "prince"), p => Assert.Equal("train_archery", p.Task));
-                Assert.Single(h.W.Props.Values, p => p.Model == "wooden_bird");
 
                 h.Practice(5);
+                h.SetTarget();
+                h.TheTest();
                 h.Report("refuse");
                 Assert.True(h.Runner.LastResult.Passed);
                 Assert.Contains("five_hits", h.Runner.LastResult.Medals); // the retried round counts
@@ -60,19 +61,19 @@ namespace Rathayuga.Tests.Missions
                 Assert.False(h.Runner.CanSkip); // a global fail is never skipped
 
                 Assert.True(h.Runner.Retry());
-                Assert.Equal("intro", h.Stage); // the last checkpoint stage
+                Assert.Equal("the_shove", h.Stage); // the last checkpoint stage
                 string drona2 = h.Entity("drona");
                 Assert.NotEqual(drona, drona2);
                 Assert.False(h.W.Npcs[drona2].HurtByPlayer);
                 Assert.False(h.W.Npcs.ContainsKey(drona));
-                Assert.Equal(6, h.W.Npcs.Count);
+                Assert.Equal(8, h.W.Npcs.Count);
                 Assert.Equal(0, h.W.Count(null, "item_bow_bundle")); // back to the checkpoint
 
-                h.Intro();
+                h.Shove();
                 Assert.Equal(1, h.W.Count(null, "item_bow_bundle")); // given once, not twice
                 h.CarryBows();
-                Assert.Equal("set_target", h.Stage);
-                Assert.Equal(1, h.Log.FailsAt(SchoolOfArmsHarness.Id, "intro")); // one fail so far
+                Assert.Equal("practice", h.Stage);
+                Assert.Equal(1, h.Log.FailsAt(SchoolOfArmsHarness.Id, "the_shove")); // one fail so far
             }
         }
 
@@ -121,36 +122,27 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
-        public void SeenPlacingTheBird_Fails_RetryPutsTheFlagsBack()
+        public void SeenPlacingTheBird_IsNoFail_ButCostsTheMedalAndTheArrows()
         {
             using (var h = new SchoolOfArmsHarness())
             {
                 h.PlayTo("set_target");
+                // Someone who is not a watcher sees nothing that matters.
+                h.W.Publish(new WatcherAlert { WatcherEntityId = "npc#999_somebody", Meter = 1f });
+                Assert.Null(h.W.Flags.Get("ch01.half_seen"));
                 // A prince half turns, then sees the player.
                 h.W.Publish(new WatcherAlert { WatcherEntityId = h.Entity("duryodhana"), Meter = 0.4f });
                 Assert.True(h.W.Flags.IsTrue("ch01.half_seen"));
-                // Someone who is not a watcher sees nothing that matters.
-                h.W.Publish(new WatcherAlert { WatcherEntityId = "npc#999_somebody", Meter = 1f });
+                h.W.Publish(new WatcherAlert { WatcherEntityId = h.Entity("duryodhana"), Meter = 1f });
+                Assert.True(h.W.Flags.IsTrue("ch01.seen_placing"));
                 h.Run(0.5);
                 Assert.Equal(MissionState.Stage, h.Runner.State);
 
-                h.W.Publish(new WatcherAlert { WatcherEntityId = h.Entity("duryodhana"), Meter = 1f });
-                Assert.True(h.W.Flags.IsTrue("ch01.seen_placing"));
-                h.Run(0.25);
-                Assert.Equal(MissionState.Failed, h.Runner.State);
-                Assert.Equal("seen", h.Runner.LastResult.FailId);
-
-                Assert.True(h.Runner.Retry());
-                Assert.Equal("set_target", h.Stage);
-                Assert.Null(h.W.Flags.Get("ch01.seen_placing"));
-                Assert.Null(h.W.Flags.Get("ch01.half_seen"));
-                Assert.Equal(1, h.W.Count(null, "item_wooden_bird"));
-
                 h.SetTarget();
                 h.TheTest();
-                h.Practice(5);
+                Assert.Equal(0, h.W.Count(null, "item_reed_arrows_5"));
                 h.Report("refuse");
-                Assert.Contains("unseen", h.Runner.LastResult.Medals); // the failed try does not count
+                Assert.DoesNotContain("unseen", h.Runner.LastResult.Medals);
             }
         }
 
@@ -174,7 +166,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.Equal(1, h.W.Count(null, "item_practice_bow"));
                 Assert.Equal(0, h.Ctx.GetCounter("hits"));
                 h.Practice(3);
-                Assert.Equal("report", h.Stage);
+                Assert.Equal("set_target", h.Stage);
             }
         }
 
@@ -192,7 +184,7 @@ namespace Rathayuga.Tests.Missions
                     if (i < 2) Assert.True(h.Runner.Retry());
                 }
                 Assert.True(h.Runner.Skip());
-                Assert.Equal("report", h.Stage);
+                Assert.Equal("set_target", h.Stage);
                 Assert.Equal(MissionState.Stage, h.Runner.State);
             }
         }

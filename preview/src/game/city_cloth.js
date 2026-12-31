@@ -22,7 +22,7 @@ const ARM = /upper_arm|forearm|elbow|hand|thumb|f_|palm|finger/i, HEAD = /spine\
 // triangles of each part in the five lists: the street's far body near and further off (the same as the still people's first), and three more
 const SHARE = {
   face: [340, 130, 60, 30, 14], skin: [500, 220, 120, 66, 36], choli: [150, 110, 76, 42, 34], wrap: [150, 84, 46, 24, 0], turban: [300, 130, 64, 32, 16],
-  herskin: [455, 198, 120, 66, 36], shell: [300, 130, 60, 26, 12], cap: [110, 60, 36, 24, 14], braid: [120, 60, 28, 0, 0], small: [60, 0, 0, 0, 0],
+  beard: [110, 60, 34, 18, 8], herskin: [455, 198, 120, 66, 36], shell: [300, 130, 60, 26, 12], cap: [110, 60, 36, 24, 14], braid: [120, 60, 28, 0, 0], small: [60, 0, 0, 0, 0],
 };
 export const LISTS = 5;
 
@@ -86,7 +86,7 @@ export async function folkReady(rig, runs) {
 }
 function* folkSteps(rig, runs) {
   const far = rig.far.mesh, A = far.geometry.attributes, had = kept.get(A.position); if (had) return had;
-  const bones = far.skeleton.bones.map(boneName), si = A.skinIndex, sw = A.skinWeight, pos = A.position, nor = A.normal, full = far.geometry.index.array;
+  const bones = far.skeleton.bones.map(boneName), si = A.skinIndex, sw = A.skinWeight, pos = A.position, nor = A.normal, aside = far.geometry.userData.aside, full = aside ? [...far.geometry.index.array, ...aside] : far.geometry.index.array;          // (aside: his beard, which the simple body has in its picture: people.js)
   const of = new Uint8Array(pos.count); runs.forEach((r, i) => of.fill(i, r.v0, r.v1)); const main = (v) => { let k = 0; for (let e = 1; e < 4; e++) if (sw.getComponent(v, e) > sw.getComponent(v, k)) k = e; return bones[si.getComponent(v, k)] || ''; };
   const F = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
   const trisOf = (test) => { const o = []; for (let t = 0; t < full.length; t += 3) if (test(runs[of[full[t]]])) o.push(full[t], full[t + 1], full[t + 2]); return o; };
@@ -150,6 +150,7 @@ function* folkSteps(rig, runs) {
   // the head from the real one: without what lies inside it (the eyes' holes, the mouth), its light soft like a round thing's, so
   // few triangles make no dark patches of the lips and the nose
   const hp = rig.far.hide.find((o) => SKIN.test(matName(Array.isArray(o.material) ? o.material[0] : o.material)) && o.geometry.index);
+  let mask = null;          // (the face as it is after the thinning)
   if (skinR && hp) {
     const g = hp.geometry.attributes, n = g.position.count, f = new Float32Array(n * 3), top = new Uint8Array(n); let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let v = 0; v < n; v++) { let k = 0; for (let e = 1; e < 4; e++) if (g.skinWeight.getComponent(v, e) > g.skinWeight.getComponent(v, k)) k = e; f[v * 3] = g.position.getX(v); f[v * 3 + 1] = g.position.getY(v); f[v * 3 + 2] = g.position.getZ(v); if (!HEAD.test(bones[g.skinIndex.getComponent(v, k)] || '')) continue; top[v] = 1; y0 = Math.min(y0, f[v * 3 + 1]); y1 = Math.max(y1, f[v * 3 + 1]); z0 = Math.min(z0, f[v * 3 + 2]); z1 = Math.max(z1, f[v * 3 + 2]); }
@@ -157,7 +158,16 @@ function* folkSteps(rig, runs) {
     for (let v = 0; v < n; v++) if (top[v]) { const x = f[v * 3], y = f[v * 3 + 1] - cy, z = f[v * 3 + 2] - cz, r = Math.hypot(x, y, z), k = dir(x, y, z); if (r > (out_.get(k) || 0)) out_.set(k, r); }
     for (let v = 0; v < n; v++) { const x = f[v * 3], y = f[v * 3 + 1] - cy, z = f[v * 3 + 2] - cz, r = Math.hypot(x, y, z) || 1, q = [x / r * 0.7 + g.normal.getX(v) * 0.3, y / r * 0.7 + g.normal.getY(v) * 0.3, z / r * 0.7 + g.normal.getZ(v) * 0.3], l = Math.hypot(...q) || 1; for (let e = 0; e < 3; e++) nr[v * 3 + e] = q[e] / l; }
     for (let t = 0; t < ix.length; t += 3) { const l = [ix[t], ix[t + 1], ix[t + 2]]; if (!l.some((v) => top[v])) continue; let x = 0, y = 0, z = 0; for (const v of l) { x += f[v * 3] / 3; y += (f[v * 3 + 1] - cy) / 3; z += (f[v * 3 + 2] - cz) / 3; } if (Math.hypot(x, y, z) < (out_.get(dir(x, y, z)) || 0) - 0.04) continue; const e = [0, 1, 2].map((q) => f[l[1] * 3 + q] - f[l[0] * 3 + q]), h = [0, 1, 2].map((q) => f[l[2] * 3 + q] - f[l[0] * 3 + q]), w = [e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0]]; if (w[0] * x + w[1] * y + w[2] * z < -0.35 * Math.hypot(...w) * Math.hypot(x, y, z)) continue; face.push(...l); }
-    yield* take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight });
+    yield* take(skinR, face, SHARE.face, 0, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight }); mask = out[out.length - 1];
+    // the beard: the face's own shape where the real beard's hairs are, a little before it (the thinned shells of the real one were black shreds)
+    const br = runs.find((r) => /^hair.*shell/i.test(r.mat)), hairs = br ? corners((m, n) => /^hair.*(shell|cards)/i.test(m)) : [], ec = hairs.length ? rig.far.hide.find((o) => /^human\.high-poly/i.test(matName(Array.isArray(o.material) ? o.material[0] : o.material))) : null;
+    if (ec) {
+      let ey = 0; const p = ec.geometry.attributes.position; for (let i = 0; i < p.count; i++) ey += p.getY(i) / p.count; const C = 0.012, net2 = new Map(), k3 = (x, y, z) => ((x + 512) * 1024 + y + 512) * 1024 + z + 512, c3 = (q) => Math.floor(q / C); yield;
+      for (const q of hairs) if (q.y < ey - 0.02) { const k = k3(c3(q.x), c3(q.y), c3(q.z)); if (!net2.has(k)) net2.set(k, []); net2.get(k).push(q); }
+      const hairy = new Int8Array(n).fill(-1), is = (v) => { if (hairy[v] >= 0) return hairy[v]; const x = f[v * 3], y = f[v * 3 + 1], z = f[v * 3 + 2]; let on = 0; for (let a = -1; a < 2 && !on; a++) for (let b = -1; b < 2 && !on; b++) for (let c = -1; c < 2 && !on; c++) for (const q of net2.get(k3(c3(x) + a, c3(y) + b, c3(z) + c)) || []) if ((q.x - x) ** 2 + (q.y - y) ** 2 + (q.z - z) ** 2 < 0.011 ** 2) { on = 1; break; } return (hairy[v] = on); };
+      const l = []; for (let t = 0; t < face.length; t += 3) if (is(face[t]) + is(face[t + 1]) + is(face[t + 2]) > 1) l.push(face[t], face[t + 1], face[t + 2]); yield;
+      if (l.length > 60) { yield* take(br, l, SHARE.beard, 0.007, { F: f, nor: new THREE.BufferAttribute(nr, 3), si: g.skinIndex, sw: g.skinWeight }); } doneRuns.add(br.mat);
+    }
   }
   // (what lies under the choli's edges is drawn in, further off more: else it would come through)
   if (skinR) { const under = (arm, torso) => (v, P, i) => { if (cover[v]) { const d = ARM.test(main(v)) ? arm : torso; P[i] -= nor.getX(v) * d; P[i + 1] -= nor.getY(v) * d; P[i + 2] -= nor.getZ(v) * d; } }; yield* take(skinR, skin, hers.map((k, i) => (i ? 0 : k)), 0, undefined, under(0.012, 0.012)); yield* take(skinR, bare, hers.map((k, i) => (i ? k : -1)), 0, undefined, under(0.022, 0.03)); }
@@ -168,9 +178,10 @@ function* folkSteps(rig, runs) {
   } if (choliR && cloth.length) { 
     // (its edges drawn straight: the lower one all round, the sleeves' ends)
     yield* take(choliR, cloth, SHARE.choli, (v) => (SKIN.test(runs[of[v]].mat) ? 0.011 : 0.008), undefined, (v, P, i) => { if (cover[v] || !SKIN.test(runs[of[v]].mat)) return; if (/upper_arm|forearm|elbow/i.test(main(v))) { const [s, d] = reach(P[i], P[i + 1], P[i + 2]), j = joint[s], k = j ? sleeve[s] / Math.max(d, 1e-3) : 1; if (k < 1) { P[i] = j.x + (P[i] - j.x) * (0.25 + 0.75 * k); P[i + 1] = j.y + (P[i + 1] - j.y) * k; P[i + 2] = j.z + (P[i + 2] - j.z) * (0.25 + 0.75 * k); } } else if (P[i + 1] < bb) P[i + 1] = bb - 0.006; }); doneRuns.add(choliR.mat); }
-  for (const r of runs) { if (SKIN.test(r.mat) || r.mat === 'far_eyes' || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' ? 0.013 : 0); }
+  for (const r of runs) { if (SKIN.test(r.mat) || r.mat === 'far_eyes' || (r.hangs && woman) || [...doneRuns].some((m) => m === r.mat)) continue; const s = TURBAN.test(r.mat) ? 'turban' : /^hair.*shell/i.test(r.mat) ? 'shell' : /^hair/i.test(r.mat) ? 'cap' : WRAP.test(r.mat) || LOWER.test(r.mat) || SASH.test(r.mat) || CHOLI.test(r.mat) ? 'wrap' : 'small'; yield* take(r, trisOf((x) => x === r), SHARE[s], s === 'wrap' && woman ? 0.012 : s === 'cap' && !r.hangs ? (r.head && woman ? 0.004 : 0.013) : 0); }
   yield;
   // what people.js leaves out of a far body: a woman's braid, and the eyes (else two holes through the head)
+  const sight = [];
   for (const o of rig.far.hide) {
     const g = o.geometry, a = g.attributes, m = Array.isArray(o.material) ? o.material[0] : o.material; if (!g.index || !a.skinIndex) continue; const FF = () => { const f = new Float32Array(a.position.count * 3); for (let i = 0; i < a.position.count; i++) { f[i * 3] = a.position.getX(i); f[i * 3 + 1] = a.position.getY(i); f[i * 3 + 2] = a.position.getZ(i); } return f; };
     if (woman && /braid/i.test(nameOf(o)) && /^hair/i.test(matName(m))) { const cap = runs.find((r) => /^hair_cap/i.test(r.mat)); yield* take({ mat: 'hair_0_cards', name: nameOf(o), c: cap ? cap.c : [0.02, 0.017, 0.015] }, g.index.array, SHARE.braid, 0, { F: FF(), nor: a.normal, si: a.skinIndex, sw: a.skinWeight }); }
@@ -178,7 +189,22 @@ function* folkSteps(rig, runs) {
       const f = FF(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z = -1e9, k = -1; for (let i = 0; i < a.position.count; i++) if (f[i * 3] * s > 0) { x0 = Math.min(x0, f[i * 3]); x1 = Math.max(x1, f[i * 3]); y0 = Math.min(y0, f[i * 3 + 1]); y1 = Math.max(y1, f[i * 3 + 1]); if (f[i * 3 + 2] > z) { z = f[i * 3 + 2]; k = i; } } if (k < 0 || x1 - x0 > 0.06) continue;
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, P = [], N = [], SI = [], SW = []; for (const [u, v] of [[-0.018, 0], [0, -0.008], [0.018, 0], [0, 0.008]]) { P.push(cx + u, cy + v, z - Math.abs(u) * 0.45 + 0.006); N.push(0, 0, 1); for (let e = 0; e < 4; e++) { SI.push(a.skinIndex.getComponent(k, e)); SW.push(a.skinWeight.getComponent(k, e)); } }
       const q = [0, 1, 2, 0, 2, 3]; add({ mat: 'eye', name: 'eye', c: [0.035, 0.022, 0.016] }, P, N, SI, SW, [q, q, q, [], []]);
+      sight.push([cx, cy, k, a]);
     }
+  }
+  // his brows, lips and moustache: a few triangles each, just before the skin (city_look.js runDress says who has a moustache and who is grey)
+  if (sight.length === 2 && hp) {
+    const g = hp.geometry.attributes.position, near = []; const ey = (sight[0][1] + sight[1][1]) / 2, wide = Math.abs(sight[0][0] - sight[1][0]) / 0.064; let nose = null;
+    for (let v = 0; v < g.count; v++) { const x = g.getX(v), y = g.getY(v), z = g.getZ(v); if (Math.abs(x) > 0.08 || Math.abs(y - ey) > 0.12) continue; if (!near.length || z > near[0][2]) near[0] = [x, y, z]; if (Math.abs(x) < 0.02 && y < ey - 0.015 && y > ey - 0.075 * wide && (!nose || z > nose[2])) nose = [x, y, z]; }
+// how far before him his thinned face reaches at (x, y), in any of the lists that have these strips: a brow that followed the real skin sank into it
+    const flat = []; if (mask) for (const l of mask.lists.slice(0, 3)) for (let t = 0; t < l.length; t += 3) { const q = [l[t], l[t + 1], l[t + 2]].flatMap((v) => [mask.P[v * 3], mask.P[v * 3 + 1], mask.P[v * 3 + 2]]); if (Math.min(q[0], q[3], q[6]) < 0.07 && Math.max(q[0], q[3], q[6]) > -0.07 && Math.max(q[2], q[5], q[8]) > near[0][2] - 0.2 && Math.min(q[1], q[4], q[7]) < ey + 0.06 && Math.max(q[1], q[4], q[7]) > ey - 0.12) flat.push(q); }
+    const front = (x, y) => { let z = -9; for (const q of flat) { const ax = q[3] - q[0], ay = q[4] - q[1], bx = q[6] - q[0], by = q[7] - q[1], d = ax * by - ay * bx; if (Math.abs(d) < 1e-9) continue; const u = ((x - q[0]) * by - (y - q[1]) * bx) / d, v = (ax * (y - q[1]) - ay * (x - q[0])) / d; if (u < -0.01 || v < -0.01 || u + v > 1.01) continue; z = Math.max(z, q[2] + u * (q[5] - q[2]) + v * (q[8] - q[2])); } return z; }, [, , k, a] = sight[0];
+    // strip: places [x, y, half its height] from one end to the other
+    const strip = (r, rows, out_, lists) => { const P = [], N = [], SI = [], SW = [], I = []; const most = (x, y, h) => Math.max(front(x, y), front(x, y + h), front(x, y - h)), zs = rows.map((r2) => most(...r2)); for (let i = 1; i < rows.length; i++) for (const e of [0.25, 0.5, 0.75]) { const m = most(...rows[i].map((q, n) => q * e + rows[i - 1][n] * (1 - e))), up = m - zs[i] * e - zs[i - 1] * (1 - e); if (up > 0 && up < 0.03) { zs[i] += up; zs[i - 1] += up; } }
+      let bad = false; rows.forEach(([x, y, h], i) => { const z = zs[i]; if (z < -1) bad = true; for (const s of [1, -1]) { P.push(x, y + s * h, z + out_); N.push(x * 4, 0, 1); for (let e = 0; e < 4; e++) { SI.push(a.skinIndex.getComponent(k, e)); SW.push(a.skinWeight.getComponent(k, e)); } } if (i) { const b = i * 2; I.push(b - 2, b - 1, b, b, b - 1, b + 1); } }); if (!bad) add(r, P, N, SI, SW, lists(I)); };
+    const w = wide, brow = { mat: 'hair_face', name: 'brows', c: [0.022, 0.016, 0.012] }; for (const [cx] of sight) { const s = Math.sign(cx); strip(brow, (s > 0 ? [[0.013, 0.019, 0.0032], [0.032, 0.0245, 0.0036], [0.048, 0.019, 0.002]] : [[0.048, 0.019, 0.002], [0.032, 0.0245, 0.0036], [0.013, 0.019, 0.0032]]).map(([x, y, h]) => [s * x * w, ey + y * w, h * w]), 0.003, (I) => [I, I, I, [], []]); }
+    if (nose) { const my = nose[1] - 0.042 * w, skin = skinR ? skinR.c : [0.3, 0.18, 0.12]; strip({ mat: 'mouth', name: 'mouth', c: [skin[0] * 0.62, skin[1] * 0.4, skin[2] * 0.42] }, [[-0.024 * w, my, 0.0015], [0, my, 0.0065 * w], [0.024 * w, my, 0.0015]], 0.003, (I) => [I, I, I, [], []]);
+      if (!woman) strip({ ...brow, name: 'moustache' }, [[-0.034 * w, my + 0.004, 0.002], [-0.016 * w, my + 0.0125 * w, 0.0062], [0, my + 0.014 * w, 0.0045], [0.016 * w, my + 0.0125 * w, 0.0062], [0.034 * w, my + 0.004, 0.002]], 0.0055, (I) => [I, I, I, [], []]); }
   }
   yield;
   // all of it in one row of corners, run after run
