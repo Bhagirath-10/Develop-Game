@@ -1,0 +1,84 @@
+{
+ "started": "2026-12-31T18:59:22.231Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch07_deed_captive_kings/the_warder/stop_warder, hard: 4 of 4 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_deed_captive_kings",
+      "stage": "the_warder",
+      "diff": "hard",
+      "wins": 4,
+      "tries": 4,
+      "lows": [
+       8,
+       18,
+       45,
+       77
+      ],
+      "median": 31.5
+     }
+    },
+    {
+     "name": "balance ch07_the_freed_kings/loyalists/stop_loyalists, hard: 3 of 4 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_the_freed_kings",
+      "stage": "loyalists",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 4,
+      "lows": [
+       0,
+       28,
+       42,
+       57
+      ],
+      "median": 35
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch07_deed_captive_kings/the_warder/stop_warder": {
+     "mission": "ch07_deed_captive_kings",
+     "stage": "the_warder",
+     "diff": "hard",
+     "wins": 4,
+     "tries": 4,
+     "lows": [
+      8,
+      18,
+      45,
+      77
+     ],
+     "median": 31.5
+    },
+    "ch07_the_freed_kings/loyalists/stop_loyalists": {
+     "mission": "ch07_the_freed_kings",
+     "stage": "loyalists",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 4,
+     "lows": [
+      0,
+      28,
+      42,
+      57
+     ],
+     "median": 35
+    }
+   }
+  }
+ },
+ "passed": true
+}

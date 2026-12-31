@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-31T18:42:59.246Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch07_deed_captive_kings/hold_the_door/stop_jailers, hard: 0 of 4 won (2 of 3 wanted)",
+     "ok": false,
+     "detail": {
+      "mission": "ch07_deed_captive_kings",
+      "stage": "hold_the_door",
+      "diff": "hard",
+      "wins": 0,
+      "tries": 4,
+      "lows": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "median": 0
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch07_deed_captive_kings/hold_the_door/stop_jailers": {
+     "mission": "ch07_deed_captive_kings",
+     "stage": "hold_the_door",
+     "diff": "hard",
+     "wins": 0,
+     "tries": 4,
+     "lows": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "median": 0
+    }
+   }
+  }
+ },
+ "passed": false
+}

@@ -1,0 +1,104 @@
+{
+ "started": "2026-12-31T18:57:14.067Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch07_deed_captive_kings/the_warder/stop_warder, easy: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_deed_captive_kings",
+      "stage": "the_warder",
+      "diff": "easy",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       86,
+       93
+      ],
+      "median": 89.5
+     }
+    },
+    {
+     "name": "balance ch07_the_freed_kings/loyalists/stop_loyalists, easy: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_the_freed_kings",
+      "stage": "loyalists",
+      "diff": "easy",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       84,
+       93
+      ],
+      "median": 88.5
+     }
+    },
+    {
+     "name": "balance ch07_deed_captive_kings/hold_the_door/stop_jailers, easy: 2 of 2 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_deed_captive_kings",
+      "stage": "hold_the_door",
+      "diff": "easy",
+      "wins": 2,
+      "tries": 2,
+      "lows": [
+       93,
+       93
+      ],
+      "median": 93
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch07_deed_captive_kings/the_warder/stop_warder": {
+     "mission": "ch07_deed_captive_kings",
+     "stage": "the_warder",
+     "diff": "easy",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      86,
+      93
+     ],
+     "median": 89.5
+    },
+    "ch07_the_freed_kings/loyalists/stop_loyalists": {
+     "mission": "ch07_the_freed_kings",
+     "stage": "loyalists",
+     "diff": "easy",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      84,
+      93
+     ],
+     "median": 88.5
+    },
+    "ch07_deed_captive_kings/hold_the_door/stop_jailers": {
+     "mission": "ch07_deed_captive_kings",
+     "stage": "hold_the_door",
+     "diff": "easy",
+     "wins": 2,
+     "tries": 2,
+     "lows": [
+      93,
+      93
+     ],
+     "median": 93
+    }
+   }
+  }
+ },
+ "passed": true
+}
