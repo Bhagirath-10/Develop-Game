@@ -1,0 +1,24 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "rooms",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "rooms2",
+   "file": "test_rooms.mjs",
+   "env": {}
+  },
+  {
+   "name": "day",
+   "file": "test_town_doors_page.mjs",
+   "env": {
+    "PART": "look",
+    "HOURS": "11",
+    "SPOTS": "0"
+   }
+  }
+ ]
+}
