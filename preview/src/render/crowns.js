@@ -93,7 +93,7 @@ const groups = (k) => { const s = GROUPS[k], out = []; for (let i = 0; i < s.len
 // ---------------------------------------------------------------- the shapes
 // One tree: `leaves` [x, y, z, half width] , n of them used; cells: their pictures; trunk [radius at the floor, height
 // of the fork]; limbs: how many go up from the fork into the crown; roots: aerial roots hanging from the crown.
-function build({ leaves, n, cells, trunk, limbs = 4, roots = 0, seed = 5, grow = 1, out = false, flat = 1, sides = 5 }) {
+function build({ leaves, n, cells, trunk, limbs = 4, roots = 0, seed = 5, grow = 1, out = false, flat = 1, sides = 5, bare = false, culms = null }) {          // (bare: no leaves, its wood takes the tree's own colour; culms: canes [x0, z0, x1, y1, z1] from the ground, no trunk)
   const R = rand(seed * 7919 + 11), pos = [], nrm = [], uv = [], leaf = [], idx = [];
   const all = leaves, L = leaves.slice(0, n), k = grow * Math.pow(all.length / L.length, 0.36);
   let lo = 1e9, hi = -1e9, mx = 0, mz = 0, wide = 0.1; for (const c of all) { lo = Math.min(lo, c[1]); hi = Math.max(hi, c[1]); mx += c[0] / all.length; mz += c[2] / all.length; } for (const c of all) wide = Math.max(wide, Math.hypot(c[0] - mx, c[2] - mz));
@@ -106,16 +106,17 @@ function build({ leaves, n, cells, trunk, limbs = 4, roots = 0, seed = 5, grow =
       for (const [p, r, v] of [[a, r0, v0], [b, r1, v1]]) vert([p[0] + x * r, p[1] + y * r, p[2] + z * r], [x, y * 0.8 + 0.2, z], ...cellUv(BARK, i / m, v), 0, 0, 1, kind); }
     for (let i = 0; i < m; i++) { const q = base + i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
   };
+  if (culms) for (const [x0, z0, x1, y1, z1] of culms) { const m = [x0 + (x1 - x0) * 0.3, y1 * 0.62, z0 + (z1 - z0) * 0.3]; limb([x0, -0.2, z0], m, 0.1, 0.08, 3, 0, 1, 0.6); limb(m, [x1, y1, z1], 0.08, 0.03, 3, 0, 1, 0.6); }
   if (trunk) {
-    const [r, fork] = trunk, top = [mx * 0.25, fork, mz * 0.25];
-    if (n > 30) { limb([0, -0.2, 0], [0, 0.9, 0], r * 1.7, r, sides, 0, 0.2); limb([0, 0.9, 0], top, r, r * 0.68, sides, 0.2, 1); } else limb([0, -0.2, 0], top, r * 1.35, r * 0.68, sides);
+    const W0 = bare ? 0.6 : 1, W1 = bare ? 0.6 : 0.75, [r, fork] = trunk, top = [mx * 0.25, fork, mz * 0.25];
+    if (n > 30) { limb([0, -0.2, 0], [0, 0.9, 0], r * 1.7, r, sides, 0, 0.2, W0); limb([0, 0.9, 0], top, r, r * 0.68, sides, 0.2, 1, W0); } else limb([0, -0.2, 0], top, r * 1.35, r * 0.68, sides, 0, 1, W0);
     // (to the groups farthest apart, the highest first)
     const up = L.slice(0, Math.max(limbs * 2, 8)).filter((c) => c[1] > fork + tall * 0.12).sort((a, b) => b[1] - a[1]).slice(0, limbs);
-    up.forEach((c, i) => limb([top[0], fork - 0.25 - i * 0.12, top[2]], [c[0], c[1], c[2]], r * (0.55 - i * 0.05), r * 0.1, 3, 0, 1, 0.75));
+    up.forEach((c, i) => limb([top[0], fork - 0.25 - i * 0.12, top[2]], [c[0], c[1], c[2]], r * (0.55 - i * 0.05), r * 0.1, 3, 0, 1, W1));
     const low = all.slice(0, 44).filter((c) => Math.hypot(c[0], c[2]) > wide * 0.35).sort((a, b) => a[1] - b[1]);
     for (let i = 0; i < roots && i < low.length; i++) { const c = low[i], x = c[0] * A2(R, 0.75, 0.95), z = c[2] * A2(R, 0.75, 0.95); limb([x + A2(R, -0.15, 0.15), -0.2, z], [x, c[1], z], r * 0.13, r * 0.08, 3, 0, 1, 0.75); }
   }
-  L.forEach((c, i) => {
+  if (!bare) L.forEach((c, i) => {
     const h = (c[1] - lo) / tall, d = Math.min(1, Math.hypot((c[0] - mx) / wide, (h - 0.45) * 1.5, (c[2] - mz) / wide)), q = new THREE.Vector3((c[0] - mx) / wide, (h - 0.38) * 1.7 * flat, (c[2] - mz) / wide).normalize();
     // the light on it: the top and the outside bright, the underside and the inside of the crown dark
     const shade = (0.58 + 0.42 * h) * (0.66 + 0.34 * d) * A2(R, 0.9, 1.12), s = c[3] * k * A2(R, 0.92, 1.1), a = out ? 0 : R() * TAU, ca = Math.cos(a) * s, sa = Math.sin(a) * s, cell = cells[i % cells.length], m = !out && R() < 0.5 ? 1 : 0, b = pos.length / 3;
@@ -137,6 +138,12 @@ function thornLeaves() { const R = rand(77), o = []; for (let i = 0; i < 40; i++
 function palmLeaves() { const o = []; for (let i = 0; i < 18; i++) { const y = 1 - (i + 0.5) / 18 * 1.7, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, k = 1.9 + 0.45 * Math.sin(i * 5.1); o.push([Math.cos(a) * r * k, 12.8 + y * k * 0.95, Math.sin(a) * r * k, 1.12]); } return even(o); }
 // a hill pine: boughs in rounds, shorter toward the top
 function pineLeaves() { const o = []; for (let i = 0; i < 46; i++) { const t = i / 45, r = 0.35 + (1 - t) * 2.7, a = i * 2.39996; o.push([Math.cos(a) * r * 0.62, 3.6 + t * 9.6, Math.sin(a) * r * 0.62, 0.75 + (1 - t) * 1.25]); } return even(o); }
+// a dead or burnt tree: where its bare limbs end
+function deadLimbs() { return [[2.6, 8.6, 0.6, 1], [-1.9, 10.4, 1.2, 1], [0.5, 12, -0.7, 1], [-2.7, 7.4, -1.1, 1], [1.2, 9.6, -2.2, 1], [-0.6, 8, 2.5, 1], [2.1, 11, -0.5, 1], [-1.1, 6.6, -2.4, 1]]; }
+// a clump of bamboo: a dozen canes that lean out and hang over, thin leaves on their upper half
+function bamboo() { const R = rand(91), culms = [], leaves = []; for (let i = 0; i < 12; i++) { const a = i * 2.39996 + A2(R, -0.3, 0.3), h = A2(R, 9, 13), o = A2(R, 1.6, 3.7), r = A2(R, 0.15, 0.75), c = Math.cos(a), s = Math.sin(a); culms.push([c * r, s * r, c * o, h, s * o]); for (const t of [0.5, 0.68, 0.85, 1]) { const q = t < 0.62 ? t / 0.62 * 0.3 : 0.3 + (t - 0.62) / 0.38 * 0.7; leaves.push([c * (r + (o - r) * q) + A2(R, -0.3, 0.3), h * t - (t === 1 ? 0.5 : 0), s * (r + (o - r) * q) + A2(R, -0.3, 0.3), 1.15 - t * 0.35]); } } return { culms, leaves: even(leaves) }; }
+// a mango: a round dome of dark leaves, close and low, on a short trunk
+function mangoLeaves() { const o = []; for (let i = 0; i < 44; i++) { const y = 1 - (i + 0.5) / 44 * 1.62, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, k = 0.86 + 0.14 * Math.sin(i * 3.7); o.push([Math.cos(a) * r * 5.3 * k, 6.9 + y * 4 * k, Math.sin(a) * r * 5.3 * k, 1.55]); } return even(o); }
 // (any first part of the list is spread over the whole of it)
 function even(o) { return o.map((c, i) => [(i * 0.61803) % 1, c]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); }
 function shuffle(o, R) { for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; }
@@ -149,8 +156,8 @@ export function townTree(k, far = false) {
   return build({ leaves: spread(k, k === 6 ? 0.36 : k === 0 || k === 4 ? 0.62 : 0.52), n, cells: T[2], trunk: [T[0], T[1]], limbs: far ? 3 : 5, seed: 20 + k, roots: k === 1 ? (far ? 3 : 7) : 0 });
 }
 // the open land's kinds (land/build.js buildTrees): 0 big neem, 1 banyan, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal,
-// 7 fan palm, 8 thorn tree.  WIDE: how much wider and taller than the town's model a kind stands (the near model too).
-export const LAND_KINDS = 9, WIDE = [[1, 1], [1.22, 1], [1, 1], [1, 1], [1, 1], [1, 1], [0.98, 1.5], [1, 1], [1, 1]];
+// 7 fan palm, 8 thorn tree, 9 a dead trunk, 10 bamboo, 11 mango (the regions' own: land/region_look.js).  WIDE: how much wider and taller than the town's model a kind stands (the near model too).
+export const LAND_KINDS = 12, WIDE = [[1, 1], [1.22, 1], [1, 1], [1, 1], [1, 1], [1, 1], [0.98, 1.5], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
 export function landTree(k, far = false) {
   const n = far ? 22 : 44, limbs = far ? 3 : 5;
   switch (k) {
@@ -162,6 +169,9 @@ export function landTree(k, far = false) {
     case 5: return build({ leaves: pineLeaves(), n: far ? 24 : 46, cells: [NEEDLE], trunk: [0.3, 12.5], limbs: 0, seed: 31, out: true, flat: 0.5 });
     case 6: return build({ leaves: spread(2, 0.45, ...WIDE[6]), n, cells: [SAL], trunk: [0.24, 5.6], limbs, seed: 32 });
     case 7: return build({ leaves: palmLeaves(), n: far ? 12 : 18, cells: [FAN], trunk: [0.22, 12.4], limbs: 0, seed: 33, out: true });
+    case 9: return build({ leaves: deadLimbs(), n: 8, cells: [BARK], trunk: [0.36, 4.6], limbs: far ? 5 : 7, seed: 35, bare: true });
+    case 10: { const B = bamboo(); return build({ leaves: B.leaves, n: far ? 22 : 48, cells: [SAL, NEEM], trunk: null, culms: far ? B.culms.filter((_, i) => !(i % 2)) : B.culms, seed: 36 }); }
+    case 11: return build({ leaves: mangoLeaves(), n, cells: [BROAD, SAL], trunk: [0.5, 3.6], limbs, seed: 37 });
     default: return build({ leaves: thornLeaves(), n: far ? 20 : 40, cells: [THORN], trunk: [0.22, 3.2], limbs, seed: 34 });
   }
 }
@@ -171,7 +181,7 @@ export function landTree(k, far = false) {
 // limb or a hanging root, 0 a spray, -1 a spray that points away from the crown's middle (palm, pine).  An instance
 // colour below 0: not drawn (a low crown the camera has to see past).
 const BARK_COLOUR = 'vec3(0.105, 0.075, 0.052)';
-export const TREE_MAT = new THREE.MeshStandardMaterial({ map: SHEET && SHEET.t, alphaTest: CUT, roughness: 0.92 });
+export const TREE_MAT = new THREE.MeshStandardMaterial({ map: SHEET && SHEET.t, alphaTest: CUT, roughness: 0.92 }); TREE_MAT.defines = { ...TREE_MAT.defines, FAR_KEEP: 1, FAR_SHRINK: '' };          // (on a hill: out of the haze with it, phone.js)
 const corner = (lit) => /* glsl */`#include <project_vertex>
       {
         float leafK = 1.0;
@@ -199,7 +209,11 @@ TREE_MAT.onBeforeCompile = (sh) => {
     .replace('#include <project_vertex>', 'vLeaf = leaf.zw;\n' + corner(true));
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLeaf;')
     .replace('#include <map_fragment>', `vec4 lt = texture2D(map, vMapUv); diffuseColor.a = lt.a; ${FULL('vMapUv')}`)
-    .replace('#include <color_fragment>', `if (vLeaf.y > 0.5) { diffuseColor.rgb = ${BARK_COLOUR} * (0.45 + lt.r); diffuseColor.a = 1.0; }
+    .replace('#include <color_fragment>', `if (vLeaf.y > 0.5) { diffuseColor.rgb = ${BARK_COLOUR} * (0.45 + lt.r); diffuseColor.a = 1.0;
+        #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR) || defined(USE_BATCHING_COLOR)
+        if (vLeaf.y < 0.7) diffuseColor.rgb = vColor * (0.38 + 0.8 * lt.r);          // (dead wood, green canes)
+        #endif
+      }
       else {
         vec3 lc = vec3(0.08);
         #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR) || defined(USE_BATCHING_COLOR)
@@ -237,7 +251,7 @@ export function farSheet() {
   return t;
 }
 // metres across (and high) of each far picture
-export const FAR_CELLS = 10, FAR_SIZE = [16, 18, 14, 9, 6, 15, 18, 16, 12];
+export const FAR_CELLS = 12, FAR_SIZE = [16, 18, 14, 9, 6, 15, 18, 16, 12, 13, 14, 15];
 // the hanging roots of the near model of the banyan, for its trunk's mesh (world.js NearTrees): where the far one has them
 export function withRoots(trunk) {
   const r = build({ leaves: spread(1, 0.52), n: 44, cells: [BROAD], trunk: [0.55, 3.6], limbs: 0, seed: 21, roots: 7 }), l = r.attributes.leaf, I = r.index.array, keep = []; for (let i = 0; i < I.length; i += 3) if (l.getW(I[i]) === 0.75) keep.push(I[i], I[i + 1], I[i + 2]);

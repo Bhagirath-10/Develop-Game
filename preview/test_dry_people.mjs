@@ -7,7 +7,9 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { code, worldOf, realTiles, clearGround, BUILT } from './doc21_world.mjs';
 
 // a talk in the water, as meant
-const IN_WATER = {};
+const IN_WATER = {          // he sits in his boat before the bank; the choice itself sets him down on it (params.start_at, start_near_m)
+  'ch18_end_the_toll/the_island_nila': 'he comes by boat, the choice sets him down before the lamp', 'ch18_end_the_toll/the_island_girl': 'he comes by boat, the choice sets him down before the lamp',
+};
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), read = (f) => JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), LEVEL = 0.65, KNEE = 0.45;
 const M = await code(), T = M.THREE, spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')), land = new M.LandFn(spec), tiles = await realTiles(M, BUILT), at = new Map(spec.spots.filter((s) => s[3]).map((s) => [s[3], { x: s[0], y: s[1] }]));
 const w = worldOf(M, tiles || []); if (tiles) clearGround(M, w, spec); const near = M.main.near({ world: w });

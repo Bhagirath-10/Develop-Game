@@ -7,6 +7,7 @@
 // size and opacity (--touch-scale, --touch-op).  The touch stick and the look area are the 3D view's own touches
 // (main.js leaves them to this file).
 import * as THREE from 'three';
+import { placeBubbles } from './label_declutter.js';
 import { inTopBand, underWords } from './labelzone.js';      // speech bubbles stay out of the HUD's top band
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
@@ -55,11 +56,14 @@ export const ICON = {
   pray: '<path d="M12 4c2 3 3 5 0 8-3-3-2-5 0-8zM5 15h14a7 4 0 0 1-14 0z"/>',
   drink: '<path d="M8 4h8M9 4v3a6 6 0 1 0 6 0V4"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  door: '<path d="M6 21V4h12v17M3 21h18M12 4v17"/><circle cx="9.6" cy="13" r=".8"/><circle cx="14.4" cy="13" r=".8"/>',
+  hammer: '<path d="M5 20l8-9M10 5l8 6-3 4-8-6z"/>', eye: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
 };
 // the context action -> its sign (the gestures' signs are acts_ui.js's)
 const CTX_ICON = { talk: 'talk', mount: 'mount', take_horse: 'mount', dismount: 'dismount', leave_chariot: 'dismount', board: 'board', take_cart: 'board', pick_up: 'pick_up',
   mission: 'mission', gprompt: 'mission', trade: 'trade', sit: 'g_sit', pray: 'pray', drink: 'drink', yield: 'g_yield', stand_up: 'jump', close_gestures: 'close',
-  takedown: 'fists', takedown_kill: 'sword', gesture: 'g_namaste', take_stone: 'pick_up', climb_up: 'jump', climb_down: 'dismount', open_cache: 'pick_up', read_stone: 'pray' };
+  takedown: 'fists', takedown_kill: 'sword', gesture: 'g_namaste', take_stone: 'pick_up', climb_up: 'jump', climb_down: 'dismount', open_cache: 'pick_up', read_stone: 'pray',
+  d_in: 'door', d_out: 'door', d_back: 'door', d_talk: 'talk', d_strike: 'hammer', d_look: 'eye', d_mirror: 'eye', d_jar: 'eye', d_map: 'eye', d_arms: 'eye', d_drink: 'drink', d_cloak: 'pick_up', d_ledger: 'pray', d_leaves: 'pray', d_chest: 'pick_up', d_mychest: 'pick_up', d_rest: 'g_sit', d_herbs: 'pick_up', d_offer: 'pray', d_bell: 'pick_up', d_drum: 'pick_up' };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
 
 // One look for the whole play HUD (the tokens --hud-* are site/index.html's): one translucent dark panel, one corner
@@ -71,7 +75,7 @@ body.ui-on #hero-ui { visibility: hidden; }
 body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc-bars, body:has(#game-ui.cine) #hero-ui .hc-prompt, body:has(#game-ui.cine) #hero-ui .hc-status { visibility: hidden; }
 #hero-ui svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* the bars: under the radar, one thin row split like GTA's (prana | bala | dhyana), the horse's own row under it */
-.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--hm-r, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
+.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--rm-r, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
 .hc-bar { height: calc(5px * var(--hud, 1)); border-radius: 3px; background: rgba(0,0,0,0.55); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
 .hc-bar.prana { flex: 2 1 0; } .hc-bar.bala, .hc-bar.dhyana { flex: 1 1 0; } .hc-bar.horse { flex: 1 1 100%; }
 .hc-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); border-radius: 3px; transition: width 0.15s; }
@@ -266,7 +270,7 @@ export class Controls {
     const set = (k, v) => de.style.setProperty(k, v);
     set('--hud-m', M + 'px'); set('--hm-l', ML + 'px'); set('--hm-r', MR + 'px'); set('--hm-t', MT + 'px'); set('--hm-b', MB + 'px');
     set('--sa-b', sa.b + 'px'); set('--sa-r', sa.r + 'px'); set('--sa-l', sa.l + 'px');
-    set('--radar', R + 'px'); set('--bars-t', barsT + 'px');
+    set('--radar', R + 'px'); set('--rm-r', G.RR + 'px'); set('--rm-t', G.RT + 'px'); set('--bars-t', barsT + 'px');
     set('--rcol-b', rcolB + 'px');
     set('--row-h', rowH + 'px'); set('--st-l', stL + 'px');
     set('--top-t', topT + 'px'); set('--top-side', side + 'px');
@@ -442,7 +446,7 @@ export class Controls {
     // same tap fell on the first row of the new panel (he ate a cake he only wanted to look at)
     const downs = new Map();
     addEventListener('pointerdown', (e) => { if (downs.size > 8) downs.delete(downs.keys().next().value); if (e.pointerType === 'touch') downs.set(e.pointerId, e.target); }, true);
-    addEventListener('click', (e) => { const f = downs.get(e.pointerId); downs.delete(e.pointerId); if (e.isTrusted && f && f.isConnected && !f.contains(e.target) && !e.target.contains(f)) { e.stopPropagation(); e.preventDefault(); } }, true);
+    addEventListener('click', (e) => { const f = downs.get(e.pointerId); downs.delete(e.pointerId); const one = f && f.closest && f.closest('[data-tap]'); if (e.isTrusted && f && f.isConnected && !f.contains(e.target) && !e.target.contains(f) && !(one && one.contains(e.target) && !e.target.closest('button') && !f.closest('button'))) { e.stopPropagation(); e.preventDefault(); } }, true);
     addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') drop(); });
   }
   stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
@@ -552,7 +556,9 @@ export class Controls {
     while (this.bubbles.children.length < bs.length) el('div', 'hc-bubble', this.bubbles);
     while (this.bubbles.children.length > bs.length) this.bubbles.lastChild.remove();
     // (a far one not in the top band: a witness's "Help! I saw it!" sat on the radar, and his subtitle says it too)
-    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) { e.textContent = b.text; e._w = 0; } if (p && !e._w) { e._w = e.offsetWidth; e._h = e.offsetHeight; } e._p = p; });
+    bs.forEach((b, i) => { const e = this.bubbles.children[i]; let p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); if (p && inTopBand(p.y) && b.a.pos(new THREE.Vector3()).distanceTo(this.h.state.pos) > 6) p = null; if (e.textContent !== b.text) { e.textContent = b.text; e._w = 0; } if (p && !e._w) { e.style.display = 'block'; e._w = e.offsetWidth; e._h = e.offsetHeight; } e._p = p; });
+    // (each whole on the screen, off the others, the arrow and the buttons: label_declutter.js)
+    if (bs.length || this.bubblesOn) { const E = [...this.bubbles.children]; placeBubbles(E.map((e) => e._p && { x: e._p.x, y: e._p.y, w: e._w / 2, h: e._h })).forEach((q, i) => { const e = E[i]; e.style.display = q ? 'block' : 'none'; if (q) { e.style.left = q.x.toFixed(1) + 'px'; e.style.top = q.y.toFixed(1) + 'px'; } }); this.bubblesOn = bs.length > 0; }
     if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
     // the rest ten times a second; at once when what he does has changed (a pot picked up: a tap on Drop just after it was
     // still Block when the labels had been renewed a moment before, and on a slow phone the next frame is far away; so

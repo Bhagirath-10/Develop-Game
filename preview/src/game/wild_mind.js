@@ -73,6 +73,9 @@ export const HERDS = {
     lead: 'goat', mix: [['goat', 1, 12]], n: [5, 9], space: 2, temper: 'tame', hours: 'domestic',
     notice: [6, 10, 16, 32], flee: [0, 1.8, 7, 16], noise: 40, safe: 30, town: 50, fire: 8, home: 1300, road: 9, high: 1500, where: { farmland: 3, forest: 0.8, grassland: 3, scrub: 5, battlefield: 0, other: 2 },
   },
+  // those of a town, in their pen or by a cart (land/town_life.js herd): they stay within `tie` metres of their place, by day and by night, and lift their heads where others flee
+  town_cattle: { lead: 'cow', mix: [['cow', 1, 9]], n: [1, 4], space: 1.9, temper: 'tame', hours: 'always', notice: [3, 5, 9, 16], flee: [0, 0, 0, 0], noise: 0, safe: 10, town: -1, fire: 0, high: 9999, where: { other: 0 } },
+  town_goats: { lead: 'goat', mix: [['goat', 1, 9]], n: [1, 4], space: 1.4, temper: 'tame', hours: 'always', notice: [3, 5, 9, 16], flee: [0, 0, 0, 0], noise: 0, safe: 10, town: -1, fire: 0, high: 9999, where: { other: 0 } },
   horses: {
     lead: 'horse', mix: [['horse', 1, 6]], n: [3, 5], space: 4, temper: 'shy', hours: 'domestic',
     notice: [10, 22, 34, 50], flee: [2, 6, 13, 24], noise: 50, safe: 70, town: 90, fire: 20, road: 15, high: 900, where: { farmland: 1, forest: 0.2, grassland: 2.5, scrub: 1, battlefield: 0, other: 0.6 },
@@ -270,7 +273,7 @@ export class Herd {
   // grazing: now and then the leader walks on and the others follow; jackals trot about and howl
   graze(dt, env, hero, near) {
     const K = this.K;
-    this.homeT -= dt;
+    this.homeT -= dt; if (this.tie) this.homeT = 9;
     if (this.homeT <= 0) {
       this.homeT = K.temper === 'skulk' ? 9 + this.r() * 12 : 35 + this.r() * 45;
       const back = Math.hypot(this.hx - this.sx, this.hz - this.sz) > 38;
@@ -298,7 +301,7 @@ export class Herd {
       if (m.move || far > K.space * 1.2 || this.r() < 0.45) {
         const a = this.r() * TAU, d = K.space * 0.45 * this.r(); let x = this.slotX(m) + Math.cos(a) * d, z = this.slotZ(m) + Math.sin(a) * d;
         for (let k = 0; k < 5 && !(env.free(x, z, m.S.r + 0.15) && env.fire(x, z) > K.fire && env.town(x, z) > K.town * 0.8); k++) { const b = this.r() * TAU, e = K.space * (0.6 + k * 0.5); x = this.slotX(m) + Math.cos(b) * e; z = this.slotZ(m) + Math.sin(b) * e; }
-        if (env.free(x, z, m.S.r + 0.1) && this.roomAt(m, x, z)) { m.go = true; m.tx = x; m.tz = z; m.late = 0; }
+        if ((!this.tie || Math.hypot(x - this.sx, z - this.sz) < this.tie) && env.free(x, z, m.S.r + 0.1) && this.roomAt(m, x, z)) { m.go = true; m.tx = x; m.tz = z; m.late = 0; }
         m.move = false; m.wait = 4 + this.r() * 6;
       } else { m.act = this.r() < 0.7 ? (K.temper === 'skulk' ? 'sniff' : 'graze') : 'idle'; m.wait = 7 + this.r() * 16; }
     }
@@ -310,6 +313,7 @@ export class Herd {
   // something frightens them at x, z: a rider, a cry, an arrow.  The nearest run first, the others a moment later
   scare(x, z, how = 1) {
     if (this.K.temper === 'danger') { this.anger(x, z); return; }
+    if (this.tie) { if (this.state === 'calm') { this.state = 'look'; this.t = 0; this.tx = x; this.tz = z; this.say('look'); } return; }
     const again = this.state === 'flee';
     this.tx = x; this.tz = z; this.fromHero = how === 0; this.state = 'flee'; this.t = 0; this.dirT = 0;
     if (again) return;

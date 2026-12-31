@@ -36,6 +36,7 @@ export function aimedAtFoe(g, dir) {
 // true: this hit on a person who is not a foe is an accident (and is noted); false: it counts.  dir: the shot's or the
 // swing's line (horizontal), when known
 export function accidental(g, id, foe = false, dir = null) {
+  if (g.sys && g.sys.karna && g.sys.karna.peace) return true;          // (at the sunken wheel no blow counts: karna_day.js)
   if (foe || !storyFightOn(g)) return false;
   const now = performance.now() / 1000; const A = (g._accidents ||= new Map());
   const rec = A.get(id) || { n: 0, free: -1e9 };

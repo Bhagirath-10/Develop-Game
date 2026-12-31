@@ -1,0 +1,55 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ta",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_a",
+    "THUMB_TO": "duhshasana"
+   }
+  },
+  {
+   "name": "ta2",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_a2",
+    "THUMB_TO": "best_hour"
+   }
+  },
+  {
+   "name": "ta3",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_a3",
+    "THUMB_TO": "drive_out"
+   }
+  },
+  {
+   "name": "ka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0:ch11.b_shouted=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "5",
+    "DRAWS": "1",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "ks",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch16_shalya_takes_the_reins,ch16_the_sunken_wheel"
+   }
+  }
+ ]
+}

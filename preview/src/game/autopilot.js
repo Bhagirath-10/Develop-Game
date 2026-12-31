@@ -41,6 +41,7 @@ export class Autopilot {
   campaignNext() {
     const g = this.g; const cam = g.campaign; if (!cam) { this.status = 'failed'; this.why = 'no campaign'; return false; }
     if (g.endingRunning) { this.status = 'ending'; this.renderLeft = 3; return false; }
+    if (g.acts && g.acts.busy()) return false;          // (the next act of a big mission begins by itself)
     if (g.passShown && !g.endingRunning) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; return false; }
     // a story mission already running when the campaign autopilot is switched on (New game starts the first): play it
     const run = g.runner.busy && g.runner.ctx ? g.runner.ctx.def : null;
@@ -138,7 +139,7 @@ export class Autopilot {
     if (sys.board) { this.playBoard(); }
     if (r.phase !== 'running') { this.why = 'stage actions running (' + r.phase + ')'; return; }
     const act = r.tracker.active.filter((o) => o.state === 'active');
-    const req = act.filter((o) => !o.def.optional);
+    const way = this.opts.way && act.filter((o) => o.def.params && o.def.params.way === this.opts.way), req = way && way.length ? way : act.filter((o) => !o.def.optional);          // (opts.way: the other one of two ways)
     // opts.optional: like a curious player he first fetches what is only offered (90 s at most each), so that it is seen to be possible
     const offered = this.opts.optional && act.find((x) => x.def.optional && x.def.type === 'collect' && (x.apTried = (x.apTried || 0) + dt) < 90);
     let o = offered || req[0] || null;
@@ -154,6 +155,8 @@ export class Autopilot {
       this.note('alt:' + o.def.id, `${o.def.id} waits for done_when (nothing the bot does sets it); went on with ${alt.def.id}`);
       o = alt;
     }
+    // (a man held in a choke: the player's own step counts it down, hero.move; the robot walks without it, so he held him for ever and could lift nobody after)
+    { const A = g.c.heroControls && g.c.heroControls.acts; if (A && A.busy && A.busy.kind === 'takedown') { g.state.speed = 0; A.hold(dt); this.why = `${o.def.id}: holds him till he sleeps`; return; } }
     // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
     if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
     const D = g.sys.dangers, late = this.opts.honest ? 0.7 : 0, side = this.opts.honest && D.dodge(g.heroF0(), late); if (side) { this.travel(side, SPEED.run, dt, 0.3, 'out of the red ring'); return; }
@@ -309,6 +312,9 @@ export class Autopilot {
       if (m > 0) { this.skippedKm += m / 1000; this.teleports++; this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)'); return false; }
     }
     if (!g.sys.vehicle) { const deep = 0.65 - g.state.pos.y; speed = deep > 1.15 ? Math.min(speed, SWIM) : deep > 0.45 ? speed * 0.6 : speed; }      // he swims, he wades (player/moves.js)
+    const under = g.sys.lac && g.sys.lac.way(p); if (under) {          // (in the miner's tunnel: straight on in the passage, house_of_lac.js)
+      to.copy(flat(under).sub(flat(hero))); const m = to.length(), s = Math.min(m, speed * dt); if (m > 1e-4) to.normalize(); g.state.pos.copy(g.sceneOf(g.onGround(hero.clone().addScaledVector(to, s)))); g.state.speed = speed; g.state.yaw = g.state.camYaw = Math.atan2(to.x, to.z); this.why = `${why} ${Math.round(len)} m to go (in the tunnel)`; return false;
+    }
     if (B.aboard) {          // (in a boat he rows: boat.js)
       to.normalize(); const step = Math.min(len - stop, speed * dt);
       // the bank lies before the bow: he rows along it, on the side he took first, until the straight way is water again
@@ -645,7 +651,8 @@ export class Autopilot {
     this.jump(list[0].pos); this.why = `${o.def.id}: picking up (${list.length} left)`;
   }
   do_hit_targets(o) {
-    const g = this.g; const a = g.arch;
+    const g = this.g; const a = g.arch, dig = g.sys.lac && g.sys.lac.robot(o);
+    if (dig) { this.why = `${o.def.id}: at the last earth`; if (flat(dig.to).distanceTo(flat(g.heroF0())) > 0.8) { this.travel(dig.to, SPEED.run, this.opts.step, 0.4, o.def.id); return; } g.state.speed = 0; g.state.yaw = g.state.camYaw = dig.yaw; if (dig.strike && this.ready('strike', 1)) { g.c.heroControls.melee.light(); g.sys.lac.hit(); } return; }          // (house_of_lac.js)
     if (!a) { this.why = `${o.def.id}: no archery round`; return; }
     if (a.left <= 0 || a.inFlight > 0) { this.why = `${o.def.id}: arrows in flight`; return; }
     const bird = /bird/.test(a.target || '') && g.arrowTargets().find((t) => t.kind === 'bird');          // (the one arrow at the wooden bird)
@@ -681,7 +688,7 @@ export class Autopilot {
     const c = o.post.counts && o.post.centre; this.why = `${d.id}: waiting${c ? `, ${flatM(o.ctx.playerPosition(), c).toFixed(1)} m from his post, ${Math.round(o.counted)} of ${o.durationS} s counted` : ''}`;
   }
   guard(o, dt) {
-    const d = o.def; const g = this.g;
+    const d = o.def; const g = this.g, hot = g.sys.kampilya && g.sys.kampilya.hot; if (hot && this.opts.carts !== false) { if (flat(hot).distanceTo(flat(g.heroF0())) < 2.6) g.state.speed = 0; else this.travel(hot, SPRINT, dt, 2.2, 'to the burning cart'); this.why = `${d.id}: at the burning cart`; return; }
     const foe = g.sys.foes().sort((a, b) => flat(a.pos).distanceTo(flat(g.heroF0())) - flat(b.pos).distanceTo(flat(g.heroF0())))[0];
     if (foe && flat(foe.pos).distanceTo(flat(g.heroF0())) < 25) { this.fight(foe); return; }
     const at = d.target && !d.target.startsWith('loc_') ? d.target : d.location;
@@ -702,10 +709,22 @@ export class Autopilot {
     if (this.ready('strike', 0.5)) g.sys.strike(foe, lethal);
     this.why = `fighting ${foe.npcId || foe.localId || foe.id} (hp ${Math.round(foe.hp ?? 100)})`;
   }
-  do_defeat(o) {
-    const g = this.g; const left = g.sys.defeatEntities(o.def).filter((x) => !x.down && !x.dead && !x.gone);
+  do_defeat(o, dt) {
+    const g = this.g; if (P(o.def, 'on_cart')) { const T = g.sys.cartThief, d = g.runner.tracker.active.find((x) => x.def.type === 'drive_chariot'), q = T && T.swing(g.heroF0()); if (q) this.travel(q, OX, dt, 1, `${o.def.id}: left and right`); else if (d) this.do_drive_chariot(d, dt); return; }
+    const left = g.sys.defeatEntities(o.def).filter((x) => !x.down && !x.dead && !x.gone);
     if (!left.length) { this.why = `${o.def.id}: no ${o.def.target} left standing to defeat`; return; }
+    if (P(o.def, 'quiet') === true && left.some((x) => x.unaware)) { this.quietly(left.find((x) => x.unaware), o.def); return; }
     this.fight(left[0]);
+  }
+  // guards who have not seen him: he sneaks up behind one and takes him down, with the button's own rule (player/acts.js)
+  quietly(x, d) {
+    const g = this.g, H = g.c.heroControls, A = H && H.acts, dt = this.opts.step, h = g.heroF0(); if (!A) { this.fight(x); return; } this.why = `${d.id}: behind ${x.localId || x.id}`; if (A.busy) { g.state.speed = 0; return; } H.moves.crouch = true;
+    // (he turns his head to both sides: behind him is where he never looks, not where his back is just now.  There he waits for the moment)
+    const y = x.scan ? x.scan.base : x.yaw, at = g.onGround(flat(x.pos).add(V(-Math.sin(y) * 0.95, 0, -Math.cos(y) * 0.95))), m = flat(at).distanceTo(flat(h));
+    if (m < 0.45) { this.face(x.pos); g.state.speed = 0; const t = A.takedownTarget(); if (t) A.startTakedown(t, false); return; }
+    const u = flat(h).sub(flat(x.pos)), l = u.length() || 1, front = (u.x * Math.sin(y) + u.z * Math.cos(y)) / l, side = u.x * Math.cos(y) - u.z * Math.sin(y) >= 0 ? 1 : -1;
+    const to = front > -0.6 && l > 1.6 ? g.onGround(flat(x.pos).add(V(-Math.sin(y) * 6 + Math.cos(y) * 3 * side, 0, -Math.cos(y) * 6 - Math.sin(y) * 3 * side))) : at;
+    this.travel(to, 1.7, dt, 0.3, this.why);
   }
   do_escort(o, dt) {
     const d = o.def; const g = this.g;
@@ -735,6 +754,7 @@ export class Autopilot {
     // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
     if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     const lane = g.sys.chase && g.sys.chase.n === tgt ? g.sys.chase : null; if (lane) { this.travel(lane.next(g.heroF0()), SPRINT * 0.85, dt, 0.3, d.id); this.why = `${d.id}: after ${d.target} through the lanes`; return; }
+    const ride = g.sys.pieces && g.sys.pieces.after(tgt); if (ride) { this.feet.hunt = true; this.travel(ride, 11, dt, 0.3, d.id); this.why = `${d.id}: riding after ${d.target}`; return; }          // (along his way, set_pieces.js)
     // (a player who hunts somebody by chariot lets the team gallop until he has him; at a canter, and a trot for the last 22 m, he
     // stayed 27 m behind for good: ch16_shalya_takes_the_reins, lost three times)
     this.feet.hunt = !!(catchM && this.feet.seat);
@@ -754,6 +774,7 @@ export class Autopilot {
   do_drive_chariot(o, dt) {
     if (!this.g.runner.ctx.playerVehicle) this.g.sys.mount(o.def);
     if (Number(P(o.def, 'seconds')) > 0) { this.weave(o, dt); return; }
+    const lane = this.opts.honest && this.g.sys.karna && this.g.sys.karna.way(o.def); if (lane) { this.feet.hunt = true; this.travel(lane, Math.min(8, this.speedFor(o)), dt, 0, `${o.def.id}: the free side of the lane`); return; }          // (through the crowd: karna_day.js)
     // (a player drives after the ones he is to catch, where the marker is; not to the place they are going to)
     const run = P(o.def, 'chase'), p = this.opts.honest && isChase(o.def) && typeof run === 'string' && this.posOf(run); if (p) { this.travel(p, this.speedFor(o), dt, 5, `${o.def.id}: after ${run}`); return; }
     this.do_go_to(o, dt);

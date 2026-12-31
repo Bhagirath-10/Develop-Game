@@ -11,13 +11,14 @@ const DRIVES = {
   'ch03_karnas_charge/the_streets': 'he hands Karna arrows from the car', 'ch03_karnas_charge/chase': 'he drives away from them',
   'ch11_karnas_conquest/the_ford': 'he drives Karna to the water; at the water the fight begins and he steps down',
   'ch11_the_cattle_expedition/battle': 'Karna shoots from the car', 'ch12_the_cattle_raid/the_slingers': 'he keeps moving with Karna behind him',
+  'ch16_shalya_takes_the_reins/best_hour': "Karna's son shoots from the car",
   'ch15_karna_takes_the_field/resupply': 'he drives arrows past the archers',
   'ch18_the_son_at_manipura/the_battle': 'the warrior shoots from the car', 'side_w_horse_trader/the_road': 'the wolves come on his way; he may step down (Get off)',
   'side_w_singing_suta/the_road': 'robbers on his way, a goal he may leave: he drives on or steps down', };
 let bad = 0, steps = 0; const used = new Set(), fail = (t) => { bad++; console.log('FAIL ' + t); };
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), S = new Map(m.stages.map((s) => [s.id, s])), car = new Map();
-  const foesOf = (s) => (s.on_enter || []).some((a) => a.task === 'fight_player') || s.objectives.some((o) => P(o).attackers || (o.type === 'defeat' && !o.optional));
+  const foesOf = (s) => (s.on_enter || []).some((a) => a.task === 'fight_player') || s.objectives.some((o) => P(o).attackers || (o.type === 'defeat' && !o.optional && !P(o).on_cart));          // (on_cart: he shakes them off with the reins, cart_thief.js)
   const walk = (id, on) => {          // (is he perhaps on the car when the stage begins)
     const s = S.get(id); if (!s || (car.has(id) && (car.get(id) || !on))) return; car.set(id, on);
     let up = on || s.objectives.some(WHEELS), down = false; const g = { c: { heroControls: { mount: { get driving() { return up; }, leaveChariot() { up = false; down = true; return true; } } } } };
