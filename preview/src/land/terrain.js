@@ -6,6 +6,7 @@
 // The meshes are made in the land worker (src/workers/land.worker.js) a few at a time; the walking height comes from
 // the same numbers (heightAt), so the hero's feet are on the ground he sees.
 import { housesOn, yardsGone } from './open_ground.js';
+import { farShapes } from './far_shapes.js';
 import * as THREE from 'three';
 import WORKER_SRC from '../workers/land.worker.gen.txt';
 import { DOMAIN, WATER_Y } from './spec.js';
@@ -55,6 +56,7 @@ export class LandWorker {
     if (m.type === 'trees') out = { trees: buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) };
     else if (m.type === 'chunk') out = { chunk: buildChunk(this.fn, m.x0, m.y0, m.size, m.segs, m.skirt, m.seam), trees: m.trees ? buildTrees(this.fn, m.x0, m.y0, m.trees.cell, m.trees.max) : null };
     else if (m.type === 'houses') { const { gone, plans } = housesOn(m.part, m.circles); out = { gone, yards: yardsGone(plans, m.yards) }; }
+    else if (m.type === 'far') out = { far: farShapes(this.fn, m).far };
     else if (m.type === 'paint') out = { px: paintLand(this.fn, m.box, m.w, m.h) };
     span('land_main', performance.now() - t0);
     return out;

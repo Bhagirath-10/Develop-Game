@@ -274,8 +274,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.sons",
-            "en": "Walk past the tents of the five sons of Draupadi.",
-            "hi": "द्रौपदी के पाँचों पुत्रों के तंबुओं के पास से गुज़रो।"
+            "en": "Walk past the tents of Draupadi's sons.",
+            "hi": "द्रौपदी के पुत्रों के तंबुओं के पास से निकलो।"
           },
           "location": "loc_draupadeya_tents",
           "radius_m": 15
@@ -285,8 +285,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.horses",
-            "en": "Check the horse lines. The grooms sleep on their feet.",
-            "hi": "अश्व-पंक्तियाँ जाँचो। साईस खड़े-खड़े सो रहे हैं।"
+            "en": "Go and check the horses.",
+            "hi": "जाकर घोड़ों को देखो।"
           },
           "location": "loc_pandava_horse_lines",
           "radius_m": 20,
@@ -313,8 +313,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.drain",
-            "en": "Find the old drain under the ditch you dug in the spring.",
-            "hi": "वसंत में खोदी खाई के नीचे की पुरानी नाली खोजो।"
+            "en": "Find the old drain under the ditch.",
+            "hi": "खाई के नीचे पुराना नाला ढूँढो।"
           },
           "target": "obj_ditch_drain",
           "count": 1,
@@ -396,8 +396,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.hide",
-            "en": "Hide in the scrub with the last stragglers of the beaten army.",
-            "hi": "हारी सेना के अंतिम भटके सैनिकों के साथ झाड़ियों में छिपो।"
+            "en": "Hide in the bushes with the last soldiers.",
+            "hi": "आख़िरी सैनिकों के साथ झाड़ियों में छिपो।"
           },
           "location": "loc_raiders_banyan",
           "radius_m": 120,
@@ -505,8 +505,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch17_deed_night_raid_scout.o.to_ditch",
-            "en": "Creep across the field of the dead to the Pandava ditch.",
-            "hi": "मृतकों के मैदान से रेंगते हुए पांडव खाई तक जाओ।"
+            "en": "Creep across the field to the camp ditch.",
+            "hi": "मैदान पार शिविर की खाई तक छिपकर जाओ।"
           },
           "location": "loc_pandava_camp_ditch",
           "radius_m": 30,

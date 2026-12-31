@@ -1,0 +1,15 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cost_a",
+   "file": "test_radar_cost.mjs",
+   "env": {}
+  },
+  {
+   "name": "cost_b",
+   "file": "test_radar_cost.mjs",
+   "env": {}
+  }
+ ]
+}

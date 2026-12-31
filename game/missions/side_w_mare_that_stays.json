@@ -233,8 +233,8 @@
           "type": "collect",
           "hud": {
             "key": "m.side_w_mare_that_stays.o.grass",
-            "en": "Fetch green fodder from the fire.",
-            "hi": "आग के पास से हरा चारा लाओ।"
+            "en": "Fetch green grass by the fire.",
+            "hi": "आग के पास से हरी घास लाओ।"
           },
           "target": "item_fodder_green",
           "location": "loc_grooms_fire",
