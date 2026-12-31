@@ -1,0 +1,49 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "menus",
+   "file": "test_menus.mjs",
+   "env": {}
+  },
+  {
+   "name": "screens",
+   "file": "test_screens.mjs",
+   "env": {}
+  },
+  {
+   "name": "padpatra",
+   "file": "test_padpatra.mjs",
+   "env": {}
+  },
+  {
+   "name": "realplay",
+   "file": "test_realplay.mjs",
+   "env": {}
+  },
+  {
+   "name": "endings",
+   "file": "test_endings.mjs",
+   "env": {
+    "ENDINGS": "soldier"
+   }
+  },
+  {
+   "name": "controls",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "desktop"
+   }
+  },
+  {
+   "name": "roundmap",
+   "file": "test_round_map.mjs",
+   "env": {}
+  },
+  {
+   "name": "curio",
+   "file": "test_curio.mjs",
+   "env": {}
+  }
+ ]
+}

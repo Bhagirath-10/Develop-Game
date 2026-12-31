@@ -221,9 +221,14 @@ async function run(name, opts) {
   // heavy: hold.  (On a slow page the held button gives two, the second on his open guard: 20 + 34 + 44 of his 90, and nobody was
   // left to strike at the guard below; he has his health back first)
   await E(() => { for (const n of window.__preview.hero._h.game.npcs.values()) if (n.localId === 'test_bandit' && !n.down) n.hp = n.maxHp || 90; });
-  if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
-  s = await until('heavy strike', (x) => x.attack === 'chop' || x.melee.filter((m) => m.startsWith('hit ')).length >= 2, 30000);
-  check('heavy strike (hold)', s.attack === 'chop' || s.melee.filter((m) => m.startsWith('hit ')).length >= 2, s.melee);
+  // (he may step back out of the blow: three tries, as with the light one; what counts is a blow of the heavy strike that lands)
+  const heavyLands = async () => (await S()).melee.some((m) => /^hit \S+ (3[0-9]|4[0-9])\b/.test(m));
+  for (let k = 0; k < 3; k++) {
+    if (touch) await tapBtn('attack', 6); else { await page.mouse.down(); await frames(4); await sleep(700); await frames(1); await page.mouse.up(); }
+    const endK = Date.now() + 15000; let ok = false; while (Date.now() < endK && !(ok = await heavyLands())) await frames(1); if (ok) break;
+  }
+  s = await S();
+  check('heavy strike (hold)', await heavyLands(), s.melee);
   // block: held while the foe strikes.  (Blows are stronger since the fights of tactics.js: by now the foe may be badly
   // hurt and falling back ("Fall back!"), and the hero low; both get their health back, so the foe comes on again)
   // (a heavy blow still held back by a slow runner lands first: wait for it, then start the clean log)
@@ -494,7 +499,7 @@ async function run(name, opts) {
   await shot('controls', 'the Controls page (pause menu)', 7);
   await E(() => window.__preview.game.lang('hi')); await E(() => { const u = window.__preview.ui; }); await sleep(300);
   await page.click('[data-ui="tab_map"]').catch(() => {}); await sleep(200);
-  await page.click('[data-ui="tab_controls"]').catch(() => {}); await sleep(400);
+  await page.click('[data-ui="map_more"]').catch(() => {}); await sleep(200); await page.click('[data-ui="tab_controls"]').catch(() => {}); await sleep(400);
   const hi = await E(() => document.querySelector('.cp h4')?.textContent);
   check('the Controls page in Hindi', /[ऀ-ॿ]/.test(hi || ''), hi);
   if (!touch) await shot('controls_hi', 'the Controls page in Hindi');
