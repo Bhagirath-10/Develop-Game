@@ -6,7 +6,7 @@
 //  1. HUD: the Dharma wheel (and its feed, the timers) sat on top of the hero's bars under the map (both at 196 px);
 //     (the wheel is in the status at the top left now: test_hud.mjs checks every HUD box for overlaps)
 //     at another HUD scale it was further off (its own zoom scaled its top a second time).
-//  2. Walk and talk (ch01 "Take the bows to the range"): the armoury master followed on the player's track, right
+//  2. Walk and talk (ch01 "Carry the bows to the practice field"): the armoury master followed on the player's track, right
 //     between the camera and the hero, his head and spear filling the middle of the screen the whole walk.
 //  3. Name tags floated far over the armoury master: his height was taken from his bounding box, spear included (2.54 m).
 import fs from 'node:fs';
@@ -54,13 +54,13 @@ async function run(name, opts, query) {
   // New game starts ch01 at the armoury master (ui/session.js startMission); a test driver comes straight into free roam
   await E(() => { const P = window.__preview, g = P.game._game; if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); P.game.face(g.def.giver.npc); g.triggers.accept(g.def.id); });
   await frames(4);
-  // past the armoury master's first lines (Enter, as a player does) into "Take the bows to the range"
+  // past the armoury master's first lines (Enter, as a player does) into "Carry the bows to the practice field"
   for (let i = 0; i < 20; i++) {
     const s = await G();
     if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break;
     await page.keyboard.press('Enter'); await frames(3);
   }
-  check('ch01 reached "Take the bows to the range" with Enter through the lines', (await G()).stage === 'carry_bows', (await G()).stage);
+  check('ch01 reached "Carry the bows to the practice field" with Enter through the lines', (await G()).stage === 'carry_bows', (await G()).stage);
 
   // ------------------------------------------------------------ 1. the Dharma wheel under the bars, at 100 % and 150 %
   for (const hud of [1, 1.5]) {

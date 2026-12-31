@@ -301,8 +301,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.parade",
-            "en": "The conch has sounded. Go to the parade ground where the king is arming.",
-            "hi": "शंख बज चुका है। परेड-मैदान जाओ जहाँ राजा कवच पहन रहे हैं।"
+            "en": "Go to the parade ground. The king is waiting.",
+            "hi": "परेड के मैदान जाओ। राजा प्रतीक्षा में हैं।"
           },
           "location": "loc_virata_palace",
           "radius_m": 40
@@ -426,8 +426,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.drive_south",
-            "en": "Keep your place in the line. Drive south with the king's column to the south herd station.",
-            "hi": "पंक्ति में अपनी जगह रखो। राजा की टुकड़ी के साथ दक्षिणी गोशाला तक रथ चलाओ।"
+            "en": "Drive with the king's chariots to the herd station.",
+            "hi": "राजा के रथों के साथ गोशाला तक हाँको।"
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 30,
@@ -484,8 +484,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.riders",
-            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (8).",
-            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (8)।"
+            "en": "Beat the riders who steal the cows (8).",
+            "hi": "गायें चुराने वाले सवारों को हराओ (8)।"
           },
           "target": "npc_s_samshaptaka",
           "count": 8,
@@ -559,8 +559,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.bends",
-            "en": "The cowherds are waiting with the drums. Ride ahead with Nila to the bends below the pass.",
-            "hi": "ग्वाले ढोल लिए प्रतीक्षा कर रहे हैं। नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ।"
+            "en": "Ride with Nila to the narrow road.",
+            "hi": "नील के साथ सँकरे रास्ते तक जाओ।"
           },
           "params": { "cut_to_m": 150 },
           "location": "loc_raiders_pass",
@@ -571,8 +571,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.signal_still",
-            "en": "One long note: everyone still. Wait for the herd to come down.",
-            "hi": "एक लंबा स्वर: सब शांत। झुंड के नीचे आने की प्रतीक्षा करो।"
+            "en": "Wait here. The cows are coming down.",
+            "hi": "यहीं रुको। गायें नीचे आ रही हैं।"
           },
           "params": {
             "after": "bends",
@@ -654,8 +654,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.torches_up",
-            "en": "Two short notes: torches. Light the three beacons on the rocks (3).",
-            "hi": "दो छोटे स्वर: मशालें। चट्टानों पर तीन मशाल-ढेर जलाओ (3)।"
+            "en": "Light the three fires with fire arrows (3).",
+            "hi": "जलते बाणों से तीनों आग जलाओ (3)।"
           },
           "target": "obj_beacon",
           "count": 3,
@@ -668,8 +668,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.stragglers",
-            "en": "Three short notes: drums! Unhorse the riders who come up the rocks (6).",
-            "hi": "तीन छोटे स्वर: ढोल! चट्टानों पर चढ़ते सवारों को घोड़ों से गिराओ (6)।"
+            "en": "Knock the riders off their horses (6).",
+            "hi": "सवारों को घोड़ों से गिराओ (6)।"
           },
           "target": "npc_s_samshaptaka",
           "count": 6,
@@ -684,8 +684,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.drums_now",
-            "en": "Stay up on the rocks until the last of these riders is down.",
-            "hi": "जब तक इनमें से आख़िरी सवार न गिरे, चट्टानों पर टिके रहो।"
+            "en": "Stay on the rocks till the riders are beaten.",
+            "hi": "सवार हारें, तब तक चट्टानों पर रहो।"
           },
           "location": "loc_raiders_pass",
           "radius_m": 60,
@@ -751,8 +751,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.flank",
-            "en": "They were warned and came round the side. Fight off the flanking riders (6).",
-            "hi": "उन्हें चेतावनी मिल चुकी थी और वे बगल से आए। बगल से आते सवारों को खदेड़ो (6)।"
+            "en": "Fight the riders who come from the side (6).",
+            "hi": "बग़ल से आए सवारों से लड़ो (6)।"
           },
           "target": "npc_s_samshaptaka",
           "count": 6,
@@ -828,8 +828,8 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.captured",
-            "en": "At dusk, Susharma's own chariot breaks through to the king.",
-            "hi": "संध्या को, सुशर्मा का अपना रथ राजा तक टूट पड़ता है।"
+            "en": "Watch: Susharma's chariot reaches the king.",
+            "hi": "देखो: सुशर्मा का रथ राजा तक पहुँचता है।"
           },
           "show_blip": false,
           "params": {
@@ -885,8 +885,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.ford",
-            "en": "The Matsya line is breaking. Get the herd to the Banganga ford before the riders cut it off.",
-            "hi": "मत्स्य की पंक्ति टूट रही है। सवारों के रास्ता काटने से पहले झुंड को बाणगंगा घाट तक ले चलो।"
+            "en": "Bring the cows to the river first!",
+            "hi": "गायों को पहले नदी तक पहुँचाओ!"
           },
           "location": "loc_banganga_ford",
           "radius_m": 30,
@@ -897,8 +897,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.riders_at_ford",
-            "en": "Hold the ford! Turn back the riders who come for the herd (6).",
-            "hi": "घाट थामे रखो! झुंड के लिए आते सवारों को लौटाओ (6)।"
+            "en": "Stop the riders at the river (6).",
+            "hi": "नदी पर सवारों को रोको (6)।"
           },
           "target": "raiders_ford",
           "count": 6,
@@ -911,8 +911,8 @@
           "type": "defend",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.hold",
-            "en": "Stay with the herd at the ford until the riders are beaten.",
-            "hi": "सवारों के हारने तक घाट पर झुंड के साथ रहो।"
+            "en": "Stay with the cows until the riders are beaten.",
+            "hi": "सवार हारें, तब तक गायों के पास रहो।"
           },
           "target": "npc_cow",
           "location": "loc_banganga_ford",
@@ -992,8 +992,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch12_deed_herds_of_matsya.o.home",
-            "en": "Drive the herd home to the south herd station in the moonlight.",
-            "hi": "चाँदनी में झुंड को दक्षिणी गोशाला तक घर ले चलो।"
+            "en": "Drive the cows home to the herd station.",
+            "hi": "गायों को वापस गोशाला ले जाओ।"
           },
           "target": "npc_cow",
           "location": "loc_matsya_ghosha_1",

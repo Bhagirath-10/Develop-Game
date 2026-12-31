@@ -77,8 +77,8 @@
           "id": "drive_karna", "type": "drive_chariot",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.drive_karna",
-            "en": "Drive Karna's chariot down into the north pastures with the Kuru line.",
-            "hi": "कुरु पंक्ति के साथ कर्ण का रथ उत्तरी चरागाहों में उतारो।"
+            "en": "Drive Karna's chariot to the north fields.",
+            "hi": "कर्ण का रथ उत्तर के मैदान तक हाँको।"
           },
           "location": "loc_matsya_north_pastures", "radius_m": 60,
           "params": { "passenger": "karna", "formation": "line", "keep_within_m": 50, "cut_to_m": 300 }
@@ -187,8 +187,8 @@
           "id": "hide", "type": "reach_unseen",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.hide",
-            "en": "Get into the long grass where you can see the shami tree.",
-            "hi": "लंबी घास में वहाँ पहुँचो जहाँ से शमी वृक्ष दिखे।"
+            "en": "Hide in the long grass near the tree.",
+            "hi": "पेड़ के पास लंबी घास में छिपो।"
           },
           "location": "loc_shami_tree", "radius_m": 40,
           "params": { "watchers": ["brihannala"], "detect_meter_s": 2, "seen_flag": "ch12.bhanu_seen" }
@@ -197,8 +197,8 @@
           "id": "bundle", "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.bundle",
-            "en": "The prince is climbing the tree by the cremation ground.",
-            "hi": "राजकुमार श्मशान के पास के पेड़ पर चढ़ रहा है।"
+            "en": "Watch the prince climb the tree.",
+            "hi": "राजकुमार को पेड़ पर चढ़ते देखो।"
           },
           "show_blip": false,
           "params": { "conversation": "c_shami" }
@@ -240,8 +240,8 @@
           "id": "elders", "type": "watch_cutscene",
           "hud": {
             "key": "m.ch12_the_northern_raid.o.elders",
-            "en": "The elders of the Kurus are arguing in front of the line.",
-            "hi": "कुरुओं के बड़े पंक्ति के सामने बहस कर रहे हैं।"
+            "en": "Hear the Kuru elders argue.",
+            "hi": "कुरु बड़ों की बहस सुनो।"
           },
           "show_blip": false,
           "params": { "conversation": "c_elders" }

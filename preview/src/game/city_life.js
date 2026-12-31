@@ -57,6 +57,7 @@ export class CityLife extends TownLife {
     this.slots = []; this.live = []; this.sub = null; this.one = [null]; this.loading = null; this.failed = new Set();
     this.tiles = new Map(); this.posts = []; this.postsT = -99; this.fillUntil = -1; this.filling = false; this.lastPos = null; this.offT = 0; this.placeT = 0; this.look1 = 0;
 this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; this.strip = null; this.sort = 'town';
+    if (o.world && o.world.leaving) o.world.leaving.push((e) => { if (o.world.tiles.get(e.tile.id) !== e) this.tiles.delete(e.tile.x * 10007 + e.tile.y); });          // (set far away in the dark, a town was remembered for good)
     this.net = new R.StreetNet((x, y) => {
       const t = this.tiles.get(Math.floor(x / 1000) * 10007 + Math.floor(y / 1000)); if (t) return t.done ? t.S : t.was;          // (a town made again, because a scene's things were put into it: the walls of before hold until the new ones are in; without them all stood in the wall for some pictures)
       for (let i = 0; i < this.lands.length; i++) { const L = this.lands[i]; if (Math.abs(x - L.x0) < L.R && Math.abs(y - L.y0) < L.R) return L.done ? L.S : null; }
@@ -111,7 +112,9 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
       // (new, or its placements were changed: a dressed place put in later)
       // (who sits on a cot that has gone with its house gets up: land/open_ground.js)
       if (t && t.posts) for (const n of this.live) { const p = n.tl.post; if (p && p.seat && t.posts.includes(p) && !(pl.life || []).some((l) => l.id === p.id && R.hyp(l.pos[0] + x0 - p.ex, l.pos[1] + y0 - p.ey) < 0.1)) this.resume(n); }
-      t = { e, sum, done: false, S: new R.Solids(), was: t && t.e === e ? t.done ? t.S : t.was : null, x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
+      // (only what stands there, not the tile with its walls: a market's stalls keep t when the town has long been let go)
+      const own = e.cityOwn || (e.cityOwn = { tile: e.tile, place: e.place });
+      t = { e: own, sum, done: false, S: new R.Solids(), was: t && t.e === own ? t.done ? t.S : t.was : null, x0, y0, posts: null }; t.gen = R.fillSolids(t.S, pl, x0, y0); this.tiles.set(k, t);
       this.net.cells.clear(); if (!work) work = t;
     }
     if (this.world.land) work = this.landPlaces(hx, hy) || work;
@@ -389,7 +392,7 @@ this.draw = new CityDraw(this); this.folk = new Market(this); this.lands = []; t
   behind(x, y, z) {
     for (let i = 0; i < this.lands.length; i++) { const B = this.lands[i].B; if (B && B.hide(this.wx(_w), this.wy(_w), _w.y, x + this.ox, this.oy - z, y)) return true; }
     _d.set(x - _w.x, y - _w.y, z - _w.z); const d = _d.length(); _d.divideScalar(d); this.ray.set(_w, _d); this.ray.far = d - 0.4;
-    for (const t of this.tiles.values()) if (t.e.collider && this.ray.intersectObject(t.e.collider, false).length) return true;
+    for (const t of this.tiles.values()) { const e = t.e.tile && this.world.tiles.get(t.e.tile.id); if (e && e.collider && this.ray.intersectObject(e.collider, false).length) return true; }
     return false;
   }
 

@@ -86,8 +86,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch09_the_crystal_floor.o.what_now",
-            "en": "The prince is in the water and the hall is laughing.",
-            "hi": "राजकुमार पानी में है और सभा हँस रही है।"
+            "en": "The prince fell in the water. Choose what to do.",
+            "hi": "राजकुमार पानी में गिरा। क्या करना है, चुनो।"
           },
           "target": "npc_duryodhana",
           "params": {"conversation": "c_choice"}
@@ -220,7 +220,7 @@
         {
           "id": "fix_yoke",
           "type": "minigame",
-          "hud": { "key": "m.ch09_the_crystal_floor.o.fix_yoke", "en": "The yoke pin snapped. Fit a new one.", "hi": "जुए की कील टूटी। नई लगाओ।" },
+          "hud": { "key": "m.ch09_the_crystal_floor.o.fix_yoke", "en": "Fit a new pin to the cart.", "hi": "गाड़ी में नई कील लगाओ।" },
           "target": "obj_kuru_chariot",
           "minigame": "wheel_fitting",
           "params": { "difficulty": 3, "variant": "yoke_pin", "lost_flag": "ch09.the_crystal_floor_fix_yoke_lost" }
@@ -259,8 +259,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.ch09_the_crystal_floor.o.to_krita",
-            "en": "Shakuni has one more errand: go to the dice hall.",
-            "hi": "शकुनि का एक और काम है: पासों के घर जाओ।"
+            "en": "Go to the dice hall for Shakuni.",
+            "hi": "शकुनि के काम से जुआघर जाओ।"
           },
           "location": "loc_dice_hall",
           "radius_m": 8
