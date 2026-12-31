@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-31T04:00:16.991Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch01_iron_for_the_smith/ambush, normal: 4 of 4 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch01_iron_for_the_smith",
+      "stage": "ambush",
+      "diff": "normal",
+      "wins": 4,
+      "tries": 4,
+      "lows": [
+       86,
+       88,
+       94,
+       100
+      ],
+      "median": 91
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch01_iron_for_the_smith/ambush": {
+     "mission": "ch01_iron_for_the_smith",
+     "stage": "ambush",
+     "diff": "normal",
+     "wins": 4,
+     "tries": 4,
+     "lows": [
+      86,
+      88,
+      94,
+      100
+     ],
+     "median": 91
+    }
+   }
+  }
+ },
+ "passed": true
+}

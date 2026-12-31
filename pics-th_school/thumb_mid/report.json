@@ -1,0 +1,1021 @@
+{
+  "started": "2026-12-31T03:59:47.163Z",
+  "checks": [
+    {
+      "name": "any: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 438,
+        "lost": 0
+      }
+    },
+    {
+      "name": "any: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/any_01_any_watch_intro_0.png",
+      "note": "They have your bundle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_02_any_beat_bullies_0.png",
+      "note": "Knock both bullies down (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_03_any_beat_bullies_4s.png",
+      "note": "Knock both bullies down (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_04_fight_beat_bullies.png",
+      "note": "2 foes, the nearest 2.3 m, hp 91",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_05_any_deliver_bows_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_06_any_deliver_bows_4s.png",
+      "note": "Carry the bows to the practice field · 125 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_07_any_shoot_straw_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_08_any_shoot_straw_4s.png",
+      "note": "Shoot the straw targets (3 of 5)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_09_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":0.1692,\"pitch\":0.0441,\"d\":19,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":118.38229986537806}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_10_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":123.98229986537814}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_11_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_12_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_13_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":129.18229986537813}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_14_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":131.31563319871134}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_15_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_16_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_17_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":135.04896653204446}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_18_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":137.18229986537767}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_19_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_20_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_21_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":140.98229986537746}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_22_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":143.048966532044}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_23_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_24_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_25_bow_sees.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":146.8489665320438}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_26_bow_drawn.png",
+      "note": "{\"id\":\"straw_1\",\"yaw\":-0.0111,\"pitch\":0,\"d\":16.7,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":148.982299865377}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_27_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_28_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_29_any_place_bird_0.png",
+      "note": "Hang the bird on the tree, unseen · 80 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 26
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_30_any_place_bird_4s.png",
+      "note": "Hang the bird on the tree, unseen · 80 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_31_any_stand_by_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Aim at the bird. Wait for my word. Yudhishthira, what do you see?"
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_32_any_stand_by_4s.png",
+      "note": "Run back and stand behind the princes · 78 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_33_any_answer_retainer_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_34_any_answer_retainer_4s.png",
+      "note": "Answer the servant · 60 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_35_any_choice.png",
+      "note": "I carry bows, not words. | Show me the gold first.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/any_36_any_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "any_01_any_watch_intro_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "any_02_any_beat_bullies_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_03_any_beat_bullies_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "any_04_fight_beat_bullies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "any_05_any_deliver_bows_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_06_any_deliver_bows_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "any_07_any_shoot_straw_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "any_08_any_shoot_straw_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_09_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_10_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_11_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_12_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_13_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_14_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_15_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_16_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_17_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_18_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_19_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_20_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_21_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_22_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_23_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "any_24_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_25_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_26_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "any_27_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "any_28_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "any_29_any_place_bird_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 26
+    },
+    {
+      "file": "any_30_any_place_bird_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "any_31_any_stand_by_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Aim at the bird. Wait for my word. Yudhishthira, what do you see?"
+      ],
+      "n": 18
+    },
+    {
+      "file": "any_32_any_stand_by_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "any_33_any_answer_retainer_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "any_34_any_answer_retainer_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "any_35_any_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "any_36_any_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    }
+  ],
+  "plays": {
+    "any": {
+      "goals": [
+        {
+          "id": "watch_intro",
+          "stage": "intro",
+          "first": {
+            "says": "They have your bundle",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "beat_bullies",
+          "stage": "the_shove",
+          "first": {
+            "says": "Knock both bullies down (2)",
+            "hint": "Fists only. Block, then strike.",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Knock both bullies down (2)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "shove_fast": 0
+          },
+          "hp": 1,
+          "fight": {
+            "taps": 63,
+            "blocks": 0,
+            "foes": 2
+          },
+          "did": "strike",
+          "said": [
+            "Smooth play is on. You can change it in Settings.",
+            "Out of breath",
+            "You are down. Get up.",
+            "Block first, then strike"
+          ],
+          "s": 53
+        },
+        {
+          "id": "deliver_bows",
+          "stage": "carry_bows",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Carry the bows to the practice field · 125 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 12.062439962009222,
+          "s": 36
+        },
+        {
+          "id": "shoot_straw",
+          "stage": "practice",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Shoot the straw targets (3 of 5)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 37
+        },
+        {
+          "id": "place_bird",
+          "stage": "set_target",
+          "first": {
+            "says": "Hang the bird on the tree, unseen · 80 m",
+            "hint": "A prince turns round? Crouch and stand still.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hang the bird on the tree, unseen · 80 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "bent": true,
+          "sneak": "Sneak",
+          "meter": 0,
+          "wall": 0,
+          "lastD": 2.1860617387490024,
+          "s": 193
+        },
+        {
+          "id": "stand_by",
+          "stage": "the_test",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "✓",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Run back and stand behind the princes · 78 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 15.26185549102217,
+          "s": 22
+        },
+        {
+          "id": "answer_retainer",
+          "stage": "report",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Answer the servant · 60 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 28.335456044755855,
+          "s": 24
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "I carry bows, not words."
+      ],
+      "games": [],
+      "seen": {
+        "intro/watch_intro": {
+          "shown": 0
+        },
+        "the_shove/beat_bullies": {
+          "shown": 56.1
+        },
+        "carry_bows/deliver_bows": {
+          "shown": 36.1
+        },
+        "practice/shoot_straw": {
+          "shown": 37.1
+        },
+        "set_target/place_bird": {
+          "shown": 199.1
+        },
+        "set_target/leave_bird": {
+          "shown": 0
+        },
+        "the_test/stand_by": {
+          "shown": 22.1,
+          "done": 369
+        },
+        "the_test/watch_test": {
+          "shown": 0
+        },
+        "report/answer_retainer": {
+          "shown": 26.8
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe School of ArmsSilverHit with all five arrowsNewPlace the bird unseenNewWin the fist fight in 40 seconds+1 Nishka+5 Dharma+120 XPNew on your mapArchery Contest at the School RangePalagala: The Palace's WordThe Snake in the Pyre WoodChapter 10 / 4Story 0%ReplayContinue",
+      "s": 438
+    }
+  },
+  "passed": true,
+  "seconds": 4217
+}
