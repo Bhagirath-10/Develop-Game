@@ -1,0 +1,58 @@
+[
+ {
+  "name": "ch02_the_dice_hall (the game lost): passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall (the game lost): reaches its new stages the_fist, high_table, the_dark, cheat_runs, second_runner, tall_man, the_carts",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: the chase through the lanes is a real one (22 s)",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall (the game won): passes (autopilot, desktop)",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall (the game won): reaches its new stages play, won_fair, high_table, the_dark, return_spear",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: no page error",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: ch02_dice.cheat_ran set when cheat_runs starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: with ch02_dice.cheat_ran the mission goes to the_lane",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: passes after the_lane",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: ch02_dice.watch_saw set when return_spear starts",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: with ch02_dice.watch_saw the mission goes to the_watchman",
+  "ok": true
+ },
+ {
+  "name": "ch02_the_dice_hall: passes after the_watchman",
+  "ok": true
+ },
+ {
+  "name": "no page errors",
+  "ok": true
+ }
+]
