@@ -237,6 +237,7 @@ export class Look {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+    this.watchView();
     this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
     this.sky.name = 'sky';
     scene.onBeforeRender = (r, s, cam) => { drawFeet(s); drawShade(s, cam); drawHeld(s); stepInView(cam); };          // (only what this camera looks at)
@@ -295,7 +296,7 @@ export class Look {
     this.T = T; this.tier = T.name; this.shadowCleared = false;
     setGroundTier(T.name, T.groundDetail === 'min');
     const r = this.renderer;
-    this.applyPixelRatio();
+    r.setPixelRatio(this.ratio());
     // cascaded sun shadows (not on the phone: there the plain sun light has one small map round the hero)
     if (this.csm) { this.unsetupAll(); this.csm.remove(); this.csm.lights.forEach((l) => l.dispose()); this.csm = null; }
     this.shadowsOn = (T.phone ? !!T.sunShadow : T.cascades > 0) && !this.noShadows;
@@ -411,23 +412,33 @@ export class Look {
 
   // The drawing size: the tier's pixel ratio (never above the screen's); on the phone so many pixels across as quality.js WIDTHS says
   // (main.js fitWidth), times the dynamic scale (main.js lowers it while frames are slow).  ?pr=0.5 caps it.
-  size() { return drawSize(this.widths || WIDTHS.auto[0], Math.max(320, innerWidth, innerHeight), window.devicePixelRatio || 1); }
-  applyPixelRatio() {
+  // own: the points of the screen the canvas really covers.  innerWidth is a whole number and the screen's width in CSS pixels often is not (2400 / 2.625 = 914.29): a picture of 2399
+  // points was stretched over 2400, and soft wherever it fell between two.  The browser says the true number (watchView).
+  own() {
+    const dpr = window.devicePixelRatio || 1, w = innerWidth * dpr, h = innerHeight * dpr, v = this.view;
+    return v && Math.abs(v[0] - w) < 2 * dpr && Math.abs(v[1] - h) < 2 * dpr ? v : [Math.round(w - 0.01), Math.round(h - 0.01)];
+  }
+  // (a new number empties the canvas: main.js takes it at the start of the next picture)
+  watchView() {
+    if (typeof ResizeObserver === 'undefined') return;
+    try { new ResizeObserver((l) => { const b = l[l.length - 1].devicePixelContentBoxSize; if (!b || !b[0] || !b[0].inlineSize) return; this.view = [b[0].inlineSize, b[0].blockSize]; this.viewNew = true; }).observe(this.renderer.domElement, { box: 'device-pixel-content-box' }); } catch { /* (an old browser: innerWidth has to do) */ }
+  }
+  size() { return drawSize(this.widths || WIDTHS.auto[0], Math.max(320, ...this.own()) / (window.devicePixelRatio || 1), window.devicePixelRatio || 1); }
+  ratio() {
     const T = this.T, dpr = window.devicePixelRatio || 1;
     const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
     let pr = Math.min(dpr, T.pixelRatio, prCap);
     if (T.phone) pr = Math.min(pr, this.size().ratio * (this.dynScale || 1));
-    pr = Math.round(pr * 1e4) / 1e4;
-    if (Math.abs(this.renderer.getPixelRatio() - pr) > 1e-3) this.renderer.setPixelRatio(pr);
-    return pr;
+    return Math.round(pr * 1e5) / 1e5;
   }
-  setDynamicScale(s) { this.dynScale = s; this.applyPixelRatio(); this.resize(); }
+  setDynamicScale(s) { this.dynScale = s; this.resize(); }
 
   resize() {
     const r = this.renderer;
-    if (this.composer) this.composer.setSize(innerWidth, innerHeight, false);
-    else {          // (the same size once more would only empty the canvas)
-      const pr = this.applyPixelRatio(), v = r.getSize(_v2); if (v.x !== innerWidth || v.y !== innerHeight || r.domElement.width !== Math.floor(innerWidth * pr)) r.setSize(innerWidth, innerHeight, false);
+    const pr = this.ratio();
+    if (this.composer) { if (Math.abs(r.getPixelRatio() - pr) > 1e-3) r.setPixelRatio(pr); this.composer.setSize(innerWidth, innerHeight, false); } else {
+      const own = this.own(), k = pr / (window.devicePixelRatio || 1), w = Math.max(1, Math.round(own[0] * k)), h = Math.max(1, Math.round(own[1] * k)), c = r.domElement;
+      if (c.width !== w || c.height !== h || r.getPixelRatio() !== pr) r.setDrawingBufferSize((w + 0.01) / pr, (h + 0.01) / pr, pr);          // (the same size once more would only empty the canvas; three.js cuts w x pr down to a whole number)
     }
     const b = r.getDrawingBufferSize(new THREE.Vector2());
     PH.grade1.w = 1 / Math.max(1, b.x); PH.grade2.w = 1 / Math.max(1, b.y);
@@ -509,7 +520,7 @@ export class Look {
     const t = this.air ? airOver(whole(t0), this.air.name, this.air.k) : whole(t0); this.fogD = t.fogD;
     this.dirOf(t.el, t.az, this.sunDir); this.dirOf(litEl(t.el, this.sunLow), t.az, this.lightDir);
     this.setSky(this.SU, t);
-    this.lampLevel = t.lamps;                    // how much of what burns at night burns (lamps.js)
+    PH.hazeSharp.y = this.lampLevel = t.lamps;                    // how much of what burns at night burns (lamps.js)
     this.stars.userData.set(t, this.moonDir); if (this.stars.visible && !this.stars.parent) this.scene.add(this.stars);
     const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
     this.sunColor = sc;
@@ -541,6 +552,8 @@ export class Look {
     const fc = U.get('fogCol').value, gc = U.get('sunCol').value;
     Object.assign(PH.haze0, { x: fc.r, y: fc.g, z: fc.b, w: t.fogD });
     Object.assign(PH.haze1, { x: gc.r, y: gc.g, z: gc.b, w: t.glow });
+    // the land and the water beyond the near picture (phone.js phBeyond): darker by night; in thick air little of them
+    { const n = t.night || 0, d = 1 - 0.18 * n; Object.assign(PH.hazeLand, { x: 0.5 * d, y: 0.48 * d, z: (0.4 + 0.1 * n) * d, w: 1 - 0.85 * THREE.MathUtils.smoothstep(t.fogD, 0.0016, 0.008) }); Object.assign(PH.hazeSea, { x: 0.47 - 0.11 * n, y: 0.55 - 0.05 * n, z: 0.585 + 0.045 * n }); }
     Object.assign(PH.haze2, { x: this.sunDir.x, y: this.sunDir.y, z: this.sunDir.z, w: t.skyHaze });
     Object.assign(PH.grade0, { x: g.sat, y: g.contrast, w: 0.14 + 0.14 * t.night });          // (w: the dark corners, half by day: they made a bright picture look dirty)
     Object.assign(PH.grade1, { x: g.warm[0], y: g.warm[1], z: g.warm[2] });
