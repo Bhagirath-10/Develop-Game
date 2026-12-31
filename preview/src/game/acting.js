@@ -16,6 +16,7 @@
 // The acts themselves are acting_acts.js (clip + pose + ground + props), the props acting_props.js.  Phone first: a
 // person not posed this frame (src/render/crowd.js) is left alone; horses and chariots under people are capped.
 import { seatAt, seatOn } from './crown.js';
+import { dogArrows } from './dog_arrows.js';
 import * as THREE from 'three';
 import { setClip, turnHead } from '../people.js';
 import { applyPose, track, skipped, MOVES } from './player/body.js';
@@ -157,6 +158,7 @@ export class Acting {
       // his own act now: a perform, a fight or a flight, his task, his part
       let want, why;
       if (a.pf) { want = pf.act; why = 'perform'; }
+      else if (n.fright) { want = n.fright.mode === 'back' ? 'idle' : moving ? 'flee' : 'cower'; why = 'fright'; }      // (on his way back he does no work in the street)
       else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
       else { want = role.crowd ? this.crowd(n) : role.act; why = 'role'; if (ACTS[want] && ACTS[want].ground && underWay(n, want, !!(g.sys && g.sys.aboard && g.sys.aboard.on.has(n)))) want = 'idle'; }
       // who shoots at the range lowers his bow while he looks round or turns to a speaker: no drawn bow in anybody's face
@@ -236,7 +238,7 @@ export class Acting {
     const back = () => { if (n.gone) return; n.obj.remove(n.animalObj); n.animalObj = null; n.obj.add(n.rig.root); n.rig.root.visible = true; };     // none in this build: the man stays
     H.load().then((ok) => { if (!ok) { back(); return; } n.animal = H; n.animalObj.visible = true; n.height = Math.max(0.5, H.height); }).catch(back);
   }
-  animal(n, dt) { if (n.animal) n.animal.update(dt); else if (n.animalId === 'gharial') { n.animalObj.position.y = swimsAt(n.obj.position.y); n.height = 0.6 + n.animalObj.position.y; } }      // (it went on the river's bed, and nobody saw it)
+  animal(n, dt) { if (n.animal) { n.animal.update(dt); if (n.npcId === 'npc_dog_hunting') dogArrows(this.g, n); } else if (n.animalId === 'gharial') { n.animalObj.position.y = swimsAt(n.obj.position.y); n.height = 0.6 + n.animalObj.position.y; } }      // (it went on the river's bed, and nobody saw it)
   // the old king on his elephant (Bhagadatta): on the back of Supratika when that beast is a person of the mission too
   // (it carries him, whoever of the two is moved; he is on foot when it falls), else on an elephant of his own
   mountElephant(n) {

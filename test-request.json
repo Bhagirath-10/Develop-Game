@@ -1,0 +1,57 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "bal_iron",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_iron_for_the_smith/ambush",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "bal_school",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_school_of_arms/the_shove",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "bal_boar",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_ekalavya/the_boar",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "medals",
+   "file": "test_medals.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "sons_t",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1",
+    "LINES": "c_karna,c_door,c_ashu"
+   }
+  }
+ ]
+}
