@@ -121,8 +121,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_sura_brawl.o.reach",
-            "en": "Go to the sura house.",
-            "hi": "सुरा-घर जाओ।"
+            "en": "Go to the drinking house.",
+            "hi": "मदिरालय जाओ।"
           },
           "location": "loc_hastinapura_sura_house",
           "radius_m": 8
@@ -229,8 +229,8 @@
           },
           "hud": {
             "key": "m.side_re_sura_brawl.o.disarm",
-            "en": "A third man pulls a knife! Take it off him.",
-            "hi": "तीसरे आदमी ने छुरा निकाला! छीन लो।"
+            "en": "Fight the man with the knife!",
+            "hi": "चाकू वाले आदमी से लड़ो!"
           }
         }
       ],
@@ -264,8 +264,8 @@
           "type": "talk_to",
           "hud": {
             "key": "m.side_re_sura_brawl.o.seller",
-            "en": "Speak to the sura seller.",
-            "hi": "सुरा बेचने वाली से बात करो।"
+            "en": "Talk to the woman who sells wine.",
+            "hi": "मदिरा बेचने वाली से बात करो।"
           },
           "target": "npc_x_sura_seller",
           "radius_m": 3

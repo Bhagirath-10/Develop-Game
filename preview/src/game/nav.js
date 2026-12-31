@@ -266,16 +266,26 @@ export class Nav {
     }
     for (const L of [this.rooms(), ...[...this.grids.values()].filter((g) => g.done).map((g) => g.over)]) for (const k of L) { const [x, y] = cellOf(k); if (x >= x0 && y >= y0 && x < x0 + W && y < y0 + H) blk[(y - y0) * W + (x - x0)] = 1; }
     seen.fill(0, 0, n);
-    // start and goal on free cells (the nearest free one round a blocked end)
-    const free = (cx, cy) => {
-      for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
-        if (!blk[y * W + x]) return y * W + x;
+    // start and goal on free cells (the nearest free one round a blocked end).  Not one behind a rope fence or a wall: a rider who had just
+    // come round its end stood in a closed cell, the nearest free one lay on the other side, and the gold line led him back into
+    // the fence (chapter 1, the bows to the field: the horse stood there for good)
+    const ropes = this.ropes(x0, y0, W, H);
+    const free = (cx, cy, at) => {
+      const X = at.x * 1000, Y = at.y * 1000; let first = -1, last = 12;
+      for (let r = 0; r < last; r++) {
+        let best = -1, least = Infinity;
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= W || y >= H || blk[y * W + x]) continue;
+          if (first < 0) { first = y * W + x; if (!r) return first; last = Math.min(12, r + 5); }
+          const u = (x0 + x + 0.5) * CELL, v = (y0 + y + 0.5) * CELL, d = Math.hypot(u - X, v - Y);
+          if (d < least && !ropes.some((q) => crosses(X, Y, u, v, q)) && !this.walled(X, Y, u, v)) { least = d; best = y * W + x; }
+        }
+        if (best >= 0) return best;
       }
-      return -1;
+      return first;
     };
-    const s = free(ax - x0, ay - y0), goal = free(bx - x0, by - y0);
+    const s = free(ax - x0, ay - y0, a), goal = free(bx - x0, by - y0, { x: tx, y: ty });
     if (s < 0 || goal < 0) { this.stats.fails++; return null; }
     const gxg = goal % W, gyg = (goal / W) | 0;
     const hx = (c) => { const dx = Math.abs((c % W) - gxg), dy = Math.abs(((c / W) | 0) - gyg); return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) * 1.25; };
@@ -321,6 +331,21 @@ export class Nav {
     this.stats.plans++; this.stats.lastMs = spent + performance.now() - mark;
     return this.byDoors(pts);
   }
+  // does a wall of the tile stand between two places (metres of the world), at the height of a man's chest?
+  walled(X, Y, u, v) {
+    const w = this.world, e = w.tiles.get(tileId(Math.floor(X / 1000), Math.floor(Y / 1000))), T = e && e.collider && e.collider.geometry.boundsTree; if (!T || !w.heightAt || !w.toLocal) return false;
+    const g = w.heightAt(w.toLocal(X / 1000, Y / 1000), false); if (g === null || g === undefined) return false; const L = Math.hypot(u - X, v - Y); if (L < 0.01) return false;
+    RAY.origin.set(X - e.tile.x * 1000, g + 1.2 - (e.group ? e.group.position.y : 0), -(Y - e.tile.y * 1000)); RAY.direction.set((u - X) / L, 0, -(v - Y) / L);
+    const h = T.raycastFirst(RAY, THREE.DoubleSide); return !!h && h.distance < L;
+  }
+  // the rope fences in a window of cells: [x0, y0, x1, y1] in metres of the world
+  ropes(x0, y0, W, H) {
+    const out = [], in0 = (x, y) => x > x0 * CELL && y > y0 * CELL && x < (x0 + W) * CELL && y < (y0 + H) * CELL;
+    for (const e of this.world.tiles.values()) for (const run of (e.place && e.place.dressFences) || []) for (let i = 0; i + 1 < run.length; i++) {
+      const q = [e.tile.x * 1000 + run[i][0], e.tile.y * 1000 + run[i][1], e.tile.x * 1000 + run[i + 1][0], e.tile.y * 1000 + run[i + 1][1]]; if (in0(q[0], q[1]) || in0(q[2], q[3])) out.push(q);
+    }
+    return out;
+  }
   // through a doorway along its middle: the cells beside it have their middles at its posts
   byDoors(pts) {
     for (const g of this.grids.values()) if (g.done) for (const d of (g.entry.place && g.entry.place.doors) || []) {
@@ -348,5 +373,9 @@ export class Nav {
     return true;
   }
 }
+const RAY = new THREE.Ray();
+// does the line from (x, y) to (u, v) cross the fence q?
+const turn3 = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+const crosses = (x, y, u, v, q) => turn3(x, y, u, v, q[0], q[1]) * turn3(x, y, u, v, q[2], q[3]) <= 0 && turn3(q[0], q[1], q[2], q[3], x, y) * turn3(q[0], q[1], q[2], q[3], u, v) <= 0;
 const tileId = (x, y) => `t_${String(x).padStart(2, '0')}_${String(y).padStart(2, '0')}`;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1];
