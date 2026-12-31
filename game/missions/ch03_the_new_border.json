@@ -434,7 +434,7 @@
         {
           "id": "find_token",
           "type": "collect",
-          "hud": { "key": "m.ch03n.o.token", "en": "Optional: search the raiders for a sign", "hi": "वैकल्पिक: हमलावरों की तलाशी लो" },
+          "hud": { "key": "m.ch03n.o.token", "en": "Optional: search the raiders for a sign", "hi": "चाहो तो: हमलावरों की तलाशी लो" },
           "target": "obj_raider_seal",
           "count": 1,
           "optional": true

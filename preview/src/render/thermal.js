@@ -111,8 +111,8 @@ export class Thermal {
       if (this.saverT === null) this.saverT = t;
       if (t - this.saverT >= (this.saverNow ? 1 : 5)) { this.saver = this.saverNow; this.saverT = null; this.note(`battery saver ${this.saver ? 'on' : 'off'}`); }
     } else this.saverT = null;
-    // frame time: try the step above again after a long good while
-    if (this.slowLevel > this.floor && this.tries < SLOW_TRIES && this.heatLevel < this.slowLevel && t - this.slowAt >= this.retryWait && t - this.retryAt >= this.retryWait) {
+    // frame time: try the step above again after a long good while (soft: the picture is not at its full width again, main.js: that comes first)
+    if (this.slowLevel > this.floor && !this.soft && this.tries < SLOW_TRIES && this.heatLevel < this.slowLevel && t - this.slowAt >= this.retryWait && t - this.retryAt >= this.retryWait) {
       this.slowLevel--; this.retryAt = t; this.tries++;
       this.note(`frames kept up: trying step ${this.slowLevel}`);
     }

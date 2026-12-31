@@ -14,10 +14,10 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // (bundled first, as the page is: some modules read text files through the bundler; three stays one copy)
 mkdirSync('out/openworld', { recursive: true });
 const file = `out/openworld/code_${process.pid}.mjs`;
-buildSync({ stdin: { contents: `export { Economy } from './src/game/economy.js'; export { Bow } from './src/game/player/bow.js'; export { W as HeroWords } from './src/game/player/words.js'; export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Acting } from './src/game/acting.js'; export { setDetail } from './src/render/crowd.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
+buildSync({ stdin: { contents: `export { GreenPlace } from './src/render/green_place.js'; export { Heat } from './src/game/player/heat.js'; export { WatchEyes } from './src/game/player/heat_eyes.js'; export { Economy } from './src/game/economy.js'; export { Bow } from './src/game/player/bow.js'; export { W as HeroWords } from './src/game/player/words.js'; export { Mount } from './src/game/player/mount.js'; export { placed } from './src/game/player/placed.js'; export { camClear, NearHide, EaveDrop } from './src/game/camclear.js'; export { View } from './src/game/player/view.js'; export { Tactics } from './src/game/player/tactics.js'; export { Twists } from './src/game/mission_twists.js'; export { Hooves } from './src/audio/hooves.js'; export { Carry } from './src/game/player/satchel.js'; export { stepDownForFight } from './src/game/fight_on_foot.js'; export { MissionRunner, Bus } from './src/game/mission.js'; export { foeKind } from './src/game/player/foe_kind.js'; export { MissionWorld } from './src/game/systems.js'; export { Acting } from './src/game/acting.js'; export { setDetail } from './src/render/crowd.js'; export { Campaign } from './src/game/campaign.js';`, resolveDir: process.cwd() },
   bundle: true, format: 'esm', platform: 'neutral', mainFields: ['module', 'main'], external: ['three', 'three/*'], loader: { '.txt': 'text' }, outfile: file, logLevel: 'error' });
 let mod; try { mod = await import('./' + file); } finally { rmSync(file, { force: true }); }
-const { Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind, Economy, Bow, HeroWords, Acting, setDetail } = mod;
+const { GreenPlace, Heat, WatchEyes, Mount, placed, camClear, NearHide, EaveDrop, View, Tactics, Twists, Hooves, Carry, MissionRunner, Bus, Campaign, stepDownForFight, MissionWorld, foeKind, Economy, Bow, HeroWords, Acting, setDetail } = mod;
 
 // ---- a flat world: walls are boxes; the hero's own tests on them (main.js wallAhead / freeSpot / bumpInto)
 const box = (x, z, w, d, h = 3) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.set(x, h / 2, z); m.updateMatrixWorld(true); return m; };
@@ -80,6 +80,25 @@ const horses = (h) => h.scene.children.length;
   const wall = box(0, -9, 30, 1); const h = hero([wall]); await h.mount.spawnChariot('chariot', 18); h.mount.chariot.pos.set(0, 0, -18); h.mount.callChariot();
   let crossed = false; for (let i = 0; i < 1500 && h.mount.chariot.state === 'coming'; i++) { h.mount.update(1 / 30); crossed ||= h.inWall(h.mount.chariot.pos); }
   check('a called chariot: never inside the wall, and it arrives', !crossed && h.mount.chariot.state === 'waiting' && h.mount.chariot.pos.distanceTo(h.state.pos) < 14, { crossed, p: h.mount.chariot.pos });
+}
+// ---- 5a: a called chariot and the river, and his own horse beside him
+{
+  const s = hero(); s.moves.swim = true; s.mount.callChariot(); await new Promise((r) => setTimeout(r, 20));
+  check('a chariot called by one who swims does not come: he is told to call it from the bank', horses(s) === 0 && s.said.includes('chariot_shore') && !s.said.includes('chariot_coming'), { n: horses(s), said: s.said });
+  for (const [deep, graze] of [[0, true], [0.8, false]]) {
+    const h = hero(); h.c = { floorAt: () => 0 }; h.moves.waterDepth = () => deep; await h.mount.spawnHorse(); const x = h.mount.horse; x.state = 'waiting'; x.H.acts.graze ??= { setEffectiveWeight() {} }; for (let i = 0; i < 300; i++) h.mount.update(1 / 30);
+    check(deep ? 'a horse that waits in the river keeps its head over the water' : 'a horse that waits on grass grazes', (x.H.w.graze > 0.5) === graze, x.H.w);
+  }
+  // (he stands in the water from z = -3 on, deeper with every step; the car comes from the land)
+  const w = hero(); w.c = { floorAt: () => 0 }; w.moves.waterDepth = (p) => Math.max(0, (p.z + 6) * 0.25); await w.mount.spawnChariot('chariot', 18); w.mount.chariot.pos.set(0, 0, -20); w.mount.callChariot();
+  for (let i = 0; i < 900 && w.mount.chariot.state === 'coming'; i++) w.mount.update(1 / 30);
+  const wc = w.mount.chariot; check('he stands in the river: the chariot waits at the edge of it', wc.state === 'waiting' && w.moves.waterDepth(wc.pos) < 0.5 && wc.pos.distanceTo(w.state.pos) < 14, { p: wc.pos, state: wc.state });
+  for (const [side, yaw] of [[-3, 0], [-1.8, 0], [1.8, 1.2], [-2.4, Math.PI / 2]]) {
+    const h = hero(); h.c = { floorAt: () => 0 }; await h.mount.spawnHorse(); const x = h.mount.horse; x.pos.set(side, 0, 0.6); x.yaw = yaw; x.state = 'waiting'; await h.mount.spawnChariot('chariot', 18); const c = h.mount.chariot; c.pos.set(0, 0, -18); h.mount.callChariot();
+    for (let i = 0; i < 900 && c.state === 'coming'; i++) h.mount.update(1 / 30);
+    let near = 9; for (let a = -0.6; a <= 3.9; a += 0.25) for (let b = -1.2; b <= 1.2; b += 0.3) near = Math.min(near, Math.hypot(c.pos.x + Math.sin(c.yaw) * a - x.pos.x - Math.sin(x.yaw) * b, c.pos.z + Math.cos(c.yaw) * a - x.pos.z - Math.cos(x.yaw) * b));
+    check(`a called chariot does not stop in his own horse, which stands ${side} m beside him`, c.state === 'waiting' && near > 1.15 && c.pos.distanceTo(h.state.pos) < 6.5, { near: Math.round(near * 100) / 100, at: [c.pos.x, c.pos.z] });
+  }
 }
 // ---- 5b: a called horse in a street of trees, with a wall to go round
 {
@@ -340,6 +359,19 @@ const horses = (h) => h.scene.children.length;
   const press = (main, back, arrows) => { const said = [], w = { arrows, main, back, took: null, choose(id) { this.took = id; } }, bow = Object.assign(Object.create(Bow.prototype), { h: { weapons: w, say: (k) => said.push(k), audioBow: none }, log: [], aiming: true, setAim(on) { this.aiming = on; } }); bow.startDraw(); return [w.took, said[0], !!bow.drawing, bow.aiming]; };
   const p = [press('sword', 'bow', 0), press('fists', 'spear', 0), press('fists', 'bow', 0), press('sword', 'bow', 1)];
   check('no arrow left: "No arrows left", and the sword or what he has comes out; with one arrow he draws', JSON.stringify(p) === '[["sword","no_arrows",false,false],["spear","no_arrows",false,false],["fists","no_arrows",false,false],[null,null,true,true]]' && HeroWords.en.no_arrows === 'No arrows left' && !!HeroWords.hi.no_arrows, p);
+}
+// ---- 9b: giving up to the watch without the money: a night in jail, and the button says so ("Pay 3 nishka (too little)" looked like a button that does nothing)
+for (const lang of ['en', 'hi']) {
+  let got = null; const h = Object.assign(Object.create(Heat.prototype), { level: 3, log: [], canYield: () => true, nearestGuard: () => ({}), lang: () => lang, g: { money: 1, hud: { choices(o) { got = o; }, toast() {} } } }); h.offerYield();
+  check(`${lang}: no money for the fine: the answer says the night in jail, not a sum`, !!got && got[0].id === 'fine' && !/[0-9(]/.test(got[0].label) && (lang === 'en' ? /jail/ : /कारागार/).test(got[0].label), got);
+}
+// ---- 9c: a rock is grey-brown: with 0.3 of the light (a white wall has 0.5) the rocks of the open land were white in the sun
+{ const at = (r) => { const p = Object.assign(Object.create(GreenPlace.prototype), { g: { r: 0.08, g: 0.07, b: 0.04 } }); p.rock(r); return [p.r, p.gg, p.b]; }, all = Array.from({ length: 40 }, (_, i) => at(i / 39)).flat(); check('the rocks of the open land are not white', all.every((v) => v > 0.03 && v < 0.24), [Math.min(...all), Math.max(...all)]); }
+// ---- 9d: on a carter's ox cart the watch looks for an ox cart ("Seen: chariot", "On a chariot." before), on his own car for a chariot
+for (const [id, chip, line] of [['cart', 'ox cart', /ox cart/], ['chariot', 'chariot', /chariot/], [undefined, 'chariot', /chariot/]]) {
+  const e = Object.assign(Object.create(WatchEyes.prototype), { H: { lang: () => 'en', hero: () => ({ hero: {}, weapons: { drawn: false }, mount: { driving: true, chariot: { vehicleId: id } } }) }, t: 0, hot: [] });
+  e.desc = e.look(); e.callOut(false); const last = e.queue[e.queue.length - 1].text;
+  check(`the watch names what he drives (${id || 'his own car'})`, e.desc.parts[0] === chip.replace('ox ', '') && line.test(last), [e.desc, last]);
 }
 // ---- 10: the review keys are not the player's
 check('fast review travel and the views from above need the debug view', /if \(game && !document\.body\.classList\.contains\('debug'\) && e\.code !== 'Escape'\) return;\s+if \(e\.code === 'Backquote'\)/.test(readFileSync('src/main.js', 'utf8')));

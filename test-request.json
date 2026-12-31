@@ -1,0 +1,32 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "iron",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch01_iron_for_the_smith:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "bal_iron",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch01_iron_for_the_smith/ambush",
+    "BALANCE_TRIES": "4"
+   }
+  },
+  {
+   "name": "th_school",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_school_of_arms"
+   }
+  }
+ ]
+}
