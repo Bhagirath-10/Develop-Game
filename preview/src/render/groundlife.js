@@ -489,7 +489,7 @@ export class GroundLife {
   }
   updatePuffs(dt) {
     // nothing in the air (most of the time): no work and no upload
-    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) return; this.puffsIdle = true; } else this.puffsIdle = false;
+    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) { this.puffPts.visible = false; return; } this.puffsIdle = true; } else { this.puffsIdle = false; this.puffPts.visible = true; }
     const pa = this.puffPts.geometry.attributes.position, la = this.puffPts.geometry.attributes.life;
     this.puffs.forEach((pf, i) => {
       if (pf.age < 1) { pf.age = Math.min(1, pf.age + dt / pf.life); pf.p.addScaledVector(pf.v, dt); pf.v.multiplyScalar(1 - dt * 1.2); }

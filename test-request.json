@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sites",
+   "file": "test_sites.mjs",
+   "env": {
+    "SITES_PICS": "1",
+    "SITES_KINDS": "well,hermit,shrine",
+    "SITES_NTH": "6",
+    "SITES_NIGHT": "shrine"
+   }
+  },
+  {
+   "name": "memory2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  }
+ ]
+}
