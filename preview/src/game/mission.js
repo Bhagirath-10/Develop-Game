@@ -105,6 +105,19 @@ export function evalCond(cond, ctx) {
   return fn(cond, ctx);
 }
 
+// "if" on an action or a goal (doc 26 N4): what he did before changes what stands on the field.  A goal whose condition is false is left out:
+// the stage is played as if the file had never named it.  begun: its on_enter has run, and what was left out there is known
+export function playedStage(s, c, begun) {
+  const goals = s.objectives || [], acts = s.on_enter || []; if (!goals.some((o) => o.if) && !acts.some((a) => a.if)) return s;
+  for (const o of goals) if (o.if) { if (evalCond(o.if, c)) c.leftOut.delete(o.id); else c.leftOut.add(o.id); }
+  return { ...s, objectives: goals.filter((o) => !c.leftOut.has(o.id)), on_enter: acts.filter((a) => !a.if || (begun ? !c.leftActs.has(a) : evalCond(a.if, c))) };
+}
+
+// done, or left out by its "if": nobody waits for it
+const isLeftOut = (c, id) => !!(c.leftOut && c.leftOut.has(id)), isOver = (c, id) => c.doneObjectives.has(id) || isLeftOut(c, id);
+// the goals of a stage without those left out (c: the run; a test's stand-in has none to leave out)
+export const goalsOf = (c, st) => (st ? (c && c.goalsOf ? c.goalsOf(st) : st.objectives || []) : []);
+
 // ---------------------------------------------------------------- mission log (passed, fails, unlocks)
 export class MissionLog {
   constructor() { this.passed = new Map(); this.fails = new Map(); this.unlocks = new Set(); }
@@ -127,10 +140,15 @@ export class MissionCtx {
     this.elapsed = 0; this.cleanup = []; this.past = []; this.restored = false;          // (past: the first selves of people made again, comings.js)
     this.blips = new Set();
     this.flagOriginals = new Map(); this.journal = []; this.warned = new Set();
-    this.locCache = new Map();
+    this.locCache = new Map(); this.leftOut = new Set(); this.leftActs = new Set(); this.looked = new Set();
     this.crew = new Map(); this.playerVehicle = runner && runner.vehicle ? runner.vehicle : null;
   }
-  get stage() { return this.def.stages.find((s) => s.id === this.stageId) || null; }
+  // the stage that runs, without what its "if" leaves out (playedStage): which goals these are is decided as the stage is entered, and
+  // once more as its goals begin (on_enter may set what they ask for); then it stays, no goal goes away under his hands
+  get stage() { if (this.stageId !== this._stageId) this.decideStage(false); return this._stage; }
+  decideStage(begun) { this._stageId = this.stageId; const s = this.def.stages.find((x) => x.id === this.stageId) || null; this._stage = s && playedStage(s, this, begun); }
+  // the goals of any stage of the mission as he played them, or would play them now
+  goalsOf(s) { return !s ? [] : s.id === this.stageId ? (this.stage && this.stage.objectives) || [] : (s.objectives || []).filter((o) => !o.if || this.doneObjectives.has(o.id) || (!this.leftOut.has(o.id) && evalCond(o.if, this))); }
   get progress() { return this.hub.progress; }
   get heroId() { return this.hub.world.heroId; }
   info(m) { this.hub.log && this.hub.log(`[mission ${this.def.id}] ${m}`); }
@@ -162,7 +180,8 @@ export class MissionCtx {
   // hero numbers are journaled so Retry can undo them
   addNumber(kind, key, amount) {
     const p = this.progress; if (!amount) return;
-    if (kind === 'xp') p.xp += amount; else if (kind === 'dharma') p.dharma += amount;
+    if (kind === 'xp') p.xp += amount;
+    else if (kind === 'dharma') { const was = p.dharma; p.dharma = Math.max(-100, Math.min(100, was + amount)); amount = p.dharma - was; if (!amount) return; }          // (held within 100 both ways; Retry takes back what really moved)
     else if (kind === 'standing') p.standing[key] = (p.standing[key] || 0) + amount;
     else if (kind === 'skill') p.skill[key] = (p.skill[key] || 0) + amount;
     else if (kind === 'kings_men') p.kingsMen = amount;
@@ -337,23 +356,29 @@ export const ACTIONS = {
     c.setAir(airOf(a.value)); return DONE;
   },
   open_area: (a, c) => { unlock('area:' + a.id, c); return DONE; },
+  // the music and the camera (doc 26 N2 and N6: mission_cues.js; a page without them, the tests without a browser, leaves them out)
+  set_music: (a, c) => { if (c.hub.cues) c.hub.cues.music(a.value, a.sting, a.seconds); return DONE; },
+  look: (a, c) => { if (c.looked.has(a) || !c.hub.cues) return DONE; c.looked.add(a); return c.hub.cues.look(a, c) || DONE; },          // (once in a run of the mission: not again at every Retry)
   lock_area: (a, c) => { c.warnOnce('lock_area: not yet'); return DONE; },
   unlock_mission: (a, c) => { unlock('mission:' + a.mission, c); return DONE; },
 };
 export function runAction(a, c) {
   const fn = a && ACTIONS[a.do];
   if (!fn) { c.warnOnce(`unknown action '${a && a.do}'`); return DONE; }
+  if (a.if) { if (!evalCond(a.if, c)) { c.leftActs.add(a); return DONE; } c.leftActs.delete(a); }
   return fn(a, c) || DONE;
 }
 export function spawn(a, c) {
   let pos = a.location ? c.resolveLocation(a.location) : null;
   if (!pos) pos = c.playerPosition();
   const isNpc = a.do === 'spawn_npc';
+  // (the same thing at the same place again: the one that stands there goes.  The house of lac, the fires of the camp and the hut of reeds stood twice in each other)
+  if (!isNpc && a.id) for (const e of c.cleanup.filter((e) => e.kind === 'prop' && e.localId === a.id && e.model === a.model && e.spawnAction && e.spawnAction.location === a.location && (e.stage !== c.stage || e.spawnAction === a))) { despawnEntity(e, c.hub); c.cleanup.splice(c.cleanup.indexOf(e), 1); }
   const entityId = isNpc
     ? c.hub.npcs.spawn({ npcId: a.npc, model: a.model, position: pos, localId: a.id, location: a.location, task: a.task, faces: a.faces })
     : c.hub.world.spawnProp(a.model, pos, { localId: a.id, location: a.location });
   if (!entityId) { c.info('spawn of ' + a.id + ' failed'); return null; }
-  const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, lastTaskAction: null };
+  const e = { localId: a.id, entityId, kind: isNpc ? 'npc' : 'prop', npcId: a.npc, model: a.model, spawnAction: a, stage: c.stage, lastTaskAction: null };
   c.cleanup.push(e); return e;
 }
 function despawnEntity(e, hub) { if (e.kind === 'npc') hub.npcs.despawn(e.entityId); else hub.world.despawn(e.entityId); }
@@ -410,7 +435,7 @@ const openGoal = (c) => c.stage && (c.stage.objectives || []).find((o) => !o.opt
 const follows = (e, sp, c) => (e && (e.lastTaskAction || e.spawnAction).task === 'follow_player') || (c.stage.on_enter || []).some((a) => a.do === 'set_npc_task' && a.task === 'follow_player' && (a.id === sp || (e && a.id === e.localId)));
 const rides = (e, sp, c) => (c.stage.objectives || []).some((o) => [P(o, 'passenger')].flat().some((p) => p && (p === sp || (e && p === e.localId))));
 // one whom the same list of actions brings after the talk (the doorkeeper of the west gate)
-function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 'spawn_npc' && x.npc === sp && x.location), pos = a && c.resolveLocation(a.location); return pos ? { id: null, pos, d: flatM(c.playerPosition(), pos) } : null; }
+function comes(sp, c) { const a = (c.stage.on_enter || []).find((x) => x.do === 'spawn_npc' && x.npc === sp && x.location && (!x.if || evalCond(x.if, c))), pos = a && c.resolveLocation(a.location); return pos ? { id: null, pos, d: flatM(c.playerPosition(), pos) } : null; }
 // from which line on the talk belongs to the goal, or -1: to nobody there (then it plays at once, as ever)
 function waitsAtGoal(conv, c) {
   const o = openGoal(c); if (!o || conv.kind !== 'scripted' || (c.stage.objectives || []).some((x) => isTalkOf(x, conv.id))) return -1;
@@ -569,7 +594,7 @@ const SEEN = ['seen_flag', 'detect_flag'];
 const HALF = ['half_seen_flag', 'half_flag', 'glance_flag'];
 class Unseen {
   static for(o) {
-    const d = o.def; const t = d.type; const has = (k) => P(d, k) != null;
+    const d = o.def; const t = d.type; const has = (k) => P(d, k) != null; if (isQuiet(d)) return null;          // (its guards cry out, the goal goes on as a fight: mission_fights.js)
     const own = t === 'reach_unseen' || t === 'follow';
     const marks = has('watchers') || has('patrols') || has('detect_meter_s') || P(d, 'stay_hidden') === true || [...SEEN, ...HALF].some(has) || (t === 'follow' && has('fail_flag'));
     return t === 'reach_unseen' || marks ? new Unseen(o, own) : null;
@@ -708,7 +733,7 @@ class Wait extends Objective {
   // says he did not (set before: nothing to keep any more), it is lost then.  They were ticked off as the drive began
   check() {
     const lf = P(this.def, 'lost_if_flag'); if (lf && isTruthy(this.ctx.getFlag(lf))) { this.fail(); return; }
-    const uo = P(this.def, 'until_objective'); if (uo && !this.ctx.doneObjectives.has(uo)) return;
+    const uo = P(this.def, 'until_objective'); if (uo && !isOver(this.ctx, uo)) return;
     const need = this.durationS;
     if (need > 0 && this.counted < need) return;
     const t = P(this.def, 'until_timer'); if (t && !this.ctx.timerExpired(t)) return;
@@ -777,7 +802,7 @@ class Defend extends Objective {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
     const timeOver = need > 0 && this.held >= need;
-    const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
+    const named = P(this.def, 'until_objective'), uo = named && isLeftOut(c, named) ? undefined : named, u = P(this.def, 'until');          // (left out by its "if": the time alone counts)
     const fought = uo && c.doneObjectives.has(uo); if (fought && this.talkTo == null) this.talkTo = this.elapsed + END_TALK_S;
     const untilMet = (fought && (this.elapsed >= this.talkTo || !stageTalks(c))) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
     if (timeOver || untilMet || beaten(this) || (need <= 0 && uo == null && u == null)) this.met();
@@ -792,7 +817,12 @@ class Survive extends Objective {
 }
 // defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).  params.must_catch: he is to be
 // caught, so who gets away does not count (the thief of the iron was "caught" when he was 45 m off); the stage's clock ends it
+// defeat in groups (params.groups) and unseen (params.quiet): what the file asks; the men are mission_fights.js's
+export const groupsOf = (d) => { const G = d && d.type === 'defeat' && P(d, 'groups'); return Array.isArray(G) && G.length ? G : null; };
+export const isQuiet = (d) => !!d && d.type === 'defeat' && P(d, 'quiet') === true;
+const menOf = (d) => (groupsOf(d) || []).reduce((n, g) => n + Math.max(1, Number(g.count) || 1), 0);
 class Defeat extends Objective {
+  count() { return this.def.count > 0 ? this.def.count : menOf(this.def) || 1; }          // (params.groups: all of them)
   onStart() {
     this.n = 0;
     this.listen('NpcDown', (d) => {
@@ -1032,7 +1062,7 @@ class Tracker {
       this.active.push(new T(def, ctx));
     }
     // params.after (the id of an objective of this stage): it begins only when that one is done (the others begin together)
-    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !ctx.doneObjectives.has(P(o.def, 'after'))) o.state = 'waiting';
+    for (const o of this.active) if (P(o.def, 'after') && !ctx.doneObjectives.has(o.def.id) && !isOver(ctx, P(o.def, 'after'))) o.state = 'waiting';
     for (const o of this.active) if (o.state !== 'waiting') this.begin(o);
     this.updateHud();
   }
@@ -1043,7 +1073,7 @@ class Tracker {
       o.begin();
   }
   tick(dt) {
-    for (const o of this.active) { if (o.state === 'waiting' && this.ctx.doneObjectives.has(P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
+    for (const o of this.active) { if (o.state === 'waiting' && isOver(this.ctx, P(o.def, 'after'))) { o.state = 'active'; this.begin(o); } o.tick(dt); }
     this.updateHud();
   }
   get complete() {
@@ -1053,7 +1083,8 @@ class Tracker {
     const done = req.filter((o) => o.state === 'done').length;
     return this.stage.complete_when === 'any' ? done > 0 : done === req.length;
   }
-  get firstFailed() { return this.active.find((o) => !o.def.optional && o.state === 'failed') || null; }
+  // (one of two ways is lost: the stage goes on by the other, params.way)
+  get firstFailed() { return this.active.find((o) => !o.def.optional && o.state === 'failed' && !(P(o.def, 'way') && this.stage && this.stage.complete_when === 'any' && this.active.some((q) => q !== o && (q.state === 'active' || q.state === 'done') && P(q.def, 'way')))) || null; }
   stop() {
     for (const o of this.active) { o.end(); if (this.ctx) this.ctx.hub.bus.emit('ObjectiveEnded', { objectiveId: o.def.id, type: o.def.type, state: o.state }); }
     this.active = []; this.clearBlips(); this.stage = null;
@@ -1335,7 +1366,7 @@ export class MissionRunner {
   enterStage(stageId) {
     const ctx = this.ctx; const stage = ctx.def.stages.find((s) => s.id === stageId);
     if (!stage) { this.failMission('bad_stage', 'Mission error: no stage ' + stageId, false); return; }
-    this.state = 'stage'; ctx.stageId = stageId; ctx.stagesReached.add(stageId);
+    this.state = 'stage'; ctx.stageId = stageId; ctx.decideStage(false); ctx.stagesReached.add(stageId);
     this.warnLeft.clear(); this.hideHudTimers(); this.dialogue.kept = []; this.held = false; this.ending = null;          // (what was kept for a goal goes with its stage)
     if (stage.checkpoint || ctx.checkpointStage == null) {
       ctx.checkpointStage = stageId;            // the first stage is always a retry point
@@ -1354,7 +1385,7 @@ export class MissionRunner {
     if (this.ending || (this.barsOn && this.barsOn())) return true; const e = this.dialogue.cur || this.dialogue.queue[0]; if (!e || this.phase !== 'running') return false; if (this.held && this.dialogue.cur && this.dialogue.cur.held != null) return true;
     return this.tracker.active.some((o) => o instanceof ConversationObjective && o.state === 'active' && !o.def.optional && o.convId === e.conv.id && P(o.def, 'at') == null && !P(o.def, 'during') && o.myTurn(true));
   }
-  beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.tracker.startStage(this.ctx.stage, this.ctx); }
+  beginObjectives() { this.phase = 'running'; this.ctx.restored = false; this.ctx.decideStage(true); this.tracker.startStage(this.ctx.stage, this.ctx); }
   tick(dt) {
     let dark = !!(this.hub.dark && this.hub.dark(dt));          // (a stage that begins in the dark: no goal, no clock and no fail before he sees it, dark.js)
     if (this.state !== 'stage' || !this.ctx) { if (this.state === 'idle') this.dialogue.tick(dt); return; }
@@ -1430,7 +1461,7 @@ export class MissionRunner {
   // global: never skipped (somebody he must protect or must not strike, the disguise, leaving); not his own death
   failMission(failId, reason, global) {
     const ctx = this.ctx; if (this.ending) return;          // (he has done it all: the last scene plays)
-    this.state = 'failed'; this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
+    this.state = 'failed'; this.cuesBack(); this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers();
     this.hub.hud.showWarning(null);
     const cpStage = ctx.checkpointStage ?? ctx.def.start_stage;
     const fails = this.log.addFail(ctx.def.id, cpStage);
@@ -1465,15 +1496,17 @@ export class MissionRunner {
     this.beginExit(); if (this.queue.idle && !this.lastScene(0)) this.goNext();
     return true;
   }
+  // the mood of the music and the camera are the player's again: at the end, a fail, a retry, a skip, and when a save is loaded
+  cuesBack() { if (this.hub.cues) this.hub.cues.off(); }
   quit() { if (!this.ctx || (this.state !== 'failed' && this.state !== 'stage')) return false; this.endMission(false); return true; }
   restoreTo(cp) {
-    const ctx = this.ctx;
+    const ctx = this.ctx; this.cuesBack();
     this.tracker.stop(); this.dialogue.stopAll(); this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     for (const e of [...ctx.cleanup, ...ctx.past]) despawnEntity(e, this.hub);
     ctx.cleanup = []; ctx.past = []; ctx.restored = true;
     ctx.restoreCheckpoint(cp); ctx.checkpointStage = cp.stageId;
     // spawn what was there at the checkpoint, fresh, and give each its last task again
-    for (const e of cp.entities) spawn(e.spawnAction, ctx);
+    for (const e of cp.entities) { const n = spawn(e.spawnAction, ctx); if (n) n.stage = null; }          // (null: the part that begins again may put the same thing there anew)
     const done = new Set();
     for (const e of cp.entities) if (e.lastTaskAction && !done.has(e.lastTaskAction)) { done.add(e.lastTaskAction); runAction(e.lastTaskAction, ctx); }
   }
@@ -1505,7 +1538,7 @@ export class MissionRunner {
   }
   endMission(passed) {
     const ctx = this.ctx;
-    this.state = 'cleanup'; this.ending = null; this.tracker.stop();
+    this.state = 'cleanup'; this.cuesBack(); this.ending = null; this.tracker.stop();
     if (!passed) this.dialogue.stopAll();
     this.queue.clear(); this.warnLeft.clear(); this.hideHudTimers(); this.clearBlips(ctx);
     this.hub.hud.setObjective(null); this.hub.hud.showWarning(null);
