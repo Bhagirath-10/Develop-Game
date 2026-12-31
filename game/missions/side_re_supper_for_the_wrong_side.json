@@ -134,8 +134,8 @@
           "type": "go_to",
           "hud": {
             "key": "m.side_re_supper_for_the_wrong_side.o.near",
-            "en": "Two guards hold a small boy.",
-            "hi": "दो पहरेदारों ने छोटे लड़के को पकड़ा है।"
+            "en": "Go to the two guards and the boy.",
+            "hi": "दो पहरेदारों और लड़के के पास जाओ।"
           },
           "location": "loc_water_gully",
           "radius_m": 7

@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sons_n",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800",
+    "TRACE": "1",
+    "LINES": "c_karna,c_door,c_ashu"
+   }
+  },
+  {
+   "name": "th_sons",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins"
+   }
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {
+    "SLOW": "1"
+   }
+  },
+  {
+   "name": "missa",
+   "file": "test_missions_a.mjs",
+   "env": {
+    "MISSIONS": "ch01_iron_for_the_smith,ch02_sons_of_the_reins",
+    "PART": "desktop,phone,branches"
+   }
+  }
+ ]
+}

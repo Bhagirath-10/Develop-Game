@@ -35,14 +35,14 @@ const check = (name, ok, detail) => { if (!ok) failed = true; results.push({ nam
 // the new stages each mission reaches on the autopilot's way (first answer of every choice)
 const NEW = {
   ch01_school_of_arms: ['the_shove'],
-  ch01_ekalavya: ['the_boar'],
-  ch01_iron_for_the_smith: [],
+  ch01_ekalavya: ['the_boar', 'barking_stops'],
+  ch01_iron_for_the_smith: ['through_market'],
   ch01_raising_the_arena: ['the_cut_rope'],
   ch01_teacher_in_the_river: ['cloth_thief', 'second_bather'],
   ch02_crowd_guard: ['lost_child', 'both_sides'],
   ch02_karnas_challenge: ['the_lane'],
   ch02_race_for_anga: [],
-  ch02_sons_of_the_reins: ['loose_colt'],
+  ch02_sons_of_the_reins: ['loose_colt', 'at_the_door'],
   ch02_the_dice_hall: ['the_fist', 'cheat_runs', 'the_lane'],
   ch03_karnas_charge: ['the_roofs'],
   ch03_march_of_the_levy: ['the_torch', 'second_wave'],
@@ -91,7 +91,7 @@ const BRANCHES = [
 ];
 // the phone part: a new fight won with taps on the touch attack button
 const PHONE = [
-  { id: 'ch01_school_of_arms', fight: 'the_shove', foes: ['gossip', 'bully'] },
+  { id: 'ch01_school_of_arms', fight: 'the_shove', foes: ['bully', 'bully_two'] },
   { id: 'ch02_karnas_challenge', fight: 'the_lane', foes: ['jeerer_1', 'jeerer_2'] },
 ];
 

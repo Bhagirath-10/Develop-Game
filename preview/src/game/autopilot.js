@@ -41,6 +41,7 @@ export class Autopilot {
   campaignNext() {
     const g = this.g; const cam = g.campaign; if (!cam) { this.status = 'failed'; this.why = 'no campaign'; return false; }
     if (g.endingRunning) { this.status = 'ending'; this.renderLeft = 3; return false; }
+    if (g.acts && g.acts.busy()) return false;          // (the next act of a big mission begins by itself)
     if (g.passShown && !g.endingRunning) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; return false; }
     // a story mission already running when the campaign autopilot is switched on (New game starts the first): play it
     const run = g.runner.busy && g.runner.ctx ? g.runner.ctx.def : null;
@@ -702,8 +703,9 @@ export class Autopilot {
     if (this.ready('strike', 0.5)) g.sys.strike(foe, lethal);
     this.why = `fighting ${foe.npcId || foe.localId || foe.id} (hp ${Math.round(foe.hp ?? 100)})`;
   }
-  do_defeat(o) {
-    const g = this.g; const left = g.sys.defeatEntities(o.def).filter((x) => !x.down && !x.dead && !x.gone);
+  do_defeat(o, dt) {
+    const g = this.g; if (P(o.def, 'on_cart')) { const T = g.sys.cartThief, d = g.runner.tracker.active.find((x) => x.def.type === 'drive_chariot'), q = T && T.swing(g.heroF0()); if (q) this.travel(q, OX, dt, 1, `${o.def.id}: left and right`); else if (d) this.do_drive_chariot(d, dt); return; }
+    const left = g.sys.defeatEntities(o.def).filter((x) => !x.down && !x.dead && !x.gone);
     if (!left.length) { this.why = `${o.def.id}: no ${o.def.target} left standing to defeat`; return; }
     this.fight(left[0]);
   }

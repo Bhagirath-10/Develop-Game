@@ -218,6 +218,20 @@
    "note": "Chariot race course. [DESIGN]"
   },
   {
+   "id": "loc_arena_road_gate",
+   "name": {
+    "en": "Road before the city gate",
+    "hi": "नगर-द्वार के आगे की सड़क"
+   },
+   "at": {
+    "poi": "arena_road"
+   },
+   "offset_m": [-282, 177],
+   "kind": "road",
+   "chapters": [2, 2],
+   "note": "Ashu waits here with his chariot: from here two boys race home to the stables (ch02 sons of the reins). [DESIGN]"
+  },
+  {
    "id": "loc_arena_road_post",
    "name": {
     "en": "Turning post",
@@ -886,6 +900,34 @@
    "chapters": [1, 12]
   },
   {
+   "id": "loc_deer_meadow_boar",
+   "name": {
+    "en": "Bushes behind the nets",
+    "hi": "जाल के पीछे की झाड़ियाँ"
+   },
+   "at": {
+    "poi": "deer_meadow"
+   },
+   "offset_m": [142, 84],
+   "kind": "field",
+   "chapters": [1, 1],
+   "note": "The boar breaks out of the bushes here. [DESIGN]"
+  },
+  {
+   "id": "loc_deer_meadow_watch",
+   "name": {
+    "en": "Hunters at the meadow",
+    "hi": "मैदान के शिकारी"
+   },
+   "at": {
+    "poi": "deer_meadow"
+   },
+   "offset_m": [88, 40],
+   "kind": "field",
+   "chapters": [1, 1],
+   "note": "The princes wait here, near the posts of the nets. [DESIGN]"
+  },
+  {
    "id": "loc_deer_meadow_netline",
    "name": {
     "en": "Net line at the meadow edge",
@@ -1541,6 +1583,62 @@
    "kind": "forest",
    "chapters": [1, 1],
    "note": "[EPIC] place unknown; placed by design. The clay figure is in the epic; the leaf roof and hut are ours."
+  },
+  {
+   "id": "loc_ekalavya_path",
+   "name": {
+    "en": "Forest path",
+    "hi": "वन की पगडंडी"
+   },
+   "at": {
+    "poi": "ekalavya_ground"
+   },
+   "offset_m": [-9, -100],
+   "kind": "forest",
+   "chapters": [1, 1],
+   "note": "Drona and Arjuna on their way to the archer; from here he runs ahead (ch01 dog and archer). [DESIGN]"
+  },
+  {
+   "id": "loc_ekalavya_way",
+   "name": {
+    "en": "Path to the archer",
+    "hi": "धनुर्धर तक की पगडंडी"
+   },
+   "at": {
+    "poi": "ekalavya_ground"
+   },
+   "offset_m": [-2, -22],
+   "kind": "forest",
+   "chapters": [1, 1],
+   "note": "Here the boy stands in Drona's way (ch01 dog and archer). [DESIGN]"
+  },
+  {
+   "id": "loc_ekalavya_come",
+   "name": {
+    "en": "Trees before the clearing",
+    "hi": "मैदान से पहले के पेड़"
+   },
+   "at": {
+    "poi": "ekalavya_ground"
+   },
+   "offset_m": [-4, -42],
+   "kind": "forest",
+   "chapters": [1, 1],
+   "note": "Drona and Arjuna come out of the trees here, towards the boy who stands in the way. [DESIGN]"
+  },
+  {
+   "id": "loc_ekalavya_edge",
+   "name": {
+    "en": "Edge of the clearing",
+    "hi": "खुले मैदान का किनारा"
+   },
+   "at": {
+    "poi": "ekalavya_ground"
+   },
+   "offset_m": [-14, -25],
+   "kind": "forest",
+   "chapters": [1, 1],
+   "note": "The princes come out of the trees here (ch01 dog and archer). [DESIGN]"
   },
   {
    "id": "loc_elders_hermitage",
@@ -3470,6 +3568,20 @@
    "note": "On the dry bank, the water 5 m to the east (before it lay in the river). [EPIC] he prays on the bank of the Ganga, facing the rising sun, and Kunti waits behind him; the exact spot, north of the steps, is [DESIGN]"
   },
   {
+   "id": "loc_karna_prayer_watch",
+   "name": {
+    "en": "Where the chariot waits for Karna",
+    "hi": "जहाँ रथ कर्ण की राह देखता है"
+   },
+   "at": {
+    "poi": "hastina_steps"
+   },
+   "offset_m": [-61, 114],
+   "kind": "river",
+   "chapters": [2, 2],
+   "note": "Twenty metres from Karna at his prayer: near enough to see him, not to disturb him (ch02 sons of the reins). [DESIGN]"
+  },
+  {
    "id": "loc_karna_roadside_camp",
    "name": {
     "en": "Karna's roadside camp",
@@ -4750,6 +4862,20 @@
    "note": "Main market street south of the palace. [DESIGN]"
   },
   {
+   "id": "loc_market_lane_behind",
+   "name": {
+    "en": "Alley behind the market lane",
+    "hi": "बाज़ार के पीछे की गली"
+   },
+   "at": {
+    "settlement": "hastinapura"
+   },
+   "offset_m": [106, -112],
+   "kind": "road",
+   "chapters": [1, 1],
+   "note": "Two more iron thieves run out here behind the boys (ch01 iron for the smith). [DESIGN]"
+  },
+  {
    "id": "loc_matsya_border_stone",
    "name": {
     "en": "Matsya border stone",
@@ -4844,7 +4970,7 @@
     "poi": "maya_sabha"
    },
    "set": "maya_hall",
-   "offset_m": [0, 0],
+   "clear_radius_m": 22, "offset_m": [0, 0],
    "kind": "hall",
    "chapters": [7, 10],
    "note": "[EPIC]"
@@ -4932,7 +5058,7 @@
     "settlement": "naga_village"
    },
    "set": "naga_hamlet",
-   "clear_radius_m": 14,
+   "clear_radius_m": 20,
    "offset_m": [0, 0],
    "kind": "other",
    "chapters": [6, 6],
@@ -5923,6 +6049,20 @@
    "kind": "other",
    "chapters": [1, 2],
    "note": "[DESIGN]"
+  },
+  {
+   "id": "loc_school_bundle",
+   "name": {
+    "en": "Door of the armoury",
+    "hi": "शस्त्रागार का द्वार"
+   },
+   "at": {
+    "poi": "school_of_arms"
+   },
+   "offset_m": [20.5, 13],
+   "kind": "other",
+   "chapters": [1, 1],
+   "note": "Krita's boys kick the new boy's bundle about here (ch01 school, the first fist fight). [DESIGN]"
   },
   {
    "id": "loc_school_kennels",

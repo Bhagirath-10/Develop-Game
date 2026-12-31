@@ -57,6 +57,7 @@ jobs:
           python tests/test_game_data.py
           python tests/test_texts.py
           python tests/test_speech.py
+          python tests/check_endings.py      # which endings a player can earn: every one, on both sides (docs/design/28-endings.md)
       - name: The Unreal project's files (no engine; its own workflow is started by hand only)
         run: |
           pip install -q "$(grep -i '^numpy' requirements.txt)"
@@ -97,6 +98,8 @@ jobs:
           SHARP_ONLY=rules node test_sharp.mjs
           node test_hand_reach.mjs
           node test_runs_on.mjs
+          node test_threads.mjs
+          node test_doors.mjs
           node test_heroes_rules.mjs
           node test_elephant_rules.mjs
           node test_wild_mind.mjs
@@ -148,6 +151,8 @@ jobs:
           node test_woods_dye.mjs
           node test_place_name.mjs
           node test_marker.mjs
+          node test_first_hour.mjs
+          node test_cart_thief.mjs
           node test_chase.mjs
           node test_carried.mjs
           node test_lying_patch.mjs
@@ -159,9 +164,12 @@ jobs:
           node test_raw_names.mjs
           node test_press.mjs
           node test_promises.mjs
+          node test_goal_words.mjs
           node test_in_arms.mjs
           node test_company.mjs
           node test_quiver.mjs
+          node test_land_apart.mjs
+          node test_things_apart.mjs
           node test_ages.mjs
           node test_block_turns.mjs
           node test_chase_start.mjs
@@ -169,6 +177,7 @@ jobs:
           node test_scene_load.mjs
           node test_scene_faces.mjs
           node test_town_hidden.mjs
+          node test_wide_look.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
           node test_hold_left.mjs
