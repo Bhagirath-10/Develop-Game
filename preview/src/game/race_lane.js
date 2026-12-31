@@ -169,3 +169,25 @@ export function comesIn(rivals, t, pos, yaw, horses) {
   const s = Math.sin(yaw), c = Math.cos(yaw), row = horses ? 4 : 2.5, wide = horses ? 3.2 : 2.6;
   return rivals.filter((r) => r.time >= t && r.time < Infinity).map((r, i) => { const back = 7 + row * Math.floor(i / 2), side = i % 2 ? wide : -wide; return [r, pos.x - s * back + c * side, pos.z - c * back - s * side]; });
 }
+
+// params.rival_near: a race needs him in the picture.  He keeps some ten metres before the player, in a lane well beside him (27 m off he was hidden by the player's own team and the metres on the arrow): he waits a little for one who is far
+// behind and drives harder when he is passed; on the last quarter of the road each drives as he can.  r.t / rv.time stays the
+// part of the road he has done, as for every rival (his time is what it would be at this pace)
+export const NEAR = { ahead: 8, soft: 14, lane: 3.6, slow: 0.25, fast: 1.2, last: [0.92, 1.1], wait_s: 12 };          // (he holds his horses till the player starts: he was a dot on the plain before the words were read)
+export function doneOf(r, me) {          // how far along the road the player is, metres; never back, never a jump over a loop of it
+  let prev = r.start, m = 0, best = null; const was = r.mine || 0;
+  for (const k of r.path || r.route) { const a = prev, b = k.km, x = (b.x - a.x) * 1000, y = (b.y - a.y) * 1000, l2 = x * x + y * y, l = Math.sqrt(l2); if (l > 0) { const t = Math.max(0, Math.min(1, (((me.x - a.x) * x + (me.y - a.y) * y) * 1000) / l2)), d = Math.hypot((a.x - me.x) * 1000 + x * t, (a.y - me.y) * 1000 + y * t), at = m + l * t; if (at > was - 30 && at < was + 80 && (!best || d < best.d)) best = { d, at }; } m += l; prev = b; }
+  return (r.mine = best ? Math.max(was, best.at) : was);
+}
+// The player's gold line on the map is the rival's road too, from before they start (Ashu had a straight line of 474 m through the city wall,
+// the player 778 m by the gate: nobody saw him after the first field).  line: km points, from the player to the goal.
+export function sameRoad(r, line) {
+  if (r.asLine || r.off || r.route.length !== 1 || !line || line.length < 3) return false; const end = r.route[0].km, m = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 1000, z = line[line.length - 1]; if (m(z, end) > 40 || m(line[0], r.start) > 70) return false;
+  for (const rv of r.rivals) if (!rv.v && Number.isFinite(rv.time) && rv.time < 1e8) rv.v = r.len / rv.time;
+  r.asLine = true; r.path = [...line.slice(1).filter((q) => m(q, end) > 2).map((km) => ({ km })), { km: end }]; let len = 0, p = r.start; for (const k of r.path) { len += m(p, k.km); p = k.km; } r.len = len; r.lanes = null; r.mine = 0; for (const rv of r.rivals) if (rv.v) rv.time = len / rv.v; return true;
+}
+export function nearRival(rv, r, me, dt) {
+  if (rv.home || !Number.isFinite(rv.time) || !(r.len > 0)) return; const v = rv.v || (rv.v = r.len / rv.time), s = rv.s || 0, mine = doneOf(r, me), last = s > r.len * 0.75 && mine > r.len * 0.6, gap = s - mine - (last ? 0 : NEAR.ahead);
+  if (!r.off) { if (mine < 4 && r.t < NEAR.wait_s) { rv.s = 0; rv.time = 1e9; return; } r.off = true; }
+  const [lo, hi] = last ? NEAR.last : [NEAR.slow, NEAR.fast], k = Math.max(lo, Math.min(hi, 1 - gap / NEAR.soft)); rv.s = Math.min(r.len, s + v * k * dt); rv.time = r.t * r.len / Math.max(0.01, rv.s); if (rv.s >= r.len) { rv.home = true; rv.time = r.t; }
+}

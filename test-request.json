@@ -1,0 +1,94 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "charge3",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_karnas_charge",
+    "THUMB_NAME": "charge",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "8",
+    "THUMB_MAX": "220",
+    "THUMB_FROM": "drive_in:loc_kampilya_plain_back",
+    "THUMB_TO": "load_two"
+   }
+  },
+  {
+   "name": "pothi",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch01_teacher_in_the_river",
+    "THUMB_NAME": "pot",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "8",
+    "THUMB_MAX": "200",
+    "THUMB_LANG": "hi",
+    "THUMB_W": "640",
+    "THUMB_FROM": "chase_pot:loc_hastina_steps"
+   }
+  },
+  {
+   "name": "card",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  },
+  {
+   "name": "h5",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0/ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  },
+  {
+   "name": "sons5",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_karnas_challenge",
+    "THUMB_NAME": "king",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "240",
+    "THUMB_LANG": "hi"
+   }
+  },
+  {
+   "name": "race6",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch02_sons_of_the_reins",
+    "THUMB_NAME": "race",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "360",
+    "THUMB_FROM": "ashu:loc_arena_road_gate",
+    "THUMB_TO": "scolded"
+   }
+  },
+  {
+   "name": "assault5",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_the_second_assault",
+    "THUMB_NAME": "assault",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "10",
+    "THUMB_MAX": "240"
+   }
+  },
+  {
+   "name": "open5",
+   "file": "test_opening.mjs",
+   "env": {
+    "OPENING_PARTS": "phone"
+   }
+  }
+ ]
+}

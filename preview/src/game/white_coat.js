@@ -2,6 +2,7 @@
 // coat; here it gets a white one, near and simple form alike.  Every white horse of the game shares these two pictures and materials.
 import { coatLook } from '../render/people_look.js';
 import * as THREE from 'three';
+import { lookAt, whole } from '../render/pictures.js';
 
 // is this team white?  model: the model's name in the mission; who: his ids (Arjuna's car is white under every name)
 export const isWhite = (model, ...who) => (/white/.test(model || '') && /hors|chariot/.test(model)) || [model, ...who].some((x) => /(^|_)(arjuna|partha)(_|$)/.test(x || ''));
@@ -12,11 +13,16 @@ export const whiteCar = (n) => isWhite(n.model, n.npcId, n.localId);
 const coats = new Map();
 function whiteCoat(tex) {
   if (coats.has(tex)) return coats.get(tex); let out = tex;
-  try {
-    const I = tex.image, c = document.createElement('canvas'); c.width = I.width; c.height = I.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0);
+  const paint = (I, c) => {
+    c.width = I.width; c.height = I.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(I, 0, 0);
     const D = x.getImageData(0, 0, c.width, c.height), d = D.data; let sum = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] + d[i + 1] + d[i + 2] > 12) { sum += d[i] + d[i + 1] + d[i + 2]; n++; }
     const mid = sum / Math.max(1, n); for (let i = 0; i < d.length; i += 4) { const v = Math.min(224, 206 * Math.max(0.35, (d[i] + d[i + 1] + d[i + 2]) / (mid + 1)) ** 0.5); d[i] = v; d[i + 1] = v * 0.965; d[i + 2] = v * 0.89; }
-    x.putImageData(D, 0, 0); out = tex.clone(); out.source = new THREE.Source(c); out.needsUpdate = true;
+    x.putImageData(D, 0, 0);
+  };
+  try {
+    // (on a phone the page keeps only a little copy of the picture: with that one at once, and the whole one a moment later, render/pictures.js)
+    const c = document.createElement('canvas'), little = !!(tex.image && tex.image.gone); paint(lookAt(tex), c); out = tex.clone(); out.source = new THREE.Source(c); out.needsUpdate = true;
+    if (little) whole(tex).then((I) => { const c2 = document.createElement('canvas'); paint(I, c2); out.dispose(); out.source = new THREE.Source(c2); out.needsUpdate = true; }).catch(() => { /* the soft one stays */ });
   } catch { /* the picture cannot be read: the dark coat */ }
   coats.set(tex, out); return out;
 }
