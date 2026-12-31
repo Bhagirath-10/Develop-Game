@@ -1,0 +1,558 @@
+{
+ "parts": [
+  "fear",
+  "night",
+  "cost",
+  "town"
+ ],
+ "checks": [
+  {
+   "name": "page loaded",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: they duck or run",
+   "ok": true,
+   "detail": {
+    "fled": 16,
+    "ducked": 19,
+    "near": 17,
+    "duck": 17,
+    "run": 0
+   }
+  },
+  {
+   "name": "fear, after they ran: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, after they ran: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear: quiet again, most are back in their places",
+   "ok": true,
+   "detail": {
+    "home": 87,
+    "of": 94,
+    "left": 7,
+    "seconds": 41,
+    "modes": {
+     "go": 5,
+     "duck": 2
+    }
+   }
+  },
+  {
+   "name": "fear, later: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "fear, later: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "night: most stalls are covered and empty, a few have a lamp",
+   "ok": true,
+   "detail": {
+    "stalls": 30,
+    "shut": 28,
+    "lamp": 2
+   }
+  },
+  {
+   "name": "night: no buyers",
+   "ok": true,
+   "detail": {
+    "seller": 5
+   }
+  },
+  {
+   "name": "cost: at most 3 draws and 12,000 triangles more",
+   "ok": true,
+   "detail": [
+    {
+     "its": [
+      1,
+      8212
+     ],
+     "wholePicture": [
+      -1,
+      4165
+     ]
+    },
+    {
+     "its": [
+      1,
+      8779
+     ],
+     "wholePicture": [
+      -1,
+      7712
+     ]
+    },
+    {
+     "its": [
+      1,
+      6641
+     ],
+     "wholePicture": [
+      1,
+      6863
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cost: no shader of its own",
+   "ok": true,
+   "detail": [
+    [
+     90,
+     90
+    ],
+    [
+     90,
+     90
+    ],
+    [
+     90,
+     90
+    ]
+   ]
+  },
+  {
+   "name": "cost: the frame",
+   "ok": true,
+   "detail": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "name": "town: the stalls of the land have sellers",
+   "ok": true,
+   "detail": [
+    {
+     "x": 7289.7,
+     "y": 9497,
+     "d": 55.9,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.508030527114897,
+      4.508030527114897,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9523.3,
+     "d": 30.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.376000652313223,
+      4.376000652313223,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 2
+    },
+    {
+     "x": 7289.6,
+     "y": 9488.8,
+     "d": 64.1,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.533440041065262,
+      4.533440041065262,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.8,
+     "y": 9530,
+     "d": 24.2,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.335938052177426,
+      4.335938052177426,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9535.5,
+     "d": 19.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.305317124366752,
+      4.305317124366752,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9546.9,
+     "d": 11.5,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.248866098403937,
+      4.248866098403937,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9558,
+     "d": 12,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.207847144603704,
+      4.207847144603704,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 0
+    },
+    {
+     "x": 7289.7,
+     "y": 9607.8,
+     "d": 56.7,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.2658757219314225,
+      4.2658757219314225,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.6,
+     "y": 9542.6,
+     "d": 14,
+     "seen": false,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.268405023098012,
+      4.268405023098012,
+      null
+     ],
+     "goods": [],
+     "seller": false,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9574.3,
+     "d": 24.6,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.183871311187772,
+      4.183871311187772,
+      null
+     ],
+     "goods": [
+      [
+       "matpots",
+       4.18,
+       2
+      ]
+     ],
+     "seller": true,
+     "buyers": 0
+    },
+    {
+     "x": 7289.6,
+     "y": 9579.5,
+     "d": 29.4,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.182807262897484,
+      4.182807262897484,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 1
+    },
+    {
+     "x": 7289.8,
+     "y": 9585.2,
+     "d": 34.8,
+     "seen": true,
+     "trade": false,
+     "open": true,
+     "cover": false,
+     "lamp": false,
+     "g": [
+      4.190201013088199,
+      4.190201013088199,
+      null
+     ],
+     "goods": [],
+     "seller": true,
+     "buyers": 2
+    }
+   ]
+  },
+  {
+   "name": "town: nobody in goods, houses or trees",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: no buyer is in a wall or on a roof (the world's own collision)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: the lane's middle is free",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: all on the ground or on their seats",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "town: nobody in another person",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "numbers": {
+  "cost": {
+   "street": {
+    "mine": [
+     1,
+     8212
+    ],
+    "on": {
+     "calls": 81,
+     "tris": 361324,
+     "marketMs": 0.3,
+     "marketMsMean": 0.528,
+     "cityMs": 1.6,
+     "live": 10,
+     "programs": 90,
+     "geo": 280,
+     "tex": 334
+    },
+    "hidden": {
+     "calls": 80,
+     "tris": 353110,
+     "marketMs": 0.3,
+     "marketMsMean": 0.708,
+     "cityMs": 1.5,
+     "live": 10,
+     "programs": 90,
+     "geo": 280,
+     "tex": 334
+    },
+    "off": {
+     "calls": 82,
+     "tris": 357159,
+     "marketMs": 0.6,
+     "marketMsMean": 0.6,
+     "cityMs": 1.2,
+     "live": 12,
+     "programs": 90,
+     "geo": 281,
+     "tex": 334
+    },
+    "stills": 58,
+    "tris": 8212,
+    "near": 0.43
+   },
+   "end": {
+    "mine": [
+     1,
+     8779
+    ],
+    "on": {
+     "calls": 91,
+     "tris": 350796,
+     "marketMs": 0.3,
+     "marketMsMean": 0.5,
+     "cityMs": 1.5,
+     "live": 9,
+     "programs": 90,
+     "geo": 291,
+     "tex": 344
+    },
+    "hidden": {
+     "calls": 90,
+     "tris": 341043,
+     "marketMs": 0.4,
+     "marketMsMean": 0.833,
+     "cityMs": 1.8,
+     "live": 9,
+     "programs": 90,
+     "geo": 291,
+     "tex": 344
+    },
+    "off": {
+     "calls": 92,
+     "tris": 343084,
+     "marketMs": 0.9,
+     "marketMsMean": 0.9,
+     "cityMs": 1.2,
+     "live": 11,
+     "programs": 90,
+     "geo": 291,
+     "tex": 344
+    },
+    "stills": 72,
+    "tris": 8779,
+    "near": 0.39
+   },
+   "other way": {
+    "mine": [
+     1,
+     6641
+    ],
+    "on": {
+     "calls": 92,
+     "tris": 366953,
+     "marketMs": 0.3,
+     "marketMsMean": 0.685,
+     "cityMs": 2.7,
+     "live": 10,
+     "programs": 90,
+     "geo": 295,
+     "tex": 349
+    },
+    "hidden": {
+     "calls": 90,
+     "tris": 360269,
+     "marketMs": 0.3,
+     "marketMsMean": 0.543,
+     "cityMs": 1.7,
+     "live": 10,
+     "programs": 90,
+     "geo": 295,
+     "tex": 349
+    },
+    "off": {
+     "calls": 91,
+     "tris": 360090,
+     "marketMs": 0.4,
+     "marketMsMean": 0.4,
+     "cityMs": 1.2,
+     "live": 12,
+     "programs": 90,
+     "geo": 295,
+     "tex": 349
+    },
+    "stills": 49,
+    "tris": 6641,
+    "near": 0.55
+   }
+  }
+ }
+}
