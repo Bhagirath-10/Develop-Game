@@ -1,0 +1,50 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "dress",
+   "file": "test_town_dress.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_town_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "mem2",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "walkfree",
+   "file": "test_walk_free.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "street",
+   "file": "test_street_run.mjs",
+   "env": {}
+  },
+  {
+   "name": "raid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch12_the_cattle_raid,ch12_the_northern_raid,ch04_deed_the_tunnel"
+   }
+  }
+ ]
+}
