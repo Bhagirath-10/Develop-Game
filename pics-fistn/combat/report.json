@@ -1,0 +1,13 @@
+{
+ "started": "2026-12-31T02:10:54.667Z",
+ "runs": {
+  "balance": {
+   "checks": [],
+   "errors": [],
+   "console": [],
+   "shots": []
+  }
+ },
+ "crash": "Error: BALANCE_FIGHTS: ch02_the_dice_hall/the_fist has no fight\n    at balance (file:///home/runner/work/Develop-Game/Develop-Game/preview/test_combat.mjs:62:19)\n    at file:///home/runner/work/Develop-Game/Develop-Game/preview/test_combat.mjs:887:11\n    at file:///home/runner/work/Develop-Game/Develop-Game/preview/test_combat.mjs:892:39",
+ "passed": false
+}
