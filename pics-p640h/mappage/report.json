@@ -1,0 +1,347 @@
+[
+ {
+  "name": "640x360 hi",
+  "what": "the map is drawn the moment it opens",
+  "ok": true,
+  "d": {
+   "ms": 186,
+   "drawn": true,
+   "draw": 155
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "opened again it takes under a quarter of a second, also on this slow machine",
+  "ok": true,
+  "d": {
+   "ms": 23,
+   "drawn": true,
+   "draw": 14
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the map fills the screen, edge to edge",
+  "ok": true,
+  "d": {
+   "l": 0,
+   "t": 0,
+   "r": 0,
+   "b": 0
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "what floats on the map: 44 px and more, none on another, no word cut",
+  "ok": true,
+  "d": {
+   "n": 7,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "no sign on another, no word on another, the player and his mark free, at six zooms",
+  "ok": true,
+  "d": {
+   "46": [],
+   "160": [
+    "शस्त्र-विद्यालय"
+   ],
+   "420": [
+    "शस्त्र-विद्यालय",
+    "धनुष प्रतियोगिता",
+    "दस्यु पर पुरस्कार",
+    "राजमहल का दूत",
+    "कुश्ती",
+    "काम-स्तंभ",
+    "व्यापारी",
+    "दक्षिणी द्वार",
+    "पश्चिमी द्वार"
+   ],
+   "900": [
+    "शस्त्र-विद्यालय",
+    "धनुष प्रतियोगिता",
+    "कुश्ती",
+    "सैनिकों का निवास",
+    "पश्चिमी द्वार"
+   ],
+   "1600": [
+    "शस्त्र-विद्यालय",
+    "धनुष प्रतियोगिता",
+    "कुश्ती",
+    "द्रोण का शस्त्र-विद्यालय",
+    "कुआँ",
+    "सैनिकों का निवास"
+   ],
+   "3200": [
+    "शस्त्र-विद्यालय",
+    "धनुष प्रतियोगिता",
+    "कुश्ती",
+    "द्रोण का शस्त्र-विद्यालय",
+    "सैनिकों का निवास",
+    "धनुष का मैदान"
+   ]
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "close up the street says what is there",
+  "ok": true,
+  "d": [
+   [
+    "व्यापारी",
+    "दूध वालों का आँगन"
+   ],
+   [
+    "मुख्य मार्ग",
+    "राजमार्ग",
+    "हाट की गली"
+   ]
+  ]
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a tap on a sign: what it is, how far, and \"Mark\"",
+  "ok": true,
+  "d": {
+   "t": "दूध वालों का आँगन जगह · 250 मी निशान लगाओ ✕",
+   "buttons": [
+    "map_mark",
+    "map_close"
+   ]
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the tapped sign has a ring, no name under it; the card is not over the scale bar",
+  "ok": true,
+  "d": {
+   "sign": [
+    190,
+    250
+   ],
+   "on": [],
+   "scale": false
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the card: 44 px and more, none on another, no word cut",
+  "ok": true,
+  "d": {
+   "n": 8,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "\"Mark\" sets his mark there",
+  "ok": true
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a tap on a sign with a number: the list of them, or nearer",
+  "ok": true,
+  "d": {
+   "c": {
+    "t": "यहाँ 2 जगहें 35 मी ✕ कुश्ती 35 मी द्रोण का शस्त्र-विद्यालय 30 मी",
+    "buttons": [
+     "map_close",
+     "map_row",
+     "map_row"
+    ]
+   },
+   "s0": 420,
+   "s1": 420,
+   "n": 2
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the list: 44 px a row",
+  "ok": true,
+  "d": {
+   "n": 9,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a town far off, he in the school yard: \"Go there\" is shut, the way to the gate is offered",
+  "ok": false,
+  "d": {
+   "t": "शस्त्र-विद्यालय कथा · शस्त्रागार · 60 मी निशान लगाओ ✕",
+   "buttons": [
+    "map_mark",
+    "map_close"
+   ]
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the town's card: 44 px and more, none on another, no word cut",
+  "ok": true,
+  "d": {
+   "n": 8,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the gold way goes by the streets, not through the houses",
+  "ok": true,
+  "d": {
+   "n": 322,
+   "hit": 0,
+   "ok": true,
+   "planning": false,
+   "boxes": 245,
+   "m": 625
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "\"Show\": six switches of a thumb's size, and what each sign means",
+  "ok": true,
+  "d": {
+   "sw": 6,
+   "leg": 21,
+   "p": {
+    "n": 16,
+    "small": [],
+    "over": [],
+    "cut": [],
+    "out": [],
+    "tiny": [],
+    "under": []
+   }
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the sheet stands at the right edge from top to bottom, no switch of it cut",
+  "ok": true,
+  "d": {
+   "l": 350,
+   "gap": 0,
+   "t": 0,
+   "low": 0,
+   "wide": 0,
+   "out": 0
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a switch takes its signs off the map, the player stays",
+  "ok": true,
+  "d": {
+   "n0": 12,
+   "n1": 0
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "\"More\": the other pages, 44 px a row",
+  "ok": true,
+  "d": {
+   "n": 15,
+   "small": [],
+   "over": [],
+   "cut": [],
+   "out": [],
+   "tiny": [],
+   "under": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "Back closes the open menu first, the map stays",
+  "ok": true
+ },
+ {
+  "name": "640x360 hi",
+  "what": "from the map to the journal",
+  "ok": true
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the goal stands at the lower left, with its distance",
+  "ok": true,
+  "d": "धनुष अभ्यास के मैदान तक ले जाओ 120 मी"
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a tap on it goes there and says what it is",
+  "ok": true,
+  "d": {
+   "c": {
+    "t": "धनुष अभ्यास के मैदान तक ले जाओ लक्ष्य · धनुर्विद्या का मैदान · 120 मी निशान लगाओ ✕",
+    "buttons": [
+     "map_mark",
+     "map_close"
+    ]
+   },
+   "p": {
+    "n": 8,
+    "small": [],
+    "over": [],
+    "cut": [],
+    "out": [],
+    "tiny": [],
+    "under": []
+   }
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "a wide card lifts the scale bar, it does not cover it",
+  "ok": true
+ },
+ {
+  "name": "640x360 hi",
+  "what": "the goal and the player are free there",
+  "ok": true,
+  "d": {
+   "on": [],
+   "hid": [],
+   "tw": [],
+   "n": 6,
+   "groups": 0,
+   "you": true,
+   "words": [
+    "धनुर्विद्या का मैदान",
+    "व्यापारी",
+    "द्रोण का शस्त्र-विद्यालय",
+    "पश्चिमी द्वार"
+   ],
+   "streets": []
+  }
+ },
+ {
+  "name": "640x360 hi",
+  "what": "no page errors",
+  "ok": true,
+  "d": []
+ }
+]
