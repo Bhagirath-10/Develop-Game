@@ -34,6 +34,9 @@ const SWEEP_S = 2.4, BARS_S = 2.6, STAMP_M = 150;          // the name of a plac
 
 export function attachFeel(g, ctl, c) { const f = new Feel(g, ctl, c); g.feel = f; return f; }
 
+// the card has come in with the band's movement; without that class its own movement would start again, and it blinked half a second after it stood there
+const stayCard = () => { for (const e of document.querySelectorAll('#game-ui .g-screen.on > *')) e.style.animation = 'none'; };
+
 export class Feel {
   // c: { camera, state, looks, tune, ui, world, walkers() }
   constructor(g, ctl, c) {
@@ -191,7 +194,7 @@ export class Feel {
     this.grade({ sat: 1.18, exp: 1.06, gain: [1.05, 1.0, 0.9] });
     // the victory sting (unless the fight's own just sounded)
     try { if (audio.music && this.victories() === (this.stingsAt ?? this.victories())) audio.music.sting('victory'); } catch { /* no sound yet */ }
-    clearTimeout(this._passT); this._passT = setTimeout(() => { if (!this.hold) document.body.classList.remove('fx-passed'); }, 3200);
+    clearTimeout(this._passT); this._passT = setTimeout(() => { if (!this.hold) { stayCard(); document.body.classList.remove('fx-passed'); } }, 3200);
   }
   showFailed() {
     const e = this.failE || {}; this.n.failed++; this.note('failed ' + (e.failId || ''));
@@ -199,7 +202,7 @@ export class Feel {
     document.body.classList.add('fx-failed');
     this.band(died ? 'faint' : 'fail', this.w(died ? 'fainted' : 'failed'), died ? this.w('failed') : (this.g.failInfo && this.g.failInfo.why) || '', [], 1.4);
     this.grade({ sat: 0.18, exp: 0.82, gain: [1.0, 0.97, 0.95] });
-    clearTimeout(this._failT); this._failT = setTimeout(() => { if (!this.hold) document.body.classList.remove('fx-failed'); }, 1500);
+    clearTimeout(this._failT); this._failT = setTimeout(() => { if (!this.hold) { stayCard(); document.body.classList.remove('fx-failed'); } }, 1500);
   }
   // fainted outside a mission (hero.js: he falls, wakes with a little strength)
   onFaint() {

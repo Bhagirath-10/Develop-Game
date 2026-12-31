@@ -1,0 +1,40 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "views9",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_ONLY": "raiders,girivraja,gandhara",
+    "LANDV_HOURS": "7,12,18"
+   }
+  },
+  {
+   "name": "views9b",
+   "file": "test_landviews.mjs",
+   "env": {
+    "LANDV_AT": "0.95,6.3,20/19.35,14.55,300",
+    "LANDV_HOURS": "12,18"
+   }
+  },
+  {
+   "name": "speed2",
+   "file": "test_speed.mjs",
+   "env": {
+    "SPEED_STEP": "2"
+   }
+  },
+  {
+   "name": "saves",
+   "file": "test_saves.mjs",
+   "env": {}
+  },
+  {
+   "name": "missions6",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch07_prep_hill_paths,ch08_the_nishada_king"
+   }
+  }
+ ]
+}
