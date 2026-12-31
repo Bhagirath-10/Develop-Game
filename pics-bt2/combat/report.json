@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-31T09:16:29.484Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_toll/the_store, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_store",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       1,
+       1,
+       40
+      ],
+      "median": 1
+     }
+    },
+    {
+     "name": "balance ch18_end_the_toll/the_swords, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_toll",
+      "stage": "the_swords",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       22,
+       26,
+       30
+      ],
+      "median": 26
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_toll/the_store": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_store",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      1,
+      1,
+      40
+     ],
+     "median": 1
+    },
+    "ch18_end_the_toll/the_swords": {
+     "mission": "ch18_end_the_toll",
+     "stage": "the_swords",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      22,
+      26,
+      30
+     ],
+     "median": 26
+    }
+   }
+  }
+ },
+ "passed": true
+}
