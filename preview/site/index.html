@@ -741,7 +741,7 @@
   #game-ui .g-lang { display: none; }
   body.game:not(.debug) #help { display: none; }      /* the keys are on the pause menu's Controls page, not over the play */            /* the language is a setting (Settings), not a button in play */
   /* top centre */
-  #game-ui .g-top { position: fixed; top: var(--top-t, 10px); left: var(--top-side, 30%); right: var(--top-side, 30%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  #game-ui .g-top { position: fixed; top: var(--top-t, 10px); left: var(--top-side, max(8px, min(30%, calc(50% - 215px)))); right: var(--top-side, max(8px, min(30%, calc(50% - 215px)))); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   #game-ui .g-top > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; flex: none; }
   #game-ui .g-top > .g-hint, #game-ui .g-top > .g-warning, #game-ui .g-top > .g-toast, #game-ui .g-top > .g-timers, #game-ui .g-top > .g-teaser { position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; }
   #game-ui .g-objective, #game-ui .g-next { font-size: var(--hud-fs-l); line-height: 1.3; text-align: center; color: #fff; text-shadow: var(--hud-shadow); }
