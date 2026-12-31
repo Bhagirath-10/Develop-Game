@@ -3,10 +3,9 @@
 //   measured: [draws, thousands of triangles], and where.  A street has walks: the heaviest of every whole walk there is of it (the people walk differently each time); its limit is the highest of
 //   them and 5 %, and never over CAP triangles (or the line's own cap).  To repair one is to take its line out.  Checked without a browser: node test_known_points.mjs
 export const KNOWN = [
-  { test: 'folk_draws', name: 'ch06_a_bride_comes_to_hastinapura/arrival', step: '0', measured: [151, 583], they_add: [4, 51], from: '30 Dec 2026, the first shot of the arrival, 3 to 8 s; the released version measured 149 there too' },
+  { test: 'folk_draws', name: 'ch06_a_bride_comes_to_hastinapura/arrival', step: '0', measured: [114, 535], they_add: [4, 51], from: '31 Dec 2026, the highest of three runs (it was 151 / 583 before the houses were one draw): five great persons in full stand before him, 7 to 9 draws and 70,000 triangles each' },
   { test: 'scene_bodies', name: 'ch10_the_jackal_in_the_fire_house/the_boons', step: '0', measured: [108, 502], from: '25 Dec 2026, the houses come back while the camera glides, about half a second' },
   { test: 'scene_bodies', name: 'ch18_the_white_horse/release', step: '0', measured: [106, 477], from: '25 Dec 2026, late in the first shot, one picture' },
-  { test: 'street_run', name: 'palace gate', step: '0', walks: [[123, 400]], from: '26 Dec 2026' },
   { test: 'street_run', name: 'west gate', step: '0', walks: [[154, 587]], cap: 600, from: '26 Dec 2026, two pictures of sixteen, at 42 and 47 s: a chariot and ox carts in the lane between the shops' },
   { test: 'street_run', name: 'royal road', step: '0', walks: [[137, 525], [148, 524], [142, 539], [133, 535], [144, 530], [142, 576], [143, 541], [134, 593], [133, 532], [134, 541], [147, 530]], cap: 600, from: '26 Dec 2026; 593 at 91 m, where two passers-by in full can stand beside the camera' },
   { test: 'street_run', name: "Sura's house", step: '0', walks: [[147, 523], [148, 506], [148, 520], [147, 531]], from: '26 Dec 2026, beside the market' },
@@ -19,8 +18,8 @@ export const knownSpeaker = (test, name, step, shot, who, whole_in_second, list 
 export const TOUCHES = [['npc_o_bhadra', 'npc_o_kshema'], ['npc_o_kshema', 'npc_ashvatthama'], ['npc_o_bhadra', 'npc_ashvatthama']].map((who) => ({ test: 'solid', name: 'ch03_the_new_border/to_city', type: 'person/person', who, cm: 13.8, s: 1.3, from: '26 Dec 2026, in three of four runs, now these two, now those: the three who follow him close up at the city gate as he stops and turns, and change places in their row' }));
 export const knownTouch = (test, name, e, list = TOUCHES) => list.some((x) => x.test === test && x.name === name && x.type === e.type && x.who.slice().sort().join() === (e.names || []).slice().sort().join() && e.cm <= x.cm * 1.05 && e.s <= x.s * 1.05);
 export const CAP = 560;
-// The common rule for the worst picture, [draws, thousands of triangles].  A known point's own limit is never tighter than it, in neither of the two numbers: the palace gate has too many pieces, and may have
-// as many triangles as any street without a name (its own 420 was red for a weight that is allowed everywhere else; so was Sura's house at step 1 with 406).
+// The common rule for the worst picture, [draws, thousands of triangles].  A known point's own limit is never tighter than it, in neither of the two numbers: Sura's house at step 1 has too many
+// pieces, and may have as many triangles as any street without a name (its own 406 was red for a weight that is allowed everywhere else).
 export const common = (test, step) => (test !== 'street_run' ? [99, 495] : String(step) === '0' ? [105, 495] : [99, 450]);
 const more = (a) => a.map((x) => Math.ceil(x * 1.05 - 1e-9)), top = (k) => (k.walks ? [0, 1].map((i) => Math.max(...k.walks.map((w) => w[i]))) : k.measured);
 export const own = (test, name, step, list = KNOWN) => { const k = list.find((x) => x.test === test && x.name === name && x.step === String(step)); if (!k) return null; const measured = top(k), most = more(measured); if (k.walks) most[1] = Math.min(most[1], k.cap || CAP); common(test, step).forEach((c, i) => { most[i] = Math.max(most[i], c); }); return { ...k, measured, most, most_added: k.they_add && more(k.they_add) }; };

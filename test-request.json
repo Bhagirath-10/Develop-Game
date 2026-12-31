@@ -1,0 +1,33 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "mem2a",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "mem2b",
+   "file": "test_memory.mjs",
+   "env": {
+    "GB": "2"
+   }
+  },
+  {
+   "name": "look0",
+   "file": "test_town_one_look.mjs",
+   "env": {
+    "STEP": "0",
+    "TURNS": "6",
+    "AT": "loc_market_lane,loc_hastinapura_palace_gate"
+   }
+  },
+  {
+   "name": "folk",
+   "file": "test_folk_draws.mjs",
+   "env": {}
+  }
+ ]
+}
