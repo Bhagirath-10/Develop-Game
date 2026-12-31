@@ -1,0 +1,28 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "charge7",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_karnas_charge",
+    "THUMB_NAME": "charge",
+    "THUMB_TABLE": "1",
+    "THUMB_EVERY": "8",
+    "THUMB_MAX": "260",
+    "THUMB_FROM": "drive_in:loc_kampilya_plain_back",
+    "THUMB_TO": "load_two"
+   }
+  },
+  {
+   "name": "honk",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch03_karnas_charge:0/ch02_race_for_anga:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "1800"
+   }
+  }
+ ]
+}

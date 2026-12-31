@@ -22,6 +22,9 @@ import org.json.JSONObject;
  *             6 shutdown (0 before Android 10)
  *   saver     the battery saver is on (PowerManager.isPowerSaveMode())
  *   font      the font size set on the phone (1 normal, up to 2): from 1.15 on a new player starts with large text
+ *   ram_mb    the phone's memory in MB, as the system counts it (a phone of 3 GB: about 2800); 0 when not known
+ *   low_ram   Android calls this a phone with little memory (Android Go); heap_mb: what it lets one app's own code hold
+ *   mem_low   the phone is short of memory now: the page lets go what it can (preview/src/ui/comeback.js)
  *   battery   the charge in percent (-1 not known); charging: on the charger
  * Called on the WebView's own bridge thread, never the UI thread. Android answers the headroom with NaN when it is
  * asked more often than about once a second, so it is asked at most every 2 s here and the last value kept between.
@@ -74,7 +77,23 @@ final class DeviceBridge {
         return "{\"headroom\":" + (headroom >= 0 ? String.format(java.util.Locale.ROOT, "%.3f", headroom) : "-1")
                 + ",\"status\":" + status + ",\"saver\":" + saver + ",\"battery\":" + level + ",\"charging\":" + charging
                 + ",\"font\":" + String.format(java.util.Locale.ROOT, "%.2f", font > 0 ? font : 1f)
-                + ",\"sdk\":" + Build.VERSION.SDK_INT + "}";
+                + ",\"sdk\":" + Build.VERSION.SDK_INT + memory() + "}";
+    }
+
+    private String memory() {
+        try {
+            ActivityManager m = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (m == null) return "";
+            ActivityManager.MemoryInfo i = new ActivityManager.MemoryInfo();
+            m.getMemoryInfo(i);
+            return memoryJson(i.totalMem, m.isLowRamDevice(), m.getMemoryClass(), i.lowMemory);
+        } catch (RuntimeException e) {
+            return "";   // a phone that does not answer: the page goes by the browser's rounded number
+        }
+    }
+
+    static String memoryJson(long totalBytes, boolean lowRam, int heapMb, boolean lowNow) {
+        return ",\"ram_mb\":" + totalBytes / (1024 * 1024) + ",\"low_ram\":" + lowRam + ",\"heap_mb\":" + heapMb + ",\"mem_low\":" + lowNow;
     }
 
     /**

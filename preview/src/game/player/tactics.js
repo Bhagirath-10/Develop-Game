@@ -59,6 +59,8 @@ export const KINDS = {
 // robbers and thugs by the story: chapters 1-3 as above; 4-9 hired men who mean it (two of them took 7 of 100 prana);
 // 10-18 men who ran from an army, with its arms and its training
 const BANDITS = [KINDS.bandit, { ...KINDS.bandit, hp: 80, light: 9, heavy: 19, pHeavy: 0.28, block: 0.18, poise: 48, flee: 0.55, retreatAt: 0.3 }, { ...KINDS.bandit, hp: 90, light: 9, heavy: 20, pHeavy: 0.3, block: 0.25, poise: 55, flee: 0.45, retreatAt: 0.25 }];
+// the boar of the first hunt: his tusks are felt (he took 8 from a hero of 100, and nobody stepped aside for him)
+const BOAR = { ...KINDS.beast, light: 11, heavy: 22, pHeavy: 0.45 };
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
@@ -177,7 +179,7 @@ export class Tactics {
   }
   init(n) {
     const bare = !!(this.h.fair && this.h.fair.empty && this.h.fair.empty(n)); let kind = this.kindOf(n); if (bare && kind === 'archer') kind = 'bandit';          // (fists only, fair_fight.js: a hunter without his bow is a man with two fists)
-    let K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
+    let K = kind === 'bandit' ? BANDITS[this.tier()] : kind === 'beast' && /boar/.test(n.npcId || n.model || '') ? BOAR : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
     const own = this.h.fair && this.h.fair.numbers ? this.h.fair.numbers(n) : {}; if (own.men_hp || own.men_poise) K = { ...K, hp: own.men_hp || K.hp, poise: own.men_poise || K.poise };
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
@@ -194,7 +196,7 @@ export class Tactics {
   }
   // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
   standsForMany(n) {
-    if (n.standsFor > 1) return true; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    if (n.standsFor > 1) return true; if (n.oneMan) return false; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
     const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
     return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
   }
@@ -252,7 +254,7 @@ export class Tactics {
     if (b.leader || b.fell) return;
     const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => isLeader(m.npcId, m.localId, m.id));
     const L = named || (members.length >= 3 ? members.find((m) => m.tac.kind === 'soldier') || members.find((m) => m.tac.kind === 'bandit') : null);
-    if (!L) return;
+    if (!L || (!named && this.h.fair && this.h.fair.rule && this.h.fair.rule())) return;          // (nobody carries a flag into a brawl with fists)
     b.leader = L; L.tac.leader = true;
     if (L.obj) { const f = flagMesh(); f.position.set(-0.12, 1.15, -0.2); L.obj.add(f); L.tac.flag = f; }
     if (L.tac.kind !== 'champion') { L.maxHp = Math.round(L.maxHp * 1.25); L.hp = Math.max(L.hp, L.maxHp); }
