@@ -1,0 +1,237 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 420,
+ "started": "2026-12-31T09:36:20.038Z",
+ "seconds": 169,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_karnas_charge",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The Trap",
+   "stages": 13,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_karnas_charge_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage eager"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_2_mid.jpg",
+     "note": "stage fallen_driver: fighting npc_x_archer_red (hp -2)"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_4_end.jpg",
+     "note": "passed: stage blame - skipping c_blame"
+    }
+   ],
+   "load_s": 25,
+   "stage": "blame",
+   "stages_reached": [
+    "eager",
+    "drive_in",
+    "the_streets",
+    "load_two",
+    "load_three",
+    "the_roofs",
+    "fallen_driver",
+    "quiet_street",
+    "quiet_corner",
+    "the_gate_falls",
+    "chase",
+    "blame"
+   ],
+   "objectives": [],
+   "why": "skipping c_blame",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "ch03_karnas_charge",
+    "passed": true,
+    "medals": [
+     "karna_full",
+     "gate_fast",
+     "roofs_fast",
+     "no_scratch",
+     "outran"
+    ],
+    "outcome": "silent",
+    "seconds": 160
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_plain": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_plain_back": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_palace_front": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets_lower": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_lane_mouth": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_square_east": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_archer_1": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_2": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_3": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_well": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_quiet_corner": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_north_street": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate_arch": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_sarathi": "not built: stand-in body maya",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "s_archer": "not built: stand-in body o_w_horse_trader",
+     "x_archer_old": "not in the roster: stand-in body b_padati_1",
+     "x_archer_young": "not in the roster: stand-in body b_townsman_2",
+     "x_archer_red": "not in the roster: stand-in body shatanika",
+     "model soldier": "no roster id: stand-in body b_farmer",
+     "s_rathin": "not built: stand-in body b_padati_old"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_blame: silent"
+   ],
+   "prereqs": [
+    "start: flag ch03_march_of_the_levy.done = true"
+   ],
+   "sim_s": 165,
+   "teleports": 21,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_archer_1: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_old: not in the roster: stand-in body b_padati_1",
+    "[gap] places loc_kampilya_archer_2: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_young: not in the roster: stand-in body b_townsman_2",
+    "[gap] places loc_kampilya_archer_3: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_red: not in the roster: stand-in body shatanika",
+    "army: fall_back",
+    "[mission ch03_karnas_charge] despawn: nothing called more_1",
+    "[mission ch03_karnas_charge] despawn: nothing called citizens",
+    "[mission ch03_karnas_charge] despawn: nothing called panchala_archers",
+    "[mission ch03_karnas_charge] despawn: nothing called fallen_driver",
+    "[gap] places loc_kampilya_well: not built (tile t_12_03): flat stand-in ground",
+    "army: none",
+    "[gap] places loc_kampilya_quiet_corner: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_north_street: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya_gate_arch: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya: not built (tile t_13_03): flat stand-in ground",
+    "army: fall_back",
+    "[gap] characters model soldier: no roster id: stand-in body b_farmer",
+    "army: withdraw (volleys hero)",
+    "[mission ch03_karnas_charge] despawn: nothing called pursuers",
+    "[gap] characters s_rathin: not built: stand-in body b_padati_old",
+    "[mission ch03_karnas_charge] despawn: nothing called duryodhana",
+    "[mission ch03_karnas_charge] despawn: nothing called karna",
+    "[mission ch03_karnas_charge] despawn: nothing called ashu"
+   ],
+   "seconds": 74
+  },
+  {
+   "id": "ch07_prep_hill_paths",
+   "kind": "prep",
+   "chapter": 7,
+   "title": "The Captive Kings: Goat Paths by Night",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_prep_hill_paths_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage set_out"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_2_mid.jpg",
+     "note": "stage drum_fire: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_4_end.jpg",
+     "note": "passed: stage down_by_dawn - fighting npc_x_leopard (hp -2)"
+    }
+   ],
+   "load_s": 27,
+   "stage": "down_by_dawn",
+   "stages_reached": [
+    "set_out",
+    "cairns",
+    "drum_fire",
+    "leopard",
+    "down_by_dawn"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_leopard (hp -2)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_prep_hill_paths",
+    "passed": true,
+    "medals": [
+     "silent"
+    ],
+    "outcome": "plain",
+    "seconds": 39
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_chaityaka_goat_path": "not built (tile t_19_14): flat stand-in ground",
+     "loc_chaityaka_inner_slope": "not built (tile t_19_15): flat stand-in ground",
+     "loc_chaityaka_peak": "not built (tile t_19_15): flat stand-in ground"
+    },
+    "characters": {
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "x_leopard": "not in the roster: stand-in body shishupala"
+    },
+    "props": {
+     "cairn_spot_x5": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true",
+    "start: flag ch07.kings_plan = \"hills\""
+   ],
+   "sim_s": 43,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "autopilot: jump refused, : no way to 21.00,12.80 (20.9988,12.7997: shut in on the old ground)",
+    "[gap] places loc_chaityaka_goat_path: not built (tile t_19_14): flat stand-in ground",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.75 (19.8021,14.7519: shut in on the old ground)",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.76 (19.8013,14.7550: shut in on the old ground)",
+    "road of follow_nila cut: 12276 m, on to loc_chaityaka_goat_path from 150 m",
+    "[gap] props cairn_spot_x5: no model in the preview: a plain shape",
+    "[gap] places loc_chaityaka_inner_slope: not built (tile t_19_15): flat stand-in ground",
+    "[gap] places loc_chaityaka_peak: not built (tile t_19_15): flat stand-in ground",
+    "[gap] characters s_drummer: not built: stand-in body o_w_old_charioteer",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] characters x_leopard: not in the roster: stand-in body shishupala"
+   ],
+   "seconds": 94
+  }
+ ]
+}
