@@ -1,0 +1,52 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "skin",
+   "file": "test_skin.mjs",
+   "env": {}
+  },
+  {
+   "name": "sharp",
+   "file": "test_sharp.mjs",
+   "env": {}
+  },
+  {
+   "name": "crown",
+   "file": "test_karna_crown.mjs",
+   "env": {}
+  },
+  {
+   "name": "near",
+   "file": "test_near_men.mjs",
+   "env": {}
+  },
+  {
+   "name": "steps0",
+   "file": "test_face_steps.mjs",
+   "env": {}
+  },
+  {
+   "name": "steps2",
+   "file": "test_face_steps.mjs",
+   "env": {
+    "FACE_STEP": "2"
+   }
+  },
+  {
+   "name": "people",
+   "file": "test_people.mjs",
+   "env": {
+    "PEOPLE_PARTS": "all",
+    "PEOPLE_FROM": "0/16"
+   }
+  },
+  {
+   "name": "frames",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts"
+   }
+  }
+ ]
+}
