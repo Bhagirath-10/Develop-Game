@@ -7,6 +7,7 @@
 //   hasEve()            is there an eve save
 //   eveCard(ui, grid)   its card at the top of the Load list (ui.js buildSaves)
 import * as SV from './saves.js';
+import { askBack, hasSource } from './again.js';          // it is played on the second road: the finished story stays as it is
 import { ew } from '../game/endcards_words.js';
 
 export const EVE = 'eve';
@@ -22,16 +23,16 @@ export function makeEve() {
   }
   return hasEve();
 }
-export const hasEve = () => !!SV.readSlot(EVE);
+export const hasEve = () => hasSource(EVE);
 
 // the card in the Load list (the same look as a save card)
 export function eveCard(ui, grid) {
-  const save = SV.readSlot(EVE); if (!save || !save.header) return null;
+  const save = SV.readSlot(EVE) || SV.readSlot(EVE, SV.STORY); if (!save || !save.header) return null;
   const h = save.header; const L = ui.lang;
   const card = document.createElement('button'); card.type = 'button'; card.className = 'sv-card eve'; card.dataset.ui = 'slot_' + EVE; card.dataset.f = 'p';
   card.innerHTML = `<div class="sv-pic">${h.thumbnail ? `<img alt="" src="${h.thumbnail}">` : ''}</div>` +
-    `<div class="sv-txt"><b>${esc(ew(L, 'eve'))}</b><span>${esc(ew(L, 'eve_sub'))}</span><small>${esc(ui.saveLine(save))}</small></div>`;
-  card.addEventListener('click', () => { if (ui.mode === 'pause') ui.confirm(ui.t('load_q'), () => ui.loadSlot(EVE)); else ui.loadSlot(EVE); });
+    `<div class="sv-txt"><b>${esc(ew(L, 'eve'))}</b><span>${esc(ew(L, 'eve_sub'))}</span><small>${esc(ui.saveLine(save, true))}</small></div>`;
+  card.addEventListener('click', () => askBack(ui, { slot: EVE }));
   grid.prepend(card);
   return card;
 }
