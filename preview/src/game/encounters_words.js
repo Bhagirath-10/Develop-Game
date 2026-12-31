@@ -6,7 +6,7 @@
 //   why_*  the Dharma feed's reason (at most five words)
 export const ENC_W = {
   en: {
-    prompt: 'Talk', why_away: 'walked past a cry', dismount: 'Get off your horse', not_enough: 'Not enough gold', they_left: 'They got away',
+    prompt: 'Talk', close: 'Close', why_away: 'walked past a cry', dismount: 'Get off your horse', not_enough: 'Not enough gold', they_left: 'They got away',
     names: {
       brahmin: 'Brahmin', raider: 'Raider', old_man: 'Old man', pilgrim: 'Pilgrim', herd_boy: 'Herd boy', wrestler: 'Wrestler',
       woman: 'Woman', farmer: 'Farmer', farmer2: 'Other farmer', bard: 'Bard', groom: 'Groom', dancer: 'Dancer', merchant: 'Merchant', bandit: 'Bandit', onlooker: 'Onlooker',
@@ -70,7 +70,7 @@ export const ENC_W = {
     },
   },
   hi: {
-    prompt: 'बात', why_away: 'पुकार अनसुनी की', dismount: 'घोड़े से उतरो', not_enough: 'सोना कम है', they_left: 'वे भाग गए',
+    prompt: 'बात', close: 'बंद', why_away: 'पुकार अनसुनी की', dismount: 'घोड़े से उतरो', not_enough: 'सोना कम है', they_left: 'वे भाग गए',
     names: {
       brahmin: 'ब्राह्मण', raider: 'लुटेरा', old_man: 'बूढ़ा', pilgrim: 'यात्री', herd_boy: 'चरवाहा', wrestler: 'मल्ल',
       woman: 'स्त्री', farmer: 'किसान', farmer2: 'दूसरा किसान', bard: 'सूत', groom: 'दूल्हा', dancer: 'नर्तक', merchant: 'व्यापारी', bandit: 'डाकू', onlooker: 'दर्शक',
