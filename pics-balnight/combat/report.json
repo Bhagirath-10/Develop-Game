@@ -1,0 +1,50 @@
+{
+ "started": "2027-01-01T01:13:16.260Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch10_the_doorkeeper/the_push, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch10_the_doorkeeper",
+      "stage": "the_push",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       71,
+       74,
+       85
+      ],
+      "median": 74
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch10_the_doorkeeper/the_push": {
+     "mission": "ch10_the_doorkeeper",
+     "stage": "the_push",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      71,
+      74,
+      85
+     ],
+     "median": 74
+    }
+   }
+  }
+ },
+ "passed": true
+}

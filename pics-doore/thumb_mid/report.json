@@ -1,0 +1,229 @@
+{
+  "started": "2027-01-01T01:12:00.832Z",
+  "checks": [
+    {
+      "name": "de: by the thumb as far as the_warder",
+      "ok": true,
+      "detail": {
+        "s": 110,
+        "lost": 0
+      }
+    },
+    {
+      "name": "de: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/de_01_de_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 3 left, 9 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/de_02_de_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/de_03_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 3.0 m, hp 85",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/de_04_de_stop_warder_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/de_05_de_stop_warder_4s.png",
+      "note": "Stop the warder and his man · 1 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "de_01_de_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "de_02_de_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "de_03_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "de_04_de_stop_warder_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "de_05_de_stop_warder_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "de": {
+      "goals": [
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 3 left, 9 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "Red sign: a heavy blow. Roll away, then strike.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "Smooth play is on. You can change it in Settings.",
+            "4 more! From your right!",
+            "The man with the flag leads them.",
+            "He is open. Strike now!",
+            "Counter!",
+            "Their leader fell. They lose heart."
+          ],
+          "hp": 29,
+          "fight": {
+            "taps": 25,
+            "blocks": 25,
+            "foes": 4,
+            "rolls": 14
+          },
+          "did": "block",
+          "words": [
+            "Talk"
+          ],
+          "wall": 1,
+          "lastD": 3.3760260050594644,
+          "s": 101
+        },
+        {
+          "id": "stop_warder",
+          "stage": "the_warder",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the warder and his man · 1 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "hold_the_door/stop_jailers": {
+          "shown": 100.3
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 102.1
+        },
+        "the_warder/stop_warder": {
+          "shown": 5
+        },
+        "the_warder/hold_2": {
+          "shown": 0
+        }
+      },
+      "s": 110
+    }
+  },
+  "passed": true,
+  "seconds": 1471
+}

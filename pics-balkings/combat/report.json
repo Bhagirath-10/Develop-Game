@@ -1,0 +1,50 @@
+{
+ "started": "2027-01-01T01:11:25.691Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch07_deed_captive_kings/hold_the_door, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch07_deed_captive_kings",
+      "stage": "hold_the_door",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       34,
+       67,
+       74
+      ],
+      "median": 67
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch07_deed_captive_kings/hold_the_door": {
+     "mission": "ch07_deed_captive_kings",
+     "stage": "hold_the_door",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      34,
+      67,
+      74
+     ],
+     "median": 67
+    }
+   }
+  }
+ },
+ "passed": true
+}

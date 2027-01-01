@@ -1,0 +1,169 @@
+{
+  "started": "2027-01-01T01:02:04.530Z",
+  "checks": [
+    {
+      "name": "df: by the thumb as far as the_warder",
+      "ok": true,
+      "detail": {
+        "s": 108,
+        "lost": 0
+      }
+    },
+    {
+      "name": "df: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/df_01_df_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 3 left, 9 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/df_02_df_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/df_03_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.7 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "df_01_df_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "df_02_df_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "df_03_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    }
+  ],
+  "plays": {
+    "df": {
+      "goals": [
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 3 left, 9 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 3,
+          "fight": {
+            "taps": 26,
+            "blocks": 17,
+            "foes": 4,
+            "rolls": 10
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Gold sign: he strikes. Block as it fills.",
+            "He is open. Strike now!",
+            "Smooth play is on. You can change it in Settings.",
+            "Their leader fell. They lose heart.",
+            "Put away",
+            "4 more! From in front!",
+            "Copper sword",
+            "Checkpoint"
+          ],
+          "door": {
+            "x": 19.8,
+            "y": 14.3
+          },
+          "wall": 1,
+          "lastD": 4.849571864594846,
+          "words": [
+            "Talk"
+          ],
+          "s": 103
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "hold_the_door/stop_jailers": {
+          "shown": 102.4
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 103.1
+        }
+      },
+      "s": 108
+    }
+  },
+  "passed": true,
+  "seconds": 765
+}
