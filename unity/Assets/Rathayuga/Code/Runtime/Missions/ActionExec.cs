@@ -28,6 +28,7 @@ namespace Rathayuga.Missions
             Add("despawn", Despawn, "id");
             Add("set_npc_task", SetNpcTask, "id", "task");
             PerformAction.Register(this);                        // scene direction (PerformAction.cs)
+            CueActions.Register(this);                           // the music and the camera (CueActions.cs)
 
             // --- flags, counters, timers
             Add("set_flag", (a, ctx) => { ctx.SetFlag(Str(a, "flag"), a["value"] ?? true); return ActionHandle.Done; }, "flag");
@@ -86,6 +87,7 @@ namespace Rathayuga.Missions
                 ctx.WarnOnce("unknown action '" + type + "'");
                 return ActionHandle.Done;
             }
+            if (!Conditional.Holds(action, ctx)) return ActionHandle.Done;          // "if": left out when it does not hold now
             return fn(action, ctx) ?? ActionHandle.Done;
         }
 

@@ -1,0 +1,35 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "water",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_water_comes:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "10"
+   }
+  },
+  {
+   "name": "lesson",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "10"
+   }
+  },
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {}
+  }
+ ]
+}

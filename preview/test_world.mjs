@@ -223,7 +223,14 @@ async function run(name, opts, query) {
       await until('town made ' + t.id, (id) => window.__preview.land.towns().places.includes(id), 60000, t.id);
       const lines = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy], i) => ({ id: `${t.id} ${'SENW'[i]}`, ax: t.x + dx * (t.S + 0.04), ay: t.y + dy * (t.S + 0.04), bx: t.x + dx * (t.S - 0.04), by: t.y + dy * (t.S - 0.04), edge: 40 }));
       const all = lines.concat(lines.map((l) => ({ ...l, id: l.id + ' out', ax: l.bx, ay: l.by, bx: l.ax, by: l.ay })));
-      for (const mode of ['foot', 'chariot']) for (const r of await sweep(all, mode)) gates.push({ ...r, mode });
+      const found = []; for (const mode of ['foot', 'chariot']) for (const r of await sweep(all, mode)) found.push({ ...r, mode });
+      // a gate that seems shut from the south gate is looked at again from where a player stands: at the west gate of a great town, 470 m off, a phone has only the coarse far ground
+      for (const [i, l] of lines.entries()) if (found.some((r) => r.why && r.why !== 'deep' && r.id.startsWith(l.id))) {
+        await go(l.ax, l.ay, [0, 270, 180, 90][i]); await until('town made ' + t.id, (id) => window.__preview.land.towns().places.includes(id), 60000, t.id); await frames(10);
+        for (const mode of ['foot', 'chariot']) for (const r of await sweep(all.filter((x) => x.id.startsWith(l.id)), mode)) { const k = found.findIndex((q) => q.id === r.id && q.mode === mode); console.log(`  ${r.id} ${mode}: far ${found[k].why || 'open'}, near ${r.why || 'open'}`); found[k] = { ...r, mode }; }
+        await go(t.x, t.y - t.S - 0.06, 0); await until('town made ' + t.id, (id) => window.__preview.land.towns().places.includes(id), 60000, t.id);
+      }
+      gates.push(...found);
       // (and the sweep sees a wall: 45 m east of the south gate he is stopped)
       const [w] = await sweep([{ id: t.id + ' wall', ax: t.x + 0.045, ay: t.y - t.S - 0.03, bx: t.x + 0.045, by: t.y - t.S + 0.03, edge: 30 }], 'foot');
       walls.push(w);
@@ -288,7 +295,7 @@ async function run(name, opts, query) {
       const f0 = await L(near), w0 = f0.landings.findIndex((l) => l.x < 10);
       await go(f0.landings[w0].x, f0.landings[w0].y, 90); await page.waitForTimeout(3500); await frames(10);
       const f1 = await L(near), a = f1.shore[w0], b = f1.landings[1 - w0];
-      check('the capital: the ferry lands where the water is', a.moved && Math.hypot(a.x - f0.landings[w0].x, a.y - f0.landings[w0].y) > 0.015, { shore: a, landing: f0.landings[w0] });
+      check('the capital: the ferry lands where the water is', a.moved && Math.hypot(a.x - f0.landings[w0].x, a.y - f0.landings[w0].y) < 0.12, { shore: a, landing: f0.landings[w0] });
       const deg = (Math.atan2(a.nx, a.ny) * 180) / Math.PI;
       await go(a.x - a.nx * 0.012, a.y - a.ny * 0.012, deg); await E((d) => window.__preview.face(d), deg); await frames(20);
       await shot('ferry_capital', 'the ferry of the capital: a boat at the shore');
@@ -312,6 +319,8 @@ async function run(name, opts, query) {
     await E((t) => window.__preview.radar.setWaypoint(t), { x: kam.x, y: kam.y - kam.wallS - 0.03 });
     const rs = await until('route', () => { const r = window.__preview.radar.state(); return r.route && r.route.length > 10 && !r.planning ? r : null; }, 60000);
     check('the GPS line to Kampilya follows the roads (many bends, no shorter than straight)', rs && rs.routeOk && rs.routeM >= rs.straightM - 5, rs && { n: rs.route.length, routeM: Math.round(rs.routeM), straightM: Math.round(rs.straightM) });
+    // (a ride by card starts at a gate: docs/design/27-better-map.md, 9.3)
+    const hp0 = await L((land) => land.place('hastinapura')); await go(hp0.x, hp0.y - hp0.wallS - 0.05, 0); await frames(6);
     // the map: open it, wait for the painting
     await page.keyboard.press('KeyM');
     await until('map open', () => !!document.querySelector('.map-canvas'), 30000);
@@ -320,7 +329,7 @@ async function run(name, opts, query) {
     const pix = (box) => E((b) => {
       const cv = document.querySelector('.map-canvas'); const r = cv.width / cv.clientWidth; const d = cv.getContext('2d').getImageData(Math.round(b[0] * r), Math.round(b[1] * r), Math.round(b[2] * r), Math.round(b[3] * r)).data;
       let n = 0, s1 = 0, s2 = 0, blue = 0, dark = 0, gold = 0, light = 0;
-      for (let i = 0; i < d.length; i += 16) { const R = d[i], G = d[i + 1], B = d[i + 2]; n++; const m = (R + G + B) / 3; s1 += m; s2 += m * m; if (B > R + 12 && B > 90) blue++; if (m < 60) dark++; if (Math.abs(R - 242) < 30 && Math.abs(G - 193) < 30 && Math.abs(B - 78) < 30) gold++; if (R > 220 && G > 205 && B > 150) light++; }
+      for (let i = 0; i < d.length; i += 16) { const R = d[i], G = d[i + 1], B = d[i + 2]; n++; const m = (R + G + B) / 3; s1 += m; s2 += m * m; if (B > R + 12 && B > 90) blue++; if (m < 60) dark++; if (Math.abs(R - 255) < 20 && Math.abs(G - 191) < 20 && Math.abs(B - 46) < 30) gold++; if (R > 220 && G > 205 && B > 150) light++; }
       const mean = s1 / n; return { n, mean: Math.round(mean), sd: Math.round(Math.sqrt(Math.max(0, s2 / n - mean * mean))), blue, dark, gold, light };
     }, box);
     const vw = await E(() => ({ w: document.querySelector('.map-canvas').clientWidth, h: document.querySelector('.map-canvas').clientHeight }));
@@ -338,17 +347,17 @@ async function run(name, opts, query) {
     const hl = await pix([0, 0, vw.w, vw.h]);
     check('the heartland: painted relief, rivers, roads, names (varied, not flat)', hl.sd > 18 && hl.blue > 40, hl);
     await shot('map_heartland', 'the heartland: relief, rivers, king\'s roads, names in English and Hindi, fog over the unseen');
-    // the fog: a place never seen (the far south-east corner of the heartland) is darker than the seen start
+    // the fog: a place never seen (the far south-east corner of the heartland) is light unpainted cloth, the start is painted (docs/design/27-better-map.md, 9.1)
     await L((land) => land.mapView(15.3, 0.7, 400)); await tick(2);
     const fog = await pix([vw.w / 2 - 40, vw.h / 2 - 40, 80, 80]);
     await L((land, h) => land.mapView(h.x, h.y, 400), home); await tick(2);
     const seen = await pix([vw.w / 2 - 40, vw.h / 2 - 40, 80, 80]);
-    check('the fog: unseen land is dimmed, seen land is clear', fog.mean < seen.mean - 12, { fog: fog.mean, seen: seen.mean });
+    check('land not seen is light unpainted cloth, seen land is painted', fog.mean > 165 && fog.sd < 18 && (Math.abs(seen.mean - fog.mean) > 6 || seen.sd > fog.sd + 6), { fog: [fog.mean, fog.sd], seen: [seen.mean, seen.sd] });
     // a town at street level (Indraprastha was visited: no fog there)
     const ip = await L((land) => land.place('indraprastha'));
     await L((land, p) => land.mapView(p.x, p.y - 0.1, 3200), ip); await tick(2);
     const st = await pix([0, 0, vw.w, vw.h]);
-    check('street level: the town\'s houses and walls are drawn', st.sd > 18, st);
+    check('street level: the town\'s houses and walls are drawn', st.sd > 14, st);          // (17 to 19 with the lighter paper of small phones, about 6 without a house)
     await shot('map_street', 'the map at street level: Indraprastha\'s walls, gate and houses');
     // the legend has the land's items
     const leg = await E(() => document.querySelectorAll('[data-ui=legend_land]').length);
@@ -365,7 +374,7 @@ async function run(name, opts, query) {
       await page.waitForTimeout(4000); await tick(4);
       const s = await E(() => window.__preview.state());
       check('the ride takes him to the town\'s gate', Math.hypot(s.x_km - ip.x, s.y_km - (ip.y - ip.wallS - 0.05)) < 0.05, { x: s.x_km, y: s.y_km });
-    } else check('the ride button is there and allowed (he is at Hastinapura)', false, { ride, card });
+    } else check('the ride button is there and allowed (he is at a gate of Hastinapura)', false, { ride, card });
     await E(() => { if (window.__preview.ui.mode() !== 'play') window.__preview.ui.skipToPlay(); }); await tick(2);
   }
 

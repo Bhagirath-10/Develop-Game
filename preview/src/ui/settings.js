@@ -10,7 +10,7 @@ export const BASE = {
   language: 'en', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
   mount_camera: 'on',            // on a horse or a chariot the look swings back behind it: on | slow | off (player/view.js)
-  touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade', guidance: 'path',
+  touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade', radar_mode: '', guidance: 'path',          // radar_mode: round | strip | fade; '' until the player chooses: as hud_mode has it (radarMode)
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, voices: true, voice_volume: 90, voices_mobile: false, difficulty: 'yoddha',
   show_perf: false,
   // accessibility and the aim assist (doc 18 HUD8, MO8; access.js)
@@ -59,6 +59,9 @@ export function loadSettings(fromUi) {
   return d;
 }
 
+// The round map (hudmode.js): 'round' always there, 'strip' the compass strip in its place, 'fade' there while it says something and 6 s after.
+// Who has not chosen has it as his HUD setting had it (the strip was a choice of that row before)
+export const radarMode = (s) => (['round', 'strip', 'fade'].includes(s.radar_mode) ? s.radar_mode : s.hud_mode === 'compass' ? 'strip' : s.hud_mode === 'classic' ? 'round' : 'fade');
 export function storeSettings(s) {
   const raw = JSON.stringify(s);
   try { localStorage.setItem(KEY(), raw); kept.delete(KEY()); return true; } catch { kept.set(KEY(), raw); return false; }
@@ -84,6 +87,7 @@ export function applyCss(s) {
   b.classList.toggle('subs-story', s.subtitles === 'story');
   b.classList.toggle('no-speaker', !s.speaker_names);
   b.dataset.hudMode = ['classic', 'fade', 'compass'].includes(s.hud_mode) ? s.hud_mode : 'fade';      // src/ui/hudmode.js
+  b.dataset.radarMode = radarMode(s);
   b.dataset.guidance = ['path', 'wind', 'clues'].includes(s.guidance) ? s.guidance : 'path';           // src/ui/guidance.js
   b.dataset.difficulty = ['katha', 'yoddha', 'maharathi'].includes(s.difficulty) ? s.difficulty : 'yoddha';   // how foes fight (game/player/tactics.js)
   applyAccess(s);                                                                                      // src/ui/access.js

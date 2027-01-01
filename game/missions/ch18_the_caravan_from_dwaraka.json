@@ -703,7 +703,8 @@
           "npc": "npc_p_vasanti",
           "model": "sairandhri_old",
           "location": "loc_hastinapura_west_gate"
-        }
+        },
+        {"do": "play_dialogue", "conversation": "c_door_kept", "if": {"type": "flag", "flag": "ch10.sainik_barred_door", "equals": true}}
       ],
       "objectives": [
         {
@@ -874,6 +875,7 @@
     }
   ],
   "dialogue": [
+    {"id": "c_door_kept", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_draupadi", "mood": "calm", "text": {"key": "d.ch18_the_caravan_from_dwaraka.c_door_kept.1", "en": "Doorkeeper. So many years, and I still see your staff across that door.", "hi": "द्वारपाल। इतने बरस बीते, और मुझे आज भी उस द्वार पर तुम्हारी लाठी दिखती है।"}}]},
     {
       "id": "c_daruka",
       "kind": "cutscene",

@@ -47,6 +47,6 @@ async function walk([name, id, deg, far], who, cut) {
 }
 for (const p of PLACES) {
   for (const who of ['person', 'player']) { const r = await walk(p, who, false); check(`${p[0]}: ${who === 'person' ? "one of the story's people walks" : 'the player walks along the gold line'} in from ${p[2]} degrees, round what stands there`, r.left < 2.5 && r.inside === 0 && r.longest_step < 2.5 && r.set_on === 0, r); }
-  if (process.env.PROVE !== '0') { const r = await walk(p, 'person', true); check(`${p[0]}: without the repair he goes through it or does not come`, r.inside > 0 || r.left >= 2.5, r); }
+  if (process.env.PROVE !== '0') { const r = await walk(p, 'person', true); check(`${p[0]}: without the repair he goes through it or does not come`, r.inside > 0 || r.left >= 2.5 || r.nearest < 0.3, r); }          // (nearest: 0.03 m is shoulder in the post, with the repair it is 0.8)
 }
 check('no page errors', !errors.length, errors); console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
