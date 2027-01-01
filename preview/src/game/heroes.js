@@ -7,6 +7,7 @@
 //   changed while he is a dot below, and it comes down on the other one.  Only one hero's body is worn at a time.
 // The mission runner, the world systems and the hero's controls stay as they are: their methods are stepped in front of
 // here (as hero.js bridge() and economy.js do), so this file is the one place where the hero changes.
+import { indoor } from './indoor.js';
 import * as THREE from 'three';
 import { releaseBody } from '../people.js';
 import { heroKit } from '../ui/saves_safe.js';
@@ -51,7 +52,7 @@ export class Heroes {
   note(m) { this.log.push(m); if (this.log.length > 60) this.log.shift(); this.g.hub.log('hero: ' + m); }
 
   // ======================================================================= what is his own: taken off and put on
-  placeRec() { const g = this.g, s = this.c.state, k = g.f0ToKm(g.heroF0()); return { region: null, x_km: +k.x.toFixed(5), y_km: +k.y.toFixed(5), z_m: +s.pos.y.toFixed(2), heading_deg: +(((((Math.PI - s.yaw) * 180) / Math.PI) % 360 + 360) % 360).toFixed(1) }; }
+  placeRec() { if (indoor.on) return { region: null, ...indoor.on.outside }; const g = this.g, s = this.c.state, k = g.f0ToKm(g.heroF0()); return { region: null, x_km: +k.x.toFixed(5), y_km: +k.y.toFixed(5), z_m: +s.pos.y.toFixed(2), heading_deg: +(((((Math.PI - s.yaw) * 180) / Math.PI) % 360 + 360) % 360).toFixed(1) }; }
   // the hero played now as a record (his numbers live in game.js, the runner's progress and the controls)
   take() {
     const g = this.g, h = this.h, r = { place: this.placeRec(), left: Math.round(this.playS()), items: Object.fromEntries([...g.items].filter(([, n]) => n > 0)), money: g.money };
@@ -268,10 +269,17 @@ export class Heroes {
     const here = { pos: this.g.heroF0().clone(), yaw: this.c.state.yaw }; const from = this.active;
     let place = this.spotFor(id, ctx, scene);
     if (scene && place && flat(place.pos).distanceTo(flat(here.pos)) < 60) place = null;      // a scene goes on where it was shown
+    if (!scene) { const s = this.startOf(id, ctx); if (s && (!place || flat(place.pos).distanceTo(flat(s.pos)) > s.near)) place = s; }
     this.leftIn[from] = here; delete this.leftIn[id];
     this.change(id, { why: 'in ' + ctx.def.id, place });
     if (place && flat(place.pos).distanceTo(flat(here.pos)) > 6) this.figure(from, here);
     return true;
+  }
+  // the goal after "Switch to him" starts at a place of its own (params.start_at): he is there at once.  (He was put where he had last stood, the
+  // start came a moment before the ground there was made, and he was set back: from the reeds he walked a kilometre to the tunnel he should have been in)
+  startOf(id, ctx) {
+    const objs = (ctx.stage || {}).objectives || [], w = objs.find((o) => o.type === 'wait' && o.params && heroOf(o.params.switch_to) === id), n = w && objs.find((o) => o.params && o.params.after === w.id && o.params.start_at), p = n && this.g.locF0(n.params.start_at);
+    return p ? { pos: this.g.free(p.clone().add(V(0, 0, 3.2)), 8, 0.6), yaw: Math.PI, near: Math.max(4, Number(n.params.start_near_m) || 40) } : null;
   }
   spotFor(id, ctx, scene) {
     const g = this.g;
@@ -289,7 +297,7 @@ export class Heroes {
     const sp = (st.on_enter || []).find((a) => /^spawn/.test(a.type || '') && (a.location || a.at)); const l = sp && g.locF0(sp.location || sp.at);
     return l ? { pos: g.free(l.clone(), 6, 0.6) } : null;
   }
-  nextObjectives(ctx, st) { const n = typeof st.next === 'string' ? ctx.def.stages.find((s) => s.id === st.next) : null; return (n && n.objectives) || []; }
+  nextObjectives(ctx, st) { const n = typeof st.next === 'string' ? ctx.def.stages.find((s) => s.id === st.next) : null; return n ? ctx.goalsOf(n) : []; }
   switchWanted() { const b = this.g.runner.busy && this.g.sys.boards.find((x) => x.kind === 'switch'); return b ? heroOf(b.hero) : null; }
 
   // ======================================================================= the wheel: free roam

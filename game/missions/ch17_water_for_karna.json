@@ -73,7 +73,12 @@
       "id": "the_order",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_karna_body", "model": "king_covered_body", "location": "loc_karna_fall" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_body",
+          "model": "king_covered_body",
+          "location": "loc_karna_fall"
+        },
         {
           "do": "set_time",
           "hour": 7
@@ -168,7 +173,12 @@
       "id": "the_pyre",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_prop", "id": "obj_pyre_rows", "model": "pyre_field", "location": "loc_pyre_rows" },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pyre_rows",
+          "model": "pyre_field",
+          "location": "loc_pyre_rows"
+        },
         {
           "do": "spawn_prop",
           "id": "obj_chariot_wood",
@@ -298,7 +308,10 @@
       "id": "to_the_pyre",
       "checkpoint": true,
       "on_enter": [
-        { "do": "despawn", "id": "obj_karna_body" }
+        {
+          "do": "despawn",
+          "id": "obj_karna_body"
+        }
       ],
       "objectives": [
         {
@@ -337,8 +350,16 @@
       "id": "the_song",
       "checkpoint": true,
       "on_enter": [
-        { "do": "despawn", "id": "obj_karna_pyre" },
-        { "do": "spawn_prop", "id": "obj_karna_fire", "model": "burning_pyre", "location": "loc_kurukshetra_pyre_grounds" },
+        {
+          "do": "despawn",
+          "id": "obj_karna_pyre"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_fire",
+          "model": "burning_pyre",
+          "location": "loc_kurukshetra_pyre_grounds"
+        },
         {
           "do": "set_time",
           "hour": 10
@@ -523,7 +544,93 @@
           }
         }
       ],
+      "next": "radha"
+    },
+    {
+      "id": "radha",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "radha",
+          "npc": "npc_radha",
+          "model": "village_woman_old",
+          "location": "loc_ganga_rites_radha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "radha_word",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_water_for_karna.o.radha_word",
+            "en": "Go to Radha, Karna's mother. She has a question.",
+            "hi": "कर्ण की माँ राधा के पास जाइए। उनका एक प्रश्न है।"
+          },
+          "target": "npc_radha",
+          "location": "loc_ganga_rites_radha",
+          "params": {
+            "conversation": "c_radha_asks"
+          }
+        }
+      ],
       "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_radha_no_one",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.last_word",
+            "equals": "no_one"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_radha_mother",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.last_word",
+            "equals": "mother"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_radha_go",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.last_word",
+            "equals": "go"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_radha_plain",
+          "if": {
+            "type": "not",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ch16.last_word",
+                    "equals": "no_one"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "ch16.last_word",
+                    "equals": "mother"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "ch16.last_word",
+                    "equals": "go"
+                  }
+                ]
+              }
+            ]
+          }
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_after"
@@ -946,6 +1053,117 @@
           "mood": "angry"
         }
       ]
+    },
+    {
+      "id": "c_radha_asks",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_radha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_asks.1",
+            "en": "You drove him, Bhanu. They tell me he was a prince. He was my boy. Did he say anything, at the end?",
+            "hi": "तुम उनका रथ चलाते थे, भानु। कहते हैं वे राजकुमार थे। वह मेरा बेटा था। अंत में उसने कुछ कहा?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_radha_no_one",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_no_one.1",
+            "en": "He was quiet, mother. He looked at the sun.",
+            "hi": "वे शांत थे, माँ। वे सूर्य को देख रहे थे।"
+          }
+        },
+        {
+          "speaker": "npc_radha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_no_one.2",
+            "en": "He did that in the basket too, the day we found him. Then he was not afraid.",
+            "hi": "टोकरी में भी वह यही करता था, जिस दिन वह हमें मिला। तब वह डरा नहीं था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_radha_mother",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_mother.1",
+            "en": "He called for you, mother. For Radha.",
+            "hi": "उन्होंने आपको पुकारा, माँ। राधा को।"
+          }
+        },
+        {
+          "speaker": "npc_radha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_mother.2",
+            "en": "For me. (She looks at you for a long time.) You are a good boy, Bhanu. Thank you for saying it.",
+            "hi": "मुझे। (वे देर तक तुम्हें देखती हैं।) तुम अच्छे लड़के हो, भानु। यह कहने के लिए धन्यवाद।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_radha_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_go.1",
+            "en": "He called me friend, and told me to go. I went, mother.",
+            "hi": "उन्होंने मुझे मित्र कहा, और जाने को कहा। मैं चला गया, माँ।"
+          }
+        },
+        {
+          "speaker": "npc_radha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_go.2",
+            "en": "That is my son. He always sent the others home first. You did right to go.",
+            "hi": "यही मेरा बेटा है। वह सदा दूसरों को पहले घर भेजता था। तुमने जाकर ठीक किया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_radha_plain",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_plain.1",
+            "en": "He thought of you, mother. He told me to tell you that.",
+            "hi": "उन्होंने आपको याद किया, माँ। यही कहने को कहा था।"
+          }
+        },
+        {
+          "speaker": "npc_radha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_water_for_karna.c_radha_plain.2",
+            "en": "Then he was still my son. That is enough.",
+            "hi": "तो वह अब भी मेरा बेटा था। इतना बहुत है।"
+          }
+        }
+      ]
     }
   ],
   "medals": [
@@ -1079,6 +1297,10 @@
     {
       "kind": "design",
       "note": "Places: loc_kurukshetra_meeting_ground = near poi samantapanchaka; loc_karna_fall = the place on the southern field where Karna fell, near loc_field_south_flank (region kurukshetra); loc_kurukshetra_pyre_grounds = pyre grounds on the bank of poi hiranvati; loc_kaurava_camp = settlement kaurava_camp; loc_ganga_rites_ghat = a bathing place on the Ganga just upstream of poi hastina_steps (region hastinapura) where the water offerings are made."
+    },
+    {
+      "kind": "design",
+      "note": "Radha at the river after the rites, and what Bhanu tells her of Karna's last word (flag ch16.last_word), are our invention."
     }
   ],
   "fail_tips": {

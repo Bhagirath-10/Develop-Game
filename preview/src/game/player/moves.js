@@ -5,9 +5,10 @@
 // without jumping; deep water no longer stops him, he swims (no weapons in the water).
 import * as THREE from 'three';
 import { ClosedIn } from './closed_in.js';
+import { WATER_Y, RIVER_Y } from '../water_level.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const WATER_Y = 0.65;         // river surface (tile_build.py, main.js)
+export { WATER_Y };                  // the water's surface (water_level.js: the rivers', or a flood's)
 const SWIM_DEPTH = 1.15;             // deeper than this: he swims
 const WADE_DEPTH = 0.45;             // deeper than this: he wades (slower)
 const CHEST = 1.25;                  // the feet hang this far under the surface while swimming
@@ -121,8 +122,8 @@ export class Moves {
   }
 
   waterDepth(p) {
-    const g = this.h.world.heightAt(p, false); if (g === null) return 0;
-    return Math.max(0, WATER_Y - g);
+    const g = this.h.world.heightAt(p, false); if (g === null) return 0; if (WATER_Y === RIVER_Y || g >= WATER_Y) return Math.max(0, WATER_Y - g);
+    const G = this.h.game; return Math.max(0, WATER_Y - g - (G && G.places && G.root ? G.places.lift(p.clone().sub(G.root.position), g) : 0));          // (a flood: on its hill, on a floor it is less deep)
   }
 
   // input: { f, r (camera relative, -1..1), run, sprintTap, sprintHeld, jump, crouchToggle, aimCap, speedCap }

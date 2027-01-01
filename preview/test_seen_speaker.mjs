@@ -8,7 +8,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/seen_speaker'); fs.mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
-const TALKS = { ch06: 'ch06_race_of_the_new_city:at_the_start,the_report:loc_ip_race_line:c_report', ch02: 'ch02_sons_of_the_reins:intro,harness,practice_lap,ashu:loc_arena_road:c_after_race', ch04: 'ch04_purochanas_mule_car:hire,load,drive,the_site,home:loc_lac_house_yard:c_vasanti',
+const TALKS = { ch06: 'ch06_race_of_the_new_city:at_the_start,the_report:loc_ip_race_line:c_report', ch02: 'ch02_sons_of_the_reins:intro,ashu:loc_arena_road:c_after_race', ch04: 'ch04_purochanas_mule_car:hire,load,drive,the_site,home:loc_lac_house_yard:c_vasanti',
   ashu: 'side_w_old_charioteer:meet,harness,to_line,race:loc_arena_road_start:c_ashu' };
 const list = (v, d) => (v || d).split('/').filter((x) => x && x !== 'none').map((x) => { const [m, st, at, conv] = (TALKS[x] || x).split(':'); return { m, stages: st.split(','), at, conv }; });
 const HIDDEN = list(process.env.HIDDEN, 'ch06/ch02/ch04'), PLAIN = list(process.env.PLAIN, 'ashu'), STEP = process.env.STEP || '0';

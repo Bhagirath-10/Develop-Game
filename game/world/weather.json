@@ -483,6 +483,15 @@
    "sound_bank": "amb_wx_thunder_far",
    "about": "thunder and lightning on the horizon only, no rain here"
   },
+  "bright_night": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "moon_light": 1.0,
+   "sound_bank": "amb_wx_clear",
+   "about": "a night lifted half a stop, for work away from any torch (the flood, ch18): the hero must be seen on a phone"
+  },
   "clear_no_moon": {
    "base": "clear",
    "visibility_m": 4000,
